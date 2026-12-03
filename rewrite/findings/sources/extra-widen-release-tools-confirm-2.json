@@ -1,0 +1,52 @@
+[
+  {
+    "id": "WR-release-tools-C2-1",
+    "origin": "widening release-tools, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_release_tools_cutover.py",
+    "problem": "Caused by the fix of WR-release-tools-4: the default ruff rule set reports F841 at tests/unit/test_release_tools_cutover.py:808, `record = record_of(tmp_path, project)` in test_main_broad_except_answers_the_failed_reply, assigned and never used. The file was clean under the same command at the mark fix-1 (d74e62cc). A finding added in a new file counts (wave-2 ORDER.md 7, rule 4).",
+    "proposed_resolution": "Call record_of(tmp_path, project) without binding it (the test needs the record on disk only if installs_record ran; it is monkeypatched, so the call can go too). Check: uv run --no-sync ruff check --no-cache tests/unit/test_release_tools_cutover.py prints 'All checks passed!'.",
+    "packages": ["CO1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-release-tools-C2-2",
+    "origin": "widening release-tools, confirmation",
+    "severity": "minor",
+    "where": "next/tools/cutover.py",
+    "problem": "Caused by the fix of WR-release-tools-2; the three parts of that finding hold (measured through main). What the new code leaves: (1) main's --retire fallback answers already, exit 0, for any directory whose settings.local.json is absent, a directory that is no git repository and a project never installed included (measured: an empty directory and an unlisted repository with no settings file each gave state already, exit 0), and that answer carries steps [] and residue {}, where the listed rerun gives four steps did:false; test_retire_rerun_after_the_fact_is_already's `all(not step['did'] for step in reply['steps'])` is vacuous over []. (2) The remedy added to the by-name refusal after a finished retire reads 'give the project as the installs record spells its path (an absolute path): tools/cutover.py plan lists them', while the record and plan hold nothing for it (the absolute-path rerun then answers already, so the remedy works and the text misleads). (3) installed_now's _same_path is held by no test: with it back on the raw text, tests/unit/test_release_tools_cutover.py gave 35 passed, since root is the record's own spelling; and _read_back still matches projectPath on the raw text, so the two reads of one record disagree on a spelling Path() normalises (a trailing slash).",
+    "proposed_resolution": "In main, take the fallback only for a directory that is a git repository and whose settings backup stands (the state a finished retire leaves); answer it through _retire's own reply, so its steps are the four RETIRE_STEPS each did:false with the residue read. Word the by-name remedy for the case: 'after a finished retire the record lists nothing: give the project's absolute path'. Make _read_back match through _same_path like installed_now. Tests: an empty directory and an unlisted repository without a backup under --retire are refused, exit 2; the rerun's steps are the four names, each did:false; a record whose projectPath ends in '/' retires with the uninstall done and read back. Breaks: the fallback's repository and backup conditions dropped; installed_now on the raw text.",
+    "packages": ["CO1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-release-tools-C2-3",
+    "origin": "widening release-tools, confirmation",
+    "severity": "minor",
+    "where": "next/tools/cutover.py",
+    "problem": "Caused by the fix of WR-release-tools-7 and C1-1: row() reads the agent and the residue in one reader (agent_and_residue), so a failure of any file the residue reads (.mcp.json, .claude/settings.json) or of the settings file itself leaves agent '', and done is then computed from the blank: a final version with the old agent counts as done. Measured: version 1.0.0, settings.local.json holding agent vsdd-factory:orchestrator:orchestrator, .mcp.json at mode 000: agent '', done True, problems [PermissionError ...]; with all files readable the same row gives done False. D5: done is a final version and no old agent, which is not known here.",
+    "proposed_resolution": "In row(), read the settings object once in its own reader for the agent key, and the residue's other files in a second reader; compute done only when the agent's reader succeeded (else False). Tests: a final version with an unreadable .mcp.json keeps agent 'vsdd-factory:...' and done False; a final version with settings.local.json holding [1, 2] gives done False with the 'not a JSON object' problem. Break: done computed from the blank agent.",
+    "packages": ["CO1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-release-tools-C2-4",
+    "origin": "widening release-tools, confirmation",
+    "severity": "minor",
+    "where": "next/tools/cutover.py",
+    "problem": "Not caused by the fix; met in row(), which the fix changed. _git runs every git read with timeout=120, and subprocess.TimeoutExpired is not among the exceptions row()'s reader wrapper turns into the row's problem (CutoverError, OSError, UnicodeDecodeError, JSONDecodeError); _is_repository also sits outside the wrapper. Measured in-process: with _git raising TimeoutExpired for 'worktree', CU.row(install) raised TimeoutExpired, so plan prints no row and main's broad except answers an apply-shaped reply for plan.",
+    "proposed_resolution": "Make _git turn TimeoutExpired into CutoverError(2, 'git <args> did not end within 120 s in <root>'), so every git read fails into the wrapper, and run _is_repository through it. Test: _git monkeypatched to raise TimeoutExpired for one command; plan --json exits 1 with the row printed and the problem named. Break: the conversion removed.",
+    "packages": ["CO1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-release-tools-C2-5",
+    "origin": "widening release-tools, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_release_tools_release.py",
+    "problem": "Not caused by the fix; met while confirming WR-release-tools-12 (a), whose rows and break hold. The newest released heading is picked by max(names, key=_tuple) in tools/release.py::_newest_released, and no test holds that pick: every D6 row's changelog holds one released heading. Measured in a clone of the mark: with max(names) on the strings, tests/unit/test_release_tools_release.py::test_changelog_rules_d6 gave 11 passed. With '## 1.0.10' and '## 1.0.9' both released and plugin.json at 1.0.9, prepare 1.0.10 is R1 by D6 and would be prepared on the string pick.",
+    "proposed_resolution": "Add a D6 row whose changelog holds '## 1.0.10' above '## 1.0.9', plugin.json at 1.0.9: prepare 1.0.10 is R1 naming 1.0.10 as the newest released heading; and prepare 1.0.11 over the same is written. Break: max(names) without the key, in the table.",
+    "packages": ["R1"],
+    "on_slice_path": false
+  }
+]

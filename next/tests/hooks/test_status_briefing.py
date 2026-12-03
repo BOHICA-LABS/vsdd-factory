@@ -8,6 +8,7 @@ import os
 import time
 from pathlib import Path
 
+from tests.design import design_path  # noqa: E402
 from tests.hooks import runner_helpers as helpers  # noqa: E402
 from tests.hooks.runner_helpers import payload, run_hook  # noqa: E402
 
@@ -321,7 +322,6 @@ def test_another_session_line_respects_the_window_and_the_end(tmp_path):
 def test_the_tie_against_the_shipped_tables():
     """tb::table: the row the rule registers is the row the shipped tables
     hold, and the events it logs are shipped event types."""
-    import pathlib
     import tomllib
 
     import vsdd.hooks.registry as hook_registry
@@ -334,14 +334,13 @@ def test_the_tie_against_the_shipped_tables():
     assert row.kind == "recorder"
     assert row.fail == "open"
     assert row.locked is True
-    root = pathlib.Path(helpers.__file__).resolve().parents[3]
-    rules_table = tomllib.loads((root / "rewrite" / "spec" / "tables" / "rules.toml").read_text("utf-8"))
+    rules_table = tomllib.loads(design_path("tables/rules.toml").read_text("utf-8"))
     spec_row = rules_table["rules"]["session-briefing"]
     assert spec_row["tools"] == ["SessionStart"]
     assert spec_row["fail"] == "open, announced"
     events_table = tomllib.loads(
-        (root / "rewrite" / "spec" / "tables" / "event-types.toml").read_text("utf-8")
-)["event-types"]
+        design_path("tables/event-types.toml").read_text("utf-8")
+    )["event-types"]
     for name in (rule_module.EVENT_SESSION_START, rule_module.EVENT_COMPACTION_DONE):
         assert name in events_table, name
 

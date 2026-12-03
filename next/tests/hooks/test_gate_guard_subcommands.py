@@ -14,6 +14,7 @@ import tomllib
 
 import pytest
 
+from tests.design import design_path
 from tests.hooks import runner_helpers as helpers
 from tests.hooks.test_runner import base_env, bash_call
 from vsdd.hooks import policy, registry, shell
@@ -290,7 +291,7 @@ def test_s4_tables_tie():
     """HUMAN_ONLY equals the design's copy in [[table:callers]]; no group
     holds a person-only entry; every group a row names exists; PLUGIN_NAME is
     the manifest's name."""
-    spec_table = helpers.NEXT.parent / "rewrite" / "spec" / "tables" / "callers.toml"
+    spec_table = design_path("tables/callers.toml")
     design = tomllib.loads(spec_table.read_text(encoding="utf-8"))
     assert tuple(gg.HUMAN_ONLY) == tuple(design["HUMAN_ONLY"])
 
@@ -318,7 +319,7 @@ def test_s4_governed_tie():
     one)."""
     from vsdd.rules import merge_guard
 
-    spec_table = helpers.NEXT.parent / "rewrite" / "spec" / "tables" / "callers.toml"
+    spec_table = design_path("tables/callers.toml")
     design = tomllib.loads(spec_table.read_text(encoding="utf-8"))
     assert tuple(merge_guard.GOVERNED) == tuple(design["GOVERNED"])
 

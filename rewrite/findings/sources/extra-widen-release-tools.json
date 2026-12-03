@@ -1,0 +1,87 @@
+[
+ {
+  "id": "WB-release-tools-1",
+  "origin": "widening release-tools, builder",
+  "severity": "minor",
+  "where": "rewrite/spec/packaging/cutover-steps.md",
+  "problem": "RT-F2. Cutover step X8 deletes rewrite/ while the design's pages are still the reads' second home. The order of the two actions is load-bearing: the copy must be made and committed before the deletion, or a test between the two measures neither home.",
+  "proposed_resolution": "Word X8: first `uv run --no-sync python -B tests/design/fill.py --write`, then delete `rewrite/`, in one commit. The tool and its states are built; CO2 carries the step.",
+  "packages": [
+   "CO2"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "WB-release-tools-2",
+  "origin": "widening release-tools, builder",
+  "severity": "minor",
+  "where": "next/tests/lint/shipped_lint.py::version_tagged (L-DOC)",
+  "problem": "RT-F3. version_tagged lists the tag `v<version>`, but the tag the release makes is `vsdd-factory--v<version>` (tools/release.py::tag_name; RP 6.2 fact 1). After the first release the lint's completeness clause reads the wrong tag name.",
+  "proposed_resolution": "version_tagged lists `vsdd-factory--v<version>`; its callers pass the version through unchanged. A one-line fix for B6 with a test of its own.",
+  "packages": [
+   "B6"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "WB-release-tools-3",
+  "origin": "widening release-tools, builder",
+  "severity": "minor",
+  "where": "rewrite/spec/packaging/repo-layout.md",
+  "problem": "RT-F4. The page does not name next/tests/design/, which is a tree layout fact from this unit on: the manifest, the fill tool and (after X8) the copies of the design's directories live there, and design_path reads a copy first.",
+  "proposed_resolution": "B0 adds one sentence to repo-layout.md naming next/tests/design/ as the design's first home, filled at cutover step X8.",
+  "packages": [
+   "B0"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "WB-release-tools-4",
+  "origin": "widening release-tools, builder",
+  "severity": "major",
+  "where": "next/tests/unit/test_env_head_cli.py, test_observe_event_types.py, test_observe_stack_files.py, test_state_facade.py, test_state_decisions.py, test_cmd_env.py, test_team_sync_facts.py, test_team_sync_outcomes.py and the break tables' own tests (a grep for NEXT.parent and parents[3] under next/tests gives the files; the data files env_head_breaks.json and team_sync_breaks.json carry rewrite/spec paths as data)",
+  "problem": "RT-F5. Beyond the eighteen reads this unit moved, break tables' own tests and their data resolve paths from NEXT.parent (NEXT.parent / 'next' / ... forms and parents[3] chains). As after X8, with rewrite/ deleted, any of them that still builds a path from rewrite/spec fails; this unit's lines of paths.txt name only the eighteen, so the remainder is left as found.",
+  "proposed_resolution": "CO2 or close-out greps next/tests for NEXT.parent and parents[3], moves every remaining rewrite/spec read to design_path, and re-points the two break tables' data paths.",
+  "packages": [
+   "CO2",
+   "close-out"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "WB-release-tools-5",
+  "origin": "widening release-tools, builder",
+  "severity": "major",
+  "where": "next/tools/check.py::plugin_manifest (line 236) and ::launcher_modes_on_a_live_project (the --version expect)",
+  "problem": "Two registered checks pin 1.0.0 in code: plugin_manifest asserts manifest['version'] == '1.0.0', and launcher_modes_on_a_live_project asserts `vsdd --version` prints exactly 'vsdd 1.0.0'. plugin-manifest.md says the field is changed by a release pull request: after `prepare 1.0.1` the static check of the version pull request and release.yml's verify fail, so no release after 1.0.0 can be made. Measured by x3::after_prepare in the layout as after X3: the registry's failures are exactly these two.",
+  "proposed_resolution": "lint-close holds both to \\d+\\.d+\\.d+; plugin_manifest additionally to the newest released changelog heading where one exists (L-DOC's reader), launcher's expect to f'version {manifest version}' interpolated from the manifest, and takes the xfail hunk of x3::after_prepare.",
+  "packages": [
+   "lint-close"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "WB-release-tools-6",
+  "origin": "widening release-tools, builder",
+  "severity": "major",
+  "where": "next/tools/check.py::spec_literals_are_the_generated_set (line 1190), ::checkpoint_calls_match_the_signature (line 1272)",
+  "problem": "RT-F8. Both checks read the spec past SPEC_DIR (a path built beside the tree, not the resolver), so they read nothing of the layout's spec and skip their reading in silence -- as after X3 (RP 4 RT-F8 is right; this record's earlier 'as after X3 the spec stands at next/../rewrite/spec, so both read it' was wrong) and again as after X8 -- a check that switches off without saying so.",
+  "proposed_resolution": "lint-close makes both read SPEC_DIR; while a rewrite/ is expected (before X8) an absent spec raises CheckError('cannot measure: ...'); after X8 they read every *.md under tests/design and cannot measure when it holds none. The xfail of x3::spec_checks then goes; its hunk in tests/unit/test_release_tools_x3.py is lint-close's.",
+  "packages": [
+   "lint-close"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "WB-release-tools-7",
+  "origin": "widening release-tools, builder",
+  "severity": "minor",
+  "where": "rewrite/spec/packaging/cutover-steps.md, step X3",
+  "problem": "RT-F9. X3's word `git mv next/* .` leaves the dot-entries under next/ (.github/ with release.yml, e2e.yml and ci.yml, .nvmrc, .gitignore, .gitattributes, .semgrep.yml), so release.yml would not be the root's at X4 and X5. The layout builder of this unit copies every entry, the dot-entries too, and its docstring names the step.",
+  "proposed_resolution": "CO2 words X3 as 'move every entry of next/ to the root, the dot-entries too'; the X4/X5 sentence of RESOLUTIONS-proof.md RT-F9 goes into cutover-steps.md.",
+  "packages": [
+   "CO2"
+  ],
+  "on_slice_path": false
+ }
+]

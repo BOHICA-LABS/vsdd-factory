@@ -42,6 +42,7 @@ from pathlib import Path
 import pytest
 
 import tests.unit.state_fixtures as fx
+from tests.design import design_path
 from tests.hooks import runner_helpers as helpers
 from tests.hooks.test_runner import base_env
 from vsdd.delivery import local as delivery_local
@@ -578,14 +579,14 @@ def test_the_two_baseline_schema_copies_agree_on_the_head_pattern():
     """The shipped copy of the baseline schema and the spec copy are one
     schema: both carry the head's lexical bound in the anchored form
     (co-state-C1-2)."""
-    root = Path(__file__).resolve().parents[3]
     shipped = json.loads(
-        (root / "next/plugins/vsdd-factory/schemas/baseline.schema.json").read_text(
-            encoding="utf-8"
-        )
+        (
+            Path(__file__).resolve().parents[2]
+            / "plugins" / "vsdd-factory" / "schemas" / "baseline.schema.json"
+        ).read_text(encoding="utf-8")
     )
     spec = json.loads(
-        (root / "rewrite/spec/schemas/baseline.schema.json").read_text(encoding="utf-8")
+        design_path("schemas/baseline.schema.json").read_text(encoding="utf-8")
     )
     shipped_pattern = shipped["oneOf"][0]["properties"]["head"]["pattern"]
     spec_pattern = spec["oneOf"][0]["properties"]["head"]["pattern"]

@@ -57,13 +57,6 @@ def _load_local(name: str, relative: str):
 _shipped_lint = _load_local("vsdd_shipped_lint_af", "tests/lint/shipped_lint.py")
 
 
-def _spec_dir() -> Path:
-    """rewrite/spec's home (CI-F2, seam-2-C1-3): one home, the check's
-    ``design_path`` -- release-tools' table under ``next/tests/design`` wins
-    once it is copied there. A design file in neither home: cannot measure."""
-    return _shipped_lint._check.design_path("tables/methods.toml").parent.parent
-
-
 #: The rows of ``rewrite/spec/tables/methods.toml`` inverted (SA-a): one row
 #: per agent, the shared files listed under every owner, and the clerk -- whom
 #: no method names -- with an empty row. A literal, so the module collects
@@ -630,7 +623,7 @@ class TestShippedAgentAndMethodFiles(unittest.TestCase):
         # S5R-agents-11: the verbatim block in the design is the text the build stamps, so a
         # sentence kept in workflow-lib/agent-shared.md is added to the spec block too; with no
         # check, the two drifted apart after the first fix round.
-        block = (_spec_dir() / "topics" / "agent-shared-block.md").read_text()
+        block = _shipped_lint._check.design_path("topics/agent-shared-block.md").read_text()
         block = block.split("```markdown", 1)[1].split("```", 1)[0]
         normalize = lambda s: " ".join(s.split())
         self.assertEqual(normalize(block), normalize((NEXT / "workflow-lib" / "agent-shared.md").read_text()))
@@ -638,10 +631,14 @@ class TestShippedAgentAndMethodFiles(unittest.TestCase):
     def test_the_spec_keeps_no_history_phrase_and_carries_the_lost_wave_sentence(self):
         # S5R-agents-2: the two AU-S2-10 locations the first fix round left. S5R-agents-3: the
         # AU-P2-21 sentence whose absence made the 'fixed' record false.
-        spec = _spec_dir()
-        self.assertNotIn("as first designed", (spec / "packaging" / "tests-conformance.md").read_text())
-        self.assertNotIn("provisional", (spec / "tables" / "methods.toml").read_text())
-        wave = (spec / "topics" / "wave-script.md").read_text()
+        self.assertNotIn(
+            "as first designed",
+            _shipped_lint._check.design_path("packaging/tests-conformance.md").read_text(),
+        )
+        self.assertNotIn(
+            "provisional", _shipped_lint._check.design_path("tables/methods.toml").read_text()
+        )
+        wave = _shipped_lint._check.design_path("topics/wave-script.md").read_text()
         self.assertIn("call the same runStories() and treat its skipped list the same way", wave)
 
 
@@ -797,7 +794,7 @@ class TestSeam2Tables(unittest.TestCase):
     SA-e and the stop sentences of SA-f, with the worked cases of SA-i."""
 
     def test_agent_methods_is_the_spec_table_inverted(self):
-        table = tomllib.loads((_spec_dir() / "tables" / "methods.toml").read_text(encoding="utf-8"))
+        table = tomllib.loads(_shipped_lint._check.design_path("tables/methods.toml").read_text(encoding="utf-8"))
         inverted: dict[str, set] = {name: set() for name in ROSTER_AGENTS}
         for row in table["method"]:
             for owner in row["owner"]:

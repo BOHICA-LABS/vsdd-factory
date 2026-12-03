@@ -1,0 +1,12 @@
+[
+  {
+    "id": "widen-release-tools-r3-C1-1",
+    "origin": "widen-release-tools-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tools/cutover.py (row: agent_of and residue_of)",
+    "problem": "Caused by the fix of WR-release-tools-C2-3. row() now reads the project's settings strictly in two readers, agent_of and residue_of, so a settings file that is no JSON object fails both and is named twice in the row's problems; plan prints the same 'problem:' line twice. Measured in a clone of the mark: a scratch project at a final version with .claude/settings.local.json holding [1, 2] gave problems [\"<project>/.claude/settings.local.json: not a JSON object\", \"<project>/.claude/settings.local.json: not a JSON object\"]. agent '' and done False are right; only the doubled problem is wrong. Not on the path of ordinary use.",
+    "proposed_resolution": "In row(), read the settings once: one reader that keeps the document or its failure; agent_of takes the agent key from that document and fails when the read failed (so done stays False), and residue_of reads the residue's other files with the document (an empty one when the read failed) without reading the settings again, so the failure is named once. Test: settings holding [1, 2] give exactly one problem naming 'not a JSON object', agent '' and done False (extend test_row_done_false_when_the_settings_are_no_object with the count). Break row: residue_of reads _settings_object(project) again.",
+    "packages": ["CO1"],
+    "on_slice_path": false
+  }
+]

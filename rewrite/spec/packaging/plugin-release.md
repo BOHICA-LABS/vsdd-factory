@@ -15,14 +15,19 @@ marketplace pull request.
 1. uv run python tools/release.py prepare 1.0.1
       edits plugins/vsdd-factory/.claude-plugin/plugin.json  ("version")
       moves the "## [Unreleased]" entries in CHANGELOG.md under "## 1.0.1 — <date>"
-   Open a normal pull request with those two files. CI must pass. Merge it.            <- decision 1: cut it
+      writes the tested-through line of vsdd/doctor/checks_origin.py (TESTED_THROUGH, below)
+   Open a normal pull request with those three files. CI must pass. Merge it.            <- decision 1: cut it
 
 2. release.yml runs on every push to the integration branch. Its first step asks:
-   does tag vsdd-factory--v<version in plugin.json> exist?  If yes, it stops in seconds.
-   If no:
-      verify      tools/check.py static + unit + workflows; the story tier from e2e.yml
-      tag         claude plugin tag plugins/vsdd-factory --push      (creates vsdd-factory--v1.0.1)
-      release     GitHub Release, notes cut from the CHANGELOG section
+   does tag vsdd-factory--v<version in plugin.json> exist?  If yes at HEAD, the run publishes
+   what is missing (mode finish); if yes at another commit, nothing is tagged again (mode none);
+   if no, the release is made (mode full):
+      check       tools/release.py status: the mode, the version and the tag
+      verify      the notes step, then tools/check.py whole
+      e2e         e2e.yml as called, unless the run was started by hand with skip_e2e
+      tested      the artifacts compared with TESTED_THROUGH (C tested, below)
+      tag         claude plugin tag plugins/vsdd-factory --push   (creates vsdd-factory--v1.0.1)
+      release     GitHub Release, notes cut from the CHANGELOG section (tools/release.py notes)
       marketplace pull request on bohica-labs/claude-mp setting, for the vsdd-factory entry:
                     "version": "1.0.1"
                     "source.ref": "vsdd-factory--v1.0.1"
@@ -42,7 +47,19 @@ Properties:
 - The story tier is a model-driven gate and can fail for no good reason. A manual run of `release.yml` accepts
   `skip_e2e: true`. That is a decision by a person and is visible in the run's inputs
   ([[packaging:e2e-story-tier]]).
-- A missing `CLAUDE_MP_PAT` secret fails the `marketplace` job with the two-line manual edit in its message.
+- Unless it was started by hand with `skip_e2e`, a release waits on `e2e.yml`: the six legs of the story tier
+  and the nine legs of the probe ([[packaging:proof-script-origin]]), of which the interactive leg runs on Linux
+  and on macOS. A failure of one stops the release; `skip_e2e` passes over all of them and checks nothing of the
+  tested version. The conformance facts and the weekly smoke run are not part of a release. The job graph first
+  runs at X5; until then the workflow test holds it as text.
+- `prepare` refuses, and writes nothing, when the version is not above the newest released changelog heading or
+  below the version of `plugin.json` (R1: choose a higher version), when the tag already exists (R2: choose a
+  higher version), when the changelog holds neither `## [Unreleased]` nor the version's heading (R3) or holds no
+  entry under it (R4: write the entries under `## [Unreleased]`), when the releaser's `claude --version` prints
+  no version (R5: pass `--claude <path>`), and when that version is below the roster's `min_claude_code`
+  (R6: update Claude Code).
+- With `CLAUDE_MP_PAT` empty the job warns, names that command and skips: the release is made and the catalogue
+  keeps the previous pin. A token that is present but dead fails its checkout.
 
 The install check that guards step 3 is [[packaging:install-check]].
 
@@ -56,6 +73,14 @@ Delivered by package R1: `tools/release.py` and `release.yml` ([[package:R1]]).
 ## Shipped scripts only (decision D36; built when the build widens)
 
 Not on the thin slice path. `tools/release.py prepare` also writes the version of Claude Code the
-release is tested through, and the `verify` step fails when the Claude Code its end-to-end run used
-is another one ([[packaging:proof-script-origin]], "The version it was tested through"). A manual run
-with `skip_e2e: true` checks nothing of it, and says so in the run's summary.
+release is tested through: the one line `TESTED_THROUGH` of `vsdd/doctor/checks_origin.py`, taken
+from the releaser's own `claude --version`. The runner of the probe measures the version once and
+writes it into each run directory's records, and the `tested` job of `release.yml` compares
+(`C tested`, [[packaging:proof-script-origin]]): it fails when a record names another version than
+the constant, and is skipped, loudly, in the run's summary, when the release was started by hand
+with `skip_e2e` ("skip_e2e: a person skipped the end-to-end run; the Claude Code version this
+release was tested through was not checked."). The release's end-to-end run installs the newest
+Claude Code. When that is not the version `prepare` wrote, the release stops at `tested`: update
+Claude Code, run `prepare` again for the same version and merge it, or start `release.yml` by hand
+with `skip_e2e`. A version with no section in the changelog is stopped before the tag, by the
+notes step of `verify`; a tag is never moved.

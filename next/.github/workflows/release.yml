@@ -1,0 +1,238 @@
+# The release (package R1; spec packaging/plugin-release.md). A push to the
+# integration branch is a release: the tag does not exist (mode full), the
+# whole check runs, the end-to-end run is waited for (unless a person took
+# skip_e2e, mode untested), the plugin is tagged and the GitHub Release is
+# made from the changelog, and the marketplace catalogue's pin follows. An
+# existing tag names the release made again (mode finish) or already at
+# HEAD: nothing is tagged twice and no tag is moved.
+name: release
+
+on:
+  push:
+    branches: [main, develop]   # the integration branch(es) go at cutover X4
+  workflow_dispatch:
+    inputs:
+      skip_e2e:
+        description: "Skip the end-to-end run: the tested Claude Code version is then unchecked"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false   # a release is never cancelled in favour of another
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  check:
+    name: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      mode: ${{ steps.status.outputs.mode }}
+      version: ${{ steps.status.outputs.version }}
+      tag: ${{ steps.status.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0   # the tags: status asks for them (RP 6.2 fact 2)
+      - name: Where the release stands
+        id: status
+        run: python3 -B tools/release.py status --github-output "$GITHUB_OUTPUT"
+
+  verify:
+    name: verify
+    needs: check
+    if: needs.check.outputs.mode == 'full'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+      # The set-up is ci.yml's static job's (RP WG5-proof-13): the pinned
+      # setup-uv, Node from .nvmrc, the locked environment.
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
+        with:
+          enable-cache: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Install the locked environment
+        run: uv sync --frozen
+      # Before the check: a version with no section in the changelog would
+      # otherwise be tagged and fail only here at the release (RP 3.4 item 5).
+      - name: The changelog carries the version's section
+        run: python3 -B tools/release.py notes --out "$RUNNER_TEMP/notes.md"
+      - name: The whole check
+        run: uv run --no-sync python tools/check.py
+
+  e2e:
+    name: e2e
+    needs: check
+    if: needs.check.outputs.mode == 'full' && !inputs.skip_e2e
+    uses: ./.github/workflows/e2e.yml
+    secrets:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+
+  tested:
+    name: tested
+    needs: [check, e2e]
+    if: needs.check.outputs.mode == 'full' && !inputs.skip_e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
+        with:
+          enable-cache: false
+      - name: Install the locked environment
+        run: uv sync --frozen
+      # No Claude Code and no Node here (RP WG5-proof-2): `tested` reads what
+      # the run's artifacts recorded and compares, and starts nothing.
+      - name: Download the end-to-end artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: e2e-*
+          path: e2e-artifacts
+      - name: The tested Claude Code is the prepared one
+        run: uv run --no-sync python -B tests/e2e/origin/run.py tested --artifacts e2e-artifacts
+
+  untested:
+    name: untested
+    needs: check
+    if: needs.check.outputs.mode == 'full' && inputs.skip_e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - name: What the skip leaves unchecked
+        run: |
+          cat >> "$GITHUB_STEP_SUMMARY" <<'TEXT'
+          skip_e2e: a person skipped the end-to-end run; the Claude Code version this release was tested through was not checked.
+          TEXT
+
+  tag:
+    name: tag
+    needs: [check, verify, tested, untested]
+    if: "!cancelled() && !failure() && needs.check.outputs.mode == 'full' && needs.verify.result == 'success' && (needs.tested.result == 'success' || needs.untested.result == 'success')"
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0   # the annotated tag goes on a commit git can name
+      # The installer of ci.yml's validate job, at latest (RP 2.3 (b)): a
+      # hosted runner configures no git identity, and an annotated tag needs
+      # one (RP 6.2 fact 1), so the Actions bot signs here, before the tag.
+      - name: Install Claude Code
+        run: |
+          curl -fsSL https://claude.ai/install.sh | bash -s latest
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          mkdir -p "$RUNNER_TEMP/claude-config"
+          echo "CLAUDE_CONFIG_DIR=$RUNNER_TEMP/claude-config" >> "$GITHUB_ENV"
+      - name: Tag the plugin
+        env:
+          TAG: ${{ needs.check.outputs.tag }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          claude plugin tag plugins/vsdd-factory --push
+
+  release:
+    name: release
+    needs: [check, tag]
+    if: "!cancelled() && !failure() && (needs.tag.result == 'success' || needs.check.outputs.mode == 'finish')"
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Cut the notes from the changelog
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+        run: python3 -B tools/release.py notes "$VERSION" --out "$RUNNER_TEMP/notes.md"
+      - name: The GitHub Release, idempotent
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.check.outputs.tag }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "the release $TAG exists: nothing to do"
+          else
+            gh release create "$TAG" --verify-tag --notes-file "$RUNNER_TEMP/notes.md"
+          fi
+
+  marketplace:
+    name: Pin claude-mp to this release
+    needs: [check, release]
+    if: "!cancelled() && needs.release.result == 'success'"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - name: Decide on the token
+        id: decide
+        env:
+          TOKEN: ${{ secrets.CLAUDE_MP_PAT }}
+          TAG: ${{ needs.check.outputs.tag }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "::warning::CLAUDE_MP_PAT is empty: the catalogue was not pinned to $TAG."
+            echo "::warning::Move the pin by hand: python3 tools/catalog-pin.py --name vsdd-factory --tag \"$TAG\" --audience public --write in a clone of BOHICA-LABS/claude-mp, then a pull request there."
+            echo "pinned=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "pinned=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Check out claude-mp at main
+        if: steps.decide.outputs.pinned == 'true'
+        uses: actions/checkout@v6
+        with:
+          repository: BOHICA-LABS/claude-mp
+          ref: main
+          token: ${{ secrets.CLAUDE_MP_PAT }}
+      - name: Move the pin
+        id: pin
+        if: steps.decide.outputs.pinned == 'true'
+        env:
+          TAG: ${{ needs.check.outputs.tag }}
+        run: |
+          branch="pin-vsdd-factory-$TAG"
+          # The branch is asked of the remote, never of this checkout: a
+          # depth-1 checkout of main holds no head but its own, so a local
+          # ref test misses an open pin's pull request and the re-created
+          # branch's push is refused (WR-release-tools-6).
+          if git ls-remote --exit-code --heads origin "$branch" >/dev/null 2>&1; then
+            echo "the branch $branch stands: the pin's pull request is open"
+            echo "pushed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          python3 tools/catalog-pin.py --name vsdd-factory --tag "$TAG" --audience public --write
+          if git diff --quiet HEAD; then
+            echo "no diff: the pin already names $TAG"
+            echo "pushed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git commit -am "pin vsdd-factory to $TAG"
+          git push -u origin "$branch"
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
+      - name: Open the pull request
+        if: steps.pin.outputs.pushed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.CLAUDE_MP_PAT }}
+          TAG: ${{ needs.check.outputs.tag }}
+        run: |
+          gh pr create -R BOHICA-LABS/claude-mp --base main --head "pin-vsdd-factory-$TAG" \
+            --title "pin vsdd-factory to $TAG" \
+            --body "Moves the catalogue's pin of vsdd-factory to the release $TAG (ref and sha)."

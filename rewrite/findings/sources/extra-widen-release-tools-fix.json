@@ -1,0 +1,12 @@
+[
+    {
+        "id": "WR-release-tools-F1-1",
+        "origin": "widening release-tools, fixer round 1",
+        "severity": "minor",
+        "where": "next/tests/workflows/story_rest.test.mjs",
+        "problem": "The file failed as a whole in the node line under load (tests 260, pass 259, fail 1) and passed alone (25/25). This unit does not touch it. The reviewer's measurement, recorded here for its owner: the file's waits are not event-bound, so the file-level run flakes under the machine's load.",
+        "proposed_resolution": "The owner makes the file's waits event-bound and finds the file-level failure.",
+        "packages": ["W2"],
+        "on_slice_path": false
+    }
+]

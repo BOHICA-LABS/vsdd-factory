@@ -18,10 +18,12 @@ from pathlib import Path
 import tomllib
 import yaml
 
+from tests.design import design_path
+
 WORKTREE = Path(__file__).resolve().parents[3]
 STACK = WORKTREE / "next" / "plugins" / "vsdd-factory" / "observability"
 PLUGIN = WORKTREE / "next" / "plugins" / "vsdd-factory"
-TABLE = WORKTREE / "rewrite" / "spec" / "tables" / "event-types.toml"
+TABLE = design_path("tables/event-types.toml")
 
 #: The indexed Loki labels of D7's one list, in the label spelling.
 INDEXED_LABELS = {"service_name", "event_type", "rule", "code", "severity"}

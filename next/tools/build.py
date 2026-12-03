@@ -880,10 +880,23 @@ def build(*, check_only: bool = False) -> tuple[list[str], list[str]]:
         NEXT / "tests" / "lint" / "test_prelude_build.py",
         NEXT / "tests" / "unit" / "test_prelude_tool.py",
     }
+    # The design's homes (release-tools, CI-F2): the process record and the
+    # copies of the design's directories carry stamped spec markers and are
+    # read, never stamped. Folded into the one guard statement, the copies'
+    # skip limited to the manifest's directories under tests/design
+    # (WR-release-tools-19).
     for path in sorted(NEXT.rglob("*")):
         if not path.is_file() or path.suffix not in (".js", ".mjs", ".md", ".json", ".py", ".toml", ".sh", ".yml", ".yaml"):
             continue
-        if any(part in (".venv", "node_modules", "__pycache__", ".pytest_cache", ".ruff_cache", ".git") for part in path.parts):
+        if (
+            any(part in (".venv", "node_modules", "__pycache__", ".pytest_cache", ".ruff_cache", ".git") for part in path.parts)
+            or (NEXT / "rewrite") in path.parents
+            or (
+                (NEXT / "tests" / "design") in path.parents
+                and path.relative_to(NEXT / "tests" / "design").parts[0]
+                in tomllib.loads((NEXT / "tests" / "design" / "MANIFEST.toml").read_text(encoding="utf-8"))["dirs"]
+            )
+        ):
             continue
         if path.resolve() in allowed:
             continue

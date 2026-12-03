@@ -155,6 +155,15 @@ def _load_af():
 
 AF = _load_af()
 
+#: The checker (its one design reader), the module's own handle under T/lint
+#: (CI-F2, RP 6.1): the spec's step-methods table is read through it.
+_ck_spec = importlib.util.spec_from_file_location(
+    "vsdd_check_a3", Path(__file__).resolve().parents[2] / "tools" / "check.py"
+)
+_check = importlib.util.module_from_spec(_ck_spec)
+assert _ck_spec.loader is not None
+_ck_spec.loader.exec_module(_check)
+
 METHOD_HEADINGS = AF.METHOD_HEADINGS
 
 # The frame's Method sentences, read from their home in agents/architect.md:
@@ -593,7 +602,7 @@ class TestAgentFiles(unittest.TestCase):
         """WR-agents-analysis-C1-2: the literal step-workflow tables are the
         spec's step-methods table (the one read of rewrite/spec, CI-F2)."""
         table = tomllib.loads(
-            (AF._spec_dir() / "tables" / "step-methods.toml").read_text(encoding="utf-8")
+            _check.design_path("tables/step-methods.toml").read_text(encoding="utf-8")
         )
         owners: dict[str, set[str]] = {}
         names: set[str] = set()

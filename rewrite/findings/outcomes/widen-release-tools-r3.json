@@ -1,0 +1,50 @@
+[
+  {
+    "id": "ORCH-191",
+    "outcome": "fixed",
+    "what_was_done": "The three reads that landed after the unit was cut moved to the one reader, no assertion changed and nothing of the proof weakened: (1) tests/lint/test_discover_workflow.py imports design_path and its two relay rows read design_path('commands/discover-collect.md') and design_path('commands/idea-register.md'); REPO went (nothing else used it). (2) tests/unit/test_co_state_closeout.py::test_the_two_baseline_schema_copies_agree_on_the_head_pattern reads the shipped copy by the test's own tree (parents[2] / plugins / vsdd-factory / schemas, as lines 445 and 570 of the file spell it) and the spec copy by design_path('schemas/baseline.schema.json'); line 678 (parents[3] / entry['file']) read and left alone — it is not a reader and the proof does not name it. (3) tests/unit/test_fix_spec_files_spec_open.py: _spec_table went; its one caller reads tomllib.loads(design_path('tables/flag-checks.toml').read_text(encoding='utf-8')) with a literal argument; the now-unused pathlib import went with it (ruff F401). No file joined RT_F5_NEXT_PARENT, READ_ALONE_FILES or an allow list; test_spec_checks_fail_loudly_when_planted keeps its strict xfail. Three break rows added to next/tests/unit/release_tools_breaks.json (rt-x3-discover-relay-reads-put-back, rt-x3-schema-copies-read-put-back, rt-x3-flag-checks-read-put-back), one a file, each putting one read back on its old path and failing test_the_readers_pass_in_the_layout (rows 1 and 2) or test_the_readers_pass_as_after_x8 (row 3); the whole table stands at 53 rows, every old text verified to stand exactly once. THE SEARCH FOR A FOURTH OF THE CLASS, over git diff --name-only --diff-filter=A 4252401a HEAD -- next/tests (the test files not below the unit's original cut), each hit read: tests/lint/test_flag_duties.py reads only through CK.design_path (tables/flag-duties.toml, tables/flag-story-checks.toml) — clean; the other hits are breaks-table JSON data (rows whose 'new' deliberately restores an old-style read, each guarded by the proof rows named in their tests), the design lint's own mini-tree probe (test_release_tools_design.py::test_tie, allowed), and the proof's own planted test. No fourth reader found; none to hand the orchestrating session.",
+    "where": "next/tests/lint/test_discover_workflow.py (test_relay_literals), next/tests/unit/test_co_state_closeout.py (test_the_two_baseline_schema_copies_agree_on_the_head_pattern), next/tests/unit/test_fix_spec_files_spec_open.py (test_the_approve_row_reads_the_toolchain_at_its_fixed_path); proof: next/tests/unit/test_release_tools_x3.py::test_the_readers_pass_in_the_layout and ::test_the_readers_pass_as_after_x8, both green (9 passed, 1 xfailed on the file)"
+  },
+  {
+    "id": "WR-release-tools-10",
+    "outcome": "fixed",
+    "what_was_done": "After a quoted literal in either quote form, _mjs_first_argument looks at the next non-space character of the call: only ')' or ',' makes it a literal argument, anything else (a concatenation, an attribute taking) is the non-literal (False, raw), named by file and line, the raw text cut at the first ',' or ')' after the closing quote so a comma inside the literal survives. designPath('tables/' + name) planted in test_static_names_a_violation as line 6 and asserted 'tests/lint/planted.mjs:6: a non-literal argument: 'tables/' + name'. Break row rt-ds-mjs-concat-literal: the follow-character test removed (the branch collapses to return True, text[1:end]); test_static_names_a_violation fails by it.",
+    "where": "next/tests/lint/test_release_tools_design.py::_mjs_first_argument, ::test_static_names_a_violation; break row rt-ds-mjs-concat-literal in next/tests/unit/release_tools_breaks.json"
+  },
+  {
+    "id": "WR-release-tools-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "Added test_status_unmeasured_through_the_broad_except: monkeypatches RL.status to raise RuntimeError, calls RL.main(['status', '--root', <repo>]), asserts exit 2, state 'unmeasured', mode 'unmeasured', head '' and tag_commit '', and a key set equal to the full answer's. Break row rt-rl-status-broad-keys drops the two keys (head, tag_commit — with mode) from the broad-except branch of main; the new test fails by it.",
+    "where": "next/tests/unit/test_release_tools_release.py::test_status_unmeasured_through_the_broad_except; break row rt-rl-status-broad-keys in next/tests/unit/release_tools_breaks.json"
+  },
+  {
+    "id": "WR-release-tools-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "The dead binding in test_main_broad_except_answers_the_failed_reply dropped (record_of(tmp_path, project) called, nothing assigned; installs_record is monkeypatched there). Added test_the_cutover_test_file_is_ruff_clean: ruff check --no-cache over the file asserts 'All checks passed!'. Break row rt-cu-f841-binding-back restores the unused binding; the ruff-clean test fails by it (F841).",
+    "where": "next/tests/unit/test_release_tools_cutover.py::test_main_broad_except_answers_the_failed_reply, ::test_the_cutover_test_file_is_ruff_clean; break row rt-cu-f841-binding-back in next/tests/unit/release_tools_breaks.json"
+  },
+  {
+    "id": "WR-release-tools-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "(1) The --retire fallback in main is taken only for a git repository whose backup stands: args.retire and typed.is_dir() and _is_repository(typed) and backup.exists() and _retire_finished(typed) — an empty directory and an unlisted repository without a backup are refused, exit 2 (test_retire_refuses_a_plain_directory_and_a_backupless_repository). (2) The fallback answers through _retire's reply: the four steps (RETIRE_STEPS, each did:false) and the project's residue with its old_key (test_retire_rerun_lists_the_four_steps_and_the_residue: the rerun lists backup, keys, uninstall, read-back, each did:false, nothing changed again) — the rerun test's every-step-did:false assertion is no longer vacuous. (3) The by-name remedy for the after-retire case reworded to 'give the project as the installs record spells its path (an absolute path)', dropping the misleading 'tools/cutover.py plan lists them' that names a list the record and plan no longer hold. (4) _read_back matches the record through _same_path, so the two reads of one record agree on a trailing slash. The double of the claude command (the unit's own file under tests/doubles) matches the record through the same rule in its update and uninstall arms, so the named test can hold: test_retire_a_trailing_slash_in_the_record_retires — a projectPath ending in '/' retires with the uninstall done and the record emptied. Break rows rt-cu-retire-fallback-conditions (the repository and backup conditions dropped) and rt-cu-installed-now-raw (installed_now on the raw text); the existing row rt-cu-already-on-no-entry's old text follows the renamed condition line, its tests and why updated with it.",
+    "where": "next/tools/cutover.py (main's --retire fallback and remedy, _read_back, RETIRE_STEPS), next/tests/doubles/claude_plugin/claude (_same in update and uninstall), next/tests/unit/test_release_tools_cutover.py (three tests); break rows rt-cu-retire-fallback-conditions, rt-cu-installed-now-raw in next/tests/unit/release_tools_breaks.json"
+  },
+  {
+    "id": "WR-release-tools-C2-3",
+    "outcome": "fixed",
+    "what_was_done": "row() reads the agent key in its own reader (agent_of) and the residue's other files in a second one (residue_of); the reader wrapper records the key that failed, and done is set only when the agent's reader succeeded, else False. Tests: test_row_keeps_the_agent_when_a_residue_file_fails (a final version with an unreadable .mcp.json keeps the agent vsdd-factory:orchestrator:orchestrator, gives done False, names the PermissionError) and test_row_done_false_when_the_settings_are_no_object (settings holding [1, 2] give agent '' and done False). Break row rt-cu-done-from-blank-agent restores the single reader over agent and residue with done computed from whatever the agent holds; both tests fail by it.",
+    "where": "next/tools/cutover.py::row, next/tests/unit/test_release_tools_cutover.py (two tests); break row rt-cu-done-from-blank-agent in next/tests/unit/release_tools_breaks.json"
+  },
+  {
+    "id": "WR-release-tools-C2-4",
+    "outcome": "fixed",
+    "what_was_done": "_git turns subprocess.TimeoutExpired into CutoverError(2, 'git <args> did not end within 120 s in <root>'), and row() runs _is_repository inside the row's own guard: its CutoverError is the row's problem and the blank row answers. Test test_plan_survives_a_git_timeout: monkeypatches subprocess.run to raise TimeoutExpired for the 'worktree' command; plan --json exits 1 with the row printed and the problem naming 'did not end within 120 s'. Break row rt-cu-git-timeout-escape removes the conversion (the except re-raises); the test fails by it.",
+    "where": "next/tools/cutover.py::_git and ::row, next/tests/unit/test_release_tools_cutover.py::test_plan_survives_a_git_timeout; break row rt-cu-git-timeout-escape in next/tests/unit/release_tools_breaks.json"
+  },
+  {
+    "id": "WR-release-tools-C2-5",
+    "outcome": "fixed",
+    "what_was_done": "Two rows added to the D6 table over one new fixture _RELEASED_1010_09, whose changelog holds '## 1.0.10' above '## 1.0.9', with plugin.json at 1.0.9: prepare 1.0.10 is R1 naming the newest released heading 1.0.10 (plugin.json holds another version, so the version's own heading is not excluded and the pick decides), and prepare 1.0.11 is written. Measured: with max on the strings the pick answers 1.0.9 and the R1 row is 'prepared', exit 0 — the row fails. Break row rt-rl-newest-string-max takes the key off max; test_changelog_rules_d6 fails by it.",
+    "where": "next/tests/unit/test_release_tools_release.py::test_changelog_rules_d6 (two rows, one fixture); break row rt-rl-newest-string-max in next/tests/unit/release_tools_breaks.json"
+  }
+]

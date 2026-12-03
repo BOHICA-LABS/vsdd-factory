@@ -56,6 +56,12 @@ assert _spec is not None and _spec.loader is not None
 build_mod = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(build_mod)
 
+#: The checker (the design's one reader), this module's own handle (CI-F2).
+_ck_spec = importlib.util.spec_from_file_location("vsdd_check_rl", NEXT / "tools" / "check.py")
+assert _ck_spec is not None and _ck_spec.loader is not None
+_check = importlib.util.module_from_spec(_ck_spec)
+_ck_spec.loader.exec_module(_check)
+
 from vsdd.frontmatter import FrontmatterError, parse as _platform_parse  # noqa: E402
 
 # The built-in tools of the platform. The MCP tools are not here: they are
@@ -1017,7 +1023,7 @@ class TestAgentLint(unittest.TestCase):
     def test_the_agent_file_topic_example_passes_stamped(self) -> None:
         # The design's complete example (topics/agent-file.md), stamped, must
         # pass the lint as it stands.
-        example_path = NEXT.parent / "rewrite" / "spec" / "topics" / "agent-file.md"
+        example_path = _check.design_path("topics/agent-file.md")
         example = example_path.read_text().split("## The complete example", 1)[1]
         text = example.split("```markdown", 1)[1].rsplit("```", 1)[0].strip("\n") + "\n"
         path = self.write_agent(text)
@@ -1318,7 +1324,7 @@ class TestSpecSkeletons(unittest.TestCase):
     no scan."""
 
     def _skeleton_problems(self, stem: str, relative: str) -> list[str]:
-        text = (NEXT.parent / "rewrite" / "spec" / relative).read_text()
+        text = _check.design_path(relative).read_text()
         blocks = re.findall(r"```js\n(.*?)```", text, re.S)
         assert blocks, relative
         body = max(blocks, key=len)  # the body block is the long one; prose fences are short

@@ -13,8 +13,8 @@ import json
 import subprocess
 from pathlib import Path
 
-import pytest
 
+from tests.design import design_path
 from tests.unit._fresh_repo import F
 from tests.unit._team_sync import hook, pair
 from vsdd.state.sync import M_NOREC, REASONS, _result, opening, remedy, sync
@@ -226,9 +226,10 @@ def test_local_keys_are_the_tables(tmp_path):
 
     import vsdd.state.sync as sync_module
 
-    spec_table = Path(__file__).resolve().parents[3] / "rewrite" / "spec" / "tables" / "config-keys.toml"
-    if not spec_table.exists():
-        pytest.skip("the design's key table is not beside this tree")
+    # The reader raises CheckError when neither home holds the table: that
+    # fails loudly, never a skip on a name the module never defined
+    # (WR-release-tools-18).
+    spec_table = design_path("tables/config-keys.toml")
     text = spec_table.read_text(encoding="utf-8")
     typed: list[str] = []
     for block in text.split("[[config_key]]")[1:]:

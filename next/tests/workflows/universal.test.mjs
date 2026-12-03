@@ -13,6 +13,7 @@ import {
   PLATFORM_AGENT_CAP, DeadAgentError, universalProfile, surveyConfig, shippedWorkflows,
   stampedTempWorkflow, HOLDERS, validateValue,
 } from './harness.mjs'
+import { designPath } from '../design/design_path.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 const PLUGIN = path.join(ROOT, 'plugins', 'vsdd-factory')
@@ -432,7 +433,7 @@ test('6b. every method a toy names is a row of the method table, whatever the ro
   // so a wrong name hides until the roster fills. This one holds now: every `method:` literal
   // in a toy's hand-written part names a row of rewrite/spec/tables/methods.toml. (Whether the
   // method file and the agent file exist is test 6's check, under the same fullRoster key.)
-  const toml = fs.readFileSync(path.join(ROOT, '..', 'rewrite', 'spec', 'tables', 'methods.toml'), 'utf8')
+  const toml = fs.readFileSync(designPath('tables/methods.toml'), 'utf8')
   const table = new Set([...toml.matchAll(/^name = "([\w-]+)"/gm)].map((m) => m[1]))
   assert.ok(table.has('holdout-eval'), 'the method table was not read')
   for (const file of fs.readdirSync(TOYS).filter((f) => f.endsWith('.js'))) {

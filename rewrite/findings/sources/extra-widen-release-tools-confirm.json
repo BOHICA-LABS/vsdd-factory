@@ -1,0 +1,42 @@
+[
+  {
+    "id": "WR-release-tools-C1-1",
+    "origin": "widening release-tools, confirmation",
+    "severity": "major",
+    "where": "next/tools/cutover.py",
+    "problem": "Caused by the fix of WR-release-tools-7. row() lost its check of a .claude/settings.local.json that holds JSON but no object, and _residue and _agent_key both skip such a value silently. Measured in a clone of the mark: with settings.local.json holding [1, 2], row()['problems'] is [] and plan exits 0, while apply then fails on the same file. A settings.local.json that is a directory gives plan 0 and apply 'applied'. Plan 5.1 says: 'SLJ no JSON object: the row's problems, plan 1'. The builder's row() held this check, and the fixer removed it with the narrowed except.",
+    "proposed_resolution": "Read settings.local.json for the row through _settings_document, or through the one reader wrapper that WR-release-tools-7's resolution asks for, and turn its failure into the row's problem. Test: settings.local.json = [1, 2] (and a directory there) gives a row problem 'not a JSON object' and plan exit 1, in text and --json. Break in the table: the problem dropped.",
+    "packages": ["CO1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-release-tools-C1-2",
+    "origin": "widening release-tools, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/release_tools_layout.py",
+    "problem": "Caused by the fix of WR-release-tools-9. lay_out creates a symlink `next` -> <dest> in dest's parent, outside the directory it was given. Measured: `python -B tests/unit/release_tools_layout.py <tmp>/parent/tree` leaves <tmp>/parent/next. The layout is then no longer as after X3: every test that reaches the plugin through parents[3] / 'next' or NEXT.parent / 'next' measures the copy and passes, though after the real X3 no next/ exists (16 files under next/tests build a / 'next' path). Measured in a clone of the mark: with the link removed, tests/unit/test_observe_event_types.py::test_emitted_known fails in the layout (assert 'prune.refused' in set()), and so do x3's test_the_readers_pass_in_the_layout and test_the_readers_pass_as_after_x8; with the link they pass. This hides RT-F5's class both from x3 and from the whole check of plan section 8, which plan 1.3 says lists those tests. The list named RT_F5_FILES is in fact RESOLUTIONS-proof 6.1's read-alone files, and it selects RT-F5 tests into x3. Where dest's parent already holds a next (a layout made beside a checkout), the tests measure that other tree instead.",
+    "proposed_resolution": "Remove the link. readers() leaves out, by an explicit list named for RT-F5 (the tests that resolve NEXT.parent / 'next' or parents[3] / 'next', from a grep), the tests that plan 1.3 gives to CO2 and close-out, and the read-alone list gets its own name. x3::readers asserts that the RT-F5 tests are left out. A test of the layout command asserts that dest's parent holds nothing but dest. Break: the link put back.",
+    "packages": ["R1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-release-tools-C1-3",
+    "origin": "widening release-tools, confirmation",
+    "severity": "minor",
+    "where": "next/tools/release.py",
+    "problem": "status's unmeasured answer lacks head and tag_commit. Plan 3.2 gives status ok, mode, version, tag, head and tag_commit. Measured: an unmeasured status prints the keys date, files, mode, ok, problems, state, tag, tested_through and version. test_status_unmeasured pins that incomplete set (RESULT_KEYS | {'mode'}).",
+    "proposed_resolution": "main's ReleaseError and broad-except answers for status carry head and tag_commit as empty strings. The rl test asserts that the key set of status's unmeasured answer equals that of its full answer. Break: the two keys dropped.",
+    "packages": ["R1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-release-tools-C1-4",
+    "origin": "widening release-tools, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/release_tools_layout.py",
+    "problem": "Added by the fix round: dead code and second homes. (1) _rewrite_constants_in is defined and never called. (2) The rewrite-constant predicate `value in ('rewrite', 'rewrite/spec') or value.startswith('rewrite/')` is written four times in release_tools_layout.py (lines 165, 199, 217, 316). (3) Cutover step X8's fill-and-remove is written twice: release_tools_layout._fill_copies with main's rmtree, and test_release_tools_x3._fill_and_remove_rewrite. (4) tools/release.py::prepare checks VERSION_RE twice in a row (lines 257 to 260).",
+    "proposed_resolution": "One predicate function used by the three walkers; the dead helper removed; test_release_tools_x3 calls the layout's X8 step; one version check in prepare.",
+    "packages": ["R1"],
+    "on_slice_path": false
+  }
+]

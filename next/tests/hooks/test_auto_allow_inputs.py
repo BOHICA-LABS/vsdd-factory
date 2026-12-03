@@ -14,6 +14,7 @@ from pathlib import Path
 
 import pytest
 
+from tests.design import design_path
 from tests.hooks import runner_helpers as helpers
 import tests.hooks.test_auto_allow_rows as rows_test
 from vsdd.hooks.model import Ctx, RuleConfig
@@ -496,7 +497,7 @@ def test_ties():
     ``>`` (F3), and the scope list to the configuration's and to
     ``init --auto-allow``'s (WR-15)."""
     families = tomllib.loads(
-        (REPO / "rewrite" / "spec" / "tables" / "command-families.toml").read_text(
+        design_path("tables/command-families.toml").read_text(
             encoding="utf-8"
         )
     )["families"]
@@ -505,7 +506,7 @@ def test_ties():
         assert sub in text, (sub, family, text)
 
     rules = tomllib.loads(
-        (REPO / "rewrite" / "spec" / "tables" / "rules.toml").read_text(encoding="utf-8")
+        design_path("tables/rules.toml").read_text(encoding="utf-8")
     )["rules"]["auto-allow"]
     first_nine = rules["tools"][:9]
     my_atoms = {atom for pair in ROW.on for atom in pair[1]}

@@ -165,7 +165,10 @@ class TestAfterPromotionLayout(unittest.TestCase):
         (repo / "tests" / "lint").mkdir(parents=True)
         (repo / "tools").mkdir()
         shutil.copytree(PLUGIN, repo / "plugins" / "vsdd-factory")
-        shutil.copytree(REPO / "rewrite" / "spec", repo / "rewrite" / "spec")
+        # CI-F2: the spec's own children, read through the checker's
+        # design_path -- the whole-spec copytree is gone with the promotion.
+        for name in ("tables", "schemas"):
+            shutil.copytree(check_mod.design_path(name), repo / "rewrite" / "spec" / name)
         for name in ("build.py", "check.py"):
             shutil.copy2(NEXT / "tools" / name, repo / "tools" / name)
         shutil.copy2(NEXT / "tests" / "lint" / "roster.toml", repo / "tests" / "lint" / "roster.toml")

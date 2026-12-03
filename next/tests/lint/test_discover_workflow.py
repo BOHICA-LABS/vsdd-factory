@@ -11,8 +11,9 @@ import subprocess
 import tomllib
 from pathlib import Path
 
+from tests.design import design_path
+
 NEXT = Path(__file__).resolve().parents[2]
-REPO = NEXT.parent
 SCRIPT = NEXT / "plugins" / "vsdd-factory" / "workflows" / "discover.js"
 POLICY = NEXT / "plugins" / "vsdd-factory" / "py" / "vsdd" / "policy" / "artifacts.toml"
 METHOD = NEXT / "plugins" / "vsdd-factory" / "methods" / "score-ideas.md"
@@ -65,8 +66,8 @@ def test_relay_literals() -> None:
         "OUT_REGISTER": list(registers._idea_result()),
     }
     for literal, page, head in [
-        ("OUT_COLLECT", REPO / "rewrite" / "spec" / "commands" / "discover-collect.md", "discover-collect"),
-        ("OUT_REGISTER", REPO / "rewrite" / "spec" / "commands" / "idea-register.md", "idea-register"),
+        ("OUT_COLLECT", design_path("commands/discover-collect.md"), "discover-collect"),
+        ("OUT_REGISTER", design_path("commands/idea-register.md"), "idea-register"),
     ]:
         text = page.read_text(encoding="utf-8")
         assert head in ("discover-collect", "idea-register")

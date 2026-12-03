@@ -5,6 +5,7 @@ hand. The CI job ``git-floor`` runs the same tests under
 ``VSDD_GIT_FLOOR=1``, where a skip or another git version fails.
 """
 
+from tests.design import design_path
 from tests.gitfloor.test_git_facts import (  # noqa: F401 - re-exported tests
     test_fact_1_refused_push_says_little,
     test_fact_2_one_winner,
@@ -34,7 +35,7 @@ def test_spec_table_carries_the_decided_sentences():
     (the build and fix-1 marks held them; plan section 2 asks for them)."""
     import re
 
-    table = Path(__file__).resolve().parents[3] / "rewrite" / "spec" / "tables" / "sync-checks.toml"
+    table = design_path("tables/sync-checks.toml")
     text = table.read_text(encoding="utf-8")
     assert "What that fetch may write is T-HISTORY's to say;" in text
     assert "That fetch changes nothing in the mount or the clone record" not in text
@@ -42,5 +43,3 @@ def test_spec_table_carries_the_decided_sentences():
     assert "[[topic:team-use]]" in text
     assert "[[topic:team-git-facts]]" in text
 
-
-from pathlib import Path  # noqa: E402 - the spec table's path above

@@ -1,0 +1,14 @@
+[
+  {
+    "id": "WR-release-tools-10",
+    "outcome": "not-fixed",
+    "what_was_done": "The parts the finding names are built and held (both quote forms read, a template literal and a bare name named, file:function allow lists for the Python half; rt-ds-mjs-double-quote-dropped and rt-ds-unlisted-not-named held). The class is not closed in the .mjs half: _mjs_first_argument takes the first quoted token as the whole argument, so a concatenation whose leading literal starts with a listed directory passes unnamed. Measured in a scratch nest with static_problems: designPath('tables/' + name) and designPath(\"tables/\" + name) gave no problem (only the ternary form on the next line was named), where the Python half names design_path('tables/' + x) as a non-literal argument (a BinOp). No such form stands in the tree today (two designPath calls, both plain literals).",
+    "where": "next/tests/lint/test_release_tools_design.py"
+  },
+  {
+    "id": "WR-release-tools-C1-3",
+    "outcome": "not-fixed",
+    "what_was_done": "The code is right on both paths (tools/release.py main sets head and tag_commit to '' for status on the ReleaseError path and on the broad-except path), but only the first is held: test_status_unmeasured reaches the ReleaseError path alone and no test reaches status through the broad except. Measured in a clone of the mark: with the two lines dropped from the broad-except branch, tests/unit/test_release_tools_release.py gave 30 passed. The account says both paths are held by the test.",
+    "where": "next/tests/unit/test_release_tools_release.py"
+  }
+]

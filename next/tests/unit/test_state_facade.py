@@ -10,10 +10,10 @@ from pathlib import Path
 
 import pytest
 
+from tests.design import design_path
+
 PACKAGE = Path(__file__).resolve().parents[2] / "plugins" / "vsdd-factory" / "py" / "vsdd" / "state"
-API_SPEC = (
-    Path(__file__).resolve().parents[3] / "rewrite" / "spec" / "topics" / "state-api.md"
-)
+API_SPEC = design_path("topics/state-api.md")
 
 
 def test_flat_name_resolves_to_owner():

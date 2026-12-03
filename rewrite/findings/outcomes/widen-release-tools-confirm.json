@@ -1,0 +1,68 @@
+[
+  {
+    "id": "WR-release-tools-2",
+    "outcome": "not-fixed",
+    "what_was_done": "The keys step now precedes the uninstall, each step's need is measured again, the backup is made, and an unknown or doubled name is refused. But main's fallback takes any existing directory under --retire as an install. Measured in a clone of the mark: (a) `apply <an unlisted git repository> --retire` backed up and rewrote that project's settings.local.json ('vsdd-factory' removed) and answered retired, exit 0, which breaks 5.3's proof that the install is listed; (b) a listed project typed as a relative path (`apply ./legacy --retire`) answered retired, exit 0, with uninstall did:false, and the record still names the install, because installed_now compares the typed text with projectPath; a rerun then answers already, so the plugin is never uninstalled; (c) a rerun by name after a finished retire is refused, exit 2, with the remedy 'tools/cutover.py plan lists them', and plan lists nothing for it. The table's rt-cu-already-on-no-entry gives the reason 'only already for a path whose settings hold no old key', and the code does not do that.",
+    "where": "next/tools/cutover.py (main's --retire fallback; _retire.installed_now)"
+  },
+  {
+    "id": "WR-release-tools-4",
+    "outcome": "not-fixed",
+    "what_was_done": "apply takes the install row, the refused path carries the eight keys, and OSError from the child is a failed reply, held by rt-cu-child-oserror-escaped. Still wrong: main's broad except answers only {ok, state, problems} with exit 2 and the state 'failed'. Measured: with .claude/settings.local.json at mode 000, apply exits 2 with three keys, where 3.4's failed row is exit 1 with _reply's eight keys. The TimeoutExpired branch of _run_child has no test: no test names a timeout (grep), and with the branch removed the cutover file gives 27 passed in my clone.",
+    "where": "next/tools/cutover.py (main, _run_child)"
+  },
+  {
+    "id": "WR-release-tools-5",
+    "outcome": "not-fixed",
+    "what_was_done": "The code now intersects the two mcpServers mappings, but no test reads a project .mcp.json. The finding's own break, putting the top-level keys back, leaves tests/unit/test_release_tools_cutover.py at 27 passed in a clone of the mark.",
+    "where": "next/tests/unit/test_release_tools_cutover.py"
+  },
+  {
+    "id": "WR-release-tools-7",
+    "outcome": "not-fixed",
+    "what_was_done": "Class not closed. Git failures and JSON decode errors now become row problems; a read that raises OSError or UnicodeDecodeError does not. Measured: with settings.local.json at mode 000, plan prints only {\"ok\": false, \"state\": \"failed\", \"problems\": [\"PermissionError ...\"]} at exit 2 and no row for any project, because the reads of settings.json, settings.local.json and .mcp.json in _residue and _agent_key sit outside any OSError handler. The new _residue problem for an unparsable settings file is held by no test: with it removed, the cutover file gives 27 passed.",
+    "where": "next/tools/cutover.py (row, _residue, _agent_key)"
+  },
+  {
+    "id": "WR-release-tools-10",
+    "outcome": "not-fixed",
+    "what_was_done": "Python's non-literal arguments and .parent are now named, and .mjs files are scanned; both breaks are held. But _MJS_ARGUMENT reads only a single-quoted literal, so designPath(\"widgets/x.md\"), designPath(`widgets/${x}`) and designPath(name) in an .mjs file pass unnamed. ALLOWED_DYNAMIC and ALLOWED_PARENT allow whole files, so a later non-literal anywhere in test_roster_lint.py or test_seam_2_schema_names.py passes unnamed too.",
+    "where": "next/tests/lint/test_release_tools_design.py"
+  },
+  {
+    "id": "WR-release-tools-11",
+    "outcome": "not-fixed",
+    "what_was_done": "rewrite/findings/outcomes/widen-release-tools.json still records WB-ci-2 and D36-20 as fixed. widen-release-tools-fix.json holds 25 entries, all WR ids, and none for WB-ci-2 or D36-20, though its WR-11 entry says it holds both. No left-for-builder outcome for either exists in any file of the unit.",
+    "where": "rewrite/findings/outcomes/widen-release-tools.json, rewrite/findings/outcomes/widen-release-tools-fix.json"
+  },
+  {
+    "id": "WR-release-tools-12",
+    "outcome": "not-fixed",
+    "what_was_done": "R1's two branches are now tested (rt-rl-heading-r1-gone and rt-rl-pluginjson-r1-gone held). Still open: (a) D6's '1.0.10 over 1.0.9' has no test. The row labelled so runs over a released 0.9.9, and comparing the versions as strings (max(names), version <= newest, version < plugin_version) leaves the release tests at 26 passed. (b) '1.0.0 over released 1.0.0: R1' holds only in a tree with plugin.json at 0.9.9. In the tree a release leaves (plugin.json 1.0.0, a '## 1.0.0' heading), prepare 1.0.0 answered R2 with a scratch tag and prepared, exit 0, without one (measured on scratch repositories through tools/release.py).",
+    "where": "next/tools/release.py (_refusal), next/tests/unit/test_release_tools_release.py (test_changelog_rules_d6)"
+  },
+  {
+    "id": "WR-release-tools-13",
+    "outcome": "not-fixed",
+    "what_was_done": "co::kill, two installs of one name, the a*b worktree, the gone row and the blocked-then-commit test are added and hold. co::proof does not hold. The proof test writes invalid JSON, not a JSON value that is no object, and no test writes such a value (grep). Removing the isinstance check from apply's do_settings, or from _settings_document, leaves that test passing (measured, both). Its last assertion, `assert before != settings.read_bytes() or True`, is always true. apply makes the backup before the object proof fails: with settings.local.json holding [1, 2], the reply was failed with steps [backup did:true], and the .pre-1.0 file was created. So 5.3's 'nothing changes' is neither true nor asserted.",
+    "where": "next/tests/unit/test_release_tools_cutover.py (test_the_settings_proof_before_anything_changes), next/tools/cutover.py (apply's step order)"
+  },
+  {
+    "id": "WR-release-tools-14",
+    "outcome": "not-fixed",
+    "what_was_done": "test_tested and test_remedy patch TESTED_THROUGH on a module object that _co_module() loads afresh by path under the name vsdd_co_xo. The runner compares with CO.TESTED_THROUGH (OPL 3.4) and never reads that object, so runner.main(...) == 0 depends on the real constant, which is empty at the base and gives exit 2. test_remedy no longer reads back the value prepare wrote (the builder's `found == story_version` was dropped) and patches story_version directly, so the remedy through prepare is not tested. The tested step's argv, the PATH without claude and test_shape's walk are fixed.",
+    "where": "next/tests/cross/test_origin_proof__release_tools.py"
+  },
+  {
+    "id": "WR-release-tools-20",
+    "outcome": "not-fixed",
+    "what_was_done": "fetch-depth: 0 and the ::warning:: command are now held (rt-wy-fetch-depth-dropped and rt-wy-pin-commands-diverge held), and the table has 32 entries. No entry covers plan 7's x3::after_prepare break 'a second line of plugin.json rewritten', and no record says why it cannot bite, though the fix account says every plan-7 break is in the table.",
+    "where": "next/tests/unit/release_tools_breaks.json"
+  },
+  {
+    "id": "WR-release-tools-24",
+    "outcome": "not-fixed",
+    "what_was_done": "Unchanged. test_spec_checks_fail_loudly_when_planted gathers the names but ends with `assert failure_names`, which is true when either check fails. A lint-close fix of one check would still XPASS the strict xfail and drop the guard of the other. The fix account says each name is asserted.",
+    "where": "next/tests/unit/test_release_tools_x3.py"
+  }
+]

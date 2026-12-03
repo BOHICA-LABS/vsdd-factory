@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import pytest
 
+from tests.design import design_path
 from tests.hooks import test_spike_bounds_support as sup
 from vsdd.rules.spike_bounds import (
     EVENT_SPIKE_START,
@@ -470,11 +471,11 @@ def test_table_ties():
 
     row = next(entry for entry in RULES if entry.id == "spike-bounds")
     spec = tomllib.loads(
-        (sup.helpers.NEXT.parent / "rewrite" / "spec" / "tables" / "rules.toml").read_text(encoding="utf-8")
+        design_path("tables/rules.toml").read_text(encoding="utf-8")
     )
     assert row.summary in spec["rules"]["spike-bounds"]["checks"]
     events = tomllib.loads(
-        (sup.helpers.NEXT.parent / "rewrite" / "spec" / "tables" / "event-types.toml").read_text(encoding="utf-8")
+        design_path("tables/event-types.toml").read_text(encoding="utf-8")
     )
     named = {name for name in events["event-types"]}
     for constant in (EVENT_SPIKE_START, EVENT_SPIKE_TIMEOUT, EVENT_SPIKE_STOP_UNRECORDED):

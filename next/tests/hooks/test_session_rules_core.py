@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from tests.design import design_path
 from tests.hooks import runner_helpers as helpers
 from tests.hooks.test_runner import base_env
 from vsdd.hooks import registry
@@ -139,8 +140,6 @@ def test_tables_agree():
     ``classes.toml``; the main row names ``MAIN_WALL_KEY``; the three rows of
     this unit agree with ``rewrite/spec/tables/rules.toml``; each new event
     name is in ``tables/event-types.toml``."""
-    from pathlib import Path as _Path
-
     from vsdd.hooks.model import (
         MAIN_WALL_KEY, MAIN_WALL_RELAXED_READ, MAIN_WALL_RELAXED_WRITE,
     )
@@ -153,7 +152,7 @@ def test_tables_agree():
     assert spec_classes == set(MAIN_WALL_RELAXED_WRITE)
     assert set(MAIN_WALL_RELAXED_READ) == {"holdout"}
 
-    table = (_Path(__file__).resolve().parents[3] / "rewrite" / "spec" / "tables" / "rules.toml").read_text(
+    table = design_path("tables/rules.toml").read_text(
         encoding="utf-8"
     )
     sections = {}
@@ -169,7 +168,7 @@ def test_tables_agree():
         assert ("result = \"Advise\"" in block) == (row.kind == "advisor"), row.id
 
     event_types = (
-        _Path(__file__).resolve().parents[3] / "rewrite" / "spec" / "tables" / "event-types.toml"
+        design_path("tables/event-types.toml")
     ).read_text(encoding="utf-8")
     from vsdd.hooks import model
 

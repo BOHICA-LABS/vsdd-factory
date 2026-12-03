@@ -29,7 +29,6 @@ from __future__ import annotations
 
 import json
 import tomllib
-from pathlib import Path
 
 import pytest
 
@@ -37,6 +36,7 @@ from . import survey_plan_project as spp
 from . import state_fixtures as fx
 from .state_fixtures import CYCLE, spec_file
 
+from tests.design import design_path
 from vsdd.state import gate_evidence
 from vsdd.state.decisions import (
     decision_open,
@@ -231,16 +231,6 @@ def test_a_record_written_before_the_drop_still_reads(tmp_path):
     assert decision_status(root, f"spec@{CYCLE}") == "stale"
 
 
-def _spec_table(name: str) -> dict:
-    """The parsed spec table of that name, found above the plugin tree."""
-    here = Path(__file__).resolve()
-    for parent in here.parents:
-        candidate = parent / "rewrite" / "spec" / "tables" / name
-        if candidate.is_file():
-            return tomllib.loads(candidate.read_text(encoding="utf-8"))
-    raise AssertionError(f"no rewrite/spec/tables/{name} above {here}")
-
-
 def test_the_approve_row_reads_the_toolchain_at_its_fixed_path():
     """The [F-APPROVE] row reads the toolchain file at its fixed path in the
     specification set as it stands, not among the record's ``files``
@@ -250,7 +240,9 @@ def test_the_approve_row_reads_the_toolchain_at_its_fixed_path():
     opened over 40 to 200 paths holds no ``files``, and with the statement
     put back 40 paths made a 2,996-byte record and 60 a 4,376-byte one,
     both against the 4,000-byte cap."""
-    row = _spec_table("flag-checks.toml")["F-APPROVE"]
+    row = tomllib.loads(
+        design_path("tables/flag-checks.toml").read_text(encoding="utf-8")
+    )["F-APPROVE"]
     reads = row["reads"]
     assert "specs/architecture/toolchain.toml" in reads
     assert "among the decision's `files`" not in reads

@@ -19,6 +19,7 @@ from pathlib import Path
 
 import pytest
 
+from tests.design import design_path
 from tests.unit._repo import make_project, set_keys
 from vsdd.cli import dispatch
 from vsdd.gates import env
@@ -364,7 +365,7 @@ def test_start_refusals_are_all_named_in_the_spec():
     ``env.start`` answers with. It came out three cases short once
     (S3R-jobs-b-C1-1); this is the check that would have caught it. The three
     drives above are the code side of the same list."""
-    spec = Path(__file__).resolve().parents[3] / "rewrite" / "spec" / "commands" / "env-start.md"
+    spec = design_path("commands/env-start.md")
     text = " ".join(spec.read_text(encoding="utf-8").split())  # the prose is hard-wrapped
     for case in (
         "the worktree for the subject does not exist",

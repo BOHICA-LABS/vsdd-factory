@@ -12,6 +12,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { runIngest, SCENARIOS, modRow, finding, BACKGROUND_SENTENCES, INGEST_FILE } from './ingest_scenario.mjs'
 import { validateValue } from './harness.mjs'
+import { designPath } from '../design/design_path.mjs'
 
 // The result schema, read from the shipped prelude the script was stamped from: the result of
 // every path is judged against the very workflow-result schema the plugin ships.
@@ -150,7 +151,7 @@ test('open::usage: the refusals, their remedies, and the subject on the survey c
   const dotted = await runIngest({ args: { guidance: 'w', repo: 'a..b' } })
   assert.equal(clerkCallCount(dotted), 0, 'repo a..b: the run opened anyway')
   assert.match(dotted.result.summary, /no '\.\.'/)
-  const spec = fs.readFileSync(new URL('../../../rewrite/spec/workflows/ingest.md', import.meta.url), 'utf8')
+  const spec = fs.readFileSync(designPath('workflows/ingest.md'), 'utf8')
   const messageClause = /repository name: (.+)\.$/.exec(dotted.result.summary.trim())[1]
   const specClause = /repository name — ([\s\S]+?) — is refused/.exec(spec)[1]
   const words = (s) => s.replace(/[`']/g, '').replace(/\s+/g, ' ').trim()

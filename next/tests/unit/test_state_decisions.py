@@ -10,6 +10,8 @@ from pathlib import Path
 
 import pytest
 
+from tests.design import design_path
+
 from .state_fixtures import make_project, open_release, spec_file
 from vsdd.state import decisions, digests
 from vsdd.state.requests import requests_list
@@ -17,7 +19,7 @@ from vsdd.state.gitrun import git as _REAL_GIT
 from vsdd.state.store import DecisionRefused, StoreRefused
 
 REPO = Path(__file__).resolve().parents[3]
-DECISION_KINDS = REPO / "rewrite" / "spec" / "tables" / "decision-kinds.toml"
+DECISION_KINDS = design_path("tables/decision-kinds.toml")
 
 
 

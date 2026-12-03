@@ -1,0 +1,252 @@
+[
+  {
+    "id": "WR-release-tools-1",
+    "origin": "widening release-tools, review",
+    "severity": "major",
+    "where": "next/tools/cutover.py (row, plan, _agent_key)",
+    "problem": "The rule broken: plan 3.4, 'row(install), every key on every row', and 5.1, 'A project folder gone or no repository ... the row's problems, plan 1'. (1) plan's text output crashes when one row is a gone project or a folder with no repository: row() returns residue {} on those two early paths, and plan() reads residue['terms']. Reproduction: a scratch CLAUDE_CONFIG_DIR whose record names one legacy project and one missing folder, then 'CLAUDE_CONFIG_DIR=<scratch> uv run --no-sync python -B tools/cutover.py plan' prints the first row and the second row's first line, then '{\"ok\": false, \"state\": \"failed\", \"problems\": [\"KeyError: 'terms'\"]}', exit 2. The gone row's problem is never printed. (2) On those two paths 'worktrees' lacks 'names' and 'residue' lacks all four of its keys (terms, hooks, servers, old_key). (3) residue.old_key is present only when an agent key is set, so it is not on every row either. When it is set it holds the agent's value whatever it names, so plan prints 'the agent key names another tool: vsdd-factory:orchestrator:orchestrator' for the old plugin's own agent (measured). That contradicts D4. (4) plan over a record whose entry list is empty prints nothing at all and exits 0. The test co::problems calls row() directly and never runs plan() over a problem row.",
+    "proposed_resolution": "In cutover.py, one constructor builds the row with every key on every path: residue = {'terms': [], 'hooks': [], 'servers': [], 'old_key': ''} and worktrees = {'clean': 0, 'dirty': 0, 'names': []}, filled where measured. old_key is the agent's value only when it does not start 'vsdd-factory:' (D4: another tool's key, reported and kept), else ''. plan() with no rows prints one line saying the record lists no install of vsdd-factory@claude-mp. Test co::problems runs main(['plan']) and main(['plan', '--json']) over a record of one good project and one gone folder: exit 1, both rows printed, the gone row's problem printed, every key present on both rows. Break: residue = {} put back on the gone path; the test fails.",
+    "packages": ["CO1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-release-tools-2",
+    "origin": "widening release-tools, review",
+    "severity": "major",
+    "where": "next/tools/cutover.py (apply's --retire branch, _retire)",
+    "problem": "The rules broken: plan 5.2, 'apply is one loop over STEPS (RETIRE_STEPS) ... a kill at any gap is finished by running again'; 5.3, the rewrite of the settings needs 'the backup standing'; and 3.4, 'No such install, or two of that name: false, 2, refused'. (1) A kill between the uninstall and the rewrite of .claude/settings.local.json cannot be finished. A rerun finds no entry in the record and answers 'already', exit 0, and both old keys stay. Measured: a legacy project with agent 'vsdd-factory:orchestrator:orchestrator' and 'vsdd-factory': 'on', the double's uninstall run by hand (what a kill after the uninstall leaves), then 'apply <path> --retire' answered {\"ok\": true, \"state\": \"already\", \"steps\": [] ...}, and the settings still held both keys. (2) Under --retire any _pick refusal is answered 'already', exit 0. Measured: 'apply no-such-project --retire' gives 0 and 'already'. Two installs whose folders are both named 'legacy' give 2 and refused without --retire, but 0 and 'already' with it. A typo is reported as a finished retirement. (3) _retire rewrites the settings file with no backup. Measured: after a retire, settings.local.json.pre-1.0 does not exist. (4) A settings file that is no JSON object is skipped and the reply is 'retired', where 3.4 answers 'failed'.",
+    "proposed_resolution": "Build RETIRE_STEPS as (name, needed, do) rows in the loop of apply: backup (once, never overwritten), keys out (agent only when it names the old plugin, 'vsdd-factory' always), uninstall, read-back. needed is re-measured on every run, so a rerun after a kill at any gap finishes. Keep the keys step before the uninstall, so the record still names the install until the last step. With no entry left, 'already' is answered only for a path argument whose settings hold neither old key. A bare name that is not in the record is refused, exit 2, as is a name two installs share. Tests co::kill and co::retire raise between each pair of steps (monkeypatch of the step's do), then run again and expect 'retired' with both keys gone and the backup standing. Retire with two of a name: exit 2. Breaks: the keys step moved after the uninstall; the already-on-no-entry branch put back.",
+    "packages": ["CO1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-release-tools-3",
+    "origin": "widening release-tools, review",
+    "severity": "major",
+    "where": "next/tools/release.py (prepare, _result, main, notes, status); next/tests/unit/test_release_tools_release.py::test_prepare_rerun_is_already_and_rewrites_the_line_alone",
+    "problem": "The interface of plan 3.1 and 3.2 differs on four points, and the account reports none of them. (1) The signature is prepare(root, version, *, claude='claude', date_str=None). The promise is date=None, so RL.prepare(..., date='2026-12-02') raises \"TypeError: prepare() got an unexpected keyword argument 'date'\" (measured). (2) The state 'already' is never answered. Plan 3.1's first row gives 'prepared' when a file was written and 'already' when all three files already hold the version. Measured: a second prepare 1.0.1 answers state 'prepared' with all three files 'already', and the rl test pins 'prepared'. (3) '_result builds on every path' does not hold. An unmeasured or misused run prints main's own {ok, state, problems}, without version, tag, date, tested_through or files (measured: the CHANGELOG removed gives the keys ['ok', 'problems', 'state']). status's unmeasured object has no 'mode', although 3.2 answers mode 'unmeasured'. notes' exit-1 path, 'no section', answers state 'unmeasured'. (4) 'main never raises' does not hold. An unknown option ('status --nope') exits through argparse's SystemExit(2), measured.",
+    "proposed_resolution": "Rename the keyword to date, the CLI keeping --date. Answer state 'already' when every file is 'already', and correct the rl test. On every path, ReleaseError included, main prints _result(False, state, version, files=<each 'unchanged'>, problems=[...]) for prepare, and status's object adds mode='unmeasured'. notes' exit 1 answers state 'none'. The parser is built with exit_on_error=False, or main catches SystemExit from parse_args, prints the usage line and returns 2. Tests: rl::cannot asserts the full key set on each unmeasured row; rl::prepare asserts 'already' on the third run; rl::corrupt calls main(['status', '--nope']) and expects 2 with no exception. Break: the 'already' state answered 'prepared'.",
+    "packages": ["R1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-release-tools-4",
+    "origin": "widening release-tools, review",
+    "severity": "major",
+    "where": "next/tools/cutover.py (apply, main, _run_child)",
+    "problem": "The interface of plan 3.4 differs, and the account does not report it. (1) The promise is apply(install, *, force, retire, claude), but the code is apply(project: str, *, force=False, retire=False, claude='claude') and does the record lookup itself (inspect.signature, measured). A caller built on the promise, CO2 at X7, passes an install row and gets a refusal. (2) The reply 'built by _reply: ok, state, project, steps, blocked, residue, next, problems' holds only on the paths apply returns. The refused path prints main's {ok, state, problems}, measured: 'apply nothing-here' gives the keys ['ok', 'problems', 'state']. (3) A --claude binary that does not exist, or the update's 600 s timeout, escapes _run_child as FileNotFoundError or TimeoutExpired. main's broad except then answers exit 2 'failed' without the reply's keys, where 3.4 gives 'The update fails ...: false, 1, failed'. Measured: 'apply <path> --claude <missing>' gives exit 2, {\"ok\": false, \"state\": \"failed\", \"problems\": [\"FileNotFoundError: ...\"]}.",
+    "proposed_resolution": "apply(install, *, force, retire, claude) takes the install row. A function pick(project) with the CutoverError refusals serves main. Every reply, refused included, is _reply-built with all eight keys. _run_child turns OSError and TimeoutExpired into CutoverReplyFailed naming the binary and the remedy 'pass --claude <path>'. Tests: co::unknown asserts the eight keys on the refused reply; a missing binary gives exit 1 'failed' with the remedy, then the remedy is run; a test calls CU.apply(install_row, force=False, retire=False, claude=...) directly. Break: _run_child's except removed; the test fails.",
+    "packages": ["CO1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-release-tools-5",
+    "origin": "widening release-tools, review",
+    "severity": "major",
+    "where": "next/tools/cutover.py::_residue (bundled servers)",
+    "problem": "The residue's 'servers', meant to be 'servers in the project's .mcp.json that the plugin now bundles' (CP; plan 4, 'Bundled servers: P/.mcp.json's keys'), is computed from the top-level keys of both files. Both files have the form {\"mcpServers\": {...}}, so the answer is ['mcpServers'] for every project that has an .mcp.json, and no server is ever named. Measured: a project .mcp.json {\"mcpServers\": {\"perplexity\": {}, \"mine\": {}}} gives residue.servers == ['mcpServers'], where ['perplexity'] is right. plan prints 'bundled servers: mcpServers' on the ordinary path. No test reaches it.",
+    "proposed_resolution": "In _residue, read the 'mcpServers' mapping of the plugin's .mcp.json and of the project's, each a dict or else the row's problem, and intersect their keys. Test co::plan plants a project .mcp.json with one bundled server (perplexity) and one of its own, and expects residue.servers == ['perplexity']. Break: the top-level keys put back; the test fails.",
+    "packages": ["CO1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-release-tools-6",
+    "origin": "widening release-tools, review",
+    "severity": "major",
+    "where": "next/.github/workflows/release.yml (job marketplace, step 'Move the pin'); rewrite/spec/packaging/plugin-release.md ('Every job is idempotent')",
+    "problem": "Plan 3.3 promises the marketplace job 'a pull request, unless no diff or the branch pin-vsdd-factory-<tag> stands'. The step tests the branch with 'git rev-parse -q --verify refs/heads/$branch' in a checkout of claude-mp made by actions/checkout at ref main, which fetches only main at depth 1. A local refs/heads/pin-... never exists there, so the test can never find the branch. In mode finish, or a rerun while the pin's pull request is open, the step creates the branch afresh and commits a new pin on the current main, and the push of 'git push -u origin \"$branch\"' is rejected as non-fast-forward against the standing remote branch. The job then fails. The spec's 'an existing tag, release or pull request is detected and skipped' is not true of the pull request. wf::pin holds only the step's words.",
+    "proposed_resolution": "In 'Move the pin', test the remote: 'if git ls-remote --exit-code --heads origin \"$branch\" >/dev/null; then ... pushed=false; exit 0; fi' (or 'gh pr list -R BOHICA-LABS/claude-mp --head \"$branch\" --state open'). wf::pin asserts the remote query and that no 'refs/heads/' test of a local branch remains. Break: the rev-parse of the local ref put back; wf::pin fails.",
+    "packages": ["R1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-release-tools-7",
+    "origin": "widening release-tools, review",
+    "severity": "major",
+    "where": "next/tools/cutover.py (_dirty, _worktrees, row, _residue)",
+    "problem": "The rule broken: plan 5.1, 'git output of another form: the row's problems, plan 1, apply failed', and the severity rule that a check which cannot measure must not allow. (1) _dirty returns [] when 'git status --porcelain=v1 -z -uall' fails, for example a story worktree whose gitdir was pruned or a mount git cannot read. That tree is counted clean, so plan reports it clean and apply goes on over it unblocked, with no word said. (2) _worktrees raises CutoverError(2) when 'git worktree list' fails, and inside row() that escapes the row. The whole plan is refused instead of the one row carrying a problem. (3) _residue skips a .claude/settings.json that is no JSON with 'continue', and the plugin's .mcp.json decode error with 'pass', so hooks or servers are reported empty while unmeasured. (4) row() holds a second broad 'except Exception' (around _state_detect), where 5.1 gives one, in main.",
+    "proposed_resolution": "_dirty returns (paths, problem): a failed git status is a problem string naming the tree and git's message, added to the row's problems. apply answers 'failed' on it (not 'blocked', not applied). _worktrees' failure becomes the row's problem in row() and 'failed' in apply. _residue adds a problem for each file it cannot parse. The except around _state_detect narrows to the errors the reader names, or its message goes to the row's problems with no broad catch. Tests co::problems: a story worktree whose .git file points nowhere gives the row's problem, plan exit 1 and apply 'failed'; a malformed settings.json gives the row's problem. Break: _dirty's '[]' on failure put back; the test fails.",
+    "packages": ["CO1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-release-tools-8",
+    "origin": "widening release-tools, review",
+    "severity": "major",
+    "where": "next/tests/design/fill.py (fill, check)",
+    "problem": "Plan 3.5 promises fill(source, dest) and check(source, dest) -> dict. The code is fill(source, dest, dirs) and check(source, dest, dirs), with dirs required, so a caller built on the promise (CO2 at X8, origin-proof's section 8 step) gets 'TypeError: fill() missing 1 required positional argument: 'dirs''. The account does not report the departure.",
+    "proposed_resolution": "fill(source, dest, dirs=None) and check(source, dest, dirs=None), where None reads MANIFEST.toml's dirs (the one home). Test ds::fill calls FL.fill(source, dest) and FL.check(source, dest) with two arguments.",
+    "packages": ["R1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-release-tools-9",
+    "origin": "widening release-tools, review",
+    "severity": "major",
+    "where": "next/tests/unit/release_tools_layout.py::readers; next/tests/unit/test_release_tools_x3.py; rewrite/findings/outcomes/widen-release-tools.json (WB-auto-allow-7, WR-agents-analysis-C2-1, WB-ci-2)",
+    "problem": "No test fails when a moved read returns to a path built from rewrite/spec, so three outcomes marked fixed have no held break. The class: readers() selects only tests that already call design_path, so a read put back drops out of the proof. Measured in a clone of the mark 2b93741c, from next/ with the worktree's interpreter. (1) WB-auto-allow-7: both reads of test_ties put back to REPO / 'rewrite' / 'spec' / 'tables' / ...; test_ties, tests/lint/test_release_tools_design.py, x3::registry and x3::readers give '10 passed'. (2) WR-agents-analysis-C2-1: test_owner_table_matches_spec's read put back to parents[3] / 'rewrite' / 'spec' / 'tables' / 'step-methods.toml'; the same guards plus x3::direct give '10 passed'. (3) WB-ci-2 part 2, 'every read moved, none skipped: x3::readers', inherits the same blind spot. The cause is in the plan's section 7, which readers() does not build. That rule selects a test holding a design_path call 'or a string constant rewrite or rewrite/spec', in its body or 'through a name its module binds'. The code ignores string constants, and follows only module variables bound to a design_path call, not helper functions. It never selects test_observe_event_types.py and test_observe_stack_files.py (they read through _table() and _event_type_keys()), test_seam_2_schema_names.py::TestAfterPromotionLayout or test_roster_lint.py::TestSpecSkeletons. (4) The readers are run only as after X3. After X8 only the registered checks and the two .mjs run, so the moved Python reads are never proven on the copies alone, which is the test fix-size-cap-C1-1's resolution names. Measured by hand on a layout after fill --write with rewrite/ removed: readers() 31 passed. The tests readers() misses fail there only on their parents[3] / 'next' paths, which are RT-F5's, recorded as WB-release-tools-4.",
+    "proposed_resolution": "readers(root) builds plan 7's rule: a test is selected when its body, or a module-level name it uses (a variable or a function), holds a design_path or designPath call or the string constant 'rewrite' or 'rewrite/spec'. A test that holds the constant and no design_path call is reported by name, through an explicit list in x3 of the RT-F5 files until CO2 moves them. x3 runs readers() a second time after _advance_to_x8. Tests: x3::readers asserts that test_observe_event_types.py and TestAfterPromotionLayout are among the ids. Breaks: test_ties' two reads put back, so x3::readers (after X3) fails; packaging/repo-layout.md removed from the copies, so x3::readers after X8 fails naming it.",
+    "packages": ["R1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-release-tools-10",
+    "origin": "widening release-tools, review",
+    "severity": "major",
+    "where": "next/tests/lint/test_release_tools_design.py::test_static (and ::_literal_arguments)",
+    "problem": "ds::static is the hold that wave-5 ORDER.md 6.1 row 6 gives every later unit: every design_path and designPath argument under tests/ and tools/ starts with a listed directory, 'over every test file'. (1) It parses .mjs files with Python's ast.parse, which raises SyntaxError, and the walker then 'continue's, so no designPath argument is ever checked. Measured in the clone: a planted tests/workflows/zz_planted_reader.test.mjs holding designPath('widgets/x.md') gives test_static '1 passed'. (2) Plan 5.1 and 7 say an argument that is no literal, and '.parent of its result', are named with file and line (worked: literal, f-string, a name, .parent, explicit homes). The walker skips a Name argument in silence and does not look at .parent at all. Instances on the tree: tests/lint/test_roster_lint.py:1327 '_check.design_path(relative)'; tests/lint/test_release_tools_design.py:107 and :127 'design_path(rel)'; '.parent' at test_release_tools_design.py:181, 213, 228, 271. test_static_names_a_violation tests the argument extractor, not test_static's verdict.",
+    "proposed_resolution": "Read designPath('...') and designPath(`...`) in .mjs with a regular expression over the text, and fail on any other designPath argument form. In Python, name a non-literal argument and an Attribute '.parent' of a design_path call by file and line, with an explicit, commented allow list for the reader's own tie test, or rewrite those callers. test_roster_lint's _skeleton_problems reads design_path(f'topics/{page}') as RP 6.1 gives it. test_static_names_a_violation runs test_static's checker over a planted tree holding each of the five forms. Breaks: a planted .mjs unlisted argument; a planted design_path(name); both fail.",
+    "packages": ["R1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-release-tools-11",
+    "origin": "widening release-tools, review",
+    "severity": "major",
+    "where": "rewrite/findings/outcomes/widen-release-tools.json (WB-ci-2, D36-20)",
+    "problem": "Two outcomes are marked fixed that are not fixed in every part. (1) WB-ci-2: the plan's section 6 records it 'left-for-builder: Built here: 1 to 3; remainder for CO2: RT-F2; ...; for lint-close: RT-F8, two checks of tools/check.py that still skip', and the outcome's own text names those two remainders. Marked fixed, the ledger closes a finding whose copy (part 4, CO2 at X8) and two skipping checks (lint-close) are not done. Its part 2 is also not held (WR-release-tools-9). (2) D36-20: the ledger gives its unit as origin-proof and its packages as P3 and R1. P3's part, the constant at the version the probe passed on and the probe naming the version, is not built here, and part 3's proof, xo, is owed at the meeting and cannot pass as written (WR-release-tools-14). The plan gives only the text 'Built here: parts 2 to 4, 3 through C tested'. Parts 2 and 4 are confirmed: the TESTED_THROUGH write is held, measured with the write replaced by 'pass': 3 rl tests fail.",
+    "proposed_resolution": "WB-ci-2: outcome left-for-builder, with the plan's section 6 text word for word and the remainders' owners (RT-F2 / WB-release-tools-1 for CO2; RT-F8 / WB-release-tools-6 for lint-close). D36-20: outcome left-for-builder, 'Built here: parts 2 to 4, 3 through C tested; remainder: P3's constant and the probe's report (origin-proof), and xo's first run at the meeting'.",
+    "packages": ["R1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-release-tools-12",
+    "origin": "widening release-tools, review",
+    "severity": "major",
+    "where": "next/tools/release.py (_refusal, _newest_released); next/tests/unit/test_release_tools_release.py",
+    "problem": "The computed rule R1 and the table D6 (rl::changelog) are not run whole, and one row gives another answer than D6 states. (1) R1's heading branch ('not above the newest released heading') has no test. Measured: that branch replaced by 'if False:', test_release_tools_release.py gives '14 passed'. The R1 test (0.9.9 over a released 0.9.9) takes the plugin.json branch, because _newest_released drops the version's own heading. (2) D6 '1.0.10 over 1.0.9: written' has no test. Worked by hand: (1,0,10) > (1,0,9), so it is written. Measured: exit 0. (3) D6 'Released 1.0.0: ... 1.0.0: R1' is answered otherwise. With '## 1.0.0 — <date>' in the changelog and plugin.json at 1.0.0, 'prepare 1.0.0' answers 'prepared', exit 0, with tested_through 'written' when the tag is not in the local clone (measured), and R2 when it is. A heading equal to the version is never R1, so the rule rests on the local tags alone. (4) D6 'Released 1.0.0' is never the fixture: the rl repository releases 0.9.9 with plugin.json at 1.0.0.",
+    "proposed_resolution": "In _refusal, the version's own heading counts as 'already' only when plugin.json already holds the version, which is a rerun, since plugin.json is written first. Otherwise it is a released heading and the version is not above it: R1. rl::changelog is one parametrised test over D6's seven rows, on a fixture whose released heading is 1.0.0 and whose plugin.json is 1.0.0, each row with its expected state and files. Breaks: each R1 branch replaced by 'if False:', each failing a row.",
+    "packages": ["R1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-release-tools-13",
+    "origin": "widening release-tools, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_release_tools_cutover.py",
+    "problem": "Guards, refusals and paths of 3.4, 5.1, 5.2 and 5.3 have no test that fails for them. (1) co::kill is named in plan 7 and in the account, but there is none: no test stops apply or --retire between two steps and runs it again, and the retire gap of WR-release-tools-2 shows what that misses. (2) co::proof: 'the settings file is no JSON object: failed, nothing changed' is tested neither for apply nor for row's problems. (3) The refusal 'two of that name' has no test. Measured: _pick's 'if len(found) > 1:' replaced by 'if False:', test_release_tools_cutover.py gives '19 passed'. test_unknown_and_two_of_a_name runs only the unknown case. (4) test_names_survive_spaces_and_stars names no worktree with a '*' (5.1: 'or with *'). (5) plan() is never run over a row with problems: test_plan_exit_one_when_a_row_has_problems calls row(), and the crash of WR-release-tools-1 went unseen. (6) test_apply_blocked_until_the_commit never shows the block before the commit: its loose.txt lies in the project root, which the tool does not read as dirt, so 'blocked, then accepted after a commit' (plan 7) is not shown.",
+    "proposed_resolution": "Add co::kill: apply's four steps and retire's steps are each made to raise once (monkeypatch of the step's do in an in-process call), then the same command run again ends applied or retired with the settings, backup and record as after an unbroken run. Add co::proof: a settings file holding a JSON list gives 'failed', the file is unchanged and no child is started. Add a record with two installs named alike: refused, exit 2, with and without --retire. Add a worktree named 'a*b'. Run plan's text and JSON over a gone row. In the blocked test, put the dirt in .factory/, assert 'blocked', commit it there, assert 'applied'. Each added test gets a break in tests/unit/release_tools_breaks.json.",
+    "packages": ["CO1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-release-tools-14",
+    "origin": "widening release-tools, review",
+    "severity": "major",
+    "where": "next/tests/cross/test_origin_proof__release_tools.py",
+    "problem": "Read against wave-5 ORDER.md 6.1 row 2 and RP 2.1 and 2.2, the cross test cannot pass at the meeting, and it writes the real tree. (1) test_tested runs [sys.executable, '-B', *line.split()] where line is the whole step 'uv run --no-sync python -B tests/e2e/origin/run.py tested --artifacts e2e-artifacts'. The child is 'python -B uv run ...', which exits 2 with \"can't open file '.../next/uv'\". So the empty-constant branch ('returncode == 2') passes for the wrong reason, and the other branch fails. RP 2.1 asks for the words after 'python'. The PATH it builds keeps the real PATH, so a real claude stays reachable ('no claude on PATH'). (2) _patch_constant(NEXT, story_version) rewrites the real plugins/vsdd-factory/py/vsdd/doctor/checks_origin.py in place. _restore_constant then reads the patched value and writes it back, so the original constant is never restored, and the tree is left with a TESTED_THROUGH a release would ship. RP 2.1 patches the constant in the test's process, and changes run.json 'in a copy of the tree', where the test changes the original. (3) test_remedy copies next/ to tmp and calls RL.prepare on it, but the copy is no git work tree, so prepare raises ReleaseError(2), and the real CHANGELOG.md has no '## [Unreleased]' (R3). It never runs C tested to the 0 that RP 2.1 asks. (4) test_shape's assertion 'upload-artifact not in upload or step.get(\"if\") == \"always()\"' checks the tier step's own 'uses', which is empty, so it cannot fail. RP 2.2 asks that each such job have an upload step with if: always() under an e2e-* name, and that no other 'secrets.' and no 'inputs.' stand in the file. Neither is checked.",
+    "proposed_resolution": "test_tested cuts the step's words after 'python' (and its '-B'), runs them under sys.executable with a PATH of only a scratch directory and the directories of sys.executable and git, and sets TESTED_THROUGH by monkeypatch.setattr on the imported vsdd.doctor.checks_origin, never by writing the file. The changed run.json is changed in a copy of the artifacts. test_remedy lays a scratch release repository out as rl's repo() does (git, an [Unreleased] entry), runs prepare with the double, reads the line back with RL.TESTED_RE, patches the attribute and runs the runner's main to 0. test_shape walks each job: a job with a tier or probe step has a step using actions/upload-artifact with if: always() and a name starting 'e2e-'; re.findall of 'secrets\\.(\\w+)' gives only ANTHROPIC_API_KEY, and 'inputs.' does not occur. Each part is held by a break the orchestrating session runs at the meeting.",
+    "packages": ["R1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-release-tools-15",
+    "origin": "widening release-tools, review",
+    "severity": "major",
+    "where": "next/tests/unit/release_tools_layout.py",
+    "problem": "Plan section 8 gives the orchestrating session's step before cutover as 'tools/check.py whole in LY's tree, as after X3 and X8 (python -B tests/unit/release_tools_layout.py <dir> lays it out)', and the launch notes say 'tests/unit/release_tools_layout.py is what lays them out'. The module has no __main__ entry, so that command imports the module, lays nothing out and exits 0. That is a silent no-op of the one step ORDER.md section 8 says is owed before the cutover.",
+    "proposed_resolution": "Add main(argv): 'release_tools_layout.py <dir> [--after-x8]' calls lay_out(<dir>), and with --after-x8 runs fill.py --write there and removes <dir>/rewrite, prints the path, and exits 0. It refuses, exit 2 with the usage line, when <dir> exists and is not empty. A test runs it as a person would ([sys.executable, '-B', 'tests/unit/release_tools_layout.py', tmp/'promoted']) and asserts that plugins/, .github/ and rewrite/spec stand there. Break: the entry removed.",
+    "packages": ["R1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-release-tools-16",
+    "origin": "widening release-tools, review",
+    "severity": "minor",
+    "where": "next/tools/release.py (prepare's TESTED_THROUGH step, _claude_version, the changelog splice)",
+    "problem": "(1) The TESTED_THROUGH step decides 'already' by a substring test ('line in origin_text'), not by the matched line. Measured: a comment '# was: TESTED_THROUGH = \"9.9.9\"' appended to checks_origin.py makes prepare answer tested_through 'already' while the real line stays empty, and C tested would then exit 2. (2) The tool calls tests/e2e/run.py's private _claude_version through a by-path load. Plan 4.1 names RN.claude_version, which run.py does not define; this is an import of another module's underscore name. (3) The changelog splice anchors on '## [Unreleased]\\s*\\n', and \\s* takes the blank line. Measured on the Keep a Changelog form '## [Unreleased]\\n\\n### Fixed\\n- a': the result is '## [Unreleased]\\n\\n## 1.0.1 — 2026-12-02\\n### Fixed', with no blank line before the entries.",
+    "proposed_resolution": "(1) Compare TESTED_RE.search(origin_text).group(1) with found. (2) Ask E2 (run.py's owner) for a public claude_version, or record the private use in the plan's 4.1; meanwhile name the dependency in a comment where it is called. (3) Anchor on the heading line alone ('^## \\[Unreleased\\][ \\t]*\\n') and write the new heading followed by one blank line. Tests: rl::tested_line with the planted comment; rl::prepare on the Keep a Changelog form asserts the blank line.",
+    "packages": ["R1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-release-tools-17",
+    "origin": "widening release-tools, review",
+    "severity": "minor",
+    "where": "the unit's new files; tests/hooks/test_session_rules_core.py, tests/unit/test_team_sync_facts.py, tests/unit/test_observe_event_types.py",
+    "problem": "The default ruff rule set (wave-2 ORDER.md 7, rule 4), 'uv run --no-sync ruff check --no-cache'. (1) In new files, 12 findings: tests/cross/test_origin_proof__release_tools.py:47 F841 namespace, :82 F841 run; tests/lint/test_release_tools_design.py:15 F401 sys, :19 F401 pytest; tests/lint/test_release_tools_workflow.py:11 F401 pytest, :121 F841 doc; tests/unit/test_release_tools_cutover.py:11 F401 shutil; tests/unit/test_release_tools_release.py:104 F401 re, :225 E731 lambda; tests/unit/test_release_tools_x3.py:17 F401 json, :19 F401 subprocess, :20 F401 sys. (2) Added by the read hunks to edited files, counted against the base: tests/unit/test_observe_event_types.py:44 E402 (the import put after module code); tests/hooks/test_session_rules_core.py:143 F401 'pathlib.Path as _Path' (the read moved, the import left); tests/unit/test_team_sync_facts.py:47 F401 Path (the same).",
+    "proposed_resolution": "Remove the unused names and imports. Put the design_path import of test_observe_event_types.py in the module's import block. Rewrite the lambda as a def. The ruff run over the unit's files gives no finding beyond the base's counts.",
+    "packages": ["R1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-release-tools-18",
+    "origin": "widening release-tools, review",
+    "severity": "minor",
+    "where": "next/tests/unit/test_team_sync_outcomes.py:232 (test_local_keys_are_the_tables)",
+    "problem": "The read hunk wrote 'except design_path_error as exc:', and design_path_error is defined nowhere (ruff F821). When the table is in neither home, the except clause raises NameError while handling CheckError, so the skip the base had becomes a crash. The hunk was to change the read alone. The skip also keeps a design read that skips when it cannot measure, against WB-ci-2's 'none skipped'.",
+    "proposed_resolution": "Drop the try/except and let CheckError fail the test loudly (WB-ci-2, the read through design_path, no skip). If a skip is kept, catch tests.design.CheckError. 'ruff --select F821' over the file gives no finding.",
+    "packages": ["R1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-release-tools-19",
+    "origin": "widening release-tools, review",
+    "severity": "minor",
+    "where": "next/tools/build.py::build (the marker guard)",
+    "problem": "The sanctioned hunk is 'the marker guard's statement that skips .venv and the caches also skips a path under NEXT / \"rewrite\" or NEXT / \"tests\" / \"design\"', with 'Change that one statement ... and nothing else'. The diff adds a comment and two assignments before the loop (_root, design_homes), and a new 'resolved = path.resolve(); if any(...): continue' after the guard, which resolves every file of the tree. The skip of NEXT / 'tests' / 'design' also takes the unit's own code (fill.py, __init__.py, design_path.mjs) out of the marker scan, not only the copies.",
+    "proposed_resolution": "Fold the two homes into the one existing guard statement (the part test, plus path.is_relative_to(NEXT / 'rewrite') or a path under NEXT / 'tests' / 'design' / <a manifest dir>) and remove the extra statements. tests/lint/test_build.py is unchanged and rt-x3-guard-skip-out still holds.",
+    "packages": ["R1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-release-tools-20",
+    "origin": "widening release-tools, review",
+    "severity": "minor",
+    "where": "next/tests/unit/release_tools_breaks.json; next/tests/lint/test_release_tools_workflow.py",
+    "problem": "(1) Four breaks that plan 7 names are not in the table: 'the tag test dropped', 'a directory unlisted', 'count=0 in the line's replace' and 'a second line of plugin.json rewritten'. Measured here, the first two are held: R2's test replaced by 'if False:' fails test_prepare_refusals_carry_their_remedy, and packaging taken out of MANIFEST.toml fails ds::static. (2) The check job's 'fetch-depth: 0' (plan 3.3, the tags status reads) is held by no wf test. Measured: that line removed, test_release_tools_workflow.py gives '11 passed'. (3) wf::pin's 'the warning's command is the step's' is not tied: the asserted text matches only the move step, so a misspelled command in the ::warning:: line fails nothing.",
+    "proposed_resolution": "Add the four named breaks to the table. The two that cannot change behaviour as worded (count=0 on a one-line file; a second plugin.json line, which _plugin_version refuses) are re-worded to breaks that do: the line's replace writing nothing, and the version regex's count removed over a manifest holding a nested 'version' key. wf::graph asserts check's checkout 'fetch-depth: 0'. wf::pin extracts the command from the warning line and from the step and asserts they are equal. Each gets its break.",
+    "packages": ["R1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-release-tools-21",
+    "origin": "widening release-tools, review",
+    "severity": "minor",
+    "where": "rewrite/spec/packaging/plugin-release.md (step 1); rewrite/spec/packaging/cutover-projects.md (the --retire sentence); rewrite/findings/sources/extra-widen-release-tools.json (WB-release-tools-6)",
+    "problem": "(1) PR step 1 still reads 'Open a normal pull request with those two files', but prepare now edits three: plugin.json, CHANGELOG.md and checks_origin.py's TESTED_THROUGH line. The D36 section of the same page says so. (2) CP: '--retire ... removes the two settings', while the code (D4) removes 'agent' only when it names the old plugin. (3) WB-release-tools-6's problem says 'As after X3 the spec stands at next/../rewrite/spec, so both read it'. RP 4, RT-F8, says the opposite and is right: as after X3 the spec stands at NEXT / 'rewrite' / 'spec', and both checks read nothing of it.",
+    "proposed_resolution": "PR step 1 names the three files and the TESTED_THROUGH line. CP's retire sentence adds 'the agent key only when it names the old plugin'. WB-release-tools-6's problem is reworded to RP 4 RT-F8's sentence.",
+    "packages": ["R1", "CO1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-release-tools-22",
+    "origin": "widening release-tools, review",
+    "severity": "minor",
+    "where": "next/tests/unit/test_release_tools_docs.py::test_the_fenced_vsdd_lines_end_ready",
+    "problem": "Plan 1.4's row 'MG's steps in order on a pre-1.0 project; vsdd init on a bare one | dc::steps' is half run. The test runs lines[:2] (the dry run and the import) and only pins 'vsdd init' as text; no bare project is initialised with the page's line.",
+    "proposed_resolution": "dc::steps also runs the page's third line in a bare scratch repository through dispatch.main (['-C', <bare>, 'init', ...the line's words]), and asserts exit 0 and that vsdd.state.mount.detect gives the initialised state.",
+    "packages": ["CO1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-release-tools-23",
+    "origin": "widening release-tools, review",
+    "severity": "minor",
+    "where": "next/tools/release.py, next/tools/cutover.py (_atomic_write, VERSION_RE); next/tests/design/fill.py::_spec_home; next/tests/unit/release_tools_layout.py::_spec_home",
+    "problem": "One home (plan 4: 'A design file's homes: CK.DESIGN_DIRS'). (1) The spec-home order (NEXT.parent, then NEXT) is written three times: check.py::_spec_dir_home, fill.py::_spec_home and release_tools_layout.py::_spec_home. They agree today. (2) _atomic_write and VERSION_RE are defined in both release.py and cutover.py.",
+    "proposed_resolution": "fill.py and release_tools_layout.py take the spec's home from tools/check.py's SPEC_DIR, loaded by path as tests/design/__init__.py loads it (fill.py keeping --from). The two tools' shared helpers stay where they are or move to one module of tools/, either way named in each docstring as the one copy.",
+    "packages": ["R1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-release-tools-24",
+    "origin": "widening release-tools, review",
+    "severity": "minor",
+    "where": "next/tests/unit/test_release_tools_x3.py::test_spec_checks_fail_loudly_when_planted",
+    "problem": "Plan 7: the planted S_NOT_GENERATED and checkpoint call make 'each of the two checks' fail. The test asserts only that the list of failing names is not empty, so once lint-close fixes one of the two checks, the strict xfail XPASSes and is removed with only one check guarded. Measured: the plant itself does offend both checks when they read it (planted in the clone's rewrite/spec, both failed, naming plant-md.md), so the xfail is meaningful.",
+    "proposed_resolution": "Assert failure_names == ['spec_literals_are_the_generated_set', 'checkpoint_calls_match_the_signature']. lint-close's hunk then removes the xfail when both pass the plant.",
+    "packages": ["R1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-release-tools-25",
+    "origin": "widening release-tools, review",
+    "severity": "minor",
+    "where": "next/tests/workflows/story_rest.test.mjs",
+    "problem": "In the reviewer's run of 'node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs' (load average in the hundreds, eight units in flight), the file failed as a whole ('test at tests/workflows/story_rest.test.mjs:1:1 ... test failed', 959 ms), with no subtest failing: pass 259, fail 1. Run once more by itself it gave 'tests 25, pass 25, fail 0'. This unit does not touch the file.",
+    "proposed_resolution": "story-rest's owner reads why the file-level test fails under load (a process exit code or an unhandled rejection after the last subtest), and makes every wait in the file event-bound. The file then passes in the whole node line under load.",
+    "packages": ["W2"],
+    "on_slice_path": false
+  }
+]

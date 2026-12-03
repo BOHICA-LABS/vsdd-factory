@@ -21,6 +21,7 @@ from pathlib import Path
 
 import pytest
 
+from tests.design import design_path
 from tests.unit import _jobs_rest, _repo
 from tests.unit._repo import set_keys
 from tests.unit.test_cmd_env import _launch_cli, _launcher_environ, write_marker
@@ -33,7 +34,7 @@ from vsdd.gates.jobs import job_key, root_of
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 BREAKS = Path(__file__).resolve().parent / "env_head_breaks.json"
-PAGE = REPO_ROOT / "rewrite" / "spec" / "commands" / "env-start.md"
+PAGE = design_path("commands/env-start.md")
 SHIPPED_SCHEMA = REPO_ROOT / "next" / "plugins" / "vsdd-factory" / "schemas" / "env-result.schema.json"
 
 requires_uv = pytest.mark.skipif(shutil.which("uv") is None, reason="uv is not installed")

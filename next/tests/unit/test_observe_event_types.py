@@ -36,12 +36,15 @@ from vsdd.hooks.model import (
     EVENT_RULE_TIMEOUT,
     EVENT_RULE_WOULD_BLOCK,
 )
+from tests.design import design_path
 from vsdd.observe import queries
 
 WORKTREE = Path(__file__).resolve().parents[3]
 PLUGIN = WORKTREE / "next" / "plugins" / "vsdd-factory"
 PACKAGE = PLUGIN / "py" / "vsdd"
-TABLE_PATH = WORKTREE / "rewrite" / "spec" / "tables" / "event-types.toml"
+
+
+TABLE_PATH = design_path("tables/event-types.toml")
 
 _TYPE_RE = re.compile(r"[a-z0-9][a-z0-9_-]*(\.[a-z0-9][a-z0-9_-]*)+")
 

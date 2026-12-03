@@ -1,0 +1,38 @@
+[
+  {
+    "id": "P3REQ-14",
+    "outcome": "fixed",
+    "what_was_done": "Parts 1 to 4 confirmed built on this base (the importer removes clean pre-1.0 story worktrees under .worktrees/, keeps their branches and lists them: test_a7_clean_worktrees_removed_dirty_kept and the importer topic). Part 5 built here: tools/cutover.py plan prints the residue report and the one command to run next (/vsdd-factory:setup), and the sentence went into rewrite/spec/packaging/cutover-projects.md step 1; held by co::plan and co::tie.",
+    "where": "next/tools/cutover.py; next/tests/unit/test_release_tools_cutover.py::test_plan_changes_nothing, ::test_the_dirt_is_the_importer_s; rewrite/spec/packaging/cutover-projects.md"
+  },
+  {
+    "id": "WB-ci-2",
+    "outcome": "left-for-builder",
+    "what_was_done": "Left for the builders, in plan 6's words: built here, of CI-F2, parts 1 to 3 -- (1) the second home of the design's files (next/tests/design/MANIFEST.toml and tests/design/fill.py beside the reader design_path that was at the base); (2) every read of rewrite/spec in the eighteen files of RESOLUTIONS-proof.md 6.1 moved to design_path or designPath, none skipped, no assertion changed; (3) the proof in a copy laid out as after X3 and X8 (tests/unit/release_tools_layout.py, tests/unit/test_release_tools_x3.py) -- and the two closed hunks the close gave (tools/build.py's marker guard, universal.test.mjs test 6b.). Remainders: for CO2, RT-F2 (the copy is made at cutover step X8); for lint-close, RT-F8 (two registered checks of tools/check.py still read the spec past SPEC_DIR and skip it as after X3). Recorded left-for-builder by the fix round widen-release-tools-fix-2 (WR-release-tools-11); nothing of the work changes.",
+    "where": "next/tests/design/*; next/tools/build.py; next/tests/workflows/universal.test.mjs; next/tests/unit/release_tools_layout.py; next/tests/unit/test_release_tools_x3.py; the eighteen files of rewrite/plans/widen/wave-5/RESOLUTIONS-proof.md 6.1"
+  },
+  {
+    "id": "WB-auto-allow-7",
+    "outcome": "fixed",
+    "what_was_done": "test_ties reads tables/command-families.toml and tables/rules.toml through design_path; the assertion is unchanged. The hold is ds::static over every argument under tests/ and tools/, and ds::tie runs the same read through the node reader.",
+    "where": "next/tests/hooks/test_auto_allow_inputs.py::test_ties; next/tests/lint/test_release_tools_design.py"
+  },
+  {
+    "id": "WR-agents-analysis-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "test_owner_table_matches_spec reads tables/step-methods.toml through the module's own handle of tools/check.py (its _check loaded once by path), as RP 6.1 gives for T/lint; the AttributeError of _spec_dir is gone with the helper it named. x3::absent holds the naming: with tables/step-methods.toml gone from both homes, the tie's failure names the file.",
+    "where": "next/tests/lint/test_agents_analysis_files.py::test_owner_table_matches_spec; next/tests/unit/test_release_tools_x3.py::test_a_planted_direct_read_fails_and_the_tie_names_what_is_gone"
+  },
+  {
+    "id": "fix-size-cap-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "packaging is a listed directory of next/tests/design/MANIFEST.toml, so the size cap's tie test reads packaging/repo-layout.md through design_path on this tree and on the copies after X8; the read itself already stood on the base (tests/lint/test_lint_tree.py through shipped_lint's handle). No file was shortened: the plugin ships no byte more than at the base (decision D42).",
+    "where": "next/tests/design/MANIFEST.toml; next/tests/lint/test_release_tools_design.py::test_static, ::test_tie; next/tests/unit/release_tools_layout.py"
+  },
+  {
+    "id": "D36-20",
+    "outcome": "left-for-builder",
+    "what_was_done": "Left for the builders: parts 2 and 4 built here -- part 2, tools/release.py prepare rewrites the one line TESTED_THROUGH of vsdd/doctor/checks_origin.py from the releaser's claude --version (rl::tested_line; TESTED_RE the form's one home); part 4, release.yml's untested job writes the summary line (wf::untested). Part 3 is coded here (release.yml's tested job runs tests/e2e/origin/run.py tested --artifacts) and is owed by origin-proof at the meeting: xo::tested skips, naming the unit and OPL 3.4, until tests/e2e/origin/run.py stands; through it, part 3 runs '3 through C tested'. The constant itself stays empty on this tree: the light round fix-tested-through sets it, on origin-proof's landing. Recorded left-for-builder by the fix round widen-release-tools-fix-2 (WR-release-tools-11).",
+    "where": "next/tools/release.py; next/.github/workflows/release.yml; next/tests/unit/test_release_tools_release.py; next/tests/lint/test_release_tools_workflow.py; next/tests/cross/test_origin_proof__release_tools.py; rewrite/spec/packaging/plugin-release.md"
+  }
+]

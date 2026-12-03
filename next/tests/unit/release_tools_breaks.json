@@ -1,0 +1,537 @@
+[
+  {
+    "id": "rt-rl-heading-above-unreleased",
+    "file": "next/tools/release.py",
+    "old": "        spliced = changelog_text[: unreleased.end()] + \"\\n\" + heading + \"\\n\\n\" + entries",
+    "new": "        spliced = changelog_text[: unreleased.end()] + \"\\n\\n\" + heading + \"\\n\" + entries",
+    "tests": [
+      "tests/unit/test_release_tools_release.py::test_prepare_writes_the_three_files"
+    ],
+    "why": "The version heading goes under '## [Unreleased]', whose entries then stand under it; above it, the lint's order and the reader of the section break."
+  },
+  {
+    "id": "rt-rl-heading-r1-gone",
+    "file": "next/tools/release.py",
+    "old": "    newest = _newest_released(\n        changelog_text, version if plugin_version == version and not tagged else \"\"\n    )\n    if newest is not None and _tuple(version) <= _tuple(newest):\n        problems.append(\n            f\"R1: {version} is not above the newest released heading {newest} \"\n            \"(CHANGELOG.md): choose a higher version\"\n        )\n    elif _tuple(version) < _tuple(plugin_version):",
+    "new": "    if _tuple(version) < _tuple(plugin_version):",
+    "tests": [
+      "tests/unit/test_release_tools_release.py::test_changelog_rules_d6"
+    ],
+    "why": "D6: a version at or below the newest released heading is refused (R1); with the heading branch gone, 1.0.0 and 0.9.9 over a released 1.0.0 go through."
+  },
+  {
+    "id": "rt-rl-pluginjson-r1-gone",
+    "file": "next/tools/release.py",
+    "old": "    elif _tuple(version) < _tuple(plugin_version):",
+    "new": "    elif False and _tuple(version) < _tuple(plugin_version):",
+    "tests": [
+      "tests/unit/test_release_tools_release.py::test_changelog_rules_d6"
+    ],
+    "why": "R1's second branch: a version below the one plugin.json holds is refused, even with no released heading to measure against."
+  },
+  {
+    "id": "rt-rl-line-replace-comparison-inverted",
+    "file": "next/tools/release.py",
+    "old": "    matched = TESTED_RE.search(origin_text)\n    if matched is not None and matched.group(1) == found:\n        files[\"tested_through\"] = \"already\"",
+    "new": "    matched = TESTED_RE.search(origin_text)\n    if matched is not None and matched.group(1) != found:\n        files[\"tested_through\"] = \"already\"",
+    "tests": [
+      "tests/unit/test_release_tools_release.py::test_prepare_rerun_is_already_and_rewrites_the_line_alone"
+    ],
+    "why": "The matched group, compared with the found version, decides already against a rewrite of the line alone (WR-release-tools-16); inverted, the rerun rewrites the line it should leave and answers already where it should write."
+  },
+  {
+    "id": "rt-rl-tag-test-dropped",
+    "file": "next/tools/release.py",
+    "old": "    if tagged:\n        problems.append(\n            f\"R2: the tag {tag_name(version)} already exists: choose a higher version\"\n        )\n        return problems, plugin_version, \"\"",
+    "new": "    if False:\n        pass",
+    "tests": [
+      "tests/unit/test_release_tools_release.py::test_prepare_refusals_carry_their_remedy"
+    ],
+    "why": "R2: a version whose tag exists is refused; with the tag test dropped, the refused run prepares a released version twice."
+  },
+  {
+    "id": "rt-rl-write-without-the-rename",
+    "file": "next/tools/release.py",
+    "old": "    if files[\"plugin_json\"] == \"written\":\n        _atomic_write(plugin_path, plugin_new)",
+    "new": "    if files[\"plugin_json\"] == \"written\":\n        plugin_path.write_text(plugin_new, encoding=\"utf-8\")",
+    "tests": [
+      "tests/unit/test_release_tools_release.py::test_prepare_survives_a_kill_between_writes"
+    ],
+    "why": "Every write is a temporary name beside the file and a rename, so a kill between two leaves an old file or a new one, never a torn one (5.2)."
+  },
+  {
+    "id": "rt-rl-second-version-line",
+    "file": "next/tools/release.py",
+    "old": "    plugin_new = re.sub(\n        r'(?m)^(\\s*\"version\": )\"([^\"]+)\"(\\s*,?\\s*)$',",
+    "new": "    plugin_new = re.sub(\n        r'(?m)^(\\s*.*\"version\": )\"([^\"]+)\"(\\s*,?\\s*)$',",
+    "tests": [
+      "tests/unit/test_release_tools_release.py::test_prepare_rewrites_only_the_version_line"
+    ],
+    "why": "The rewrite touches the version's own line, anchored whole. Plan 7's 'a second line of plugin.json rewritten' is unreachable as worded -- _plugin_version's refusal (expected exactly one version line) bars a second version line before the edit -- so the break is reworded to a loose anchor that lets the rewrite bite a line that only carries the key's name (WR-release-tools-20)."
+  },
+  {
+    "id": "rt-rl-status-unmeasured-keys",
+    "file": "next/tools/release.py",
+    "old": "            result[\"mode\"] = \"unmeasured\"\n            result[\"head\"] = \"\"\n            result[\"tag_commit\"] = \"\"\n        print(json.dumps(result))\n        return exc.code",
+    "new": "            result[\"mode\"] = \"unmeasured\"\n        print(json.dumps(result))\n        return exc.code",
+    "tests": [
+      "tests/unit/test_release_tools_release.py::test_status_unmeasured"
+    ],
+    "why": "status's keys stand on every path (plan 3.2): the unmeasured answer carries head and tag_commit as '', and the test holds the unmeasured key set to the full answer's (WR-release-tools-C1-3)."
+  },
+  {
+    "id": "rt-rl-none-answered-finish",
+    "file": "next/tools/release.py",
+    "old": "        mode = \"finish\" if commit == head.stdout.strip() else \"none\"",
+    "new": "        mode = \"finish\"",
+    "tests": [
+      "tests/unit/test_release_tools_release.py::test_status_answers_full_finish_none"
+    ],
+    "why": "D3: a tag at another commit is the release made again at the tagged commit; calling it finish would publish nothing and say the release is done."
+  },
+  {
+    "id": "rt-cu-clean-worktree-counted-dirty",
+    "file": "next/tools/cutover.py",
+    "old": "        tree[\"dirty\"] = bool(_dirty(Path(tree[\"path\"]))) if Path(tree[\"path\"]).is_dir() else False",
+    "new": "        tree[\"dirty\"] = True",
+    "tests": [
+      "tests/unit/test_release_tools_cutover.py::test_apply_runs_the_steps_through_the_double"
+    ],
+    "why": "A clean worktree is clean: apply must not block over one, and the row's worktrees figure must hold."
+  },
+  {
+    "id": "rt-cu-uall-dropped",
+    "file": "next/tools/cutover.py",
+    "old": "    done = _git(directory, \"status\", \"--porcelain=v1\", \"-z\", \"-uall\")\n    if done.returncode != 0:\n        raise CutoverError(2, f\"git status failed in {directory}: {(done.stderr or done.stdout).strip()}\")\n    out: list[str] = []",
+    "new": "    done = _git(directory, \"status\", \"--porcelain=v1\", \"-z\")\n    if done.returncode != 0:\n        raise CutoverError(2, f\"git status failed in {directory}: {(done.stderr or done.stdout).strip()}\")\n    out: list[str] = []",
+    "tests": [
+      "tests/unit/test_release_tools_cutover.py::test_the_dirt_is_the_importer_s"
+    ],
+    "why": "The importer reads -uall at each tree (RP 6.3b): untracked files inside an untracked directory are dirt it counts, and the row's count is the same reading."
+  },
+  {
+    "id": "rt-cu-dirt-returned-clean",
+    "file": "next/tools/cutover.py",
+    "old": "    done = _git(directory, \"status\", \"--porcelain=v1\", \"-z\", \"-uall\")\n    if done.returncode != 0:\n        raise CutoverError(2, f\"git status failed in {directory}: {(done.stderr or done.stdout).strip()}\")",
+    "new": "    done = _git(directory, \"status\", \"--porcelain=v1\", \"-z\", \"-uall\")\n    if done.returncode != 0:\n        return []",
+    "tests": [
+      "tests/unit/test_release_tools_cutover.py::test_row_problems_when_git_cannot_read"
+    ],
+    "why": "A tree git cannot read is never clean by default: the failure becomes a row problem and apply 'failed' (5.1, WR-release-tools-7); [] on failure counts it clean and applies unblocked."
+  },
+  {
+    "id": "rt-cu-backup-overwritten",
+    "file": "next/tools/cutover.py",
+    "old": "        backup = settings.parent / (SETTINGS_NAME + BACKUP_SUFFIX)\n        if settings.is_file() and not backup.exists():",
+    "new": "        backup = settings.parent / (SETTINGS_NAME + BACKUP_SUFFIX)\n        if settings.is_file():",
+    "tests": [
+      "tests/unit/test_release_tools_cutover.py::test_the_backup_is_never_overwritten"
+    ],
+    "why": "The backup is written once, at the first apply, and is never overwritten by a later one (5.3)."
+  },
+  {
+    "id": "rt-cu-agent-out-whatever-it-names",
+    "file": "next/tools/cutover.py",
+    "old": "        value = document.get(\"agent\")\n        if isinstance(value, str) and value.startswith(\"vsdd-factory:\"):",
+    "new": "        value = document.get(\"agent\")\n        if value is not None:",
+    "tests": [
+      "tests/unit/test_release_tools_cutover.py::test_apply_keeps_a_foreign_agent"
+    ],
+    "why": "D4: the agent key goes only when its value names the old plugin; another tool's agent is residue, reported and kept."
+  },
+  {
+    "id": "rt-cu-rc-version-taken",
+    "file": "next/tools/cutover.py",
+    "old": "    if not VERSION_RE.match(version):\n        return False\n    return tuple(int(part) for part in version.split(\".\")) >= tuple(\n        int(part) for part in FINAL.split(\".\")\n    )",
+    "new": "    return True",
+    "tests": [
+      "tests/unit/test_release_tools_cutover.py::test_apply_confirms_a_final_version"
+    ],
+    "why": "D5: a final version is 1.0.0 or later; an rc recorded by the marketplace means the pin's pull request has not merged (the remedy says so)."
+  },
+  {
+    "id": "rt-cu-two-of-a-name-allowed",
+    "file": "next/tools/cutover.py",
+    "old": "    if len(found) > 1:",
+    "new": "    if False:",
+    "tests": [
+      "tests/unit/test_release_tools_cutover.py::test_retire_refuses_an_unknown_name_and_two_of_a_name"
+    ],
+    "why": "Two installs of one name are refused (5.1); with the ambiguity check off, the tool picks one and goes on (WR-release-tools-13)."
+  },
+  {
+    "id": "rt-cu-child-oserror-escaped",
+    "file": "next/tools/cutover.py",
+    "old": "    except OSError as exc:\n        raise CutoverReplyFailed(\n            [f\"{claude}: could not be run: {exc}\", \"pass --claude <path>\"]\n        ) from exc",
+    "new": "",
+    "tests": [
+      "tests/unit/test_release_tools_cutover.py::test_apply_missing_claude_binary_is_a_failed_reply"
+    ],
+    "why": "A missing --claude binary is a failed reply with its remedy, never an escape to main's broad except and its exit 2 without the reply's keys (WR-release-tools-4)."
+  },
+  {
+    "id": "rt-cu-retire-order-reversed",
+    "file": "next/tools/cutover.py",
+    "old": "        step(\"backup\", settings.is_file() and not backup.exists(), do_backup)\n        step(\"keys\", keys_present, do_keys)\n        step(\"uninstall\", installed, do_uninstall)",
+    "new": "        step(\"backup\", settings.is_file() and not backup.exists(), do_backup)\n        step(\"uninstall\", installed, do_uninstall)\n        step(\"keys\", keys_present, do_keys)",
+    "tests": [
+      "tests/unit/test_release_tools_cutover.py::test_retire"
+    ],
+    "why": "The keys step comes before the uninstall: the settings are safe before the record loses the entry, so a kill between the two is finished by running again (5.2, WR-release-tools-2)."
+  },
+  {
+    "id": "rt-cu-already-on-no-entry",
+    "file": "next/tools/cutover.py",
+    "old": "            if (args.retire and typed.is_dir() and _is_repository(typed)\n                    and backup.exists() and _retire_finished(typed)):",
+    "new": "            if True:",
+    "tests": [
+      "tests/unit/test_release_tools_cutover.py::test_retire",
+      "tests/unit/test_release_tools_cutover.py::test_retire_refuses_an_unlisted_repository_with_old_keys"
+    ],
+    "why": "The fallback answers only a git repository whose backup stands; taken for every directory without settings, a plain folder or a backupless project answers already (WR-release-tools-C2-2)."
+  },
+  {
+    "id": "rt-cu-resolution-dropped",
+    "file": "next/tools/cutover.py",
+    "old": "    rows = record[\"plugins\"][NAME]\n    found = [row for row in rows if _same_path(str(row.get(\"projectPath\", \"\")), project)]",
+    "new": "    rows = record[\"plugins\"][NAME]\n    found = [row for row in rows if str(row.get(\"projectPath\", \"\")) == project]",
+    "tests": [
+      "tests/unit/test_release_tools_cutover.py::test_retire_by_a_relative_path_picks_the_install"
+    ],
+    "why": "A listed project typed as a relative path is the same install: the typed path is resolved before the match, so the retire runs to the uninstall and the record empties (WR-release-tools-2); on the raw text comparison the typed spelling finds nothing and the plugin is never uninstalled."
+  },
+  {
+    "id": "rt-cu-timeout-branch-gone",
+    "file": "next/tools/cutover.py",
+    "old": "    except subprocess.TimeoutExpired as exc:\n        raise CutoverReplyFailed(\n            [f\"{claude} {' '.join(argv)} did not end within 600 s\", \"pass --claude <path>\"]\n        ) from exc",
+    "new": "",
+    "tests": [
+      "tests/unit/test_release_tools_cutover.py::test_apply_child_timeout_is_the_failed_reply"
+    ],
+    "why": "A child that hangs past the timeout is the failed reply with its remedy, never an escape to main's broad except (WR-release-tools-4)."
+  },
+  {
+    "id": "rt-cu-main-broad-exit-two",
+    "file": "next/tools/cutover.py",
+    "old": "    except Exception as exc:  # one broad except a tool, in main (plan 5.1)\n        # The failed reply's eight keys on this path too, at exit 1: an\n        # unexpected failure is 'failed', not a bare refusal\n        # (WR-release-tools-4).\n        result = _reply(\"failed\", Path(getattr(args, \"project\", \"\") or \".\"),\n                        problems=[f\"{type(exc).__name__}: {exc}\"], ok=False)\n        print(json.dumps(result, ensure_ascii=False))\n        return 1",
+    "new": "    except Exception as exc:  # one broad except a tool, in main (plan 5.1)\n        print(json.dumps({\"ok\": False, \"state\": \"failed\",\n                          \"problems\": [f\"{type(exc).__name__}: {exc}\"]}))\n        return 2",
+    "tests": [
+      "tests/unit/test_release_tools_cutover.py::test_main_broad_except_answers_the_failed_reply"
+    ],
+    "why": "The broad except answers _reply's eight keys at exit 1, state failed (3.4's failed row), not a bare three-key object at exit 2 (WR-release-tools-4)."
+  },
+  {
+    "id": "rt-cu-row-wrapper-narrowed",
+    "file": "next/tools/cutover.py",
+    "old": "        except (CutoverError, OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:",
+    "new": "        except CutoverError as exc:",
+    "tests": [
+      "tests/unit/test_release_tools_cutover.py::test_plan_readers_fail_into_the_row"
+    ],
+    "why": "One rule for every reader of the row (WR-release-tools-7): OSError, UnicodeDecodeError and JSONDecodeError fail into the row's problem and a blank key; a narrowed catch lets an unreadable settings file escape plan."
+  },
+  {
+    "id": "rt-cu-slj-row-object-dropped",
+    "file": "next/tools/cutover.py",
+    "old": "    if not isinstance(document, dict):\n        raise CutoverError(1, f\"{settings}: not a JSON object\")\n    return document",
+    "new": "    return document",
+    "tests": [
+      "tests/unit/test_release_tools_cutover.py::test_plan_names_a_non_object_settings_file",
+      "tests/unit/test_release_tools_cutover.py::test_the_settings_proof_before_anything_changes"
+    ],
+    "why": "The one strict read of the project's settings: a file holding a JSON value that is no object is the row's problem (5.1, WR-release-tools-C1-1) and fails apply and --retire before anything is changed (5.3, WR-release-tools-13); without the check the row passes it in silence and the backup is taken before the proof."
+  },
+  {
+    "id": "rt-cu-mcp-top-level-keys",
+    "file": "next/tools/cutover.py",
+    "old": "                servers = sorted(set(my_block) & set(bundled))",
+    "new": "                servers = sorted(set(mine) & set(shipped))",
+    "tests": [
+      "tests/unit/test_release_tools_cutover.py::test_residue_servers_intersect_the_mcp_mappings"
+    ],
+    "why": "The bundled servers and the project's meet inside the two mcpServers mappings, not at the top level, where both documents hold only that one key (WR-release-tools-5)."
+  },
+  {
+    "id": "rt-wy-tested-out-of-tags-needs",
+    "file": "next/.github/workflows/release.yml",
+    "old": "    needs: [check, verify, tested, untested]",
+    "new": "    needs: [check, verify, untested]",
+    "tests": [
+      "tests/lint/test_release_tools_workflow.py::test_graph"
+    ],
+    "why": "The tag waits on the tested verdict of the end-to-end run, or on the summary that a person took the skip (3.3)."
+  },
+  {
+    "id": "rt-wy-force",
+    "file": "next/.github/workflows/release.yml",
+    "old": "          claude plugin tag plugins/vsdd-factory --push",
+    "new": "          claude plugin tag plugins/vsdd-factory --push --force",
+    "tests": [
+      "tests/lint/test_release_tools_workflow.py::test_no_force_and_no_delete"
+    ],
+    "why": "A tag is never moved: no --force, no delete (5.3, D9)."
+  },
+  {
+    "id": "rt-wy-identity-after-the-tag",
+    "file": "next/.github/workflows/release.yml",
+    "old": "          git config user.name \"github-actions[bot]\"\n          git config user.email \"41898282+github-actions[bot]@users.noreply.github.com\"\n          claude plugin tag plugins/vsdd-factory --push",
+    "new": "          claude plugin tag plugins/vsdd-factory --push\n          git config user.name \"github-actions[bot]\"\n          git config user.email \"41898282+github-actions[bot]@users.noreply.github.com\"",
+    "tests": [
+      "tests/lint/test_release_tools_workflow.py::test_tag_sets_the_identity_before_it_tags"
+    ],
+    "why": "A hosted runner configures no git identity and an annotated tag needs one (RP 6.2 fact 1): the bot signs before the tag, not after."
+  },
+  {
+    "id": "rt-wy-fetch-depth-dropped",
+    "file": "next/.github/workflows/release.yml",
+    "old": "      - uses: actions/checkout@v6\n        with:\n          fetch-depth: 0   # the tags: status asks for them (RP 6.2 fact 2)",
+    "new": "      - uses: actions/checkout@v6",
+    "tests": [
+      "tests/lint/test_release_tools_workflow.py::test_graph"
+    ],
+    "why": "check's checkout is deep because status reads local tag refs; a shallow clone is the refusal the tool answers (WR-release-tools-20)."
+  },
+  {
+    "id": "rt-wy-pin-commands-diverge",
+    "file": "next/.github/workflows/release.yml",
+    "old": "            echo \"::warning::Move the pin by hand: python3 tools/catalog-pin.py --name vsdd-factory --tag \\\"$TAG\\\" --audience public --write in a clone of BOHICA-LABS/claude-mp, then a pull request there.\"",
+    "new": "            echo \"::warning::Move the pin by hand: python3 tools/catalog-pin.py --name vsdd-factory --tag \\\"$TAG\\\" --audience public in a clone of BOHICA-LABS/claude-mp, then a pull request there.\"",
+    "tests": [
+      "tests/lint/test_release_tools_workflow.py::test_pin"
+    ],
+    "why": "The ::warning:: line's by-hand command is the step's command, word for word: the remedy a person types is what the job would have run (WR-release-tools-20)."
+  },
+  {
+    "id": "rt-fl-only-toml-copied",
+    "file": "next/tests/design/fill.py",
+    "old": "        kept = set()\n        for entry in sorted(origin.iterdir()):\n            shutil.copyfile(origin / entry.name, copy / entry.name)\n            kept.add(entry.name)",
+    "new": "        kept = set()\n        for entry in sorted(origin.iterdir()):\n            if entry.suffix != \".toml\":\n                continue\n            shutil.copyfile(origin / entry.name, copy / entry.name)\n            kept.add(entry.name)",
+    "tests": [
+      "tests/lint/test_release_tools_design.py::test_fill"
+    ],
+    "why": "The copies are whole: every file of the listed directories, byte for byte, not a suffix's worth."
+  },
+  {
+    "id": "rt-fl-packaging-copy-unmade",
+    "file": "next/tests/design/fill.py",
+    "old": "    for name in dirs:\n        origin, copy = source / name, dest / name\n        copy.mkdir(parents=True, exist_ok=True)",
+    "new": "    for name in dirs:\n        if name == \"packaging\":\n            continue\n        origin, copy = source / name, dest / name\n        copy.mkdir(parents=True, exist_ok=True)",
+    "tests": [
+      "tests/unit/test_release_tools_x3.py::test_the_readers_pass_as_after_x8"
+    ],
+    "why": "The copies are the spec's directories whole; with packaging's copy unmade, the design-reading tests fail as after X8, where the spec is gone (WR-release-tools-9)."
+  },
+  {
+    "id": "rt-dp-homes-swapped",
+    "file": "next/tests/design/design_path.mjs",
+    "old": "const ROOTS = [\n  HERE,\n  path.resolve(NEXT, '..', 'rewrite', 'spec'),",
+    "new": "const ROOTS = [\n  path.resolve(NEXT, '..', 'rewrite', 'spec'),\n  HERE,",
+    "tests": [
+      "tests/lint/test_release_tools_design.py::test_tie"
+    ],
+    "why": "The copy's home wins once it stands (X8): a stale spec beside the tree must not outrank the copy the tool froze."
+  },
+  {
+    "id": "rt-x3-guard-skip-out",
+    "file": "next/tools/build.py",
+    "old": "            or (NEXT / \"rewrite\") in path.parents\n            or (\n                (NEXT / \"tests\" / \"design\") in path.parents\n                and path.relative_to(NEXT / \"tests\" / \"design\").parts[0]\n                in tomllib.loads((NEXT / \"tests\" / \"design\" / \"MANIFEST.toml\").read_text(encoding=\"utf-8\"))[\"dirs\"]\n            )\n        ):",
+    "new": "        ):",
+    "tests": [
+      "tests/unit/test_release_tools_x3.py::test_registry_passes_as_after_x3"
+    ],
+    "why": "The marker guard reads, never stamps, the process record and the design's copies: without the skip, build_is_current fails on them (RP 6.2 fact 4)."
+  },
+  {
+    "id": "rt-x3-moved-read-put-back",
+    "file": "next/tests/workflows/ingest.test.mjs",
+    "old": "  const spec = fs.readFileSync(designPath('workflows/ingest.md'), 'utf8')",
+    "new": "  const spec = fs.readFileSync(new URL('../../../rewrite/spec/workflows/ingest.md', import.meta.url), 'utf8')",
+    "tests": [
+      "tests/unit/test_release_tools_x3.py::test_the_reading_mjs_pass"
+    ],
+    "why": "After X8 the spec is gone; a read put back on the path built from rewrite/spec fails the reading .mjs in the layout as after X8."
+  },
+  {
+    "id": "rt-x3-read-put-back-module-constant",
+    "file": "next/tests/unit/test_state_facade.py",
+    "old": "    text = API_SPEC.read_text(encoding=\"utf-8\")",
+    "new": "    text = (\n        Path(__file__).resolve().parents[2] / \"rewrite\" / \"spec\" / \"topics\" / \"state-api.md\"\n    ).read_text(encoding=\"utf-8\")",
+    "tests": [
+      "tests/unit/test_release_tools_x3.py::test_the_readers_pass_as_after_x8"
+    ],
+    "why": "A design read put back on the path built from rewrite/spec fails as after X8, where the spec beside the tree is gone: the reader still qualifies -- the module binds API_SPEC to a design_path call -- and the planted read raises inside the run. Planted in test_state_facade's test_flat_names_are_state_api_names, a reader the walker still selects (the tests that reach the plugin through the layout's next arithmetic are left out for RT-F5, WR-release-tools-C1-2)."
+  },
+  {
+    "id": "rt-x3-next-link-put-back",
+    "file": "next/tests/unit/release_tools_layout.py",
+    "old": "    shutil.copytree(NEXT / \"tests\" / \"design\", dest / \"tests\" / \"design\", dirs_exist_ok=True)\n    shutil.copytree(_spec_home(), dest / \"rewrite\" / \"spec\")\n    _git(dest, \"init\", \"-q\")",
+    "new": "    shutil.copytree(NEXT / \"tests\" / \"design\", dest / \"tests\" / \"design\", dirs_exist_ok=True)\n    shutil.copytree(_spec_home(), dest / \"rewrite\" / \"spec\")\n    link = dest.parent / \"next\"\n    if not link.exists():\n        try:\n            link.symlink_to(dest, target_is_directory=True)\n        except OSError:\n            pass\n    _git(dest, \"init\", \"-q\")",
+    "tests": [
+      "tests/unit/test_release_tools_x3.py::test_the_layout_command_lays_the_tree_out"
+    ],
+    "why": "The layout writes inside dest and nowhere else (WR-release-tools-C1-2); the `next` link lived in dest's parent, outside the tree, hid RT-F5's class from the readers' run, and made the tests that resolve the layout's parent `next` measure whichever tree stood there."
+  },
+  {
+    "id": "rt-x3-xfail-marker-off",
+    "file": "next/tests/unit/test_release_tools_x3.py",
+    "old": "@pytest.mark.xfail(strict=True,\n                   reason=\"RT-F8: the two checks read the spec past SPEC_DIR and skip it as after X8 (lint-close)\")",
+    "new": "",
+    "tests": [
+      "tests/unit/test_release_tools_x3.py::test_spec_checks_fail_loudly_when_planted"
+    ],
+    "why": "Until RT-F8's hunk lands the two registered checks read nothing of the spec, so the planted offences go unnoticed; the proof holds that state with xfail(strict=True) (WR-release-tools-24)."
+  },
+  {
+    "id": "rt-x3-layout-entry-removed",
+    "file": "next/tests/unit/release_tools_layout.py",
+    "old": "if __name__ == \"__main__\":\n    sys.exit(main())",
+    "new": "",
+    "tests": [
+      "tests/unit/test_release_tools_x3.py::test_the_layout_command_lays_the_tree_out"
+    ],
+    "why": "Plan 8's command lays the tree out as typed; with the entry gone the command answers nothing and lays nothing out (WR-release-tools-15)."
+  },
+  {
+    "id": "rt-ds-mjs-double-quote-dropped",
+    "file": "next/tests/lint/test_release_tools_design.py",
+    "old": "_MJS_CALL = re.compile(r\"\\bdesignPath\\s*\\(\")",
+    "new": "_MJS_CALL = re.compile(r\"\\bdesignPath\\s*\\(\\s*'\")",
+    "tests": [
+      "tests/lint/test_release_tools_design.py::test_static_names_a_violation"
+    ],
+    "why": "The .mjs scan reads every designPath call and both quote forms, and names a first argument that is no quoted literal; a matcher bound to the single-quoted form passes the double-quoted, templated and named arguments unnamed (WR-release-tools-10)."
+  },
+  {
+    "id": "rt-ds-unlisted-not-named",
+    "file": "next/tests/lint/test_release_tools_design.py",
+    "old": "                for line, argument in _literal_arguments(tree):\n                    if not argument:\n                        continue\n                    head = argument.split(\"/\", 1)[0]\n                    if head not in DIRS:\n                        problems.append(f\"{path.relative_to(root)}:{line}: {argument!r}\")",
+    "new": "                for line, argument in _literal_arguments(tree):\n                    if not argument:\n                        continue\n                    head = argument.split(\"/\", 1)[0]\n                    if head not in DIRS:\n                        continue",
+    "tests": [
+      "tests/lint/test_release_tools_design.py::test_static_names_a_violation"
+    ],
+    "why": "A read whose directory the manifest does not list is named by file and line; with the check off, the planted violation goes unnamed (WR-release-tools-20)."
+  },
+  {
+    "id": "rt-dc-command-misspelled",
+    "file": "next/docs/migrating-from-rc.md",
+    "old": "claude plugin update vsdd-factory@claude-mp --scope project",
+    "new": "claude plugin updte vsdd-factory@claude-mp --scope project",
+    "tests": [
+      "tests/unit/test_release_tools_docs.py::test_the_update_line_is_the_tool_s"
+    ],
+    "why": "The page's update line is the tool's UPDATE_ARGV, word for word; a misspelled line is a command the person's machine refuses."
+  },
+  {
+    "id": "rt-x3-discover-relay-reads-put-back",
+    "file": "next/tests/lint/test_discover_workflow.py",
+    "old": "        (\"OUT_COLLECT\", design_path(\"commands/discover-collect.md\"), \"discover-collect\"),\n        (\"OUT_REGISTER\", design_path(\"commands/idea-register.md\"), \"idea-register\"),",
+    "new": "        (\"OUT_COLLECT\", NEXT.parent / \"rewrite\" / \"spec\" / \"commands\" / \"discover-collect.md\", \"discover-collect\"),\n        (\"OUT_REGISTER\", NEXT.parent / \"rewrite\" / \"spec\" / \"commands\" / \"idea-register.md\", \"idea-register\"),",
+    "tests": [
+      "tests/unit/test_release_tools_x3.py::test_the_readers_pass_in_the_layout",
+      "tests/unit/test_release_tools_x3.py::test_the_readers_pass_as_after_x8"
+    ],
+    "why": "The relay literals read the design through the one reader; back on the path built from rewrite/spec, both layouts of the proof fail on the missing file (ORCH-191)."
+  },
+  {
+    "id": "rt-x3-schema-copies-read-put-back",
+    "file": "next/tests/unit/test_co_state_closeout.py",
+    "old": "    shipped = json.loads(\n        (\n            Path(__file__).resolve().parents[2]\n            / \"plugins\" / \"vsdd-factory\" / \"schemas\" / \"baseline.schema.json\"\n        ).read_text(encoding=\"utf-8\")\n    )\n    spec = json.loads(\n        design_path(\"schemas/baseline.schema.json\").read_text(encoding=\"utf-8\")\n    )",
+    "new": "    root = Path(__file__).resolve().parents[3]\n    shipped = json.loads(\n        (root / \"next/plugins/vsdd-factory/schemas/baseline.schema.json\").read_text(\n            encoding=\"utf-8\"\n        )\n    )\n    spec = json.loads(\n        (root / \"rewrite/spec/schemas/baseline.schema.json\").read_text(encoding=\"utf-8\")\n    )",
+    "tests": [
+      "tests/unit/test_release_tools_x3.py::test_the_readers_pass_in_the_layout",
+      "tests/unit/test_release_tools_x3.py::test_the_readers_pass_as_after_x8"
+    ],
+    "why": "The two schema copies are read by the test's own tree and the one reader; back on parents[3] arithmetic, both layouts of the proof fail on next/ gone (ORCH-191)."
+  },
+  {
+    "id": "rt-x3-flag-checks-read-put-back",
+    "file": "next/tests/unit/test_fix_spec_files_spec_open.py",
+    "old": "    row = tomllib.loads(\n        design_path(\"tables/flag-checks.toml\").read_text(encoding=\"utf-8\")\n    )[\"F-APPROVE\"]",
+    "new": "    from pathlib import Path\n    here = Path(__file__).resolve()\n    for parent in here.parents:\n        candidate = parent / \"rewrite\" / \"spec\" / \"tables\" / \"flag-checks.toml\"\n        if candidate.is_file():\n            row = tomllib.loads(candidate.read_text(encoding=\"utf-8\"))[\"F-APPROVE\"]\n            break\n    else:\n        raise AssertionError(f\"no rewrite/spec/tables/flag-checks.toml above {here}\")",
+    "tests": [
+      "tests/unit/test_release_tools_x3.py::test_the_readers_pass_as_after_x8"
+    ],
+    "why": "The [F-APPROVE] row reads the table through the one reader; back on the walk up for rewrite/spec, the layout as after X8 has no spec to find and the proof fails at the reader (ORCH-191)."
+  },
+  {
+    "id": "rt-ds-mjs-concat-literal",
+    "file": "next/tests/lint/test_release_tools_design.py",
+    "old": "        after = text[end + 1:].lstrip()\n        if after[:1] in (\",\", \")\"):\n            return True, text[1:end]\n        # A concatenation or other expression: the quoted literal is only\n        # its head, so the argument is no literal (WR-release-tools-10).\n        tail = text[end + 1:]\n        for stop in (\",\", \")\"):\n            position = tail.find(stop)\n            if position != -1:\n                tail = tail[:position]\n        return (False, (text[: end + 1] + tail).strip())",
+    "new": "        return True, text[1:end]",
+    "tests": [
+      "tests/lint/test_release_tools_design.py::test_static_names_a_violation"
+    ],
+    "why": "The follow-character test names a concatenation a non-literal; removed, designPath('tables/' + name) passes as the literal 'tables/' and the planted violation goes unnamed (WR-release-tools-10)."
+  },
+  {
+    "id": "rt-rl-status-broad-keys",
+    "file": "next/tools/release.py",
+    "old": "        if getattr(args, \"command\", \"\") == \"status\":\n            result[\"mode\"] = \"unmeasured\"\n            result[\"head\"] = \"\"\n            result[\"tag_commit\"] = \"\"",
+    "new": "        if getattr(args, \"command\", \"\") == \"status\":\n            pass",
+    "tests": [
+      "tests/unit/test_release_tools_release.py::test_status_unmeasured_through_the_broad_except"
+    ],
+    "why": "The broad-except branch of a status call carries mode, head and tag_commit as ''; the two keys dropped, the unmeasured answer loses the full answer's key set (WR-release-tools-C1-3)."
+  },
+  {
+    "id": "rt-cu-f841-binding-back",
+    "file": "next/tests/unit/test_release_tools_cutover.py",
+    "old": "    project = project_of(tmp_path)\n    record_of(tmp_path, project)\n\n    def broken(*args, **kwargs):",
+    "new": "    project = project_of(tmp_path)\n    record = record_of(tmp_path, project)\n\n    def broken(*args, **kwargs):",
+    "tests": [
+      "tests/unit/test_release_tools_cutover.py::test_the_cutover_test_file_is_ruff_clean"
+    ],
+    "why": "The record binding is dropped; back, ruff's default rule set reports F841 at the never-used local and the ruff-clean test fails (WR-release-tools-C2-1)."
+  },
+  {
+    "id": "rt-cu-retire-fallback-conditions",
+    "file": "next/tools/cutover.py",
+    "old": "            if (args.retire and typed.is_dir() and _is_repository(typed)\n                    and backup.exists() and _retire_finished(typed)):",
+    "new": "            if args.retire and typed.is_dir() and _retire_finished(typed):",
+    "tests": [
+      "tests/unit/test_release_tools_cutover.py::test_retire_refuses_a_plain_directory_and_a_backupless_repository"
+    ],
+    "why": "The fallback answers only a git repository whose backup stands; the conditions dropped, an empty directory and an unlisted repository without a backup answer already at exit 0 (WR-release-tools-C2-2)."
+  },
+  {
+    "id": "rt-cu-installed-now-raw",
+    "file": "next/tools/cutover.py",
+    "old": "        return any(\n            _same_path(str(row.get(\"projectPath\", \"\")), str(root))\n            for row in rows if isinstance(row, dict)\n        )",
+    "new": "        return any(\n            str(row.get(\"projectPath\", \"\")) == str(root)\n            for row in rows if isinstance(row, dict)\n        )",
+    "tests": [
+      "tests/unit/test_release_tools_cutover.py::test_retire_a_trailing_slash_in_the_record_retires"
+    ],
+    "why": "installed_now matches the record through the one spelling rule; on the raw text, a projectPath ending in '/' is never installed here and the retire answers without the uninstall (WR-release-tools-C2-2)."
+  },
+  {
+    "id": "rt-cu-done-from-blank-agent",
+    "file": "next/tools/cutover.py",
+    "old": "    # The agent key in its own reader, the residue's other files in a second\n    # one (WR-release-tools-C2-3): a file the residue reads that fails -- an\n    # unreadable .mcp.json, say -- leaves the agent key measured, and done\n    # stands on the agent's own read alone, never on a blank agent.\n    def agent_of() -> str:\n        return _agent_key(_settings_object(project))[0]\n\n    def residue_of() -> dict:\n        document = _settings_object(project)\n        residue = _residue(project, document)\n        residue[\"old_key\"] = _agent_key(document)[1]\n        problems.extend(residue.pop(\"problems\", []))\n        return residue\n\n    reader(\"agent\", agent_of)\n    reader(\"residue\", residue_of)\n    answer[\"done\"] = \"agent\" not in failed and bool(\n        _final(answer[\"version\"]) and not answer[\"agent\"].startswith(\"vsdd-factory:\")\n    )",
+    "new": "    def agent_and_residue() -> str:\n        settings = _settings_object(project)\n        residue = _residue(project, settings)\n        value, foreign = _agent_key(settings)\n        residue[\"old_key\"] = foreign\n        answer[\"residue\"] = residue\n        problems.extend(residue.pop(\"problems\", []))\n        return value\n\n    reader(\"agent\", agent_and_residue)\n    answer[\"done\"] = bool(\n        _final(answer[\"version\"]) and not answer[\"agent\"].startswith(\"vsdd-factory:\")\n    )",
+    "tests": [
+      "tests/unit/test_release_tools_cutover.py::test_row_keeps_the_agent_when_a_residue_file_fails",
+      "tests/unit/test_release_tools_cutover.py::test_row_done_false_when_the_settings_are_no_object"
+    ],
+    "why": "The agent key is read in its own reader and done stands only when that reader succeeded; one reader over agent and residue, a residue file that fails blanks the agent and done turns True from it (WR-release-tools-C2-3)."
+  },
+  {
+    "id": "rt-cu-git-timeout-escape",
+    "file": "next/tools/cutover.py",
+    "old": "    except subprocess.TimeoutExpired as exc:\n        # A hung git read is a named failure of the tool, never an escape\n        # past the reader wrapper (WR-release-tools-C2-4).\n        raise CutoverError(\n            2, f\"git {' '.join(arguments)} did not end within 120 s in {root}\"\n        ) from exc",
+    "new": "    except subprocess.TimeoutExpired:\n        raise",
+    "tests": [
+      "tests/unit/test_release_tools_cutover.py::test_plan_survives_a_git_timeout"
+    ],
+    "why": "_git turns a hung git read into CutoverError the reader wrapper catches; the conversion removed, the TimeoutExpired escapes the row and plan answers no row (WR-release-tools-C2-4)."
+  },
+  {
+    "id": "rt-rl-newest-string-max",
+    "file": "next/tools/release.py",
+    "old": "    return max(names, key=_tuple) if names else None",
+    "new": "    return max(names) if names else None",
+    "tests": [
+      "tests/unit/test_release_tools_release.py::test_changelog_rules_d6"
+    ],
+    "why": "The newest released heading is picked by version order; max on the strings names 1.0.9 above 1.0.10 and the R1 row of the D6 table prepares instead of refusing (WR-release-tools-C2-5)."
+  }
+]
