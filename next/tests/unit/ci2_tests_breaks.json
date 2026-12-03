@@ -28,7 +28,7 @@
       "tests/unit/test_skills_control_commands.py::test_drive_loop_and_decide_resume",
       "tests/unit/test_ci2_tests_round.py::test_a_spec_tie_inside_one_second_reads_the_approved_one"
     ],
-    "why": "The later stamp dropped: the story's decision is opened in the cycle decision's own second, latest_decision orders by the qualified id and reads the approved one as the latest, and the drive loop's status answer falls to the human-with-ids row where the test holds row 3 (ORCH-147)."
+    "why": "The later stamp dropped: the story's decision is opened in the cycle decision's own second, latest_decision orders by the qualified id and reads the approved one as the latest, and the tie answers row 16 of the route, the story's decision named by its qualified id, where the tests hold the story's own id as the route's last row spells it (ORCH-147, ORCH-194)."
   },
   {
     "id": "latency-switch-put-back",

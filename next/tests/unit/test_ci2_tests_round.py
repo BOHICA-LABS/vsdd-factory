@@ -76,13 +76,22 @@ def test_flush_first_when_both_approvals_share_one_second(tmp_path, monkeypatch)
 
 
 def test_a_spec_tie_inside_one_second_reads_the_approved_one(tmp_path):
-    """ORCH-147: with the cycle's approved ``spec`` decision and the story's
-    opened under one stamp, ``latest_decision`` orders by the qualified id —
-    'spec.S-9.01@c-1' before 'spec@c-1' — reads the approved one as the
-    latest, and the route answers the human-with-ids row (2), word for word
-    the object of the hosted leg. With the story's decision opened one
-    second later the open one is the latest, and the route answers the
-    human row without ids (3)."""
+    """ORCH-147, the two legs held apart by the decision ids at the sync of
+    fix-route-waits (ORCH-194). With the cycle's approved ``spec`` decision
+    and the story's opened under one stamp, ``latest_decision`` orders by
+    the qualified id — 'spec.S-9.01@c-1' before 'spec@c-1' — reads the
+    approved one as the latest, and the route answers row 16, the open
+    wave's waiting-on-decisions row of ``_wave_rows``, human with the
+    story's open decision named by its qualified id. With the story's
+    decision opened one second later the open one is the latest, and the
+    route's last row — "a cycle is open: only open decisions remain", tried
+    before the specification's approval (ORCH-107) — answers human with the
+    cycle's own open decisions by their ids: the story's own id. Both legs
+    land on drive's row 2 now (the later leg no longer the human row
+    without ids, 3), so the test tells them apart by the ids the answer
+    lists: the tied leg has the qualified id and not the story's own id,
+    the later leg exactly the id the store returned for the story's
+    opening."""
     from datetime import datetime, timedelta
 
     from tests.unit import story_progress, story_ready
@@ -112,12 +121,21 @@ def test_a_spec_tie_inside_one_second_reads_the_approved_one(tmp_path):
         _code, _err, sh_code, out, _verdict = KS.as_main(
             root, "vsdd status --json")
         assert sh_code == 0
-        return KS.row_of(json.loads(out).get("next", {}))
+        nxt = json.loads(out).get("next", {})
+        ids = list(nxt.get("args", {}).get("decisions", []))
+        return KS.row_of(nxt), ids, opened["id"]
 
-    # the old arrangement, red on a fast leg: one stamp for both decisions
-    assert leg("tied", 0) == 2
-    # the repaired arrangement: the story's decision one second later
-    assert leg("later", 1) == 3
+    # the old arrangement, red on a fast leg: one stamp for both decisions.
+    # Row 16 answers, the story's open decision by its qualified id
+    row, ids, opened_id = leg("tied", 0)
+    assert row == 2, ids
+    assert f"{opened_id}@{story_progress.CYCLE}" in ids, ids
+    assert opened_id not in ids, ids
+    # the repaired arrangement: the story's decision one second later — the
+    # route's last row answers, human with the story's own id (ORCH-107)
+    row, ids, opened_id = leg("later", 1)
+    assert row == 2, ids
+    assert ids == [opened_id], ids
 
 
 def test_latency_launches_leave_the_bytecode_cache_written(tmp_path):

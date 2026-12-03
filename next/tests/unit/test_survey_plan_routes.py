@@ -55,17 +55,21 @@ def test_t12_row11_cr_cycle_in_flight(tmp_path):
     assert answer["args"]["reason"].startswith("this project state needs a route row")
 
     # A unit whose own (bare) spec decision is open awaits it — with the
-    # unit closed, and with it open: `feature` would be refused by M1.
+    # unit closed, and with it open: `feature` would be refused by M1. The
+    # last row answers for the cycle's own open decision (ORCH-107): its id
+    # is listed, and the driver pauses at it.
     from vsdd.state.decisions import decision_open
 
     decision_open(root, cycle="feature-1", kind="spec", packet="# delta spec")
     answer = next_step(root)
-    assert answer["args"]["reason"].startswith("this project state needs a route row")
+    assert answer["args"]["reason"] == "the decisions: spec"
+    assert answer["args"]["decisions"] == ["spec"]
     closure_update(root, "feature-1", "feature", "",
                    lambda record: record.update({"state": "open",
                                                  "closed": ""}))
     answer = next_step(root)
-    assert answer["args"]["reason"].startswith("this project state needs a route row")
+    assert answer["args"]["reason"] == "the decisions: spec"
+    assert answer["args"]["decisions"] == ["spec"]
 
 
 def _cr_cycle(root):

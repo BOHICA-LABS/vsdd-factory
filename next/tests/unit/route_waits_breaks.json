@@ -1,0 +1,75 @@
+[
+  {
+    "id": "RW1-branch-none-again",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/routes.py",
+    "old": "            if waiting:\n                answer = _human(\"the decisions: \" + \", \".join(waiting))\n                answer[\"args\"][\"decisions\"] = waiting  # D10: the ids are listed\n                return answer\n            return None",
+    "new": "            return None",
+    "tests": [
+      "tests/unit/test_route_waits_tail.py::test_a_the_brief_open_lists_itself",
+      "tests/unit/test_route_waits_tail.py::test_b_the_own_spec_decision_lists_itself",
+      "tests/unit/test_route_waits_tail.py::test_f_status_json_answers_next_and_lists_the_decision"
+    ],
+    "why": "ORCH-107's fix is the branch answering; returning None again ends the walk at the guard before the specification's approval and the driver finds no ids to pause at."
+  },
+  {
+    "id": "RW2-ids-left-out-of-args",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/routes.py",
+    "old": "                answer = _human(\"the decisions: \" + \", \".join(waiting))\n                answer[\"args\"][\"decisions\"] = waiting  # D10: the ids are listed\n                return answer",
+    "new": "                answer = _human(\"the decisions: \" + \", \".join(waiting))\n                return answer",
+    "tests": [
+      "tests/unit/test_route_waits_tail.py::test_a_the_brief_open_lists_itself",
+      "tests/unit/test_route_waits_tail.py::test_e_the_drive_skill_pauses_at_the_listed_ids"
+    ],
+    "why": "The drive skill pauses only when next.args.decisions lists ids; a human answer with the reason alone is the driver-off row's shape and turns the driver off."
+  },
+  {
+    "id": "RW3-every-cycles-decisions",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/routes.py",
+    "old": "                for qualified, _record in decisions_list(root, cycle=cycle_id)\n                if decision_status(root, qualified) == \"open\"",
+    "new": "                for qualified, _record in decisions_list(root)\n                if decision_status(root, qualified) == \"open\"",
+    "tests": [
+      "tests/unit/test_route_waits_tail.py::test_d_a_closed_cycle_s_decision_is_not_the_cycle_s_own"
+    ],
+    "why": "The row lists the decisions of the served cycle, not every cycle's: another cycle's open decision is not this cycle's pause."
+  },
+  {
+    "id": "RW4-ahead-of-verify-and-release",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/routes.py",
+    "old": "        approved, _detail = spec_approved(root)\n        if not approved:",
+    "new": "        approved, _detail = spec_approved(root)\n        if True:",
+    "tests": [
+      "tests/unit/test_route_waits_tail.py::test_d_behind_the_approval_verify_still_answers_first"
+    ],
+    "why": "The last row answers only before the specification's approval; answering ahead of verify and release behind it would invert the table's row order."
+  },
+  {
+    "id": "RW5-settled-decision-listed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/routes.py",
+    "old": "                for qualified, _record in decisions_list(root, cycle=cycle_id)\n                if decision_status(root, qualified) == \"open\"\n            ]",
+    "new": "                for qualified, _record in decisions_list(root, cycle=cycle_id)\n            ]",
+    "tests": [
+      "tests/unit/test_route_waits_tail.py::test_b_the_own_spec_decision_lists_itself"
+    ],
+    "why": "Only open decisions remain: a settled decision listed would send the driver to pause at a decision that is already decided."
+  },
+  {
+    "id": "RW6-route-test-dropped-from-the-gate",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/routes.py",
+    "old": "    if (str(cycle.get(\"kind\", \"\")) in (\"product\", \"feature\")\n            and str(cycle.get(\"route\", \"standard\")) in (\"standard\", \"\")):",
+    "new": "    if str(cycle.get(\"kind\", \"\")) in (\"product\", \"feature\"):",
+    "tests": [
+      "tests/unit/test_route_waits_tail.py::test_g_a_fast_route_feature_cycle_answers_verify_before_the_approval"
+    ],
+    "why": "The gate's scope is the standard route and the unset one, and for no other (fix-route-waits-C1-1): dropping the route test holds a fast-route feature cycle behind the specification's approval, where the table's verify row answers first."
+  },
+  {
+    "id": "RW7-gate-applied-to-every-kind",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/routes.py",
+    "old": "    if (str(cycle.get(\"kind\", \"\")) in (\"product\", \"feature\")\n            and str(cycle.get(\"route\", \"standard\")) in (\"standard\", \"\")):",
+    "new": "    if True:",
+    "tests": [
+      "tests/unit/test_route_waits_tail.py::test_h_a_hotfix_cycle_answers_verify_while_a_spec_decision_is_open"
+    ],
+    "why": "A hotfix or maintenance cycle owes no specification of its own: gated for every kind, the tail returns None before its verify row while a spec decision of another cycle is open, and the guard answers in verify's place."
+  }
+]

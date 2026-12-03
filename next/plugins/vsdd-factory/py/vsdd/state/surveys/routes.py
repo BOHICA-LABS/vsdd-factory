@@ -51,20 +51,41 @@ def tail_rows(root, cycle: dict, cycle_arg: str = "") -> dict | None:
     ``verify``; an approved release decision answers ``release``; only open
     decisions remain answers ``human`` with their ids — for a cycle the walk
     reached the planning of, a plan closure read, or a cycle of a no-plan
-    route or kind. A standard cycle whose plan unit never ran ends at the
-    walk's guard instead, as the slice's walk did. ``None`` for a state no
-    built row matches — the loud guard answers."""
+    route or kind. The last row answers before the specification's approval
+    too (ORCH-107: the table's "A cycle is open: only open decisions
+    remain"): a product or feature cycle on the standard route — the route
+    unset reads as standard here, the walk's branch sends it to the tail —
+    whose specification is not yet approved answers ``human`` with the ids
+    of its own open decisions — the brief, the spec — and with none open
+    ends at the walk's guard as before. A cycle of a fast route or of kind
+    maintenance or hotfix owes no specification: its rows answer in the
+    table's order, whatever decision is open (fix-route-waits-C1-1).
+    ``None`` for a state no built row matches — the loud guard answers."""
     cycle_id = str(cycle.get("id", ""))
-    # The standard rows 17 to 19 sit behind row 13's entry condition: a
-    # standard product or feature cycle reaches them only with the
-    # specification approved (the base walk's guard answered otherwise).
-    standard = (str(cycle.get("kind", "")) in ("product", "feature")
-                and str(cycle.get("route", "standard")) == "standard")
-    if standard:
-        from ..decisions import spec_approved
+    # Rows 17 to 19 sit behind row 13's entry condition: a product or
+    # feature cycle on the standard route — and the route unset, which the
+    # walk's branch sends here — reaches them only with the specification
+    # approved. A cycle before it answers at the last row instead — the
+    # table's "A cycle is open: only open decisions remain" (ORCH-107), the
+    # open decisions of its own listed so the driver pauses at the first —
+    # and the guard answers when none is open, as at the base. A fast
+    # route's cycle and a maintenance or hotfix one are not held behind the
+    # approval: the gate reads the kind and the route together.
+    if (str(cycle.get("kind", "")) in ("product", "feature")
+            and str(cycle.get("route", "standard")) in ("standard", "")):
+        from ..decisions import decision_status, decisions_list, spec_approved
 
         approved, _detail = spec_approved(root)
         if not approved:
+            waiting = [
+                qualified.split("@", 1)[0]
+                for qualified, _record in decisions_list(root, cycle=cycle_id)
+                if decision_status(root, qualified) == "open"
+            ]
+            if waiting:
+                answer = _human("the decisions: " + ", ".join(waiting))
+                answer["args"]["decisions"] = waiting  # D10: the ids are listed
+                return answer
             return None
     from ..preconditions import ROWS
 

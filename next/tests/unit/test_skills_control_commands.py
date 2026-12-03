@@ -242,7 +242,14 @@ def test_drive_loop_and_decide_resume(ready):
     second = json.loads(out)
     packets = {row["id"]: str(row.get("packet", "")) for row in second.get("decisions", [])}
     assert ident in packets and packets[ident], (ident, second.get("decisions"))
-    assert KS.row_of(second.get("next", {})) == 3, second.get("next")
+    # ORCH-107: the state — the cycle's own spec decision `spec.S-9.01` open,
+    # no earlier row matching — answers the last row, human with the ids
+    # (row 2), where the base's guard held (row 3, human without ids).
+    assert KS.row_of(second.get("next", {})) == 2, second.get("next")
+    # the ids are the row's own answer, the story's id and no other (the
+    # sync of ORCH-194: row 16's qualified spelling must not pass for it)
+    assert second.get("next", {}).get("args", {}).get("decisions") == [ident], (
+        second.get("next"))
 
     context = _typed_decide(ready, ident, "approve variant=B")
     assert "The driver was paused at this decision." in context, context

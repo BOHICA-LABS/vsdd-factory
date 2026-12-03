@@ -61,7 +61,8 @@ def next_step(root) -> dict:
     cycle_id = str(cycle.get("id", ""))
     kind = str(cycle.get("kind", "") or "")
     # WR-survey-build-17: the default only when the key is absent — an empty
-    # route is no route, and the walk reaches the guard, as at the base.
+    # route is no route, and rows 12 to 16 serve it not, as at the base; the
+    # tail's rows answer for it, the guard behind them (ORCH-107).
     route_name = str(cycle.get("route", "standard"))
     # R2: a feature cycle walks the standard rows with the product's; the
     # verify rows serve a cycle of no plan too — route trivial, bugfix or
@@ -69,7 +70,14 @@ def next_step(root) -> dict:
     standard = kind in ("product", "feature") and route_name == "standard"
     if not (standard or route_name in ("trivial", "bugfix", "hotfix")
             or kind in ("maintenance", "hotfix")):
-        return _guard()
+        # ORCH-107: the last row cannot be carried by tail_rows for this
+        # cycle alone — the admission here would cut it off before the
+        # tail — so the cycle goes to the tail's rows, whose decision row
+        # answers for its own open decisions (a change-request cycle's
+        # among them), and the guard answers behind them.
+        from .surveys.routes import tail_rows
+
+        return tail_rows(root, cycle, cycle_arg) or _guard()
 
     # The rows a store fault can stand behind, one handler for all of them:
     # a record this walk cannot read answers the human line naming the file
