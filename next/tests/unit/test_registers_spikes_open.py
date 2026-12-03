@@ -832,24 +832,24 @@ def test_git_outside_lock(tmp_path, monkeypatch):
     code2, reply2 = sup.spike(root, "spike", "open", "--run", named_run["id"],
                               "--name", "sure", "--json", environ=env)
     assert code2 == 0 and reply2["state"] == "opened", reply2
-    # A named open whose worktree is absent and no creator exists: refused
-    # worktree_not_built, its remedy text computed outside the lock (finding
-    # WR-registers-spikes-12. Break: pass remedy=None to the in-lock
-    # _named_worktree call, which runs the remedy's rev-parse under the lock —
-    # the guard above then fires and the reply is exit 2).
+    # A named open whose worktree is absent: the creator is built
+    # (survey-upkeep 3.5, worktrees.create_spike), so the worktree is made
+    # at the stored ref — outside the lock, the guard above still holds
+    # (the pre-check's remedy text, WR-registers-spikes-12, is computed
+    # before the lock and is now answered only when no creator exists).
     absent_run = sup.open_run(root, request="Absent worktree")
     code5, reply5 = sup.spike(root, "spike", "open", "--run", absent_run["id"],
                               "--name", "absent", "--json", environ=env)
-    assert code5 == 1 and reply5["reason"] == "worktree_not_built", reply5
-    # The branch already in the repository: the remedy adds no -b, and still
-    # no git ran under the lock.
+    assert code5 == 0 and reply5["state"] == "opened", reply5
+    assert (root / ".worktrees" / "spike-absent" / ".git").exists()
+    # The branch already in the repository: the worktree is made at the
+    # branch, still with no git under the lock.
     _git(root, "branch", "spike/branched", head)
     branched_run = sup.open_run(root, request="Branched worktree")
     code6, reply6 = sup.spike(root, "spike", "open", "--run", branched_run["id"],
                               "--name", "branched", "--json", environ=env)
-    assert code6 == 1 and reply6["reason"] == "worktree_not_built", reply6
-    assert "git worktree add .worktrees/spike-branched spike/branched" in reply6["error"], reply6
-    assert " -b " not in reply6["error"], reply6
+    assert code6 == 0 and reply6["state"] == "opened", reply6
+    assert (root / ".worktrees" / "spike-branched" / ".git").exists()
     # A record of the quick entry:
     finding_path = tmp_path / "finding.json"
     finding_path.write_text(json.dumps(

@@ -48,6 +48,19 @@ expired spike worktrees and returns `status`, `progress`, the decisions it opene
 the workflow's return value, so the main session receives a few hundred bytes per run." "Every return after
 a successful survey goes through the checkpoint, which releases it, including on failure."
 
+Three judgements run with the machine's own (wave 3, RW S1f; finding WI-1). A `discover` scan's
+`register` stage counts for the close when the run holds final `done` records of the three scoring
+steps and every candidate of the final `done` `synthesize` record is in the idea registry by the
+registry's key — never by the script's word; a candidate withheld holds the close loudly ("run
+/vsdd-factory:discover again"). A `spike` run's stage is its ledger entry: the checkpoint answers
+`ok` when the entry of this run carries a verdict, or, for a named spike, a session line of the run.
+At a project ingest close whose recovered contract ids differ from the baseline record's, the record
+is recreated with them under the baseline's lock and its approval guard, and the parts are measured
+again; each low-confidence line of the `synthesis` record — the sentence quoted to the end of its
+line, wherever on the line it stands —, each `critical` finding of the `security` record and each
+part of the baseline join the `spec` packet, and an absent record or key is named, never an empty
+section. The expired spike worktrees are removed at the release step (P3REQ-12).
+
 Digest computation for the decisions it opens: "`vsdd checkpoint` computes the digest of what is being
 decided (the specification file set for `spec`, the commit for `release`), over the files exactly as they
 are" ([[topic:digests]], [[record:decision]]).

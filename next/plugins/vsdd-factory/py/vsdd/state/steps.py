@@ -14,6 +14,7 @@ functions only.
 from __future__ import annotations
 
 import posixpath
+import re
 from pathlib import Path
 
 from .store import (
@@ -32,6 +33,52 @@ STEP_CAP = 64_000
 
 def steps_dir(project, run_id: str) -> Path:
     return root_of(project) / ".factory" / "local" / "runs" / safe_segment(run_id) / "steps"
+
+
+#: The retry suffix of the prelude's gated loop: attempt ``i`` above the
+#: first is named ``<name>-retry<i - 1>`` (workflow-lib/prelude.js). ASCII
+#: digits on purpose — ``\d`` in a str pattern would match other Unicode
+#: digits too, and the grammar must read exactly what the prelude wrote. The
+#: one home of the pattern and of the cut, which ``state/surveys/done.py``,
+#: ``state/surveys/row_scan.py`` and ``state/verdicts.py`` read
+#: (widen-wf-spec-r4-C1-4, WR-survey-upkeep-15).
+RETRY_SUFFIX = re.compile(r"-retry[0-9]+$")
+
+
+def cut_retry(name: str) -> str:
+    """The step name with its ``-retry<n>`` suffix cut — the bare stage name
+    (widen-wf-spec-r4-C1-4)."""
+    return RETRY_SUFFIX.sub("", str(name))
+
+
+def final_records(project, run_id: str) -> list:
+    """The run's final records, one per step name — the highest attempt
+    wins — as ``(name, record)`` pairs in the records' stored order, their
+    file times, since a record's path sorts by name, which is not the order
+    of the work (D1's walk). The one walk the stage readers share —
+    ``state/surveys/done.py`` and ``row_scan.py``, which cut the retry
+    suffix and judge the status themselves (WR-survey-upkeep-15)."""
+    directory = steps_dir(project, run_id)
+    if not directory.is_dir():
+        return []
+    found: list[tuple] = []
+    for path in directory.rglob("*.json"):
+        record = read_record(path, "step-record") or {}
+        found.append((path.stat().st_mtime_ns, str(path), record))
+    found.sort(key=lambda item: (item[0], item[1]))
+    finals: dict = {}
+    order: list[str] = []
+    for _mtime, _path, record in found:
+        name = str((record.get("step") or {}).get("name", "") or "")
+        if not name:
+            continue
+        attempt = (record.get("step") or {}).get("attempt", 0)
+        held = finals.get(name)
+        if held is None or attempt >= (held.get("step") or {}).get("attempt", 0):
+            if name not in finals:
+                order.append(name)
+            finals[name] = record
+    return [(name, finals[name]) for name in order]
 
 
 def _identity(result: dict) -> tuple[str, str, str, str, int]:

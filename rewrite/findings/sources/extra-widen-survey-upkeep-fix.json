@@ -1,0 +1,12 @@
+[
+  {
+    "id": "WR-survey-upkeep-F1-1",
+    "origin": "widening survey-upkeep, fixer round 1",
+    "severity": "major",
+    "where": "next/tests/cross/test_survey_build__team_sync.py::test_story_frame_holds_the_team_row (the story frame's refusal is next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py::survey_request)",
+    "problem": "The cross test runs `survey story --json` with no --subject, moves the bare origin away and expects the Stop 'no run starts: the opening sync ended'. As survey-build built the story frame, an empty subject is refused at the request step first — exit 2, 'usage: vsdd survey story --subject <story-id>' — so the sync row is never reached and the test fails (alone as well, not only in the line). Neither file is modified in the survey-upkeep worktree: the conflict is survey-build's usage refusal against team-sync's cross test, revealed when this unit's line ran tests/cross whole. Fix belongs to team-sync's own test: arrange the story frame's call with --subject <story-id> (the frame takes the subject), keep the moved-origin arrangement, and the expected Stop then answers.",
+    "proposed_resolution": "In tests/cross/test_survey_build__team_sync.py::test_story_frame_holds_the_team_row, pass '--subject', 'S-9.01' (or the fixture's story) to the dispatch argv, so the survey reaches the opening sync and the moved-origin Stop 'no run starts: the opening sync ended' is asserted as written.",
+    "packages": ["M5"],
+    "on_slice_path": false
+  }
+]

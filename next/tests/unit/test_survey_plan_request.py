@@ -165,6 +165,9 @@ def test_t9_queued_beside_an_open_cycle_activated_once(tmp_path):
 
 
 def test_t9_critical_severity_queues_with_m5(tmp_path):
+    """The hotfix opening is built (survey-upkeep 3.1): a critical request
+    beside an open cycle opens the hotfix cycle when a release stands; with
+    no released version M9 queues it, naming the remedy."""
     root = spp.make(tmp_path)
     key = spp.caller_key(root)
     code, out, _err = spp.vsdd(
@@ -173,7 +176,8 @@ def test_t9_critical_severity_queues_with_m5(tmp_path):
     )
     data = json.loads(out)
     assert code == 1
-    assert "critical request opens a hotfix cycle" in data["error"]
+    assert "no released version to cut a hotfix from" in data["error"]
+    assert "/vsdd-factory:feature" in data["error"]
     assert data["config"]["frame"]["queued"].startswith("CR-")
 
 

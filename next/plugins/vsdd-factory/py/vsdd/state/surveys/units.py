@@ -90,23 +90,63 @@ def admit_units(root, cycle: str, stories, run: str, *, wait: int, retry: str = 
     one place, its hunk)."""
     root = root_of(root)
     from ..admission import AdmissionError, admit
+    from ..adoption import AdoptionError as _AdoptionError
+    from ..adoption import apply as _adopt_apply
+    from ..adoption import decide as _decide
+    from ..adoption import look as _look
+    from ...config import load
     from ..store import StoreError as _StoreError
+    from ..store import now as now_stamp
     from ..worktrees import WorktreeError as _WorktreeError
-    from ..cycles import closure_read
+    from ..cycles import closure_read, closure_update
     from ..remeasure import settle
     from ..story_unit import build, unit_decisions
 
+    config = load(root / ".factory" / "factory.toml")
     units: list = []
     notes: list = []
     pending: list = []
+
+    def _adopt(story: str) -> bool:
+        """Survey-upkeep 3.4, the one adoption call (D33-26 part 2: the
+        claim is ``none`` while no claim store exists). A conflict writes
+        the closure key ``adoption`` and the story stays out of the run —
+        no delivery state is ever written for it (RS P4); every other
+        answer empties the key. Answers whether to go on admitting."""
+        facts = _look(root, config, cycle, story)
+        if facts.local_mode:
+            return True  # no remote, no adoption question, nothing written
+        verdict = _decide("none", facts)
+        if verdict.action == "conflict":
+            text = verdict.reason
+        elif verdict.action == "adopt":
+            try:
+                _adopt_apply(root, facts)
+            except _AdoptionError as exc:
+                notes.append(f"story {story} was not adopted: {exc.message}")
+                return False
+            text = ""
+        else:
+            text = ""
+        stamp = now_stamp()
+
+        def mutate(record: dict) -> None:
+            record["adoption"] = (
+                {"kind": "conflict", "detail": text, "at": stamp}
+                if text else {}
+            )
+
+        closure_update(root, cycle, "story", story, mutate)
+        if text:
+            notes.append(text)
+            return False
+        return True
+
     for story in stories:
         story = str(story)
         blocking = unit_decisions(root, cycle, story)["blocking"]
         if blocking is not None and blocking["status"] == "rejected":
-            from ...config import load
-
-            answer = descope(root, cycle, story, blocking, config=load(
-                root / ".factory" / "factory.toml"))
+            answer = descope(root, cycle, story, blocking, config=config)
             if answer.get("state") == "descoped":
                 # row 8: the story is closed, in no unit list; a worktree
                 # the removal could not take is loud (WR-survey-build-14)
@@ -114,6 +154,12 @@ def admit_units(root, cycle: str, stories, run: str, *, wait: int, retry: str = 
                     notes.append(answer["error"])
                 continue
             notes.append(answer.get("error") or f"story {story} was kept")
+            continue
+        try:
+            if not _adopt(story):
+                continue
+        except _AdoptionError as exc:
+            notes.append(f"story {story} could not be adopted: {exc.message}")
             continue
         closure = closure_read(root, cycle, "story", story) or {}
         by = str(closure.get("admitted_by", "") or "plan")

@@ -301,6 +301,39 @@ def create_story(root, story: str, branch: str, base: str) -> Path:
     return path
 
 
+def create_spike(root, name: str, branch: str, base: str) -> Path:
+    """Create the named spike's branch at exactly ``base`` and its worktree,
+    each when absent and by its own git command (plan
+    widen/wave-3/survey-upkeep.md 3.5; wf-spike-discover A8). Idempotent, as
+    :func:`create_story`; the same ``WorktreeError`` codes but
+    ``not_descendant`` — the spike's base is the ref the ledger stored, and
+    no descent is checked. The path is ``spikes.worktree_rel``'s (the one
+    ``.worktrees`` spelling), so the name is validated there and by
+    :func:`vsdd.state.store.safe_segment`; a name that is no safe segment
+    refuses ``unsafe_id`` before any git runs."""
+    from .spikes import worktree_rel
+    from .store import safe_segment
+
+    safe_segment(str(name))  # StoreRefused("unsafe_id") for a name with a slash
+    root = root_of(root)
+    path = root / worktree_rel(str(name))
+    if path.exists():
+        if not (path / ".git").exists():
+            raise WorktreeError(
+                "occupied",
+                f"{path.relative_to(root)} exists and is not a worktree; "
+                "remove it and run again",
+            )
+        state, checked = _checked_branch(path)
+        if state != "branch" or checked != branch:
+            raise _branch_mismatch(f"{path.relative_to(root)}", state, checked, branch)
+        return path
+    if not _ref_exists(root, branch):
+        _git(root, "branch", branch, base)  # a commit id: no upstream is set
+    _worktree_add(root, str(path), branch)
+    return path
+
+
 def verify_story(root, story: str, branch: str, base: str) -> str:
     """The story worktree's head, after the check every gate and delivery
     repeats: the worktree is there, on the story's branch, descending from the

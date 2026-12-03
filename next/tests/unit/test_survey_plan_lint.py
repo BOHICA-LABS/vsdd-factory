@@ -149,6 +149,12 @@ ALLOWED: dict[tuple[str, str], tuple[int, str]] = {
         "a surprise settling the amendment request is a checked Stop, a "
         "store refusal a note (5.1)",
     ),
+    ("row_spikes.py", "spike_prune"): (
+        1,
+        "the retention repair's fault is swallowed on purpose: nothing is "
+        "returned or logged, and `vsdd status` measures the leftover "
+        "(survey-upkeep 3.2, 5.1; the one broad catch)",
+    ),
 }
 
 

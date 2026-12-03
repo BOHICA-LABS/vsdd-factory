@@ -1,0 +1,12 @@
+[
+  {
+    "id": "WR-survey-upkeep-F2-1",
+    "origin": "widening survey-upkeep, fixer round 2",
+    "severity": "major",
+    "where": "next/tests/cross/test_survey_upkeep__wf_ingest.py",
+    "problem": "test_ingest_close_packet_holds_the_report_lines still fails at line 65 with KeyError 'run_id' (measured on the survey-upkeep fix-2 tree, 2026-12-03): it runs `vsdd survey ingest --guidance-uri packet --wait 0 --json` and reads run_id off the answer. With wait 0 the survey answers the bare pending object {ok, state, retry} — the path-D answer, which survey-upkeep's C1-1 has now made identical in shape to survey-build's — so the key is never there. The finding WR-survey-upkeep-9 diagnosed exactly this and prescribed the remedy on this file; paths.txt gives the file to wf-ingest, so the survey-upkeep fixer round 2 did not edit it.",
+    "proposed_resolution": "Re-arrange the test as WR-survey-upkeep-9 prescribes: run the survey with a wait long enough for gate ingest's measurement to answer inside the call (--wait 60, the idiom of the sibling cross test tests/cross/test_survey_build__wf_ingest.py), or take the run id from the run store or from the retry answer instead of the pending answer; then arrange the review verdict so the checkpoint opens the spec packet. The orchestrating session runs the test once on the stacked tree.",
+    "packages": ["W9"],
+    "on_slice_path": true
+  }
+]

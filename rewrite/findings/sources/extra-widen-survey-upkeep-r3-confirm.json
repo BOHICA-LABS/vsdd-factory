@@ -1,0 +1,32 @@
+[
+  {
+    "id": "widen-survey-upkeep-r3-C1-1",
+    "origin": "widen-survey-upkeep-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_survey_upkeep_status.py",
+    "problem": "CAUSED BY THIS ROUND'S FIX OF WR-survey-upkeep-C2-1. The ruling said the tests the parametrized test replaces keep their assertions inside it. One did not survive: the replaced test_a_corrupt_lock_keeps_every_run asserted `\"lock\" in answer[\"detail\"]`. The [lock] case of test_a_reader_fault_is_the_sections_corrupt_state asserts only `\"cannot be read\" in row[\"detail\"]`, and the patched StoreCorrupt's own message is \"the section's reader cannot be read\", so that check holds whatever the repair writes. The fixer's outcome says the detail names the fault (lock, runs); the test does not show that. Measured in a clone of the mark 60aa5205: with repair_dead_runs' lock branch changed to say `f\"the runs cannot be read: {exc}\"` (the lock fault reported as a runs fault), test_a_reader_fault_is_the_sections_corrupt_state[lock] gives 1 passed in 0.78s. The repair's 5.1 promise (repair_dead_runs docstring: 'a store fault of the runs or the lock is kept naming it') is no longer guarded for its naming part. The destructive guard holds: kept, removed 0 and no run ended are all asserted, and su-su-lock-copy and su-su-collect-swallows-lock both fail the case. This is not on the path of ordinary use, since it needs a corrupt lock.",
+    "proposed_resolution": "In test_a_reader_fault_is_the_sections_corrupt_state, raise StoreCorrupt with a neutral message (for example StoreCorrupt(\"corrupt\", \"unreadable\")). In the lock and runs branch, assert the repair's own words per case: [lock] `\"the run lock cannot be read\" in row[\"detail\"]` and [runs] `\"the runs cannot be read\" in row[\"detail\"]`. Add a break row to next/tests/unit/survey_upkeep_breaks.json in next/plugins/vsdd-factory/py/vsdd/state/status_survey_build.py, old `\"detail\": f\"the run lock cannot be read: {exc}\", \"removed\": 0}` and new `\"detail\": f\"the runs cannot be read: {exc}\", \"removed\": 0}`, held by the [lock] case. No product change.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-survey-upkeep-r3-C1-2",
+    "origin": "widen-survey-upkeep-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/cross/test_survey_build__wf_ingest.py",
+    "problem": "NOT CAUSED BY THIS UNIT: a file of the unit survey-build. Each run of the line writes an event into the repository's own next/.factory/local/events/<date>.jsonl, a git-ignored file (a `!! next/.factory/` line in `git status --porcelain --ignored` of the survey-upkeep worktree). The lines carry session_id sess-cross-ingest and agent_id agent-cross-1, which only test_located_finding_of_the_review_is_stored sends. My run of the line took the file from 3 lines to 4. That test calls run_hook(payload, \"gate\", ..., env={\"VSDD_FACTORY_ROOT\": str(NEXT), ...}). VSDD_FACTORY_ROOT is the project root the hook works in (hooks/main.py _run_guarded; spec topics/hooks-inert.md), so the hook logs to NEXT/.factory and not to the test's project.",
+    "proposed_resolution": "In tests/cross/test_survey_build__wf_ingest.py::test_located_finding_of_the_review_is_stored, pass VSDD_FACTORY_ROOT=str(root), the test's project, as the variable's spec says. Assert after the hook call that NEXT/.factory/local/events gained no line, or set VSDD_EVENTS_DIR to a tmp folder and assert the event is there. The break is NEXT put back: the new assertion fails.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-survey-upkeep-r3-C1-3",
+    "origin": "widen-survey-upkeep-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_survey_upkeep_baseline.py",
+    "problem": "CAUSED BY THIS ROUND'S FIX OF ORCH-181 (part 3), arrangement only. The ruling said the key is set through the real `vsdd config set commands.<name> ...` or the configuration's own writer. test_a_taken_cycle_takes_the_risen_part_through_a_real_survey sets it with tests/unit/_repo.set_keys, a test helper that re-dumps factory.toml with its own TOML writer. That is neither, although the outcome calls it 'the configuration's own writer'. The behaviour the test asserts holds through the real commands. My own run in a clone of the mark, through the dispatcher with a scratch HOME: `vsdd decide spec@_standing approve --json` exit 0 (status approved); `vsdd config set commands.format_check '<python> tools/fake_lint.py build/format.sarif' --json` exit 0 (state set); `vsdd config set commands.format_report sarif:build/format.sarif --json` exit 0. The record read format none after the sets. Then `vsdd survey feature --request-uri ... --wait 60 --json` exit 0, its answer the full survey object (ok true, cycle feature-1). The cycle record's baseline was 'ingest', and the record's parts were tests ids, lint ids, format ids, scan none, mutation none. So only the test's arrangement is short of the ruling. Not on the path of ordinary use.",
+    "proposed_resolution": "In test_a_taken_cycle_takes_the_risen_part_through_a_real_survey, replace the set_keys call with two runs of the real command as a person (no caller key): sup.spp.vsdd(root, \"config\", \"set\", \"commands.format_check\", f\"{sys.executable} tools/fake_lint.py build/format.sarif\", \"--json\", tmp=tmp_path) and the same for commands.format_report. Assert exit 0 and that the record still reads format none before the feature survey. Optionally replace settle_decision with `vsdd decide spec@_standing approve`. The existing break su-bl-take-skipped stays the test's break.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

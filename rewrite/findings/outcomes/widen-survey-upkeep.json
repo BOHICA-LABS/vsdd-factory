@@ -1,0 +1,44 @@
+[
+  {
+    "id": "P3REQ-12",
+    "outcome": "fixed",
+    "what_was_done": "Parts 1, 2, 3 and 4. The spike-worktree retention is the checkpoint row `spike_prune` (after `release`), which runs the status package's own `repair_spike_worktrees` and swallows every fault of it on purpose (5.1); the window is the spike package's own configuration key `spikes.retain_days` beside the ledger's caps, which `status_fix.repair_spike_worktrees` reads (`_spike_retain_days`), so the interim `SPIKE_RETAIN_DAYS = 30` is gone; the clause gains the asking unit: an entry whose asker is a step of a story (`spikes.unit_of(asker)` is `story/<id>`) and whose story is delivered (`decisions.story_done`) is removed before the window; an open named spike is never touched, and the branch of a closed named spike is kept. The sentence stood in `topics/worktrees.md` already; `create_spike`'s paragraph joined it. Tests: `sp::prune` (13 days kept, past the window removed, open kept), `sp::asker_delivered` (2 days, story delivered, removed), `sp::prune_fault` (foreign holder kept), `sp::branch_kept` in `sp::prune`; the break `su-sp-count-from-opened` fails `sp::prune`. Round 1 of the fixer: the retention runs also at the real checkpoint, shown by `sp::retention_checkpoint` (a past-window spike loses its worktree at the release step of a real `checkpoint spike`, the branch kept), which fails on the break `su-sp-repair-call-removed` (the repair call removed); the repair's window reading is the key's default from the configuration's own table (WR-survey-upkeep-12).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_spikes.py; next/plugins/vsdd-factory/py/vsdd/state/status_fix.py; next/tests/unit/test_survey_upkeep_spikes.py"
+  },
+  {
+    "id": "P3REQ-04",
+    "outcome": "left-for-builder",
+    "what_was_done": "Part 2: the late measurements. `baseline_take` (the survey row after `settle`) takes every part of the cycle's baseline record that reads `none` and whose command is now configured, at the record's head, through `BL.take_job` (D6); a take that has not answered is the survey's path D, a fault is a line in `config.notes`. `baseline_contracts` (the checkpoint row after `closure`) recreates the ingest baseline when the recovered contract ids differ (D7) and the parts read `none` again. Tests: `bl::take` (the take at the record's head; a part whose command stays unset is not taken), `bl::take` pending (path D), `bl::faults` (an unreadable record noted), `bl::contracts` (ids renewed, parts none again). Round 1 of the fixer: the departure is undone \u2014 the renewal is one write in `BL.create` (a contract difference with `replace=True` rewrites under `baseline.lock` and the approval guard, WR-survey-upkeep-5), so part 2 stands whole on this tree; the WB-survey-upkeep-2 filing is void. Remainder left for the builder: part 3, G5's readiness reader (`close-out`), as the plan's section 6 rules.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_baseline.py; next/plugins/vsdd-factory/py/vsdd/gates/baseline.py; next/tests/unit/test_survey_upkeep_baseline.py"
+  },
+  {
+    "id": "S4B-survey-2-1",
+    "outcome": "fixed",
+    "what_was_done": "Part 2: the survey passes `at`. `remeasure._unrestorable_red` measures the red gate at the closure's recorded commit (`registered_gate('red')(..., at=sha)`) instead of answering `unrestorable` outright: red that passes there restores the ladder, a pending answer is path D, and red that does not pass at that commit is `unrestorable` naming the commit. The edited case `test_red_at_earlier_commit_is_unrestorable` shows the `at=` passing and the unrestorable answer; the passing side is `bl::red_at` (`test_survey_upkeep_baseline.py::test_red_at_through_a_passing_measurement`).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/remeasure.py; next/tests/unit/test_remeasure.py; next/tests/unit/test_survey_upkeep_baseline.py"
+  },
+  {
+    "id": "D33-26",
+    "outcome": "left-for-builder",
+    "what_was_done": "Parts 1 and 2. The adoption decision is one function given the claim: `adoption.RULES` is a dict keyed by the claim with the one key `none` (`ad::table` decides all six rows from a hand `Facts`), `adoption.decide(claim, facts)` walks the rules in order and answers the first match, and a claim that is no key raises `AdoptionError('claim_not_built')` (`ad::claims`). The survey calls it with the claim `none` in `admit_units`, before `admit`, under the parent's lock; the teams packages add their branches and pass the claim (M4's remainder). Part 3 (M4's rows) stays left-for-builder for team-delivery. Remainder left for the builder: part 3, M4's rows \u2014 the claim store's own table entries, taker team-delivery (the plan's section 6, `left-for-builder`, remainder M4: 3). Round 1 of the fixer mended the one reader: the remote of a story's facts is the target branch's upstream, the remote the delivery uses (WR-survey-upkeep-3), and `apply` makes the branch at the remote head when this clone has none (WR-survey-upkeep-4).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/adoption.py; next/plugins/vsdd-factory/py/vsdd/state/surveys/units.py; next/tests/unit/test_survey_upkeep_adopt.py"
+  },
+  {
+    "id": "SB-F2",
+    "outcome": "fixed",
+    "what_was_done": "Accounted (the plan's section 6: written here). The retention sentence stands in `config/spikes.md` (`Retention (spikes.retain_days)`) and in `topics/named-spikes.md` \u2014 the window is `spikes.retain_days`, the asking story's delivery takes the worktree before the window, never while the entry is open \u2014 with the branch of a closed named spike kept, the plan's S1 remainder paid.",
+    "where": "rewrite/spec/config/spikes.md; rewrite/spec/topics/named-spikes.md"
+  },
+  {
+    "id": "SB-F6",
+    "outcome": "fixed",
+    "what_was_done": "Accounted (the plan's section 6: as cited). D7's renewal reads the finding: `baseline_contracts` renews the ingest baseline through `BL.create(..., contracts=ids, replace=True)` as one write under the lock and the approval guard (WR-survey-upkeep-5), and D6 measures the parts again.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_baseline.py; next/plugins/vsdd-factory/py/vsdd/gates/baseline.py"
+  },
+  {
+    "id": "SB-F10",
+    "outcome": "fixed",
+    "what_was_done": "Accounted (the plan's section 6: S6, `close-out`). `registers` gained the public reader `registers.idea_key(title)`, the registry's key of a title, and the scan's rule judges candidates by it (`row_scan._register_judgment`) \u2014 never by the typed string; `registers.idea_key` is the one public name (the plan's 3.7).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/registers.py; next/plugins/vsdd-factory/py/vsdd/state/surveys/row_scan.py"
+  }
+]

@@ -1,0 +1,38 @@
+[
+  {
+    "id": "WR-survey-upkeep-3",
+    "outcome": "not-fixed",
+    "what_was_done": "The code is fixed: a probe on the mark's tree (deliverable_pr, a second remote `other` added, the story's worktree made, never pushed) gives look -> remote `up`, remote_state none, verdict none. But no test fails for the core of the fix: the break `_remote_facts(root, facts, _target_branch(data))` -> `_remote_facts(root, facts, branch)` (the story branch's own remote again) leaves tests/unit/test_survey_upkeep_adopt.py at 13 passed, because the fixture has one remote and branch_remote of an un-upstreamed story branch answers `single`, the same remote. The same probe on that break answers conflict ('the remote of story/S-9.01 could not be read (... other, up) ...'). The test the finding named (two remotes, a story never pushed, admitted) is still missing.",
+    "where": "next/tests/unit/test_survey_upkeep_adopt.py"
+  },
+  {
+    "id": "WR-survey-upkeep-7",
+    "outcome": "not-fixed",
+    "what_was_done": "P3REQ-04 and D33-26 are left-for-builder with their remainders, P3REQ-12 part 1's test holds (break su-sp-repair-call-removed held), SB-F2/F6/F10 are accounted. Still false of the tree: P3REQ-04's what_was_done still ends with the builder's sentence that the row clears the closure's `baseline` key through closure_update before create and that 'finding WB-survey-upkeep-2 filed for the baseline package' (the pre-drop is gone; the same entry calls the filing void), its `where` omits gates/baseline.py, and WB-survey-upkeep-2 still stands in rewrite/findings/sources/extra-widen-survey-upkeep.json, so an ingest would enter a withdrawn finding for G6b.",
+    "where": "rewrite/findings/outcomes/widen-survey-upkeep.json"
+  },
+  {
+    "id": "WR-survey-upkeep-9",
+    "outcome": "not-fixed",
+    "what_was_done": "Run once as a probe on the mark's tree: tests/cross/test_survey_upkeep__wf_ingest.py still fails at line 65 with KeyError 'run_id'. The pending it reads is {ok, state, retry} (three keys), survey-build's gate-pending path D (steps.survey_done / row_stages replace ctx.output), not baseline_take (for `survey ingest` the cycle is _standing and the row returns early), so the unit-side change does not reach it; the outcome's 'stopping the KeyError' is not so. This unit's own part (WR-6's inline line) holds; what remains is wf-ingest's arrangement (W9).",
+    "where": "next/tests/cross/test_survey_upkeep__wf_ingest.py"
+  },
+  {
+    "id": "WR-survey-upkeep-10",
+    "outcome": "not-fixed",
+    "what_was_done": "hf::open, bl::take and row 10 are fixed (breaks su-hf-cut-from-the-integration-head, su-bl-take-at-a-wrong-head held; my break taking at HEAD fails test_take_runs_the_unset_parts). Rows 11 and 19 still bypass the entry point, and the adoption tests still end the survey's own run (_world -> run_end) before admit_units, so 'adopted, then admitted' is never measured: the break in surveys/units.py _adopt, final `return True` -> `return False` (no pr-mode story without a conflict is ever admitted), leaves test_survey_upkeep_adopt.py and test_survey_upkeep_hotfix.py at 21 passed. A probe shows the behaviour holds today (adopt -> admitted, units 1, with the worktree present and with the branch made).",
+    "where": "next/tests/unit/test_survey_upkeep_adopt.py; next/tests/unit/test_survey_upkeep_stages.py"
+  },
+  {
+    "id": "WR-survey-upkeep-12",
+    "outcome": "not-fixed",
+    "what_was_done": "(a) repair_dead_runs, on a lock it cannot read, appends a kept line and goes on with `locked = set()`, so it still ends runs the lock may name: probe, a corrupt .factory/local/lock.json that named r-live-01 (started 40 days ago), `vsdd status --fix --json` answers dead_runs {state: done, removed: 1} and r-live-01 has `ended`, while the same status reports survey_build_corrupt. (b) No test fails for the other parts: breaks in a clone of the mark, each passing: _collect swallowing a runs_list fault (16 passed), _descoped skipping a faulting cycle (8 passed), adoption._run_named answering False on a store fault (13 passed), status_fix._spike_retain_days returning a typed 99 on a load fault (17 passed), repair_dead_runs answering `nothing` on a runs fault (8 passed). Only the lock-copy break (su-su-lock-copy) is tested.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_survey_build.py; next/tests/unit/test_survey_upkeep_status.py"
+  },
+  {
+    "id": "WR-survey-upkeep-15",
+    "outcome": "not-fixed",
+    "what_was_done": "row_scan.final_done_records is public and the packet rows use it, discover.mode replaces the underscore import, take_job runs once, the texts are reworded. Still open: done.final_stages keeps its own copy of the same walk (the `-retry\\d+$` cut stands in done.py and row_scan.py, `-retry[0-9]+$` in verdicts.py), so the rows do not share one walk; and `ruff check --no-cache` (default rules) over the unit's new test files still finds 8: F401 in survey_upkeep_project.py:13, test_survey_upkeep_adopt.py:11, :154, :181, test_survey_upkeep_hotfix.py:11, test_survey_upkeep_status.py:12; F841 test_survey_upkeep_adopt.py:33; F541 test_survey_upkeep_adopt.py:128.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_scan.py; next/tests/unit/test_survey_upkeep_adopt.py"
+  }
+]

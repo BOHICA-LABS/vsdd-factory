@@ -505,6 +505,13 @@ def _idea_key(title: str) -> str:
     return re.sub(r" +", " ", spaced).strip()
 
 
+#: The public name (plan widen/wave-3/survey-upkeep.md 3.7; SB-F10):
+#: ``registers`` had no public reader of "this title is registered" but the
+#: key, and the scan's close rule (3.8) compares a candidate's title with
+#: the registry by it. One name, the one body: ``idea_key is _idea_key``.
+idea_key = _idea_key
+
+
 def _rendered_length(key: str, value: str) -> int:
     """The length of the frontmatter line ``render_frontmatter`` would give
     ``key`` and ``value``: the same escaping, measured before any write."""

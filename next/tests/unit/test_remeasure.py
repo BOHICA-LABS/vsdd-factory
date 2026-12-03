@@ -166,13 +166,23 @@ def test_gate_could_not_run(tmp_path, monkeypatch):
 
 
 def test_red_at_earlier_commit_is_unrestorable(tmp_path, monkeypatch):
-    """D3: the closure says the tests were done at an earlier commit still on
-    the branch, and the red record is gone — red can be measured only there."""
+    """D3, with the survey-upkeep measure (S4B-survey-2-1 part 2): the
+    closure says the tests were done at an earlier commit still on the
+    branch, so the survey measures red at that commit (`at=`); red that does
+    not pass there stays unrestorable, naming the commit."""
     root, run_id = _ready(tmp_path)
     earlier = story_progress.head(root)
     story_progress.commit(root, {"notes/one.txt": "one"}, "a later commit")
     later = story_progress.head(root)
+    seen = {}
+
+    def red(root, subject, run, *, wait=None, retry="", at=""):
+        seen.update(at=at, run=run)
+        return {"ok": False, "error": "the job would not start"}
+
+    story_progress.fake_gate(monkeypatch, red=red)
     result = remeasure.settle(root, cycle=CYCLE, story=STORY, run=run_id, wait=10)
+    assert seen["at"] == earlier and seen["run"] == run_id
     assert result["state"] == "unrestorable"
     assert result["gate"] == "red"
     assert f"at {earlier[:12]}" in result["error"] and later[:12] not in result["error"]

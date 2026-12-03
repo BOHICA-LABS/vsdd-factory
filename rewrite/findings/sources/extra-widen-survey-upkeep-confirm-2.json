@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WR-survey-upkeep-C2-1",
+    "origin": "widening survey-upkeep, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_survey_upkeep_status.py",
+    "problem": "Class not closed, the second case of WR-survey-upkeep-12 (b). This round's fix did not cause it. No test fails when the collect of the survey_build section swallows a fault of the run lock. The break `locked = _locked_runs(root)` -> `try: locked = _locked_runs(root)` / `except Exception: locked = set()` in status_survey_build._collect, made in a clone of the mark, leaves tests/unit/test_survey_upkeep_status.py at 13 passed. test_a_corrupt_lock_keeps_every_run asserts only the repair (kept, nothing ended), never the collect. Under that break, a corrupt lock.json beside an old live run makes `vsdd status` report the problem dead_run where it should report survey_build_corrupt, and it names --fix as the remedy, which then keeps. The fixer wrote one test for each part the finding named, and each holds. The section has one more reader whose fault path has no test. The code is right today: _collect lets the fault rise, and collect answers corrupt.",
+    "proposed_resolution": "Replace the chosen cases with one parametrized test in test_survey_upkeep_status.py. Patch each reader the section calls on its real module, one at a time (locks.lock_entries, runs.runs_list, cycles.closures_list, cycles.closure_read), to raise StoreCorrupt. For each, assert collect(root, {})['survey_build']['state'] == 'corrupt', that `vsdd status --json` lists survey_build_corrupt, that repair_dead_runs answers kept with removed 0 or that the descoped repair answers failed in the runner, and that no run record gains `ended`. Add a break entry to survey_upkeep_breaks.json: the try/except around _locked_runs in _collect shown above.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-survey-upkeep-C2-F1",
+    "origin": "widening survey-upkeep, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_survey_build_frames.py",
+    "problem": "A test of the unit survey-build leaks into later tests of the same process. tests/unit/test_survey_build_frames.py::_wave_close_ready patches vsdd.state.verdicts.verdict with a lambda through monkeypatch. While the patch stands, story_unit.tool_verdict reads the flat name vsdd.state.verdict, and the facade's __getattr__ (state/__init__.py) caches the value in its module globals. monkeypatch restores verdicts.verdict but not the facade's copy, so vsdd.state.verdict stays a lambda of `_wave_close_ready.<locals>` for the rest of the process. Measured: `pytest tests/unit/test_survey_build_frames.py tests/unit/test_verdicts.py::test_flat_name_resolves` gives 1 failed, 44 passed, both on the mark (648c9dd3) and on the base 17d8eaca. test_verdicts.py alone gives 25 passed. This unit did not cause it. It appears in any one-process line that runs the frames file before test_verdicts.py.",
+    "proposed_resolution": "In _wave_close_ready, also patch the facade: `monkeypatch.setattr(vsdd.state, 'verdict', <the same lambda>, raising=False)`, so that undoing the patch removes the cached flat name. Alternatively, make the conftest fixture that restores the gate registry also drop any flat name the state facade cached during a test. Test: run the frames file and test_flat_name_resolves in one process, which must pass. Break: remove the facade patch, and the pair fails.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-survey-upkeep-C2-F2",
+    "origin": "widening survey-upkeep, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+    "problem": "survey-build's row_stages._intake_covers (line 161) cuts the retry suffix with its own rule, `name.split('-retry', 1)[0]`. This rule stands beside the one home that this round made, vsdd.state.steps.cut_retry (RETRY_SUFFIX `-retry[0-9]+$`), which done.py, row_scan.py and verdicts.py now read. The two agree on every name the prelude writes (`<name>-retry<n>`). They differ on other names: 'intake-retry' and 'intake-retry-x' both cut to 'intake' under the split, while cut_retry leaves them as they are. The file is survey-build's, unchanged by this unit, and was found while confirming WR-survey-upkeep-15.",
+    "proposed_resolution": "In row_stages._intake_covers, use `from ..steps import cut_retry` and `base = cut_retry(name)`. Test: a done step record named 'intake-retry' does not count as intake covers. Break: the split form.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

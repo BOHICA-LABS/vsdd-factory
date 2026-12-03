@@ -497,8 +497,9 @@ def test_t23_m4_and_m5_remedies(tmp_path):
     data = _data(out)
     assert code == 0 and data["status"] == "needs_human", data
 
-    # M5: the critical request queues; the caller's next feature survey
-    # holds the same queued request (the hotfix cycle is not built yet).
+    # M5, built by survey-upkeep: without a released version the critical
+    # request queues with M9's remedy; the caller's next feature survey
+    # holds the same queued request.
     root = spp.make(tmp_path / "m5")
     key = spp.caller_key(root)
     code, out, _err = spp.vsdd(
@@ -508,7 +509,7 @@ def test_t23_m4_and_m5_remedies(tmp_path):
     data = _data(out)
     assert code == 1
     queued = data["config"]["frame"]["queued"]
-    assert "a critical request opens a hotfix cycle" in data["error"]
+    assert "no released version to cut a hotfix from" in data["error"]
     code, out, _err = spp.vsdd(
         root, "survey", "feature", "--request-uri", spp.encode(queued),
         "--json", key=key, tmp=tmp_path,

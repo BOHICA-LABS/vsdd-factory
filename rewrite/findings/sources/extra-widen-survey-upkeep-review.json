@@ -1,0 +1,152 @@
+[
+  {
+    "id": "WR-survey-upkeep-1",
+    "origin": "widening survey-upkeep, review",
+    "severity": "blocker",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+    "problem": "The hotfix opening uses the closed cycle's stored `version` as the release tag's name. `_last_release` returns `(version, version)`, and `survey_begin` passes it to `cycle_open(..., baseline=...)` and then to `target_of`, which runs `git rev-parse refs/tags/<baseline>^{commit}`. The tool's own release keeps the two apart. The release closure holds `version` and `tag`: survey-build's tests use `{\"version\": \"1.2.1\", \"tag\": \"v1.2.1\"}`, and `release.tag_format` defaults to `v{version}` (config.py; gates/baseline.py `_release_tag` reads it). `release.checkpoint_closure` stores only `cycle_close(version=closure[\"version\"])`. So after a real release the cycle record says `version: 1.2.0` while the tag is `v1.2.0`. Measured with a probe that runs the real `bin/vsdd survey feature --severity critical --request-uri ...` beside an open product cycle. Released cycle stored as `version: \"1.2.0\"`, tag `v1.2.0` at HEAD: exit 1, `the feature survey could not finish: git rev-parse refs/tags/1.2.0^{commit} exited 128: fatal: ambiguous argument`. It leaves an OPEN cycle `hotfix-1.2.1` of kind hotfix with `baseline=1.2.0` and no `hotfix/1.2.1` branch, and every later story cut of that cycle fails the same way in `target_of`. Stored as `version: \"v1.2.0\"`, which only this unit's fixture does (`survey_upkeep_project.RELEASE_TAG` passed as the version): exit 0, cycle `hotfix-1.2.1`, branch made. Row 9 works only with that fixture's spelling. The cross test `X/test_delivery_governed__survey_upkeep.py` and `hf::open` both seed the version with the tag's spelling, so neither can see this.",
+    "proposed_resolution": "Read the tag's name in one place. Use the closed cycle's release closure `tag` when it survives the close. Otherwise format `release.tag_format` with `{version}` replaced, the way `gates/baseline._release_tag` reads it, through one shared helper rather than a second copy of the format. Use that helper in `feature._last_release`. Keep `hotfix_version` reading the version. Test: release through `release.checkpoint_closure` with a release closure of `{version: \"1.2.0\", tag: \"v1.2.0\"}` and a tag `v1.2.0`, then run row 9 through bin/vsdd. Assert the cycle's `baseline == \"v1.2.0\"` and `hotfix/1.2.1` at the tag's commit. Break: return the version as the tag, and the test fails. Fix the fixture so it stores the version as the release stores it (`1.2.0`).",
+    "packages": ["S3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-survey-upkeep-2",
+    "origin": "widening survey-upkeep, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+    "problem": "Plan 3.1 promises the opening's run and lock in the hotfix's scope (SB 3.1). They are in the integration branch's scope instead. The builtin `survey_begin` (steps.py) calls `run_begin` with `_lock_scope(ctx, ...)`, which reads `cycle_read(root, ctx.cycle)`. The hotfix cycle is opened only afterwards, in `feature.survey_begin`, so the record is absent and the scope falls back to `lock_scope(root)`. The run and lock left by a successful opening show this: run `cycle=hotfix-1.2.1`, lock scope `proj:develop`. Effect on row 9: (1) While any run of the open product cycle holds its lock, the critical request is refused. Probe: `run_begin(root, scope=lock_scope(root), workflow='story', subject='S-1.01', ...)`, then the real critical survey answers exit 1, `the lock is held by a live run: workflow 'story', subject 'S-1.01', ...`. (2) When the opening does succeed, its feature run holds the product cycle's lock until its checkpoint. The unit's own cross test fails for exactly this reason (WR-survey-upkeep-8). `hf::open` does not check the scope.",
+    "proposed_resolution": "Give the opening's run the scope that names `hotfix/<v>`. In `steps._lock_scope`, a reserved id `ctx.feature_reserve` that is `hotfix-<v>` reads as the hotfix's scope, `lock_scope(root, branch=worktrees.hotfix_branch(reserve))`, before the cycle exists. That is a sanctioned hunk in survey-build's steps.py, or a frame hook of feature.py that steps reads. Test: with a live product-cycle run holding `lock_scope(root)`, the critical survey opens `hotfix-1.2.1`, and its lock entry's scope names `hotfix/1.2.1`. Break: return `lock_scope(ctx.root)`, and the test fails.",
+    "packages": ["S3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-survey-upkeep-3",
+    "origin": "widening survey-upkeep, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/adoption.py",
+    "problem": "`look` reads the remote from the story branch's own configuration (`remotes.branch_remote(root, facts.branch)`). Story branches are made with no upstream (D33-25). In pr mode the delivery's remote is the target branch's upstream (topics/worktrees.md, 'The base of a story branch'). In a repository with two remotes, every story that was never pushed therefore reads `ambiguous`, which becomes `unreadable` and then row 6 `conflict`. Measured in a scratch clone with a probe test: `_world` plus `git remote add fork <bare>`, then `admit_units` gives `units: []`. The closure key `adoption` is written as `{kind: conflict, detail: \"story S-9.01: /story/S-9.01 at  is not this clone's and has no pull request of the tool: git ls-remote --heads  refs/heads/story/S-9.01\"}`. A wave survey in a fork-style clone with two remotes thus admits no story at all. Part 2: every `unreadable` conflict renders M7 with an empty remote and an empty sha. Its remedy command (`git ls-remote --heads  refs/heads/...`) names no remote. It also claims 'is not this clone's and has no pull request of the tool', which was never measured. The tests stand in `remotes.branch_remote` with `fp.remote_choice` and one remote, so neither case is reached.",
+    "proposed_resolution": "Take the remote the delivery uses, the target branch's upstream through `branch_remote(root, <target branch>)` (D33-13's one reader, as delivery-pr does), and never the story branch's own configuration. For `unreadable`, give M7 a form that names what could not be read and the read command with the remote filled in, or answer the conflict with the unreadable reason. Tests: two remotes with develop's upstream set, a story never pushed: admitted and no key written. Break: read the story branch's remote, and the test fails. An unreadable remote: the detail names the remote and no empty field.",
+    "packages": ["S3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-survey-upkeep-4",
+    "origin": "widening survey-upkeep, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/adoption.py",
+    "problem": "`apply`, the one adoption act, has two defects. Part 1: in the clone that is the subject of row 11, a second clone without the story's branch or worktree, adoption never happens. Plan 5.2 says 'Adoption fetches, then makes the branch: after that, row 3'. `apply` makes no branch and raises `AdoptionError('worktree_missing')`. Probe in a scratch clone (remote branch with the tool's pull request and trailer, local worktree and branch removed): verdict `adopt`, then `admit_units` gives `units: []` and the note `story S-9.01 was not adopted: .worktrees/S-9.01 is gone; nothing to adopt into`. The note carries no remedy, no key is written, and every wave survey repeats it. Part 2: `apply`'s git failures are not typed. Probe with a local branch and a remote branch that have both moved (the pull request carries the trailer, the base is under the remote head): `admit_units` raises `GitError: git merge --ff-only <sha> exited 128: hint: Diverging branches can't be fast-forwarded`. `_adopt` catches only `AdoptionError`, so the wave survey fails at path H and the stories after this one are not admitted. A failed `git fetch` in `apply` escapes the same way. `ad::adopt` and `ad::proofs` arrange only a clone that has the worktree and is strictly behind.",
+    "proposed_resolution": "In `adoption.apply`: after the fetch, when `refs/heads/<branch>` is absent, make it at the remote head with `git branch <branch> <sha>` (no upstream), so admission's `create_story` makes the worktree. Map a failed `merge --ff-only` and a failed fetch to `AdoptionError` codes (`diverged`, `unreadable`) whose notes give a remedy. Alternatively, make row 4 require that the local head is an ancestor of the remote head, so a diverged branch is row 6. Tests: the no-branch clone is admitted on the remote head. Break: drop the branch creation, and it fails. A diverged branch gives a typed note and the other stories are still admitted. Break: let GitError through, and it fails.",
+    "packages": ["S3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-survey-upkeep-5",
+    "origin": "widening survey-upkeep, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_baseline.py",
+    "problem": "`baseline_contracts` works around BL.create's early return (WB-survey-upkeep-2) with a write of its own, `closure_update(... stored.pop('baseline'))`, made before `create`. That is outside `baseline.lock` and outside create's approved-specification guard. Part 1, kill point: plan 5.2's row is '1 BL.create, 2 the parts taken again; a kill after 1: parts none'. The departure adds a write 0, and a kill after it loses the record. Probe: create `ingest` with contracts `[C-1]`, make the recovered ids `[BC-2]`, kill inside `create`. Afterwards `BL.read(root, 'ingest')` is `None`. The next `baseline_contracts` reads `None` and returns with no error, so the record stays lost. In a project without a release, `baseline_of` then answers no baseline and the feature survey's `baseline_exists` fails. Part 2: the drop bypasses `create`'s `_refuse_approved` (5.3 (c) of baseline), because create checks approval only when a record exists. Probe with `spec_approved` patched true: `BL.create(..., replace=True)` itself refuses `baseline_approved`. The row instead replaces the contracts and resets the measured `tests` part from `ids` to `none`, with `ctx.errors == []`. The builder's account reports the departure, but it is not right.",
+    "proposed_resolution": "Make the renewal one write under the baseline's lock and guard. In G6b's `BL.create`, honour a contract difference as a rewrite condition beside the head when `replace=True`, with `_refuse_approved` applied (WB-survey-upkeep-2's second option), and remove the pre-drop from `baseline_contracts`. Until G6b lands it, the row should refuse loudly in `ctx.errors` rather than drop the key. Tests: a kill inside create leaves the old record readable. Break: drop the key first, and it fails. With the specification approved, the row answers a line in `ctx.errors` and the record is unchanged.",
+    "packages": ["S3", "G6b"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-survey-upkeep-6",
+    "origin": "widening survey-upkeep, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py",
+    "problem": "`low_confidence` quotes only the lines of the synthesis `summary` that BEGIN with `Low confidence:`. The shipped methods tell the agent '`Covered: <n> of <m> files` and `Low confidence:` go in `summary`' (methods/ingest-synthesis.md and four more), and agents/codebase-analyzer.md says 'named in `summary` under `Low confidence:`'. Neither puts the phrase at a line's start. The consumer's cross test (`X/test_survey_upkeep__wf_ingest.py`, promise 8) writes `Covered: 12 of 12 files. Low confidence: the dependency picture rests on two pins.` on one line. Probe: a done `synthesis` record with that summary gives `low_confidence(root, '_standing', {...}) == []`. The low-confidence area is dropped from the spec packet without a word. The launch notes told the builder to make that cross test run and to say which of it and the plan holds. The account does neither. Part 2: `baseline_parts` answers `[]` for an absent ingest baseline record, also without a word, where the rows' own rule is 'an absent record or key is named, never an empty section'.",
+    "proposed_resolution": "Quote from `Low confidence:` to the end of its line wherever it stands in a line of the summary, or tell the methods to put it on a line of its own and keep the rule. Say in the return which holds against the consumer's cross test. For an absent baseline record, give the line `the baseline step returned no record` as 5.1 does for the step records. Tests: the cross test's one-line summary gives `- Low confidence: the dependency picture rests on two pins.` Break: the start-of-line test, and it fails. An absent baseline names itself.",
+    "packages": ["S3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-survey-upkeep-7",
+    "origin": "widening survey-upkeep, review",
+    "severity": "major",
+    "where": "rewrite/findings/outcomes/widen-survey-upkeep.json",
+    "problem": "Three of the four outcomes are recorded `fixed` where the plan's section 6 and the ledger leave a remainder. Part 1, P3REQ-04: `fixed`. The plan says 'left-for-builder, remainder G5: 3', and widen-baseline's outcome names the readiness reader for G5. The account's own `findings_left` keeps that remainder, but the outcome file drops it. Part 2, D33-26: `fixed`, while its text says part 3 (M4's rows) stays for team-delivery. Plan: 'left-for-builder, remainder M4: 3'. Part 3, P3REQ-12: `fixed`, but part 1, 'status's repair, run at the checkpoint (`sp::prune`)', has no test that fails. Break: in `row_spikes.spike_prune`, replace `repair_spike_worktrees(ctx.root, {})` with a bare name, and `test_survey_upkeep_spikes.py` plus `test_survey_upkeep_stages.py` give '13 passed'. No test runs a checkpoint and sees a spike worktree removed. Part 4: the findings the plan says are written here (SB-F2 for S1, SB-F6 as cited, SB-F10 for close-out) appear nowhere under rewrite/findings. SB-F2's sentence already stands in config/spikes.md and topics/named-spikes.md, and SB-F10 is met by `registers.idea_key`, so say so in the outcomes. Only S4B-survey-2-1 is confirmed as recorded: the break that drops `at=sha` fails `test_remeasure.py::test_red_at_earlier_commit_is_unrestorable`.",
+    "proposed_resolution": "Record P3REQ-04 and D33-26 as `left-for-builder` with the remainders named (G5: the readiness reader of `facts`; M4: the two team rows of the adoption table). For P3REQ-12 part 1, add a test that runs the real `vsdd checkpoint <frame> --run <id>` over a project with a closed named spike past `spikes.retain_days` and sees `.worktrees/spike-<name>` gone and `spike/<name>` kept. Break: the bare name in `spike_prune`, and it fails. Account for SB-F2, SB-F6 and SB-F10 in the outcome file.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-survey-upkeep-8",
+    "origin": "widening survey-upkeep, review",
+    "severity": "major",
+    "where": "next/tests/cross/test_delivery_governed__survey_upkeep.py",
+    "problem": "The unit's own cross test (promise 17) is reported as 'not run — delivery-governed is built beside it'. delivery-governed is one of the forty-three closed levels of this base (launch notes), and the test has no skip, so it runs and fails on this tree. Run once as a probe: `FAILED ... test_hotfix_delivery_puts_the_branch_on_the_remote` at line 59. `_open_hotfix`'s survey answers exit 1, `the lock is held by a live run: workflow 'story', subject 'S-9.01', ...`: the deliverable_pr story run holds the integration lock (WR-survey-upkeep-2). Its arrangement has two more defects. The story it delivers with `story deliver --cycle hotfix-1.2.1` is a story of the product cycle, and nothing moves it into the hotfix cycle, despite the comment 'the story file moves into the hotfix cycle'. It also seeds the release version with the tag's spelling (`released(ns.root, version=\"v1.2.0\")`), which hides WR-survey-upkeep-1. The docstring's 'not run' sentence is stale.",
+    "proposed_resolution": "After WR-survey-upkeep-1 and -2, arrange the hotfix story in the hotfix cycle: admit it there, or build the deliverable story with `cycle=hotfix-<v>`. Seed the release as the release stores it, `version 1.2.0`, tag `v1.2.0`. Correct the docstring and run the test once on this tree. Where delivery-governed's D7 is not on the tree, skip with a reason that names that unit and promise 17.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-survey-upkeep-9",
+    "origin": "widening survey-upkeep, review",
+    "severity": "major",
+    "where": "next/tests/cross/test_survey_upkeep__wf_ingest.py",
+    "problem": "The consumer's cross test of promise 8 skips only while `row_ingest_packet.py` is absent. This unit adds the file, so the test now runs, and it fails on this tree before it reaches this unit's rows. Run once as a probe: `KeyError: 'run_id'` at line 65. `survey ingest ... --wait 0 --json` answers `{\"ok\": true, \"state\": \"pending\", ...}`: the gate ingest's `baseline take` job, error_shape `{gate: ingest}`, is not done within a zero wait. Re-surveyed with `--wait 60` in a probe, the run starts, `gi.measure` passes, and then the real `checkpoint ingest --run <id>` answers `{\"ok\": false, \"error\": \"the review verdict is failed (no_result)\", \"status\": \"partial\"}`. survey-build's verdict close holds without a review verdict, so no spec packet opens. Past both, its one-line summary would still fail WR-survey-upkeep-6.",
+    "proposed_resolution": "The cross test's owner (wf-ingest) re-surveys until the run starts, or waits for the take, and arranges the review verdict the ingest close now needs (survey-build's verdict close). Then the test reaches the packet, and S3's fix of WR-survey-upkeep-6 is measured against it. The orchestrating session runs it on the stacked tree before the level counts, since this unit's landing turns it from skipped to red.",
+    "packages": ["W9", "S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-survey-upkeep-10",
+    "origin": "widening survey-upkeep, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_survey_upkeep_hotfix.py",
+    "problem": "Several tests of 1.4 rows cannot fail for the plan's own break, or do not use the real entry point the plan names ('Every row through bin/vsdd'). Each break below was applied in a clone of the mark and the named file run. (1) Row 9, `hf::open`, 'the branch at the tag's commit': the test computes `tag = sup.sb.head_of(root)` and never uses it (ruff F841). Its only branch assertion is that `git rev-parse refs/heads/hotfix/1.2.1` is non-empty. Break: make `hotfix/<v>` at `target_head(...)` (the integration head) instead of `target_of`, and the file gives '6 passed'. The builder's break `su-hf-cut-from-the-integration-head` passes a feature-kind cycle, so no branch is made at all; it fails for that reason and masks the gap. (2) Row 13, `bl::take`: the record's head is the project's HEAD, so the plan's break 'Take at the integration head' (`take_job(..., <rev-parse HEAD>)`) gives '6 passed'. The builder's break is `record.head + \"0\"`. (3) Rows 10, 11 and 19 call functions (`create_spike`, `look`/`decide`/`apply`/`admit_units`, `open_unit_decision`), not `vsdd spike open --name`, `vsdd survey wave` or `vsdd checkpoint ingest`. The adoption tests also end the survey's own run before calling `admit_units` with that ended id (`run_end(ns.root, ns.run)  # row 5`), which no wave survey does.",
+    "proposed_resolution": "`hf::open`: put the tag on a commit that is not the integration head (commit once after tagging) and assert `refs/heads/hotfix/<v>` == `refs/tags/<tag>^{commit}`. Break: target_head, and it fails. `bl::take`: record the baseline at an earlier commit than HEAD. Break: take at HEAD, and it fails. Run rows 10, 11 and 19 through bin/vsdd: `spike open --name`; `survey wave` in pr mode with the double; `checkpoint ingest` with the review verdict arranged.",
+    "packages": ["S3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-survey-upkeep-11",
+    "origin": "widening survey-upkeep, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_survey_upkeep_status.py",
+    "problem": "Guards of 5.1, 5.3 and section 3 have no test that fails. Each break was applied in a clone of the mark and the unit's file run. (1) `dead_runs`: drop `or parent in locked`, and test_survey_upkeep_status.py gives '5 passed'. (2) `dead_runs`: drop the age proof (`started >= limit` -> kept), and '5 passed'. (3) `descoped_worktrees`: `remove_story(..., force=True)`, and '5 passed'. Plan 5.3 says 'no --force', and sr::proofs, 'fail each proof in turn', is not built. (4) adoption 5.1, `ls-remote` fails: return `facts` (no remote head) in place of `_unreadable`, and test_survey_upkeep_adopt.py gives '9 passed'. ad::unreadable stands in `branch_remote` instead. (5) feature 5.1, 'one not ending in digits': answer `hotfix-<version>` on ValueError, and test_survey_upkeep_hotfix.py gives '6 passed'. (6) 3.8, a named spike's session line: `if False:` in place of the session test, and the stages file gives '6 passed'. (7) bl::faults: on `BaselineError` answer `(None, None, \"\")`, and '6 passed'. The test writes `.factory/local/baselines/ingest.json`, a file `BL.read` never reads (it reads the standing closure), so it reaches only the absent-record path. (8) D7 'equal ids renew nothing': drop the equality return, and '6 passed'. test_contracts_skip_other_frames_and_equal_ids calls only the feature frame. (9) 3.7 `proven`: `_proven` returns False, and '5 passed'. The test checks the table's tuple, not the predicate. (10) the `conflict` packet row (RS P4): return `[]`, and the adopt and stages files give '15 passed'. (11) the final attempt of a step name: keep the first record, and '6 passed'. (12) `sp::branch_kept` and `up::faults` of section 7 are absent: no assertion that `spike/<name>` survives the removal, and no corrupt-registry, corrupt-ledger or non-string-title case.",
+    "proposed_resolution": "One test for each guard, each failing on the break named above. A live run whose parent holds a lock is kept, and so is a live run younger than the retention. A dirty descoped worktree is kept. `ls-remote` exiting 128 reads `unreadable`. A released `1.2.0-rc1` gives M9 through bin/vsdd and opens nothing. A named spike's session line ends the spike run `ok`. A corrupt standing ingest closure gives a `config.notes` line. Equal ids leave the record unchanged. A catalogue entry of kind verification-property listed under a verify closure's `proven` reads `proven` through the catalogue. A blocked packet of a conflict story carries `Adoption: ...`. A done attempt 1 followed by a failed attempt 2 of the same name is not done. The branch is kept after the removal. A corrupt registry gives the checkpoint `ok` false with the store's message.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-survey-upkeep-12",
+    "origin": "widening survey-upkeep, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_survey_build.py",
+    "problem": "Broad catches outside 5.1, which names one: `spike_prune`. Several make a check pass, or a destructive proof hold, when they cannot measure. (1) `_collect`: `runs_list` raising gives `live = []`, so the section reports no dead run while the run store cannot be read. (2) `_descoped`: `closures_list` raising skips the cycle without a word. (3) `repair_dead_runs`: an unreadable run store answers `_Repair_answer('dead_runs', [], [...])`, whose state is `nothing` because `kept` is empty. (4) The `dead_runs` proof 'no lock entry names it' reads `obj['locks']`, which status leaves `[]` when `lock_entries` raised (status_report `_unreadable` then returns). The repair then ends old live runs whose locks it could not read. (5) adoption `_run_named`: any exception gives False. Its docstring says 'a store fault rises', so a corrupt run store turns row 5 into a row-6 conflict. (6) adoption `look`: a configuration that does not load gives `cfg = None`, and `branch_name` falls back to its default. `_pull_base` answers `\"\"` on any fault. (7) status_fix `_spike_retain_days`: any exception gives 14, a second home of config.py's default.",
+    "proposed_resolution": "Let store faults rise to the section's `collect`, which already answers `corrupt`, and to the repair's `failed`/`kept` with the reason. For (4), read `locks.lock_entries` in the repair and answer `kept` when it raises. Catch `StoreError`, not `Exception`, in `_run_named`, and let it rise as the docstring says. In `_spike_retain_days`, catch `ConfigError` and return the config module's default, not a typed 14. Add each to 5.1 or remove it. Tests: an unreadable run store gives the section `corrupt` and the repair `kept`. Break: the empty list, and it fails.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-survey-upkeep-13",
+    "origin": "widening survey-upkeep, review",
+    "severity": "minor",
+    "where": "rewrite/plans/widen/wave-3/paths.txt",
+    "problem": "Changed files outside the unit's lines of paths.txt (main checkout's copy, lines 274-306 and 1109). The account reports all five as hunks: next/tests/unit/test_survey_plan_request.py, test_survey_plan_frame.py and test_survey_plan_lint.py (survey-build's hunk lines 249-254), test_registers_spikes_open.py (spike-walled, fix-index-wall and fix-spike-label hunks) and test_registers_spikes_named.py (no line). In the last, `test_attach_refused_writes_nothing` now asserts that the attach SUCCEEDS. Its name no longer says what it tests, and the guard it pinned, that a refused named open writes no session line, has no test left. No sign of reads or writes under the main checkout was found in the tree.",
+    "proposed_resolution": "The orchestrating session adds the five hunk lines, or rules them out. Rename the edited test, and pin the refused-open guard with a refusal that still stands, for example a plain directory at `.worktrees/spike-<name>` (`occupied`). Assert that the entry's sessions are unchanged.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-survey-upkeep-14",
+    "origin": "widening survey-upkeep, review",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/survey.md",
+    "problem": "Spec read-back. (1) survey.md D6 says the opening writes 'the request, the cycle `hotfix-<version>` ..., the run and the lock in the hotfix's scope, and the branch ... in that order'. The code writes the request, then the run and lock (builtin `survey_begin`, in the integration's scope, WR-survey-upkeep-2), then the cycle, then the branch. (2) commands/checkpoint.md: the new sentences are put inside the quotation marks of the design's quoted sentence, so they read as quoted design text. (3) commands/status.md lists the `--fix` repairs and what `--fix` does. It does not say that `--fix` now ends a live run older than `state.retain_runs_days` named by no lock, or removes a descoped story's worktree (`dead_runs`, `descoped_worktrees`; problems `dead_run`, `descoped_worktree`). (4) survey.md and cycles.md say 'the release tag's name as its baseline', which the code meets only for a version stored with the tag's spelling (WR-survey-upkeep-1).",
+    "proposed_resolution": "Write the order the code follows, after WR-survey-upkeep-2 is fixed. Put the unit's sentences after the closing quotation mark. Add the section's repairs and problems to status.md through a hunk line. Re-read (4) once WR-survey-upkeep-1 is fixed.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-survey-upkeep-15",
+    "origin": "widening survey-upkeep, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_scan.py",
+    "problem": "One home, and small defects. (1) `row_scan._final_done_records` is a copy of `surveys/done.final_stages`' walk: the same rglob, the same mtime sort, the same attempt rule and a third copy of the `-retry` cut. verdicts.py already notes that two copies wait for one helper of `vsdd.state.steps`. (2) Underscore names of other modules are imported: `packets._scrub` and `packets._clip_bytes` (row_conflict, row_ingest_packet), and `status_fix._retain_runs_days` and `_DAYS` (status_survey_build). (3) `baseline_take` calls `take_job` once for every `none` part with the same job key, so a failed take writes the same note once per part. (4) remeasure's unrestorable text still says the commit 'can be measured only at that commit, which is not built yet: <why>', now that it is measured. `fn is None` returns None, the ladder fallback its docstring says it must not take. (5) The ruff default set gives 9 findings in the new test files (F401 x6, F841 x2, F541 x1). The unused `tag` of hf::open is WR-survey-upkeep-10 (1). (6) `test_scan_open_holds_and_names_the_candidate`'s docstring says 'the run does not end'. Measured through bin/vsdd, the run ends (`ended` set, `status: partial`), and nothing asserts it.",
+    "proposed_resolution": "Expose a records-returning form of done's final walk, used by both, or the steps helper the verdicts note asks for. Give packets and status_fix public names for what is shared. Call `take_job` once when any part needs it. Reword the unrestorable text and answer `unrestorable` when no red gate is registered. Clean the ruff findings. Correct the docstring or assert the run's end.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

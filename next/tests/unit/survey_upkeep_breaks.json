@@ -1,0 +1,458 @@
+[
+  {
+    "id": "su-hf-cut-from-the-integration-head",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+    "old": "        target_of(ctx.root, None, opened)",
+    "new": "        target_of(ctx.root, None, {\"kind\": \"feature\", \"id\": opened.get(\"id\", \"\"), \"baseline\": \"\"})",
+    "tests": [
+      "tests/unit/test_survey_upkeep_hotfix.py::test_open"
+    ],
+    "runner": "pytest",
+    "why": "Opening the branch through a feature-kind cycle makes target_of take the integration head, so the branch no longer stands at the release tag's commit."
+  },
+  {
+    "id": "su-hf-version-as-baseline",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+    "old": "            baseline=str(getattr(ctx, \"hotfix_baseline\", \"\")) if hotfix",
+    "new": "            baseline=hotfix_version(str(getattr(ctx, \"hotfix_baseline\", \"\"))) if hotfix",
+    "tests": [
+      "tests/unit/test_survey_upkeep_hotfix.py::test_open"
+    ],
+    "runner": "pytest",
+    "why": "Writing the raised version where the tag's name belongs makes the cycle's baseline hotfix-1.2.1's version instead of the tag v1.2.0, and the record assert fails."
+  },
+  {
+    "id": "su-ad-adopt-without-the-base-test",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/adoption.py",
+    "old": "    return trailer_ok(facts.pull_body, facts.story) and facts.base_under_remote",
+    "new": "    return trailer_ok(facts.pull_body, facts.story)",
+    "tests": [
+      "tests/unit/test_survey_upkeep_adopt.py::test_table_rows_answer_in_order"
+    ],
+    "runner": "pytest",
+    "why": "Without the ancestry test a pull request of the tool adopts with the recorded base not under the remote head, and the table's row-4 negative case fails."
+  },
+  {
+    "id": "su-ad-write-a-delivery-state",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/units.py",
+    "old": "            record[\"adoption\"] = (\n                {\"kind\": \"conflict\", \"detail\": text, \"at\": stamp}\n                if text else {}\n            )",
+    "new": "            record[\"adoption\"] = (\n                {\"kind\": \"conflict\", \"detail\": text, \"at\": stamp}\n                if text else {}\n            )\n            record[\"delivery\"] = {\"state\": \"conflict\"}",
+    "tests": [
+      "tests/unit/test_survey_upkeep_adopt.py::test_conflict_names_m7_and_writes_the_key"
+    ],
+    "runner": "pytest",
+    "why": "The conflict must be the closure key only (RS P4): a delivery state written beside it breaks the test that pins no delivery state on a conflict."
+  },
+  {
+    "id": "su-sp-count-from-opened",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_fix.py",
+    "old": "        recorded = parse_time(str(entry.get(\"recorded\", \"\")))",
+    "new": "        recorded = parse_time(str(entry.get(\"opened\", \"\") or entry.get(\"recorded\", \"\")))",
+    "tests": [
+      "tests/unit/test_survey_upkeep_spikes.py::test_prune_window"
+    ],
+    "runner": "pytest",
+    "why": "Counting the window from the entry's opening instead of its recording keeps the aged entry young, and the past-the-window case fails."
+  },
+  {
+    "id": "su-bl-take-at-a-wrong-head",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_baseline.py",
+    "old": "    answer = take_job(ctx.root, name, record.head, wait=max(int(wait), 0),",
+    "new": "    answer = take_job(ctx.root, name, record.head + \"0\", wait=max(int(wait), 0),",
+    "tests": [
+      "tests/unit/test_survey_upkeep_baseline.py::test_take_runs_the_unset_parts"
+    ],
+    "runner": "pytest",
+    "why": "Taking the measurement at a commit that is not the record's head makes the recorded take arguments wrong, and the test fails."
+  },
+  {
+    "id": "su-sr-end-a-run-a-lock-entry-names",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_survey_build.py",
+    "old": "        if run_id in locked or parent in locked:\n            continue\n        started = parse_time(str(record.get(\"start\", \"\")))\n        if started <= 0 or started >= limit:\n            kept.append(f\"{run_id}: younger than the retention keeps\")",
+    "new": "        if run_id in locked or parent in locked:\n            pass\n        started = parse_time(str(record.get(\"start\", \"\")))\n        if started <= 0 or started >= limit:\n            kept.append(f\"{run_id}: younger than the retention keeps\")",
+    "tests": [
+      "tests/unit/test_survey_upkeep_status.py::test_a_locked_run_is_kept"
+    ],
+    "runner": "pytest",
+    "why": "Ignoring the lock entries ends a run a lock entry names, and the proof test fails."
+  },
+  {
+    "id": "su-up-count-a-register-step",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_scan.py",
+    "old": "    missing = [name for name in _SCORES if name not in records]",
+    "new": "    missing = []",
+    "tests": [
+      "tests/unit/test_survey_upkeep_stages.py::test_scan_shapes_and_examples"
+    ],
+    "runner": "pytest",
+    "why": "Judging the stage by the register step record's presence alone counts a scan whose score records are missing, and the not-done case fails."
+  },
+  {
+    "id": "su-up-titles-as-typed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_scan.py",
+    "old": "        if idea_key(title.strip()) not in keys",
+    "new": "        if title.strip() not in {row[\"title\"] for row in ideas(root)}",
+    "tests": [
+      "tests/unit/test_survey_upkeep_stages.py::test_scan_register_done_through_the_real_checkpoint"
+    ],
+    "runner": "pytest",
+    "why": "Comparing the candidate titles as typed instead of by the registry's key makes a case-different duplicate read as withheld, and the close no longer happens."
+  },
+  {
+    "id": "su-up-print-empty-section",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py",
+    "old": "        lines = []\n        for line in summary.splitlines():\n            at = line.find(_LOW_CONFIDENCE)\n            if at >= 0:\n                # Quoted from the marker to the end of its line, wherever on\n                # the line it stands: the shipped methods write\n                # \"Covered: N of N files. Low confidence: ...\" (WR-survey-upkeep-6).\n                lines.append(line[at:])\n        return lines",
+    "new": "        return [\n            line for line in summary.splitlines() if line.startswith(_LOW_CONFIDENCE)\n        ]",
+    "tests": [
+      "tests/unit/test_survey_upkeep_stages.py::test_ingest_packet_lines",
+      "tests/cross/test_survey_upkeep__wf_ingest.py::test_ingest_close_packet_holds_the_report_lines"
+    ],
+    "runner": "pytest",
+    "why": "Dropping the low-confidence lines prints no packet row at all, and the packet test fails. Holds the cross test with it since WR-survey-upkeep-9: the cross test reads the packet where the tool writes it and holds every packet row of the ingest close."
+  },
+  {
+    "id": "su-up-security-row-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py",
+    "old": "        lines = [\n            f\"{one.get('key', '')}: {one.get('title', '')}\"\n            for one in findings\n            if isinstance(one, dict) and str(one.get(\"severity\", \"\")) == \"critical\"\n        ]\n        return lines",
+    "new": "        return []",
+    "tests": [
+      "tests/unit/test_survey_upkeep_stages.py::test_ingest_packet_through_the_real_checkpoint",
+      "tests/cross/test_survey_upkeep__wf_ingest.py::test_ingest_close_packet_holds_the_report_lines"
+    ],
+    "runner": "pytest",
+    "why": "Dropping the security row's critical findings loses the packet's security line at a real close, and the cross test's and the stage test's packet assertions fail (WR-survey-upkeep-9: the cross test holds every packet row of the ingest close)."
+  },
+  {
+    "id": "su-up-baseline-row-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py",
+    "old": "    return [\n        f\"- {_clip_bytes(_scrub(f'{part.name}: {part.mode}', project))}\"\n        for part in record.parts.values()\n    ]",
+    "new": "    return []",
+    "tests": [
+      "tests/unit/test_survey_upkeep_stages.py::test_ingest_packet_through_the_real_checkpoint",
+      "tests/cross/test_survey_upkeep__wf_ingest.py::test_ingest_close_packet_holds_the_report_lines"
+    ],
+    "runner": "pytest",
+    "why": "Dropping the baseline-parts row loses the packet's '<part>: <mode>' lines at a real close, and the cross test's and the stage test's part assertions fail (WR-survey-upkeep-9: the cross test holds every packet row of the ingest close)."
+  },
+  {
+    "id": "su-hf-version-used-as-tag",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+    "old": "        if version:\n            return version, release_tag_of(root, version,\n                                           str(record.get(\"id\", \"\")))\n    return \"\", \"\"",
+    "new": "        if version:\n            return version, version\n    return \"\", \"\"",
+    "tests": [
+      "tests/unit/test_survey_upkeep_hotfix.py::test_open"
+    ],
+    "runner": "pytest",
+    "why": "Using the stored version where the release tag's name belongs leaves no branch: the tag of a release stored as version 1.2.0 is v1.2.0, and the opening answers the tag's absence."
+  },
+  {
+    "id": "su-hf-project-lock-scope",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py",
+    "old": "    if not kind and str(ctx.cycle or \"\").startswith(\"hotfix-\"):\n        return lock_scope(ctx.root, branch=worktrees.hotfix_branch(\n            str(ctx.cycle)))\n    return lock_scope(ctx.root)",
+    "new": "    if False and not kind and str(ctx.cycle or \"\").startswith(\"hotfix-\"):\n        return lock_scope(ctx.root, branch=worktrees.hotfix_branch(\n            str(ctx.cycle)))\n    return lock_scope(ctx.root)",
+    "tests": [
+      "tests/unit/test_survey_upkeep_hotfix.py::test_open_beside_a_live_product_run"
+    ],
+    "runner": "pytest",
+    "why": "A reserved hotfix id that reads the project's lock scope is refused beside a live product run, and the opening fails."
+  },
+  {
+    "id": "su-ad-unreadable-swallowed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/adoption.py",
+    "old": "    try:\n        out = git(root, \"ls-remote\", \"--heads\", choice.remote,\n                  f\"refs/heads/{facts.branch}\", timeout=20.0)\n    except Exception as exc:\n        return _unreadable(facts, str(exc))",
+    "new": "    try:\n        out = git(root, \"ls-remote\", \"--heads\", choice.remote,\n                  f\"refs/heads/{facts.branch}\", timeout=20.0)\n    except Exception:\n        return facts",
+    "tests": [
+      "tests/unit/test_survey_upkeep_adopt.py::test_ls_remote_failure_names_what_failed"
+    ],
+    "runner": "pytest",
+    "why": "A failing ls-remote that reads as no remote answers row 1 instead of the unreadable conflict, and the test fails."
+  },
+  {
+    "id": "su-ad-no-branch-made",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/adoption.py",
+    "old": "    if not _local_head(root, facts.branch):\n        git(root, \"branch\", facts.branch, facts.remote_head)\n        return {\"ok\": True, \"made\": facts.branch}",
+    "new": "    if not _local_head(root, facts.branch):\n        raise AdoptionError(\n            \"worktree_missing\",\n            f\".worktrees/{facts.story} is gone; nothing to adopt into\",\n        )",
+    "tests": [
+      "tests/unit/test_survey_upkeep_adopt.py::test_apply_makes_a_branch_this_clone_lacks"
+    ],
+    "runner": "pytest",
+    "why": "Without the branch made at the remote head, a clone without branch or worktree refuses the adoption, and the test fails."
+  },
+  {
+    "id": "su-ad-fetch-mapped-away",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/adoption.py",
+    "old": "    try:\n        git(root, \"fetch\", facts.remote, facts.branch)\n    except GitError as exc:\n        raise AdoptionError(\n            \"fetch_failed\",\n            f\"the fetch from {facts.remote} failed: {exc}; check the remote \"\n            \"and run the survey again\",\n        ) from exc",
+    "new": "    try:\n        git(root, \"fetch\", facts.remote, facts.branch)\n    except GitError:\n        pass",
+    "tests": [
+      "tests/unit/test_survey_upkeep_adopt.py::test_apply_maps_a_failed_merge_and_fetch"
+    ],
+    "runner": "pytest",
+    "why": "A failed fetch that is passed over is not the mapped error, and the remedy test fails."
+  },
+  {
+    "id": "su-bl-renewal-predrop",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_baseline.py",
+    "old": "    try:\n        create(ctx.root, \"ingest\", head=record.head, contracts=sorted(ids),\n               replace=True)\n    except StoreRefused as exc:\n        ctx.errors.append(f\"the ingest baseline could not be renewed: {exc}\")\n        return",
+    "new": "    from ..cycles import STANDING as _STANDING\n\n    def drop_baseline(stored: dict) -> None:\n        stored.pop(\"baseline\", None)\n\n    closure_update(ctx.root, _STANDING, \"ingest\", \"\", drop_baseline)\n    try:\n        create(ctx.root, \"ingest\", head=record.head, contracts=sorted(ids),\n               replace=True)\n    except StoreRefused as exc:\n        ctx.errors.append(f\"the ingest baseline could not be renewed: {exc}\")\n        return",
+    "tests": [
+      "tests/unit/test_survey_upkeep_baseline.py::test_contracts_renewal_survives_a_refusal"
+    ],
+    "runner": "pytest",
+    "why": "Dropping the closure's baseline key outside the lock and the approval guard destroys the record when the renewal is refused, and the survival test fails."
+  },
+  {
+    "id": "su-sr-descoped-forced",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_survey_build.py",
+    "old": "            worktrees.remove_story(root, story, force=False)",
+    "new": "            worktrees.remove_story(root, story, force=True)",
+    "tests": [
+      "tests/unit/test_survey_upkeep_status.py::test_descoped_removal_is_never_forced"
+    ],
+    "runner": "pytest",
+    "why": "A forced removal takes a worktree with uncommitted changes away, and the never-forced test fails."
+  },
+  {
+    "id": "su-sr-parent-proof",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_survey_build.py",
+    "old": "        if run_id in locked or parent in locked:\n            continue\n        started = parse_time(str(record.get(\"start\", \"\")))\n        if started <= 0 or started >= limit:\n            kept.append(f\"{run_id}: younger than the retention keeps\")",
+    "new": "        if run_id in locked:\n            continue\n        started = parse_time(str(record.get(\"start\", \"\")))\n        if started <= 0 or started >= limit:\n            kept.append(f\"{run_id}: younger than the retention keeps\")",
+    "tests": [
+      "tests/unit/test_survey_upkeep_status.py::test_a_parent_lock_and_a_young_run_are_kept"
+    ],
+    "runner": "pytest",
+    "why": "Ignoring the parent's lock entry ends a child run the parent holds, and the proof test fails."
+  },
+  {
+    "id": "su-sr-age-proof",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_survey_build.py",
+    "old": "        started = parse_time(str(record.get(\"start\", \"\")))\n        if started <= 0 or started >= limit:\n            kept.append(f\"{run_id}: younger than the retention keeps\")",
+    "new": "        started = parse_time(str(record.get(\"start\", \"\")))\n        if started <= 0:\n            kept.append(f\"{run_id}: younger than the retention keeps\")",
+    "tests": [
+      "tests/unit/test_survey_upkeep_status.py::test_a_parent_lock_and_a_young_run_are_kept"
+    ],
+    "runner": "pytest",
+    "why": "Ignoring the age limit ends a run younger than the retention keeps, and the proof test fails."
+  },
+  {
+    "id": "su-su-lock-copy",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_survey_build.py",
+    "old": "    try:\n        locked = _locked_runs(root)\n    except Exception as exc:\n        # The lock proof cannot be measured, so no run is ended: a\n        # destructive repair is not taken when its proof cannot be read\n        # (WR-survey-upkeep-12).\n        return {\"id\": \"dead_runs\", \"state\": \"kept\",\n                \"detail\": f\"the run lock cannot be read: {exc}\", \"removed\": 0}",
+    "new": "    try:\n        locked = _locked_runs(root)\n    except Exception as exc:\n        kept.append(f\"the run lock cannot be read: {exc}\")\n        locked = set()",
+    "tests": [
+      "tests/unit/test_survey_upkeep_status.py::test_a_reader_fault_is_the_sections_corrupt_state[lock]"
+    ],
+    "runner": "pytest",
+    "why": "Going on with an empty lock set after an unreadable lock takes a destructive repair whose proof cannot be measured: a locked run is ended, and the lock case of the parametrized reader test fails (WR-survey-upkeep-C2-1: the test replaces the fault tests, its lock case carries their repair assertions)."
+  },
+  {
+    "id": "su-su-collect-swallows-faults",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_survey_build.py",
+    "old": "    locked = _locked_runs(root)\n    dead: list[str] = []\n    live = runs_list(root, live=True)",
+    "new": "    locked = _locked_runs(root)\n    dead: list[str] = []\n    try:\n        live = runs_list(root, live=True)\n    except Exception:\n        live = []",
+    "tests": [
+      "tests/unit/test_survey_upkeep_status.py::test_a_reader_fault_is_the_sections_corrupt_state[runs]"
+    ],
+    "runner": "pytest",
+    "why": "A collect that swallows a run-store fault measures from a partly-read store and answers as if all were well, and the runs case of the parametrized reader test fails (WR-survey-upkeep-C2-1)."
+  },
+  {
+    "id": "su-su-collect-swallows-lock",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_survey_build.py",
+    "old": "    locked = _locked_runs(root)\n    dead: list[str] = []",
+    "new": "    try:\n        locked = _locked_runs(root)\n    except Exception:\n        locked = set()\n    dead: list[str] = []",
+    "tests": [
+      "tests/unit/test_survey_upkeep_status.py::test_a_reader_fault_is_the_sections_corrupt_state[lock]"
+    ],
+    "runner": "pytest",
+    "why": "A collect that swallows a fault of the run lock measures on as if the lock read, answers no corrupt state, and the lock case of the parametrized reader test fails (WR-survey-upkeep-C2-1: the second case of WR-12 (b) the second confirmer found unguarded)."
+  },
+  {
+    "id": "su-su-descoped-skips-fault",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_survey_build.py",
+    "old": "        for row in closures_list(root_of(root), entry.name):",
+    "new": "        try:\n            rows = closures_list(root_of(root), entry.name)\n        except Exception:\n            continue\n        for row in rows:",
+    "tests": [
+      "tests/unit/test_survey_upkeep_status.py::test_a_reader_fault_is_the_sections_corrupt_state[closures]"
+    ],
+    "runner": "pytest",
+    "why": "A descoped walk that skips a faulting cycle hides the corruption — the fault rises at closures_list, the listing itself: the collect is no corrupt state and the repair answers nothing, not failed, and the test fails."
+  },
+  {
+    "id": "su-su-runs-fault-nothing",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_survey_build.py",
+    "old": "    try:\n        live = runs_list(root, live=True)\n    except Exception as exc:\n        message = f\"the runs cannot be read: {exc}\"\n        return {\"id\": \"dead_runs\", \"state\": \"kept\", \"detail\": message,\n                \"removed\": 0}",
+    "new": "    try:\n        live = runs_list(root, live=True)\n    except Exception:\n        live = []",
+    "tests": [
+      "tests/unit/test_survey_upkeep_status.py::test_a_reader_fault_is_the_sections_corrupt_state[runs]"
+    ],
+    "runner": "pytest",
+    "why": "A repair that reads an unreadable run store as no runs answers nothing instead of kept naming it, and the runs case of the parametrized reader test fails (WR-survey-upkeep-C2-1: the test replaces the fault tests, its runs case carries their repair assertions)."
+  },
+  {
+    "id": "su-sp-retain-days-literal",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_fix.py",
+    "old": "    except (ConfigError, OSError):\n        default, _kind = SPECS[\"spikes\"][\"retain_days\"]\n        return int(default)",
+    "new": "    except (ConfigError, OSError):\n        return 30",
+    "tests": [
+      "tests/unit/test_survey_upkeep_status.py::test_spike_retain_days_reads_the_tables_default"
+    ],
+    "runner": "pytest",
+    "why": "A retyped literal instead of the key's default answers 30 where the configuration's table says 14, and the default test fails."
+  },
+  {
+    "id": "su-ad-run-named-false",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/adoption.py",
+    "old": "    from .runs import runs_list\n\n    live = runs_list(root, live=True)",
+    "new": "    from .runs import runs_list\n\n    try:\n        live = runs_list(root, live=True)\n    except Exception:\n        return False",
+    "tests": [
+      "tests/unit/test_survey_upkeep_adopt.py::test_a_run_store_fault_rises_from_look"
+    ],
+    "runner": "pytest",
+    "why": "A store fault answered as the confident fact that no run names the story is path-H's opposite, and the rise test fails."
+  },
+  {
+    "id": "su-ad-remote-of-the-story-branch",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/adoption.py",
+    "old": "    facts = _remote_facts(root, facts, _target_branch(data))",
+    "new": "    facts = _remote_facts(root, facts, facts.branch)",
+    "tests": [
+      "tests/unit/test_survey_upkeep_adopt.py::test_two_remotes_read_the_target_branchs_remote"
+    ],
+    "runner": "pytest",
+    "why": "Reading the story branch's own remote with two remotes and a story never pushed answers ambiguous, not the target's remote, and the two-remotes test fails."
+  },
+  {
+    "id": "su-ad-adopt-returns-false",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/units.py",
+    "old": "        return True\n\n    for story in stories:",
+    "new": "        return False\n\n    for story in stories:",
+    "tests": [
+      "tests/unit/test_survey_upkeep_adopt.py::test_adopted_then_admitted_through_the_live_run"
+    ],
+    "runner": "pytest",
+    "why": "An adoption call that answers False for every non-conflict verdict admits no pr-mode story, and the adopted-then-admitted test fails."
+  },
+  {
+    "id": "su-bl-pending-merges-output",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_baseline.py",
+    "old": "        ctx.output = {\"ok\": True, \"state\": \"pending\", \"retry\": retry}",
+    "new": "        ctx.output.update({\"ok\": True, \"state\": \"pending\", \"retry\": retry})",
+    "tests": [
+      "tests/unit/test_survey_upkeep_baseline.py::test_take_pending_answers_path_d"
+    ],
+    "runner": "pytest",
+    "why": "A pending answer merged into the survey's own output answers the whole survey object with a stale or empty run id, and the bare-keys test fails."
+  },
+  {
+    "id": "su-bl-take-skipped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_baseline.py",
+    "old": "        return bool(str(config.get(\"commands\", command) or \"\").strip())",
+    "new": "        return False",
+    "tests": [
+      "tests/unit/test_survey_upkeep_baseline.py::test_take_runs_the_unset_parts",
+      "tests/unit/test_survey_upkeep_baseline.py::test_a_taken_cycle_takes_the_risen_part_through_a_real_survey"
+    ],
+    "runner": "pytest",
+    "why": "A command that never reads as set takes nothing: the in-process take runs no job, and through the real tool the feature survey that opens the cycle leaves the part at none (ORCH-181, its part 3: D6 through the real survey)."
+  },
+  {
+    "id": "su-bl-renewal-skipped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_baseline.py",
+    "old": "    if frozenset(record.contracts) == ids:\n        return",
+    "new": "    if True:\n        return",
+    "tests": [
+      "tests/unit/test_survey_upkeep_baseline.py::test_contracts_renew_the_record",
+      "tests/unit/test_survey_upkeep_baseline.py::test_contracts_renew_through_the_real_checkpoint"
+    ],
+    "runner": "pytest",
+    "why": "A renewal skipped for every id difference leaves the record's contracts at the survey's none: the in-process renewal test fails, and after a real close the record's contracts are not the two recovered ids (ORCH-181, its part 3: D7 through the real checkpoint)."
+  },
+  {
+    "id": "su-hf-fallback-returns-version",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+    "old": "    return _tag_format(root).replace(\"{version}\", str(version))",
+    "new": "    return str(version)",
+    "tests": [
+      "tests/unit/test_survey_upkeep_hotfix.py::test_open_falls_back_to_the_tag_format"
+    ],
+    "runner": "pytest",
+    "why": "A fallback that returns the version where the tag's name belongs opens the hotfix at a branch tag_format does not spell, and the row-9 fallback test fails."
+  },
+  {
+    "id": "su-ad-conflict-row-empty",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_conflict.py",
+    "old": "    return [f\"Adoption: {_clip_bytes(text)}\"]",
+    "new": "    return []",
+    "tests": [
+      "tests/unit/test_survey_upkeep_adopt.py::test_conflict_packet_row_carries_the_adoption"
+    ],
+    "runner": "pytest",
+    "why": "A conflict packet row that prints nothing loses the adoption detail from the blocked packet, and the test fails."
+  },
+  {
+    "id": "su-cat-proven-always",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py",
+    "old": "    from .decisions import proven_properties\n\n    return entry.id in proven_properties(root)",
+    "new": "    from .decisions import proven_properties\n    del proven_properties\n\n    return True",
+    "tests": [
+      "tests/unit/test_survey_upkeep_status.py::test_proven_predicate_reads_the_one_reader"
+    ],
+    "runner": "pytest",
+    "why": "A proven predicate that answers yes without the reader marks every property proven, and the predicate test fails."
+  },
+  {
+    "id": "su-up-session-line-ignored",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_scan.py",
+    "old": "        if entry.get(\"name\"):  # a named spike: a session line of the run\n            for line in entry.get(\"sessions\") or []:",
+    "new": "        if False and entry.get(\"name\"):  # a named spike: a session line of the run\n            for line in entry.get(\"sessions\") or []:",
+    "tests": [
+      "tests/unit/test_survey_upkeep_stages.py::test_named_spike_session_line_counts"
+    ],
+    "runner": "pytest",
+    "why": "A named spike's session line that is not read keeps the stage undone, and the checkpoint test fails."
+  },
+  {
+    "id": "su-su-final-attempt",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/steps.py",
+    "old": "        if held is None or attempt >= (held.get(\"step\") or {}).get(\"attempt\", 0):",
+    "new": "        if held is None:",
+    "tests": [
+      "tests/unit/test_survey_upkeep_stages.py::test_scan_shapes_and_examples"
+    ],
+    "runner": "pytest",
+    "why": "A walk that keeps the first attempt's record over the final one judges a stale synthesis; the one walk of the final records is steps.final_records since WR-survey-upkeep-15, and the shapes test fails."
+  },
+  {
+    "id": "su-sp-repair-call-removed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_spikes.py",
+    "old": "    try:\n        repair_spike_worktrees(ctx.root, {})\n    except Exception:  # noqa: BLE001 - 5.1: nothing returned or logged\n        pass  # status --fix measures the leftover (the one broad catch)",
+    "new": "    try:\n        pass  # the repair never ran\n    except Exception:  # noqa: BLE001 - 5.1: nothing returned or logged\n        pass  # status --fix measures the leftover (the one broad catch)",
+    "tests": [
+      "tests/unit/test_survey_upkeep_spikes.py::test_retention_runs_at_the_real_checkpoint"
+    ],
+    "runner": "pytest",
+    "why": "Without the repair call the checkpoint's release step never prunes a past-window spike worktree, and the real-checkpoint retention test fails."
+  },
+  {
+    "id": "su-hf-no-number-m9",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+    "old": "    if not cycle_id:\n        raise Stop(\n            f\"no released version to cut a hotfix from; {ident} is queued: \"",
+    "new": "    if not cycle_id and False:\n        raise Stop(\n            f\"no released version to cut a hotfix from; {ident} is queued: \"",
+    "tests": [
+      "tests/unit/test_survey_upkeep_hotfix.py::test_no_release_when_version_spells_no_number"
+    ],
+    "runner": "pytest",
+    "why": "Skipping the M9 guard lets a version that spells no number open a survey instead of queueing the request, and the refusal test fails."
+  },
+  {
+    "id": "su-su-lock-detail-names-the-lock",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_survey_build.py",
+    "old": "\"detail\": f\"the run lock cannot be read: {exc}\", \"removed\": 0}",
+    "new": "\"detail\": f\"the runs cannot be read: {exc}\", \"removed\": 0}",
+    "tests": [
+      "tests/unit/test_survey_upkeep_status.py::test_a_reader_fault_is_the_sections_corrupt_state[lock]"
+    ],
+    "runner": "pytest",
+    "why": "A lock fault reported as a runs fault still answers kept with removed 0, but the repair's detail no longer names the lock: the 5.1 promise (a store fault of the runs or the lock is kept naming it) loses its naming part, and the lock case of the parametrized reader test fails (widen-survey-upkeep-r3-C1-1: the assertion of the replaced test_a_corrupt_lock_keeps_every_run)."
+  }
+]

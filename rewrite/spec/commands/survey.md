@@ -148,8 +148,16 @@ whole object in the schema's empty form ([[topic:command-conventions]]). Decisio
 - D6: a `feature` request is resolved and written once `project_ready` and the marker hold, before
   any other check; the text is a `CR` id, or the body of a queued or active request, or new; with no
   text, the cycle's active request, else the oldest queued; with a cycle open the request is written
-  and returned queued before the lock (a critical severity answers that a hotfix cycle is not built
-  yet).
+  and returned queued before the lock. Beside an open cycle of another kind, `--severity critical`
+  opens the hotfix cycle ([[topic:cycles]]): the version is the newest released version with its last
+  dot-separated part, all digits, raised by one; no released version, or one that spells no number,
+  queues the request with M9's remedy ("/vsdd-factory:feature <CR>"). The opening writes the request,
+  reserves the cycle id, takes the run and the lock in the hotfix's scope, opens the cycle
+  `hotfix-<version>` with the release's tag as its `baseline` — the release closure's `tag`, else
+  `release.tag_format` with the version set in (WR-survey-upkeep-1) — and makes the branch
+  `hotfix/<version>` at the tag's commit — in that order, each idempotent after a kill. It pushes
+  nothing and writes no note about the remote (D41 answer 3): `hotfix/<v>` reaches the remote at the
+  hotfix's first delivery.
 - D9: a latest `spec` decision stored `approved` that reads `stale` is opened again, in its cycle, by
   a frame's next survey or checkpoint; the packet lists the files changed since the approval inside
   the packet's budget, the list cut with `(and N more)` once the budget is reached —

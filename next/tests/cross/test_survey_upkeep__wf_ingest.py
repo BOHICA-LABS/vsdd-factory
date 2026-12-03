@@ -44,8 +44,13 @@ def _synthesis_summary() -> str:
 @pytest.mark.skipif(_packet_rows_absent(), reason=SKIP_REASON)
 def test_ingest_close_packet_holds_the_report_lines(tmp_path):
     """An ingest close's spec packet leads with the synthesis record's
-    low-confidence line, the critical findings of the security audit, and a
-    line of the measured baseline's parts, ``<part>: <mode>`` (WI-1)."""
+    low-confidence line, the critical findings of the security audit, and
+    every line of the measured baseline's parts, ``<part>: <mode>`` (WI-1).
+
+    The packet is read where the tool writes it: the file of the decision
+    the close's answer names, ``.factory/cycles/_standing/decisions/spec.md``
+    — the answer's own JSON names the decision, the packet text stands in
+    the decision's file (WR-survey-upkeep-9)."""
     from tests.unit import baseline_project
     from vsdd.gates import gate_ingest as gi
     from vsdd.hooks.gitfs import head_sha
@@ -56,8 +61,12 @@ def test_ingest_close_packet_holds_the_report_lines(tmp_path):
     # the survey-build cross test arranges it).
     root = baseline_project.make(tmp_path)
     key = survey_plan_project.caller_key(root)
+    # --wait 60: the take's job answers inside the call, so the answer is the
+    # done object with the run id. A wait-less survey answers the gates'
+    # bare pending object {ok, state, retry} (survey-build's third round,
+    # path D; WR-survey-upkeep-C1-1), and run_id is read off the answer.
     code, out, err = survey_plan_project.vsdd(
-        root, "survey", "ingest", "--guidance-uri", "packet", "--wait", "0", "--json",
+        root, "survey", "ingest", "--guidance-uri", "packet", "--wait", "60", "--json",
         key=key, tmp=tmp_path,
     )
     assert code == 0, f"the real survey failed: {out}\n{err}"
@@ -73,7 +82,7 @@ def test_ingest_close_packet_holds_the_report_lines(tmp_path):
     measured = gi.measure(root, "ingest", run_id, wait=60)
     assert measured["ok"] is True and measured["passed"] is True, measured["failures"]
     part_lines = [
-        f"{part}: {body['mode']}"
+        f"- {part}: {body['mode']}"
         for part, body in (measured["metrics"]["baseline"]["parts"]).items()
     ]
     assert part_lines, "the measured baseline carries no parts"
@@ -100,16 +109,41 @@ def test_ingest_close_packet_holds_the_report_lines(tmp_path):
             agent, head,
         )
 
+    # The close's own arrangement (nothing of the packet rows reads it): the
+    # review's two converged passes close the review verdict, so the project
+    # run's close is not held by the review (the unit's stage test and the
+    # survey-build cross test store the same two records).
+    for pass_ in (1, 2):
+        store(
+            root,
+            {"step": {"run": run_id, "workflow": "ingest",
+                      "name": f"review-adversary-l1-p{pass_}", "subject": "",
+                      "method": "review-specs", "loop": 1, "pass": pass_,
+                      "attempt": 1},
+             "status": "done", "summary": "", "head": head,
+             "artifacts": [], "gates": [],
+             "data": {"reviewed_sha": head, "findings": [],
+                      "claim_checks": [], "coverage": []}},
+            "vsdd-factory:adversary", head,
+        )
+
     code, out, err = survey_plan_project.vsdd(
-        root, "checkpoint", "ingest", "--run", run_id, "--json", key=key, tmp=tmp_path,
+        root, "checkpoint", "ingest", "--run", run_id, "--wait", "60",
+        "--json", key=key, tmp=tmp_path,
     )
     assert code == 0, f"the real checkpoint failed: {out}\n{err}"
     closed = json.loads(out)
-    packet = json.dumps(closed)
-    assert "Low confidence:" in packet, closed
-    assert "A critical dependency finding" in packet, closed
-    # The third promised line (WI-1): the measured baseline's parts, as
-    # '<part>: <mode>' lines of the parts the gate just measured — not the row's
-    # bare name (WR-wf-ingest-7).
-    held = [line for line in part_lines if line in packet]
-    assert held, f"no '<part>: <mode>' line of the measured baseline in the close packet: {closed}"
+    assert closed["status"] == "needs_human", closed
+    assert "spec" in [str(row.get("id", "")) for row in closed["decisions"]], closed
+
+    # The packet is the decision's file the answer names.
+    decision = root / ".factory" / "cycles" / "_standing" / "decisions" / "spec.md"
+    assert decision.is_file(), sorted(
+        path.name for path in decision.parent.glob("*.md"))
+    packet = decision.read_text(encoding="utf-8")
+    assert "- Low confidence: the dependency picture rests on two pins." in packet, packet
+    assert "A critical dependency finding" in packet, packet
+    # The third promised line (WI-1): every measured baseline part, as its
+    # '<part>: <mode>' line of the parts the gate just measured — not the
+    # row's bare name (WR-wf-ingest-7).
+    assert all(line in packet for line in part_lines), packet

@@ -19,6 +19,8 @@ import importlib
 import re
 from dataclasses import dataclass, field
 
+from .steps import RETRY_SUFFIX
+
 __all__ = ["verdict"]
 
 _PLUGIN_PREFIX = "vsdd-factory:"
@@ -47,12 +49,11 @@ FIX_FIRST = "test-fixes"
 FIX_DATA = "fix-data"
 
 #: The retry suffix of the prelude's gated loop: attempt ``i`` above the first
-#: is named ``<name>-retry<i - 1>`` (workflow-lib/prelude.js). ASCII digits on
-#: purpose — ``\d`` in a str pattern would match other Unicode digits too, and
-#: the grammar must read exactly what the prelude wrote. It stands here and in
-#: ``state/surveys/done.py`` (``-retry\d+$``) until one helper of
-#: ``vsdd.state.steps`` carries it for both (widen-wf-spec-r4-C1-4).
-_RETRY_SUFFIX = re.compile(r"-retry[0-9]+$")
+#: is named ``<name>-retry<i - 1>`` (workflow-lib/prelude.js). One home of the
+#: pattern, :data:`vsdd.state.steps.RETRY_SUFFIX`, read here and by
+#: ``state/surveys/done.py`` and ``row_scan.py`` (widen-wf-spec-r4-C1-4,
+#: WR-survey-upkeep-15).
+_RETRY_SUFFIX = RETRY_SUFFIX
 
 
 def _reviewer_of(name: str) -> str:

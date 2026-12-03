@@ -1,0 +1,50 @@
+[
+  {
+    "id": "WR-survey-upkeep-3",
+    "outcome": "fixed",
+    "what_was_done": "The missing test is written: test_survey_upkeep_adopt.py::test_two_remotes_read_the_target_branchs_remote adds a second remote (`git remote add other <bare>`) on the deliverable_pr world whose story worktree is never pushed, asserts look answers remote 'up' and remote_state 'none' and the verdict 'none' (the target branch's remote, row 1 — a story branch's own remote question would answer 'ambiguous' with two remotes), then calls admit_units on the live, lock-holding run rewritten so its record names no story, and asserts the story is admitted. Its break su-ad-remote-of-the-story-branch flips _remote_facts's target to the story branch and the test fails on it. Two existing tests rewritten to the live-run arrangement (the entries' run is live, the record names no story): test_conflict_names_m7_and_writes_the_key and test_other_answer_empties_the_key.",
+    "where": "next/tests/unit/test_survey_upkeep_adopt.py; next/tests/unit/survey_upkeep_breaks.json (su-ad-remote-of-the-story-branch)"
+  },
+  {
+    "id": "WR-survey-upkeep-7",
+    "outcome": "fixed",
+    "what_was_done": "P3REQ-04's what_was_done: the stale tail cut — the sentence about the row clearing the closure's baseline key through closure_update before create, and the sentence filing WB-survey-upkeep-2 for G6b, are gone, since both describe the superseded round-1 form (the pre-drop is gone; the renewal is one BL.create write; the filing is void) — and next/plugins/vsdd-factory/py/vsdd/gates/baseline.py is added to its where, the file the sanctioned WR-survey-upkeep-5 hunk changed. WB-survey-upkeep-2 is removed from rewrite/findings/sources/extra-widen-survey-upkeep.json, so no ingest enters a withdrawn G6b finding.",
+    "where": "rewrite/findings/outcomes/widen-survey-upkeep.json; rewrite/findings/sources/extra-widen-survey-upkeep.json"
+  },
+  {
+    "id": "WR-survey-upkeep-9",
+    "outcome": "not-fixed",
+    "what_was_done": "Measured again on this round's tree: the cross test still fails at line 65, KeyError 'run_id' — `survey ingest --wait 0 --json` answers the bare pending object {ok, state, retry}, and the test reads run_id off it. Exactly the finding's diagnosis: what remains is wf-ingest's arrangement, and the finding's own prescription (a wait long enough for gate ingest's job, or the run taken from the run store or the retry; the orchestrated one-run on the stacked tree) is a hunk in next/tests/cross/test_survey_upkeep__wf_ingest.py, which paths.txt gives to wf-ingest, not to this unit — so it is filed as foreign defect WR-survey-upkeep-F2-1 in rewrite/findings/sources/extra-widen-survey-upkeep-fix-2.json and not edited here. This unit's own part is done and proven: C1-1 (the bare path-D object) is on the tree — the unit-side divergence the first fix lacked — asserted by test_survey_upkeep_baseline.py::test_take_pending_answers_path_d and test_take_pending_through_a_real_survey, and the break su-bl-pending-merges-output holds; with it the pending answer's shape is the same as survey-build's, whose sibling cross test tests/cross/test_survey_build__wf_ingest.py passes on this tree. Round-2 runs: the pytest line 1661 passed, this one cross test failed; the breaks table 35 of 35 held.",
+    "where": "next/tests/cross/test_survey_upkeep__wf_ingest.py (wf-ingest's, filed WR-survey-upkeep-F2-1, not edited); next/plugins/vsdd-factory/py/vsdd/state/surveys/row_baseline.py (C1-1, done); next/tests/unit/test_survey_upkeep_baseline.py"
+  },
+  {
+    "id": "WR-survey-upkeep-10",
+    "outcome": "fixed",
+    "what_was_done": "Three through-the-entry-point tests on a live, lock-holding run (the fixture run, its record rewritten to name no story so row 5 stays out): (row 11) test_adopted_then_admitted_through_the_live_run runs admit_units on a story the second clone pushed with the tool's open pull request and asserts the story is admitted into the run, its branch at the remote head, its worktree standing and the adoption key empty; test_conflict_story_stays_out_with_a_live_run asserts the conflict story stays out of the run's admitted stories with the adoption key set; (row 19) test_ingest_packet_through_the_real_checkpoint runs the real `vsdd checkpoint ingest --run <id>` in pr of the survey-build cross test's arrangement and asserts the packet carries the three kinds of line — the low-confidence sentence, the critical security finding, and the measured baseline's '<part>: <mode>' lines. The break su-ad-adopt-returns-false flips _adopt's final `return True` to False and the adopted-then-admitted test fails on it (the probe's '21 passed' plateau is beaten: the tests measure admit, not look+decide alone).",
+    "where": "next/tests/unit/test_survey_upkeep_adopt.py; next/tests/unit/test_survey_upkeep_stages.py; next/tests/unit/survey_upkeep_breaks.json (su-ad-adopt-returns-false)"
+  },
+  {
+    "id": "WR-survey-upkeep-12",
+    "outcome": "fixed",
+    "what_was_done": "(a) repair_dead_runs: when _locked_runs raises, the repair now answers {id: dead_runs, state: kept, detail: 'the run lock cannot be read: ...', removed: 0} before the loop — it ends nothing when its proof cannot be measured; a corrupt lock.json beside a live old run is the kept answer and the run stands. (b) One test per part, each with its break in survey_upkeep_breaks.json: test_a_corrupt_lock_keeps_every_run (corrupt lock.json through `vsdd status --fix --json`, no run ended, state kept; break su-su-lock-copy restores the swallow-and-go-on); test_a_corrupt_run_record_is_loud (corrupt run record, collect answers the corrupt state; break su-su-collect-swallows-faults makes _collect swallow a runs_list fault); test_a_corrupt_closure_fails_the_descoped_repair (corrupt closure, collect corrupt and the descoped repair answers failed in the runner; break su-su-descoped-skips-fault makes _descoped skip a faulting cycle); test_a_runs_fault_keeps_the_repair (a runs fault, the repair answers kept naming it, never nothing; break su-su-runs-fault-nothing); test_spike_retain_days_reads_the_tables_default (a load fault reads SPECS's default 14, not a typed literal 30; break su-sp-retain-days-literal); and test_a_run_store_fault_rises_from_look in the adopt file (a run-store fault in adoption.look rises to the survey's path H; break su-ad-run-named-false answers False on the fault).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_survey_build.py; next/tests/unit/test_survey_upkeep_status.py; next/tests/unit/test_survey_upkeep_adopt.py; next/tests/unit/survey_upkeep_breaks.json (six breaks)"
+  },
+  {
+    "id": "WR-survey-upkeep-15",
+    "outcome": "fixed",
+    "what_was_done": "One walk, one cut: vsdd.state.steps gains RETRY_SUFFIX (-retry[0-9]+$, ASCII digits as verdicts.py's comment prescribed) and cut_retry, and final_records — the D1 walk of a run's final records (highest attempt wins, stored order by file time). done.final_stages is rebuilt on it (its order/covers rule intact), row_scan.final_done_records is rebuilt on it, and verdicts.py's _RETRY_SUFFIX is now an alias of steps.RETRY_SUFFIX — the comment's widen-wf-spec-r4-C1-4 paid; the duplicated regex bodies are gone from done.py and row_scan.py. The test test_the_final_walk_is_shared injects a record through the helper (final_records patched on the real module) and shows it reaches both readers. All 8 ruff findings cleaned: the F401s in survey_upkeep_project.py, test_survey_upkeep_adopt.py (three), test_survey_upkeep_hotfix.py, test_survey_upkeep_status.py; the F841 and the F541 in test_survey_upkeep_adopt.py — `ruff check --no-cache` over the unit's test files answers 'All checks passed!'.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/steps.py; next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py; next/plugins/vsdd-factory/py/vsdd/state/surveys/row_scan.py; next/plugins/vsdd-factory/py/vsdd/state/verdicts.py; next/tests/unit/test_survey_upkeep_stages.py; the six test files named in the finding"
+  },
+  {
+    "id": "WR-survey-upkeep-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "The pending answer is the bare path-D object: `ctx.output = {\"ok\": True, \"state\": \"pending\", \"retry\": retry}` — the replace, not a merge into the survey's own output, exactly as survey-build's gate-pending rows answer. test_take_pending_answers_path_d now asserts the key set is exactly {ok, state, retry}; test_take_pending_through_a_real_survey runs a real `survey story` with take_job patched to pending through the dispatcher and asserts the printed answer's keys are exactly those three. The break su-bl-pending-merges-output flips the assignment back to the update form and the bare-keys test fails on it.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_baseline.py; next/tests/unit/test_survey_upkeep_baseline.py; next/tests/unit/survey_upkeep_breaks.json (su-bl-pending-merges-output)"
+  },
+  {
+    "id": "WR-survey-upkeep-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "One public reader: gates/baseline.tag_format(config) (the private _tag_format kept as an alias for the job's own call sites), and feature._tag_format delegates to it — take_work and release_tag_of read the one function; the SPECS default is read where the key lives. The row-9 test test_open_falls_back_to_the_tag_format removes the release closure's tag, sets release.tag_format 'rel-{version}', tags rel-1.2.0 at the head, and runs the real critical survey: the cycle's baseline is 'rel-1.2.0' and refs/heads/hotfix/1.2.1 stands at that tag's commit. The break su-hf-fallback-returns-version makes release_tag_of's fallback return the version and the test fails on it.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py; next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py; next/tests/unit/test_survey_upkeep_hotfix.py; next/tests/unit/survey_upkeep_breaks.json (su-hf-fallback-returns-version)"
+  }
+]

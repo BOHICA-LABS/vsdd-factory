@@ -27,12 +27,6 @@ from .store import parse_time, root_of
 
 __all__: list[str] = []  # the facade lists only state-api names
 
-#: The spike retention window the worktree repair applies until the survey
-#: upkeep of wave 3 owns the number (finding WB-status-1): the plan reads it
-#: as ``spikes.retain_days``, a name the spike package does not define yet.
-#: Thirty days, the state retention's default.
-SPIKE_RETAIN_DAYS = 30
-
 _DAYS = 24 * 60 * 60
 
 
@@ -314,13 +308,19 @@ def _drop_branch(root: Path, branch: str, head: str) -> None:
 
 def repair_spike_worktrees(root, obj: dict) -> dict:  # noqa: ARG001
     """Remove the worktree of a closed named spike past its retention
-    window, named by a recorded ledger entry; never ``--force``."""
+    window, named by a recorded ledger entry; never ``--force``. The window
+    is the spike package's own ``spikes.retain_days`` (finding WB-status-1:
+    the number lives beside the ledger's caps, not here); the clause gains
+    the asking unit's delivery (P3REQ-12 part 2): the entry of a step of a
+    story is removed also when the story is delivered, the one remover
+    reading ``decisions.story_done``."""
     from ..project import main_checkout
     from .gitrun import git
-    from .spikes import spikes_list, worktree_rel
+    from .spikes import spikes_list, unit_of, worktree_rel
     from .store import safe_segment
 
     root = Path(root_of(root))
+    retain_days = _spike_retain_days(root)
     pruned = _prune_worktrees(root)
     removed = 0
     kept = 0
@@ -337,8 +337,17 @@ def repair_spike_worktrees(root, obj: dict) -> dict:  # noqa: ARG001
         name = str(entry.get("name", "") or entry.get("id", ""))
         if not name or name in open_names:
             continue
+        asker = str(entry.get("asker", "") or "")
+        want = unit_of(asker)
+        story = want.split("/", 1)[1] if want.startswith("story/") else ""
         recorded = parse_time(str(entry.get("recorded", "")))
-        if recorded <= 0 or time.time() - recorded < SPIKE_RETAIN_DAYS * _DAYS:
+        window_past = recorded > 0 and time.time() - recorded >= retain_days * _DAYS
+        story_done = False
+        if story:
+            from .decisions import story_done
+
+            story_done = story_done(root, story)
+        if not window_past and not story_done:
             continue
         rel = worktree_rel(name)
         path = root / rel
@@ -442,6 +451,22 @@ def _retain_runs_days(root: Path) -> int:
         return int(config.get("state", "retain_runs_days"))
     except Exception:
         return 30
+
+
+def _spike_retain_days(root: Path) -> int:
+    """The spike retention window, the spike package's own configuration key
+    beside the ledger's caps (WB-status-1): ``spikes.retain_days``. A
+    configuration that cannot serve reads the key's default where it lives,
+    the configuration's own table — never a retyped literal
+    (WR-survey-upkeep-12)."""
+    from ..config import SPECS, ConfigError, load
+
+    try:
+        config = load(root / ".factory" / "factory.toml")
+        return int(config.get("spikes", "retain_days"))
+    except (ConfigError, OSError):
+        default, _kind = SPECS["spikes"]["retain_days"]
+        return int(default)
 
 
 def _pid_safe() -> str:

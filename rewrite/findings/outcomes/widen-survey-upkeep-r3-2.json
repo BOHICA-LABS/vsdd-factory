@@ -1,0 +1,14 @@
+[
+  {
+    "id": "widen-survey-upkeep-r3-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "In test_a_reader_fault_is_the_sections_corrupt_state the patched double now raises StoreCorrupt with a neutral message (('corrupt', 'unreadable')), so the detail words the test asserts can only come from the repair and not from the double; the dead_runs repair row's detail is asserted per case, [lock] 'the run lock cannot be read' and [runs] 'the runs cannot be read', which carries over the assertion of the replaced test_a_corrupt_lock_keeps_every_run ('lock' in detail) that the C2-1 parametrization had dropped, while its destructive guard (kept, removed 0, no run gains ended) stands unchanged in the same cases. A break row su-su-lock-detail-names-the-lock was added to next/tests/unit/survey_upkeep_breaks.json for next/plugins/vsdd-factory/py/vsdd/state/status_survey_build.py, old '\"detail\": f\"the run lock cannot be read: {exc}\", \"removed\": 0}' new '\"detail\": f\"the runs cannot be read: {exc}\", \"removed\": 0}', naming the [lock] case: under the break the lock fault is reported as a runs fault and the detail assertion fails. Measured: the four cases pass alone (4 passed in 1.86s), and the whole table run answers 41 of 41 held with the new row among them (run_breaks.py: {'breaks': 41, 'held': 41, 'not_held': 0, 'control_failed': 0, 'cannot_apply': 0, 'not_run': 0}). No product file changed (the repair's own words were verified in the product: 'the run lock cannot be read: {exc}' at the lock branch, 'the runs cannot be read: {exc}' at the runs branch).",
+    "where": "next/tests/unit/test_survey_upkeep_status.py::test_a_reader_fault_is_the_sections_corrupt_state[lock] and [runs]; next/tests/unit/survey_upkeep_breaks.json (su-su-lock-detail-names-the-lock)"
+  },
+  {
+    "id": "widen-survey-upkeep-r3-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "In test_a_taken_cycle_takes_the_risen_part_through_a_real_survey the set_keys helper call (a test-helper re-dump of factory.toml) is replaced by two person runs of the real command through the dispatcher with no caller key: sup.spp.vsdd(root, 'config', 'set', 'commands.format_check', f'{sys_executable()} tools/fake_lint.py build/format.sarif', '--json', tmp=tmp_path) and the same for commands.format_report, each asserted exit 0 with state 'set'; a new assertion holds that the stored record still reads format none before the feature survey (the sets move no record part). settle_decision is kept for the spec decision (the state function the decide command serves, which the ruling allows; the optional decide run not taken). Measured: the test passes through the real commands (1 passed in 3.31s), and su-bl-take-skipped stays the test's break, the whole table answering 41 of 41 held.",
+    "where": "next/tests/unit/test_survey_upkeep_baseline.py::test_a_taken_cycle_takes_the_risen_part_through_a_real_survey"
+  }
+]

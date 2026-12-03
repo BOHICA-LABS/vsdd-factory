@@ -1,0 +1,22 @@
+[
+  {
+    "id": "WR-survey-upkeep-C1-1",
+    "origin": "widening survey-upkeep, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_baseline.py",
+    "problem": "Caused by the fix of WR-survey-upkeep-9: baseline_take's pending answer now merges into ctx.output (`ctx.output.update({...})`), which at the settle row is the 20-key empty survey object with `run_id: \"\"`, so this one path D answers the whole survey object with an empty run id while the run and the lock are kept; every other pending answer of the frames (steps.survey_done, row_stages, story, wave) replaces ctx.output with the bare object {ok, state, retry}. The reason given for it is not met: the wf-ingest cross test's pending comes from survey-build's gate path, not this row (it still fails with KeyError 'run_id'), and the row's own test sets ctx.output['run_id'] by hand, which the real flow never does before survey_answer.",
+    "proposed_resolution": "In row_baseline.baseline_take answer the bare path D object as survey-build does (`ctx.output = {\"ok\": True, \"state\": \"pending\", \"retry\": retry}`), or, if path D is to carry the run id, have survey-build add one helper in surveys/steps.py that every pending answer uses with run_id = ctx.run_id; test_take_pending_answers_path_d asserts the key set through a real survey (dispatcher, take_job patched to pending), break: the update form.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-survey-upkeep-C1-2",
+    "origin": "widening survey-upkeep, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+    "problem": "Caused by the fix of WR-survey-upkeep-1: feature._tag_format is a second copy of gates.baseline._tag_format (both read release.tag_format with a typed 'v{version}' fallback), although release_tag_of's docstring calls it 'the one home of the reading gates.baseline._tag_format shares'; the finding asked for one shared helper. The fallback branch of release_tag_of (no release closure, tag_format set) has no test: a probe shows it right today (tag_format 'rel-{version}', no closure -> baseline 'rel-1.2.0'), but a break returning the version there fails nothing.",
+    "proposed_resolution": "One public reader of the release tag format (in gates/baseline.py or config), used by gates.baseline.take_work and feature.release_tag_of; a test of row 9 with the release closure absent and release.tag_format 'rel-{version}' asserting the cycle's baseline 'rel-1.2.0' and the branch at that tag's commit, break: the fallback returns the version.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

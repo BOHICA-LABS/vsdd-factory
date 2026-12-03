@@ -332,7 +332,10 @@ def create(project, name: str, *, head: str, release_tag: str = "", contracts=()
     stored when it names this ``head``, else ``StoreRefused
     ("baseline_exists")`` — or, with ``replace``, rewritten unless the
     specification is approved (``"baseline_approved"``, read under the lock,
-    5.3 (c)). ``name`` outside :data:`NAMES` is ``unsafe_id``. Runs no git."""
+    5.3 (c)); a contract difference given with ``replace`` rewrites too, the
+    one write of the ingest renewal, under this lock and the same guard
+    (WR-survey-upkeep-5). ``name`` outside :data:`NAMES` is ``unsafe_id``.
+    Runs no git."""
     _baseline_safe_segment(name)
     if not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", str(head)):
         raise StoreRefused("unsafe_id", f"head {head!r} is not a 40- or 64-hex commit id")
@@ -341,7 +344,9 @@ def create(project, name: str, *, head: str, release_tag: str = "", contracts=()
         existing = closure_read(root, STANDING, name, "")
         if existing is not None and existing.get("baseline"):
             stored = existing["baseline"]
-            if _valid_enough(stored) and stored.get("head") == head and _reads_whole(root, name):
+            renewal = replace and _contract_difference(stored, contracts)
+            if (_valid_enough(stored) and stored.get("head") == head
+                    and _reads_whole(root, name) and not renewal):
                 return stored
             if not replace:
                 raise StoreRefused(
@@ -374,6 +379,16 @@ def _valid_enough(stored) -> bool:
     """Whether a stored object can be compared against at all: a well-formed
     summary or a stale page. Anything else is replaceable."""
     return isinstance(stored, dict) and stored.get("kind") == "summary"
+
+
+def _contract_difference(stored, contracts) -> bool:
+    """Whether the contract ids given differ from the stored record's page
+    (WR-survey-upkeep-5): the ingest renewal rewrites when they do. A stored
+    record whose contracts page is misshaped is a difference."""
+    page = stored.get("contracts") if isinstance(stored, dict) else None
+    if not isinstance(page, dict) or "digest" not in page:
+        return True
+    return str(page.get("digest", "")) != digest_of(_contracts_items(contracts))
 
 
 def _reads_whole(root, name: str) -> bool:
@@ -1271,13 +1286,20 @@ def take_work(ctx) -> dict:
     return answer
 
 
-def _tag_format(config) -> str:
+def tag_format(config) -> str:
     """``release.tag_format`` from the configuration; ``v{version}`` when the
-    key is silent (promise 3.1, the review's finding 8)."""
+    key is silent (promise 3.1, the review's finding 8). The one home of the
+    reading — :func:`vsdd.state.surveys.feature.release_tag_of` reads it too
+    (WR-survey-upkeep-C1-2)."""
     try:
         return str(config.get("release", "tag_format") or "v{version}")
     except (KeyError, AttributeError, TypeError):
         return "v{version}"
+
+
+#: The private spelling the job's own readers used before the reader went
+#: public (WR-survey-upkeep-C1-2).
+_tag_format = tag_format
 
 
 def _release_tag(root, commit: str, tag_format: str = "v{version}") -> str:

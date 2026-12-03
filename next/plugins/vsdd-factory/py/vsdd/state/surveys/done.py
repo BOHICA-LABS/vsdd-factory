@@ -115,38 +115,16 @@ def final_stages(root, run_id: str, steps_list) -> list[str]:
     work (D1; WR-survey-plan-C1-6): a stage's first final record names its
     place, ``covers`` names follow their record. The order is the records'
     stored order — their file times, since a record's path sorts by name,
-    which is not the order of the work."""
-    import re
+    which is not the order of the work. The walk is
+    :func:`vsdd.state.steps.final_records`, the one walk of the final
+    records (WR-survey-upkeep-15)."""
+    from ..steps import cut_retry, final_records
 
-    from ..steps import steps_dir
-    from ..store import read_record
-
-    directory = steps_dir(root, run_id)
-    if not directory.is_dir():
-        return []
-    found: list[tuple[int, str, dict]] = []
-    for path in directory.rglob("*.json"):
-        record = read_record(path, "step-record") or {}
-        found.append((path.stat().st_mtime_ns, str(path), record))
-    found.sort(key=lambda item: (item[0], item[1]))
-    finals: dict[str, dict] = {}
-    order: list[str] = []
-    for _mtime, _path, record in found:
-        name = str((record.get("step") or {}).get("name", "") or "")
-        if not name:
-            continue
-        attempt = (record.get("step") or {}).get("attempt", 0)
-        held = finals.get(name)
-        if held is None or attempt >= (held.get("step") or {}).get("attempt", 0):
-            if name not in finals:
-                order.append(name)
-            finals[name] = record
     names: list[str] = []
-    for name in order:
-        record = finals[name]
+    for name, record in final_records(root, run_id):
         if record.get("status", "") != "done":
             continue
-        stage = re.sub(r"-retry\d+$", "", name)
+        stage = cut_retry(name)
         if stage and stage not in names:
             names.append(stage)
         for cover in sorted(_covers(record)):

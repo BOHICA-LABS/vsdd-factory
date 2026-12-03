@@ -392,6 +392,15 @@ def _story_done(root, entry, ctx) -> bool:
     return ctx.story_done(entry.id)
 
 
+def _proven(root, entry, ctx) -> bool:
+    """A verification property is ``proven`` when a ``verify`` closure lists
+    its id under ``proven`` (plan widen/wave-3/survey-upkeep.md 3.7), the
+    one fact :func:`vsdd.state.decisions.proven_properties` reads."""
+    from .decisions import proven_properties
+
+    return entry.id in proven_properties(root)
+
+
 def _implemented(root, entry, ctx) -> bool:
     """A contract is implemented when a ``done`` story names it (D10 row 4).
     The stories come from the call's context, read once: the context maps
@@ -555,6 +564,9 @@ def _status_rows() -> list:
             (frozenset({"adr"}), "accepted", _accepted),
             (frozenset({"adr"}), "superseded", _superseded),
             (frozenset({"epic"}), "done", _epic_done),
+            # A verification property a verify closure proved (survey-upkeep
+            # 3.7): the row reads the one reader, decisions.proven_properties.
+            (frozenset({"verification-property"}), "proven", _proven),
             # The flag record's computed states (plan D7; flags-core):
             # nothing writes them, and exactly one holds per record.
             (frozenset({"flag"}), "removed", _flag_state("removed")),

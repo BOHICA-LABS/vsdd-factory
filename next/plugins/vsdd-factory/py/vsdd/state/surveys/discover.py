@@ -30,6 +30,11 @@ def _mode(ctx) -> str:
     return "assess" if (ctx.subject or ctx.texts.get("request")) else "scan"
 
 
+#: The one home of the scan/assess reading, public for the frames' rows
+#: that read it (WR-survey-upkeep-15: a row imports no underscore name).
+mode = _mode
+
+
 def frame_config(ctx) -> dict:
     from ...config import ConfigError, load
 

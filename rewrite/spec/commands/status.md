@@ -57,7 +57,12 @@ with the terminal remedy (D11). The checks are the section table's core rows, 10
 `check_failed` naming itself. The repairs, in order — `mount` first, a mount that cannot be repaired leaves
 the rest `skipped` — are `lock`, `story_worktrees`, `spike_worktrees`, `runs`, `jobs`, `evidence`, `tmp`,
 `catalogue`, then the flush; every repair observes, then acts, and a proof that fails gives `kept` with the
-reason. Later units add a section row apiece: the table is the one extension point.
+reason. Later units add a section row apiece: the table is the one extension point. The `survey_build`
+section (wave 3) adds the repairs `dead_runs` — it ends a live run older than `state.retain_runs_days`
+that no lock entry names, the run itself nor its parent, reading the lock's own record — and
+`descoped_worktrees` — it removes the worktree a killed descope left, never forced; its problem
+`dead_run` names the run a person may look at. Its `proven` row marks a verification property a
+`verify` closure lists under `proven` (survey-upkeep 3.7).
 
 On the `partial` condition (broken mount) the briefing names `/vsdd-factory:status --fix`, which remounts;
 uncommitted files in the old directory are kept and reported. It reports "commands not configured" when

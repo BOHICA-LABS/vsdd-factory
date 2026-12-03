@@ -12,22 +12,22 @@
   {
     "id": "dated-break-2-spike-comparison-turned-round",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/status_fix.py",
-    "old": "        if recorded <= 0 or time.time() - recorded < SPIKE_RETAIN_DAYS * _DAYS:",
-    "new": "        if recorded <= 0 or time.time() - recorded > SPIKE_RETAIN_DAYS * _DAYS:",
+    "old": "        window_past = recorded > 0 and time.time() - recorded >= retain_days * _DAYS",
+    "new": "        window_past = recorded > 0 and time.time() - recorded < retain_days * _DAYS",
     "tests": [
       "tests/unit/test_status_fix.py::test_spike_worktrees_kept_while_open_or_young"
     ],
-    "why": "Turning the retention comparison round makes the repair treat the young entry as past its window and the forty-day entry as inside it, so both the young case and the kept case fail."
+    "why": "Turning the retention comparison round makes the repair treat the young entry as past its window and the forty-day entry as inside it, so both the young case and the kept case fail. Since survey-upkeep's hunk in this file the comparison reads the spikes.retain_days configuration key through retain_days and stands beside the asker's delivery clause, which the break keeps."
   },
   {
     "id": "dated-break-3-spike-retention-zero",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/status_fix.py",
-    "old": "SPIKE_RETAIN_DAYS = 30",
-    "new": "SPIKE_RETAIN_DAYS = 0",
+    "old": "        return int(config.get(\"spikes\", \"retain_days\"))",
+    "new": "        return 0",
     "tests": [
       "tests/unit/test_status_fix.py::test_spike_worktrees_kept_while_open_or_young"
     ],
-    "why": "With the retention window at zero days every closed spike is past its window at once, so the young case is no longer kept with nothing done."
+    "why": "The window's length rides on the reading of the spikes.retain_days key in _spike_retain_days since survey-upkeep's hunk in this file (the SPIKE_RETAIN_DAYS constant is gone): with that reading at zero days every closed spike is past its window at once, so the young case is no longer kept with nothing done. The key's default in the configuration's own table is guarded by su-sp-retain-days-literal of survey_upkeep_breaks.json."
   },
   {
     "id": "dated-break-4-day-length-negated",

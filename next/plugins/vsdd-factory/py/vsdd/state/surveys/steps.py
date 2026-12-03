@@ -242,16 +242,24 @@ def survey_begin(ctx) -> None:
 
 
 def _lock_scope(ctx, lock_scope) -> object:
-    """The lock scope of the survey's run: the project's, unless the cycle
-    is a hotfix's — its scope names the hotfix branch (3.1)."""
+    """The lock scope of the survey's run: the project's, unless the run is
+    a hotfix's — its scope names the hotfix branch (3.1). The opening
+    reserves the hotfix id before the cycle record exists (5.2's write
+    order: the run and the lock come first), so a reserved
+    ``hotfix-<v>`` id with no record of it is the hotfix's scope too
+    (WR-survey-upkeep-2)."""
     from ..cycles import cycle_read
     from .. import worktrees
 
     record = cycle_read(ctx.root, ctx.cycle) or {}
-    if record.get("kind", "") != "hotfix":
-        return lock_scope(ctx.root)
-    return lock_scope(ctx.root, branch=worktrees.hotfix_branch(
-        str(record.get("id", ""))))
+    kind = str(record.get("kind", "") or "")
+    if kind == "hotfix":
+        return lock_scope(ctx.root, branch=worktrees.hotfix_branch(
+            str(record.get("id", ""))))
+    if not kind and str(ctx.cycle or "").startswith("hotfix-"):
+        return lock_scope(ctx.root, branch=worktrees.hotfix_branch(
+            str(ctx.cycle)))
+    return lock_scope(ctx.root)
 
 
 def _run_request(ctx) -> str:

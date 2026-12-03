@@ -4,6 +4,7 @@ promises P2, P3; findings P3REQ-01, P3REQ-08, P3OPS-24, CL-R5)."""
 from __future__ import annotations
 
 import sys
+from pathlib import Path
 
 __all__: list[str] = []
 
@@ -128,6 +129,97 @@ def _baseline_record(root, name: str) -> bool:
 # ----------------------------------------------------------- the request ----
 
 
+def hotfix_version(version: str) -> str:
+    """D3: the hotfix's version is the given release version with its last
+    dot-separated part — all digits — raised by one. ``1.2.0`` to
+    ``1.2.1``, ``1.2.9`` to ``1.2.10``, ``1.2`` to ``1.3``; the stored
+    spelling with the tag's ``v`` reads the same (``v1.2.0`` to
+    ``1.2.1``, the id and branch spell no ``v``). A version whose last
+    part is not all digits (``1.2.0-rc1``, the empty string) is a
+    :class:`ValueError`, which the opening answers with M9."""
+    text = str(version or "").strip()
+    if text[:1] in ("v", "V"):
+        text = text[1:]
+    head, _sep, last = text.rpartition(".")
+    if not last.isdigit():
+        raise ValueError(f"{version!r} does not end in a dot-separated number")
+    raised = str(int(last) + 1)
+    return f"{head}.{raised}" if head else raised
+
+
+def _last_release(root) -> tuple[str, str]:
+    """The stored version and the release tag of the newest closed cycle
+    that has a version (D3): ``(version, tag)``, ``("", "")`` when none
+    does. Version and tag are stored apart (WR-survey-upkeep-1): the
+    release closure holds both, the closed record only the version, so the
+    tag comes from the closure when it survives the close — it does; the
+    prune keeps the units — else from ``release.tag_format`` (:func:
+    `release_tag_of`, the reading ``gates.baseline._tag_format`` gives)."""
+    for record in _closed_newest(root):
+        version = str(record.get("version", "") or "")
+        if version:
+            return version, release_tag_of(root, version,
+                                           str(record.get("id", "")))
+    return "", ""
+
+
+def release_tag_of(root, version: str, cycle: str) -> str:
+    """The release tag of a released cycle: the release closure's ``tag``
+    when the closure carries one, else ``release.tag_format`` with the
+    version set in — ``v{version}`` when the key is silent, the one home
+    of the reading :func:`gates.baseline._tag_format` shares
+    (WR-survey-upkeep-1). An empty version spells no tag."""
+    from ..cycles import closure_read
+
+    closure = closure_read(root, cycle, "release", "") or {}
+    tag = str(closure.get("tag", "") or "")
+    if tag:
+        return tag
+    if not version:
+        return ""
+    return _tag_format(root).replace("{version}", str(version))
+
+
+def _tag_format(root) -> str:
+    """``release.tag_format`` from the project's configuration, read by
+    :func:`gates.baseline.tag_format` — the one home of the reading, which
+    ``take_work`` shares (WR-survey-upkeep-C1-2). The configured default
+    when the configuration cannot serve (the key's default, not a retyped
+    literal, WR-survey-upkeep-12)."""
+    from ...config import SPECS, ConfigError, load
+    from ...gates.baseline import tag_format
+
+    try:
+        return tag_format(load(Path(root) / ".factory" / "factory.toml"))
+    except (ConfigError, OSError):
+        default, _kind = SPECS["release"]["tag_format"]
+        return str(default)
+
+
+def _hotfix_intent(ctx, ident: str) -> None:
+    """The hotfix opening's intent (3.1): the cycle id ``hotfix-<v>`` is
+    reserved from the newest released version, the baseline is its tag, and
+    the run opens in the hotfix's scope. No released version, or one that
+    spells no number: M9, nothing opened, the request stays queued."""
+    from ..surveys import Stop
+
+    version, tag = _last_release(ctx.root)
+    cycle_id = ""
+    if version:
+        try:
+            cycle_id = f"hotfix-{hotfix_version(version)}"
+        except ValueError:
+            cycle_id = ""
+    if not cycle_id:
+        raise Stop(
+            f"no released version to cut a hotfix from; {ident} is queued: "
+            f"/vsdd-factory:feature {ident}",
+            fields={"config": _queued_config(ctx, ident)},
+        )
+    ctx.feature_reserve = cycle_id
+    ctx.hotfix_baseline = tag
+
+
 def survey_request(ctx) -> None:
     """D6: the request is resolved and written once ``project_ready`` and
     the marker hold, before any other check (P3OPS-24: before the lock).
@@ -173,12 +265,14 @@ def survey_request(ctx) -> None:
                                   body=text or ident)
             ident = str(written.get("id", ""))
             ctx.request_id = ident
-        if str(ctx.texts.get("severity", "")) == "critical":
-            raise Stop(
-                f"a critical request opens a hotfix cycle, which is not built yet; "
-                f"{ident} is queued",
-                fields={"config": _queued_config(ctx, ident)},
-            )
+        if str(ctx.texts.get("severity", "")) == "critical" and any(
+            str(one.get("kind", "")) != "hotfix" for one in open_cycles
+        ):
+            # M5, built (3.1): a critical request beside an open cycle of
+            # another kind opens the hotfix cycle; the writes follow the
+            # standing order (5.2), the branch is write 4 of survey_begin.
+            _hotfix_intent(ctx, ident)
+            return
         _queued(ctx, ident)
         raise Stop(
             f"queued: {ident} starts when cycle {open_cycles[0].get('id', '')} closes: "
@@ -220,14 +314,16 @@ def survey_begin(ctx) -> None:
         _mark_amendment(ctx)
         return
     reserved = str(getattr(ctx, "feature_reserve", "") or "")
+    hotfix = reserved.startswith("hotfix-")
     try:
         opened = cycle_open(
             ctx.root,
-            kind="feature",
+            kind="hotfix" if hotfix else "feature",
             title=getattr(ctx, "feature_title", ""),
             request=str(getattr(ctx, "request_id", "") or ""),
             id=reserved or None,
-            baseline=baseline_of(ctx.root),
+            baseline=str(getattr(ctx, "hotfix_baseline", "")) if hotfix
+            else baseline_of(ctx.root),
         )
     except StoreRefused as exc:
         if exc.code not in ("cycle_already_open", "cycle_exists"):
@@ -253,6 +349,14 @@ def survey_begin(ctx) -> None:
     ctx.feature_cycle = str(opened.get("id", ""))
     ctx.feature_reserve = ""
     ctx.cycle = ctx.feature_cycle
+    if hotfix:
+        # Write 4 of the hotfix opening (3.1, 5.2): the target branch
+        # ``hotfix/<v>`` is made at the tag's commit. No push is made and no
+        # line about the remote is written (D41, answer 3): delivery-governed
+        # D7 puts the branch on the remote at the hotfix's first delivery.
+        from ..worktrees import target_of
+
+        target_of(ctx.root, None, opened)
     _mark_amendment(ctx)
 
 

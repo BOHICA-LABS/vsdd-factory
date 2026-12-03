@@ -1,0 +1,8 @@
+[
+  {
+    "id": "WR-survey-upkeep-9",
+    "outcome": "not-fixed",
+    "what_was_done": "Run once as a probe in a clone of the mark (648c9dd3): tests/cross/test_survey_upkeep__wf_ingest.py::test_ingest_close_packet_holds_the_report_lines still fails at line 65 with KeyError 'run_id'. `survey ingest --wait 0 --json` answers the bare pending object {ok, state, retry}, and the test reads run_id off it. The sibling tests/cross/test_survey_build__wf_ingest.py passes (2 passed). This unit's part is done: C1-1 is fixed, and the unit's own test_survey_upkeep_stages.py::test_ingest_packet_through_the_real_checkpoint uses the same arrangement with --wait 60, passes, and fails on each of three breaks of the packet rows. So the three lines hold through the real checkpoint. What is still wrong is wf-ingest's arrangement, in a file paths.txt gives to wf-ingest (line 168). The same KeyError, from the same --wait 0 pending answer, fails tests/unit/test_wf_ingest_seam.py::test_seam_survey and ::test_seam_survey_reference, which the launch notes already list as red on this preview. WR-survey-upkeep-F2-1, filed by the fixer, is the same defect: enter it once.",
+    "where": "next/tests/cross/test_survey_upkeep__wf_ingest.py"
+  }
+]

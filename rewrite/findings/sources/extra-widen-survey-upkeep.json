@@ -1,0 +1,22 @@
+[
+  {
+    "id": "WB-survey-upkeep-1",
+    "origin": "widening survey-upkeep, builder",
+    "severity": "minor",
+    "where": "next/tests/unit/dated_tests_breaks.json",
+    "problem": "The round `fix-dated-tests` table holds three breaks over `state/status_fix.py` whose `old` text no longer stands: `dated-break-2` (the retention comparison now reads the `spikes.retain_days` configuration key and the asker clause) and `dated-break-3` (`SPIKE_RETAIN_DAYS = 30` is gone) are orphaned by this unit's sanctioned hunk in the same file, so a run of that table stops at them. `dated-break-4` (the `_DAYS` constant) still applies.",
+    "proposed_resolution": "The round's owner (or the orchestrating session at the replay) rewords the two entries onto the new lines: the comparison line of `repair_spike_worktrees` and the window constant, keeping the same tests (they pass unbroken and fail broken under the new text too).",
+    "packages": ["M5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-survey-upkeep-3",
+    "origin": "widening survey-upkeep, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py",
+    "problem": "The ingest packet rows identify the close through the cycle's live `ingest` run (the only fact a packet row is given can name it: the packet row's arguments are `root, cycle, detail`, and neither the close detail nor the packet table carries the frame). A project that holds a second live ingest run of the same cycle while a close is rendered would have the rows read the newest live run's records.",
+    "proposed_resolution": "If a second overlapping ingest run becomes possible, `open_unit_decision` would pass the closing run id in the detail; until then one live ingest run per cycle is the only case the workflow allows.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

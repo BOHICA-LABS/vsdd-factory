@@ -203,34 +203,49 @@ def test_many_sessions(tmp_path):
     assert agents.count("a-opener") == 1 and agents[-1] == "a-opener"
 
 
-def test_attach_refused_writes_nothing(tmp_path):
-    """A refused attach — the worktree removed, no creator — writes no
-    session line, and its remedy works with the branch already there
-    (finding WR-registers-spikes-8)."""
+def test_attach_recreates_a_lost_worktree(tmp_path):
+    """An attach over a worktree that was removed, its branch standing,
+    re-creates the worktree and attaches — the creator is built
+    (survey-upkeep 3.5, worktrees.create_spike; finding
+    WR-registers-spikes-8)."""
     root = _repo.make_project(tmp_path)
     worktree = _worktree(root, "vanish")
     code, reply = _open_named(root, "vanish", agent="a-opener")
     assert code == 0, reply
     entry_id = reply["entry"]["id"]
     before = spikes.named_entry(root, "vanish")["sessions"]
-    # The worktree is gone; the branch spike/vanish exists.
     from tests.unit._repo import _git
 
     _git(root, "worktree", "remove", "--force", str(worktree))
     code2, reply2 = _open_named(root, "vanish", agent="a-second")
-    assert code2 == 1 and reply2["reason"] == "worktree_not_built", reply2
+    assert code2 == 0 and reply2["state"] == "attached", reply2
     stored = spikes.named_entry(root, "vanish")
     assert stored["id"] == entry_id
-    assert stored["sessions"] == before  # the refused attach wrote nothing
-    # The remedy names the branch-exists form, and running it attaches.
-    remedy = reply2["error"]
-    assert "git worktree add .worktrees/spike-vanish spike/vanish" in remedy
-    command = remedy.split("run ", 1)[1].split(" in the project root", 1)[0]
-    parts = command.split()
-    assert parts[:3] == ["git", "worktree", "add"]
-    _git(root, *parts[1:])
-    code3, reply3 = _open_named(root, "vanish", agent="a-second")
-    assert code3 == 0 and reply3["state"] == "attached", reply3
+    agents = [s["agent"] for s in stored["sessions"]]
+    assert agents == [before and before[0]["agent"], "a-second"]
+
+
+def test_refused_attach_writes_nothing(tmp_path):
+    """A refused attach — the worktree's path occupied by a plain directory,
+    no creator can run — writes no session line and removes nothing
+    (WR-survey-upkeep-13: the guard the renamed test lost)."""
+    root = _repo.make_project(tmp_path)
+    worktree = _worktree(root, "occupied")
+    code, reply = _open_named(root, "occupied", agent="a-opener")
+    assert code == 0, reply
+    from tests.unit._repo import _git
+
+    _git(root, "worktree", "remove", "--force", str(worktree))
+    plain = root / ".worktrees" / "spike-occupied"
+    plain.mkdir(parents=True)
+    (plain / "belongs.to.someone").write_text("not a worktree\n", encoding="utf-8")
+    before = spikes.named_entry(root, "occupied")["sessions"]
+    code2, reply2 = _open_named(root, "occupied", agent="a-second")
+    assert code2 != 0, reply2
+    stored = spikes.named_entry(root, "occupied")
+    assert [s["agent"] for s in stored["sessions"]] == \
+        [s["agent"] for s in before]
+    assert (plain / "belongs.to.someone").exists()
 
 
 def _record(root, entry, finding=None, agent="a-runner", incremental=False):
@@ -254,23 +269,16 @@ def _record_close(root, name, finding):
 
 
 def test_no_creator(tmp_path):
-    """1.3: with the worktree absent and no creator, the open refuses before
-    an entry is written, and the message's git command then works."""
+    """1.3: the creator is built (survey-upkeep 3.5), so the open makes the
+    worktree at the stored ref — outside the lock — and the entry stands."""
     root = _repo.make_project(tmp_path)
     code, reply = _open_named(root, "makerless")
-    assert code == 1 and reply["reason"] == "worktree_not_built", reply
-    assert spikes.spikes_list(root) == []  # no entry written
-    remedy = reply["error"]
-    assert "git worktree add -b spike/makerless" in remedy
-    # The message's command, run as a person would, makes the open attach.
-    command = remedy.split("run ", 1)[1].split(" in the project root", 1)[0]
-    from tests.unit._repo import _git
-
-    parts = command.split()
-    assert parts[:3] == ["git", "worktree", "add"]
-    _git(root, "worktree", "add", *parts[3:])
+    assert code == 0 and reply["state"] == "opened", reply
+    assert (root / ".worktrees" / "spike-makerless" / ".git").exists()
+    assert len(spikes.spikes_list(root)) == 1
+    # A second open attaches to the made worktree.
     code2, reply2 = _open_named(root, "makerless")
-    assert code2 == 0 and reply2["state"] == "opened", reply2
+    assert code2 == 0 and reply2["state"] == "attached", reply2
     assert (root / ".worktrees" / "spike-makerless" / ".spike" / "STATE.md").is_file()
 
 
@@ -414,8 +422,9 @@ def test_bad_names(tmp_path):
     env = sup.marker_for(root, cwd=root)
     code2, reply2 = sup.spike(root, "spike", "open", "--run", run["id"],
                               "--name", "y" * 48, "--json", environ=env)
-    # 48 characters pass the name rule; the worktree maker is the base's lack.
-    assert code2 == 1 and reply2["reason"] == "worktree_not_built", reply2
+    # 48 characters pass the name rule, and the creator (survey-upkeep 3.5)
+    # makes the worktree.
+    assert code2 == 0 and reply2["state"] == "opened", reply2
 
 
 def test_named_remedies(tmp_path):

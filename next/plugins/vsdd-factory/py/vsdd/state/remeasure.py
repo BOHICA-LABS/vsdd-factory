@@ -49,7 +49,8 @@ def settle(root, *, cycle: str, story: str, run: str, wait: int, retry: str = ""
     # rule 1); its rungs walk the STAGES order, review included, which this
     # loop skips: review is computed, never measured (D1).
     rungs = story_unit.ladder(root, cycle, story)
-    unreachable = _unrestorable_red(root, stages, story_tree, story, rungs)
+    unreachable = _unrestorable_red(root, stages, story_tree, story, rungs,
+                                    run=run, wait=wait, retry=retry)
     if unreachable is not None:
         return unreachable
 
@@ -109,10 +110,18 @@ def _head(story_tree) -> str:
         return ""
 
 
-def _unrestorable_red(root, stages: dict, story_tree, story: str, rungs: list[dict]):
-    """D3's stop: red is needed, its evidence is gone, and the closure says
-    the tests were done at an earlier commit still on the branch. Only that
-    commit can be measured red at, and the slice cannot; ``unrestorable``."""
+def _unrestorable_red(root, stages: dict, story_tree, story: str, rungs: list[dict], *,
+                      run: str = "", wait: int = 0, retry: str = ""):
+    """D3's rule, with the widening's measure (S4B-survey-2-1 part 2): red is
+    needed, its evidence is gone, and the closure says the tests were done at
+    an earlier commit still on the branch. That commit is the one red can be
+    measured at, so the red gate is called with ``at=`` that commit; a pass
+    restores the evidence and the ladder goes on, a pending answer is path D,
+    and red that does not pass there is ``unrestorable`` naming the commit —
+    falling back to ``ready`` would send a test-writer into finished code.
+    No red gate registered (``fn is None``): this rule does not apply, and
+    the ladder's ordinary answer stands (the stage is measured again at the
+    head, WR-survey-upkeep-15)."""
     red = next((rung for rung in rungs if rung["gate"] == "red"), None)
     if red is None or not red["needed"] or red["holds"]:
         return None
@@ -127,9 +136,22 @@ def _unrestorable_red(root, stages: dict, story_tree, story: str, rungs: list[di
 
     if not worktrees.is_ancestor(root, sha, head):
         return None  # rewritten history: the stage simply runs again
-    return _answer(
-        "unrestorable",
-        "red",
-        f"red evidence for {story} at {sha[:12]} is missing and can be measured only at "
-        "that commit, which is not built yet",
-    )
+    from .gate_evidence import registered_gate
+
+    fn = registered_gate("red")  # through the module: a test can replace it
+    if fn is None:
+        return None
+    result = fn(root, story, run, wait=max(int(wait), 0), retry=retry, at=sha)
+    if str(result.get("state", "") or "") == "pending":
+        return _answer("pending", "red")
+    if not result.get("ok") or result.get("passed") is False:
+        why = str(result.get("error", "") or "") or (
+            "the tests do not fail there as the closure says they did"
+        )
+        return _answer(
+            "unrestorable",
+            "red",
+            f"red evidence for {story} at {sha[:12]} is missing, and red does "
+            f"not pass there either: {why}",
+        )
+    return None

@@ -26,6 +26,12 @@ Paths, from the blueprint's name table:
 Branches. `story/<id>`, `spike/<name>`, and `hotfix/<version>` for a critical fix cut from a release tag;
 the integration and release branch names come from `[branches]` in the project configuration.
 
+Creation. Story worktrees have one creator, `worktrees.create_story`; the named spike's worktree has
+one too: `spike open --name` makes it through `worktrees.create_spike(root, name, branch, base)` —
+the branch at the commit the ledger stored, idempotent as `create_story`, with its `WorktreeError`
+codes `occupied`, `branch_mismatch`, `git` and `not_permitted` (no descent is checked: the base is
+the stored ref).
+
 Removal. Story worktrees are removed by [[command:story-deliver]] at the merge. `status --fix` "removes
 spike worktrees past retention and worktrees of delivered stories" ([[command:status]]). The retention
 rule: "the ledger entry lists the worktree and branch; `vsdd checkpoint` and `vsdd status --fix` remove
