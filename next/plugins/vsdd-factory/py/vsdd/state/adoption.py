@@ -2,9 +2,11 @@
 widen/wave-3/survey-upkeep.md 3.4; finding D33-26; RS P4).
 
 One function is given the story's claim state and answers; the survey calls
-it with the claim ``"none"`` — no claims in use — until the teams packages
-add theirs (D33-26: package M4 passes the claim and supplies the two team
-branches). :func:`look` measures the facts without writing anything,
+it with the claim's own state (:func:`vsdd.state.claims.state_of`'s answer
+— ``"none"`` while no claim store exists, ``"here"`` when this clone holds
+the story, ``"elsewhere"`` a state whose stories the survey's loop keeps out
+before this call; D33-26: package M4 supplies the two team branches of its
+own). :func:`look` measures the facts without writing anything,
 :func:`decide` walks the claim's rules in order and answers the first match,
 and :func:`apply` performs the one adoption act: the story worktree merged
 forward, never forced (5.3). The verdict travels to the closure as the
@@ -126,21 +128,33 @@ def _row_4(facts: Facts) -> bool:
     return trailer_ok(facts.pull_body, facts.story) and facts.base_under_remote
 
 
-#: D33-26's table, one claim: ``"none"``, no claims in use. The rows are
-#: 3.4's, in order; the first match answers.
+#: D33-26's table, one row block per claim state. ``none``: no claims in
+#: use; its rows are 3.4's, in order, and the first match answers.
+#: ``here`` is the tuple of ``none`` itself — the same object, never a
+#: copy that can drift (a test ties them) — because this clone's claim
+#: decides exactly as ``none`` does while T-BRANCH's own rows (what
+#: arrived on a held story's branch is brought in) are package M4's.
+#: ``elsewhere`` is one row, always ``none``: the survey's loop keeps a
+#: story held elsewhere out of the units before any adoption call.
+_NONE_ROWS = (
+    Rule("no_remote_head", lambda f: f.remote_state == "none", "none",
+         "the branch is not on the remote"),
+    Rule("delivered", lambda f: f.delivered, "none",
+         "the story is delivered"),
+    Rule("remote_behind", _row_3, "none",
+         "the remote head is the local head or its ancestor"),
+    Rule("pull_request", _row_4, "adopt",
+         "the branch's open pull request carries the trailer and the base"),
+    Rule("local_run", lambda f: f.run_named, "none",
+         "a local run record names the story"),
+    Rule("else", lambda f: True, "conflict", _conflict_reason),
+)
 RULES: dict[str, tuple[Rule, ...]] = {
-    "none": (
-        Rule("no_remote_head", lambda f: f.remote_state == "none", "none",
-             "the branch is not on the remote"),
-        Rule("delivered", lambda f: f.delivered, "none",
-             "the story is delivered"),
-        Rule("remote_behind", _row_3, "none",
-             "the remote head is the local head or its ancestor"),
-        Rule("pull_request", _row_4, "adopt",
-             "the branch's open pull request carries the trailer and the base"),
-        Rule("local_run", lambda f: f.run_named, "none",
-             "a local run record names the story"),
-        Rule("else", lambda f: True, "conflict", _conflict_reason),
+    "none": _NONE_ROWS,
+    "here": _NONE_ROWS,
+    "elsewhere": (
+        Rule("held_elsewhere", lambda f: True, "none",
+             "the story is held by another clone"),
     ),
 }
 

@@ -1,0 +1,99 @@
+[
+  {
+    "id": "B1-literal-none-back",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/units.py",
+    "old": "        verdict = _decide(state, facts)",
+    "new": "        verdict = _decide(\"none\", facts)",
+    "tests": [
+      "tests/unit/test_claims_adoption_states.py::test_here_story_the_adopting_row_adopts",
+      "tests/unit/test_claims_adoption_states.py::test_here_story_the_conflict_row_writes_the_key",
+      "tests/unit/test_claims_adoption_states.py::test_first_admission_writes_the_keys_over_the_adoptions_write"
+    ],
+    "why": "the claim's state put out of the call again: with team use on the spy sees \"none\" where the story is held here, so the survey no longer decides on the claim"
+  },
+  {
+    "id": "B2-here-key-gone",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/adoption.py",
+    "old": "    \"here\": _NONE_ROWS,\n",
+    "new": "",
+    "tests": [
+      "tests/unit/test_claims_adoption_states.py::test_here_story_the_adopting_row_adopts",
+      "tests/unit/test_claims_adoption_states.py::test_here_story_the_conflict_row_writes_the_key"
+    ],
+    "why": "without the key, decide(\"here\") raises claim_not_built, admit_units notes the refusal and the here story is neither adopted nor admitted"
+  },
+  {
+    "id": "B3-here-own-row",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/adoption.py",
+    "old": "    \"here\": _NONE_ROWS,",
+    "new": "    \"here\": (Rule(\"local_only\", lambda f: True, \"conflict\", \"a differing row\"),),",
+    "tests": [
+      "tests/unit/test_claims_adoption_states.py::test_here_story_the_adopting_row_adopts"
+    ],
+    "why": "a here row that differs from none's decides the held story into a conflict, so the adopting row no longer adopts"
+  },
+  {
+    "id": "B4-elsewhere-conflict",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/adoption.py",
+    "old": "        Rule(\"held_elsewhere\", lambda f: True, \"none\",",
+    "new": "        Rule(\"held_elsewhere\", lambda f: True, \"conflict\",",
+    "tests": [
+      "tests/unit/test_claims_adoption_states.py::test_the_rows_are_tied_and_elsewhere_answers_none"
+    ],
+    "why": "elsewhere must answer none always; answering conflict would one day turn a held story into a blocked conflict unit"
+  },
+  {
+    "id": "B5-guards-gone",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/units.py",
+    "old": "        state = _claims.state_of(root, cycle, story)\n        if state == \"elsewhere\":\n            continue\n        if state == \"free\":\n            units.append(build(root, cycle, story))\n            continue\n",
+    "new": "        state = _claims.state_of(root, cycle, story)\n",
+    "tests": [
+      "tests/unit/test_claims_adoption_states.py::test_elsewhere_story_writes_no_key_and_calls_no_adoption",
+      "tests/unit/test_claims_adoption_states.py::test_free_story_is_listed_and_neither_admitted_nor_adopted"
+    ],
+    "why": "the claim's state no longer steers the loop, as if read after the admission: a story held elsewhere reaches the adoption and its key is written, a free story is pushed into the admission"
+  },
+  {
+    "id": "B6-first-admission-closure-none-only",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/admission.py",
+    "old": "        if closure is None or not closure.get(\"admitted_by\"):",
+    "new": "        if closure is None:",
+    "tests": [
+      "tests/unit/test_claims_adoption_states.py::test_first_admission_writes_the_keys_over_the_adoptions_write",
+      "tests/unit/test_claims_adoption_states.py::test_adoption_conflict_record_then_admitted"
+    ],
+    "why": "the ORCH-132 defect: a record the adoption's write made holds no admitted_by, so the first admission writes none of the four keys and the unit never opens"
+  },
+  {
+    "id": "B7-four-keys-every-time",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/admission.py",
+    "old": "    if closure is None or not base or branch_missing or not delivery.get(\"branch\"):\n        target_branch, base = worktrees.target_of(\n            root, config, _cycle_record(root, cycle))\n        if closure is None or not closure.get(\"admitted_by\"):",
+    "new": "    if True:\n        target_branch, base = worktrees.target_of(\n            root, config, _cycle_record(root, cycle))\n        if True:",
+    "tests": [
+      "tests/unit/test_claims_adoption_states.py::test_second_admission_changes_none_of_the_four"
+    ],
+    "why": "the four keys written again on every admission: a second admission under a new run overwrites delivery.run, admitted_by, position and the stamp"
+  },
+  {
+    "id": "B8-adoption-key-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/admission.py",
+    "old": "            def fresh(record: dict) -> None:\n                record[\"position\"] = \"ready\"",
+    "new": "            def fresh(record: dict) -> None:\n                record.pop(\"adoption\", None)\n                record[\"position\"] = \"ready\"",
+    "tests": [
+      "tests/unit/test_claims_adoption_states.py::test_first_admission_writes_the_keys_over_the_adoptions_write",
+      "tests/unit/test_claims_adoption_states.py::test_adoption_conflict_record_then_admitted"
+    ],
+    "why": "the first admission rebuilding the record drops what the adoption's write had put there: the key adoption vanishes instead of standing empty or holding the conflict"
+  },
+  {
+    "id": "B9-take-budget-spent",
+    "file": "next/tests/unit/test_claims_adoption_states.py",
+    "old": "    taken = take(root, [(f\"story.{PROJECT_STORY}\", CYCLE)],\n                 run=run_id, workflow=\"story\", subject=PROJECT_STORY)",
+    "new": "    claims._budget_until = 1.0\n    taken = claims.take(root, [(f\"story.{PROJECT_STORY}\", CYCLE)],\n                        run=run_id, workflow=\"story\", subject=PROJECT_STORY)",
+    "tests": [
+      "tests/unit/test_claims_adoption_states.py::test_here_story_the_conflict_row_writes_the_key",
+      "tests/unit/test_claims_adoption_states.py::test_first_admission_writes_the_keys_over_the_adoptions_write"
+    ],
+    "why": "the budget's reset taken out of the path _take uses (claims.take called directly, as before the ORCH-159 rider) and the process-wide budget set to a moment already passed: take answers busy and the test fails printing the whole answer"
+  }
+]

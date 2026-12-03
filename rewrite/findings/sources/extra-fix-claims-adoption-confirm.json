@@ -1,0 +1,22 @@
+[
+  {
+    "id": "fix-claims-adoption-C1-1",
+    "origin": "fix-claims-adoption, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_team_claims_survey.py",
+    "problem": "TESTS THAT TAKE A REAL CLAIM FAIL AT claims.take UNDER THIS MACHINE'S LOAD, before any code of the round runs. Not caused by fix-claims-adoption: claims.take reaches no code this round changed (admission, adoption, surveys/units are reached only after it). Measured on 2026-12-02 at load averages 370 to 490. (1) tests/unit/test_team_claims_survey.py::test_the_claim_precedes_the_admission_sv_wave failed in the round's pytest set (1 failed, 25 passed in 748.63s) and again run once by itself (1 failed in 202.08s), both at line 185 `assert taken[\"ok\"] is True` -> `assert False is True`; it then passed twice by itself (1 passed in 85.87s; with test_here_story_is_admitted, 2 passed in 132.54s). Its sibling test_here_story_is_admitted, with the same setup (pair, wave_story, set_keys, claims.take), passed in the same set. (2) and (3) The round's own tests tests/unit/test_claims_adoption_states.py::test_elsewhere_story_writes_no_key_and_calls_no_adoption and ::test_adoption_conflict_record_then_admitted failed once unbroken as control runs of rewrite/tools/run_breaks.py beside the pytest set (1 failed in 228.31s; 1 failed in 258.29s), and passed run together by themselves in a clone of the mark (2 passed in 347.35s) and in the set. Both reach claims.take through their _take helper. The assertion of (1) prints no answer, so the state claims.take returned was not seen; claims.take holds fixed time bounds (TAKE_BUDGET 30 s, process-wide; the push's timeout of 30 s) that a machine at load 400 and more can spend.",
+    "proposed_resolution": "In tests/unit/test_team_claims_survey.py::test_the_claim_precedes_the_admission_sv_wave, assert with the answer as message (`assert taken[\"ok\"] is True, taken`), as test_here_story_is_admitted and the round's _take helper do, so the failing state is named. Then, if the state is a time bound of claims.py::take (`busy`, `the take budget of 30 s is spent`, or `unpushed` from push_commit's timeout), name the tests that take a real claim among the tests red only under the machine's load in the launch notes, or give the suite's claim helpers (tests/unit/_team_claims.py) a test-only bound through a monkeypatch of claims.TAKE_BUDGET; if it is any other state, it is a defect of claims.take to fix there. Break: put TAKE_BUDGET to 0.0 and the test must fail with its state printed.",
+    "packages": ["M2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-claims-adoption-C1-2",
+    "origin": "fix-claims-adoption, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_survey_upkeep_adopt.py",
+    "problem": "THE DEFAULT RUFF RULE SET FINDS FIVE PROBLEMS IN survey-upkeep's TEST FILE, all at the base 9782648c and none added by this round (the round's one hunk there, test_claims_not_built's key and docstring, adds none; `uv run --no-sync ruff check --no-cache` on the base's file and on the round's gives the same five): (1) line 11 F401 `.survey_upkeep_project` imported but unused; (2) line 33 F841 local variable `config` assigned and never used; (3) line 128 F541 f-string without any placeholders; (4) line 154 F401 `vsdd.state.runs.run_read` imported but unused; (5) line 181 F401 `vsdd.state.runs.run_read` imported but unused. The round's new file tests/unit/test_claims_adoption_states.py is clean.",
+    "proposed_resolution": "In survey-upkeep's own round, in tests/unit/test_survey_upkeep_adopt.py: drop the unused import `survey_upkeep_project as sup` (line 11), the unused assignment `config = _config(ns.root)` in _world (line 33), the `f` prefix of `\"Factory-Story: other\\n\"` (line 128) and the two unused imports of `run_read` (lines 154, 181); `uv run --no-sync ruff check --no-cache tests/unit/test_survey_upkeep_adopt.py` then prints no finding, and the file's tests pass unchanged.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

@@ -135,16 +135,17 @@ def admit_units(root, cycle: str, stories, run: str, *, wait: int, retry: str = 
 
     from .. import claims as _claims
 
-    def _adopt(story: str) -> bool:
-        """Survey-upkeep 3.4, the one adoption call (D33-26 part 2: the
-        claim is ``none`` while no claim store exists). A conflict writes
+    def _adopt(story: str, state: str) -> bool:
+        """Survey-upkeep 3.4, the one adoption call (D33-26: the claim's
+        own state is passed in — ``none`` while no claim store exists).
+        A conflict writes
         the closure key ``adoption`` and the story stays out of the run —
         no delivery state is ever written for it (RS P4); every other
         answer empties the key. Answers whether to go on admitting."""
         facts = _look(root, config, cycle, story)
         if facts.local_mode:
             return True  # no remote, no adoption question, nothing written
-        verdict = _decide("none", facts)
+        verdict = _decide(state, facts)
         if verdict.action == "conflict":
             text = verdict.reason
         elif verdict.action == "adopt":
@@ -194,7 +195,7 @@ def admit_units(root, cycle: str, stories, run: str, *, wait: int, retry: str = 
             notes.append(answer.get("error") or f"story {story} was kept")
             continue
         try:
-            if not _adopt(story):
+            if not _adopt(story, state):
                 continue
         except _AdoptionError as exc:
             notes.append(f"story {story} could not be adopted: {exc.message}")

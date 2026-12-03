@@ -144,10 +144,10 @@ def test_table_rows_answer_in_order():
 
 
 def test_claims_not_built():
-    """D33-26 part 2: the one claim is ``none``; another key refuses."""
+    """D33-26: a key that is none of the three states refuses."""
     facts = adoption.Facts(story=STORY, branch="story/" + STORY)
     with pytest.raises(adoption.AdoptionError) as refused:
-        adoption.decide("here", facts)
+        adoption.decide("unbuilt", facts)
     assert refused.value.code == "claim_not_built"
 
 
