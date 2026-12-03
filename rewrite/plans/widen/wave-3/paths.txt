@@ -1973,3 +1973,25 @@ fix-method-paths  hunk next/plugins/vsdd-factory/methods/story.md
 fix-method-paths  hunk next/plugins/vsdd-factory/py/vsdd/state/cmd_path.py
 fix-method-paths  hunk next/plugins/vsdd-factory/py/vsdd/state/artifacts.py
 fix-method-paths  hunk rewrite/spec/commands/path.md
+
+# The round fix-feature-baseline (2026-12-03; ORCH-198, a blocker), cut from the commit of co-importer on the
+# stack (735585fc): a survey of the feature frame that finds its own feature cycle open asks cycle_open and
+# takes the baseline the cycle stored at its opening, so that the cycle's own evolve of the specification
+# (the standing spec decision then reads stale) no longer refuses the run that goes on after a kill or after
+# the cycle's spec decision. surveys/feature.py: precondition_rows and frame_config's baseline only
+# (survey-upkeep, third round in flight, holds hunks at the import line, after _baseline_record, in
+# survey_request and in survey_begin: this round stays out of them). status_spec_stale.py: the row reads the
+# open cycle's own decisions. surveys/verify.py: first_release and scope from the picked cycle's stored
+# baseline (hub-state, in flight, holds a hunk of the file). The four pages say it (hub-state holds hunks of
+# preconditions.toml, records/cycle.md and commands/survey.md; team-claims of status-report.md; hand-commits-1,
+# survey-upkeep and fix-route-blocked of commands/survey.md: meetings at their syncs). The tests are new.
+fix-feature-baseline  own  rewrite/findings/outcomes/fix-feature-baseline*.json
+fix-feature-baseline  own  next/tests/unit/test_fix_feature_baseline_*.py
+fix-feature-baseline  own  next/tests/unit/fix_feature_baseline_breaks.json
+fix-feature-baseline  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py
+fix-feature-baseline  hunk next/plugins/vsdd-factory/py/vsdd/state/status_spec_stale.py
+fix-feature-baseline  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py
+fix-feature-baseline  hunk rewrite/spec/tables/preconditions.toml
+fix-feature-baseline  hunk rewrite/spec/topics/status-report.md
+fix-feature-baseline  hunk rewrite/spec/records/cycle.md
+fix-feature-baseline  hunk rewrite/spec/commands/survey.md
