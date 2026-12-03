@@ -114,6 +114,12 @@
   "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py (_recursive_blocks, _touches_no_worktree); next/tests/hooks/cases/bash-destructive.toml (rows writes-git-rm-*)"
  },
  {
+  "id": "ORCH-157",
+  "outcome": "left-for-builder",
+  "what_was_done": "KIND (b): a download piped into a shell passes when the pipeline stands inside a parenthesised subshell. MEASURED AT THE REPORT on the sealed commit 006393d7 through the real hook runner with the whole registry, as the main session at the root and as the implementer in its worktree (U/.orch/rb_r4_probe.py; the runner judges and executes nothing): `(curl -s URL | sh)`, `sh -c '(curl -s URL | sh)'` and `(cd /tmp && curl -s URL | sh)` exit 0 for both callers, where `{ curl -s URL | sh; }` exits 10 bash-destructive/rce_pipe_to_shell and `(rm -rf /)` exits 10 catastrophic_root. The second confirmer met it and wrote no entry. For the unit's fourth round (widen-rules-bash-r4; U/.orch/rb_r4.py), with the ruling written there.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py"
+ },
+ {
   "id": "WR-rules-bash-C1-7",
   "outcome": "left-for-builder",
   "what_was_done": "KIND (a), the third time on this mechanism: the class is not closed. _TARGET_OPTION_TABLE holds only the target option, so a `t` inside the value of another valued letter is read as -t and the destination is walked as a source. MEASURED AT THE REPORT on the sealed commit 006393d7 through the real hook runner with the whole registry, as the main session at the root and as the implementer in its worktree (U/.orch/rb_r4_probe.py; the runner judges and executes nothing): with dest/.env present, `cp -S.tmp -b templates/config.toml dest`, `install -gstaff templates/config.toml dest` and `cp --target dest templates/config.toml` exit 10 secrets/env_file_copy for both callers (the first two passed at the seal and after the first pass), while `cp templates/config.toml dest` passes and `cp -rt out envsrc` blocks, as they must. For the unit's fourth round (widen-rules-bash-r4; U/.orch/rb_r4.py), with the ruling written there. The ruling closes the class by the grammar: one table of each program's valued options, a cluster read letter by letter.",
@@ -144,15 +150,15 @@
   "where": "next/tests/hooks/test_rules_bash_destructive.py"
  },
  {
-  "id": "widen-rules-bash-r3-C2-5",
-  "outcome": "left-for-builder",
-  "what_was_done": "Minor: the round's second pass added a whole test function, test_config_env_spaced_variable_runs_its_assignment, to merge-guard's test file, and its first pass three allow cases to merge-guard's case table; neither file is on a line of the unit, and `unit.sh scope` names both. The fork read both against the base: nothing of merge-guard is weakened (one row respelled to the form git runs, as the ruling of WR-rules-bash-5 sanctioned; the function and the cases only add). SETTLED when the orchestrating session adds the two path lines the fork returned (then run this script again); otherwise the fourth round moves the function into the unit's own file (rb_r4.py --move-test).",
-  "where": "next/tests/hooks/test_merge_guard.py"
- },
- {
   "id": "widen-rules-bash-r3-C2-6",
   "outcome": "left-for-builder",
   "what_was_done": "KIND (a), an ordinary command refused, on the path of ordinary use; met on the way by the second confirmer, not caused by the round. A download piped into an interpreter that runs its own program and reads the pipe as data is refused as a pipe to a shell. MEASURED AT THE REPORT on the sealed commit 006393d7 through the real hook runner with the whole registry, as the main session at the root and as the implementer in its worktree (U/.orch/rb_r4_probe.py; the runner judges and executes nothing): `curl -s URL | python3 -m json.tool`, `... | python3 -c '...'`, `... | python3 parse.py`, `... | node -e '...'`, `... | perl -ne '...'`, `... | ruby -e '...'`, `wget -qO- URL | python3 -m json.tool` and the first inside `sh -c` each exit 10 bash-destructive/rce_pipe_to_shell for both callers; `curl -s URL | jq .` passes, and `| python3`, `| python3 -`, `| perl`, `| sh`, `| bash -s` block, as they must. RULED for the next round: an interpreter stage blocks only when it reads its program from the pipe; the page's row and limit say so. For the unit's fourth round (widen-rules-bash-r4; U/.orch/rb_r4.py), with the ruling written there.",
   "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py"
+ },
+ {
+  "id": "widen-rules-bash-r3-C2-5",
+  "outcome": "fixed",
+  "what_was_done": "Settled by the orchestrating session's path lines (`rules-bash  hunk next/tests/hooks/test_merge_guard.py` and `rules-bash  hunk next/tests/hooks/cases/merge-guard.toml` in wave-3/paths.txt), after the fork read both changes against the unit's base: in merge-guard's test file one row of test_global_option_table_is_one is respelled to the form git runs (`NAME=t git --config-env user.name=NAME commit -m x` for `git --config-env foo=bar commit -m x`, which git itself refuses with exit 128; the assertion commit_on_guarded stands) and one test is added, test_config_env_spaced_variable_runs_its_assignment (four rows that must block, through the whole registry); in merge-guard's case table three ALLOW cases of config reads are added (--get-urlmatch, a two-operand --get, --get-all). No assertion of merge-guard was deleted or weakened.",
+  "where": "next/tests/hooks/test_merge_guard.py"
  }
 ]

@@ -1,0 +1,188 @@
+[
+ {
+  "id": "STACK-survey-build-2",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation of the fifth round. Resolved the replay conflict in state/survey.py from the preview's file (17d8eaca9, 'preview-sb: base-for-six'), read against both sides as the ruling asks. What the unit changed in the function: run_survey is the frame machine's one branch - the story is a frame, so the chain's story-only path (the _BUILT_WORKFLOW constant, the story usage checks after the frames branch) is gone, _built_workflows answers only sorted(FRAMES.keys()), and the refusal object is _empty's; in doing that the unit's side removed the module-level 'from .store import root_of' and with it the lines the chain's refusal needed. THE UNIT'S TABLE OF BREAKS held 51 of 51 in the run of the fork that took the report, on the unit's final tree before the seal (U/.check/survey-build-r5-breaks.txt).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/survey.py (run_survey)"
+ },
+ {
+  "id": "STACK-survey-build-3",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation of the fifth round. Resolved from the preview's file: the team-sync assertion stands (the survey answers ok false and 'no run starts' in the error with team use on and no remote; the old 'assert code == 0 / ok is True' is gone), and the unit's module-local fixture plan_review_ok_local stands after the test, whole, as the unit wrote it. Nothing else of the file changed; no marker left.",
+  "where": "next/tests/cross/test_team_core__survey_plan.py (test_team_push_answers_team_and_the_checkpoint_exits_zero, plan_review_ok_local)"
+ },
+ {
+  "id": "STACK-survey-build-4",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation of the fifth round. Resolved from the preview's file: both imports stand, 'from datetime import datetime, timedelta, timezone' then 'import pytest', in the order ruff accepts. The rest of the file read against both sides: fix-dated-tests' clock import is kept and the unit's changes stand. No marker left.",
+  "where": "next/tests/unit/test_survey_plan_done.py (imports)"
+ },
+ {
+  "id": "widen-survey-build-r4-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation of the fifth round. Measured first: the test failed alone on the tree with 'refused' != 'merged' at the delivery answer. Arranged as the ruling gives, as test_delivery_governed_pr.py::test_hotfix_push_creates_the_branch_once arranges its story: the story the test delivers is a story of the hotfix cycle - after hooks._set_hotfix_cycle opens hotfix-1.2.1, hooks._follow moves the closure and the run into that cycle with the hotfix branch as the delivery's target (the fourth round's one-line closure_update into the hotfix cycle alone was not enough because the run's cycle cell still read the closed product cycle).",
+  "where": "next/tests/unit/test_delivery_governed_need.py::test_hotfix_local_merges_onto_the_hotfix_branch_only"
+ },
+ {
+  "id": "widen-survey-build-r4-C1-6",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation of the fifth round. Measured first: the guard test followed by test_verdicts.py::test_flat_name_resolves in one process failed with the facade holding _wave_close_ready's lambda. Added one helper of the unit's tests, sbp.stand_verdict(monkeypatch, stand_in), which through the same monkeypatch registers the facade's flat name FIRST (while verdicts.verdict is still real, so the facade's lazy resolve records the real function as the undo value - registering it second captures the stand-in as the restored value, which is why a naive second setattr does not clean up) and then the module name, both raising=False, so monkeypatch's undo restores what a later reader gets.",
+  "where": "next/tests/unit/survey_build_project.py (stand_verdict); next/tests/unit/test_survey_build_frames.py; next/tests/unit/test_survey_build_verdict_merge_routes.py"
+ },
+ {
+  "id": "widen-survey-build-r4-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation of the fifth round. Built as ruled. New precondition row picked_cycle_open in vsdd/state/preconditions.py: _row_picked_cycle_open(root, cycle, subject) answers met when the cycle the survey picked (by --cycle or by pick_cycle's order) is an open cycle - a hotfix cycle included, also beside an open product cycle - with details 'no cycle is open' / 'the picked cycle <id> is not open'. The verify and release frames ask for it in place of cycle_open; spec, plan, feature keep cycle_open. WHAT IT MEANS FOR THE UNITS BUILT ON THE PREVIEW (the first confirmer's note, read by the fork): the verify and release frames name the new row `picked_cycle_open` in FRAME.preconditions where the plan's 3.1 said `cycle_open`; `cycle_open` stays 'one open cycle, no hotfix' for every other reader. A unit that names the row of those two frames in a FRAME tuple or in a test (release, wf-verify, survey-upkeep) takes the new name at its sync onto this unit.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py; next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py; next/plugins/vsdd-factory/py/vsdd/state/surveys/release.py; rewrite/spec/tables/preconditions.toml; rewrite/spec/commands/survey.md; next/tests/unit/test_survey_build_frames.py (four D3 tests); next/tests/unit/survey_build_breaks.json (c1-2-verify-cycle-open, c1-2-release-cycle-open)"
+ },
+ {
+  "id": "ORCH-43",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation of the fifth round. The route names the decision. surveys/routes.py's _no_cycle now reads the standing cycle's story-less merges first, through steps.open_story_less_merges(root, STANDING) - the same helper the hold reads - so route.next_step names merge.maintain while it is open instead of falling through to the base's no-cycle rows. THE EXACT SHAPE next_step answers, for wf-maintain's review (WM-2 builds no routing of its own): {\"kind\": \"human\", \"command\": \"\", \"args\": {\"reason\": \"the decisions: merge.maintain\", \"decisions\": [\"merge.maintain\"]}} - the bare decision id without the cycle qualification, one id per open story-less merge, in args.decisions (D10).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/routes.py (_no_cycle); rewrite/spec/tables/routes.toml; rewrite/spec/topics/status-report.md; next/tests/unit/test_survey_build_verdict_merge_routes.py::test_an_open_maintain_merge_keeps_the_standing_open; next/tests/unit/survey_build_breaks.json (orch-43-hold-error-line, orch-43-standing-hoist)"
+ },
+ {
+  "id": "widen-survey-build-r3-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation of the fifth round. As ruled: the second check carries a finding (the audit record's findings hold audit:ok low) and the test asserts both checks' lines in the closure's report exactly (dep:danger critical and audit:ok low), so a break that reads one check's records alone fails it. The break data[:1] joins survey_build_breaks.json as r3-c1-3-sweep-first and holds (run_breaks re-measured after the amendment: held); the fourth round's data[-1] break (r3-c1-3-sweep-merge) still holds over the amended test, and the amended test passes unbroken in run_breaks' control run.",
+  "where": "next/tests/unit/test_survey_build_frames.py::test_the_maintain_close_reads_every_check_of_a_sweep; next/tests/unit/survey_build_breaks.json (r3-c1-3-sweep-first, r3-c1-3-sweep-merge)"
+ },
+ {
+  "id": "WR-survey-build-27",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second confirmation of the fifth round. One loop under one rule: test_no_frame_step_carries_a_double_registration now collects step_fns with step_fns.setdefault((table, step), []).append(fn) over every frame's steps and asserts, for every registered row, that row.fn is none of step_fns.get((row.table, row.after), []) — no frame's registration is lost to the last-writer dict comprehension any more. Measured first: with a temporary ROWS double of _preconditions in release.py the structural test passed (NOT HELD, 1 passed); with the fix it fails as the break expects.",
+  "where": "next/tests/unit/test_survey_build_frames.py :: test_no_frame_step_carries_a_double_registration; next/tests/unit/survey_build_breaks.json (wr-27-rows-double-release added; wr-27-double-registration narrowed)"
+ },
+ {
+  "id": "widen-survey-build-r4-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation of the fifth round. Made as ruled. _merged_data keeps the names of the measured checks (a 'measured' list of every record's sweep name, deduplicated in order, the clean ones included) and _closure_step writes '- the dependency audit was not measured' only when no measured check's name is the audit's (the new _is_audit_check on the name; decisions-later-2.md row 7's rule - the audit's command unset - read through the measured check: the spec row already states it, so no spec edit was needed). Test: a clean audit check measured gives no line (report == ['- no sweep finding']), and with no audit check among the measured ones the line stays beside the bench finding's line.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/maintain.py (_merged_data, _closure_step, _is_audit_check); next/tests/unit/test_survey_build_frames.py::test_the_maintain_report_names_the_audit_unmeasured_only_so; next/tests/unit/survey_build_breaks.json (r4-c1-3-audit-findings-line)"
+ },
+ {
+  "id": "widen-survey-build-r4-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation of the fifth round. The sanctioned hunk stands as measured; nothing of the assertions changed. The docstring now says what the test asserts: a finding that cites a file whose quote it does not carry is refused with findings_ungrounded at the runner's block exit 10, and a finding that names no file is exempt from the grounding check and stored with exit 0.",
+  "where": "next/tests/cross/test_survey_build__wf_plan.py::test_a_located_finding_through_the_hook_runner_is_stored (docstring)"
+ },
+ {
+  "id": "widen-survey-build-r4-C1-5",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation of the fifth round. Made as ruled: one function, _judge_subject, gives both values to all three readers. _review_verdict takes its decision unit (finding.<unit>) from _judge_subject's waivers-at value; _counters_row takes the waived output and the items unit from the same call (computed once at the row's head). No spec edit was needed: topics/verdicts.md already states 'the stages row, the review verdict and the counters row take both from the one subject rule'.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py (_review_verdict, _counters_row); next/tests/unit/test_survey_build_verdict_merge_routes.py::test_one_subject_rule_moves_all_three_readers; next/tests/unit/survey_build_breaks.json (r4-c1-5-unit-expression)"
+ },
+ {
+  "id": "widen-survey-build-r5-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second confirmation of the fifth round. Two tests. Through the real survey with no open cycle (standing cycle closed), test_release_without_an_open_cycle_lists_picked_cycle_open: 'survey release' exits 1 and lists picked_cycle_open with met false and detail 'no cycle is open', the refusal line in the error. Direct: test_picked_cycle_open_row_refuses_a_closed_cycle calls preconditions.ROWS['picked_cycle_open'] — on the open cycle it answers (True, ''), on the closed c-1 (False, 'the picked cycle c-1 is not open').",
+  "where": "next/tests/unit/test_survey_build_frames.py (two new tests); next/tests/unit/survey_build_breaks.json (r5-c1-1-picked-row-always-met)"
+ },
+ {
+  "id": "widen-survey-build-r5-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second confirmation of the fifth round. The dispatch call of test_story_frame_holds_the_team_row became [\"-C\", str(ns.origin), \"survey\", \"story\", \"--subject\", \"S-1.01\", \"--json\"] — the pair's story id, the project the real vsdd init seeds; no assertion changed. Measured before the fix: the test alone failed with the survey answering 'usage: vsdd survey story --subject <story-id>' before any marker row (1 failed in 7.23s); after the fix it passes alone (1 passed in 5.74s) and in the round's line. MEASURED BY THE FORK on the unit's final tree, through the queue (U/.check/survey-build-r5-reds.txt): tests/cross/test_survey_build__team_sync.py and tests/unit/test_delivery_governed_need.py pass (the line's two failures are the two seam tests of the entry wf-feature-r3-C1-3). RULED BY THE ORCHESTRATING SESSION: S3's usage order stands, team-sync's test types the subject. This is the red that every tree cut from the preview 17d8eaca carries; it is green in a unit once the unit is synced onto this unit's close.",
+  "where": "next/tests/cross/test_survey_build__team_sync.py"
+ },
+ {
+  "id": "widen-survey-build-r5-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second confirmation of the fifth round. Removed the three unused 'from vsdd.state import verdicts as verdicts_mod' imports (in test_stages_judge_the_verdict_not_the_step_record, test_the_gates_measure_their_stages_through_checkpoint_plan and test_a_decision_opened_after_assess_survives_decide). 'ruff check --no-cache' over the file: All checks passed!",
+  "where": "next/tests/unit/test_survey_build_verdict_merge_routes.py (formerly lines 145, 518, 552)"
+ },
+ {
+  "id": "widen-survey-build-r5-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second confirmation of the fifth round. Removed _is_audit from maintain.py. The break r4-c1-3-audit-findings-line is rewritten with the predicate inline — 'if not any(isinstance(e, dict) and str(e.get(\"sweep\", \"\")).endswith(\"audit\") for e in entries):' — so no break cites the removed name, and it still holds: run_breaks reports it held (1 failed in 5.30s under the break), and test_the_maintain_report_names_the_audit_unmeasured_only_so passes on the tree.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/maintain.py; next/tests/unit/survey_build_breaks.json (r4-c1-3-audit-findings-line rewritten)"
+ },
+ {
+  "id": "widen-survey-build-r5-C1-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "Major only by the rule for a stale spec sentence that a finding marked fixed was about; NOT on the path of ordinary use. BUILT: the header comment of rewrite/spec/tables/routes.toml names the standing cycle's story-less merge row (ORCH-43) as the one row above the queued request that sends a person away, with the reason. LEFT: it keeps 'its row sits directly below the lock and multi-repository rows', which is false since ORCH-43's row sits between them (the rows are: not initialised, the lock, multi-repository, the ORCH-43 row, the queued request). THE REPAIR, one sentence: 'a queued request starts because its row sits below the lock, multi-repository and standing-merge rows, above every row that would send a person away but the standing cycle's story-less merge row (ORCH-43), which sits above it because a maintain batch applies only in a maintain run under its lock, and every maintain run is report-only while a cycle is open'; spec_lint 0 problems, the table's rows unchanged. THE FILE MEETS OTHER HUNKS: the rounds fix-route-waits, fix-route-row12 and fix-route-revise each change rows of this table, so the sentence is written by the round that is synced last, or in the spec round; a rider of the sixth round only when the orchestrating session launches it with --riders.",
+  "where": "rewrite/spec/tables/routes.toml"
+ },
+ {
+  "id": "widen-survey-build-r5-C1-6",
+  "outcome": "left-for-builder",
+  "what_was_done": "Major only by the rule that an outcome marked fixed and not fixed in some part is major; NOT on the path of ordinary use (the second confirmer's words and the fork's reading: the refusal works, exit 1, no lock, no write). BUILT AND HELD: verify.py::survey_request no longer reads an empty pick ('could not finish' is gone; the break r5-c1-6-empty-pick-read is held). LEFT, a second case of the class: state/preconditions.py::_row_verify_ready calls cycle_read(root, '') on an empty pick, so `survey verify --json` with the only cycle closed answers 'picked_cycle_open: no cycle is open; verify_ready: the cycle cannot be judged: path segment must not be empty: ''' where `survey release` answers 'picked_cycle_open: no cycle is open; release_approved: no release decision is open for the cycle'. THE REPAIR (measured by the confirmer in a clone: 11 passed): _row_verify_ready answers (False, 'no cycle is open') for an empty cycle before any store read, as _row_picked_cycle_open does; one test over `survey verify` and `survey release` with no cycle open asserting exit 1 and no unmet detail holding 'path segment' or 'could not finish'; a break that removes the guard. A rider of the sixth round when the orchestrating session launches it with --riders; otherwise for the last pass of the close-out.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py"
+ },
+ {
+  "id": "widen-survey-build-r5-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor, package W9, the second confirmer's own; NOT caused by this unit (it changes no workflow file). tests/lint/test_ingest_workflow.py::test_lint_node (node --test tests/workflows/ingest.test.mjs) failed once as a file in the confirmer's first `check.py static` under this machine's load (the node file ended in 708 ms with the file-level line only, no subtest named) and passed alone and in the second run. The class the launch notes of every round name (a node test file that fails as a file under load is run again alone and named, not chased); the fork's run of the node suites on the unit replayed onto the stack's top gave 431 of 431. With the tests that fail under load.",
+  "where": "next/tests/lint/test_ingest_workflow.py"
+ },
+ {
+  "id": "WR-wf-wave-F2-1",
+  "outcome": "fixed",
+  "what_was_done": "The same red as widen-survey-build-r5-C1-2 (tests/cross/test_survey_build__team_sync.py::test_story_frame_holds_the_team_row on every tree cut from the preview 17d8eaca), sent to this close by the report of wf-wave. SETTLED IN THE FIFTH ROUND: the second pass typed the subject in team-sync's test (`survey story --subject S-1.01 --json`; S3's usage order stands, by the orchestrating session's ruling), and the fork measured the test green on the unit's final tree, through the queue (U/.check/survey-build-r5-reds.txt). It is green in wf-wave once that unit is synced onto this unit's close.",
+  "where": "next/tests/cross/test_survey_build__team_sync.py"
+ },
+ {
+  "id": "WB-wf-wave-5",
+  "outcome": "fixed",
+  "what_was_done": "The same red as widen-survey-build-r5-C1-2 (tests/cross/test_survey_build__team_sync.py::test_story_frame_holds_the_team_row on every tree cut from the preview 17d8eaca), sent to this close by the report of wf-wave. SETTLED IN THE FIFTH ROUND: the second pass typed the subject in team-sync's test (`survey story --subject S-1.01 --json`; S3's usage order stands, by the orchestrating session's ruling), and the fork measured the test green on the unit's final tree, through the queue (U/.check/survey-build-r5-reds.txt). It is green in wf-wave once that unit is synced onto this unit's close.",
+  "where": "next/tests/cross/test_survey_build__team_sync.py"
+ },
+ {
+  "id": "WB-wf-wave-2",
+  "outcome": "fixed",
+  "what_was_done": "Sent to this close by the report of wf-wave (the promise WW-4, entered as ORCH-40). SETTLED IN THIS UNIT'S THIRD ROUND under ORCH-40 and standing on the final tree: `survey wave` answers the person's note in config.revise while a direct on finding.<W> stands and a rounds_used of the cap less one (surveys/steps.py::_revise through done.revise_records, which reads the choice word `direct`; row_stages._counters_row's clamp). HELD BY tests/unit/test_survey_build_frames.py::test_a_standing_direct_clamps_the_wave_counter (and test_a_standing_direct_clamps_the_verify_counter for finding.verify and a hold of release), in the round's green line. The test asserts the note and the counter; the member's `stage` is asserted by no test of this unit.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py"
+ },
+ {
+  "id": "P3OPS-07",
+  "outcome": "left-for-builder",
+  "what_was_done": "Sent to this close by the report of wf-wave. STANDS, AND WHAT IS LEFT IS NOT THIS UNIT'S: parts 1 and 2 (the surveys return and record each admitted, undelivered story and its re-admission into a new run: tests/unit/test_survey_build_units.py::test_readmit_into_a_new_run, test_cycle_units_by_hand) and the state half of part 4 (the merge states: test_survey_build_verdict_merge_routes.py::test_merge_states) are built here and in the round's green line; wf-wave built part 4's wave half (pt::resume). LEFT for the others the plans name: part 3 (the feature survey passes admitted stories on: wf-feature), the harness halves of wf-verify and wf-maintain, and story-rest's part: one round once those units have closed.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/units.py"
+ },
+ {
+  "id": "WR-wf-verify-F2-1",
+  "outcome": "fixed",
+  "what_was_done": "The same red as widen-survey-build-r5-C1-2 (tests/cross/test_survey_build__team_sync.py::test_story_frame_holds_the_team_row on every tree cut from the preview 17d8eaca), sent to this close by the report of wf-verify. SETTLED IN THE FIFTH ROUND: the second pass typed the subject in team-sync's test (`survey story --subject S-1.01 --json`; S3's usage order stands, by the orchestrating session's ruling), and the fork measured the test green on the unit's final tree, through the queue (U/.check/survey-build-r5-reds.txt). It is green in wf-verify once that unit is synced onto this unit's close.",
+  "where": "next/tests/cross/test_survey_build__team_sync.py"
+ },
+ {
+  "id": "WB-wf-verify-1",
+  "outcome": "fixed",
+  "what_was_done": "The same red as widen-survey-build-r5-C1-2 (tests/cross/test_survey_build__team_sync.py::test_story_frame_holds_the_team_row on every tree cut from the preview 17d8eaca), sent to this close by the report of wf-verify. SETTLED IN THE FIFTH ROUND: the second pass typed the subject in team-sync's test (`survey story --subject S-1.01 --json`; S3's usage order stands, by the orchestrating session's ruling), and the fork measured the test green on the unit's final tree, through the queue (U/.check/survey-build-r5-reds.txt). It is green in wf-verify once that unit is synced onto this unit's close.",
+  "where": "next/tests/cross/test_survey_build__team_sync.py"
+ },
+ {
+  "id": "WV-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "Major by the plan's label, packages S3 and G3, not on the path; sent to this close by the report of wf-verify. STANDS: nothing under state/ answers `config.frame.subsystems` on this unit's final tree (grep), and no pass counts each record of a method; verify.js runs one system review a round, which its page says with the subsystem limit. Not an entry of the fifth round and not of the sixth (a test-file round): by wave-4/ORDER.md's table of S3's findings with no unit to come, the orchestrating session's, with a round it names after this unit's close or the close-out.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py"
+ },
+ {
+  "id": "WR-wf-feature-F1-4",
+  "outcome": "fixed",
+  "what_was_done": "The same red as widen-survey-build-r5-C1-2 (tests/cross/test_survey_build__team_sync.py::test_story_frame_holds_the_team_row on every tree cut from the preview 17d8eaca), sent to this close by the report of wf-feature. SETTLED IN THE FIFTH ROUND: the second pass typed the subject in team-sync's test (`survey story --subject S-1.01 --json`; S3's usage order stands, by the orchestrating session's ruling), and the fork measured the test green on the unit's final tree, through the queue (U/.check/survey-build-r5-reds.txt). It is green in wf-feature once that unit is synced onto this unit's close.",
+  "where": "next/tests/cross/test_survey_build__team_sync.py"
+ },
+ {
+  "id": "WR-wf-feature-F2-1",
+  "outcome": "fixed",
+  "what_was_done": "The same red as widen-survey-build-r5-C1-2 (tests/cross/test_survey_build__team_sync.py::test_story_frame_holds_the_team_row on every tree cut from the preview 17d8eaca), sent to this close by the report of wf-feature. SETTLED IN THE FIFTH ROUND: the second pass typed the subject in team-sync's test (`survey story --subject S-1.01 --json`; S3's usage order stands, by the orchestrating session's ruling), and the fork measured the test green on the unit's final tree, through the queue (U/.check/survey-build-r5-reds.txt). It is green in wf-feature once that unit is synced onto this unit's close.",
+  "where": "next/tests/cross/test_survey_build__team_sync.py"
+ },
+ {
+  "id": "WB-wf-feature-load-2",
+  "outcome": "fixed",
+  "what_was_done": "The same red as widen-survey-build-r5-C1-2 (tests/cross/test_survey_build__team_sync.py::test_story_frame_holds_the_team_row on every tree cut from the preview 17d8eaca), sent to this close by the report of wf-feature. SETTLED IN THE FIFTH ROUND: the second pass typed the subject in team-sync's test (`survey story --subject S-1.01 --json`; S3's usage order stands, by the orchestrating session's ruling), and the fork measured the test green on the unit's final tree, through the queue (U/.check/survey-build-r5-reds.txt). It is green in wf-feature once that unit is synced onto this unit's close.",
+  "where": "next/tests/cross/test_survey_build__team_sync.py"
+ },
+ {
+  "id": "P3SEAM-01",
+  "outcome": "left-for-builder",
+  "what_was_done": "Sent to this close by the report of wf-feature ('remainder for S3: the packet's reader'). STANDS: no reader of the delta record is in this unit's packet code (state/surveys/packet.py, row_packets.py: no line names `delta`; surveys/feature.py holds the one home of the delta data's enums). It needs wf-feature's delta record on the same tree, so it is made after wf-feature has been synced onto this unit's close: a round the orchestrating session names there, or the close-out. Not an entry of the fifth round.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py"
+ },
+ {
+  "id": "wf-feature-r3-C1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "Major, sent to this close by the report of wf-feature; THIS UNIT'S OWN CAUSE, and a red the next landing's full check will meet: the file is in no unit's pytest line. MEASURED BY THE FORK on the unit's final tree, through the queue (U/.check/survey-build-r5-reds.txt): `2 failed, 31 passed, 1 xfailed`: test_seam_survey (KeyError 'run_id', line 96) and test_seam_survey_reference (KeyError 'subject', line 196). The real `survey ingest ... --wait 0 --json` answers the gates' pending object {ok: true, state: pending, retry}: this unit's surveys/done.py::stages measures every gated stage now, with or without a step record (promise 7 of wave-3 ORDER.md 6.1; WR-wf-ingest-C2-3, WR-survey-build-C2-2), and a wait-less survey does not wait for the gate's job. The unit repaired its own cross test for the same thing with `--wait 60` (the hunk of tests/cross/test_survey_build__wf_ingest.py) and left the seam test. WHAT STANDS BEHIND THE KeyError, measured in scratch copies of the unit's tree (U/.check/survey-build-r6-probe-v1.txt, -v2.txt): with the five surveys typed `--wait 60` the two tests still fail, each on an assertion this unit's change answers otherwise: test_seam_survey at line 110 (the real checkpoint of the recordless run exits 1 with ok false, 'the review verdict is failed (no_result)', status partial: the review_verdict row holds the close, RS P15), and test_seam_survey_reference at line 198 (the frame's source is the clone's absolute root, WB-wf-ingest-3, where the test asserts the bare name). The third test, test_reference_close_with_disposition_owed, is xfail(strict) and is xfailed today BY THE WRONG CAUSE (the same KeyError 'run_id'), not by the close rule its reason names, which this unit repaired (WR-wf-ingest-C1-1); with the wait typed and the mark removed it fails at line 263 on the held close. THE SIXTH, SMALL ROUND widen-survey-build-r6 (U/.orch/survey_build_r6.py) repairs the file; its launch file holds the measured texts and the ruling. THE PATH LINE IS OWED BY THE ORCHESTRATING SESSION (given in the fork's return): `survey-build  hunk next/tests/unit/test_wf_ingest_seam.py` in rewrite/plans/widen/wave-3/paths.txt.",
+  "where": "next/tests/unit/test_wf_ingest_seam.py"
+ }
+]

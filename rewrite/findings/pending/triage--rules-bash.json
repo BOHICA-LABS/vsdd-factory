@@ -1,5 +1,9 @@
 [
  {
+  "id": "ORCH-157",
+  "unit": "rules-bash"
+ },
+ {
   "id": "WR-rules-bash-C1-7",
   "unit": "rules-bash"
  },
@@ -17,10 +21,6 @@
  },
  {
   "id": "widen-rules-bash-r3-C2-4",
-  "unit": "rules-bash"
- },
- {
-  "id": "widen-rules-bash-r3-C2-5",
   "unit": "rules-bash"
  },
  {

@@ -1,0 +1,32 @@
+[
+ {
+  "id": "D33-26",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the one pass. state/surveys/units.py::admit_units passes the claim's state (claims.state_of's answer) into the nested _adopt, which calls adoption.decide with it; the literal none is gone from the call and the loop's order stands (the claim's state, elsewhere and free leaving, the descope, the adoption, the admission). state/adoption.py::RULES holds three keys: none, here bound to the very tuple of none's rows (a test holds the two are one object) and elsewhere, one row that always answers none. survey-upkeep's test_claims_not_built asks with a key that is none of the three; nothing else of that file changed. The test sv:adopt is tests/unit/test_claims_adoption_states.py, one test a branch through admit_units. The table of breaks, run by a fork of the orchestrating session before the seal: 8 of 8 held (the confirmer added three of its own on a clone of the mark, all held).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/units.py"
+ },
+ {
+  "id": "ORCH-132",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the one pass. state/admission.py::admit takes a first admission to be a closure absent or one standing without admitted_by, so the record an adoption's write made no longer swallows position, admitted_by and the delivery stamp; the key adoption and a conflict stay. tests/unit/test_team_claims_survey.py::test_here_story_is_admitted, red at the base, passes with no edit of the test; the confirmer ran the finding's own reproduction as a break against that test and it held.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/admission.py"
+ },
+ {
+  "id": "fix-claims-adoption-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For M2, in the unit team-claims (its build is in flight; a rider of its next round): tests that take a real claim fail at claims.take under this machine's load before any code of this round runs, and the failing assertion of tests/unit/test_team_claims_survey.py::test_the_claim_precedes_the_admission_sv_wave prints no answer. Not this round's: claims.take reaches none of its three product files.",
+  "where": "next/tests/unit/test_team_claims_survey.py"
+ },
+ {
+  "id": "fix-claims-adoption-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For S3, in the unit survey-upkeep: five findings of the default ruff rule set in tests/unit/test_survey_upkeep_adopt.py, all at the base and none added by this round. Measured by the fork on 2026-12-02: survey-upkeep's own tree after its first fix pass (9cbbb65b and its working tree) already passes `ruff check --no-cache` on that file, so the entry is closed by that unit's own round once this round is synced onto it.",
+  "where": "next/tests/unit/test_survey_upkeep_adopt.py"
+ },
+ {
+  "id": "ORCH-159",
+  "outcome": "left-for-builder",
+  "what_was_done": "For M2, in the unit team-claims with fix-claims-adoption-C1-1 (one rider): the round's tests take real claims through their helper _take without setting claims._budget_until back, as tests/unit/test_team_claims_survey.py does not either; on team-claims' tree as its fixer left claims.py on 2026-12-02 (the take budget is one deadline a process and is never renewed) every take later than 30 s after the process's first answers busy, so both files are red at the round's join on any machine slow enough (six takes a file, one process). The resolution is one helper in tests/unit/_team_claims.py that both files take a claim through and that sets the deadline back before the take, or one line in the round's _take at its sync.",
+  "where": "next/tests/unit/_team_claims.py"
+ }
+]

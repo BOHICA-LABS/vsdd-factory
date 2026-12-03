@@ -1,27 +1,11 @@
 [
  {
-  "id": "WR-wf-feature-2",
-  "unit": "wf-feature"
- },
- {
   "id": "WR-wf-feature-15",
   "unit": "wf-wave"
  },
  {
-  "id": "WR-wf-feature-C1-2",
-  "unit": "wf-feature"
- },
- {
   "id": "WR-wf-feature-C1-3",
   "unit": "close-out"
- },
- {
-  "id": "WR-wf-feature-C2-1",
-  "unit": "wf-feature"
- },
- {
-  "id": "WR-wf-feature-F1-1",
-  "unit": "wf-feature"
  },
  {
   "id": "WR-wf-feature-F1-2",
@@ -89,6 +73,18 @@
  },
  {
   "id": "ORCH-119",
-  "unit": "wf-feature"
+  "unit": "close-out"
+ },
+ {
+  "id": "wf-feature-r3-C1-1",
+  "unit": "close-out"
+ },
+ {
+  "id": "wf-feature-r3-C1-2",
+  "unit": "close-out"
+ },
+ {
+  "id": "wf-feature-r3-C1-3",
+  "unit": "survey-build"
  }
 ]

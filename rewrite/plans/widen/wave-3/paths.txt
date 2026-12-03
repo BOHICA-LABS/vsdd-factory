@@ -596,6 +596,9 @@ rules-bash  hunk rewrite/spec/registry.toml
 # test_paths_unlistable.py (fix-paths-long's): the implementer's rows 7 and 18, a host-tool call, answer the
 # rule bash-git's own refusal by design, as its upload rows answer the rule secrets' (WR-rules-bash-14).
 rules-bash  hunk next/tests/hooks/test_paths_unlistable.py
+rules-bash  hunk next/tests/hooks/cases/merge-guard.toml
+rules-bash  hunk next/tests/hooks/test_merge_guard.py
+rules-bash  own  next/tests/hooks/rules_bash_breaks.json
 
 # After origin-manifest, hook-core, rules-order, schemas, config-set; OV-1 in the spec first.
 origin-verdict  own  next/plugins/vsdd-factory/py/vsdd/hooks/origin.py
@@ -1714,3 +1717,16 @@ ci2-uv-python  hunk next/tests/tool_path.py
 ci2-uv-python  hunk next/tests/unit/_doctor_support.py
 ci2-uv-python  hunk next/tests/unit/test_doctor_shim.py
 ci2-uv-python  hunk next/tests/hooks/test_hook_core_prompt.py
+# ci2-uv-python-C1-1 (its confirmer, 2026-12-02): ORCH-150 orders the selftest call line changed, and the landed
+# round ci-tool-path's table names that line as row B2's `old`; its own guard holds each row's old text to stand once.
+ci2-uv-python  hunk next/tests/unit/ci_tool_path_breaks.json
+
+# The light round fix-route-revise (2026-12-02; ORCH-156), cut from the sealed fix-route-row12 (cecacd5f) on the
+# preview of survey-build: a cycle of kind feature on the standard route is never sent to `spec` (no spec decision of
+# its own with its unit closed; its latest one asking for revision): the route answers `feature`, with no brief
+# clause; the table gains the row.
+fix-route-revise  own  rewrite/findings/outcomes/fix-route-revise*.json
+fix-route-revise  own  next/tests/unit/test_route_revise_*.py
+fix-route-revise  own  next/tests/unit/route_revise_breaks.json
+fix-route-revise  hunk next/plugins/vsdd-factory/py/vsdd/state/route.py
+fix-route-revise  hunk rewrite/spec/tables/routes.toml

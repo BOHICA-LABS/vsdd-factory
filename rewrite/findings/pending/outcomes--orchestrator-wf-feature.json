@@ -2,13 +2,13 @@
  {
   "id": "WR-wf-feature-1",
   "outcome": "fixed",
-  "what_was_done": "Confirmed in the first confirmation. HOME is the temporary root, never the project (find_project_root stops below HOME, so the survey refused 'condition ready'). The stories carry points (the plan gate's points line). NEXT is defined (F821 gone). test_order_refused admits a chore without delivering it, then the fix story is refused naming P-ORDER, then the chore is delivered and the fix is admitted. The dump form lays the given survey answer whole, plus units and elsewhere, and the dictated commands are compared by form with the real run id pinned; no --delta-file is expected of the script's own commands and the S5 need is gone from the fixture's account. WHAT IS TRUE OF THE BUILDER'S NEED ('an imported project must satisfy the survey's ready condition'): the importer was not at fault; with HOME outside the project a freshly imported in-flight project answers `survey feature` with a run (test_import_then_feature passed in the second confirmer's line, 3 passed and 1 expected failure). What still stands between that fixture and 'done, next verify' is WR-wf-feature-2 and the import's empty test commands (route row 13), both in the third round wf-feature-r3 (U/.orch/wft_r3.py). THE UNIT'S TABLE OF BREAKS held 28 of 28 in the run of the fork that took the report, before the seal (U/.check/wf-feature-breaks.txt).",
+  "what_was_done": "Confirmed in the first confirmation. HOME is the temporary root, never the project (find_project_root stops below HOME, so the survey refused 'condition ready'). The stories carry points (the plan gate's points line). NEXT is defined (F821 gone). test_order_refused admits a chore without delivering it, then the fix story is refused naming P-ORDER, then the chore is delivered and the fix is admitted. The dump form lays the given survey answer whole, plus units and elsewhere, and the dictated commands are compared by form with the real run id pinned; no --delta-file is expected of the script's own commands and the S5 need is gone from the fixture's account. WHAT IS TRUE OF THE BUILDER'S NEED ('an imported project must satisfy the survey's ready condition'): the importer was not at fault; with HOME outside the project a freshly imported in-flight project answers `survey feature` with a run (test_import_then_feature passed in the second confirmer's line, 3 passed and 1 expected failure). What still stands between that fixture and 'done, next verify' is WR-wf-feature-2 and the import's empty test commands (route row 13), both repaired in the third round wf-feature-r3 (U/.orch/wft_r3.py). THE UNIT'S TABLE OF BREAKS held 40 of 40 in the run of the fork that took the report, before the seal (U/.check/wf-feature-breaks.txt).",
   "where": "next/tests/unit/test_wf_feature_import.py"
  },
  {
   "id": "WR-wf-feature-2",
-  "outcome": "left-for-builder",
-  "what_was_done": "A BLOCKER ON THE PATH OF ORDINARY USE, in a file of survey-build's (S3). Rightly not repaired by the first fixer inside the unit's lines (the first confirmation held that). Measured three times: `checkpoint feature --run <id> --json` on the fixture's imported project with every story merged (route bugfix) exits 1 and answers ok false, status partial, 'the review verdict is failed (no_result)', next feature; with _review_verdict returning for a feature frame whose feature.decision_kind is '' (the second confirmer's break clone) it exits 0 with status done. Survey-build's fifth round does not hold it (its launch file names no such entry and its worktree's row_stages.py differs from this unit's base in one statement of _review_verdict, `unit = waivers_at`, and three of _counters_row). TO the third round wf-feature-r3 (U/.orch/wft_r3.py), by a hunk of row_stages.py placed away from those statements; THE PATH LINE IS OWED BY THE ORCHESTRATING SESSION BEFORE THE LAUNCH (given in the fork's return): `wf-feature  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py` in rewrite/plans/widen/wave-4/paths.txt. If the orchestrating session rules that the hunk is survey-build's alone, the script is run with --no-s3 and this entry gets an id and a round of its own on survey-build's closed tree.",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the third round's confirmation (wf-feature-r3). One hunk of next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py, exactly as the ruling gives it: a small function _fast_route_no_decision placed above _stages_row (a feature frame only, the frame module's own statement reached as steps.py reaches it, getattr(ctx.module, 'decision_kind', None), answering true exactly when feature.decision_kind(ctx) is '' — the fast route trivial, bugfix or hotfix, D8) and one call of it at the head of _review_verdict before the statement `if ctx.frame.workflow not in JUDGED:`. THE HUNK IS ON A PATH LINE (`wf-feature  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py`, wave-4/paths.txt, put there by the orchestrating session before the launch). READ AT THE REPORT AGAINST survey-build's worktree as it stood then (its mark r5-2): that round changes one statement of _review_verdict below the JUDGED test and three of _counters_row; a three-way merge of the two over the preview's file (git merge-file, in the scratchpad) ends with no conflict.",
   "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py"
  },
  {
@@ -97,9 +97,9 @@
  },
  {
   "id": "WR-wf-feature-C1-2",
-  "outcome": "left-for-builder",
-  "what_was_done": "Minor; the workflow's one `still_open`. The second fixer marked the expected failure strict; the second confirmer measured that the marker still cannot fire at the replay: with WR-wf-feature-2's fix simulated the checkpoint answers done, but next is `human` (route row 13: the imported project's factory.toml holds test = \"\" and test_report = \"\"), so the test fails on 'verify' and stays an expected failure. To the third round wf-feature-r3 (U/.orch/wft_r3.py): with the hunk of WR-wf-feature-2 in the same round the marker goes at once; the fixture sets the two commands as a person does after an import, and both tests assert code 0, status done and next verify (plan 3.6).",
-  "where": "next/tests/unit/test_wf_feature_import.py"
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the third round's confirmation (wf-feature-r3). WITH WR-wf-feature-2 repaired in this round, the marker goes now, as ruled. (a) One helper, _set_test_commands in next/tests/unit/test_wf_feature_import.py, sets commands.test and commands.test_report before the checkpoint in both test_fast_close_answers_done_with_next_verify and test_import_then_feature. Way taken: the tool's own command, `vsdd config set <key> <value>` — this tree registers it (state/cmd_config_set.py) and the keys are its catalogue's — run as the person (no caller key, the person-only check passed through stdin_tty=True) with the scratch home the file's other calls use.",
+  "where": "next/tests/unit/test_wf_feature_import.py (the helper, both tests, the marker); test: next/tests/unit/test_wf_feature_import.py::test_fast_close_answers_done_with_next_verify and ::test_import_then_feature"
  },
  {
   "id": "WR-wf-feature-C1-3",
@@ -109,14 +109,14 @@
  },
  {
   "id": "WR-wf-feature-C2-1",
-  "outcome": "left-for-builder",
-  "what_was_done": "Minor; the second confirmer's own. Three sentences of the page say more than the code: the earlier-stories delivery with no word of the amendment run, which does not make it; 'each task is told ...' where the evolve step's own task does not carry the sentence; the route relay 'in any run' where a run the survey marks as holding the amendment makes no route call. To the third round wf-feature-r3 (U/.orch/wft_r3.py).",
-  "where": "rewrite/spec/workflows/feature.md"
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the third round's confirmation (wf-feature-r3). THE PAGE CHANGES, NOT THE SCRIPT, as ruled; the code was right in all three. (1) The D3 bullet now opens 'Outside a run the survey marks as holding the amendment, before delta and the relay ...' — read against the block under `if (!amendMark)` in feature.js. (2) The evolve sentence now reads 'Each of the six later tasks is told that, if the change analysis shows nothing of its part changes, it writes nothing' — read against the six prompts that carry EVOLVE_TASK (evolve-architecture, -properties, -clones, -port, -scenarios, -ux) and the first evolve step's prompt that does not; no prompt of feature.js changed.",
+  "where": "rewrite/spec/workflows/feature.md; test: next/tests/workflows/feature.test.mjs (std::fresh, ::evolve, by hand); break: next/tests/unit/wf_feature_breaks.json::c2-evolve-task-dropped"
  },
  {
   "id": "WR-wf-feature-F1-1",
-  "outcome": "left-for-builder",
-  "what_was_done": "The first fixer's record of WR-wf-feature-2, with its measurement and the expected failure that shows it (tests/unit/test_wf_feature_import.py::test_fast_close_answers_done_with_next_verify). One entry with WR-wf-feature-2: to the third round wf-feature-r3 (U/.orch/wft_r3.py).",
+  "outcome": "fixed",
+  "what_was_done": "The first fixer's record of WR-wf-feature-2, one entry with it: fixed and confirmed in the third round (the helper _fast_route_no_decision and its one call at the head of _review_verdict).",
   "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py"
  },
  {
@@ -218,7 +218,25 @@
  {
   "id": "ORCH-119",
   "outcome": "left-for-builder",
-  "what_was_done": "MEASURED AT THE REPORT, on the unit's final tree (the mark 6228b8a1; feature.js sha256 67e1249d, 169,724 bytes) with the unit's own scenario runner (runFeature({close: [...]}) by import; the probe is U/.orch/feature_close_probe.mjs): the close answering twice {ok: false, error: 'the feature checkpoint could not finish: spec.json is 8088 bytes; the cap is 4000', status: ''} gives status failed and the summary 'The checkpoint did not answer for run r1; the run lock may still be held.'; true silence twice gives the same result word for word; an answer with ok false, status partial and that error gives status partial and the path's own summary ('The change is delivered; the checkpoint closes the cycle.'): the error is in none of the three results. No fix pass of the unit touched it (end() stands at feature.js 4486-4513 with `if (!c.ok && !c.status)` twice; the scenario closeSilent spells silence as the errors 'nothing' and 'nothing twice'). To the third round wf-feature-r3 (U/.orch/wft_r3.py), under ORCH-115's ruling as release.js and wave.js got it.",
+  "what_was_done": "THE DEFECT IS REPAIRED AND MEASURED; ONE PART OF ITS TABLE OF TESTS IS NOT BUILT, which is why the third round's confirmer kept the id open (off the path of ordinary use: 'the code is right and measured right'). BUILT in the third round, in feature.js's own region: one classification closeClass (an answer with a status; the missing tool; silence, which is ok false with no status and an error that is empty or the relay's lost-answer sentence RELAY_LOST, held to the stamped relay by a lint test; a refusal, any other error), only a silent close asked once more, one composer fitSummary; a refusal gives failed after one close call with its error whole (on a path that ended done, after the sentence 'The run finished, but the checkpoint refused the close: the cycle is not closed.'); a held close keeps its status with its error after the summary; silence twice says that the checkpoint did not answer. The confirmer measured each class, a 653-character refusal among them (600 characters, the sentence whole, the error cut at its end, one call). LEFT for the close-out's last pass: ERR_700 of the scenario file is 494 characters, so no test cuts a summary; two lines fail no test when broken (the done path's `.slice(0, 600 - CLOSED_WITHOUT.length - 1)` made `.slice(0, 600)`, which would give a summary over the schema's 600 for a true 700-character refusal, and fitSummary's cut of a word over 600); the fix is the confirmer's (ERR_700 made 700 characters with its length asserted, the exact summaries asserted on four scenarios, two rows of the table). What a refusal gives in this script against the other six is ORCH-138's one ruling at the close-out.",
   "where": "next/plugins/vsdd-factory/workflows/feature.js"
+ },
+ {
+  "id": "wf-feature-r3-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor, the third round's confirmer's own, caused by the fix of ORCH-119, in end(): (1) the silent-twice branch keeps `notOnPath(c) ? NOT_ON_PATH_SUMMARY : <the silence sentence>`, an arm no answer reaches since closeClass answers not_on_path before silent; (2) closeClass reads an error untrimmed where the held clause trims it, so a close of ok false, no status and an error of blanks alone is a refusal with no reason after the sentence (one ask), where the sealed commit asked twice and said the silence sentence. One predicate for an error that says something, a row of the table of classes and a break: the close-out's last pass, with ORCH-138's ruling.",
+  "where": "next/plugins/vsdd-factory/workflows/feature.js"
+ },
+ {
+  "id": "wf-feature-r3-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Major by the confirmer's label, caused by the fix of WR-wf-feature-2; not on the path of ordinary use (the code is right): the frame guard of _fast_route_no_decision, `if ctx.frame.workflow != \"feature\": return False`, is held by no test. Widened to every frame of JUDGED in a clone, every test of the round's line that reaches a close passes; ingest.decision_kind answers '' for a reference ingest, so with the guard widened a reference ingest close would skip the review verdict. A test of a reference ingest frame with no counted review pass (the hold names the review verdict) and a break row: the close-out's last pass.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py"
+ },
+ {
+  "id": "wf-feature-r3-C1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "Major by the confirmer's label; NOT THIS UNIT'S, and a red a landing's full check will meet: tests/unit/test_wf_ingest_seam.py::test_seam_survey and ::test_seam_survey_reference fail on the tree cut from survey-build's preview (17d8eaca), without any change of this unit (it changed no product Python but the one hunk, which returns False for a frame that is not feature): KeyError 'run_id' and KeyError 'subject', because the real `survey ingest ... --wait 0 --json` answers {ok: true, state: pending, retry: ...}, the survey's pending answer for a gate that has not answered (row_stages._gated_stages, path D, WR-survey-build-C2-2), where the tests of the landed unit wf-ingest expect a run. THE FORK RAN THE TWO TESTS ALONE in this unit's worktree at the report: 2 failed in 3.24 s. The file is in no unit's pytest line. Settled where survey-build closes: either the two tests ask with a wait the gate can answer within or follow `retry`, or the survey answers a run when no gate is pending; the orchestrating session is told in the fork's return.",
+  "where": "next/tests/unit/test_wf_ingest_seam.py"
  }
 ]

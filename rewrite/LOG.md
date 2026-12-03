@@ -5437,3 +5437,43 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 14:54 two checks added to spec_lint.py (one step row a workflow and stage; the skeleton of repo-claude-md.md equal to next/CLAUDE.md) and tried on the trunk and on docs-contrib's tree Written at 14:54.
 
 - 14:55 fix-ingest-tasks closed (a6641af2d961) and sent to the joining fork as the eighth join; the brownfield legs follow with a 140-minute cap Written at 14:55.
+
+- 14:58 wf-feature-r3 reported (all four fixed); the brownfield legs started from a tree that holds today's ingest fixes (B-R1, then B-R2 with a 140-minute cap) Written at 14:58.
+
+- 14:59 fix-ingest-tasks joined as the eighth level and the new top (4e80a57287ab) Written at 14:59.
+
+- 15:01 a stall detector written (U/.orch/stalls.py): e2e-smoke's reviewer has waited 32 minutes on one model answer, team-claims' fixer 18; a 45-minute rule set for stop and resume Written at 15:01.
+
+- 15:03 wf-feature closed after its third round (60fc9ab8a93a on the preview); two ingest seam tests red on the preview go to survey-build's close Written at 15:03.
+
+- 15:06 release built: flags-lifecycle is being cut; the model stalls of 14:28 ended by themselves; B-R1 in its third turn Written at 15:06.
+
+- 15:08 B-R1 ended yes in substance (the home rule's control counts Claude Code's own plugin markers); B-R2 started by hand with a 140-minute cap Written at 15:08.
+
+- 15:12 fix-route-row12 reported, ORCH-140 fixed and confirmed; its fork takes the report Written at 15:12.
+
+- 15:15 the model stalls are over; in B-R2 the ingest's launch by name is recorded as launched (the second real proof) Written at 15:15.
+
+- 15:21 fix-route-row12 closed (cecacd5f24c8); ORCH-156 found by its confirmer and measured (a change request's revise is sent to a refusing spec): ruled, the route answers feature; its round is being prepared Written at 15:21.
+
+- 15:23 rules-bash not closed: ordinary commands refused and harmful spellings passing, measured through the real hook runner; sealed 006393d70c6c; its fourth round launched (task wfk7ul03g, two passes at most); ORCH-157 entered Written at 15:23.
+
+- 16:03 flags-lifecycle cut from the join of flags-jobs, survey-upkeep and release (no stop) and launched (task w15e00r8n) Written at 16:03.
+
+- 16:21 survey-build's fifth round reported (two passes; one red cross test, the planned hunk); a fork takes the report with the join's meeting and the order of the syncs that follow Written at 16:29.
+
+- 16:51 fix-route-revise launched (task wu2btj7vp): ORCH-156, both legs, the route answers feature for a change request with no brief clause Written at 16:51.
+
+- 17:54 flags-duties-a-r3 reported, both entries fixed and confirmed; its fork takes the report Written at 17:56.
+
+- 18:05 ORCH-158 entered from the running brownfield leg: a session resumed the ingest workflow with the platform's resume and worked an hour against a closed run (18 results refused run_not_live) Written at 18:05.
+
+- 18:09 the brownfield leg B-R2 ended no: the first run blocked on environment (rule runners timed out under the load), then the session resumed by the platform (ORCH-158); a fork reads the run and prepares the continuation Written at 18:09.
+
+- fix-claims-adoption reported: 2 of 2 confirmed, nothing open, two findings entered on the way (C1-1 for team-claims, C1-2 for survey-upkeep); a fork takes the report. origin-report built at 18:26; a fork cuts origin-proof without co-e2e. Written at 18:33.
+
+- ci2-uv-python reported: ORCH-149 and ORCH-150 fixed and confirmed; a path line added for the forced hunk in ci_tool_path_breaks.json; a fork takes the report. Written at 18:45.
+
+- fix-claims-adoption closed and sealed (f59d55ca, not stacked); flags-duties-a closed (5a5eb408) and ci2-uv-python closed (ac9d27ae), both sent to the joining fork at 20:29; ci2-tests reported with three test entries open, a second round ruled; ORCH-159 and ORCH-160 entered; the machine measured: short of memory (Docker Desktop's VM 33 GB resident and 53 GB compressed), processors half idle, the test queue full; a whole-disk search of a builder stopped at 19:46. Written at 20:31.
+
+- B-R2-f read in full: the run ended blocked because Claude Code's 10 s hook limit refused 107 tool calls after a wake under load; ORCH-161 to ORCH-171 entered, ORCH-158 corrected; the round fix-hook-limits ruled (limits 30 and 15 s, a launch stamp, runner.late, runner_late) and being prepared; the continuation, started at 20:52, refused at 20:57 to type anything on a busy machine (launcher median 2.39 s). Written at 21:03.

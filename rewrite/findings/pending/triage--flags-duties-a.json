@@ -4,10 +4,6 @@
   "unit": "lint-close"
  },
  {
-  "id": "WR-flags-duties-a-C1-1",
-  "unit": "flags-duties-a"
- },
- {
   "id": "WR-flags-duties-a-C1-2",
   "unit": "lint-close"
  },
@@ -32,7 +28,7 @@
   "unit": "flags-story"
  },
  {
-  "id": "ORCH-153",
-  "unit": "flags-duties-a"
+  "id": "flags-duties-a-r3-C1-1",
+  "unit": "lint-close"
  }
 ]

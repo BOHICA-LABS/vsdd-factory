@@ -1,0 +1,32 @@
+[
+ {
+  "id": "ORCH-149",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed, 2 of 2 with the entry beside it; a test repair, no product line touched. next/tests/tool_path.py gained interpreter_env(): the one home of the interpreter folder, answering UV_PYTHON_INSTALL_DIR as `uv python dir` prints it under the ambient environment (an empty mapping where uv is absent or the command fails; cached for the session; not a PATH entry, so with_uv() still adds one directory with one link). run_shim of next/tests/unit/test_doctor_shim.py lays it over the environment it builds (before a test's extra_env, which still wins), and _doctor_support.uv_python_dir() reads the same home instead of running the command itself. The round's tests (next/tests/unit/test_ci2_uv_python_round.py, four) start the shim under the runner stand-in (a PATH of with_uv() alone, a scratch HOME): red on the base on a machine whose /usr/bin/python3 is older than the floor with uv's own answer of the macOS legs ('No interpreter found for Python >=3.11 ...'), green on the round's tree; the confirmer ran the same probe on clones of the base and of the mark and read rc 2 and rc 0. The table of breaks, run by the fork before the seal: 3 of 3 held; the confirmer's three more (a second home, the cache dropped, the variable misnamed) held. WHAT ONLY THE HOSTED RUN OF THE LANDING COMMIT CAN SHOW: that `uv python dir` on the macOS legs prints the folder setup-uv names and that the folder holds the leg's Python.",
+  "where": "next/tests/tool_path.py; next/tests/unit/test_doctor_shim.py; next/tests/unit/_doctor_support.py"
+ },
+ {
+  "id": "ORCH-150",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed; a test repair, no product line touched. next/tests/hooks/test_hook_core_prompt.py gained selftest_env() ({'PATH': with_uv()} and the entries interpreter_env() answers) and test_tp_selftest's one call line takes it. The round's test starts the selftest under that environment with a scratch HOME and holds the case `blocked`; on the base the same arrangement reads `launch_failed` with 'exit 2 with no block line on stderr', the hosted macOS leg's answer. The class was read by the fixer; the confirmer found it incomplete (seven more arrangements that pass by where they run, not by what they arrange): that is ci2-uv-python-C1-2, left for its holder as the entry's own resolution orders. The row B2 of the landed round's table next/tests/unit/ci_tool_path_breaks.json had its `old` re-pointed at the call line as this round left it (ci2-uv-python-C1-1).",
+  "where": "next/tests/hooks/test_hook_core_prompt.py; next/tests/unit/test_ci2_uv_python_round.py"
+ },
+ {
+  "id": "ci2-uv-python-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "A record entry, no code: the forced hunk in next/tests/unit/ci_tool_path_breaks.json (row B2's `old` re-pointed and its `why` extended, because ORCH-150 orders the call line changed and that table's own guard holds each row's old text to stand once in its file) is kept, and the orchestrating session added the line `ci2-uv-python  hunk next/tests/unit/ci_tool_path_breaks.json` to rewrite/plans/widen/wave-3/paths.txt on 2026-12-02 (18:41); `unit.sh slip` and `unit.sh scope` of the unit are clean with it. Every row of every table of breaks that names one of the five changed files still finds its old text once (eight rows, read by the fork).",
+  "where": "rewrite/plans/widen/wave-3/paths.txt"
+ },
+ {
+  "id": "ci2-uv-python-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For B3 through the last pass of the close-out: seven arrangements in other units' test files (test_cycles_cmd.py:224, test_verdicts_rest_review.py:409, test_gate_plan_route.py:521, test_delivery_cmd.py:278, test_sibling_import.py:60, test_delivery_governed_cmd.py:32, test_delivery_pr_cmd.py:36) start the launcher's `uv run` under an environment built from nothing and name no interpreter folder; three find next/.venv because the child inherits the suite's folder, four find a Homebrew Python on the PATH they spell; and the module docstring of tests/tool_path.py names only with_uv. None was red in the hosted run 46950733850 (no FAILED line of its eight failed legs names one of the seven files; read by the fork from the saved logs), and none can go red on the legs as they are: the suite runs from next/ after `uv run --frozen` has made next/.venv there, ubuntu's /usr/bin/python3 is at the floor or above, and the macOS image carries a Homebrew Python (read, not measured). A leg that changes one of those three turns them red with the fifteen's answer. The resolution is the entry's own: interpreter_env() laid over each of the seven, the docstring extended, one round test and a break a file.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "ORCH-160",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H1 through the last pass of the close-out, beside ORCH-89 (the same function, cmd_hooks.py::_judge, and the same kind: a detail a person needs is dropped): the selftest's `launch_failed` detail for a launcher that answered exit 2 with its own sentence is 'exit 2 with no block line on stderr'; the launcher's sentence and its remedy are not carried. Written down by the fixer of the round ci2-uv-python as its resolution ordered; a product change, not this round's.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ }
+]

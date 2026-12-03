@@ -1,0 +1,75 @@
+{
+ "logs": [
+  "ci2-tests, round 1: 3 of 4 fixes confirmed, 3 still open."
+ ],
+ "result": {
+  "name": "ci2-tests",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/ci2-tests",
+  "base": "c1ee83754030a4ba727b1d800de934f666360ee2",
+  "given": 4,
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "Light round ci2-tests done: four test repairs, all fixed, no product or spec file touched. (1) ORCH-144: next/tests/hooks/test_gitfs.py now holds git's answer as a refusal (new check assert_fatal_refusal: exit != 0 and stderr starting 'fatal:') instead of the wording 'not a git repository'; both recorded wordings (git 2.43.0/2.50.1 and the hosted 2.56.1 'gitfile does not point to a valid repository') are in the docstrings, and the round's test feeds both to the check plus an exit 0, which it refuses; the four product assertions stand unchanged. Named for the close-out: the docstring of gitfs.py:411 still quotes 'not a git repository' \u2014 a product file, barred to this round; a reviewer may want the wording relaxed there too, but the product does not match on it (state/status_report.py:688 and tools/build.py:637 match a no-repository directory, whose tests pass on the same legs). (2) ORCH-146: _invalidate takes the digest (committed leg keeps the zeros, uncommitted leg writes 'f'*16), and the test asserts the git-status precondition before the helper; measured on this machine with a one-stamp clock: base DID NOT RAISE, repaired refuses 'flush first'. (3) ORCH-147: the drive-loop test opens the story's spec decision through decisions.decision_open with now one second after the cycle decision's own stamp (read from the store, no sleep); measured: one stamp -> row 2 word for word the hosted failure's object, later stamp -> row 3; the hunk is lines 208-209 only, so fix-route-waits's hunk on the assertion line cannot meet it. (4) ORCH-151: the latency test now measures warm launches \u2014 launch_environment carries PYTHONDONTWRITEBYTECODE='' (empty reads as unset, measured), one unmeasured warm-up launch, then the twenty; bounds untouched byte for byte; the test asserts no __pycache__ under the project or the plugin tree after the run. New files: next/tests/unit/test_ci2_tests_round.py (5 tests) and next/tests/unit/ci2_tests_breaks.json (4 rows, all held). ONLY THE HOSTED RUN CAN SHOW: git 2.56.1's actual stderr on the runners, and the warm median on the macOS leg against the 400 ms ceiling (here: uncached median 1183 ms vs cached 287 ms at load 427 \u2014 a factor of four, matching the finding's arithmetic). test_gate_latency's own local verdict is excluded by the notes' ruling: at this machine's load (440) it read 817 ms then 1533 ms against the 120 ms bound, in the full line and solo alike \u2014 readings, not verdicts; no other test of the line is affected.",
+     "mark": "5ad789484bd0b385d641f8b91fbf008e2b0dc032",
+     "tests_passed": 58,
+     "tests_failed": 1,
+     "checks": "Through the queue, from next/: (1) the round's pytest line tests/unit/test_ci2_tests_round.py tests/hooks/test_gitfs.py tests/unit/test_survey_plan_settle.py tests/unit/test_skills_control_commands.py tests/hooks/test_latency.py tests/unit/test_ci_tests_round.py: '1 failed, 58 passed in 471.03s' \u2014 the one failure is tests/hooks/test_latency.py::test_gate_latency, the load-only local-verdict case the notes exclude: it also failed solo (1533 ms and 817 ms medians against 120 ms) at a load average of 440; its docstring-bound exclusion applies and no edit was made to chase it. (2) run_breaks.py ci2-tests next/tests/unit/ci2_tests_breaks.json --timeout 1800: 'git-words-demanded-again held: 1 failed in 1.03s; settle-zeros-written-again held: 1 failed in 3.53s; drive-later-stamp-dropped held: 1 failed in 10.03s; latency-switch-put-back held: 1 failed in 0.82s; {\"breaks\": 4, \"held\": 4, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}' \u2014 every line held, none to name. (3) tools/build.py --check: 'build --check: all generated copies are current'. (4) spec_lint.py: '0 problem(s)'. (5) .venv/bin/ruff check --no-cache over the five changed/added test files: 2 findings, both present on the base (E731 in test_gitfs.py, F401 base_env in test_latency.py \u2014 the import stayed because test_runner's base_env/bash_call pair was kept intact; the base pins the same import), none gained. tools/check.py static was not run, per the notes' ruling. Scratch directories made this round were removed by their exact mktemp paths; no process of this round is left running.",
+     "not_fixed": []
+    },
+    "confirm": {
+     "checks_rerun": "Worktree: the working tree equals the mark 5ad78948 (refs/widen/ci2-tests/last). I read all of git diff c1ee8375..5ad78948: four test files changed, plus tests/unit/test_ci2_tests_round.py, tests/unit/ci2_tests_breaks.json and rewrite/findings/outcomes/ci2-tests.json. No file under next/plugins or rewrite/spec was touched.\n\nCHECKS (the round's notes, \"TO THE CONFIRMER: the same five checks\", stand in for the generic list):\n(1) build.py --check: 'build --check: all generated copies are current', exit 0.\n(2) tools/check.py static was NOT run. The launch notes rule \"Do NOT run tools/check.py static\" (it makes tests/lint/test_check.py::TestRepositoryChecks::test_every_registered_check fail beside it), and their five checks stand in place of the common ones by that ruling.\n(3) The pytest line, run through the queue (test_slot.py, TMPDIR under my own mktemp -d): '1 failed, 57 passed in 4913.84s (1:21:53)'. The failure is tests/unit/test_ci2_tests_round.py::test_latency_launches_leave_the_bytecode_cache_written: 'auto-allow/runner_timeout', assert 2 == 0. Run alone through the queue it failed again: 'gate-guard/runner_timeout'; '1 failed, 4 passed in 390.90s'; load averages 443-456. Two failures make it the unit's: ci2-tests-C1-2. Every other test passed, including test_ci_tests_round.py's pins of both bounds.\n(4) node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 'tests 342, pass 342, fail 0'.\n(5) spec_lint: '0 problem(s)'.\n(6) ruff --select F821,F822 over the five changed or added test files: 'All checks passed!'. Default ruff: 2 findings, E731 at test_gitfs.py:66 and F401 base_env in test_latency.py. The same two stand at the base, so none was gained, and the new file is clean.\n(7) run_breaks.py ci2-tests: '{\"breaks\": 4, \"held\": 4, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}'. Every row held: git-words-demanded-again, settle-zeros-written-again, drive-later-stamp-dropped, latency-switch-put-back.\nThe sixth command (build.py) was not run, since I changed no source. No mark: the confirmer's task gives no mark label, and SCRIPTS.md gives the mark to builders and fixers.\n\nENTRY BY ENTRY:\n(i) ORCH-144, confirmed. I fed assert_fatal_refusal myself. Accepted: 'fatal: not a git repository: ../m/.git/wo', the 2.43.0/2.50.1 form, and 'fatal: gitfile does not point to a valid repository: \u2026/.git', the 2.56.1 form. Refused: exit 0 with '', exit 0 with a fatal: line, exit 128 with '', and exit 128 with 'error:'. This machine's git 2.50.1 answers exit 128 with 'fatal: not a git repository: <tmp>/wt/../m/.git/wo'. In the diff of test_gitfs.py only the two old assertions are replaced; the four product assertions stand as context. My own break, the exit-status line dropped, is NOT HELD ('2 passed'): ci2-tests-C1-1.\n(ii) ORCH-146, confirmed. On the base, with both approvals under one patched stamp, the old second half fails 'DID NOT RAISE'. On the round's tree it raises (the test passed in the line). My own break, digest=\"0\"*16 at the call site, fails the precondition: 'the uncommitted record must differ from its commit', status ''.\n(iii) ORCH-147, confirmed. On the base, a story decision opened with the cycle decision's own `opened` answers row 2, and one opened 1 s later answers row 3 (the round's test passed on the base). The hunk is '@@ -208 +208,23 @@' only, so nothing below line 212 changed. The table's break failed the product test.\n(iv) ORCH-151, NOT fully fixed. The environment handed to the launches is {PYTHONDONTWRITEBYTECODE:'', VSDD_EVENTS_DIR}, with one warm-up launch first. The bound lines are byte for byte, and the four CI-5 rows of ci_tests_breaks.json match once each. Readings of test_gate_latency, alone through the queue: base and round's tree both failed before any median at a rule's 4 s runner deadline (read-walls/runner_timeout), loads 440-448, so no reading is possible at this load. After the round's run the project's cache folder held 106 .pyc files (base: 0) and no __pycache__ stood under next/plugins. The remaining part is still_open: the plugin-tree check walks next/tests/plugins.\n(v) Four breaks of my own besides the table's. Exit-status check dropped: NOT HELD. Call-site zeros: held. Switch put back with the env pin removed: held by the cache check alone, 'the launcher's cache stayed empty'. Launcher prefix line dropped: the round's test held it, but test_gate_latency failed only on its bound, 4713 ms, which shows its own plugin check is vacuous.\n(vi) Only the hosted run of the commit that lands can show git 2.56's words passing the repaired test (no git newer than 2.50.1 is here), and the warm median on the macOS leg against 400 ms.\n\nOUTSIDE THIS UNIT, not in still_open:\n- The docstring of gitfs.py:410-411 still quotes 'not a git repository'. It is a product file the notes bar, left for the close-out, and written to the sources file as ci2-tests-C1-3 (H1, minor).\n- At load average 787, every gate launch of the product on the base, cache on or off, blocked at a rule's runner_timeout (14-37 s each). This is the machine's load, not a defect.\n- None of the five known load-flaky tests is in this line.\n\nFiles written: rewrite/findings/outcomes/ci2-tests-confirm.json and rewrite/findings/sources/extra-ci2-tests-confirm.json; both parse as arrays. Every scratch directory I made was removed by its exact path, and no process I started is still running.",
+     "checked": 4,
+     "confirmed": 3,
+     "still_open": 3
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "ORCH-151",
+    "severity": "major",
+    "file": "next/tests/hooks/test_latency.py",
+    "problem": "One part of the proposed fix is not built: the check after the run that no __pycache__ stands under the plugin tree walks a directory that does not exist. `plugins = Path(__file__).resolve().parents[1] / \"plugins\"` is next/tests/plugins (measured: exists False), so rglob returns [] and the assertion cannot fail. In a clone of the mark I removed the launcher's PYTHONPYCACHEPREFIX line: bytecode then landed under plugins/vsdd-factory/py/vsdd/, flags/ and state/, and test_gate_latency failed only on its bound ('median gate launch 4713 ms over 20 runs, bound 120 ms'), never on 'bytecode beside a source'. On a hosted runner within 400 ms it would pass. The rest of the fix holds: warm launches with the switch empty, one warm-up launch, the bounds unchanged, the table break held, and 106 .pyc files in the project's cache with none beside a source. Not on the path of ordinary use.",
+    "proposed_fix": "In test_gate_latency, walk the shipped tree: use tests.hooks._helpers.PLUGIN (next/plugins/vsdd-factory) or Path(__file__).resolve().parents[2] / 'plugins', and assert the directory exists before walking it. Have test_ci2_tests_round.py::test_latency_launches_leave_the_bytecode_cache_written check that the directory test_latency walks exists and contains LAUNCH_SH. Add a row to ci2_tests_breaks.json (parents[2] back to parents[1]) that this test fails on.",
+    "packages": [
+     "H1",
+     "B3"
+    ]
+   },
+   {
+    "id": "ci2-tests-C1-1",
+    "severity": "major",
+    "file": "next/tests/unit/test_ci2_tests_round.py",
+    "problem": "Caused by the ORCH-144 fix: no test guards the exit-status half of assert_fatal_refusal. The round's 'exit 0 is no refusal' case passes an empty stderr, which the 'fatal:' half already refuses. Measured in a clone of the mark: with `assert returncode != 0, (returncode, stderr)` deleted, the round test and the NUL-pointer test both pass ('2 passed'), so the break is not held. Also, the comment says the 2.56.1 text is 'word for word from the hosted log', but its path /home/runner/work/vsdd-factory/vsdd-factory/wt/.git was made up by the fixer (the test's worktree is <tmp_path>/repo/wt). Not on the path of ordinary use.",
+    "proposed_fix": "In test_git_refusal_check_holds_the_recorded_wordings, under pytest.raises, feed exit 0 with a recorded 'fatal:' line, and exit 128 with a stderr that does not begin 'fatal:'. Add a break row 'git-exit-check-dropped' to ci2_tests_breaks.json that removes the exit-status line, and see it held. Change the comment to say the paths stand in for the test's tmp path and only the words come from the log.",
+    "packages": [
+     "H1"
+    ]
+   },
+   {
+    "id": "ci2-tests-C1-2",
+    "severity": "major",
+    "file": "next/tests/unit/test_ci2_tests_round.py",
+    "problem": "Caused by the ORCH-151 fix: test_latency_launches_leave_the_bytecode_cache_written makes one cold, real gate launch and asserts `warmed.returncode == 0`. Under this machine's load a rule's 4 s runner deadline passes and the gate blocks with exit 2. It failed in the round's line (auto-allow/runner_timeout) and again alone through the queue (gate-guard/runner_timeout; '1 failed, 4 passed'), at load averages 443-456. It sits in tests/unit, which every unit's run and the full check of the landing run; tests/hooks/test_latency.py is the one left out of a unit's run. A probe at load 787 found the cache written even when the gate blocks (99-104 .pyc with the switch empty, 0 with it at 1), so the verdict assertion measures nothing the test needs. Not on the path of ordinary use.",
+    "proposed_fix": "Test the cache, not the gate's verdict: replace `assert warmed.returncode == 0, warmed.stderr` with `assert warmed.returncode in (0, 2), warmed.stderr`, or drop it. A launch that never reaches the runner leaves the cache empty, and the cache check already fails on that. Keep the cache and no-__pycache__ checks. Check that latency-switch-put-back stays held and that the switch put back with the env pin removed is held by the cache check alone. Run it alone through the queue under load and see it pass.",
+    "packages": [
+     "H1"
+    ]
+   }
+  ],
+  "marks": {
+   "ci2-tests-1": "5ad789484bd0b385d641f8b91fbf008e2b0dc032"
+  },
+  "record_files": {
+   "outcomes": [
+    "ci2-tests.json",
+    "ci2-tests-confirm.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-ci2-tests-confirm.json"
+   ]
+  }
+ }
+}
