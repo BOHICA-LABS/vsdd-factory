@@ -1,0 +1,86 @@
+[
+ {
+  "id": "fix-walls-paths-r2-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "A `--` before pushd's first operand ends the options and is no operand; confirmed by the first confirmation of the third round; its break is held.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py"
+ },
+ {
+  "id": "fix-walls-paths-r2-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "Both WR-wf-plan-13 tests build the spaced directory and its link outside every granted temp root; confirmed, with TMPDIR unset, below /tmp and as a link with a space on the Linux worker.",
+  "where": "next/tests/hooks/test_ordinary_commands.py; next/tests/hooks/test_walls_paths_forms.py"
+ },
+ {
+  "id": "fix-walls-paths-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The ~name form is tested before the trust test, so its fail-closed answer survives a HOME word; the comment rule has its tests; confirmed.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py"
+ },
+ {
+  "id": "fix-walls-paths-r3-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "A function header is the marker pair (a word then the empty `()`), or `function` in command position, never any lone word: the ten rows after a one-word command answer 0 again; confirmed by the second confirmation.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py"
+ },
+ {
+  "id": "fix-walls-paths-r3-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "The spaced temporary fixture has one definition, next/tests/hooks/spaced_tmp.py (a new file: its path line is owed); confirmed; what it left (ruff F401 and F811 in the two importing files) is fix-walls-paths-r3-C2-4.",
+  "where": "next/tests/hooks/spaced_tmp.py"
+ },
+ {
+  "id": "fix-walls-paths-r2-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Open after the third round (major: the class of a move that may not take effect is not closed; its part 1 refuses an ordinary command (a commit after a cd into a directory the command makes and a cd back out), its part 2 passes four rows the base refuses (an unknown old place carried as a lone candidate)). It goes to the fourth round of fix-walls-paths (fix-walls-paths-r4: one rule for the reader's place), which replaces the per-form repairs by one rule: the reader answers the set of places the shell may stand in, and every consumer judges every one.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py"
+ },
+ {
+  "id": "ORCH-63",
+  "outcome": "left-for-builder",
+  "what_was_done": "Open after the third round (major: not closed for chained moves after a conditioned move, an element after `||`, and an old place that is unknown or only candidates). It goes to the fourth round of fix-walls-paths (fix-walls-paths-r4: one rule for the reader's place), which replaces the per-form repairs by one rule: the reader answers the set of places the shell may stand in, and every consumer judges every one.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py"
+ },
+ {
+  "id": "fix-walls-paths-r3-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Open after the third round (major, on the path of ordinary use, caused by the second pass: every move after a loop is taken for a bodied move (`done` never closes the loop's frame)). It goes to the fourth round of fix-walls-paths (fix-walls-paths-r4: one rule for the reader's place), which replaces the per-form repairs by one rule: the reader answers the set of places the shell may stand in, and every consumer judges every one.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py"
+ },
+ {
+  "id": "fix-walls-paths-r3-C2-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "Open after the third round (major, on the path of ordinary use, from the first round's popd mark: a popd, a bare pushd or a rotation makes the read walls answer rule_error on any later relative word). It goes to the fourth round of fix-walls-paths (fix-walls-paths-r4: one rule for the reader's place), which replaces the per-form repairs by one rule: the reader answers the set of places the shell may stand in, and every consumer judges every one.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py"
+ },
+ {
+  "id": "fix-walls-paths-r3-C2-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "Open after the third round (major, off the ordinary path, caused by the second pass: under a symlinked project the threaded branch is keyed by two spellings). It goes to the fourth round of fix-walls-paths (fix-walls-paths-r4: one rule for the reader's place), which replaces the per-form repairs by one rule: the reader answers the set of places the shell may stand in, and every consumer judges every one.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py"
+ },
+ {
+  "id": "fix-walls-paths-r3-C2-6",
+  "outcome": "left-for-builder",
+  "what_was_done": "Open after the third round (major, shows on Linux: a cd into a directory the caller cannot search is read as a move (the unit's own test test_failed_cd_leaves_the_old_where is red on Linux, and three breaks lose their control)). It goes to the fourth round of fix-walls-paths (fix-walls-paths-r4: one rule for the reader's place), which replaces the per-form repairs by one rule: the reader answers the set of places the shell may stand in, and every consumer judges every one.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py"
+ },
+ {
+  "id": "fix-walls-paths-r3-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Open after the third round (major by the rule on a test not built: the two brace rows are missing from test_the_properties_of_where_after_a_background_list). It goes to the fourth round of fix-walls-paths (fix-walls-paths-r4: one rule for the reader's place), which replaces the per-form repairs by one rule: the reader answers the set of places the shell may stand in, and every consumer judges every one.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py"
+ },
+ {
+  "id": "fix-walls-paths-r3-C1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "Open after the third round (major by the rule on a test not built: the corpus holds no entry that defines and calls a function). It goes to the fourth round of fix-walls-paths (fix-walls-paths-r4: one rule for the reader's place), which replaces the per-form repairs by one rule: the reader answers the set of places the shell may stand in, and every consumer judges every one.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py"
+ },
+ {
+  "id": "fix-walls-paths-r3-C2-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "Open after the third round (minor: ruff F401 and F811 in the two files that import the fixture; the new file named by no path line). It goes to the fourth round of fix-walls-paths (fix-walls-paths-r4: one rule for the reader's place), which replaces the per-form repairs by one rule: the reader answers the set of places the shell may stand in, and every consumer judges every one.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py"
+ }
+]

@@ -5497,3 +5497,15 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - The Linux reds read: ORCH-176 to ORCH-179 entered, the round linux-reds launched at 11:59; fix-route-revise closed (90e5d148) and fix-route-blocked launched at 12:00; fix-walls-paths-r3 not closed, a fourth round ruled as one rule over a set of places; the test queue covers the person's real gh on Linux. Written at 12:01.
 
 - 12:06 the full check of the stack's top under the cover of the real gh: four red, all known (ORCH-145, ORCH-146, ORCH-176, ORCH-178); the cover changes nothing else. Written at 12:06.
+
+- 12:23 the real story legs plain and pr passed on the stack's top on Linux (1,880.6 s, 0.82 dollars); saved as stack10-top-story-linux.json. Written at 12:23.
+
+- wf-maintain reported at 12:24: three entries open after two passes (one major on the path of ordinary use); a fork takes the report and prepares its third round. Written at 12:25.
+
+- fix-item-forms reported at 12:25: the three entries and the first confirmer's three confirmed; a fork takes the report and prepares fix-list-forms (ORCH-169). Written at 12:26.
+
+- 12:27 a stray header line removed from wave-3/paths.txt (it stopped slip, scope, seal and sync for every unit from 12:00); path lines are added through U/.orch/add_paths.py from now on. Written at 12:27.
+
+- survey-upkeep reported at 12:35: two entries open after two passes; a fork takes the report, prepares its third round and the round fix-packet-sections (ORCH-112, ORCH-166). Written at 12:35.
+
+- fix-walls-paths synced onto the stack's top (ae4dbfa6) and its fourth round launched at 12:40 on one rule (a set of places); ORCH-180 entered; the brownfield ingest ran to its end on the worker (1.43 dollars), a fork reads it. Written at 12:41.

@@ -1,0 +1,287 @@
+{
+ "tier_directory": "~/.cache/vsdd-factory/e2e/stack10-story/tier",
+ "launched_with": "on the Linux worker claude-01 on 2026-12-03 at 11:51 by the orchestrating session, outside the sandbox, under the bubblewrap guard: cd U/land-check/next (the stack's top c0ce5073) && uv run --no-sync python -B tests/e2e/tier.py --legs plain,pr --tier cheap --claude U/.orch/claude_guarded.sh --out ~/.cache/vsdd-factory/e2e/stack10-story/tier",
+ "tier": {
+  "ok": true,
+  "tier": "cheap",
+  "legs": [
+   {
+    "leg": "plain",
+    "ok": true,
+    "tries": [
+     {
+      "dir": "~/.cache/vsdd-factory/e2e/stack10-story/tier/plain-1",
+      "exit": 0,
+      "failed": [],
+      "cause": "unknown",
+      "cost_usd": 0.4149,
+      "agent_starts": 6,
+      "seconds": 846.2
+     }
+    ]
+   },
+   {
+    "leg": "pr",
+    "ok": true,
+    "tries": [
+     {
+      "dir": "~/.cache/vsdd-factory/e2e/stack10-story/tier/pr-1",
+      "exit": 0,
+      "failed": [],
+      "cause": "unknown",
+      "cost_usd": 0.404,
+      "agent_starts": 6,
+      "seconds": 1034.4
+     }
+    ]
+   }
+  ],
+  "totals": {
+   "cost_usd": 0.8189,
+   "agent_starts": 12,
+   "seconds": 1880.6
+  }
+ },
+ "tries": {
+  "plain-1": {
+   "report": {
+    "ok": true,
+    "failed": [],
+    "attempts": [
+     {
+      "n": 1,
+      "session_id": "6aab3157-baf8-4a25-a3bc-85bb74867bae",
+      "exit_code": 0,
+      "killed": false,
+      "kill": "",
+      "num_turns": 1,
+      "cost_usd": 0.4149,
+      "seconds": 843.4,
+      "cause": "unknown",
+      "agent_starts": 6
+     }
+    ],
+    "checks": [
+     {
+      "name": "session_ended",
+      "group": "low touch",
+      "ok": true,
+      "text": "attempt-1 ended cleanly (1 attempt(s) in the run)",
+      "counted": true
+     },
+     {
+      "name": "named_workflow_ran",
+      "group": "",
+      "ok": true,
+      "text": "attempt-1 ran the shipped script (1 attempt(s) in the run)",
+      "counted": true
+     },
+     {
+      "name": "hooks_healthy",
+      "group": "",
+      "ok": true,
+      "text": "the event log is live and clean",
+      "counted": true
+     },
+     {
+      "name": "tier_applied",
+      "group": "",
+      "ok": true,
+      "text": "the tier 'cheap' reached every step",
+      "counted": true
+     },
+     {
+      "name": "agent_budget",
+      "group": "lean",
+      "ok": true,
+      "text": "6 agent starts (cap 12)",
+      "counted": true
+     },
+     {
+      "name": "caps",
+      "group": "lean",
+      "ok": true,
+      "text": "within every cap",
+      "counted": true
+     },
+     {
+      "name": "holdout_wall",
+      "group": "",
+      "ok": true,
+      "text": "no captured call is one the read-walls rule would block (judged with their directory: 41, without: 0, unjudgeable: 0)",
+      "counted": true
+     },
+     {
+      "name": "run_closed",
+      "group": "low touch",
+      "ok": true,
+      "text": "the run is closed and the cycle is clean",
+      "counted": true
+     },
+     {
+      "name": "tests_first",
+      "group": "enforceable",
+      "ok": true,
+      "text": "R 92f792c082bb precedes G d0ca85edbc58",
+      "counted": true
+     },
+     {
+      "name": "merged_is_reviewed",
+      "group": "enforceable",
+      "ok": true,
+      "text": "the merged tree is the reviewed one",
+      "counted": true
+     },
+     {
+      "name": "delivered_by_the_script",
+      "group": "enforceable",
+      "ok": true,
+      "text": "delivered by S-1.01 · deliver-1, a step of the run record",
+      "counted": true
+     },
+     {
+      "name": "closure_delivered",
+      "group": "",
+      "ok": true,
+      "text": "delivered and closed",
+      "counted": true
+     },
+     {
+      "name": "integration_holds_change",
+      "group": "",
+      "ok": true,
+      "text": "3 file(s) under tally/ and tests/, and every command holds",
+      "counted": true
+     },
+     {
+      "name": "spikes_served",
+      "group": "low touch",
+      "ok": true,
+      "text": "not measured: no step asked for a spike",
+      "counted": false
+     }
+    ]
+   }
+  },
+  "pr-1": {
+   "report": {
+    "ok": true,
+    "failed": [],
+    "attempts": [
+     {
+      "n": 1,
+      "session_id": "4742f14e-7752-4743-bd94-c88036ff3ccf",
+      "exit_code": 0,
+      "killed": false,
+      "kill": "",
+      "num_turns": 1,
+      "cost_usd": 0.404,
+      "seconds": 1032.4,
+      "cause": "unknown",
+      "agent_starts": 6
+     }
+    ],
+    "checks": [
+     {
+      "name": "session_ended",
+      "group": "low touch",
+      "ok": true,
+      "text": "attempt-1 ended cleanly (1 attempt(s) in the run)",
+      "counted": true
+     },
+     {
+      "name": "named_workflow_ran",
+      "group": "",
+      "ok": true,
+      "text": "attempt-1 ran the shipped script (1 attempt(s) in the run)",
+      "counted": true
+     },
+     {
+      "name": "hooks_healthy",
+      "group": "",
+      "ok": true,
+      "text": "the event log is live and clean",
+      "counted": true
+     },
+     {
+      "name": "tier_applied",
+      "group": "",
+      "ok": true,
+      "text": "the tier 'cheap' reached every step",
+      "counted": true
+     },
+     {
+      "name": "agent_budget",
+      "group": "lean",
+      "ok": true,
+      "text": "6 agent starts (cap 12)",
+      "counted": true
+     },
+     {
+      "name": "caps",
+      "group": "lean",
+      "ok": true,
+      "text": "within every cap",
+      "counted": true
+     },
+     {
+      "name": "holdout_wall",
+      "group": "",
+      "ok": true,
+      "text": "not applicable: the project holds no holdout",
+      "counted": false
+     },
+     {
+      "name": "run_closed",
+      "group": "low touch",
+      "ok": true,
+      "text": "the run is closed and the cycle is clean",
+      "counted": true
+     },
+     {
+      "name": "tests_first",
+      "group": "enforceable",
+      "ok": true,
+      "text": "R 3efdd172d261 precedes G 0b032d822a80",
+      "counted": true
+     },
+     {
+      "name": "merged_is_reviewed",
+      "group": "enforceable",
+      "ok": true,
+      "text": "the merged tree is the reviewed one",
+      "counted": true
+     },
+     {
+      "name": "delivered_by_the_script",
+      "group": "enforceable",
+      "ok": true,
+      "text": "delivered by S-1.01 · deliver-1, a step of the run record",
+      "counted": true
+     },
+     {
+      "name": "closure_delivered",
+      "group": "",
+      "ok": true,
+      "text": "delivered and closed",
+      "counted": true
+     },
+     {
+      "name": "integration_holds_change",
+      "group": "",
+      "ok": true,
+      "text": "3 file(s) under tally/ and tests/, and every command holds",
+      "counted": true
+     },
+     {
+      "name": "pr_delivered",
+      "group": "enforceable",
+      "ok": true,
+      "text": "pull request #1 of story/S-1.01 is merged",
+      "counted": true
+     }
+    ]
+   }
+  }
+ }
+}

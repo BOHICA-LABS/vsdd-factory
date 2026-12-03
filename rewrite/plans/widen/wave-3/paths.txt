@@ -1788,7 +1788,6 @@ linux-reds  hunk next/tests/hooks/test_walls_read_rule.py
 linux-reds  hunk next/tests/hooks/test_merge_guard.py
 linux-reds  hunk next/tests/unit/test_jobs_rest_ready.py
 
-THE ROUND'S PATH LINES, for rewrite/plans/widen/wave-3/paths.txt (add them before the launch):
 # The light round fix-route-blocked (2026-12-03; ORCH-165 and the rider fix-route-revise-C1-1), cut from the
 # sealed commit of fix-route-revise (90e5d148) so that the four route rounds stand in order on the preview of
 # survey-build: the route never names a workflow whose survey refuses the state for a waiting decision
@@ -1811,3 +1810,25 @@ fix-route-blocked  hunk rewrite/spec/commands/survey.md
 fix-route-blocked  hunk next/tests/unit/route_row12_breaks.json
 fix-route-blocked  hunk next/tests/unit/test_route_row12_fast.py
 
+# fix-walls-paths, its fourth round (2026-12-03): ONE RULE FOR THE READER'S PLACE (the reader answers the set of
+# places the shell may stand in; U/.orch/fix_walls_paths_r4_ruling.md). New with it: the helper of the spaced
+# temporary directory that the third round made (fix-walls-paths-r3-C2-1); the rule's own page and its registry
+# file; hooks/writes.py (a relative write target judged at every place); hooks/model.py, ONE LINE of `command`
+# (the HOME of the call handed to the parse; fix-hook-limits holds a hunk elsewhere in the file);
+# rules/read_walls.py, THREE SMALL STEPS in `_walked` and the two re-placements of `_bash` (the reader's places
+# feed the landed rule R0, R1, R2 of fix-walls-rule; rules-bash holds five lines elsewhere); one sentence in each
+# of the two rule pages, which stand at their size cap (what states how the place is read moves to the topic
+# page); three test files of the write scopes; and ONE TEST of the landed round fix-walls-rule that the unit
+# turns red on the synced tree (test_a_tilde_move_leaves_the_candidates_not_whole: its tilde row is placed now).
+fix-walls-paths  own  next/tests/hooks/spaced_tmp.py
+fix-walls-paths  own  rewrite/spec/topics/shell-places.md
+fix-walls-paths  own  rewrite/spec/registry.d/shell-places.toml
+fix-walls-paths  hunk next/plugins/vsdd-factory/py/vsdd/hooks/writes.py
+fix-walls-paths  hunk next/plugins/vsdd-factory/py/vsdd/hooks/model.py
+fix-walls-paths  hunk next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py
+fix-walls-paths  hunk rewrite/spec/rules/read-walls.md
+fix-walls-paths  hunk rewrite/spec/rules/merge-guard.md
+fix-walls-paths  hunk next/tests/hooks/test_writes.py
+fix-walls-paths  hunk next/tests/hooks/test_walls_write_shell.py
+fix-walls-paths  hunk next/tests/hooks/test_walls_write_rule.py
+fix-walls-paths  hunk next/tests/hooks/test_walls_rule_depth.py

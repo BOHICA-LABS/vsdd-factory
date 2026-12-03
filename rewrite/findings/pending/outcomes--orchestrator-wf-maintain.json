@@ -1,0 +1,200 @@
+[
+ {
+  "id": "WR-wf-maintain-1",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. The first batch is recorded by looping over firstJobs (the measured relay keeps its own block), so a sweep named in done is recorded once in ran and never handed to recordStep as undefined; post-release-signals gained the same doneNames check dependency-triage had, with its skipped/unmeasured branches intact. resume::table now asserts unfinished is empty, that no close carries --outcome failed, that new-fix ran, that no call bears a done step's label (the relay excepted: it measures again always), and adds a case with done post-release-signals. Break wm-first-batch-by-names holds the line.",
+  "where": "next/plugins/vsdd-factory/workflows/maintain.js; next/tests/workflows/maintain.test.mjs (resume::table); next/tests/unit/wf_maintain_breaks.json (wm-first-batch-by-names)"
+ },
+ {
+  "id": "WR-wf-maintain-3",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. The body after the run's id is known is wrapped in try/catch that answers end('failed', 'The script stopped on an error: ...') as story.js does, so the checkpoint always runs. The report_only read moved below the R3 frame check, so a frame of null or absent answers blocked instead of throwing. Scenarios frameNull and frameAbsent answer blocked through open::frame; the unknown-limit throw closes with --outcome failed (close::word).",
+  "where": "next/plugins/vsdd-factory/workflows/maintain.js; next/tests/workflows/maintain.test.mjs; next/tests/workflows/maintain_scenario.mjs (frameNull, frameAbsent)"
+ },
+ {
+  "id": "WR-wf-maintain-4",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. One helper sweepWords() splits the main argument on runs of whitespace and commas and is used by both readers, the usage check and the narrowing; the comma form is accepted as text (sweeps=docs-drift,accessibility) and as an object value. args::forms runs the comma form in text and object form against the words form; break wm-comma-split holds the line.",
+  "where": "next/plugins/vsdd-factory/workflows/maintain.js; next/tests/workflows/maintain.test.mjs (args::forms); next/tests/unit/wf_maintain_breaks.json (wm-comma-split)"
+ },
+ {
+  "id": "WR-wf-maintain-5",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. open_batch adds M2 only when the settled batch does not hold (holds-and-spent opens the new batch with no M2), and the message names the settled choice in the past form ('was approved'/'was rejected'). mb::remedy's tail asserts the spent batch's new packet carries no settled-nothing line; the differential's settled-foreign cases carry M2 and the settled-spent cases none.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_maintain.py; next/tests/unit/test_wf_maintain_batch.py (test_mb_remedy, test_mb_differential)"
+ },
+ {
+  "id": "WR-wf-maintain-7",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. The batch CLI form reads the file from the second word as seam does (batch <file> no longer exits 2), and the batch cases answer new-fix with no units, so started lists the first runStories call's ids alone. A node test runs the form as a child process over a fixture and asserts started == ['S-1.01'].",
+  "where": "next/tests/workflows/maintain_scenario.mjs (batch, isMain); next/tests/workflows/maintain.test.mjs (batch::form)"
+ },
+ {
+  "id": "WR-wf-maintain-8",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. stories::calls asserts the charge (a thrown child is charged its budget: spent - agents >= 40, the child stopped) and skipped == 2 at a tight budget, and the voided boom variant is gone; the paths_are_data clerk loop asserts every clerk command is one of the four plain commands (with the -C insert) and carries none of the awkward path text; path::waiting counts a needs_human child (NEEDS_HUMAN_CHILD exported by the scenario module); lint::ties asserts the per-call sites (every sweepStep call names its sweep's agent and method, sites == TIES as multisets) instead of the unused variable; test_mr_truncated pins LIST_MAX at the boundary (200 stand, 201 cut with truncated == 1); the product start",
+  "where": "next/tests/workflows/maintain.test.mjs; next/tests/workflows/maintain_scenario.mjs; next/tests/lint/test_maintain_workflow.py; next/tests/unit/test_wf_maintain_rows.py"
+ },
+ {
+  "id": "WR-wf-maintain-9",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. The page's WM-4 limit clause is replaced by the --head sentence (each product step dictates vsdd -C <dir> env start --subject maintain --head <sha> --json, the measured job's head); the frame row's due rules are written for docs drift (paths.docs not empty) and pattern consistency (a project-conventions entry exists); both ../plans citations are dropped; the not-due follower named in skipped is documented. No other page quotes the removed sentence: rewrite/spec has no workflows/gate-sweep.md, and commands/gate-sweep.md's sweep-tree sentence states its own behaviour and quotes none of it (checked; nothing to update there).",
+  "where": "rewrite/spec/workflows/maintain.md"
+ },
+ {
+  "id": "WR-wf-maintain-10",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. The product start line carries backticks around the command, as the note gives it, and is dictated to the b<i> steps, accessibility and design-drift only: the scenario-freshness reviewer's prompt no longer carries it. The test 'start line' asserts the backticked line on all four product prompts and its absence on the reviewer.",
+  "where": "next/plugins/vsdd-factory/workflows/maintain.js (productLine, the review-scenarios job); next/tests/workflows/maintain.test.mjs (start line)"
+ },
+ {
+  "id": "WR-wf-maintain-13",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. The ten ruff default-rule errors are gone (F401 x7: SimpleNamespace, pytest, CYCLE twice, decision_open, settle_decision, apply_batch; F811: the SimpleNamespace redefinition; F841 x2: `call` in lint::ties and `waiting` in the differential), across test_wf_maintain_batch.py, test_wf_maintain_seam.py and test_maintain_workflow.py. ruff exits 0 over the unit's files.",
+  "where": "next/tests/unit/test_wf_maintain_batch.py; next/tests/unit/test_wf_maintain_seam.py; next/tests/lint/test_maintain_workflow.py"
+ },
+ {
+  "id": "WR-wf-maintain-14",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. Verified sanctioned: the main checkout's rewrite/plans/widen/wave-4/paths.txt carries 'wf-maintain own next/tests/unit/wf_maintain_breaks.json' (added at the cut, with the other units' break tables). paths.txt is read from the main checkout and edited only by the orchestrating session, so no worktree edit was made.",
+  "where": "rewrite/plans/widen/wave-4/paths.txt (main checkout, line 'wf-maintain own next/tests/unit/wf_maintain_breaks.json')"
+ },
+ {
+  "id": "WR-wf-maintain-11",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second confirmation. The brief rides as JSON: the post-release step's prompt line reads `Brief: <JSON string of the path or \"none\">.` (JSON.stringify of the path, 'none' for an empty or missing list; taskOf still skips the brief key, so the prompt names the brief once). The four untested behaviours are asserted in sweeps::worked: the signals prompt names 'Brief:' exactly once and carries the JSON path; with inputs.brief [] it reads 'Brief: \"none\".'; the risks task carries 'Judge every risk and assumption in them.'; a clean run's summary reads 'Maintenance: 9 of 9 sweeps ran', also with two evaluator batches (scenario-freshness-b2 runs and the count stays 9 of 9).",
+  "where": "next/plugins/vsdd-factory/workflows/maintain.js (the post-release brief line); next/tests/workflows/maintain.test.mjs (sweeps::worked); next/tests/unit/wf_maintain_breaks.json (four rows)"
+ },
+ {
+  "id": "WR-wf-maintain-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second confirmation. One reason per measured state in maintain.js: dependency-triage is skipped 'the audit reported nothing' only when the audit was measured and passed, and 'no audit was measured' when no audit stands; post-release-signals distinguishes 'the collect check passed with no files' (passed, no or empty files), 'the collect check failed' (passed false) and 'no collect check was measured' (absent). A check named in metrics.skipped keeps the sweep's own reason; a follower without a measured relay stays 'unmeasured'.",
+  "where": "next/plugins/vsdd-factory/workflows/maintain.js (the two follower branches); next/tests/workflows/maintain.test.mjs (sweeps::worked); next/tests/unit/wf_maintain_breaks.json (wm-triage-reason-undistinguished, wm-signals-reason-undistinguished)"
+ },
+ {
+  "id": "WB-wf-maintain-1",
+  "outcome": "fixed",
+  "what_was_done": "The builder's account of G4B-7 (one batched `merge` decision a maintain run): both parts built, the batch in row_maintain.py and the page's section; held by mb::* through the real survey, checkpoint and store; WHAT IS LEFT of its guards is WR-wf-maintain-6, in the third round widen-wf-maintain-r3 (U/.orch/wfm_r3.py).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_maintain.py"
+ },
+ {
+  "id": "WB-wf-maintain-2",
+  "outcome": "fixed",
+  "what_was_done": "The builder's account of GS-3 (the keys of the sweep result the script reads): built as the gate-sweep close decided, typed by one reader (`unreadable`) and held by sweeps::gate.",
+  "where": "next/plugins/vsdd-factory/workflows/maintain.js"
+ },
+ {
+  "id": "WB-wf-maintain-3",
+  "outcome": "fixed",
+  "what_was_done": "The builder's account of WB-agents-reviewers-1 (what a researcher sweep returns): built as the plan's section 2 asks; the scenario's contract refuses a researcher step that carries a data schema; the page says it.",
+  "where": "next/plugins/vsdd-factory/workflows/maintain.js"
+ },
+ {
+  "id": "WB-wf-maintain-10",
+  "outcome": "fixed",
+  "what_was_done": "A slip of the plan's worked example (3, not 2: the must-pass floor, the mean and the spread), not a defect: path::waiting asserts 3 with the arithmetic named. Nothing of the product or the specification changes.",
+  "where": "rewrite/plans/widen/wave-4/wf-maintain.md"
+ },
+ {
+  "id": "WR-wf-maintain-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Major, on the path of ordinary use; the file is survey-build's (S3). ONE DEFECT WITH FIVE RECORDS (WR-wf-maintain-2, -C1-1, -F2-1, -F2-2, -C2-1): a later maintain run in the standing cycle is lent the done sweeps of a run its checkpoint closed (surveys/done.py::stages() counts every run of the frame, subject and cycle), so the second run sweeps nothing: the unit's ordinary use. The first fix (a hunk in done.py: skip an ended run while the closure stands closed) dropped a killed run's records and was withdrawn in the second pass (done.py is byte for byte the base's again); the rule then handed to S3 (a run lends nothing if its start is at or before the closure's closed stamp) cannot separate runs inside one second (measured by the second confirmer). THE REPAIR, by identity and no stamp: the maintain close stores in the closure the ids of the runs it covers (closed_runs: the closing run and the earlier runs whose records stages() counted), and stages() lends no record of a run in that list other than the current run while the closure stands closed; any other run lends, ended or not. The unit's guard test tests/unit/test_wf_maintain_done.py::test_a_closed_run_does_not_sweep_again stands as a non-strict expected failure until the repair; in the third round widen-wf-maintain-r3 (U/.orch/wfm_r3.py) when the orchestrating session takes the fork's ruling (two path lines for the hunks), else a round above survey-build.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py"
+ },
+ {
+  "id": "WR-wf-maintain-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "The first confirmer's own (major, caused by the first fix of WR-wf-maintain-2): the hunk dropped a killed run's done sweeps. The hunk is withdrawn; one entry with WR-wf-maintain-2.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py"
+ },
+ {
+  "id": "WR-wf-maintain-F2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "The second fixer's hand-off of WR-wf-maintain-2 to S3. Its rule is superseded by the repair named under WR-wf-maintain-C2-1 (its problem text also contradicts itself on what the second survey answers: the second confirmation). One entry with WR-wf-maintain-2.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py"
+ },
+ {
+  "id": "WR-wf-maintain-F2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "The second fixer's hand-off of WR-wf-maintain-C1-1 to S3: 'an earlier run lends no record if its start is at or before the closure's closed stamp'. MEASURED AS WRONG by the second confirmer (WR-wf-maintain-C2-1). One entry with WR-wf-maintain-2.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py"
+ },
+ {
+  "id": "WR-wf-maintain-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "The second confirmer's own (major by its label; package S3): the stamp rule of F2-1 and F2-2 cannot separate the runs, because starts and the closed stamp have one-second resolution and the closure stores no run id; built as handed it turns the unit's own test test_a_taken_over_run_still_lends_its_done red (done [] where ['docs-drift'] is asserted; run 1's start, its close and the killed run 2's start all 2026-12-03T18:11:29Z). The class this fast machine shows elsewhere (ORCH-146, ORCH-147, ORCH-148: a one-second stamp deciding an order). ONE DEFECT WITH FIVE RECORDS (WR-wf-maintain-2, -C1-1, -F2-1, -F2-2, -C2-1): a later maintain run in the standing cycle is lent the done sweeps of a run its checkpoint closed (surveys/done.py::stages() counts every run of the frame, subject and cycle), so the second run sweeps nothing: the unit's ordinary use. The first fix (a hunk in done.py: skip an ended run while the closure stands closed) dropped a killed run's records and was withdrawn in the second pass (done.py is byte for byte the base's again); the rule then handed to S3 (a run lends nothing if its start is at or before the closure's closed stamp) cannot separate runs inside one second (measured by the second confirmer). THE REPAIR, by identity and no stamp: the maintain close stores in the closure the ids of the runs it covers (closed_runs: the closing run and the earlier runs whose records stages() counted), and stages() lends no record of a run in that list other than the current run while the closure stands closed; any other run lends, ended or not. Tests: the two tests of test_wf_maintain_done.py, both inside one second as they run now; a break that puts a stamp comparison in the membership's place.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py; next/plugins/vsdd-factory/py/vsdd/state/surveys/maintain.py"
+ },
+ {
+  "id": "WR-wf-maintain-6",
+  "outcome": "left-for-builder",
+  "what_was_done": "Major, ON THE PATH OF ORDINARY USE (the second confirmation): part (1) is fixed and held (the kind clause's break fails test_mb_holds_reads_the_kind alone). PART (2) IS OPEN: apply_batch settling a `reject` batch as `approve` fails no test of the unit, and open_batch leaving an open batch standing without its holds check fails none; the rewritten differential couples the digest to the accepted shape and its coverage assert counts dimension values, not the cells of 5.2's table. In the third round widen-wf-maintain-r3 (U/.orch/wfm_r3.py): the digest its own dimension, coverage asserted over the oracle's cells, two break rows.",
+  "where": "next/tests/unit/test_wf_maintain_batch.py"
+ },
+ {
+  "id": "WR-wf-maintain-12",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor: the cross test with hub-state asserts the member's view and one clerk call, but never that project_dir EQUALS the member's directory (a survey that answered the two members swapped would pass). In the third round widen-wf-maintain-r3 (U/.orch/wfm_r3.py) (the assertion and its break; the test skips until hub-state's tests/unit/hub_project.py is on the tree, so it is measured at hub-state's join).",
+  "where": "next/tests/cross/test_hub_state__wf_maintain.py"
+ },
+ {
+  "id": "ORCH-118",
+  "outcome": "left-for-builder",
+  "what_was_done": "Major, on the path of ordinary use; MEASURED PRESENT at this report (see the head of this script): maintain.js's end() reads `!c.ok && !c.status` as silence and reads c.error nowhere. In the third round widen-wf-maintain-r3 (U/.orch/wfm_r3.py) under ORCH-115's ruling as verify.js got and held it (wf-verify-r3): one classification of the close's answer, a refusal kept whole after the path's summary through one composer, the lock words for silence twice only.",
+  "where": "next/plugins/vsdd-factory/workflows/maintain.js"
+ },
+ {
+  "id": "WR-wf-maintain-15",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor; a file of wf-ingest's (W9), rightly not repaired here (the first confirmation held that): the cross test's run_hook writes next/.factory/local/events/<date>.jsonl into the checkout. THE UNIT wf-wave REPAIRED THE SAME FILE (WR-wf-wave-14: a snapshot guard; its hunk `wf-wave  hunk next/tests/cross/test_survey_build__wf_ingest.py`): read at wf-maintain's replay onto a tree that holds wf-wave that no events file is left under next/.factory by this unit's line.",
+  "where": "next/tests/cross/test_survey_build__wf_ingest.py"
+ },
+ {
+  "id": "WR-wf-maintain-F1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "The first fixer's record of WR-wf-maintain-15. One entry with it: settled by wf-wave's hunk of the same file (WR-wf-wave-14).",
+  "where": "next/tests/cross/test_survey_build__wf_ingest.py"
+ },
+ {
+  "id": "WB-wf-maintain-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "The plan's WM-1 (S2a; minor): rewrite/spec/records/decision.md has no sentence for the `accepted` key of a `merge` decision that names no story. One sentence of that page: '`accepted`: for `merge.maintain`, the ids of the story decisions it settles'.",
+  "where": "rewrite/spec/records/decision.md"
+ },
+ {
+  "id": "WB-wf-maintain-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "The plan's WM-2 (S3, S2c; minor, off the path as built: the packet names /vsdd-factory:maintain and mb::remedy holds it): a maintenance cycle that holds an admitted story neither delivered nor descoped, with no decision open, has no route row, and `status` shows no story's decision under the batch. A row of the route (the route family's file, state/route.py with routes.toml) and a status line: the close-out's last pass, or an entry of the route family after fix-route-blocked.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/route.py"
+ },
+ {
+  "id": "WB-wf-maintain-6",
+  "outcome": "left-for-builder",
+  "what_was_done": "The plan's WM-3 (S3; minor): the report lists no due sweep that has no done record, and no evaluator scores; a sweep that finished with nothing to report shows only in sweeps.ran. S3's report reader.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/maintain.py"
+ },
+ {
+  "id": "WB-wf-maintain-7",
+  "outcome": "left-for-builder",
+  "what_was_done": "The plan's WM-4 (G7, S3 or G1; minor): closed for the script's side (the three tree sweeps dictate the product start with the head the measured job measured; a bad or empty sha leaves them unfinished as unmeasured); the limit sentence stands in the page. LEFT: the gate's side (setting the tree whenever a product sweep is due), gate-sweep's or G1's.",
+  "where": "next/plugins/vsdd-factory/workflows/maintain.js"
+ },
+ {
+  "id": "WB-wf-maintain-8",
+  "outcome": "left-for-builder",
+  "what_was_done": "The plan's WM-5 (A3; minor): risk-sweep and discovery return no sweep data, so their findings reach no fix story; the relay rule and the page's sentence stand until A3 decides whether a researcher sweep carries sweep data.",
+  "where": "next/plugins/vsdd-factory/workflows/maintain.js"
+ },
+ {
+  "id": "WB-wf-maintain-9",
+  "outcome": "left-for-builder",
+  "what_was_done": "The plan's WM-6 (B4a; minor): `starts` is written in each parent script (wave.js, verify.js, feature.js and maintain.js the same) where the plan's close routes it to the prelude. One helper in workflow-lib/prelude.js beside runStories and the four copies dropped in one landing: the close-out's last pass of the workflows.",
+  "where": "next/workflow-lib/prelude.js"
+ },
+ {
+  "id": "WB-wf-maintain-11",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT THIS UNIT'S: tests/cross/test_survey_build__team_sync.py::test_story_frame_holds_the_team_row, the known red of every tree cut from the preview of survey-build (the usage line where the test waits for the sync's outcome): the one failure of the unit's whole line at this report too. The hunk `--subject` is in survey-build's sealed fifth round; green once the unit is synced onto it.",
+  "where": "next/tests/cross/test_survey_build__team_sync.py"
+ }
+]

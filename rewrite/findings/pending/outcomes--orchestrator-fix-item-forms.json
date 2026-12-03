@@ -1,0 +1,44 @@
+[
+ {
+  "id": "ORCH-123",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed, 3 of 3 with the two entries beside it. THE FORMS OF THE ITEM IDENTIFIERS ARE NAMED WHERE AN AGENT READS: methods/domain-spec.md (step 1) names each section's file and the identifier the registry mints first in it (capabilities.md CAP-001, entities.md ENT-001, invariants.md DI-001, events.md EVT-001, edge-cases.md DEC-001, assumptions.md ASM-001, risks.md R-001, failure-modes.md FM-001; glossary.md holds terms, not items); methods/requirements.md names NFR-001 and E-<AREA>-001 for the two supplements that hold items, a contract's form BC-<n>.<nn>.<nnn> and that its `capability` is the identifier of a heading of the domain's capabilities.md (a capability the domain does not hold is a `Requests:` line to the domain, never an identifier of the writer's own); methods/recover-contracts.md says a recovered contract's capability is written like CAP-001 though the capability is added in the next step; the two templates (domain-spec.md, supplement.md) name the same forms in their one line on items. tests/lint/test_agents_product_files.py::TestItemFormsAreNamed reads every [[item]] row of the registry and demands its first form of the writer's method and of the kind's template, so a row a later unit adds is demanded too. The table of breaks, run whole by the fork on the Linux worker before the seal: 14 of 14 held, no control failure.",
+  "where": "next/plugins/vsdd-factory/methods/domain-spec.md; methods/requirements.md; methods/recover-contracts.md; templates/domain-spec.md; templates/supplement.md; next/tests/lint/test_agents_product_files.py"
+ },
+ {
+  "id": "ORCH-124",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed. state/artifacts.py::_check_item_headings: in a file of a kind that holds items, a level-2 heading that reads as an identifier (one word ending in a hyphen and digits) and matches no item pattern of the kind is refused `id_mismatch`, and the refusal names the kind's forms (\"'cap-1' is no item identifier of a domain-spec file; its items are CAP-001, ENT-001, DI-001, EVT-001, DEC-001, ASM-001, R-001, FM-001\"); prose headings (## OAuth2, ## IPv6, ## UTF-8:) stay prose, and a file of a kind without items is judged against no item pattern (the guard `item.in_kind == kind.name`, held by test_a_kind_that_holds_no_item_judges_no_heading_against_items and break B13 since the second pass). At the write the artifacts rule blocks with the same four lines. In the import (state/imports/plan.py::_conform_later) the heading's id_mismatch of a kind that holds items is a conform-later code, as ruled: an old project's file with a heading such as `## CAP-01:` is imported as it is and listed `nonconforming`, where it was imported without a word; an id_mismatch of any other kind stays fatal. The second confirmer measured the validate and the hook through the real launcher on a scratch project.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py; py/vsdd/rules/artifacts.py; py/vsdd/state/imports/plan.py; next/tests/unit/test_fix_item_forms_headings.py"
+ },
+ {
+  "id": "ORCH-125",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed. (1) A malformed reference is refused with the target kind's form: a contract with `capability: runner` gets \"'runner' is not a well-formed capability identifier; a capability is written like CAP-001\" (state/artifacts.py::_form_clause, one caller, _check_references; a case through the real launcher in tests/hooks/cases/artifacts.toml). (2) `vsdd path CAP-001 --json` answers kind `capability`, file_kind `domain-spec`, the defining file and exists (state/cmd_path.py); the one assertion of the base that pinned the empty answer (test_agents_product_files.py: kind '' and path '') states the ruled answer now, which is the entry's own order and no weakening. Since the second pass a grouped kind's form is a sampled one (a contract is written like BC-1.11.001, a story like S-1.01), never the placeholder <GROUP> (fix-item-forms-C1-3).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py; py/vsdd/state/cmd_path.py; next/tests/unit/test_fix_item_forms_reference_forms.py; next/tests/hooks/cases/artifacts.toml"
+ },
+ {
+  "id": "fix-item-forms-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second pass. The kind guard of the new heading check has its test (test_a_kind_that_holds_no_item_judges_no_heading_against_items: a prd.md holding `## R-1:` and `## SS-1:` gives no id_mismatch) and its break B13 (the guard removed), held.",
+  "where": "next/tests/unit/test_fix_item_forms_headings.py; next/tests/unit/fix_item_forms_breaks.json"
+ },
+ {
+  "id": "fix-item-forms-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second pass. rewrite/spec/rules/artifacts.md regained the two qualifiers the first pass dropped when it moved text under the table: the refusal of an already-taken item heading names the next free identifier 'when the allocator answers (a grouped item, such as an error code, gets none)', and '(stories by epic)' stands again.",
+  "where": "rewrite/spec/rules/artifacts.md"
+ },
+ {
+  "id": "fix-item-forms-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second pass. _form_clause renders a grouped kind's mint through the group's sampler (BC-1.11.001, S-1.01; <AREA> is kept for the error-code item, as the methods spell it); across all fifteen reference cells no message holds <GROUP> and every sampled form matches its kind's pattern; break B14 (the placeholder put back) held.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py; next/tests/unit/test_fix_item_forms_reference_forms.py"
+ },
+ {
+  "id": "fix-item-forms-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor, caused by the fix of C1-3, not on the path of ordinary use: the fallback of _form_clause for a grouped kind whose group the sampler cannot draw (it names the kind's id pattern) is reached by no test and by no shipped row. RULED by the fork for the orchestrating session to take or overrule: THE FALLBACK STAYS AND IS TESTED (a refusal that names the pattern beats one that names a placeholder, and a registry row a later unit adds may hold a group the sampler cannot draw): the confirmer's test (test_a_grouped_kind_the_sampler_cannot_draw_names_its_pattern, the sampler patched to answer None) and its break B15, both measured by the confirmer on a clone of the mark. It rides the next round of the family, fix-list-forms (ORCH-169), cut from this round's sealed commit.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py::_form_clause; next/tests/unit/test_fix_item_forms_reference_forms.py; next/tests/unit/fix_item_forms_breaks.json"
+ }
+]
