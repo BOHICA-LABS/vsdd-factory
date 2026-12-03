@@ -5529,3 +5529,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 13:04 the record made whole for a compaction: widen-team-harness-r4 launched at 13:01; survey-build's sixth round reported at 13:02 and a fork takes it; the greenfield rehearsal stopped at its first session on a budget cap, a fork reads why. Written at 13:04.
 
 - 13:05 ci2-tests joined as the stack's twelfth level (505957e3); the warm-up file rewritten for the compaction. Written at 13:05.
+
+- 12:51 to 13:07, a fork wrote the rehearsal leg b-r4 (a feature cycle on the ingested project) and the recipe of its tree, tried the leg's non-session path and both loop branches with a stand-in binary, and tried the tree's eight picks in a scratch clone; 13:08 to 13:09, the warm-up after the compaction on the worker (index, steps, helpers, the runs in flight: 15 unit builds and 12 rounds moving, no stall) Written at 13:09.
