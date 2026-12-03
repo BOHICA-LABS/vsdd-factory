@@ -5615,3 +5615,7 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 16:08 flags-plan's run ended on an API error in its fixer and was started again by its run id Written at 16:08.
 
 - 16:08 the hosted run of check/1 has nine red legs (the job team on both systems, validate with the latest Claude Code, two unit-2 legs, the two Linux hooks legs); a fork reads them Written at 16:09.
+
+- 16:13 the hosted run of check/1 ended: 12 legs green, 9 red Written at 16:13.
+
+- 16:17 widen-fix-hook-limits-r3 reported (ORCH-201 fixed); a fork takes the report; 16:18 origin-report's run stopped after 27 minutes on one model answer and started again by its run id Written at 16:18.
