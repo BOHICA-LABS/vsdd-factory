@@ -5623,3 +5623,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 16:22 release-tools closed after its sync round (f100c6f1) and joined at 16:13 as the twenty-fifth level (f3487663); its proof of the cut-over layout green on the joined tree Written at 16:23.
 
 - 16:27 origin-refusals reported (its journal's time); a fork takes the report; the pace measured: about seven hours a link, the machine saturated, told to the owner Written at 16:28.
+
+- 16:35 fix-hook-limits joined as the twenty-sixth level (5d87ff17) Written at 16:36.
