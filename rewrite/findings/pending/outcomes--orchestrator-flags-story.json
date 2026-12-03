@@ -158,55 +158,61 @@
  {
   "id": "WR-flags-story-C2-1",
   "outcome": "left-for-builder",
-  "what_was_done": "OPEN AFTER THE SECOND CONFIRMATION, major, ON THE PATH OF ORDINARY USE of a project whose flags are on: With flags on no cached passing record is ever served, so every repeated gate call measures again (D10 and 3.3's cached row); for a story that names no flag this is caused by the second pass's own C1-1 fix. Read in the code by the fork: _cached() builds its result with no metrics, so the stamp _flag_cached compares is always empty. An entry of the unit's third round (widen-flags-story-r3).",
+  "what_was_done": "OPEN AT THE UNIT'S REPORT (after the second confirmation), major, ON THE PATH OF ORDINARY USE of a project whose flags are on: With flags on no cached passing record is ever served, so every repeated gate call measures again (D10 and 3.3's cached row); for a story that names no flag this is caused by the second pass's own C1-1 fix. Read in the code by the fork: _cached() builds its result with no metrics, so the stamp _flag_cached compares is always empty. An entry of the unit's third round (widen-flags-story-r3).",
   "where": "rewrite/findings/results/widen-flags-story.json (still_open)"
  },
  {
   "id": "WR-flags-story-10",
   "outcome": "left-for-builder",
-  "what_was_done": "OPEN AFTER THE SECOND CONFIRMATION, major, ON THE PATH OF ORDINARY USE of a project whose flags are on: Part (2) is fixed only at green: with flags.test_patterns empty (its default until a proposal sets it) F-STATES s7 still passes silently at red and at the re-freeze, where 5.1's first row asks for 'cannot measure'. Parts (1) and (3) hold. An entry of the unit's third round (widen-flags-story-r3).",
+  "what_was_done": "OPEN AT THE UNIT'S REPORT (after the second confirmation), major, ON THE PATH OF ORDINARY USE of a project whose flags are on: Part (2) is fixed only at green: with flags.test_patterns empty (its default until a proposal sets it) F-STATES s7 still passes silently at red and at the re-freeze, where 5.1's first row asks for 'cannot measure'. Parts (1) and (3) hold. An entry of the unit's third round (widen-flags-story-r3).",
   "where": "rewrite/findings/results/widen-flags-story.json (still_open)"
  },
  {
   "id": "WR-flags-story-C2-2",
   "outcome": "left-for-builder",
-  "what_was_done": "OPEN AFTER THE SECOND CONFIRMATION, major, off the path of ordinary use: The stored green record of a story with no flag carries review_items (3.3's Record column says it does not); the effect is small because the cache rule overwrites the key. An entry of the unit's third round (widen-flags-story-r3).",
+  "what_was_done": "OPEN AT THE UNIT'S REPORT (after the second confirmation), major, off the path of ordinary use: The stored green record of a story with no flag carries review_items (3.3's Record column says it does not); the effect is small because the cache rule overwrites the key. An entry of the unit's third round (widen-flags-story-r3).",
   "where": "rewrite/findings/results/widen-flags-story.json (still_open)"
  },
  {
   "id": "WR-flags-story-9",
   "outcome": "left-for-builder",
-  "what_was_done": "OPEN AFTER THE SECOND CONFIRMATION, major, off the path of ordinary use: The code is fixed; two guards still fail no test (_is_source swallowing; Gate.static's except widened). An entry of the unit's third round (widen-flags-story-r3).",
+  "what_was_done": "OPEN AT THE UNIT'S REPORT (after the second confirmation), major, off the path of ordinary use: The code is fixed; two guards still fail no test (_is_source swallowing; Gate.static's except widened). An entry of the unit's third round (widen-flags-story-r3).",
   "where": "rewrite/findings/results/widen-flags-story.json (still_open)"
  },
  {
   "id": "WR-flags-story-13",
   "outcome": "left-for-builder",
-  "what_was_done": "OPEN AFTER THE SECOND CONFIRMATION, major, off the path of ordinary use: The table of breaks (28 rows, all held) does not hold one row for every break of section 7 and every row of 1.4; the no-recorded-base row of item::unmeasured cannot fail; item::converges does not drive `vsdd story deliver`. THE FIRST FIXER'S 33-ROW TABLE WAS WRITTEN INTO THE MAIN CHECKOUT BY MISTAKE (2026-12-02 11:05) and never reached the unit: 23 of its rows are absent from the unit's table; the fork moved the file to U/.check/stray-flags_story_breaks-20261202.json and ran the 21 rows that still apply (U/.check/flags-story-stray-breaks.txt). An entry of the unit's third round (widen-flags-story-r3).",
+  "what_was_done": "OPEN AT THE UNIT'S REPORT (after the second confirmation), major, off the path of ordinary use: The table of breaks (28 rows, all held) does not hold one row for every break of section 7 and every row of 1.4; the no-recorded-base row of item::unmeasured cannot fail; item::converges does not drive `vsdd story deliver`. THE FIRST FIXER'S 33-ROW TABLE WAS WRITTEN INTO THE MAIN CHECKOUT BY MISTAKE (2026-12-02 11:05) and never reached the unit: 23 of its rows are absent from the unit's table; the fork moved the file to U/.check/stray-flags_story_breaks-20261202.json and ran the 21 rows that still apply (U/.check/flags-story-stray-breaks.txt). An entry of the unit's third round (widen-flags-story-r3).",
   "where": "rewrite/findings/results/widen-flags-story.json (still_open)"
  },
  {
   "id": "WR-flags-story-C1-1",
   "outcome": "left-for-builder",
-  "what_was_done": "OPEN AFTER THE SECOND CONFIRMATION, major, off the path of ordinary use: Part (2), a cached green record served with this --since's items, has no test that fails; it cannot have one while C2-1 stands. An entry of the unit's third round (widen-flags-story-r3).",
+  "what_was_done": "OPEN AT THE UNIT'S REPORT (after the second confirmation), major, off the path of ordinary use: Part (2), a cached green record served with this --since's items, has no test that fails; it cannot have one while C2-1 stands. An entry of the unit's third round (widen-flags-story-r3).",
   "where": "rewrite/findings/results/widen-flags-story.json (still_open)"
  },
  {
   "id": "WR-flags-story-12",
   "outcome": "left-for-builder",
-  "what_was_done": "OPEN AFTER THE SECOND CONFIRMATION, minor, off the path of ordinary use: D31-9's outcome text still says env::wave drives the line through `vsdd env start`; the tests are right. An entry of the unit's third round (widen-flags-story-r3).",
+  "what_was_done": "OPEN AT THE UNIT'S REPORT (after the second confirmation), minor, off the path of ordinary use: D31-9's outcome text still says env::wave drives the line through `vsdd env start`; the tests are right. An entry of the unit's third round (widen-flags-story-r3).",
   "where": "rewrite/findings/results/widen-flags-story.json (still_open)"
  },
  {
   "id": "WR-flags-story-C1-4",
   "outcome": "left-for-builder",
-  "what_was_done": "OPEN AFTER THE SECOND CONFIRMATION, minor, off the path of ordinary use: No test fails when product_env is moved back under the ports lock. An entry of the unit's third round (widen-flags-story-r3).",
+  "what_was_done": "OPEN AT THE UNIT'S REPORT (after the second confirmation), minor, off the path of ordinary use: No test fails when product_env is moved back under the ports lock. An entry of the unit's third round (widen-flags-story-r3).",
   "where": "rewrite/findings/results/widen-flags-story.json (still_open)"
  },
  {
   "id": "WR-flags-story-C2-3",
   "outcome": "left-for-builder",
-  "what_was_done": "OPEN AFTER THE SECOND CONFIRMATION, minor, off the path of ordinary use: _flag_cached reads the private story_checks._flags_on and builds a second empty Scope literal beside Gate.__init__'s. An entry of the unit's third round (widen-flags-story-r3).",
+  "what_was_done": "OPEN AT THE UNIT'S REPORT (after the second confirmation), minor, off the path of ordinary use: _flag_cached reads the private story_checks._flags_on and builds a second empty Scope literal beside Gate.__init__'s. An entry of the unit's third round (widen-flags-story-r3).",
+  "where": "rewrite/findings/results/widen-flags-story.json (still_open)"
+ },
+ {
+  "id": "ORCH-202",
+  "outcome": "left-for-builder",
+  "what_was_done": "OPEN AT THE UNIT'S REPORT (after the second confirmation), major, off the path of ordinary use: A MEETING, not a fault of the unit's own tree: the unit made review_items required in the story unit's schema, and the canned story units of two scenario modules on the stack (feature_scenario.mjs, verify_scenario.mjs) lack the key; on a trial of the unit on the stack's top wf-verify 8eb752c5 the node suites fail in 31 of 518 tests and five pytest tests are red (U/.check/fs-newtop-full/); ruled: the unit's third round, run on the unit synced onto the stack, gives the two literals the key and adds one test that validates every canned story unit of the scenario modules against the shipped schema. An entry of the unit's third round (widen-flags-story-r3).",
   "where": "rewrite/findings/results/widen-flags-story.json (still_open)"
  }
 ]

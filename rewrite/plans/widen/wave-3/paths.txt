@@ -2002,3 +2002,29 @@ fix-feature-baseline  hunk rewrite/spec/commands/survey.md
 # with the raised platform limit (its report).
 fix-hook-limits  hunk next/plugins/vsdd-factory/py/vsdd/events.py
 fix-hook-limits  hunk rewrite/spec/topics/hook-wiring.md
+
+# flags-story (the unit's report of 2026-12-03): eight files outside the unit's lines, each hunk read by the fork that
+# took the report. events.py: secret_values gains the keyword names=() for the flag key variables (the launch note's
+# second option). The three fixtures and canned units gain the key review_items, which the unit makes required in the
+# story unit's schema (the seam-2 lint demands required == properties); story_rest.test.mjs's scalar scenario rides
+# the green entry instead of the typed key; flag-lifecycle.md's sentence on the product under review follows D8.
+flags-story  hunk next/plugins/vsdd-factory/py/vsdd/events.py
+flags-story  hunk next/tests/unit/fixtures/schemas/story-unit/valid_empty-contract-path.json
+flags-story  hunk next/tests/unit/fixtures/schemas/story-unit/valid_minimal.json
+flags-story  hunk next/tests/unit/test_story_rest_seams.py
+flags-story  hunk next/tests/workflows/story_rest.test.mjs
+flags-story  hunk next/tests/workflows/story_scenario.mjs
+flags-story  hunk next/tests/workflows/universal.test.mjs
+flags-story  hunk rewrite/spec/topics/flag-lifecycle.md
+
+# widen-flags-story-r3 (2026-12-03; ORCH-202): flags-story made review_items required in the story unit's schema; the
+# canned story units of the scenario modules of the workflow units that stand on the stack gain the key (one literal
+# each, an export if the new test needs one), and a test of the unit's own validates every canned story unit of the
+# scenario modules against the shipped schema. The modules and their tests are wf-feature's, wf-verify's and wf-wave's
+# own files; no assertion of theirs changes.
+flags-story  hunk next/tests/workflows/feature_scenario.mjs
+flags-story  hunk next/tests/workflows/verify_scenario.mjs
+flags-story  hunk next/tests/workflows/wave_scenario.mjs
+flags-story  hunk next/tests/workflows/feature.test.mjs
+flags-story  hunk next/tests/workflows/verify.test.mjs
+flags-story  hunk next/tests/workflows/wave.test.mjs
