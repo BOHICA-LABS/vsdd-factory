@@ -5565,3 +5565,9 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 14:05 to 14:26, a fork took the report of fix-route-blocked: closed and sealed as 62381749; ORCH-196 entered; the trial chain of four met no conflict Written at 14:27.
 
 - 14:29 rehearse-g-r2-h read (c short of time; ORCH-131 measured and raised; ORCH-197 entered); 14:31 the continuation rehearse-g-r2-h-cont started under the guard; 14:29 team-harness closed after its fourth round and sealed (a9e56ed4), off the stack until the owner's word on four run lines; the generator tool's docstring and two red tests of its test file repaired Written at 14:32.
+
+- 14:33 fix-list-forms reported (its journal's time); a fork takes the report, joins it by order and cuts fix-method-paths Written at 14:34.
+
+- 14:37 fix-hook-limits reported (its journal's time); a fork takes the report Written at 14:38.
+
+- 14:25 to 14:41, a fork read rehearse-b-r4: a blocker in the product (ORCH-198: a standard-route feature cycle on an ingest or import baseline cannot be surveyed again once its evolve changed the specification), ORCH-199 and ORCH-200; the round fix-feature-baseline is being cut Written at 14:44.
