@@ -1919,3 +1919,29 @@ fix-route-waits  hunk next/tests/unit/ci2_tests_breaks.json
 
 co-importer  hunk next/plugins/vsdd-factory/py/vsdd/state/cmd_import.py
 co-importer  hunk next/tests/unit/import_titles_breaks.json
+
+# The round fix-import-unkeyed (2026-12-03; ORCH-195 with four riders), cut from the commit of co-importer on
+# the stack (735585fc): a dry run of the import that carries no caller key and has no terminal on standard
+# input (the session of a pre-1.0 project, where the hook writes no marker) is shown no old name; a person
+# in a terminal sees what they saw. cmd_import.py: the one hunk of _caller_of. imports/apply.py: the sentence
+# of `next` for a call without a key, the one walk of the printed lists (co-importer-r2-C1-1) and the
+# import of PolicyInvalid in _withheld_entry. The setup skill's step 6 and its page: what a session shows of
+# the dry run (hub-run and proof-team-3, not cut, hold hunks of both: a meeting at their sync). The battery
+# (test_index_wall_markers.py: team-handoff, in flight, and hub-run hold hunks): run_out's terminal
+# parameter, the leg of a session of a pre-1.0 project, the case-folded judge and the left_out plant.
+# test_skills_control_commands.py: the step's keys and the dry run without a terminal (fix-route-waits'
+# sync round, in flight, changes another test of the file). test_importer_cmd.py: line 1208 (Python 3.11).
+fix-import-unkeyed  own  rewrite/findings/outcomes/fix-import-unkeyed*.json
+fix-import-unkeyed  hunk next/plugins/vsdd-factory/py/vsdd/state/cmd_import.py
+fix-import-unkeyed  hunk next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py
+fix-import-unkeyed  hunk next/plugins/vsdd-factory/skills/setup/SKILL.md
+fix-import-unkeyed  hunk next/tests/unit/test_co_importer_closeout.py
+fix-import-unkeyed  hunk next/tests/unit/co_importer_breaks.json
+fix-import-unkeyed  hunk next/tests/unit/test_index_wall_markers.py
+fix-import-unkeyed  hunk next/tests/unit/battery_import_breaks.json
+fix-import-unkeyed  hunk next/tests/unit/import_titles_breaks.json
+fix-import-unkeyed  hunk next/tests/unit/test_importer_cmd.py
+fix-import-unkeyed  hunk next/tests/unit/test_skills_control_commands.py
+fix-import-unkeyed  hunk rewrite/spec/commands/import.md
+fix-import-unkeyed  hunk rewrite/spec/topics/importer.md
+fix-import-unkeyed  hunk rewrite/spec/skills/setup.md

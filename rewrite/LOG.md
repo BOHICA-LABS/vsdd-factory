@@ -5551,3 +5551,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 13:44 co-importer closed after two passes and sealed (3f8b959b); 13:45 the sync round widen-fix-route-waits-r3 launched (ORCH-194); 13:46 co-importer joined as the stack's fourteenth level (735585fc); ORCH-195 entered and ruled (the unkeyed dry run of the import), a fork cuts the round fix-import-unkeyed; the proof units' cut notes written and their four disagreements ruled Written at 13:47.
 
 - 13:38 to 13:49, a fork cut hand-commits-1 at e3364f19 (the whole suite on the base: 8,903 tests, four known reds); 13:49 the unit launched Written at 13:50.
+
+- 13:47 to 13:54, a fork measured the joined co-importer (1,797 passed, breaks 32 of 32) and cut fix-import-unkeyed from 735585fc; 13:55 the round launched (ORCH-195 and four riders) Written at 13:55.
