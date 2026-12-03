@@ -83,6 +83,13 @@ def next_step(root) -> dict:
     # a record this walk cannot read answers the human line naming the file
     # (5.1), like the before-rows hook.
     try:
+        # Ahead of row 12 (ORCH-156): a change request's specification is
+        # `feature`'s to write and to revise — the workflow whose checkpoint
+        # opened the cycle's own spec decision — and `spec` is for a cycle
+        # that began with a brief. No brief clause: a project that never
+        # had a brief is sent here too.
+        if kind == "feature" and standard and _own_spec(root, cycle) in ("", "revise"):
+            return _workflow("feature", cycle_arg)
         # Row 12: the brief is approved and the cycle's own specification is
         # not converged, or its decision asked for revision (CL-R2: the
         # cycle's own decision is the one in cycles/<cycle>/decisions/).

@@ -104,7 +104,11 @@ condition = "A cycle is open: the latest spec decision is approved and reads sta
 next = "human: the approved specification reads stale; the next survey or checkpoint opens it again with the files changed since the approval (args.decisions lists it)"
 
 [[row]]
-condition = "A cycle is open: it is a standard product or feature cycle (a hotfix or maintenance cycle is cut from its tag and owes no specification of its own), the brief is approved and the cycle has no spec decision of its own, or its latest one asked for revision (finding CL-R2; the cycle's own decision is the one in cycles/<cycle>/decisions/)"
+condition = "A cycle is open: it is a standard feature cycle (a change request's) whose own latest spec decision asked for revision, or that has no spec decision of its own (finding ORCH-156: the cycle's kind decides - a change request's specification is written and revised by `feature`; `spec` is for a cycle that began with a brief; no brief clause, so a brownfield project goes there too)"
+next = "feature"
+
+[[row]]
+condition = "A cycle is open: it is a standard product cycle (a feature cycle's cases are the row above; a hotfix or maintenance cycle is cut from its tag and owes no specification of its own), the brief is approved and the cycle has no spec decision of its own, or its latest one asked for revision (finding CL-R2; the cycle's own decision is the one in cycles/<cycle>/decisions/)"
 next = "spec"
 
 [[row]]

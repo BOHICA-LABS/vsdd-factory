@@ -103,13 +103,15 @@ def test_fast_route_cycle_open_answers_feature(tmp_path):
                                    "args": {}}, (route, "delivered")
 
 
-def test_standard_route_cycle_still_answers_spec(tmp_path):
-    """(c) The same state on the standard route: spec, which is right —
-    verify is not ready there (the plan is not closed)."""
+def test_standard_route_cycle_no_own_decision_answers_feature(tmp_path):
+    """(c) The same state on the standard route: with no spec decision of
+    the cycle's own the answer is feature (ORCH-156's ruling: a standard
+    feature cycle is never sent to spec, whose survey refuses a change
+    request's cycle; on the base cecacd5f2 this state answered spec)."""
     root, cid = _closed_state("standard", tmp_path)
     assert _row_verify_ready(root, cid, "") == (False,
                                                 "the plan is not closed")
-    assert next_step(root) == {"kind": "workflow", "command": "spec",
+    assert next_step(root) == {"kind": "workflow", "command": "feature",
                                "args": {}}
 
 

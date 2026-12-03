@@ -1,0 +1,26 @@
+[
+  {
+    "id": "row-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "        if kind == \"feature\" and standard and _own_spec(root, cycle) in (\"\", \"revise\"):\n            return _workflow(\"feature\", cycle_arg)",
+    "new": "        if False and kind == \"feature\" and standard and _own_spec(root, cycle) in (\"\", \"revise\"):\n            return _workflow(\"feature\", cycle_arg)",
+    "tests": ["tests/unit/test_route_revise_std.py"],
+    "why": "The new row taken out: a change-request feature cycle on the standard route whose feature unit has closed and whose spec decision asked for revision falls to row 12 again, which answers spec, and the state-4 tests fail on the feature assertion."
+  },
+  {
+    "id": "brief-clause",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "        if kind == \"feature\" and standard and _own_spec(root, cycle) in (\"\", \"revise\"):",
+    "new": "        if kind == \"feature\" and standard and _brief_approved(root) and _own_spec(root, cycle) in (\"\", \"revise\"):",
+    "tests": ["tests/unit/test_route_revise_std.py"],
+    "why": "The new row carries the brief clause: a brownfield project (no brief ever approved) whose change-request cycle's spec decision asked for revision is not sent to feature, and the brownfield assertion fails."
+  },
+  {
+    "id": "no-kind-test",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "        if kind == \"feature\" and standard and _own_spec(root, cycle) in (\"\", \"revise\"):",
+    "new": "        if standard and _own_spec(root, cycle) in (\"\", \"revise\"):",
+    "tests": ["tests/unit/test_route.py", "tests/unit/test_route_revise_std.py"],
+    "why": "The new row drops its test of the kind: a product cycle whose own spec decision asked for revision is sent to feature, and test_route.py::test_row_spec fails on its spec assertion."
+  }
+]
