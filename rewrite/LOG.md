@@ -5639,3 +5639,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - The whole suite of the 27-level top: 9,386 tests, one red (ORCH-145), everything else green. Written at 17:50.
 
 - proof-drivers cut at fe7f5a51 and launched (wrvhd6pwv); ORCH-218 to ORCH-220 numbered; drive's cap ruled at 420 minutes. Written at 17:51.
+
+- survey-upkeep closed and sealed as 4b35859a; ORCH-218 to ORCH-223 entered; the round fix-cross-scan ruled for the red cross test (ORCH-222). Written at 17:59.
