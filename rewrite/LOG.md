@@ -5577,3 +5577,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 14:47 widen-survey-build-r7 reported (ORCH-193 fixed); a fork takes the report and folds the level Written at 14:47.
 
 - 14:49 linux-reds reported (its journal's time); a fork takes the report Written at 14:50.
+
+- 14:34 to 14:50, a fork took the report of fix-list-forms, sealed it (8d7a63b1), joined it at 14:42 as the fifteenth level (ae4974cd) after one resolved stop, and cut fix-method-paths; 14:51 fix-method-paths launched (ORCH-131, ORCH-200) Written at 14:51.

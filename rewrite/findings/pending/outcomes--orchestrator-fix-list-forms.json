@@ -1,0 +1,32 @@
+[
+ {
+  "id": "ORCH-169",
+  "outcome": "fixed",
+  "what_was_done": "Fixed and confirmed (2 of 2 with the rider; one fix pass and its confirmation). A LIST WRONGLY WRITTEN IN A FACTORY FILE'S FRONTMATTER IS REFUSED IN WORDS THAT NAME THE FORM: the list branch of state/artifacts.py::_type_problem answers '<key> is a list: write <key>: [A, B] on one line, [] for none' (it said 'must be a list, got <type>'); the flat-line check keeps its sentence and, for a line that begins with a dash, adds 'A list is written on its key's line: <key>: [A, B].' with the nearest empty key line above; frontmatter.py tells a bare value with an underscore that is no number spelling 'a bare value with an underscore is outside the subset: put it in quotes' (a number spelling keeps its words); nothing is newly accepted or refused (the confirmer's differential over 111,170 bare values: no value changed between accepted and refused). THE FORM IS NAMED WHERE A WRITER READS IT: the planner sentence P2b and, word for word, each of the nineteen methods ('a list is one line, `key: [A, B]`, and `[]` for none'), no method off its 150-line budget; no template and no registry row changed (ruling 4: a skeleton's keys stay empty); one sentence in rewrite/spec/topics/artifact-rules.md. Tests: next/tests/unit/test_fix_list_forms_refusal_forms.py (12 of its cases red on the base), one launcher case in tests/hooks/cases/artifacts.toml; the round's table of breaks 4 of 4 held. MEASURED by the confirmer through the real bin/vsdd and launcher on scratch projects, and by the fork that took the report on 2026-12-03: the round's whole line through the queue gave 1373 passed, 9 skipped, 1 xfailed in 310.98s (0:05:10).",
+  "where": "U/fix-list-forms, sealed 8d7a63b1a875c652dbe37878c18ec89773c9902c (one signed commit; cut from a649cc50, the sealed fix-item-forms)"
+ },
+ {
+  "id": "fix-item-forms-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "Fixed and confirmed. The fallback of _form_clause (a grouped kind the sampler cannot draw names its pattern) is held by test_a_grouped_kind_the_sampler_cannot_draw_names_its_pattern (next/tests/unit/test_fix_item_forms_reference_forms.py) and by the break B15 of next/tests/unit/fix_item_forms_breaks.json, as the entry proposed; that table gives 15 of 15 held on the unit's tree.",
+  "where": "U/fix-list-forms, sealed 8d7a63b1a875c652dbe37878c18ec89773c9902c (one signed commit; cut from a649cc50, the sealed fix-item-forms)"
+ },
+ {
+  "id": "fix-list-forms-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not fixed in this round (a minor the confirmer wrote; off the path of ordinary use: both refusals end in quoting and no value changes between accepted and refused). Introduced by the fix of ORCH-169. Ruling (3) counts as a number spelling any bare value that reads as a number once its underscores are out: 'digits with an optional sign, one dot or an exponent'. _reads_as_number tests the stripped value with _INT_RE, which allows no leading zero (-?(0|[1-9]\\d*)), instead of _ANY_INT_RE (-?\\d+). So '0_1', '01_000', '-0_5' and '00_' get the underscore words where they should keep the number words. YAML 1.1 reads them as numbers, and '0_1.5' keeps the number words. Measured: validate on 'title: 0_1' gives \"'0_1' a bare value with an underscore is outside the subset: put it in quotes\". The differential over 111,170 values found no change in what is accepted or refused, and both refusals end in quoting, so the writer is not misled. No leading-zero case is in NUMBER_SPELLINGS. Not on the path of ordinary use. To the close-out's last pass: _reads_as_number tests the stripped value with _ANY_INT_RE, with leading-zero rows in the table of number spellings.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/frontmatter.py::_reads_as_number"
+ },
+ {
+  "id": "fix-list-forms-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not fixed in this round (a minor the confirmer wrote; a sentence of a spec page). Introduced by the fix of ORCH-169. The sentence added under 'Flat frontmatter' says that three refusals (a list wrongly written, a list on lines of its own under its key, a bare value with an underscore) name 'the flat form to write instead', and its parenthesis gives only the first refusal's words. The dash-line refusal actually says \"A list is written on its key's line: <key>: [A, B].\" after the flat-line sentence. The underscore refusal says \"a bare value with an underscore is outside the subset: put it in quotes\", which names quoting and no list form. A reader of the page takes the parenthesis for the words of all three. To the spec round: the sentence gives each of the three refusals its own words.",
+  "where": "rewrite/spec/topics/artifact-rules.md (the sentence under 'Flat frontmatter')"
+ },
+ {
+  "id": "fix-list-forms-C1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not fixed in this round (a minor the confirmer wrote; tests only; the code is right today and the gap stood at the base). No test holds ruling (1)'s limit that the other types keep their words and an inner item keeps its words. This was already unpinned at the base; the fix did not cause it. Break X2 put the list words in the `str` branch, and separately in the `ref:` branch, and the round's artifact test files stayed at 117 passed. No test under next/tests names those type words; the only matches are the config tests. The code is right today: 'title: [A, B]' gives 'title must be a string, got list'; 'subsystem: [SS-01]' on a contract gives 'subsystem must be a ref:subsystem identifier, got list'; 'depends_on: [5]' gives 'depends_on must be a ref:subsystem identifier, got int'. If a later change moved the list words out of the list branch, a writer of a single reference would be told to write a list, and no test would notice. Not on the path of ordinary use. To the close-out's last pass: a parametrized test over the three cases, each refusal holding its own type's words, with held break rows.",
+  "where": "next/tests/unit/test_fix_list_forms_refusal_forms.py; next/tests/unit/fix_list_forms_breaks.json"
+ }
+]

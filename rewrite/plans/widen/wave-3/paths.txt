@@ -1945,3 +1945,31 @@ fix-import-unkeyed  hunk next/tests/unit/test_skills_control_commands.py
 fix-import-unkeyed  hunk rewrite/spec/commands/import.md
 fix-import-unkeyed  hunk rewrite/spec/topics/importer.md
 fix-import-unkeyed  hunk rewrite/spec/skills/setup.md
+
+# The round fix-method-paths (2026-12-03; ORCH-131 with the rider ORCH-200), cut from the commit of
+# fix-list-forms on the stack (ae4974cd). The ten methods that tell a writer to place a file by `vsdd path`
+# for kinds without an identifier each gain one sentence for their own kinds; `vsdd path` for a name that
+# is no identifier says so and names the kinds that have one (cmd_path.py; its page); the methods whose
+# writer sets a key with a closed set of values name the words (verification-properties, story, intake).
+# One lint file and one test file of the round's own, with a table of breaks. state/artifacts.py: only if
+# the list of kinds with an identifier, or the refusal of a value outside a closed set, needs a line there
+# (lint-first and flags-plan, both in flight, hold hunks of it: a meeting at their sync).
+fix-method-paths  own  rewrite/findings/outcomes/fix-method-paths*.json
+fix-method-paths  own  next/tests/lint/test_fix_method_paths_*.py
+fix-method-paths  own  next/tests/unit/test_fix_method_paths_*.py
+fix-method-paths  own  next/tests/unit/fix_method_paths_breaks.json
+fix-method-paths  hunk next/plugins/vsdd-factory/methods/clone-assessment.md
+fix-method-paths  hunk next/plugins/vsdd-factory/methods/port-assessment.md
+fix-method-paths  hunk next/plugins/vsdd-factory/methods/data-model.md
+fix-method-paths  hunk next/plugins/vsdd-factory/methods/architecture.md
+fix-method-paths  hunk next/plugins/vsdd-factory/methods/conventions.md
+fix-method-paths  hunk next/plugins/vsdd-factory/methods/multi-repo-synthesis.md
+fix-method-paths  hunk next/plugins/vsdd-factory/methods/requirements.md
+fix-method-paths  hunk next/plugins/vsdd-factory/methods/intake.md
+fix-method-paths  hunk next/plugins/vsdd-factory/methods/domain-spec.md
+fix-method-paths  hunk next/plugins/vsdd-factory/methods/ux-spec.md
+fix-method-paths  hunk next/plugins/vsdd-factory/methods/verification-properties.md
+fix-method-paths  hunk next/plugins/vsdd-factory/methods/story.md
+fix-method-paths  hunk next/plugins/vsdd-factory/py/vsdd/state/cmd_path.py
+fix-method-paths  hunk next/plugins/vsdd-factory/py/vsdd/state/artifacts.py
+fix-method-paths  hunk rewrite/spec/commands/path.md
