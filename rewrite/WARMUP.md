@@ -1,18 +1,21 @@
 # Warm-up prompt
 
 Paste the block below after a compaction, or as the first message of a new session, to reload what is
-needed to continue the 1.0 rewrite. Rewritten on 2026-12-03 at 13:05 for a compaction on the Linux worker.
-Part (0.0) of the block 'RESUME HERE' in `rewrite/STATE.md` is the index of that moment and wins over
-everything older in the record; part (0.10) holds every step as one dated sentence, newest last.
+needed to continue the 1.0 rewrite. Refreshed on 2026-12-03 at 16:32 on the Linux worker. Part (0.0) of the
+block 'RESUME HERE' in `rewrite/STATE.md` is the index of that moment and wins over everything older in the
+record; part (0.10) holds every step as one dated sentence, newest last.
 
-Where things stood then: the work runs on the Linux worker `claude-01` since 2026-12-03 (128 threads; the
-whole suite in seven minutes as 32 processes; nothing is 'load' any more). Twenty-seven levels landed on
-2026-12-02 and were pushed (`c1ee8375`); twelve closed levels stand stacked on that point for the next
-landing (the top is `ci2-tests`); the record commits above the pushed point are local. Fifteen unit builds
-and twelve rounds run; forks take reports as they arrive. The real story legs and the brownfield ingest
-passed on Linux under the rebuilt guard. The stack is not yet green here: it needs the rounds `linux-reds`
-and `fix-walls-paths-r4` on it. The owner's date is Saturday 2026-12-05 at midnight; their word of
-2026-12-03 is to run flat out.
+Where things stood then: the owner's date is NOON ON SATURDAY 2026-12-05 (their word of 2026-12-03), and their
+five decisions of that afternoon stand in the first row of the index under WAITING ON THE USER (early cuts on
+the longest chain; leave to push `rewrite/v1` at green landings and to push `check/<n>` branches until that
+noon, the owner told after every push; the four run lines of the CI job `team` confirmed; the last user docs
+and the final lint pass may slip, the team proofs may not; effort unchanged). Twenty-five closed levels stand
+stacked on the pushed trunk `c1ee8375` (the top is `release-tools`); the stack has one red test on this
+machine (ORCH-145, the round `fix-walls-paths-r4`). About seventeen unit builds and seventeen rounds run; the
+longest chain stands at `hub-gates` (cut 15:39), a link takes about seven hours, and the team proofs cannot
+make noon at that pace (told to the owner). The first check branch showed nine red hosted legs, which a fork
+reads into rounds. Two blockers found by real runs have their rounds in flight (`fix-feature-baseline`,
+`fix-spec-assessments`).
 
 ```
 We are continuing the vsdd-factory 1.0 rewrite on branch rewrite/v1, on the Linux worker claude-01.
@@ -42,7 +45,11 @@ Warm up before doing anything else. R is /Users/jmagady/dev2/vsdd-factory, U is
      (the only way path lines are added), join_one.sh (one join of the stack), full_check_at.sh and
      full_check_base.sh (a whole suite, under the cover of the real gh), land_over_records.sh (a landing
      over local record commits), claude_guarded.sh (the guard of every real claude run, bubblewrap here),
-     stalls.py, watch_marks.sh, state_since.py and state_index.py (the record tools);
+     stalls.py, pulse.py (the agent now at work in every run and its last commands), watch_marks.sh
+     (WATCH_ONLY='/built$' reports only the marks that open a cut), state_since.py and state_index.py (the
+     record tools); for the longest chain: early_signal.py, watch_early.sh, early_mark.sh and the cut
+     scripts cut_<unit>.sh (cut_hub_run.sh --early <mark> is the model), with cut_lib.sh, cut_reds.py and
+     cut_known_reds.json;
    - rewrite/plans/widen/ORCHESTRATION.md, sections 5 (5.3 a landing, 5.4 its record), 7 and 8;
    - the last twenty entries of rewrite/LOG.md.
 3. Run these and read what they print:
@@ -73,7 +80,11 @@ path lines are in (add_paths.py) and its notes end with the machine paragraph; t
 blocker, or a major on the path of ordinary use, gets another round, and a red test on a tree that is to
 be stacked is never left; a unit cut from the preview of survey-build is not stacked before survey-build;
 between landings the record commits stay local; every real claude run goes through the guard, outside the
-sandbox, in the background, and its result is read by a fork; a time written into the record is read from
+sandbox, in the background, and its result is read by a fork; a session that runs a whole workflow gets at
+least 120 minutes and 12 dollars; a run that waits half an hour on one model answer is stopped and started
+again by its run id; no report-taker runs a whole suite unless its task names one, and I run one on the
+stack's top after a batch of joins when the load allows; a check branch is the stack's top with the root
+workflow generated on it, pushed as check/<n>, read leg by leg and deleted; a time written into the record is read from
 `date` or from a file's time, and a commit id is copied from git; findings are numbered by you alone.
 
 Rules that always apply: Fable at extra-high effort plans, Sonnet at extra-high effort writes code, Opus at
