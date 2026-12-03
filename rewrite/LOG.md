@@ -5605,3 +5605,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 15:41 check/1 pushed (the twenty-four-level stack with the generated workflow), hosted run 47209308482 started; a fork builds the early cut of hub-run Written at 15:42.
 
 - 15:42 the generator's tests green again (83 passed), the tool committed; 15:43 fix-spec-assessments launched (ORCH-204, the greenfield blocker, with ORCH-205); ORCH-204 to ORCH-206 entered Written at 15:44.
+
+- 15:40 to 16:00, a fork wrote the early-cut tools for the chain and rehearsed the early cut of hub-run; the early signal gains about 0.8 hours a link on this machine, less than estimated; the watcher of hub-gates' early signal started Written at 16:01.
