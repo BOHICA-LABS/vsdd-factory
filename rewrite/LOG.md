@@ -5610,4 +5610,4 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 
 - 16:02 widen-release-tools-r3 reported (eight of eight given as fixed); a fork takes the report and joins the unit by order Written at 16:03.
 
-- 16:04 ORCH-207 and ORCH-208 entered (hub-state: the hub-level head's set and the verify close's commit), for its next round Written at 16:05.
+- 16:05 ORCH-207 and ORCH-208 entered (hub-state: the hub-level head's set and the verify close's commit), for its next round Written at 16:05.
