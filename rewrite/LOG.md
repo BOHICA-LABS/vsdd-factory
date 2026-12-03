@@ -5543,3 +5543,7 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 13:25 to 13:32, the full check of the twelve-level top: four red, all known (ORCH-145, 176, 178, 179) Written at 13:32.
 
 - 13:33 the report of release-tools taken (closed on its own tree, sealed c0fc7d93; red at its join by three later-landed readers: ORCH-191; ORCH-192 entered); 13:34 the unit synced onto the stack's top; 13:35 the sync round widen-release-tools-r3 launched Written at 13:35.
+
+- 13:03 to 13:34, a fork took the report of survey-build's sixth round: sealed 4dacb180, trial join and trial chain run whole; 13:36 survey-build joined as the stack's thirteenth level (e3364f19); 13:37 its seventh, light round launched (ORCH-193) and fix-route-waits synced onto it; forks make the cut of hand-commits-1 and prepare the sync round of fix-route-waits (ORCH-194) Written at 13:38.
+
+- 13:38 the tree of b-r4 made (U/rehearse-g, 5bedbd0e); 13:39 the leg b-r4 started under the guard; rehearse-g-r2-h in its session c Written at 13:39.
