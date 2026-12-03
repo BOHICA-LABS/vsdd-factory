@@ -181,44 +181,44 @@
  },
  {
   "id": "WR-release-tools-10",
-  "outcome": "left-for-builder",
-  "what_was_done": "Minor, off the path of ordinary use (the second confirmation). The parts the finding named are fixed and held (both quote forms read, a template literal and a bare name named, the allow lists by file and function, both table breaks held). OPEN: in the .mjs half _mjs_first_argument takes the first quoted token as the whole argument, so designPath('tables/' + name) passes unnamed, where the Python half names the same form; no such form stands in the tree. The confirmer's repair, word for word, is the resolution: only ')' or ',' after the literal makes it a literal argument; a planted case in test_static_names_a_violation; a break. In the close-out's last pass (the batch of release-tools' own files, tools/cutover.py and tools/release.py with their tests).",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the sync round widen-release-tools-r3 as a rider. After a quoted literal in either quote form, _mjs_first_argument looks at the next non-space character of the call: only ')' or ',' makes it a literal argument, anything else (a concatenation, an attribute taking) is the non-literal (False, raw), named by file and line, the raw text cut at the first ',' or ')' after the closing quote so a comma inside the literal survives. designPath('tables/' + name) planted in test_static_names_a_violation as line 6 and asserted 'tests/lint/planted.mjs:6: a non-literal argument: 'tables/' + name'. Confirmed by the round's confirmation (6 of 8; the table of breaks 53 of 53 on this machine, the round's line 1578 passed, 31 skipped, 2 xfailed).",
   "where": "next/tests/lint/test_release_tools_design.py"
  },
  {
   "id": "WR-release-tools-C1-3",
-  "outcome": "left-for-builder",
-  "what_was_done": "Minor, off the path. The code is right on both paths (status answers head and tag_commit as '' on the ReleaseError path and on the broad except); only the first is held by a test: with the two keys dropped from the broad-except branch the release tests give 30 passed. The confirmer's repair is the resolution: a test that makes RL.status raise RuntimeError and reads main's answer (exit 2, mode unmeasured, the full key set), and its break row. In the close-out's last pass (the batch of release-tools' own files, tools/cutover.py and tools/release.py with their tests).",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the sync round widen-release-tools-r3 as a rider. Added test_status_unmeasured_through_the_broad_except: monkeypatches RL.status to raise RuntimeError, calls RL.main(['status', '--root', <repo>]), asserts exit 2, state 'unmeasured', mode 'unmeasured', head '' and tag_commit '', and a key set equal to the full answer's. Break row rt-rl-status-broad-keys drops the two keys (head, tag_commit — with mode) from the broad-except branch of main; the new test fails by it. Confirmed by the round's confirmation (6 of 8; the table of breaks 53 of 53 on this machine, the round's line 1578 passed, 31 skipped, 2 xfailed).",
   "where": "next/tests/unit/test_release_tools_release.py"
  },
  {
   "id": "WR-release-tools-C2-1",
-  "outcome": "left-for-builder",
-  "what_was_done": "Minor: the default ruff rule set reports F841 at tests/unit/test_release_tools_cutover.py:808 (a binding assigned and never used, made by the fix of WR-release-tools-4; the file was clean at fix-1). MEASURED BY THE FORK: it is part of NO check: tools/check.py's ruff step reads RUFF_SCOPE = plugins/vsdd-factory/py and tools only (the static check is 30 of 30 on this tree) and the hosted workflow runs no ruff over the tests; so it is not repaired before the seal. The repair (drop the binding) is one line. In the close-out's last pass (the batch of release-tools' own files, tools/cutover.py and tools/release.py with their tests).",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the sync round widen-release-tools-r3 as a rider. The dead binding in test_main_broad_except_answers_the_failed_reply dropped (record_of(tmp_path, project) called, nothing assigned; installs_record is monkeypatched there). Added test_the_cutover_test_file_is_ruff_clean: ruff check --no-cache over the file asserts 'All checks passed!'. Break row rt-cu-f841-binding-back restores the unused binding; the ruff-clean test fails by it (F841). Confirmed by the round's confirmation (6 of 8; the table of breaks 53 of 53 on this machine, the round's line 1578 passed, 31 skipped, 2 xfailed).",
   "where": "next/tests/unit/test_release_tools_cutover.py"
  },
  {
   "id": "WR-release-tools-C2-2",
   "outcome": "left-for-builder",
-  "what_was_done": "Minor, off the path of ordinary use (a rerun of a finished retire, and a directory that was never installed). WR-release-tools-2's three parts hold. LEFT by its fix: (1) `apply <dir> --retire` answers `already`, exit 0, with steps [] for ANY directory without settings.local.json, a directory that is no repository and a project never installed among them; (2) after a finished retire the by-name remedy names the installs record and `plan`, which then hold nothing (the absolute-path remedy works); (3) no test holds installed_now's _same_path, and _read_back still compares the raw text. The confirmer's repair is the resolution (the fallback only for a git repository whose backup stands, answered through _retire's reply; the remedy reworded; _read_back through _same_path; three tests and two breaks). In the close-out's last pass (the batch of release-tools' own files, tools/cutover.py and tools/release.py with their tests).",
+  "what_was_done": "Minor, off the path of ordinary use. The round fixed part (1) and the shape of the rerun's reply (the --retire fallback is taken only for a git repository whose backup stands; the rerun lists the four steps each did:false with the residue; two break rows held). TWO PARTS REMAIN, measured by the confirmer in a clone of the mark: (2) after a finished retire, `apply legacy --retire` exits 2 with _pick's line \"no install of 'legacy': tools/cutover.py plan lists them\" and a second line that still names the installs record, which no longer holds the project; and a project retired while it held no .claude/settings.local.json has no backup, so its rerun is refused even by its absolute path. (3) No test holds _read_back's _same_path: with the raw comparison put back there, all the release-tools tests pass. For the close-out's last pass (the batch of release-tools' own files, tools/cutover.py and tools/release.py with their tests): the remedy after a finished retire names the path form alone; the rerun of a retire with no settings file is answered from the record of the retire, not from the backup; a test with a slashed projectPath that reaches _read_back, with its break.",
   "where": "next/tools/cutover.py"
  },
  {
   "id": "WR-release-tools-C2-3",
-  "outcome": "left-for-builder",
-  "what_was_done": "Minor, off the path (a project whose .mcp.json or settings file cannot be read). row() reads the agent and the residue in one reader, so a failure of any file the residue reads leaves agent '' and `done` is computed from that blank: a final version with an unreadable .mcp.json reads done True where the same row, readable, reads done False (D5). The confirmer's repair is the resolution (two readers; done only when the agent's reader succeeded; two tests; a break). In the close-out's last pass (the batch of release-tools' own files, tools/cutover.py and tools/release.py with their tests).",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the sync round widen-release-tools-r3 as a rider. row() reads the agent key in its own reader (agent_of) and the residue's other files in a second one (residue_of); the reader wrapper records the key that failed, and done is set only when the agent's reader succeeded, else False. Tests: test_row_keeps_the_agent_when_a_residue_file_fails (a final version with an unreadable .mcp.json keeps the agent vsdd-factory:orchestrator:orchestrator, gives done False, names the PermissionError) and test_row_done_false_when_the_settings_are_no_object (settings holding [1, 2] give agent '' and done False). Confirmed by the round's confirmation (6 of 8; the table of breaks 53 of 53 on this machine, the round's line 1578 passed, 31 skipped, 2 xfailed).",
   "where": "next/tools/cutover.py"
  },
  {
   "id": "WR-release-tools-C2-4",
   "outcome": "left-for-builder",
-  "what_was_done": "Minor, not caused by a fix. _git has a timeout of 120 s and subprocess.TimeoutExpired is not among the exceptions the reader wrapper of row() catches; _is_repository sits outside the wrapper: with _git raising TimeoutExpired, row() raises and plan prints no row. The confirmer's repair is the resolution (the timeout becomes CutoverError(2, ...); _is_repository through the wrapper; a test; a break). In the close-out's last pass (the batch of release-tools' own files, tools/cutover.py and tools/release.py with their tests).",
+  "what_was_done": "Minor, off the path (a git read that hangs past 120 seconds). The round fixed _git: TimeoutExpired becomes a CutoverError, held by test_plan_survives_a_git_timeout and the row rt-cu-git-timeout-escape. REMAINS: the new guard around _is_repository in row() is reached by no test (the test times out only the `worktree` command): with the try/except removed all the release-tools tests pass, and a hung `git rev-parse` then raises out of row() so that plan prints main's refusal instead of the row. For the close-out's last pass (the batch of release-tools' own files, tools/cutover.py and tools/release.py with their tests): a second case of the test that times out `rev-parse`, with a break on the guard.",
   "where": "next/tools/cutover.py"
  },
  {
   "id": "WR-release-tools-C2-5",
-  "outcome": "left-for-builder",
-  "what_was_done": "Minor, not caused by a fix. No test holds the pick of the newest released heading, max(names, key=_tuple), in _newest_released: every D6 row's changelog holds one released heading, and with max on strings test_changelog_rules_d6 gives 11 passed (with 1.0.10 and 1.0.9 released, prepare 1.0.10 is then `prepared` where R1 is right). The confirmer's repair is the resolution (a D6 row with two released headings; a break). In the close-out's last pass (the batch of release-tools' own files, tools/cutover.py and tools/release.py with their tests).",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the sync round widen-release-tools-r3 as a rider. Two rows added to the D6 table over one new fixture _RELEASED_1010_09, whose changelog holds '## 1.0.10' above '## 1.0.9', with plugin.json at 1.0.9: prepare 1.0.10 is R1 naming the newest released heading 1.0.10 (plugin.json holds another version, so the version's own heading is not excluded and the pick decides), and prepare 1.0.11 is written. Measured: with max on the strings the pick answers 1.0.9 and the R1 row is 'prepared', exit 0 — the row fails. Break row rt-rl-newest-string-max takes the key off max; test_changelog_rules_d6 fails by it. Confirmed by the round's confirmation (6 of 8; the table of breaks 53 of 53 on this machine, the round's line 1578 passed, 31 skipped, 2 xfailed).",
   "where": "next/tests/unit/test_release_tools_release.py"
  },
  {
@@ -266,7 +266,7 @@
  {
   "id": "WB-release-tools-4",
   "outcome": "left-for-builder",
-  "what_was_done": "The builder's RT-F5 (major by its label, off the path of ordinary use: it bites at the cutover, after X8): beyond the eighteen reads this unit moved, the break tables' own tests and their data build paths from NEXT.parent and parents[3]; any that still reads rewrite/spec fails once rewrite/ is deleted. For the cutover's light rounds: grep next/tests for those forms, move every remaining read to design_path, re-point the two tables' data paths.",
+  "what_was_done": "The builder's RT-F5 (major by its label, off the path of ordinary use: it bites at the cutover, after X8): beyond the eighteen reads this unit moved, the break tables' own tests and their data build paths from NEXT.parent and parents[3]; any that still reads rewrite/spec fails once rewrite/ is deleted. For the cutover's light rounds: grep next/tests for those forms, move every remaining read to design_path, re-point the two tables' data paths. NAMED BY THE CONFIRMER OF widen-release-tools-r3 (2026-12-03), files of this class that read no design file today and still build a path through parents[3] or NEXT.parent: the break-table tests test_co_hook_core_closeout.py, test_co_check_bound_1, test_co_preview_lint_1, test_co_support_cmds_round, test_fix_team_notice_1, test_ci_git_identity_1, test_ci_longname_1, test_ci_pathclass_1, test_co_tests_small_1 and test_co_gate_release_closeout (each reads `<root> / entry[\"file\"]`), tests/hooks/test_walls_rule_table.py and test_co_skills_lint_round.py (`ROOT / \"next\" / ...`); and the row B3 of fix_spec_files_breaks.json names rewrite/spec/tables/flag-checks.toml as data for the breaks tool. ONE MORE OF THE CLASS on the stack since the unit's join (read by the fork that joined it, on the twelve levels between ci2-tests and team-harness): co-importer's tests/unit/test_co_importer_closeout.py (`_REPO = Path(__file__).resolve().parents[3]`, line 19; it reads `_REPO / \"next\" / \"tests\" / \"unit\" / \"co_importer_breaks.json\"` and `_REPO / entry[\"file\"]`, lines 54 and 60). No test of those twelve levels reads rewrite/spec by a path of its own: the unit's proof is green on the joined tree.",
   "where": "next/tests/unit"
  },
  {
@@ -286,5 +286,17 @@
   "outcome": "left-for-builder",
   "what_was_done": "The builder's RT-F9 (minor, the cutover's page): X3's word `git mv next/* .` leaves the dot-entries under next/ (.github with release.yml, e2e.yml and ci.yml; .nvmrc; .gitignore; .gitattributes; .semgrep.yml). The words: move every entry of next/ to the root, the dot-entries too; the layout builder of this unit copies them all.",
   "where": "rewrite/spec/packaging/cutover-steps.md"
+ },
+ {
+  "id": "ORCH-191",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the sync round widen-release-tools-r3 (mark c382e845). The three reads that landed after the unit was cut moved to the one reader, no assertion changed and nothing of the proof weakened: (1) tests/lint/test_discover_workflow.py imports design_path and its two relay rows read design_path('commands/discover-collect.md') and design_path('commands/idea-register.md'); REPO went (nothing else used it). Confirmed by the round's confirmation (6 of 8; the table of breaks 53 of 53 on this machine, the round's line 1578 passed, 31 skipped, 2 xfailed). The confirmer put each old read back in a clone and the unit's proof failed each time (tests/unit/test_release_tools_x3.py); no assertion was changed and no file joined an allow list.",
+  "where": "next/tests/lint/test_discover_workflow.py; next/tests/unit/test_co_state_closeout.py; next/tests/unit/test_fix_spec_files_spec_open.py"
+ },
+ {
+  "id": "widen-release-tools-r3-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "New, minor, off the path of ordinary use, caused by the fix of WR-release-tools-C2-3 (the confirmer's entry; rewrite/findings/sources/extra-widen-release-tools-r3-confirm.json in the unit). row() now reads the settings strictly in two readers, agent_of and residue_of, so a settings file that is not a JSON object is named twice in the row's problems and plan prints the same line twice (measured: .claude/settings.local.json holding [1, 2] gave two identical 'not a JSON object' problems; agent '' and done False are right). For the close-out's last pass (the batch of release-tools' own files, tools/cutover.py and tools/release.py with their tests): the settings object read once and handed to both readers, or the row's problems made a set in order; a test that the line stands once.",
+  "where": "next/tools/cutover.py"
  }
 ]
