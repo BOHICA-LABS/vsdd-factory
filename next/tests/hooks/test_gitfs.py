@@ -1169,13 +1169,29 @@ def test_worktree_main_takes_the_spaced_pointer_and_refuses_the_no_space_one(rep
         shutil.rmtree(admin_ns, ignore_errors=True)
 
 
+def assert_fatal_refusal(returncode: int, stderr: str) -> None:
+    """The answer of git to a malformed ``.git`` pointer, held as the
+    refusal it is and not as one version's sentence: the command fails and
+    its stderr begins ``fatal:``. The recorded wordings, both at exit 128:
+    git 2.43.0 (a Linux container) and 2.50.1 (Apple Git-155) answer
+    ``fatal: not a git repository: ...``; git 2.56.1 on both hosted images
+    answers ``fatal: gitfile does not point to a valid repository:
+    <the worktree>/.git`` (read from the logs of the hosted run
+    46950733850; no git of 2.56 stands on the machine this test runs on)."""
+    assert returncode != 0, (returncode, stderr)
+    assert stderr.lstrip().startswith("fatal:"), stderr
+
+
 def test_a_pointer_with_a_nul_is_taken_and_guarded(repo):
     """A ``.git`` pointer whose path carries a NUL — a byte git never writes,
-    and one it reads the file cut at, refusing the cut place ('not a git
-    repository', measured) — is no form the pointer's writer gives: the
-    pointer half answers nothing, the project readers answer ``None``, and
-    ``gitfs.git_dir`` takes the place for the pointer file's own sake, the
-    guarded verdict (the finding fix-git-forms-C2-1). Break: the NUL
+    and one it reads the file cut at, refusing the cut place — is no form
+    the pointer's writer gives: the pointer half answers nothing, the
+    project readers answer ``None``, and ``gitfs.git_dir`` takes the place
+    for the pointer file's own sake, the guarded verdict (the finding
+    fix-git-forms-C2-1). What the refusal reads varies with git's version
+    (git 2.43.0 and 2.50.1: ``not a git repository``; git 2.56.1 on the
+    hosted images: ``gitfile does not point to a valid repository``), so
+    the test holds the refusal, not the words (ORCH-144). Break: the NUL
     refusal dropped from the writer, under which the pointer half answers
     the NUL path and the readers follow it."""
     from vsdd import project
@@ -1192,8 +1208,7 @@ def test_a_pointer_with_a_nul_is_taken_and_guarded(repo):
             ["git", "-C", str(worktree), "rev-parse", "--show-toplevel"],
             capture_output=True, text=True, timeout=60,
         )
-        assert asked.returncode != 0, (asked.stdout, asked.stderr)
-        assert "not a git repository" in asked.stderr, asked.stderr
+        assert_fatal_refusal(asked.returncode, asked.stderr)
         assert gitfs.pointer_dir(worktree) is None
         assert gitfs.git_dir(worktree) == worktree / ".git"
         assert project.read_branch(worktree) is None

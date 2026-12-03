@@ -1,0 +1,171 @@
+"""The arrangements of the light round ``ci2-tests`` (ORCH-144, ORCH-146,
+ORCH-147, ORCH-151): the repair of the hosted run 46950733850 of the landed
+trunk, four tests red on the hosted runners that pass on the machine the
+widening is built on.
+
+Each repair is held here without the runner's condition it answers: the
+recorded wordings of git stand in for the runner's git 2.56.1, one patched
+clock stands in for the fast leg's one-second window, and the latency
+arrangement is read from the environment it builds and measured on one
+launch. The breaks table beside this file (``ci2_tests_breaks.json``) puts
+each old arrangement back to be measured against these tests."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+
+HERE = Path(__file__).resolve().parent
+NEXT = HERE.parents[1]  # the repository's next/
+
+
+def test_git_refusal_check_holds_the_recorded_wordings():
+    """ORCH-144: the check of git's answer to a malformed ``.git`` pointer
+    holds the refusal and not one version's sentence. Both recorded
+    wordings pass it — git 2.43.0 and 2.50.1, and git 2.56.1 of the hosted
+    images (its words read from the logs of the hosted run 46950733850) —
+    and an exit 0 is no refusal. In every fed text the paths are stand-ins
+    for the worktree path of this test's own tmp_path; only the words are
+    the recorded answers, and no log holds the path any fed text carries."""
+    from tests.hooks.test_gitfs import assert_fatal_refusal
+
+    # git 2.43.0 (the scratch Linux container) and 2.50.1 (Apple Git-155);
+    # the path a stand-in, the words the recorded answer:
+    assert_fatal_refusal(128, "fatal: not a git repository: ../m/.git/wo\n")
+    # git 2.56.1, both hosted images (hosted run 46950733850, its logs): the
+    # path a stand-in for this test's own worktree, the words the log's
+    assert_fatal_refusal(
+        128,
+        "fatal: gitfile does not point to a valid repository: "
+        "/home/runner/work/vsdd-factory/vsdd-factory/wt/.git",
+    )
+    # a command that answered is no refusal: exit 0 with no stderr at all,
+    # and exit 0 that still carries a recorded 'fatal:' line — which only
+    # the exit-status half of the check refuses
+    with pytest.raises(AssertionError):
+        assert_fatal_refusal(0, "")
+    with pytest.raises(AssertionError):
+        assert_fatal_refusal(
+            0,
+            "fatal: gitfile does not point to a valid repository: "
+            "/home/runner/work/vsdd-factory/vsdd-factory/wt/.git",
+        )
+    # exit 128 whose stderr does not begin 'fatal:' — here none at all —
+    # which only the wording half refuses
+    with pytest.raises(AssertionError):
+        assert_fatal_refusal(128, "")
+
+
+def test_flush_first_when_both_approvals_share_one_second(tmp_path, monkeypatch):
+    """ORCH-146: with both approvals under one stamp the record's ``opened``
+    and ``settled`` stamps no longer lift the uncommitted record off its
+    commit, so the repair's own digest — a value no leg writes — is what
+    makes 'flush first' reachable on a fast machine. The settle test runs
+    whole under a clock that answers one second only: on the base, where
+    the zeros are written again, its second half does not raise and this
+    test fails; with the repair it raises."""
+    import vsdd.state.store as store_module
+
+    monkeypatch.setattr(store_module, "now", lambda: "2030-01-01T00:00:00Z")
+    from tests.unit import test_survey_plan_settle
+
+    test_survey_plan_settle.test_t16_stale_spec_reopened_once_with_the_files(
+        tmp_path)
+
+
+def test_a_spec_tie_inside_one_second_reads_the_approved_one(tmp_path):
+    """ORCH-147: with the cycle's approved ``spec`` decision and the story's
+    opened under one stamp, ``latest_decision`` orders by the qualified id —
+    'spec.S-9.01@c-1' before 'spec@c-1' — reads the approved one as the
+    latest, and the route answers the human-with-ids row (2), word for word
+    the object of the hosted leg. With the story's decision opened one
+    second later the open one is the latest, and the route answers the
+    human row without ids (3)."""
+    from datetime import datetime, timedelta
+
+    from tests.unit import story_progress, story_ready
+    from tests.unit import test_skills_control_support as KS
+    from vsdd.state.decisions import decision_open, decisions_list
+
+    def leg(name, shift_seconds):
+        root = story_ready.make_project(tmp_path / name)
+        KS.as_main(root, "vsdd driver on")
+        cycle_opened, = [
+            record["opened"]
+            for _qualified, record in decisions_list(root, kind="spec")
+            if record["id"] == "spec"
+        ]
+        stamp = (
+            datetime.strptime(cycle_opened, "%Y-%m-%dT%H:%M:%SZ")
+            + timedelta(seconds=shift_seconds)
+        ).strftime("%Y-%m-%dT%H:%M:%SZ")
+        opened = decision_open(
+            root, cycle=story_progress.CYCLE, kind="spec",
+            subject=story_progress.STORY,
+            packet=f"# The spec of {story_progress.STORY}", now=stamp,
+        )
+        _code, _err, sh_code, _out, _verdict = KS.as_main(
+            root, f"vsdd driver pause {opened['id']}")
+        assert sh_code == 0
+        _code, _err, sh_code, out, _verdict = KS.as_main(
+            root, "vsdd status --json")
+        assert sh_code == 0
+        return KS.row_of(json.loads(out).get("next", {}))
+
+    # the old arrangement, red on a fast leg: one stamp for both decisions
+    assert leg("tied", 0) == 2
+    # the repaired arrangement: the story's decision one second later
+    assert leg("later", 1) == 3
+
+
+def test_latency_launches_leave_the_bytecode_cache_written(tmp_path):
+    """ORCH-151: the environment the latency test hands its launches carries
+    the bytecode switch empty — a child reads an empty value as unset — so
+    the launcher's own cache under the project's cache folder is written,
+    and after one launch it holds files while no ``__pycache__`` stands
+    beside a source. The launch's own verdict is not what the test holds:
+    under this machine's load a rule's 4 s runner deadline can pass, the
+    gate blocks with exit 2, and the cache is written either way."""
+    from tests.hooks import runner_helpers as helpers
+    from tests.hooks import test_latency
+    from tests.hooks._helpers import LAUNCH_SH
+    from tests.hooks.test_runner import bash_call
+
+    environment = test_latency.launch_environment(tmp_path)
+    assert environment["PYTHONDONTWRITEBYTECODE"] == ""
+
+    project = helpers.make_project(tmp_path / "warm")
+    payload = json.dumps(bash_call(project, "echo hi"))
+    warmed = helpers.launch(
+        "sh", LAUNCH_SH, ["hook", "gate"], project,
+        stdin_text=payload, env=environment,
+    )
+    assert warmed.returncode in (0, 2), warmed.stderr
+
+    cache = project / ".factory" / "local" / "cache"
+    assert any(cache.rglob("*")), "the launcher's cache stayed empty"
+    assert not list(project.rglob("__pycache__")), "bytecode beside a source"
+    assert not list((NEXT / "plugins").rglob("__pycache__"))
+    # the tree the latency test walks is the shipped one, its two facts held
+    # here where every unit's run reaches (ORCH-151):
+    walked = test_latency.SHIPPED_PLUGIN_TREE
+    assert walked.is_dir(), "the walked plugin tree does not exist"
+    assert walked in LAUNCH_SH.parents, (
+        "the launcher is not under the walked plugin tree")
+
+
+def test_breaks_table_rows_stand_once():
+    """Every break of the round's table names text that stands exactly once
+    in its file, so the measured break is the arrangement it says it is; the
+    table itself is walked by name, and no count of it is asserted."""
+    table = json.loads((HERE / "ci2_tests_breaks.json").read_text(encoding="utf-8"))
+    assert isinstance(table, list) and table  # the round's breaks, however many
+    for entry in table:
+        _, relative = entry["file"].split("/", 1)  # repository-relative -> next/
+        text = (NEXT / relative).read_text(encoding="utf-8")
+        assert text.count(entry["old"]) == 1, entry["id"]
+        assert entry["new"] != entry["old"], entry["id"]
+        assert entry["tests"], entry["id"]
+        assert entry["why"].strip(), entry["id"]

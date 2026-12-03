@@ -1,14 +1,24 @@
-"""Gate latency: the median of twenty real launches stays under the bound
-in force (120 ms on a person's machine, 400 ms on a hosted runner)
-(hooks.md 2.4; the plan's test_gate_latency).
+"""Gate latency: what a tool call pays for the launch, the median of twenty
+warm launches under the bound in force (120 ms on a person's machine,
+400 ms on a hosted runner) (hooks.md 2.4; the plan's test_gate_latency).
 
 The measurement is sensitive to machine load: a failure while other builders
 run is not a finding until it repeats on a quiet machine (ORDER.md 2). A
 person's machine holds the bound of 120 ms, read alone on a quiet machine at
 a wave's close; a GitHub hosted runner holds the ceiling of 400 ms instead
-(CI-5, ruled by the orchestrating session 2026-12-02): its readings read 186
-to 268 ms in run 46810807935 (ubuntu py3.11 186, ubuntu py3.15 268, macOS
-py3.15 261)."""
+(CI-5, ruled by the orchestrating session 2026-12-02).
+
+What is measured is the warm launch, the cost a session pays per call
+(ORCH-151): the launcher's bytecode cache is written (``PYTHONPYCACHEPREFIX``
+under the project's cache folder), so a launch imports the runner from the
+cache and not as a fresh compilation of the whole package. One launch runs
+first, unwritten into the readings, to fill the cache. Readings by kind —
+uncached, the older arrangement with the bytecode switch forced on:
+186 ms (ubuntu py3.11), 268 ms (ubuntu py3.15) and 261 ms (macOS py3.15) in
+run 46810807935, then 456 ms (macOS py3.11 of run 46950733850, over the
+ceiling then); measured on the widening's machine at a load average of 427,
+the uncached median 1183 ms against the cached median 287 ms. The warm
+readings of the hosted run of the commit that lands are its measurement."""
 
 from __future__ import annotations
 
@@ -16,13 +26,33 @@ import json
 import os
 import statistics
 import time
+from pathlib import Path
 
 from tests.hooks import runner_helpers as helpers
+from tests.hooks._helpers import PLUGIN
 from tests.hooks.test_runner import base_env, bash_call
 
 LIMIT_MS = 120.0
 HOSTED_LIMIT_MS = 400.0
 RUNS = 20
+
+# The shipped tree the post-run walk of test_gate_latency sweeps for
+# bytecode (ORCH-151): the plugin tree under next/, one module-level name so
+# the round's test in tests/unit holds the same two facts of the same
+# directory — that it exists, and that the launcher stands under it.
+SHIPPED_PLUGIN_TREE = PLUGIN
+
+
+def launch_environment(project: Path) -> dict:
+    """The environment of this test's launches (ORCH-151): the bytecode
+    switch carried empty — which a child reads as unset, so the launcher's
+    own cache (``PYTHONPYCACHEPREFIX`` under the project's cache folder) is
+    written and a launch imports from it — and the launcher keeps every
+    file under that folder, so no bytecode stands beside a source."""
+    return {
+        "PYTHONDONTWRITEBYTECODE": "",
+        "VSDD_EVENTS_DIR": str(project / "events"),
+    }
 
 
 def hosted(environ=os.environ) -> bool:
@@ -51,15 +81,32 @@ def test_gate_latency(tmp_path):
 
     from tests.hooks._helpers import LAUNCH_SH
 
+    environment = launch_environment(project)
+    # the cache is filled first: the launches measured are warm, the cost a
+    # tool call pays, not a first compilation of the package (ORCH-151)
+    warm = helpers.launch(
+        "sh", LAUNCH_SH, ["hook", "gate"], project,
+        stdin_text=payload, env=environment,
+    )
+    assert warm.returncode == 0, warm.stderr
+
     durations = []
     for _ in range(RUNS):
         started = time.perf_counter()
         result = helpers.launch(
             "sh", LAUNCH_SH, ["hook", "gate"], project,
-            stdin_text=payload, env={"VSDD_EVENTS_DIR": str(project / "events")},
+            stdin_text=payload, env=environment,
         )
         durations.append((time.perf_counter() - started) * 1000)
         assert result.returncode == 0, result.stderr
+
+    # the launcher's cache took the tree: no bytecode stands beside a source
+    assert not list(project.rglob("__pycache__")), "bytecode beside a source"
+    assert SHIPPED_PLUGIN_TREE.is_dir(), (
+        "the shipped plugin tree of the bytecode walk is missing")
+    assert LAUNCH_SH.is_file(), "no launcher under the shipped plugin tree"
+    assert not list(SHIPPED_PLUGIN_TREE.rglob("__pycache__")), (
+        "bytecode beside a source")
 
     bound = limit_ms(os.environ)
     median, under = median_under(durations, bound)

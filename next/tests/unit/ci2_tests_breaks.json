@@ -1,0 +1,63 @@
+[
+  {
+    "id": "git-words-demanded-again",
+    "file": "next/tests/hooks/test_gitfs.py",
+    "old": "assert stderr.lstrip().startswith(\"fatal:\"), stderr",
+    "new": "assert \"not a git repository\" in stderr, stderr",
+    "tests": [
+      "tests/unit/test_ci2_tests_round.py::test_git_refusal_check_holds_the_recorded_wordings"
+    ],
+    "why": "The old words demanded again: the check that holds a refusal and not one version's sentence is turned back into the wording of git 2.43.0 and 2.50.1, and the round's test feeding it the recorded git 2.56.1 answer of the hosted images (run 46950733850) fails, because 2.56.1 says 'gitfile does not point to a valid repository' (ORCH-144)."
+  },
+  {
+    "id": "settle-zeros-written-again",
+    "file": "next/tests/unit/test_survey_plan_settle.py",
+    "old": "def _invalidate(root, commit: bool = True, digest: str = \"0\" * 16):",
+    "new": "def _invalidate(root, commit: bool = True, digest: str = \"0\" * 16):\n    digest = \"0\" * 16  # the zeros written again, the measured fault of ORCH-146",
+    "tests": [
+      "tests/unit/test_ci2_tests_round.py::test_flush_first_when_both_approvals_share_one_second"
+    ],
+    "why": "The zeros written again: the uncommitted record is made like every commit whatever its digest, so under one stamp it equals its commit, the precondition assertion sees no difference, and the round's one-stamp test fails where the repaired arrangement refuses with 'flush first' (ORCH-146)."
+  },
+  {
+    "id": "drive-later-stamp-dropped",
+    "file": "next/tests/unit/test_skills_control_commands.py",
+    "old": "now=one_second_later,",
+    "new": "now=cycle_opened,",
+    "tests": [
+      "tests/unit/test_skills_control_commands.py::test_drive_loop_and_decide_resume",
+      "tests/unit/test_ci2_tests_round.py::test_a_spec_tie_inside_one_second_reads_the_approved_one"
+    ],
+    "why": "The later stamp dropped: the story's decision is opened in the cycle decision's own second, latest_decision orders by the qualified id and reads the approved one as the latest, and the drive loop's status answer falls to the human-with-ids row where the test holds row 3 (ORCH-147)."
+  },
+  {
+    "id": "latency-switch-put-back",
+    "file": "next/tests/hooks/test_latency.py",
+    "old": "        \"PYTHONDONTWRITEBYTECODE\": \"\",",
+    "new": "        \"PYTHONDONTWRITEBYTECODE\": \"1\",",
+    "tests": [
+      "tests/unit/test_ci2_tests_round.py::test_latency_launches_leave_the_bytecode_cache_written"
+    ],
+    "why": "The switch put back: the launches compile the whole package again instead of importing from the launcher's cache, the environment the test hands its children carries the bytecode switch set, and the round's test of the warm arrangement fails (ORCH-151)."
+  },
+  {
+    "id": "bytecode-walk-empty-tree",
+    "file": "next/tests/hooks/test_latency.py",
+    "old": "SHIPPED_PLUGIN_TREE = PLUGIN",
+    "new": "SHIPPED_PLUGIN_TREE = Path(__file__).resolve().parents[1] / \"plugins\"",
+    "tests": [
+      "tests/unit/test_ci2_tests_round.py::test_latency_launches_leave_the_bytecode_cache_written"
+    ],
+    "why": "The walk emptied again: the tree the bytecode check sweeps is pointed back at next/tests/plugins, which does not exist, so the sweep holds nothing and no bytecode beside a source could ever be found there; the round's test holds the walked directory's two facts — that it exists and that the launcher stands under it — and fails (ORCH-151)."
+  },
+  {
+    "id": "git-exit-check-dropped",
+    "file": "next/tests/hooks/test_gitfs.py",
+    "old": "assert returncode != 0, (returncode, stderr)",
+    "new": "pass  # the exit status no longer demanded of the answer",
+    "tests": [
+      "tests/unit/test_ci2_tests_round.py::test_git_refusal_check_holds_the_recorded_wordings"
+    ],
+    "why": "The exit check dropped: assert_fatal_refusal no longer demands a failing exit, so an exit 0 that still carries a recorded 'fatal:' line passes as if it were no refusal, and the round's test feeding it exactly that case fails (ci2-tests-C1-1)."
+  }
+]

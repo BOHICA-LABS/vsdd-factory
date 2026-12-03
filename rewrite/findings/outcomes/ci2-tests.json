@@ -1,0 +1,26 @@
+[
+  {
+    "id": "ORCH-144",
+    "outcome": "fixed",
+    "what_was_done": "The NUL-pointer test's check of git's answer holds the refusal and not one version's sentence: a new check function assert_fatal_refusal(returncode, stderr) in next/tests/hooks/test_gitfs.py demands exit != 0 and a stderr that begins 'fatal:', and the test calls it in place of the old 'not a git repository' assertion. The recorded wordings stand in the check's docstring (git 2.43.0 Linux container and 2.50.1 Apple Git-155: 'not a git repository'; git 2.56.1 on both hosted images: 'gitfile does not point to a valid repository: <worktree>/.git', from the logs of run 46950733850) and in the test's docstring; the docstring of gitfs.py:411, a product file, is untouched, and its sentence is named here for the close-out: 'which git reads cut at the NUL and refuses (not a git repository)' — the words it quotes are the only product text leaning on the old wording, and the round's notes bar changing product files. The four product assertions (pointer_dir None, git_dir the pointer file, read_branch None, main_checkout None) are unchanged and green.",
+    "where": "next/tests/hooks/test_gitfs.py::assert_fatal_refusal and test_a_pointer_with_a_nul_is_taken_and_guarded; held by next/tests/unit/test_ci2_tests_round.py::test_git_refusal_check_holds_the_recorded_wordings and break git-words-demanded-again in next/tests/unit/ci2_tests_breaks.json"
+  },
+  {
+    "id": "ORCH-146",
+    "outcome": "fixed",
+    "what_was_done": "_invalidate in next/tests/unit/test_survey_plan_settle.py takes the digest it writes (default the sixteen zeros, so the committed leg is unchanged); the test's uncommitted leg passes digest='f'*16, so the record on disk cannot equal its commit whatever the clock, and the test asserts its own precondition before calling the helper: git status --porcelain over the record must be non-empty. Measured here both ways: with both approvals under one patched stamp the base test fails with 'DID NOT RAISE' and the repaired one refuses with 'flush first'; nothing of the product changed.",
+    "where": "next/tests/unit/test_survey_plan_settle.py::_invalidate and test_t16_stale_spec_reopened_once_with_the_files; held by next/tests/unit/test_ci2_tests_round.py::test_flush_first_when_both_approvals_share_one_second and break settle-zeros-written-again in next/tests/unit/ci2_tests_breaks.json"
+  },
+  {
+    "id": "ORCH-147",
+    "outcome": "fixed",
+    "what_was_done": "test_drive_loop_and_decide_resume opens the story's spec decision through decisions.decision_open with now = the cycle's approved spec decision's 'opened' plus one second, read from the store, so the tie latest_decision resolves by qualified id ('spec.S-9.01@c-1' before 'spec@c-1') cannot stand; no sleep. The hunk touches lines 208-209 only, nothing below line 212, so the round fix-route-waits's hunk on the assertion line does not meet it. Measured here: with one stamp for both openings the route answers row 2 word for word the hosted failure's object; with the later stamp it answers row 3. The product's ordering inside one second is unit team-records's entry, not this one.",
+    "where": "next/tests/unit/test_skills_control_commands.py::test_drive_loop_and_decide_resume; held by next/tests/unit/test_ci2_tests_round.py::test_a_spec_tie_inside_one_second_reads_the_approved_one and break drive-later-stamp-dropped in next/tests/unit/ci2_tests_breaks.json"
+  },
+  {
+    "id": "ORCH-151",
+    "outcome": "fixed",
+    "what_was_done": "The latency test measures the warm launch a tool call pays: a new launch_environment(project) hands its launches PYTHONDONTWRITEBYTECODE='' (a child reads the empty value as unset, measured) plus VSDD_EVENTS_DIR, so the launcher's own PYTHONPYCACHEPREFIX under the project's cache folder is written; one launch runs first unwritten into the readings; the twenty measured launches follow; the bounds stand byte for byte (LIMIT_MS = 120.0, HOSTED_LIMIT_MS = 400.0, and the return line) and tests/unit/test_ci_tests_round.py's pins stay green; the docstring says what is measured and lists the uncached readings (186, 268, 261 and 456 ms hosted). runner_helpers.py is untouched. After the run the test asserts no __pycache__ stands under the project or the plugin tree.",
+    "where": "next/tests/hooks/test_latency.py::launch_environment and test_gate_latency; held by next/tests/unit/test_ci2_tests_round.py::test_latency_launches_leave_the_bytecode_cache_written and break latency-switch-put-back in next/tests/unit/ci2_tests_breaks.json"
+  }
+]

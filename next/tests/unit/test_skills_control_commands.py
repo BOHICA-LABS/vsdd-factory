@@ -205,7 +205,29 @@ def test_drive_loop_and_decide_resume(ready):
     assert KS.row_of({"kind": "workflow", "command": "story.js", "args": {}}) == 5
     assert KS.row_of({}) == 5
 
-    opened = story_progress.decision_open(ready, "spec")
+    # The story's decision is opened one second after the cycle's approved
+    # one: latest_decision sorts by (opened, qualified id), and on a fast
+    # leg both openings fell inside one second, where the qualified ids
+    # decide — 'spec.S-9.01@c-1' before 'spec@c-1' — and the route read the
+    # approved one as the latest (ORCH-147). The test opens its own decision
+    # through the store with a stamp one second later, so the tie cannot
+    # stand; nothing sleeps.
+    from datetime import datetime, timedelta
+
+    from vsdd.state.decisions import decision_open as _open_decision, decisions_list
+
+    cycle_opened, = [
+        record["opened"]
+        for _qualified, record in decisions_list(ready, kind="spec")
+        if record["id"] == "spec"
+    ]
+    one_second_later = (
+        datetime.strptime(cycle_opened, "%Y-%m-%dT%H:%M:%SZ") + timedelta(seconds=1)
+    ).strftime("%Y-%m-%dT%H:%M:%SZ")
+    opened = _open_decision(
+        ready, cycle=story_progress.CYCLE, kind="spec", subject=story_progress.STORY,
+        packet=f"# The spec of {story_progress.STORY}", now=one_second_later,
+    )
     ident = str(opened["id"])
 
     _code, err, sh_code, out, verdict = KS.as_main(ready, f"vsdd driver pause {ident}")

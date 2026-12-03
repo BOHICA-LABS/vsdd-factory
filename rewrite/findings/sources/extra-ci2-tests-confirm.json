@@ -1,0 +1,32 @@
+[
+  {
+    "id": "ci2-tests-C1-1",
+    "origin": "ci2-tests, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_ci2_tests_round.py",
+    "problem": "Caused by the fix of ORCH-144: no test guards the exit-status half of the new check next/tests/hooks/test_gitfs.py::assert_fatal_refusal. The round's test_git_refusal_check_holds_the_recorded_wordings checks 'an exit 0 is no refusal' with assert_fatal_refusal(0, \"\"). An empty stderr is already refused by the second half (stderr begins 'fatal:'), so the first half is never what fails. MEASURED in a clone of the mark: with the line `    assert returncode != 0, (returncode, stderr)` deleted, the round test and test_gitfs.py::test_a_pointer_with_a_nul_is_taken_and_guarded both pass ('2 passed in 7.96s'), so the break is NOT HELD. A git that printed a 'fatal:' line and exited 0 would be taken for a refusal with no test failing. Smaller, in the same test: the comment says the 2.56.1 text is 'word for word from the hosted log', but its path '/home/runner/work/vsdd-factory/vsdd-factory/wt/.git' was written in by the fixer. The test's worktree is <tmp_path>/repo/wt, and the launch file records the path only as '<the worktree>'. The 2.50.1 answer measured on this machine is 'fatal: not a git repository: <tmp>/wt/../m/.git/wo' at exit 128, an absolute path, where the test uses '../m/.git/wo'.",
+    "proposed_resolution": "In next/tests/unit/test_ci2_tests_round.py::test_git_refusal_check_holds_the_recorded_wordings, make each half of assert_fatal_refusal fail on its own case. Under pytest.raises(AssertionError), feed exit 0 with a recorded 'fatal:' text (for example the 2.56.1 line) and exit 128 with a stderr that does not begin 'fatal:' (for example 'error: x'). Add a row 'git-exit-check-dropped' to next/tests/unit/ci2_tests_breaks.json whose old text is `    assert returncode != 0, (returncode, stderr)\\n`, removed, naming that test, and have the row held by run_breaks.py. Change the comment to say that the path in each recorded text stands in for the test's own tmp path, and that only the words come from the log.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "ci2-tests-C1-2",
+    "origin": "ci2-tests, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_ci2_tests_round.py",
+    "problem": "Caused by the fix of ORCH-151: the round's test_latency_launches_leave_the_bytecode_cache_written makes one cold, real launch of the gate and then asserts the gate's verdict (`assert warmed.returncode == 0, warmed.stderr`). That verdict depends on load: on a machine under heavy load a rule's 4 s runner deadline passes during the cold launch and the gate blocks with exit 2. The test is in tests/unit, so every unit's run and the full check of the commit that lands run it; tests/hooks/test_latency.py is the one left out of a unit's run. MEASURED: in this round's pytest line through the queue it failed ('auto-allow/runner_timeout b-56a832', assert 2 == 0; 1 failed, 57 passed in 4913.84s), and run again alone through the queue it failed again ('gate-guard/runner_timeout b-73d6fd'; 1 failed, 4 passed in 390.90s; load averages 443 to 456). By the checklist, a test that fails twice belongs to the unit. A probe of the product's own launch on the base tree at load average 787 got exit 2 with a rule's runner_timeout on all six gate launches, with the cache on or off (14 to 37 s each). The cache was written all the same: 99 to 104 .pyc files with the switch empty, 0 with the switch at 1. So the assertion on the verdict is not needed to measure what the test exists for, and it makes the test fail at the load this machine's full check runs at.",
+    "proposed_resolution": "In next/tests/unit/test_ci2_tests_round.py::test_latency_launches_leave_the_bytecode_cache_written, test the cache and not the gate's verdict. Replace `assert warmed.returncode == 0, warmed.stderr` with `assert warmed.returncode in (0, 2), warmed.stderr`, or drop it: a launch that fails before the runner leaves the cache empty, and the cache assertion already fails on that. Keep the cache assertions and the no-__pycache__ assertions. Check that the break latency-switch-put-back stays held, and that a break which removes the environment pin together with the switch put back is held by the cache assertion alone (measured in a clone: 'the launcher's cache stayed empty'). Run the test alone through the queue under load and see it pass.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "ci2-tests-C1-3",
+    "origin": "ci2-tests, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitfs.py",
+    "problem": "Not caused by this round. The round's notes put product files out of its reach, so this part of ORCH-144's proposed fix is left for the close-out. The docstring of gitfs.git_dir (gitfs.py:410-411) still quotes one version of git: 'an embedded NUL among them, which git reads cut at the NUL and refuses ('not a git repository')'. git 2.56.1 on both hosted images says 'gitfile does not point to a valid repository' for the same pointer (ORCH-144, from the logs of hosted run 46950733850). The product does not depend on these words: gitfs reads the pointer itself.",
+    "proposed_resolution": "In next/plugins/vsdd-factory/py/vsdd/hooks/gitfs.py, change the git_dir docstring to describe the refusal without one version's wording: '... which git reads cut at the NUL and refuses (a fatal error at exit 128; the wording varies with git's version)'. Change nothing else. No test is needed for a docstring; check that tools/build.py --check and the gitfs tests stay green.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  }
+]

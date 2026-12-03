@@ -1,0 +1,12 @@
+[
+  {
+    "id": "ci2-tests-r2-C1-1",
+    "origin": "ci2-tests-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_latency.py::test_gate_latency",
+    "problem": "Caused by this round's ORCH-151 fix. Ruling (2) says test_gate_latency asserts, before the walk, that the walked directory exists and holds the launcher (LAUNCH_SH is under it). The test's assertion is `assert LAUNCH_SH.is_file(), \"no launcher under the shipped plugin tree\"`: it checks that the launcher exists, not that it stands under SHIPPED_PLUGIN_TREE, so its message misleads. Measured in a clone of the mark with `SHIPPED_PLUGIN_TREE = PLUGIN.parents[1] / \"tests\"`, a directory that exists but does not hold the launcher: both pre-walk assertions of test_gate_latency hold (is_dir True, LAUNCH_SH.is_file True), and the walk sweeps next/tests in place of the shipped tree. The round's test test_latency_launches_leave_the_bytecode_cache_written does catch it ('the launcher is not under the walked plugin tree'), and it runs in every unit's run, so the walk's place stays guarded. Not on the path of ordinary use.",
+    "proposed_resolution": "In next/tests/hooks/test_latency.py::test_gate_latency, replace `assert LAUNCH_SH.is_file(), \"no launcher under the shipped plugin tree\"` with `assert SHIPPED_PLUGIN_TREE in LAUNCH_SH.parents and LAUNCH_SH.is_file(), \"no launcher under the shipped plugin tree\"`. Touch no bound, RUNS, warm-up or return-code assertion. The break `SHIPPED_PLUGIN_TREE = PLUGIN.parents[1] / \"tests\"` then fails both tests: the round test in every unit's run, and test_gate_latency when it is read alone.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  }
+]

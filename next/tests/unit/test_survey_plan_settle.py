@@ -45,7 +45,18 @@ def test_t16_stale_spec_reopened_once_with_the_files(tmp_path):
     # the reopen helper's own: a survey's flush would commit the record
     # before its settle step, so the helper is called without one.
     spp.approve_spec(root, CYCLE)
-    _invalidate(root, commit=False)
+    # The uncommitted record is made unlike every commit whatever the clock
+    # (ORCH-146): the committed leg's digest is the sixteen zeros, this leg
+    # writes a value no other leg writes, so the record cannot equal its
+    # commit when both approvals fall inside one second.
+    _invalidate(root, commit=False, digest="f" * 16)
+    from tests.unit.state_fixtures import git_out
+
+    status = git_out(
+        root / ".factory", "status", "--porcelain=v1", "--",
+        f"cycles/{CYCLE}/decisions/spec.json",
+    )
+    assert status.strip(), "the uncommitted record must differ from its commit"
     from types import SimpleNamespace
 
     import pytest
@@ -121,12 +132,12 @@ def _latest_spec(root):
     return qualified, record
 
 
-def _invalidate(root, commit: bool = True):
+def _invalidate(root, commit: bool = True, digest: str = "0" * 16):
     import json as _json
 
     path = root / ".factory" / "cycles" / CYCLE / "decisions" / "spec.json"
     record = _json.loads(path.read_text(encoding="utf-8"))
-    record["digest"] = "0" * 16
+    record["digest"] = digest
     path.write_text(_json.dumps(record, indent=1) + "\n", encoding="utf-8")
     if commit:
         from tests.unit.state_fixtures import git
