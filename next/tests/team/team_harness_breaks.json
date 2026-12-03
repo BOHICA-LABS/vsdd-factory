@@ -1,0 +1,612 @@
+[
+ {
+  "id": "TH-TC-B-OPTION",
+  "file": "next/tests/team/harness.py",
+  "old": "        argv = [\"clone\", \"-q\", \"-o\", remote_name]",
+  "new": "        argv = [\"clone\", \"-q\", \"-o\", \"origin\"]",
+  "tests": [
+   "tests/team/test_team_harness_clones.py::test_tc_built"
+  ],
+  "why": "Row 1 of 1.4: the remotes are shared and upstream, so no test passes by a remote called origin."
+ },
+ {
+  "id": "TH-TC-B-RECORD",
+  "file": "next/tests/team/harness.py",
+  "old": "                clone_new(\n                    a_root, how=\"switched\", label=\"clone-a\", remote_head=head\n                )\n                set_keys(a_root, \"team\", enabled=True)",
+  "new": "                set_keys(a_root, \"team\", enabled=True)",
+  "tests": [
+   "tests/team/test_team_harness_clones.py::test_tc_joined"
+  ],
+  "why": "Q13's named break: team use on with A's record never written fails the team build."
+ },
+ {
+  "id": "TH-TC-EXISTS",
+  "file": "next/tests/team/harness.py",
+  "old": "    for name in (\"remote\", *_CLONE_NAMES):",
+  "new": "    for name in ():",
+  "tests": [
+   "tests/team/test_team_harness_clones.py::test_tc_refusals"
+  ],
+  "why": "5.1 row 1: a refusal of 3.1 that is dropped lets make_team build over an existing path."
+ },
+ {
+  "id": "TH-TR-ENV-LEAK",
+  "file": "next/tests/team/harness.py",
+  "old": "            \"PYTHONDONTWRITEBYTECODE\": \"1\",",
+  "new": "            \"PYTHONDONTWRITEBYTECODE\": \"1\",\n            \"TEAM_LEAK\": \"leaked from the runner\",",
+  "tests": [
+   "tests/team/test_team_harness_run.py::test_tr_env"
+  ],
+  "why": "3.1: the clone's environment is closed; tr_env pins every key it holds."
+ },
+ {
+  "id": "TH-TR-BADARGV",
+  "file": "next/tests/team/harness.py",
+  "old": "    def _child(self, argv, env, who):\n        if not argv or not all(isinstance(word, str) for word in argv):\n            raise HarnessError(\"bad_argv\", \"the argv must be a sequence of strings\")",
+  "new": "    def _child(self, argv, env, who):\n        if False:\n            raise HarnessError(\"bad_argv\", \"the argv must be a sequence of strings\")",
+  "tests": [
+   "tests/team/test_team_harness_run.py::test_tr_paths"
+  ],
+  "why": "3.1's refused end: a bad argv is refused with bad_argv, never a crash."
+ },
+ {
+  "id": "TH-TR-PTY",
+  "file": "next/tests/team/harness.py",
+  "old": "            master, slave = pty.openpty()",
+  "new": "            master, slave = None, subprocess.PIPE",
+  "tests": [
+   "tests/team/test_team_harness_run.py::test_tr_who"
+  ],
+  "why": "A person's call runs on a pseudo-terminal; without one the person-only command is refused."
+ },
+ {
+  "id": "TH-TR-GROUP",
+  "file": "next/tests/team/harness.py",
+  "old": "    if not timed_out and text.strip().startswith(\"{\"):",
+  "new": "    if timed_out:\n        return Result(code, text, problem, {\"state\": \"fabricated\"}, timed_out)\n    if text.strip().startswith(\"{\"):",
+  "tests": [
+   "tests/team/test_team_harness_run.py::test_tr_paths"
+  ],
+  "why": "3.1's three ends: a limit-passed child answers data {}; fabricated data would lie to the caller."
+ },
+ {
+  "id": "TH-TR-STARTWAITS",
+  "file": "next/tests/team/harness.py",
+  "old": "        return Running(self, argv, env, master=master, proc=proc, timeout=timeout)",
+  "new": "        proc.wait(timeout=30)\n        return Running(self, argv, env, master=master, proc=proc, timeout=timeout)",
+  "tests": [
+   "tests/team/test_team_harness_run.py::test_tr_at_once"
+  ],
+  "why": "Row 3 of 1.4: two commands of one clone at once; a start that waits destroys the overlap."
+ },
+ {
+  "id": "TH-TK-GMTIME",
+  "file": "next/tests/team/clockpath/sitecustomize.py",
+  "old": "            def _gmtime(secs=None):\n                return _real_gmtime(_shifted_time() if secs is None else secs)",
+  "new": "            _gmtime = _real_gmtime",
+  "tests": [
+   "tests/team/test_team_harness_clock.py::test_tk_covered"
+  ],
+  "why": "3.4: gmtime called without a time reads the shifted clock."
+ },
+ {
+  "id": "TH-TK-VSDD-I",
+  "file": "next/tests/team/harness.py",
+  "old": "        return self.run(\n            [sys.executable, \"-B\", str(CLI), \"-C\", str(self.root), *args],\n            who=who,",
+  "new": "        return self.run(\n            [sys.executable, \"-B\", \"-I\", str(CLI), \"-C\", str(self.root), *args],\n            who=who,",
+  "tests": [
+   "tests/team/test_team_harness_clock.py::test_tk_product"
+  ],
+  "why": "The product's own process carries the shift; -I would isolate it from the clock path."
+ },
+ {
+  "id": "TH-TK-NOSKEW",
+  "file": "next/tests/team/harness.py",
+  "old": "        if self.skew:\n            values[\"TEAM_CLOCK_SKEW\"] = str(self.skew)",
+  "new": "        if False and self.skew:\n            values[\"TEAM_CLOCK_SKEW\"] = str(self.skew)",
+  "tests": [
+   "tests/team/test_team_harness_clock.py::test_tk_product"
+  ],
+  "why": "3.4: without the variable exported no process of the clone is shifted."
+ },
+ {
+  "id": "TH-TM-DECLINE-0",
+  "file": "next/tests/team/bin/receive-hook",
+  "old": "    pre:decline)\n      fail \"${argument:-declined by the remote}\"\n      ;;",
+  "new": "    pre:decline)\n      echo \"team-harness: declined (broken)\"\n      ;;",
+  "tests": [
+   "tests/team/test_team_harness_remote.py::test_tm_decline"
+  ],
+  "why": "Scenario 3, T-PUSH: a declined push exits 1 and the head is unmoved."
+ },
+ {
+  "id": "TH-TM-HOLD-IGN_SEC",
+  "file": "next/tests/team/bin/receive-hook",
+  "old": "    pre:hold)\n      case \"$argument\" in\n        b[0-9]*) wait_loop decline \"\" \"${argument#b}\" ;;\n        *) wait_loop decline \"$argument\" \"\" ;;\n      esac\n      ;;",
+  "new": "    pre:hold)\n      case \"$argument\" in\n        b[0-9]*) wait_loop decline \"\" \"${argument#b}\" ;;\n        *) wait_loop decline \"\" \"\" ;;\n      esac\n      ;;",
+  "tests": [
+   "tests/team/test_team_harness_remote.py::test_tm_delay"
+  ],
+  "why": "5.2: a hold with seconds passes unreleased after the given seconds."
+ },
+ {
+  "id": "TH-TM-BARRIER-1",
+  "file": "next/tests/team/bin/receive-hook",
+  "old": "      if [ \"$held\" -ge \"$3\" ]; then",
+  "new": "      if [ \"$held\" -ge 1 ]; then",
+  "tests": [
+   "tests/team/test_team_harness_remote.py::test_tm_barrier"
+  ],
+  "why": "F2/K16: the barrier trips at the count the rule names, not at the first waiter."
+ },
+ {
+  "id": "TH-TM-BOUND-QUIET",
+  "file": "next/tests/team/bin/receive-hook",
+  "old": "      if [ \"$1\" = decline ]; then\n        fail \"hold not released in $bound s\"\n      fi",
+  "new": "      :",
+  "tests": [
+   "tests/team/test_team_harness_remote.py::test_tm_bound"
+  ],
+  "why": "5.1: a hold nobody releases fails its scenario by name, exit 1, the line printed."
+ },
+ {
+  "id": "TH-TM-WAITFOR-QUIET",
+  "file": "next/tests/team/remote.py",
+  "old": "        raise HarnessError(\n            \"not_reached\", f\"{self.directory}: {count} markers within {bound} s\"\n        )",
+  "new": "        return None",
+  "tests": [
+   "tests/team/test_team_harness_remote.py::test_tm_wait_for"
+  ],
+  "why": "5.1: wait_for that is not reached raises not_reached; it never returns quietly."
+ },
+ {
+  "id": "TH-TM-LINE-PASS",
+  "file": "next/tests/team/bin/receive-hook",
+  "old": "    refs/*) ;;\n    *)\n      fail \"unreadable line: $old $new $reference\"\n      ;;",
+  "new": "    refs/*) ;;\n    *) ;;",
+  "tests": [
+   "tests/team/test_team_harness_remote.py::test_tm_unreadable"
+  ],
+  "why": "5.4 (1): a stdin line whose third field is not a ref is refused, not passed."
+ },
+ {
+  "id": "TH-TM-OFFLINE-NOOP",
+  "file": "next/tests/team/harness.py",
+  "old": "        link.unlink()\n\n    def online(self):",
+  "new": "        pass\n\n    def online(self):",
+  "tests": [
+   "tests/team/test_team_harness_remote.py::test_tm_offline"
+  ],
+  "why": "Row 6 of 1.4: cutting a clone off really takes its link away."
+ },
+ {
+  "id": "TH-TM-FETCH-EXEC",
+  "file": "next/tests/team/bin/upload-pack",
+  "old": "if [ -f \"$ctl/rule\" ]; then",
+  "new": "if false; then",
+  "tests": [
+   "tests/team/test_team_harness_remote.py::test_tm_fetch_hold"
+  ],
+  "why": "3.2's fetch phase: a fetch hold holds the listing and the fetch."
+ },
+ {
+  "id": "TH-TO-FORCE",
+  "file": "next/tests/team/harness.py",
+  "old": "        if force:\n            argv.append(\"--force\")",
+  "new": "        if False:\n            argv.append(\"--force\")",
+  "tests": [
+   "tests/team/test_team_harness_outsider.py::test_to_rewind_delete"
+  ],
+  "why": "Row 5 of 1.4: C rewinds the state branch by force; without --force the rewind is a non-fast-forward push git refuses."
+ },
+ {
+  "id": "TH-TO-BYPASS",
+  "file": "next/tests/team/harness.py",
+  "old": "        if bypass:\n            values[\"TEAM_BYPASS\"] = \"1\"",
+  "new": "        if True:\n            values[\"TEAM_BYPASS\"] = \"1\"",
+  "tests": [
+   "tests/team/test_team_harness_outsider.py::test_to_bypass"
+  ],
+  "why": "5.3: without TEAM_BYPASS the hooks stand in C's way; the harness must not force it on."
+ },
+ {
+  "id": "TH-TG-JOIN",
+  "file": "next/tests/team/bin/git",
+  "old": "    for argument in \"$@\"; do printf '%s\\0' \"$argument\"; done",
+  "new": "    printf '%s\\0' \"$*\"",
+  "tests": [
+   "tests/team/test_team_harness_gitlog.py::test_tg_records"
+  ],
+  "why": "K16: the record holds each argument whole; a single joined word loses the argv."
+ },
+ {
+  "id": "TH-TG-DAMAGED",
+  "file": "next/tests/team/gitlog.py",
+  "old": "        if not raw.endswith(b\"\\0\"):\n            raise HarnessError(\"bad_call_record\", f\"{path}: the record is cut short\")",
+  "new": "        if not raw.endswith(b\"\\0\"):\n            continue  # broken: a damaged record is passed over unread",
+  "tests": [
+   "tests/team/test_team_harness_gitlog.py::test_tg_cannot_record"
+  ],
+  "why": "A damaged record must raise bad_call_record; a silent gap hides exactly the call a test looks for."
+ },
+ {
+  "id": "TH-TD-STORE-CLONE",
+  "file": "next/tests/team/harness.py",
+  "old": "            \"GH_DOUBLE_STATE\": str(self.team.store),",
+  "new": "            \"GH_DOUBLE_STATE\": str(self.home) + \"/gh\",",
+  "tests": [
+   "tests/team/test_team_harness_double.py::test_td_shared"
+  ],
+  "why": "Spec PT: the double's store is the one both clones share, not one a clone owns."
+ },
+ {
+  "id": "TH-TD-NOUNSET",
+  "file": "next/tests/team/bin/gh",
+  "old": "unset TEAM_CLOCK_SKEW PYTHONPATH",
+  "new": "unset PYTHONPATH",
+  "tests": [
+   "tests/team/test_team_harness_double.py::test_td_host_clock"
+  ],
+  "why": "D5: the double keeps the real clock; the wrapper takes the clone's shift out."
+ },
+ {
+  "id": "TH-TD-NOGH",
+  "file": "next/tests/team/harness.py",
+  "old": "            \"TEAM_GH\": str(DD / \"gh\"),",
+  "new": "            \"TEAM_GH\": \"/nonexistent/gh\",",
+  "tests": [
+   "tests/team/test_team_harness_double.py::test_td_shared"
+  ],
+  "why": "The seam with DP: the double's program is reachable and named."
+ },
+ {
+  "id": "TH-TH-FROM",
+  "file": "next/tests/team/history.py",
+  "old": "        if previous:\n            stream.append(f\"from {previous}\")",
+  "new": "        if False:\n            stream.append(f\"from {previous}\")",
+  "tests": [
+   "tests/team/test_team_harness_history.py::test_th_build_chain"
+  ],
+  "why": "3.5: the commits form one chain, a parent for each but the first."
+ },
+ {
+  "id": "TH-TS-OWNFILES",
+  "file": "next/tests/team/bin/ssh",
+  "old": "exec \"$TEAM_REAL_SSH\" -F /dev/null \\",
+  "new": "exec \"$TEAM_REAL_SSH\" \\",
+  "tests": [
+   "tests/team/test_team_harness_sshd.py::test_ts_own_files"
+  ],
+  "why": "5.3: the three ssh options stand first, so no person configuration is read."
+ },
+ {
+  "id": "TH-TS-CLIENTS",
+  "file": "next/tests/team/sshd.py",
+  "old": "            try:\n                os.kill(pid, 0)\n            except OSError:\n                continue\n            live.append(pid)",
+  "new": "            live.append(pid)  # broken: pids of the departed are returned too",
+  "tests": [
+   "tests/team/test_team_harness_sshd.py::test_ts_unknown_key"
+  ],
+  "why": "3.5: clients() answers the live ones of the recorded pids; the departed must not be reported as clients."
+ },
+ {
+  "id": "TH-TS-ABSENT",
+  "file": "next/tests/team/sshd.py",
+  "old": "        if not Path(program).exists():\n            raise HarnessError(\n                \"no_sshd\",\n                f\"{program} is not on this machine; install the OpenSSH server \"\n                \"(apt-get install openssh-server)\",\n            )",
+  "new": "        pass",
+  "tests": [
+   "tests/team/test_team_harness_sshd.py::test_ts_absent"
+  ],
+  "why": "5.1: no sshd names the missing program and the install line."
+ },
+ {
+  "id": "TH-TL-TESTPATHS",
+  "file": "next/pyproject.toml",
+  "old": "testpaths = [\"tests/unit\", \"tests/hooks\", \"tests/lint\", \"tests/conformance\", \"tests/cross\"]",
+  "new": "testpaths = [\"tests/unit\", \"tests/hooks\", \"tests/lint\", \"tests/conformance\", \"tests/cross\", \"tests/team\"]",
+  "tests": [
+   "tests/lint/test_team_harness_ci.py::test_tl_job"
+  ],
+  "why": "Q14's named break: tests/team stays out of testpaths, so a bare pytest meets no sshd."
+ },
+ {
+  "id": "TH-TL-FLOOR-235",
+  "file": "next/.github/workflows/ci.yml",
+  "old": "            *) echo \"This leg must run git 2.34, the floor of team use; it has: $have\"; exit 1 ;;",
+  "new": "            *) echo \"This leg must run git 2.35, the floor of team use; it has: $have\"; exit 1 ;;",
+  "tests": [
+   "tests/lint/test_team_harness_ci.py::test_tl_floor"
+  ],
+  "why": "3.6: the floor the job grants is the product's GIT_FLOOR, read not retyped."
+ },
+ {
+  "id": "TH-TL-DOT",
+  "file": "next/.github/workflows/ci.yml",
+  "old": "    macos:* | linux-git-floor:\"git version 2.34.\"*) echo \"$have\" ;;",
+  "new": "    macos:* | linux-git-floor:\"git version 2.34\"*) echo \"$have\" ;;",
+  "tests": [
+   "tests/lint/test_team_harness_ci.py::test_tl_git_step"
+  ],
+  "why": "5.4 (2): the grant is git version 2.34. then anything; without the dot 2.33.8 passes."
+ },
+ {
+  "id": "TH-TL-SECONDJOB",
+  "file": "next/.github/workflows/ci.yml",
+  "old": "        run: uv run --no-sync pytest -q tests/gitfloor",
+  "new": "        run: uv run --no-sync pytest -q tests/gitfloor tests/team",
+  "tests": [
+   "tests/lint/test_team_harness_ci.py::test_tl_job"
+  ],
+  "why": "ORCH-141: exactly one job names tests/team; with the directory added to git-floor's line a second job names it, and the test's set of jobs is no longer the one."
+ },
+ {
+  "id": "TH-TL-IGNORE",
+  "file": "next/.github/workflows/ci.yml",
+  "old": "        run: uv run --frozen --python \"${{ matrix.python }}\" pytest -q tests/team",
+  "new": "        run: uv run --frozen --python \"${{ matrix.python }}\" pytest -q --ignore-glob=\"tests/team/*\" tests/team",
+  "tests": [
+   "tests/lint/test_team_harness_ci.py::test_tl_job"
+  ],
+  "why": "ORCH-141: the job runs the suite whole on every leg, so an ignore on its own line fails the per-call assertion; the reader carries an ignore only as --ignore-glob=<directory>/*, so the break uses that form (a plain --ignore of one file is refused by the reader before the test asserts)."
+ },
+ {
+  "id": "TH-TL-TEAMX",
+  "file": "next/.github/workflows/ci.yml",
+  "old": "pytest -q tests/team",
+  "new": "pytest -q tests/teamx",
+  "tests": [
+   "tests/lint/test_team_harness_ci.py::test_tl_job"
+  ],
+  "why": "The job's pytest line no longer names tests/team, in the tool's scratch copy alone: the test fails at its own guard with the guard's message, not at a later assertion."
+ },
+ {
+  "id": "TH-TK-GRANDCHILD",
+  "file": "next/tests/team/test_team_harness_clock.py",
+  "old": "grand = subprocess.Popen(\n    [sys.executable, \"-c\", sys.argv[1]],",
+  "new": "grand = subprocess.Popen(\n    [sys.executable, \"-c\", sys.argv[1]], env={},",
+  "tests": [
+   "tests/team/test_team_harness_clock.py::test_tk_worker"
+  ],
+  "why": "T4: a worker started as _spawn_worker starts one inherits the shift through its parent's environment; an empty env hides the clock path."
+ },
+ {
+  "id": "TH-TM-CLEAR-DIR",
+  "file": "next/tests/team/remote.py",
+  "old": "            shutil.rmtree(phase)",
+  "new": "            pass  # broken: the phase directory is left behind",
+  "tests": [
+   "tests/team/test_team_harness_remote.py::test_tm_clear"
+  ],
+  "why": "5.2: clear removes every phase directory whole, so a push after the clear passes; an empty directory left behind reads as an unreadable rule."
+ },
+ {
+  "id": "TH-TM-CLEAR-SLEEP",
+  "file": "next/tests/team/remote.py",
+  "old": "        for phase in phases:\n            hold = Hold(phase)\n            end = time.monotonic() + CLEAR_BOUND\n            live = hold.waiting()\n            while live > 0 and time.monotonic() < end:\n                time.sleep(_POLL)\n                live = hold.waiting()",
+  "new": "        for phase in phases:\n            hold = Hold(phase)\n            time.sleep(2 * _POLL)\n            (phase / \"release\").unlink(missing_ok=True)\n            live = 0",
+  "tests": [
+   "tests/team/test_team_harness_remote.py::test_tm_clear"
+  ],
+  "why": "5.2: clear waits bounded for no live marker after the release; a poll the hook can miss is the timing bug of WB-team-harness-2 again."
+ },
+ {
+  "id": "TH-TM-FETCH-RELEASE",
+  "file": "next/tests/team/harness.py",
+  "old": "        directory = self.team.remote.arm_fetch(self.name, seconds=seconds)",
+  "new": "        directory = self.team.ctl / f\"fetch-{self.name}\"\n        directory.mkdir(parents=True, exist_ok=True)\n        line = \" \".join(\n            one for one in (\"hold\", \"\" if seconds is None else str(int(seconds)), \"*\") if one\n        )\n        (directory / \"rule.tmp\").write_text(line + \"\\n\", encoding=\"utf-8\")\n        (directory / \"rule.tmp\").rename(directory / \"rule\")",
+  "tests": [
+   "tests/team/test_team_harness_remote.py::test_tm_fetch_rearm"
+  ],
+  "why": "5.3: hold_fetches arms through the one _arm, old signals removed and a live marker hold_in_use; its own arming keeps the old release, so a second hold does not hold."
+ },
+ {
+  "id": "TH-TC-CLOSE-ONLINE",
+  "file": "next/tests/team/harness.py",
+  "old": "        for clone in self.clones:\n            try:\n                clone.online()\n            except HarnessError:\n                pass",
+  "new": "        for clone in ():\n            try:\n                clone.online()\n            except HarnessError:\n                pass",
+  "tests": [
+   "tests/team/test_team_harness_clones.py::test_tc_close"
+  ],
+  "why": "5.2: close puts every link back; a dropped online loop leaves the taken link gone."
+ },
+ {
+  "id": "TH-TM-PLAIN",
+  "file": "next/tests/team/bin/receive-hook",
+  "old": "  if [ \"${TEAM_BYPASS:-}\" = 1 ]; then\n    continue\n  fi\n  apply_rule \"$reference\"",
+  "new": "  if [ \"${TEAM_BYPASS:-}\" = 1 ]; then\n    continue\n  fi\n  if [ \"$new\" = \"$zeros\" ]; then\n    fail \"the deletion of $reference needs TEAM_BYPASS=1\"\n  fi\n  if [ \"$old\" != \"$zeros\" ] && ! git merge-base --is-ancestor \"$old\" \"$new\" 2>/dev/null; then\n    fail \"the forced update of $reference needs TEAM_BYPASS=1\"\n  fi\n  apply_rule \"$reference\"",
+  "tests": [
+   "tests/team/test_team_harness_remote.py::test_tm_plain_remote"
+  ],
+  "why": "5.2's start row: with no rule every update passes, a lease rewrite and the rc_push_command remedy among them; TEAM_BYPASS stands down armed rules only."
+ },
+ {
+  "id": "TH-TR-OWNCONFIG",
+  "file": "next/tests/team/harness.py",
+  "old": "            self.directory, env,",
+  "new": "            self.directory, None,",
+  "tests": [
+   "tests/team/test_team_harness_run.py::test_tr_own_config"
+  ],
+  "why": "The launch notes' fourth correction: every git the harness starts runs in a closed environment; git init --bare in the runner's own environment reads the person's init.templateDir and make_team fails."
+ },
+ {
+  "id": "TH-TC-QUOTE",
+  "file": "next/tests/team/harness.py",
+  "old": "            body = (\n                f\"#!/bin/sh\\nexec sh {shlex.quote(str(BINS / 'receive-hook'))}\"\n                f\" {phase} {shlex.quote(str(self.ctl))}\\n\"\n            )",
+  "new": "            body = f'#!/bin/sh\\nexec sh \"{BINS / \"receive-hook\"}\" {phase} \"{self.ctl}\"\\n'",
+  "tests": [
+   "tests/team/test_team_harness_clones.py::test_tc_odd_names"
+  ],
+  "why": "5.1: a team directory holding a quote works; a stub whose paths are pasted unquoted breaks sh and a dollar expands to a silent rule."
+ },
+ {
+  "id": "TH-TR-KILLGROUP",
+  "file": "next/tests/team/harness.py",
+  "old": "            os.killpg(proc.pid, signal.SIGKILL)",
+  "new": "            os.kill(proc.pid, signal.SIGKILL)",
+  "tests": [
+   "tests/team/test_team_harness_run.py::test_tr_limit"
+  ],
+  "why": "5.3: the limit kills the group; a leader-only kill is caught by the bounded reap as not_reaped, not waited out (WB-team-harness-1 withdrawn)."
+ },
+ {
+  "id": "TH-TK-ISINSTANCE",
+  "file": "next/tests/team/clockpath/sitecustomize.py",
+  "old": "            _dt.datetime = _DateTime",
+  "new": "            class _Date(_dt.date):\n                @classmethod\n                def today(cls):\n                    return _dt.date.fromtimestamp(_shifted_time())\n\n            _dt.datetime = _DateTime\n            _dt.date = _Date",
+  "tests": [
+   "tests/team/test_team_harness_clock.py::test_tk_covered"
+  ],
+  "why": "3.4: date is not replaced; CPython's date.today follows a patched time.time, and a replaced date makes isinstance false (WR-team-harness-10)."
+ },
+ {
+  "id": "TH-TM-DETACH",
+  "file": "next/tests/team/bin/receive-hook",
+  "old": "    post:outlast)\n      outlast_detached \"$argument\"\n      ;;",
+  "new": "    post:outlast)\n      case \"$argument\" in\n        [0-9]*) wait_loop silent \"$argument\" \"\" ;;\n        *) wait_loop silent \"\" \"\" ;;\n      esac\n      ;;",
+  "tests": [
+   "tests/team/test_team_harness_remote.py::test_tm_hold_release_and_lost_answer"
+  ],
+  "why": "F3: the outlast hook's waiting part is detached, so it outlives the client killed at its limit; undetached, the hook dies with the group and the test's lifetime assertion fails."
+ },
+ {
+  "id": "TH-TO-ORIGIN",
+  "file": "next/tests/team/harness.py",
+  "old": "        if force or delete:\n            self._prove_team_origin()",
+  "new": "        if False:\n            self._prove_team_origin()",
+  "tests": [
+   "tests/team/test_team_harness_outsider.py::test_to_force_proof"
+  ],
+  "why": "5.3: C forces or deletes only while its origin is the team's bare repository (WR-team-harness-9); a dropped check pushes anywhere."
+ },
+ {
+  "id": "TH-TR-KEY16",
+  "file": "next/tests/team/harness.py",
+  "old": "    key = secrets.token_hex(16)",
+  "new": "    key = \"tm\" + secrets.token_hex(7)",
+  "tests": [
+   "tests/team/test_team_harness_run.py::test_tr_who"
+  ],
+  "why": "Q13: the marker fits caller-marker.schema.json; a 16-character key fails the schema's minLength of 32 (WR-team-harness-4)."
+ },
+ {
+  "id": "TH-TM-CLEAR-FETCH",
+  "file": "next/tests/team/remote.py",
+  "old": "        phases = [phase for phase in sorted(self.ctl.iterdir()) if phase.is_dir()]",
+  "new": "        phases = [\n            phase for phase in sorted(self.ctl.iterdir())\n            if phase.is_dir() and not phase.name.startswith(\"fetch\")\n        ]",
+  "tests": [
+   "tests/team/test_team_harness_clones.py::test_tc_close"
+  ],
+  "why": "5.2: clear releases every phase, the fetch-<name> phases among them; a clear that skips them leaves the fetch hook waiting past the close."
+ },
+ {
+  "id": "TH-TM-CLOSE-SEQ",
+  "file": "next/tests/team/harness.py",
+  "old": "        problem: \"HarnessError | None\" = None\n        try:\n            self.remote.clear()\n        except HarnessError as taken:\n            problem = taken",
+  "new": "        self.remote.clear()\n        problem = None",
+  "tests": [
+   "tests/team/test_team_harness_clones.py::test_tc_close_timeout"
+  ],
+  "why": "WR-team-harness-C1-1: close runs clear, the online loop and the sshd stop each in its own try, so a clear_timeout still leaves the links back and the sshd stopped; the bare sequence abandons them."
+ },
+ {
+  "id": "TH-TM-NOCTL",
+  "file": "next/tests/team/bin/receive-hook",
+  "old": "if [ ! -f \"$ctl/.team-harness\" ]; then\n  fail \"no control directory at $ctl\"\nfi",
+  "new": "if false; then\n  fail \"no control directory at $ctl\"\nfi",
+  "tests": [
+   "tests/team/test_team_harness_remote.py::test_tm_no_ctl"
+  ],
+  "why": "WR-team-harness-6: a hook whose control directory holds no token refuses the push loudly, never stands down with the silence of an empty pass."
+ },
+ {
+  "id": "TH-TM-BADREF",
+  "file": "next/tests/team/remote.py",
+  "old": "def _ref_ok(ref: str) -> bool:\n    return ref == \"*\" or ref.startswith(\"refs/heads/\")",
+  "new": "def _ref_ok(ref: str) -> bool:\n    return True",
+  "tests": [
+   "tests/team/test_team_harness_remote.py::test_tm_bad_ref"
+  ],
+  "why": "3.2: ref is * or refs/heads/<b>; anything else is bad_ref before any rule is written."
+ },
+ {
+  "id": "TH-TR-STRFTIME",
+  "file": "next/tests/team/clockpath/sitecustomize.py",
+  "old": "            def _strftime(fmt, t=None):\n                return _real_strftime(fmt, _localtime() if t is None else t)",
+  "new": "            _strftime = _real_strftime",
+  "tests": [
+   "tests/team/test_team_harness_clock.py::test_tk_covered"
+  ],
+  "why": "3.4: strftime called without a time reads the shifted clock (WR-team-harness-7); the probe parses the bare call's words."
+ },
+ {
+  "id": "TH-TS-LOGIN",
+  "file": "next/tests/team/sshd.py",
+  "old": "                    \"PubkeyAuthentication no\",\n                    \"AuthorizedKeysFile none\",",
+  "new": "                    \"PubkeyAuthentication yes\",\n                    \"StrictModes no\",\n                    f'AuthorizedKeysFile \"{home}/authorized_keys\"',",
+  "tests": [
+   "tests/team/test_team_harness_sshd.py::test_ts_no_login"
+  ],
+  "why": "WR-team-harness-8: the loopback sshd's no-way-to-log-in is measured \u2014 with PubkeyAuthentication on and the test's own authorized-keys file, the offered key logs in and the test fails. StrictModes is off as well, so with the guard off the key logs in wherever the temp root stands: under /tmp, StrictModes alone would refuse the key before the guard is asked."
+ },
+ {
+  "id": "TH-TG-POINT",
+  "file": "next/tests/team/harness.py",
+  "old": "            \"TEAM_GIT_LOG\": str(self.logdir),",
+  "new": "            \"TEAM_GIT_LOG\": str(self.home / \"gitlog\"),",
+  "tests": [
+   "tests/team/test_team_harness_gitlog.py::test_tg_records"
+  ],
+  "why": "WR-team-harness-12: the clone's log the test reads is the one the wrapper is bound to; an env pinned to the first directory hides the re-point."
+ },
+ {
+  "id": "TH-TR-STARTWHO",
+  "file": "next/tests/team/harness.py",
+  "old": "    def start_vsdd(self, *args, who: str = \"agent\", **same) -> Running:",
+  "new": "    def start_vsdd(self, *args, who: str = \"none\", **same) -> Running:",
+  "tests": [
+   "tests/team/test_team_harness_run.py::test_tr_start_vsdd"
+  ],
+  "why": "WR-team-harness-12: start_vsdd defaults to the agent's caller and writes the marker before the child starts."
+ },
+ {
+  "id": "TH-TR-FINLIMIT",
+  "file": "next/tests/team/harness.py",
+  "old": "        bound = self._timeout if timeout is None else timeout",
+  "new": "        bound = 120.0 if timeout is None else timeout",
+  "tests": [
+   "tests/team/test_team_harness_run.py::test_tr_finish_default_limit"
+  ],
+  "why": "WR-team-harness-12: finish without a timeout uses the limit the start was given, never a general 120 s."
+ },
+ {
+  "id": "TH-TR-CLONE-B",
+  "file": "next/tests/team/harness.py",
+  "old": "        _git_run(argv, home, self._env())",
+  "new": "        _git_run(argv, home, None)",
+  "tests": [
+   "tests/team/test_team_harness_run.py::test_tr_own_config"
+  ],
+  "why": "WR-team-harness-5: every git the harness starts itself runs closed; B's clone in the runner's environment lays the stand-in template's marker in B."
+ },
+ {
+  "id": "TH-TR-CLONE-C",
+  "file": "next/tests/team/harness.py",
+  "old": "        _git_run([\"clone\", \"-q\", str(self.bare), str(c_home / \"work\")], c_home, env)",
+  "new": "        _git_run([\"clone\", \"-q\", str(self.bare), str(c_home / \"work\")], c_home, None)",
+  "tests": [
+   "tests/team/test_team_harness_run.py::test_tr_own_config"
+  ],
+  "why": "WR-team-harness-5: C's clone runs closed too; in the runner's environment the stand-in template's marker reaches C."
+ },
+ {
+  "id": "TH-TR-IDENT",
+  "file": "next/tests/team/harness.py",
+  "old": "    def _identity(root: Path, person: Person, env: dict):\n        _git_run([\"config\", \"user.name\", person.name], root, env)\n        _git_run([\"config\", \"user.email\", person.email], root, env)",
+  "new": "    def _identity(self, root: Path, person: Person, env: dict):\n        pass  # broken: no identity is pinned on the clone",
+  "tests": [
+   "tests/team/test_team_harness_run.py::test_tr_own_config"
+  ],
+  "why": "WR-team-harness-5: a clone's identity is pinned on the clone, under its closed environment; with none pinned, a commit B makes is authored by the stand-in configuration's own user."
+ }
+]

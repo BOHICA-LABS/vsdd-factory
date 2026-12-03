@@ -1,0 +1,50 @@
+[
+ {
+  "id": "WR-team-harness-2",
+  "outcome": "fixed",
+  "what_was_done": "Part (2): test_tm_clear now freezes the waiting pre-receive hook with SIGSTOP while its marker stands, runs Remote.clear() in a thread, waits until clear's own release file exists, SIGCONTs the hook, and asserts clear ends without error only through the continued hook and that the held push lands; the sleep-then-unlink break (TH-TM-CLEAR-SLEEP, corrected to keep live = 0) is held by it. Part (4): test_tc_close keeps a fetch hold armed across close() and asserts the close releases it and the held listing ends 0; the clear-skips-fetch-phases break (TH-TM-CLEAR-FETCH) and the close bare-sequence break (TH-TM-CLOSE-SEQ) are held. Parts (1) and (3) were already held; TH-TM-CLEAR-DIR and TH-TM-FETCH-RELEASE stand.",
+  "where": "next/tests/team/test_team_harness_remote.py::test_tm_clear; next/tests/team/test_team_harness_clones.py::test_tc_close; next/tests/team/remote.py (clear releases every phase before waiting); next/tests/team/harness.py (Team.close)"
+ },
+ {
+  "id": "WR-team-harness-5",
+  "outcome": "fixed",
+  "what_was_done": "The stand-in template now carries a marker file (template/info/standin); test_tr_own_config asserts no repository of the team holds it (the bare repository, B, C, a further clone) and that the stand-in's identity authors no commit of the team, with a commit B makes answering Grace; test_tc_joined runs tc's in-process set_keys and flush under harness._environ(team.a.env()) and asserts the committed authors. Breaks held: env None for B's clone (TH-TR-CLONE-B), C's clone (TH-TR-CLONE-C), the identity pin dropped (TH-TR-IDENT), and TH-TR-OWNCONFIG for the bare init.",
+  "where": "next/tests/team/test_team_harness_run.py::test_tr_own_config; next/tests/team/test_team_harness_clones.py::test_tc_joined"
+ },
+ {
+  "id": "WR-team-harness-6",
+  "outcome": "fixed",
+  "what_was_done": "New test_tm_no_ctl: the decline rule armed, ctl/.team-harness moved aside, a push from A answers exit 1 with 'team-harness: no control directory'; the token is put back and the armed rule governs again. Break held: TH-TM-NOCTL drops the guard (the push then declines with the rule's message instead).",
+  "where": "next/tests/team/test_team_harness_remote.py::test_tm_no_ctl; next/tests/team/bin/receive-hook lines 22-24"
+ },
+ {
+  "id": "WR-team-harness-7",
+  "outcome": "fixed",
+  "what_was_done": "The probe calls time.strftime('%a %b %d %H:%M:%S %Y') with no time argument and test_tk_covered parses it with the runner's zone as ctime is parsed; the break (_time.strftime = _real_strftime, TH-TR-STRFTIME) turns the bare reading real and the test fails at every skewed parameter.",
+  "where": "next/tests/team/test_team_harness_clock.py::_PROBE and test_tk_covered; next/tests/team/clockpath/sitecustomize.py"
+ },
+ {
+  "id": "WR-team-harness-8",
+  "outcome": "fixed",
+  "what_was_done": "test_ts_no_login makes a user key under the team directory, lists it in an authorized-keys file under the sshd's home, and the client offers it with GIT_SSH_COMMAND='ssh -i <key> -o IdentitiesOnly=yes'; the fetch still answers 'Permission denied'. Break held: TH-TS-LOGIN turns PubkeyAuthentication on with that AuthorizedKeysFile, the key logs in and the test fails.",
+  "where": "next/tests/team/test_team_harness_sshd.py::test_ts_no_login; next/tests/team/sshd.py (the sshd_config written by Sshd)"
+ },
+ {
+  "id": "WR-team-harness-10",
+  "outcome": "fixed",
+  "what_was_done": "The false sentence is replaced: proof-team.md now says the tree-job and flag-scanner workers keep the host's clock under `-I` and no scenario counts on the shift there (gates/treejob.py -I -B treejob_lanes.py; flags/scanner.py _BASE_CMD, both read in the tree). The page was sized to stay under its 16 KB limit; spec_lint answers 0 problems.",
+  "where": "rewrite/spec/packaging/proof-team.md (the clock paragraph)"
+ },
+ {
+  "id": "WR-team-harness-12",
+  "outcome": "fixed",
+  "what_was_done": "Four tests, one per part: test_tr_start_vsdd calls start_vsdd and asserts one caller marker written before the child answers (break TH-TR-STARTWHO defaults who to none); test_tr_finish_default_limit starts a child with timeout=1.5 and asserts finish() with no argument times out at the start's limit (break TH-TR-FINLIMIT substitutes a general 120 s); test_tm_bad_ref declines, holds and outlasts 'refs/tags/v1' and asserts bad_ref with no rule written (break TH-TM-BADREF accepts every ref); test_tg_records reads a clone's log through the wrapper's binding before its first wrapped call and asserts 0 records, 1 after (break TH-TG-POINT pins the environment to a first directory).",
+  "where": "next/tests/team/test_team_harness_run.py::test_tr_start_vsdd, ::test_tr_finish_default_limit; next/tests/team/test_team_harness_remote.py::test_tm_bad_ref; next/tests/team/test_team_harness_gitlog.py::test_tg_records"
+ },
+ {
+  "id": "WR-team-harness-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Team.close runs remote.clear(), the online loop and sshd.stop() each so that a HarnessError of one is kept and raised only after all three (first error wins; take_overran keeps its say), so a clear_timeout no longer abandons the links or the sshd. Remote.clear touches every phase's release before waiting on any, so a phase that times out leaves no later phase (fetch-<name>) unreleased, and the later phases are still cleared after one fails. New test_tc_close_timeout: CLEAR_BOUND monkeypatched to 1 s, the pre phase's waiting marker belonging to a sleep of the test's own, a real held fetch on the side, a link taken away and an sshd; it asserts close raises clear_timeout, the link is back, the sshd is stopped and the fetch's listing ends 0, and that a second close is harmless. Break held: TH-TM-CLOSE-SEQ (today's bare sequence).",
+  "where": "next/tests/team/harness.py (Team.close); next/tests/team/remote.py (Remote.clear); next/tests/team/test_team_harness_clones.py::test_tc_close_timeout"
+ }
+]

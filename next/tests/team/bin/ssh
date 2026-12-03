@@ -1,0 +1,24 @@
+#!/bin/sh
+# The ssh wrapper of the team harness (plan team-harness 3.3): the client's
+# pid is recorded while TEAM_SSH_PIDS is set, then the real ssh runs with the
+# harness's own files and never the person's (5.3): no system configuration,
+# no user configuration, the known hosts the harness keeps.
+if [ -z "${TEAM_REAL_SSH:-}" ]; then
+  echo "team-harness: TEAM_REAL_SSH is not set; ssh does not run" >&2
+  exit 97
+fi
+if [ -z "${TEAM_SSH_KNOWN:-}" ]; then
+  echo "team-harness: TEAM_SSH_KNOWN is not set; ssh does not run" >&2
+  exit 97
+fi
+if [ -n "${TEAM_SSH_PIDS:-}" ]; then
+  if mkdir -p "$TEAM_SSH_PIDS" 2>/dev/null && : > "$TEAM_SSH_PIDS/$$" 2>/dev/null; then
+    :
+  else
+    echo "team-harness: cannot write the ssh pid record in $TEAM_SSH_PIDS" >&2
+    exit 97
+  fi
+fi
+exec "$TEAM_REAL_SSH" -F /dev/null \
+  -o UserKnownHostsFile="$TEAM_SSH_KNOWN" \
+  -o GlobalKnownHostsFile=/dev/null "$@"

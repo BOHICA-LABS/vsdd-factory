@@ -1,0 +1,44 @@
+[
+  {
+    "id": "WR-team-harness-2",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts (1) and (3) hold: a push after clear() passes (TH-TM-CLEAR-DIR held) and hold_fetches arms through Remote._arm (TH-TM-FETCH-RELEASE held). Part (2), the bounded wait in clear(), has no test that fails on its break. The table's TH-TM-CLEAR-SLEEP is held only by a NameError: its new text removes the only assignment of `live`, and the next line still reads it (remote.py:175, 'NameError: name live is not defined'). A faithful break keeps `live = 0`: touch release, sleep 2 * _POLL, unlink release, rmtree. tm:clear passes it at a load of 460. With a 2 s sleep it passes too: test_tm_clear calls hold.release() before clear(), so the hook has already left. Part (4): tc:close releases its fetch hold before close(), so a clear() that skips the fetch-<name> directories still passes tc:close (measured). Fix: tm:clear stops the waiting hook with SIGSTOP (its pid is in pre/waiting/) and runs clear() in a thread. The test waits until release exists, sends SIGCONT and asserts the push lands; with the sleep-and-unlink clear the push waits to its bound. TH-TM-CLEAR-SLEEP keeps `live = 0`. tc:close keeps a fetch held across close() and asserts the listing ends with code 0. Breaks: the corrected TH-TM-CLEAR-SLEEP; clear() skipping fetch-* phases.",
+    "where": "next/tests/team/test_team_harness_remote.py (test_tm_clear), next/tests/team/test_team_harness_clones.py (test_tc_close), next/tests/team/team_harness_breaks.json (TH-TM-CLEAR-SLEEP)"
+  },
+  {
+    "id": "WR-team-harness-5",
+    "outcome": "not-fixed",
+    "what_was_done": "The harness's own gits now run in a closed env (Team._env, _git_run, _environ, long_history), but only `git init --bare` is guarded: TH-TR-OWNCONFIG is held. With B's clone running in the runner's environment (Team.clone: _git_run(argv, home, None)), tr:own_config still passes (measured). Its two other assertions read A's config through A's closed env and cannot fail. The template is empty, so nothing of the stand-in can be seen in B, C or a further clone. test_tc_joined also calls set_keys and flush in process under the runner's environment (test_team_harness_clones.py lines 83, 92, 93). Fix: the stand-in template carries a marker file (template/info/standin). tr:own_config asserts that no repository of the team holds it: bare, B, C, a further clone and a long_history target. It also asserts that the stand-in's identity is in no commit of B or C. Run tc:joined's in-process calls under harness._environ(team.a.env()). Breaks: env None for B's clone, C's clone and _identity, one at a time.",
+    "where": "next/tests/team/test_team_harness_run.py (test_tr_own_config), next/tests/team/test_team_harness_clones.py (test_tc_joined)"
+  },
+  {
+    "id": "WR-team-harness-6",
+    "outcome": "not-fixed",
+    "what_was_done": "Fixed: the stubs are quoted with shlex.quote (TH-TC-QUOTE held), and tc:odd_names declines under '\"' and '$x'. Not tested: the hook's new refusal 'team-harness: no control directory at <ctl>' (receive-hook lines 22 to 24). With those three lines removed, tc:odd_names passes (measured). No test pushes to a remote whose ctl/.team-harness is missing. Fix: a test arms decline(), moves ctl/.team-harness aside and pushes from A. It asserts exit 1 and 'team-harness: no control directory', then puts the file back. Break: drop the check.",
+    "where": "next/tests/team/bin/receive-hook, next/tests/team/test_team_harness_clones.py or test_team_harness_remote.py"
+  },
+  {
+    "id": "WR-team-harness-7",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts (1), (3) and (4) hold: TH-TR-KILLGROUP, TH-TC-B-RECORD and TH-TR-STARTWAITS. Part (2) is only partly fixed. tk:covered fails with ctime or asctime unshifted (both measured, held), but strftime called without a time is never probed. _PROBE calls time.strftime(fmt, time.gmtime()), so with `_time.strftime = _real_strftime` tk:covered[-10800] passes (measured). Fix: probe time.strftime('%a %b %d %H:%M:%S %Y') with no time argument. Parse it with the runner's zone, as ctime is parsed. Break: `_time.strftime = _real_strftime`. Withdrawing WB-team-harness-1 is a record step left to the orchestrating session; rewrite/findings/sources/extra-widen-team-harness.json still holds it.",
+    "where": "next/tests/team/test_team_harness_clock.py (_PROBE, test_tk_covered)"
+  },
+  {
+    "id": "WR-team-harness-8",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts (2) to (5) hold. ts:unknown_key requires a pid record and only 'Host key verification failed'. The ssh wrapper exits 97 on an unwritable record (break held: exit 0 and 'the-ssh-ran'). ts:not_started and ts:once are present. Part (1) only half holds. ts:no_login now reaches authentication and asserts 'Permission denied', but the client offers no credential: its HOME is a scratch directory, -F /dev/null, no identity. So no sshd_config with login enabled can make it fail, and the clause 'it still passes with login enabled' still holds. Fix: make a user key under the team directory. The client offers it with -i <key> -o IdentitiesOnly=yes, and the key is listed in an authorized-keys file under the sshd's home. Assert 'Permission denied'. Break: PubkeyAuthentication yes with AuthorizedKeysFile set to that file (the login then succeeds).",
+    "where": "next/tests/team/test_team_harness_sshd.py (test_ts_no_login), next/tests/team/sshd.py"
+  },
+  {
+    "id": "WR-team-harness-10",
+    "outcome": "not-fixed",
+    "what_was_done": "Part (1) holds: _Date is gone and tk:covered asserts the isinstance relations (TH-TK-ISINSTANCE held). Part (2) is stated falsely. rewrite/spec/packaging/proof-team.md line 24 now says 'A Python process started isolated with -I keeps the host's clock; no process of the product starts that way.' The product does start such processes: gates/treejob.py:316 ('{sys.executable} -I -B <script>', the lanes of treejob_lanes.py) and flags/scanner.py:50 (_BASE_CMD = (sys.executable, '-I', '-B', ...)). Fix: replace the clause with one that names those two workers as keeping the host's clock under the harness, so a scenario cannot count on the shift in a tree-job lane or the flag scanner's worker. Plan 3.4 is for the orchestrating session to amend.",
+    "where": "rewrite/spec/packaging/proof-team.md"
+  },
+  {
+    "id": "WR-team-harness-12",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts (3), (5), (6), (7), (8), (9) and (12) hold; TH-TM-DETACH is held. Four parts have no test that fails on their break. (1) start_vsdd defaults to who='agent', but no test calls start_vsdd. (2) start() stores the limit and finish() uses it by default, but no test calls finish() without a timeout. (10) bad_ref now accepts only '*' or refs/heads/..., but no test names bad_ref. (11) The 0 case reads an empty directory, not a clone's log through the wrapper. Fix: a test per part, each with a break: start_vsdd's marker present by default; finish() with no argument times out at the start's limit; decline('refs/tags/x') is bad_ref; 0 records in a log directory read before its first wrapped call.",
+    "where": "next/tests/team/harness.py, next/tests/team/remote.py, next/tests/team/test_team_harness_*.py"
+  }
+]

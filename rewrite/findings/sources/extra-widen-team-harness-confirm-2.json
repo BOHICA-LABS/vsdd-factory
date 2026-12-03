@@ -1,0 +1,32 @@
+[
+ {
+  "id": "WR-team-harness-C2-1",
+  "origin": "widening team-harness, confirmation",
+  "severity": "minor",
+  "where": "next/tests/team/team_harness_breaks.json",
+  "problem": "Caused by the fix of WR-team-harness-5. The break TH-TR-IDENT is held only by a TypeError its own text raises, not by the guard. Its new text gives Team._identity a `self` parameter but leaves the @staticmethod above it, so make_team fails with 'TypeError: Team._identity() missing 1 required positional argument: env' before test_tr_own_config asserts anything (measured in a clone of the mark 8fab5c8d). run_breaks.py counts it held whatever the test checks. This is the class of break the reviewer rejected in round 1, when TH-TM-CLEAR-SLEEP was held by a NameError. The guard itself is measured: the faithful break (body `pass`, signature kept) fails at `assert authors == {'Grace|Grace'}`, and B's commit falls back to the account's passwd name. The finding's literal break (env None for _identity) passes. It cannot fail, because `git config` writes the repository's own file whatever HOME is.",
+  "proposed_resolution": "In team_harness_breaks.json, change TH-TR-IDENT's `new` to keep the static signature: `    def _identity(root: Path, person: Person, env: dict):\\n        pass  # broken: no identity is pinned on the clone`. Rerun run_breaks.py and check that test_tr_own_config fails at the authors assertion, not at a TypeError. In the entry's `why`, record that env None for _identity is an equivalent mutant and has no break.",
+  "packages": ["M5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-team-harness-C2-2",
+  "origin": "widening team-harness, confirmation",
+  "severity": "minor",
+  "where": "next/tests/team/test_team_harness_clones.py",
+  "problem": "Caused by the fix of WR-team-harness-12 and C1-1. Two new tests count on a fixed time margin, against the launch notes' third correction (every wait is a wait for an event with a limit, and no test asserts that something took less than a time). (1) test_tc_close_timeout: the frozen pre marker belongs to `sleep 30`. Between that sleep's start and close() come hold(), hold_fetches(), the listing's start, a wait_for of up to 10 s and an sshd start. If these take 30 s under load, the marker's process is gone, clear does not time out, and the test fails on `taken.value.code == 'clear_timeout'` for no fault of the harness. (2) test_tr_finish_default_limit (next/tests/team/test_team_harness_run.py) asserts that finish() returned within a 15 s join. The break needs no clock: with the 120 s default, `sleep 30` ends by itself with code 0 and timed_out False. Both passed in this round's runs at a load of 410 to 480.",
+  "proposed_resolution": "(1) In test_tc_close_timeout, make the marker's owner a process that cannot end during the test: `subprocess.Popen(['sleep', '3600'])`, killed by its own pid in the finally, as now. (2) In test_tr_finish_default_limit, call child.finish() on the test's thread, with no thread and no join, and assert timed_out is True, code is None and data == {}. The break TH-TR-FINLIMIT then fails at `timed_out is True`, because the sleep 30 exits 0. Rerun TH-TR-FINLIMIT and TH-TM-CLOSE-SEQ.",
+  "packages": ["M5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-team-harness-C2-3",
+  "origin": "widening team-harness, confirmation",
+  "severity": "minor",
+  "where": "next/tests/team/test_team_harness_run.py",
+  "problem": "Caused by the fix of WR-team-harness-12. `import signal` was added at line 8 and is used nowhere. `uv run --no-sync ruff check --no-cache tests/team tests/lint/test_team_harness_ci.py` reports 'F401 `signal` imported but unused' (1 error). The F821/F822 selection passes.",
+  "proposed_resolution": "Remove `import signal` from next/tests/team/test_team_harness_run.py. The default ruff rule set over tests/team then reports 0.",
+  "packages": ["M5"],
+  "on_slice_path": false
+ }
+]

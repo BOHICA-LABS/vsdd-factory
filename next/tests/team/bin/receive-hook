@@ -1,0 +1,157 @@
+#!/bin/sh
+# The bare repository's receive hook of the team harness (plan team-harness
+# 3.2, the state table of 5.2): one loop over the stdin lines git hands it,
+# governed by the rules of the phase directory. Every line of its own begins
+# "team-harness:". A pusher whose environment carries TEAM_BYPASS=1 stands
+# the armed rules down; with no rule the hook passes every update (5.2's
+# start row, T1), forced updates and deletions among them.
+phase=$1
+ctl=$2
+dir="$ctl/$phase"
+rule="$dir/rule"
+zeros=0000000000000000000000000000000000000000
+bound=${TEAM_HOLD_BOUND:-120}
+
+fail() {
+  echo "team-harness: $*" >&2
+  exit 1
+}
+
+# A hook with no control directory must fail loudly, never stand down with
+# the silence of an empty pass: every rule would be inert.
+if [ ! -f "$ctl/.team-harness" ]; then
+  fail "no control directory at $ctl"
+fi
+
+alive() {
+  kill -0 "$1" 2>/dev/null
+}
+
+live_count() {
+  n=0
+  for marker in "$dir"/waiting/*; do
+    [ -e "$marker" ] || continue
+    if alive "${marker##*/}"; then
+      n=$((n + 1))
+    fi
+  done
+  echo "$n"
+}
+
+# wait_loop <overran: decline|silent> <seconds|""> <barrier|"">
+wait_loop() {
+  pid=$$
+  mkdir -p "$dir/waiting"
+  : > "$dir/waiting/$pid"
+  start=$(date +%s)
+  while :; do
+    if [ -f "$dir/release" ]; then
+      break
+    fi
+    moment=$(date +%s)
+    if [ -n "$2" ] && [ $((moment - start)) -ge "$2" ]; then
+      break
+    fi
+    if [ -n "$3" ]; then
+      held=$(live_count)
+      if [ "$held" -ge "$3" ]; then
+        echo "$held" > "$dir/tripped.held"
+        : > "$dir/tripped"
+        : > "$dir/release"
+        break
+      fi
+    fi
+    if [ $((moment - start)) -ge "$bound" ]; then
+      rm -f "$dir/waiting/$pid"
+      : > "$dir/overran"
+      if [ "$1" = decline ]; then
+        fail "hold not released in $bound s"
+      fi
+      exit 0
+    fi
+    sleep 0.05
+  done
+  rm -f "$dir/waiting/$pid"
+}
+
+# outlast_detached <seconds|"">: the waiting part of a post-receive runs in
+# a session of its own, so a client killed at its limit does not take the
+# hook with it (F3). The parent hook waits for the waiter and answers when
+# it is done; killed, it leaves the waiter running free.
+outlast_detached() {
+  if [ -n "${TEAM_HOOK_PYTHON:-}" ]; then
+    TEAM_OUTLAST_CHILD=1 \
+    TEAM_OUTLAST_SECONDS="$1" \
+      "$TEAM_HOOK_PYTHON" -c 'import os, sys
+os.setsid()
+os.execvp("sh", ["sh", sys.argv[1], sys.argv[2], sys.argv[3]])' \
+      "$0" "$phase" "$ctl" </dev/null >/dev/null 2>&1 &
+    child=$!
+    while kill -0 "$child" 2>/dev/null; do
+      sleep 0.05
+    done
+    return 0
+  fi
+  wait_loop silent "$1" ""
+}
+
+# The detached waiter itself: one waiting loop, no lines of stdin to read.
+if [ -n "${TEAM_OUTLAST_CHILD:-}" ]; then
+  wait_loop silent "${TEAM_OUTLAST_SECONDS:-}" ""
+  exit 0
+fi
+
+# apply_rule <ref>: the one rule of the phase, matched against the ref.
+apply_rule() {
+  pushed=$1
+  [ -d "$dir" ] || return 0
+  if [ ! -f "$rule" ]; then
+    fail "unreadable rule: $rule is missing"
+  fi
+  line=$(cat "$rule" 2>/dev/null) || fail "unreadable rule: $rule"
+  case "$line" in
+    *" "*) ;;
+    *) fail "unreadable rule: $rule" ;;
+  esac
+  kind=${line%% *}
+  rest=${line#* }
+  case "$rest" in
+    *" "*) ruled_ref=${rest##* }; argument=${rest%" $ruled_ref"} ;;
+    *) ruled_ref=$rest; argument="" ;;
+  esac
+  case "$ruled_ref" in "$pushed" | "*") ;; *) return 0 ;; esac
+  case "$phase:$kind" in
+    pre:decline)
+      fail "${argument:-declined by the remote}"
+      ;;
+    pre:hold)
+      case "$argument" in
+        b[0-9]*) wait_loop decline "" "${argument#b}" ;;
+        *) wait_loop decline "$argument" "" ;;
+      esac
+      ;;
+    post:outlast)
+      outlast_detached "$argument"
+      ;;
+    *)
+      fail "unreadable rule: $rule holds no rule of the phase $phase"
+      ;;
+  esac
+  return 0
+}
+
+while read -r old new reference; do
+  [ -n "${old:-}" ] || continue
+  case "$reference" in
+    refs/*) ;;
+    *)
+      fail "unreadable line: $old $new $reference"
+      ;;
+  esac
+  if [ "${TEAM_BYPASS:-}" = 1 ]; then
+    continue
+  fi
+  apply_rule "$reference"
+done
+
+exit 0

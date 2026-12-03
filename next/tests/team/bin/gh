@@ -1,0 +1,10 @@
+#!/bin/sh
+# The gh wrapper of the team harness (plan team-harness 3.3): the delivery
+# double keeps the real clock (D5), so the clone's shifted variables are
+# taken out and the double's own wrapper runs.
+if [ -z "${TEAM_GH:-}" ]; then
+  echo "team-harness: TEAM_GH is not set; gh does not run" >&2
+  exit 97
+fi
+unset TEAM_CLOCK_SKEW PYTHONPATH
+exec sh "$TEAM_GH" "$@"

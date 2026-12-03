@@ -15,14 +15,25 @@ Built when the build widens past the thin slice ([[packaging:build-plan]]). Deci
 One bare repository and two clones of it, A and B, made by a fixture from the sample project
 ([[packaging:sample-project]]). The remotes are named `shared` in A and `upstream` in B, so no test
 passes by a remote being called `origin`. The clones have different git identities and their own clone
-records, and B's clock runs three hours behind A's in every scenario. The real commands run in process in
-each clone; pull requests go through the delivery double, which both clones share. A third working copy,
-C, has no plugin and commits with plain git. The harness can put a hook on the bare repository that
+records, and B's clock runs three hours behind A's in every scenario. The real commands run in a Python process of each clone's own, started by the harness on the
+plugin's `py/cli.py` with that clone's environment; the launcher, which clears the variable that
+carries the clock, is left out. Pull requests go through the delivery double, which both clones
+share: its store is a directory beside the bare repository. A third working copy,
+C, has no plugin and commits with plain git. The clock is shifted in every Python process a clone
+starts and in the dates git stamps there, not in file times, a shell's `date` or the double; only a
+clock that runs behind is built. A Python process started isolated with `-I` keeps the host's clock — the
+tree-job and flag-scanner workers do; no scenario counts on the shift there. The harness can put a hook on the bare repository that
 delays, declines or outlasts a push, which is what makes a race, a declined push and a lost answer
-happen every time and not by luck. No scenario needs a model: what is proved is the tool.
+happen every time and not by luck. It can also hold a clone's fetch open and cut one clone off from
+the remote. A hold waits for a signal from the test, and one that nobody releases fails its
+scenario after 120 seconds; the bound is carried by the variable `TEAM_HOLD_BOUND`, 120 seconds
+by default, which a scenario may set shorter. C's pushes pass the hooks unless the scenario says
+otherwise. No
+scenario needs a model: what is proved is the tool.
 
-The suite lives in `tests/team/` and is part of the Python test layer ([[packaging:tests-python]]), so CI
-runs it wherever it runs that layer ([[packaging:ci]]), on Linux with a git at the floor.
+The suite lives in `tests/team/`, a directory of the Python test layer ([[packaging:tests-python]])
+that a bare `pytest` does not collect. CI runs it in the job `team` ([[packaging:ci]]): on Linux
+with git 2.34, the floor, and on macOS, on both Pythons of the `unit` job.
 
 ## Scenarios, each with what must be true at the end
 
@@ -79,7 +90,8 @@ Every check of the four tables is run by at least one scenario; its name is in b
     stops. A turns team use on and syncs: the story A had in flight is claimed by A, and B's next push
     joins it with a clone record. The story B had in flight is claimed by B in that same sync, so A's
     next survey lists it under `elsewhere` and does not start it; a story both had begun is reported
-    for a person and stays A's [T-JOIN, T-SOLO, T-SWITCH].
+    for a person and stays A's [T-JOIN, T-SOLO, T-SWITCH]. A record that fails its check is on the
+    remote when B joins at its push: B's sync reports it through T-INCOMING.
 18. *Two remotes.* `vsdd init` on a clone whose two remotes both hold the state branch mounts nothing
     until `--remote` names one; where B's remote is a mirror, `vsdd doctor` on A and B prints two
     addresses [T-JOIN, T-REMOTE].

@@ -1,0 +1,12 @@
+[
+  {
+    "id": "WB-team-harness-1",
+    "origin": "widening team-harness, builder",
+    "severity": "minor",
+    "where": "next/tests/team/test_team_harness_run.py (the limit row); measured on macOS 25.5, git 2.50.1, Python 3.14",
+    "problem": "Platform fact, measured twice: when the harness's child (`sh -c 'sleep 30 & ...'`, start_new_session=True) is killed with a leader-only SIGKILL instead of the group kill, the orphaned `sleep` is gone by the time the test's bounded poll runs - macOS closes the pipe-backed standard output of the group at the leader's death and the departed child is reaped, so `os.kill(pid, 0)` fails for it. A break that kills the leader alone is therefore indistinguishable from the group kill on this platform, and tr:limit's guard against 'kill the leader only' can only be exercised where orphans survive (Linux, the CI leg).",
+    "proposed_resolution": "Keep the group kill and the test as they are; no product change. The finding is recorded so the reviewer knows why the first break of this row was replaced by one over _result's data-on-limit, and so a future macOS-only failure of tr:limit is not mistaken for a regression of the kill.",
+    "packages": ["M5"],
+    "on_slice_path": false
+  }
+]

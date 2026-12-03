@@ -1,0 +1,8 @@
+[
+ {
+  "id": "WR-team-harness-C1-1",
+  "outcome": "not-fixed",
+  "what_was_done": "Part (1), Team.close, holds: clear, the online loop and the sshd stop each run in their own try and the first HarnessError is raised after all three; TH-TM-CLOSE-SEQ fails test_tc_close_timeout at 'the link is put back despite the timeout' (measured in a clone of the mark 8fab5c8d). Part (2), Remote.clear (every phase's release written before any phase is waited on; clearing goes on past a phase that times out), has no test that fails on its break. With clear put back to its round-1 form (touch and wait phase by phase, raise at the first timeout), test_tc_close_timeout, test_tc_close and test_tm_clear all pass (3 passed in 41.47 s, measured). The reason: the phases are cleared in sorted order and every fetch-<name> phase sorts before pre, so the old clear releases the test's held fetch-b before it times out on the frozen pre. Not on the path of ordinary use.",
+  "where": "next/tests/team/test_team_harness_clones.py"
+ }
+]

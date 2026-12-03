@@ -1,0 +1,142 @@
+[
+  {
+    "id": "WR-team-harness-1",
+    "origin": "widening team-harness, review",
+    "severity": "blocker",
+    "where": "next/tests/team/test_team_harness_clock.py (test_tk_worker, lines 111 and 121)",
+    "problem": "The unit's own test tk:worker fails on every run at the mark dd09d14d: it calls _behind(seen['time'], B_SKEW, real_now) with a bare float as the window, and _behind unpacks 'before, after = window'. Run alone: 'FAILED tests/team/test_team_harness_clock.py::test_tk_worker - TypeError: cannot unpack non-iterable float object' (reading 1796152600.37, window 1796163400.38: the clock itself is 10800 s behind, as it should be). The second call (line 121, the -I child) has the same defect. The builder's account lists tk:worker as passed and the measured line as '4 failed' without it, so row 4 of 1.4 (a job worker behind) has a red test and the account's test list is not what the tree does. The test also never starts a job worker: it runs `python -c` with B's environment directly, which is tk:covered again; '_spawn_worker passes no env' is read, not exercised.",
+    "proposed_resolution": "In test_tk_worker take (before, after) = (time.time() before the run, time.time() after it) around each subprocess.run and pass that pair, as _child does; and make the shifted child a grandchild started the way jobs._spawn_worker starts one (a Python child that itself Popen's sys.executable with no env= and start_new_session=True, its probe output to a file), so the row is the worker's. Break: give the grandchild env={} (the clock lost) and see tk:worker fail. Then run tests/team whole and report what it prints.",
+    "packages": ["M5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-team-harness-2",
+    "origin": "widening team-harness, review",
+    "severity": "major",
+    "where": "next/tests/team/remote.py (Remote.clear, Remote._arm), next/tests/team/harness.py (Clone.hold_fetches, Team.close), next/tests/team/test_team_harness_clones.py (test_tc_close)",
+    "problem": "The arming and clearing of the remote's rules is not one mechanism and does not do what 3.2 and 5.2 promise. Parts: (1) After Remote.clear() every push is refused: clear() unlinks rule, release, tripped and tripped.held but leaves the directory ctl/<phase>/, and the hook reads an existing phase directory without a rule as 5.1's 'rule file missing'. Measured: decline(), clear(), a state commit, push from A: code 1, 'remote: team-harness: unreadable rule: .../remote/ctl/pre/rule is missing'. tm:unreadable provokes its refusal with exactly the empty directory clear() leaves. (2) clear() releases by touching release, sleeping 2 x 0.05 s and then deleting release: a held hook that polls after that window (this machine's load) never sees the release and waits to its 120 s bound; the 'overran' it then writes arrives after close() has already read take_overran(), so the overrun is lost too. Measured by delaying the held hook (SIGSTOP across clear(), then SIGCONT): 5 s after clear() hold.waiting() == 1, release absent, and the push's finish(timeout=3) timed out. This is a sleep that assumes the event happened, which the notes' third correction forbids. (3) Clone.hold_fetches() arms through a path of its own: it neither removes the former release nor refuses while a marker waits (no hold_in_use). Measured: hold_fetches(), release(), then hold_fetches() again: B's ls-remote returns 0 at once (not held). (4) tc:close cannot fail for what 5.2 says close() does: with close() changed to neither clear the rules nor put the links back, tc:close passes (1 passed in 16.76 s); the test never takes a link away, arms a hold or starts an sshd before closing.",
+    "proposed_resolution": "One arming routine for every phase directory, the fetch-<name> ones included (Clone.hold_fetches calls Remote._arm): refuse hold_in_use while a live marker waits, remove the former release/tripped/tripped.held/overran, rename the rule into place. One clearing routine: touch release in each phase directory, then wait, bounded (30 s, every wait an event with a limit), until no live marker remains, failing HarnessError('hold_in_use') naming the phase and pids otherwise, and only then remove the phase directory whole (rule, signals, waiting/), so the hook's 'no phase directory' row applies after a clear. Tests: tm:clear (a push after clear() exits 0; a hold re-armed after clear() holds), tm:fetch_rearm (a second hold_fetches holds), and tc:close rewritten: B offline, a hold with a started push, a fetch hold, an sshd when the loopback binds; close() puts the link back, the push finishes 0, the sshd's port is closed, a second close() is harmless. Breaks: leave the phase directory in clear(); delete release after a fixed sleep; keep release in hold_fetches; drop the online loop in close().",
+    "packages": ["M5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-team-harness-3",
+    "origin": "widening team-harness, review",
+    "severity": "major",
+    "where": "next/tests/team/bin/receive-hook (lines 120 to 132), next/tests/team/test_team_harness_outsider.py (test_to_bypass)",
+    "problem": "The receive hook refuses every deletion and every non-fast-forward update from a pusher without TEAM_BYPASS=1, with no rule armed. 5.2's first row says 'No rule; TEAM_BYPASS set; no line names the rule's ref: exit 0'; neither the plan, the spec nor the account names this refusal. A real remote accepts both, and the product makes both from A and B: measured in A with no rule armed, (1) a --force-with-lease push rewriting the state branch, the form of commits._run_push and sync_push: code 1, 'remote: team-harness: the forced update of refs/heads/factory-artifacts needs TEAM_BYPASS=1'; (2) the remedy the product prints for a person, mount.rc_push_command('shared') (cmd_init.py:501, commits.py:902): code 1, 'remote: team-harness: the deletion of refs/heads/factory-artifacts needs TEAM_BYPASS=1'. A team scenario of a rewind, a moved-aside state branch or a remedy run in a clone would measure the harness's refusal, not the tool. to:bypass is built on this refusal (it arms no rule), so 'bypass=False declined' measures the extra rule rather than a scenario's rule.",
+    "proposed_resolution": "Remove the two refusals (lines 123 to 132): with no rule armed the hook exits 0 whatever the update (5.2 row 1); TEAM_BYPASS stands down armed rules only. to:bypass arms decline() and shows C's push with bypass=False declined and with bypass=True landing. Add tm:plain_remote: with no rule, a lease push from A that rewrites the state branch and the rc_push_command remedy both exit 0 and the remote's heads move. Break: put the refusal back and see tm:plain_remote fail.",
+    "packages": ["M5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-team-harness-4",
+    "origin": "widening team-harness, review",
+    "severity": "major",
+    "where": "next/tests/team/harness.py (marker, line 88), next/tests/team/test_team_harness_run.py (test_tr_who, lines 103 to 121)",
+    "problem": "harness.marker writes a caller marker that does not fit its shipped schema, and tr:who, whose row says the marker fits its schema (Q13), cannot see it. The key is 'tm' + 14 hex characters, 16 in all; plugins/vsdd-factory/schemas/caller-marker.schema.json requires exactly 32 (minLength and maxLength 32, secrets.token_hex(16), as caller.marker_rewrite writes). vsdd.schema.validate over a marker of the harness's shape: ['$.key: string is 16 characters; the minimum is 32']; with a 32-character key: []. tr:who validates only when `import jsonschema` succeeds, and jsonschema is not in the venv (ModuleNotFoundError; the run time is standard library only), so it falls back to a check of the key names: a check that passes when it cannot measure.",
+    "proposed_resolution": "marker() keys with secrets.token_hex(16). tr:who validates with the product's own validator, as tests/hooks/test_caller.py:61 does (vsdd.schema.load_registry(<plugin>/schemas) and validate(marker, REGISTRY['caller-marker.schema.json'], REGISTRY) == []), with no fallback branch and no is_file() guard. Break: a 16-character key, and tr:who fails.",
+    "packages": ["M5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-team-harness-5",
+    "origin": "widening team-harness, review",
+    "severity": "major",
+    "where": "next/tests/team/harness.py (make_team, Team._build, Team.clone, Team._identity, _closed_git_env), next/tests/team/remote.py (Remote.head), next/tests/team/history.py (long_history, _head)",
+    "problem": "The harness's own git calls and its in-process state calls run with the test process's environment: the person's HOME and git's global and system configuration. The notes' fourth correction says the harness never reads the person's ~/.gitconfig or git's global or system configuration and the real HOME occurs in no child's environment; only Clone.run/Clone.git children are closed, and tr:env measures only those. Instances: (1) make_team's inside_work_tree probe, `git remote`, `git symbolic-ref`, `git init --bare`; (2) `git clone` of B (Team.clone) and of C, and _identity's `git config`; (3) Remote.head's rev-parse; (4) long_history's fast-import and rev-parse; (5) commits.flush, set_keys and clone_new run in process in A, and gitrun inherits os.environ. _closed_git_env is defined and never called. Reproduction: HOME set to a directory whose .gitconfig sets init.templateDir to a template without hooks/: make_team raises FileNotFoundError: '.../remote/bare.git/hooks/pre-receive' (not a HarnessError). The person's template replaced git's, so the bare repository has no hooks directory. A common global setting (init.templateDir, core.hooksPath, commit.gpgsign) breaks or changes row 1 on the person's machine: a test that passes on the builder's machine only.",
+    "proposed_resolution": "One closed environment for every git the harness itself starts (HOME and GIT_CONFIG_GLOBAL under the team directory, GIT_CONFIG_NOSYSTEM=1, LC_ALL=C, PATH without the wrappers), passed by _build, Team.clone, _identity, Remote.head and long_history; delete _closed_git_env or make it that one home. Run A's flush, set_keys and clone_new under A's closed env, through a child `python -B -c` with A's env() or a scoped replacement of os.environ for the call. Test tr:own_config: a stand-in HOME (monkeypatch.setenv) whose .gitconfig sets init.templateDir and a [scratch] marker; make_team, a push and a hold work, the bare repository holds no file of the template, and no harness child's environment holds the stand-in HOME's path. Break: run _build's `git init --bare` with os.environ.",
+    "packages": ["M5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-team-harness-6",
+    "origin": "widening team-harness, review",
+    "severity": "major",
+    "where": "next/tests/team/harness.py (Team._build, the hook stubs, line 475), next/tests/team/bin/receive-hook (apply_rule, line 73)",
+    "problem": "The hook stubs are written as `exec sh \"<BINS>/receive-hook\" <phase> \"<ctl>\"` with the paths pasted inside double quotes, unescaped, and the hook gives no sign when its control directory is missing. 5.1 says a directory with a quote works; tc:odd_names tries only 'tëam dir [x]'. Measured: (1) a team directory 'quote\"d dir': make_team raises git_failed, 'remote: hooks/pre-receive: line 2: unexpected EOF while looking for matching `\"''; (2) a team directory 'dollar $HOME dir': the stub expands $HOME, the hook finds no phase directory and returns 0 (`[ -d \"$dir\" ] || return 0`), so every rule is silently inert: decline() armed, a push from A exits 0. An apostrophe works.",
+    "proposed_resolution": "Write each stub with shlex.quote for both paths. The hook refuses, exit 1 with 'team-harness: no control directory <ctl>', when \"$ctl/.team-harness\" is not a file, so a stub that names the wrong place cannot let a push through. tc:odd_names adds the directories 'quote\"d dir' and 'dollar $x dir' and asserts a decline declines and a hold holds there. Break: drop the quoting, and the test fails.",
+    "packages": ["M5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-team-harness-7",
+    "origin": "widening team-harness, review",
+    "severity": "major",
+    "where": "next/tests/team/harness.py (Running.finish, Clone.run: the post-kill communicate), next/tests/team/test_team_harness_run.py (test_tr_limit, test_tr_at_once), next/tests/team/test_team_harness_clock.py (test_tk_covered), next/tests/team/test_team_harness_clones.py (test_tc_joined, test_tc_joined_without_the_record_fails_mnorec), rewrite/findings/sources/extra-widen-team-harness.json (WB-team-harness-1)",
+    "problem": "Plan breaks that fail no test (checklist step 7; each applied in a clone of the mark). (1) tr:limit, the plan's break 'kill the leader only' (os.kill in place of os.killpg in kill_group): 1 passed in 56.14 s. The cause is not the platform fact WB-team-harness-1 records. After the kill, finish() and run() call communicate() with no limit; it waits for the orphan `sleep 30` that holds the stdout pipe to exit, so the orphan is gone when the test looks. That post-kill wait is itself a wait without a limit (the notes' third correction), and WB-team-harness-1's explanation is wrong. (2) tk:covered, with ctime, asctime and strftime left unshifted in sitecustomize.py: 3 passed. The probe calls strftime with an explicit time and checks ctime and asctime only for truth, so three of 3.4's readers have no test. (3) tc:joined, with Q13's named break (team.enabled set before the record): 1 passed. The test does not do Q13's steps (A commits a state file, commits.flush does not answer failed, vsdd sync ends synced). The inverted test asserts only `not result['ok']`, not M-NOREC (commits.flush answers error == sync.M_NOREC). (4) tr:at_once asserts first._proc.poll() is None after the second start, so the two `sleep 1` children only overlap if the second start takes under one second, which this machine's load does not promise. That is a timing assertion the notes forbid.",
+    "proposed_resolution": "(1) Bound the post-kill communicate (10 s; then HarnessError('not_reaped') naming the group) in one helper used by run and finish; tr:limit's inner child sleeps longer than that bound and is checked as soon as finish returns; withdraw WB-team-harness-1. (2) tk:covered parses time.ctime(), time.asctime() and time.strftime('%Y-%m-%d %H:%M:%S') called without a time and holds each inside the window less the skew. (3) tc:joined as Q13 writes it, and the inverted case asserts result['error'] == vsdd.state.sync.M_NOREC; break: team.enabled set before clone_new. (4) tr:at_once: each child writes its own marker and waits, bounded, for the other's (the barrier's form), and the test asserts both saw both. Each break above then fails its test.",
+    "packages": ["M5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-team-harness-8",
+    "origin": "widening team-harness, review",
+    "severity": "major",
+    "where": "next/tests/team/test_team_harness_sshd.py (test_ts_no_login, test_ts_unknown_key, test_ts_absent), next/tests/team/bin/ssh (line 16), next/tests/team/harness.py (Team.sshd)",
+    "problem": "The sshd side measures less than its rows claim. (1) ts:no_login cannot reach a login: the sshd's host key is not in TEAM_SSH_KNOWN, so the connection ends at host-key verification before any authentication, and the test accepts 'verification'. With 'PubkeyAuthentication no' and 'AuthorizedKeysFile none' removed (a login made possible, and sshd then reads the person's real ~/.ssh/authorized_keys): 1 passed. (2) ts:unknown_key never shows the asker was recorded, only that clients() == []. With the wrapper recording no pid: 1 passed. Measured on the real path, git's ssh does go through the wrapper and records its pid ('pid records: [76007]'), so the plan's break 'record no pid' is detectable, contrary to the account. The refusal it accepts was widened to 'Connection closed', which a daemon that dropped the connection for another reason also prints. (3) The ssh wrapper goes on when the pid record cannot be written (`: > \"$TEAM_SSH_PIDS/$$\" || :`, a failed mkdir ignored). 3.3 says exit 97 with one line, the program not run. clients() then reports no client, so 'no client left' passes without measuring. (4) sshd_not_started, the second error of 5.1's sshd row, has no test. (5) Team.sshd() called twice starts a second daemon and loses the first; close() stops only the last.",
+    "proposed_resolution": "(1) ts:no_login writes '[127.0.0.1]:<port> ' + hostkey.pub into TEAM_SSH_KNOWN and asserts exit 128 with 'Permission denied'; break: drop PubkeyAuthentication no and AuthorizedKeysFile none. (2) ts:unknown_key asserts at least one record in the pid directory and clients() == [], and accepts only 'Host key verification failed'. (3) The ssh wrapper exits 97 with 'team-harness: cannot write the ssh record in ...' as the git wrapper does; ts:own_files adds TEAM_SSH_PIDS under a regular file. (4) A stand-in sshd that exits at once: sshd_not_started carries its output. (5) Team.sshd() refuses ('sshd_running') while one runs, or answers the running one.",
+    "packages": ["M5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-harness-9",
+    "origin": "widening team-harness, review",
+    "severity": "major",
+    "where": "next/tests/team/harness.py (Outsider.push), next/tests/team/test_team_harness_outsider.py",
+    "problem": "5.3's guard 'C forces or deletes only while its origin is the team's bare path (to:force_proof)' is not built and has no test. Outsider.push runs `git push --force` or a deletion against whatever origin names, and section 7's to:force_proof does not exist (to:rewind_delete reads the origin only after it has forced and deleted). A destructive action that 5.3 lists with its proof first goes without the proof.",
+    "proposed_resolution": "Before a force or a delete, Outsider.push reads `git remote get-url origin` in C's environment and refuses HarnessError('not_team_origin'), nothing pushed, unless the path resolves to the team's bare repository. to:force_proof points C's origin at a second bare repository, asserts the refusal and that neither repository's heads moved. Break: drop the check, and to:force_proof fails.",
+    "packages": ["M5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-harness-10",
+    "origin": "widening team-harness, review",
+    "severity": "major",
+    "where": "next/tests/team/clockpath/sitecustomize.py (lines 87 to 93), rewrite/spec/packaging/proof-team.md (\"The harness\", the clock sentence)",
+    "problem": "The clock changes the product's behaviour beyond the time. (1) sitecustomize.py replaces datetime.date with a subclass _Date, while _DateTime derives from the real datetime, so a datetime is no longer a datetime.date. Measured under TEAM_CLOCK_SKEW=-10800: isinstance(datetime.now(), datetime.date) False (True without the clock); isinstance(datetime.now().date(), datetime.date) False; a TOML datetime is no date. The product tests isinstance(value, date) in state/imports/emit.py:37, where a datetime raises 'emit cannot render a _DateTime value' in a skewed clone, and in state/registers.py:155 and 172. The replacement buys nothing: CPython's date.today() reads time.time, and a patched time.time moves date.today() (measured, Python 3.14.7). (2) proof-team.md now says 'The clock is shifted in every Python process a clone starts', but the product starts Python with -I in gates/treejob.py:316, gates/treejob_lanes.py and flags/scanner.py:50. -I drops PYTHONPATH, so those processes read the real clock in B.",
+    "proposed_resolution": "Drop `_dt.date = _Date` and the _Date class; keep _DateTime (now, utcnow, today); date.today() follows the patched time.time. tk:covered adds, for each skew: isinstance(datetime.now(), datetime.date), isinstance(datetime.now().date(), datetime.date) and a tomllib datetime's isinstance of date all true, and date.today() still shifted. Break: put the _Date replacement back. In proof-team.md's clock sentence add the limit: 'a process the tool starts with -I (the tree job's lanes, the flag scanner's worker) reads the real clock'. Name it in the plan's 3.4 too.",
+    "packages": ["M5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-harness-11",
+    "origin": "widening team-harness, review",
+    "severity": "major",
+    "where": "next/tests/team/harness.py (Team._build, Team.clone, Team._identity, Clone.env), next/tests/team/history.py (long_history)",
+    "problem": "3.1 promises 'class HarnessError(Exception): code: str  # the harness raises nothing else'; other exceptions escape on failure paths, and the departure is not reported. (1) subprocess.CalledProcessError from `git init --bare`, `git clone` of B and C and _identity (all check=True). For example Team.clone('s', ...) a second time: the 'exists' refusal covers only the names a, b and c, so git clone's failure escapes raw. (2) TypeError from Path(shutil.which('git', path=os.defpath)) in Clone.env when git is not in /bin or /usr/bin (a git at the floor built into /usr/local/bin, a Homebrew-only machine). That PATH entry also names a different git from TEAM_REAL_GIT, which is the git on PATH. (3) ValueError from long_history with a count that is no integer. (4) FileNotFoundError from the hook write (WR-team-harness-5's reproduction).",
+    "proposed_resolution": "One subprocess helper for the harness's own git calls that raises HarnessError('git_failed', <stderr>); Team.clone refuses 'exists' for every name whose <name>/ exists; Clone.env puts the directory of TEAM_REAL_GIT on PATH and refuses 'no_git' when git is absent; long_history refuses 'bad_count' for a count that is no integer. Test tc:refusals adds a second clone('s') (exists) and a failing clone source (git_failed). Break: check=True restored on git clone.",
+    "packages": ["M5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-harness-13",
+    "origin": "widening team-harness, review",
+    "severity": "major",
+    "where": "next/tests/team/sshd.py (Sshd.__init__, the sshd_config lines; _listening)",
+    "problem": "The sshd's configuration writes its paths bare: 'HostKey <home>/hostkey' and 'PidFile <home>/sshd.pid'. A team directory whose path holds a space (5.1: a directory with a space works) stops the daemon. Checklist step 12, tests/team run with TMPDIR a symlink to 'tmp space', GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8 and standard input closed: 4 failed, 48 passed in 1133 s. ts:unknown_key, ts:no_login and ts:stop each failed 'sshd_not_started: nothing listened on 127.0.0.1:<port> in 30 s.../sshd_config line 3: keyword HostKey extra arguments at end of line ... line 8: keyword PidFile extra arguments at end of line ... terminating, 2 bad configuration options'. The fourth failure is tk:worker, WR-team-harness-1. Beside it: _listening keeps polling for the whole 30 s after the daemon has exited, because it looks only for 'Cannot bind' or 'Address already in use' in the output and never asks the process. The error message also runs the daemon's output on from 'in 30 s' with no separator.",
+    "proposed_resolution": "Write every path argument of sshd_config in double quotes (sshd_config's quoted-argument form, present in OpenSSH 8.9 of the floor container), or keep the sshd's files under a short directory made with tempfile.mkdtemp() whose path is checked to hold no space. _listening returns False as soon as the Popen has exited, and the error separates the daemon's output with ': '. Test: ts:odd_home starts the sshd in a team made under a directory with a space and asserts it listens. Break: write the paths bare again.",
+    "packages": ["M5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-team-harness-14",
+    "origin": "widening team-harness, review",
+    "severity": "major",
+    "where": "next/tests/team/test_team_harness_sshd.py (test_ts_unknown_key, line 57), next/tests/team/sshd.py (Sshd.clients)",
+    "problem": "ts:unknown_key still fails under load; the builder's repair widened the accepted refusal text instead of the wait. In the reviewer's measured line (started 16:10 at a load of 387; 3 failed, 1340 passed, 11 skipped, 1 xfailed in 6649.09 s) it failed 'AssertionError: no client of ours is left / assert [64183] == []'. Run alone at a load of 223 it passed (1 passed in 3.87 s). The test reads sshd.clients() once, the moment git has exited. The ssh client git started is then still exiting or not yet reaped, and os.kill(pid, 0) counts an unreaped child as alive. The notes' third correction: a test that fails only under load is repaired in the harness's waiting, never by a wider assertion.",
+    "proposed_resolution": "Give Sshd a bounded wait, clients_gone(bound=20.0), that polls clients() until it is empty and otherwise raises HarnessError('clients_left') naming the pids. ts:unknown_key calls it after git exits, so no client hanging on a prompt can pass and an exiting one is not a failure. With WR-team-harness-8 part 2 it also asserts the pid was recorded. Run tests/team whole three times and give each run's time and load.",
+    "packages": ["M5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-team-harness-12",
+    "origin": "widening team-harness, review",
+    "severity": "minor",
+    "where": "next/tests/team/harness.py, next/tests/team/remote.py, next/tests/team/bin/receive-hook, next/tests/team/test_team_harness_*.py, next/tests/lint/test_team_harness_ci.py",
+    "problem": "Smaller departures and gaps, each measured or read. (1) Clone.start_vsdd defaults to who='none' (start's default) while vsdd defaults to who='agent', so two commands started at once get another caller than one run alone. (2) Clone.start(timeout=) is accepted and ignored: finish() takes its own limit (tests pass timeout=5, 8 and 30 to start believing it bounds the child). (3) has_remote leaves A's project directory created, where 3.1 says refused, nothing created. (4) tl:job asserts the spelling 'tests/team' is not an entry of testpaths, not that a bare pytest does not collect it: testpaths = ['tests'] would pass it. (5) tc:odd_names holds a push but no fetch and checks no host.serves None; tc:variants checks no host.serves; 5.1's remote 'team/up' has no test (it works, measured). (6) tm:fetch_hold shows a listing timing out, never the hold's marker (no wait_for), and no fetch, so a listing hung for another cause passes. (7) td:host_clock's store-mtime assertion cannot fail (file times are never shifted). (8) Dead or extra code: _closed_git_env unused; the second who check in _prepare is unreachable; Outsider.commit_on is beyond 3.1; to:commit_push computes the author line twice. (9) tm:bound sets the bound through TEAM_HOLD_BOUND in the pusher's environment, not 'a rule's bound' (plan 7), and 3.2 does not name the variable. (10) bad_ref accepts any 'refs/...' where 3.2 says '*' or 'refs/heads/<b>'. (11) tg:records does not count the 0-call case of its K16 row. (12) In tm:lost_answer the group kill also kills the post-receive hook, which local transport starts in the client's process group. So 'not outliving.overran()' cannot fail, and the hook does not outlive the client as T2 says it did.",
+    "proposed_resolution": "(1) start_vsdd(*args, who='agent', **same). (2) start() stores the limit and finish(timeout=None) uses it, or start takes no timeout. (3) has_remote is checked on the builder's result before the team's tree is made and the builder's directory is removed when it made it, or 3.1 says what is left. (4) tl:job asserts no testpaths entry is tests/team or a parent of it, and that `pytest --collect-only -q` with no arguments lists no tests/team node. (5) Add the fetch hold and host.serves checks, and clone(..., 'team/up') to tc:variants. (6) tm:fetch_hold calls hold.wait_for(1) and holds a fetch as well as a listing. (7) Drop the mtime assertion. (8) Remove the dead code; commit_on goes or is named in 3.1. (9) Name TEAM_HOLD_BOUND in 3.2 as the test's knob. (10) bad_ref for anything but '*' and 'refs/heads/<b>'. (11) A fresh clone with init=False asserts 0 records. (12) The outlast phase starts its waiting part detached (setsid or a session of its own) so the client's kill leaves it alive, and tm:lost_answer asserts it is still waiting after the client is gone, then releases it.",
+    "packages": ["M5"],
+    "on_slice_path": false
+  }
+]

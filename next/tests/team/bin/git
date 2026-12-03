@@ -1,0 +1,57 @@
+#!/bin/sh
+# The git wrapper of the team harness (plan team-harness 3.3): exit 97 with
+# one line and git not run when the real git is not named or the record
+# cannot be written; otherwise the call is recorded, the commit dates carry
+# the team clock unless the caller gave one, and the real git runs.
+if [ -z "${TEAM_REAL_GIT:-}" ]; then
+  echo "team-harness: TEAM_REAL_GIT is not set; git does not run" >&2
+  exit 97
+fi
+
+logged=""
+if [ -n "${TEAM_GIT_LOG:-}" ]; then
+  if mkdir -p "$TEAM_GIT_LOG" 2>/dev/null; then
+    record=$(mktemp "$TEAM_GIT_LOG/rec.XXXXXXXX" 2>/dev/null) && logged=1
+  fi
+  if [ -z "$logged" ]; then
+    echo "team-harness: cannot write the git record in $TEAM_GIT_LOG" >&2
+    exit 97
+  fi
+  # <count>, $PWD and each argument, NUL-ended (plan 3.3); the count is the
+  # record's place in this clone's log, first call 1.
+  {
+    printf '%s\0' "$(ls -1 "$TEAM_GIT_LOG" | wc -l | tr -d ' ')"
+    printf '%s\0' "$PWD"
+    for argument in "$@"; do printf '%s\0' "$argument"; done
+  } > "$record" 2>/dev/null || {
+    echo "team-harness: cannot write the git record in $TEAM_GIT_LOG" >&2
+    exit 97
+  }
+fi
+
+skew=${TEAM_CLOCK_SKEW:-0}
+case "$skew" in
+  -*) magnitude=${skew#-} ;;
+  *) magnitude=$skew ;;
+esac
+case "$magnitude" in
+  '' | *[!0-9]*)
+    echo "team-harness: TEAM_CLOCK_SKEW is not an integer: $skew" >&2
+    exit 97
+    ;;
+esac
+if [ "$skew" -gt 0 ]; then
+  echo "team-harness: TEAM_CLOCK_SKEW above 0 would see the clone's own files as old" >&2
+  exit 97
+fi
+if [ "$skew" -lt 0 ]; then
+  moment=$(( $(date +%s) + skew ))
+  if [ -z "${GIT_AUTHOR_DATE:-}" ]; then
+    export GIT_AUTHOR_DATE="@${moment} +0000"
+  fi
+  if [ -z "${GIT_COMMITTER_DATE:-}" ]; then
+    export GIT_COMMITTER_DATE="@${moment} +0000"
+  fi
+fi
+
+exec "$TEAM_REAL_GIT" "$@"

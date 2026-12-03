@@ -1,0 +1,14 @@
+[
+  {
+    "id": "D33-24",
+    "outcome": "fixed",
+    "what_was_done": "Parts 1 to 7 of D33-24 as the plan's section 6 lists them: tests/team/harness.py builds two clones of one bare repository with remotes shared and upstream (part 1); two identities and a shifted clock each, B_SKEW = -10800 (part 2); a plain third copy C with no plugin (part 3); the delivery double's store beside the bare repository, seeded once through control.seed and shared by both clones (part 4); the receive-hook phases decline, hold and outlast plus the fetch wrapper (part 5); long_history by one git fast-import (part 6); a local sshd with a new host key and no login (part 7). Part 8 holds: no file of tests/unit/ changed.",
+    "where": "next/tests/team/test_team_harness_clones.py (parts 1 to 4), test_team_harness_remote.py (part 5), test_team_harness_history.py (part 6), test_team_harness_sshd.py (part 7)"
+  },
+  {
+    "id": "d33-fix-2-C2-3",
+    "outcome": "fixed",
+    "what_was_done": "Part 4, the sentence of proof-team.md this unit records, is added to the spec: a record that fails its check is on the remote when B joins at its push, and B's sync reports it through T-INCOMING. Parts 1 to 3 are team-sync's, as the ledger says; the harness builds their premise (Q13's three steps in make_team(team=True)) and require_records() names the missing record.",
+    "where": "rewrite/spec/packaging/proof-team.md (scenario 17); next/tests/team/test_team_harness_clones.py::test_tc_joined"
+  }
+]

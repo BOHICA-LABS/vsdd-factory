@@ -1,0 +1,51 @@
+#!/bin/sh
+# The fetch-side wrapper of the team harness (plan team-harness 3.2): with a
+# hold rule in the clone's fetch control the listing or the fetch waits like
+# a held push, released by the same signals; with no rule the real
+# upload-pack runs at once (5.2's start row).
+ctl=${TEAM_FETCH_CTL:-}
+bound=${TEAM_HOLD_BOUND:-120}
+if [ -z "$ctl" ] || [ ! -d "$ctl" ]; then
+  exec "${TEAM_REAL_GIT:-git}" upload-pack "$@"
+fi
+
+fail() {
+  echo "team-harness: $*" >&2
+  exit 1
+}
+
+if [ -f "$ctl/rule" ]; then
+  line=$(cat "$ctl/rule" 2>/dev/null) || fail "unreadable rule: $ctl/rule"
+  case "$line" in
+    hold*) ;;
+    *) fail "unreadable rule: $ctl/rule" ;;
+  esac
+  seconds=${line#hold }
+  seconds=${seconds%% *}
+  case "$seconds" in
+    [0-9]*) ;;
+    *) seconds="" ;;
+  esac
+  pid=$$
+  mkdir -p "$ctl/waiting"
+  : > "$ctl/waiting/$pid"
+  start=$(date +%s)
+  while :; do
+    if [ -f "$ctl/release" ]; then
+      break
+    fi
+    moment=$(date +%s)
+    if [ -n "$seconds" ] && [ $((moment - start)) -ge "$seconds" ]; then
+      break
+    fi
+    if [ $((moment - start)) -ge "$bound" ]; then
+      rm -f "$ctl/waiting/$pid"
+      : > "$ctl/overran"
+      fail "hold not released in $bound s"
+    fi
+    sleep 0.05
+  done
+  rm -f "$ctl/waiting/$pid"
+fi
+
+exec "${TEAM_REAL_GIT:-git}" upload-pack "$@"
