@@ -5625,3 +5625,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 16:27 origin-refusals reported (its journal's time); a fork takes the report; the pace measured: about seven hours a link, the machine saturated, told to the owner Written at 16:28.
 
 - 16:35 fix-hook-limits joined as the twenty-sixth level (5d87ff17) Written at 16:36.
+
+- 16:36 the full report of fix-hook-limits' third round: 2 of 2 confirmed; its trial join's line 3,085 passed with ORCH-145 alone red Written at 16:37.
