@@ -5585,3 +5585,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 15:02 flags-lifecycle built; the cut of flags-duties-b is being made ready by the pre-flight fork Written at 15:03.
 
 - 15:03 survey-build's seventh round closed and folded (the level is c332044f; the whole suite on it: three known reds of 8,904); 15:04 co-importer (a4450b3c) and fix-list-forms (806f3348) put back onto it Written at 15:04.
+
+- 14:38 to 15:05, a fork took the report of fix-hook-limits: sealed not closed (54cf3de3); ORCH-201 entered (a landed test red by the round's own line); 15:06 its third, light round launched; the gate's real latency here is 140 to 170 ms Written at 15:06.

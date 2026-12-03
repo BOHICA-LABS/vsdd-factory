@@ -1995,3 +1995,10 @@ fix-feature-baseline  hunk rewrite/spec/tables/preconditions.toml
 fix-feature-baseline  hunk rewrite/spec/topics/status-report.md
 fix-feature-baseline  hunk rewrite/spec/records/cycle.md
 fix-feature-baseline  hunk rewrite/spec/commands/survey.md
+
+# fix-hook-limits, its third, light round (2026-12-03): the reading of the event stamp moves from the hook runner to
+# its home in the events module (the landed test of co-hook-core, OV-5, is red on the unit for a private reading
+# in hooks/main.py); and one number of the example wire in the page of the hook wiring, which the round changed
+# with the raised platform limit (its report).
+fix-hook-limits  hunk next/plugins/vsdd-factory/py/vsdd/events.py
+fix-hook-limits  hunk rewrite/spec/topics/hook-wiring.md
