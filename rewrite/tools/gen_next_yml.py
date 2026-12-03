@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generates the repository-root workflow .github/workflows/next.yml from
+r"""Generates the repository-root workflow .github/workflows/next.yml from
 next/.github/workflows/ci.yml (decision D39, answer 15; the one file the
 rewrite creates outside next/; deleted at cutover step X3).
 

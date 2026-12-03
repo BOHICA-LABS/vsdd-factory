@@ -5563,3 +5563,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 14:24 rehearse-b-r4 ended: the terminal rows and the feature launch pass, the feature session killed at its cap of 45 minutes with the run live; a fork reads it and writes the continuation Written at 14:25.
 
 - 14:05 to 14:26, a fork took the report of fix-route-blocked: closed and sealed as 62381749; ORCH-196 entered; the trial chain of four met no conflict Written at 14:27.
+
+- 14:29 rehearse-g-r2-h read (c short of time; ORCH-131 measured and raised; ORCH-197 entered); 14:31 the continuation rehearse-g-r2-h-cont started under the guard; 14:29 team-harness closed after its fourth round and sealed (a9e56ed4), off the stack until the owner's word on four run lines; the generator tool's docstring and two red tests of its test file repaired Written at 14:32.

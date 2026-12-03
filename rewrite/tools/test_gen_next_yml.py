@@ -156,6 +156,15 @@ def _scalar(v, double: bool = False) -> str:
     raise AssertionError(f"no scalar emitter for {v!r}")
 
 
+def _flow(v, double: bool = False) -> str:
+    """A value in flow style: a list or a mapping inside a list (the matrix's `exclude` rows) as well as a scalar."""
+    if isinstance(v, dict):
+        return "{" + ", ".join(f"{k}: {_flow(x, double)}" for k, x in v.items()) + "}"
+    if isinstance(v, list):
+        return "[" + ", ".join(_flow(x, double) for x in v) + "]"
+    return _scalar(v, double)
+
+
 def _literal(v: str, indent: int, double: bool = False) -> list[str]:
     """Body lines of a block scalar holding `v` (the caller places the
     indicator on the key line)."""
@@ -173,7 +182,7 @@ def _nested(v, indent: int, double: bool = False) -> list[str]:
                 out.append(f"{pad}{key}:")
                 out.extend(_nested(item, indent + 2, double))
             elif isinstance(item, list):
-                out.append(f"{pad}{key}: [" + ", ".join(_scalar(x, double) for x in item) + "]")
+                out.append(f"{pad}{key}: " + _flow(item, double))
             else:
                 out.append(f"{pad}{key}: {_scalar(item, double)}")
         return out
