@@ -10,6 +10,7 @@ Free text rides percent-encoded, as the prelude sends it.
 
 from __future__ import annotations
 import base64
+import pytest
 from pathlib import Path
 
 from ._repo import set_keys
@@ -207,3 +208,31 @@ class probe_row:
 
     def __exit__(self, *_exc) -> None:
         self._surveys._ROWS.remove(self._row)
+
+
+@pytest.fixture(autouse=True)
+def plan_review_ok(monkeypatch):
+    """WR-survey-build-4 (RS P9 a, P15): the frame close is the tool
+    verdict's, so a frame whose project holds no review record is held.
+    These tests exercise the close mechanics without review records: the
+    plan, spec and feature review verdict stands in converged. A test that
+    needs the real verdict re-patches it."""
+    from vsdd.state import verdicts
+
+    real = verdicts.verdict
+    converged = {"outcome": "converged", "reason": "clean", "head": "h0",
+                 "blocking": [], "advisory": [], "deferred": [],
+                 "dismissed": [], "coverage_missing": []}
+
+    def fake(project, subject, workflow="story", **_waivers):
+        # "scenarios" is the specification's second unit (RS P9 b): it keeps
+        # the real verdict, so a test's exact stage list holds.
+        if workflow in ("plan", "spec", "ingest", "feature") and subject != "scenarios":
+            return dict(converged, subject=subject)
+        return real(project, subject, workflow=workflow)
+
+    # Own patch and restore, not the shared monkeypatch: a test's
+    # monkeypatch.undo() (t9's) would undo this patch with its own.
+    verdicts.verdict = fake
+    yield
+    verdicts.verdict = real

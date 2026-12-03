@@ -1,0 +1,62 @@
+[
+ {
+  "id": "widen-survey-build-r5-C1-1",
+  "origin": "widen-survey-build-r5, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py::_row_picked_cycle_open",
+  "problem": "Caused by this round's fix of widen-survey-build-r4-C1-2. The new row's two refusals ('no cycle is open', 'the picked cycle <id> is not open') are reached by no test: a break putting `return True, \"\"` at the head of _row_picked_cycle_open leaves tests/unit/test_preconditions.py, test_survey_build_frames.py, test_survey_build_verdict_merge_routes.py and test_route.py passing (107 passed). Measured through the real survey with no open cycle: unbroken, `survey release` answers exit 1 'picked_cycle_open: no cycle is open; release_approved: no release decision is open for the cycle'; broken, 'release_approved: ...' alone. A direct call ROWS['picked_cycle_open'](root, 'c-1', '') on a closed c-1 answers (False, 'the picked cycle c-1 is not open'), and (True, '') broken; the survey never reaches that branch, since pick_cycle refuses a --cycle that is not open (exit 2). Not on the path of ordinary use (no row of 1.4 is a survey with no open cycle).",
+  "proposed_resolution": "In tests/unit/test_survey_build_frames.py: a test through the real survey with no open cycle in which `survey release` exits 1 and its preconditions list picked_cycle_open met false with detail 'no cycle is open'; and a direct call of preconditions.ROWS['picked_cycle_open'] on a closed cycle id answering (False, 'the picked cycle <id> is not open') - or remove that unreachable branch. Break: `return True, \"\"` at the row's head, added to survey_build_breaks.json and held.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-survey-build-r5-C1-2",
+  "origin": "widen-survey-build-r5, confirmation",
+  "severity": "major",
+  "where": "next/tests/cross/test_survey_build__team_sync.py::test_story_frame_holds_the_team_row",
+  "problem": "Red in the round's line, and again when run by itself (1 failed in 7.67s), so the level's check fails. Not caused by the fixer's changes: the replay onto df1669a3 brought team-sync's cross test of promise 1 (wave-3 ORDER.md 6.1, RS P1) into the unit's tree, and the module vsdd.state.surveys.story turns its skip into a run. The test calls `survey story --json` with no --subject, and the story frame answers the usage refusal 'usage: vsdd survey story --subject <story-id>' before the marker rows, so the assertion '\"state\" in text or \"no run starts\" in text' fails. The product holds the promise: with `--subject S-1.01` added to the same call (in a clone), the team row runs and the survey refuses with 'no run starts: the opening sync ended' (1 passed). The file is on survey-build's lines of the main checkout's wave-3/paths.txt (line 271, hunk), not on the worktree's copy.",
+  "proposed_resolution": "An arrangement hunk in tests/cross/test_survey_build__team_sync.py: the dispatch call names the story, [\"-C\", str(ns.origin), \"survey\", \"story\", \"--subject\", <the pair's story id>, \"--json\"]; no assertion changes. Test: the file passes alone and in the line. Break: --subject dropped again (the usage refusal), held.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-survey-build-r5-C1-3",
+  "origin": "widen-survey-build-r5, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_survey_build_verdict_merge_routes.py:145, :518, :552",
+  "problem": "Caused by this round's fix of widen-survey-build-r4-C1-6: the stand-ins moved to sbp.stand_verdict, leaving three imports `from vsdd.state import verdicts as verdicts_mod` unused. The default ruff rule set (uv run --no-sync ruff check --no-cache) reports F401 at lines 145, 518 and 552; the same file at the conflict mark 518520ab has none, so they are findings added in an edited file (REVIEW-CHECKLIST reviewer step 3).",
+  "proposed_resolution": "Remove the three unused imports in test_stages_judge_the_verdict_not_the_step_record, test_the_gates_measure_their_stages_through_checkpoint_plan and test_a_decision_opened_after_assess_survives_decide; ruff check --no-cache over the file is clean.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-survey-build-r5-C1-4",
+  "origin": "widen-survey-build-r5, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/maintain.py::_is_audit",
+  "problem": "Caused by this round's fix of widen-survey-build-r4-C1-3: _closure_step now reads _is_audit_check over the measured checks, and _is_audit has no caller left in next/ (grep: its definition, and the 'new' text of the break r4-c1-3-audit-findings-line). Dead product code kept for a break.",
+  "proposed_resolution": "Remove _is_audit from maintain.py and write the break r4-c1-3-audit-findings-line with the predicate inline (new: `if not any(isinstance(e, dict) and str(e.get(\"sweep\", \"\")).endswith(\"audit\") for e in entries):`), held by test_the_maintain_report_names_the_audit_unmeasured_only_so.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-survey-build-r5-C1-5",
+  "origin": "widen-survey-build-r5, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/tables/routes.toml (header comment, lines 13-14)",
+  "problem": "Caused by this round's fix of ORCH-43: the header says 'a queued request starts because its row sits directly below the lock and multi-repository rows, above every row that would send a person away', but the new row 'No cycle is open: an open story-less merge decision of the standing cycle waits' (next 'human: the list of decisions') now sits between the multi-repository row and the queued-request row, and surveys/routes.py::_no_cycle answers it first. A stale spec sentence.",
+  "proposed_resolution": "Amend the sentence in routes.toml to name the standing cycle's story-less merge row as the one row above the queued request that sends a person away, with its reason (a maintain batch applies only in a maintain run under its lock, and every maintain run is report-only while a cycle is open); or, if a queued request should start first, move the row and the hoist below the queued-request row and keep the sentence.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-survey-build-r5-C1-6",
+  "origin": "widen-survey-build-r5, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py::survey_request",
+  "problem": "Not caused by a fix (measured the same with the old row cycle_open restored). With no cycle open, `survey verify` answers exit 1 with path H 'the verify survey could not finish: path segment must not be empty: ''' and an empty preconditions list, in place of the precondition refusal that `survey release` gives ('picked_cycle_open: no cycle is open; ...'): survey_request calls cycle_read(ctx.root, ctx.cycle) with the empty pick before the preconditions answer. A message that misleads; the survey still refuses, exit 1.",
+  "proposed_resolution": "In surveys/verify.py::survey_request read the cycle record only when ctx.cycle is not empty, so the preconditions answer with picked_cycle_open unmet ('no cycle is open'). Test through the real survey with no open cycle: exit 1, the row listed unmet, no 'could not finish'. Break: the guard removed, held.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]

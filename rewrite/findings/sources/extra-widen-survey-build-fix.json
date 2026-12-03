@@ -1,0 +1,62 @@
+[
+ {
+  "id": "WR-survey-build-F1-1",
+  "origin": "widening survey-build, fixer round 1",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py::_cleanup",
+  "problem": "worktrees.remove_story forces only with force=True (this unit's keyword); the merge cleanup still calls remove_story(root, story) without force and relied on the old --force: a merged story worktree with an untracked or modified file stays, the detail carries 'contains modified or untracked files, use --force' and the worktree is left behind. The caller was not updated when the keyword landed (WR-survey-build-15's repro).",
+  "proposed_resolution": "deliver.py::_cleanup passes force=True to remove_story: a merged story's worktree is the delivery's to clear whatever it holds. Descope's call stays unforced (5.3).",
+  "packages": ["G4b"],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-survey-build-F1-2",
+  "origin": "widening survey-build, fixer round 1",
+  "severity": "major",
+  "where": "next/tests/cross/test_survey_build__delivery_governed.py",
+  "problem": "The test delivers in a run the story checkpoint already ended: the second deliver answers 'refused ... run_ended' where the test asserts 'merged'. Reported by the reviewer (WR-survey-build-31, second half); the file is the consumer side of delivery-governed.",
+  "proposed_resolution": "Deliver in a live run — open the run the survey started, or re-run the survey checkpoint pair so the delivery's run is live when deliver.work runs.",
+  "packages": ["G4b"],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-survey-build-F1-3",
+  "origin": "widening survey-build, fixer round 1",
+  "severity": "minor",
+  "where": "next/tests/unit/test_gate_wave_job.py::test_kill_mid_measure_is_bounded",
+  "problem": "Failed in the fixer's line under the machine's load (duration 300-450 s) and passed alone: the test bounds a kill-mid-measure on wall time, which a load average of hundreds breaks (WR-survey-build-34; one of the four the launch notes list? no - a fifth, not on the notes' list).",
+  "proposed_resolution": "Bound the test on its event (the job's record or the killed marker) instead of wall time.",
+  "packages": ["G6a"],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-survey-build-F1-4",
+  "origin": "widening survey-build, fixer round 1",
+  "severity": "major",
+  "where": "next/tests/conformance/cases/ (l01 to l16), next/tests/conformance/conformance.test.mjs",
+  "problem": "Sixteen conformance loop cases fail on this tree: the runner's judge refuses an absent must_pass_min ('holdoutFindings() was given no must_pass_min: pass the survey's config.holdout') and the l-cases carry no thresholds. Prelude's sanctioned third round (paths.txt, prelude hunks on conformance.test.mjs and cases/*.json) holds the runner change and the cases' thresholds; on this tree the runner and cases are as the base commit 9c35d0a4 left them, so the suite fails here for that unit's pending work, unchanged by this unit's fixes.",
+  "proposed_resolution": "Prelude's third round adds the thresholds to the l-cases (or the runner default) as its hunk describes; until then the conformance suite on a survey-build-only tree shows these failures.",
+  "packages": ["B4a"],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-survey-build-F1-5",
+  "origin": "widening survey-build, fixer round 1",
+  "severity": "minor",
+  "where": "next/tests/unit/delivery_governed_fixtures.py (_set_hotfix_cycle, HOTFIX_CYCLE)",
+  "problem": "The hotfix fixture's cycle id is 'c-1', not the spec's 'hotfix-<version>' (D3, 5.4): target_of needed a fallback for it (built here, WR-survey-build-33) and the fixture's id question is with the orchestrating session.",
+  "proposed_resolution": "Either the fixture's cycle is opened as hotfix-1.2.1 (then the fallback in worktrees._hotfix_branch_of is dead weight and can go), or the id stays and the fallback is the documented reading.",
+  "packages": ["G4b"],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-survey-build-F1-6",
+  "origin": "widening survey-build, fixer round 1",
+  "severity": "minor",
+  "where": "rewrite/spec/topics/story-life.md",
+  "problem": "WB-baseline-SP-1 (handed on by survey-story, launch note [6]): with the story stage's call of the baseline's take job, story-life.md still lacks the [[record:baseline]] link at the stage where the baseline is taken, and the outcome entry does not record it.",
+  "proposed_resolution": "Add the [[record:baseline]] link at the baseline-taking stage of story-life.md and record the sentence in the survey-story outcome entry.",
+  "packages": ["S4"],
+  "on_slice_path": false
+ }
+]

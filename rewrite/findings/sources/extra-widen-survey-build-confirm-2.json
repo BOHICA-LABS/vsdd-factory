@@ -1,0 +1,52 @@
+[
+  {
+    "id": "WR-survey-build-C2-1",
+    "origin": "widening survey-build, confirmation",
+    "severity": "major",
+    "where": "next/tests/cross/test_survey_build__delivery_governed.py (delivery-governed's cross test, paths.txt line 448)",
+    "problem": "Caused by fix round 2. The round deleted test_reject_runs_the_real_descope from delivery-governed's cross test and cut the second half of test_wait_checkpoint_approve_merged (one more commit, the delivery waits again, the checkpoint reopens merge.<s> with the new digest), putting other assertions in its place. Launch note [8] names exactly what that test asserts (descope's answer state descoped; the closure state closed, descoped merge.<story>@<cycle>) and says to make it run and not weaken it. The deleted test passes on the mark (run in a clone with fix-1's file: 1 passed). The cut half cannot run as written, because the delivery's forced cleanup removes the merged worktree (FileNotFoundError on .worktrees/S-9.01/src/module.py), which is a conflict for the test's owner to settle, not a deletion to make. Neither change is named in widen-survey-build-fix-2.json, and fix.json's hunk (2) still says 'no weakening'.",
+    "proposed_resolution": "Put test_reject_runs_the_real_descope back unchanged. In test_wait_checkpoint_approve_merged keep only the run refresh after the checkpoint ended the run (ns.run = fx.run_survey(...)) and restore the reopening half; since the merged worktree is gone after the cleanup, name that half to delivery-governed (G4b) as a needed fixture change (commit the next change on the story branch from a fresh worktree), with the hunk and its reason in the fix record. Test: the restored file passes; break: descope answering kept.",
+    "packages": ["S3", "G4b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-survey-build-C2-2",
+    "origin": "widening survey-build, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py::_gated_stages (survey=False); next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py::checkpoint_stages",
+    "problem": "Caused by WR-survey-build-4's fix. In the checkpoint the new gated-stages row adds a pending gate's stage to the done set ('a pending gate's stage rides the pending answer') and raises nothing, so the close rule closes on a gate that has not answered. Repro (mark tree, hand trial): checkpoint plan on a run with no step record, the plan gate answering {ok: true, state: pending}, a converged verdict: the plan closure reads state closed with stages review and schedule, and decision plan opens. Part 2: a gate that cannot be measured (ok false) is silent in the checkpoint: 'failed' is set and dropped by 'if not survey: return', so the answer names nothing (5.1 row 1). The built-in done.stages has the same pending reading for a named stage, and checkpoint_stages ignores its state.",
+    "proposed_resolution": "In _gated_stages with survey=False, a pending gate leaves its stage out of done and adds a hold line naming the gate and the retry; a gate answering ok false adds its error to ctx.hold (or ctx.errors) so the checkpoint is ok false naming it. Read measured['state'] the same way in checkpoint_stages. Tests through checkpoint plan: a pending plan gate leaves the closure open and the status partial (break: the pending stage added to done); a gate answering ok false names its error (break: drop it).",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-survey-build-C2-3",
+    "origin": "widening survey-build, confirmation",
+    "severity": "major",
+    "where": "next/tests/cross/test_gate_plan__survey_plan.py; next/tests/cross/test_baseline__survey_plan.py; next/tests/unit/test_status_report.py; next/tests/unit/test_survey_plan_close.py::test_t20_blocked_kinds_and_stuck_count",
+    "problem": "Caused by fix round 2: four test files of other units changed and not named in widen-survey-build-fix-2.json. (1) and (2) survey-plan's cross tests: the gate-call pins move from one call to two (the survey's gated row now measures too). (3) status's test_status_report.py: the two push-line tests swap register_gate with a finally pop for monkeypatch.setitem, leaving two 'if True:' blocks. (4) survey-plan's t20: a failing spec gate is installed to keep the unit open now that the real spec gate is measured at every checkpoint. Each may be right; none is reported, which the checklist counts as a major.",
+    "proposed_resolution": "Name each as a hunk with its reason in the fix record (the doubled measurement of 3.8 for 1, 2 and 4; the gate-registry seam for 3), and replace the two 'if True:' blocks by dedented code. No behaviour change.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-survey-build-C2-4",
+    "origin": "widening survey-build, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_survey_build_frames.py; next/tests/unit/test_survey_build_units.py; next/tests/unit/test_survey_build_verdict_merge_routes.py; next/tests/cross/test_delivery_governed__survey_build.py",
+    "problem": "Caused by fix round 2: ruff's default rule set finds seven problems in the round's new test code, which wave-2/ORDER.md 7 rule 4 counts as findings in new files: F401 run_vsdd unused (frames:498), F401 decision_open and settle_decision unused (units:176), F541 twice (verdict_merge_routes:682), F401 json unused and F811 settle_decision redefined (cross delivery test:78, 138). F821/F822 are clean.",
+    "proposed_resolution": "Remove the unused imports and the redefinition, and drop the two f prefixes; run uv run --no-sync ruff check --no-cache over the unit's files to zero new findings.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-survey-build-C2-5",
+    "origin": "widening survey-build, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/workflows/story.js and next/workflow-lib/prelude.js (converge's direct); next/plugins/vsdd-factory/schemas/story-unit.schema.json",
+    "problem": "Not caused by this unit. The story survey now returns units[0].open_findings (WB-prelude-7), and the fix record names converge's direct as its reader, but no shipped script reads the key (no occurrence of open_findings in prelude.js or story.js on this tree), and story-unit.schema.json does not declare it. The survey's half is built and tested; the consumer half is not.",
+    "proposed_resolution": "story-rest's converge direct (its S4) seeds the first fix with the unit's open_findings, with a story.test.mjs case whose break is reading nothing; declare open_findings in rewrite/spec/schemas/story-unit.schema.json (array of finding objects) and regenerate.",
+    "packages": ["W2"],
+    "on_slice_path": false
+  }
+]

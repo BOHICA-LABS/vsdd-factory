@@ -87,8 +87,11 @@ def _ensure_bc1(root: Path) -> None:
 
 
 def _survey(root, key, tmp_path, guidance: str = "cross") -> dict:
+    # --wait 60, not 0: the gate's measurement is asynchronous, and a
+    # wait-less survey answers the gates' pending object with no run id
+    # (the arrangement hunk named to wf-ingest in this round's record).
     code, out, err = survey_plan_project.vsdd(
-        root, "survey", "ingest", "--guidance-uri", guidance, "--wait", "0", "--json",
+        root, "survey", "ingest", "--guidance-uri", guidance, "--wait", "60", "--json",
         key=key, tmp=tmp_path,
     )
     assert code == 0, f"the real survey failed: {out}\n{err}"
@@ -166,11 +169,18 @@ def test_finished_run_closes_needs_human_over_the_review_verdict(tmp_path):
     measured = gi.measure(root, "ingest", run_id, wait=60)
     assert measured["ok"] is True and measured["passed"] is True, measured["failures"]
 
+    # The fresh survey's done holds the gated stage with no record behind it.
+    fresh = _survey(root, key, tmp_path, guidance="cross-2")
+    assert "coverage" in fresh["done"], fresh["done"]
+    names = [r["step"]["name"] for r in steps_store.steps_list(root, fresh["run_id"])]
+    assert "coverage" not in names, names
+
     # The records of a finished ingest: the stages the script dispatches and the
-    # review's two passes, converged. No record is named `coverage`: the stage is
-    # a relay, and its done comes from the gate measured now (promise 7). The
-    # records carry no finding, so no spec file is written here: an uncommitted
-    # file under .factory/ would have the fresh survey refuse the changed tree.
+    # review's two passes, converged, stored under the live run the checkpoint
+    # runs. No record is named `coverage`: the stage is a relay, and its done
+    # comes from the gate measured now (promise 7). The records carry no
+    # finding, so no spec file is written here: an uncommitted file under
+    # .factory/ would have the fresh survey refuse the changed tree.
     store = steps_store.store_step
     for name, method, agent, pass_ in (
         ("map", "ingest-broad", "vsdd-factory:codebase-analyzer", None),
@@ -181,21 +191,17 @@ def test_finished_run_closes_needs_human_over_the_review_verdict(tmp_path):
     ):
         identity_pass = {"loop": 1, "pass": pass_} if pass_ else {}
         result = {
-            "step": {"run": run_id, "workflow": "ingest", "name": name, "subject": "",
+            "step": {"run": fresh["run_id"], "workflow": "ingest", "name": name,
+                     "subject": "",
                      "method": method, "attempt": 1, **identity_pass},
             "status": "done", "summary": "", "head": head, "artifacts": [], "gates": [],
             "data": {"reviewed_sha": head, "findings": [], "claim_checks": [], "coverage": []},
         }
         store(root, result, agent, head)
 
-    # The fresh survey's done holds the gated stage with no record behind it.
-    fresh = _survey(root, key, tmp_path, guidance="cross-2")
-    assert "coverage" in fresh["done"], fresh["done"]
-    names = [r["step"]["name"] for r in steps_store.steps_list(root, run_id)]
-    assert "coverage" not in names, names
-
     code, out, err = survey_plan_project.vsdd(
-        root, "checkpoint", "ingest", "--run", run_id, "--json", key=key, tmp=tmp_path,
+        root, "checkpoint", "ingest", "--run", fresh["run_id"], "--wait", "60",
+        "--json", key=key, tmp=tmp_path,
     )
     assert code == 0, f"the real checkpoint failed: {out}\n{err}"
     closed = json.loads(out)

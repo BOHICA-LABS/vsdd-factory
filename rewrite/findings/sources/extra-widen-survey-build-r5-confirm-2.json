@@ -1,0 +1,12 @@
+[
+ {
+  "id": "widen-survey-build-r5-C2-1",
+  "origin": "widen-survey-build-r5, confirmation",
+  "severity": "minor",
+  "where": "next/tests/lint/test_ingest_workflow.py::test_lint_node (node --test tests/workflows/ingest.test.mjs)",
+  "problem": "Failed once under the machine's load and passes alone; not caused by survey-build (the unit changes no workflow file). In the first `uv run --no-sync python tools/check.py static` of the survey-build worktree at c6e61046 (2026-12-02) the pytest tier ended '1 failed, 830 passed, 7 skipped, 1 deselected, 1 xfailed in 215.35s' with this test red: the node file ended in 708 ms with only the file-level line '✖ tests/workflows/ingest.test.mjs (708.512291ms) 'test failed'', no subtest named, while the same file alone runs 26 of 26 in about 2.4 s. Run once more by itself it passed (node: 26 pass; pytest: 1 passed in 3.95s); eight copies of the node file at once all exited 0; the second full `check.py static` passed. The failing subtest cannot be named: the file ended early, and the wrapper's message keeps only what node printed, which named the file and no subtest.",
+  "proposed_resolution": "In tests/lint/test_ingest_workflow.py::test_lint_node, run node with `--test-reporter=tap` and, on failure, put every `not ok` block and the node process's signal and stderr in the assertion message (not the last 8000 characters), so the next failure under load names its subtest or the early exit; then bound that subtest by the measurement. Test: a stand-in node run with one failing subtest gives a message that names it. Break: keep only the last line of the output, held.",
+  "packages": ["W9"],
+  "on_slice_path": false
+ }
+]

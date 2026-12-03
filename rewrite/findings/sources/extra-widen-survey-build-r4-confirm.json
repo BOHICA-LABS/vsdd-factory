@@ -1,0 +1,62 @@
+[
+  {
+    "id": "widen-survey-build-r4-C1-1",
+    "origin": "widen-survey-build-r4, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/delivery_governed_fixtures.py::_set_hotfix_cycle (this round's hunk); red: next/tests/unit/test_delivery_governed_need.py::test_hotfix_local_merges_onto_the_hotfix_branch_only",
+    "problem": "Caused by this round's fix of WR-survey-build-C1-1. The sanctioned fixture hunk changed what the shared helper _set_hotfix_cycle does: at the base it retagged the product cycle c-1 as kind hotfix; now it closes c-1 and opens a new cycle hotfix-1.2.1. hotfix_world follows with _follow (the closure and the run move), but delivery-governed's other caller does not: test_delivery_governed_need.py:435 calls hooks._set_hotfix_cycle(ns.root, 'v1.2.0') and then closure_update(ns.root, CYCLE, ...) on the closed cycle, and fx.work answers state 'refused' where the test expects 'merged' (line 442). Measured alone: 1 failed on this tree (bf99d375); 1 passed in a clone of the round's start mark 5198935d and 1 passed at the base 3f0826c3. The fixer's record knew it ('NAMED HUNK, left for the owner') but the defect is this unit's change, not the owner's: the level's check is red while it stands, so the unit cannot be done.",
+    "proposed_resolution": "Inside the sanctioned file: keep _set_hotfix_cycle's base text (the retag of the given cycle) for its other caller, and give hotfix_world its own helper for D3's cycle (open hotfix-<v> from the product cycle's record and close the product cycle) followed by _follow; or, if the orchestrating session sanctions it, a one-line arrangement hunk in test_delivery_governed_need.py (_follow and gf.HOTFIX_CYCLE, as test_delivery_governed_pr.py does), no assertion touched. Test: tests/unit/test_delivery_governed_need.py, tests/unit/test_delivery_governed_pr.py and every test_delivery_governed_*.py pass in one run.",
+    "packages": ["S3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "widen-survey-build-r4-C1-6",
+    "origin": "widen-survey-build-r4, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_survey_build_frames.py::_wave_close_ready (this round's helper of the C1-2 guards 1 and 2); red: next/tests/unit/test_verdicts.py::test_flat_name_resolves",
+    "problem": "Caused by this round's tests. _wave_close_ready stands verdicts.verdict in with monkeypatch.setattr; in test_the_wave_close_needs_every_listed_story_delivered the listed story is admitted and undelivered, so the wave survey builds its unit and story_unit.tool_verdict reads the facade's flat name vsdd.state.verdict for the first time in the process - while the stand-in is in place - and vsdd/state/__init__.py::__getattr__ caches it in the facade's globals (globals()[name] = value). Monkeypatch's undo restores verdicts.verdict but not the facade, so every later reader of vsdd.state.verdict gets `_wave_close_ready.<locals>.<lambda>`. Measured: in the unit's pytest line, tests/unit/test_verdicts.py::test_flat_name_resolves fails ('assert <function _wave_close_ready.<locals>.<lambda> ...> is <function verdict ...>'); alone it passes (1 passed); run after test_the_wave_close_needs_every_listed_story_delivered in one process it fails (1 failed, 1 passed). The level's check is red while it stands.",
+    "proposed_resolution": "The class, not the example: one helper of the unit's tests that stands verdicts.verdict in also sets the facade's name through the same monkeypatch (monkeypatch.setattr(vsdd.state, 'verdict', stand_in, raising=False), so the undo removes it and the facade resolves afresh), used by _wave_close_ready and by every other stand-in of verdicts.verdict in the unit's tests that can reach story_unit.tool_verdict (test_wave_close's same pattern is to be checked against it). Test: test_the_wave_close_needs_every_listed_story_delivered followed by tests/unit/test_verdicts.py::test_flat_name_resolves in one process passes; break: the facade's setattr removed from the helper.",
+    "packages": ["S3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "widen-survey-build-r4-C1-2",
+    "origin": "widen-survey-build-r4, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/release.py FRAME.preconditions and surveys/verify.py FRAME.preconditions (cycle_open); next/plugins/vsdd-factory/py/vsdd/state/preconditions.py::_row_cycle_open; plan rewrite/plans/widen/wave-3/survey-build.md 3.1",
+    "problem": "Not caused by this round; met measuring note (iv) through the real commands. The verify and release frames name the row cycle_open, which is 'one open cycle, no hotfix' (tables/preconditions.toml), so neither survey can run in a hotfix cycle, though pick_cycle picks 'else the open hotfix' and the route names them there. Measured: with only hotfix-1.2.1 open and release@hotfix-1.2.1 approved, `survey release` and `survey release --cycle hotfix-1.2.1` exit 1 'cycle_open: a hotfix cycle is open', `survey verify` the same; with the product cycle open beside it, 'cycle_open: more than one cycle is open'. After `merge.back@hotfix-1.2.1 approve` route.next_step answers {kind: workflow, command: release, args: {cycle: hotfix-1.2.1}}, a route nobody can follow, and ORCH-43's release hold is reached only through runs.run_open in the unit's test. Plan 3.1's table (verify and release: cycle_open) contradicts its own pick_cycle sentence.",
+    "proposed_resolution": "A row the verify and release frames name in place of cycle_open: the picked cycle is open, a hotfix included, and a hotfix may stand beside the open product cycle (D3); the spec table tables/preconditions.toml and plan 3.1 amended. Test through the real survey and checkpoint: survey verify and survey release in a hotfix cycle, alone and beside an open product cycle with --cycle, answer path A; break: cycle_open restored in either frame.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-survey-build-r4-C1-3",
+    "origin": "widen-survey-build-r4, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/maintain.py::_closure_step, _is_audit, _merged_data",
+    "problem": "Not caused by this round; met in the function this round's merge feeds. The maintain report says '- the dependency audit was not measured' whenever no finding carries the audit's sweep name, so an audit that was measured and found nothing reads as not measured. Measured through the real commands: GS.sweep_data answering [audit (no finding), bench (two findings)] gives the report ['- bench:slow: low: a slower path', '- bench:crit: critical: a critical bench', '- the dependency audit was not measured']. The spec ties 'not measured' to the audit's command being unset (decisions-later-2.md row 7); the merged record keeps no list of the checks the sweep measured.",
+    "proposed_resolution": "_merged_data keeps the names of the measured checks (each record's sweep) beside the findings; _closure_step writes the not-measured line only when no measured check is the audit. Test: sweep_data answering a clean audit and a bench finding leaves no such line; a sweep with no audit record keeps it; break: the line keyed on the findings again.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-survey-build-r4-C1-4",
+    "origin": "widen-survey-build-r4, confirmation",
+    "severity": "minor",
+    "where": "next/tests/cross/test_survey_build__wf_plan.py::test_a_located_finding_through_the_hook_runner_is_stored (this round's hunk); rewrite/plans/widen/wave-3/wf-plan.md x2",
+    "problem": "Caused by this round's fix of widen-survey-build-r3-C1-6, in a sanctioned hunk. The case's second half changed what it checks: the base sent a finding citing no file and asserted exit 0 with findings_ungrounded in the output; the hunk sends a finding citing the story file with a quote the file lacks and asserts exit 10. The record says the assertions stay word for word; `assert code == 0` became `assert code == 10`, and the docstring still says 'one citing no file is findings_ungrounded'. Measured in a clone of the last mark: the base's finding (location.path '') under the step's own agent exits 0 with empty stderr and is stored, because grounding.py exempts a finding with no path (held advisory by judge(), plan rules.md 3.5); under another agent the store refuses step_exists. So x2's sentence cannot hold on any stack; the change is the right arrangement, unreported.",
+    "proposed_resolution": "The docstring says what the case checks (a finding whose cited file lacks its quote is findings_ungrounded at the runner's block exit 10; a finding citing no file is exempt) and the record names the changed assertion with its reason; the orchestrating session passes wf-plan.md x2's N3 sentence to W5 to read 'one whose quote the cited file lacks'.",
+    "packages": ["S3", "W5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-survey-build-r4-C1-5",
+    "origin": "widen-survey-build-r4, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py::_review_verdict, _counters_row",
+    "problem": "Caused by this round's fix of WR-wf-ingest-C2-3: the one subject rule _judge_subject answers (read at, waivers at), but _review_verdict still derives the decision unit itself (`unit = ctx.subject or ctx.frame.workflow`, the finding.<unit> it opens) and _counters_row derives the `waived` output and the `items` unit the same way apart from the rule. They agree today; a change of the rule's second half would leave the opened decision, the printed waivers and the verdict's waivers apart, and the sentence the round wrote in rewrite/spec/topics/verdicts.md ('the stages row, the review verdict and the counters row take both from the one subject rule') is not quite what the code does.",
+    "proposed_resolution": "_review_verdict opens finding.<waivers at> and _counters_row prints waivers(root, waivers at) and reads items at it, all from _judge_subject. Test: a stand-in _judge_subject answering another decision unit moves the opened decision, the waived output and the verdict's waivers together; break: one of the three back to its own expression.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

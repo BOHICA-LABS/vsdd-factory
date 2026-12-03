@@ -1,0 +1,44 @@
+[
+  {
+    "id": "widen-survey-build-r5-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "The dispatch call of test_story_frame_holds_the_team_row became [\"-C\", str(ns.origin), \"survey\", \"story\", \"--subject\", \"S-1.01\", \"--json\"] — the pair's story id, the project the real vsdd init seeds; no assertion changed. Measured before the fix: the test alone failed with the survey answering 'usage: vsdd survey story --subject <story-id>' before any marker row (1 failed in 7.23s); after the fix it passes alone (1 passed in 5.74s) and in the round's line.",
+    "where": "next/tests/cross/test_survey_build__team_sync.py :: test_story_frame_holds_the_team_row"
+  },
+  {
+    "id": "WR-survey-build-27",
+    "outcome": "fixed",
+    "what_was_done": "One loop under one rule: test_no_frame_step_carries_a_double_registration now collects step_fns with step_fns.setdefault((table, step), []).append(fn) over every frame's steps and asserts, for every registered row, that row.fn is none of step_fns.get((row.table, row.after), []) — no frame's registration is lost to the last-writer dict comprehension any more. Measured first: with a temporary ROWS double of _preconditions in release.py the structural test passed (NOT HELD, 1 passed); with the fix it fails as the break expects. Added the ROWS-double break wr-27-rows-double-release in release.py (survey/preconditions double) and narrowed wr-27-double-registration's tests to the structural test alone. run_breaks over the whole table: 51 held, the three wr-27 breaks among them.",
+    "where": "next/tests/unit/test_survey_build_frames.py :: test_no_frame_step_carries_a_double_registration; next/tests/unit/survey_build_breaks.json (wr-27-rows-double-release added; wr-27-double-registration narrowed)"
+  },
+  {
+    "id": "widen-survey-build-r5-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Two tests. Through the real survey with no open cycle (standing cycle closed), test_release_without_an_open_cycle_lists_picked_cycle_open: 'survey release' exits 1 and lists picked_cycle_open with met false and detail 'no cycle is open', the refusal line in the error. Direct: test_picked_cycle_open_row_refuses_a_closed_cycle calls preconditions.ROWS['picked_cycle_open'] — on the open cycle it answers (True, ''), on the closed c-1 (False, 'the picked cycle c-1 is not open'). Gap measured first: with 'return True, \"\"' injected at the row's head the four files (test_preconditions.py, test_survey_build_frames.py, test_survey_build_verdict_merge_routes.py, test_route.py) still passed — 107 passed in 755.82s. The injection is the break r5-c1-1-picked-row-always-met in survey_build_breaks.json, held (1 failed under the break).",
+    "where": "next/tests/unit/test_survey_build_frames.py (two new tests); next/tests/unit/survey_build_breaks.json (r5-c1-1-picked-row-always-met)"
+  },
+  {
+    "id": "widen-survey-build-r5-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "Removed the three unused 'from vsdd.state import verdicts as verdicts_mod' imports (in test_stages_judge_the_verdict_not_the_step_record, test_the_gates_measure_their_stages_through_checkpoint_plan and test_a_decision_opened_after_assess_survives_decide). 'ruff check --no-cache' over the file: All checks passed!",
+    "where": "next/tests/unit/test_survey_build_verdict_merge_routes.py (formerly lines 145, 518, 552)"
+  },
+  {
+    "id": "widen-survey-build-r5-C1-4",
+    "outcome": "fixed",
+    "what_was_done": "Removed _is_audit from maintain.py. The break r4-c1-3-audit-findings-line is rewritten with the predicate inline — 'if not any(isinstance(e, dict) and str(e.get(\"sweep\", \"\")).endswith(\"audit\") for e in entries):' — so no break cites the removed name, and it still holds: run_breaks reports it held (1 failed in 5.30s under the break), and test_the_maintain_report_names_the_audit_unmeasured_only_so passes on the tree.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/maintain.py; next/tests/unit/survey_build_breaks.json (r4-c1-3-audit-findings-line rewritten)"
+  },
+  {
+    "id": "widen-survey-build-r5-C1-5",
+    "outcome": "fixed",
+    "what_was_done": "Took the first branch of the ruling: the row stands where ORCH-43 put it and the header sentence is amended — the queued request starts because its row sits directly below the lock and multi-repository rows, above every row that would send a person away but one: the standing cycle's story-less merge row (ORCH-43) sits above it, because a maintain batch applies only in a maintain run under its lock, and every maintain run is report-only while a cycle is open. spec_lint run (0 problems).",
+    "where": "rewrite/spec/tables/routes.toml (header comment, formerly lines 13-14)"
+  },
+  {
+    "id": "widen-survey-build-r5-C1-6",
+    "outcome": "fixed",
+    "what_was_done": "In survey_request the cycle record is read only when ctx.cycle is not empty, so with no cycle open the preconditions answer instead of a store fault. Measured before the fix through the real survey: 'survey verify' exited 1 with 'the verify survey could not finish: path segment must not be empty: ' '' and an empty precondition list; after the fix it exits 1 with picked_cycle_open unmet (detail 'no cycle is open') and no 'could not finish' (probe in a scratch project, both states). New test test_verify_without_an_open_cycle_answers_preconditions holds it; the break r5-c1-6-empty-pick-read (the guard removed) is held by it (1 failed under the break).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py :: survey_request; next/tests/unit/test_survey_build_frames.py :: test_verify_without_an_open_cycle_answers_preconditions; next/tests/unit/survey_build_breaks.json (r5-c1-6-empty-pick-read)"
+  }
+]

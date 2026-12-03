@@ -1,0 +1,73 @@
+[
+ {
+  "id": "P3OPS-07",
+  "outcome": "left-for-builder",
+  "what_was_done": "Parts 1 and 2 built here: the surveys return and record each admitted, undelivered story and re-admission into a new run (tests/unit/test_survey_build_units.py::test_readmit_into_a_new_run, test_cycle_units_by_hand). Part 4's state half built (the merge states of 5.2, tests/unit/test_survey_build_verdict_merge_routes.py::test_merge_states). Remainder: part 3 (the feature survey passes admitted stories on) is wf-feature's (W6); part 4's harness half is W3's.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/units.py; next/tests/unit/test_survey_build_units.py"
+ },
+ {
+  "id": "P3REQ-07",
+  "outcome": "left-for-builder",
+  "what_was_done": "Parts 1 and 6 built here (the re-admission and the unit-outcome reading the surveys' records), part 4 stated in rewrite/spec/commands/survey.md. Part 2 is built here too: gate plan --story judges a story again into the new run through the admission run again (un::gate_plan_again, tests/unit/test_survey_build_units.py::test_gate_plan_judges_a_story_again_for_a_new_run). records/run.md's sentence is this unit's, not S2a's (the correction of the fix round's credit; the sentence stands in rewrite/spec/records/run.md). Remainder: parts 3 and 5 are W6's.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/{story,units}.py; rewrite/spec/commands/survey.md"
+ },
+ {
+  "id": "AU-S2-07",
+  "outcome": "left-for-builder",
+  "what_was_done": "S3's pair built: the order of the survey's checks is stated once, in rewrite/spec/commands/survey.md (Frames), and the checkpoint's in rewrite/spec/commands/checkpoint.md. Remainder: workflow-shape.md's two items become links (SB-F4, close-out); the other four pairs are their units'.",
+  "where": "rewrite/spec/commands/survey.md; rewrite/spec/commands/checkpoint.md"
+ },
+ {
+  "id": "G4B-4",
+  "outcome": "fixed",
+  "what_was_done": "state/packets.py quotes the waiting answer's needs_person when the closure's delivery.state is awaiting_merge, as the sanctioned hunk asks (probe round 10, note [8]); the packet says which person a waiting merge needs (configured, dependency or protected_path).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/packets.py (_stuck_extra); test next/tests/unit/test_survey_build_units.py::test_waiting_packet_names_the_person"
+ },
+ {
+  "id": "WB-prelude-7",
+  "outcome": "fixed",
+  "what_was_done": "The story survey returns a directed unit's open findings: the unit field open_findings carries the stored verdict's blocking findings (walled ones masked), so converge's direct can run the fix first without a review pass. The test that fails on its break (the field dropped): the same frames test reads unit['open_findings'] through the survey, where the KeyErrors.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py (_open_findings, units); test next/tests/unit/test_survey_build_story.py::test_walled_waiver_expands_and_directed_open_findings"
+ },
+ {
+  "id": "WB-verdicts-rest-2",
+  "outcome": "fixed",
+  "what_was_done": "The story survey replaces each waiver word walled:<12 hex> with the walled finding's own key before the script reads waived (the survey-side of the waiver rule; conformance cases j10 and j11 hold judge()'s side). The test that fails on its break: test_survey_build_story.py::test_walled_waiver_expands_and_directed_open_findings runs the survey with the raw word in the verdict's waivers - the raw word, not the key, fails it.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py (_expand_waived); test next/tests/unit/test_survey_build_story.py::test_walled_waiver_expands_and_directed_open_findings"
+ },
+ {
+  "id": "WR-gate-release-F1-3",
+  "outcome": "fixed",
+  "what_was_done": "The comment above the fixtures in rewrite/spec/tables/routes.toml no longer carries the trivial route's verify as an unresolved disagreement: it states decision D40, answer 3, word for word as the handover writes it.",
+  "where": "rewrite/spec/tables/routes.toml"
+ },
+ {
+  "id": "SP-F4",
+  "outcome": "left-for-builder",
+  "what_was_done": "Built here, one entry in place of the two the fix round split: the story survey and checkpoint join the frame's tables, so rows registered there run for story (state/surveys/story.py; the settlement hold and the stale-spec reopening are the frame's row and step, moved out of state/survey.py); the story checkpoint pushes once through the frame's push step (the double push rows dropped, WR-survey-build-7); the preconditions query reads requests.amendments_active (state/preconditions.py::_row_gap_amended). Remainder, with its taker: feature.py's two amendment queries move onto requests.amendments_active too, with two open cycles and the all-cycles query as the break (WR-survey-story-C1-4 part 2) - survey-upkeep (S3), whose plan lines give it feature.py's hunks (WR-survey-build-21)."
+ },
+ {
+  "id": "SB-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "Nothing built here: per wave-3/ORDER.md 9.5 nothing deletes the old spike admission files in wave 3; the remover belongs to the admission store's owner (close-out), against this unit's plan 1.3 which gives spike retention to survey-upkeep.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ (no removal written); the taker is close-out"
+ },
+ {
+  "id": "SP-F1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not built here: the repair row for a run whose session is gone and whose lock entry stands is status's to write (the handover's taker); until then vsdd lock release frees the entry, which the slice states.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ (no row written); the taker is status (S2)"
+ },
+ {
+  "id": "BL-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not built here: nobody gives baseline.create the contract ids an ingest recovers; the settle point and take_work read belong to the importer (the import half) and survey-upkeep (After this unit). Recorded per the handover.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/units.py (no take_work written); the takers are importer and survey-upkeep"
+ },
+ {
+  "id": "WB-gate-wave-4",
+  "outcome": "fixed",
+  "what_was_done": "worktrees.unit_tree answers the integration worktree for wave, verify and release, so a relayed wave finding grounds in a real file of that tree; missing while the worktree is absent. The grounded case typed in this unit's frames test (test_survey_build_frames.py::test_wave_finding_grounds_in_the_integration_tree), not in test_step_results.py, which is unchanged from base (the fix round's claim, corrected by WR-survey-build-30 and -32).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/worktrees.py (unit_tree); test next/tests/unit/test_survey_build_frames.py::test_wave_finding_grounds_in_the_integration_tree"
+ }
+]

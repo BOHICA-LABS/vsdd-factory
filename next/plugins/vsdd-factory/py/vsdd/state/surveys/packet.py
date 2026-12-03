@@ -10,7 +10,7 @@ section whose data is absent or of another type prints the line "the
 
 from __future__ import annotations
 
-from ..store import root_of
+from ..store import StoreRefused, root_of
 
 __all__: list[str] = []  # the facade lists only state-api names
 
@@ -27,12 +27,15 @@ _BUDGET = 11_000
 
 def open_unit_decision(root, *, cycle: str, kind: str, unit: str = "", detail: dict,
                        run: str = "", digest: str = "", files=(),
-                       accepted=()) -> dict:
+                       accepted=(), dependencies=(), ref: str = "") -> dict:
     """Open one decision for the unit: the record through the store, the
     packet built from the sections (3.5's signature). ``unit`` ``""`` is the
-    workflow's own decision (D7); ``digest``, ``files`` and ``accepted``
-    stand in for the detail's when given. A blocked decision's ``reason``
-    travels with it — the store refuses a ``blocked`` record without one."""
+    workflow's own decision (D7); ``digest``, ``files``, ``dependencies`` and
+    ``ref`` stand in for the detail's when given — the ``merge`` decision
+    binds the delivery's patch id, dependencies and pull request (RS P3 a),
+    the ``release`` decision the ref and the commit it is approved for. A
+    blocked decision's ``reason`` travels with it — the store refuses a
+    ``blocked`` record without one."""
     root = root_of(root)
     from ..packets import choice_block as _choice_block
     from ..packets import choices as _choices
@@ -47,7 +50,13 @@ def open_unit_decision(root, *, cycle: str, kind: str, unit: str = "", detail: d
         summary = summary[: _SUMMARY_CAP - 1].rstrip() + "…"
     lines: list[str] = []
     for name in _SECTIONS:
-        lines += _field_lines(name, detail.get(name))
+        held = detail.get(name)
+        if name == "review" and held is None:
+            # The review section prints the verdict: the open findings of the
+            # unit's last loop, both positions, where the close detail
+            # carries none of its own (plan widen/wave-3/survey-build.md 2).
+            held = _verdict_review(root, kind, unit)
+        lines += _field_lines(name, held)
         for _name, fn in rows_after("packet", name):
             try:
                 got = fn(root, cycle, detail)
@@ -72,6 +81,8 @@ def open_unit_decision(root, *, cycle: str, kind: str, unit: str = "", detail: d
         files=list(files or detail.get("files") or []),
         reason=str(detail.get("reason", "") or ""),
         accepted=list(accepted or detail.get("accepted") or ()),
+        dependencies=list(dependencies or detail.get("dependencies") or ()),
+        ref=ref or str(detail.get("ref", "") or ""),
         packet=packet,
         now=now_stamp(),
     )
@@ -85,6 +96,32 @@ def open_unit_decision(root, *, cycle: str, kind: str, unit: str = "", detail: d
 
 def _bytes(text: str) -> int:
     return len(text.encode("utf-8"))
+
+
+def _verdict_review(root, kind: str, unit: str) -> list | None:
+    """The open findings with both positions — blocking, then the deferred —
+    from the verdict of the decision's unit, masked for a walled finding.
+    Only the specification's and the plan's closes print it; every other
+    kind's section stands as the detail wrote it."""
+    from ..verdicts import public_verdict
+
+    if kind not in ("spec", "plan"):
+        return None
+    try:
+        verdict = public_verdict(root, unit or kind, workflow=kind)
+    except StoreRefused:  # no verdict is an empty section (5.1)
+        return None
+    # a corrupt record rises: the packet names it through the machine (5.1)
+    lines = []
+    for position, findings in (("blocking", verdict.get("blocking", [])),
+                               ("deferred", verdict.get("deferred", []))):
+        for finding in findings:
+            if isinstance(finding, dict):
+                lines.append(f"{position}: {finding.get('key', '')} "
+                             f"({finding.get('severity', '')})")
+            else:
+                lines.append(f"{position}: {finding}")
+    return lines or None
 
 
 def _default_summary(kind: str, unit: str) -> str:

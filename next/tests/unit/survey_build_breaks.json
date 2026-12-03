@@ -1,0 +1,544 @@
+[
+ {
+  "id": "wr-4-list",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+  "old": "    done = ctx.measured.setdefault(\"done\", [])\n    gates = dict(ctx.measured.get(\"gates\") or {})",
+  "new": "    done = set(ctx.measured.get(\"done\") or [])\n    ctx.measured[\"done\"] = done = sorted(done)\n    gates = dict(ctx.measured.get(\"gates\") or {})",
+  "tests": [
+   "tests/unit/test_survey_build_frames.py::test_gated_stages_answer_the_survey_spec",
+   "tests/unit/test_survey_build_frames.py::test_gated_stages_answer_the_survey_plan",
+   "tests/unit/test_survey_build_frames.py::test_gated_stages_answer_the_survey_ingest"
+  ],
+  "why": "The survey's answer is aliased to the done list the rows append to: a list the row replaces loses every stage the later rows append (WR-survey-build-4)."
+ },
+ {
+  "id": "c2-2-pending-stage",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+  "old": "            pending = pending or gate\n            done[:] = [one for one in done if one != stage]\n            continue  # a gate that has not answered is no done stage",
+  "new": "            pending = pending or gate\n            if stage not in done:\n                done.append(stage)  # a pending gate's stage rides the pending answer\n            continue",
+  "tests": [
+   "tests/unit/test_survey_build_frames.py::test_a_pending_gate_names_no_done_stage_and_holds_the_checkpoint"
+  ],
+  "why": "In the checkpoint a pending gate's stage rode done and the close rule closed on a gate that has not answered (WR-survey-build-C2-2)."
+ },
+ {
+  "id": "c2-2-ok-false-silent",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+  "old": "        if failed:\n            ctx.errors.append(str(gates[failed].get(\"error\", \"\") or \"\")\n                              or f\"the {failed} gate did not pass\")\n        return",
+  "new": "        return",
+  "tests": [
+   "tests/unit/test_survey_build_frames.py::test_a_pending_gate_names_no_done_stage_and_holds_the_checkpoint"
+  ],
+  "why": "An ok-false gate's error was dropped by the checkpoint's silent return (WR-survey-build-C2-2)."
+ },
+ {
+  "id": "wf-ingest-c2-3-record-gate",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py",
+  "old": "        answer = _measure(root, gate, subject, run, wait, retry)\n        if answer is None:  # the gate is not registered: not done",
+  "new": "        if stage not in done:\n            continue\n        answer = _measure(root, gate, subject, run, wait, retry)\n        if answer is None:  # the gate is not registered: not done",
+  "tests": [
+   "tests/unit/test_survey_build_frames.py::test_stages_measures_the_gated_stage_without_a_record"
+  ],
+  "why": "A gated stage with no step record was never measured and never done, against promise 7 of wave-3 ORDER.md 6.1 (WR-wf-ingest-C2-3)."
+ },
+ {
+  "id": "wf-ingest-c1-1-close",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py",
+  "old": "        done = set(ctx.measured.get(\"done\", []))\n        return \"port-analysis\" in done and \"disposition\" in done",
+  "new": "        return \"port-analysis\" in set(ctx.measured.get(\"done\", []))",
+  "tests": [
+   "tests/unit/test_survey_build_frames.py::test_reference_close_needs_the_disposition_too"
+  ],
+  "why": "A reference ingest closed on port-analysis alone, without the owed disposition (WR-wf-ingest-C1-1)."
+ },
+ {
+  "id": "wb-wf-ingest-3-source",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py",
+  "old": "    clone = ctx.root / \".reference\" / ctx.subject\n    return str(clone) if clone.is_dir() else ctx.subject",
+  "new": "    return ctx.subject",
+  "tests": [
+   "tests/unit/test_survey_build_frames.py::test_a_reference_ingests_frame_source_is_the_clone"
+  ],
+  "why": "A reference run's frame source fell back to the clone's name instead of its absolute root (WB-wf-ingest-3)."
+ },
+ {
+  "id": "orch-40-clamp",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+  "old": "            if ctx.frame.workflow in (\"wave\", \"verify\") and _direct_stands(ctx):",
+  "new": "            if False and ctx.frame.workflow in (\"wave\", \"verify\") and _direct_stands(ctx):",
+  "tests": [
+   "tests/unit/test_survey_build_frames.py::test_a_standing_direct_clamps_the_wave_counter",
+   "tests/unit/test_survey_build_frames.py::test_a_standing_direct_clamps_the_verify_counter"
+  ],
+  "why": "Without the clamp a run that starts at the cap makes no pass and ends blocked, cap (ORCH-40)."
+ },
+ {
+  "id": "orch-43-checkpoint-row",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_units.py",
+  "old": "    Row(\"checkpoint\", \"answer\", \"story_less_merges\", story_less_merges),\n)",
+  "new": ")",
+  "tests": [
+   "tests/unit/test_survey_build_verdict_merge_routes.py::test_an_open_merge_back_holds_the_release_checkpoint",
+   "tests/unit/test_survey_build_verdict_merge_routes.py::test_an_open_maintain_merge_holds_the_maintain_checkpoint"
+  ],
+  "why": "The frame that opened a story-less merge decision must list it and answer needs_human while it is open (ORCH-43)."
+ },
+ {
+  "id": "orch-43-route-hoist",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/routes.py",
+  "old": "        if decision_status(root, qualified) == \"open\":\n            waiting_merge.append(bare)\n    if waiting_merge:",
+  "new": "        if decision_status(root, qualified) == \"open\":\n            waiting_merge.append(bare)\n    if False and waiting_merge:",
+  "tests": [
+   "tests/unit/test_survey_build_verdict_merge_routes.py::test_the_route_names_an_open_story_less_merge_before_the_release_row"
+  ],
+  "why": "The route named the release workflow while a story-less merge decision of its cycle was open (ORCH-43)."
+ },
+ {
+  "id": "orch-43-grammar-guard",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py",
+  "old": "    return unit if STORY_GRAMMAR.fullmatch(unit) else \"\"",
+  "new": "    return unit",
+  "tests": [
+   "tests/unit/test_survey_build_verdict_merge_routes.py::test_a_story_less_merge_settlement_leaves_the_failed_runs_alone"
+  ],
+  "why": "The failed-runs restart took the unit of any settled merge decision for a story id (ORCH-43)."
+ },
+ {
+  "id": "c1-1-baseline-guess",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/worktrees.py",
+  "old": "    try:\n        return hotfix_branch(str(cycle.get(\"id\", \"\")))\n    except ValueError as exc:\n        raise WorktreeError(\"hotfix_id\", str(exc)) from exc",
+  "new": "    import re\n\n    try:\n        return hotfix_branch(str(cycle.get(\"id\", \"\")))\n    except ValueError as exc:\n        matched = re.fullmatch(r\"v([0-9][0-9.]*)\",\n                               str(cycle.get(\"baseline\", \"\") or \"\").strip())\n        if matched:\n            from ..rules.merge_guard import HOTFIX_PREFIX\n\n            return f\"{HOTFIX_PREFIX}{matched.group(1)}\"\n        raise WorktreeError(\"hotfix_id\", str(exc)) from exc",
+  "tests": [
+   "tests/unit/test_survey_build_frames.py::test_target_of_by_hand"
+  ],
+  "why": "Either guessing reading adopts a branch that is never the hotfix's own (WR-survey-build-C1-1)."
+ },
+ {
+  "id": "wr-18-counters",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+  "old": "        except (StoreRefused, ValueError):\n            pass  # the counter is not worth a fault",
+  "new": "        except Exception:\n            pass  # the counter is not worth a fault",
+  "tests": [
+   "tests/unit/test_survey_build_frames.py::test_corrupt_counters_rise_and_refusals_leave_the_default"
+  ],
+  "why": "A corrupt verdict record was read as the empty counter instead of rising (WR-survey-build-18)."
+ },
+ {
+  "id": "wr-18-gate-required",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "    try:\n        return tuple(GR.required(route))\n    except (ValueError, StoreRefused):\n        return ()",
+  "new": "    try:\n        return tuple(GR.required(route))\n    except Exception:\n        return ()",
+  "tests": [
+   "tests/unit/test_survey_build_frames.py::test_a_corrupt_gate_requirement_rises"
+  ],
+  "why": "A corrupt requirement record was read as no requirement instead of rising (WR-survey-build-18)."
+ },
+ {
+  "id": "wr-27-six-keys",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/maintain.py",
+  "old": "        if validate(data, schema_of(\"sweep-data\"), registry):\n            continue  # a record of another shape is no sweep record",
+  "new": "        if not {\"sweep\", \"findings\", \"fixable\", \"run\", \"sha\", \"truncated\"} <= set(data):\n            continue  # a narrower record is no sweep record (the six-key break)",
+  "tests": [
+   "tests/unit/test_survey_build_frames.py::test_maintain_close_sweeps"
+  ],
+  "why": "A wide key-list check rejected the schema-valid three-key audit record (WR-survey-build-13, WR-survey-build-27)."
+ },
+ {
+  "id": "wr-27-double-registration",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/maintain.py",
+  "old": "ROWS = ()\n\nFRAME = Frame(\n    workflow=\"maintain\",",
+  "new": "from . import Row as _Row  # noqa: E402\n\nROWS = (\n    _Row(\"checkpoint\", \"closure\", \"closure_step\", _closure_step),\n)\n\nFRAME = Frame(\n    workflow=\"maintain\",",
+  "tests": [
+   "tests/unit/test_survey_build_frames.py::test_no_frame_step_carries_a_double_registration"
+  ],
+  "why": "The maintain closure ran twice, as the module hook and as a row, and the decision was doubled (WR-survey-build-27)."
+ },
+ {
+  "id": "wr-14-old-branch",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_units.py",
+  "old": "            if answer.get(\"error\"):\n                ctx.errors.append(str(answer[\"error\"]))\n            elif answer.get(\"state\") != \"descoped\":\n                ctx.errors.append(f\"story {story} was kept\")\n            continue",
+  "new": "            if answer.get(\"state\") != \"descoped\":\n                ctx.errors.append(f\"story {story} was kept\")\n            continue",
+  "tests": [
+   "tests/unit/test_survey_build_verdict_merge_routes.py::test_a_rejected_merge_descopes_through_the_story_checkpoint"
+  ],
+  "why": "The old branch dropped a descoped answer's error, so the worktree the removal could not take was silent (WR-survey-build-14)."
+ },
+ {
+  "id": "wr-11-first-release",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "    ctx.texts[\"first_release\"] = not baseline_of(ctx.root)\n\n\ndef scope(ctx) -> str:",
+  "new": "    ctx.texts[\"first_release\"] = bool(record.get(\"first_release\", False))\n\n\ndef scope(ctx) -> str:",
+  "tests": [
+   "tests/unit/test_survey_build_frames.py::test_verify_standard_route_closes_on_the_verdict_with_no_gate"
+  ],
+  "why": "first_release read from a key no cycle record carries, so it was always false (WR-survey-build-11 part 3)."
+ },
+ {
+  "id": "wr-11-hold-on-standing",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "    lines: list = []\n    if not steps:",
+  "new": "    lines: list = []\n    if not standing.get(\"ok\"):\n        lines.append(f\"the release gate does not stand: {standing.get('error', '')}\")\n    if not steps:",
+  "tests": [
+   "tests/unit/test_survey_build_frames.py::test_verify_standard_route_closes_on_the_verdict_with_no_gate"
+  ],
+  "why": "The close held on the release gate's standing on every route, closing nothing while the gate stayed away (WR-survey-build-11 part 1, ruled P2)."
+ },
+ {
+  "id": "wr-11-proven-unconditional",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "    if standing.get(\"ok\"):\n        ctx.measured[\"proven\"] = proven",
+  "new": "    ctx.measured[\"proven\"] = proven",
+  "tests": [
+   "tests/unit/test_survey_build_frames.py::test_verify_standard_route_closes_on_the_verdict_with_no_gate",
+   "tests/cross/test_gate_release__survey_build.py::test_verify_checkpoint_consumes_the_real_standing"
+  ],
+  "why": "proven was written even when the standing did not stand, proving nothing (WR-survey-build-11, fr::no_proven)."
+ },
+ {
+  "id": "wr-23-unfiltered-proven",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "    for ident in standing.get(\"proven\") or []:\n        if ident in known:\n            proven.append(str(ident))\n        else:\n            review.append(f\"{ident} is no verification property on record\")",
+  "new": "    for ident in standing.get(\"proven\") or []:\n        proven.append(str(ident))",
+  "tests": [
+   "tests/cross/test_gate_release__survey_build.py::test_verify_checkpoint_consumes_the_real_standing"
+  ],
+  "why": "The checkpoint took the standing's proven unfiltered by the property registry (WR-survey-build-23)."
+ },
+ {
+  "id": "wr-22-prefix-literal",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/worktrees.py",
+  "old": "    return f\"{HOTFIX_PREFIX}{matched.group(1)}\"",
+  "new": "    return f\"hotfix/{matched.group(1)}\"",
+  "tests": [
+   "tests/unit/test_survey_build_frames.py::test_hotfix_branch_is_tied_to_the_merge_guard_prefix"
+  ],
+  "why": "hotfix_branch spelled the prefix as a literal, untied to the merge guard's constant (WR-survey-build-22)."
+ },
+ {
+  "id": "rules-order-r7-c1-4-merged",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/worktrees.py",
+  "old": "    name = read_branch(path)\n    if name is None:\n        return \"unreadable\", \"\"\n    # A detached head reads back as the commit itself: not a branch.\n    if len(name) == 40 and all(ch in \"0123456789abcdef\" for ch in name):\n        return \"detached\", name",
+  "new": "    name = read_branch(path)\n    if name is None:\n        return \"detached\", \"\"\n    # A detached head reads back as the commit itself: not a branch.\n    if len(name) == 40 and all(ch in \"0123456789abcdef\" for ch in name):\n        return \"detached\", name",
+  "tests": [
+   "tests/unit/test_worktrees.py::test_branch_mismatch_names_an_unreadable_head"
+  ],
+  "why": "A detached head and a HEAD not in a form git writes were refused with the same sentence (widen-rules-order-r7-C1-4)."
+ },
+ {
+  "id": "wr-16c-lock-scope",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py",
+  "old": "    record = cycle_read(ctx.root, ctx.cycle) or {}\n    if record.get(\"kind\", \"\") != \"hotfix\":\n        return lock_scope(ctx.root)\n    return lock_scope(ctx.root, branch=worktrees.hotfix_branch(\n        str(record.get(\"id\", \"\"))))",
+  "new": "    return lock_scope(ctx.root)",
+  "tests": [
+   "tests/unit/test_survey_build_verdict_merge_routes.py::test_a_hotfix_cycles_lock_scope_names_the_hotfix_branch"
+  ],
+  "why": "A hotfix cycle's survey locked the project's scope, not the hotfix branch's (WR-survey-build-16 c)."
+ },
+ {
+  "id": "wr-16b-route-valueerror",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "    route_steps = VERIFY_REQUIRED[_route_of(route, kind, first_release)]",
+  "new": "    try:\n        return VERIFY_REQUIRED[_route_of(route, kind, first_release)]\n    except ValueError:\n        return ()",
+  "tests": [
+   "tests/unit/test_survey_build_verdict_merge_routes.py::test_required_checks_routes"
+  ],
+  "why": "An unknown route read as standard instead of raising the ValueError (WR-survey-build-16 b)."
+ },
+ {
+  "id": "wf-c2-3-subject",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+  "old": "# decision unit's (WR-wf-ingest-C2-3; topics/verdicts.md).\n        verdict = verdicts.verdict(ctx.root, read_at, workflow=ctx.frame.workflow,\n                                   waivers_from=waivers_at)",
+  "new": "# decision unit's (WR-wf-ingest-C2-3; topics/verdicts.md).\n        verdict = verdicts.verdict(ctx.root, ctx.frame.workflow,\n                                   workflow=ctx.frame.workflow)",
+  "tests": [
+   "tests/unit/test_survey_build_frames.py::test_stages_row_reads_the_verdict_at_the_records_subject",
+   "tests/unit/test_survey_build_frames.py::test_the_spec_checkpoint_closes_through_the_real_verdict",
+   "tests/unit/test_survey_build_frames.py::test_the_plan_checkpoint_closes_through_the_real_verdict",
+   "tests/unit/test_survey_build_frames.py::test_the_ingest_checkpoint_closes_through_the_real_verdict"
+  ],
+  "why": "The verdict was read at the workflow name, where no project run's review records live (WR-wf-ingest-C2-3 b)."
+ },
+ {
+  "id": "wf-c2-3-items",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py",
+  "old": "            if row.name == \"spec\" and workflow == \"ingest\":",
+  "new": "            if False and row.name == \"spec\" and workflow == \"ingest\":",
+  "tests": [
+   "tests/cross/test_survey_build__wf_ingest.py::test_finished_run_closes_needs_human_over_the_review_verdict"
+  ],
+  "why": "Without the settle, an ingest's verdict read no items for the project with no recovered specs and never converged (WR-wf-ingest-C2-3)."
+ },
+ {
+  "id": "wr-16d-spikes-used",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py",
+  "old": "    from .units import spikes_used as count\n\n    return count(ctx.root, ctx.cycle, \"story\", ctx.subject)",
+  "new": "    return 0",
+  "tests": [
+   "tests/unit/test_survey_build_verdict_merge_routes.py::test_the_story_survey_counts_spikes_used"
+  ],
+  "why": "The story survey printed spikes_used as 0 whatever the ledger held (WR-survey-build-16 d)."
+ },
+ {
+  "id": "wf-c2-3-counters-subject",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+  "old": "    if perimeter:\n        try:\n            rounds = verdicts.rounds_used(\n                ctx.root, read_at,\n                workflow=ctx.frame.workflow)",
+  "new": "    if perimeter:\n        try:\n            rounds = verdicts.rounds_used(\n                ctx.root, ctx.subject or ctx.frame.workflow,\n                workflow=ctx.frame.workflow)",
+  "tests": [
+   "tests/unit/test_survey_build_frames.py::test_the_survey_counts_the_stored_passes"
+  ],
+  "why": "The survey's counter read the workflow's name, where no project run's passes live, and answered 0 (WR-wf-ingest-C2-3)."
+ },
+ {
+  "id": "wf-c2-3-waivers",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+  "old": "        # _stages_row (WR-wf-ingest-C2-3)\n        verdict = verdicts.verdict(ctx.root, read_at, workflow=ctx.frame.workflow,\n                                   waivers_from=waivers_at)",
+  "new": "        # _stages_row (WR-wf-ingest-C2-3)\n        verdict = verdicts.verdict(ctx.root, read_at, workflow=ctx.frame.workflow)",
+  "tests": [
+   "tests/unit/test_survey_build_frames.py::test_a_waived_cap_verdict_closes_the_plan_checkpoint"
+  ],
+  "why": "The verdict read at '' read the waivers of finding.'' — none; the person's waivers sit on finding.<workflow> (WR-wf-ingest-C2-3)."
+ },
+ {
+  "id": "orch-43-hold",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/release.py",
+  "old": "    from .steps import hold_story_less_merges\n\n    hold_story_less_merges(ctx)\n    if held(ctx):",
+  "new": "    from .steps import hold_story_less_merges\n\n    if held(ctx):",
+  "tests": [
+   "tests/unit/test_survey_build_verdict_merge_routes.py::test_an_open_story_less_merge_keeps_the_cycle_open",
+   "tests/unit/test_survey_build_verdict_merge_routes.py::test_an_open_maintain_merge_keeps_the_standing_open"
+  ],
+  "why": "While an open merge decision of the cycle names no story the release close holds (ORCH-43); without the hold cycle_close closed the cycle with the decision open."
+ },
+ {
+  "id": "r3-c1-3-sweep-merge",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/maintain.py",
+  "old": "        ctx.measured[\"sweep\"] = _merged_data(\n            [one if isinstance(one, dict) else {} for one in data])",
+  "new": "        ctx.measured[\"sweep\"] = data[-1] if isinstance(data[-1], dict) else {}",
+  "tests": [
+   "tests/unit/test_survey_build_frames.py::test_the_maintain_close_reads_every_check_of_a_sweep"
+  ],
+  "why": "The close read the last check's sweep-data alone; a critical finding of any other check was neither reported nor decided (widen-survey-build-r3-C1-3)."
+ },
+ {
+  "id": "wr-8-notify-restored",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/checkpoint.py",
+  "old": "        # WR-survey-build-8: one sender — the frame machine's notify step\n        # notifies each decision the checkpoint opened; this body's own\n        # channel call would notify the same decision twice.",
+  "new": "        # WR-survey-build-8: one sender — the frame machine's notify step\n        # notifies each decision the checkpoint opened; this body's own\n        # channel call would notify the same decision twice.\n        _notify_channel(root, {\"id\": str(decision[\"id\"]),\n                               \"kind\": str(decision[\"kind\"]),\n                               \"summary\": str(decision[\"summary\"])}, run_id)",
+  "tests": [
+   "tests/unit/test_survey_build_verdict_merge_routes.py::test_one_notify_through_the_story_checkpoint"
+  ],
+  "why": "A restored sender notifies the same decision twice (WR-survey-build-8)."
+ },
+ {
+  "id": "c1-2-wave-units",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/wave.py",
+  "old": "    if cycle_units(ctx.root, ctx.cycle, \"wave\", ctx.subject):\n        return False",
+  "new": "    if cycle_units(ctx.root, ctx.cycle, \"wave\", ctx.subject):\n        pass",
+  "tests": [
+   "tests/unit/test_survey_build_frames.py::test_the_wave_close_needs_every_listed_story_delivered"
+  ],
+  "why": "A wave with an undelivered listed story closed, the round and the verdict notwithstanding (widen-survey-build-r3-C1-2 guard 1)."
+ },
+ {
+  "id": "c1-2-wave-head",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/wave.py",
+  "old": "    if not head or head != _integration_head(ctx.root):",
+  "new": "    if not head:",
+  "tests": [
+   "tests/unit/test_survey_build_frames.py::test_the_wave_close_needs_the_round_at_the_integration_head"
+  ],
+  "why": "A round at another commit than the integration head closed the wave (widen-survey-build-r3-C1-2 guard 2)."
+ },
+ {
+  "id": "c1-2-verify-head",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "            elif str(verdict.get(\"head\", \"\") or \"\") != commit:",
+  "new": "            elif False:",
+  "tests": [
+   "tests/unit/test_survey_build_frames.py::test_the_verify_close_holds_on_a_verdict_at_another_head"
+  ],
+  "why": "A verdict at another commit than ref's opened the release decision (widen-survey-build-r3-C1-2 guard 3)."
+ },
+ {
+  "id": "c1-2-release-tag",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/release.py",
+  "old": "    if (str(closure.get(\"version\", \"\") or \"\")\n            and str(closure.get(\"tag\", \"\") or \"\")):",
+  "new": "    if str(closure.get(\"version\", \"\") or \"\"):",
+  "tests": [
+   "tests/unit/test_survey_build_frames.py::test_the_release_close_needs_version_and_tag"
+  ],
+  "why": "A release closure with no tag closed the cycle (widen-survey-build-r3-C1-2 guard 4)."
+ },
+ {
+  "id": "c1-2-stages-verdict",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+  "old": "    if verdict_closes(verdict, _perimeter(ctx)):\n        done = ctx.measured.setdefault(\"done\", [])",
+  "new": "    if True:\n        done = ctx.measured.setdefault(\"done\", [])",
+  "tests": [
+   "tests/unit/test_survey_build_frames.py::test_the_spec_survey_reviews_by_the_verdict"
+  ],
+  "why": "Review was done whatever the verdict, and a resume skipped an unsettled review (widen-survey-build-r3-C1-2 guard 5)."
+ },
+ {
+  "id": "c1-2-merge-kind",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py",
+  "old": "UNIT_DECISION_KINDS = (\"spec-gap\", \"blocked\", \"finding\", \"merge\")",
+  "new": "UNIT_DECISION_KINDS = (\"spec-gap\", \"blocked\", \"finding\")",
+  "tests": [
+   "tests/unit/test_survey_build_frames.py::test_the_wave_units_read_the_story_merge_decisions"
+  ],
+  "why": "The unit's decisions read no merge: a rejected story-less-shaped merge descoped nothing and an open one blocked nothing (widen-survey-build-r3-C1-2 guard 6)."
+ },
+ {
+  "id": "c1-2-child-stories-at",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_units.py",
+  "old": "            if settled > str(delivery.get(\"at\", \"\") or \"\"):",
+  "new": "            if True:",
+  "tests": [
+   "tests/unit/test_survey_build_verdict_merge_routes.py::test_an_earlier_approval_opens_the_waiting_merge_again"
+  ],
+  "why": "An approval settled before the waiting patch was taken for the new patch, which merged with no new decision (widen-survey-build-r3-C1-2 guard 7)."
+ },
+ {
+  "id": "wr-27-module-hook",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/maintain.py",
+  "old": "ROWS = ()\n\nFRAME = Frame(\n    workflow=\"maintain\",",
+  "new": "ROWS = ()\n\ncheckpoint_closure = _closure_step\n\nFRAME = Frame(\n    workflow=\"maintain\",",
+  "tests": [
+   "tests/unit/test_survey_build_frames.py::test_no_frame_step_carries_a_double_registration"
+  ],
+  "why": "The module hook ran the maintain closure a second time, one decision two packets (WR-survey-build-27, the ruled module-hook break)."
+ },
+ {
+  "id": "wr-27-rows-double-wave",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/wave.py",
+  "old": "FRAME = Frame(\n    workflow=\"wave\",",
+  "new": "from . import Row as _Row  # noqa: E402\n\nROWS = (\n    _Row(\"survey\", \"preconditions\", \"preconditions\", _preconditions),\n)\n\nFRAME = Frame(\n    workflow=\"wave\",",
+  "tests": [
+   "tests/unit/test_survey_build_frames.py::test_no_frame_step_carries_a_double_registration"
+  ],
+  "why": "A ROWS row with the same table, step and function as a frame's steps entry runs the step twice — in a frame other than maintain, catching the restored ROWS-against-steps assertion (WR-survey-build-27)."
+ },
+ {
+  "id": "r3-c1-3-sweep-first",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/maintain.py",
+  "old": "        ctx.measured[\"sweep\"] = _merged_data(\n            [one if isinstance(one, dict) else {} for one in data])",
+  "new": "        ctx.measured[\"sweep\"] = _merged_data(\n            [one if isinstance(one, dict) else {} for one in data][:1])",
+  "tests": [
+   "tests/unit/test_survey_build_frames.py::test_the_maintain_close_reads_every_check_of_a_sweep"
+  ],
+  "why": "A break that reads the first check alone drops the second check's finding line from the report (widen-survey-build-r3-C1-3, the ruled data[:1] break)."
+ },
+ {
+  "id": "orch-43-hold-error-line",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/maintain.py",
+  "old": "    hold_story_less_merges(ctx)\n    if held(ctx):\n        return False",
+  "new": "    hold_story_less_merges(ctx)\n    if held(ctx):\n        ctx.errors.extend(ctx.hold)\n        ctx.hold.clear()",
+  "tests": [
+   "tests/unit/test_survey_build_verdict_merge_routes.py::test_an_open_maintain_merge_keeps_the_standing_open"
+  ],
+  "why": "The hold line as an error line lets the close close the standing cycle and drop the sweep data while merge.maintain is open (ORCH-43)."
+ },
+ {
+  "id": "orch-43-standing-hoist",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/routes.py",
+  "old": "    from ..cycles import STANDING\n    from .steps import open_story_less_merges\n\n    waiting = open_story_less_merges(root, STANDING)\n    if waiting:\n        ids = [str(row.get(\"id\", \"\")) for row in waiting]\n        answer = _human(\"the decisions: \" + \", \".join(ids))\n        answer[\"args\"][\"decisions\"] = ids  # D10: the ids are listed\n        return answer\n    queued = _queued_or_none(root)",
+  "new": "    queued = _queued_or_none(root)",
+  "tests": [
+   "tests/unit/test_survey_build_verdict_merge_routes.py::test_an_open_maintain_merge_keeps_the_standing_open"
+  ],
+  "why": "The standing cycle left out of the hoist: the route answers the base rows and names no decision while merge.maintain waits (ORCH-43)."
+ },
+ {
+  "id": "c1-2-verify-cycle-open",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "    preconditions=(\"picked_cycle_open\", \"verify_ready\"),",
+  "new": "    preconditions=(\"cycle_open\", \"verify_ready\"),",
+  "tests": [
+   "tests/unit/test_survey_build_frames.py::test_verify_takes_an_open_hotfix_cycle_alone",
+   "tests/unit/test_survey_build_frames.py::test_verify_beside_the_product_cycle_takes_the_picked_cycle"
+  ],
+  "why": "cycle_open refuses every hotfix cycle (widen-survey-build-r4-C1-2)."
+ },
+ {
+  "id": "c1-2-release-cycle-open",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/release.py",
+  "old": "    preconditions=(\"picked_cycle_open\", \"release_approved\"),",
+  "new": "    preconditions=(\"cycle_open\", \"release_approved\"),",
+  "tests": [
+   "tests/unit/test_survey_build_frames.py::test_release_takes_an_open_hotfix_cycle_alone",
+   "tests/unit/test_survey_build_frames.py::test_release_beside_the_product_cycle_takes_the_picked_cycle"
+  ],
+  "why": "cycle_open refuses every hotfix cycle (widen-survey-build-r4-C1-2)."
+ },
+ {
+  "id": "r4-c1-3-audit-findings-line",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/maintain.py",
+  "old": "    measured = list(sweep.get(\"measured\") or [])\n    if not any(_is_audit_check(name) for name in measured):",
+  "new": "    measured = list(sweep.get(\"measured\") or [])\n    if not any(isinstance(e, dict) and str(e.get(\"sweep\", \"\")).endswith(\"audit\") for e in entries):",
+  "tests": [
+   "tests/unit/test_survey_build_frames.py::test_the_maintain_report_names_the_audit_unmeasured_only_so"
+  ],
+  "why": "The line keyed on the findings again reports a clean measured audit as not measured (widen-survey-build-r4-C1-3)."
+ },
+ {
+  "id": "r4-c1-5-unit-expression",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+  "old": "    read_at, waivers_at = _judge_subject(ctx)\n    unit = waivers_at  # the one rule's decision unit (r4-C1-5)",
+  "new": "    unit = ctx.subject or ctx.frame.workflow\n    read_at, waivers_at = _judge_subject(ctx)",
+  "tests": [
+   "tests/unit/test_survey_build_verdict_merge_routes.py::test_one_subject_rule_moves_all_three_readers"
+  ],
+  "why": "One of the three readers back to its own expression no longer moves with the rule (widen-survey-build-r4-C1-5)."
+ },
+ {
+  "id": "wr-27-rows-double-release",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/release.py",
+  "old": "ROWS = ()\n\nFRAME = Frame(\n    workflow=\"release\",",
+  "new": "from . import Row as _Row  # noqa: E402\n\nROWS = (\n    _Row(\"survey\", \"preconditions\", \"preconditions\", _preconditions),\n)\n\nFRAME = Frame(\n    workflow=\"release\",",
+  "tests": [
+   "tests/unit/test_survey_build_frames.py::test_no_frame_step_carries_a_double_registration"
+  ],
+  "why": "A ROWS row with the same table, step and function as the release frame's steps entry runs the step twice — in a frame other than maintain, catching the restored ROWS-against-steps assertion over every frame (WR-survey-build-27)."
+ },
+ {
+  "id": "r5-c1-1-picked-row-always-met",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+  "old": "    cycle, no hotfix, keeps ``cycle_open``.\"\"\"\n    del subject",
+  "new": "    cycle, no hotfix, keeps ``cycle_open``.\"\"\"\n    return True, \"\"\n    del subject",
+  "tests": [
+   "tests/unit/test_survey_build_frames.py::test_release_without_an_open_cycle_lists_picked_cycle_open",
+   "tests/unit/test_survey_build_frames.py::test_picked_cycle_open_row_refuses_a_closed_cycle"
+  ],
+  "why": "The row answering met unconditionally hides both of its refusals — no survey reaches a closed picked cycle, for pick_cycle refuses one (widen-survey-build-r5-C1-1)."
+ },
+ {
+  "id": "r5-c1-6-empty-pick-read",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+  "old": "    ctx.cycle = pick_cycle(ctx.root, ctx.args)\n    record = {}\n    if ctx.cycle:\n        # with no cycle open the preconditions answer (picked_cycle_open\n        # unmet, widen-survey-build-r5-C1-6): an empty pick reads no record\n        record = cycle_read(ctx.root, ctx.cycle) or {}",
+  "new": "    ctx.cycle = pick_cycle(ctx.root, ctx.args)\n    record = cycle_read(ctx.root, ctx.cycle) or {}",
+  "tests": [
+   "tests/unit/test_survey_build_frames.py::test_verify_without_an_open_cycle_answers_preconditions"
+  ],
+  "why": "Reading the empty pick's record faults with 'path segment must not be empty' before the preconditions answer (widen-survey-build-r5-C1-6)."
+ },
+ {
+  "id": "orch-173-reference-unjudged",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+  "old": "    return ctx.frame.workflow == \"ingest\" and bool(ctx.subject)",
+  "new": "    return False",
+  "tests": [
+   "tests/unit/test_survey_build_frames.py::test_reference_run_with_both_stages_closes"
+  ],
+  "why": "The predicate answering False always puts the reference ingest back under the review verdict: the run is held with 'the review verdict is failed (no_result)' for a review it never runs, and the both-stages close fails (ORCH-173)."
+ },
+ {
+  "id": "orch-193-stand-in-out-of-close",
+  "file": "next/tests/unit/test_fix_spec_files_spec_open.py",
+  "old": "def test_the_spec_checkpoint_over_100_files_opens(tmp_path, monkeypatch,\n                                                  review_ok):",
+  "new": "def test_the_spec_checkpoint_over_100_files_opens(tmp_path, monkeypatch):",
+  "tests": [
+   "tests/unit/test_fix_spec_files_spec_open.py::test_the_spec_checkpoint_over_100_files_opens"
+  ],
+  "why": "The stand-in taken out of the close test, the run's bare review records count for no pass and the close of a frame is the tool verdict's (WR-survey-build-4): the checkpoint answers exit 1, 'the review verdict is failed (no_result)', and the close test fails (ORCH-193)."
+ }
+]

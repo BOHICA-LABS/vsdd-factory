@@ -23,10 +23,25 @@ NEXT = Path(__file__).resolve().parents[2]
 
 
 def _spec_project(tmp_path: Path) -> Path:
-    """The project the spec run works in: one open product cycle, brief approved."""
+    """The project the spec run works in: one open product cycle, brief
+    approved, and the specification files the spec gate's full scope reads
+    planted here — the test's own arrangement, not survey-plan's fixture's
+    (widen-survey-build-r3-C1-7: on the bare fixture the gate answers
+    ``nothing to check: no file in the full scope``). The planted set is
+    what the dumped fresh run's review passes cover, so the verdict
+    converges: the domain file and the holdout scenario, both registered
+    artifact kinds."""
     from tests.unit import survey_plan_project
+    from tests.unit.state_fixtures import spec_file
 
-    return survey_plan_project.make(tmp_path)
+    root = survey_plan_project.make(tmp_path)
+    spec_file(root, ".factory/specs/product/domain/DC-1.md",
+              "---\ntitle: The domain\n---\n\n## Domain\nEverything is here.\n")
+    spec_file(root, ".factory/holdout/HS-001.md",
+              "---\nid: HS-001\ntitle: The scenario\nstatus: active\n"
+              "contracts: []\ncategory: ui\nmust_pass: true\n---\n\n"
+              "## The scenario\nIt holds.\n")
+    return root
 
 
 @pytest.fixture
@@ -68,16 +83,20 @@ def test_unit_tree_stores_a_located_finding(spec_run, tmp_path: Path) -> None:
     ``step-results/tree_unknown`` (ORDER.md 6.4)."""
     from tests.hooks.runner_helpers import run_hook
     from tests.hooks.test_runner import base_env
+    from tests.hooks.test_step_results import ROW
     from vsdd.state import worktrees as worktrees_mod
     from vsdd.state import steps as steps_mod
 
     root, key, answer = spec_run
     tree = _survey_build_or_skip(root, answer)
     run_id = answer["run_id"]
+    # The finding cites a specification file the arrangement plants (a
+    # registered artifact kind on disk), so the grounding check locates it
+    # (widen-survey-build-r3-C1-7).
     finding = {
         "key": "code:specs:x1", "title": "a located finding", "severity": "high",
         "category": "code", "scope": "spec", "owner": "product-owner",
-        "location": {"path": ".factory/specs/product/BC-1.md"},
+        "location": {"path": ".factory/specs/product/domain/DC-1.md"},
         "spec_ref": "BC-1", "repro": "read it", "observed": "wrong", "expected": "right",
     }
     record = {
@@ -85,18 +104,26 @@ def test_unit_tree_stores_a_located_finding(spec_run, tmp_path: Path) -> None:
                  "attempt": 1, "method": "review-specs", "loop": 1, "pass": 1},
         "status": "done", "summary": "", "head": "h1", "gates": [],
         "data": {"reviewed_sha": "h1", "findings": [finding], "claim_checks": [], "coverage": [
-            {"item": ".factory/specs/product/BC-1.md", "state": "checked", "note": "ok"},
+            {"item": ".factory/specs/product/domain/DC-1.md", "state": "checked", "note": "ok"},
         ]},
     }
     payload = {
-        "hook_event_name": "PostToolUse", "tool_name": "StructuredOutput",
+        # PreToolUse: the step-results rule's own event
+        # ((("PreToolUse", ("StructuredOutput",))), hooks/registry.py) — a
+        # PostToolUse call is answered by no rule and stores nothing (the
+        # arrangement hunk named to survey-build by widen-survey-build-r3-C1-7).
+        "hook_event_name": "PreToolUse", "tool_name": "StructuredOutput",
         "session_id": "sess-wf-spec-cross", "agent_type": "vsdd-factory:adversary",
         "agent_id": "agent-9", "cwd": str(root),
         "tool_input": record,
     }
     env = base_env(root)
     env.update({"VSDD_CALLER": key})
-    hooked = run_hook(payload, "step-results", entries=(), env=env)
+    # The gate lane with the step-results row, as the rule's own tests call
+    # it (test_step_results.call): the "step-results" mode alone ran no rule
+    # and stored nothing (the arrangement hunk named to survey-build by
+    # widen-survey-build-r3-C1-7).
+    hooked = run_hook(payload, "gate", entries=(ROW,), env=env)
     code = hooked[0]
     assert code in (0, None), f"the step-results rule refused the record: {hooked[1:]}"
     stored = steps_mod.steps_list(root, run_id)
@@ -147,6 +174,13 @@ def test_stage_done_reading(spec_run, tmp_path: Path) -> None:
     assert closed.get("status") == "needs_human", f"the close answered {closed.get('status')!r}"
     decisions = closed.get("decisions") or []
     assert any(one.get("kind") == "spec" for one in decisions), f"no spec decision: {decisions}"
+
+    # The person approves the specification the close decided — a survey
+    # waits on the open decision until it is settled (the arrangement hunk
+    # named to survey-build by widen-survey-build-r3-C1-7).
+    from vsdd.state.decisions import settle_decision
+
+    settle_decision(root, f"spec@{answer['cycle']}", "approve", [], "", "sess-spec-cross")
 
     # The next survey's done lists the staged names: checks and review among them.
     code, out, err = spp.vsdd(root, "survey", "spec", "--wait", "540", "--json", key=key, tmp=tmp_path)

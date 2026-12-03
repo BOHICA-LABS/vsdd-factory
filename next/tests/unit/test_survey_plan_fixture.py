@@ -4,6 +4,8 @@ checkpoint closes the plan unit, and `next` sends the project to wave."""
 
 from __future__ import annotations
 
+import pytest
+
 import json
 
 from . import survey_plan_project as spp
@@ -66,3 +68,27 @@ def test_t24_approve_survey_plan_checkpoint(tmp_path, monkeypatch):
 
 
 from vsdd.state.cycles import closure_read  # noqa: E402
+
+@pytest.fixture(autouse=True)
+def plan_review_ok_local(monkeypatch):
+    """Module-local twin of survey_plan_project.plan_review_ok
+    (WR-survey-build-4): the close is the verdict's; these tests stand the
+    plan/spec/feature review verdict in converged so the close mechanics are
+    what each test exercises. "scenarios" keeps the real verdict (RS P9 b)."""
+
+    from vsdd.state import verdicts as _verdicts
+
+    real = _verdicts.verdict
+    converged = {"outcome": "converged", "reason": "clean", "head": "h0",
+                 "blocking": [], "advisory": [], "deferred": [],
+                 "dismissed": [], "coverage_missing": []}
+
+    def fake(project, subject, workflow="story", **_waivers):
+        if workflow in ("plan", "spec", "ingest", "feature") and subject != "scenarios":
+            return dict(converged, subject=subject)
+        return real(project, subject, workflow=workflow)
+
+    _verdicts.verdict = fake
+    yield
+    _verdicts.verdict = real
+

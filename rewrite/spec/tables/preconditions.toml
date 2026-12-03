@@ -30,11 +30,11 @@ note = "standalone"
 
 [[precondition]]
 workflow = "verify"
-beyond_common = "A cycle is open; every wave is closed, or the cycle has no plan (its route is trivial, bugfix or hotfix, or its kind is maintenance) and every story admitted to it is delivered"
+beyond_common = "The picked cycle is open — a hotfix cycle included, also beside an open product cycle with --cycle (D3); every wave is closed, or the cycle has no plan (its route is trivial, bugfix or hotfix, or its kind is maintenance) and every story admitted to it is delivered"
 
 [[precondition]]
 workflow = "release"
-beyond_common = "Decision release is approved for the verified commit"
+beyond_common = "The picked cycle is open — a hotfix cycle included, also beside an open product cycle with --cycle (D3); decision release is approved for the verified commit"
 
 [[precondition]]
 workflow = "ingest"
@@ -57,11 +57,22 @@ workflow = "spike"
 beyond_common = "None beyond the common one, and it takes no lock"
 
 # The named rows the widening's frames use (plan wave-2 survey-plan.md 3.4). One function per row,
-# keyed by name: `cycle_open` (one open cycle, no hotfix), `brief_approved` (the open cycle's brief
+# keyed by name: `cycle_open` (one open cycle, no hotfix), `picked_cycle_open` (the cycle the survey
+# picked — by --cycle or by the pick order — is an open cycle: a hotfix cycle included, also beside
+# an open product cycle, D3; `verify` and `release` ask for it in place of `cycle_open`),
+# `brief_approved` (the open cycle's brief
 # decision reads approved), `spec_approved` (the one meaning of "the specification is approved",
 # above), `own_spec` (the cycle's request is not `brief`, or the cycle's own `spec` decision reads
 # approved: finding CL-R2), `baseline_exists` (a release, an ingest whose spec decision is approved,
 # or an import), `gap_amended` (an `active` amendment request), `reference_present`
 # (`.reference/<ref>` is a git work tree; with no reference the run reads the project). A frame names
 # its rows beyond the common ones; `feature` with `--amend` — or with an active amendment in the open
-# cycle — names `cycle_open` and `gap_amended` in place of `baseline_exists`.
+# cycle — names `cycle_open` and `gap_amended` in place of `baseline_exists`. The survey-build frames
+# add: `story_admitted` (the story is in the open wave, or its closure carries `admitted_by`),
+# `dependencies_delivered` (every `depends_on` story holds `delivery.merged_sha`), `commands_configured`
+# (`[commands]` names `test` and `test_report`), `plan_ready` (the plan unit is closed and no `plan`
+# decision is open), `baseline_check` (the plan closure carries `waves`), `earlier_waves_closed` (each
+# key of `waves` sorting before the subject's wave is closed), `verify_ready` (row 17's first clause,
+# with the release decision absent, stale or revise) and `release_approved` (decision `release` reads
+# `approved`; M10's remedy). The active-amendment rows read `requests.amendments_active` over the
+# frame's cycle.

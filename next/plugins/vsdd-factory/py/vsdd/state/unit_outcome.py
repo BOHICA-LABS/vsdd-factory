@@ -27,6 +27,16 @@ _BLOCK_KINDS = {
     "environment": ("blocked", "environment"),
 }
 
+#: Row 2's map, as the constant (plan widen/wave-3/survey-build.md 2): a
+#: blocked verdict's reason to the decision it opens — kind, reason,
+#: summary. The one table; the frames' ``review_verdict`` row reads it too
+#: (RS P9 a).
+VERDICT_ROWS = {
+    "spec_gap": ("spec-gap", "", "the review found a specification gap"),
+    "reviewer_blocked": ("blocked", "reviewer", "a reviewer returned blocked"),
+    "cap": ("finding", "", "the review loop ended blocked at the cap"),
+}
+
 
 def assess(root, *, run: str, cycle: str, story: str, now: str | None = None) -> dict:
     """The story's outcome for the checkpoint: ``{position, stages, verdict,
@@ -55,7 +65,9 @@ def assess(root, *, run: str, cycle: str, story: str, now: str | None = None) ->
         stages = _stage_entries(root, cycle, story, run_records, closure)
         notes: list[str] = []
         progress = _progress(stages, stored_stages)
-        decision = _decision(root, cycle, story, run, run_records, stamp, progress, blocking)
+        awaits = str((closure.get("delivery") or {}).get("state", "") or "") == "awaiting_merge"
+        decision = _decision(root, cycle, story, run, run_records, stamp,
+                             progress, blocking, awaits_merge=awaits)
 
     row_two_three = decision is not None and decision["reason"] != "stuck"
     if progress or row_two_three:
@@ -99,13 +111,13 @@ def failed_runs(root, cycle: str, story: str, run: str, now: str) -> int:
     newest first, this run included — the number before the first in whose
     time (``start`` to ``ended``, or ``now``) a stored stage entry has its
     ``at``. A clone without run records starts the count again."""
-    from .cycles import closure_read
     from .decisions import decisions_list
     from .runs import run_read, runs_list
-    from .story_unit import UNIT_DECISION_KINDS
+    from .story_unit import UNIT_DECISION_KINDS, story_decision_id
 
     newest_settled = ""
-    wanted = tuple(f"{kind}.{story}" for kind in UNIT_DECISION_KINDS)
+    wanted = tuple(filter(None, (story_decision_id(kind, story)
+                                 for kind in UNIT_DECISION_KINDS)))
     for qualified, record in decisions_list(root, cycle=cycle):
         if qualified.split("@", 1)[0] not in wanted:
             continue
@@ -266,14 +278,20 @@ def _stage_entries(root, cycle: str, story: str, run_records, closure) -> dict:
 
 
 def _decision(root, cycle: str, story: str, run: str, run_records, stamp, progress: bool,
-              blocking: dict | None):
-    """At most one decision per story, by the row order of the plan's 3.5."""
+              blocking: dict | None, awaits_merge: bool = False):
+    """At most one decision per story, by the row order of the plan's 3.5.
+    A story whose delivery awaits its merge is row 5's, whatever the count:
+    the merge decision the frame's rows open is the one it waits on (plan
+    widen/wave-3/survey-build.md 3.2, 5.2)."""
     from . import story_unit
 
     row = _row_blocked_record(run_records)
     if row is not None:
         kind, reason, summary, detail = row
         return _decision_row(kind, f"{kind}.{story}", reason, summary, detail)
+
+    if awaits_merge:
+        return None  # the merge decision governs; the next run retries
 
     verdict = story_unit.tool_verdict(root, story)
     if verdict.get("outcome") == "blocked":
@@ -284,11 +302,7 @@ def _decision(root, cycle: str, story: str, run: str, run_records, stamp, progre
         )
         if not (held_revise and not a_pass_ran):  # D4: the person's direct stands
             reason = str(verdict.get("reason", "") or "")
-            mapped = {
-                "spec_gap": ("spec-gap", "", "the review found a specification gap"),
-                "reviewer_blocked": ("blocked", "reviewer", "a reviewer returned blocked"),
-                "cap": ("finding", "", "the review loop ended blocked at the cap"),
-            }.get(reason)
+            mapped = VERDICT_ROWS.get(reason)
             if mapped is not None:
                 kind, blocked_reason, summary = mapped
                 return _decision_row(
@@ -306,6 +320,24 @@ def _decision(root, cycle: str, story: str, run: str, run_records, stamp, progre
                 f"after {count} runs without progress",
             )
     return None  # row 5: the next run retries
+
+
+def verdict_closes(verdict, perimeter: str) -> bool:
+    """The one rule of RS P9's table: ``converged`` closes at every
+    perimeter; at the release every blocked verdict closes — the release
+    decision is the stop, whatever blocked it ("another blocked: the
+    same"); a blocked cap closes at the specification, where no arbiter
+    rules; any other blocked verdict, and no counted pass, holds."""
+    if not isinstance(verdict, dict):
+        return False
+    outcome = verdict.get("outcome", "")
+    if outcome == "converged":
+        return True
+    if outcome == "blocked":
+        if perimeter == "release":
+            return True
+        return perimeter == "spec" and verdict.get("reason", "") == "cap"
+    return False
 
 
 def _row_blocked_record(run_records):

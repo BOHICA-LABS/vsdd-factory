@@ -1,0 +1,86 @@
+[
+  {
+    "id": "WR-survey-build-4",
+    "outcome": "not-fixed",
+    "what_was_done": "Half fixed, and the fix caused a regression at the survey. The checkpoint half holds: checkpoint plan with no step record and a passing plan gate closes, and both named breaks fail a test. The survey half does not: _gated_stages replaces ctx.measured['done'] with a new list, while survey_done had aliased ctx.output['_done'] to the old one, so neither the gated stage nor the review/scenarios stages _stages_row appends after it reach the survey's answer. Repro (hand trial, stand-in gates passing, verdict converged, no step record): survey spec answers done [] and survey ingest done [] on the mark, against ['review', 'scenarios'] and ['review'] on fix-1's tree (e7e6013d); survey plan, spec and ingest with a passing gate and no verdict answer done [] although each gate was measured once and passed. Every judged frame (spec, plan, ingest, feature) has gates, so every one loses review from its survey answer. No test reads a judged frame's survey 'done'. A pending gate at the checkpoint also counts as done (WR-survey-build-C2-2).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py::_gated_stages; next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py::survey_done, ::survey_answer"
+  },
+  {
+    "id": "WR-survey-build-18",
+    "outcome": "not-fixed",
+    "what_was_done": "Seven of the nine readers are fixed and caught: _merge_open, _deferred_findings, _release_status, _verdict_review, _expand_waived, _open_findings and count_agents each fail a test when put back to catch Exception (confirmer breaks in a clone of the mark). _counters_row is not: with its three handlers put back to 'except Exception' the unit's corrupt/counter/rounds/waived tests pass (4 passed). _gate_required has no case either (it can only be reached with gate-release on the tree). The code of both stands as StoreRefused-only.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py::_counters_row; next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py::_gate_required; next/tests/unit/test_survey_build_frames.py::test_corrupt_records_rise_instead_of_reading_as_absent"
+  },
+  {
+    "id": "WR-survey-build-14",
+    "outcome": "not-fixed",
+    "what_was_done": "survey_answer now builds units before the notes are copied (break caught by test_descope_with_a_dirty_worktree_notes_and_keeps and test_adoption_note_reaches_config_notes) and admit_units' note is caught. The second part, child_stories appending the error of a descoped answer, has no test: with the old 'if state != descoped' branch put back, the 25 descope/child/blocked/merge/reject tests of the unit's four files pass.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_units.py::child_stories"
+  },
+  {
+    "id": "WR-survey-build-27",
+    "outcome": "not-fixed",
+    "what_was_done": "The code is fixed: no FRAMES step has a module hook of the same name any more (scan of every frame), the duplicate definitions and SWEEP_KEYS are gone, unit_tree('story','') raises missing. No test fails on any of the breaks. (1) maintain hook plus step (checkpoint_closure as both): test_maintain_close_sweeps passes, because it counts finding.maintain*.json files and the doubled decision overwrites the one file; the checkpoint answer then carries ['finding.maintain', 'finding.maintain'] (probe). (2) story survey_done as both: the 11 story tests pass. (3) unit_tree('story','') answering the root: test_worktrees.py, test_step_results.py and the grounding test pass (32 passed). The fixer's claim of a story-no-subject case in test_worktrees.py is untrue: test_unit_tree_story_and_unbuilt has none.",
+    "where": "next/tests/unit/test_survey_build_frames.py::test_maintain_close_sweeps; next/plugins/vsdd-factory/py/vsdd/state/worktrees.py::unit_tree"
+  },
+  {
+    "id": "WR-survey-build-15",
+    "outcome": "not-fixed",
+    "what_was_done": "Code and tests fixed: remove_story forces by default and the descope passes force=False; both breaks fail a test. But the spec sentence is now the reverse of the code: rewrite/spec/topics/worktrees.md line 74 still says 'worktrees.remove_story forces nothing but with force=True: a descope takes a clean worktree' (and plan section 2's table promised the same); the departure is not written back.",
+    "where": "rewrite/spec/topics/worktrees.md"
+  },
+  {
+    "id": "WR-survey-build-8",
+    "outcome": "not-fixed",
+    "what_was_done": "The code is fixed (one sender), but the new test cannot fail: with _notify_channel(root, opened, run_id) put back in apply_assessment, test_one_notify_through_the_story_checkpoint passes. Its scenario is a waiting merge, which child_stories opens; apply_assessment opens nothing there, so the restored channel call never runs.",
+    "where": "next/tests/unit/test_survey_build_verdict_merge_routes.py::test_one_notify_through_the_story_checkpoint"
+  },
+  {
+    "id": "WR-survey-build-11",
+    "outcome": "not-fixed",
+    "what_was_done": "On this tree the code and the test hold: all three breaks (hold on standing on every route; first_release from the cycle key; proven written when the standing does not stand) fail test_verify_standard_route_closes_on_the_verdict_with_no_gate. But the test skips whenever vsdd.gates.gate_release imports, so it rests on gate-release's absence, which the launch notes forbid; gate-release joins the stack beside this unit, and once it is there no test guards scope full, first_release from the empty baseline, required, or proven left unwritten when the standing does not stand.",
+    "where": "next/tests/unit/test_survey_build_frames.py::test_verify_standard_route_closes_on_the_verdict_with_no_gate"
+  },
+  {
+    "id": "WR-survey-build-13",
+    "outcome": "not-fixed",
+    "what_was_done": "The record-path close now runs without a skip and the report-only run_id break is caught. Two breaks still pass test_maintain_close_sweeps: (1) the six-key sweep check put back (the test's sweep record holds all six keys sweep, findings, fixable, run, sha, truncated, so a three-key valid audit record is never tried); (2) the doubled decision (hook plus step), as in WR-27.",
+    "where": "next/tests/unit/test_survey_build_frames.py::test_maintain_close_sweeps; next/plugins/vsdd-factory/py/vsdd/state/surveys/maintain.py::_sweep_records"
+  },
+  {
+    "id": "WR-survey-build-16",
+    "outcome": "not-fixed",
+    "what_was_done": "The adoption note and the conflict ordering are fixed and caught. Three of the four parts still have no test that fails: (b) _route_of returning 'standard' for an unknown route passes 24 route/verify/required tests (test_required_checks_routes has no raises case); (c) _lock_scope returning the project's scope for a hotfix cycle passes the 7 hotfix/target/lock tests (test_target_of_by_hand, which the fixer cites, never takes a lock); (d) survey_answer printing spikes_used = 0 passes the 20 story and units tests (test_spikes_used_counts_the_units_entries calls the function, never the answer).",
+    "where": "next/tests/unit/test_survey_build_verdict_merge_routes.py::test_required_checks_routes; next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py::_lock_scope, ::survey_answer"
+  },
+  {
+    "id": "WR-survey-build-21",
+    "outcome": "not-fixed",
+    "what_was_done": "SP-F4 is one entry, P3REQ-07 is corrected, and WB-verdicts-rest-2 and WB-prelude-7 now name tests that fail on their breaks. Left: SP-F4's remainder (feature.py's two amendment queries onto requests.amendments_active) names 'survey-story's (S4)' as taker, a closed unit, while the launch notes give it to this unit and the plan gives feature.py's hunks to survey-upkeep (S3); WB-gate-wave-4's 'where' still names tests/hooks/test_step_results.py::test_grounding_uses_the_unit_tree although its text says the case is the frames test.",
+    "where": "rewrite/findings/outcomes/widen-survey-build.json (SP-F4, WB-gate-wave-4)"
+  },
+  {
+    "id": "WR-survey-build-22",
+    "outcome": "not-fixed",
+    "what_was_done": "Most named tests now exist and fail on their breaks (fr::target, fr::corrupt, fr::refused --repo, un::retire, vd::unmeasured, vd::blocked, mg::merge, mg::descope_killed, mg::no_record, mg::each, the spaced and accented path). Left: fr::prefix_tie cannot fail: with hotfix_branch spelling 'hotfix/' as a literal again, test_hotfix_branch_is_tied_to_the_merge_guard_prefix passes, because the constant's value equals the literal; the GR stand-in tests (gr_stand_in) still skip on this tree; WR-16's parts b, c, d stay untested (above).",
+    "where": "next/tests/unit/test_survey_build_frames.py::test_hotfix_branch_is_tied_to_the_merge_guard_prefix"
+  },
+  {
+    "id": "WR-survey-build-23",
+    "outcome": "not-fixed",
+    "what_was_done": "The delivery cross test is fixed: test_close_pull_runs_before_the_closure_write passes and fails when close_pull is moved after the closure write. The gate-release half is not: test_verify_checkpoint_consumes_the_real_standing (skips here, GR absent) asserts 'proven is a list' or 'the release gate is in the packet', an either-or that holds whether or not the checkpoint consumes GR.standing, so it cannot fail on the break 'ignore the real standing'.",
+    "where": "next/tests/cross/test_gate_release__survey_build.py::test_verify_checkpoint_consumes_the_real_standing"
+  },
+  {
+    "id": "WR-survey-build-29",
+    "outcome": "not-fixed",
+    "what_was_done": "holdout-evaluation.md now says the row keeps no path, as the code does. checkpoint.md's new sentence 'the tool's verdict judges review in the frames with a perimeter - spec, plan, ingest and feature' is still not what the code does: story, wave and verify have perimeters too (verdicts.WORKFLOW_PERIMETER), and their closes judge the verdict in apply_assessment and their own close rules; the four are the frames the review_verdict and stages rows judge (row_stages.JUDGED).",
+    "where": "rewrite/spec/commands/checkpoint.md"
+  },
+  {
+    "id": "WR-survey-build-C1-1",
+    "outcome": "not-fixed",
+    "what_was_done": "Class not closed. The single-branch fallback is gone, but its break is not caught: put back, test_target_of_by_hand passes (three hotfix branches exist by then, so a 'sole branch' fallback never fires). The new reading guesses again: an id that spells no version takes hotfix/<the baseline tag's version>, which is never the hotfix's own branch (a hotfix of v1.2.0 is hotfix/1.2.1). Repro: cycle {kind hotfix, id c-emergency, baseline v1.2.0} beside an old hotfix/1.2.0 branch at an earlier commit: target_of answers hotfix/1.2.0 at that old commit, not the tag's. The delivery-governed test the fixer cites passes only because its fixture's hotfix/1.2.1 and the new stray hotfix/1.2.0 both sit at the tag.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/worktrees.py::_hotfix_branch_of; next/tests/unit/test_survey_build_frames.py::test_target_of_by_hand"
+  }
+]

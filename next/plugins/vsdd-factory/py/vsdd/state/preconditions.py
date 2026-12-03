@@ -42,6 +42,27 @@ def _row_cycle_open(root, cycle: str, subject: str) -> tuple[bool, str]:
     return True, ""
 
 
+def _row_picked_cycle_open(root, cycle: str, subject: str) -> tuple[bool, str]:
+    """The picked cycle is an open cycle: a hotfix cycle the survey picked
+    meets it too, also beside an open product cycle (D3). ``verify`` and
+    ``release`` ask for it in place of ``cycle_open`` (plan survey.md 3.1 as
+    widened, widen-survey-build-r4-C1-2); a frame whose row is the one open
+    cycle, no hotfix, keeps ``cycle_open``."""
+    del subject
+    from .cycles import cycles_open
+
+    if not cycle:
+        return False, "no cycle is open"
+    try:
+        open_cycles = cycles_open(root)
+    except Exception as exc:
+        return False, f"the cycles cannot be read: {exc}"
+    for record in open_cycles:
+        if str(record.get("id", "")) == cycle:
+            return True, ""
+    return False, f"the picked cycle {cycle} is not open"
+
+
 def _row_brief_approved(root, cycle: str, subject: str) -> tuple[bool, str]:
     """The open cycle's ``brief`` decision reads ``approved``."""
     del subject
@@ -95,12 +116,13 @@ def _row_baseline_exists(root, cycle: str, subject: str) -> tuple[bool, str]:
 
 
 def _row_gap_amended(root, cycle: str, subject: str) -> tuple[bool, str]:
-    """An ``active`` amendment request."""
-    del cycle, subject
-    from .requests import requests_list
+    """An ``active`` amendment request, read through the one typed query
+    (WR-survey-story-C1-4 part 2: ``requests.amendments_active`` over the
+    frame's cycle)."""
+    from .requests import amendments_active
 
     try:
-        rows = requests_list(root, kind="amendment", status="active")
+        rows = amendments_active(root, cycle)
     except Exception as exc:
         return False, f"the requests cannot be read: {exc}"
     return bool(rows), "" if rows else "no amendment request is active"
@@ -120,15 +142,191 @@ def _row_reference_present(root, cycle: str, subject: str) -> tuple[bool, str]:
     return True, ""
 
 
+def _row_story_admitted(root, cycle: str, subject: str) -> tuple[bool, str]:
+    """The story is in the open wave, or its closure carries
+    ``admitted_by`` (decision D4, ``admission.admissible``)."""
+    if not cycle:
+        return False, "no cycle is open"
+    return admissible_row(root, cycle, subject)
+
+
+def _row_dependencies_delivered(root, cycle: str, subject: str) -> tuple[bool, str]:
+    """Every ``depends_on`` story holds ``delivery.merged_sha``."""
+    if not cycle:
+        return False, "no cycle is open"
+    return _dependencies(root, cycle, subject)
+
+
+def _row_commands_configured(root, cycle: str, subject: str) -> tuple[bool, str]:
+    """``[commands]`` names ``test`` and ``test_report``."""
+    del cycle, subject
+    return _commands(root)
+
+
+def _row_plan_ready(root, cycle: str, subject: str) -> tuple[bool, str]:
+    """The plan unit is closed and no ``plan`` decision is open — the
+    routes table's "the plan is ready" (``surveys.plan.plan_ready``)."""
+    del subject
+    try:
+        from .surveys.plan import plan_ready
+
+        met = plan_ready(root, cycle)
+    except Exception as exc:
+        return False, f"the plan cannot be judged: {exc}"
+    return met, "" if met else "the plan is not ready"
+
+
+def _row_baseline_check(root, cycle: str, subject: str) -> tuple[bool, str]:
+    """D5 (SB-F1): the plan closure carries ``waves`` — ``plan schedule``
+    measures the baseline in the job that writes them and stores nothing
+    else."""
+    del subject
+    from .cycles import closure_read
+
+    try:
+        plan = closure_read(root, cycle, "plan", "") or {}
+    except Exception as exc:
+        return False, f"the plan closure cannot be read: {exc}"
+    waves = plan.get("waves")
+    met = isinstance(waves, dict) and bool(waves)
+    return met, "" if met else "the plan closure has no waves"
+
+
+def _row_earlier_waves_closed(root, cycle: str, subject: str) -> tuple[bool, str]:
+    """The subject is a key of ``waves``, not closed, and each key sorting
+    before it is closed (3.1)."""
+    from .admission import _wave_closed
+    from .cycles import closure_read
+
+    try:
+        plan = closure_read(root, cycle, "plan", "") or {}
+    except Exception as exc:
+        return False, f"the plan closure cannot be read: {exc}"
+    waves = plan.get("waves") or {}
+    if not subject:
+        return True, ""
+    if subject not in waves:
+        return False, f"wave {subject!r} is not in the plan closure"
+    for name in sorted(waves):
+        if str(name) == subject:
+            break
+        try:
+            closed = _wave_closed(root, cycle, str(name))
+        except Exception as exc:
+            return False, f"the wave closure cannot be read: {exc}"
+        if not closed:
+            return False, f"wave {name} is open"
+    return True, ""
+
+
+def _admitted_units_of(root, cycle: str) -> list:
+    """The cycle's admitted, not descoped story closures."""
+    from .cycles import closures_list
+
+    units = []
+    for closure in closures_list(root, cycle):
+        if str(closure.get("workflow", "")) != "story":
+            continue
+        if closure.get("admitted_by") and not closure.get("descoped"):
+            units.append(str(closure.get("subject", "")))
+    return sorted(units)
+
+
+def _done_or_descoped(root, cycle: str, story: str) -> bool:
+    from .cycles import closure_read
+
+    closure = closure_read(root, cycle, "story", story) or {}
+    if closure.get("descoped"):
+        return True
+    return bool((closure.get("delivery") or {}).get("merged_sha"))
+
+
+def _row_verify_ready(root, cycle: str, subject: str) -> tuple[bool, str]:
+    """Row 17's first clause (3.6): a ``standard`` product or feature cycle
+    with its plan and every wave closed; or — route ``trivial``, ``bugfix``
+    or ``hotfix``, or kind ``maintenance`` — a story admitted, each admitted
+    one delivered or descoped. And the release decision absent, ``stale`` or
+    ``revise``: an approved one is row 18's."""
+    del subject
+    from .cycles import cycle_read
+    from .decisions import decision_status
+
+    try:
+        record = cycle_read(root, cycle) or {}
+        kind = str(record.get("kind", "") or "")
+        route = str(record.get("route", "standard") or "standard")
+        if kind in ("product", "feature") and route == "standard":
+            from .admission import open_wave as _open_wave
+            from .cycles import closure_read as _closure_read
+
+            plan = _closure_read(root, cycle, "plan", "") or {}
+            closed = str(plan.get("state", "")) == "closed"
+            open_name = _open_wave(root, cycle)
+            met = closed and not open_name
+            detail = "" if closed else "the plan is not closed"
+            if closed and open_name:
+                detail = f"wave {open_name} is open"
+        else:
+            units = _admitted_units_of(root, cycle)
+            met = bool(units) and all(
+                _done_or_descoped(root, cycle, story) for story in units)
+            detail = "" if units else "no story is admitted to the cycle"
+            if units and not met:
+                detail = ("a story admitted to the cycle is neither delivered "
+                          "nor descoped")
+        if not met:
+            return False, detail
+        from .store import StoreRefused
+
+        try:
+            status = decision_status(root, f"release@{cycle}")
+        except StoreRefused:
+            status = ""  # no release decision yet: row 17's last clause
+        if status in ("", "stale", "revise"):
+            return True, ""
+        return False, f"the release decision is {status}"
+    except Exception as exc:
+        return False, f"the cycle cannot be judged: {exc}"
+
+
+def _row_release_approved(root, cycle: str, subject: str) -> tuple[bool, str]:
+    """M10: the release decision reads ``approved``; the remedy is the
+    decide line, and for a stale one the verify workflow."""
+    del subject
+    from .decisions import decision_status
+    from .store import StoreRefused
+
+    try:
+        status = decision_status(root, f"release@{cycle}")
+    except StoreRefused:
+        return False, "no release decision is open for the cycle"
+    except Exception as exc:
+        return False, f"the decisions cannot be read: {exc}"
+    if status == "approved":
+        return True, ""
+    remedy = ": /vsdd-factory:verify" if status == "stale" else (
+        f": vsdd decide release@{cycle} approve")
+    return False, f"decision release@{cycle} is {status or 'absent'}{remedy}"
+
+
 ROWS.update(
     {
         "cycle_open": _row_cycle_open,
+        "picked_cycle_open": _row_picked_cycle_open,
         "brief_approved": _row_brief_approved,
         "spec_approved": _row_spec_approved,
         "own_spec": _row_own_spec,
         "baseline_exists": _row_baseline_exists,
         "gap_amended": _row_gap_amended,
         "reference_present": _row_reference_present,
+        "story_admitted": _row_story_admitted,
+        "dependencies_delivered": _row_dependencies_delivered,
+        "commands_configured": _row_commands_configured,
+        "plan_ready": _row_plan_ready,
+        "baseline_check": _row_baseline_check,
+        "earlier_waves_closed": _row_earlier_waves_closed,
+        "verify_ready": _row_verify_ready,
+        "release_approved": _row_release_approved,
     }
 )
 
@@ -139,7 +337,9 @@ def check(root, workflow: str, *, subject: str = "", cycle: str = "", hooks_aliv
 
     ``hooks_alive=None`` leaves that row out — the route's "could run" form.
     ``story`` keeps the slice's rows; a workflow of the frame machine gets
-    ``COMMON`` and the rows its frame names.
+    ``COMMON`` and the rows its frame names, and a caller that names rows —
+    a frame's own preconditions step names ``COMMON`` and its frame's —
+    gets exactly those.
     """
     root = root_of(root)
     rows = [_project_ready(root)]
@@ -160,7 +360,10 @@ def check(root, workflow: str, *, subject: str = "", cycle: str = "", hooks_aliv
         rows.append({"name": "dependencies_delivered", "met": ok, "detail": detail})
         ok, detail = _commands(root)
         rows.append({"name": "commands_configured", "met": ok, "detail": detail})
-    elif workflow != "story" and _framed(workflow):
+    elif _framed(workflow):
+        # WR-survey-build-1: the framed branch is kept — a caller that names
+        # rows gets exactly those, and the frame machine's own steps (which
+        # pass none) get ``COMMON`` and the frame's rows, as at the base.
         from .surveys import FRAMES
 
         names = tuple(row_names) if row_names is not None else (

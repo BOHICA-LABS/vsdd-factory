@@ -168,10 +168,10 @@ def test_unbuilt_state_is_loud(tmp_path):
     set_keys(root, "project", layout="hub")
     assert next_step(root)["args"]["reason"] == NOT_BUILT
 
-    # Every wave closed.
+    # Every wave closed: row 17, the verify survey.
     root = make_story_project(tmp_path / "closed")
     closure_update(root, "c-1", "wave", "w1", lambda record: record.update({"state": "closed"}))
-    assert next_step(root)["args"]["reason"] == NOT_BUILT
+    assert next_step(root) == {"kind": "workflow", "command": "verify", "args": {}}
 
 
 def test_standing_import_without_a_record_routes_ingest(tmp_path):

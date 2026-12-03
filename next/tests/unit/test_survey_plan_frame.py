@@ -39,7 +39,11 @@ def test_t1_objects_carry_the_whole_schema_on_every_path(tmp_path):
     code, out, _err = spp.vsdd(root, "checkpoint", "spec", "--run", run_id,
                                "--json", tmp=tmp_path)
     close = _data(out)
-    assert code == 0, close
+    # WR-survey-build-4 (RS P9 a, P15): the review verdict of a fresh spec
+    # unit is no_result, the close is held, and the hold's reason travels to
+    # the answer's error — the unit stays open, `partial`.
+    assert code == 1 and close["ok"] is False, close
+    assert "no_result" in close["error"]
     assert CHECK_KEYS <= set(close)
     assert close["status"] == "partial" and close["progress"] is False
 
@@ -65,7 +69,10 @@ def test_t1_checkpoint_of_ended_run_and_failed_outcome(tmp_path):
         "--json", tmp=tmp_path,
     )
     data = _data(out)
-    assert code == 0 and data["status"] == "failed" and data["progress"] is False
+    # WR-survey-build-4 (RS P15): the held close's reason travels; the
+    # --outcome word still names the status.
+    assert code == 1 and data["status"] == "failed" and data["progress"] is False
+    assert "no_result" in data["error"]
     # An ended run writes nothing and answers from the closure.
     code, out, _err = spp.vsdd(root, "checkpoint", "spec", "--run", run_id,
                                "--json", tmp=tmp_path)
@@ -454,7 +461,9 @@ def test_t6_gap_amended_and_reference_present_met_then_unmet(tmp_path):
                                "--json", key=spp.caller_key(root), tmp=tmp_path)
     data = _data(out)
     assert code == 0, data
-    assert data["config"]["frame"]["source"] == "contracts"
+    # the frame's source is the clone's absolute root when the clone is
+    # there (WB-wf-ingest-3) — the pin moved from the reference's name
+    assert data["config"]["frame"]["source"] == str(reference)
 
 
 def test_t23_m4_and_m5_remedies(tmp_path):
@@ -510,18 +519,23 @@ def test_t23_m4_and_m5_remedies(tmp_path):
 
 
 def test_refusals_name_the_built_workflows(tmp_path):
-    """The refusal names what is built (WR-survey-plan-26)."""
+    """The refusal names what is built (WR-survey-plan-26); the frames'
+    set grew when survey-build landed — `wave` among them — and the pin
+    stays literal: a pin of another unit never reads the code under test
+    (STACK-survey-build-1)."""
     root = spp.make(tmp_path)
-    code, out, _err = spp.vsdd(root, "survey", "wave", "--json", tmp=tmp_path)
+    code, out, _err = spp.vsdd(root, "survey", "hub", "--json", tmp=tmp_path)
     data = _data(out)
     assert code == 2
-    assert "built: story, discover, feature, ingest, plan, spec, spike" in data["error"]
+    assert ("built: discover, feature, ingest, maintain, plan, release, "
+            "spec, spike, story, verify, wave") in data["error"]
     assert "only 'story' is" not in data["error"]
-    code, out, _err = spp.vsdd(root, "checkpoint", "wave", "--run", "r-none",
+    code, out, _err = spp.vsdd(root, "checkpoint", "hub", "--run", "r-none",
                                "--json", tmp=tmp_path)
     data = _data(out)
     assert code == 2
-    assert "built: story, discover, feature, ingest, plan, spec, spike" in data["error"]
+    assert ("built: discover, feature, ingest, maintain, plan, release, "
+            "spec, spike, story, verify, wave") in data["error"]
 
 
 def test_t23_the_story_ready_project_is_unchanged(tmp_path):

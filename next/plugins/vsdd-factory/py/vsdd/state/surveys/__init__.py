@@ -66,6 +66,10 @@ class Frame:
     begin: object = None
     close: object = None
     module: object = None
+    #: The frame's own step functions, keyed ``(table, step)`` (RS P15):
+    #: each runs in place of the table's built-in; rows after the step still
+    #: run.
+    steps: object = None
 
 
 @dataclass(frozen=True)
@@ -114,6 +118,10 @@ class Ctx:
     code: int = 0
     # the frame module, for its own step hooks
     module: object = None
+    # The reasons a close is held (RS P15): a row appends one, and the
+    # closure step closes nothing while the list is not empty — the unit
+    # stays open and the reasons join the result's error.
+    hold: list = field(default_factory=list)
 
 
 # ------------------------------------------------------------- the tables ---
@@ -202,7 +210,17 @@ def rows_after(table: str, step: str) -> list:
 
 
 def _run_rows(ctx: Ctx, table: str, step: str) -> None:
-    for _name, fn in rows_after(table, step):
+    for name, fn in rows_after(table, step):
+        if table == "checkpoint" and step == "push":
+            # The push rows never break the checkpoint: a fault is the named
+            # text in the answer's error, as the story body's push runner
+            # gave (WR-records-locks-6; WR-survey-build-7 — the rows run
+            # once, after the machine's own push step).
+            try:
+                fn(ctx)
+            except Exception as exc:  # noqa: BLE001 — the row's fault is text
+                ctx.errors.append(f"the push row {name} failed: {exc}")
+            continue
         fn(ctx)
 
 
@@ -256,9 +274,13 @@ def run_survey(inv, args) -> tuple[dict, int]:
 def _survey_step(ctx: Ctx, step: str) -> None:
     from . import steps as builtin
 
-    fn = getattr(builtin, f"survey_{step}", None)
-    if fn is not None:
-        fn(ctx)
+    mine = (getattr(ctx.frame, "steps", None) or {}).get(("survey", step))
+    if mine is not None:  # the frame's own step, in place of the built-in
+        mine(ctx)
+    else:
+        fn = getattr(builtin, f"survey_{step}", None)
+        if fn is not None:
+            fn(ctx)
     hook = getattr(ctx.module, f"survey_{step}", None) if ctx.module else None
     if hook is not None:
         hook(ctx)
@@ -411,9 +433,126 @@ def run_checkpoint(inv, args) -> tuple[dict, int]:
 def _checkpoint_step(ctx: Ctx, step: str) -> None:
     from . import steps as builtin
 
-    fn = getattr(builtin, f"checkpoint_{step}", None)
-    if fn is not None:
-        fn(ctx)
+    mine = (getattr(ctx.frame, "steps", None) or {}).get(("checkpoint", step))
+    if mine is not None:  # the frame's own step, in place of the built-in
+        mine(ctx)
+    else:
+        fn = getattr(builtin, f"checkpoint_{step}", None)
+        if fn is not None:
+            fn(ctx)
     hook = getattr(ctx.module, f"checkpoint_{step}", None) if ctx.module else None
     if hook is not None:
         hook(ctx)
+
+
+# ----------------------------------------------- the cycle frames' shared ----
+# The helpers of the five frames survey-build adds (plan widen/wave-3/
+# survey-build.md 3.1): the cycle each survey runs in, the frame's own
+# preconditions step, and the hold a close reads.
+
+
+def pick_cycle(root, args) -> str:
+    """The cycle a survey of a cycle frame runs in: ``--cycle`` when given —
+    an open cycle, else the dispatcher's ``Refuse`` — else the open cycle
+    that is no hotfix, else the open hotfix, else ``""``, for which
+    ``cycle_open`` is unmet. A store it cannot read raises (5.1): the
+    survey names the file, it does not read as no cycle
+    (WR-survey-build-18)."""
+    from ...cli.dispatch import Refuse
+    from ..cycles import cycles_open
+
+    root = root_of(root)
+    open_cycles = cycles_open(root)
+    given = str(getattr(args, "cycle", "") or "")
+    if given:
+        for record in open_cycles:
+            if str(record.get("id", "")) == given:
+                return given
+        if not open_cycles:
+            raise Refuse("no cycle is open; --cycle must name the open cycle")
+        names = ", ".join(str(record.get("id", "")) for record in open_cycles)
+        raise Refuse(
+            f"the open {'cycle is' if len(open_cycles) == 1 else 'cycles are'} "
+            f"{names}; --cycle must name one of them"
+        )
+    plain = [str(record.get("id", "")) for record in open_cycles
+             if record.get("kind", "") != "hotfix"]
+    if plain:
+        return plain[0]
+    hotfix = [str(record.get("id", "")) for record in open_cycles
+              if record.get("kind", "") == "hotfix"]
+    return hotfix[0] if hotfix else ""
+
+
+def preconditions_step(ctx, *, stale_reopen: bool = False,
+                       pick: bool = True) -> None:
+    """The frame's own preconditions step (``Frame.steps`` keyed
+    ``("survey", "preconditions")``): the picked cycle, then the frame's
+    rows through :func:`vsdd.state.preconditions.check` — and, for the story
+    frame only, D1's reopening when the one unmet row is the approved
+    specification that reads stale (SP-F4: the hunk survey-story left in
+    ``S/survey.py``, moved into the frame). ``pick=False`` keeps the cycle
+    the frame's request step chose (the standing cycle for ``maintain``)."""
+    from ..preconditions import COMMON, check
+    from . import Stop
+
+    if pick:
+        ctx.cycle = pick_cycle(ctx.root, ctx.args)
+    names_hook = getattr(ctx.module, "precondition_rows", None)
+    names = tuple(names_hook(ctx)) if names_hook is not None else (
+        COMMON + ctx.frame.preconditions
+    )
+    rows = check(
+        ctx.root, ctx.frame.workflow, subject=ctx.subject, cycle=ctx.cycle,
+        hooks_alive=ctx.marker is not None, row_names=names,
+    )
+    ctx.output["preconditions"] = rows
+    unmet = [row for row in rows if not row["met"]]
+    if not unmet:
+        return
+    if stale_reopen:
+        refusal = _stale_spec_refusal(ctx, unmet)
+        if refusal:
+            raise Stop(refusal)
+    raise Stop("; ".join(
+        f"{row['name']}: {row['detail'] or 'unmet'}" for row in unmet
+    ))
+
+
+def _stale_spec_refusal(ctx, unmet: list) -> str:
+    """D1 (P3OPS-10 part 2; SV D9): the one unmet row an edited
+    specification gives opens the spec decision again, once, and the refusal
+    names it. A store or git fault inside the reopening is the survey's
+    exit 1 naming the fault, never a usage refusal (WR-survey-story-12)."""
+    import subprocess
+
+    if len(unmet) != 1 or str(unmet[0].get("name", "")) != "spec_approved":
+        return ""
+    from ..store import StoreError
+    from .settle import reopen_stale_spec, stale_approved_spec
+
+    try:
+        found = stale_approved_spec(ctx.root, ctx.cycle)
+        if found is None:
+            return ""
+        qualified, _record = found
+        reopen_stale_spec(ctx)
+    except Stop as stop:  # 5.3: the record is not committed: flush first
+        return stop.error
+    except (StoreError, subprocess.SubprocessError) as exc:
+        return f"the stale specification could not be opened again: {exc}"
+    ident = qualified.split("@", 1)[0]
+    return (
+        f"the approved specification reads stale: decision {ident} is open again "
+        "with the files changed since the approval; settle it"
+    )
+
+
+def held(ctx) -> bool:
+    """RS P15: whether the close is held. ``True`` when ``ctx.hold`` is not
+    empty — the close stands down and the reasons travel to the answer's
+    error; the unit stays open."""
+    if ctx.hold:
+        ctx.errors.extend(reason for reason in ctx.hold if reason not in ctx.errors)
+        return True
+    return False

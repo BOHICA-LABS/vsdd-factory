@@ -1,0 +1,20 @@
+[
+  {
+    "id": "ORCH-43",
+    "outcome": "not-fixed",
+    "what_was_done": "The release half holds: test_an_open_story_less_merge_keeps_the_cycle_open asserts the hotfix cycle carries no closed, next_step names merge.back, and names release after the approval (break orch-43-hold held; confirmer's break cf-orch43-hold-as-error-release held). The maintain half does not: (1) test_an_open_maintain_merge_keeps_the_standing_open asserts the answer only - it runs report-only with no sweep record, so the close could not close whatever the hold, and the standing cycle is never closed: the confirmer's break turning the hold line into an error line (ctx.hold.append -> ctx.errors.append in surveys/steps.hold_story_less_merges) leaves it passing (run_breaks: NOT HELD). (2) Its docstring says the route names the decision, and it asserts no route; measured through the real commands, with merge.maintain open in the standing cycle and a two-check sweep stored, checkpoint maintain holds (exit 1, needs_human, decisions [merge.maintain], no closure written, the data kept) but route.next_step answers {kind: workflow, command: ingest}: clause 3 for the second id, which the ruling asked as one of 'the clause-and-id cases ... each', is neither met nor tested. To do: the maintain test with a sweep the close would take (GS.sweep_data or a stored sweep record): the maintain closure carries no closed state and the sweep data stays; next_step names merge.maintain while it is open (routes.py's hoist reads the standing cycle's story-less merges too, or the spec page says that the standing cycle's merge.maintain is WM-2's to route, the plan amended); breaks: the hold as an error line, the standing cycle left out of the hoist.",
+    "where": "next/tests/unit/test_survey_build_verdict_merge_routes.py::test_an_open_maintain_merge_keeps_the_standing_open; next/plugins/vsdd-factory/py/vsdd/state/surveys/routes.py (the story-less merge hoist)"
+  },
+  {
+    "id": "widen-survey-build-r3-C1-3",
+    "outcome": "not-fixed",
+    "what_was_done": "The product holds: maintain.close_rule merges every record GS.sweep_data answers (_merged_data), and measured through the real commands with real data files of two checks (audit critical, bench low) the report carries both lines, finding.maintain opens and the data directory is gone after the close. The test does not hold what the resolution asked: 'the report holds both checks' lines' is not asserted (the second check carries no finding, the test asserts the first check's line only), so the confirmer's break reading the first check alone (data[:1] in close_rule) leaves test_the_maintain_close_reads_every_check_of_a_sweep passing (run_breaks: NOT HELD). To do: give the second check a finding and assert both lines in the report; add the break data[:1] to survey_build_breaks.json.",
+    "where": "next/tests/unit/test_survey_build_frames.py::test_the_maintain_close_reads_every_check_of_a_sweep"
+  },
+  {
+    "id": "WR-survey-build-27",
+    "outcome": "not-fixed",
+    "what_was_done": "The ruled assertion is built and catches the double the finding named: the confirmer's break `checkpoint_closure = _closure_step` after maintain's FRAME fails test_no_frame_step_carries_a_double_registration (held). But the ruling's 'the break in the table, held' is not done: the table's wr-27-double-registration is the ROWS variant, which the rewritten structural test no longer catches (run_breaks prints '1 failed, 1 passed' with -x: the structural test passes, test_maintain_close_sweeps fails), and the record says it is 'held by this test' - it is not. The rewrite also dropped the earlier ROWS-against-steps assertion, so a ROWS double of any frame but maintain is caught by no test. To do: keep both assertions in the structural test (no module hook of a steps key; no ROWS row of the same table, step and function as a steps entry); add the module-hook break to the table.",
+    "where": "next/tests/unit/test_survey_build_frames.py::test_no_frame_step_carries_a_double_registration; next/tests/unit/survey_build_breaks.json"
+  }
+]

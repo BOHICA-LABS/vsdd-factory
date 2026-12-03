@@ -87,9 +87,13 @@ def failed_runs(root, frame, cycle: str, unit: str, run: str, now: str,
     if subject is None:
         subject = "" if frame.lock else unit
     newest_settled = ""
-    from ..story_unit import UNIT_DECISION_KINDS
+    from ..story_unit import UNIT_DECISION_KINDS, story_decision_id
 
-    wanted = tuple(f"{kind}.{unit}" for kind in UNIT_DECISION_KINDS)
+    # A merge decision of a unit that is no story — release's
+    # ``merge.back@<c>``, the maintain run's ``merge.maintain`` — is left
+    # alone by the restart reading too (ORCH-43, wave-4 ORDER.md 9.3).
+    wanted = tuple(filter(None, (story_decision_id(kind, unit)
+                                 for kind in UNIT_DECISION_KINDS)))
     for qualified, record in decisions_list(root, cycle=cycle):
         if qualified.split("@", 1)[0] not in wanted:
             continue

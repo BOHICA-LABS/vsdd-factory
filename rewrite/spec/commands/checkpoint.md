@@ -15,6 +15,26 @@ releases the lock and returns next.
 `vsdd checkpoint <workflow> --run <id> [--outcome failed]`; `vsdd checkpoint brief` is
 [[command:checkpoint-brief]].
 
+## Frames (3.2, D4, D8)
+
+Every built workflow, the story included, is a frame of `vsdd.state.surveys`; the story checkpoint's
+per-story assessment is `checkpoint.apply_assessment`, called by the `child_stories` row, and the
+`review_verdict` row holds a close by `ctx.hold` (RS P15). The tool's verdict judges `review` in
+the frames with a perimeter — the `review_verdict` and `stages` rows read it by
+`unit_outcome.verdict_closes` in `spec`, `plan`, `ingest` and `feature` (`row_stages.JUDGED`;
+a reference ingest, which runs no review and closes with no decision, is not judged),
+never by a step's name; the story's assessment and the wave's and verify's close rules judge the
+verdict in their own steps (3.8, WR-survey-build-29). The story's waiting
+delivery opens `merge.<story>` with the delivery's patch id as its digest and its dependencies and
+pull request (RS P3 a); a rejected one descopes the story, `close_pull` first (D2). `verify` closes
+at the commit of `ref` — `GR.standing` writes `proven`, and on a route with no required step the
+standing alone closes it; `release` closes the cycle through `cycle_close` and drops the cycle's
+evidence; `maintain` writes its `report`, opens `finding.maintain` for a critical unfixable finding
+and drops the run's sweep data (RS P9 c). `status` is `needs_human` also while a story of the run
+has an open `merge` (D4). The evaluation row writes each run unit's holdout evaluation; the retire
+row retires each path of a done record's `data.superseded` — the `maintain` run's and the `release`
+run's retro (D8).
+
 ## What it does
 
 "Turns the run's step records and evidence into closures and decisions, writes holdout evaluations (with any

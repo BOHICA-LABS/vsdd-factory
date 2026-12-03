@@ -3,6 +3,8 @@ ceiling, the faults of a checkpoint, and the frame outcome."""
 
 from __future__ import annotations
 
+import pytest
+
 import json
 import time
 
@@ -466,6 +468,14 @@ def test_t20_blocked_kinds_and_stuck_count(tmp_path, monkeypatch):
     # each next run's start in a later second than the last entry's at: a
     # run starting inside the stamp's second breaks the streak a run early
     # (WR-survey-plan-C1-4).
+    # 3.8 (WR-survey-build-4): the gated row measures the check at the
+    # survey now, so the first spec checkpoint holding done records closes
+    # the unit. The stuck count needs the unit open: the gate measures and
+    # fails - passed False, the stage is not done (D2) - and no close fires.
+    def failing_spec_gate(root, subject, run, wait=0, retry=""):
+        return {"ok": True, "passed": False, "state": "ok", "error": ""}
+
+    monkeypatch.setitem(gate_evidence._REGISTERED, "spec", failing_spec_gate)
     root2 = spp.make(tmp_path / "stuck")
     key2 = spp.caller_key(root2)
     for stage in ("review", "intake"):
@@ -706,3 +716,27 @@ def _FRAME():
 
     return Frame(workflow="plan", lock=True, options=(), preconditions=(),
                  gates=(), decision="plan", module=None)
+
+@pytest.fixture(autouse=True)
+def plan_review_ok_local(monkeypatch):
+    """Module-local twin of survey_plan_project.plan_review_ok
+    (WR-survey-build-4): the close is the verdict's; these tests stand the
+    plan/spec/feature review verdict in converged so the close mechanics are
+    what each test exercises. "scenarios" keeps the real verdict (RS P9 b)."""
+
+    from vsdd.state import verdicts as _verdicts
+
+    real = _verdicts.verdict
+    converged = {"outcome": "converged", "reason": "clean", "head": "h0",
+                 "blocking": [], "advisory": [], "deferred": [],
+                 "dismissed": [], "coverage_missing": []}
+
+    def fake(project, subject, workflow="story", **_waivers):
+        if workflow in ("plan", "spec", "ingest", "feature") and subject != "scenarios":
+            return dict(converged, subject=subject)
+        return real(project, subject, workflow=workflow)
+
+    _verdicts.verdict = fake
+    yield
+    _verdicts.verdict = real
+

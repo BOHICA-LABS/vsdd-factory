@@ -14,6 +14,22 @@ makes worktrees and returns what is done.
 
 `vsdd survey <workflow> [--subject] [--repo] [--cycle] [--request-uri] [--guidance-uri] [--question-uri] [--amend] [--intent <value>] [--severity <value>]`
 
+## Frames (D1)
+
+Every built workflow, the story included, is a frame of `vsdd.state.surveys`; the story's own steps
+are the admission at `begin`, the re-measure at `settle`, the closure's done entries at `done` and
+the unit among `units`, and the settlement
+hold is the row placed after `preconditions` — so a row any unit registers runs for the story too.
+The cycle a cycle frame runs in is `--cycle` (an open cycle, else exit 2), else the open cycle that
+is no hotfix, else the open hotfix. The cycle row of `verify` and `release` is the picked cycle's
+openness — a hotfix cycle included, also beside an open product cycle with `--cycle` (D3); without
+`--cycle` beside an open product cycle the pick order takes the product cycle. The checks run in one order, stated once here: the caller marker,
+the preconditions (the story's own rows among them), the settlement hold, the unit's own decisions,
+the opening flush, then the lock (AU-S2-07). Descoping belongs to the parent frames, under their
+lock; `survey story` only refuses (D2, M6). The story unit carries the verdict's deferred findings,
+the delivery's pull request, the adoption conflict for its `blocked` field, the waiver words
+expanded to the walled findings' keys and — a directed unit — its open findings.
+
 ## What it does
 
 "Checks that the caller marker for this call exists (the hooks are alive) and the workflow's preconditions;

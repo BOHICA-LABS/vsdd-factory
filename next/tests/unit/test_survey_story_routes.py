@@ -8,6 +8,8 @@ stories are admitted by the plan, and every answer is typed in this file.
 
 from __future__ import annotations
 
+import pytest
+
 
 from . import story_ready
 from . import survey_plan_project as spp
@@ -390,3 +392,27 @@ def test_corrupt(tmp_path):
     answer = next_step(root)
     assert answer["kind"] == "human"
     assert "plan.json" in answer["args"]["reason"]
+
+@pytest.fixture(autouse=True)
+def plan_review_ok_local(monkeypatch):
+    """Module-local twin of survey_plan_project.plan_review_ok
+    (WR-survey-build-4): the close is the verdict's; these tests stand the
+    plan/spec/ingest/feature review verdict in converged so the close
+    mechanics are what each test exercises. "scenarios" keeps the real
+    verdict (RS P9 b)."""
+    from vsdd.state import verdicts as _verdicts
+
+    real = _verdicts.verdict
+    converged = {"outcome": "converged", "reason": "clean", "head": "h0",
+                 "blocking": [], "advisory": [], "deferred": [],
+                 "dismissed": [], "coverage_missing": []}
+
+    def fake(project, subject, workflow="story", **_waivers):
+        if workflow in ("plan", "spec", "ingest", "feature") and subject != "scenarios":
+            return dict(converged, subject=subject)
+        return real(project, subject, workflow=workflow)
+
+    _verdicts.verdict = fake
+    yield
+    _verdicts.verdict = real
+

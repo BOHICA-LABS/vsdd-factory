@@ -61,7 +61,7 @@ The object holds only what the briefing prints and what the hook rules test.
 | `stories` | The open wave's stories with their positions from the story ladder | 30 listed, then a count |
 | `problems` | What is wrong, each with the command that fixes it: an unreadable record, a section that raised (`section_failed`), a stored state push that is not quiet (`off`, `no_remote`, `synced`, `team`), and the checks' findings | Each carries `code`, `text`, `fix`; a problem may carry `detail` (a subprocess fault's full text) and `rule` (the rule-errors row's rule id) |
 | `decisions_more`, `stories_more`, `problems_more` | The entries `_fit` dropped when the object passed its byte bound: stories first, then problems, then decisions | |
-| `next` | The object `{kind, command, args}` from the route table. `kind` is `workflow`, `human` or `done`. For the second of two open cycles `args` carries `cycle`. The briefing renders it as text | The rendered text is at most 200 characters |
+| `next` | The object `{kind, command, args}` from the route table. `kind` is `workflow`, `human` or `done`. For the second of two open cycles `args` carries `cycle`. An open story-less merge of the standing cycle is `human` naming it, its ids in `args.decisions` (ORCH-43). The briefing renders it as text | The rendered text is at most 200 characters |
 | `notes` | Free text a person asked to keep, through `vsdd note` ([[command:note]]) | 5 entries of 200 characters; the oldest is dropped |
 
 The lists are shortened so that the rendered object stays under 8,192 bytes.

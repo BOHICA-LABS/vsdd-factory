@@ -78,6 +78,11 @@ def _survey_answer(root: Path, run_id: str, *, head: str, done: list[str] | None
 
 # ---------------------------------------------------------------- N1, seam::survey
 
+# Every real survey and checkpoint below types --wait 60, not 0, as the
+# unit's cross test does and for its reason: the gate's measurement is
+# asynchronous, and a wait-less survey answers the gates' pending object
+# with no run id.
+
 
 def test_seam_survey(tmp_path: Path) -> None:
     """N1: the real survey of the ingest frame, replayed into the shipped
@@ -88,7 +93,7 @@ def test_seam_survey(tmp_path: Path) -> None:
     key = survey_plan_project.caller_key(root)
 
     code, out, err = survey_plan_project.vsdd(
-        root, "survey", "ingest", "--guidance-uri", "read%20the%20codebase", "--wait", "0", "--json",
+        root, "survey", "ingest", "--guidance-uri", "read%20the%20codebase", "--wait", "60", "--json",
         key=key, tmp=tmp_path,
     )
     assert code == 0, f"the real survey failed: {out}\n{err}"
@@ -104,18 +109,22 @@ def test_seam_survey(tmp_path: Path) -> None:
     }
 
     # The real checkpoint of the recordless run answers a word of its own.
+    # A project run with no counted pass is HELD (RS P15, ORCH-173's
+    # unchanged half): the hold is the tool's whole answer.
     code, out, err = survey_plan_project.vsdd(
-        root, "checkpoint", "ingest", "--run", run_id, "--json", key=key, tmp=tmp_path,
+        root, "checkpoint", "ingest", "--run", run_id, "--wait", "60", "--json", key=key, tmp=tmp_path,
     )
-    assert code == 0, f"the real checkpoint failed: {out}\n{err}"
+    assert code == 1, f"the held checkpoint answered: {out}\n{err}"
     closed = json.loads(out)
-    assert closed["status"] in ("done", "partial", "needs_human", "blocked", "failed"), closed
+    assert closed["ok"] is False, closed
+    assert "the review verdict is failed (no_result)" in closed["error"], closed
+    assert closed["status"] == "partial", closed
 
     # A second survey opens a fresh run, and the replay answers from the file. The canned close
     # answers 'partial', a word unlike the script's own judgment for a clean run ('done'): from
     # the first open on, the run returns the checkpoint's word, not the script's (3.2 E to G).
     code, out, err = survey_plan_project.vsdd(
-        root, "survey", "ingest", "--guidance-uri", "read%20the%20codebase", "--wait", "0", "--json",
+        root, "survey", "ingest", "--guidance-uri", "read%20the%20codebase", "--wait", "60", "--json",
         key=key, tmp=tmp_path,
     )
     assert code == 0, f"the second real survey failed: {out}\n{err}"
@@ -156,14 +165,14 @@ def test_seam_survey(tmp_path: Path) -> None:
     # the run stays open — 'partial' as built, never 'done' (promise 7, RS P9: until the
     # review-by-verdict lands, a finished run ends partial).
     code, out, err = survey_plan_project.vsdd(
-        root, "checkpoint", "ingest", "--run", second_run_id, "--json", key=key, tmp=tmp_path,
+        root, "checkpoint", "ingest", "--run", second_run_id, "--wait", "60", "--json", key=key, tmp=tmp_path,
     )
     assert code == 0, f"the real checkpoint of the replayed run failed: {out}\n{err}"
     closed_second = json.loads(out)
     assert closed_second["status"] == "partial", closed_second
 
     code, out, err = survey_plan_project.vsdd(
-        root, "survey", "ingest", "--guidance-uri", "read%20the%20codebase", "--wait", "0", "--json",
+        root, "survey", "ingest", "--guidance-uri", "read%20the%20codebase", "--wait", "60", "--json",
         key=key, tmp=tmp_path,
     )
     assert code == 0, f"the third real survey failed: {out}\n{err}"
@@ -173,9 +182,10 @@ def test_seam_survey(tmp_path: Path) -> None:
 
 
 def test_seam_survey_reference(tmp_path: Path) -> None:
-    """N1, the reference form: the real survey of a reference run names the
-    reference by its bare name in the frame, and the shipped script reads the
-    clone under ``.reference/`` as the codebase root (WR-wf-ingest-1)."""
+    """N1, the reference form: the real survey of a reference run answers the
+    frame's ``source`` as the clone's absolute root under ``.reference/``
+    (WB-wf-ingest-3), and the shipped script reads the clone under
+    ``.reference/`` as the codebase root (WR-wf-ingest-1)."""
     root = survey_plan_project.make(tmp_path)
     key = survey_plan_project.caller_key(root, session="ingest-ref")
 
@@ -187,7 +197,7 @@ def test_seam_survey_reference(tmp_path: Path) -> None:
     assert (root / ".reference" / "libfoo").is_dir()
 
     code, out, err = survey_plan_project.vsdd(
-        root, "survey", "ingest", "--subject", "libfoo", "--wait", "0", "--json",
+        root, "survey", "ingest", "--subject", "libfoo", "--wait", "60", "--json",
         key=key, tmp=tmp_path,
     )
     assert code == 0, f"the real reference survey failed: {out}\n{err}"
@@ -195,7 +205,10 @@ def test_seam_survey_reference(tmp_path: Path) -> None:
     assert first["ok"] is True, first
     assert first["subject"] == "libfoo", first
     frame = first["config"]["frame"]
-    assert frame["mode"] == "reference" and frame["source"] == "libfoo", frame
+    # The source is the clone's absolute root as the tool spells it
+    # (WB-wf-ingest-3); the temp root here is a real directory, so the tool
+    # spells it without resolving a symlink.
+    assert frame["mode"] == "reference" and frame["source"] == str(root / ".reference" / "libfoo"), frame
 
     gate = {
         "ok": True, "error": "", "gate": "ingest", "subject": "ingest", "passed": True,
@@ -233,12 +246,6 @@ def _store_record(root, run_id, head, name, method, agent) -> None:
     )
 
 
-@pytest.mark.xfail(strict=True, reason=(
-    "WR-wf-ingest-C1-1: the close rule of state/surveys/ingest.py closes a "
-    "reference ingest once 'port-analysis' is in done, whatever the --outcome, "
-    "though the disposition is still owed and no disposition.md exists. "
-    "survey-plan's next round asks the rule for both stages; the test passes then."
-))
 def test_reference_close_with_disposition_owed(tmp_path: Path) -> None:
     """The reference run whose first stage is done and whose disposition is owed
     must not close ``done``: a port-analysis alone answers ``partial`` while the
@@ -251,7 +258,7 @@ def test_reference_close_with_disposition_owed(tmp_path: Path) -> None:
         check=True, capture_output=True, text=True, timeout=60,
     )
     code, out, err = survey_plan_project.vsdd(
-        root, "survey", "ingest", "--subject", "libfoo", "--wait", "0", "--json",
+        root, "survey", "ingest", "--subject", "libfoo", "--wait", "60", "--json",
         key=key, tmp=tmp_path,
     )
     assert code == 0, f"the real reference survey failed: {out}\n{err}"
@@ -264,7 +271,7 @@ def test_reference_close_with_disposition_owed(tmp_path: Path) -> None:
                   "vsdd-factory:codebase-analyzer")
 
     code, out, err = survey_plan_project.vsdd(
-        root, "checkpoint", "ingest", "--run", run_id, "--json", key=key, tmp=tmp_path,
+        root, "checkpoint", "ingest", "--run", run_id, "--wait", "60", "--json", key=key, tmp=tmp_path,
     )
     assert code == 0, f"the real checkpoint failed: {out}\n{err}"
     closed = json.loads(out)

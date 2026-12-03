@@ -1055,6 +1055,15 @@ def _items_from_sources(project, workflow: str, subject: str):
             problems.append(f"no items for {row.name}: {module_name}.{function_name} failed: {exc}")
             continue
         if got is None:
+            if row.name == "spec" and workflow == "ingest":
+                # ORCH's settle for the ingest (WR-wf-ingest-C2-3): a
+                # project still ingesting has no recovered specification
+                # files for the spec gate's scope to name, so the ingest's
+                # loop items are none — the recorded passes stand alone and
+                # the script is handed ``coverage_missing: []``. The spec
+                # and feature runs keep the problems line: a specification
+                # with no readable items is no converged review.
+                continue
             problems.append(
                 f"no items for {row.name}: {module_name}.{function_name} returned nothing"
             )
@@ -1112,6 +1121,16 @@ def cap_of(project, workflow: str = "story") -> int:
     if isinstance(row.cap, int) and not isinstance(row.cap, bool):
         return row.cap
     return max(1, _config_value(root_of(project), "convergence", row.cap, 3))
+
+
+def granted_rounds(rounds_used: int, cap: int) -> int:
+    """The counter a run with a person's ``direct`` standing reports: a
+    direct grants exactly one more round, so the count is capped at
+    ``cap - 1`` and the granted pass fits the convergence arithmetic
+    (P3OPS-09, plan survey-2.md 3.3; the wave's and verify's reading of a
+    standing direct, ORCH-40). The one clamp: the story unit's
+    ``build`` clamps by it too."""
+    return min(rounds_used, max(cap - 1, 0))
 
 
 def _config_value(root, section: str, key: str, default: int) -> int:
@@ -1220,9 +1239,15 @@ def _story_acs(root, subject: str) -> list[str]:
     return acs(load_artifact(root, subject).body)
 
 
-def _compute(project, subject: str, workflow: str = "story") -> tuple[dict, dict | None]:
+def _compute(project, subject: str, workflow: str = "story",
+             waivers_from: str = "") -> tuple[dict, dict | None]:
     """The verdict and its rebuild, or ``(empty, None)`` when no counted
-    reviewer record exists and, for a measured row, no round does."""
+    reviewer record exists and, for a measured row, no round does.
+    ``waivers_from`` names the unit whose settled ``finding.`` decision
+    carries the waivers when it is not the subject read — a judged frame's
+    project run is read at the subject its records carry (``''``), while
+    the person's waivers sit on ``finding.<workflow>`` (plan widen/wave-3
+    survey-build.md 3.8; WR-wf-ingest-C2-3)."""
     from . import steps
     from .store import root_of
 
@@ -1253,7 +1278,7 @@ def _compute(project, subject: str, workflow: str = "story") -> tuple[dict, dict
         classified,
         subject=subject,
         cap=cap_of(project, workflow),
-        waived=waivers(project, subject),
+        waived=waivers(project, waivers_from or subject),
         acs=acs,
         changed=lambda since, head: changed_files(project, since, head),
         row=row,
@@ -1266,7 +1291,8 @@ def _compute(project, subject: str, workflow: str = "story") -> tuple[dict, dict
     return rebuilt_["verdict"], rebuilt_
 
 
-def verdict(project, subject: str, *, workflow: str = "story") -> dict:
+def verdict(project, subject: str, *, workflow: str = "story",
+            waivers_from: str = "") -> dict:
     """The verdict of the unit's last loop, valid against
     ``verdict.schema.json``; findings keep their stored ``grounded`` mark.
 
@@ -1276,8 +1302,11 @@ def verdict(project, subject: str, *, workflow: str = "story") -> dict:
     (PL4-4). Raises records' ``StoreCorrupt`` for an unreadable step record
     and the artifact registry's ``ArtifactError`` when loops exist and the
     story file is gone. A workflow of no row raises ``bad_perimeter``;
-    without one, any id is read as a story id."""
-    computed, _rebuilt = _compute(project, subject, workflow)
+    without one, any id is read as a story id. ``waivers_from`` names the
+    unit whose settled ``finding.`` decision carries the waivers when it is
+    not the subject read (a judged frame's project run, WR-wf-ingest-C2-3)."""
+    computed, _rebuilt = _compute(project, subject, workflow,
+                                  waivers_from=waivers_from)
     return computed
 
 

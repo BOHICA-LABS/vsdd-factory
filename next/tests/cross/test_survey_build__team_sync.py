@@ -43,7 +43,7 @@ def test_story_frame_holds_the_team_row(tmp_path, monkeypatch):
     try:
         out, err = io.StringIO(), io.StringIO()
         code = dispatch.main(
-            ["-C", str(ns.origin), "survey", "story", "--json"],
+            ["-C", str(ns.origin), "survey", "story", "--subject", "S-1.01", "--json"],
             stdout=out, stderr=err, stdin_tty=True,
             environ={"HOME": str(ns.origin.parent / "home"), "VSDD_CALLER": key},
         )

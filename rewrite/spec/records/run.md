@@ -18,7 +18,8 @@ the run say so and point at `vsdd status` for the command that starts the work a
 checkpoint's `push_record` row stores the state push the checkpoint made as `push: {state, error}` — the
 briefing's push source (findings WR-records-locks-6, -7 and -C2-1: one fault handler). Written by `vsdd survey`, which records
 each story unit it returns in the run record's `stories`
-(finding P3BLD-23); the admission commands (`vsdd gate plan --story`, `vsdd story new-fix`) record
+(finding P3BLD-23); the parent frames' surveys record the stories their `admit_units` admitted in
+the run record's `stories` the same way (P3OPS-07); the admission commands (`vsdd gate plan --story`, `vsdd story new-fix`) record
 admitted stories in it. For `spike` the survey stores the question in the run record and takes no lock;
 `vsdd feature route` marks the amendment flag in the run record.
 

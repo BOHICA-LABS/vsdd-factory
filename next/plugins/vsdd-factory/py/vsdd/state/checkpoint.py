@@ -1,29 +1,18 @@
 """The body of ``vsdd checkpoint`` (commands/checkpoint.md; plans survey.md
 3.2 and survey-2.md 3.2, decisions D1, D4, D5, D8, D18, D19).
 
-Built for the ``story`` workflow. For each story of the run the checkpoint
-asks :func:`vsdd.state.unit_outcome.assess` what the run's records and
-evidence support, opens at most one decision per story — through
-``vsdd.state.packets`` — and writes one ``closure_update``: the position, the
-stage entries with their own commits, the verdict when there is one,
-``flaky``, and the decision pointer (D4). A delivered story closes with its
-tests and implement entries at its passing red and green records (D35) and
-its evidence dropped; a record the lookup cannot give leaves the entry out
-and the answer says so. The run then stops its products, flushes and — in
-``finally`` — writes the agent count and releases the lock, whatever
-happened. ``--outcome failed`` closes the run as failed; every other word
-changes nothing, and an unknown word is exit 2. A run whose ``ended`` is set
-writes nothing: the relay retries a lost answer, and a taken-over run must
-not be touched a second time.
+Every built workflow is a frame of :mod:`vsdd.state.surveys` — the story
+included, whose per-story assessment is
+:func:`apply_assessment`, called by the ``child_stories`` row of
+``vsdd.state.surveys.row_units`` (plan widen/wave-3/survey-build.md 3.2,
+D1). A workflow of no frame refuses out loud, exit 2, naming what is built.
+``_status`` answers ``needs_human`` also while a story of the run has an
+open ``merge`` decision (3.2).
 """
 
 from __future__ import annotations
 
-from .store import root_of
-
 __all__: list[str] = []  # the facade lists only state-api names
-
-_BUILT_WORKFLOW = "story"
 
 #: ``--outcome`` words that only confirm the computed status (plan D1).
 _INERT_OUTCOMES = ("done", "partial", "blocked", "needs_human")
@@ -32,128 +21,35 @@ _INERT_OUTCOMES = ("done", "partial", "blocked", "needs_human")
 def run_checkpoint(inv, args) -> tuple[dict, int]:
     """One whole checkpoint; returns ``(output, exit_code)``."""
     from ..cli.dispatch import Refuse
-    from .runs import run_read
-    from .store import StoreRefused
-    from .surveys.push_rows import push_rows
 
-    root = root_of(inv.root)
     workflow = str(getattr(args, "workflow", ""))
-    run_id = str(getattr(args, "run", "") or "")
-    subject = str(getattr(args, "subject", "") or "")
     outcome = str(getattr(args, "outcome", "") or "")
-
+    if outcome and outcome != "failed" and outcome not in _INERT_OUTCOMES:
+        raise Refuse(
+            f"--outcome {outcome!r} is not a status word (failed, done, partial, "
+            "blocked, needs_human)"
+        )
     from .surveys import FRAMES
 
     if workflow in FRAMES:  # the frame machine serves every built workflow
         from . import surveys
 
         return surveys.run_checkpoint(inv, args)
-    if workflow != _BUILT_WORKFLOW:
-        from .survey import _built_workflows
+    from .survey import _built_workflows
 
-        raise Refuse(
-            f"vsdd checkpoint {workflow} is not built yet; built: "
-            f"{', '.join(_built_workflows())}"
-        )
-    if outcome and outcome != "failed" and outcome not in _INERT_OUTCOMES:
-        raise Refuse(
-            f"--outcome {outcome!r} is not a status word (failed, done, partial, "
-            "blocked, needs_human)"
-        )
-    try:
-        record = run_read(root, run_id)
-    except StoreRefused as exc:  # an unusable run id is the unknown-run refusal
-        raise Refuse(f"no run {run_id!r}: {exc}") from exc
-    if record is None:
-        raise Refuse(f"no run {run_id!r}")
-    if record.get("workflow", "") != workflow:
-        raise Refuse(f"run {run_id!r} is a {record.get('workflow', '')!r} run, not {workflow!r}")
-    if subject and record.get("subject", "") != subject:
-        raise Refuse(
-            f"run {run_id!r} carries subject {record.get('subject', '')!r}, not {subject!r}"
-        )
-    cycle_id = record.get("cycle", "")
-    stories = [str(story) for story in record.get("stories", [])]
-
-    if record.get("ended", ""):
-        # D8: an ended run is written nothing; the closures give the status.
-        delivered = [_delivered(root, cycle_id, story) for story in stories]
-        return {
-            "ok": True,
-            "error": "",
-            "status": _status(outcome, stories, delivered, root, cycle_id),
-            "progress": False,
-            "decisions": [],
-            "next": _route_next(root),
-        }, 0
-
-    errors: list[str] = []
-    closure_changed = False
-    opened_decisions: list[dict] = []
-    push_gap = ""
-    try:
-        # The product stops, every close and the flush are faults, not escapes:
-        # each lands in errors, and the release happens in the end, whatever
-        # happened (plan 3.2: the lock is never stranded).
-        try:
-            from ..gates.jobs import stop_products
-
-            stop = stop_products
-        except Exception as exc:  # jobs ships with the slice
-            stop = None
-            errors.append(f"the products could not be stopped: {exc}")
-        for story in stories:
-            if stop is not None:
-                try:
-                    stop(root, subject=story)
-                except Exception as exc:
-                    errors.append(f"the product of {story} could not be stopped: {exc}")
-            try:
-                changed, opened, notes = _apply_assessment(root, cycle_id, story, run_id)
-                closure_changed = closure_changed or changed
-                if opened is not None:
-                    opened_decisions.append(opened)
-                errors.extend(notes)
-            except Exception as exc:
-                errors.append(f"the closure of {story} could not be written: {exc}")
-        try:
-            from .commits import flush
-
-            flushed = flush(root, f"checkpoint {workflow}", run=run_id)
-            if not flushed["ok"]:
-                errors.append(flushed.get("error") or f"the flush is {flushed.get('state', 'failed')}")
-        except Exception as exc:
-            errors.append(f"the flush failed: {exc}")
-        # The story checkpoint's push (P3OPS-14, D4): the checkpoint table's
-        # push step and the rows placed after it — ``commits.push`` answers
-        # (``off``, ``no_remote`` and ``team`` are ok), and the ``push_record``
-        # row stores the answer in the run record.
-        push_gap = push_rows(root, run_id)
-    finally:
-        finally_error = _release_path(root, run_id)
-        if finally_error:
-            errors.append(finally_error)
-    if push_gap:
-        errors.append(push_gap)
-
-    progress = _had_steps(root, run_id) or closure_changed or bool(opened_decisions)
-    delivered = [_delivered(root, cycle_id, story) for story in stories]
-    status = _status(outcome, stories, delivered, root, cycle_id)
-    output = {
-        "ok": not errors,
-        "error": "; ".join(errors),
-        "status": status,
-        "progress": progress,
-        "decisions": opened_decisions,
-        "next": _route_next(root),  # next is computed after the release
-    }
-    return output, (0 if not errors else 1)
+    raise Refuse(
+        f"vsdd checkpoint {workflow} is not built yet; built: "
+        f"{', '.join(_built_workflows())}"
+    )
 
 
 # ---------------------------------------------------------------- the body ---
+# The story's assessment, applied by the child-stories row of the frame
+# package (RS P3 a); the checkpoint of every frame reads the cycle from the
+# run record (RS P3 c).
 
 
-def _apply_assessment(root, cycle_id: str, story: str, run_id: str) -> tuple[bool, dict | None, list[str]]:
+def apply_assessment(root, cycle_id: str, story: str, run_id: str) -> tuple[bool, dict | None, list[str]]:
     """Assess the story, open its decision, write one ``closure_update``.
 
     Returns ``(changed, opened, notes)``: whether the closure's stages or
@@ -196,7 +92,9 @@ def _apply_assessment(root, cycle_id: str, story: str, run_id: str) -> tuple[boo
             "kind": str(decision["kind"]),
             "summary": str(decision["summary"]),
         }
-        _notify_channel(root, opened, run_id)
+        # WR-survey-build-8: one sender — the frame machine's notify step
+        # notifies each decision the checkpoint opened; this body's own
+        # channel call would notify the same decision twice.
 
     stamp = now_stamp()
     deliver_sha = _deliver_sha(root, cycle_id, story, assessed)
@@ -240,6 +138,10 @@ def _apply_assessment(root, cycle_id: str, story: str, run_id: str) -> tuple[boo
         evidence_drop(root, story)  # the unit closed; the evidence drops after
     changed = _stages_repr(root, cycle_id, story) != before or deliver_sha != ""
     return changed, opened, [f"LOUD: {note}" for note in assessed.get("notes", [])]
+
+
+#: The public name the frame rows call (plan widen/wave-3/survey-build.md 2).
+_apply_assessment = apply_assessment
 
 
 def _deliver_sha(root, cycle_id: str, story: str, assessed: dict) -> str:
@@ -301,8 +203,9 @@ def _stages_repr(root, cycle_id: str, story: str) -> str:
 
 def _status(outcome: str, stories, delivered, root, cycle_id: str) -> str:
     """First match: ``failed`` with ``--outcome failed``; ``done`` when every
-    story of the run is delivered; ``blocked`` when an undelivered story's
-    closure names an open decision; else ``partial``."""
+    story of the run is delivered; ``needs_human`` while an undelivered
+    story's ``merge`` decision is open (3.2); ``blocked`` when an
+    undelivered story's closure names an open decision; else ``partial``."""
     if outcome == "failed":
         return "failed"
     if stories and all(delivered):
@@ -310,9 +213,24 @@ def _status(outcome: str, stories, delivered, root, cycle_id: str) -> str:
     for story, is_delivered in zip(stories, delivered):
         if is_delivered:
             continue
+        if _merge_open(root, cycle_id, story):
+            return "needs_human"
         if _open_pointer(root, cycle_id, story):
             return "blocked"
     return "partial"
+
+
+def _merge_open(root, cycle_id: str, story: str) -> bool:
+    """Whether the story's ``merge`` decision is open (RS P3 a). A corrupt
+    record rises to the machine's path H (5.1, WR-survey-build-18); only
+    the decision's absence reads as not open."""
+    from .decisions import decision_status
+    from .store import StoreRefused
+
+    try:
+        return decision_status(root, f"merge.{story}@{cycle_id}") == "open"
+    except StoreRefused:
+        return False
 
 
 def _open_pointer(root, cycle_id: str, story: str) -> bool:
@@ -339,15 +257,6 @@ def _delivered(root, cycle_id: str, story: str) -> bool:
         closure = closure_read(root, cycle_id, "story", story)
         return bool(closure and (closure.get("delivery") or {}).get("merged_sha"))
     except Exception:  # an unreadable closure is not a delivered one
-        return False
-
-
-def _had_steps(root, run_id: str) -> bool:
-    from .steps import run_has_steps
-
-    try:
-        return run_has_steps(root, run_id)
-    except Exception:
         return False
 
 

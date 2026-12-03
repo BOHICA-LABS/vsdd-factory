@@ -327,8 +327,9 @@ def test_detached_removed_on_exit_and_error(tmp_path):
 def test_unit_tree_story_and_unbuilt(tmp_path):
     root = make_project(tmp_path)
     assert unit_tree(root, "story", "S-9.01") == story_path(root, "S-9.01")
+    assert unit_tree(root, "feature", "") == root
     with pytest.raises(WorktreeError) as unbuilt:
-        unit_tree(root, "feature", "")
+        unit_tree(root, "hub", "")
     assert unbuilt.value.code == "missing"
 
 
@@ -434,3 +435,37 @@ def _config(root):
     from vsdd.config import load
 
     return load(root / ".factory" / "factory.toml")
+
+
+def test_unit_tree_story_needs_a_subject(tmp_path):
+    """WR-survey-build-27: ``unit_tree(root, 'story', '')`` raises the typed
+    ``missing`` — no subject names no story worktree."""
+    root = make_project(tmp_path)
+    with pytest.raises(WorktreeError) as unbuilt:
+        unit_tree(root, "story", "")
+    assert unbuilt.value.code == "missing"
+
+
+def test_branch_mismatch_names_an_unreadable_head(tmp_path):
+    """widen-rules-order-r7-C1-4: a story worktree whose ``HEAD`` is a link
+    to its branch — a form git itself never writes — is refused
+    ``branch_mismatch`` with the unreadable sentence, not the detached
+    one (break: the two answers merged again)."""
+    from pathlib import Path
+
+    root = make_project(tmp_path)
+    base = _git(root, "rev-parse", "develop")
+    path = create_story(root, "S-9.01", BRANCH, base)
+    content = (path / ".git").read_text(encoding="utf-8").strip()
+    gitdir = Path(content[len("gitdir:"):].strip())
+    if not gitdir.is_absolute():
+        gitdir = path / gitdir
+    head = gitdir / "HEAD"
+    head.unlink()
+    head.symlink_to(gitdir / "refs" / "heads" / "story" / "S-9.01")
+    with pytest.raises(WorktreeError) as refusal:
+        verify_story(root, "S-9.01", BRANCH, base)
+    assert refusal.value.code == "branch_mismatch"
+    assert "not in a form git writes" in str(refusal.value), refusal.value
+    assert "git switch" in str(refusal.value), refusal.value
+    assert "detached" not in str(refusal.value), refusal.value

@@ -54,6 +54,12 @@ ALLOWED: dict[tuple[str, str], tuple[int, str]] = {
         "(5.1), and the release whose fault reaches the error "
         "(WR-survey-plan-15)",
     ),
+    ("__init__.py", "_run_rows"): (
+        1,
+        "a push row's fault is the named text in the answer's error, never "
+        "a broken checkpoint (the story body's push contract, "
+        "WR-records-locks-6; WR-survey-build-7)",
+    ),
     ("steps.py", "checkpoint_run"): (
         1,
         "an unreadable run record is the dispatcher's refusal naming the file",

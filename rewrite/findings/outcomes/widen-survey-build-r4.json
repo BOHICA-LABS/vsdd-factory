@@ -1,0 +1,80 @@
+[
+ {
+  "id": "STACK-survey-build-1",
+  "outcome": "fixed",
+  "what_was_done": "Taken over and verified by the second fixer, kept. (a) tests/unit/test_survey_build_frames.py carries test_the_plan_checkpoint_closes_through_the_real_verdict and test_the_ingest_checkpoint_closes_through_the_real_verdict: adversary records at subject '' with the scripts' methods (review-stories and review-specs), a passing gate stand-in only; the closure closed and the plan's or the specification's decision opened; both are named here and in the breaks table's wf-c2-3-subject entry (the break: the verdict read at the workflow's name); both pass. (b) test_survey_plan_frame.py pins the literal set again ('built: discover, feature, ingest, maintain, plan, release, spec, spike, story, verify, wave', twice) — a pin of another unit never reads the code under test. (c) Of the three unnamed hunks: test_survey_plan_lint.py's ALLOWED entry for __init__.py::_run_rows stays with its recorded reason (the push rows' fault is the answer's text, WR-records-locks-6, WR-survey-build-7); the moved source pin in test_survey_plan_frame.py::test_t6 stays with its recorded reason (WB-wf-ingest-3: the frame's source is the clone's absolute root — the comment is in the test); the two blank lines of tests/unit/delivery_governed_fixtures.py are the base's text again. (d) is WR-survey-build-C1-1. A whitespace-only line the first fixer left in test_baseline__survey_plan.py is removed.",
+  "where": "next/tests/unit/test_survey_build_frames.py (the two closes); next/tests/unit/test_survey_plan_frame.py (the pin); next/tests/unit/test_survey_plan_lint.py and test_survey_plan_frame.py hunks kept with their reasons"
+ },
+ {
+  "id": "WR-survey-build-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Kept and verified. The refusal stands (a hotfix cycle's id has the form hotfix-<version>): a cycle whose id spells no version is the typed WorktreeError('hotfix_id') whatever the baseline tag spells and whoever else's hotfix branch lies around (test_target_of_by_hand, held by the c1-1-baseline-guess break, which catches both faulty readings — the sole-branch fallback and the baseline guess). The fixture changed as ruled: delivery_governed_fixtures.HOTFIX_CYCLE is 'hotfix-1.2.1' (D3's form), and _set_hotfix_cycle closes the product cycle and opens the hotfix cycle record while _follow moves the story's closure and the run into it (through the store's own write_record, as cycle_open and run_open would); the test's second admission, its closure_update and the story file point at gf.HOTFIX_CYCLE, and the second story's converged verdict is written into the hotfix closure. No assertion of delivery-governed's test changes. test_hotfix_push_creates_the_branch_once passes with the refusal standing (measured, alone); the whole of test_delivery_governed_pr.py answers 15 passed. The fixture's set_cycle_kind keeps the base's default cycle (CYCLE): the first fixer's flip of the default to the hotfix cycle broke delivery-governed's own maintenance retags, and test_delivery_governed_pr's kind proof names the hotfix cycle explicitly. The finding's F1-5 part — the fixture-id question settled with the orchestrating session so delivery-governed's fixture opens hotfix-<v> — is done by exactly this sanctioned hunk: the fixture's cycle id is now hotfix-1.2.1. NAMED HUNK, left for the owner (test_delivery_governed_need.py is not on this unit's lines): test_hotfix_local_merges_onto_the_hotfix_branch_only still reads the closed product cycle's story closure through closure_update(ns.root, CYCLE, ...) at line 433 and answers refused where it expects merged, because under the ruled arrangement the reader of the open cycle sees only the hotfix cycle's copy; the owner's one-line pointer is gf.HOTFIX_CYCLE, as test_delivery_governed_pr already does.",
+  "where": "next/tests/unit/delivery_governed_fixtures.py; next/tests/unit/test_delivery_governed_pr.py"
+ },
+ {
+  "id": "WR-wf-ingest-C2-3",
+  "outcome": "fixed",
+  "what_was_done": "Kept and verified. One subject rule in one function, row_stages._judge_subject, answering (read at, waivers at); the stages row, the review verdict and the counters row call it, so a fourth reader cannot choose its own subject. verdicts.verdict and _compute take waivers_from, and the waivers of the decision the person settles (finding.<workflow>) reach the verdict read at ''. The counters row reads rounds_used at the records' subject. The sentence stands in rewrite/spec/topics/verdicts.md. Tests: test_the_survey_counts_the_stored_passes (survey spec after two stored passes answers rounds_used 2; break: the workflow's name in the counters row) and test_a_waived_cap_verdict_closes_the_plan_checkpoint (a blocked plan review whose key the person waived on finding.plan closes; break: the waivers read at ''); both pass; breaks in survey_build_breaks.json, held. COMPATIBILITY HUNKS the new keyword forced, each a stand-in signature only, no assertion touched: the module-local plan_review_ok fakes in test_survey_plan_close/done/fixture/request, the three cross survey-plan files, test_survey_story_settle, test_survey_story_routes and the shared tests/unit/survey_plan_project.py now read fake(project, subject, workflow=\"story\", **_waivers) — survey_plan_project.py is NOT on this unit's lines and is named here as the round's extra hunk, its reason being that the seven twins are its copies and the shared fixture faults the same way; test_survey_build_verdict_merge_routes.py's four verdicts.verdict lambdas take **_waivers likewise.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py; next/plugins/vsdd-factory/py/vsdd/state/verdicts.py; next/tests/unit/test_survey_build_frames.py; rewrite/spec/topics/verdicts.md"
+ },
+ {
+  "id": "ORCH-43",
+  "outcome": "fixed",
+  "what_was_done": "Kept and verified. surveys/steps.hold_story_less_merges appends a hold line naming each open story-less merge decision, read before the release close and the maintain close (both close_rules call it), so the cycle and the closure stay open; the route names the decision while it is open and release again once it is settled. Tests through the real checkpoint and the real route: test_an_open_story_less_merge_keeps_the_cycle_open (the hotfix cycle's record carries no closed, the route names merge.back, and after the approval names release), test_an_open_maintain_merge_keeps_the_standing_open, and the clause-1 missing cases in test_story_less_merges_are_no_story_s_decisions (unit_outcome.failed_runs for maintain and back, surveys.outcome.failed_runs for both, story_unit.unit_decisions for both). Break orch-43-hold in the table, held.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py, release.py, maintain.py; next/tests/unit/test_survey_build_verdict_merge_routes.py"
+ },
+ {
+  "id": "WR-survey-build-8",
+  "outcome": "fixed",
+  "what_was_done": "Kept and verified. The test configures a channel the configuration accepts whose send fails (channel 'command' with no command), keeps the count of exactly one notify.failed for blocked.<s>, and the break (the direct _notify_channel call restored in apply_assessment) is in the table as wr-8-notify-restored, held.",
+  "where": "next/tests/unit/test_survey_build_verdict_merge_routes.py; next/tests/unit/survey_build_breaks.json"
+ },
+ {
+  "id": "WR-survey-build-27",
+  "outcome": "fixed",
+  "what_was_done": "Kept and verified. test_no_frame_step_carries_a_double_registration now walks every frame and every (table, step) key of its steps and asserts getattr(frame.module, f'{table}_{step}', None) is None; the break (checkpoint_closure = _closure_step registered as a maintain row) is the existing wr-27-double-registration entry, held by this test and by test_maintain_close_sweeps.",
+  "where": "next/tests/unit/test_survey_build_frames.py; next/tests/unit/survey_build_breaks.json"
+ },
+ {
+  "id": "widen-survey-build-r3-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Kept and verified. The eight unused imports are gone: the local `import pytest` of test_corrupt_counters_rise_and_refusals_leave_the_default (frames:870) and the seven `import pytest as _pytest` of the module-local plan_review_ok twins (test_baseline__survey_plan.py, test_gate_plan__survey_plan.py, test_team_core__survey_plan.py, test_survey_plan_close.py, test_survey_plan_done.py, test_survey_plan_fixture.py, test_survey_plan_request.py). Ruff's default set over the eight files answers 'All checks passed!' (measured), and over every file of the unit touched this round.",
+  "where": "next/tests/unit/test_survey_build_frames.py; next/tests/cross/test_baseline__survey_plan.py; next/tests/cross/test_gate_plan__survey_plan.py; next/tests/cross/test_team_core__survey_plan.py; next/tests/unit/test_survey_plan_close.py; next/tests/unit/test_survey_plan_done.py; next/tests/unit/test_survey_plan_fixture.py; next/tests/unit/test_survey_plan_request.py"
+ },
+ {
+  "id": "widen-survey-build-r3-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Kept and verified. One test a guard, each through the real survey and checkpoint: (1) test_the_wave_close_needs_every_listed_story_delivered; (2) test_the_wave_close_needs_the_round_at_the_integration_head; (3) test_the_verify_close_holds_on_a_verdict_at_another_head (no release decision and the hold names the commit); (4) test_the_release_close_needs_version_and_tag (M8, the cycle stays open); (5) test_the_spec_survey_reviews_by_the_verdict (a plan verdict that does not close answers no 'review' in done); (6) test_the_wave_units_read_the_story_merge_decisions (rejected descopes, open reports blocking); (7) test_an_earlier_approval_opens_the_waiting_merge_again. Each break is in survey_build_breaks.json (c1-2-wave-units, c1-2-wave-head, c1-2-verify-head, c1-2-release-tag, c1-2-stages-verdict, c1-2-merge-kind, c1-2-child-stories-at); the whole table of 39 breaks ran held by the tool (exit 0).",
+  "where": "next/tests/unit/test_survey_build_frames.py; next/tests/unit/test_survey_build_verdict_merge_routes.py; next/tests/unit/survey_build_breaks.json"
+ },
+ {
+  "id": "widen-survey-build-r3-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "Kept and verified. maintain.close_rule merges every record sweep_data answers as _merged does for step records (_merged_data: each finding with its record's sweep, fixable the union, the newest sweep's name), then reports and decides over all of them, and _closure_step's drop runs only after. Test test_the_maintain_close_reads_every_check_of_a_sweep (GS.sweep_data answers two checks, a critical finding in the first and none fixable: the report holds the first check's line, finding.maintain opens, the data drops); break r3-c1-3-sweep-merge (data[-1]), held.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/maintain.py; next/tests/unit/test_survey_build_frames.py; next/tests/unit/survey_build_breaks.json"
+ },
+ {
+  "id": "widen-survey-build-r3-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "Kept and verified. story_unit.story_decision_id is the public name beside merge_story, with the rule in its docstring; unit_outcome.failed_runs and surveys/outcome.failed_runs import it; story_unit's own reader calls it. The search finds no cross-module underscore import, and ruff answers 'All checks passed!' over the three files.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py; next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py; next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py"
+ },
+ {
+  "id": "widen-survey-build-r3-C1-5",
+  "outcome": "fixed",
+  "what_was_done": "Kept and verified. The product is untouched (the D2 branch of deliver._after_run stands); the test's second half is a second world of its own, arranged as Q7 says: a wait, the real checkpoint opens merge.<s> (digest = the closure's patch id), approve, one more commit in the story's worktree, the next deliver.work answers awaiting_merge (the approval is another patch's), the closure's patch id differs from the approved digest, and the real checkpoint reopens merge.<s> with the new digest. The first half and every assertion of the second stay word for word; only where the commit is made changes. The hunk of delivery_fixtures.py is reverted — the file is the base's text again (no diff against 3f0826c3); no helper was needed. Break: the comparison made always true is c1-2-child-stories-at, held.",
+  "where": "next/tests/cross/test_survey_build__delivery_governed.py; next/tests/unit/delivery_fixtures.py"
+ },
+ {
+  "id": "widen-survey-build-r3-C1-6",
+  "outcome": "fixed",
+  "what_was_done": "Kept and verified. dumped_plan_run gains what the plan gate of this stack asks of a project (the chore story S-0.01 in E-0 with impl_method: toolchain) and the person waives the coverage key the readiness chore brought in on finding.plan; the two --wait hunks of the third round are reverted and the cases pass without them (measured, alone). The located-finding case sends its second record under the identity that holds the step (agent-1; another agent's record for a stored step is refused by design), and its finding cites the planted story file with a quote the file does not carry, so the rule answers findings_ungrounded at its documented block exit; the assertions about what wf-plan needs of survey-build stay word for word, and the three cases pass. One non-seam assertion of the dumped fixture was widened with its reason in the comment: the fixture's own checkpoint call asserts closed in (0, 1) — the clean dump's verdict closes (0), or the close holds loudly at the cap naming finding.plan (1) — instead of == 0.",
+  "where": "next/tests/unit/test_wf_plan_seam.py (dumped_plan_run); next/tests/cross/test_survey_build__wf_plan.py"
+ },
+ {
+  "id": "widen-survey-build-r3-C1-7",
+  "outcome": "fixed",
+  "what_was_done": "Kept and verified. (1) test_stage_done_reading: the project is given, in the test's own arrangement and not in survey-plan's fixture, the specification files the spec gate's full scope reads — the domain file and the holdout scenario, both registered artifact kinds, exactly the set the dumped fresh run's review passes cover, so the real gate passes, checks is done, and the close answers needs_human with the decision spec opened; the person settles the decision and the next survey's done lists checks and review; the assertions on `done` stay. (2) test_unit_tree_stores_a_located_finding measured first: the hook exited 0 and stored nothing because the test sent hook_event_name PostToolUse (the step-results rule is on PreToolUse StructuredOutput) through a mode that runs no rule, and cited a file the project did not carry; the test now sends PreToolUse through the gate lane with the rule's row, and the finding cites the planted domain file. No rule changed; the assertions stay. Both cases pass (measured, alone).",
+  "where": "next/tests/cross/test_survey_build__wf_spec.py"
+ }
+]

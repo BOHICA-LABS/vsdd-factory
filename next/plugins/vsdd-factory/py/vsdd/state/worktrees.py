@@ -179,17 +179,41 @@ def _remote_head(root: Path, branch: str) -> str:
 # ----------------------------------------------------------------- helpers ---
 
 
-def _checked_branch(path: Path) -> str | None:
-    """The branch checked out at ``path``, or ``None`` when there is none."""
+def _checked_branch(path: Path) -> tuple[str, str]:
+    """The state of the ``HEAD`` at ``path``, in gitfs.head_name's three
+    answers (the ruling on widen-rules-order-r7-C1-4): ``("branch", name)``,
+    ``("detached", commit)`` — a detached head reads back as the commit
+    itself, never a branch — or ``("unreadable", "")`` for a ``HEAD`` that
+    is not in a form git writes (a link, another spacing). The detached
+    state and the unreadable one are kept apart: the ``branch_mismatch``
+    refusals name them differently."""
     from ..project import read_branch
 
     name = read_branch(path)
     if name is None:
-        return None
+        return "unreadable", ""
     # A detached head reads back as the commit itself: not a branch.
     if len(name) == 40 and all(ch in "0123456789abcdef" for ch in name):
-        return None
-    return name
+        return "detached", name
+    return "branch", name
+
+
+def _branch_mismatch(where: str, state: str, checked: str, branch: str) -> WorktreeError:
+    """The ``branch_mismatch`` refusal for the checked-out state: an
+    unreadable ``HEAD`` carries its own remedy
+    (widen-rules-order-r7-C1-4)."""
+    if state == "unreadable":
+        return WorktreeError(
+            "branch_mismatch",
+            f"{where} is on a HEAD that is not in a form git writes; "
+            f"set it again with git switch {branch}",
+        )
+    if state == "detached":
+        return WorktreeError(
+            "branch_mismatch",
+            f"{where} is on a detached head, not {branch}",
+        )
+    return WorktreeError("branch_mismatch", f"{where} is on {checked}, not {branch}")
 
 
 def _ref_exists(repo: Path, branch: str) -> bool:
@@ -263,12 +287,9 @@ def create_story(root, story: str, branch: str, base: str) -> Path:
                 "occupied",
                 f".worktrees/{story} exists and is not a worktree; remove it and run again",
             )
-        checked = _checked_branch(path)
-        if checked != branch:
-            raise WorktreeError(
-                "branch_mismatch",
-                f".worktrees/{story} is on {checked or 'a detached head'}, not {branch}",
-            )
+        state, checked = _checked_branch(path)
+        if state != "branch" or checked != branch:
+            raise _branch_mismatch(f".worktrees/{story}", state, checked, branch)
         if not is_ancestor(root, base, f"refs/heads/{branch}"):
             raise _not_descendant(story, branch, base, with_worktree=True)
         return path
@@ -290,12 +311,9 @@ def verify_story(root, story: str, branch: str, base: str) -> str:
             "missing",
             f".worktrees/{story} is gone; admit the story again to recreate it",
         )
-    checked = _checked_branch(path)
-    if checked != branch:
-        raise WorktreeError(
-            "branch_mismatch",
-            f".worktrees/{story} is on {checked or 'a detached head'}, not {branch}",
-        )
+    state, checked = _checked_branch(path)
+    if state != "branch" or checked != branch:
+        raise _branch_mismatch(f".worktrees/{story}", state, checked, branch)
     tip = head(path)
     if not is_ancestor(path, base, tip):
         raise WorktreeError(
@@ -308,17 +326,25 @@ def verify_story(root, story: str, branch: str, base: str) -> str:
     return tip
 
 
-def remove_story(root, story: str, *, delete_branch: bool = False) -> bool:
+def remove_story(root, story: str, *, delete_branch: bool = False,
+                 force: bool = True) -> bool:
     """Remove the story's worktree — and its branch with ``delete_branch`` —
-    idempotently; ``True`` when something was removed. The branch is deleted
-    by its configured name, so a call killed between the removal and the
-    deletion still deletes it on the retry, when no worktree is left to read
-    the branch from."""
+    idempotently; ``True`` when something was removed. Forced, as at the
+    base: a merged story's worktree may hold modified or untracked files,
+    and the delivery's cleanup removes it (WR-survey-build-15). A descope
+    passes ``force=False`` — it takes a clean worktree and leaves what a
+    killed call left standing (plan widen/wave-3/survey-build.md 5.3, 5.2).
+    The branch is deleted by its configured name, so a call killed
+    between the removal and the deletion still deletes it on the retry, when
+    no worktree is left to read the branch from."""
     root = root_of(root)
     path = story_path(root, story)
     removed = False
     if path.is_dir():
-        _git(root, "worktree", "remove", "--force", str(path))
+        removal = ["worktree", "remove"]
+        if force:
+            removal.append("--force")
+        _git(root, *removal, str(path))
         removed = True
     if delete_branch:
         branch = branch_name(_config(root), story)
@@ -367,12 +393,83 @@ def detached(root, commit: str, name: str):
 # -------------------------------------------------------------- unit tree ---
 
 
+def hotfix_branch(cycle_id: str) -> str:
+    """The hotfix cycle's branch: ``<HOTFIX_PREFIX><version>`` for the cycle
+    id ``hotfix-<version>``, the version digits and dots (D3); the prefix is
+    the merge guard's own constant, spelled here once (WR-survey-build-22,
+    fr::prefix_tie). Another id is a ``ValueError``."""
+    import re
+
+    from ..rules.merge_guard import HOTFIX_PREFIX
+
+    matched = re.fullmatch(r"hotfix-([0-9][0-9.]*)", str(cycle_id or ""))
+    if not matched:
+        raise ValueError(
+            f"{cycle_id!r} is not a hotfix cycle id (hotfix-<version>)"
+        )
+    return f"{HOTFIX_PREFIX}{matched.group(1)}"
+
+
+def target_of(root, config, cycle: dict) -> tuple[str, str]:
+    """The branch a story of ``cycle`` is cut from and its head (3.5): a
+    hotfix cycle's ``hotfix/<version>`` -- the branch made at the commit of
+    the cycle's ``baseline`` tag when absent, its own head when there --
+    and ``target_head``'s answer otherwise. Raises ``WorktreeError`` of code
+    ``git`` when the tag is gone, and of code ``hotfix_id`` for a hotfix
+    cycle whose id spells no version (WR-survey-build-33; WR-survey-build-C1-1:
+    no branch fallback, a guessed branch may be another hotfix's)."""
+    root = root_of(root)
+    cycle = cycle or {}
+    if str(cycle.get("kind", "")) != "hotfix":
+        return target_head(root, config)
+    branch = _hotfix_branch_of(root, cycle)
+    tag = str(cycle.get("baseline", "") or "")
+    commit = _git(root, "rev-parse", f"refs/tags/{tag}^{{commit}}")
+    if not _ref_exists(root, branch):
+        _git(root, "branch", branch, commit)  # a commit id: no upstream
+    return branch, _git(root, "rev-parse", branch)
+
+
+def _hotfix_branch_of(root, cycle: dict) -> str:
+    """The hotfix cycle's branch: the id's version, spelled
+    ``hotfix-<version>`` — nothing else is guessed, for the repository's
+    existing ``hotfix/`` branches may be another hotfix's, and a baseline
+    tag spells the release it tagged, never the hotfix's own branch
+    (WR-survey-build-C1-1). A record whose id spells no version is the
+    typed refusal."""
+    try:
+        return hotfix_branch(str(cycle.get("id", "")))
+    except ValueError as exc:
+        raise WorktreeError("hotfix_id", str(exc)) from exc
+
+
 def unit_tree(root, workflow: str, subject: str) -> Path:
-    """The tree a unit's finding paths are relative to: for ``story`` the
-    story's worktree. Any other workflow is ``missing`` until it is built."""
-    if workflow == "story" and subject:
+    """The tree a unit's finding paths are relative to (3.5): for ``story``
+    the story's worktree; for ``wave``, ``verify`` and ``release`` the
+    integration worktree -- the wave's finding paths are grounded there
+    (WB-gate-wave-4) -- which is ``missing`` while the worktree itself is
+    absent (WR-survey-build-32); any other frame the project root; a
+    workflow of no frame is ``missing``."""
+    from .surveys import FRAMES
+
+    if workflow == "story":
+        if not subject:
+            raise WorktreeError(
+                "missing",
+                "the story's tree is the story worktree: no subject names one",
+            )
         return story_path(root, subject)
+    if workflow in ("wave", "verify", "release"):
+        tree = integration_path(root)
+        if not (tree / ".git").exists():
+            raise WorktreeError(
+                "missing",
+                f"the integration worktree is not there: {tree}",
+            )
+        return tree
+    if workflow in FRAMES:
+        return root_of(root)
     raise WorktreeError(
         "missing",
-        f"unit_tree is built for the story workflow only, not {workflow or '(empty)'!r}",
+        f"unit_tree is built for the framed workflows only, not {workflow or '(empty)'!r}",
     )

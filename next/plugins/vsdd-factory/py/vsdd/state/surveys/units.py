@@ -1,0 +1,217 @@
+"""The units under a parent run (plan widen/wave-3/survey-build.md 3.3;
+RS P3, P11).
+
+``cycle_units`` lists a cycle's open story units; ``admit_units`` admits
+them into a run of a parent frame — the wave survey calls it at its settle
+step, and the story whose blocking decision is stored ``rejected`` is
+descoped instead (P11, the one predicate at the base). ``descope`` is the
+parent's act, under its lock: ``close_pull`` first, then one
+``closure_update`` — ``state: closed``, ``closed``, ``descoped: <decision>``
+(D2) — then the worktree, never forced. ``spikes_used`` counts the unit's
+spike ledger entries.
+"""
+
+from __future__ import annotations
+
+from ..store import root_of
+
+__all__: list[str] = []
+
+
+def cycle_units(root, cycle: str, workflow: str, subject: str) -> list[str]:
+    """The cycle's open story units (3.3). For ``wave``: the stories the
+    plan lists under ``subject`` that are neither delivered nor descoped —
+    the closure absent, a planned story never run, counts as open — and of
+    the admissions, each open closure whose ``admitted_by`` is not
+    ``plan``: a fix story a run admitted joins the wave that runs again
+    (3.3, row 3; WR-survey-build-3). A plan-admitted story listed under
+    another wave stays out. For the other frames: the story closures with
+    ``admitted_by``, no ``delivery.merged_sha`` and no descope."""
+    root = root_of(root)
+    from ..cycles import closures_list, closure_read
+
+    units: list[str] = []
+    if workflow == "wave":
+        plan = closure_read(root, cycle, "plan", "") or {}
+        listed = (plan.get("waves") or {}).get(subject) or []
+        if not isinstance(listed, list):
+            listed = []
+        for story in listed:
+            story = str(story)
+            if _wave_unit(closure_read(root, cycle, "story", story)):
+                units.append(story)
+        admitted: list[str] = []
+        for closure in closures_list(root, cycle):
+            if str(closure.get("workflow", "")) != "story":
+                continue
+            story = str(closure.get("subject", ""))
+            by = str(closure.get("admitted_by", "") or "")
+            if not by or by == "plan" or story in units or story in admitted:
+                continue
+            if _wave_unit(closure):
+                admitted.append(story)
+        return units + sorted(admitted)
+    for closure in closures_list(root, cycle):
+        if str(closure.get("workflow", "")) != "story":
+            continue
+        if _open_unit(closure):
+            units.append(str(closure.get("subject", "")))
+    return sorted(units)
+
+
+def _wave_unit(closure: dict | None) -> bool:
+    """A listed story is a wave unit while it is neither delivered nor
+    descoped; a closure absent — the planned story no run admitted yet —
+    is open (WR-survey-build-3)."""
+    if not closure:
+        return True
+    if (closure.get("delivery") or {}).get("merged_sha"):
+        return False
+    return not closure.get("descoped")
+
+
+def _open_unit(closure: dict) -> bool:
+    if not closure.get("admitted_by"):
+        return False
+    if (closure.get("delivery") or {}).get("merged_sha"):
+        return False
+    if closure.get("descoped"):
+        return False
+    return True
+
+
+def admit_units(root, cycle: str, stories, run: str, *, wait: int, retry: str = "") -> dict:
+    """Admit each story into the parent's run, under its lock: the descope
+    when its blocking decision is ``rejected`` (P11), then ``admit`` with
+    the stored ``admitted_by`` — a story in the open wave keeps ``plan`` —
+    and the re-measure. Answers ``{units, notes, pending}``: the story units
+    built, the loud notes, and the stories whose re-measure answered
+    pending. ``survey-upkeep`` adds its adoption call before ``admit`` (the
+    one place, its hunk)."""
+    root = root_of(root)
+    from ..admission import AdmissionError, admit
+    from ..store import StoreError as _StoreError
+    from ..worktrees import WorktreeError as _WorktreeError
+    from ..cycles import closure_read
+    from ..remeasure import settle
+    from ..story_unit import build, unit_decisions
+
+    units: list = []
+    notes: list = []
+    pending: list = []
+    for story in stories:
+        story = str(story)
+        blocking = unit_decisions(root, cycle, story)["blocking"]
+        if blocking is not None and blocking["status"] == "rejected":
+            from ...config import load
+
+            answer = descope(root, cycle, story, blocking, config=load(
+                root / ".factory" / "factory.toml"))
+            if answer.get("state") == "descoped":
+                # row 8: the story is closed, in no unit list; a worktree
+                # the removal could not take is loud (WR-survey-build-14)
+                if answer.get("error"):
+                    notes.append(answer["error"])
+                continue
+            notes.append(answer.get("error") or f"story {story} was kept")
+            continue
+        closure = closure_read(root, cycle, "story", story) or {}
+        by = str(closure.get("admitted_by", "") or "plan")
+        try:
+            admit(root, cycle=cycle, story=story, run=run, admitted_by=by)
+        except (AdmissionError, _WorktreeError, _StoreError) as exc:
+            notes.append(f"story {story} could not be admitted: {exc}")
+            continue
+        try:
+            measured = settle(root, cycle=cycle, story=story, run=run,
+                              wait=wait, retry=retry)
+        except _StoreError as exc:
+            notes.append(f"story {story} could not be measured again: {exc}")
+            continue
+        if measured.get("state") == "pending":
+            pending.append(story)
+            continue
+        units.append(build(root, cycle, story))
+    return {"units": units, "notes": notes, "pending": pending}
+
+
+def descope(root, cycle: str, story: str, decision, *, config) -> dict:
+    """Take a rejected story out of the cycle (D2): the worktree's proofs
+    (5.3 — the story's own worktree of this project, on the story's
+    branch), then ``close_pull`` (RS P3 b), then the closure —
+    ``state: closed``, ``closed``, ``descoped: <the decision's qualified
+    id>`` — then the worktree, never forced, which a killed call leaves
+    standing until ``survey-upkeep``'s repair. Answers
+    ``{"state": "descoped"}``; a proof that fails, or a pull request the
+    tool cannot close, keeps the story — ``{"state": "kept", "error": ...}``
+    — and the next survey repeats."""
+    root = root_of(root)
+    from ..cycles import closure_update
+    from ..store import now as now_stamp
+    from .. import worktrees
+
+    ident = str(decision.get("id", "") or "")
+    if "@" not in ident and decision.get("kind"):
+        ident = f"{decision.get('kind', '')}.{story}"
+    qual = ident if "@" in ident else f"{ident}@{cycle}"
+
+    tree = worktrees.story_path(root, story)
+    if (tree / ".git").exists():
+        from ... import project
+
+        branch = worktrees.branch_name(config, story)
+        if project.main_checkout(tree) != root or project.read_branch(tree) != branch:
+            return {
+                "state": "kept",
+                "error": (f"the worktree at {tree} is not the story's work "
+                          f"on {branch}: nothing is touched"),
+            }
+
+    from ...delivery.governed import close_pull
+
+    closed = close_pull(root, cycle, story)
+    if not closed.get("ok"):
+        return {"state": "kept", "error": closed.get("error")
+                or "the pull request could not be closed"}
+
+    stamp = now_stamp()
+
+    def mutate(record: dict) -> None:
+        record["state"] = "closed"
+        record["closed"] = stamp
+        record["descoped"] = qual
+
+    closure_update(root, cycle, "story", story, mutate)
+    error = ""
+    try:
+        worktrees.remove_story(root, story, force=False)
+    except worktrees.WorktreeError as exc:
+        # 5.2: a worktree a killed descope left stays
+        error = f"the worktree could not be removed: {exc}"
+    answer = {"state": "descoped"}
+    if error:
+        answer["error"] = error
+    return answer
+
+
+def spikes_used(root, cycle: str, workflow: str, subject: str) -> int:
+    """The unit's spike ledger entries — ``spikes.unit_of(asker)`` names the
+    unit — opened in the cycle: the entry's run, when it names one, belongs
+    to the cycle; an entry without a run counts for the unit it names."""
+    root = root_of(root)
+    from ..runs import run_read
+    from ..spikes import spikes_list, unit_of
+
+    want = unit_of(f"{workflow}/{subject}" if workflow else str(subject))
+    count = 0
+    for entry in spikes_list(root):
+        if unit_of(str(entry.get("asker", ""))) != want:
+            continue
+        run = str(entry.get("run", "") or "")
+        if not run:
+            count += 1
+            continue
+        record = run_read(root, run)
+        if record is None or str(record.get("cycle", "")) == cycle:
+            count += 1
+    return count

@@ -68,6 +68,9 @@ def survey_usage(ctx) -> None:
     subject = str(getattr(args, "subject", "") or "")
     if subject and "subject" not in frame.options:
         raise Refuse(f"--subject is not an option of survey {frame.workflow}")
+    repo = str(getattr(args, "repo", "") or "")
+    if repo:  # 1.3: a hub, --repo and multi are not built (fr::refused)
+        raise Refuse("'--repo' is not built yet; the slice is one repository")
     if FRAMES.get(frame.workflow) is None:  # pragma: no cover - defensive
         raise Refuse(f"no frame for {frame.workflow!r}")
     config = config_of(ctx.root)
@@ -186,7 +189,8 @@ def survey_flush(ctx) -> None:
 
 def survey_begin(ctx) -> None:
     """``run_begin`` for a locking frame (D7); the lock-free rule of D11
-    for the others."""
+    for the others. A hotfix cycle's lock scope names the hotfix branch
+    (3.1, WR-survey-build-16)."""
     from ..surveys import Stop
     from ..locks import lock_scope, run_begin
 
@@ -194,7 +198,7 @@ def survey_begin(ctx) -> None:
     if ctx.frame.lock:
         begun = run_begin(
             ctx.root,
-            scope=lock_scope(ctx.root),
+            scope=_lock_scope(ctx, lock_scope),
             workflow=ctx.frame.workflow,
             subject=ctx.subject,
             session=session,
@@ -217,7 +221,7 @@ def survey_begin(ctx) -> None:
             except StoreError as exc:
                 ctx.errors.append(f"the run's request could not be stored: {exc}")
         return
-    run = _resumable(ctx, session)
+    run = resumable(ctx, session)
     if run is None:
         from ..runs import run_open
 
@@ -232,13 +236,26 @@ def survey_begin(ctx) -> None:
     ctx.run_id = run.get("id", "")
 
 
+def _lock_scope(ctx, lock_scope) -> object:
+    """The lock scope of the survey's run: the project's, unless the cycle
+    is a hotfix's — its scope names the hotfix branch (3.1)."""
+    from ..cycles import cycle_read
+    from .. import worktrees
+
+    record = cycle_read(ctx.root, ctx.cycle) or {}
+    if record.get("kind", "") != "hotfix":
+        return lock_scope(ctx.root)
+    return lock_scope(ctx.root, branch=worktrees.hotfix_branch(
+        str(record.get("id", ""))))
+
+
 def _run_request(ctx) -> str:
     """The free text a lock-free run carries, 1,200 bytes at most (D11)."""
     text = ctx.texts.get("request") or ctx.texts.get("question") or ""
     return text.encode("utf-8")[:TEXT_CAP].decode("utf-8", "ignore")
 
 
-def _resumable(ctx, session: str) -> dict | None:
+def resumable(ctx, session: str) -> dict | None:
     """D11: the session's live run of this workflow and subject comes back
     when it holds no step record, else it is ended and a fresh one opens.
     Another session's run is untouched."""
@@ -285,7 +302,10 @@ def survey_done(ctx) -> None:
 
 
 def survey_answer(ctx) -> None:
-    """Every field of the survey object, real (path A)."""
+    """Every field of the survey object, real (path A). The units run
+    before the notes are copied, so a note the units' work appends — an
+    adoption that is no object, a worktree a descope could not take —
+    reaches ``config.notes`` (WR-survey-build-14, WR-survey-build-16)."""
     from ..decisions import decisions_list
 
     output = ctx.output
@@ -297,6 +317,10 @@ def survey_answer(ctx) -> None:
     output["head"] = _head(ctx.root)
     output["done"] = sorted(output.get("_done", []))
     output.pop("_done", None)
+    units = getattr(ctx.module, "units", None)
+    output["units"] = units(ctx) if units else []
+    spikes = getattr(ctx.module, "spikes_used", None)
+    output["spikes_used"] = spikes(ctx) if spikes else 0
     frame_config = getattr(ctx.module, "frame_config", None)
     output["config"] = {
         "tier_override": _tier_override(ctx.inv),
@@ -312,8 +336,6 @@ def survey_answer(ctx) -> None:
     output["decisions"] = [
         qualified.split("@", 1)[0] for qualified, _ in decisions_list(ctx.root, cycle=ctx.cycle)
     ]
-    units = getattr(ctx.module, "units", None)
-    output["units"] = units(ctx) if units else []
 
 
 # ------------------------------------------------------- checkpoint steps ---
@@ -382,10 +404,12 @@ def checkpoint_assess(ctx) -> None:
 
 
 def checkpoint_decide(ctx) -> None:
-    """The close rule (D8); a blocked unit's decision (D7)."""
+    """The close rule (D8); a blocked unit's decision (D7). The decisions
+    the rows after ``assess`` opened stand (WR-survey-build-4: the step
+    resets nothing), and a close the hold keeps back (RS P15) never runs."""
+    from . import held
     from . import packet as packet_mod
 
-    ctx.opened = []
     ctx.closed = False
     blocked = (getattr(ctx, "assessed", {}) or {}).get("decision")
     if blocked is not None:
@@ -399,6 +423,8 @@ def checkpoint_decide(ctx) -> None:
                 run=ctx.run_id,
             )
         )
+        return
+    if held(ctx):
         return
     close = getattr(ctx.module, "close_rule", None)
     if close is None or not close(ctx):
@@ -520,9 +546,9 @@ def checkpoint_flush(ctx) -> None:
 
 
 def checkpoint_push(ctx) -> None:
-    """The push answer (WR-records-locks-F1-4): ``commits.push`` stands in
-    for the story checkpoint's ``_push_gap``; ``off``, ``no_remote`` and
-    ``team`` are ok answers."""
+    """The push answer (WR-records-locks-F1-4): ``commits.push`` is the
+    step's answer, which the rows after the step store; ``off``,
+    ``no_remote`` and ``team`` are ok answers."""
     from ..commits import push
 
     ctx.push = push(ctx.root)
@@ -603,7 +629,53 @@ def release_quietly(ctx) -> str:
     return "; ".join(faults)
 
 
+def open_story_less_merges(root, cycle: str) -> list[dict]:
+    """The cycle's open decisions of kind ``merge`` that name no story —
+    the release frame's ``merge.back@<c>`` when a hotfix's merge back
+    conflicts, the maintain run's ``merge.maintain`` (wave-4 ORDER.md 9.3,
+    ORCH-43) — one answer row each. A story's own ``merge.<S>`` is the
+    story frames' business and stays out."""
+    from ..decisions import decision_status, decisions_list
+    from ..story_unit import merge_story
+
+    rows: list[dict] = []
+    for qualified, record in decisions_list(root, cycle=cycle, kind="merge"):
+        bare = qualified.split("@", 1)[0]
+        if merge_story(bare):
+            continue
+        if decision_status(root, qualified) == "open":
+            enriched = dict(record or {})
+            enriched["id"] = bare
+            enriched.setdefault("kind", "merge")
+            _path, summary = _row_fields(root, enriched, cycle)
+            rows.append({"id": bare, "kind": "merge", "summary": summary})
+    return rows
+
+
 # ----------------------------------------------------------------- helpers ---
+
+
+def hold_story_less_merges(ctx) -> None:
+    """ORCH-43's hold: while an open ``merge`` decision of the cycle names no
+    story — the release frame's ``merge.back@<c>`` when a hotfix's merge
+    back into the integration branch conflicts, the maintain run's
+    ``merge.maintain`` — the frame's close holds (a line naming the
+    decision, read before the close): the cycle and the closure stay open,
+    and the route names the decision until it is settled, then the frame
+    again (wave-4 ORDER.md 9.3). A store it cannot read is the answer's
+    named error, the close standing (5.1)."""
+    from ..store import StoreError
+
+    try:
+        waiting = open_story_less_merges(ctx.root, ctx.cycle)
+    except StoreError as exc:
+        ctx.errors.append(f"the open merge decisions cannot be read: {exc}")
+        return
+    for row in waiting:
+        ctx.hold.append(
+            f"the merge decision {row['id']} names no story: settle it "
+            "before the close"
+        )
 
 
 def route_next(root) -> dict:

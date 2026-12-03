@@ -1,0 +1,465 @@
+"""The ``story`` frame (plan widen/wave-3/survey-build.md 3.1, 3.2, D1, D8;
+RS P3, P9, P15).
+
+The story was the one hand-built survey (``S/survey.py``); it is a frame now,
+so a row any unit registers — ``team_sync``, ``flags_fill`` — runs for it
+(P1). Its own steps: the story's admission at ``begin``, the re-measure at
+``settle`` and the story unit at ``done``; the settlement hold is the row
+placed after ``preconditions`` (SP-F4), and the story checkpoint pushes
+through :func:`vsdd.state.surveys.push_rows` in the frame's ``push`` step.
+The merge decision, the waiver words handed to the script and the directed
+unit's open findings are written here: the checkpoint opens ``merge.<story>``
+by the states of 5.2, the survey expands each ``walled:<12 hex>`` waiver to
+the walled finding's own key (WB-verdicts-rest-2) and carries the open
+findings of a directed unit (WB-prelude-7).
+"""
+
+from __future__ import annotations
+
+import sys
+
+__all__: list[str] = []
+
+from . import Frame  # noqa: E402
+from . import Row  # noqa: E402
+from . import Stop  # noqa: E402
+
+
+def survey_usage(ctx) -> None:
+    """The story always takes ``--subject`` (finding S3R-survey-2: a usage
+    refusal, not an unmet precondition); a hotfix cycle refuses before the
+    marker is read, as the slice's body did (D3: the hotfix opening is
+    ``survey-upkeep``'s)."""
+    from ...cli.dispatch import Refuse
+    from ..cycles import cycle_read
+    from . import pick_cycle
+
+    if not ctx.subject:
+        raise Refuse("usage: vsdd survey story --subject <story-id>")
+    cycle = pick_cycle(ctx.root, ctx.args)
+    if cycle and (cycle_read(ctx.root, cycle) or {}).get("kind", "") == "hotfix":
+        raise Refuse(
+            "a hotfix cycle is not built yet; its stories are cut from "
+            "hotfix/<version>, not from the integration head (topics/worktrees.md)"
+        )
+
+
+def _marker_step(ctx) -> None:
+    """The marker, and the no-marker answer the story body gave (RS P14;
+    WR-survey-build-10): the preconditions are computed even without a
+    caller marker — the hooks_alive row unmet — and the refusal lists them."""
+    from ..callers import caller
+    from ..preconditions import COMMON, check
+    from . import Stop
+    from . import pick_cycle
+    from .steps import route_next
+
+    inv = ctx.inv
+    ctx.marker = caller(inv.caller_key or "", project=ctx.root) if inv.caller_key else None
+    ctx.output["next"] = route_next(ctx.root)
+    if ctx.marker is not None:
+        return
+    ctx.cycle = pick_cycle(ctx.root, ctx.args)
+    ctx.output["preconditions"] = check(
+        ctx.root, ctx.frame.workflow, subject=ctx.subject, cycle=ctx.cycle,
+        hooks_alive=False, row_names=COMMON + ctx.frame.preconditions,
+    )
+    raise Stop("no caller marker: the hooks are not active for this session")
+
+
+def survey_request(ctx) -> None:
+    """A story survey reserves nothing here; the step exists so a row of
+    another unit can ride before the cycle is picked."""
+
+
+def survey_begin(ctx) -> None:
+    """The story's admission, after ``run_begin`` took the lock (D1): a
+    story in the open wave is admitted by the plan — the closure's
+    ``admitted_by`` — never by the run. A failed admission is a checked end:
+    the lock is released first, and the answer names the fault."""
+    from ..admission import AdmissionError, admit
+    from ..store import StoreError
+    from ..worktrees import WorktreeError
+
+    try:
+        admit(ctx.root, cycle=ctx.cycle, story=ctx.subject, run=ctx.run_id,
+              admitted_by="plan")
+    except (AdmissionError, WorktreeError, StoreError) as exc:
+        raise Stop(f"the story could not be admitted: {exc}") from exc
+
+
+def survey_settle(ctx) -> None:
+    """The re-measure (P3REQ-06, plan survey-2.md 3.1 and 3.4): gates whose
+    evidence is missing are measured through the registry, with what is left
+    of ``--wait``. A pending gate answers the gates' own pending object and
+    keeps the run and the lock; failed or unrestorable is a checked end that
+    releases the lock first (the frame machine's path H with the run
+    forgotten)."""
+    from ...gates.jobs import clamp_wait
+    from .. import remeasure
+    from ..admission import AdmissionError
+    from ..store import StoreError
+
+    try:
+        measured = remeasure.settle(
+            ctx.root,
+            cycle=ctx.cycle,
+            story=ctx.subject,
+            run=ctx.run_id,
+            wait=clamp_wait(ctx.inv.wait),
+            retry=ctx.inv.retry_command(),
+        )
+    except (AdmissionError, StoreError) as exc:
+        raise Stop(f"the story could not be admitted: {exc}") from exc
+    if measured["state"] == "pending":
+        ctx.output = {"ok": True, "state": "pending",
+                      "retry": ctx.inv.retry_command()}
+        raise Stop("", code=0)
+    if measured["state"] in ("failed", "unrestorable"):
+        gate = measured.get("gate", "")
+        reason = measured.get("error", "") or "the gate failed"
+        raise Stop(
+            f"the {gate} gate could not be measured again: {reason}"
+            if gate else reason
+        )
+    ctx.measured = measured
+
+
+def scope(ctx) -> str:
+    """``delta`` when the cycle record carries a baseline, else ``full``
+    — read through the body's public helper, the one reader of that record
+    field. A fault of the read is the build's fault (S3R-survey-C1-1): the
+    checked end names it and releases the lock."""
+    from ..gitrun import GitError
+    from ..store import StoreError
+    from ..survey import cycle_record_baseline
+    from ..worktrees import WorktreeError
+
+    try:
+        return "delta" if cycle_record_baseline(ctx.root, ctx.cycle) else "full"
+    except (GitError, OSError, StoreError, ValueError, WorktreeError) as exc:
+        raise Stop(f"the survey could not build the story unit: {exc}") from exc
+
+
+def units(ctx) -> list:
+    """The one story unit, valid against the schema: its waiver words
+    expanded to the walled findings' keys before the script reads them
+    (WB-verdicts-rest-2), and — a directed unit — the open findings the
+    script's ``direct`` runs the fix against without a review pass
+    (WB-prelude-7). A fault of the build is a checked end that names it and
+    releases the lock (finding S3R-survey-C1-1). An ``adoption`` that is no
+    object reads as no conflict and is named in the notes (5.1)."""
+    from ..cycles import closure_read
+    from ..gitrun import GitError
+    from ..store import StoreError
+    from ..story_unit import build
+    from ..worktrees import WorktreeError
+
+    try:
+        unit = build(ctx.root, ctx.cycle, ctx.subject)
+    except Stop:
+        raise
+    except (GitError, OSError, StoreError, ValueError, WorktreeError) as exc:
+        raise Stop(f"the survey could not build the story unit: {exc}") from exc
+    adoption = (closure_read(ctx.root, ctx.cycle, "story", ctx.subject) or {}).get(
+        "adoption", None)
+    if adoption is not None and not isinstance(adoption, dict):
+        ctx.errors.append(
+            f"story {ctx.subject}'s adoption is no object: no conflict is read from it"
+        )
+    unit["waived"] = _expand_waived(ctx.root, ctx.subject, unit["waived"])
+    unit["open_findings"] = _open_findings(ctx.root, ctx.subject)
+    return [unit]
+
+
+def _story_done(ctx) -> None:
+    """The closure's done entries (3.1; WR-survey-build-10): the story's
+    stored stage entries — not the run's step-record stage names, which an
+    earlier run's records put in. Named apart from the machine's hook
+    ``survey_done``, which would run the step a second time
+    (WR-survey-build-27)."""
+    from ..cycles import closure_read
+
+    closure = closure_read(ctx.root, ctx.cycle, "story", ctx.subject) or {}
+    stages = closure.get("stages") or {}
+    done = sorted(
+        name for name, entry in stages.items()
+        if isinstance(entry, dict) and entry.get("state", "") == "done"
+    )
+    ctx.measured = {"done": done}
+    ctx.output["_done"] = done
+
+
+def spikes_used(ctx) -> int:
+    """Path A prints the unit's spike count (3.1; WR-survey-build-16)."""
+    from .units import spikes_used as count
+
+    return count(ctx.root, ctx.cycle, "story", ctx.subject)
+
+
+def _expand_waived(root, story: str, waived: list) -> list:
+    """R1 of the waiver rule at the survey: each word
+    ``^walled:<12 hex>$`` becomes the walled finding's own key, so the
+    script's ``judge`` reads a waived walled finding as advisory. Words that
+    hash to no walled finding of the unit stand as they are."""
+    import re
+
+    from ..store import StoreRefused
+    from ..verdicts import rebuilt, walled_key
+
+    keys: dict = {}
+    try:
+        for key in rebuilt(root, story)["walled"]:
+            keys[walled_key(key)] = key
+    except StoreRefused:  # no verdict, no walled findings: the words stand
+        return list(waived)
+    # a corrupt record rises: path H names it (5.1, WR-survey-build-18)
+    out: list = []
+    for word in waived:
+        matched = re.fullmatch(r"walled:([0-9a-f]{12})", str(word))
+        out.append(keys[word] if matched and word in keys else word)
+    return out
+
+
+def _open_findings(root, story: str) -> list:
+    """The stored verdict's open findings, masked for a walled finding as
+    every packet is; ``[]`` when no verdict is stored. A corrupt record
+    rises — the checked end names it (5.1, WR-survey-build-18)."""
+    from ..store import StoreRefused
+    from ..verdicts import public_verdict
+
+    try:
+        return list(public_verdict(root, story)["blocking"])
+    except StoreRefused:  # no verdict is no open finding
+        return []
+
+
+def _run_step(ctx) -> None:
+    """The story's run step (WR-survey-build-9): the run record is read and
+    validated as the machine's built-in does, the ``--subject`` is checked
+    first — a mismatch on an ended run too is the usage refusal, exit 2 —
+    and an ended run answers the story statuses of ``_status``, not the
+    frame's closed-status reading."""
+    from ...cli.dispatch import Refuse
+    from ..checkpoint import _delivered, _status
+    from ..runs import run_read
+    from ..store import StoreError
+    from .steps import route_next
+
+    try:
+        record = run_read(ctx.root, ctx.run_id)
+    except StoreError as exc:
+        raise Refuse(f"no run {ctx.run_id!r}: {exc}") from exc
+    if record is None:
+        raise Refuse(f"no run {ctx.run_id!r}")
+    if record.get("workflow", "") != ctx.frame.workflow:
+        raise Refuse(
+            f"run {ctx.run_id!r} is a {record.get('workflow', '')!r} run, "
+            f"not {ctx.frame.workflow!r}"
+        )
+    ctx.cycle = str(record.get("cycle", "") or "")
+    ctx.subject = str(record.get("subject", "") or "")
+    ctx.run = record
+    run_check(ctx)  # the --subject is checked first (WR-survey-build-9)
+    if record.get("ended", ""):
+        outcome = str(getattr(ctx.args, "outcome", "") or "")
+        stories = [str(story) for story in record.get("stories", [])]
+        delivered = [_delivered(ctx.root, ctx.cycle, story) for story in stories]
+        raise Stop("", code=0, fields={
+            "ok": True,
+            "error": "",
+            "status": _status(outcome, stories, delivered, ctx.root, ctx.cycle),
+            "progress": False,
+            "decisions": [],
+            "next": route_next(ctx.root),
+        })
+
+
+def _assess_none(ctx) -> None:
+    """The story's units are assessed per story by the child-stories row;
+    the frame has no unit of its own (the built-in assess is suppressed)."""
+
+
+def _decide_none(ctx) -> None:
+    """The child-stories row opens what the records support, one decision
+    per story; the frame itself decides nothing."""
+
+
+def _closure_none(ctx) -> None:
+    """The story's closures the child-stories row wrote; the story body
+    wrote no frame-level closure and drops no frame evidence."""
+
+
+def answer(ctx) -> None:
+    """The story's answer (3.2): the statuses of ``_status`` — ``done`` when
+    every story of the run is delivered, ``needs_human`` while one has an
+    open ``merge`` — the run's decisions, the story ``progress``, and the
+    route."""
+    from ..checkpoint import _delivered, _status
+    from ..steps import run_has_steps
+    from .steps import route_next
+
+    outcome = str(getattr(ctx.args, "outcome", "") or "")
+    record = getattr(ctx, "run", {}) or {}
+    stories = [str(story) for story in record.get("stories", [])]
+    delivered = [_delivered(ctx.root, ctx.cycle, story) for story in stories]
+    ctx.output["status"] = _status(outcome, stories, delivered, ctx.root, ctx.cycle)
+    if getattr(ctx, "child_progress", False) or run_has_steps(ctx.root, ctx.run_id):
+        ctx.output["progress"] = True
+    if ctx.errors:
+        ctx.output["error"] = "; ".join(ctx.errors)
+        ctx.output["ok"] = False
+    else:
+        ctx.output["ok"] = True
+    ctx.output["decisions"] = [
+        {"id": str(one.get("id", "")), "kind": str(one.get("kind", "")),
+         "summary": str(one.get("summary", ""))}
+        for one in ctx.opened
+    ]
+    ctx.output["next"] = route_next(ctx.root)
+
+
+def settle_hold(ctx) -> None:
+    """The settlement hold (P3OPS-14 part 2; SP-F4) — the row placed after
+    ``preconditions``: a story an active spike or amendment request holds
+    waits on it (M3's answer, remedy with the mission)."""
+    from ..store import StoreError
+    from .settle import hold
+
+    if not ctx.cycle or not ctx.subject:
+        return
+    try:
+        held = hold(ctx.root, ctx.cycle, ctx.subject)
+    except StoreError as exc:  # 5.1: exit 1 naming the file, never a raise
+        raise Stop(f"the story's requests cannot be read: {exc}") from exc  # kept typed
+    if not held:
+        return
+    from ..requests import request_read
+
+    if held["spike"]:
+        mission = ""
+        try:
+            record = request_read(ctx.root, held["request"])
+        except StoreError:  # the mission is decoration (5.4)
+            record = None
+        if record is not None:
+            mission = _spike_mission(str(record.get("body", "")))
+        raise Stop(
+            f"story {ctx.subject} waits on spike {held['spike']}: "
+            f"/vsdd-factory:spike open {held['spike']} -- {mission}"
+        )
+    raise Stop(
+        f"story {ctx.subject} waits on amendment {held['request']}: "
+        f"/vsdd-factory:feature --amend"
+    )
+
+
+def _spike_mission(body: str) -> str:
+    """The mission M3 hands the spike (WR-survey-story-6): the request
+    body's first line after the header that carries text, cut to 120
+    characters, on one line, never run (5.4)."""
+    for line in body.split("\n")[1:]:
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        return line[:120]
+    return ""
+
+
+
+
+def _preconditions(ctx) -> None:
+    """The story's rows; and the hotfix-cycle refusal (D3: the hotfix
+    opening is ``survey-upkeep``'s — until it lands the story survey refuses
+    a hotfix cycle out loud, exit 2, as the slice's body did)."""
+    from ...cli.dispatch import Refuse
+    from ..cycles import cycle_read
+    from . import pick_cycle, preconditions_step
+
+    cycle = pick_cycle(ctx.root, ctx.args)
+    if cycle and (cycle_read(ctx.root, cycle) or {}).get("kind", "") == "hotfix":
+        raise Refuse(
+            "a hotfix cycle is not built yet; its stories are cut from "
+            "hotfix/<version>, not from the integration head (topics/worktrees.md)"
+        )
+    preconditions_step(ctx, stale_reopen=True)
+
+
+def _story_waits(ctx) -> None:
+    """The story's own wait line (D6, M1, M6): a story whose blocking
+    decision is stored ``rejected`` was descoped — running it again would be
+    wrong; an open one waits on the person, the remedy naming the decide
+    line and the packet."""
+    from ..cycles import cycle_dir
+    from ..story_unit import unit_decisions
+
+    blocking = unit_decisions(ctx.root, ctx.cycle, ctx.subject)["blocking"]
+    if blocking is None:
+        return
+    ident = blocking["id"]
+    if blocking["status"] == "rejected":
+        raise Stop(f"story {ctx.subject} was descoped by decision {ident}")
+    if blocking["status"] == "open":
+        packet = cycle_dir(ctx.root, ctx.cycle) / "decisions" / f"{ident}.md"
+        raise Stop(
+            f"story {ctx.subject} waits on decision {ident}: settle it with "
+            f"`vsdd decide {ident} <choice> [key=value ...] [-- note]`; "
+            f"the packet is {packet}"
+        )
+
+
+def count_agents(ctx) -> None:
+    """D18: the run's agent count is the number of its step records, set
+    before the release ends the run. A store refusal is cosmetic; a corrupt
+    record rises to the machine's path H (5.1, WR-survey-build-18)."""
+    from ..runs import run_set
+    from ..steps import steps_list
+    from ..store import StoreRefused
+
+    try:
+        run_set(ctx.root, ctx.run_id, agents=len(steps_list(ctx.root, ctx.run_id)))
+    except StoreRefused:  # the count is cosmetic next to the release
+        pass
+
+
+def run_check(ctx) -> None:
+    """The run record carries the run's subject; a ``--subject`` that names
+    another is a usage refusal (3.2)."""
+    from ...cli.dispatch import Refuse
+
+    subject = str(getattr(ctx.args, "subject", "") or "")
+    run = getattr(ctx, "run", {}) or {}
+    if subject and str(run.get("subject", "")) != subject:
+        raise Refuse(
+            f"run {ctx.run_id!r} carries subject {run.get('subject', '')!r}, "
+            f"not {subject!r}"
+        )
+
+
+FRAME = Frame(
+    workflow="story",
+    lock=True,
+    options=("subject",),
+    preconditions=("spec_approved", "story_admitted", "dependencies_delivered",
+                   "commands_configured"),
+    gates=(),
+    decision="",
+    module=sys.modules[__name__],
+    steps={
+        ("survey", "marker"): _marker_step,
+        ("survey", "preconditions"): _preconditions,
+        ("survey", "waits"): _story_waits,
+        ("survey", "done"): _story_done,
+        ("checkpoint", "run"): _run_step,
+        ("checkpoint", "assess"): _assess_none,
+        ("checkpoint", "decide"): _decide_none,
+        ("checkpoint", "closure"): _closure_none,
+        ("checkpoint", "answer"): answer,
+    },
+)
+
+
+ROWS = (
+    Row("survey", "preconditions", "settlement", settle_hold),
+    Row("checkpoint", "flush", "story_agents", count_agents),
+)

@@ -157,20 +157,33 @@ def test_hotfix_push_creates_the_branch_once(tmp_path, monkeypatch):
     from vsdd.state.cycles import closure_update
 
     second = "S-9.02"
-    story_ready._story_file(ns.root, second, cycle=fx.CYCLE)
+    story_ready._story_file(ns.root, second, cycle=gf.HOTFIX_CYCLE)
     fx.set_kind(ns.root, second, "feature")
     from vsdd.state.admission import admit as admit_story
 
     # the survey command refuses a hotfix cycle's stories (its own path is
-    # survey-build's): the story is admitted through the one admission
-    admit_story(ns.root, cycle=fx.CYCLE, story=second, run=ns.run, admitted_by=ns.run)
+    # survey-build's): the story is admitted through the one admission, in
+    # the hotfix cycle its target is read from (WR-survey-build-C1-1)
+    admit_story(ns.root, cycle=gf.HOTFIX_CYCLE, story=second, run=ns.run, admitted_by=ns.run)
     tree2 = fx.story_tree(ns.root, second)
     (tree2 / "src").mkdir(parents=True, exist_ok=True)
     (tree2 / "src" / "second.py").write_text("value = 43\n", encoding="utf-8")
     fx._git(tree2, "add", "-A")
     fx._git(tree2, "commit", "-qm", "the second story's change")
     head2 = fx.refresh(ns.root, second)
-    closure_update(ns.root, fx.CYCLE, "story", second,
+    # fx.refresh writes the evidence and the verdict through the sample's
+    # cycle cell; the hotfix story's closure is the hotfix cycle's, so its
+    # converged verdict is written there, as the fixture's own writer does
+    # (WR-survey-build-C1-1's arrangement).
+    from vsdd.state.gate_evidence import patch_id
+
+    base2 = str(((fx.closure_of(ns.root, second).get("delivery") or {}).get("base", "")))
+    closure_update(ns.root, gf.HOTFIX_CYCLE, "story", second,
+                   lambda record: record.setdefault("verdict", {}).update(
+                       {"perimeter": "story", "head": head2,
+                        "patch_id": patch_id(tree2, base2, head2),
+                        "passes": 1, "rounds_used": 1, "outcome": "converged"}))
+    closure_update(ns.root, gf.HOTFIX_CYCLE, "story", second,
                    lambda record: record.setdefault("delivery", {}).update(
                        {"branch": HOTFIX_BRANCH, "pushed": head2}))
     subprocess.run(["git", "push", "-q", "up", f"story/{second}"],
@@ -284,11 +297,12 @@ def test_hotfix_proofs_of_the_push(tmp_path, monkeypatch):
     ns = gf.hotfix_world(tmp_path, monkeypatch)
     calls = _push_calls(monkeypatch)
 
-    gf.set_cycle_kind(ns.root, "product")  # the cycle record of kind feature
+    gf.set_cycle_kind(ns.root, "product",
+                      cycle=gf.HOTFIX_CYCLE)  # the cycle record of kind feature
     out = _work(ns)
     assert out["state"] == "refused" and "is not on up" in out["error"]
     assert calls == [] and gf.push_log(ns.state_dir) == []
-    gf.set_cycle_kind(ns.root, "hotfix")
+    gf.set_cycle_kind(ns.root, "hotfix", cycle=gf.HOTFIX_CYCLE)
 
     subprocess.run(["git", "-C", str(ns.root), "tag", "-d", gf.TAG], check=True,
                    capture_output=True)  # the tag deleted

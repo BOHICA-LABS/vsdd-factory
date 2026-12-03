@@ -120,7 +120,8 @@ def admit(root, *, cycle: str, story: str, run: str, admitted_by: str) -> dict:
     base = str(delivery.get("base", ""))
     branch_missing = not worktrees.branch_exists(root, story_branch)
     if closure is None or not base or branch_missing or not delivery.get("branch"):
-        target_branch, base = worktrees.target_head(root, config)
+        target_branch, base = worktrees.target_of(
+            root, config, _cycle_record(root, cycle))
         if closure is None:
             stamp = now_stamp()
 
@@ -135,6 +136,12 @@ def admit(root, *, cycle: str, story: str, run: str, admitted_by: str) -> dict:
     worktrees.create_story(root, story, story_branch, base)
     run_admit(root, run, story)
     return build(root, cycle, story)
+
+
+def _cycle_record(root, cycle: str) -> dict:
+    from .cycles import cycle_read
+
+    return cycle_read(root, cycle) or {}
 
 
 def _check_story_file(root, story: str) -> None:

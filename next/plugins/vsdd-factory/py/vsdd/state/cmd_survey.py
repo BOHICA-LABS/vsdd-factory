@@ -32,6 +32,8 @@ def _configure(parser) -> None:
                         help="feature, enhancement, bug-fix, deprecation or port (feature)")
     parser.add_argument("--severity", default="",
                         help="critical, high, medium or low (feature)")
+    parser.add_argument("--report-only", action="store_true",
+                        help="report and take no lock (maintain)")
 
 
 def _run(inv, args) -> Reply:

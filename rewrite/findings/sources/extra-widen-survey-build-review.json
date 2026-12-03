@@ -1,0 +1,342 @@
+[
+  {
+    "id": "WR-survey-build-1",
+    "origin": "widening survey-build, review",
+    "severity": "blocker",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py::check",
+    "problem": "Rule broken: every survey-plan frame checks COMMON plus its frame's rows (SV 3.1, the preconditions table). The unit replaced the branch `elif workflow != \"story\" and _framed(workflow)` (which built COMMON + FRAMES[workflow].preconditions when row_names is None) with `elif row_names is not None`. survey-plan's built-in steps.survey_preconditions passes row_names=None for every frame without a precondition_rows hook, so spec, plan, brief, discover, spike and ingest now check only project_ready and hooks_alive. Parts: (1) repro at the mark: `vsdd survey plan --json` on a project whose spec is not approved exits 0, ok true, takes the lock and a run, rows ['project_ready', 'hooks_alive']; at the base 9c35d0a4 the same call exits 1 with rows ['project_ready','hooks_alive','cycle_open','spec_approved','own_spec'] and no run. (2) Four landed survey-plan tests fail at the mark and pass at the base (14 passed): tests/unit/test_survey_plan_frame.py::test_t1_objects_carry_the_whole_schema_on_every_path (line 51, code 0 for 1), ::test_t6_each_precondition_met_then_unmet (KeyError 'cycle_open'), ::test_t6_gap_amended_and_reference_present_met_then_unmet (line 443), ::test_refusals_name_the_built_workflows (line 517, 1 for 2). The account reports no failing test of the line.",
+    "proposed_resolution": "In preconditions.check keep the frame branch: when row_names is None and the workflow is framed (not story), check COMMON + FRAMES[workflow].preconditions; when row_names is given, exactly those (the frames' own preconditions_step). Test: the four survey-plan tests pass unedited; a new case `survey plan` with spec unapproved exits 1, no lock (break: the `elif row_names is not None` branch alone).",
+    "packages": ["S3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-survey-build-2",
+    "origin": "widening survey-build, review",
+    "severity": "blocker",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py::_deferred_findings",
+    "problem": "Rule broken: story_unit.build must produce a unit valid against story-unit.schema.json, whose `deferred` is an array of objects (findings). _deferred_findings returns the deferred findings' keys as strings, and build's _validate raises. admission.admit returns build(...), so every admit of a story whose stored verdict holds a deferred finding fails: `survey story` (the begin hook), admit_units for wave, and the next survey of an approved waiting merge (RS P3 a: 'the next survey story delivers'). Repro (scratch clone of the mark, a verdict with one deferred finding {key: 'integration:gap', severity: 'medium'}): `vsdd survey story --subject S-9.01` exits 1, error 'the story could not be admitted: story unit fails story-unit.schema.json: $.deferred[0]: expected object, got string'. A deferred finding is any finding beyond the story perimeter's reach, which reviewers raise routinely.",
+    "proposed_resolution": "_deferred_findings returns the public verdict's deferred finding objects (walled ones already masked by public_verdict), e.g. list(verdicts.public_verdict(root, story)[\"deferred\"]). Test: survey story on a story whose verdict holds a deferred finding exits 0 and units[0].deferred[0] is an object with its key (break: return the keys).",
+    "packages": ["S3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-survey-build-3",
+    "origin": "widening survey-build, review",
+    "severity": "blocker",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/units.py::cycle_units; next/plugins/vsdd-factory/py/vsdd/state/surveys/wave.py::close_rule",
+    "problem": "Rule broken: row 2 of 1.4 ('survey wave ... its units; the wave closed' only when each listed story is delivered or descoped, plan 3.2) and 3.3 ('for wave also the stories listed under subject, and of those plan admitted only the listed'). cycle_units keeps only closures that already carry admitted_by, but a planned story is admitted by D4's open-wave predicate (admission.admissible) and has no closure until admission.admit runs. Parts: (1) a freshly planned wave lists no units: plan waves {w1: [S-9.01]}, no story surveyed, `vsdd survey wave` exits 0 with units [] (repro in a scratch clone), so the wave script runs nothing. (2) The close reads cycle_units, not 'each listed story', so the same wave closes with its story never run: with a passed round and a converged verdict at the integration head, `vsdd checkpoint wave` answers status done and next verify while S-9.01 is undelivered. (3) Out-of-plan admissions (admitted_by a run id: gate plan --story, story new-fix) are never units of the wave (3.3; un::gate_plan_again, 'a fix story'). The builder's test sbp.admit pre-writes admitted_by, so no test sees it.",
+    "proposed_resolution": "cycle_units for wave: each story listed under the subject whose closure is absent or has no merged_sha and no descoped, plus the cycle's open closures admitted_by a run id; admit_units admits each with the stored admitted_by, else 'plan'. wave.close_rule judges each listed story by delivery.merged_sha or descoped (closure absent counts as open). Tests: a planned, never-admitted story is the wave's unit; the wave stays open while it is undelivered (break: filter on admitted_by); a fix story admitted by a run is a unit of the open wave.",
+    "packages": ["S3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-survey-build-4",
+    "origin": "widening survey-build, review",
+    "severity": "blocker",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py::_review_verdict, ::_stages_row; next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py::checkpoint_decide (the reset of ctx.opened); rewrite/spec/commands/checkpoint.md",
+    "problem": "Rule broken: RS P9 a and P15 ('review is in done, and counts for the close, by the tool's verdict and never by a step named review'; 'the closure step closes nothing while ctx.hold is not empty'), promised to wf-spec, wf-plan and wf-ingest. Parts: (1) ctx.hold is read only by the close rules of wave, verify, release and maintain (held()); the built-in decide and closure steps never read it, and none of the close rules of spec, plan, ingest or feature calls held(), so the review_verdict row's hold changes nothing. (2) The review_verdict row runs after assess and appends the decision it opened to ctx.opened; checkpoint_decide then sets ctx.opened = [], so that decision is opened in the store but missing from the answer, the status and the notification. (3) The checkpoint's done set still takes 'review' from a step record named review (done.stages); _stages_row adds review only to the survey's done. Repro: a plan run with done step records schedule and review, the tool's verdict 'failed' (no_result), plan gate passing: `vsdd checkpoint plan` answers status done and the plan closure is state closed. The landed test tests/unit/test_survey_plan_close.py::test_t17_evidence_dropped_on_close_kept_on_partial passes only because of this. (4) Row 16 of 1.4 (spec, plan, ingest with no step named review) cannot close: a converged verdict with no review step record leaves 'review' out of the checkpoint's done. (5) For spec the verdict of the subject 'scenarios' is not read; a gated stage is measured only when a step record names it ('with or without a step record' is not built). (6) commands/checkpoint.md now says the verdict judges review in every frame, which the code does not do.",
+    "proposed_resolution": "One rule in the frame machine: a checkpoint row after 'stages' (row_stages) removes 'review' from ctx.measured['done'] and adds it exactly when verdict_closes(verdict, perimeter) holds (for spec also the 'scenarios' verdict); measure each gated stage of the frame whether or not a step record names it; checkpoint_decide returns before the close rule when held(ctx), and does not discard decisions rows already opened (initialise ctx.opened before the assess rows). Tests: the plan above stays open with status blocked or partial (break: the step record); spec with no review step and both verdicts converged closes; a hold row keeps a spec open; the review_verdict decision is in the answer's decisions. test_t17 needs a sanctioned edit (its plan closes on the step record).",
+    "packages": ["S3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-survey-build-5",
+    "origin": "widening survey-build, review",
+    "severity": "blocker",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/release.py::survey_request, ::checkpoint_closure; next/plugins/vsdd-factory/py/vsdd/state/surveys/row_units.py::retire",
+    "problem": "Rule broken: row 5 of 1.4 and SP/workflows/release.md (survey: only 'decision release approved'; then the release step `vsdd release --run <id>` writes version and tag; the checkpoint closes the cycle). Parts: (1) M8 is raised at the survey's request step when closure(c, 'release') lacks version or tag, so `survey release` refuses before any run exists for `vsdd release --run <id>` to write into. Repro: release@c-1 approved, no release closure: `vsdd survey release` exits 1 'cycle c-1 is not released: run /vsdd-factory:release again', run_id ''. Plan 5.1 puts M8 at the close (fr::unpublished). (2) checkpoint_closure (a module hook after the built-in closure) calls cycles.cycle_close whether or not the close rule passed: with a row that appends to ctx.hold, the release checkpoint still closes the cycle (repro: cycle.json gains closed); with no version the answer is cycle_close's 'version_required', not M8. (3) The retire row serves maintain only; release.md's retro step returns data.superseded and 'the checkpoint retires them' (D8, artifact-rules.md), so a release run's superseded reports are never retired. (4) test_release_close never runs `checkpoint release`; row 5's 'the cycle closed' has no test.",
+    "proposed_resolution": "survey_request checks nothing beyond the rows (release_approved); close_rule answers False with M8 in ctx.errors when version or tag is missing; checkpoint_closure acts only when ctx.closed is true; retire serves every frame whose done records may carry data.superseded (release at least). Test row 5 end to end: approve, survey release (exit 0, a run), write the release closure, checkpoint release: cycle closed, evidence dropped (break: close with no version); a hold row keeps the cycle open; a retro record with data.superseded retires its paths.",
+    "packages": ["S3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-survey-build-6",
+    "origin": "widening survey-build, review",
+    "severity": "blocker",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_units.py::child_stories (_SERVES)",
+    "problem": "Rule broken: plan 3.2 ('child_stories (after run; not story: checkpoint.apply_assessment for each of run.stories)') and RS P3 a/d: the parent frames assess their child stories. _SERVES is ('story', 'maintain'): the wave frame is not served. admission.admit records each admitted story in the parent run's stories (runs.run_admit), and a wave run can only be checkpointed by `checkpoint wave`, so in a wave run no child story is ever assessed: no stage entries, no closure close, no blocked/finding/spec-gap decision for a child that blocks, and no merge.<story> for a child whose delivery awaits a merge, so the person is never asked and the wave waits. The row also runs after 'decide', not after 'run' as planned.",
+    "proposed_resolution": "child_stories serves every frame whose run admits stories (wave, maintain, and story for its own body), placed as the plan says; test: a wave run whose child has a blocked step record opens blocked.<s> at `checkpoint wave`; a child awaiting a merge opens merge.<s> with the patch id as digest (break: _SERVES without wave).",
+    "packages": ["S3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-survey-build-7",
+    "origin": "widening survey-build, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py::push_step",
+    "problem": "Rule broken: one push and one run of each row after it (status's push_record, wave 2 R3); plan section 2 says FR/push_rows.py becomes unused (SB-F7). The story frame's push step calls push_rows, which runs commits.push and every row after 'push' with the real answer, then the frame machine runs the rows after 'push' again with ctx.push = {}, so push_record overwrites the run record's push with {state: '', error: ''}. Repro: run_set's push writes after one `checkpoint story` are [{'state': 'off'}, {'state': ''}]. The landed test tests/unit/test_survey_story_close.py::test_push fails at the mark ({'state': ''} != {'state': 'synced'}) and passes at the base. The briefing can no longer say a story run's push failed.",
+    "proposed_resolution": "Drop the ('checkpoint', 'push') override from the story FRAME so the built-in checkpoint_push sets ctx.push and the frame machine runs the rows once; push_rows stays unused. Test: test_survey_story_close.py::test_push passes unedited (break: push_rows in the story's push step).",
+    "packages": ["S3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-survey-build-8",
+    "origin": "widening survey-build, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_units.py::child_stories; next/plugins/vsdd-factory/py/vsdd/state/checkpoint.py::apply_assessment",
+    "problem": "Rule broken: one notification per opened decision (D12, PL4-18), as at the base. apply_assessment notifies through _notify_channel, and child_stories appends the same opened row to ctx.opened, which the built-in checkpoint_notify notifies again. Repro: notify.channel github-issue, a blocked implement record, one `checkpoint story`: two notify.failed events for blocked.S-9.01 (one at the base). With channel command the person gets two notifications per story decision.",
+    "proposed_resolution": "One sender: apply_assessment stops notifying when called from the frame (or child_stories keeps its rows out of the notify list while apply_assessment notifies); test: one notify call per opened story decision (break: both paths).",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-survey-build-9",
+    "origin": "widening survey-build, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py (no ('checkpoint','run') step); next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py::checkpoint_run",
+    "problem": "Rule broken: RS P14 (checkpoint story at every step answers as the base) and plan 3.2 ('story: closes when as built'). An ended story run now answers from the frame's _closed_status (the story closure) instead of the base's _status over run.stories. Repro (same script at mark and base): a blocked implement record, `checkpoint story` (blocked), the same call again on the ended run: base 'blocked', mark 'partial'; with --outcome failed: base 'failed', mark 'partial'. The relay that retries a lost answer now reads another status and continues the story where the base stopped for the person. Also: a --subject that differs from an ended run's subject was exit 2 at the base and is exit 0 now (the subject row runs after the ended-run stop).",
+    "proposed_resolution": "The story frame's ('checkpoint', 'run') step answers an ended run with checkpoint._status(outcome, run.stories, delivered, root, cycle) and checks the subject before the ended-run stop, as the base did; test: the ended-run step of st::same_as_base_checkpoint with the base's values typed (break: _closed_status).",
+    "packages": ["S3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-survey-build-10",
+    "origin": "widening survey-build, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_survey_build_story.py::test_same_as_base, ::test_same_as_base_checkpoint; next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py (no ('survey','done') step)",
+    "problem": "Rule broken: RS P14 ('compares the keys the base prints, with the values typed in the test', at every step) and plan 3.1 ('story replaces ... done (the closure's done entries)'). Parts: (1) The tests check that keys exist and a few values; the checkpoint test accepts any of four statuses; neither covers the no-marker, refused, pending, failed-gate or ended-run steps, so WR-survey-build-9 and part 2 pass unseen; the plan's break 'apply the toolchain in settle' fails nothing. (2) The story frame keeps the built-in survey_done (done.stages), so `done` takes stage names from step records of earlier runs that ended without a checkpoint: repro, a done review step in a run released without a checkpoint, the next `survey story` prints done ['review'] while the closure has no stage (the base printed []). (3) On the no-marker path the base listed the preconditions; the frame prints [] (the marker step stops first).",
+    "proposed_resolution": "Give the story frame a ('survey', 'done') step that reads the closure's done entries as the base's _success did; type the base's values for each step of the story-ready project in st::same_as_base (survey: ok, error, scope, done, units' keys, config's three base members, preconditions on the no-marker path; checkpoint: status, progress, decisions at each step, ended run included). Break: the built-in done step.",
+    "packages": ["S3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-survey-build-11",
+    "origin": "widening survey-build, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py::close_rule, ::close_detail, ::survey_request",
+    "problem": "Rule broken: RS P2 and plan 5.1/D4. Parts: (1) The close holds whenever GR.standing is not ok, or complete is false, or out_of_date is not empty, on every route; P2: 'the close itself is the verdict's' — standing not ok means proven unwritten and the packet quotes the error, incomplete or out-of-date checks are packet lines; only on a route whose VERIFY_REQUIRED is empty does standing gate the close. Repro: standard route, converged verdict at the commit, standing ok false: no release decision opens (decisions brief, spec only). While gate-release is absent _standing answers ok false, so verify never closes on any route. (2) proven: close_detail keeps an id only if decisions.proven_properties already holds it (ids proven by earlier verify closures), not when it is an existing verification-property entry (.factory/specs/architecture/properties/VP-<NNN>.md, P2): a new property is never proven. Repro: VP-001.md present, standing proven ['VP-001']: the packet says 'VP-001 is no verification property on record' and the closure holds no proven. (3) first_release is read from cycle.first_release, a key no cycle record has (cycle-record.schema.json), so config.frame.first_release is always false; verify.md: a first release is a cycle whose baseline is empty. The verify survey prints no scope ('full' for a first release, else 'delta').",
+    "proposed_resolution": "close_rule: on a route with steps, close on a counted verdict at the commit of ref (verdict_closes at the release perimeter, head == commit); standing's faults go to the packet, not to ctx.hold; on a route with no steps, standing ok, complete and no out_of_date. close_detail keeps the ids that name an existing verification-property artifact (the registry's glob), drops and names the others; first_release = not cycle.baseline; a scope hook. Tests fr::no_proven, vd::close: each of these cases (breaks: hold on standing; proven_properties; the record key).",
+    "packages": ["S3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-survey-build-12",
+    "origin": "widening survey-build, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py::verdict_closes",
+    "problem": "Computed rule differs from RS P9 a's table: at the release perimeter (verify) 'Another blocked: the same' (closes; the release decision is the stop and its packet says the loop did not converge, SP/workflows/verify.md 'Ends'). verdict_closes answers True at release only for reason cap: verdict_closes({'outcome': 'blocked', 'reason': 'reviewer_blocked'}, 'release') and the spec_gap case are False, so a verify whose loop ended blocked by a reviewer never opens the release decision. test_verdict_closes_table has no such row.",
+    "proposed_resolution": "converged closes everywhere; outcome blocked closes at release for every reason, at spec only for cap; test the full table by hand, both blocked rows at release (break: the cap-only rule).",
+    "packages": ["S3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-survey-build-13",
+    "origin": "widening survey-build, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/maintain.py",
+    "problem": "Rule broken: row 6 of 1.4, SP/workflows/maintain.md ('the workflow runs in report_only mode. The checkpoint writes the report'), RS P12 ('a report-only maintain run holds no lock') and RS P9 c. Parts: (1) report-only opens no run: _begin sets run_id '' (repro: `survey maintain` beside the product cycle answers run_id ''), so no step record, sweep job or checkpoint can follow; the common case of maintain (a product cycle open) cannot produce its report. (2) 'valid as sweep-data' is six keys (sweep, findings, fixable, run, sha, truncated) instead of the schema's three (sweep-data.schema.json): a valid audit record {sweep: 'audit', findings: [], fixable: []} is not read, and the report says 'the dependency audit was not measured' although it ran (repro). (3) Only the last record's data is reported; 'no entry is audit' is tested on findings, not on the sweeps; report lines are Python reprs of dicts; P9 c (2) reads the triage step's record for critical findings, the code reads the sweep findings. (4) The replaced closure step never writes state closed, and writes the report and calls GS.drop_run even when the close rule failed or was held (a held close drops the sweep data). (5) With no sweep record the close imports vsdd.gates.gate_sweep, which is absent: the checkpoint ends in path H instead of partial. (6) units are only awaiting_merge stories, not 3.3's admitted, undelivered ones admitted into the run.",
+    "proposed_resolution": "Report-only uses the lock-free begin of D11 (run_open, no lock); sweep-data validity by schema.validate(data, 'sweep-data'); the report collects every valid record and sweep_data entry, rendered as text lines; finding.maintain from the triage record; the closure step runs only when ctx.closed, writing state and closed with the report; a missing gate-sweep module is 'not measured' (partial); units through cycle_units/admit_units. Tests fr::maintain and fr::sweeps for each part (breaks as named).",
+    "packages": ["S3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-survey-build-14",
+    "origin": "widening survey-build, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/units.py::admit_units, ::descope; next/plugins/vsdd-factory/py/vsdd/state/surveys/row_units.py::child_stories",
+    "problem": "Rule broken: row 8 of 1.4 ('decide finding.S descope, survey wave: the story closed, in no unit list') and plan 5.3. Parts: (1) admit_units appends build(...) of the story it has just descoped to units. Repro: wave w1 [S-9.01] admitted, finding.S-9.01 rejected: `survey wave` descopes (closure closed, descoped finding.S-9.01@c-1) and still lists S-9.01 in units. (2) descope's answer carries the worktree-removal error with state descoped, and both callers drop it (only a non-descoped answer reaches notes or errors): a worktree left behind is silent. (3) 5.3's proofs before the removal (project.main_checkout(path) is the root; read_branch(path) is the story's branch) are not built, and mg::proofs is absent. (4) descope ignores its config argument.",
+    "proposed_resolution": "admit_units continues past a descoped story without a unit; the worktree error joins notes (admit_units) and ctx.errors (child_stories); descope checks both proofs before remove_story and keeps the worktree when either fails. Tests mg::descope (in no unit list), mg::descope_killed, mg::proofs (breaks: append the unit; drop the error; skip a proof).",
+    "packages": ["S3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-survey-build-15",
+    "origin": "widening survey-build, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/worktrees.py::remove_story; next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py::_cleanup",
+    "problem": "Rule broken: a changed promise needs its callers changed (plan 3, 'Changed promises (callers by grep at the base)'). remove_story now passes --force only with force=True; the merge cleanup of the story path, deliver.py::_cleanup (D12), still calls remove_story(root, story) and relied on the forced removal. A merged story's worktree that holds any untracked or modified file is no longer removed: repro, an untracked report.xml in the story worktree, remove_story raises WorktreeError 'contains modified or untracked files, use --force to delete it'; _cleanup turns it into a note and the worktree stays after every such merge. The plan's caller list and the account do not name deliver.py.",
+    "proposed_resolution": "deliver.py::_cleanup calls remove_story(root, story, force=True) (a hunk in delivery/deliver.py, the delivery package's file, named in the return), descope keeps the default; test: a merged story whose worktree holds an untracked file has its worktree removed (break: the default call).",
+    "packages": ["S3", "S4"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-survey-build-16",
+    "origin": "widening survey-build, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ (3.1, 3.7 of the plan); next/plugins/vsdd-factory/py/vsdd/state/story_unit.py::_blocked",
+    "problem": "Promised interfaces that differ, none reported as a departure. Parts: (1) 3.1: 'A hotfix cycle's lock scope is lock_scope(root, branch=WT.hotfix_branch(id))' is not built: steps.survey_begin takes lock_scope(root) for every frame and cycle. (2) 3.7: required_checks with an unknown route raises ValueError; _route_of maps it to 'standard' silently. (3) 3.1 'Path A also prints rounds_used, waived, spikes_used': units.spikes_used has no caller, so spikes_used is always 0; waived is printed only for story and wave, not for the spec, plan, ingest and feature perimeters (RS P9 a: 'every frame with a perimeter'). (4) RS P4: build answers blocked = conflict 'when adoption.kind is conflict and no decision blocks'; _blocked puts the conflict before a blocking decision. (5) 5.1: an adoption that is no object reads as no conflict 'a line in notes': no line is written.",
+    "proposed_resolution": "survey_begin passes branch=worktrees.hotfix_branch(ctx.cycle) for a hotfix cycle; _route_of raises ValueError for a route outside VERIFY_REQUIRED; _counters_row sets spikes_used from units.spikes_used and waived for every perimeter frame; _blocked answers the blocking decision first; the adoption note joins config.notes. One test each (breaks as named).",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-survey-build-17",
+    "origin": "widening survey-build, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/route.py::next_step",
+    "problem": "A landed test of an earlier unit breaks: tests/unit/test_survey_story_routes.py::test_story_ready fails at the mark (line 340, kind 'workflow' for 'human') and passes at the base. next_step now reads route as `str(cycle.get('route', 'standard') or 'standard')`, so a feature cycle whose route is empty walks the standard rows; the base treated any route but 'standard' as the guard's (R2). The change is not reported and the test is not among the four sanctioned edits.",
+    "proposed_resolution": "Keep the base's reading: route defaults to standard only when the key is absent (cycle.get('route', 'standard')), an empty or unknown route meets the guard; the landed test passes unedited (break: the `or 'standard'`).",
+    "packages": ["S3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-survey-build-18",
+    "origin": "widening survey-build, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ (the unit's new handlers); next/tests/unit/test_survey_plan_lint.py",
+    "problem": "A landed lint of the frame package fails at the mark and passes at the base: tests/unit/test_survey_plan_lint.py::test_broad_handlers_are_only_in_the_reasoned_places lists the unit's new broad handlers ('__init__.py:_open_cycles_safe', 'packet.py:_verdict_review', 'row_stages.py:_stages_row', 'row_stages.py:_review_verdict', and more). The class is silent defaults: pick_cycle reads a corrupt cycle record as no cycle (5.1 fr::corrupt asks exit 1 naming it); routes._release_status reads a corrupt release decision as absent; checkpoint._merge_open reads a fault as not open; verify._gate_required drops baseline and measured on a fault; story._expand_waived, _open_findings, story_unit._deferred_findings and row_stages._counters_row fall back to defaults; story.count_agents swallows its fault. Also pick_cycle's refusal says 'the one open cycle is X' when several are open.",
+    "proposed_resolution": "Catch the store's typed errors only (StoreError, StoreRefused for an absent record) and let a corrupt record reach the frame's path H or a named note; the lint passes unedited; one test per handler that a corrupt record is named (breaks: the broad handler).",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-survey-build-19",
+    "origin": "widening survey-build, review",
+    "severity": "major",
+    "where": "rewrite/spec/tables/routes.toml (lines 39-41); rewrite/findings/outcomes/widen-survey-build.json (WR-gate-release-F1-3)",
+    "problem": "An outcome marked fixed that is not: WR-gate-release-F1-3 (launch note [10]) asks the comment above the fixtures to read 'the disagreement over the trivial route's verify (2.4 \"suite and traceability only\" against 2.9.6 \"baseline only\") is settled by decision D40, answer 3: trivial runs the suite and traceability (verify.md 2 and commands/gate-release.md agree).' The file still says the disagreement 'is carried unresolved for the workflows package'; the diff of routes.toml changes only rows 12 and 17. The account's spec_readback claims the comment was settled.",
+    "proposed_resolution": "Replace the sentence of lines 39-41 with the note's text; run spec_lint.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-survey-build-20",
+    "origin": "widening survey-build, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py::units; next/tests/unit/test_survey_build_story.py::test_walled_waiver_expands_and_directed_open_findings",
+    "problem": "Two outcomes marked fixed have no test that fails on their break. Parts: (1) WB-verdicts-rest-2: the note's break is 'hand the raw waiver words'; replacing the expansion in units() with nothing leaves all 7 story tests passing (scratch clone). The test calls the private _expand_waived with verdicts.rebuilt monkeypatched (raising=False) and never shows 'a waived walled finding reaches converge() as advisory'. (2) WB-prelude-7: removing `unit['open_findings'] = ...` from units() leaves all 7 story tests passing; open_findings is set for every unit, not a directed one, and is a field story-unit.schema.json does not declare and no script reads yet.",
+    "proposed_resolution": "Survey-level tests through `vsdd survey story`: a story with a walled finding waived as walled:<12 hex> has its key in units[0].waived and in the survey's waived, and the node judge() over that unit reads it advisory (break: the raw words); a directed unit (an open finding decision chose direct) carries open_findings, an undirected one does not (break: drop the field); declare open_findings in the story-unit schema through its editor or name the field in the prelude's G3 half.",
+    "packages": ["S3", "G3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-survey-build-21",
+    "origin": "widening survey-build, review",
+    "severity": "major",
+    "where": "rewrite/findings/outcomes/widen-survey-build.json",
+    "problem": "Outcomes that do not hold, and handed findings with no outcome. Parts: (1) SP-F4 marked fixed: the push moved into push_rows, which runs the push rows twice (WR-survey-build-7); the two typed amendment queries of surveys/feature.py stay on requests_list (WR-survey-story-C1-4 part 2 names three), and no test of two open cycles with the all-cycles query as its break exists (note [6]); WR-survey-story-F1-1 (steps.py::checkpoint_push's docstring names _push_gap) is not done; WB-baseline-SP-1 (the story stage's call of the baseline's take job, the survey.md sentences, [[record:baseline]] in story-life.md) is neither done nor recorded. (2) P3OPS-07: 'parts 1 and 2 built' does not hold for maintain or a freshly planned wave (WR-survey-build-3, -13). (3) P3REQ-07: part 2 (gate plan --story again, un::gate_plan_again) is this plan's own part (section 6) and is handed to W6 untested; records/run.md exists, so note [7]'s sentence is this unit's to record, not S2a's. (4) No outcome for SP-F1, BL-2 and WB-gate-wave-4 (notes [2] to [4]); WB-gate-wave-4 is built (unit_tree('wave') is the integration worktree) with no test of it.",
+    "proposed_resolution": "Correct the outcome entries: SP-F4 not-fixed with the parts above; P3OPS-07 and P3REQ-07 with the true built parts; record the records/run.md sentence; add outcome entries for SP-F1 and BL-2 (left-for-builder, survey-upkeep, which holds the repairs and the baseline's late measurements) and WB-gate-wave-4 (fixed, with a test: a relayed wave finding whose location is a file of the integration tree keeps its grounding).",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-survey-build-22",
+    "origin": "widening survey-build, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_survey_build_*.py; next/tests/unit/survey_build_project.py",
+    "problem": "Section 7's tests are mostly absent or cannot fail. Missing: fr::paths, fr::no_proven, fr::unpublished (at the checkpoint), fr::corrupt, fr::remedies, fr::target and fr::prefix_tie (no unit test calls target_of or hotfix_branch; hotfix_branch writes 'hotfix/' itself instead of reading merge_guard.HOTFIX_PREFIX, a second definition), un::gate_plan_again, un::examples, un::faults, un::retire, vd::close, vd::unmeasured, vd::blocked, vd::stages, mg::merge (only the delivery-governed cross test opens a merge), mg::descope, mg::descope_killed, mg::no_record, mg::proofs, mg::each, rt::examples. Tests that cannot fail: test_release_close never runs the checkpoint; test_hold_keeps_the_unit_open's closure assertion holds with no review round anyway; test_same_as_base_checkpoint accepts any of four statuses; test_route_rows never puts release@c open (the plan's break 'verify while release is open'). survey_build_project has no path with a space and é (plan 2). The account counts 37 tests in the four unit files; they hold 27. The default ruff set finds 17 problems in the unit's new test files (F401, F841, F541).",
+    "proposed_resolution": "Write each named test with its break from section 7; tie hotfix_branch to merge_guard.HOTFIX_PREFIX and hold it with fr::prefix_tie; give the project builder a root with a space and é; clean the ruff findings.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-survey-build-23",
+    "origin": "widening survey-build, review",
+    "severity": "major",
+    "where": "next/tests/cross/test_delivery_governed__survey_build.py; next/tests/cross/test_gate_release__survey_build.py",
+    "problem": "The unit's cross tests do not hold the promises they are named for. (1) RS P3 asks 'a real wait, the real checkpoint, merge.<s> with the digest; a reject, the real survey, close_pull, the story descoped'. The file has one test: it writes the wait by hand (sbp.await_merge), opens merge.<story> by hand with decision_open, and never runs the checkpoint, a reject or close_pull; its docstring claims deliver.work. (2) RS P2 asks 'a real release record, the real checkpoint verify: proven in the closure, the packet's lines'. The file tests target_of and required_checks (Q2 and Q3, which are gate-release's own cross test) with assertions that cannot fail: `head == worktrees.head(root) or len(head) == 40` and `\"security\" in required.checks or required.checks`.",
+    "proposed_resolution": "Rewrite both to the promises: deliver.work to awaiting_merge, `checkpoint story` through dispatch opens merge.<s> with the patch id, decide reject, `survey wave` descopes through close_pull; a release record written by GR, `checkpoint verify` through dispatch, proven in the closure and the packet's lines for an incomplete standing.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-survey-build-24",
+    "origin": "widening survey-build, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/.ruff_cache/",
+    "problem": "check.py static fails on the tree for a second reason, not L-SIZE: a ruff cache made at 20:54 (before the mark at 22:32) stands inside the shipped plugin. Tier shipped_files_are_not_gitignored FAILs ('plugins/vsdd-factory/py/vsdd/.ruff_cache/.gitignore, ...') and tests/lint/test_lint_xref.py::TestLiveXrefAndDead::test_the_real_tree_is_clean fails ('cannot measure: py/vsdd/.ruff_cache/0.13.3/10388630630350262335 is not UTF-8'); tests/lint/test_check.py::TestRepositoryChecks::test_every_registered_check fails alone for the same cache (CheckError 'shipped files match an ignore rule'), not by its load bound. The account reports 30/30 tiers passing. git status --ignored lists it (!!).",
+    "proposed_resolution": "Remove exactly next/plugins/vsdd-factory/py/vsdd/.ruff_cache (made by the unit's own run) and run ruff only with --no-cache; rerun check.py static: 29 tiers pass and only L-SIZE fails in pytest.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-survey-build-25",
+    "origin": "widening survey-build, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py::survey_usage (the story frame's usage checks)",
+    "problem": "A refusal of the base is lost: `vsdd survey story --subject S-9.01 --repo other` exits 2 at the base ('--repo is not built yet (a hub layout)') and exits 0 at the mark, the option silently ignored, for every frame (plan 1.3: 'A hub, --repo ... Exit 2, as SV (fr::refused)'). No test covers it.",
+    "proposed_resolution": "survey_usage refuses --repo with the base's text for every frame until hub-state; fr::refused gains the case (break: drop the refusal).",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-survey-build-26",
+    "origin": "widening survey-build, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_units.py::evaluation, ::retire",
+    "problem": "The evaluation and retire rows raise Stop on a refusal after the closure; the remaining steps (notify, flush, push, the agents count, answer) are skipped, so a decision this checkpoint opened is never notified and the closure waits for the next flush. Plan 5.1 says 'ok false with the code; the close stands'. The evaluation row also ignores the path evaluation_write returns (RS P13: the row reads its file by that path).",
+    "proposed_resolution": "Append the refusal to ctx.errors (ok false) and let the checkpoint finish; read the evaluation by the returned path; test un::faults (break: Stop).",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-survey-build-27",
+    "origin": "widening survey-build, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/{story,wave,verify,release,maintain}.py; next/plugins/vsdd-factory/py/vsdd/state/{survey,checkpoint,preconditions}.py",
+    "problem": "Second definitions and dead code (K8). Parts: (1) _preconditions defined twice in wave, verify, release and maintain, _done twice in maintain. (2) story.py defines survey_waits, checkpoint_assess, checkpoint_decide, checkpoint_closure and checkpoint_answer at module level and names them in FRAME.steps, so each runs twice (the step, then the same-named module hook); answer and checkpoint_answer compute the status twice. (3) The hotfix refusal is written twice in story.py (survey_usage and _preconditions). (4) Underscore imports across modules: preconditions -> admission._wave_closed; story and row_units -> checkpoint._delivered and _status. (5) _open_cycles_safe repeats steps.open_cycles; routes._release_status repeats the release reads of preconditions; preconditions._admitted_units_of repeats units._open_unit. (6) survey._BUILT_WORKFLOW (plan 2: it goes) and checkpoint's unbuilt branch are dead; survey._empty has no caller; child_stories calls _delivered and discards the answer; unit_tree(root, 'story', '') answers the root instead of missing.",
+    "proposed_resolution": "One definition each; frame steps only in FRAME.steps (module hooks renamed or removed); public names for the helpers other modules use; delete the dead names.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-survey-build-28",
+    "origin": "widening survey-build, review",
+    "severity": "minor",
+    "where": "next/tests/unit/survey_build_project.py::gr_stand_in, ::sweeps_stand_in",
+    "problem": "Launch notes [E7] and correction five: a test never replaces a whole module in sys.modules to stand in for another unit; a test whose provider is absent skips naming the unit and the promise. Both helpers install a built module under vsdd.gates.gate_release and vsdd.gates.gate_sweep while those units are absent (monkeypatch.setitem(sys.modules, ...)), and the verify and maintain tests run against them; the sweeps stand-in also sets StoreCorrupt = RuntimeError, which the maintain close never catches.",
+    "proposed_resolution": "Tests that need GR or GS skip while the module is absent and patch attributes of the real module when it exists; the frames' own absence path (no module) is tested by making the module absent with monkeypatch.setitem(sys.modules, name, None).",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-survey-build-29",
+    "origin": "widening survey-build, review",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/survey.md; rewrite/spec/commands/checkpoint.md; rewrite/spec/records/holdout-evaluation.md",
+    "problem": "Spec sentences the code does not do: survey.md says the story's own steps are 'the unit at done' (the unit is built at answer; done is the built-in stages step); checkpoint.md says the retire row retires each done record's superseded paths (maintain only) and that the verdict judges review in every frame (WR-survey-build-4); holdout-evaluation.md says the row answers with the newest file's path (the row ignores evaluation_write's answer).",
+    "proposed_resolution": "Read each sentence back after the fixes of WR-survey-build-4, -5, -10 and -26 and state what the code does.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-survey-build-30",
+    "origin": "widening survey-build, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/packets.py; next/tests/cross/test_survey_build__delivery_governed.py",
+    "problem": "Two changed files outside the unit's lines of wave-3/paths.txt are not named as hunks with a reason in the return: state/packets.py (G4B-4's elif, asked by note [8]) and delivery-governed's cross test (both checkpoint calls gain environ HOME and VSDD_CALLER; without HOME the call exits 2 'not an initialised vsdd-factory project'; the edit does not weaken an assertion). No sign of a read or write under the main checkout was found in the diff.",
+    "proposed_resolution": "Name both as hunks with these reasons in the return so the orchestrating session adds the paths.txt lines.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-survey-build-31",
+    "origin": "widening survey-build, review",
+    "severity": "major",
+    "where": "next/tests/cross/test_delivery_governed__survey_build.py; next/tests/cross/test_survey_build__delivery_governed.py",
+    "problem": "The account says both delivery cross tests pass; run in the worktree at the mark, both fail. (1) The unit's own test_wait_delivers_merge_decision: `spp.vsdd(root, 'survey', 'story', ...)` runs with HOME at the project root and exits 2 'this is not an initialised vsdd-factory project (condition ready)' (assert code == 1 fails). (2) delivery-governed's test_wait_checkpoint_approve_merged (the file the builder edited to run): after `checkpoint story` the run is ended (as at the base: lock_release ends it), and deliver.work in the same run answers refused 'run r-...: run_ended' ('refused' != 'merged'); RS P3 a says the next survey story delivers, in a new run. test_reject_runs_the_real_descope passes.",
+    "proposed_resolution": "(1) pass tmp=tmp_path (HOME outside the project) and assert the waiting refusal; (2) delivery-governed's test runs `survey story` again after the approval and delivers in the new run (its owner's edit, or a hunk the orchestrating session sanctions). Rerun both before reporting them as passing.",
+    "packages": ["S3", "G4b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-survey-build-32",
+    "origin": "widening survey-build, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/worktrees.py::unit_tree; next/tests/hooks/test_step_results.py::test_grounding_uses_the_unit_tree",
+    "problem": "A story-path test the plan says passes unedited (section 2: TH/test_step_results.py) fails at the mark and passes at the base: its last case gives a 'release' step as the unbuilt workflow and expects tree_unknown; unit_tree now answers integration_path(root) for release whether or not that worktree exists, so the finding is checked against a tree that is not there and the call is blocked findings_ungrounded ('file not found: src/main.rs'). The account does not report it; the four sanctioned edits do not include it.",
+    "proposed_resolution": "unit_tree raises WorktreeError('missing') for wave, verify and release while the integration worktree does not exist (the grounding then says tree_unknown, as for an unbuilt tree), and the test's unbuilt example moves to a workflow of no frame through a hunk the orchestrating session sanctions (rules-order holds the file in its round); test: a wave step's finding in an existing integration tree grounds (WB-gate-wave-4), with no integration tree it is tree_unknown.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-survey-build-33",
+    "origin": "widening survey-build, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/worktrees.py::target_of, ::hotfix_branch; next/plugins/vsdd-factory/py/vsdd/state/admission.py::admit",
+    "problem": "A landed delivery-governed test fails at the mark and passes at the base: tests/unit/test_delivery_governed_pr.py::test_hotfix_push_creates_the_branch_once. admission.admit now calls target_of, which calls hotfix_branch on the cycle id; the test world's hotfix cycle is c-1 (kind hotfix, baseline the tag), so admit raises ValueError \"'c-1' is not a hotfix cycle id (hotfix-<version>)\", a type admit does not document (AdmissionError, WorktreeError) and that callers do not catch.",
+    "proposed_resolution": "target_of answers a typed WorktreeError (code bad_cycle) for a hotfix cycle whose id is no hotfix-<version>, or takes the version from the cycle record; the orchestrating session decides whether delivery-governed's hotfix_world opens hotfix-<v> (a sanctioned hunk in its fixture); the landed test passes (break: the ValueError).",
+    "packages": ["S3", "G4b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-survey-build-34",
+    "origin": "widening survey-build, review",
+    "severity": "minor",
+    "where": "next/tests/unit/test_gate_wave_job.py::test_kill_mid_measure_is_bounded",
+    "problem": "Failed in the reviewer's run of the line (load average 300 to 450) and passed when run once more by itself in the worktree: a load-bound test of the wave gate's job, not one of the four the notes list.",
+    "proposed_resolution": "The owner bounds the test on the event it waits for, not on wall time, as the notes' fifth correction asks.",
+    "packages": ["G6a"],
+    "on_slice_path": false
+  }
+]

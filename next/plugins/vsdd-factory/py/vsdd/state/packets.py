@@ -220,6 +220,12 @@ def _stuck_extra(root, story: str) -> list[str]:
             lines.append(
                 f"A person is needed: {_clip_bytes(_scrub(str(delivery['needs_person']), root))}."
             )
+        elif state == "awaiting_merge" and delivery.get("needs_person"):
+            # G4B-4: a waiting merge names the person it waits for too
+            # (configured, dependency or protected_path).
+            lines.append(
+                f"A person is needed: {_clip_bytes(_scrub(str(delivery['needs_person']), root))}."
+            )
     failing = _failing_gate_lines(root, story)
     if failing:
         lines.append("Failing gates:")

@@ -59,7 +59,8 @@ def test_wait_checkpoint_approve_merged(tmp_path):
     assert delivery["patch_id"]
 
     code, _out, err = story_ready.run_vsdd(
-        ns.root, "checkpoint", "story", "--run", ns.run, "--subject", STORY)
+        ns.root, "checkpoint", "story", "--run", ns.run, "--subject", STORY,
+        environ={"HOME": str(tmp_path), "VSDD_CALLER": story_ready.write_caller(ns.root)})
     assert code == 0, err
     record = decision_read(ns.root, f"merge.{STORY}@{ns.cycle}")
     assert record["status"] == "open"
@@ -68,11 +69,37 @@ def test_wait_checkpoint_approve_merged(tmp_path):
 
     settle_decision(ns.root, f"merge.{STORY}@{ns.cycle}", "approve", [], "", "sess-x")
     fx.refresh(ns.root, STORY)
+    # the checkpoint ended the run: the next delivery works on a live one
+    ns.run = fx.run_survey(ns.root, STORY)
     out = deliver.work(_context(ns))
     assert out["state"] == "merged"
 
-    # one more commit: the patch changes, the delivery waits again, and the
-    # checkpoint reopens the decision with the new digest
+    # Q7's second half in a world of its own: the one more commit comes after
+    # the approval and BEFORE the delivery that would merge, not after a
+    # merge — there the story has not merged, and the commit is made in the
+    # story's worktree, where the story's work still lives
+    # (RESOLUTIONS-gates.md Q7; the ruling of widen-survey-build-r3-C1-5).
+    ns = fx.deliverable(tmp_path / "reopen")
+    set_keys(ns.root, "delivery", merge="human")
+    out = deliver.work(_context(ns))
+    assert out["state"] == "awaiting_merge"
+    delivery = fx.closure_of(ns.root, STORY)["delivery"]
+    assert delivery["patch_id"]
+
+    code, _out, err = story_ready.run_vsdd(
+        ns.root, "checkpoint", "story", "--run", ns.run, "--subject", STORY,
+        environ={"HOME": str(tmp_path), "VSDD_CALLER": story_ready.write_caller(ns.root)})
+    assert code == 0, err
+    record = decision_read(ns.root, f"merge.{STORY}@{ns.cycle}")
+    assert record["status"] == "open"
+    assert record["digest"] == delivery["patch_id"]
+
+    settle_decision(ns.root, f"merge.{STORY}@{ns.cycle}", "approve", [], "", "sess-x")
+    # the checkpoint ended the run: the next delivery works on a live one
+    ns.run = fx.run_survey(ns.root, STORY)
+    # one more commit in the story's worktree: the patch changes, the next
+    # delivery waits again (the approval is another patch's), and the
+    # checkpoint reopens the decision with the new digest.
     fx.commit_story_change(ns.root, STORY)
     fx.refresh(ns.root, STORY)
     out = deliver.work(_context(ns))
@@ -80,7 +107,8 @@ def test_wait_checkpoint_approve_merged(tmp_path):
     delivery = fx.closure_of(ns.root, STORY)["delivery"]
     assert delivery["patch_id"] != record["digest"]
     code, _out, err = story_ready.run_vsdd(
-        ns.root, "checkpoint", "story", "--run", ns.run, "--subject", STORY)
+        ns.root, "checkpoint", "story", "--run", ns.run, "--subject", STORY,
+        environ={"HOME": str(tmp_path), "VSDD_CALLER": story_ready.write_caller(ns.root)})
     assert code == 0, err
     reopened = decision_read(ns.root, f"merge.{STORY}@{ns.cycle}")
     assert reopened["status"] == "open"

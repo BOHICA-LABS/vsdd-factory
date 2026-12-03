@@ -32,6 +32,99 @@ def before_rows(root, config) -> dict | None:
         return _human(f"the route cannot read the store: {exc}")
 
 
+def second_cycle(root, cycles: list) -> tuple[dict, str] | None:
+    """Row 5 (plan widen/wave-3/survey-build.md 3.6): with a hotfix beside
+    another open cycle the rows run for the hotfix first, and every
+    workflow answer goes back with its id in ``args.cycle``. One cycle is
+    served as it stands, no cycle arg attached; two cycles of one class are
+    none of the built rows."""
+    if len(cycles) == 1:
+        return cycles[0], ""
+    hotfix = [record for record in cycles if record.get("kind", "") == "hotfix"]
+    if len(cycles) == 2 and len(hotfix) == 1:
+        return hotfix[0], str(hotfix[0].get("id", ""))
+    return None
+
+
+def tail_rows(root, cycle: dict, cycle_arg: str = "") -> dict | None:
+    """Rows 17 to 19, in the table's order: ``verify_ready`` answers
+    ``verify``; an approved release decision answers ``release``; only open
+    decisions remain answers ``human`` with their ids — for a cycle the walk
+    reached the planning of, a plan closure read, or a cycle of a no-plan
+    route or kind. A standard cycle whose plan unit never ran ends at the
+    walk's guard instead, as the slice's walk did. ``None`` for a state no
+    built row matches — the loud guard answers."""
+    cycle_id = str(cycle.get("id", ""))
+    # The standard rows 17 to 19 sit behind row 13's entry condition: a
+    # standard product or feature cycle reaches them only with the
+    # specification approved (the base walk's guard answered otherwise).
+    standard = (str(cycle.get("kind", "")) in ("product", "feature")
+                and str(cycle.get("route", "standard")) == "standard")
+    if standard:
+        from ..decisions import spec_approved
+
+        approved, _detail = spec_approved(root)
+        if not approved:
+            return None
+    from ..preconditions import ROWS
+
+    verify = ROWS.get("verify_ready")
+    if verify is not None:
+        met, _detail = verify(root, cycle_id, "")
+        if met:
+            return _workflow("verify", cycle_arg)
+    # A ``merge`` decision that names no story — the release frame's
+    # ``merge.back@<c>``, the maintain run's ``merge.maintain`` (ORCH-43,
+    # wave-4 ORDER.md 9.3) — is an open decision of this cycle: the row
+    # "only open decisions remain" is tried before the row "`release@<c>` is
+    # approved", which would name the release workflow while it is open.
+    from ..decisions import decision_status, decisions_list
+    from ..story_unit import merge_story
+
+    waiting_merge: list[str] = []
+    for qualified, _record in decisions_list(root, cycle=cycle_id, kind="merge"):
+        bare = qualified.split("@", 1)[0]
+        if merge_story(bare):
+            continue  # a story's own merge decision: rows 15 and 16's business
+        if decision_status(root, qualified) == "open":
+            waiting_merge.append(bare)
+    if waiting_merge:
+        answer = _human("the decisions: " + ", ".join(waiting_merge))
+        answer["args"]["decisions"] = waiting_merge  # D10: the ids are listed
+        return answer
+
+    if _release_status(root, cycle_id) == "approved":
+        return _workflow("release", cycle_arg)
+    from ..cycles import closure_read
+
+    plan = closure_read(root, cycle_id, "plan", "") or {}
+    planned = str(plan.get("state", "")) == "closed"
+    unplanned = (str(cycle.get("kind", "")) in ("maintenance", "hotfix")
+                 or str(cycle.get("route", "standard")) in ("trivial", "bugfix",
+                                                            "hotfix"))
+    if planned or unplanned:
+        waiting = []
+        for qualified, _record in decisions_list(root, cycle=cycle_id):
+            if decision_status(root, qualified) == "open":
+                waiting.append(qualified.split("@", 1)[0])
+        if waiting:
+            answer = _human("the decisions: " + ", ".join(waiting))
+            answer["args"]["decisions"] = waiting  # D10: the ids are listed
+            return answer
+    return None
+
+
+def _release_status(root, cycle_id: str) -> str:
+    from ..decisions import decision_status
+    from ..store import StoreRefused
+
+    try:
+        return decision_status(root, f"release@{cycle_id}")
+    except StoreRefused:
+        return ""  # no release decision: row 18 does not hold
+    # a corrupt record rises: the route names it in its human line (5.1)
+
+
 def _walk(root) -> dict | None:
     open_cycles = _open_cycles(root)
     if not open_cycles:
@@ -42,7 +135,19 @@ def _walk(root) -> dict | None:
 
 
 def _no_cycle(root) -> dict | None:
-    """Rows 4, 6, 7, 8, 9: no cycle is open."""
+    """Rows 4, 6, 7, 8, 9: no cycle is open — after ORCH-43's standing
+    decision: an open story-less merge of the standing cycle (the maintain
+    run's ``merge.maintain``) names itself, a route somebody can follow
+    while the decision waits (wave-4 ORDER.md 9.3)."""
+    from ..cycles import STANDING
+    from .steps import open_story_less_merges
+
+    waiting = open_story_less_merges(root, STANDING)
+    if waiting:
+        ids = [str(row.get("id", "")) for row in waiting]
+        answer = _human("the decisions: " + ", ".join(ids))
+        answer["args"]["decisions"] = ids  # D10: the ids are listed
+        return answer
     queued = _queued_or_none(root)
     if queued and _feature_could_run(root):
         return {"kind": "workflow", "command": "feature",
@@ -100,8 +205,9 @@ def _human(reason: str, command: str = "", decisions=None) -> dict:
     return {"kind": "human", "command": command, "args": args}
 
 
-def _workflow(command: str) -> dict:
-    return {"kind": "workflow", "command": command, "args": {}}
+def _workflow(command: str, cycle_arg: str = "") -> dict:
+    args = {"cycle": cycle_arg} if cycle_arg else {}
+    return {"kind": "workflow", "command": command, "args": args}
 
 
 def _queued_or_none(root) -> str:

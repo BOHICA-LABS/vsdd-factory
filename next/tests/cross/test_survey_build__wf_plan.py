@@ -136,8 +136,11 @@ def test_the_cap_leaves_the_plan_open_with_finding_plan(tmp_path) -> None:
 
 def test_a_located_finding_through_the_hook_runner_is_stored(tmp_path) -> None:
     """N3 (wave-3/ORDER.md 6.4): a located finding the plan's reviewer
-    returned is stored through the hook runner, and one citing no file is
-    `findings_ungrounded`."""
+    returned is stored through the hook runner; a finding that cites a file
+    whose quote it does not carry is refused with `findings_ungrounded` at
+    the runner's block exit 10 (hooks.md 2.2), and a finding that names no
+    file is exempt from the grounding check and stored (widen-survey-build
+    -r4-C1-4: the case's second half is the bad-quote refusal, measured)."""
     from tests.hooks.runner_helpers import run_hook
     from tests.hooks.test_runner import base_env
     from tests.hooks.test_step_results import ROW
@@ -191,13 +194,19 @@ def test_a_located_finding_through_the_hook_runner_is_stored(tmp_path) -> None:
     ungrounded = plan_result()
     ungrounded["data"] = dict(ungrounded["data"], findings=[{
         "key": "code:y", "title": "u", "severity": "high", "category": "code",
-        "scope": "unit", "owner": "story-writer", "location": {"path": ""},
+        "scope": "unit", "owner": "story-writer",
+        "location": {"path": ".factory/stories/E-1/S-1.01.md",
+                     "quote": "no such line in the story file"},
         "spec_ref": "", "repro": "", "observed": "o", "expected": "e",
     }])
-    code, _err, rendered = run_hook(payload_for(ungrounded, "agent-2"), "gate",
+    # The second result is sent under the identity that holds the step
+    # already: another agent's record for a stored step is refused
+    # (store_step's step_exists, decision D4). Its finding cites the story
+    # file with a quote the file does not carry, so the grounding check
+    # fails and the rule blocks it with `findings_ungrounded` — the runner's
+    # documented block exit 10 (hooks.md 2.2; the arrangement hunks named to
+    # survey-build by widen-survey-build-r3-C1-6).
+    code, _out, rendered = run_hook(payload_for(ungrounded, "agent-1"), "gate",
                                     entries=(ROW,), env=base_env(root))
-    assert code == 0, rendered
-    refused = rendered or {}
-    rule = (refused.get("hookSpecificOutput") or {}).get("permissionDecision") if isinstance(refused, dict) else None
-    if not isinstance(rule, str) or "findings_ungrounded" not in rule:
-        assert "findings_ungrounded" in json.dumps(rendered), rendered
+    assert code == 10, rendered
+    assert "findings_ungrounded" in rendered, rendered

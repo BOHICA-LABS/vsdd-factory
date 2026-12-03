@@ -32,6 +32,8 @@ def next_step(root) -> dict:
             "stopped in this session continues when its command is run again, and "
             "vsdd lock release frees its lock"
         )
+    from .surveys.routes import second_cycle
+
     config = _config(root)
     if config is None:
         # S3B-survey-2: the real state is a broken configuration, not an
@@ -52,14 +54,21 @@ def next_step(root) -> dict:
     if answer is not None:
         return answer
     cycles = _cycles(root)
-    if len(cycles) != 1:
+    picked = second_cycle(root, cycles)
+    if picked is None:
         return _guard()
-    cycle = cycles[0]
-    # R2: a feature cycle walks the standard rows with the product's.
-    if (
-        cycle.get("kind") not in ("product", "feature")
-        or cycle.get("route", "standard") != "standard"
-    ):
+    cycle, cycle_arg = picked
+    cycle_id = str(cycle.get("id", ""))
+    kind = str(cycle.get("kind", "") or "")
+    # WR-survey-build-17: the default only when the key is absent — an empty
+    # route is no route, and the walk reaches the guard, as at the base.
+    route_name = str(cycle.get("route", "standard"))
+    # R2: a feature cycle walks the standard rows with the product's; the
+    # verify rows serve a cycle of no plan too — route trivial, bugfix or
+    # hotfix, or kind maintenance (3.6).
+    standard = kind in ("product", "feature") and route_name == "standard"
+    if not (standard or route_name in ("trivial", "bugfix", "hotfix")
+            or kind in ("maintenance", "hotfix")):
         return _guard()
 
     # The rows a store fault can stand behind, one handler for all of them:
@@ -69,8 +78,14 @@ def next_step(root) -> dict:
         # Row 12: the brief is approved and the cycle's own specification is
         # not converged, or its decision asked for revision (CL-R2: the
         # cycle's own decision is the one in cycles/<cycle>/decisions/).
-        if _brief_approved(root) and _own_spec(root, cycle) in ("", "revise"):
-            return _workflow("spec")
+        # A standard cycle's row: a hotfix or a maintenance cycle is cut
+        # from its tag and owes no specification of its own.
+        if (
+            kind in ("product", "feature")
+            and _brief_approved(root)
+            and _own_spec(root, cycle) in ("", "revise")
+        ):
+            return _workflow("spec", cycle_arg)
         # Row 13: the specification is approved and [commands] has no test
         # or test_report.
         if _spec_ok(root):
@@ -82,7 +97,6 @@ def next_step(root) -> dict:
                         f"{key} = <the project's {key} command>" for key in missing
                     )
                 )
-            cycle_id = str(cycle.get("id", ""))
             # The R4 region, in the table's order (WR-survey-story-1): row
             # 10, then the plan row (row 14), then the spike line and rows
             # 15 and 16.
@@ -92,18 +106,25 @@ def next_step(root) -> dict:
             # specification is not approved again after it — the amendment
             # survey, with nothing else in the open wave able to run.
             if phase == "open" and wave and not effective:
-                return {"kind": "workflow", "command": "feature",
-                        "args": {"amend": True}}
+                answer = {"kind": "workflow", "command": "feature",
+                          "args": {"amend": True}}
+                if cycle_arg:
+                    answer["args"]["cycle"] = cycle_arg
+                return answer
             # Row 14: the plan unit not closed, or an amendment approved
-            # after the plan's ``closed`` stamp (the plan not re-traced).
-            if not _plan_closed(root, cycle_id) or phase == "approved":
-                return _workflow("plan")
-            answer = _wave_rows(root, cycle_id, wave, waiting, runnable, held, effective)
+            # after the plan's ``closed`` stamp (the plan not re-traced) —
+            # in a cycle whose route is standard, which is what needs a plan.
+            if (standard and not _plan_closed(root, cycle_id)) or phase == "approved":
+                return _workflow("plan", cycle_arg)
+            answer = _wave_rows(root, cycle_id, wave, waiting, runnable, held,
+                                effective, cycle_arg)
             if answer is not None:
                 return answer
     except StoreError as exc:
         return _human(f"the route cannot read the store: {exc}")
-    return _guard()
+    from .surveys.routes import tail_rows
+
+    return tail_rows(root, cycle, cycle_arg) or _guard()
 
 
 def _own_spec(root, cycle: dict) -> str:
@@ -175,12 +196,15 @@ def _wave_walk_state(root, cycle_id: str) -> tuple:
     return wave, waiting, runnable, held, effective
 
 
-def _wave_rows(root, cycle_id: str, wave, waiting, runnable, held, effective) -> dict | None:
+def _wave_rows(root, cycle_id: str, wave, waiting, runnable, held, effective,
+               cycle_arg: str = "") -> dict | None:
     """The spike line (R4) ahead of the built rows 15 and 16, in the table's
     order; ``None`` when none of them matches. Row 10 is the caller's, ahead
     of the plan row. Every story here is held by its spike request: an
     amendment hold in ``held`` means an active amendment request in the
-    cycle, and then row 10 or the plan row has answered already."""
+    cycle, and then row 10 or the plan row has answered already. The wave's
+    own open decision answers before row 16: a survey of the wave would
+    refuse on it."""
     if not wave:
         return None
     # The spike line: every story that could run is held by its active
@@ -197,7 +221,12 @@ def _wave_rows(root, cycle_id: str, wave, waiting, runnable, held, effective) ->
         answer = _human("the decisions: " + ", ".join(dec for dec in waiting))
         answer["args"]["decisions"] = list(waiting)  # D10: the ids are listed
         return answer
-    return _workflow("wave")  # a wave is open, or a later wave has runnable stories
+    wave_decisions = _open_decisions_on(root, wave)
+    if wave_decisions:
+        answer = _human("the wave's decision: " + ", ".join(wave_decisions))
+        answer["args"]["decisions"] = wave_decisions
+        return answer
+    return _workflow("wave", cycle_arg)  # a wave is open, or a later wave has runnable stories
 
 
 # --------------------------------------------------------------- helpers ---
@@ -207,8 +236,9 @@ def _human(reason: str, command: str = "") -> dict:
     return {"kind": "human", "command": command, "args": {"reason": reason}}
 
 
-def _workflow(command: str) -> dict:
-    return {"kind": "workflow", "command": command, "args": {}}
+def _workflow(command: str, cycle_arg: str = "") -> dict:
+    args = {"cycle": cycle_arg} if cycle_arg else {}
+    return {"kind": "workflow", "command": command, "args": args}
 
 
 def _guard() -> dict:

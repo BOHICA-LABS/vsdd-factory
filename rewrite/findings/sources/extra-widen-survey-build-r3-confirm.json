@@ -1,0 +1,72 @@
+[
+ {
+  "id": "widen-survey-build-r3-C1-1",
+  "origin": "widen-survey-build-r3, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_survey_build_frames.py:870; next/tests/cross/test_baseline__survey_plan.py:112, test_gate_plan__survey_plan.py:83, test_team_core__survey_plan.py:59; next/tests/unit/test_survey_plan_close.py:726, test_survey_plan_done.py:418, test_survey_plan_fixture.py:78, test_survey_plan_request.py:615",
+  "problem": "WR-survey-build-C2-4's class, partly caused by this round's fix: ruff's default set (uv run --no-sync ruff check --no-cache) finds eight F401 the unit added. One is this round's: `import pytest` unused in test_corrupt_counters_rise_and_refusals_leave_the_default (frames:870). Seven are `import pytest as _pytest` unused in the seven module-local plan_review_ok twins the second pass put into other units' test files; the same files at 3f0826c3 answer 'All checks passed!'.",
+  "proposed_resolution": "Remove the eight imports; ruff's default set over the unit's files and the files of other units it changed then answers what it answers at the base (test_survey_decisions.py:13 and test_worktrees.py:202 are the base's).",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-survey-build-r3-C1-2",
+  "origin": "widen-survey-build-r3, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/wave.py::close_rule; surveys/verify.py::close_rule; surveys/release.py::close_rule; surveys/row_stages.py::_stages_row; surveys/row_units.py::child_stories; state/story_unit.py::UNIT_DECISION_KINDS",
+  "problem": "Not caused by this round's fix; met at note (iv). Guards a person's work rests on that no test of the unit fails on. Each break applied by rewrite/tools/run_breaks.py to a copy of the worktree, the named tests the unit's four test files whole (test_survey_build_frames.py, _units.py, _verdict_merge_routes.py, _story.py), every one NOT HELD: (1) wave.py: `if cycle_units(ctx.root, ctx.cycle, \"wave\", ctx.subject): return False` replaced by `pass` - a wave with an undelivered listed story closes; (2) wave.py: `if not head or head != _integration_head(ctx.root):` to `if not head:` - a round at another commit than the integration head closes the wave (note (v)(2)'s guard stands in the code, untested); (3) verify.py: `elif str(verdict.get(\"head\", \"\") or \"\") != commit:` to `elif False:` - a verdict at another commit than ref's closes verify; (4) release.py: the close on `version` and `tag` to `version` alone - a release closure with no tag closes the cycle; (5) row_stages.py::_stages_row: `if verdict_closes(verdict, _perimeter(ctx)):` to `if True:` - review is done whatever the verdict, also with test_survey_plan_close.py and test_survey_plan_done.py named: the survey's done would let a resume skip an unsettled review; (6) story_unit.py: UNIT_DECISION_KINDS without \"merge\", also with test_story_unit.py named; (7) row_units.py::child_stories: `if settled > str(delivery.get(\"at\", \"\") or \"\"):` to `if True:` - an approval settled before the waiting patch is taken for the new patch, which merges with no new decision. Held, for the record: _wave_unit's merged_sha, admit_units' rejected branch, descope's proof, force=False and close_pull, target_of's tag commit, the trivial route's complete standing.",
+  "proposed_resolution": "One test a part through the real survey and checkpoint (sbp.vsdd), each break added to next/tests/unit/survey_build_breaks.json: (1) a listed story undelivered with a passed round and a converged verdict leaves the wave open; (2) the last round's sha other than the integration head leaves it open; (3) a converged verdict at another head opens no release decision and the hold names the commit; (4) a release closure with version and no tag answers M8 and the cycle stays open; (5) survey spec over a verdict that does not close (an open blocking finding in the stored passes) answers no 'review' in done; (6) survey wave over a story whose merge.<s> is stored rejected descopes it, and a story with an open merge.<s> reports it as blocking; (7) merge.<s> approved at T with the delivery waiting at a later at opens a new merge decision.",
+  "packages": ["S3"],
+  "on_slice_path": true
+ },
+ {
+  "id": "widen-survey-build-r3-C1-3",
+  "origin": "widen-survey-build-r3, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/maintain.py::close_rule, _closure_step",
+  "problem": "Not caused by this round's fix (the line stands at refs/widen/survey-build/conflict); met answering note (v)(6). gate_sweep.sweep_data(root, run) answers one sweep-data record per measured check (gates/gate_sweep.py:713, 'Every check the run's latest sweep measured, in table order'), but close_rule keeps `data[-1]` alone, so the closure's report and the finding.maintain decision read one check's findings; _closure_step then calls GS.drop_run, which removes every check's data. A critical finding of any check but the last - the dependency audit among them - is neither reported nor decided, and its data is gone. The signatures match the gate-sweep promise (sweep_data(root, run), drop_run(root, run)); the use does not.",
+  "proposed_resolution": "Merge every record sweep_data answers as _merged does for step records (each finding with its record's sweep, fixable the union, the newest sweep's name), then report and decide over all of them. Test: GS.sweep_data patched (or the real gate's data dir) to answer two checks, a critical finding in the first and none fixable: the report holds both checks' lines and finding.maintain opens; break: data[-1].",
+  "packages": ["S3"],
+  "on_slice_path": true
+ },
+ {
+  "id": "widen-survey-build-r3-C1-4",
+  "origin": "widen-survey-build-r3, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py::failed_runs; next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py::failed_runs",
+  "problem": "Caused by this round's ORCH-43 fix: two modules import story_unit's underscore name `_story_decision_id` (one home, K8: no import of another module's underscore names).",
+  "proposed_resolution": "Make the helper public in story_unit (story_decision_id) beside merge_story, or have both readers filter by merge_story; ruff and the one-home search then find no cross-module underscore import.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-survey-build-r3-C1-5",
+  "origin": "widen-survey-build-r3, confirmation",
+  "severity": "major",
+  "where": "next/tests/cross/test_survey_build__delivery_governed.py::test_wait_checkpoint_approve_merged; next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py::_after_run",
+  "problem": "Not caused by survey-build (delivery/deliver.py is unchanged from 3f0826c3; the test skipped at the base, survey-build absent). The reopening half restored as ruled fails at line 86: after the merge and one more commit, `deliver.work` answers state 'merged', not 'awaiting_merge', because _after_run's D2 branch answers _cleaned for any closure with delivery.merged_sha - a merged story's next patch is never delivered again, so the checkpoint cannot reopen merge.<s> with the new digest. The fixture hunk of tests/unit/delivery_fixtures.py (re-cutting branch and worktree at merged_sha) is what this unit built under the ruling.",
+  "proposed_resolution": "delivery-governed settles the re-entry: either D2 compares the closure's patch with the story's current patch and delivers a newer one again (then the half passes as restored), or the promise Q7 drops the reopening after a merge and the test says so; keep or drop the delivery_fixtures.py hunk with it.",
+  "packages": ["G4b"],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-survey-build-r3-C1-6",
+  "origin": "widen-survey-build-r3, confirmation",
+  "severity": "major",
+  "where": "next/tests/cross/test_survey_build__wf_plan.py; next/tests/unit/test_wf_plan_seam.py::dumped_plan_run",
+  "problem": "Not caused by survey-build: the three cases skipped at the base and fail on their arrangement now that survey-build is on the tree. test_clean_records_close_the_plan and test_the_cap_leaves_the_plan_open_with_finding_plan fail at test_wf_plan_seam.py:284 (`assert scheduled == 0`): `plan schedule` answers {\"ok\": true, \"error\": \"the project lacks harness: add a chore story in E-0 with impl_method: toolchain\", ..., \"passed\": false} - the dumped plan has no harness story for the plan gate of this stack. test_a_located_finding_through_the_hook_runner_is_stored fails at line 199: the hook blocks 'step r-.../plan//review-adversary-l1-p1.1 is already stored by another agent'. This round's survey-build fixer also changed dumped_plan_run (--wait 0 to --wait 60 in two calls) and named the hunk to wf-plan.",
+  "proposed_resolution": "wf-plan: the dumped plan gains a chore story in E-0 with impl_method toolchain; the located-finding case sends its record under an identity the dumped run did not store; keep or revert the two --wait hunks. survey-build's plan close through the real verdict then also has its cross case (STACK-survey-build-1 (3)).",
+  "packages": ["W5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-survey-build-r3-C1-7",
+  "origin": "widen-survey-build-r3, confirmation",
+  "severity": "major",
+  "where": "next/tests/cross/test_survey_build__wf_spec.py",
+  "problem": "Not caused by survey-build: both cases skipped at the base and fail on their arrangement now. test_stage_done_reading: the real spec gate on survey_plan_project.make's project answers passed false, 'nothing to check: no file in the full scope', so checks is not done and the close answers partial; the review reading holds (after the dumped fresh records, verdicts.verdict(root, '', workflow='spec') and the scenarios verdict are each converged, 1 pass: the reviewer count stands on this stack). test_unit_tree_stores_a_located_finding: run_hook(...) returns (0, '', '') and steps_list(root, run) is empty - the step-results rule stores nothing for the record the test sends; worktrees.unit_tree(root, 'spec', '') is the project root (worktrees.py:481).",
+  "proposed_resolution": "wf-spec: give the project the specification files the spec gate's full scope reads, so the gate can pass; find why the step-results rule leaves the located finding unstored with exit 0 (the record's identity or head) and send one it stores.",
+  "packages": ["W4"],
+  "on_slice_path": false
+ }
+]

@@ -9,6 +9,8 @@ survey-plan are on one stack.
 
 from __future__ import annotations
 
+import pytest
+
 import json
 
 from tests.unit import survey_plan_project as spp
@@ -52,8 +54,9 @@ def test_registered_gates_measure_the_frames(tmp_path, monkeypatch):
     assert plan_scope(root, CYCLE) == "delta"
     record["baseline"] = ""
     cycle_write(root, record)
-    # The survey measures nothing yet (no gated stage done); the
-    # checkpoint measures the schedule stage's gate under "plan".
+    # The survey's gated row measures the schedule stage's gate now, too
+    # (3.8, WR-survey-build-4: whatever the step records name) - the first
+    # call -, and the checkpoint measures it again before the close.
     spp.step_record(root, run_id, "schedule", workflow="plan", subject="")
     spp.step_record(root, run_id, "review", workflow="plan", subject="")
     code, out, _err = spp.vsdd(root, "checkpoint", "plan", "--run", run_id,
@@ -61,7 +64,7 @@ def test_registered_gates_measure_the_frames(tmp_path, monkeypatch):
     data = json.loads(out)
     assert code == 0, data
     assert data["status"] == "done", data
-    assert calls == [("plan", "plan")]  # GATE_SUBJECTS["plan"] == "plan"
+    assert calls == [("plan", "plan"), ("plan", "plan")]  # GATE_SUBJECTS["plan"] == "plan"
 
 
 def test_intents_and_severities_are_the_delta_enums(tmp_path):
@@ -70,3 +73,27 @@ def test_intents_and_severities_are_the_delta_enums(tmp_path):
 
     assert INTENTS == ("feature", "enhancement", "bug-fix", "deprecation", "port")
     assert SEVERITIES == ("critical", "high", "medium", "low")
+
+@pytest.fixture(autouse=True)
+def plan_review_ok_local(monkeypatch):
+    """Module-local twin of survey_plan_project.plan_review_ok
+    (WR-survey-build-4): the close is the verdict's; these tests stand the
+    plan/spec/feature review verdict in converged so the close mechanics are
+    what each test exercises. "scenarios" keeps the real verdict (RS P9 b)."""
+
+    from vsdd.state import verdicts as _verdicts
+
+    real = _verdicts.verdict
+    converged = {"outcome": "converged", "reason": "clean", "head": "h0",
+                 "blocking": [], "advisory": [], "deferred": [],
+                 "dismissed": [], "coverage_missing": []}
+
+    def fake(project, subject, workflow="story", **_waivers):
+        if workflow in ("plan", "spec", "ingest", "feature") and subject != "scenarios":
+            return dict(converged, subject=subject)
+        return real(project, subject, workflow=workflow)
+
+    _verdicts.verdict = fake
+    yield
+    _verdicts.verdict = real
+

@@ -1,0 +1,51 @@
+[
+ {
+  "id": "WB-survey-build-1",
+  "origin": "widening survey-build, builder",
+  "severity": "major",
+  "where": "rewrite/plans/widen/wave-3/survey-build.md section 3.1 (the frames' cycle)",
+  "problem": "The frame machine's built-in preconditions step answers the standing cycle for every frame that is not spec, plan or feature (state/surveys/steps.py::_cycle_for), so none of the five survey-build frames could run without the Frame.steps replacement this unit built; the plan's interface presupposed a cycle hook that survey-plan did not build. The replacement (surveys/__init__.py::preconditions_step) is the one implementation and every frame points its steps at it.",
+  "proposed_resolution": "None needed in code; the survey-plan plan's 3.4 should name the frames' cycle source so a later frame does not rediscover it.",
+  "packages": [
+   "S3"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "WB-survey-build-2",
+  "origin": "widening survey-build, builder",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py::decision_read",
+  "problem": "decision_read raises StoreRefused('unknown') for an absent decision, and decision_status with it; a caller that reads a decision to decide whether it exists must catch the store's typed error. The merge-state machine of 5.2 is that caller by nature (awaiting_merge and none: opened).",
+  "proposed_resolution": "Document the raised 'unknown' in records/decision.md; no behaviour change.",
+  "packages": [
+   "S3"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "WB-survey-build-3",
+  "origin": "widening survey-build, builder",
+  "severity": "minor",
+  "where": "next/tests/unit/test_state_facade.py::test_flat_names_are_state_api_names",
+  "problem": "At this unit's base commit 9c35d0a4 the test fails on the tree it stands in: status_rule_errors.py exports RULE_ERROR_REPEATS, which the state-api spec text does not name. Not this unit's file (status, wave 2); it fails in this unit's measured line.",
+  "proposed_resolution": "status's round adds RULE_ERROR_REPEATS to the state-api spec's name list, or drops the public name.",
+  "packages": [
+   "S2c"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "WB-survey-build-4",
+  "origin": "widening survey-build, builder",
+  "severity": "major",
+  "where": "next/tests/conformance/conformance.test.mjs (the driver) and the holdout cases h02, h03, h05",
+  "problem": "The node conformance driver computes every judge/loop/holdout case inside one shared run (resultsOnce); a holdout case whose opts deliberately miss a threshold (h03 no-scores, h02, h05) raises holdoutFindings' no-silent-thresholds error there, which fails the whole shared run: on this tree 39 of 40 conformance tests fail with the same error, and pytest's test_node_agrees and test_holdout_differential fail with it. Verified identical at this unit's base commit 9c35d0a4 in a scratch clone, so it is not this unit's change.",
+  "proposed_resolution": "Catch per case in the driver (results[c.name] = {error: str}), the way the pending-output branch answers, and let each test assert on its own case; the h-cases that expect the throw then assert it.",
+  "packages": [
+   "G3",
+   "B5"
+  ],
+  "on_slice_path": false
+ }
+]

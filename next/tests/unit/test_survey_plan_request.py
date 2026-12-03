@@ -4,6 +4,8 @@ the amendment mark (P3REQ-08)."""
 
 from __future__ import annotations
 
+import pytest
+
 import json
 
 from . import survey_plan_project as spp
@@ -603,3 +605,27 @@ def test_t10_standard_route_resume_carries_the_mark(tmp_path):
     assert run_read(root, data["run_id"])["amendment"] is True
     assert data["config"]["frame"]["amendment"] is True
     assert data["units"] == []  # a standard route lists no units (T10)
+
+@pytest.fixture(autouse=True)
+def plan_review_ok_local(monkeypatch):
+    """Module-local twin of survey_plan_project.plan_review_ok
+    (WR-survey-build-4): the close is the verdict's; these tests stand the
+    plan/spec/feature review verdict in converged so the close mechanics are
+    what each test exercises. "scenarios" keeps the real verdict (RS P9 b)."""
+
+    from vsdd.state import verdicts as _verdicts
+
+    real = _verdicts.verdict
+    converged = {"outcome": "converged", "reason": "clean", "head": "h0",
+                 "blocking": [], "advisory": [], "deferred": [],
+                 "dismissed": [], "coverage_missing": []}
+
+    def fake(project, subject, workflow="story", **_waivers):
+        if workflow in ("plan", "spec", "ingest", "feature") and subject != "scenarios":
+            return dict(converged, subject=subject)
+        return real(project, subject, workflow=workflow)
+
+    _verdicts.verdict = fake
+    yield
+    _verdicts.verdict = real
+

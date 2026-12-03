@@ -1,0 +1,74 @@
+[
+ {
+  "id": "STACK-survey-build-2",
+  "outcome": "fixed",
+  "what_was_done": "Resolved the replay conflict in state/survey.py from the preview's file (17d8eaca9, 'preview-sb: base-for-six'), read against both sides as the ruling asks. What the unit changed in the function: run_survey is the frame machine's one branch - the story is a frame, so the chain's story-only path (the _BUILT_WORKFLOW constant, the story usage checks after the frames branch) is gone, _built_workflows answers only sorted(FRAMES.keys()), and the refusal object is _empty's; in doing that the unit's side removed the module-level 'from .store import root_of' and with it the lines the chain's refusal needed. The resolution keeps the chain's control-character refusal (widen-prelude-r5-C1-1) whole and where the chain put it, at the head of run_survey, with the line it needs ('root = root_of(inv.root)'), importing root_of inside the function because the module no longer imports it at top level; the unit's frame dispatch stands around it. The refusal runs before a run is opened: it precedes the FRAMES lookup and every call of surveys.run_survey, the story included. No marker left; build --check clean.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/survey.py (run_survey)"
+ },
+ {
+  "id": "STACK-survey-build-3",
+  "outcome": "fixed",
+  "what_was_done": "Resolved from the preview's file: the team-sync assertion stands (the survey answers ok false and 'no run starts' in the error with team use on and no remote; the old 'assert code == 0 / ok is True' is gone), and the unit's module-local fixture plan_review_ok_local stands after the test, whole, as the unit wrote it. Nothing else of the file changed; no marker left.",
+  "where": "next/tests/cross/test_team_core__survey_plan.py (test_team_push_answers_team_and_the_checkpoint_exits_zero, plan_review_ok_local)"
+ },
+ {
+  "id": "STACK-survey-build-4",
+  "outcome": "fixed",
+  "what_was_done": "Resolved from the preview's file: both imports stand, 'from datetime import datetime, timedelta, timezone' then 'import pytest', in the order ruff accepts. The rest of the file read against both sides: fix-dated-tests' clock import is kept and the unit's changes stand. No marker left.",
+  "where": "next/tests/unit/test_survey_plan_done.py (imports)"
+ },
+ {
+  "id": "widen-survey-build-r4-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Measured first: the test failed alone on the tree with 'refused' != 'merged' at the delivery answer. Arranged as the ruling gives, as test_delivery_governed_pr.py::test_hotfix_push_creates_the_branch_once arranges its story: the story the test delivers is a story of the hotfix cycle - after hooks._set_hotfix_cycle opens hotfix-1.2.1, hooks._follow moves the closure and the run into that cycle with the hotfix branch as the delivery's target (the fourth round's one-line closure_update into the hotfix cycle alone was not enough because the run's cycle cell still read the closed product cycle). Assertions unchanged (merged, the hotfix branch moved off the tagged commit, develop unmoved); the test passes alone and the delivery_governed files pass in the round's line.",
+  "where": "next/tests/unit/test_delivery_governed_need.py::test_hotfix_local_merges_onto_the_hotfix_branch_only"
+ },
+ {
+  "id": "widen-survey-build-r4-C1-6",
+  "outcome": "fixed",
+  "what_was_done": "Measured first: the guard test followed by test_verdicts.py::test_flat_name_resolves in one process failed with the facade holding _wave_close_ready's lambda. Added one helper of the unit's tests, sbp.stand_verdict(monkeypatch, stand_in), which through the same monkeypatch registers the facade's flat name FIRST (while verdicts.verdict is still real, so the facade's lazy resolve records the real function as the undo value - registering it second captures the stand-in as the restored value, which is why a naive second setattr does not clean up) and then the module name, both raising=False, so monkeypatch's undo restores what a later reader gets. The facade vsdd/state/__init__.py is not changed. Used in _wave_close_ready and in every other stand-in of verdicts.verdict in the unit's tests that can reach story_unit.tool_verdict: six sites in test_survey_build_frames.py and six in test_survey_build_verdict_merge_routes.py. The ruled pair passes in one process (guard first: 2 passed), and both files plus test_verdicts.py run green together (105 passed). Break: the facade setattr removed.",
+  "where": "next/tests/unit/survey_build_project.py (stand_verdict); next/tests/unit/test_survey_build_frames.py; next/tests/unit/test_survey_build_verdict_merge_routes.py"
+ },
+ {
+  "id": "widen-survey-build-r4-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Built as ruled. New precondition row picked_cycle_open in vsdd/state/preconditions.py: _row_picked_cycle_open(root, cycle, subject) answers met when the cycle the survey picked (by --cycle or by pick_cycle's order) is an open cycle - a hotfix cycle included, also beside an open product cycle - with details 'no cycle is open' / 'the picked cycle <id> is not open'. The verify and release frames ask for it in place of cycle_open; spec, plan, feature keep cycle_open. DEPARTURE FROM PLAN 3.1 (plan not edited, recorded here for the units that read it): the row's name is picked_cycle_open and its meaning is 'the picked cycle is an open cycle - a hotfix cycle included, also beside an open product cycle with --cycle (D3)'; a unit that reads the old row cycle_open must change its preconditions tuple to picked_cycle_open (survey-upkeep, release, wf-verify) or keep cycle_open where the rule really is one open cycle and no hotfix (spec, plan, feature). Amended rewrite/spec/tables/preconditions.toml (the verify and release rows, and the named-rows paragraph gains picked_cycle_open beside cycle_open) and the sentences of rewrite/spec/commands/survey.md (the Frames section states the picked-openness row and that without --cycle the pick order takes the product cycle). Tests through the real survey and checkpoint: a hotfix cycle alone answers path A for verify (exit 0, cycle hotfix, checkpoint done/needs_human) and for release (exit 0 with the release decision approved in the hotfix cycle; the close then answers M8 'not released'); beside the open product cycle with --cycle both answer path A in the hotfix cycle; without --cycle the product cycle is picked (verify exits 0 in the product cycle; release exits 1 with the unmet release_approved row and no 'more than one cycle is open' anywhere). Breaks: cycle_open restored for each frame - both held by run_breaks.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py; next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py; next/plugins/vsdd-factory/py/vsdd/state/surveys/release.py; rewrite/spec/tables/preconditions.toml; rewrite/spec/commands/survey.md; next/tests/unit/test_survey_build_frames.py (four D3 tests); next/tests/unit/survey_build_breaks.json (c1-2-verify-cycle-open, c1-2-release-cycle-open)"
+ },
+ {
+  "id": "ORCH-43",
+  "outcome": "fixed",
+  "what_was_done": "The route names the decision. surveys/routes.py's _no_cycle now reads the standing cycle's story-less merges first, through steps.open_story_less_merges(root, STANDING) - the same helper the hold reads - so route.next_step names merge.maintain while it is open instead of falling through to the base's no-cycle rows. THE EXACT SHAPE next_step answers, for wf-maintain's review (WM-2 builds no routing of its own): {\"kind\": \"human\", \"command\": \"\", \"args\": {\"reason\": \"the decisions: merge.maintain\", \"decisions\": [\"merge.maintain\"]}} - the bare decision id without the cycle qualification, one id per open story-less merge, in args.decisions (D10). rewrite/spec/tables/routes.toml gains the row ('No cycle is open: an open story-less merge decision of the standing cycle waits') before the queued-request row, and the route table's next cell is described in rewrite/spec/topics/status-report.md. The maintain test got a sweep the close would take (GS.sweep_data answering one record) and asserts what the entry lists: the maintain closure is not closed, the sweep data stays (drop_run never called), and next_step answers kind human naming merge.maintain. THE DEPARTURES from the fourth round's shape: the hoist's ids are the bare names, and the route answers kind human (the decision waits on a person), not a workflow row. Both breaks join the table and hold: orch-43-hold-error-line (the hold line an error line: the close closes and drops) and orch-43-standing-hoist (the standing cycle left out of the hoist: the route answers the base rows).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/routes.py (_no_cycle); rewrite/spec/tables/routes.toml; rewrite/spec/topics/status-report.md; next/tests/unit/test_survey_build_verdict_merge_routes.py::test_an_open_maintain_merge_keeps_the_standing_open; next/tests/unit/survey_build_breaks.json (orch-43-hold-error-line, orch-43-standing-hoist)"
+ },
+ {
+  "id": "widen-survey-build-r3-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "As ruled: the second check carries a finding (the audit record's findings hold audit:ok low) and the test asserts both checks' lines in the closure's report exactly (dep:danger critical and audit:ok low), so a break that reads one check's records alone fails it. The break data[:1] joins survey_build_breaks.json as r3-c1-3-sweep-first and holds (run_breaks re-measured after the amendment: held); the fourth round's data[-1] break (r3-c1-3-sweep-merge) still holds over the amended test, and the amended test passes unbroken in run_breaks' control run.",
+  "where": "next/tests/unit/test_survey_build_frames.py::test_the_maintain_close_reads_every_check_of_a_sweep; next/tests/unit/survey_build_breaks.json (r3-c1-3-sweep-first, r3-c1-3-sweep-merge)"
+ },
+ {
+  "id": "WR-survey-build-27",
+  "outcome": "fixed",
+  "what_was_done": "As ruled, the table's break is the module-hook double the test catches: wr-27-module-hook joins the table (checkpoint_closure = _closure_step added to maintain.py; the structural test fails under it). The ROWS-against-steps assertion the rewrite dropped comes back in test_no_frame_step_carries_a_double_registration for every frame: no registered row carries the same (table, step) and function as a steps entry of any frame. A break of a ROWS double in a frame other than maintain joins as wr-27-rows-double-wave (wave.py registers its survey preconditions step as a row) and holds, and the existing wr-27-double-registration entry (the maintain ROWS variant) still holds with the restored assertion. run_breaks over the whole table: all three held, 0 not_held, 0 control failures.",
+  "where": "next/tests/unit/test_survey_build_frames.py::test_no_frame_step_carries_a_double_registration; next/tests/unit/survey_build_breaks.json (wr-27-module-hook, wr-27-rows-double-wave)"
+ },
+ {
+  "id": "widen-survey-build-r4-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "Made as ruled. _merged_data keeps the names of the measured checks (a 'measured' list of every record's sweep name, deduplicated in order, the clean ones included) and _closure_step writes '- the dependency audit was not measured' only when no measured check's name is the audit's (the new _is_audit_check on the name; decisions-later-2.md row 7's rule - the audit's command unset - read through the measured check: the spec row already states it, so no spec edit was needed). Test: a clean audit check measured gives no line (report == ['- no sweep finding']), and with no audit check among the measured ones the line stays beside the bench finding's line. Break: r4-c1-3-audit-findings-line keys the line on the findings again and is held by run_breaks.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/maintain.py (_merged_data, _closure_step, _is_audit_check); next/tests/unit/test_survey_build_frames.py::test_the_maintain_report_names_the_audit_unmeasured_only_so; next/tests/unit/survey_build_breaks.json (r4-c1-3-audit-findings-line)"
+ },
+ {
+  "id": "widen-survey-build-r4-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "The sanctioned hunk stands as measured; nothing of the assertions changed. The docstring now says what the test asserts: a finding that cites a file whose quote it does not carry is refused with findings_ungrounded at the runner's block exit 10, and a finding that names no file is exempt from the grounding check and stored with exit 0. THE CHANGED ASSERTION IN WORDS (the fourth round's record said 'word for word', which was wrong): the second half's expected exit changed from 0 to the runner's block exit 10, and the finding it sends changed from one citing no file to one citing .factory/stories/E-1/S-1.01.md with the quote 'no such line in the story file', which the file does not carry - because a pathless finding is exempt in grounding.py and is stored, so the old sentence cannot hold on any stack. The orchestrating session passes x2's N3 sentence to W5 to reword.",
+  "where": "next/tests/cross/test_survey_build__wf_plan.py::test_a_located_finding_through_the_hook_runner_is_stored (docstring)"
+ },
+ {
+  "id": "widen-survey-build-r4-C1-5",
+  "outcome": "fixed",
+  "what_was_done": "Made as ruled: one function, _judge_subject, gives both values to all three readers. _review_verdict takes its decision unit (finding.<unit>) from _judge_subject's waivers-at value; _counters_row takes the waived output and the items unit from the same call (computed once at the row's head). No spec edit was needed: topics/verdicts.md already states 'the stages row, the review verdict and the counters row take both from the one subject rule'. Test: test_one_subject_rule_moves_all_three_readers monkeypatches _judge_subject to answer ('', 'moved') and holds that the opened decision is finding.moved, that verdicts.waivers is read at 'moved' and that verdicts.items is read at 'moved' - a change of the rule moves all three together. Break: r4-c1-5-unit-expression puts the review-verdict row's unit back to its own expression and is held by run_breaks.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py (_review_verdict, _counters_row); next/tests/unit/test_survey_build_verdict_merge_routes.py::test_one_subject_rule_moves_all_three_readers; next/tests/unit/survey_build_breaks.json (r4-c1-5-unit-expression)"
+ }
+]

@@ -51,16 +51,21 @@ def stages(root, frame, cycle: str, subject: str, *, run: str, wait: int = 0,
     gates: dict[str, dict] = {}
     state, error = "ok", ""
     for stage, gate in frame.gates:
-        if stage not in done:
-            continue
+        # Every gated stage is measured now, with or without a step record
+        # (promise 7 of wave-3 ORDER.md 6.1, WR-wf-ingest-C2-3): the stage
+        # is done when its gate, measured now, passes, and a gate that has
+        # not answered is no done stage at the survey or the checkpoint
+        # (WR-survey-build-C2-2).
         answer = _measure(root, gate, subject, run, wait, retry)
         if answer is None:  # the gate is not registered: not done
             done.discard(stage)
             continue
         gates[gate] = answer
         if str(answer.get("state", "") or "") == "pending":
+            done.discard(stage)
             return {"state": "pending", "done": sorted(done), "gates": gates, "error": ""}
         if not answer.get("ok"):
+            done.discard(stage)
             return {
                 "state": "failed",
                 "done": sorted(done),
@@ -70,6 +75,7 @@ def stages(root, frame, cycle: str, subject: str, *, run: str, wait: int = 0,
         if answer.get("passed") is False:  # measured and failed: not done (D2)
             done.discard(stage)
             continue
+        done.add(stage)
     return {"state": state, "done": sorted(done), "gates": gates, "error": error}
 
 
@@ -195,16 +201,19 @@ def owned(bare: str, unit: str, workflow: str, decision: str = "") -> bool:
 
 def revise_records(root, cycle: str, unit: str, workflow: str,
                    decision: str = "") -> list[tuple[str, dict]]:
-    """The unit's settled ``revise`` and ``hold`` decisions in its cycle,
-    as ``(qualified id, record)``. Another unit's — another workflow's bare
-    decision included — is not the unit's (D7, ``owned``)."""
+    """The unit's settled ``revise``, ``direct`` and ``hold`` decisions in
+    its cycle, as ``(qualified id, record)`` — the person's direct spells
+    its choice word ``direct`` on a ``finding`` or ``blocked`` decision and
+    stands as the same revise family (D3; ORCH-40). Another unit's —
+    another workflow's bare decision included — is not the unit's
+    (D7, ``owned``)."""
     from ..decisions import decisions_list
 
     pairs = decisions_list(root, cycle=cycle)
     return [
         (qualified, record)
         for qualified, record in pairs
-        if record.get("choice") in ("revise", "hold")
+        if record.get("choice") in ("revise", "hold", "direct")
         and owned(str(qualified).split("@", 1)[0], unit, workflow, decision)
     ]
 

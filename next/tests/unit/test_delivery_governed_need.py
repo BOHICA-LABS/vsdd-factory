@@ -433,11 +433,12 @@ def test_hotfix_local_merges_onto_the_hotfix_branch_only(tmp_path):
     _git.run(["git", "-C", str(ns.root), "branch", "hotfix/1.2.1", _tag_commit], check=True,
              capture_output=True, text=True)
     hooks._set_hotfix_cycle(ns.root, "v1.2.0")
-    from vsdd.state.cycles import closure_update
-
-    closure_update(ns.root, CYCLE, "story", STORY,
-                   lambda record: record.setdefault("delivery", {}).update(
-                       {"branch": "hotfix/1.2.1"}))
+    # The story it delivers is a story of the hotfix cycle the fixture
+    # opens (widen-survey-build-r4-C1-1, as test_hotfix_push_creates_
+    # the_branch_once arranges its story): _follow moves the closure and
+    # the run into that cycle, with the hotfix branch as the delivery's
+    # target — the closed product cycle keeps its stale copy.
+    hooks._follow(ns.root, STORY, ns.run)
     out = fx.work(ns.root, run=ns.run)
     assert out["state"] == "merged"
     hotfix = _git.run(["git", "-C", str(ns.root), "rev-parse", "refs/heads/hotfix/1.2.1"],

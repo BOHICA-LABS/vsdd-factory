@@ -6,9 +6,11 @@ Built on :mod:`tests.unit.delivery_fixtures` and, for ``pr`` mode, on
 through ``decisions.decision_open`` and ``story_progress.decide``; the
 stand-ins of VR's ``rebuilt``, of N9's ``sweep_data`` and of 9.7's remote
 live here, never in product code. One project holds ``pkg é/package.json``.
-Fixtures are tracked; a fixture that needs the hotfix cycle writes the
-cycle's ``kind`` and ``baseline`` cells through the store's own
-``write_record``, as ``cycle_open`` would.
+Fixtures are tracked; a fixture that needs the hotfix cycle closes the
+product cycle and opens the hotfix cycle D3 names — the id
+``hotfix-<version>`` the branch is read from (WR-survey-build-C1-1) — and
+the story's closure and run join it, through the store's own
+``write_record``, as ``cycle_open`` and ``run_open`` would.
 """
 
 from __future__ import annotations
@@ -25,7 +27,9 @@ CYCLE = fx.CYCLE
 #: The release tag and hotfix branch of the hotfix worlds.
 TAG = "v1.2.0"
 HOTFIX_BRANCH = "hotfix/1.2.1"
-HOTFIX_CYCLE = "c-1"
+#: D3's hotfix cycle id: the branch is read from the id, never guessed
+#: (WR-survey-build-C1-1).
+HOTFIX_CYCLE = "hotfix-1.2.1"
 
 
 def _git(root, *args: str, check: bool = True) -> str:
@@ -112,21 +116,21 @@ def _head(tree) -> str:
 def hotfix_world(tmp_path, monkeypatch, *, tag: str = TAG):
     """A ``pr``-mode project whose cycle is a hotfix cycle: the tag at the
     delivered commit, the local ``hotfix/<v>`` at the tag, the closure's
-    target the hotfix branch. The bare remote carries a ``hooks/update`` that
-    appends ``<ref> <old> <new>`` to a log and refuses a ref the test
-    names. ``delivery.ci = "none"``: the double holds no checks, and a wait
-    of ``ci_wait_minutes`` is no part of the hotfix proofs (D7)."""
+    target the hotfix branch. The hotfix cycle is the one D3 names — its id
+    ``hotfix-<version>``, the cycle the branch is read from
+    (WR-survey-build-C1-1) — and the story's closure and run join it, so the
+    delivery's readings answer from one cycle. The bare remote carries a
+    ``hooks/update`` that appends ``<ref> <old> <new>`` to a log and refuses
+    a ref the test names. ``delivery.ci = "none"``: the double holds no
+    checks, and a wait of ``ci_wait_minutes`` is no part of the hotfix
+    proofs (D7)."""
     import tests.unit.delivery_pr_fixtures as fp
 
     ns = fp.deliverable_pr(tmp_path, monkeypatch, ci="none")
     _tag(ns.root, tag)
     _git(ns.root, "branch", HOTFIX_BRANCH, tag)
     _set_hotfix_cycle(ns.root, tag)
-    from vsdd.state.cycles import closure_update
-
-    closure_update(ns.root, HOTFIX_CYCLE, "story", STORY,
-                   lambda record: record.setdefault("delivery", {}).update(
-                       {"branch": HOTFIX_BRANCH}))
+    _follow(ns.root, STORY, ns.run)
     _install_refusal_hook(ns.bare, ns.state_dir)
     fp.remote_choice(monkeypatch, branch=HOTFIX_BRANCH)
     return ns
@@ -138,19 +142,51 @@ def _tag(root, tag: str) -> str:
 
 
 def _set_hotfix_cycle(root, tag: str, cycle: str = HOTFIX_CYCLE) -> None:
+    """Close the product cycle and open ``cycle`` — the id D3 gives a hotfix
+    cycle, ``hotfix-<version>`` — from the product cycle's record, through
+    the store's own ``write_record``, as ``cycle_open`` and ``cycle_close``
+    would."""
     from vsdd.state.cycles import CYCLE_CAP, cycle_dir
     from vsdd.state.store import read_record, write_record
 
-    path = cycle_dir(root, cycle) / "cycle.json"
-    record = read_record(path, "cycle-record")
-    record["kind"] = "hotfix"
-    record["baseline"] = tag
-    write_record(path, record, cap=CYCLE_CAP, schema="cycle-record")
+    record = read_record(cycle_dir(root, CYCLE) / "cycle.json", "cycle-record")
+    hotfix = dict(record)
+    hotfix["id"] = cycle
+    hotfix["kind"] = "hotfix"
+    hotfix["baseline"] = tag
+    record["closed"] = "2000-01-01T00:00:00Z"
+    write_record(cycle_dir(root, CYCLE) / "cycle.json", record,
+                 cap=CYCLE_CAP, schema="cycle-record")
+    write_record(cycle_dir(root, cycle) / "cycle.json", hotfix,
+                 cap=CYCLE_CAP, schema="cycle-record")
+
+
+def _follow(root, story: str, run: str, cycle: str = HOTFIX_CYCLE) -> None:
+    """Move the story's closure and the run into the hotfix cycle: the
+    closure record copied with its ``cycle`` cell set and the hotfix branch
+    as the delivery's target, the run's ``cycle`` cell rewritten — through
+    the store's own ``write_record``, as ``closure_update`` and
+    ``run_open`` would. The closed product cycle keeps its stale copy,
+    which no reader of an open cycle sees."""
+    from vsdd.state.cycles import CLOSURE_CAP, closure_path
+    from vsdd.state.runs import RUN_CAP, run_path, run_read
+    from vsdd.state.store import read_record, write_record
+
+    closure = read_record(closure_path(root, CYCLE, "story", story),
+                          "closure-record")
+    closure["cycle"] = cycle
+    closure.setdefault("delivery", {}).update({"branch": HOTFIX_BRANCH})
+    write_record(closure_path(root, cycle, "story", story), closure,
+                 cap=CLOSURE_CAP, schema="closure-record")
+    record = run_read(root, run)
+    record["cycle"] = cycle
+    write_record(run_path(root, run), record, cap=RUN_CAP, schema="run-record")
 
 
 def set_cycle_kind(root, kind: str, cycle: str = CYCLE) -> None:
     """Retag the cycle's ``kind`` cell through the store, as ``cycle_open``
-    would have written it."""
+    would have written it. The default is the product cycle: the hotfix
+    world's hotfix cycle is named explicitly."""
     from vsdd.state.cycles import CYCLE_CAP, cycle_dir
     from vsdd.state.store import read_record, write_record
 

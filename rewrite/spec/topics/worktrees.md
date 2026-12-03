@@ -64,3 +64,15 @@ target branch or of a story branch goes into its remote-tracking ref, never into
 ([[table:sync-checks]], T-REMOTE). A story branch that holds a hand commit is never rebased, and the
 one push that may replace commits on the remote names the head it expects
 ([[table:team-delivery-checks]], T-NEVER).
+
+`worktrees.target_of(root, config, cycle)` is the one target read a cycle's stories are cut from: a
+hotfix cycle's `hotfix/<version>` — the branch made at the commit of the cycle's `baseline` tag when
+absent, its own head when there — and `target_head`'s answer otherwise; the tag gone is
+`WorktreeError` of code `git` (plan widen/wave-3/survey-build.md 3.5, D3). `worktrees.unit_tree`
+answers, for `story`, the story's worktree; for `wave`, `verify` and `release`, the integration
+worktree; for any other frame the project root; a workflow of no frame is `missing`.
+`worktrees.remove_story` forces by default — the delivery's cleanup of a merged story's
+worktree, which may hold modified or untracked files; a descope passes `force=False` and
+takes only a clean worktree, leaving what a killed call left standing. This departs from plan
+widen/wave-3/survey-build.md section 2's table, which promised the reverse; the departure is
+the unit's, named in its round record (WR-survey-build-15).

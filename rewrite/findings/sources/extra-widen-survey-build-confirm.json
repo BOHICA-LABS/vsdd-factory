@@ -1,0 +1,12 @@
+[
+  {
+    "id": "WR-survey-build-C1-1",
+    "origin": "widening survey-build, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/worktrees.py::_hotfix_branch_of (target_of)",
+    "problem": "Introduced by the fix of WR-survey-build-33. When a hotfix cycle's id spells no version (not hotfix-<version>), target_of now picks the one local branch whose name starts with 'hotfix/'. That is a guess, a new mechanism: in a repository that keeps an earlier hotfix's branch (hotfix/1.2.0) and opens a hotfix cycle whose id is not hotfix-<v>, the new cycle's stories are cut from the old hotfix branch, with no refusal. With two such branches it refuses. No test of this unit reaches the branch: only delivery-governed's fixture, whose cycle id is 'c-1', does. The prefix is spelled 'hotfix/' a second time instead of being read from merge_guard.HOTFIX_PREFIX (gitcmd.HOTFIX_PREFIX).",
+    "proposed_resolution": "Remove the guess. For an id that spells no version, raise WorktreeError('hotfix_id') (typed, documented in admit), or read the version from a field of the cycle record when D3 gives one. Settle the fixture's id question (WR-survey-build-F1-5) with the orchestrating session so that delivery-governed's fixture opens 'hotfix-<v>'. Read the prefix from merge_guard.HOTFIX_PREFIX. Test: a hotfix cycle 'c-1' beside an existing hotfix/1.2.0 branch is refused and creates no branch (break: the sole-branch fallback).",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

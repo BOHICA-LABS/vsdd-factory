@@ -47,8 +47,38 @@ DELIVER_STAGE = next(stage for _position, stage, gate in STAGES if gate is None)
 
 #: The kinds whose ``<kind>.<story>`` decisions belong to one unit (plan
 #: survey-2.md 3.3): the one tuple; the survey's decision check and the
-#: failed-runs count build their id lists from it.
-UNIT_DECISION_KINDS = ("spec-gap", "blocked", "finding")
+#: failed-runs count build their id lists from it. A ``merge`` settlement
+#: restarts the count (plan widen/wave-3/survey-build.md 3.3).
+UNIT_DECISION_KINDS = ("spec-gap", "blocked", "finding", "merge")
+
+
+def merge_story(bare: str) -> str:
+    """The story a ``merge`` decision names: ``<S>`` only when the bare id
+    is ``merge.<S>`` and ``S`` fits the project's story grammar
+    (wave-4 ORDER.md 9.3, ORCH-43). A decision whose unit is no story — the
+    release frame's ``merge.back@<c>``, the maintain run's
+    ``merge.maintain`` — names none, and every reader of the story
+    decisions leaves it alone: the merge branch of the story's own
+    decisions, and the failed-runs restart on a merge settlement."""
+    kind, _, unit = str(bare).partition(".")
+    if kind != "merge":
+        return ""
+    from ..project import STORY_GRAMMAR
+
+    return unit if STORY_GRAMMAR.fullmatch(unit) else ""
+
+
+def story_decision_id(kind: str, unit: str) -> str:
+    """The ``<kind>.<unit>`` id of one unit's decision, for the readers
+    that collect them: a ``merge`` decision belongs to the unit only when
+    its unit fits the story grammar (ORCH-43). Public beside
+    ``merge_story`` — ``unit_outcome`` and ``surveys.outcome`` import it,
+    and a module's underscore names have one home (widen-survey-build-r3-
+    C1-4)."""
+    if kind == "merge" and not merge_story(f"{kind}.{unit}"):
+        return ""
+    return f"{kind}.{unit}"
+
 
 _AC_RE = re.compile(r"^#{2,6}\s+(AC-\d+)\b")
 
@@ -255,7 +285,8 @@ def unit_decisions(root, cycle: str, story: str) -> dict:
     from .cycles import closure_read
     from .decisions import decision_status, decisions_list
 
-    wanted = tuple(f"{kind}.{story}" for kind in UNIT_DECISION_KINDS)
+    wanted = tuple(filter(None, (story_decision_id(kind, story)
+                                 for kind in UNIT_DECISION_KINDS)))
     records: dict[str, dict] = {}
     for qualified, record in decisions_list(root, cycle=cycle):
         ident = qualified.split("@", 1)[0]
@@ -311,6 +342,7 @@ def build(root, cycle: str, story: str) -> dict:
 
     closure = closure_read(root, cycle, "story", story) or {}
     delivery = closure.get("delivery") or {}
+    adoption = closure.get("adoption")
     config = _load_config(root)
     from . import worktrees
 
@@ -333,9 +365,9 @@ def build(root, cycle: str, story: str) -> dict:
     rounds = verdicts.rounds_used(root, story)
     if decisions["owed_pass"]:
         # A direct grants exactly one more round: the counter is capped at
-        # cap - 1, so the granted pass fits the convergence arithmetic
-        # (P3OPS-09, plan survey-2.md 3.3).
-        rounds = min(rounds, max(_passes_cap(root) - 1, 0))
+        # cap - 1 (P3OPS-09) — the one clamp, shared with the wave's and
+        # verify's counter row (ORCH-40).
+        rounds = verdicts.granted_rounds(rounds, _passes_cap(root))
     unit = {
         "id": story,
         "position": position(root, cycle, story),
@@ -364,18 +396,14 @@ def build(root, cycle: str, story: str) -> dict:
         "demo_required": bool(meta.get("demo", False)),
         "waived": verdicts.waivers(root, story),
         "guidance": decisions["guidance"],
-        "deferred": [],
+        "deferred": _deferred_findings(root, story),
         "diff_patch": str(green.get("diff_patch", "") or ""),
         "test_output": _test_output(root, green),
         "review_rules": _review_rules(root),
         "dirty": dirty,
-        "open_pr": "",
+        "open_pr": str(delivery.get("pr", "") or ""),
         "rounds_used": rounds,
-        "blocked": {
-            "kind": blocking["kind"] if blocking else "",
-            "decision": blocking["id"] if blocking else "",
-            "open": bool(blocking and blocking["status"] == "open"),
-        },
+        "blocked": _blocked(adoption, blocking),
         "fixes": [str(meta["source"])] if meta.get("source") else [],
     }
     _validate(unit)
@@ -388,6 +416,39 @@ def _method(meta: dict, row: dict, story_key: str, row_key: str, *, has_stage: b
     if not has_stage:
         return ""
     return str(meta.get(story_key) or row.get(row_key, "") or "")
+
+
+def _deferred_findings(root, story: str) -> list:
+    """The verdict's deferred findings as the objects the schema asks for,
+    each walled one masked as every packet carries it (plan
+    widen/wave-3/survey-build.md 2, ``build``'s literal;
+    WR-survey-build-2: the keys alone fail story-unit.schema.json). A
+    corrupt record rises to the caller's checked end (5.1,
+    WR-survey-build-18); no verdict is no deferral."""
+    from . import verdicts
+    from .store import StoreRefused
+
+    try:
+        return list(verdicts.public_verdict(root, story)["deferred"])
+    except StoreRefused:
+        return []
+
+
+def _blocked(adoption, blocking: dict | None) -> dict:
+    """The blocking decision's reading; a closure whose ``adoption`` names
+    a conflict is a unit blocked of kind ``conflict``, no decision, open —
+    only when no decision blocks (P4, WR-survey-build-16: the conflict
+    never shadows a blocking decision). An ``adoption`` that is no object
+    reads as no conflict."""
+    if blocking is not None:
+        return {
+            "kind": blocking["kind"],
+            "decision": blocking["id"],
+            "open": blocking["status"] == "open",
+        }
+    if isinstance(adoption, dict) and adoption.get("kind") == "conflict":
+        return {"kind": "conflict", "decision": "", "open": True}
+    return {"kind": "", "decision": "", "open": False}
 
 
 def _body(root: Path, rel: str) -> str:

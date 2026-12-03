@@ -8,6 +8,8 @@ the standing import. First runs when baseline and survey-plan are stacked.
 
 from __future__ import annotations
 
+import pytest
+
 import json
 
 from tests.unit import survey_plan_project as spp
@@ -44,7 +46,7 @@ def test_ingest_gate_measured_under_empty_subject(tmp_path, monkeypatch):
     )
     data = json.loads(out)
     assert code == 0, data
-    assert seen == [""], seen
+    assert seen == ["", ""], seen  # the survey's row, then the checkpoint's
     assert not gate_evidence.evidence_dir(root, "ingest").exists()
 
 
@@ -61,8 +63,6 @@ def test_a_paged_baseline_keeps_the_standing_import(tmp_path):
     try:
         from vsdd.gates.baseline import create as bl_create
     except ImportError:
-        import pytest
-
         pytest.skip("baseline is not on the stack: no BL.create writes the "
                     "import record")
 
@@ -100,3 +100,27 @@ def test_a_paged_baseline_keeps_the_standing_import(tmp_path):
     assert baseline_of(root) == "import"
     assert next_step(root) == before
     assert closure_read(root, STANDING, "import", "")["state"] == "closed"
+
+@pytest.fixture(autouse=True)
+def plan_review_ok_local(monkeypatch):
+    """Module-local twin of survey_plan_project.plan_review_ok
+    (WR-survey-build-4): the close is the verdict's; these tests stand the
+    plan/spec/feature review verdict in converged so the close mechanics are
+    what each test exercises. "scenarios" keeps the real verdict (RS P9 b)."""
+
+    from vsdd.state import verdicts as _verdicts
+
+    real = _verdicts.verdict
+    converged = {"outcome": "converged", "reason": "clean", "head": "h0",
+                 "blocking": [], "advisory": [], "deferred": [],
+                 "dismissed": [], "coverage_missing": []}
+
+    def fake(project, subject, workflow="story", **_waivers):
+        if workflow in ("plan", "spec", "ingest", "feature") and subject != "scenarios":
+            return dict(converged, subject=subject)
+        return real(project, subject, workflow=workflow)
+
+    _verdicts.verdict = fake
+    yield
+    _verdicts.verdict = real
+

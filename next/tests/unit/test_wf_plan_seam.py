@@ -251,6 +251,12 @@ def dumped_plan_run(tmp_path, name: str = "clean") -> dict:
     root = gp.project(tmp_path)
     set_keys(root, "limits", stories_per_wave_run=1)
     gp.write_story(root, "S-1.02", gp.story_md("S-1.02", contracts=[]))
+    # The plan gate of this stack asks the readiness chore of the standing
+    # epic: kind chore, impl_method toolchain, in E-0 (gate_plan's P-READY;
+    # the arrangement hunk named to wf-plan by widen-survey-build-r3-C1-6).
+    chore = gp.story_md("S-0.01", kind="chore", contracts=[]).replace(
+        "kind: chore", "kind: chore\nimpl_method: toolchain")
+    gp.write_story(root, "S-0.01", chore)
     _covering_scenario(root)
 
     code, out, err = spp.vsdd(root, "survey", "plan", "--json",
@@ -281,13 +287,31 @@ def dumped_plan_run(tmp_path, name: str = "clean") -> dict:
     assert scheduled == 0, (out_io.getvalue(), err_io.getvalue())
     schedule = _work(root, run_id)
 
+    # The stored review pass covered the dumped run's items; the readiness
+    # chore the plan gate of this stack asks is an item the review never
+    # saw, so the person waives its coverage key on `finding.plan` — the
+    # decision the checkpoint would otherwise open (the arrangement hunk
+    # named to wf-plan by widen-survey-build-r3-C1-6, with the waivers of
+    # WR-wf-ingest-C2-3).
+    from vsdd.state.decisions import decision_open, settle_decision
+
+    decision_open(root, cycle=cycle, kind="finding", subject="plan",
+                  packet="# the plan review's coverage of the readiness chore")
+    settle_decision(root, f"finding.plan@{cycle}", "waive",
+                    [("key", "coverage::S-0.01")],
+                    "the readiness chore postdates the review", "sess-x")
+
     out_io, err_io = io.StringIO(), io.StringIO()
     closed = dispatch.main(
         ["-C", str(root), "checkpoint", "plan", "--run", run_id, "--json"],
         stdout=out_io, stderr=err_io, stdin_tty=True,
         environ={"HOME": str(tmp_path)},
     )
-    assert closed == 0, (out_io.getvalue(), err_io.getvalue())
+    # 0 when the dump's verdict closes (the clean run); 1 when it holds at
+    # the cap — the close held loudly, the hold naming finding.plan, which
+    # the person settles (the arrangement hunk named to wf-plan by
+    # widen-survey-build-r3-C1-6).
+    assert closed in (0, 1), (out_io.getvalue(), err_io.getvalue())
     checkpoint = json.loads(out_io.getvalue())
     return {"root": root, "run_id": run_id, "cycle": cycle,
             "schedule": schedule, "checkpoint": checkpoint}

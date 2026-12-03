@@ -11,7 +11,10 @@
 # whether a cycle is open. After a release closes the cycle, no `verify` or `release` row can match,
 # so the answer is "done" or the queued request, never `verify` again. A project that was ingested or
 # imported and has no brief is in steady state, and a queued request starts because its row sits
-# directly below the lock and multi-repository rows, above every row that would send a person away.
+# directly below the lock and multi-repository rows, above every row that would send a person away
+# but one: the standing cycle's story-less merge row (ORCH-43) sits above it, because a maintain
+# batch applies only in a maintain run under its lock, and every maintain run is report-only while
+# a cycle is open.
 # "Could run" in the two decision rows is the same function the survey's preconditions use, so the
 # route never names a command the survey would refuse. A story waiting on its own decision does not
 # stop later waves; a wave whose gate is waiting on a decision does ([[workflow:wave]]).
@@ -37,8 +40,9 @@
 # review; maintenance `maintain` on schedule; discovery `discover` -> stop `ideas` -> brief or
 # `feature` per idea; planning routed by this table with `intake` taking sources in; multi-repository
 # `multi` at the root and the routes per repository with `repo`; per-story delivery `story`. The
-# disagreement over the trivial route's `verify` (2.4 "suite and traceability only" against 2.9.6
-# "baseline only") is carried unresolved for the workflows package.
+# disagreement over the trivial route's verify (2.4 "suite and traceability only" against 2.9.6
+# "baseline only") is settled by decision D40, answer 3: trivial runs the suite and traceability
+# (verify.md 2 and commands/gate-release.md agree).
 #
 # Fixtures. Six fixtures are named because they failed before: a brownfield project with a queued
 # request gives `feature` with that request; a greenfield project after its release gives done; a
@@ -58,6 +62,10 @@ next = "human: wait, or inspect the run; a run that stopped in this session cont
 [[row]]
 condition = "The root holds a multi-repository manifest and project-level work is due"
 next = "multi"
+
+[[row]]
+condition = "No cycle is open: an open story-less merge decision of the standing cycle waits (the maintain run's merge.maintain; ORCH-43)"
+next = "human: the list of decisions"
 
 [[row]]
 condition = "No cycle is open and a change request is queued"
@@ -96,7 +104,7 @@ condition = "A cycle is open: the latest spec decision is approved and reads sta
 next = "human: the approved specification reads stale; the next survey or checkpoint opens it again with the files changed since the approval (args.decisions lists it)"
 
 [[row]]
-condition = "A cycle is open: the brief is approved and the cycle has no spec decision of its own, or its latest one asked for revision (finding CL-R2; the cycle's own decision is the one in cycles/<cycle>/decisions/)"
+condition = "A cycle is open: it is a standard product or feature cycle (a hotfix or maintenance cycle is cut from its tag and owes no specification of its own), the brief is approved and the cycle has no spec decision of its own, or its latest one asked for revision (finding CL-R2; the cycle's own decision is the one in cycles/<cycle>/decisions/)"
 next = "spec"
 
 [[row]]
@@ -120,7 +128,7 @@ condition = "A cycle is open: a wave is open, or a later wave has runnable stori
 next = "wave"
 
 [[row]]
-condition = "A cycle is open: all waves closed (or, in a cycle with no plan, which is one whose route is trivial, bugfix or hotfix or whose kind is maintenance, every admitted story delivered) and verify has not converged on the current commit"
+condition = "A cycle is open: all waves closed (or, in a cycle with no plan, which is one whose route is trivial, bugfix or hotfix or whose kind is maintenance, a story admitted and every admitted one delivered or descoped), the release decision is absent, stale or revise, and verify has not converged on the current commit"
 next = "verify"
 
 [[row]]

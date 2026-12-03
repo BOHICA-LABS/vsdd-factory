@@ -115,8 +115,11 @@ def test_commands_configured(tmp_path):
 
 
 def test_other_workflow_gets_the_common_rows_only(tmp_path):
+    """A workflow of no frame gets the project rows alone; the frames'
+    workflows — ``wave`` among them since survey-build — are checked for
+    their rows too (WR-survey-build-1)."""
     root = make_story_project(tmp_path)
-    rows = preconditions.check(root, "wave", hooks_alive=True)
+    rows = preconditions.check(root, "archive", hooks_alive=True)
     assert _names(rows) == ["project_ready", "hooks_alive"]
 
 

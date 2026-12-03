@@ -1,0 +1,26 @@
+[
+ {
+  "id": "WR-survey-build-F2-1",
+  "origin": "widening survey-build, fixer round 2",
+  "severity": "major",
+  "where": "next/tests/conformance/conformance.test.mjs with next/tests/workflows/harness.mjs (cases h01-h26 and the j-cases after them)",
+  "problem": "The node conformance suite fails 39 of its 161 cases on this tree as it is cut: the driver's holdoutFindings() refuses 'was given no must_pass_min: pass the survey's config.holdout', so every case whose fake survey answer predates the typed survey config (prelude, B4a/B5) errors. No input the suite reads was touched by this unit (git diff over next/tests/workflows, next/tests/conformance, next/plugins/vsdd-factory/workflow-lib, next/plugins/vsdd-factory/schemas is empty), so the failure reproduces at the base commit.",
+  "proposed_resolution": "Update the conformance fixtures' survey answers to the typed config.holdout shape (the schema's three required members), or have the harness pass empty_of('survey')'s config.",
+  "packages": [
+   "B4a"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-survey-build-F2-2",
+  "origin": "widening survey-build, fixer round 2",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_rule_errors.py (RULE_ERROR_REPEATS) against next/plugins/vsdd-factory/py/vsdd/state/__init__.py; test next/tests/unit/test_state_facade.py::test_flat_names_are_state_api_names",
+  "problem": "test_state_facade.py::test_flat_names_are_state_api_names fails on this tree as it is cut: status_rule_errors.py exposes the module constant RULE_ERROR_REPEATS as a flat name of the state package that the facade's api-name list does not declare. This unit's work touches neither file (git diff over both is empty), so the failure rides in with the status unit's module, not with this round.",
+  "proposed_resolution": "Either declare the constant in the state facade's api names or rename it out of the flat namespace (an underscore), with the facade test as the break.",
+  "packages": [
+   "S2c"
+  ],
+  "on_slice_path": false
+ }
+]

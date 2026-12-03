@@ -31,9 +31,21 @@ def frame_config(ctx) -> dict:
     ref = ctx.subject
     return {
         "mode": "reference" if ref else "project",
-        "source": ref,
+        "source": _source(ctx),
         "inventory": [] if ref else _inventory(ctx.root),
     }
+
+
+def _source(ctx) -> str:
+    """WB-wf-ingest-3: a reference run's ``source`` is the clone's absolute
+    root (``<root>/.reference/<subject>``) when the clone is there; the
+    reference's name alone would lean on the script resolving it. A project
+    run answers ``''`` — the script's fallback takes the project
+    directory."""
+    if not ctx.subject:
+        return ""
+    clone = ctx.root / ".reference" / ctx.subject
+    return str(clone) if clone.is_dir() else ctx.subject
 
 
 def decision_kind(ctx) -> str:
@@ -43,9 +55,13 @@ def decision_kind(ctx) -> str:
 
 def close_rule(ctx) -> bool:
     """D8: a project ingest closes like ``spec``; a reference one when its
-    ``port-analysis`` stage is done."""
+    ``port-analysis`` is done and its ``disposition`` with it — since the
+    WR-5 reorder a run whose disposition blocks or fails closes done
+    without the disposition owed and routes to spec, so port-analysis alone
+    closes early (WR-wf-ingest-C1-1)."""
     if ctx.subject:
-        return "port-analysis" in set(ctx.measured.get("done", []))
+        done = set(ctx.measured.get("done", []))
+        return "port-analysis" in done and "disposition" in done
     done = set(ctx.measured.get("done", []))
     if "review" not in done:
         return False

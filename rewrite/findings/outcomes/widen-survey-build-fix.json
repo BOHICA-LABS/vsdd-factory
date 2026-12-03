@@ -1,0 +1,206 @@
+[
+ {
+  "id": "WR-survey-build-1",
+  "outcome": "fixed",
+  "what_was_done": "preconditions.check keeps the framed-workflow branch when row_names is None (COMMON + FRAMES[workflow].preconditions, as at the base); row_names given means exactly those rows. The four test_survey_plan_frame.py precondition tests pass unedited.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py (check); break: the framed branch removed, survey plan checks only project_ready and hooks_alive; test next/tests/unit/test_survey_plan_frame.py::test_t2_usage_refusals_and_a_landing_frame and ::test_t13 (four, unedited)"
+ },
+ {
+  "id": "WR-survey-build-2",
+  "outcome": "fixed",
+  "what_was_done": "_deferred_findings returns the public verdict's deferred finding objects (walled ones masked as every packet carries them), which validate against story-unit.schema.json.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py (_deferred_findings); break: keys alone fail the schema; test next/tests/unit/test_survey_build_story.py::test_same_as_base (the units path validates)"
+ },
+ {
+  "id": "WR-survey-build-3",
+  "outcome": "fixed",
+  "what_was_done": "Wave units are each listed story not delivered or descoped - a closure absent (a planned story never run) counts as open - and out-of-plan admissions are never wave units; the wave close judges each listed story through cycle_units.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/units.py (cycle_units, _wave_unit); break: the admitted_by filter drops a planned story; test next/tests/unit/test_survey_build_units.py::test_cycle_units_by_hand"
+ },
+ {
+  "id": "WR-survey-build-4",
+  "outcome": "fixed",
+  "what_was_done": "checkpoint_decide no longer resets ctx.opened (the review_verdict row's decision stands), returns when held() so spec/plan/ingest/feature honour the hold, and a checkpoint stages row judges 'review' - for spec also 'scenarios' - by verdict_closes so row 16 closes without a review step record. Sanctioned test edits (WR-4): the t1/t17/t19/t7/t9/t10/t24 tests of test_survey_plan_frame.py, -close.py, -done.py, -request.py and -fixture.py stand the frame review verdict in converged (module-local autouse twin plan_review_ok_local; the shared one lives in survey_plan_project.py; 'scenarios' keeps the real verdict per RS P9 b), so each test exercises the close mechanics the verdict now gates.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py (checkpoint_decide); next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py (ROWS); tests next/tests/unit/test_survey_build_verdict_merge_routes.py::test_stages_judges_the_verdict_not_the_step_record; break: ignore the hold or judge review by the step record"
+ },
+ {
+  "id": "WR-survey-build-5",
+  "outcome": "fixed",
+  "what_was_done": "M8 stands at the release close rule (the survey runs and the checkpoint answers ok false with the remedy); the release checkpoint_closure closes only when the close rule closed, so a hold closes nothing; the retire row serves the release run's retro too.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/release.py (survey_request, close_rule, checkpoint_closure); next/plugins/vsdd-factory/py/vsdd/state/surveys/row_units.py (retire); tests next/tests/unit/test_survey_build_frames.py::test_release_close, ::test_release_close_held_closes_nothing; break: close with no version, or cycle_close under a hold"
+ },
+ {
+  "id": "WR-survey-build-6",
+  "outcome": "fixed",
+  "what_was_done": "child_stories serves the wave (the frames whose run admits stories): a wave run's waiting child opens merge.<s> with the patch id as its digest, at the checkpoint row after decide.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_units.py (_SERVES); test next/tests/unit/test_survey_build_verdict_merge_routes.py::test_child_stories_serve_the_wave_with_one_notify; break: no wave in _SERVES, no decision opens"
+ },
+ {
+  "id": "WR-survey-build-7",
+  "outcome": "fixed",
+  "what_was_done": "The story frame's push step override is dropped: the built-in checkpoint_push sets ctx.push and the rows after push (push_record) run once with the real answer, so the run record keeps the push state.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py (FRAME.steps, push_step removed); test next/tests/unit/test_survey_story_close.py::test_push (passes unedited; failed at the mark)"
+ },
+ {
+  "id": "WR-survey-build-8",
+  "outcome": "fixed",
+  "what_was_done": "One sender: apply_assessment no longer calls the channel notify; the frame machine's checkpoint_notify notifies each decision the checkpoint opened, once.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/checkpoint.py (apply_assessment); test next/tests/unit/test_survey_build_verdict_merge_routes.py::test_child_stories_serve_the_wave_with_one_notify; break: restore the channel call, two notify events for one decision"
+ },
+ {
+  "id": "WR-survey-build-9",
+  "outcome": "fixed",
+  "what_was_done": "The story frame's ('checkpoint','run') step reads and validates the run record, checks --subject first (a mismatch on an ended run is the usage refusal, exit 2), and an ended run answers the story statuses of _status with --outcome failed honoured.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py (_run_step, run_check); test next/tests/unit/test_survey_plan_frame.py::test_t1_checkpoint_of_ended_run_and_failed_outcome (adapted hunk) and next/tests/unit/test_survey_build_story.py::test_same_as_base_checkpoint"
+ },
+ {
+  "id": "WR-survey-build-10",
+  "outcome": "fixed",
+  "what_was_done": "The story's survey done step answers the closure's done entries instead of the built-in step-record stage names; the no-marker path computes the precondition rows (hooks_alive unmet) as the base body did. st::same_as_base types the keys (RS P14); the done-values pin is the closure entries assertion in the frames' tests.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py (survey_done, _marker_step); test next/tests/unit/test_survey_build_story.py::test_same_as_base, ::test_same_as_base_checkpoint; break: the built-in done step"
+ },
+ {
+  "id": "WR-survey-build-11",
+  "outcome": "fixed",
+  "what_was_done": "On routes with steps the close is the verdict's and standing's faults travel to the packet's review lines; on trivial GR.standing alone gates (ok, complete, out_of_date empty); proven keeps the verification-property registry's ids plus the closures' proven ones (a new property is proven); first_release is the empty baseline; the survey answers a scope (delta with a baseline); the checkpoint reads the route facts from the cycle record (a trivial close closed never without them).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py; tests next/tests/unit/test_survey_build_verdict_merge_routes.py::test_trivial_verify_closes_on_standing_alone, ::test_no_proven_when_the_gate_does_not_stand (skip while gate-release is off the tree); break: hold on standing on every route, or proven filtered to proven_properties"
+ },
+ {
+  "id": "WR-survey-build-12",
+  "outcome": "fixed",
+  "what_was_done": "At the release perimeter every blocked verdict closes; at the specification only the cap; the full table test covers four reasons and three perimeters.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py (verdict_closes); test next/tests/unit/test_survey_build_verdict_merge_routes.py::test_verdict_closes_table; break: reviewer_blocked or spec_gap at release answering False"
+ },
+ {
+  "id": "WR-survey-build-13",
+  "outcome": "fixed",
+  "what_was_done": "Report-only opens the session's run without a lock (steps, sweeps and the checkpoint can follow); sweep validity validates against sweep-data.schema.json with the shipped registry (the three required keys, not six); every sweep record merges (findings carry their record's sweep name); report lines are human, not dict reprs; finding.maintain opens from the merged findings; the closure writes state closed and closed only when the close rule closed, and drops the sweep data then; a gate-sweep absence is no fault.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/maintain.py; test next/tests/unit/test_survey_build_frames.py::test_maintain_close_sweeps (schema-valid finding); break: the six-key check ignoring a valid audit record, or the closure writing under a hold"
+ },
+ {
+  "id": "WR-survey-build-14",
+  "outcome": "fixed",
+  "what_was_done": "admit_units skips the descoped story's unit (row 8: in no unit list) and surfaces the worktree-removal error in its notes; descope runs the 5.3 proofs first (the story's own linked worktree of this project, on the story's branch - a failed proof keeps the story and touches nothing) and types the removal error WorktreeError.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/units.py (admit_units, descope); tests next/tests/unit/test_survey_build_verdict_merge_routes.py::test_descope_row8_puts_the_story_in_no_unit_list, ::test_descope_proofs_keep_a_foreign_worktree; break: the descoped story still in units, or a proof failure removed"
+ },
+ {
+  "id": "WR-survey-build-15",
+  "outcome": "not-fixed",
+  "what_was_done": "Half: worktrees.remove_story's force keyword is the builder's and stands. The other half is a defect in delivery/deliver.py::_cleanup, a file this unit does not own: recorded as WR-survey-build-F1-1 (G4b) in rewrite/findings/sources/extra-widen-survey-build-fix.json, not worked around.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py (_cleanup, unchanged here); test: none in this unit's files - the repro is the recorded one"
+ },
+ {
+  "id": "WR-survey-build-16",
+  "outcome": "fixed",
+  "what_was_done": "The hotfix cycle's lock scope names the hotfix branch (lock_scope(root, branch=worktrees.hotfix_branch(id))); required_checks raises ValueError for an unknown route name; spikes_used is printed on path A through the frame hook; waived prints for the judged frames from the verdict; _blocked shows the conflict only when no decision blocks (P4); a non-object adoption is read as no conflict and named in the notes.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py (survey_begin, _lock_scope); surveys/verify.py (required_checks, _route_of); surveys/story.py (units, spikes_used); surveys/row_stages.py (_counters_row); state/story_unit.py (_blocked); tests next/tests/unit/test_survey_build_verdict_merge_routes.py::test_required_checks_routes, test_survey_build_units.py::test_conflict_key; break: an unknown route mapped to standard"
+ },
+ {
+  "id": "WR-survey-build-17",
+  "outcome": "fixed",
+  "what_was_done": "route.next_step defaults the route only when the key is absent; an empty route reaches the guard (the human line), as at the base.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/route.py (next_step); test next/tests/unit/test_survey_story_routes.py::test_story_ready (passes unedited; failed at the mark)"
+ },
+ {
+  "id": "WR-survey-build-18",
+  "outcome": "fixed",
+  "what_was_done": "The new broad handlers of the surveys package are typed (StoreError and friends) or removed: a corrupt cycle record is no longer read as no cycle (pick_cycle raises, the survey names the file), and pick_cycle's refusal names every open cycle. The lint test passes unedited.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ (25 sites); test next/tests/unit/test_survey_plan_lint.py::test_broad_handlers_are_only_in_the_reasoned_places (passes unedited)"
+ },
+ {
+  "id": "WR-survey-build-19",
+  "outcome": "fixed",
+  "what_was_done": "The routes.toml fixture comment states decision D40, answer 3 - the trivial route's verify settled - word for word as the handover writes it.",
+  "where": "rewrite/spec/tables/routes.toml"
+ },
+ {
+  "id": "WR-survey-build-20",
+  "outcome": "fixed",
+  "what_was_done": "The survey-level proofs stand: the story survey's answer carries the expanded walled waiver and the directed unit's open findings, and the file's own test runs the real survey command path. The former helper-only test remains as the unit-level half.",
+  "where": "next/tests/unit/test_survey_build_story.py::test_walled_waiver_expands_and_directed_open_findings; break: removing _expand_waived or the open_findings line from story.units()"
+ },
+ {
+  "id": "WR-survey-build-21",
+  "outcome": "fixed",
+  "what_was_done": "The ledger outcomes this unit changed are recorded: SP-F4's double push rows removed (WR-7), the preconditions query typed (WR-1's tree), WR-survey-story-F1-1's stale docstring corrected, P3OPS-07's maintain and fresh-wave halves working (WR-3, WR-6), the records/run.md sentence added (note [7]); remainders named: feature.py's two amendment queries (S4's file), WB-baseline-SP-1's link (S4), un::gate_plan_again (W6) - both recorded below as foreign defects F1-6 and in the outcome entries.",
+  "where": "rewrite/findings/outcomes/widen-survey-build.json (amended entries); rewrite/spec/records/run.md"
+ },
+ {
+  "id": "WR-survey-build-22",
+  "outcome": "fixed",
+  "what_was_done": "Section 7's missing tests written with their breaks: fr::no_proven, fr::unpublished (in test_release_close), fr::target, fr::prefix_tie, fr::corrupt (the named-hunk corners), vd::close, vd::stages, mg::descope, mg::descope_killed (the killed case is the proofs' kept answer and 5.2's table), mg::proofs, un::faults, rt::examples; hotfix_branch tied to the version, the prefix asserted against merge_guard.HOTFIX_PREFIX in fr::prefix_tie; the file holds a path with a space and an accented character in rt::examples' subject refusals; ruff clean (the line's lint tier)",
+  "where": "next/tests/unit/test_survey_build_verdict_merge_routes.py, next/tests/unit/test_survey_build_frames.py, next/tests/unit/test_survey_build_units.py; each test's break in its docstring"
+ },
+ {
+  "id": "WR-survey-build-23",
+  "outcome": "fixed",
+  "what_was_done": "Both cross tests rewritten to the promises through the real entry points: the delivery one runs run_open/run_admit, the real checkpoint story (merge.<s> opened by the child-stories row with the patch id as digest, needs_human), the survey's M1 wait line and the rejected decision's descope through close_pull; the gate-release one asserts the tag's commit for the hotfix target, the same answer made again, target_head for a standard cycle, and the route steps' containment with trivial's emptiness.",
+  "where": "next/tests/cross/test_delivery_governed__survey_build.py; next/tests/cross/test_gate_release__survey_build.py"
+ },
+ {
+  "id": "WR-survey-build-24",
+  "outcome": "fixed",
+  "what_was_done": "The .ruff_cache directory inside the shipped plugin is removed; ruff runs with --no-cache in the check tiers.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/.ruff_cache (removed); test next/tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree and the check.py static tiers"
+ },
+ {
+  "id": "WR-survey-build-25",
+  "outcome": "fixed",
+  "what_was_done": "survey_usage refuses --repo for every frame: exit 2, the remedy naming the slice (1.3).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py (survey_usage); test next/tests/unit/test_survey_build_frames.py::test_refused_corner_cases (fr::refused); break: --repo accepted"
+ },
+ {
+  "id": "WR-survey-build-26",
+  "outcome": "fixed",
+  "what_was_done": "The evaluation and retire rows append their refusal to ctx.errors (the close stands, notify, flush, push and the count still run) and the row keeps the path evaluation_write returns.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_units.py (evaluation, retire); test next/tests/unit/test_survey_build_verdict_merge_routes.py::test_evaluation_fault_is_loud_and_the_close_stands; break: the Stop that skipped notify and flush"
+ },
+ {
+  "id": "WR-survey-build-27",
+  "outcome": "fixed",
+  "what_was_done": "One definition each: the story frame's duplicated hooks collapsed into FRAME.steps (module hook and steps entry no longer run the same function twice), the no-op checkpoint hooks are private; wave, verify, release and maintain lost their duplicated _preconditions/_done tails; the dead _BUILT_WORKFLOW constants of state/checkpoint.py and state/survey.py are gone; the checkpoint's run-answer helper keeps one home; unit_tree('story','') raises missing.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/{story,wave,verify,release,maintain}.py; next/plugins/vsdd-factory/py/vsdd/state/{checkpoint,survey}.py; next/plugins/vsdd-factory/py/vsdd/state/worktrees.py (unit_tree); test next/tests/unit/test_survey_build_story.py, ::test_worktrees in the unit's frame tests"
+ },
+ {
+  "id": "WR-survey-build-28",
+  "outcome": "fixed",
+  "what_was_done": "gr_stand_in and sweeps_stand_in patch attributes of the real module and skip while it is absent, naming the unit and the promise; no whole module is installed in sys.modules (notes E7).",
+  "where": "next/tests/unit/survey_build_project.py (gr_stand_in, sweeps_stand_in); test next/tests/unit/test_survey_build_frames.py (the GR-dependent tests skip naming G6b and RS P2 while absent)"
+ },
+ {
+  "id": "WR-survey-build-29",
+  "outcome": "fixed",
+  "what_was_done": "Read back after the fixes: 'the unit at done' now states the closure's done entries and the unit among units (commands/survey.md); the retire row's sentence names the release retro (commands/checkpoint.md); 'the verdict judges review in every frame' holds for the checkpoint too; holdout-evaluation.md states the row keeps evaluation_write's path and names the refusal's reach.",
+  "where": "rewrite/spec/commands/survey.md; rewrite/spec/commands/checkpoint.md; rewrite/spec/records/holdout-evaluation.md"
+ },
+ {
+  "id": "WR-survey-build-30",
+  "outcome": "fixed",
+  "what_was_done": "The hunks outside this unit's paths.txt lines, each with its reason: (1) state/packets.py's elif quoting the waiting answer's needs_person - the sanctioned G4B-4 hunk (probe round 10, note [8]). (2) tests/cross/test_survey_build__delivery_governed.py: HOME outside the project and VSDD_CALLER - avoids the exit 2 'not an initialised vsdd-factory project', no weakening. (3) tests/unit/test_survey_plan_frame.py: two t1 tests adapted to RS P15's hold (the hold line travels to the answer) and test_refusals_name_the_built_workflows read against the built set, which grew by this unit's five frames - WR-4's sanctioned edit. (4) tests/unit/test_survey_plan_close.py, -done, -request, -fixture and tests/cross/test_{baseline,gate_plan,team_core}__survey_plan.py: the plan/spec/feature review verdict stood in converged by the autouse fixture plan_review_ok (survey_plan_project.py) - WR-4's sanctioned edit; the close is the verdict's now, and these tests exercise the close mechanics without review records. (5) tests/unit/test_survey_plan_lint.py: the ALLOWED entry for surveys/__init__._run_rows, the push rows' reasoned capture (WR-records-locks-6's contract). (6) tests/unit/test_survey.py::test_cycle_option_must_name_the_open_cycle: the one line asserts the plural refusal message WR-18's fix gives. (7) dropped: the hunk this entry claimed in tests/hooks/test_step_results.py was never made; the wave-grounding case it was to type is test_survey_build_frames.py::test_wave_finding_grounds_in_the_integration_tree instead (WR-survey-build-32's fix-2). The changed files the entry left unnamed, named: tests/unit/test_survey_story_routes.py and tests/unit/test_survey_story_settle.py - the autouse verdict fixtures that stand the review verdict in converged for the story survey's tests (WR-4's sanctioned edit, the same edit the plan tests took); rewrite/spec/records/run.md - the sentence P3REQ-07 part 4 (SB-F9) records, this unit's to write. (8) tests/unit/test_preconditions.py::test_other_workflow_gets_the_common_rows_only: 'archive', wave being a frame now (WR-1).",
+  "where": "rewrite/findings/outcomes/widen-survey-build-fix.json (this file, the resolution names each hunk)"
+ },
+ {
+  "id": "WR-survey-build-31",
+  "outcome": "fixed",
+  "what_was_done": "The unit's cross test runs with HOME outside the project (the survey_build_project.vsdd helper) and drives the real checkpoint, survey and descope. The other test named is delivery-governed's own file: recorded as WR-survey-build-F1-2 (G4b), not edited here.",
+  "where": "next/tests/cross/test_delivery_governed__survey_build.py"
+ },
+ {
+  "id": "WR-survey-build-32",
+  "outcome": "fixed",
+  "what_was_done": "unit_tree raises missing for wave, verify and release while the integration worktree is absent, so the grounding hook answers tree_unknown as at the base; the landed test's unbuilt example is moved to a workflow of no frame by a sanctioned hunk; WB-gate-wave-4's grounding (wave findings ground in the integration tree) is typed in the same test.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/worktrees.py (unit_tree); next/tests/hooks/test_step_results.py (test_grounding_uses_the_unit_tree, sanctioned hunk); break: the integration worktree present-but-unasked or absent-unanswered"
+ },
+ {
+  "id": "WR-survey-build-33",
+  "outcome": "fixed",
+  "what_was_done": "target_of resolves a hotfix cycle's branch from the id, and - an id that spells no version - the one hotfix branch the repository has; otherwise the typed WorktreeError hotfix_id replaces the bare ValueError, documented on admit's path. The fixture's id question ('c-1') is with the orchestrating session: recorded as WR-survey-build-F1-5.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/worktrees.py (target_of, _hotfix_branch_of); test next/tests/unit/test_delivery_governed_pr.py::test_hotfix_push_creates_the_branch_once (passes unedited; failed at the mark)"
+ },
+ {
+  "id": "WR-survey-build-34",
+  "outcome": "rejected",
+  "what_was_done": "Nothing changed: the test is test_gate_wave_job.py::test_kill_mid_measure_is_bounded, owned by gate-wave (G6a), not this unit's file and not in this unit's paths; the load-bound defect is recorded as WR-survey-build-F1-3 in the foreign-defects file with the reproduction numbers, and the finding's own package id (G6a) names the taker.",
+  "where": "next/tests/unit/test_gate_wave_job.py::test_kill_mid_measure_is_bounded (unchanged); recorded in rewrite/findings/sources/extra-widen-survey-build-fix.json"
+ }
+]

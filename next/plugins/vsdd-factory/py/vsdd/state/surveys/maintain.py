@@ -1,0 +1,308 @@
+"""The ``maintain`` frame (plan widen/wave-3/survey-build.md 3.1, 3.2; RS
+P9 c, P3 d).
+
+``--report-only`` — asked, or implied while a cycle of another kind is open
+— runs the survey with no lock. The close reads the run's sweep facts: a
+done record valid as sweep-data, or ``gate_sweep.sweep_data`` non-empty
+(RS P9 c; the gate-sweep promise stood in by the cross test until
+``gate-sweep`` lands). The close writes the closure's ``report``, opens
+``finding.maintain`` for a critical finding no ``fixable`` list holds, and
+drops the run's sweep data. Each waiting story of the run gets its own
+``merge.<s>`` (RS P3 d); the one batched decision is ``wf-maintain``'s (4).
+"""
+
+from __future__ import annotations
+
+import sys
+
+__all__: list[str] = []
+
+from . import Frame  # noqa: E402
+
+
+def report_only(ctx) -> bool:
+    """Asked with ``--report-only``, or implied while a cycle of another
+    kind than ``maintenance`` is open."""
+    asked = bool(getattr(ctx.args, "report_only", False))
+    if asked:
+        return True
+    from .steps import open_cycles
+
+    return any(record.get("kind", "") != "maintenance"
+               for record in open_cycles(ctx.root))
+
+
+def survey_request(ctx) -> None:
+    """The cycle: an open ``maintenance`` cycle, else the standing cycle."""
+    from ..cycles import STANDING, cycles_open
+    from . import pick_cycle
+
+    ctx.texts["report_only"] = "yes" if report_only(ctx) else ""
+    ctx.cycle = pick_cycle(ctx.root, ctx.args)
+    for record in cycles_open(ctx.root):
+        if record.get("kind", "") == "maintenance":
+            ctx.cycle = str(record.get("id", ""))
+            return
+    ctx.cycle = STANDING
+
+
+def frame_config(ctx) -> dict:
+    return {"report_only": bool(ctx.texts.get("report_only"))}
+
+
+def _begin(ctx) -> None:
+    """Report-only takes no lock and opens the session's run without one
+    (WR-survey-build-13: the checkpoint writes the report, so a run exists
+    for the step records to name); otherwise the built-in ``begin`` stands
+    (3.1: the lock is the frame's, unless report-only)."""
+    from . import steps as builtin
+
+    if not report_only(ctx):
+        builtin.survey_begin(ctx)
+        return
+    from ..runs import run_open
+    from .steps import resumable
+
+    session = (ctx.marker or {}).get("session_id", "")
+    run = resumable(ctx, session)
+    if run is None:
+        run = run_open(
+            ctx.root,
+            workflow=ctx.frame.workflow,
+            cycle=ctx.cycle,
+            session=session,
+            subject=ctx.subject,
+            request="",
+        )
+    ctx.run_id = run.get("id", "")
+
+
+def units(ctx) -> list:
+    """3.3's units: the cycle's open story units (WR-survey-build-13)."""
+    from ..story_unit import build
+    from .units import cycle_units
+
+    return [build(ctx.root, ctx.cycle, story)
+            for story in cycle_units(ctx.root, ctx.cycle, "maintain", "")]
+
+
+def _sweep_records(ctx) -> list:
+    """The run's done records valid as sweep-data — against
+    ``sweep-data.schema.json`` with the shipped registry (WR-survey-build-13:
+    the three required keys of the schema, not a wider key list), in stored
+    order."""
+    from ...schema import load_registry, validate
+    from ..steps import steps_list
+    from ..store import SCHEMA_DIR, schema_of
+
+    registry = load_registry(SCHEMA_DIR)
+    found = []
+    for record in steps_list(ctx.root, ctx.run_id):
+        if record.get("status", "") != "done":
+            continue
+        data = record.get("data")
+        if not isinstance(data, dict):
+            continue
+        if validate(data, schema_of("sweep-data"), registry):
+            continue  # a record of another shape is no sweep record
+        found.append(record)
+    return found
+
+
+def close_rule(ctx) -> bool:
+    """Done records valid as sweep-data, or ``GS.sweep_data`` non-empty
+    (RS P9 c); every sweep record counts (WR-survey-build-13), and the
+    gate's absence is no fault — the records stand alone until
+    ``gate-sweep`` lands. A hold keeps the close standing (P15): an open
+    merge decision of the cycle that names no story among them
+    (``merge.maintain``, ORCH-43)."""
+    from . import held
+    from .steps import hold_story_less_merges
+
+    hold_story_less_merges(ctx)
+    if held(ctx):
+        return False
+    records = _sweep_records(ctx)
+    if records:
+        ctx.measured["sweep"] = _merged(records)
+        return True
+    try:
+        from ...gates import gate_sweep as GS
+    except ImportError:
+        return False
+    data = GS.sweep_data(ctx.root, ctx.run_id)
+    if data:
+        # Every check's record, as the step records' are: one check's
+        # findings alone left a critical finding of any other check
+        # unreported and undecided (widen-survey-build-r3-C1-3).
+        ctx.measured["sweep"] = _merged_data(
+            [one if isinstance(one, dict) else {} for one in data])
+        return True
+    return False
+
+
+def _merged(records: list) -> dict:
+    """All sweep records as one: the findings and fixable keys of each,
+    each finding carrying its record's sweep name, and the newest record's
+    ``sweep`` as the name."""
+    return _merged_data([record.get("data") or {} for record in records])
+
+
+def _merged_data(datas: list) -> dict:
+    """Every sweep-data record as one, whatever carried it — a step
+    record's ``data`` or one of ``gate_sweep.sweep_data``'s answers: the
+    findings and fixable keys of each, each finding carrying its record's
+    sweep name, the newest record's ``sweep`` as the name, and ``measured``
+    the sweep name of every check that measured — the clean ones included
+    (widen-survey-build-r4-C1-3: the audit line reads the measured checks,
+    not the findings)."""
+    findings: list = []
+    fixable: list = []
+    measured: list = []
+    name = ""
+    for data in datas:
+        data = data or {}
+        if str(data.get("sweep", "")) and data.get("sweep") not in measured:
+            measured.append(str(data.get("sweep", "")))
+        name = str(data.get("sweep", "")) or name
+        for finding in data.get("findings") or []:
+            one = dict(finding) if isinstance(finding, dict) else finding
+            if isinstance(one, dict) and one.get("sweep", "") == "":
+                one["sweep"] = str(data.get("sweep", ""))
+            if one not in findings:
+                findings.append(one)
+        for key in data.get("fixable") or []:
+            if key not in fixable:
+                fixable.append(key)
+    return {"sweep": name, "findings": findings, "fixable": fixable,
+            "measured": measured}
+
+
+def _closure_step(ctx) -> None:
+    """The close only when the close rule closed (WR-survey-build-13: a
+    hold closes nothing, and the closed closure carries ``state`` and
+    ``closed`` as every frame's does). It writes (1) the closure's
+    ``report``; (2) ``finding.maintain`` for a critical finding whose key
+    no ``fixable`` list holds; (3) the sweep data of the run drops
+    (RS P9 c). Named apart from the machine's hook ``checkpoint_closure``,
+    which would run the step a second time (WR-survey-build-27)."""
+    if not getattr(ctx, "closed", False):
+        return
+    from ..cycles import closure_update
+    from ..store import StoreCorrupt, now as now_stamp
+    from .packet import open_unit_decision
+
+    sweep = ctx.measured.get("sweep") or {}
+    entries = list(sweep.get("findings") or [])
+    fixable: list = []
+    for item in sweep.get("fixable") or []:
+        if item not in fixable:
+            fixable.append(item)
+    report = [_finding_line(entry) for entry in entries]
+    if not report:
+        report = ["- no sweep finding"]
+    measured = list(sweep.get("measured") or [])
+    if not any(_is_audit_check(name) for name in measured):
+        # decisions-later-2.md row 7: the audit was not measured — the line
+        # is the audit check's absence, not an empty finding list
+        # (widen-survey-build-r4-C1-3). A clean audit's check measured, so
+        # its clean result keeps the line out.
+        report.append("- the dependency audit was not measured")
+
+    stamp = now_stamp()
+
+    def mutate(record: dict) -> None:
+        record["report"] = report
+        record["state"] = "closed"
+        record["closed"] = stamp
+
+    closure_update(ctx.root, ctx.cycle, "maintain", ctx.subject, mutate)
+
+    critical = _critical_unfixed(entries, fixable)
+    if critical:
+        ctx.opened.append(open_unit_decision(
+            ctx.root, cycle=ctx.cycle, kind="finding", unit="maintain",
+            detail={
+                "summary": "the maintenance sweep left a critical finding",
+                "review": [_finding_line(one) for one in critical],
+            },
+            run=ctx.run_id,
+        ))
+    try:
+        from ...gates import gate_sweep as GS
+
+        GS.drop_run(ctx.root, ctx.run_id)
+    except StoreCorrupt as exc:
+        ctx.errors.append(f"the sweep data could not be dropped: {exc}")
+    except ImportError:
+        pass
+
+
+def _finding_line(finding) -> str:
+    """One report line of a finding: the key, the severity, the title when
+    the finding carries one — never a dictionary's repr
+    (WR-survey-build-13)."""
+    if not isinstance(finding, dict):
+        return f"- {finding}"
+    bits = [str(finding.get("key", "") or finding.get("id", "")),
+            str(finding.get("severity", ""))]
+    title = str(finding.get("title", "") or finding.get("summary", "") or "")
+    if title:
+        bits.append(title)
+    return "- " + ": ".join(bit for bit in bits if bit)
+
+
+def _is_audit_check(name: str) -> bool:
+    """Whether a measured check's sweep name is the dependency audit's."""
+    return str(name).endswith("audit")
+
+
+def _critical_unfixed(entries, fixable) -> list:
+    """The critical findings of the sweep whose key no ``fixable`` list
+    holds; each entry of the sweep's ``findings`` is one finding."""
+    fixable_keys: set = set()
+    for item in fixable:
+        fixable_keys.add(str(item.get("key", "")) if isinstance(item, dict)
+                         else str(item))
+    out = []
+    for finding in entries:
+        if not isinstance(finding, dict):
+            continue
+        if (str(finding.get("severity", "")) == "critical"
+                and str(finding.get("key", "")) not in fixable_keys):
+            out.append(finding)
+    return out
+
+
+def _done(ctx) -> None:
+    """A report-only survey measures no stages: there is no run to read."""
+    if not ctx.run_id:
+        return
+    from . import steps as builtin
+
+    builtin.survey_done(ctx)
+
+
+def _preconditions(ctx) -> None:
+    from . import preconditions_step
+
+    preconditions_step(ctx, pick=False)
+
+
+ROWS = ()
+
+FRAME = Frame(
+    workflow="maintain",
+    lock=True,
+    options=(),
+    preconditions=(),
+    gates=(),
+    decision="",
+    module=sys.modules[__name__],
+    steps={
+        ("survey", "begin"): _begin,
+        ("survey", "preconditions"): _preconditions,
+        ("survey", "done"): _done,
+        ("checkpoint", "closure"): _closure_step,
+    },
+)

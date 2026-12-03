@@ -230,7 +230,7 @@ def test_survey_failed_flush_takes_no_lock(tmp_path, monkeypatch):
 
 def test_survey_unbuilt_is_exit_2_with_whole_object(tmp_path):
     root = make_story_project(tmp_path)
-    code, out, _err = story_ready.run_vsdd(root, "survey", "wave", "--json", environ={"HOME": str(tmp_path)})
+    code, out, _err = story_ready.run_vsdd(root, "survey", "hub", "--json", environ={"HOME": str(tmp_path)})
     assert code == 2
     data = json.loads(out)
     for field in (
@@ -315,4 +315,4 @@ def test_cycle_option_must_name_the_open_cycle(tmp_path):
         environ=_env(root),
     )
     assert code == 2
-    assert "the one open cycle" in err
+    assert "the open cycle is" in err  # WR-survey-build-18: the refusal names every open cycle
