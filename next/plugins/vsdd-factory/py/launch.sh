@@ -151,6 +151,35 @@ case "$entry" in
       exit 0
     fi
 
+    # The launch stamp (ORCH-161): the runner reads the launch's start from
+    # it, so a launch the platform's limit ate still shows in the log, and a
+    # call that cannot finish inside the limit is refused before any rule
+    # runs. Taken after the two inert exits, so a launch outside a factory
+    # project starts no `date` at all, and always over whatever value the
+    # environment held. One start of `date`, no interpreter and no second
+    # process: nineteen digits are seconds and nanoseconds (%N), and its
+    # first thirteen are the milliseconds; ten digits then N is an older BSD
+    # date without %N — the start of the second, which errs toward a refusal
+    # and toward an event, never toward a store the platform kills. Any
+    # other answer, and a failed `date`, leave the variable unset: an
+    # unreadable stamp is never a refusal.
+    stamp=$(date +%s%N 2>/dev/null)
+    case "$stamp" in
+      ???????????????????)
+        stamp="${stamp%"${stamp#?????????????}"}" ;;  # seconds.nanoseconds -> milliseconds
+      ??????????N)
+        stamp="${stamp%N}000" ;;                      # the start of the second, in milliseconds
+      *)
+        stamp= ;;
+    esac
+    case "$stamp" in
+      ?*)
+        VSDD_FACTORY_HOOK_STARTED_MS="$stamp"
+        export VSDD_FACTORY_HOOK_STARTED_MS ;;
+      *)
+        unset VSDD_FACTORY_HOOK_STARTED_MS || : ;;
+    esac
+
     if [ -n "${VSDD_FACTORY_SELFTEST_NO_UV:-}" ]; then
       uv=                                   # test seam: behave as if uv is not installed
     else

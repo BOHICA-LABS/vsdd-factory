@@ -88,23 +88,27 @@ TOOL_ATOMS: tuple[str, ...] = (
 
 #: The eight rows of tables/events.toml, in table order (HD4 fixes the
 #: deadlines; the table fixes mode, matcher, timeout and onFailure).
+#: The platform's timeouts cover the whole launch — the shell line, uv and
+#: Python, then the runner's own budget (the deadlines, HD4, unchanged):
+#: ORCH-161 measured the launch alone eating ten seconds on a machine waking
+#: under load, with 107 tool calls refused before the runner had begun.
 EVENTS: tuple[EventSpec, ...] = (
     EventSpec("SessionStart", "brief", None, 15, 8.0),
-    EventSpec("UserPromptExpansion", "gate", "^vsdd-factory:decide$", 10, 4.0, on_failure=True),
+    EventSpec("UserPromptExpansion", "gate", "^vsdd-factory:decide$", 30, 4.0, on_failure=True),
     EventSpec(
         "PreToolUse",
         "gate",
         "|".join(TOOL_ATOMS),
-        10,
+        30,
         4.0,
         on_failure=True,
     ),
     # Decision D36: wired for Workflow and nothing else — the recorder's one
     # launch line per accepted run, in notify mode. Outside the row markers:
     # this row is the widening's, not a record store's injection.
-    EventSpec("PostToolUse", "notify", "^Workflow$", 5, 1.0),
-    EventSpec("SubagentStart", "notify", "^vsdd-factory:|^workflow-subagent$", 5, 1.0, is_async=True),
-    EventSpec("SubagentStop", "notify", "^vsdd-factory:|^workflow-subagent$", 5, 4.0),
+    EventSpec("PostToolUse", "notify", "^Workflow$", 15, 1.0),
+    EventSpec("SubagentStart", "notify", "^vsdd-factory:|^workflow-subagent$", 15, 1.0, is_async=True),
+    EventSpec("SubagentStop", "notify", "^vsdd-factory:|^workflow-subagent$", 15, 4.0),
     EventSpec("PreCompact", "notify", None, 30, 25.0),
     EventSpec("SessionEnd", "notify", None, None, 1.0),
 )

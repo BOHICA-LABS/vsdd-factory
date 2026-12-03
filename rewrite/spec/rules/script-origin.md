@@ -98,7 +98,7 @@ in the tool and the store, not in this rule. This is the one place that says wha
 ## The wire
 
 `PostToolUse` is wired for the matcher `Workflow` and nothing else, in `notify` mode, with a platform
-timeout of 5 seconds and a runner deadline of 1 second: an eighth wired event. `hooks.json` is generated
+timeout of 15 seconds and a runner deadline of 1 second: an eighth wired event. `hooks.json` is generated
 from the registry, so the wire cannot be forgotten ([[topic:hook-wiring]]).
 
 ## Cost

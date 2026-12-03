@@ -34,6 +34,7 @@ from .model import (
     EVENT_RULE_TIMEOUT,
     EVENT_RULE_WOULD_BLOCK,
     EVENT_RUNNER_CALL,
+    EVENT_RUNNER_LATE,
     EVENT_RUNNER_SLOW,
 )
 
@@ -56,6 +57,25 @@ _DEBUG_ENV = "VSDD_FACTORY_HOOKS_DEBUG"
 _CAPTURE_ENV = "VSDD_FACTORY_HOOKS_CAPTURE"
 
 _SLOW_MS = 300
+
+#: The launch stamp (ORCH-161): the launcher exports its start in epoch
+#: milliseconds under this name, over whatever value the environment held, and
+#: the runner reads it here before the alarm, the selection and every rule.
+_STARTED_MS_ENV = "VSDD_FACTORY_HOOK_STARTED_MS"
+#: More than this much lateness writes the one ``runner.late`` event, and
+#: makes a deadline's cause load (ORCH-168); exactly this much writes nothing.
+_LATE_MS = 2000
+#: A ``runner.slow`` of another call stamped within this span of the clock
+#: makes a deadline's cause load (ORCH-168).
+_LOAD_WINDOW_MS = 60_000
+#: The read behind that check is bounded: the newest daily file's last 64 KiB,
+#: inside a try that answers not-load on any fault — the deadline has already
+#: passed and the platform's limit runs beside the read.
+_LOAD_LOG_BYTES = 65_536
+
+#: The busy-machine remedy of a deadline whose cause is load (ORCH-168): the
+#: quarantine is named only when the machine was not the cause.
+_LOAD_FIX = "The machine is busy and the checks did not finish in time; call again."
 
 
 class _Deadline(BaseException):
@@ -98,6 +118,25 @@ def _run_guarded(mode, payload_text, env, entries) -> int:
 
     spec = _event_spec(ctx.event)
     outcomes: list[tuple[str, object]] = []
+
+    # The launch stamp, read directly after the event's row is known and
+    # before the alarm, the selection and every rule (ORCH-161). A missing or
+    # unreadable stamp is never a refusal: the runner then behaves as it does
+    # without one, and writes no event for it.
+    late = _late_ms(env)
+    if late is not None and late > _LATE_MS:
+        refused = _refuses_for_lateness(mode, spec, late)
+        ctx.log(EVENT_RUNNER_LATE, "warn", mode=mode, ms=late, refused=refused)
+        if refused:
+            # Gate only, and only for a row with a platform timeout: the
+            # launch left the runner's deadline of it unfilled, so no rule
+            # could finish inside the limit. No rule is selected or run, no
+            # caller marker is written, the liveness duty does not run,
+            # nothing is stored and no fingerprint is committed; the capture
+            # and the debug lines at the end stay, as on every path.
+            code = _runner_late_block(ctx, late, mode)
+            _debug(ctx, started, code, payload_text, env)
+            return code
 
     if ctx.event == "SessionStart":
         outcomes.extend(_notices(ctx))
@@ -158,6 +197,12 @@ def _run_guarded(mode, payload_text, env, entries) -> int:
     timed_out = timed_out_rule is not None
     if timed_out:  # HD3: the deadline is a block in gate, a log everywhere
         seconds = spec.deadline if spec else 0
+        # The remedy tells a busy machine from a slow rule (ORCH-168): a
+        # launch that started late, or another call logged slow within the
+        # last minute, is the machine's — the quarantine is named only
+        # otherwise. The event carries the cause in every mode; outside gate
+        # the deadline blocks nothing, as before.
+        cause = _deadline_cause(ctx, late)
         if mode == "gate":
             outcomes.append(
                 (
@@ -166,11 +211,18 @@ def _run_guarded(mode, payload_text, env, entries) -> int:
                         "runner_timeout",
                         f"the {timed_out_rule.id} rule was still running when its "
                         f"{seconds:g} s deadline passed; the rules after it did not run.",
-                        _QUARANTINE_FIX.format(rule=timed_out_rule.id),
+                        _LOAD_FIX if cause == "load" else _QUARANTINE_FIX.format(rule=timed_out_rule.id),
                     ),
                 )
             )
-        ctx.log(EVENT_RULE_TIMEOUT, "error", rule=timed_out_rule.id, error="deadline", fail="closed")
+        ctx.log(
+            EVENT_RULE_TIMEOUT,
+            "error",
+            rule=timed_out_rule.id,
+            error="deadline",
+            fail="closed",
+            cause=cause,
+        )
 
     if mode == "brief" and (timed_out or crashed):
         # The fixed fallback: never a silent session start (HD3, HD6). Fired
@@ -203,7 +255,14 @@ def _run_guarded(mode, payload_text, env, entries) -> int:
             flushed = False  # no delivery, no record: the next start announces
         if flushed:
             _fingerprint_commit(ctx)
-    _debug(ctx, started, code, payload_text, env)
+    _debug(
+        ctx,
+        started,
+        code,
+        payload_text,
+        env,
+        timed_out_rule.id if timed_out_rule is not None else None,
+    )
     return code
 
 
@@ -368,11 +427,19 @@ def _recent_rule_faults(ctx: Ctx) -> int:
                     event = json.loads(line)
                 except json.JSONDecodeError:
                     continue
-                if isinstance(event, dict) and event.get("type") in (
+                if not isinstance(event, dict) or event.get("type") not in (
                     EVENT_RULE_ERROR,
                     EVENT_RULE_TIMEOUT,
-                ) and event.get("rule") == ctx.env.get(_QUARANTINE_ENV):
-                    count += 1
+                ):
+                    continue
+                if event.get("rule") != ctx.env.get(_QUARANTINE_ENV):
+                    continue
+                # A deadline whose cause was the machine counts for no rule
+                # (ORCH-168); an event with no cause, written before the
+                # distinction, counts as before, as every rule.error does.
+                if event.get("type") == EVENT_RULE_TIMEOUT and event.get("cause") == "load":
+                    continue
+                count += 1
         return count
     except OSError:
         return 0
@@ -793,12 +860,128 @@ def _bad_input(mode: str, root: str | None, env: dict) -> int:
     return 0
 
 
-def _debug(ctx: Ctx, started: float, code: int, payload_text: str, env: dict) -> None:
+# --- the launch stamp (ORCH-161, ORCH-168) -------------------------------------
+
+
+def _now_ms() -> int:
+    """The wall clock in milliseconds, the stamp's own scale: a machine
+    asleep between the launch and the runner counts as lateness. One seam the
+    tests replace — the clock is given, never slept for."""
+    return int(time.time() * 1000)
+
+
+def _late_ms(env: dict) -> int | None:
+    """How late this launch started, from the launcher's stamp of
+    :data:`_STARTED_MS_ENV` (epoch milliseconds), or ``None`` when the stamp
+    is missing or unreadable: unset, empty, not all digits, longer than a
+    stamp of thirteen digits is, or later than the clock by more than a
+    second. ``None`` is never a refusal, and the runner then writes no event
+    for it."""
+    raw = env.get(_STARTED_MS_ENV) or ""
+    if not raw.isascii() or not raw.isdigit():
+        return None
+    if len(raw) > 16:
+        # Thirteen digits is a stamp; a longer digit string is not ours, and
+        # Python's own limit on int(string) conversions (4,300 digits)
+        # would raise ValueError before it could be judged (C1-2).
+        return None
+    now = _now_ms()
+    stamp = int(raw)
+    if stamp - now > 1000:
+        return None
+    return now - stamp
+
+
+def _refuses_for_lateness(mode: str, spec, late: int) -> bool:
+    """Gate only, and only for an event whose row has a platform timeout: the
+    launch left less of the limit than the row's own runner deadline, so no
+    rule could finish inside it. The numbers are the row's; none is typed."""
+    return (
+        mode == "gate"
+        and spec is not None
+        and spec.timeout is not None
+        and spec.timeout * 1000 - late < spec.deadline * 1000
+    )
+
+
+def _runner_late_block(ctx, late: int, mode: str) -> int:
+    """The refusal of a launch too late to finish inside the platform's
+    limit, before any rule runs and before anything is stored (ORCH-161): a
+    block of the runner's own, under the rule id ``runner`` as
+    :func:`_bad_input` raises one, emitted through the output step as every
+    block of the call is — the head names the caller's tool and the ``More:``
+    line follows the caller's wall row (fix-hook-limits-C1-1) — and logged as
+    every block is."""
+    reason = f"the machine is busy: this check started {late // 1000} s late"
+    return emit.finish(ctx, [(emit.RUNNER, Block("runner_late", reason, "Call again."))], mode)
+
+
+def _deadline_cause(ctx, late: int | None) -> str:
+    """``load`` when this call's own launch was late, or when the log holds a
+    ``runner.slow`` of another call stamped within the last minute; ``rule``
+    otherwise (ORCH-168). A slow event that names a rule is the call whose
+    deadline struck that rule, never another call's load: only a slow event
+    without a rule is read here."""
+    if late is not None and late > _LATE_MS:
+        return "load"
+    slow = _last_slow_ms(ctx)
+    if slow is not None and _now_ms() - slow <= _LOAD_WINDOW_MS:
+        return "load"
+    return "rule"
+
+
+def _last_slow_ms(ctx) -> int | None:
+    """The epoch-millisecond stamp of the newest ``runner.slow`` in the log
+    that carries no rule — the slow calls that did not themselves strike a
+    deadline — read from the newest daily file's last :data:`_LOAD_LOG_BYTES`
+    only, its ``ts`` through the events module's own reader of the stamp
+    (ORCH-201). ``None`` on any fault and when the log holds none: a fault of
+    the read is never load, and never a refusal."""
+    try:
+        directory = _events_dir_of(ctx.env, ctx.root)
+        if directory is None:
+            return None
+        days = [path for path in directory.glob("*.jsonl") if path.is_file()]
+        if not days:
+            return None
+        newest = None
+        with max(days).open("rb") as handle:
+            handle.seek(0, os.SEEK_END)
+            size = handle.tell()
+            handle.seek(max(0, size - _LOAD_LOG_BYTES))
+            for line in handle.read().decode("utf-8", errors="replace").splitlines():
+                try:
+                    event = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                if (
+                    isinstance(event, dict)
+                    and event.get("type") == EVENT_RUNNER_SLOW
+                    and event.get("rule") is None
+                ):
+                    when = _events.stamp_ms(event.get("ts"))
+                    if when is not None:
+                        newest = when
+        return newest
+    except Exception:
+        return None
+
+
+def _debug(
+    ctx: Ctx,
+    started: float,
+    code: int,
+    payload_text: str,
+    env: dict,
+    rule: str | None = None,
+) -> None:
     """The environment switches (plan 3.2 of the design's table; the
     environment table): ``VSDD_FACTORY_HOOKS_DEBUG`` logs ``runner.call``, and
     ``VSDD_FACTORY_HOOKS_CAPTURE`` stores the payload for the test suite. A
     call over 300 ms is logged as ``runner.slow`` whatever the DEBUG switch
-    says (tables/event-types.toml)."""
+    says (tables/event-types.toml), naming under ``rule`` the rule whose
+    deadline struck this call — a deadline's own slowness is no other call's
+    load (ORCH-168)."""
     if env.get(_CAPTURE_ENV):
         try:
             _capture(payload_text, env)
@@ -806,7 +989,10 @@ def _debug(ctx: Ctx, started: float, code: int, payload_text: str, env: dict) ->
             pass  # a capture failure is diagnostic, never behavioural
     ms = int((time.monotonic() - started) * 1000)
     if ms > _SLOW_MS:
-        ctx.log(EVENT_RUNNER_SLOW, "warn", code=f"exit_{code}", mode=ctx.mode, ms=ms)
+        slow = {"code": f"exit_{code}", "mode": ctx.mode, "ms": ms}
+        if rule is not None:
+            slow["rule"] = rule
+        ctx.log(EVENT_RUNNER_SLOW, "warn", **slow)
     if env.get(_DEBUG_ENV) != "1":
         return
     fields = {"code": f"exit_{code}", "mode": ctx.mode, "ms": ms}

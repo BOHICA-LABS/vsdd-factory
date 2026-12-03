@@ -46,6 +46,7 @@ __all__ = [
     "secret_values",
     "cut_command",
     "stamp",
+    "stamp_ms",
 ]
 
 
@@ -80,6 +81,25 @@ _TS_READ_RE = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?Z")
 #: reader that judges events by their ``ts`` (the status rule-errors row)
 #: counts only events whose stamp matches (WR-survey-story-16).
 TS_READ_RE = _TS_READ_RE
+
+
+def stamp_ms(ts: object) -> int | None:
+    """The epoch milliseconds of one event line's ``ts`` — the reading half of
+    :func:`stamp`, of the forms :data:`TS_READ_RE` admits: the writer's
+    millisecond form and the shell launcher's whole-second form, each read as
+    the instant it spells. ``None`` answers a ``ts`` that is no string or not
+    of that form, and no exception leaves it (OV-5): a reader that judges
+    events by their stamp reads an unreadable one as no stamp, never as a
+    fault — the hook runner's load cause does (ORCH-201)."""
+    if not isinstance(ts, str) or _TS_READ_RE.fullmatch(ts) is None:
+        return None
+    try:
+        moment = datetime.fromisoformat(ts.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return int(moment.timestamp() * 1000)
+
+
 _TYPE_RE = re.compile(r"[a-z0-9][a-z0-9_-]*(\.[a-z0-9][a-z0-9_-]*)+")
 
 # The value of a secret-shaped assignment: a quoted string with spaces, or any

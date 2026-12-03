@@ -44,6 +44,7 @@ __all__ = [
     "EVENT_RULE_ERROR",
     "EVENT_RULE_TIMEOUT",
     "EVENT_RUNNER_CALL",
+    "EVENT_RUNNER_LATE",
     "EVENT_RUNNER_SLOW",
     "EVENT_REWRITE_DISCARDED",
     "EVENT_CONFIG_INVALID",
@@ -81,6 +82,7 @@ EVENT_RULE_ERROR = "rule.error"              # a rule crashed
 EVENT_RULE_TIMEOUT = "rule.timeout"          # a rule ran out of time
 EVENT_RUNNER_CALL = "runner.call"            # every call, when DEBUG=1
 EVENT_RUNNER_SLOW = "runner.slow"            # a call took over 300 ms
+EVENT_RUNNER_LATE = "runner.late"            # a launch that started late (ORCH-161)
 EVENT_REWRITE_DISCARDED = "rewrite.discarded"  # a second Rewrite of one call, dropped
 EVENT_CONFIG_INVALID = "config.invalid"      # the project configuration is invalid
 EVENT_CONFIG_CHANGED = "config.changed"      # a gate-bearing configuration section changed

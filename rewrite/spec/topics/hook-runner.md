@@ -118,7 +118,46 @@ Time budget per call:
 | Path | Claude Code timeout | Runner's own deadline | Expected time |
 |---|---|---|---|
 | Not a factory project | n/a | n/a | about 8 ms (measured), no uv, no Python |
-| `gate` | 10 s | 4 s, then a block that names the rule that was running | 55 to 70 ms warm (measured 57 ms on a prototype with uv start, JSON, TOML and four module imports); about 190 ms on the first call after an install |
+| `gate` | 30 s | 4 s, then a block that names the rule that was running | 55 to 70 ms warm (measured 57 ms on a prototype with uv start, JSON, TOML and four module imports); about 190 ms on the first call after an install |
 | `brief` | 15 s | 8 s, then the fixed fallback briefing | 60 to 90 ms |
 | `notify` on `PreCompact` | 30 s | 25 s, of which the state flush may use 20 s | 80 ms plus the flush |
-| `notify` elsewhere | 5 s (1.5 s on `SessionEnd`) | 1 s | about 55 ms |
+| `notify` elsewhere | 15 s (1.5 s on `SessionEnd`) | 1 s | about 55 ms |
+
+The platform's timeout is the only one that covers the whole launch: the shell
+line of `hooks.json`, `find-root.sh`, the search for uv, uv's own start and
+Python's, all before the runner's first line. On a machine waking under load
+that launch alone has eaten the whole ten seconds a gate once had, and the
+refusal it bought was invisible to the product (ORCH-161). The launcher
+therefore stamps its start, in epoch milliseconds, in
+`VSDD_FACTORY_HOOK_STARTED_MS`, taken in the hook entry only, after the two
+inert exits and always over whatever value the environment held; one start of
+`date`, never an interpreter, and unset where `date` fails or answers in no
+form the runner reads. An unreadable stamp is never a refusal: the runner then
+behaves as it does without one.
+
+The runner reads the stamp before the alarm, the selection and every rule. A
+launch that started more than two seconds ago writes one `runner.late` event,
+severity warn, with the milliseconds and, in `refused`, whether the call was
+refused for it; in `notify` and `brief` mode a late launch refuses nothing. In
+gate mode, when the launch left less of the row's platform timeout than the
+row's own runner deadline (a `PreToolUse` or `UserPromptExpansion` launch later
+than 26 seconds, with the rows as this page's table has them), the call is
+refused at once, before any rule runs and before anything is stored: the block
+`runner_late`, of the runner's own, with the reason "the machine is busy: this
+check started <n> s late" and the remedy "Call again.", logged as every block
+is beside its `runner.late` event. The numbers are the event row's; nothing is
+typed beside them. What the stamp cannot see is the time before the launcher's
+own line ran — the platform's start of the shell and the guard command of
+`hooks.json` — which the limit counts too.
+
+The refusal is emitted through the output step as every block of the call is:
+the head names the caller's tool (`blocked this Bash call.`), the `More:`
+line follows the caller's wall row, and the capture and debug lines of every
+path run on it. A stamp is epoch milliseconds, thirteen digits: a value longer
+than sixteen digits is unreadable as any other misspelling is and refuses
+nothing. And a call over 300 ms is logged `runner.slow`; the call
+whose deadline struck names under `rule` the rule that was running, so its own
+slowness counts for no other call's load — the busy machine's cause reads only
+the slow calls that did not themselves strike a deadline, and reads their stamp
+back through the events module's own reader (`vsdd.events`'s `stamp_ms`), the
+one home of the stamp's form.

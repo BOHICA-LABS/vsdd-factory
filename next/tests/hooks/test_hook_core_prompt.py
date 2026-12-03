@@ -127,11 +127,11 @@ def test_tp_unexpected(tmp_path):
 
 def test_tp_wiring():
     """A `UserPromptExpansion` row is selected for every call of the event,
-    and the wire is the event row's, as built: the matcher, 10 s, onFailure."""
+    and the wire is the event row's, as built: the matcher, 30 s, onFailure."""
     document = registry.wiring(rows(False))["hooks"]["UserPromptExpansion"][0]
     assert document["matcher"] == "^vsdd-factory:decide$"
     handler = document["hooks"][0]
-    assert handler["timeout"] == 10
+    assert handler["timeout"] == 30
     assert handler["onFailure"] == "block"
     assert registry.select("UserPromptExpansion", "", rows(False))
 

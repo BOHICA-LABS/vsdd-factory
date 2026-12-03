@@ -22,7 +22,7 @@ is announced at the next opportunity.
 | Runner killed (signal, out of memory) | Exit 2 | Same | Exit 0 |
 | Hook input is not valid JSON | Block `runner_bad_input` | Fallback briefing | Logged |
 | A gate rule raises an exception, or its module cannot be imported | Block `rule_error` naming the rule and the exception type, with the restart line below; the other rules still run | n/a | n/a |
-| The runner's deadline passes | Block `runner_timeout` naming the rule that was running | Fallback briefing | Logged, exit 0 |
+| The runner's deadline passes | Block `runner_timeout` naming the rule that was running; the remedy names the quarantine only when the machine was not the cause (a late launch, or another call logged slow within the last minute — a busy machine's deadline instead reads "The machine is busy and the checks did not finish in time; call again.") | Fallback briefing | Logged, exit 0 |
 | Claude Code's own timeout passes, or the hook process dies before it can exit | A hook without `onFailure: "block"` is cancelled and the call runs; a wired blocking gate carries the key, which refuses the call at the deadline (probe round 8, items 74 and 83). Only a hook without the key fails open past its timeout; no watchdog is built (P3OPS-18) | Claude Code shows a hook error | Ignored |
 | The event log cannot be written | The decision is unchanged; the block message is still printed | Briefing adds "event log not writable" | Ignored |
 | Project configuration is invalid | Built-in defaults (the strictest setting) | Briefing says so | Defaults |
@@ -87,9 +87,19 @@ it without reading an agent's output. When the quarantine applies is in [[topic:
    (see [[topic:hook-wiring]]), and `gate-guard` blocks the tool calls that would disable the plugin
    or set the emergency switch in a settings file.
 
-Time budgets per mode (the deadline a rule crash or overrun collides with): `gate` 10 s Claude Code /
+Time budgets per mode (the deadline a rule crash or overrun collides with): `gate` 30 s Claude Code /
 4 s runner; `brief` 15 s / 8 s; `PreCompact` 30 s / 25 s of which the flush may use 20 s; `notify`
-elsewhere 5 s (1.5 s on `SessionEnd`) / 1 s.
+elsewhere 15 s (1.5 s on `SessionEnd`) / 1 s.
+
+A late launch is its own row of the gate's bookkeeping ([[topic:hook-runner]]): the launcher stamps
+its start in `VSDD_FACTORY_HOOK_STARTED_MS`, a launch over two seconds late is logged as
+`runner.late`, and a gate call that starts too late to finish inside the platform's limit is refused
+before any rule runs, with the block `runner_late` and the reason "the machine is busy: this check
+started <n> s late", emitted as every block of the call is. A deadline struck on such a call names no
+quarantine: its remedy is the busy machine's, and its `rule.timeout` event carries `cause: load`. The
+cause counts only the slow calls that did not themselves strike a deadline: the struck call's own
+`runner.slow` names the rule that was running, so the repeated deadlines of one slow rule stay cause
+rule and still arm its quarantine.
 
 ## Shipped scripts only (decision D36; built when the build widens)
 

@@ -1,0 +1,12 @@
+[
+  {
+    "id": "widen-fix-hook-limits-r3-C1-1",
+    "origin": "widen-fix-hook-limits-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_hook_limits_late.py::test_three_real_deadlines_arm_the_switch",
+    "problem": "Caused by the fix of fix-hook-limits-C2-1 part (1). The test evaluates the launch stamp once, before its loop (fresh = {..., \"VSDD_FACTORY_HOOK_STARTED_MS\": str(int(time.time() * 1000))}), and builds each of the three calls' env from that one value with base_env(project, dict(fresh)). So only the first call runs on a fresh stamp: the second call's stamp is aged by the first call's 0.5 s deadline (about 0.51 s) and the third's by both (about 1.02 s; the test's call phase measured 1.02 s three times). The proposed fix asked for the env of each call to be built with str(int(time.time() * 1000)), and the fixer's account says it was; no real launcher reuses one launch's stamp for later launches. The pass now depends on the earlier calls' time: once the first call takes longer than _LATE_MS (2000 ms), the second call is read as a late launch, its deadline gets cause load and the busy machine's remedy, and the assertion 'VSDD_FACTORY_HOOKS_QUARANTINE=slowpoke' in err fails. Measured in a clone of refs/widen/fix-hook-limits/last: with _LATE_MS set to 400 in hooks/main.py, the test fails at its second call with 'Instead: The machine is busy and the checks did not finish in time; call again.'. At 2000 ms it passes here with a margin of about four times. The product is right and the finding's property is measured: the break late > _LATE_MS -> late >= 0 fails the fixed test and passes the pre-fix one, so the stamp is now read. Only the test's robustness on a slow runner and the account's wording are wrong. Not on the path of ordinary use.",
+    "proposed_resolution": "In next/tests/hooks/test_hook_limits_late.py::test_three_real_deadlines_arm_the_switch, evaluate the stamp at each call, not once before the loop. For example, a local def fresh_env(): return base_env(project, {\"VSDD_FACTORY_HOOKS_QUARANTINE\": \"slowpoke\", \"VSDD_FACTORY_HOOK_STARTED_MS\": str(int(time.time() * 1000))}), called right before each of the three _timeout_call calls. Leave the assertions as they are. Breaks: HOOKLIMITS-9 still fails the test, and so does late > _LATE_MS -> late >= 0 in hooks/main.py::_deadline_cause. Measure: with _LATE_MS set to 400 in a scratch copy, the test passes, because a call's stamp no longer carries the earlier calls' time.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  }
+]

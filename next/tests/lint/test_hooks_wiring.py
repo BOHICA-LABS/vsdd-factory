@@ -150,7 +150,7 @@ def test_shape():
     # The marker and liveness atoms, plus every rule row's, in TOOL_ATOMS
     # order: computed from the registry, so a new rule row needs no edit here.
     assert pre_tool["matcher"] == "|".join(_pre_tool_atoms())
-    assert pre_tool["hooks"][0]["timeout"] == 10
+    assert pre_tool["hooks"][0]["timeout"] == 30
     assert pre_tool["hooks"][0]["onFailure"] == "block"
 
     session = hooks["SessionStart"][0]

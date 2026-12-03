@@ -19,7 +19,7 @@ HOOKS_JSON = PLUGIN / "hooks" / "hooks.json"
 
 def test_wire():
     """One PostToolUse wire in ``hooks.json``: the matcher is exactly
-    ``Workflow``, the guard is the notify guard, the timeout 5, no
+    ``Workflow``, the guard is the notify guard, the timeout 15, no
     ``onFailure``, no ``async``; it fits no other atom; the deadline is 1.0;
     and the install report of the shipped plugin has no ``wire`` line left."""
     document = json.loads(HOOKS_JSON.read_text(encoding="utf-8"))
@@ -28,7 +28,7 @@ def test_wire():
     handler = wires[0]["hooks"][0]
     assert wires[0]["matcher"] == "^Workflow$"
     assert handler["command"] == registry.guard_command("notify")
-    assert handler["timeout"] == 5
+    assert handler["timeout"] == 15
     assert "onFailure" not in handler
     assert "async" not in handler
 
@@ -41,7 +41,7 @@ def test_wire():
 
     # The row's deadline (HD4), one spelling with the table.
     event = next(e for e in registry.EVENTS if e.name == "PostToolUse")
-    assert event.mode == "notify" and event.timeout == 5 and event.deadline == 1.0
+    assert event.mode == "notify" and event.timeout == 15 and event.deadline == 1.0
     assert not event.is_async and not event.on_failure
 
     # The wire is generated: the row in the registry is the one declaration.

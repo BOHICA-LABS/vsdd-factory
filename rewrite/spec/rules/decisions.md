@@ -14,7 +14,7 @@ only by the tool's checkpoint and settled only by a person.
 | Registration | |
 |---|---|
 | Kind | gate (nothing to refuse except a malformed or stale decision) |
-| Runs on | `UserPromptExpansion` with matcher `^vsdd-factory:decide$`, `onFailure: "block"`, timeout 10 s (hooks.md 2.3) |
+| Runs on | `UserPromptExpansion` with matcher `^vsdd-factory:decide$`, `onFailure: "block"`, timeout 30 s (hooks.md 2.3) |
 | Result | `Block` when the function refuses; `Context` (with `decision.recorded` logged) when it succeeds |
 | Fails | closed — "a decision that could not be recorded must not look recorded; the person sees the reason and retypes" |
 | Relax | locked (decision D12) |

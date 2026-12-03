@@ -1,0 +1,22 @@
+[
+  {
+    "id": "fix-hook-limits-C1-1",
+    "origin": "fix-hook-limits, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/main.py::_runner_late_block",
+    "problem": "Caused by the fix. The runner_late refusal prints its own block lines with `emit.block_lines(\"\", emit.RUNNER, ...)` and the defaults, as `_bad_input` does when it has no Ctx. It does not go through `emit.finish`, unlike every other block of `_run_guarded`, the runner's own caller_forged and caller_marker_unwritable included. So it departs from the fixed block message in two ways. (1) The head names no tool: 'vsdd-factory blocked this tool call.' where every other block of the call says 'blocked this Bash call.' (on UserPromptExpansion it should say '/decide call'). (2) The `More: vsdd explain <id>` line is printed for a caller whose wall row grants no `explain` (WG1-rules-23 drops it). Measured in process at the last mark, with agent_type vsdd-factory:holdout-evaluator, the one row without `explain`. The fixture's block gives ['vsdd-factory blocked this Bash call. [probe/fixture_block b-4495ff]'] with no More line. The late block gives ['vsdd-factory blocked this tool call. [runner/runner_late b-8bede7]', 'More: vsdd explain b-8bede7']. The remedy 'Call again.' works, so the message misleads but nothing is lost.",
+    "proposed_resolution": "In `_run_guarded`'s refusal branch, build the block as an outcome and emit it as every block is: `code = emit.finish(ctx, [(emit.RUNNER, Block(\"runner_late\", reason, \"Call again.\"))], mode)`. That prints the fixed message with tool, subject and more, logs the rule.block with its context fields, and returns 10. Then call `_debug` and return; `_runner_late_block`'s own printing and logging go. Test in tests/hooks/test_hook_limits_late.py: a late PreToolUse Bash call heads 'blocked this Bash call.', and the same call with agent_type vsdd-factory:holdout-evaluator has no 'More:' line. Break: print through `block_lines(\"\", ...)` again.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-hook-limits-C1-2",
+    "origin": "fix-hook-limits, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/main.py::_late_ms",
+    "problem": "Caused by the fix. The ruling says an unreadable stamp, a stamp later than the clock by more than a second included, is never a refusal and changes nothing. But a stamp of more than 4,300 digits passes the `isascii()`/`isdigit()` test, and then `int(raw)` raises ValueError ('Exceeds the limit (4300 digits) for integer string conversion'). `_late_ms` is called in `_run_guarded` outside any try, so the exception leaves `run()`. Through hook.py that is exit 1, which the launcher maps to launch_rc_1, exit 2 in gate. Measured in process at the last mark: `run_hook(..., env={VSDD_FACTORY_HOOK_STARTED_MS: '9' * 5000})` raises ValueError. Not reachable through the launcher, which always overwrites the variable with thirteen digits or unsets it. It is reachable when hook.py is started without the launcher. Seven other spellings read as no stamp: ' 123', '+123', '١٢٣', '-5000', '1e12', '0x10', '12 34'.",
+    "proposed_resolution": "In `_late_ms`, return None for a raw value longer than the clock's own width (for example `len(raw) > 16`) before `int(raw)`, or catch ValueError around it and return None. Add the 5000-digit spelling to `test_unreadable_stamps_behave_as_no_stamp`. Break: the guard removed, and the test raises.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  }
+]

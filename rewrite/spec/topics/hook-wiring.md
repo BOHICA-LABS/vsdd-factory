@@ -39,7 +39,7 @@ The self-guarding command, as generated into `hooks.json`:
   "hooks": [ { "type": "command",
     "command":
     "sh -c 'f=\"${CLAUDE_PLUGIN_ROOT}/py/launch.sh\"; [ -r \"$f\" ] && exec sh \"$f\" hook gate; d=\"${CLAUDE_PROJECT_DIR:-$PWD}\"; while [ -n \"$d\" ] && [ \"$d\" != \"$HOME\" ] && [ \"$d\" != / ]; do [ -f \"$d/.factory/factory.toml\" ] && { echo \"vsdd-factory: plugin files are missing, so the factory gates cannot run. Reinstall the plugin.\" >&2; exit 2; }; d=\"${d%/*}\"; done; exit 0'",
-    "timeout": 10, "onFailure": "block" } ] }
+    "timeout": 30, "onFailure": "block" } ] }
 ```
 
 ## Notes on the wiring

@@ -111,12 +111,14 @@ advice of an `Advise` outcome is a line of its own, `vsdd-factory advice [<rule>
 one per advising rule, and a permit is honoured only when no rule blocked or advised. A `PreToolUse`
 call that nothing has to say about prints nothing at all.
 
-The runner raises three blocks of its own, under the rule id `runner`: `runner_bad_input` for a
+The runner raises four blocks of its own, under the rule id `runner`: `runner_bad_input` for a
 payload that is not a JSON object or carries no `hook_event_name` (a block in gate mode, the fixed
 fallback briefing in brief, logged in notify, under the session id `unknown`), `caller_forged` for a
-Bash command that sets `VSDD_CALLER=` itself, and `caller_marker_unwritable` when the marker of
+Bash command that sets `VSDD_CALLER=` itself, `caller_marker_unwritable` when the marker of
 [[record:caller-marker]] cannot be written — a `vsdd` call that passed unmarked would report dead
-hooks, the wrong fault. The other two name the rule concerned: `rule_error` for a crash and
+hooks, the wrong fault — and `runner_late` for a gate launch that started too late to finish inside
+the platform's limit ([[topic:hook-runner]]: the stamp, the `runner.late` event, and the refusal
+before any rule runs and before anything is stored). The other two name the rule concerned: `rule_error` for a crash and
 `runner_timeout` for the deadline; in gate mode a fail-closed rule's crash and any deadline are
 blocks, and a policy fault carries `policy_invalid` for the rules that read the table.
 

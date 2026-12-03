@@ -1,0 +1,12 @@
+[
+  {
+    "id": "fix-hook-limits-C2-1",
+    "origin": "fix-hook-limits, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_hook_limits_late.py::test_three_real_deadlines_arm_the_switch; rewrite/spec/topics/hook-failure.md (lines 99 to 101)",
+    "problem": "Caused by the fix of ORCH-168. The code is right, but two of its texts say something other than what was built. (1) The test's docstring, and the fixer's outcome for ORCH-168, say the three real deadlines run on 'fresh stamps'. The test builds one env with base_env(project, {\"VSDD_FACTORY_HOOKS_QUARANTINE\": \"slowpoke\"}) and sets no VSDD_FACTORY_HOOK_STARTED_MS, so every call has no stamp. The two code paths match: a fresh stamp gives late < 2000 and _deadline_cause goes on to _last_slow_ms, as it does with no stamp. Measured in process at the last mark with a fresh wall-clock stamp per call (the sleeping fixture, the PreToolUse deadline at 0.5 s, the switch set): codes [10, 10, 0, 0], causes ['rule', 'rule'], so the property holds; only the text misleads. (2) hook-failure.md ends its new sentence with 'the struck call's own runner.slow names the rule that was running, and arms no rule's quarantine'. A runner.slow never armed a quarantine. What naming the rule does is the reverse: the struck call's slowness no longer turns the next deadline of that rule into cause load, so the rule's repeated deadlines stay cause rule and its quarantine can still arm. A reader of the page gets the mechanism backwards. Not on the path of ordinary use.",
+    "proposed_resolution": "(1) In test_three_real_deadlines_arm_the_switch, build the env for each of the three calls with \"VSDD_FACTORY_HOOK_STARTED_MS\": str(int(time.time() * 1000)) beside the switch, as the docstring and the outcome say. Leave the assertions as they are. Break HOOKLIMITS-9 still fails it. (2) In rewrite/spec/topics/hook-failure.md, replace 'and arms no rule's quarantine' with 'so the repeated deadlines of one slow rule stay cause rule and still arm its quarantine'. The check is a read-back; spec_lint stays at 0 problems.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  }
+]
