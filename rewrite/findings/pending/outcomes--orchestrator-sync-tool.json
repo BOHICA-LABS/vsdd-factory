@@ -1,0 +1,8 @@
+[
+ {
+  "id": "ORCH-180",
+  "outcome": "fixed",
+  "what_was_done": "The sync tool's resolver joins an additive TOML file of `[[table]]` rows by WHOLE ROWS: the trunk's text stands whole and first, a row the unit alone changed takes the unit's text, a row the unit alone removed is removed, and every row the unit added follows at the end with the comments above it (a section's heading among them); a row both sides changed in two ways, a row both sides added under one key with two texts, and a head both sides changed are left as a conflict with the row named; the joined text must parse and hold the trunk's rows plus the added ones before it is written, and no TOML file joined by lines is written when it does not parse. Nine tests beside the tool (a stopped rebase in a small repository each). Measured on 2026-12-03 on the real corpus: the picks of wf-wave, wf-feature and wf-verify onto the stack's top with survey-build and the route rounds give 313 entries, each name once, as the join by lines gave that day.",
+  "where": "rewrite/tools/resolve_generated.py (toml_rows, join_rows, the --additive branch of main); rewrite/tools/test_resolve_generated.py"
+ }
+]
