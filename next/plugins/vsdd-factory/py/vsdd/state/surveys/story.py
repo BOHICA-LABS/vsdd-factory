@@ -404,7 +404,8 @@ def _story_waits(ctx) -> None:
         raise Stop(
             f"story {ctx.subject} waits on decision {ident}: settle it with "
             f"`vsdd decide {ident} <choice> [key=value ...] [-- note]`; "
-            f"the packet is {packet}"
+            f"the packet is {packet}",
+            fields={"decisions": [ident]},
         )
 
 

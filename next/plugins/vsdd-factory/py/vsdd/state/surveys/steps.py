@@ -125,6 +125,34 @@ def survey_preconditions(ctx) -> None:
         raise Stop("; ".join(f"{row['name']}: {row['detail'] or 'unmet'}" for row in unmet))
 
 
+def waiting_decision(root, decision: str, cycle: str, unit: str) -> str:
+    """The bare id of the open decision that holds this unit's survey, or
+    ``''`` when none does — the one search the survey's wait step and the
+    route's wrap both read (ORCH-165), so the two cannot drift: the frame's
+    own decision kind, then ``spec-gap``, ``blocked`` and ``finding`` as
+    ``<kind>.<unit>``, in the cycle the survey reads. No cycle, no wait: a
+    first feature survey has no cycle of its own yet."""
+    from ..decisions import decision_status, decisions_list
+
+    if not cycle:
+        return ""
+    for qualified, _record in decisions_list(root, kind=decision, cycle=cycle):
+        bare = qualified.split("@", 1)[0]
+        ident_subject = bare.split(".", 1)[1] if "." in bare else ""
+        if ident_subject not in ("", unit):
+            continue
+        if decision_status(root, qualified) == "open":
+            return bare
+    for kind in ("spec-gap", "blocked", "finding"):
+        ident = f"{kind}.{unit}"
+        for qualified, _record in decisions_list(root, kind=kind, cycle=cycle):
+            if qualified.split("@", 1)[0] != ident:
+                continue
+            if decision_status(root, qualified) == "open":
+                return ident
+    return ""
+
+
 def survey_waits(ctx) -> None:
     """The unit's own decision is open: M1, exit 1, nothing written
     (path F). Only the run cycle's decisions wait the unit. Existing
@@ -133,39 +161,16 @@ def survey_waits(ctx) -> None:
     skip (WR-survey-plan-19)."""
     from ..surveys import Stop
     from ..cycles import cycle_dir
-    from ..decisions import decision_status, decisions_list
 
     unit = ctx.subject or ctx.frame.workflow
-    blocking = None
-    if ctx.cycle:  # a first feature survey has no cycle of its own yet
-        for qualified, _record in decisions_list(ctx.root, kind=ctx.frame.decision,
-                                                 cycle=ctx.cycle):
-            bare = qualified.split("@", 1)[0]
-            ident_subject = bare.split(".", 1)[1] if "." in bare else ""
-            if ident_subject not in ("", unit):
-                continue
-            if decision_status(ctx.root, qualified) == "open":
-                blocking = bare
-                break
-    if blocking is None and ctx.cycle:
-        for kind in ("spec-gap", "blocked", "finding"):
-            ident = f"{kind}.{unit}"
-            for qualified, _record in decisions_list(ctx.root, kind=kind,
-                                                     cycle=ctx.cycle):
-                bare = qualified.split("@", 1)[0]
-                if bare != ident:
-                    continue
-                if decision_status(ctx.root, qualified) == "open":
-                    blocking = ident
-                    break
-            if blocking:
-                break
-    if blocking is None:
+    blocking = waiting_decision(ctx.root, ctx.frame.decision, ctx.cycle, unit)
+    if not blocking:
         return
     packet = cycle_dir(ctx.root, ctx.cycle) / "decisions" / f"{blocking}.md"
     raise Stop(
         f"{unit} waits on decision {blocking}: `vsdd decide {blocking} <choice> "
-        f"[key=value ...] [-- note]`; the packet is {packet}"
+        f"[key=value ...] [-- note]`; the packet is {packet}",
+        fields={"decisions": [blocking]},
     )
 
 

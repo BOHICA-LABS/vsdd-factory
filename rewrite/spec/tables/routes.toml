@@ -18,6 +18,12 @@
 # "Could run" in the two decision rows is the same function the survey's preconditions use, so the
 # route never names a command the survey would refuse. A story waiting on its own decision does not
 # stop later waves; a wave whose gate is waiting on a decision does ([[workflow:wave]]).
+# Before any row answers a workflow, the route reads the workflow's survey's own wait predicate: a
+# decision that makes that survey wait — the frame's own decision kind, then spec-gap, blocked or
+# finding on the unit, in the standing cycle as in an open one — answers human with the reason
+# "the decisions: <ids>" and the ids in args.decisions (finding ORCH-165), so the named survey never
+# refuses the state for a waiting decision; and a survey that refuses for a waiting decision lists
+# the decision in the answer's `decisions`.
 #
 # The plan unit and the route. The `plan` unit is closed when a `plan` run ends with the plan gate
 # passed, and a `revise` on a `plan` decision reopens it. "The plan is ready", the precondition of

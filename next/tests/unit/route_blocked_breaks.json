@@ -1,0 +1,42 @@
+[
+  {
+    "id": "wrap-off",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "@_decisions_first\ndef next_step(root) -> dict:",
+    "new": "def next_step(root) -> dict:",
+    "tests": ["tests/unit/test_route_blocked_waiting.py"],
+    "why": "The decorator taken off next_step: the answer is returned unread and state B names the workflow ingest again, whose survey refuses the state for the waiting decision."
+  },
+  {
+    "id": "open-cycle-only",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "        else:\n            cycle = STANDING\n",
+    "new": "        else:\n            cycle = \"\"\n",
+    "tests": ["tests/unit/test_route_blocked_waiting.py::test_a_blocked_ingest_holds_the_route", "tests/unit/test_route_blocked_waiting.py::test_e_open_cycle_blocked_spec"],
+    "why": "The route's helper reads the open cycle only: the standing state B names ingest again and fails, while the open-cycle state E still answers human with the ids."
+  },
+  {
+    "id": "blocked-kind-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py",
+    "old": "    for kind in (\"spec-gap\", \"blocked\", \"finding\"):\n        ident = f\"{kind}.{unit}\"",
+    "new": "    for kind in (\"spec-gap\", \"finding\"):\n        ident = f\"{kind}.{unit}\"",
+    "tests": ["tests/unit/test_route_blocked_waiting.py::test_a_blocked_ingest_holds_the_route", "tests/unit/test_route_blocked_waiting.py::test_b_through_the_real_commands"],
+    "why": "The shared predicate drops the blocked kind of the survey's own list: blocked.ingest waits unread, the route names ingest again, and the survey's decision list empties."
+  },
+  {
+    "id": "refusal-without-ids",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py",
+    "old": "        f\"[key=value ...] [-- note]`; the packet is {packet}\",\n        fields={\"decisions\": [blocking]},\n    )",
+    "new": "        f\"[key=value ...] [-- note]`; the packet is {packet}\",\n    )",
+    "tests": ["tests/unit/test_route_blocked_waiting.py::test_b_through_the_real_commands", "tests/unit/test_route_blocked_waiting.py::test_e_open_cycle_blocked_spec"],
+    "why": "The waiting refusal carries no decisions field: the survey's answer leaves the id out and the tests that assert the listed id fail."
+  },
+  {
+    "id": "any-unit-held",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py",
+    "old": "            if qualified.split(\"@\", 1)[0] != ident:\n                continue\n",
+    "new": "",
+    "tests": ["tests/unit/test_route_blocked_waiting.py::test_g_a_decision_of_another_unit_does_not_hold"],
+    "why": "The shared predicate stops matching the unit: an open blocked.plan in the cycle holds the route's spec answer, and the test that pins spec on that state fails."
+  }
+]

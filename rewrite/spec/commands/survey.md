@@ -64,7 +64,8 @@ reconcile would mark `done` releases there when the next survey runs. After thes
 checks the story's decisions: a story
 whose open decision (`spec-gap.<s>`, `blocked.<s>` or `finding.<s>`) waits is refused with the `decide`
 line and the packet path, and a story a decision descoped is refused too; nothing is written and no lock
-is taken. The mission is the request body's first line after the `Decision
+is taken. The refusal lists the decision that waits in the answer's `decisions`, for the story and for
+every other frame. The mission is the request body's first line after the `Decision
 <id>@<cycle>, settled <stamp>` header that carries text — the settlement note, else the packet's first
 line that is not a heading — cut to 120 characters, on one line, never run. A latest `spec` decision stored `approved` that reads stale is opened again
 here too, under D9 below, and the refusal names it; a record not

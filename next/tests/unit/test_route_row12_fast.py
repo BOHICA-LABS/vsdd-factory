@@ -1,12 +1,13 @@
-"""ORCH-140: row 12 of the route serves a standard product or feature cycle,
-not the kind alone. A change-request cycle of kind feature whose route is
-bugfix, trivial or hotfix owes no specification (the table's mapping: a bug
-fix ``feature`` -> ``verify`` -> ``release``; the fixture: a fast route
-whose story is delivered gives ``verify``, not ``plan``), so once its
-feature unit has closed the walk answers ``verify`` — on the base 64fdfe23
-measured 2026-12-02, it answers ``spec``, whose own survey refuses the
-state with "brief_approved: no brief decision is open for the cycle" and
-names ``spec`` again, while the verify survey answers ready.
+"""ORCH-140: row 12 of the route serves a standard product cycle, not the
+kind alone; a standard feature cycle's spec states are answered ``feature``
+by the row ahead of it (ORCH-156). A change-request cycle of kind feature
+whose route is bugfix, trivial or hotfix owes no specification (the table's
+mapping: a bug fix ``feature`` -> ``verify`` -> ``release``; the fixture: a
+fast route whose story is delivered gives ``verify``, not ``plan``), so
+once its feature unit has closed the walk answers ``verify`` — on the base
+64fdfe23 measured 2026-12-02, it answers ``spec``, whose own survey refuses
+the state with "brief_approved: no brief decision is open for the cycle"
+and names ``spec`` again, while the verify survey answers ready.
 
 The revision leg of a product cycle on the standard route is held by
 tests/unit/test_route.py::test_row_spec (named, not copied).

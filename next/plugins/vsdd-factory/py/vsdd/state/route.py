@@ -19,6 +19,31 @@ __all__: list[str] = []  # the facade lists only state-api names
 _NOT_BUILT = "this project state needs a route row that is not built yet"
 
 
+def _decisions_first(walk):
+    """ORCH-165: the route never names a survey that refuses the state.
+    Every call passes through unchanged (``*args, **kwargs`` — the ``def``
+    line is another round's to change), and the answer that comes back is
+    read, when it is of kind ``workflow``, against the survey's own wait
+    predicate (:func:`surveys.steps.waiting_decision`) for the unit and the
+    cycle that survey would read — one rule for every row at once, the
+    before-rows and the tail among them. A store the predicate cannot read
+    answers as the walk's rows do (5.1), never a silent pass."""
+
+    def walked(*args, **kwargs):
+        answer = walk(*args, **kwargs)
+        root = kwargs.get("root", args[0] if args else None)
+        if (root is None or not isinstance(answer, dict)
+                or answer.get("kind") != "workflow"):
+            return answer
+        try:
+            return _held_by_decision(root, answer)
+        except StoreError as exc:
+            return _human(f"the route cannot read the store: {exc}")
+
+    return walked
+
+
+@_decisions_first
 def next_step(root) -> dict:
     """The first matching row, as ``{kind, command, args}``; of kind ``human``
     the ``args.reason`` is the line for the person (decision D10)."""
@@ -432,3 +457,52 @@ def _open_decisions_on(root, story: str) -> list[str]:
         except Exception:
             continue
     return found
+
+
+def _held_by_decision(root, answer: dict) -> dict:
+    """The answer when a decision holds the workflow's survey (ORCH-165):
+    kind ``human`` with the reason ``the decisions: <ids>`` and the ids in
+    ``args.decisions`` (D10: the ids are listed, so the driver pauses at
+    the first) — the standing ``spec`` row's form, the last row's. The unit
+    and the cycle are the survey's own, resolved as the frames resolve them
+    (:func:`surveys.steps._cycle_for`, :func:`surveys.pick_cycle`): the
+    answer's ``cycle`` argument, else the single open cycle for ``spec``,
+    ``plan`` and ``feature``, ``pick_cycle``'s for ``wave``, ``verify`` and
+    ``release``, the standing cycle for the rest; the wave's subject is the
+    open wave (its request step refuses when none is open, before the
+    wait)."""
+    from .cycles import STANDING, cycles_open
+    from .surveys import FRAMES
+    from .surveys.steps import waiting_decision
+
+    command = str(answer.get("command", ""))
+    frame = FRAMES.get(command)
+    if frame is None:
+        return answer
+    cycle = str((answer.get("args") or {}).get("cycle", "") or "")
+    if not cycle:
+        cycles = cycles_open(root)
+        if command in ("spec", "plan", "feature"):
+            cycle = str(cycles[0].get("id", "")) if len(cycles) == 1 else ""
+        elif command in ("wave", "verify", "release"):
+            plain = [str(one.get("id", "")) for one in cycles
+                     if one.get("kind", "") != "hotfix"]
+            if plain:
+                cycle = plain[0]
+            else:
+                hotfix = [str(one.get("id", "")) for one in cycles
+                          if one.get("kind", "") == "hotfix"]
+                cycle = hotfix[0] if hotfix else ""
+        else:
+            cycle = STANDING
+    unit = command
+    if command == "wave":
+        from .admission import open_wave
+
+        unit = open_wave(root, cycle) or command
+    waiting = waiting_decision(root, frame.decision, cycle, unit)
+    if not waiting:
+        return answer
+    held = _human("the decisions: " + waiting)
+    held["args"]["decisions"] = [waiting]  # D10: the ids are listed
+    return held
