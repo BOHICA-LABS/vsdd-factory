@@ -1,18 +1,20 @@
 # Warm-up prompt
 
 Paste the block below after a compaction, or as the first message of a new session, to reload what is
-needed to continue the 1.0 rewrite. Refreshed on 2026-12-02 at 05:34 (part (0.0) of the block 'RESUME
-HERE' in `rewrite/STATE.md` is the index of that moment and wins; part (0.10) holds every step since
-01:41 as one dated sentence): the user's date for all planned functionality is **Saturday 2026-12-05 at
-midnight**. The forty-four levels LANDED at 03:45 and the trunk was pushed at 03:55 (`16a3b5c2`); all
-planning is closed at 106 units; fourteen closed levels stand stacked on the trunk for the next landing,
-whose real story run was started at 05:29; seventeen unit builds run (eleven of wave 4, two of wave 5,
-three of wave 6, one of wave 7) beside fifteen rounds. The hosted workflow cannot end until the round
-`ci-legs` lands (its test job is split into twelve legs). Product defects found that night, each with
-its round: a Bash call with one long word blocked on Python 3.11 to 3.13 (fixed, stacked); the spec
-decision of a large specification; a wrapper's attached option value passing gate-guard; the push at
-flush restoring removed commits; an unreadable state directory answered as an internal error on the
-floor Python; file names in the import's stored record.
+needed to continue the 1.0 rewrite. Refreshed on 2026-12-02 at 23:49, BEFORE A REBOOT OF THE MACHINE that the
+user asked for at 23:27 (part (0.0) of the block 'RESUME HERE' in `rewrite/STATE.md` is the index of that
+moment and wins; THE FIRST ROW OF ITS LIST 'OWED BY THE ORCHESTRATING SESSION' HOLDS THE STEPS AFTER THE
+REBOOT; part (0.10) holds every step as one dated sentence). The user's date for all planned functionality
+is **Saturday 2026-12-05 at midnight**, and it was told as not reachable at the machine's speed of that
+evening: the machine was limited by heat (macOS allowed 6 to 8 of its 16 cores; a computation got a
+twentieth of a core; the test queue was full with waits of two hours). Twenty-seven levels landed at 13:16
+and were pushed (`c1ee8375`); ten closed levels stand stacked on that point for the next landing; four
+local record commits stand above it, not pushed; seventeen unit builds and nine rounds were in flight and
+die with the reboot: each is relaunched IN THE SAME SESSION (`claude --resume`, this session) by its run id
+(`python3 -B /Users/jmagady/dev2/vsdd-factory-units/.orch/in_flight.py` lists them); the sixth round of
+survey-build is prepared and not launched; the report of `wf-verify-r3` is not taken. The numbered steps of
+the block below that name files or commands of the morning (step 2's launch files, step 3's commands) are
+history where the index says otherwise: follow the index.
 
 ```
 We are continuing the vsdd-factory 1.0 rewrite on branch rewrite/v1. Warm up before doing anything else.

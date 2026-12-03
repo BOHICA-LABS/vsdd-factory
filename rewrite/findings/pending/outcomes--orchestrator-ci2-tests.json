@@ -1,0 +1,44 @@
+[
+ {
+  "id": "ORCH-144",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed; a test repair, no product line touched. next/tests/hooks/test_gitfs.py holds git's answer to a `.git` pointer with a NUL as the refusal it is and not as one version's sentence: the new check assert_fatal_refusal (the command fails and its stderr begins 'fatal:') stands in place of the two old lines (the exit status and the words 'not a git repository'); the four product assertions below it stand unchanged. Both recorded wordings are in the docstrings (git 2.43.0 and 2.50.1: 'not a git repository'; git 2.56.1 on the hosted images: 'gitfile does not point to a valid repository'), and the round's test feeds both to the check. The confirmer fed the check itself (both wordings accepted; exit 0 with and without a fatal line, exit 128 with an empty stderr and with 'error:' refused) and the table's break (the old words demanded again) held. What the round's own test does not guard, the exit-status half, is ci2-tests-C1-1; the product docstring that still quotes one version's words is ci2-tests-C1-3. ONLY THE HOSTED RUN of the commit that lands can show git 2.56's words passing the repaired test (no git newer than 2.50.1 stands on the machine the round ran on).",
+  "where": "next/tests/hooks/test_gitfs.py; next/tests/unit/test_ci2_tests_round.py"
+ },
+ {
+  "id": "ORCH-146",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed; a test repair. next/tests/unit/test_survey_plan_settle.py: the helper _invalidate takes the digest it writes (the committed leg keeps the sixteen zeros, the uncommitted leg writes sixteen f), and the test asserts by `git status --porcelain` that the uncommitted record differs from its commit before it calls the reopen helper, so the refusal 'flush first' no longer depends on the two approvals falling in two seconds of the clock. Measured by the fixer and again by the confirmer with both approvals under one patched stamp: the base DID NOT RAISE, the round's tree refuses; the table's break (the zeros written again) and the confirmer's own (the zeros at the call site) held.",
+  "where": "next/tests/unit/test_survey_plan_settle.py; next/tests/unit/test_ci2_tests_round.py"
+ },
+ {
+  "id": "ORCH-147",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed; a test repair. next/tests/unit/test_skills_control_commands.py::test_drive_loop_and_decide_resume opens the story's spec decision through decisions.decision_open with a stamp one second after the cycle decision's own (read from the store; nothing sleeps), so the tie of two openings inside one second, where the qualified ids decide and the route reads the approved decision as the latest, cannot stand. Measured on the base by the confirmer: a story decision opened with the cycle decision's own stamp answers row 2 (the hosted failure's object), one opened a second later answers row 3. The hunk is lines 208 and 209 of the base only, so the hunk of fix-route-waits on the assertion line below does not meet it; the table's break (the later stamp dropped) failed the product test.",
+  "where": "next/tests/unit/test_skills_control_commands.py; next/tests/unit/test_ci2_tests_round.py"
+ },
+ {
+  "id": "ORCH-151",
+  "outcome": "left-for-builder",
+  "what_was_done": "MADE IN PART, though the round recorded it fixed; the rest is for the second round of the unit, ci2-tests-r2 (one pass; rewrite/plans/widen/launch/ci2-tests-r2.json), on the same worktree. What holds since the first round (confirmed): the latency test measures warm launches, the cost a tool call pays: launch_environment hands the launches PYTHONDONTWRITEBYTECODE empty (a child reads it as unset, so the launcher's cache under the project's cache folder is written) and VSDD_EVENTS_DIR, one launch runs first outside the readings, then the twenty; both bounds are byte for byte (120 ms, 400 ms on a hosted runner) and the four CI-5 rows of the landed round's table still match once each; after the run the project's cache folder held 106 .pyc files (the base: none) and none stood beside a source; the table's break (the switch put back) held. What does not: the check after the run that no __pycache__ stands under the plugin tree walks next/tests/plugins, a directory that does not exist (parents[1] where parents[2] is meant), so it cannot fail: with the launcher's PYTHONPYCACHEPREFIX line removed in a clone, bytecode landed under plugins/vsdd-factory/py/vsdd and the test failed only on its bound. Not on the path of ordinary use. UNDER THIS MACHINE'S LOAD the test's own verdict cannot be read (at a load of 440 and more every launch blocks at a rule's 4 s runner deadline before any median): its reading here is no verdict, and ONLY THE HOSTED RUN of the commit that lands can show the warm median on the macOS leg against 400 ms.",
+  "where": "next/tests/hooks/test_latency.py"
+ },
+ {
+  "id": "ci2-tests-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the second round of the unit, ci2-tests-r2 (one pass; rewrite/plans/widen/launch/ci2-tests-r2.json), on the same worktree. Caused by the fix of ORCH-144: no test guarded the exit-status half of assert_fatal_refusal (the round's 'exit 0 is no refusal' case passed an empty stderr, which the 'fatal:' half already refuses; with the exit-status line deleted both tests passed, measured by the confirmer), and a comment called a path the fixer made up 'word for word from the hosted log'. Not on the path of ordinary use.",
+  "where": "next/tests/unit/test_ci2_tests_round.py"
+ },
+ {
+  "id": "ci2-tests-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "For the second round of the unit, ci2-tests-r2 (one pass; rewrite/plans/widen/launch/ci2-tests-r2.json), on the same worktree; THE ENTRY THAT KEEPS THE ROUND OPEN (ruled by the orchestrating session on 2026-12-02: a red test on a tree that is to be stacked is never left to a close-out). Caused by the fix of ORCH-151: the round's own test test_latency_launches_leave_the_bytecode_cache_written made one cold, real launch of the gate and asserted its verdict (returncode 0); under this machine's load a rule's 4 s runner deadline passes and the gate blocks with exit 2, so the test was red in the confirmer's line and again alone through the queue (load averages 443 to 456), and it sits in tests/unit, which every unit's run and the full check of a landing run. A probe at a load of 787 found the cache written even when the gate blocks (99 to 104 .pyc with the switch empty, none with it at 1), so the verdict measured nothing the test needs. Not on the path of ordinary use.",
+  "where": "next/tests/unit/test_ci2_tests_round.py"
+ },
+ {
+  "id": "ci2-tests-C1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "For H1 through the last pass of the close-out; not caused by this round, whose notes put product files out of its reach: the docstring of gitfs.git_dir (next/plugins/vsdd-factory/py/vsdd/hooks/gitfs.py, lines 410 and 411) still quotes one version of git ('not a git repository') for what git says of a pointer cut at a NUL; git 2.56.1 says 'gitfile does not point to a valid repository'. The product matches on neither wording there (state/status_report.py:688 and tools/build.py:637 match the answer for a directory with no repository, whose tests pass on the same hosted legs; read by the round's fixer). The resolution is the entry's own: the docstring says that git refuses the place and names no version's sentence.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ }
+]

@@ -269,6 +269,13 @@ survey-build  hunk next/tests/unit/test_delivery_governed_need.py
 # test_survey_build__team_sync.py (team-sync's dormant cross test): the arrangement only, `--subject story-1`,
 # where the story frame's usage row meets the test (sanctioned 2026-12-02 from the preview's round; no assertion).
 survey-build  hunk next/tests/cross/test_survey_build__team_sync.py
+# survey-build's fifth round and its sixth (2026-12-02): the seam test of the ingest that the unit's own changes turned
+# red (wf-feature-r3-C1-3, with ORCH-173: a reference ingest cannot close), and three files its scope named, each read
+# by the fork that took the fifth round's report, none weakening an assertion.
+survey-build  hunk next/tests/unit/test_wf_ingest_seam.py
+survey-build  hunk next/tests/cross/test_survey_build__wf_ingest.py
+survey-build  hunk next/tests/unit/test_preconditions.py
+survey-build  hunk rewrite/spec/topics/status-report.md
 
 # After baseline, delivery-pr, team-core, status; After survey-build.
 survey-upkeep  own  next/plugins/vsdd-factory/py/vsdd/state/adoption.py
@@ -1730,3 +1737,33 @@ fix-route-revise  own  next/tests/unit/test_route_revise_*.py
 fix-route-revise  own  next/tests/unit/route_revise_breaks.json
 fix-route-revise  hunk next/plugins/vsdd-factory/py/vsdd/state/route.py
 fix-route-revise  hunk rewrite/spec/tables/routes.toml
+
+# The round fix-hook-limits (2026-12-02; ORCH-161, ORCH-162, ORCH-168, from the full reading of the brownfield
+# leg B-R2-f), cut from the pushed trunk c1ee8375: the platform's limits of the hook wires are raised (PreToolUse
+# and UserPromptExpansion 30 s, PostToolUse, SubagentStart and SubagentStop 15 s; the runner's deadlines stay),
+# the launcher stamps its start, the runner logs a late launch (`runner.late`) and in gate mode refuses a call
+# it can no longer finish inside the platform's limit before any rule runs or anything is stored
+# (`runner_late`), and the remedy of `runner_timeout` tells a busy machine from a slow rule. registry.py: THE
+# EVENTS ROWS ONLY (lines 91 to 110); the rule rows that rules-bash and lint-first change are not touched.
+# test_hook_core_prompt.py: the wiring test's number and its docstring (lines 130 to 134), not the selftest
+# call that ci2-uv-python changed. event-types.toml: one row below `runner.slow` and the extra of
+# `rule.timeout`, not the rows origin-refusals and fix-commit-made add. rules/decisions.md: the one cell of
+# line 17, not team-records' lines (88 to 98).
+fix-hook-limits  own  rewrite/findings/outcomes/fix-hook-limits*.json
+fix-hook-limits  own  next/tests/hooks/test_hook_limits_*.py
+fix-hook-limits  own  next/tests/hooks/hook_limits_breaks.json
+fix-hook-limits  hunk next/plugins/vsdd-factory/py/vsdd/hooks/registry.py
+fix-hook-limits  hunk next/plugins/vsdd-factory/py/vsdd/hooks/main.py
+fix-hook-limits  hunk next/plugins/vsdd-factory/py/vsdd/hooks/model.py
+fix-hook-limits  hunk next/plugins/vsdd-factory/py/launch.sh
+fix-hook-limits  hunk next/tests/lint/test_hooks_wiring.py
+fix-hook-limits  hunk next/tests/lint/test_origin_verdict_wire.py
+fix-hook-limits  hunk next/tests/hooks/test_hook_core_prompt.py
+fix-hook-limits  hunk rewrite/spec/tables/events.toml
+fix-hook-limits  hunk rewrite/spec/tables/event-types.toml
+fix-hook-limits  hunk rewrite/spec/tables/environment.toml
+fix-hook-limits  hunk rewrite/spec/topics/hook-runner.md
+fix-hook-limits  hunk rewrite/spec/topics/hook-failure.md
+fix-hook-limits  hunk rewrite/spec/topics/rule-model.md
+fix-hook-limits  hunk rewrite/spec/rules/decisions.md
+fix-hook-limits  hunk rewrite/spec/rules/script-origin.md
