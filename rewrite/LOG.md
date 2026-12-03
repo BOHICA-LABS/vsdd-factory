@@ -5599,3 +5599,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 15:19 hub-state built: the cut of hub-gates is being made ready; 15:20 rehearse-g-r2-h-cont ended: the spec run blocked; a fork reads it Written at 15:21.
 
 - 15:21 the owner moved the date to noon on Saturday; 15:23 the whole suite on the twenty-three-level top: one red (ORCH-145); 15:24 flags-duties-b cut and launched, the cut of hub-gates started, flags-story synced onto the top and its third round launched; ORCH-202 and ORCH-203 entered Written at 15:25.
+
+- 15:27 to 15:37, the owner's five decisions (early cuts on the chain: yes; pushing at landings and check branches until Saturday noon: yes; the four run lines of the job team: confirmed; may slip: the last user docs and the final lint pass; effort: unchanged); 15:39 hub-gates cut and launched; 15:39 team-harness joined as the twenty-fourth level (775ab8eb) Written at 15:40.
