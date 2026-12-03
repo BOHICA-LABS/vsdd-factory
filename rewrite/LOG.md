@@ -5581,3 +5581,7 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 14:34 to 14:50, a fork took the report of fix-list-forms, sealed it (8d7a63b1), joined it at 14:42 as the fifteenth level (ae4974cd) after one resolved stop, and cut fix-method-paths; 14:51 fix-method-paths launched (ORCH-131, ORCH-200) Written at 14:51.
 
 - 14:43 to 14:58, a fork wrote ORCH-198 to ORCH-200 in full and cut fix-feature-baseline from 735585fc; 14:58 the round launched (the blocker ORCH-198) Written at 14:59.
+
+- 15:02 flags-lifecycle built; the cut of flags-duties-b is being made ready by the pre-flight fork Written at 15:03.
+
+- 15:03 survey-build's seventh round closed and folded (the level is c332044f; the whole suite on it: three known reds of 8,904); 15:04 co-importer (a4450b3c) and fix-list-forms (806f3348) put back onto it Written at 15:04.
