@@ -24,11 +24,7 @@
   "unit": "close-out"
  },
  {
-  "id": "wf-feature-r3-C1-3",
-  "unit": "survey-build"
- },
- {
-  "id": "ORCH-173",
-  "unit": "survey-build"
+  "id": "widen-survey-build-r6-C1-1",
+  "unit": "close-out"
  }
 ]

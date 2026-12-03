@@ -510,3 +510,10 @@ origin-proof  hunk next/tests/unit/test_origin_manifest_install.py
 
 # wf-release, at its report (2026-12-02): four rows of the frame package's allow-list for row_release.py's broad handlers (WR-wf-release-10).
 wf-release  hunk next/tests/unit/test_survey_plan_lint.py
+
+# widen-release-tools-r3 (the sync round of release-tools, 2026-12-03): three reads of the design in three
+# landed test files moved to the one reader (tests.design.design_path), so that the unit's proof of the
+# cut-over layout (tests/unit/test_release_tools_x3.py) passes on the stack. Path-building lines only.
+release-tools  hunk  next/tests/lint/test_discover_workflow.py
+release-tools  hunk  next/tests/unit/test_co_state_closeout.py
+release-tools  hunk  next/tests/unit/test_fix_spec_files_spec_open.py

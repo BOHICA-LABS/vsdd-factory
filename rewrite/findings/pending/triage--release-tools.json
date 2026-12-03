@@ -1,0 +1,74 @@
+[
+ {
+  "id": "WR-release-tools-10",
+  "unit": "close-out"
+ },
+ {
+  "id": "WR-release-tools-C1-3",
+  "unit": "close-out"
+ },
+ {
+  "id": "WR-release-tools-C2-1",
+  "unit": "close-out"
+ },
+ {
+  "id": "WR-release-tools-C2-2",
+  "unit": "close-out"
+ },
+ {
+  "id": "WR-release-tools-C2-3",
+  "unit": "close-out"
+ },
+ {
+  "id": "WR-release-tools-C2-4",
+  "unit": "close-out"
+ },
+ {
+  "id": "WR-release-tools-C2-5",
+  "unit": "close-out"
+ },
+ {
+  "id": "WR-release-tools-25",
+  "unit": "co-load-tests"
+ },
+ {
+  "id": "WR-release-tools-F1-1",
+  "unit": "co-load-tests"
+ },
+ {
+  "id": "WB-ci-2",
+  "unit": "lint-close"
+ },
+ {
+  "id": "D36-20",
+  "unit": "origin-proof"
+ },
+ {
+  "id": "WB-release-tools-1",
+  "unit": "spec-round"
+ },
+ {
+  "id": "WB-release-tools-2",
+  "unit": "lint-close"
+ },
+ {
+  "id": "WB-release-tools-3",
+  "unit": "spec-round"
+ },
+ {
+  "id": "WB-release-tools-4",
+  "unit": "close-out"
+ },
+ {
+  "id": "WB-release-tools-5",
+  "unit": "lint-close"
+ },
+ {
+  "id": "WB-release-tools-6",
+  "unit": "lint-close"
+ },
+ {
+  "id": "WB-release-tools-7",
+  "unit": "spec-round"
+ }
+]
