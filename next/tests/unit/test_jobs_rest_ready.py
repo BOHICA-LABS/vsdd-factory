@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import os
 import shutil
+import socket
 import sys
 import time
 from pathlib import Path
@@ -223,16 +224,38 @@ def test_three_in_all(root, tmp_path, monkeypatch):
     stop_products(root, subject="demo-1")
 
 
+def _free_span_low() -> int:
+    """The low port of the three-port span this test runs in, seeded by a
+    port the OS hands out — bound on port 0 on the loopback, read, closed
+    again — and mapped into the range the shipped ``env-result`` schema
+    answers on (its ``port`` is bounded to 28100 to 28199, so a start on a
+    port outside the product's own range fails the answer's validation,
+    measured 2026-12-03 at the start's own check): two lines of the suite
+    that run this test at the same moment on one machine take spans seeded
+    by independent draws, so they pass over each other's ports the way the
+    product passes a port over, instead of both serving on the product's
+    own lowest one (finding ORCH-179)."""
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as door:
+        door.bind(("127.0.0.1", 0))
+        drawn = door.getsockname()[1]
+    return 28100 + drawn % 98
+
+
 @pytest.mark.skipif(shutil.which("curl") is None, reason="curl is not installed")
 def test_real_curl(root, tmp_path, monkeypatch):
     """Fact 3 against the real ``curl``: a serving product answers, silence
     does not. A dead proxy is set, never deleted, so the look is proven with
     proxy variables standing and ``--noproxy`` shielding it
-    (WR-jobs-rest-8)."""
+    (WR-jobs-rest-8). The test runs in a port span of its own, taken from
+    the free-port finder and set on the module in process, so the two
+    products of this test answer nobody else's server (finding ORCH-179)."""
     for name in ("http_proxy", "https_proxy", "HTTP_PROXY", "HTTPS_PROXY"):
         monkeypatch.setenv(name, "http://127.0.0.1:9")  # a dead proxy: nothing listens there
     monkeypatch.setattr(env, "READY_SECONDS", 5.0)
     monkeypatch.setattr(env, "SETTLE_SECONDS", 60.0)
+    port = _free_span_low()
+    monkeypatch.setattr(env, "_PORT_LOW", port)
+    monkeypatch.setattr(env, "_PORT_HIGH", port + 2)
     from tests.unit._repo import set_keys
 
     set_keys(root, "commands", run=f'exec {sys.executable} -m http.server "$VSDD_PORT"')

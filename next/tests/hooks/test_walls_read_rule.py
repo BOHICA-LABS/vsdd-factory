@@ -1361,13 +1361,27 @@ def _walked_chains(lines, cwd, path_field, extra_cuts=()):
     supplies the cuts — every suffix tail of each spelling it walks — so a
     line is read against the spelling and the ancestor it came from, and
     no run-shaped trunk of its own reaches the generated globs (finding
-    fix-walls-anchor-C2-1)."""
+    fix-walls-anchor-C2-1). A proper tail of a swept spelling is read by
+    its whole match, so a tail that only begins with a component the path
+    repeats cuts nothing off and the trunk stays unglobbed (finding
+    ORCH-177); the sweep's own full spellings read as the placement's cuts
+    do, whose cross-readings between the spellings are what the closed
+    listings at the cwd-empty placements are generated from."""
     cuts = []
     for text in (os.path.realpath(cwd) if cwd else "", cwd, path_field or ""):
         parts = tuple(part for part in text.split("/") if part and part != ".")
         if parts:
-            cuts.append(parts)
-    cuts.extend(tuple(tail) for tail in extra_cuts)
+            cuts.append((parts, False))
+    swept = [tuple(tail) for tail in extra_cuts]
+    for tail in swept:
+        # a tail nothing longer ends with is one of the sweep's own
+        # spellings; every shorter tail of it is a proper tail
+        whole_only = any(
+            other != tail and len(other) > len(tail)
+            and other[-len(tail):] == tail
+            for other in swept
+        )
+        cuts.append((tail, whole_only))
     chains = set()
     for line in lines:
         path_text = line.split(":", 1)[0]
@@ -1384,12 +1398,12 @@ def _walked_chains(lines, cwd, path_field, extra_cuts=()):
             continue
         head = parts[:parts.index(".factory")]
         residues = set()
-        for prefix in cuts:
+        for prefix, whole_only in cuts:
             common = 0
             limit = min(len(prefix), len(head))
             while common < limit and head[common] == prefix[common]:
                 common += 1
-            if common:
+            if common and (not whole_only or common == len(prefix)):
                 # the walked path rides on the same absolute trunk the
                 # placement's spellings share: keep the distinguishing
                 # tail, portable across machines
@@ -2071,6 +2085,22 @@ VARIANT_CLOSED_AT_PLACEMENTS = (
 )
 
 
+def _closed_rows_hold(place_globs, weighed, project_name):
+    """The closed list of the variant differential checked both ways, as in
+    the main differential: each listed row is read only at a placement that
+    was weighed — a label the machine's conditions did not meet is passed
+    over, its name standing in the skip already — and every row of a
+    weighed label is checked as before (finding ORCH-176)."""
+    for glob_field, labels in VARIANT_CLOSED_AT_PLACEMENTS:
+        for label in labels:
+            if label not in place_globs:
+                continue
+            glob_field_named = glob_field.replace("factory-project", project_name)
+            assert glob_field_named in place_globs[label], (label, glob_field_named)
+            refused, printed = weighed[(label, glob_field_named)]
+            assert refused and not printed, (label, glob_field_named, printed)
+
+
 @pytest.mark.skipif(
     shutil.which("rg") is None or shutil.which("node") is None,
     reason="rg (ripgrep) or node is not on PATH: the differential needs "
@@ -2141,6 +2171,13 @@ def test_differential_on_variant_spellings(tmp_path):
         placements.append(("cwd-nfd-above", nfd_root, str(above)))
     else:
         unweighed.append("cwd-nfd-above")
+    # no placement weighed at all: the skip comes before the weighing
+    # loops, so nothing is asserted of an empty set (finding ORCH-176)
+    if not placements:
+        pytest.skip(
+            "this machine does not meet the conditions of, so not weighed: "
+            + ", ".join(unweighed)
+        )
     closed_somewhere = {
         (label, glob_field.replace("factory-project", project.name))
         for glob_field, labels in VARIANT_CLOSED_AT_PLACEMENTS
@@ -2194,13 +2231,9 @@ def test_differential_on_variant_spellings(tmp_path):
                 assert (label, glob_field) in closed_somewhere, (label, glob_field, err)
             else:
                 assert refused == bool(printed), (label, glob_field, printed, err)
-    # the closed list is checked both ways, as in the main differential
-    for glob_field, labels in VARIANT_CLOSED_AT_PLACEMENTS:
-        for label in labels:
-            glob_field_named = glob_field.replace("factory-project", project.name)
-            assert glob_field_named in place_globs[label], (label, glob_field_named)
-            refused, printed = weighed[(label, glob_field_named)]
-            assert refused and not printed, (label, glob_field_named, printed)
+    # the closed list is checked both ways, at the placements that were
+    # weighed (finding ORCH-176)
+    _closed_rows_hold(place_globs, weighed, project.name)
     if unweighed:
         pytest.skip(
             "this machine does not meet the conditions of, so not weighed: "

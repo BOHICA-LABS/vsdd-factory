@@ -2019,6 +2019,29 @@ def test_a_head_not_in_gits_form_blocks_the_commit(tmp_path):
     _reset_head(p.root, base)
 
 
+def _develop_moved_or_detached(place, gitdir, before) -> str:
+    """What a real git commit at ``place`` did to the guarded branch, as
+    the installed git answers it: ``"moved"`` when develop carries the
+    commit (git 2.50 and later write through the planted link),
+    ``"detached"`` when develop stands and ``place``'s ``HEAD`` is a plain
+    file holding the new commit's id — what git 2.43.0 writes in place of
+    the link (measured 2026-12-03) — and ``""`` for anything else. Both
+    git's answers are asked at ``place``, whose ``HEAD`` and whose
+    worktree the commit belonged to. No git version is asked for and none
+    is named in an assertion (finding ORCH-178)."""
+    if _develop_sha_or_none(place) != before:
+        return "moved"
+    head = Path(gitdir) / "HEAD"
+    if head.is_symlink():
+        return ""
+    out = subprocess.run(["git", "-C", str(place), "rev-parse", "HEAD"],
+                         capture_output=True, text=True)
+    written = head.read_bytes().decode(errors="replace").strip()
+    if out.returncode == 0 and out.stdout.strip() and written == out.stdout.strip():
+        return "detached"
+    return ""
+
+
 def test_unreadable_head_forms_block_at_every_placement(tmp_path):
     """The same planted rows at the placements the round names — the
     project's root, a nested directory whose ``.git`` holds objects and
@@ -2076,7 +2099,18 @@ def test_unreadable_head_forms_block_at_every_placement(tmp_path):
     assert "is not in a form git writes" in err, err
     before = _develop_sha(p.root)
     assert _real_commit(p.worktree)
-    assert _develop_sha(p.root) != before
+    # the demonstration, stated as git answers it (finding ORCH-178):
+    # either develop moved (git 2.50 and later), or develop stands and the
+    # worktree's HEAD is no longer the planted link but a plain file
+    # holding the new commit's id (git 2.43: the commit went to a detached
+    # HEAD); anything else fails
+    answer = _develop_moved_or_detached(p.worktree, worktree_gitdir, before)
+    assert answer, (
+        "the real commit at the worktree neither moved develop nor "
+        f"detached its HEAD: develop {before} -> "
+        f"{_develop_sha_or_none(p.root)}, HEAD "
+        f"{(worktree_gitdir / 'HEAD').read_bytes()!r}"
+    )
     _reset_head(p.root, base)
 
     # the feat-symref row in the story worktree: the worktree's own ``HEAD``

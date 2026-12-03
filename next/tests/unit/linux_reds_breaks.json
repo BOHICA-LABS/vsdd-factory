@@ -1,0 +1,43 @@
+[
+  {
+    "id": "ORCH-176-closing-filter",
+    "file": "next/tests/hooks/test_walls_read_rule.py",
+    "old": "            if label not in place_globs:\n                continue\n",
+    "new": "",
+    "tests": [
+      "tests/unit/test_linux_reds_round.py::test_closed_rows_hold_skips_unweighed_and_checks_weighed"
+    ],
+    "why": "Without the label filter the closing check of the variant differential indexes place_globs at a label the machine did not weigh and raises KeyError 'cwd-case' on empty place_globs, which the helper test holds on any machine (finding ORCH-176)."
+  },
+  {
+    "id": "ORCH-177-whole-cut",
+    "file": "next/tests/hooks/test_walls_read_rule.py",
+    "old": "            if common and (not whole_only or common == len(prefix)):\n",
+    "new": "            if common:\n",
+    "tests": [
+      "tests/unit/test_linux_reds_round.py::test_walked_chains_swept_cut_matches_whole"
+    ],
+    "why": "Reading a swept cut by its common prefix again turns a suffix tail that begins with a component the path repeats into the run's own trunk chain, so the repeated-spelling run's chains stop matching the plain spelling's, which the builder test holds with no rg (finding ORCH-177)."
+  },
+  {
+    "id": "ORCH-178-detached-outcome",
+    "file": "next/tests/hooks/test_merge_guard.py",
+    "old": "    if out.returncode == 0 and out.stdout.strip() and written == out.stdout.strip():\n        return \"detached\"\n",
+    "new": "",
+    "tests": [
+      "tests/unit/test_linux_reds_round.py::test_develop_moved_or_detached_names_both_states",
+      "tests/hooks/test_merge_guard.py::test_unreadable_head_forms_block_at_every_placement"
+    ],
+    "why": "Dropping the second outcome from the helper leaves the detached-HEAD state unanswered, which the helper's own test holds on every git and the story-worktree row fails on the git (2.43.0) that detaches the worktree's HEAD instead of moving develop (finding ORCH-178)."
+  },
+  {
+    "id": "ORCH-179-port-span",
+    "file": "next/tests/unit/test_jobs_rest_ready.py",
+    "old": "    port = _free_span_low()\n    monkeypatch.setattr(env, \"_PORT_LOW\", port)\n    monkeypatch.setattr(env, \"_PORT_HIGH\", port + 2)\n",
+    "new": "",
+    "tests": [
+      "tests/unit/test_linux_reds_round.py::test_real_curl_takes_a_span_of_its_own"
+    ],
+    "why": "Without the span of its own, test_real_curl binds the product's own range again and two lines running it on one machine answer each other on 28100; the guard's source assertions then miss the finder and the range monkeypatch, which fails it (finding ORCH-179)."
+  }
+]
