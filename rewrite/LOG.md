@@ -5595,3 +5595,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 15:10 to 15:15, the whole suite on the twenty-two-level top: three red, the known ones (ORCH-145, 176, 178); node 518 of 518 Written at 15:15.
 
 - 15:17 linux-reds closed and sealed (a768d86d); 15:18 joined as the twenty-third level (24baf840); the whole suite on the top started Written at 15:18.
+
+- 15:19 hub-state built: the cut of hub-gates is being made ready; 15:20 rehearse-g-r2-h-cont ended: the spec run blocked; a fork reads it Written at 15:21.
