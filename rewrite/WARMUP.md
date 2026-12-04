@@ -1,23 +1,27 @@
 # Warm-up prompt
 
 Paste the block below after a compaction, or as the first message of a new session, to reload what is
-needed to continue the 1.0 rewrite. Refreshed on 2026-12-03 at 17:25 for a compaction on the Linux worker.
+needed to continue the 1.0 rewrite. Refreshed on 2026-12-03 at 22:06 for a compaction on the Linux worker.
 Part (0.0) of the block 'RESUME HERE' in `rewrite/STATE.md` is the index of that moment and wins over
-everything older in the record; its first row under OWED BY THE ORCHESTRATING SESSION says what is in flight
-and what to do at each return; part (0.10) holds every step as one dated sentence, newest last.
+everything older in the record; its first row under OWED BY THE ORCHESTRATING SESSION BEGINS WITH THE STATE
+AT THIS COMPACTION and says what is in flight and what to do at each return; part (0.10) holds every step
+as one dated sentence, newest last.
 
 Where things stood then: the owner's date is NOON ON SATURDAY 2026-12-05, and their five decisions of
 2026-12-03 stand in the first row of the index under WAITING ON THE USER (early cuts on the longest chain;
 leave to push `rewrite/v1` at green landings and to push `check/<n>` branches until that noon, the owner told
 after every push; the four run lines of the CI job `team` confirmed; the last user docs and the final lint
-pass may slip, the team proofs may not; effort unchanged). Twenty-seven closed levels stand stacked on the
-pushed trunk `c1ee8375` (the top is `co-e2e`); one test is red on the stack here (ORCH-145, the round
-`fix-walls-paths-r4`). Fifteen unit builds and thirteen rounds run, four forks take reports or make a cut,
-and one real story leg runs under the guard. The first check branch showed nine red hosted legs; each has
-its round in flight. Two blockers that the real runs found have their rounds in flight
-(`fix-feature-baseline`, `fix-spec-assessments`). The longest chain stands at `hub-gates` (cut 15:39); a
-link takes about seven hours, so the team proofs cannot make noon at that pace (told to the owner). The
-branch `check/1` still stands on the remote: its deletion was denied and is the owner's.
+pass may slip, the team proofs may not; effort unchanged). Thirty-five closed levels stand stacked on the
+pushed trunk `c1ee8375` (the top is `wf-maintain`); five tests are red on the stack, each with a narrow
+round in flight (`fix-dev-fd`, `fix-release-seam`, `fix-maintain-readers`); when they are joined the stack
+is green and a landing is made. Three more closed units stand synced above the top and are not stacked yet
+(`flags-story`, `fix-commit-made`, `flags-jobs`). The longest chain's second link `hub-run` builds since
+20:49 (cut early from a snapshot of `hub-gates`); the cut scripts of the third and fourth links are
+rehearsed, the fifth is being written. Two of the four hosted repairs are on the stack; the third,
+`fix-team-hosted`, is in its second round; `check/2` is pushed when it and `fix-release-seam` are stacked.
+The second continuation of the brownfield rehearsal runs; its first found a new blocker (ORCH-236), whose
+round `fix-feature-brief` runs. The next free finding id is in the index. The branch `check/1` still stands
+on the remote: its deletion was denied and is the owner's.
 
 ```
 We are continuing the vsdd-factory 1.0 rewrite on branch rewrite/v1, on the Linux worker claude-01.
@@ -49,9 +53,12 @@ Warm up before doing anything else. R is /Users/jmagady/dev2/vsdd-factory, U is
      over local record commits), claude_guarded.sh (the guard of every real claude run, bubblewrap here),
      stalls.py, pulse.py (the agent now at work in every run and its last commands), watch_marks.sh
      (WATCH_ONLY='/built$' reports only the marks that open a cut), state_since.py and state_index.py (the
-     record tools); for the longest chain: early_signal.py, watch_early.sh, early_mark.sh and the cut
+     record tools), index_edit.py (EVERY edit of the index's lists: read with ast, written back whole, exit 1 and
+     nothing written on a fault) and append_findings.py (numbered findings appended in order); for the longest chain: early_signal.py, watch_early.sh, early_mark.sh and the cut
      scripts cut_<unit>.sh (cut_hub_run.sh --early <mark> is the model), with cut_lib.sh, cut_reds.py and
-     cut_known_reds.json;
+     cut_known_reds.json; cut_hub_deliver.sh and cut_team_delivery_a.sh (the third and fourth links, rehearsed;
+     an early cut passes the launch tool's built-mark check: EARLY_NOT_BUILT, W6_NOT_BUILT; a cut that stopped
+     after `unit.sh new` is finished with HR_FINISH, HD_FINISH or TDA_FINISH);
    - rewrite/plans/widen/ORCHESTRATION.md, sections 5 (5.3 a landing, 5.4 its record), 7 and 8;
    - the last twenty entries of rewrite/LOG.md.
 3. Run these and read what they print:
@@ -85,7 +92,12 @@ between landings the record commits stay local; every real claude run goes throu
 sandbox, in the background, and its result is read by a fork; a session that runs a whole workflow gets at
 least 120 minutes and 12 dollars; a run that waits half an hour on one model answer is stopped and started
 again by its run id; no report-taker runs a whole suite unless its task names one, and I run one on the
-stack's top after a batch of joins when the load allows; a check branch is the stack's top with the root
+stack's top after a batch of joins when the load allows; A LEVEL ENTERS THE STACK ONLY AFTER THE WHOLE SUITE OF
+ITS JOINED TREE SHOWS NO NEW RED (check the tree out at the joined commit first: full_check_at.sh does not;
+U/land-check-2 serves while U/land-check serves a real run); a report-taker's trial join runs the tests of other
+units that name the unit's modules, checks that every confirmer's entry reached a fixer, and for a hosted
+repair runs the new tests under Python 3.11 and 3.15; a join repair goes through a light round, never a
+script's amend; a check branch is the stack's top with the root
 workflow generated on it, pushed as check/<n>, read leg by leg and deleted; a time written into the record is read from
 `date` or from a file's time, and a commit id is copied from git; findings are numbered by you alone.
 

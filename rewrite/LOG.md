@@ -5743,3 +5743,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - fix-team-hosted sealed not closed (f256a849): its new descriptor test fails under Python 3.11 (ORCH-252); fix-team-hosted-r2 launched (wef843k69). Written at 22:02.
 
 - hand-commits-1 built (30e43a1b); the cut script of team-delivery, the chain's fifth link, is being written. Written at 22:03.
+
+- flags-story closed and synced onto the top with fix-commit-made above it; their whole suite runs before they enter STACK; flags-jobs synced above them; the record made whole for a compaction at 22:05. Written at 22:05.

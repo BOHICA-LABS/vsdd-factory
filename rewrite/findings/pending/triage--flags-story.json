@@ -4,43 +4,11 @@
   "unit": "close-out"
  },
  {
-  "id": "WR-flags-story-C2-1",
-  "unit": "flags-story"
+  "id": "widen-flags-story-r3-C2-1",
+  "unit": "close-out"
  },
  {
-  "id": "WR-flags-story-10",
-  "unit": "flags-story"
- },
- {
-  "id": "WR-flags-story-C2-2",
-  "unit": "flags-story"
- },
- {
-  "id": "WR-flags-story-9",
-  "unit": "flags-story"
- },
- {
-  "id": "WR-flags-story-13",
-  "unit": "flags-story"
- },
- {
-  "id": "WR-flags-story-C1-1",
-  "unit": "flags-story"
- },
- {
-  "id": "WR-flags-story-12",
-  "unit": "flags-story"
- },
- {
-  "id": "WR-flags-story-C1-4",
-  "unit": "flags-story"
- },
- {
-  "id": "WR-flags-story-C2-3",
-  "unit": "flags-story"
- },
- {
-  "id": "ORCH-202",
-  "unit": "flags-story"
+  "id": "widen-flags-story-r3-C2-2",
+  "unit": "close-out"
  }
 ]
