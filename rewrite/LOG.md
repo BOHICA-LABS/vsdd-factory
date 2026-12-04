@@ -5815,3 +5815,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 00:42 the majors no run held are placed: four still stand on the path of ordinary use and ride the next rounds of fix-review-data, fix-run-leftovers, fix-packet-sections and fix-spec-assessments; WV-3 gets a round after hub-gates. Written at 00:42.
 
 - 00:45 four late rounds launched (plugin texts, tools, hooks and gates, fix-flags-core: 21 minors); a smoke-tier real run is owed after the plugin texts. Written at 00:45.
+
+- 00:51 four more late rounds launched (two of tests, one of state, one of spec pages: 55 entries); fix-run-leftovers reported and its report is being taken. Written at 00:51.

@@ -2482,3 +2482,104 @@ fix-flags-core  own  next/tests/unit/test_fix_flags_core_*.py
 fix-flags-core  own  next/tests/unit/fix_flags_core_breaks.json
 fix-flags-core  hunk next/plugins/vsdd-factory/py/vsdd/state/artifact_lock.py
 fix-flags-core  hunk next/tests/unit/test_artifacts_rule_validate.py
+
+# The late round co-tests-late-2 (2026-12-04; cut from the pushed trunk, which holds the forty-two levels landed that
+# day): TESTS ONLY. Entries that units and rounds left for the close-out, the spec round or a round that was never
+# cut, each in a landed file that no unit or round in flight holds a path line for AND that none has changed in
+# its worktree (read on 2026-12-04 by U/.orch/late-rounds-2/holders.py; the table is U/.orch/late_rounds_2.py).
+co-tests-late-2  own  rewrite/findings/outcomes/co-tests-late-2*.json
+co-tests-late-2  own  next/tests/unit/test_co_tests_late_2_round.py
+co-tests-late-2  own  next/tests/hooks/test_co_tests_late_2_status.py
+co-tests-late-2  own  next/tests/unit/co_tests_late_2_breaks.json
+co-tests-late-2  hunk next/tests/hooks/test_status_briefing.py
+co-tests-late-2  hunk next/tests/hooks/test_status_launcher.py
+co-tests-late-2  hunk next/tests/unit/test_status_cmd.py
+co-tests-late-2  hunk next/tests/unit/test_status_standing_decisions.py
+co-tests-late-2  hunk next/tests/unit/test_survey_upkeep_status.py
+co-tests-late-2  hunk next/tests/hooks/test_origin_verdict_runner.py
+co-tests-late-2  hunk next/tests/unit/test_session_rules_explain.py
+co-tests-late-2  hunk next/tests/team/team_harness_breaks.json
+co-tests-late-2  hunk next/tests/team/test_team_harness_clones.py
+
+# The late round co-tests-late-3 (2026-12-04; cut from the pushed trunk, which holds the forty-two levels landed that
+# day): TESTS ONLY. Entries that units and rounds left for the close-out, the spec round or a round that was never
+# cut, each in a landed file that no unit or round in flight holds a path line for AND that none has changed in
+# its worktree (read on 2026-12-04 by U/.orch/late-rounds-2/holders.py; the table is U/.orch/late_rounds_2.py).
+co-tests-late-3  own  rewrite/findings/outcomes/co-tests-late-3*.json
+co-tests-late-3  own  next/tests/unit/test_co_tests_late_3_round.py
+co-tests-late-3  own  next/tests/unit/co_tests_late_3_breaks.json
+co-tests-late-3  hunk next/tests/unit/test_ci_tests_round.py
+co-tests-late-3  hunk next/tests/unit/ci_tests_breaks.json
+co-tests-late-3  hunk next/tests/unit/test_ci_tool_path_round.py
+co-tests-late-3  hunk next/tests/unit/test_co_check_bound_1.py
+co-tests-late-3  hunk next/tests/unit/test_importer_rules.py
+co-tests-late-3  hunk next/tests/unit/test_co_state_closeout.py
+co-tests-late-3  hunk next/tests/cross/test_config_set__flags_core.py
+co-tests-late-3  hunk next/tests/unit/test_wf_verify_seam.py
+co-tests-late-3  hunk next/tests/unit/test_flags_story_scenarios.py
+co-tests-late-3  hunk next/tests/unit/test_flags_story_item.py
+co-tests-late-3  hunk next/tests/hooks/test_flags_story_secrets.py
+
+# The late round co-late-state (2026-12-04; cut from the pushed trunk, which holds the forty-two levels landed that
+# day): small repairs of the state code, each with its test. Entries that units and rounds left for the close-out, the spec round or a round that was never
+# cut, each in a landed file that no unit or round in flight holds a path line for AND that none has changed in
+# its worktree (read on 2026-12-04 by U/.orch/late-rounds-2/holders.py; the table is U/.orch/late_rounds_2.py).
+co-late-state  own  rewrite/findings/outcomes/co-late-state*.json
+co-late-state  own  next/tests/unit/test_co_late_state_round.py
+co-late-state  own  next/tests/unit/co_late_state_breaks.json
+co-late-state  hunk next/plugins/vsdd-factory/py/vsdd/state/cmd_new.py
+co-late-state  hunk next/plugins/vsdd-factory/py/vsdd/state/cmd_config_set.py
+co-late-state  hunk next/plugins/vsdd-factory/py/vsdd/state/imports/plan.py
+co-late-state  hunk next/tests/unit/battery_import_breaks.json
+co-late-state  hunk next/tests/unit/import_titles_breaks.json
+co-late-state  hunk next/tests/unit/test_battery_import_table.py
+co-late-state  hunk next/plugins/vsdd-factory/py/vsdd/state/cmd_path.py
+co-late-state  hunk rewrite/spec/commands/path.md
+co-late-state  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/row_push_record.py
+
+# The late round co-spec-late (2026-12-04; cut from the pushed trunk, which holds the forty-two levels landed that
+# day): PAGES OF rewrite/spec ONLY. Entries that units and rounds left for the close-out, the spec round or a round that was never
+# cut, each in a landed file that no unit or round in flight holds a path line for AND that none has changed in
+# its worktree (read on 2026-12-04 by U/.orch/late-rounds-2/holders.py; the table is U/.orch/late_rounds_2.py).
+co-spec-late  own  rewrite/findings/outcomes/co-spec-late*.json
+co-spec-late  hunk rewrite/spec/workflows/verify.md
+co-spec-late  hunk rewrite/spec/commands/gate-plan.md
+co-spec-late  hunk rewrite/spec/agents/product-owner.md
+co-spec-late  hunk rewrite/spec/commands/gate-spec.md
+co-spec-late  hunk rewrite/spec/topics/research-and-browser-tools.md
+co-spec-late  hunk rewrite/spec/tables/config-keys.toml
+co-spec-late  hunk rewrite/spec/skills/author.md
+co-spec-late  hunk rewrite/spec/topics/importer.md
+co-spec-late  hunk rewrite/spec/rules/spike-bounds.md
+co-spec-late  hunk rewrite/spec/packaging/cutover-steps.md
+co-spec-late  hunk rewrite/spec/packaging/repo-layout.md
+co-spec-late  hunk rewrite/spec/topics/spikes.md
+co-spec-late  hunk rewrite/spec/topics/walled-findings.md
+co-spec-late  hunk rewrite/spec/topics/information-walls.md
+co-spec-late  hunk rewrite/spec/packaging/python-package.md
+co-spec-late  hunk rewrite/spec/artifacts/verification-property.md
+co-spec-late  hunk rewrite/spec/packaging/plugin-manifest.md
+co-spec-late  hunk rewrite/spec/topics/workflow-shape.md
+co-spec-late  hunk rewrite/spec/topics/artifact-rules.md
+co-spec-late  hunk rewrite/spec/topics/platform-proven-8.md
+co-spec-late  hunk rewrite/spec/topics/platform-proven-9.md
+co-spec-late  hunk rewrite/spec/platform.md
+co-spec-late  hunk rewrite/spec/registry.d/probes.toml
+co-spec-late  hunk rewrite/spec/records/holdout-evaluation.md
+co-spec-late  hunk rewrite/spec/agents/verifier.md
+co-spec-late  hunk rewrite/spec/agents/codebase-analyzer.md
+co-spec-late  hunk rewrite/spec/agents/spike-runner.md
+co-spec-late  hunk rewrite/spec/commands/config.md
+co-spec-late  hunk rewrite/spec/rules/artifacts.md
+co-spec-late  hunk rewrite/spec/tables/limits.toml
+co-spec-late  hunk rewrite/spec/topics/model-tiers.md
+co-spec-late  hunk rewrite/spec/topics/risks-state.md
+co-spec-late  hunk rewrite/spec/packaging/cutover-deletions.md
+co-spec-late  hunk rewrite/spec/packaging/e2e-story-tier.md
+co-spec-late  hunk rewrite/spec/packaging/packaging-assumptions.md
+co-spec-late  hunk rewrite/spec/packaging/cli-entry.md
+co-spec-late  hunk rewrite/spec/packaging/plugin-assets.md
+co-spec-late  hunk rewrite/spec/topics/event-log.md
+co-spec-late  hunk rewrite/spec/topics/tool-call-approval.md
+co-spec-late  hunk rewrite/spec/commands/export-pdf.md
+co-spec-late  hunk rewrite/spec/topics/seams-state.md
