@@ -9,11 +9,21 @@ the reads pass on the copies alone. A planted read by a path built from
 homes. A second tree holds the run of ``prepare`` with the double: its one
 failing registered checks are the two pins of ``1.0.0`` -- ``plugin_manifest``
 and ``launcher_modes_on_a_live_project`` (RT-F7, whose hunk is
-``lint-close``'s)."""
+``lint-close``'s).
+
+One registered check needs a program that is no part of the tree:
+``shell_lint`` (L-SH) runs shellcheck and, by its own rule, fails where
+shellcheck is absent. A hosted macOS runner has none. The proof says so and
+nothing more (``_tool_absent``): on such a machine the registry's one failure
+is that check's own sentence, and on a machine that has shellcheck the
+registry passes whole. A hosted Linux leg must have it, so the layout's
+launcher sources are linted on at least one leg of every run."""
 
 from __future__ import annotations
 
 import importlib.util
+import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -85,9 +95,46 @@ def _registry_failures(root: Path) -> list[str]:
     return failures
 
 
+SHELLCHECK_ABSENT = (
+    "shell_lint: shellcheck is not installed; L-SH requires it (brew install shellcheck)"
+)
+
+
+def _tool_absent() -> list[str]:
+    """The failure lines a machine owes for a program it lacks: ``shell_lint``
+    fails without shellcheck and says so (tools/check.py: a missing linter
+    never passes silently). Empty where shellcheck stands."""
+    return [] if shutil.which("shellcheck") else [SHELLCHECK_ABSENT]
+
+
 def test_registry_passes_as_after_x3(tree):
     failures = _registry_failures(tree)
-    assert failures == [], "\n".join(failures)
+    assert failures == _tool_absent(), "\n".join(failures)
+
+
+def test_without_shellcheck_the_registry_says_so_and_nothing_else(tree, monkeypatch):
+    """The machine of a hosted macOS leg, arranged here: shellcheck hidden
+    from ``shutil.which``. The one failure is L-SH's own sentence; a check
+    that passed silently, or any second failure, fails this test on every
+    machine."""
+    real = shutil.which
+
+    def hidden(name, *args, **kwargs):
+        return None if name == "shellcheck" else real(name, *args, **kwargs)
+
+    monkeypatch.setattr(shutil, "which", hidden)
+    assert _tool_absent() == [SHELLCHECK_ABSENT]
+    failures = _registry_failures(tree)
+    assert failures == [SHELLCHECK_ABSENT], "\n".join(failures)
+
+
+def test_a_hosted_linux_leg_has_shellcheck():
+    """L-SH on the layout is measured on at least one leg of a hosted run:
+    the Linux runners ship shellcheck, and a run there without it is a
+    failure, not an allowance."""
+    if os.environ.get("GITHUB_ACTIONS") != "true" or not sys.platform.startswith("linux"):
+        pytest.skip("not a hosted Linux leg")
+    assert shutil.which("shellcheck"), "the hosted Linux runner has no shellcheck: L-SH would run on no leg"
 
 
 def test_the_readers_pass_in_the_layout(tree):
@@ -174,7 +221,7 @@ def test_the_layout_command_lays_the_tree_out(tmp_path):
 def test_as_after_x8_the_checks_pass_on_the_copies_alone(tree):
     _advance_to_x8(tree)
     failures = _registry_failures(tree)
-    assert failures == [], "\n".join(failures)
+    assert failures == _tool_absent(), "\n".join(failures)
 
 
 def test_the_reading_mjs_pass(tree):
@@ -283,6 +330,11 @@ def test_after_prepare_the_one_failure_is_the_manifest_pin(tmp_path, tmp_path_fa
 
     failures = _registry_failures(root)
     names = sorted(line.split(":")[0] for line in failures)
-    assert names == ["launcher_modes_on_a_live_project", "plugin_manifest"], "\n".join(failures)
+    owed = sorted(
+        ["launcher_modes_on_a_live_project", "plugin_manifest"]
+        + [line.split(":")[0] for line in _tool_absent()]
+    )
+    assert names == owed, "\n".join(failures)
+    assert [line for line in failures if line.startswith("shell_lint")] == _tool_absent(), failures
     assert any("1.0.0" in line for line in failures), failures
     _ = tmp_path

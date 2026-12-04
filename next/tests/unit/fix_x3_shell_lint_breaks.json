@@ -1,0 +1,33 @@
+[
+ {
+  "id": "x3sl-linter-passes-silently",
+  "file": "next/tools/check.py",
+  "old": "    expect(\n        shellcheck is not None,\n        \"shellcheck is not installed; L-SH requires it (brew install shellcheck)\",\n    )\n",
+  "new": "    if shellcheck is None:\n        return\n",
+  "tests": [
+   "tests/unit/test_release_tools_x3.py::test_without_shellcheck_the_registry_says_so_and_nothing_else"
+  ],
+  "why": "A missing linter must not pass silently: with shellcheck hidden the registry's one failure is L-SH's own sentence, and a check that returns without it leaves the list empty."
+ },
+ {
+  "id": "x3sl-sentence-other",
+  "file": "next/tools/check.py",
+  "old": "        \"shellcheck is not installed; L-SH requires it (brew install shellcheck)\",\n",
+  "new": "        \"shellcheck is missing; L-SH requires it\",\n",
+  "tests": [
+   "tests/unit/test_release_tools_x3.py::test_without_shellcheck_the_registry_says_so_and_nothing_else"
+  ],
+  "why": "Where shellcheck is absent the registry's one failure is L-SH's own sentence word for word: another sentence fails the arranged test."
+ },
+ {
+  "id": "x3sl-allowance-everywhere",
+  "file": "next/tests/unit/test_release_tools_x3.py",
+  "old": "    return [] if shutil.which(\"shellcheck\") else [SHELLCHECK_ABSENT]\n",
+  "new": "    return [SHELLCHECK_ABSENT]\n",
+  "tests": [
+   "tests/unit/test_release_tools_x3.py::test_registry_passes_as_after_x3",
+   "tests/unit/test_release_tools_x3.py::test_as_after_x8_the_checks_pass_on_the_copies_alone"
+  ],
+  "why": "The allowance is for a machine without shellcheck alone: where shellcheck stands the registry passes whole, and an allowance granted everywhere would let a real L-SH failure hide behind it (held on a machine that has shellcheck)."
+ }
+]

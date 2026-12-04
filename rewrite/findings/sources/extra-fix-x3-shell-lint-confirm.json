@@ -1,0 +1,22 @@
+[
+ {
+  "id": "fix-x3-shell-lint-C1-1",
+  "origin": "fix-x3-shell-lint, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/fix_x3_shell_lint_breaks.json",
+  "problem": "The round's table of breaks has no row for one clause its own new test guards. Ruling (5) of the round's notes asks for 'a row a clause ... add a row for whatever else your own tests guard'. test_without_shellcheck_the_registry_says_so_and_nothing_else guards that, where shellcheck is absent, the registry's one failure is L-SH's own sentence word for word (ruling (2)). The table holds only x3sl-linter-passes-silently (the check returns in silence) and x3sl-allowance-everywhere; no row changes the sentence. The test does guard it: measured by hand in a clone of the mark (refs/widen/fix-x3-shell-lint/last, e948e2d9). With tools/check.py's line `\"shellcheck is not installed; L-SH requires it (brew install shellcheck)\",` changed to `\"shellcheck is missing; L-SH requires it\",`, the test alone with shellcheck standing ends '1 failed' (\"At index 0 diff: 'shell_lint: shellcheck is missing; L-SH requires it' != 'shell_lint: shellcheck is not installed; L-SH requires it (brew install shellcheck)'\"). With shellcheck hidden under bwrap, the three registry tests end '3 failed'. Nothing in the table makes this break, so the guard is unrecorded and the breaks tool would not see it lost.",
+  "proposed_resolution": "Add one row to next/tests/unit/fix_x3_shell_lint_breaks.json: {\"id\": \"x3sl-sentence-other\", \"file\": \"next/tools/check.py\", \"old\": \"        \\\"shellcheck is not installed; L-SH requires it (brew install shellcheck)\\\",\\n\", \"new\": \"        \\\"shellcheck is missing; L-SH requires it\\\",\\n\", \"tests\": [\"tests/unit/test_release_tools_x3.py::test_without_shellcheck_the_registry_says_so_and_nothing_else\"], \"why\": \"Where shellcheck is absent the registry's one failure is L-SH's own sentence word for word: another sentence fails the arranged test.\"}. The old text occurs exactly once in next/tools/check.py at d36249c8. Then run the table whole with rewrite/tools/run_breaks.py fix-x3-shell-lint next/tests/unit/fix_x3_shell_lint_breaks.json --timeout 1800: it must show 3 held. No other file changes.",
+  "packages": ["R1"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-x3-shell-lint-C1-2",
+  "origin": "fix-x3-shell-lint, confirmation",
+  "severity": "minor",
+  "where": "rewrite/plans/widen/wave-6/lint-close.md (rows U6 and T22, and the lines on U/test_release_tools_x3.py near line 71, as of d36249c8)",
+  "problem": "lint-close's plan says test_after_prepare_the_one_failure_is_the_manifest_pin will expect no failure once its RT-F7 hunk lands. Row U6 says 'then the registered checks: none fails'; line 72 says 'test_after_prepare expects no failure'; row T22 says 'RT-F7: after prepare, no failure'. After this round the honest expectation on a machine without shellcheck (the hosted macOS unit-3 leg, a developer's Mac) is 'exactly what the machine owes', which is L-SH's own sentence (_tool_absent()). If lint-close's builder writes the plan's words literally (`assert failures == []` or `names == []`), ORCH-274 comes back on `unit (macos-latest, py3.11, unit-3)`. The hazard predates this round, since the plan was already wrong for a machine without shellcheck, and the plan file is not this unit's to change.",
+  "proposed_resolution": "When lint-close removes the RT-F7 pin from test_after_prepare_the_one_failure_is_the_manifest_pin in next/tests/unit/test_release_tools_x3.py, it asserts `failures == _tool_absent()` (or `names == [line.split(\":\")[0] for line in _tool_absent()]` together with the standing line that the shell_lint lines are exactly _tool_absent()), never `failures == []`. The orchestrating session amends rows U6 and T22 of wave-6/lint-close.md to say 'none fails but what the machine owes (_tool_absent: L-SH's sentence where shellcheck is absent)'. The test and its break: lint-close's T22 run with shellcheck hidden (bwrap --dev-bind / / --ro-bind /dev/null /usr/bin/shellcheck --) must pass, and the row x3sl-allowance-everywhere of next/tests/unit/fix_x3_shell_lint_breaks.json must still be held after lint-close's hunk.",
+  "packages": ["B6"],
+  "on_slice_path": false
+ }
+]
