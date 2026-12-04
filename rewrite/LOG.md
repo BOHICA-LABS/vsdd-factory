@@ -6103,3 +6103,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 13:36 on 2026-12-04: two paragraphs from the trial joins ahead put into the notes of fix-when-step-names and fix-staging-paths before their confirmers start (ORCH-398, ORCH-399); fix-method-command-spelling ended, its report with a fork. Written at 13:36.
 
 - 13:43 on 2026-12-04: docs-user-1 joined and stacked as the tenth level (10,456 passed, 0 failed); the hosted parts on the stack's earlier top green but the known latency red; the landing's first try refused for want of a full check of a spec-only top, nothing changed. Written at 13:43.
+
+- 13:45 on 2026-12-04: the fifth landing of the day: ten levels onto the trunk; the chain's trial join ahead returned with five majors (ORCH-400 to ORCH-404), its two paragraphs put into the notes of hub-run and hub-deliver. Written at 13:45.

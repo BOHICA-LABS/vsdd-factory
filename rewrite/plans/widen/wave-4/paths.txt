@@ -853,3 +853,9 @@ fix-origin-riders  hunk next/tests/unit/gate_project.py
 fix-origin-riders  hunk next/tests/unit/test_gate_wave_job.py
 fix-origin-riders  hunk next/tests/unit/test_status_report.py
 fix-origin-riders  hunk next/tests/unit/test_release_tools_cutover.py
+
+# hub-state, its second round widen-hub-state-r2 (2026-12-04): the two landed files the trial join ahead of its report named
+# (U/.orch/trial_ahead_A_findings.json, the first finding; the orchestrating session's ruling in U/.orch/hub-state-join/notes-head-trial-ahead.txt):
+# one except clause in flags-jobs' tree_checks.on and the last assertion of one test of env-head. Written by fork A.
+hub-state  hunk next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py
+hub-state  hunk next/tests/unit/test_env_head_flow.py

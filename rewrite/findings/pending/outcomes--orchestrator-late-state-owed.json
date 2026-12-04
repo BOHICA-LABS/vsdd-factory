@@ -1,0 +1,8 @@
+[
+ {
+  "id": "late-state-owed-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Written by the first confirmer of the small round late-state-owed (minor; a record only; not caused by the round's code and not on its lines): the outcome of co-late-state-C1-2 in rewrite/findings/outcomes/co-late-state-2.json describes _without_u007f as 'a small recursive copy over lists (and dicts)', and since this round's fix of co-late-state-C2-1 the copy recurses over lists only (toml_value refuses every dict by its type). Both fixers named the sentence and left the file alone, as the round's notes require. LEFT TO THE CLOSE-OUT'S LAST PASS, which strikes the words '(and dicts)' from that sentence (the measured replacement stands in U/.orch/late-state-owed-join/correct_co_late_state_2_record.py). THE ROUND late-state-owed IS CLOSED BY THE STOP RULE after its second confirmation (its three entries co-late-state-C2-1, WR-config-set-C2-2 and fix-method-paths-C1-3 fixed and confirmed at the first confirmation; the first confirmer's late-state-owed-C1-1, a stale comment, fixed by the second pass and confirmed; nothing open; both tables of breaks held on the worktree before the seal, co_late_state 8 of 8 and fix_method_paths 14 of 14, and the same on the trial join onto fix-job-limits-owed 6a60fe08, where the unit met no stop: its files and their consumers 434 passed, tests/lint and tests/cross whole 1,487 passed, static 30 of 30, node 552 of 552, spec lint 0).",
+  "where": "rewrite/findings/outcomes/co-late-state-2.json"
+ }
+]
