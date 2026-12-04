@@ -3013,3 +3013,23 @@ co-spec-more  hunk rewrite/spec/topics/spikes.md
 fix-packet-sections  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py
 fix-packet-sections  hunk rewrite/spec/workflows/spec.md
 fix-packet-sections  hunk rewrite/spec/commands/gate-spec.md
+
+# The round fix-skill-row (2026-12-04; cut from the stack's top): ORCH-396: the auto-allow rule gains a narrow row for the
+# tool Skill at core (a call that names a shipped skill of this plugin, or a shipped workflow for the main
+# session); the registry names the atom and hooks.json is generated again; case rows, the wiring test,
+# the rule's page and the two spec places that spell the matcher; a test file and a table of breaks of its own.
+fix-skill-row  own  rewrite/findings/outcomes/fix-skill-row*.json
+fix-skill-row  own  next/tests/hooks/payloads/PreToolUse/auto-allow-skill.json
+fix-skill-row  own  next/tests/hooks/test_fix_skill_row.py
+fix-skill-row  own  next/tests/hooks/fix_skill_row_breaks.json
+fix-skill-row  hunk next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py
+fix-skill-row  hunk next/plugins/vsdd-factory/py/vsdd/hooks/registry.py
+fix-skill-row  hunk next/plugins/vsdd-factory/hooks/hooks.json
+fix-skill-row  hunk next/tests/hooks/cases/auto-allow.toml
+fix-skill-row  hunk next/tests/hooks/test_auto_allow_rows.py
+fix-skill-row  hunk next/tests/hooks/test_auto_allow_inputs.py
+fix-skill-row  hunk next/tests/lint/test_hooks_wiring.py
+fix-skill-row  hunk rewrite/spec/rules/auto-allow.md
+fix-skill-row  hunk rewrite/spec/tables/events.toml
+fix-skill-row  hunk rewrite/spec/tables/rules.toml
+fix-skill-row  hunk rewrite/spec/topics/hook-wiring.md
