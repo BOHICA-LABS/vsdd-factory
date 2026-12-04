@@ -661,3 +661,10 @@ flags-lifecycle  hunk next/tests/unit/flags_plan_project.py
 # the seam test of release-tools with this unit (release-tools' own by `release-tools  own  next/tests/cross/test_origin_proof__release_tools*.py`,
 # wave 5; fix-staging-paths holds a hunk of its head): this round changes the tail of test_shape alone. Written by fork G.
 origin-proof  hunk next/tests/cross/test_origin_proof__release_tools.py
+
+# hub-run, two files outside its lines that its own change turns red (the trial ahead of 2026-12-04, fork B;
+# U/.orch/hub-run-join/README-trial-ahead.txt): hub-state's test of the multi frame's close, and survey-plan's lint of broad handlers.
+# For `python3 -B U/.orch/add_paths.py 5 U/.orch/hub-run-paths-trial-ahead.txt`, once the orchestrating session rules that the
+# unit's run or its next round repairs them.
+hub-run  hunk next/tests/unit/test_hub_state_frames.py
+hub-run  hunk next/tests/unit/test_survey_plan_lint.py
