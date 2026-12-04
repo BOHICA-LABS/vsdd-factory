@@ -1,0 +1,12 @@
+[
+ {
+  "id": "widen-flags-plan-r3-C2-1",
+  "origin": "widen-flags-plan-r3, confirmation",
+  "severity": "minor",
+  "where": "rewrite/findings/outcomes/widen-flags-plan-r3.json (ORCH-351 what_was_done) and rewrite/findings/sources/extra-widen-flags-plan-r3.json (FLAGS-CHECKPOINT-PARTIAL-1 problem and proposed_resolution)",
+  "problem": "The second fixer's correction dates its own measurement wrongly, and so brings a new misstatement into the records. It writes 'CORRECTED 2026-12-05' and 're-probed 2026-12-05' in ORCH-351's outcome, and 'measured 2026-12-05' and 'Re-set 2026-12-05' in FLAGS-CHECKPOINT-PARTIAL-1. The fixer's mark 1d290184 is dated 2026-12-04 11:47:11 -0600 (git log), and the machine's date at this confirmation is Fri Dec 4 2026. A smaller slip sits in the same sentence of ORCH-351's extra statement: '(both arrangements re-probed 2026-12-05, see line (b) above; widen-flags-plan-r3-C1-1))' closes one parenthesis more than it opens.",
+  "proposed_resolution": "Records only. In rewrite/findings/outcomes/widen-flags-plan-r3.json (ORCH-351) and rewrite/findings/sources/extra-widen-flags-plan-r3.json (FLAGS-CHECKPOINT-PARTIAL-1), replace each 2026-12-05 with 2026-12-04, and remove the extra ')' after 'widen-flags-plan-r3-C1-1'. Check: `grep -c 2026-12-05` on both files gives 0, and both files still parse as JSON arrays.",
+  "packages": ["F5"],
+  "on_slice_path": false
+ }
+]

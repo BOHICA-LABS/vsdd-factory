@@ -188,18 +188,22 @@ def guarded(fn, *, gate: str = "", subject=None):
     return wrapper
 
 
-def stamp(project, *, gate: str, subject: str, sha: str, passed: bool) -> str:
+def stamp(project, *, gate: str, subject: str, sha: str, passed: bool,
+          evidence_metrics=None) -> str:
     """Write the measured result's one evidence record, last (plan
     gate-plan.md 3.1); returns the record path. A refused or busy write
     rises, so the gate answers ``ok: false``, never a pass without its
-    record (T2). No record without a commit-sized digest."""
+    record (T2). No record without a commit-sized digest. With
+    ``evidence_metrics``, the record's ``metrics`` object carries it (the
+    flag part's ``PC.evidence_form``, RESOLUTIONS-state P7)."""
     from ..state.gate_evidence import evidence_write
 
     if len(str(sha)) < 12:
         return ""
-    evidence_write(
-        project, {"gate": gate, "subject": subject, "sha": sha, "passed": bool(passed)}
-    )
+    record = {"gate": gate, "subject": subject, "sha": sha, "passed": bool(passed)}
+    if evidence_metrics:
+        record["metrics"] = evidence_metrics
+    evidence_write(project, record)
     return record_path(project, subject, gate, sha)
 
 

@@ -78,6 +78,7 @@ SECTIONS: tuple[Section, ...] = (
     Section("rule-errors", "vsdd.state.status_rule_errors"),
     Section("team", "vsdd.state.status_team"),
     Section("survey_build", "vsdd.state.status_survey_build"),
+    Section("flags", "vsdd.state.status_flags"),
     # <<< sections
 )
 
@@ -238,6 +239,12 @@ def _unreadable(problems: list[dict], path, exc) -> dict:
     }
     problems.append(problem)
     return problem
+
+
+#: The form's public name (one home, rule K8): a section that reports a
+#: fault in this form reads it by this name and never by another module's
+#: underscore (finding widen-flags-plan-r2-C1-4).
+unreadable = _unreadable
 
 
 def _project_name(obj: dict, root: Path, problems: list[dict]) -> None:

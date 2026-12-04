@@ -1,0 +1,26 @@
+[
+  {
+    "id": "WR-flags-plan-7",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts (1), (2), (3), (5) are asserted by key and their breaks (a) to (d) fail test_y1_chain_clauses_by_key, each made by hand in a clone of the mark. Part (4) is not: the finding asks that a ring of two behind stories citing nothing gives interface_lacking on BOTH; the test asserts one clause on either (`S-3.01 in k or S-3.02 in k`). The break `if not behind or any(story_id in one for one in chains.values()):` in _ready_clauses (a story an earlier chain reached is not judged again, so S-3.02 gets no clause) leaves the test green: 1 passed.",
+    "where": "next/tests/unit/test_flags_plan_ready.py"
+  },
+  {
+    "id": "WR-flags-plan-5",
+    "outcome": "not-fixed",
+    "what_was_done": "test_f4_render_differential is built and fails on the finding's own break ('numbers that are not all digits go bare', `and (_reads_back_bare(text) or (text[:1].isdigit() and not text.isdigit()))` in catalogue.py), made by hand: 1 failed. But that break is not in flags_plan_breaks.json, which the finding and the notes ask for; the row the account names, f4-numeric-fallbacks-bare, lists test_f4_inherited_records only, so no row of the table holds the new differential.",
+    "where": "next/tests/unit/flags_plan_breaks.json"
+  },
+  {
+    "id": "WR-flags-plan-8",
+    "outcome": "not-fixed",
+    "what_was_done": "The one-reader part stands: _text_under takes its heading lines from heading_lines by index, and the precise break 'a # with no space is no heading' fails c5. The indented case does not guard anything: the finding asked for '   ## x' (level 2, which ends the wanted section only when read as a heading); c5 writes '   ### x' (level 3), which leaves the text standing either way. The walker break `if fenced or not line.startswith(\"#\"):` (an indented line is no heading) leaves test_c5_levels_fences_and_the_second_reader green: 1 passed (only flags-jobs' test_differential fails).",
+    "where": "next/tests/unit/test_flags_plan_choice.py"
+  },
+  {
+    "id": "WR-flags-plan-C2-3",
+    "outcome": "not-fixed",
+    "what_was_done": "The docstring now states the 24 decisions the loop opens, but the numbers it states as measured (23 decisions kept, decisions_more 1, the compact whole at 8,150 bytes) are not what the test measures on this tree. Measured inside the real x2 test in a clone of the mark, and from the worktree's own code in a clean environment: 22 decisions kept, decisions_more 2, problems 0 (problems_more 6), whole 8,043 bytes. The assertions are bounds (decisions_more >= 1, whole < 8192), not those numbers.",
+    "where": "next/tests/cross/test_team_sync__flags_plan.py"
+  }
+]

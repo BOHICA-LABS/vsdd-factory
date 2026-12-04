@@ -1,0 +1,50 @@
+[
+ {
+  "id": "WR-flags-plan-7",
+  "outcome": "fixed",
+  "what_was_done": "Part (4) is guarded now: test_y1_chain_clauses_by_key asserts F-READY:interface_lacking for S-3.01 and for S-3.02 separately, each by its own key, where the earlier assertion held only one clause of either story. The ring break is in the table as y1-ring-mate-skipped with the proposed old/new in plan_checks._ready_clauses (`if not behind:` becomes `if not behind or any(story_id in one for one in chains.values()):`), so a story an earlier chain reached is not judged and one ring mate keeps no clause. run_breaks over the table: 74 held, the row among them (control green, 1 failed under the break).",
+  "where": "next/tests/unit/test_flags_plan_ready.py::test_y1_chain_clauses_by_key; next/tests/unit/flags_plan_breaks.json (row y1-ring-mate-skipped)"
+ },
+ {
+  "id": "WR-flags-plan-5",
+  "outcome": "fixed",
+  "what_was_done": "The catalogue break 'numbers that are not all digits go bare' is in the table as the row f4-not-all-digits-bare with the measured old/new (`and _reads_back_bare(text):` becomes `and (_reads_back_bare(text) or (text[:1].isdigit() and not text.isdigit())):`) and the differential as its test; test_f4_render_differential is also added to f4-numeric-fallbacks-bare's tests, so both rows of the f4 break hold the differential. run_breaks: both rows held (1 failed under each).",
+  "where": "next/tests/unit/flags_plan_breaks.json (rows f4-not-all-digits-bare, f4-numeric-fallbacks-bare); next/tests/unit/test_flags_plan_fill.py::test_f4_render_differential"
+ },
+ {
+  "id": "WR-flags-plan-8",
+  "outcome": "fixed",
+  "what_was_done": "c5's indented case now guards: a body whose '## Interface' section holds '   ## x' (level 2, which ends the wanted section only when read as a heading) followed by 'Text under.' draws the F-CHOICE no_heading_text finding for Interface on the healthy code and loses it under the walker break. The walker row walker-no-space-no-heading carries the precise break the second confirmation measured (old `if text:` / new `if text and stripped[level:level + 1] == \" \":` in state/artifacts.py::heading_lines), which supersedes this finding's own suggested break text (`not line.startswith(\"#\")`, measured to break 14 tests); c5 fails under it, and test_flags_jobs_b.py::test_differential fails with it. run_breaks: 74 held.",
+  "where": "next/tests/unit/test_flags_plan_choice.py::test_c5_levels_fences_and_the_second_reader; next/tests/unit/flags_plan_breaks.json (row walker-no-space-no-heading)"
+ },
+ {
+  "id": "WR-flags-plan-C2-3",
+  "outcome": "fixed",
+  "what_was_done": "The _status_project docstring states what the x2 assertions hold and nothing that varies: the loop opens 24 unit decisions, the fit cuts at least one (decisions_more >= 1), the problems are emptied, the compact whole stays under 8,192 bytes and each section's key under 1,500. The exact counts (23 kept, decisions_more 1, 8,150 bytes) are dropped; the measured figures on this tree differ (22 kept, decisions_more 2, 8,043 bytes), which is why they varied.",
+  "where": "next/tests/cross/test_team_sync__flags_plan.py (_status_project docstring)"
+ },
+ {
+  "id": "widen-flags-plan-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "flags_jobs_breaks.json is written back in its 2-space form as at d08a4a61 (byte for byte: `git diff --stat d08a4a61 -- next/tests/unit/flags_jobs_breaks.json` counts 8 lines, 4 + 4) and only the two rows heading-fence-widened and heading-needs-a-space changed semantically, their `file` moved to next/plugins/vsdd-factory/py/vsdd/state/artifacts.py (where ORCH-259's standing lines are) and their `why` naming ORCH-259. run_breaks over the restored table in this worktree: 49 breaks, 49 held. (A first attempt printed 48 held and 1 cannot-apply: the tool keys the copy off the unit name, and /Users/jmagady/dev2/vsdd-factory-units/flags-jobs, a different worktree that existed during that run, vanished mid-run; the runs keyed flags-plan measure this worktree's own tree.)",
+  "where": "next/tests/unit/flags_jobs_breaks.json"
+ },
+ {
+  "id": "widen-flags-plan-r2-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The row walker-no-space-no-heading breaks exactly what it names now: old `        if text:\\n            found.append((index, level, text))`, new `        if text and stripped[level:level + 1] == \" \":\\n            found.append((index, level, text))` in state/artifacts.py::heading_lines, with the same two tests (c5_levels_fences_and_the_second_reader and test_flags_jobs_b.py::test_differential). The former new text `not stripped.startswith(\"# \")`, which made every heading of level 2 or deeper no heading, is gone. run_breaks (the rows applied once each): both named tests fail under the break, 74 held on this table and 49 on flags-jobs'.",
+  "where": "next/tests/unit/flags_plan_breaks.json (row walker-no-space-no-heading)"
+ },
+ {
+  "id": "widen-flags-plan-r2-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The tool part of test_c8_only_flags tells `gate spec --only flags` from the whole gate now: it asserts answer['metrics']['part'] == 'flags' and answer['metrics']['files'] == 3, measured through bin/vsdd on the test's own project (probe: --only flags answers part 'flags', files 3; the whole gate answers part '', files 6; the ingested project answers part 'flags', files 1). The finding's proposed files == 0 holds on no path measured, so the assertion carries the measured value instead; with the row's break (`only=str(args.only or \"\")` becomes `only=\"\"` in gates/cmd_gate_spec.py) part answers '' and files 6 and both assertions fail. The row the-command-drops-only is in the table with that test and is held.",
+  "where": "next/tests/unit/test_flags_plan_choice.py::test_c8_only_flags; next/tests/unit/flags_plan_breaks.json (row the-command-drops-only)"
+ },
+ {
+  "id": "widen-flags-plan-r2-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "status_report.py gives the form a public name (`unreadable = _unreadable`, directly under the function, with a note naming rule K8 and this finding) and status_flags._departures_problem imports and calls `unreadable`; its docstring names status_report.unreadable. A search of next/ for `import _unreadable` finds nothing. test_s2_departures_fault_is_the_unreadable_problem stands unchanged and passes.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py; next/plugins/vsdd-factory/py/vsdd/state/status_flags.py"
+ }
+]

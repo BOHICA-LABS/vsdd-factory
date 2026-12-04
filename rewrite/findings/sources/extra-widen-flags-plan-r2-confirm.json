@@ -1,0 +1,50 @@
+[
+  {
+    "id": "widen-flags-plan-r2-C1-1",
+    "origin": "widen-flags-plan-r2, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/flags_jobs_breaks.json",
+    "problem": "Caused by this round's fix of ORCH-259. flags-jobs' table of breaks, where this unit holds a hunk line for ORCH-259's rows alone, was rewritten whole: every one of its 49 rows went from 2-space to 1-space indentation (json.dump indent=1), so `git diff --stat d08a4a61 d3482e68` counts 984 changed lines in the file while `git diff -w` counts 8, the `file` and `why` of the two rows heading-fence-widened and heading-needs-a-space. The account reports the two rows and not the rewrite. Every other change to this table at a replay now meets the whole file as a conflict; this unit's replay already stopped on one such file.",
+    "proposed_resolution": "Write the file back in its 2-space form as it stands at d08a4a61 (and at the base 0cace774) and change only the two rows' `file` (next/plugins/vsdd-factory/py/vsdd/state/artifacts.py) and `why`; check with `git diff --stat d08a4a61 -- next/tests/unit/flags_jobs_breaks.json` (a handful of lines) and run_breaks.py over the table (49 held).",
+    "packages": [
+      "F5"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-flags-plan-r2-C1-2",
+    "origin": "widen-flags-plan-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/flags_plan_breaks.json",
+    "problem": "Caused by this round's fix of ORCH-259. The row walker-no-space-no-heading breaks more than it names: its new text `if fenced or not stripped.startswith(\"# \"):` also makes every heading of level 2 or deeper no heading, so 14 tests fail under it (12 of test_flags_plan_choice.py, among them c1, c2, c3, c4, c5_heading_needs_text and c8, and test_flags_jobs_b.py's test_differential and test_headings_real), and it stays held even if c5 loses its '#x' body. The precise break, `if text and stripped[level:level + 1] == \" \":` in state/artifacts.py::heading_lines, fails exactly test_c5_levels_fences_and_the_second_reader and test_flags_jobs_b.py::test_differential (measured in a clone of the mark).",
+    "proposed_resolution": "Give the row the precise break: old `        if text:\\n            found.append((index, level, text))`, new `        if text and stripped[level:level + 1] == \" \":\\n            found.append((index, level, text))`, the same two tests; run_breaks.py shows it held.",
+    "packages": [
+      "F5"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-flags-plan-r2-C1-3",
+    "origin": "widen-flags-plan-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_flags_plan_choice.py",
+    "problem": "Caused by this round's fix of WR-flags-plan-13, which follows its proposal: test_c8_only_flags's run through bin/vsdd does not tell `gate spec --only flags` from the whole gate. ran == ['F-CHOICE'], exit 0 on a valid proposal and exit 1 with no_detected on the ingested project are what `vsdd gate spec --json` without --only also answers (measured: row 1 exit 0, ran ['F-CHOICE'], part ''; ingested: exit 1, F-CHOICE:no_detected). The break `only=str(args.only or \"\")` -> `only=\"\"` in gates/cmd_gate_spec.py::_run leaves the test green (1 passed). Plan 7's c8 row is '1.4 row 2: that row alone'.",
+    "proposed_resolution": "In the tool part of test_c8_only_flags also assert answer['metrics']['part'] == 'flags' (and files == 0), which the whole gate does not answer; add the row 'the command drops --only' (`only=str(args.only or \"\")` -> `only=\"\"` in next/plugins/vsdd-factory/py/vsdd/gates/cmd_gate_spec.py) with that test to flags_plan_breaks.json.",
+    "packages": [
+      "F5"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-flags-plan-r2-C1-4",
+    "origin": "widen-flags-plan-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_flags.py",
+    "problem": "Caused by this round's fix of WR-flags-plan-19: status_flags._departures_problem imports `_unreadable` from state/status_report.py, an underscore name of another module and the only such import of status_report in next/ (one home [K8]; this unit's own rule since WR-flags-plan-21: read public names, never another module's underscores).",
+    "proposed_resolution": "Give status_report.py a public name for the form (`unreadable = _unreadable`, under this unit's hunk line for that file) and import that in _departures_problem; test_s2_departures_fault_is_the_unreadable_problem stands unchanged, and a search of next/ for `import _unreadable` finds nothing.",
+    "packages": [
+      "F5"
+    ],
+    "on_slice_path": false
+  }
+]

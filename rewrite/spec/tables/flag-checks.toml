@@ -1,7 +1,20 @@
 # sources: decisions.md#D31
 # Built when the build widens past the thin slice (package F5; F-FILL by F1, F-APPROVE by F3, the sweep
-# form of F-CHOICE by F6). Not read by anything on the slice path. The capability from end to end:
+# form of F-CHOICE by F6). Built: F-CHOICE, F-RECORD's plan part, F-REQUIRE and F-READY in
+# vsdd/flags/plan_checks.py, in the spec and plan gates; F-FILL in vsdd/flags/fill.py, the survey's
+# step. Not read by anything on the slice path. The capability from end to end:
 # [[topic:feature-flags]].
+#
+# `metrics.flags`, the evidence of the flag checks in the gate result and the evidence record
+# ([[record:evidence]]), one shape for the two writers:
+#
+# | Gate | Built by | Keys in the gate result | Written |
+# |---|---|---|---|
+# | `spec`, `plan` | `PC._metrics` | `state`, `ran`, `head`, `counts`, `would_require`, `exempt`, `permanent`, `unmeasured`, `more` | on every path, flags off included |
+# | `red`, `green` | `SCK.evidence()` | `settings`, `key`, `change`, `states`, `moved`, `back`, `missing`, `not_a_flag` (each with `<name>_n`), `withdraw`, `reads`, `on_suite`, `unmeasured`; the green result also `review_items` | while flags are on; absent otherwise |
+#
+# The evidence record holds counts and ids only (`PC.evidence_form`,
+# `SCK.stamp` under `EVIDENCE_BYTES`); the gate result keeps the lists whole.
 #
 # The rules every flag check follows, and the checks of choosing and planning. The checks of a story's gates
 # and its review are [[table:flag-story-checks]]; those of release and maintenance are

@@ -840,14 +840,32 @@ def _plugin_root() -> Path:
 
 
 def _render_value(value) -> str:
-    """A frontmatter value rendered to read back (D7): bare when the reader
-    takes it bare, double-quoted when it would be misread."""
+    """A frontmatter value rendered to read back (D7): bare only when the
+    frontmatter reader reads the bare text back as the same string — the
+    round trip closes the class (finding WR-flags-plan-5) — double-quoted
+    when it would be misread: a YAML 1.1 spelling of a bool or null, a
+    number spelled in any of YAML's ways, a float, a trailing colon among
+    them."""
     if isinstance(value, bool):
         return "true" if value else "false"
     text = str(value)
-    if text and _BARE_VALUE_RE.fullmatch(text) and not text[-1] == ":":
+    if text and _BARE_VALUE_RE.fullmatch(text) and not text[-1] == ":" \
+            and _reads_back_bare(text):
         return text
     return '"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+def _reads_back_bare(text: str) -> bool:
+    """Whether the frontmatter reader takes ``k: <text>`` bare and reads it
+    back as the same string: a number, a YAML 1.1 spelling or any other
+    misread sends the value to quotes (finding WR-flags-plan-5)."""
+    from ..frontmatter import FrontmatterError, parse
+
+    try:
+        parsed = parse("---\nk: " + text + "\n---\n")
+    except (FrontmatterError, ValueError):
+        return False
+    return parsed.get("k") == text
 
 
 def _skeleton(root, row) -> str:
@@ -956,11 +974,14 @@ def _single_file_rel(kind: artifacts.Kind) -> str:
     return artifacts._WORD_PLACEHOLDER_RE.sub("*", base)
 
 
-def stamp(root, kind: str, name: str = "", values=None, *, config) -> dict:
+def stamp(root, kind: str, name: str = "", values=None, *, config, tidy: bool = True) -> dict:
     """Write one artifact of ``kind`` from its skeleton (5.2): the next free
     id (or the named path), rendered, checked, linked into place under
     ``flush.lock``. ``ArtifactError`` for each refusal, ``StoreBusy`` when the
-    lock is not had. Returns ``{kind, id, path, created}``."""
+    lock is not had. Returns ``{kind, id, path, created}``. With
+    ``tidy=False`` a stem kind's name is held to the row's ``id`` cell in
+    place of the tidy key form (plan widen/wave-3/flags-plan.md 3.4): the
+    inherited keys any existing code may already read."""
     root = Path(root)
     values = {str(k): str(v) for k, v in (values or {}).items()}
     registry_ = artifacts.registry()
@@ -1012,13 +1033,19 @@ def stamp(root, kind: str, name: str = "", values=None, *, config) -> dict:
                     # flags-core (plan D12): a stem kind's name is the id,
                     # held to the tidy key form; the path is the encoded
                     # stem's, which the id cell of any text cannot derive.
+                    # tidy=False (flags-plan 3.4) holds the name to the row's
+                    # id cell instead: the inherited keys' wider form.
                     from ..flags.records import TIDY_RE
 
-                    if not TIDY_RE.fullmatch(name):
-                        raise ArtifactError(
-                            f"{name!r} is not a key of lowercase letters, digits, "
-                            "dots, dashes and underscores beginning with a letter or digit"
-                        )
+                    if tidy:
+                        if not TIDY_RE.fullmatch(name):
+                            raise ArtifactError(
+                                f"{name!r} is not a key of lowercase letters, digits, "
+                                "dots, dashes and underscores beginning with a letter "
+                                "or digit"
+                            )
+                    elif row.id_re is None or row.id_re.fullmatch(name) is None:
+                        raise ArtifactError(f"{name!r} is outside the {kind} id cell")
                     rel = row.expected_rel(name)
                     if rel is None:
                         raise ArtifactError(f"{name!r} has no path: its file name passes 255 bytes")

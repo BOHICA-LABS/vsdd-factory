@@ -139,6 +139,11 @@ def test_leaf_table(monkeypatch):
         "caps.story": (("caps",), "story", "int"),
         "commands.env.SCCACHE_DIR": (("commands", "env"), "SCCACHE_DIR", "str"),
         "perf.regression_pct": (("perf",), "regression_pct", "int1"),
+        # flags-plan (FC-6): a person's flags key is a leaf, a proposal's
+        # key is not
+        "flags.require": (("flags",), "require", "str"),
+        "flags.enabled": (("flags",), "enabled", "bool"),
+        "flags.decision": None,
         # Not scalar keys: the schema key, tables, handled composites, keys
         # of sections other units add, malformed spellings.
         "schema": None,

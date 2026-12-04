@@ -2148,3 +2148,9 @@ name = "flags-jobs-2"
 command = "vsdd gate sweep --run r-1 --wait 540 --json"
 where = "root"
 caller = "vsdd-factory:clerk"
+
+[[entry]]
+name = "flags-plan-1"
+command = "vsdd gate spec --only flags"
+where = "root"
+caller = "vsdd-factory:architect"

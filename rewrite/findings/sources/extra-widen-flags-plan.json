@@ -1,0 +1,88 @@
+[
+ {
+  "id": "FP-1",
+  "origin": "widening flags-plan, builder",
+  "severity": "minor",
+  "where": "rewrite/spec/topics/state-layout.md",
+  "problem": "The state layout did not list local/flags.json, F-FILL's memory (the plan's FP-1).",
+  "proposed_resolution": "Fixed in this unit: the line is added, with the link to the flag-checks table.",
+  "packages": [
+   "F5"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "FP-2",
+  "origin": "widening flags-plan, builder",
+  "severity": "minor",
+  "where": "rewrite/spec/topics/briefing.md, rewrite/spec/topics/status-report.md",
+  "problem": "The briefing and status report pages did not name the flag section's lines (the plan's FP-2). This unit builds the section but does not own those two pages, so the spec pass or the section-pages' owner must carry the sentence: the briefing shows at most three flag lines in slot problems, the report the state, the overrides and one line a story.",
+  "proposed_resolution": "One sentence in each page naming the flags section's lines as status_flags builds them.",
+  "packages": [
+   "S2c"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "FP-3",
+  "origin": "widening flags-plan, builder",
+  "severity": "minor",
+  "where": "rewrite/spec/commands/gate-spec.md (and the plan packet's page)",
+  "problem": "The plan packet does not print PC.departures and the spec packet does not print metrics.flags.counts (the plan's FP-3): the packets are flags-lifecycle's (wave 5, FP-3), the data side is built. Relatedly, the spec command's page carries no sentence that --only flags runs F-CHOICE alone and no class part runs it (FP-5, package G5); this unit does not own that page.",
+  "proposed_resolution": "flags-lifecycle prints the departures and the counts in the packets; the owner of commands/gate-spec.md adds FP-5's sentence.",
+  "packages": [
+   "F3",
+   "G5"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "FP-6",
+  "origin": "widening flags-plan, builder",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "problem": "Built here, corrected at the fix round (finding WR-flags-plan-3): the hub is not hub-state's to build, so F-CHOICE and F-REQUIRE's plan answer the unmeasured line and finding 'hub layout is not built yet' for a project whose project.layout is \"hub\" (the gate exits 1), and F-FILL copies [flags.approved] and scans nothing there (the answer's scanned is false). Detection is the loader's project.layout value, nothing else.",
+  "proposed_resolution": "hub-state (wave 4) replaces the unmeasured answers with the hub reading; the finding is the declared limit, named here so the loud path is searched for at that unit's cut.",
+  "packages": [
+   "S3"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "WB-flags-plan-1",
+  "origin": "widening flags-plan, builder",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py (_judge_contracts)",
+  "problem": "F-CHOICE's clause 'contracts without one of its four names' is enforced by ST.check's contracts kind (the loader), and 'an id that names no contract' by the catalogue's contract entries; a contract file present but unreadable makes the clause unmeasured, which the table's unmeasured cell does not state for this clause.",
+  "proposed_resolution": "One sentence in the unmeasured cell of the F-CHOICE row: a contract file that cannot be read is unmeasured, never a pass.",
+  "packages": [
+   "F5"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "WB-flags-plan-2",
+  "origin": "widening flags-plan, builder",
+  "severity": "minor",
+  "where": "next/tests/cross/test_survey_build__flags_plan.py",
+  "problem": "The x1 cross test proves the flags_fill row is registered in the survey table the story frame runs and that the real fill fills, but does not drive a real 'vsdd survey story' to the settle step: a story survey needs a live run frame with its marker and preconditions, which the unit's test support cannot build alone. The registration plus the real fill is the measure this unit can make; the full path is the orchestrating session's real story run.",
+  "proposed_resolution": "Accepted as the cross test's shape; a real story run exercises the row in the survey's own flow.",
+  "packages": [
+   "S3",
+   "F5"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "WB-flags-plan-3",
+  "origin": "widening flags-plan, builder",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_flags.py",
+  "problem": "The three flags states ride at the parse's top level (cfg.data['flags']['state']) beside values, but the first draft of the section read them from the values map; a reader that takes the value map's state answers off in a project whose flags are on. Recorded so a later reader reads the parse's top level.",
+  "proposed_resolution": "None needed in code (this unit reads the top level); the sentence for config/flags.md, if the spec pass wants it: the state is computed beside the values, never inside them.",
+  "packages": [
+   "F1"
+  ],
+  "on_slice_path": false
+ }
+]

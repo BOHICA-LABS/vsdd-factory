@@ -403,6 +403,26 @@ def _gatelib_tracked(tree, config, wanted: str) -> list[str]:
     return tracked_of_class(tree, config, wanted)
 
 
+def _files_of_class(tree, config, class_name: str, rev: str) -> list[str]:
+    """The files of one class the scan reads: with ``rev`` the commit's,
+    classed as :func:`tracked_of_class` classes a path (finding
+    WR-flags-plan-F1-1 — a file staged but absent at the head, or held by
+    the head and untracked in the checkout, otherwise leaves the counts and
+    the inherited records short); without ``rev`` the checkout's tracked
+    files."""
+    if not rev:
+        return _gatelib_tracked(tree, config, class_name)
+    from pathlib import Path
+
+    from ..project import path_class
+
+    root = Path(tree)
+    return [
+        name for name in SC.files_at(tree, rev)
+        if path_class(root / name, root=root, config=config) == class_name
+    ]
+
+
 def _flags_data(config) -> dict:
     """The ``[flags]`` section of a loaded configuration; ``{}`` without."""
     data = getattr(config, "data", None)
@@ -418,14 +438,15 @@ def _flags_data(config) -> dict:
 
 def _scan(tree, config, which: str, class_name: str, *, added=None, repo="", rev="") -> Found:
     """One pattern scan over the tracked files of one class; ``added`` keeps
-    only the matches that span an added line."""
+    only the matches that span an added line. With ``rev`` the files are
+    the commit's, not the checkout's (finding WR-flags-plan-F1-1)."""
     data = _flags_data(config)
     patterns = ST.compiled(data, which, repo)
     problems: list[str] = []
     if not patterns:
         return Found([], problems)
     try:
-        files = _gatelib_tracked(tree, config, class_name)
+        files = _files_of_class(tree, config, class_name, rev)
     except _unreadable() as exc:
         return Found([], [f"cannot measure: the {class_name} files cannot be listed ({exc})"])
     keywords = {"added": added} if added is not None else {}

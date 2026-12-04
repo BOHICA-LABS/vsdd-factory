@@ -1,0 +1,74 @@
+[
+  {
+    "id": "WR-flags-plan-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "PART ONE of the notes, the region at the stopped replay: the conflict markers in next/tests/unit/test_gate_plan_route.py are resolved by the stack's text whole and the unit's hunk gone - the file is byte for byte the file of the commit the replay stands on (git diff HEAD on it prints nothing; nothing staged). The unit's two imports, its uv_dir line, its PATH construction and the stdout-startswith assertion all stood already above the markers and are the stack's own text now. Ran test_t21_kill_points' neighborhood; the test passes by the stack's repair (tests/tool_path.py::with_uv).",
+    "where": "next/tests/unit/test_gate_plan_route.py (resolved to HEAD); test_t21 area exercised"
+  },
+  {
+    "id": "ORCH-259",
+    "outcome": "fixed",
+    "what_was_done": "Parts (1)-(3) as ruled; the stand-in (4) left as it is. (1) state/artifacts.py gains the public walker heading_lines answering (index, level, text) for every heading line outside a code fence; _headings is its (level, text) projection and answers what it answered, and its alias headings keeps the landed callers' answer. (2) tree_checks._heading_lines is gone and headed reads the public walker; plan_checks._text_under takes its heading lines from the walker by index and no copy of the predicate is left in either module. (3) test_headings_real reads the indices from the walker, asserts the projection equality and lost its skip marker and _headings_absent helper; test_differential's comparison is the walker with its projection. The rows heading-fence-widened and heading-needs-a-space of flags_jobs_breaks.json now name artifacts.py's standing lines, and a new flags-plan row walker-no-space-no-heading ('a # with no space is no heading') breaks the walker and is held by a test of each unit (test_c5_levels_fences_and_the_second_reader, test_differential). Red shown first: test_headings_real failed with TypeError list indices before the change.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py; next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py; next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py (_text_under); next/tests/unit/test_flags_jobs_b.py; both break tables"
+  },
+  {
+    "id": "WR-flags-plan-F1-1",
+    "outcome": "fixed",
+    "what_was_done": "story_checks._scan with rev lists the commit's files through a new _files_of_class (SC.files_at(tree, rev), each path classed as tracked_of_class classes one, path_class judged at themselves); without rev it stays the checkout's tracked list, and flags-story's own callers that pass no rev are unchanged. Two tests in test_flags_plan_scan.py: test_staged_file_leaves_the_fill_measured (a staged source file absent at the head: the fill answers filled, not refused, and records what the head holds) and test_head_only_file_is_recorded (the checkout parked one commit back: the head-only file's key is recorded). One row tracked-of-class-under-rev breaks both. Red shown first: both tests fail with the checkout's list forced under rev.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py; next/tests/unit/test_flags_plan_scan.py; next/tests/unit/flags_plan_breaks.json"
+  },
+  {
+    "id": "WR-flags-plan-7",
+    "outcome": "fixed",
+    "what_was_done": "test_y1_chain_clauses_by_key asserts by key, on a project with product_files=False: (1) a behind story with contracts=[] whose chain mate is a feature story with security: true citing BC-1.01.001 (a contract of flags.contracts) gets no interface_lacking; (2) with a docs chain story citing kill_switch it gets no runbook_lacking; (3) with only the feature chain story citing, it keeps runbook_lacking; (4) a ring of two behind stories citing nothing gives interface_lacking on both and the walk ends; (5) a flag_change: enable story citing nothing draws no F-READY finding at all. Breaks (a) y1-interface-ignores-the-chain, (b) y1-runbook-ignores-the-chain, (c) y1-docs-condition-dropped and (d) y1-behind-without-flag-change are in flags_plan_breaks.json, each held by the new test.",
+    "where": "next/tests/unit/test_flags_plan_ready.py; next/tests/unit/flags_plan_breaks.json"
+  },
+  {
+    "id": "WR-flags-plan-5",
+    "outcome": "fixed",
+    "what_was_done": "test_f4_render_differential gives f4 the generated differential over captured fallback texts through the real fill: 34 fixed cases (integers, floats, hex 0x10, octal 0o17, underscores 1_000, exponents 1e3/1E-2/3.14e+2, .inf/-.inf/.nan, the bool and null spellings in every case, quoted strings, colons, '#', a date, a time) plus 40 seeded random texts, each written as flag(\"k<i>\", <text>) in one committed source file; each key is asserted recorded and its record default asserted to read back as the captured text. Row f4-numeric-fallbacks-bare was already in the table and holds; the differential extends the coverage the earlier round's single num7 case lacked.",
+    "where": "next/tests/unit/test_flags_plan_fill.py"
+  },
+  {
+    "id": "WR-flags-plan-13",
+    "outcome": "fixed",
+    "what_was_done": "(1) _run in test_flags_plan_choice.py now runs bin/vsdd gate spec --json through the launcher and test_c8_only_flags adds the row-2 cases: exit 0 with metrics.flags.ran == ['F-CHOICE'] on a valid proposal, exit 1 with no_detected on the ingested project without [flags]. (2) the module-level _run is used by that test, no longer dead. (3) the plan()-hub-branch break (WR-3's fourth) is row q3-hub-branch-removed (anchored to plan()'s own branch by its neighbourhood, since choice() has the same two lines) and is held by test_q3_hub_layout_fails_the_plan, which was already in the table.",
+    "where": "next/tests/unit/test_flags_plan_choice.py; next/tests/unit/flags_plan_breaks.json"
+  },
+  {
+    "id": "WR-flags-plan-15",
+    "outcome": "fixed",
+    "what_was_done": "test_f3_u007f_pattern_refused approves a proposal whose second read pattern holds U+007F written as the TOML escape \\u007f in the toolchain file (which parses); the fill answers refused with 'does not parse', factory.toml is byte-identical and the memory's refused is set. Row f3-proof-skips-the-parse makes _proof parse the old text in place of the new and is held by that test. test_f3_destructive_proof's docstring now names the U+007F case's own test instead of implying its body covers it.",
+    "where": "next/tests/unit/test_flags_plan_fill.py; next/tests/unit/flags_plan_breaks.json"
+  },
+  {
+    "id": "WR-flags-plan-8",
+    "outcome": "fixed",
+    "what_was_done": "The one-reader part is made by ORCH-259's walker: _text_under takes its heading lines from state.artifacts.heading_lines by index and no second predicate is left in plan_checks.py; the walker break 'a # with no space is no heading' is held by the c5 test. c5 additionally covers the old open part directly: a body whose wanted '## Interface' section holds '#x' (a level-1 heading by A.headings, ending the section) gets no_heading_text, and one with '   ### x' (a deeper heading) with text under it does not.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py; next/tests/unit/test_flags_plan_choice.py; next/tests/unit/flags_plan_breaks.json"
+  },
+  {
+    "id": "WR-flags-plan-19",
+    "outcome": "fixed",
+    "what_was_done": "(1) test_q3_unit_decision_fault_keeps_the_story_judged monkeypatches story_unit.unit_decisions to raise StoreError for the story: the story stays judged (its other F-REQUIRE clauses still measured) and the F-REQUIRE:unmeasured line 'the unit decision of S-1.01 cannot be read ...' stands at the story's file; row q3-unit-decision-line-dropped holds it. (2) departures now lets StoreError, GitError and OSError rise (only the configuration's own ConfigError leaves first, per 3.1), and status_flags._key catches exactly those, rides without the stories, and a new status_flags._departures_problem reports the fault through problems() in status_report's _unreadable form; test_s2_departures_fault_is_the_unreadable_problem holds it and row departures-answers-empty-for-a-store-fault breaks it. Both reds shown first by hand-reverting the lines.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py; next/plugins/vsdd-factory/py/vsdd/state/status_flags.py; next/tests/unit/test_flags_plan_require.py; next/tests/unit/test_flags_plan_status.py; next/tests/unit/flags_plan_breaks.json"
+  },
+  {
+    "id": "WR-flags-plan-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "(1) test_q3_record_unmeasured_under_f_record_and_head_fault_under_f_ready: an unreadable flag record (invalid UTF-8) gives F-RECORD:unmeasured keyed and located at .factory/stories/flags/wizard.md, and PC.integration_head raising GitError gives F-READY:unmeasured ('the integration head cannot be read'); rows c1-3-record-line-under-f-require and c1-3-head-fault-under-f-record hold them. (2) owner_state's and _after_state's 'the story <id> cannot be read' lines carry the story's rel when the story is known, through the new _story_rel lookup in the registry; test_q3_story_fault_lines_carry_the_story_rel asserts the record-owner's and the remove_when story's rels, red before the rel= additions and green after.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py; next/tests/unit/test_flags_plan_require.py; next/tests/unit/flags_plan_breaks.json"
+  },
+  {
+    "id": "WR-flags-plan-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "fill._fill catches GitError around head = _head(root), passes the error through _remember_refused and answers refused; test_f5_head_git_fault_refuses_the_fill now asserts in addition that memory(root)['refused'] holds the GitError and status_flags.problems names flags_fill_refused with the fault in its text. Row c2-1-refused-without-remembering holds it. Red shown first (the remember call dropped by hand: the test fails).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/fill.py; next/tests/unit/test_flags_plan_fill.py; next/tests/unit/flags_plan_breaks.json"
+  },
+  {
+    "id": "WR-flags-plan-C2-3",
+    "outcome": "fixed",
+    "what_was_done": "The docstring of _status_project in the cross test now states the 24 open unit decisions the loop opens (range(1, 25)) and what the fit measured: 23 decisions kept with decisions_more 1, the problems emptied, the compact whole at 8,150 bytes, under 8,192 - the x2 assertions' own numbers, product lines unchanged.",
+    "where": "next/tests/cross/test_team_sync__flags_plan.py"
+  }
+]

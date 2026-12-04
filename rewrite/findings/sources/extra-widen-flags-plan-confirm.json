@@ -1,0 +1,32 @@
+[
+ {
+  "id": "WR-flags-plan-C1-1",
+  "origin": "widening flags-plan, confirmation",
+  "severity": "blocker",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "problem": "F-READY's contract_security clause tests str(front.get('security', '')) != 'true', but the frontmatter reader gives the boolean True for 'security: true' (story-unit.schema.json types it boolean), so str gives 'True' and the clause fires anyway. Every story of a kind other than docs that cites one of flags.contracts is refused, security: true or not. The four flag contracts must be covered by stories (P-COVER), so with flags on gate plan passes only when docs stories cover them. That fails 1.4 row 3. Measured through bin/vsdd gate plan --json on fp.on_project: a feature story S-1.03 with security: true citing BC-1.01.001 gives exit 1, F-READY:contract_security, 'without security: true'. With the contract covered by a docs story instead, exit 0. The builder's code; the fix round did not cause it; no test has the passing case. Not caused by a fix.",
+  "proposed_resolution": "In _ready_clauses, refuse unless front.get('security') is True, the form gate_wave and gate_release read. y1 gains the passing twin (a feature story with security: true citing a flag contract, no contract_security), and the table gets the break str(...) != 'true'.",
+  "packages": ["F5"],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-flags-plan-C1-2",
+  "origin": "widening flags-plan, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py",
+  "problem": "Caused by the fix of WR-flags-plan-9. choice() answers the ingested no-table case with the no_detected finding but ran = [] (_metrics(state, [])). gate_spec's new nothing-to-check branch fires on ran empty and nothing unmeasured, and returns a result with no findings. So vsdd gate spec --only flags on an ingested project whose toolchain file has no [flags] says 'nothing to check: the flag part has no check to run', and the no_detected finding is gone with its owner and M4's remedy (1.4 row 2, the architect's fix round). Measured through bin/vsdd: the whole gate gives exit 1 with F-CHOICE:no_detected; --only flags gives exit 1, findings [], that failure line.",
+  "proposed_resolution": "choice(): ran = ['F-CHOICE'] on every path that yields a finding or an unmeasured line (3.1's table: a clause that fails, ran F-CHOICE). Also gate_spec._measure: take the nothing-to-check branch only when the outcome has no findings. c8 gains the ingested case under --only flags, expecting the no_detected finding, with the break 'ran [] on the no_detected path'.",
+  "packages": ["F5"],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-flags-plan-C1-3",
+  "origin": "widening flags-plan, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "problem": "Caused by the fix of WR-flags-plan-3. plan() files every unmeasured line under ran[0], which is F-RECORD while flags are on. _unmeasured_findings gives no rel, so the location is .factory/factory.toml with the owner architect. Measured: an empty flags.runbook gives F-RECORD:unmeasured:.factory/factory.toml:flags.runbook is empty, so F-READY cannot measure. A refused fill gives F-RECORD:unmeasured:...:the last fill was refused. choice's not-TOML line is likewise located at factory.toml rather than the toolchain file.",
+  "proposed_resolution": "Each clause's unmeasured lines become findings under its own check (F-READY for M3 and the head listing, F-REQUIRE for stories, F-RECORD for records, the plan's refused fill under F-REQUIRE). The location is the file the line names (the toolchain file for choice's TOML error). Add a test that asserts the check and location of each, with a break.",
+  "packages": ["F5"],
+  "on_slice_path": false
+ }
+]

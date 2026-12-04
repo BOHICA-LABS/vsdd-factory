@@ -1,0 +1,8 @@
+[
+  {
+    "id": "WR-flags-plan-8",
+    "outcome": "not-fixed",
+    "what_was_done": "The test part is fixed: c5 has the body '## Interface\\n   ## x\\nText under.\\n' with the no_heading_text assertion for Interface. In a clone of the mark c8b8f377, the walker break the finding names (`        if fenced or not stripped.startswith(\"#\"):` -> `        if fenced or not line.startswith(\"#\"):` in state/artifacts.py::heading_lines, where an indented line is no heading) fails test_c5_levels_fences_and_the_second_reader at its new line 648, and also test_flags_jobs_b.py::test_differential. The table part is not done. That break is not a row of next/tests/unit/flags_plan_breaks.json: neither table holds `line.startswith` (grep -c gives 0 in each). The account says walker-no-space-no-heading 'carries the precise break from r2-C1-2 rather than this finding's own suggested text, which the check had measured to break 14 tests'. That mixes up two breaks. The break that failed 14 tests was C1-2's `not stripped.startswith(\"# \")`. This finding's break is the indented-line one, and it fails exactly the two tests above. The finding asked for it as a row of its own, beside the no-space row.",
+    "where": "next/tests/unit/flags_plan_breaks.json"
+  }
+]

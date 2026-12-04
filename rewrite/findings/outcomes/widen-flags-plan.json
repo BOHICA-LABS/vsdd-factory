@@ -1,0 +1,20 @@
+[
+ {
+  "id": "FC-6",
+  "outcome": "fixed",
+  "what_was_done": "All three parts. (1) config.leaf answers for a person's flags key: a fifth form of leaf, flags.<k> for k in ST.PERSON_KEYS, the Leaf built from ST.KEYS's kind (bool, int, str, list kinds and choices); any other flags.* spelling, a proposal's key included, stays None. (2) vsdd config set writes the key and the loader takes it (test_flags_plan_leaf.py::test_l1_set_and_load_through_the_command). (3) Any other flags.* key is refused: for a proposal's key the command prints 'flags.decision is not a key that can be set' with exit 2 (test_flags_plan_leaf.py::test_l1_every_person_key_sets_and_loads, test_l2_refusals_are_exit_2).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/config.py (leaf's fifth form); next/tests/unit/test_config_keys.py::test_leaf_table (flags.require, flags.enabled, flags.decision); next/tests/unit/test_flags_plan_leaf.py"
+ },
+ {
+  "id": "WB-flags-core-5",
+  "outcome": "fixed",
+  "what_was_done": "The leaf form flags.<k> the finding asked for stands (this unit's part of the finding flags-core handed on); the cross test through the real loader is next/tests/unit/test_flags_plan_leaf.py::test_l1_set_and_load_through_the_loader, which loads a factory.toml whose [flags] holds a person's key and reads the values back through config.loads.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/config.py; next/tests/unit/test_flags_plan_leaf.py"
+ },
+ {
+  "id": "the rev keyword",
+  "outcome": "fixed",
+  "what_was_done": "SC.scan gained the keyword rev (the commit the bytes come from), files_at answers a commit's regular files, and the worker reads the blobs by id from one git cat-file --batch child; SCK's reads and bypasses hand a rev on, and D6's counts run with rev the head. Tests: test_flags_plan_scan.py (n1, n2).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/scanner.py; next/plugins/vsdd-factory/py/vsdd/state/gitrun.py (cat_file_batch); next/tests/unit/test_flags_plan_scan.py"
+ }
+]

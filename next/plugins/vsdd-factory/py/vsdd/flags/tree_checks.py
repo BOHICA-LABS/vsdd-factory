@@ -625,42 +625,22 @@ def _read_utf8(tree, relative: str) -> str:
                          path=relative)
 
 
-def _heading_lines(body: str) -> list[tuple[int, int, str]]:
-    """The ``(index, level, text)`` of the heading lines outside code
-    fences: the module's one walker, the walk :func:`headed` judges its
-    headings on and whose ``(level, text)`` projection the differential
-    test holds equal to ``state.artifacts._headings``' own (WR-flags-jobs-6,
-    WR-flags-jobs-C1-2, until flags-plan's public walker answering line
-    indices stands and :func:`headed` reads it)."""
-    found: list[tuple[int, int, str]] = []
-    fenced = False
-    for index, line in enumerate(body.splitlines()):
-        stripped = line.strip()
-        if stripped.startswith("```"):
-            fenced = not fenced
-            continue
-        if fenced or not stripped.startswith("#"):
-            continue
-        level = len(stripped) - len(stripped.lstrip("#"))
-        text = stripped[level:].strip()
-        if text:
-            found.append((index, level, text))
-    return found
-
-
 def headed(body: str, phrase: str) -> bool:
     """D10: a heading whose text contains ``phrase`` (case ignored), outside
     code fences, with a line under it that is neither blank nor a heading,
     before the next heading of its level or above.
 
-    The headings are the one walker's, :func:`_heading_lines` — finding each
-    heading again by its text mistakes a fenced copy of the heading for the
-    heading itself (WR-flags-jobs-6, WR-flags-jobs-C1-2). The fence
-    delimiter itself, read here as the walker reads it, is neither a heading
-    nor text under one."""
+    The headings are the one public walker's,
+    :func:`state.artifacts.heading_lines` — finding each heading again by
+    its text mistakes a fenced copy of the heading for the heading itself
+    (WR-flags-jobs-6, WR-flags-jobs-C1-2; the one walker is ORCH-259's).
+    The fence delimiter itself, read here as the walker reads it, is neither
+    a heading nor text under one."""
+    from ..state.artifacts import heading_lines
+
     wanted = str(phrase).casefold()
     at = {index: (level, text)
-          for index, level, text in _heading_lines(body)}
+          for index, level, text in heading_lines(body)}
     armed: tuple[int, int] | None = None
     for index, line in enumerate(body.splitlines()):
         stripped = line.strip()

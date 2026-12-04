@@ -1,0 +1,262 @@
+[
+ {
+  "id": "WR-flags-plan-1",
+  "origin": "widening flags-plan, review",
+  "severity": "blocker",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py (plan, lines 688-691)",
+  "problem": "1.4 row 9 fails: with --story, while flags are not on, plan() returns ran=['F-REQUIRE'] with no finding before _require_off runs, so F-REQUIRE's first refusal (a story with flag, flag_change, flag_exempt or flag_irreversible while not on) never runs in the story scope and the gate admits the story. The table says the first refusal runs always, and the plan says '--story admits nothing'; the comment in the code says the same and the code does the opposite. Measured in the scratch clone of the mark, project of tests/unit/flags_plan_project.py with S-1.02 written by flagged_story(flag='wizard'), flags off: PC.plan(root, 'c-1') gives ['F-REQUIRE:flag_key_off:.factory/stories/E-1/S-1.02.md:S-1.02']; PC.plan(root, 'c-1', story='S-1.02') gives [] with ran ['F-REQUIRE']. Through bin/vsdd gate plan --story S-1.02 --run <feature run> --json the flags part reports ran ['F-REQUIRE'] and no flag finding (the gate failed only on 'the specification set is not approved: stale', another unit's precondition of the fixture). The plan's break 'judge the whole plan' holds through q4, but q4 has no off case.",
+  "proposed_resolution": "In PC.plan delete the early return for 'not on and story': run _require_off over the judged set, which is the one story under --story, in both scopes. Test: test_flags_plan_require.py::test_q4_story_scope gains the off case (S-1.02 with flag while off: --story gives F-REQUIRE:flag_key_off:...:S-1.02, and bin/vsdd gate plan --story S-1.02 --run <run> exits 1 in a project whose spec is approved). Break: restore the early return; the case fails.",
+  "packages": ["F5"],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-flags-plan-2",
+  "origin": "widening flags-plan, review",
+  "severity": "blocker",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py (_judged_records, _record_clauses, plan)",
+  "problem": "F-RECORD judges the wrong set of records and looks up a record's owning story in the wrong set of stories. The rule broken: D8 judges the stories that are neither dropped, delivered nor descoped, and with --story that story and the records it owns or names, while the clause 'no story, or a story that names no story or one that is not behind this flag' asks whether the owner exists and is behind the flag. Parts: (1) --story judges every active record: _judged_records(root, judged) ignores the story, and _record_clauses looks the owner up in stories_by_id built from the one judged story, so every record owned by another story is refused 'no_story'. 1.4 row 4 fails whenever flags are on and another story owns a flag. Measured: flags on, record wizard owned by S-1.01 (behind wizard), S-1.02 plain: the whole plan gives no F-RECORD finding; PC.plan(root, 'c-1', story='S-1.02') gives 'F-RECORD:no_story:.factory/stories/flags/wizard.md:wizard'. (2) In the whole plan, a record whose owning story is delivered is refused 'no_story', because a delivered story is not in the judged set. Measured: the same project before delivery gives no F-RECORD finding; after closure_update(root, 'c-1', 'story', 'S-1.01', delivery.merged_sha set; story_done True) it gives 'F-RECORD:no_story:...:wizard'. So every plan gate fails from the first delivery of a flagged story until its flag is removed. (3) A dropped owner is reported as 'no_story'; the 'dropped_owner' branch (lines 1022-1029) cannot be reached, because dropped stories are not in the judged set. (4) 'one that is not behind this flag' is never checked: an owner whose frontmatter has no flag, another flag, or a flag_change passes. q4 cannot see part 1 because its only record is the inherited one fill writes; no test has a delivered or dropped owner.",
+  "proposed_resolution": "In plan_checks.py: (a) _judged_records(root, judged, story) keeps, with --story, only the records whose id the story names in flag or whose story field is that story (D8); (b) _record_clauses looks the owner up among all stories of the registry (catalogue entries of kind story, delivered ones included), not the judged set: absent is no_story, dropped is dropped_owner, an owner whose flag is not the key or that has a flag_change is a new code not_behind. Tests in test_flags_plan_record.py: owner delivered passes; owner dropped is dropped_owner; owner not behind the flag is refused; --story S-1.02 with another story's new record gives no F-RECORD finding. Breaks: judge every record under --story; look the owner up in the judged set; each fails its case.",
+  "packages": ["F5"],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-flags-plan-3",
+  "origin": "widening flags-plan, review",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py (choice, plan, integration_head; no hub branch anywhere); next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py and gate_plan.py (the flag rows return findings only)",
+  "problem": "Neither gate fails when a flag check cannot measure. The rule broken: 'Cannot measure is a failure ... It never passes by default' (flag-checks.toml), plan 5.1 rows 1 to 5, RESOLUTIONS-state P12. The flag rows of both gates return outcome.findings only, and no unmeasured line ever becomes a finding, so the gate passes with metrics.flags.unmeasured not empty. Parts: (1) choice: a stopped scan (SCK.reads patched to report 'cannot measure: the scan of src/app.py was stopped': gate_spec.measure passed True, counts null, unmeasured holding the line); a file staged in the index and absent at the head (P17 of the review: unmeasured ['cannot measure: src/new.py cannot be read' x2], gate spec passed True); a decision record that raises other than ArtifactError; head files that cannot be listed. (2) plan: an unreadable flag record, an unreadable story, a head that cannot be listed are unmeasured lines only. r1's inherited case passes only because its record (default: None, a YAML 1.1 spelling) is unreadable: PC.plan answers unmeasured ['.factory/stories/flags/legacy.md: the flag record cannot be read'] and no F-RECORD finding, so the break 'judge inherited as new' fails no test. (3) P12's plan side is not built: with the memory's refused = {at, error: 'the lock was lost'} PC.plan answers no unmeasured line and the gate passes. (4) M3 for the plan checks is not built: an empty interface, runbook or contracts while on is read as an absent interface or runbook, never 'flags.<key> is empty, so <check> cannot measure'. (5) integration_head catches every exception and answers '': a git failure reads as an empty tree. Measured with gitrun.git raising GitError on rev-parse: PC.choice gave no finding, head '', counts {keyed 0, unkeyed 0, bypasses 0}, unmeasured []. (6) Hubs: 5.1 row 3 and 1.3 ('F-CHOICE, F-READY fail \"hub layout is not built yet\"; F-FILL copies, scans nothing') are not built. There is no hub branch in plan_checks.py, fill.py or status_flags.py (grep -i hub: none), although the builder's FP-6 says F-CHOICE and F-READY refuse loudly.",
+  "proposed_resolution": "One rule in plan_checks.py: every unmeasured line is also a finding '<check>:unmeasured:<file or key>' (owner architect for F-CHOICE, story-writer for the plan checks), so the gate exits 1 and names it; the metrics keep the line. integration_head reads fact 3: exit 1 of rev-parse with no output is an absent or unborn branch (''); a GitError is unmeasured. A project whose [project].layout is hub is unmeasured 'hub layout is not built yet' in choice and plan; in fill it copies [flags.approved] and scans nothing. plan() reads FL.memory(root)['refused'] and adds 'the last fill was refused: <error>'. While on, the empty keys of CHOICE_REQUIRED that a plan check reads give M3. Tests: c7 and q3 as the plan names them (a stopped scan, runbook empty, a refused fill, git failing, a hub) through gate_spec.measure and gate_plan.measure, each exit 1. Breaks: 'pass on a stopped scan', 'pass with runbook empty', 'pass after a refused fill'. Correct FP-6's text.",
+  "packages": ["F5"],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-flags-plan-4",
+  "origin": "widening flags-plan, review",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/fill.py (_fill, lines 120-122)",
+  "problem": "F-FILL decides 'flags are on' from the approved table it just built, not from the project's state. The rule broken: 'While flags are on it writes one record ...' (F-FILL), where on is ST.state of the loaded configuration. state_on = (approved_new['enabled'] is True and approved_new['decision']) or values.get('state') == 'on'. The values map never holds 'state' (the state is at flags['state']), which is the very trap WB-flags-plan-3 records and says needs no code. (1) A person's enabled = true is the way flags turn on until F-APPROVE (plan 1.3). Measured: a draft proposal filled, then set_keys(flags, enabled=True): the loader's state is 'on', and fill answers {'state': 'current', 'scanned': False, 'recorded': [], 'head': ''}, so no inherited record is ever written. (2) A person's enabled = false: the loader's state is 'off', and fill answered 'filled' with 'scanned': True and tried to stamp 'wizard'. It was saved only because the stamp refused the default (WR-flags-plan-5). The plan's break of this branch (replace the values test by False) fails no test.",
+  "proposed_resolution": "In fill.py: after the write, reload the configuration and take state_on = ST.state(flags) == 'on'. Delete the values['state'] read. Test test_flags_plan_fill.py::test_f2_enabled_decisions: a person's enabled = true with no deciding decision gives scanned True and 'wizard' in recorded; a person's enabled = false over an approved true gives no scan and no record. Break: the approved-table test in place of ST.state; both cases fail.",
+  "packages": ["F5"],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-flags-plan-5",
+  "origin": "widening flags-plan, review",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/fill.py (_scalar_text, the stamp call in _fill); next/tests/unit/test_flags_plan_fill.py (test_f4_inherited_records)",
+  "problem": "The fill writes no inherited record for its own fixture's read. The captured fallback is the text of the code; _scalar_text converts only Python booleans, and a regex group is never one. So the text 'False' of flag(\"wizard\", False) goes raw into the frontmatter, and the record is refused: skipped [{'key': 'wizard', 'reason': \".factory/stories/flags/wizard.md would not validate: frontmatter_invalid: frontmatter line 6: 'False' is a YAML 1.1 spelling; use true, false, null or quote it; id_mismatch: ...\"}], recorded []. Measured on fp.project + approve(flags='named') + fill(root), and again in the 1.4 run (R5). The same happens for every Python boolean or None fallback, and for yes, no, on, off. f4 builds keys = out['recorded'] + [skipped keys] and asserts 'wizard' in keys, so it passes when the key is skipped. The plan's break 'take the first fallback' fails no test.",
+  "proposed_resolution": "In fill.py write the default as a quoted YAML string of the captured text (the frontmatter writer's quoting, or json.dumps of the text), so 'False' is stored as the string \"False\". A typed default is the story-writer's later change. test_f4: assert 'wizard' in out['recorded'], the record loads, and its default reads back as 'False'. Add a case with two distinct fallbacks (disagree) and one with none (no default). Break: the unquoted text; f4 fails.",
+  "packages": ["F5"],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-flags-plan-6",
+  "origin": "widening flags-plan, review",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/fill.py (_fill)",
+  "problem": "The fill copies a proposal that is not approved. F-FILL keeps [flags.approved] equal to 'the [flags] table of the approved toolchain file', and the plan's 3.2 row 1 reads 'no approved spec -> none, nothing written'. _fill reads the work tree's toolchain file and never asks whether the specification is approved. toolchain_apply, the step the fill runs after, does ask: it returns not_approved unless decisions.spec_approved(project). Measured: fp.project(tmp_path) with no approve call; fill(root) gives state 'filled' with approved ['bypass_patterns', 'contracts', 'decision', 'definition_patterns', ...]. So a draft, or an amendment under way, reaches factory.toml at the next survey, and from there status, F-CHOICE's state and the plan gate. test_f2 fills before the approval and asserts only that 'enabled' is absent.",
+  "proposed_resolution": "In fill.py, at the start of _fill: when spec_approved(root) is false, answer _result('none') and write nothing, as toolchain_apply does. Test test_flags_plan_fill.py::test_f1_table_and_second_run gains a first case: a proposal, no approval, fill gives state none and factory.toml is byte for byte the same. Break: drop the approval test; the case fails.",
+  "packages": ["F5"],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-flags-plan-7",
+  "origin": "widening flags-plan, review",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py (_ready_clauses); next/tests/unit/test_flags_plan_ready.py",
+  "problem": "F-READY's rule over the depends_on chain (D10) is not built. The table refuses a story behind a flag whose chain does not reach what the head still lacks. Where no head file matches flags.interface, the chain must reach a story that cites a contract of flags.contracts. Where the runbook is not on the head, the chain must reach a docs story that cites the kill_switch contract. The story itself does not count (D10). The code computes chains[story_id] and never reads it. Parts: (1) the interface clause refuses a story behind a flag that itself cites a contract, the break the plan names 'let the story itself count', and passes a story with no chain. Measured, flags on, product_files=False: S-1.01 behind wizard with contracts=[] and no depends_on gives no F-READY finding. (2) The runbook clause tests '\"kill_switch\" in contract_ids' and '\"kill_switch\" in cited'. Both sets hold contract ids (BC-...), never the name, so the clause can never fire. (3) y1 cannot fail on the chain: its ring case asserts 'outcome.findings is not None', and its runbook case asserts that a finding is absent.",
+  "proposed_resolution": "In _ready_clauses, for each story behind a flag: when no head file matches flags.interface, refuse 'interface_lacking' unless a story of _chain_ids(story) less the story itself cites a contract id in flags.contracts.values(). When flags.runbook is not on the head, refuse 'runbook_lacking' unless a docs story of the chain cites contracts['kill_switch']. Make _chain_ids leave the story itself out. Tests y1 as the plan names them: no chain is refused; a chain story citing fallback passes; the story itself citing it is refused; a ring ends with a finding asserted; the interface on the head passes; kill_switch cited by a docs story and by a feature story. Break: let the story itself count; y1 fails.",
+  "packages": ["F5"],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-flags-plan-8",
+  "origin": "widening flags-plan, review",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py (_judge_globs, _glob_problem, _judge_contracts, _judge_decision_record, _text_under)",
+  "problem": "F-CHOICE clauses of the refuses cell are not built or cannot fire. 1.4 row 8 asks for 'each other clause: exit 1', and c3, c4 and c6 are absent. Parts: (1) D3's third part is dead. _judge_globs passes the head's source files both as class_files and as source_files, so 'name not in source_files' never holds. Measured: [paths] tests = [..., 'src/flags/tests/**']; a head file src/flags/tests/test_x.py (path_class 'tests') matched by interface 'src/flags/**' gives no finding. The plan's break 'test the sample only' fails no test (my run: 7 passed). (2) With no integration head, _judge_globs returns before the sample check, which needs no head. Measured: [branches].integration = 'nosuch', interface ['lib/*.py']: no finding, counts all zero. (3) The runbook clause requires the file on the head, but the table refuses 'a runbook not in docs', its class, and F-READY expects a runbook not yet on the head. Measured: a head without docs/runbook.md gives 'F-CHOICE:runbook:...:docs/runbook.md'. (4) 'contracts without one of its four names' is not enforced. Measured: contracts = {fallback = 'BC-1.01.001'} gives no finding. WB-flags-plan-1 says ST.check's contracts kind enforces it, but _one_problem only refuses an unknown name. (5) D4: only level-2 headings count, though D4 names no level. _text_under parses headings with its own regex, not A.headings, and does not know code fences, so the plan's case 'in a fence' is unmeasured.",
+  "proposed_resolution": "In plan_checks.py: class_files is every file of the head, and a matched file whose class is not the glob's class is refused. The sample check runs with or without a head. The runbook is judged by path_class of its path. _judge_contracts refuses each of fallback, startup, kill_switch and offline that is absent (owner product-owner). The heading check reads A.headings at any level, and _text_under walks the same reading, fences skipped. Tests c3 (a second checker from the refuses cell over 300 seeded tables), c4 and c6 as the plan names them. Breaks: test the sample only; count a bypass in the interface; drop a contract name; each fails.",
+  "packages": ["F5"],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-flags-plan-9",
+  "origin": "widening flags-plan, review",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py (choice); next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py (_measure, --only flags)",
+  "problem": "The toolchain file's states and the flag part's empty answer differ from D2, 5.1 row 1 and 3.1. (1) After an ingest, a toolchain file with no [flags] table passes. Only an absent file is refused, though D2 refuses it as one with no detected (M4). Measured: an ingest closure in _standing, toolchain.toml holding only [commands]: PC.choice gives no finding and ran []. (2) A toolchain file that is not TOML passes with nothing unmeasured, ingested or not (5.1 row 1: 'unmeasured naming the file'). Measured: '[commands\\nnot toml' after an ingest gives no finding and unmeasured []. (3) 3.1 says '--only flags with ran empty is that gate's nothing to check', and c8's docstring repeats it untested. Measured: no [flags] table, gate_spec.measure(only='flags') gives passed True, failures [], ran [].",
+  "proposed_resolution": "In choice(): a TOML error is unmeasured naming the file (a finding by WR-flags-plan-3). After an ingest, a file without [flags] is the no_detected finding. In gate_spec._measure: with only == 'flags' and metrics.flags.ran empty, answer the gate's own 'nothing to check of flags' failure (passed false), as the base does for an empty part. Tests: c7's three rows of 5.1 row 1, and c8's no-table case. Break: drop each branch.",
+  "packages": ["F5"],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-flags-plan-10",
+  "origin": "widening flags-plan, review",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py (_require_on, _behind_clauses); next/tests/unit/test_flags_plan_require.py (test_q2_criterion_tie_over_generated_bodies)",
+  "problem": "F-REQUIRE's clauses differ from the table, and the tie test cannot fail. (1) 'A flag that names no record, a dropped record or a removed one': records_by_key holds every readable record, so a flag that names a dropped or removed record passes. Measured: record wizard with status dropped, S-1.01 behind wizard: no F-REQUIRE finding. (2) The criterion clause ('which has no acceptance criterion whose text contains flag off'), the encoded-form clause and the owner clause belong to 'a story behind a flag': flag and no flag_change (artifact:flag). The code runs them for every story with flag, so an enable or removal story without 'flag off' in a criterion is refused. The owner clause also skips removal stories, though the table does not. (3) The q2 tie computes the same expression twice, any(names_flag_off(t) for t in criteria_texts(body).values()), and compares it with itself. Its 200 bodies carry no AC heading, so criteria_texts answers {} for every one. The test cannot fail, and it never compares PC's reading (load_artifact(...).body) with s4's (_criteria_texts reads the whole file). The plan's breaks 'a reader of its own' and 'judge the descoped' fail no test (my runs: 4 passed each).",
+  "proposed_resolution": "In _require_on: look the flag's record up among all records and refuse a record whose status is not active, or that RC.removed, as 'record_not_live'. Run the criterion, encoded-form and owner clauses only when the story is behind (flag and no flag_change), with the owner clause as the table states it. q2: the tie generates bodies with '### AC-<n>' headings and compares, over 200 stories written to the project, PC.plan's no_flag_off finding with the s4 predicate run through SCK's own file reading. Add a descoped story (a rejected blocking decision) that is not judged. Breaks: a reader of its own; judge the descoped; each fails q2.",
+  "packages": ["F5"],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-flags-plan-11",
+  "origin": "widening flags-plan, review",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py (_record_clauses, remove_when); next/tests/unit/test_flags_plan_record.py (test_r2_remove_when)",
+  "problem": "F-RECORD's judged clauses of after: are not built. The table refuses 'an after: that names no story or epic, a dropped story, or an epic all of whose stories are dropped'. _record_clauses calls remove_when(raw), which checks only the grammar (the id's form by the registry's id cell). Measured: a temporary record with remove_when 'after:S-9.99', which names no story, gives no F-RECORD finding. r2 promises 'after: a story, a dropped one, an epic with one live story, one all dropped, an unknown id', but it tests only the grammar and a bad date.",
+  "proposed_resolution": "In _record_clauses, for ('after', id): load the id as an artifact. Refuse 'after_unknown' when it is neither a story nor an epic, 'after_dropped' for a dropped story, and 'after_epic_dropped' for an epic whose stories are all dropped. remove_when itself stays the grammar (the flags-jobs promise). r2 gains the five cases. Break: accept any after: id that parses; r2 fails.",
+  "packages": ["F5"],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-flags-plan-12",
+  "origin": "widening flags-plan, review",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py (evaluate, _evaluate_story and their PL.stamp calls)",
+  "problem": "The plan gate's evidence record carries no metrics.flags. Plan 1.1 ('metrics.flags in both results and their evidence'), 3.1's changed promises ('gate-result.metrics and the evidence of spec and plan gain flags'), RESOLUTIONS-state P7, and the flag-checks.toml header this unit wrote ('on every path, flags off included') all ask for it. The two gate_plan statements set the gate result's metrics['flags'], but gate_plan never passes evidence_metrics to PL.stamp (gate_plan.py:809), so only the spec gate writes it. The spec gate writes it only when F-CHOICE ran: under --only <class part> the outcome is None (gate_spec.py:249-256) and the record has no metrics.flags, against 'on every path'. Measured: flags on, gate_plan.measure(root, '', '') returns metrics.flags, and the evidence record it names (.factory/local/evidence/plan/plan.<sha>.json) has metrics None.",
+  "proposed_resolution": "Where gate_plan stamps the whole-plan and the story evidence, pass evidence_metrics={'flags': PC.evidence_form(metrics['flags'])}, one statement in each scope, named as a hunk beside the two that exist. Test: c1's evidence case for the plan gate, whole and --story, at the maxima. Break: drop the keyword; the test fails.",
+  "packages": ["F5"],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-flags-plan-13",
+  "origin": "widening flags-plan, review",
+  "severity": "major",
+  "where": "next/tests/unit/test_flags_plan_*.py; next/tests/unit/flags_plan_breaks.json",
+  "problem": "The tests and the breaks table do not measure what the plan names. (1) Absent tests: c3, c4, c6, q3 and f6. (2) Tests that cannot fail: y1's ring asserts 'outcome.findings is not None'; the q2 tie compares one expression with itself; f4 counts skipped keys as recorded; f3 asserts 'bad is not None' and, after a successful fill, 'before != after'. (3) 1.4's rows are not run through bin/vsdd. Rows 1, 2, 3, 4, 5 and 7 are measured at the module level only. l1 and l2 never run config set: test_l2_refusals_are_exit_2 runs no command and asserts no exit code, and test_l1_set_and_load_through_the_loader appends text and calls config.loads. s1 has no session-briefing case and no fill view at 23 and 25 hours, and the s2 rows of 5.1 (FT invalid, memory corrupt, story unreadable) are untested. (4) The launch notes ask for a break for every row of 1.4 and for each break the plan names; the table has 7 entries and no row of 1.4 beyond 1, 2 and 7. I applied 20 breaks in a scratch clone of the mark. 10 held: c5, n2, c8, r2, q1, q4, s2 value, s2 cut, FC-6 leaf form, rev link mode. 10 failed no test: c6 'test the sample only'; r1 'judge inherited as new' (see WR-flags-plan-3(2)); q2 'judge the descoped'; q2 'a reader of its own'; f2 'take the first decision'; f4 'take the first fallback'; f5 'fill in discover' (the row ignores the lock); f7 'key the memory on the head alone'; m1 'name a key the story lacks'; fill's on-state branch.",
+  "proposed_resolution": "Write c3, c4, c6, q3 and f6 as the plan's section 7 gives them. Each row of 1.4 gets one test through bin/vsdd (config set under a pseudo-terminal, as tests/unit/test_config_set_cmd.py does) asserting the exit code and the key. Replace the four tests that cannot fail with their plan cases. Add each of the ten breaks above to flags_plan_breaks.json, with the test that must fail; the build is done when run_breaks.py exits 0 over the whole table.",
+  "packages": ["F5"],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-flags-plan-14",
+  "origin": "widening flags-plan, review",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py (_scan; flags-story's file)",
+  "problem": "A scan at a commit lists the work tree's tracked files, not the commit's. D6 counts 'over the head's source files', and 3.3 says that with rev 'tree is any work tree of the repository'. But SCK._scan takes files from gatelib.tracked_of_class(tree), the checkout's 'git ls-files', and hands rev to SC.scan. Two results follow. A file tracked or staged in the checkout and absent at the head is 'cannot be read': F-CHOICE becomes unmeasured, which then passes (WR-flags-plan-3), and F-FILL is refused at every survey. Measured: src/new.py staged with git add; PC.choice counts null, unmeasured ['cannot measure: src/new.py cannot be read' x2]; gate spec passed True; fill state 'refused', error 'cannot measure: src/new.py cannot be read; ...'. A file on the head that the checkout does not track is never scanned, so the counts and the inherited records come up short with no word. The fixture's checkout is always on the integration branch, so no test of this unit sees either. This unit built SC.files_at for this, and nothing calls it with the scan.",
+  "proposed_resolution": "flags-story (F2): in story_checks._scan, when rev is given, list SC.files_at(tree, rev) and class each by project.path_class under the configuration, in place of tracked_of_class; with no rev, as now. Test in flags-story's or this unit's n1: a file staged in the checkout and absent at the head is not scanned; a file committed on the head and absent from the checkout is counted. Break: tracked_of_class under rev; the test fails. flags-plan reports the dependency and its q/c tests gain the case once F2's change is on its tree.",
+  "packages": ["F2"],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-flags-plan-15",
+  "origin": "widening flags-plan, review",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/fill.py (_proof, _block, _current_approved, _write_factory); next/tests/unit/test_flags_plan_fill.py (test_f3_destructive_proof)",
+  "problem": "The proof of the one destructive action (5.3) is short of the plan's, and the block D13 builds is wrong for repo. (1) _proof never checks that the new parse's flags.approved equals the target. (2) The line test, 'every old line outside the region is there, in order', is not built, though the module docstring says it is, so the plan's break 'skip the line test' has nothing to break. (3) _block writes each repository table as '[flags.approved.<name>]', not '[flags.approved.repo.<name>]'. The loader refuses that as an unknown key of [flags.approved], so a proposal with repo is refused 'factory.toml could not be written' at every survey. _current_approved drops repo, so the keys always differ and the rewrite is tried each time. (4) f3 asserts neither the differential over generated files (comments, CRLF, the region first, last and twice, a quoted repository name, dotted and inline approved) nor byte identity after a failed proof, and has no U+007F case. f6 (5.2: two processes leave one valid table; the comparison under the lock) is absent, and the comparison in _fill reads the configuration before the lock is taken.",
+  "proposed_resolution": "In fill.py: _proof(old, new, target) also compares parse(new).flags.approved with the target and walks the old lines outside the region in order. _block writes [flags.approved.repo.<name>]. The comparison and the write share one lock hold. f3 builds the expected parse from the old parse and the target over 200 generated files, and asserts byte identity when the proof fails. f6 runs two fills at once and asserts one valid table. Breaks: skip the line test; skip the target test; each fails f3.",
+  "packages": ["F5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-flags-plan-16",
+  "origin": "widening flags-plan, review",
+  "severity": "major",
+  "where": "next/tests/cross/test_team_sync__flags_plan.py (_status_project)",
+  "problem": "The x2 cross test does not hold RESOLUTIONS-state P8's promise: 'a project whose core object is at _fit's floor, a clone record at the maxima of sync and a flag state at the maxima of flags; bin/vsdd status --json prints an object under 8,192 bytes that holds both keys'. _status_project writes 'flag_exempt: small' into each story's body through story_md(extra=), not into the frontmatter. So no story departs and the flags key is far below its maxima. No clone record puts sync at its maxima, and the core object is not at _fit's floor. The test asserts only that the state is on and the output is under 8,192 bytes, so the joint budget is not measured.",
+  "proposed_resolution": "Write the 21 exempt stories with fp.flagged_story(..., flag_exempt=<80-character reason>), add a clone record at sync's maxima as team-sync's own rp test builds it, and fill the core object to _fit's floor. Assert obj['flags']['stories_more'] == 1, that each key's compact JSON is at most 1,500 bytes, and that the whole is under 8,192.",
+  "packages": ["F5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-flags-plan-17",
+  "origin": "widening flags-plan, review",
+  "severity": "minor",
+  "where": "next/tests/unit/test_flags_plan_{choice,fill,leaf,ready,record,require,scan,status}.py",
+  "problem": "The default ruff rule set reports 20 findings in the unit's new test files; the shipped modules and the edited files add none beyond the base. F811: 'from tests.unit import flags_plan_project as fp' imported twice in six files. F401: unused imports, story_md in 3 files, FINDINGS_MAX, json, Path, TIDY_RE, records as RC, settings as ST, subprocess, os, vsdd.config.load. F841: unused root and text in test_flags_plan_leaf.py, the two l1 tests that build a project and never use it (WR-flags-plan-13 (3)).",
+  "proposed_resolution": "Remove the duplicates and the unused names. The l1 tests run config set in the project they build. Run uv run --no-sync ruff check --no-cache over the unit's files, with 0 found.",
+  "packages": ["F5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-flags-plan-18",
+  "origin": "widening flags-plan, review",
+  "severity": "minor",
+  "where": "rewrite/spec/topics/state-layout.md; the builder's return",
+  "problem": "A changed file outside the unit's lines of wave-3/paths.txt: rewrite/spec/topics/state-layout.md. It holds FP-1's line, which the plan gives to S1 and launch note [3] asks for. The return does not name it as a hunk with its reason. The return also leaves out three things the launch notes ask for: the file and line of each statement added to gate_spec.py, gate_plan.py and planlib.py; the file and line of required_empty (plan_checks.py:201), remove_when (plan_checks.py:218) and headings = _headings (artifacts.py:1322); and the bytes the unit adds to the plugin. No sign was found that the builder read or wrote under the main checkout beyond the two files its notes name.",
+  "proposed_resolution": "The orchestrating session sanctions the state-layout.md hunk (note [3]) or hands the line to S1. The next return names it as a hunk and gives the lines and the byte count.",
+  "packages": ["F5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-flags-plan-19",
+  "origin": "widening flags-plan, review",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py; next/plugins/vsdd-factory/py/vsdd/flags/fill.py; next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py (_flags_files)",
+  "problem": "Plan 5.1: 'One except each in PC and FL, for GitError, StoreError, ArtifactError, ConfigError (of the proposal), OSError, ValueError ... None broad.' plan_checks.py has 16 'except Exception' handlers, fill.py 8, and gate_spec._flags_files 1. Those that return a default make a silent path. integration_head answering '' is WR-flags-plan-3 (5). Others: _judged_stories takes a decision read fault as not descoped and judges the story; departures answers [] on any configuration fault; _flags_files takes a broken toolchain file as naming no decision; _blob_reader. Also, choice and plan swallow the project's ConfigError, which 3.1 says is the one error that leaves them.",
+  "proposed_resolution": "Catch the six named errors, one place in each module, into unmeasured or refused. Let anything else rise to the gate's guarded wrapper. Let ConfigError of factory.toml leave choice and plan. Search for 'except Exception' in the two modules: 0.",
+  "packages": ["F5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-flags-plan-20",
+  "origin": "widening flags-plan, review",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py (evidence_form)",
+  "problem": "evidence_form's unmeasured_n is the length after _metrics' cut, not the total. RESOLUTIONS-state P7 says '<name>_n, its total'. _metrics moves the entries past 40 into more['unmeasured'], which evidence_form ignores for unmeasured (it adds more for the three id lists). Measured: 45 unmeasured lines give unmeasured_n 40 with more {'unmeasured': 5}.",
+  "proposed_resolution": "unmeasured_n = len(unmeasured) + more.get('unmeasured', 0). Case in test_c1_evidence_record_at_the_maxima with 41 lines; break: drop the more term.",
+  "packages": ["F5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-flags-plan-21",
+  "origin": "widening flags-plan, review",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py (_add_flags_metrics, _flags_files); next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py and fill.py; next/plugins/vsdd-factory/py/vsdd/flags/scanner.py (_start)",
+  "problem": "One home and the flag part's file set. (1) gate_spec imports PC._flags_state and PC._metrics, another module's underscore names. (2) _tc_table is defined in both plan_checks.py and fill.py, and PC._flags_state and FL._flags_of read the same thing. The test helper _record is copied in three test files. (3) _flags_files, the files of the part's sha (3.1: the toolchain file, the decision record and the four contracts), finds the decision record by substring ('ADR-010' also matches ADR-0100.md, the first one in set order), takes every file whose path holds '/contracts/' or 'dependencies', and falls back to every spec file. (4) scan(rev=) sends the blob map of every regular file of the commit to each worker round, not the map of the files asked for.",
+  "proposed_resolution": "Give PC public names for the two metrics helpers, or move _add_flags_metrics into PC as metrics_off(config). Keep one _tc_table, in PC, and one test helper. _flags_files resolves the decision record with load_artifact and the four contracts by their ids in [flags].contracts. _start sends {name: blobs[name] for name in files}.",
+  "packages": ["F5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-flags-plan-22",
+  "origin": "widening flags-plan, review",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_flags.py (_key); next/plugins/vsdd-factory/py/vsdd/state/surveys/row_flags_fill.py; next/plugins/vsdd-factory/py/vsdd/flags/fill.py (_remember_refused)",
+  "problem": "(1) 3.6 says collect gives 'null when off with no fill'. _key returns a key when flags are off and the memory holds any announce, also one older than 24 hours, whose fill view is null. (2) 3.2 promises the row's function as step(ctx); it is _flags_fill. lock_entries can raise out of a row that 'raises nothing'. (3) _remember_refused recognises the busy lock by the error's text ('busy' and 'lock'), not by StoreBusy.",
+  "proposed_resolution": "_key returns None when the state is off and _fill_view(mem) is None. Name the row's function step and catch the store errors of lock_entries into a note. Pass the refusal's kind from _write_factory (StoreBusy caught by type). Each gets a case in s1, f5.",
+  "packages": ["F5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-flags-plan-23",
+  "origin": "widening flags-plan, review",
+  "severity": "minor",
+  "where": "rewrite/spec/config/flags.md; next/plugins/vsdd-factory/py/vsdd/config.py (leaf); rewrite/findings/outcomes/widen-flags-plan.json (FC-6)",
+  "problem": "The new sentence of config/flags.md says 'every key of the person's table is one scalar leaf of the command, and a proposal's key is refused, the editor its remedy'. FC-6's outcome repeats 'the editor the remedy'. Measured through bin/vsdd with a pseudo-terminal: 'config set flags.decision ADR-001' exits 2 with 'vsdd config set: flags.decision is not a key that can be set', which gives no remedy. The list keys (interface, read_patterns, ...) are list leaves, not scalar ones. FC-6 itself holds: flags.require all and flags.enabled true exit 0, land in [flags] and load (state requested); flags.require sometimes exits 2 with the loader's choice message.",
+  "proposed_resolution": "Write in config/flags.md what the command prints ('a proposal's key is not a key that can be set'), and drop 'scalar'. Or add the remedy to the refusal and test it in l2.",
+  "packages": ["F5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-flags-plan-24",
+  "origin": "widening flags-plan, review",
+  "severity": "minor",
+  "where": "next/tests/cross/test_survey_build__flags_plan.py; rewrite/findings/sources/extra-widen-flags-plan.json (WB-flags-plan-2)",
+  "problem": "WB-flags-plan-2 leaves a gap a test can measure to the real story run. The plan's x1 is 'bin/vsdd survey story calls the row'. The test asserts the row's registration and calls fill() directly, so it would pass with the row's lock test or its call removed (the break 'fill in discover' fails no test). survey-build's own test support drives vsdd survey story in a scratch project, so this is not a proof-only gap. The test also asserts rows_after('survey', 'settle')[0][0] == 'flags_fill', which breaks once another unit places a row after settle first (ORDER.md 9: baseline_take after settle).",
+  "proposed_resolution": "x1 drives bin/vsdd survey story through survey-build's scratch project to the settle step, with flags on, and asserts that local/flags.json was written by the run. Assert that flags_fill is among the rows after settle, not that it is first. Replace WB-flags-plan-2's resolution with this.",
+  "packages": ["F5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-flags-plan-25",
+  "origin": "widening flags-plan, review",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_config_set.py; next/tests/unit/config_schema_parity.py; next/tests/unit/test_config_set_edit.py; next/plugins/vsdd-factory/py/vsdd/config.py",
+  "problem": "Launch note [1] hands this unit two findings of config-set: WR-config-set-C2-2 (a list value whose only fault is a string holding U+007F is refused without the editor remedy; a T19 row with its break) and WR-config-set-C2-1 (three stale or dead texts). Both are left-for-builder for S1 in the ledger. The unit's outcome file names neither, no hunk was made, and the return does not mention them. C2-2 reaches this unit's own keys: the flags list kinds (read_patterns, interface, ...) take the same branch of _value_argument.",
+  "proposed_resolution": "In the next round, build both as named hunks per their proposed resolutions and enter outcomes. Or the orchestrating session hands them back to S1 with an outcome naming the reason. Either way each gets an outcome entry.",
+  "packages": ["F5", "S1"],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-flags-plan-26",
+  "origin": "widening flags-plan, review",
+  "severity": "minor",
+  "where": "next/tests/cross/test_survey_build__wf_ingest.py",
+  "problem": "A test of another unit wrote into this worktree. git status --ignored shows '!! next/.factory/' holding next/.factory/local/events/2026-12-02.jsonl. The file holds one step.recorded event (session sess-cross-ingest, agent-cross-1, workflow ingest, 20:04:21Z), written during the builder's pytest line. The ids are those of tests/cross/test_survey_build__wf_ingest.py, the only file under tests/ that holds them. A test writing an event log under the repository's next/ is a file outside any scratch root.",
+  "proposed_resolution": "wf-ingest (W9): that cross test runs its hook with the project's own directory (CLAUDE_PROJECT_DIR and cwd under tmp_path), never the process's cwd. The lint session hook fails a run that writes under next/.factory. The orchestrating session removes the stray file from this worktree.",
+  "packages": ["W9"],
+  "on_slice_path": false
+ }
+]

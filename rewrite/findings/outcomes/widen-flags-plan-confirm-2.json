@@ -1,0 +1,44 @@
+[
+  {
+    "id": "WR-flags-plan-7",
+    "outcome": "not-fixed",
+    "what_was_done": "The code is right and the plan's break holds: the rule is rebuilt as the F-READY row of tables/flag-checks.toml reads it, and 'let the story itself count' fails three y1 tests. Measured through PC.plan with neither interface nor runbook on the head: a behind story whose chain mate (feature, security: true) cites BC-1.01.001 gets no interface_lacking; a docs chain story citing kill_switch quiets runbook_lacking; a feature chain story citing it does not; a flag_change: enable story gets no F-READY clause. The gap is in the tests: y1 asserts none of these chain or passing cases. Four breaks in a clone of the mark each leave all 83 unit tests green: (a) the interface clause ignores the chain (`cited_of(other) & contract_ids` -> `False`); (b) the runbook clause ignores the chain (`and kill_switch_id in cited_of(other)` -> `and False`); (c) the chain story's docs condition is dropped; (d) F-READY treats a flag_change story as behind (`behind = bool(flag)`). test_y1_chain_and_clauses asserts nothing about S-1.01 after its chain mate cites the contract, and its ring is made of stories not behind a flag. Not on the path of ordinary use.",
+    "where": "next/tests/unit/test_flags_plan_ready.py"
+  },
+  {
+    "id": "WR-flags-plan-5",
+    "outcome": "not-fixed",
+    "what_was_done": "The code closes the class: _render_value renders a value bare only when frontmatter.parse reads it back unchanged, and _SPELLINGS is gone. Measured through FL.fill in a scratch test over 242 captured fallback texts (the finding's six, .inf, the bool and null spellings in every case, quotes, colons, '#c', dates, times and 180 seeded texts): every key is recorded and every default reads back as captured. The test is not the generated differential the finding asks for. f4 gained one case, flag(\"num7\", 7). A break that lets every number spelling go bare unless it is all digits (`and (_reads_back_bare(text) or (text[:1].isdigit() and not text.isdigit()))`) leaves all 83 tests green, though 0.5, 0x10, 1e3 and 1_000 are then skipped. Not on the path of ordinary use.",
+    "where": "next/tests/unit/test_flags_plan_fill.py"
+  },
+  {
+    "id": "WR-flags-plan-13",
+    "outcome": "not-fixed",
+    "what_was_done": "Done: q3 is written; rows 1, 3, 4, 5, 8 and 9 run through bin/vsdd; the table has 58 entries and run_breaks.py exits 0 over it (58 held); f3's assertion can fail. Still open, three parts. (1) No test runs row 2, `vsdd gate spec --only flags`, through the tool: c8 and c7_and_c2 call gate_spec.measure(only=\"flags\") in process. Run by hand through bin/vsdd the row holds (exit 0 on a valid proposal; exit 1 with F-CHOICE:no_detected on an ingested project without [flags]). (2) The module-level _run (dispatch.run) of test_flags_plan_choice.py that the finding names is still defined and never called. (3) One of the breaks the finding asks to enter, the removal of plan()'s hub branch (WR-flags-plan-3's fourth), has no table entry. Applied in a clone, test_q3_hub_layout_fails_the_plan holds it.",
+    "where": "next/tests/unit/test_flags_plan_choice.py; next/tests/unit/flags_plan_breaks.json"
+  },
+  {
+    "id": "WR-flags-plan-15",
+    "outcome": "not-fixed",
+    "what_was_done": "Built and guarded: the lost-line refusal on the real write path with factory.toml byte-identical; the target-mismatch proof; the repo header with the second fill current; and the differential that builds the expected parse over CRLF, quoted repository names, dotted and inline approved and two regions. The three table breaks hold, and so do my two (keeping a dotted approved line in _edited_text, and in _lines_outside_stand). Still open: no test covers 'a pattern with U+007F is refused'. Both new U+007F tests put a raw DEL into the old factory.toml, which the loader refuses: that is 5.1's 'FT invalid', not a proposal's pattern. Measured: a proposal whose read_patterns holds \"x\\u007f(?P<key>[a-z]+)\" (valid TOML) gives refused with 'the new factory.toml does not parse: Illegal character', and factory.toml is untouched. No test asserts this. test_f3_destructive_proof's docstring names the case, but its body does not test it.",
+    "where": "next/tests/unit/test_flags_plan_fill.py"
+  },
+  {
+    "id": "WR-flags-plan-8",
+    "outcome": "not-fixed",
+    "what_was_done": "Built and guarded: level-3 headings, a heading in a fence, text only in a fence, the sub-heading cases, and 5.4.2's second reader over 200 bodies (breaks c5-level-two-only and c5-fence-blind hold). Still open, the 'one reader' part. _text_under takes its heading list from A.headings, but its own walk finds the heading lines again with a copy of _headings' predicate (stripped.startswith('#'), lstrip('#').strip(), its own fence toggle). The copy agrees today. A break that makes the walk disagree with A.headings ('#x' stops being a heading in the walk, while A.headings keeps it) leaves all 83 tests green: neither the generated bodies nor the regex second reader ever write a heading form on which the two readers differ.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py (_text_under); next/tests/unit/test_flags_plan_choice.py"
+  },
+  {
+    "id": "WR-flags-plan-19",
+    "outcome": "not-fixed",
+    "what_was_done": "Done: departures re-raises ConfigError, and choice and plan raise it (my break removing the re-raise fails test_q3_config_error_leaves_choice_and_plan). fill._head's GitError gives a refused fill (f5-head-git-error-empty holds). Still open: (1) the new unmeasured line of _judged_stories, for a fault reading a story's unit decision, has no test: `if un_rows is not None:` -> `if False:` leaves all 83 tests green. (2) departures still answers [] for every other fault. status_flags._key also catches every Exception from it as no departures. So a store or git fault there never becomes the status's unreadable, which the finding's fix asks for. Separately, the fill refusal now raised from _head is not remembered: new finding WR-flags-plan-C2-1.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py (_judged_stories, departures); next/plugins/vsdd-factory/py/vsdd/state/status_flags.py (_key)"
+  },
+  {
+    "id": "WR-flags-plan-C1-3",
+    "outcome": "not-fixed",
+    "what_was_done": "Built: tagged rows file each unmeasured line under its own check, located at the file the line names. Tests guard F-READY's M3 lines, F-REQUIRE's refused fill and the toolchain location of F-CHOICE's not-TOML line; my breaks of each hold (every line under F-RECORD, the location always factory.toml, the refused fill under F-RECORD, M3 under F-RECORD, not-TOML located at factory.toml). Still open: (1) no test files a record's unmeasured line under F-RECORD: changing it to F-REQUIRE leaves 83 tests green. No test files the head fault under F-READY: changing _ready_clauses' check to F-RECORD leaves 83 green. (2) The 'the story <id> cannot be read' lines of _record_clauses.owner_state and _after_state carry no rel, so they are located at .factory/factory.toml even though they name a story. (3) The table has no break for checks and locations; c7-unmeasured-is-no-finding drops every line and measures neither.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py; next/tests/unit/test_flags_plan_require.py"
+  }
+]

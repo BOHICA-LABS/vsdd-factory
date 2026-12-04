@@ -901,11 +901,17 @@ def _check_identity(kind: Kind, rel: str, frontmatter: dict) -> list[Problem]:
     return problems
 
 
-def _headings(body: str) -> list[tuple[int, str]]:
-    """``(#, text)`` of the heading lines outside code fences."""
-    found: list[tuple[int, str]] = []
+def heading_lines(body: str) -> list[tuple[int, int, str]]:
+    """The ``(index, level, text)`` of the heading lines outside code
+    fences: the library's one public walker, whose line indices the
+    flags-jobs judge (:func:`vsdd.flags.tree_checks.headed`) and the plan
+    checks' walk read, and whose ``(level, text)`` pairs :func:`_headings`
+    answers (ORCH-259; the walkers it ends, WR-flags-jobs-6,
+    WR-flags-jobs-C1-2, WR-flags-plan-8). The index is the line's own,
+    counted from the body's start."""
+    found: list[tuple[int, int, str]] = []
     fenced = False
-    for line in body.splitlines():
+    for index, line in enumerate(body.splitlines()):
         stripped = line.strip()
         if stripped.startswith("```"):
             fenced = not fenced
@@ -915,8 +921,15 @@ def _headings(body: str) -> list[tuple[int, str]]:
         level = len(stripped) - len(stripped.lstrip("#"))
         text = stripped[level:].strip()
         if text:
-            found.append((level, text))
+            found.append((index, level, text))
     return found
+
+
+def _headings(body: str) -> list[tuple[int, str]]:
+    """``(#, text)`` of the heading lines outside code fences: the
+    :func:`heading_lines` walker's ``(level, text)`` projection, unchanged
+    in what it answers (ORCH-259)."""
+    return [(level, text) for _index, level, text in heading_lines(body)]
 
 
 #: A body line is at most this many characters (topics/artifact-rules.md,
@@ -1441,6 +1454,13 @@ def _check_references(
 
 
 # ------------------------------------------------------------------ trees ---
+
+#: The heading reader's public name (plan widen/wave-3/flags-plan.md 2):
+#: F-CHOICE reads a decision record's headings through it and copies none of
+#: it. spikes's ``_check_identity`` branch, flags-plan's alias: another
+#: statement of the file.
+headings = _headings
+
 
 def criteria(body: str) -> list[tuple[str, tuple[str, ...]]]:
     """The acceptance criteria of a story body: ``(AC-N, identifiers)`` for

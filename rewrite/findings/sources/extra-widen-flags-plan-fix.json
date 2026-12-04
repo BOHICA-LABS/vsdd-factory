@@ -1,0 +1,26 @@
+[
+ {
+  "id": "WR-flags-plan-F1-1",
+  "origin": "widening flags-plan, fixer round 1",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+  "problem": "SCK._scan with rev takes its file list from tracked_of_class, the checkout's git ls-files, not from the commit: a file staged in the checkout but absent at the head makes the scan unmeasured with no word, and a head-only file the checkout does not track is never scanned, so counts and inherited records come up short. The reviewer's WR-flags-plan-14; this unit's SC.files_at exists for the purpose and nothing calls it. The unit's own symptom is eased by the fix of WR-flags-plan-3 (every unmeasured line is a finding, so the gate no longer passes), but the counts and the inherited records still run short.",
+  "proposed_resolution": "flags-story (F2): with rev, list SC.files_at(tree, rev), classed by path_class, in place of tracked_of_class. Test a staged file and a head-only file, with the break 'tracked_of_class under rev'.",
+  "packages": [
+   "F2"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-flags-plan-F1-2",
+  "origin": "widening flags-plan, fixer round 1",
+  "severity": "minor",
+  "where": "next/tests/cross/test_survey_build__wf_ingest.py",
+  "problem": "The reviewer's WR-flags-plan-26: a test of another unit wrote into this worktree. Ignored next/.factory/local/events/2026-12-02.jsonl held one event of sess-cross-ingest at 20:04Z, written during the builder's pytest line; those ids appear only in tests/cross/test_survey_build__wf_ingest.py.",
+  "proposed_resolution": "wf-ingest (W9): run its hook with the project directory under tmp_path. The lint session hook should fail a run that writes under next/.factory. The orchestrating session removes the stray file.",
+  "packages": [
+   "W9"
+  ],
+  "on_slice_path": false
+ }
+]

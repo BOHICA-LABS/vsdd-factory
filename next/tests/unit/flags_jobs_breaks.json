@@ -452,23 +452,23 @@
   },
   {
     "id": "heading-fence-widened",
-    "file": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
     "old": "    for index, line in enumerate(body.splitlines()):\n        stripped = line.strip()\n        if stripped.startswith(\"```\"):\n            fenced = not fenced\n            continue\n",
     "new": "    for index, line in enumerate(body.splitlines()):\n        stripped = line.strip()\n        if stripped.startswith((\"```\", \"~~~\")):\n            fenced = not fenced\n            continue\n",
     "tests": [
       "tests/unit/test_flags_jobs_b.py::test_differential"
     ],
-    "why": "the break of b::differential (WR-flags-jobs-C1-2): the one walker's fence rule widened to ~~~, its projection leaves state.artifacts._headings and headed diverges from the second reader"
+    "why": "ORCH-259: the one public walker's fence rule widened to ~~~, its projection leaves state.artifacts._headings and headed diverges from the second reader"
   },
   {
     "id": "heading-needs-a-space",
-    "file": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
     "old": "        if fenced or not stripped.startswith(\"#\"):\n            continue\n        level = len(stripped) - len(stripped.lstrip(\"#\"))\n",
     "new": "        if fenced or not re.match(r\"#{1,6} \", stripped):\n            continue\n        level = len(stripped) - len(stripped.lstrip(\"#\"))\n",
     "tests": [
       "tests/unit/test_flags_jobs_b.py::test_differential"
     ],
-    "why": "the break of b::differential (WR-flags-jobs-C1-2): the one walker requiring a space after the hashes, so a #text heading leaves its projection and headed's agreement"
+    "why": "ORCH-259: the one public walker requiring a space after the hashes, so a #text heading leaves its projection and headed's agreement"
   },
   {
     "id": "cap-second-argument-back",

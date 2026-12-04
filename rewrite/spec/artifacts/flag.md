@@ -86,7 +86,7 @@ story's own boolean keys, such as `security`.
 
 The story-writer writes a record with the story that owns it, and changes `title`, `type`, `default`,
 `lifetime`, `remove_when` or the two reasons later when a person asks through
-`/vsdd-factory:author flag` ([[skill:author]]). The survey writes the inherited records (F-FILL). The
+`/vsdd-factory:author flag` ([[skill:author]]). The survey writes the inherited records (F-FILL), for any key the `id` cell takes. The
 hook rule `artifacts` checks every write against the row ([[rule:artifacts]]). Readers: every agent that
 may read a story; the gates; `vsdd list flag`; the pull request body and the release packet.
 

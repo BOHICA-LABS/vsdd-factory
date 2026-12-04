@@ -549,10 +549,45 @@ def _unique_findings(findings: list[dict]) -> list[dict]:
     return out
 
 
+def _flags_outcome(ctx) -> object:
+    """The flag checks' one Outcome for this context, measured once (plan
+    widen/wave-3/flags-plan.md 3.1). ``--story`` judges that story and the
+    records it owns or names (plan D8)."""
+    if "flags_outcome" not in ctx:
+        from ..flags import plan_checks as PC
+
+        story = ctx.get("story")
+        ctx["flags_outcome"] = PC.plan(
+            ctx["root"], ctx["cycle"],
+            story=str(story["id"]) if story else "")
+    return ctx["flags_outcome"]
+
+
+def _flags_rows(ctx, check: str) -> list[dict]:
+    outcome = _flags_outcome(ctx)
+    return [one for one in outcome.findings if one["key"].startswith(f"{check}:")]
+
+
+def _f_record(ctx) -> list[dict]:
+    """F-RECORD's plan part (tables/flag-checks.toml)."""
+    return _flags_rows(ctx, "F-RECORD")
+
+
+def _f_require(ctx) -> list[dict]:
+    """F-REQUIRE (tables/flag-checks.toml)."""
+    return _flags_rows(ctx, "F-REQUIRE")
+
+
+def _f_ready(ctx) -> list[dict]:
+    """F-READY (tables/flag-checks.toml)."""
+    return _flags_rows(ctx, "F-READY")
+
+
 #: The plan checks, ordered ``(id, scopes, fn)`` (plan gate-plan.md 3.3):
 #: ``scopes`` says the measurements that run it — the whole plan, one story,
 #: or a story on a fast route only. Assembled once ``gate_plan`` is imported;
-#: the one home of the rows.
+#: the one home of the rows. The three flag rows are last (plan
+#: widen/wave-3/flags-plan.md 3.1), both scopes.
 PLAN_CHECKS: tuple = (
     ("P-VALID", ("both",), _p_valid),
     ("P-APPROVED", ("both",), _p_approved),
@@ -566,6 +601,9 @@ PLAN_CHECKS: tuple = (
     ("P-ORDER", ("story", "fast"), _p_order),
     ("P-WAVES", ("plan", "waves"), _p_waves),
     ("P-SCEN", ("plan", "waves"), _p_scen),
+    ("F-RECORD", ("both",), _f_record),
+    ("F-REQUIRE", ("both",), _f_require),
+    ("F-READY", ("both",), _f_ready),
 )
 
 
@@ -652,6 +690,9 @@ def evaluate(project, cycle: str, *, for_schedule: bool = False,
         "admitted": admitted,
         "missing": _missing(root, cycle),
     }
+    # The flag checks' nine keys (plan widen/wave-3/flags-plan.md 3.1), one
+    # statement of its own after metrics is built.
+    metrics["flags"] = dict(_flags_outcome(ctx).metrics)
     return not findings, findings, failures, metrics
 
 
@@ -765,7 +806,15 @@ def _measure(project, subject: str, run: str, *, wait=None, retry="", cycle="") 
     cycle_id = PL.cycle_of(root, run=run, cycle=cycle)
     passed, findings, failures, metrics = evaluate(root, cycle_id)
     sha = _digest_of(root, cycle_id)
-    evidence_path = PL.stamp(root, gate=_GATE, subject=_GATE, sha=sha, passed=passed) if sha else ""
+    evidence_path = ""
+    if sha:
+        # the evidence record carries metrics.flags (plan
+        # widen/wave-3/flags-plan.md 3.1; finding WR-flags-plan-12)
+        from ..flags.plan_checks import evidence_form
+
+        evidence_path = PL.stamp(
+            root, gate=_GATE, subject=_GATE, sha=sha, passed=passed,
+            evidence_metrics={"flags": evidence_form(metrics["flags"])})
     return PL.gate_result(
         _GATE, _GATE, sha,
         passed=passed,
@@ -825,7 +874,13 @@ def _measure_story(project, story: str, run: str, *, wait=None, retry="",
     sha = _digest_of(root, cycle_id)
     evidence_path = ""
     if sha:
-        evidence_path = PL.stamp(root, gate=_GATE, subject=story, sha=sha, passed=passed)
+        # the evidence record carries metrics.flags on the story scope too
+        # (finding WR-flags-plan-12)
+        from ..flags.plan_checks import evidence_form
+
+        evidence_path = PL.stamp(
+            root, gate=_GATE, subject=story, sha=sha, passed=passed,
+            evidence_metrics={"flags": evidence_form(metrics["flags"])})
     return PL.gate_result(
         _GATE, story, sha,
         passed=passed,
@@ -879,6 +934,9 @@ def _evaluate_story(root, cycle: str, chosen: dict, run_record: dict) -> tuple:
         story_findings, story_failures = _run_checks(ctx, ("story",))
         findings = [*findings, *story_findings]
         failures = [*failures, *story_failures]
+    # The flag checks' nine keys for the story measure (plan
+    # widen/wave-3/flags-plan.md 3.1), one statement of its own.
+    metrics["flags"] = dict(_flags_outcome(ctx).metrics)
     return not failures, findings, failures, metrics
 
 

@@ -1,0 +1,759 @@
+[
+ {
+  "id": "c1-counts-when-not-scanned",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "    if not findings and not unmeasured:\n        counts = _scan_counts(root, config, head, detected, cleaned, findings, unmeasured)\n    else:\n        counts = None",
+  "new": "    if not findings and not unmeasured:\n        counts = _scan_counts(root, config, head, detected, cleaned, findings, unmeasured)\n    else:\n        counts = {\"keyed\": 0, \"unkeyed\": 0, \"bypasses\": 0}",
+  "tests": [
+   "tests/unit/test_flags_plan_choice.py::test_c7_unmeasured_never_passes"
+  ],
+  "why": "An unmeasured check never counts (section 3.1's table); zeros are a pass's shape."
+ },
+ {
+  "id": "c1-evidence-lists-whole",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "        for row in rows[: SCK.LIST_MAX]:",
+  "new": "        for row in rows:",
+  "tests": [
+   "tests/unit/test_flags_plan_choice.py::test_c1_evidence_record_at_the_maxima"
+  ],
+  "why": "The evidence record holds the first LIST_MAX ids beside the total; whole lists burst the record's cap."
+ },
+ {
+  "id": "c1-evidence-unmeasured-total",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "    out[\"unmeasured_n\"] = (len(list(metrics.get(\"unmeasured\") or ()))\n                           + int(more.get(\"unmeasured\", 0)))",
+  "new": "    out[\"unmeasured_n\"] = len(list(metrics.get(\"unmeasured\") or ()))",
+  "tests": [
+   "tests/unit/test_flags_plan_choice.py::test_c1_evidence_unmeasured_total_counts_the_more"
+  ],
+  "why": "unmeasured_n is the total, the entries past the list cap included (P7; finding WR-flags-plan-20)."
+ },
+ {
+  "id": "c2-required-key-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "    \"runbook\",\n    \"override_env\",\n    \"kill_switch_seconds\",\n)",
+  "new": "    \"override_env\",\n    \"kill_switch_seconds\",\n)",
+  "tests": [
+   "tests/unit/test_flags_plan_leaf.py::test_m1_remedies_then_the_check_passes"
+  ],
+  "why": "Eleven keys are required while enabled; dropping one hides an empty the check must refuse."
+ },
+ {
+  "id": "c5-heading-as-text",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "        if seen > place and stripped and not stripped.startswith(\"#\"):\n            under = True",
+  "new": "        if seen > place:\n            under = True",
+  "tests": [
+   "tests/unit/test_flags_plan_choice.py::test_c5_heading_needs_text"
+  ],
+  "why": "A heading with no text under it is refused (D4); blank lines are no text."
+ },
+ {
+  "id": "c6-matched-file-blind",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "            problem = _glob_problem(str(glob), every_file, source_files,\n                                    root, config, \"source\")",
+  "new": "            problem = _glob_problem(str(glob), list(source_files), source_files,\n                                    root, config, \"source\")",
+  "tests": [
+   "tests/unit/test_flags_plan_choice.py::test_c6_glob_classes"
+  ],
+  "why": "Class files are every head file: a matched head file of another class is refused (finding WR-flags-plan-8)."
+ },
+ {
+  "id": "c6-sample-only-with-a-head",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "    sample = re.sub(r\"\\*\\*|\\*|\\?\", \"x\", glob)",
+  "new": "    if not class_files:\n        return None\n    sample = re.sub(r\"\\*\\*|\\*|\\?\", \"x\", glob)",
+  "tests": [
+   "tests/unit/test_flags_plan_choice.py::test_c6_sample_check_without_a_head"
+  ],
+  "why": "The sample check runs always, with or without a head (finding WR-flags-plan-8): the break skips it while no head was listed."
+ },
+ {
+  "id": "c6-runbook-not-on-head",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "        elif head and runbook not in set(every_file):",
+  "new": "        elif False:",
+  "tests": [
+   "tests/unit/test_flags_plan_choice.py::test_c6_runbook_missing_from_the_head"
+  ],
+  "why": "The runbook must exist on the head, where the table judges its class (finding WR-flags-plan-8)."
+ },
+ {
+  "id": "c7-unmeasured-is-no-finding",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "    findings.extend(_rows_as_findings(unmeasured))",
+  "new": "    findings.extend([])",
+  "tests": [
+   "tests/unit/test_flags_plan_choice.py::test_c7_stopped_scan_is_a_failure"
+  ],
+  "why": "Cannot measure is a failure: every unmeasured line is a finding too, so the gate exits 1 (finding WR-flags-plan-3)."
+ },
+ {
+  "id": "c8-nothing-to-check",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py",
+  "old": "    if only == \"flags\" and not metrics[\"flags\"][\"ran\"] \\\n            and not metrics[\"flags\"][\"unmeasured\"] \\\n            and not (outcome.findings if outcome is not None else []):",
+  "new": "    if False:",
+  "tests": [
+   "tests/unit/test_flags_plan_choice.py::test_c8_no_table_is_nothing_to_check"
+  ],
+  "why": "3.1: the flag part with nothing to measure is the gate's nothing-to-check, never a pass (finding WR-flags-plan-9)."
+ },
+ {
+  "id": "n2-worker-reads-the-work-tree",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/scanner.py",
+  "old": "        if blobs:\n            if reader is None:",
+  "new": "        if False:\n            if reader is None:",
+  "tests": [
+   "tests/unit/test_flags_plan_scan.py::test_n1_committed_bytes_not_the_work_tree"
+  ],
+  "why": "With rev, the bytes are the commit's blobs, never the work tree's (section 3.3)."
+ },
+ {
+  "id": "l2-leaf-answers-for-proposal-keys",
+  "file": "next/plugins/vsdd-factory/py/vsdd/config.py",
+  "old": "        if name not in PERSON_KEYS or name not in rows:",
+  "new": "        if name not in rows:",
+  "tests": [
+   "tests/unit/test_flags_plan_leaf.py::test_l1_every_person_key_sets_and_loads"
+  ],
+  "why": "A proposal's key is no scalar key a person sets (FC-6's part 3)."
+ },
+ {
+  "id": "s1-brief-lines-while-off",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_flags.py",
+  "old": "    key = obj.get(\"flags\")\n    if not isinstance(key, dict):\n        return []\n    lines: list[str] = []\n    state = str(key.get(\"state\", \"off\"))",
+  "new": "    key = obj.get(\"flags\") or {\"state\": \"on\", \"require\": \"all\", \"stories\": [],\n                               \"key_env_set\": []}\n    lines: list[str] = []\n    state = str(key.get(\"state\", \"off\"))",
+  "tests": [
+   "tests/unit/test_flags_plan_status.py::test_s1_silent_when_off"
+  ],
+  "why": "The briefing is silent while flags are off with no fill (section 3.6)."
+ },
+ {
+  "id": "q4-off-return-restored",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "    if not on:\n        ran = [\"F-REQUIRE\"]\n        _require_off(root, config, state, cycle, judged, findings, would_require,\n                     un_rows)",
+  "new": "    if False:\n        ran = [\"F-REQUIRE\"]\n        _require_off(root, config, state, cycle, judged, findings, would_require,\n                     un_rows)",
+  "tests": [
+   "tests/unit/test_flags_plan_require.py::test_q4_off_case_through_bin_vsdd"
+  ],
+  "why": "F-REQUIRE's first refusal runs over the story scope too (finding WR-flags-plan-1; 1.4 row 9)."
+ },
+ {
+  "id": "q4-records-unscoped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "        if not story:\n            return True",
+  "new": "        if True:\n            return True",
+  "tests": [
+   "tests/unit/test_flags_plan_record.py::test_r1_owner_among_all_story_artifacts"
+  ],
+  "why": "Under --story only the records the story owns or names are judged (plan D8; finding WR-flags-plan-2)."
+ },
+ {
+  "id": "r1-judge-inherited-as-new",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "        if origin == \"new\":\n            from ..flags.records import TIDY_RE",
+  "new": "        if True:\n            from ..flags.records import TIDY_RE",
+  "tests": [
+   "tests/unit/test_flags_plan_record.py::test_r1_new_record_clauses"
+  ],
+  "why": "F-RECORD's new-record clauses run for a record with origin new; an inherited unknown passes."
+ },
+ {
+  "id": "r1-owner-lookup-blind",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "        if str(meta.get(\"flag\", \"\") or \"\") != key:\n            return \"not_behind\"",
+  "new": "        if False:\n            return \"not_behind\"",
+  "tests": [
+   "tests/unit/test_flags_plan_record.py::test_r1_owner_among_all_story_artifacts"
+  ],
+  "why": "An owner not behind this flag is refused (the table's row; finding WR-flags-plan-2)."
+ },
+ {
+  "id": "q2-descoped-judged",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "        if isinstance(blocking, dict) and str(blocking.get(\"status\", \"\")) == \"rejected\":\n            continue",
+  "new": "        if False:\n            continue",
+  "tests": [
+   "tests/unit/test_flags_plan_require.py::test_q2_descoped_story_is_not_judged"
+  ],
+  "why": "A descoped story is not judged (plan D8; finding WR-flags-plan-10)."
+ },
+ {
+  "id": "q2-own-reader",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "                    texts = SCK.criteria_texts(artifact.body)",
+  "new": "                    texts = {\"AC-1\": artifact.body}",
+  "tests": [
+   "tests/unit/test_flags_plan_require.py::test_q2_criterion_tie_over_generated_bodies"
+  ],
+  "why": "The criterion clause reads as flags-story's s4 reads, through the criteria's own reader (finding WR-flags-plan-10)."
+ },
+ {
+  "id": "q2-dead-record-passes",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "                if str(entry.frontmatter.get(\"status\", \"active\")) != \"active\":",
+  "new": "                if False:",
+  "tests": [
+   "tests/unit/test_flags_plan_require.py::test_q2_flag_naming_a_dead_record"
+  ],
+  "why": "A flag that names a dropped or removed record is refused (finding WR-flags-plan-10)."
+ },
+ {
+  "id": "f2-state-off-the-table",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/fill.py",
+  "old": "    state_on, _flags_now = flags_state(config)\n    state_on = state_on == \"on\"",
+  "new": "    state_on = (approved_new.get(\"enabled\") is True and approved_new.get(\"decision\"))",
+  "tests": [
+   "tests/unit/test_flags_plan_fill.py::test_f2_state_follows_the_loader"
+  ],
+  "why": "The fill's on state is the loader's ST.state, never the approved table's key (finding WR-flags-plan-4)."
+ },
+ {
+  "id": "f4-take-the-first-fallback",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py",
+  "old": "    if text and _BARE_VALUE_RE.fullmatch(text) and not text[-1] == \":\" \\\n            and _reads_back_bare(text):",
+  "new": "    if text and text.casefold() not in {\"yes\", \"no\", \"on\", \"off\", \"true\", \"false\", \"null\", \"none\", \"~\"} \\\n            and _BARE_VALUE_RE.fullmatch(text) and not text[-1] == \":\":",
+  "tests": [
+   "tests/unit/test_flags_plan_fill.py::test_f4_inherited_records"
+  ],
+  "why": "The captured fallback rides as one quoted string: the record storer's renderer quotes the YAML 1.1 spellings, whose bare form the record refuses (finding WR-flags-plan-5)."
+ },
+ {
+  "id": "f5-row-lock-two-processes",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/fill.py",
+  "old": "            write_via_tmp(ft, new_text.encode(\"utf-8\"))\n    except StoreBusy:",
+  "new": "            write_via_tmp(ft, new_text.encode(\"utf-8\"))\n            write_via_tmp(ft, b\"[broken\")\n    except StoreBusy:",
+  "tests": [
+   "tests/unit/test_flags_plan_fill.py::test_f6_two_processes_leave_one_valid_table"
+  ],
+  "why": "One valid table stands after concurrent fills: the write is the lock's last word (plan 5.2; finding WR-flags-plan-15)."
+ },
+ {
+  "id": "f7-key-the-memory-on-head-alone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/fill.py",
+  "old": "        and str(previous.get(\"patterns\", \"\")) == _patterns_digest(cleaned)",
+  "new": "        and True",
+  "tests": [
+   "tests/unit/test_flags_plan_fill.py::test_f7_memory_skips_the_scan"
+  ],
+  "why": "The memory keys on head and patterns: a new pattern scans (plan D14)."
+ },
+ {
+  "id": "m1-name-a-key-the-story-lacks",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "        findings.append(_finding(\n            \"F-CHOICE\", \"required_empty\", key,",
+  "new": "        findings.append(_finding(\n            \"F-CHOICE\", \"required_empty\", \"values\",",
+  "tests": [
+   "tests/unit/test_flags_plan_leaf.py::test_m1_remedies_then_the_check_passes"
+  ],
+  "why": "M3 names the key it cannot measure (plan 3.6's messages)."
+ },
+ {
+  "id": "f1-no-approval-copies",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/fill.py",
+  "old": "    approved_ok, _who = spec_approved(root)\n    if not approved_ok:\n        return _result(\"none\")",
+  "new": "    approved_ok, _who = True, \"\"\n    if not approved_ok:\n        return _result(\"none\")",
+  "tests": [
+   "tests/unit/test_flags_plan_fill.py::test_f1_no_approval_writes_nothing"
+  ],
+  "why": "No approved spec, nothing copied (plan 3.2's first row; finding WR-flags-plan-6)."
+ },
+ {
+  "id": "y1-let-the-story-itself-count",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "        others = sorted(chains[story_id] - {story_id})",
+  "new": "        others = sorted(chains[story_id])",
+  "tests": [
+   "tests/unit/test_flags_plan_ready.py::test_y1_the_story_itself_does_not_count"
+  ],
+  "why": "The story's own citation excuses nothing: the chain, itself left out, must carry the contract (finding WR-flags-plan-7)."
+ },
+ {
+  "id": "y1-str-security",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "            if front.get(\"security\") is not True:",
+  "new": "            if str(front.get(\"security\", \"\")) != \"true\":",
+  "tests": [
+   "tests/unit/test_flags_plan_ready.py::test_y1_security_true_passes"
+  ],
+  "why": "security reads as the boolean the frontmatter gives (finding WR-flags-plan-C1-1); a string comparison refuses every true story."
+ },
+ {
+  "id": "r2-accept-any-after",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "        if not ident or not _id_of_kind(ident, \"story\") and not _id_of_kind(ident, \"epic\"):",
+  "new": "        if False:",
+  "tests": [
+   "tests/unit/test_flags_plan_record.py::test_r2_remove_when"
+  ],
+  "why": "D7's grammar: an after: names a story or epic id of the registry (finding WR-flags-plan-13)."
+ },
+ {
+  "id": "q1-list-only-when-on",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "        if _requires(require, front, baseline) and story[\"id\"] not in would_require:",
+  "new": "        if _requires(require, front, baseline) and False:",
+  "tests": [
+   "tests/unit/test_flags_plan_require.py::test_q1_while_off_each_key_refused"
+  ],
+  "why": "would_require is listed while flags are not on (plan 3.1's table; finding WR-flags-plan-13)."
+ },
+ {
+  "id": "c4-count-a-bypass-in-the-interface",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "    proposal_config = _ProposalConfig(config, cleaned)",
+  "new": "    proposal_config = _ProposalConfig(config, {**cleaned, \"interface\": []})",
+  "tests": [
+   "tests/unit/test_flags_plan_choice.py::test_c4_counts_by_hand"
+  ],
+  "why": "D6: a bypass in an interface file counts 0 (finding WR-flags-plan-13)."
+ },
+ {
+  "id": "s2-print-the-value",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_flags.py",
+  "old": "                \"text\": f\"the flag key variable {name} is set in this session\",",
+  "new": "                \"text\": f\"the flag key variable {name} is set to {os.environ.get(name)!r}\",",
+  "tests": [
+   "tests/unit/test_flags_plan_status.py::test_s2_key_env_variable_named_never_printed"
+  ],
+  "why": "A secret key's value is never printed (plan 3.6; finding WR-flags-plan-13)."
+ },
+ {
+  "id": "s2-no-cut",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_flags.py",
+  "old": "_REASON_CHARS = 80",
+  "new": "_REASON_CHARS = 200",
+  "tests": [
+   "tests/cross/test_team_sync__flags_plan.py::test_x2_one_object_both_keys_under_the_budget",
+   "tests/unit/test_flags_plan_status.py::test_s2_bytes_budget_at_the_maxima"
+  ],
+  "why": "A departure's reason is cut at 80 characters in the key's stories (plan 3.6, RS P8; finding WR-flags-plan-13)."
+ },
+ {
+  "id": "f2-take-the-first-decision",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/fill.py",
+  "old": "        if best is None or settled >= best[0]:",
+  "new": "        if best is None:",
+  "tests": [
+   "tests/unit/test_flags_plan_fill.py::test_f2_last_settling_decision_decides"
+  ],
+  "why": "D11: among the deciding decisions the one settled last decides (finding WR-flags-plan-13)."
+ },
+ {
+  "id": "f1-drop-skipped-on-none",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/fill.py",
+  "old": "    if not approved_ok:\n        return _result(\"none\")",
+  "new": "    if not approved_ok:\n        return {\"state\": \"none\"}",
+  "tests": [
+   "tests/unit/test_flags_plan_fill.py::test_f1_no_approval_writes_nothing"
+  ],
+  "why": "The answer's eight keys stand on the none path too (plan 3.2; finding WR-flags-plan-13)."
+ },
+ {
+  "id": "c7-q3-pass-with-runbook-empty",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "    for name, read in ((\"interface\", interface), (\"runbook\", runbook),\n                       (\"contracts\", sorted(contract_ids))):\n        if not read:",
+  "new": "    for name, read in ((\"interface\", interface), (\"runbook\", runbook),\n                       (\"contracts\", sorted(contract_ids))):\n        if False:",
+  "tests": [
+   "tests/unit/test_flags_plan_require.py::test_q3_required_keys_empty_are_unmeasured"
+  ],
+  "why": "M3: an empty key the check reads is unmeasured, never a pass (finding WR-flags-plan-3)."
+ },
+ {
+  "id": "q3-pass-after-a-refused-fill",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "    if isinstance(refused, dict) and refused.get(\"error\"):",
+  "new": "    if False:",
+  "tests": [
+   "tests/unit/test_flags_plan_require.py::test_q3_refused_memory_leaves_the_plan_unmeasured"
+  ],
+  "why": "The last fill's refusal leaves the plan unmeasured (RESOLUTIONS-state P12; findings WR-flags-plan-3, WR-flags-plan-13)."
+ },
+ {
+  "id": "c8-run-it-under-a-class-part",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py",
+  "old": "    if not scope.get(\"run_flags\", True):\n        return []",
+  "new": "    if False:\n        return []",
+  "tests": [
+   "tests/unit/test_flags_plan_choice.py::test_c8_only_flags"
+  ],
+  "why": "F-CHOICE runs alone under --only flags; no class part runs it (plan flags-plan 3.1; finding WR-flags-plan-13)."
+ },
+ {
+  "id": "f5-fill-in-discover",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_flags_fill.py",
+  "old": "    if not any(str(entry.get(\"run\", \"\")) == str(ctx.run_id) for entry in holders):\n        return",
+  "new": "    if False:\n        return",
+  "tests": [
+   "tests/unit/test_flags_plan_fill.py::test_f5_row_fills_only_when_the_run_holds_the_lock"
+  ],
+  "why": "The row fills only in a run that holds the lock (RESOLUTIONS-state P12; finding WR-flags-plan-13)."
+ },
+ {
+  "id": "q3-integration-head-answers-empty",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "        if exc.returncode == 1:\n            return \"\"  # an absent or unborn branch (fact 3)",
+  "new": "        if True:\n            return \"\"  # an absent or unborn branch (fact 3)",
+  "tests": [
+   "tests/unit/test_flags_plan_require.py::test_q3_integration_head_raises_on_a_broken_repository"
+  ],
+  "why": "A git fault that is not the branch's absence raises GitError (finding WR-flags-plan-3): only exit 1 is the empty head."
+ },
+ {
+  "id": "f5-head-git-error-empty",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/fill.py",
+  "old": "    from .plan_checks import integration_head\n\n    return integration_head(root, config)",
+  "new": "    from ..state.gitrun import GitError\n    from .plan_checks import integration_head\n\n    try:\n        return integration_head(root, config)\n    except (GitError, OSError, ValueError):\n        return \"\"",
+  "tests": [
+   "tests/unit/test_flags_plan_fill.py::test_f5_head_git_fault_refuses_the_fill"
+  ],
+  "why": "fill._head's GitError becomes a refused fill (finding WR-flags-plan-19)."
+ },
+ {
+  "id": "c12-evidence-metrics-none-whole-plan",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+  "old": "        evidence_path = PL.stamp(\n            root, gate=_GATE, subject=_GATE, sha=sha, passed=passed,\n            evidence_metrics={\"flags\": evidence_form(metrics[\"flags\"])})",
+  "new": "        evidence_path = PL.stamp(\n            root, gate=_GATE, subject=_GATE, sha=sha, passed=passed,\n            evidence_metrics=None)",
+  "tests": [
+   "tests/unit/test_flags_plan_choice.py::test_c1_evidence_record_carries_flags_on_both_gates"
+  ],
+  "why": "The evidence record carries metrics.flags on the whole plan (finding WR-flags-plan-12)."
+ },
+ {
+  "id": "c12-evidence-metrics-none-story",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+  "old": "        evidence_path = PL.stamp(\n            root, gate=_GATE, subject=story, sha=sha, passed=passed,\n            evidence_metrics={\"flags\": evidence_form(metrics[\"flags\"])})",
+  "new": "        evidence_path = PL.stamp(\n            root, gate=_GATE, subject=story, sha=sha, passed=passed,\n            evidence_metrics=None)",
+  "tests": [
+   "tests/unit/test_flags_plan_choice.py::test_c1_evidence_record_carries_flags_on_both_gates"
+  ],
+  "why": "The evidence record carries metrics.flags on the story scope (finding WR-flags-plan-12)."
+ },
+ {
+  "id": "c12-evidence-metrics-none-spec",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py",
+  "old": "        evidence_path = PL.stamp(\n            root, gate=_GATE, subject=_GATE, sha=sha, passed=passed,\n            evidence_metrics={\"flags\": evidence_form(metrics[\"flags\"])})",
+  "new": "        evidence_path = PL.stamp(\n            root, gate=_GATE, subject=_GATE, sha=sha, passed=passed,\n            evidence_metrics=None)",
+  "tests": [
+   "tests/unit/test_flags_plan_choice.py::test_c1_evidence_record_carries_flags_on_both_gates"
+  ],
+  "why": "The evidence record carries metrics.flags on the spec gate's class part (finding WR-flags-plan-12)."
+ },
+ {
+  "id": "f4-numeric-fallbacks-bare",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py",
+  "old": "            and _reads_back_bare(text):",
+  "new": "            and True:",
+  "tests": [
+   "tests/unit/test_flags_plan_fill.py::test_f4_inherited_records",
+   "tests/unit/test_flags_plan_fill.py::test_f4_render_differential"
+  ],
+  "why": "The round trip closes the rendered value's class: a numeric fallback reads back as the captured text (finding WR-flags-plan-5)."
+ },
+ {
+  "id": "c12-ran-empty-on-no-detected",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "            return Outcome(tuple(findings),\n                           _metrics(state, [\"F-CHOICE\"], unmeasured=[]))",
+  "new": "            return Outcome(tuple(findings),\n                           _metrics(state, [], unmeasured=[]))",
+  "tests": [
+   "tests/unit/test_flags_plan_choice.py::test_c7_and_c2_ingested_through_bin_vsdd"
+  ],
+  "why": "ran carries F-CHOICE on every path that yields a finding (finding WR-flags-plan-C1-2)."
+ },
+ {
+  "id": "c5-fence-blind",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "        if stripped.startswith(\"```\"):\n            fenced = not fenced",
+  "new": "        if False:\n            fenced = not fenced",
+  "tests": [
+   "tests/unit/test_flags_plan_choice.py::test_c5_levels_fences_and_the_second_reader"
+  ],
+  "why": "A heading inside a code fence is not present and a fence's lines are no section prose (D4, finding WR-flags-plan-8)."
+ },
+ {
+  "id": "c7-ingested-no-table-passes",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "            findings.append(_finding(\n                \"F-CHOICE\", \"no_detected\", tc_rel,\n                \"this project was ingested: the toolchain file needs \"\n                \"[flags] with detected = true or false\",\n                _OWNER, rel=tc_rel))",
+  "new": "            findings = []",
+  "tests": [
+   "tests/unit/test_flags_plan_choice.py::test_c7_and_c2_ingested_through_bin_vsdd"
+  ],
+  "why": "After an ingest, a toolchain file without [flags] is refused (D2; finding WR-flags-plan-9)."
+ },
+ {
+  "id": "c7-toml-error-passes",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "            _say(un_rows, \"F-CHOICE\", f\"{tc_rel}: {problem}\", subject=tc_rel,\n                 rel=tc_rel)",
+  "new": "            pass",
+  "tests": [
+   "tests/unit/test_flags_plan_choice.py::test_c7_and_c2_ingested_through_bin_vsdd"
+  ],
+  "why": "A toolchain file that is not TOML is unmeasured naming the file (5.1 row 1; finding WR-flags-plan-9)."
+ },
+ {
+  "id": "q2-change-enable-runs-behind-clauses",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "        if behind:\n            _behind_clauses(root, story_row, flag, front, findings, records_by_key,\n                            unmeasured)",
+  "new": "        if True:\n            _behind_clauses(root, story_row, flag, front, findings, records_by_key,\n                            unmeasured)",
+  "tests": [
+   "tests/unit/test_flags_plan_require.py::test_q2_change_enable_draws_no_behind_clause"
+  ],
+  "why": "The criterion, encoded-form and owner clauses run only for a story behind a flag (the table's row; finding WR-flags-plan-10)."
+ },
+ {
+  "id": "q3-config-error-empty-outcome",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "    except ConfigError:\n        raise  # 3.1: the project configuration's own error leaves\n    except _faults() as exc:\n        # ran carries F-CHOICE on every path that yields a finding or an\n        # unmeasured line (finding WR-flags-plan-C1-2)",
+  "new": "    except ConfigError:\n        return Outcome((), _metrics(\"off\", []))\n    except _faults() as exc:\n        # ran carries F-CHOICE on every path that yields a finding or an\n        # unmeasured line (finding WR-flags-plan-C1-2)",
+  "tests": [
+   "tests/unit/test_flags_plan_require.py::test_q3_config_error_leaves_choice_and_plan"
+  ],
+  "why": "Only a ConfigError of the project's configuration leaves choice and plan (3.1; finding WR-flags-plan-19)."
+ },
+ {
+  "id": "f3-skip-the-line-test",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/fill.py",
+  "old": "    if not _lines_outside_stand(old, new):\n        return \"the edit lost a line outside [flags.approved]\"",
+  "new": "    if False:\n        return \"the edit lost a line outside [flags.approved]\"",
+  "tests": [
+   "tests/unit/test_flags_plan_fill.py::test_f3_target_mismatch_refused",
+   "tests/unit/test_flags_plan_fill.py::test_f3_differential_expected_parse"
+  ],
+  "why": "5.3: every old line outside the region stands, in order (finding WR-flags-plan-15)."
+ },
+ {
+  "id": "f3-skip-the-target-test",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/fill.py",
+  "old": "    if target is not None and _approved_of(parsed_new) != target:",
+  "new": "    if False:",
+  "tests": [
+   "tests/unit/test_flags_plan_fill.py::test_f3_target_mismatch_refused",
+   "tests/unit/test_flags_plan_fill.py::test_f3_differential_expected_parse"
+  ],
+  "why": "5.3: the new [flags.approved] is the approved proposal (finding WR-flags-plan-15)."
+ },
+ {
+  "id": "f3-repo-header-without-repo",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/fill.py",
+  "old": "            out.append(f\"[flags.approved.repo.{_toml_key(str(name))}]\")",
+  "new": "            out.append(f\"[flags.approved.{_toml_key(str(name))}]\")",
+  "tests": [
+   "tests/unit/test_flags_plan_fill.py::test_f3_repo_member_written_under_the_repo_header"
+  ],
+  "why": "A repo member is written under [flags.approved.repo.<name>] (D13; finding WR-flags-plan-15)."
+ },
+ {
+  "id": "f5-busy-lock-remembered",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/fill.py",
+  "old": "    except StoreBusy as exc:\n        return _result(\"refused\", error=f\"the store is busy: {exc}\")",
+  "new": "    except StoreBusy as exc:\n        _remember_refused(Path(root), f\"the store is busy: {exc}\")\n        return _result(\"refused\", error=f\"the store is busy: {exc}\")",
+  "tests": [
+   "tests/unit/test_flags_plan_fill.py::test_f5_injected_busy_lock_never_remembers"
+  ],
+  "why": "A busy lock is a refusal to remember: the memory's refused stays unwritten (finding WR-flags-plan-22)."
+ },
+ {
+  "id": "f5-row-store-error-raises",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_flags_fill.py",
+  "old": "    except (OSError, StoreError, ValueError) as exc:",
+  "new": "    except (OSError, ValueError) as exc:",
+  "tests": [
+   "tests/unit/test_flags_plan_fill.py::test_f5_row_notes_a_store_fault_reading_the_locks"
+  ],
+  "why": "The row raises nothing: a store error reading the lock holders is a note (finding WR-flags-plan-22)."
+ },
+ {
+  "id": "c5-level-two-only",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "    level_two = {text for level, text in present}",
+  "new": "    level_two = {text for level, text in present if level == 2}",
+  "tests": [
+   "tests/unit/test_flags_plan_choice.py::test_c5_levels_fences_and_the_second_reader"
+  ],
+  "why": "D4 reads the decision record's headings at any level (finding WR-flags-plan-8): a required heading at level 3 satisfies."
+ },
+ {
+  "id": "q2-record-removed-never-fires",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "                    if gone:\n                        findings.append(_finding(\n                            \"F-REQUIRE\", \"record_removed\", story_id,",
+  "new": "                    if False:\n                        findings.append(_finding(\n                            \"F-REQUIRE\", \"record_removed\", story_id,",
+  "tests": [
+   "tests/unit/test_flags_plan_require.py::test_q2_removed_record_fires_record_removed"
+  ],
+  "why": "A flag whose record a delivered fix story removes is record_removed on the story behind it (finding WR-flags-plan-10)."
+ },
+ {
+  "id": "tracked-of-class-under-rev",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+  "old": "    if not rev:\n        return _gatelib_tracked(tree, config, class_name)\n",
+  "new": "    if True:\n        return _gatelib_tracked(tree, config, class_name)\n",
+  "tests": [
+   "tests/unit/test_flags_plan_scan.py::test_staged_file_leaves_the_fill_measured",
+   "tests/unit/test_flags_plan_scan.py::test_head_only_file_is_recorded"
+  ],
+  "why": "finding WR-flags-plan-F1-1: with rev the scan reads the checkout's tracked list, so a staged file is refused and a head-only file is never scanned"
+ },
+ {
+  "id": "walker-indented-no-heading",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "        if fenced or not stripped.startswith(\"#\"):",
+  "new": "        if fenced or not line.startswith(\"#\"):",
+  "tests": [
+   "tests/unit/test_flags_plan_choice.py::test_c5_levels_fences_and_the_second_reader",
+   "tests/unit/test_flags_jobs_b.py::test_differential"
+  ],
+  "why": "finding WR-flags-plan-8: an indented line is no heading - the walker's fence guard reads the raw line, the plan walk and headed diverge from the reader"
+ },
+ {
+  "id": "walker-no-space-no-heading",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py",
+  "old": "        if text:\n            found.append((index, level, text))",
+  "new": "        if text and stripped[level:level + 1] == \" \":\n            found.append((index, level, text))",
+  "tests": [
+   "tests/unit/test_flags_plan_choice.py::test_c5_levels_fences_and_the_second_reader",
+   "tests/unit/test_flags_jobs_b.py::test_differential"
+  ],
+  "why": "ORCH-259: a # with no space is no heading - the walker's rule narrowed, the plan walk and headed diverge from the reader"
+ },
+ {
+  "id": "y1-interface-ignores-the-chain",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "        if not interface_hit and not any(\n                cited_of(other) & contract_ids for other in others):",
+  "new": "        if not interface_hit:",
+  "tests": [
+   "tests/unit/test_flags_plan_ready.py::test_y1_chain_clauses_by_key"
+  ],
+  "why": "finding WR-flags-plan-7 (a): the interface clause ignores the chain"
+ },
+ {
+  "id": "y1-runbook-ignores-the-chain",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "        if not runbook_there and not any(\n                judged_by_id[other][\"meta\"].get(\"kind\", \"\") == \"docs\"\n                and kill_switch_id in cited_of(other)\n                for other in others if other in judged_by_id):",
+  "new": "        if not runbook_there:",
+  "tests": [
+   "tests/unit/test_flags_plan_ready.py::test_y1_chain_clauses_by_key"
+  ],
+  "why": "finding WR-flags-plan-7 (b): the runbook clause ignores the chain"
+ },
+ {
+  "id": "y1-docs-condition-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "                judged_by_id[other][\"meta\"].get(\"kind\", \"\") == \"docs\"\n                and kill_switch_id in cited_of(other)",
+  "new": "                judged_by_id[other][\"meta\"].get(\"kind\", \"\") == \"docs\"\n                or kill_switch_id in cited_of(other)",
+  "tests": [
+   "tests/unit/test_flags_plan_ready.py::test_y1_chain_clauses_by_key"
+  ],
+  "why": "finding WR-flags-plan-7 (c): the chain story's docs condition is dropped"
+ },
+ {
+  "id": "y1-behind-without-flag-change",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "        behind = bool(flag) and not front.get(\"flag_change\")",
+  "new": "        behind = bool(flag)",
+  "tests": [
+   "tests/unit/test_flags_plan_ready.py::test_y1_chain_clauses_by_key"
+  ],
+  "why": "finding WR-flags-plan-7 (d): behind = bool(flag) in _ready_clauses, a flag_change story counts as behind"
+ },
+ {
+  "id": "q3-hub-branch-removed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "    stories = stories_of(root, cycle)\n    chosen = [one for one in stories if not story or one[\"id\"] == story]\n    judged = _judged_stories(root, cycle, chosen, un_rows)\n    ran: list[str] = []\n    exempt: list[dict] = []\n    permanent: list[dict] = []\n    would_require: list[str] = []\n    findings: list[dict] = []\n    on = state == \"on\"\n    if _hub(config):\n        # FP-6: a hub layout is hub-state's to build; never a quiet pass",
+  "new": "    stories = stories_of(root, cycle)\n    chosen = [one for one in stories if not story or one[\"id\"] == story]\n    judged = _judged_stories(root, cycle, chosen, un_rows)\n    ran: list[str] = []\n    exempt: list[dict] = []\n    permanent: list[dict] = []\n    would_require: list[str] = []\n    findings: list[dict] = []\n    on = state == \"on\"\n    if False:\n        # FP-6: a hub layout is hub-state's to build; never a quiet pass",
+  "tests": [
+   "tests/unit/test_flags_plan_require.py::test_q3_hub_layout_fails_the_plan"
+  ],
+  "why": "finding WR-flags-plan-13 (WR-3's fourth): the hub branch of plan() never fires; the row names plan()'s own branch by its neighbourhood"
+ },
+ {
+  "id": "f3-proof-skips-the-parse",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/fill.py",
+  "old": "    try:\n        parsed_new = tomllib.loads(new)\n    except tomllib.TOMLDecodeError as exc:\n        return f\"the new factory.toml does not parse: {exc}\"",
+  "new": "    try:\n        parsed_new = tomllib.loads(old)\n    except tomllib.TOMLDecodeError as exc:\n        return f\"the new factory.toml does not parse: {exc}\"",
+  "tests": [
+   "tests/unit/test_flags_plan_fill.py::test_f3_u007f_pattern_refused"
+  ],
+  "why": "finding WR-flags-plan-15: _proof passes a new text that does not parse"
+ },
+ {
+  "id": "q3-unit-decision-line-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "            if un_rows is not None:\n                _say(un_rows, \"F-REQUIRE\",",
+  "new": "            if False:\n                _say(un_rows, \"F-REQUIRE\",",
+  "tests": [
+   "tests/unit/test_flags_plan_require.py::test_q3_unit_decision_fault_keeps_the_story_judged"
+  ],
+  "why": "finding WR-flags-plan-19 (1): the unmeasured line for a fault reading a unit decision is never said"
+ },
+ {
+  "id": "departures-answers-empty-for-a-store-fault",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "    root = Path(project)\n    # the store's or git's fault rises (finding WR-flags-plan-19): the\n    # status shows it as an unreadable problem, it is never a quiet []\n    config = _load(root)\n    state, flags = _flags_state(config)",
+  "new": "    root = Path(project)\n    try:\n        config = _load(root)\n    except Exception:\n        return []\n    state, flags = _flags_state(config)",
+  "tests": [
+   "tests/unit/test_flags_plan_status.py::test_s2_departures_fault_is_the_unreadable_problem"
+  ],
+  "why": "finding WR-flags-plan-19 (2): departures answers [] for a store fault, the status never shows it"
+ },
+ {
+  "id": "c1-3-record-line-under-f-require",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "    for line, rel in record_unmeasured:\n        _say(un_rows, \"F-RECORD\", line, subject=rel, rel=rel)",
+  "new": "    for line, rel in record_unmeasured:\n        _say(un_rows, \"F-REQUIRE\", line, subject=rel, rel=rel)",
+  "tests": [
+   "tests/unit/test_flags_plan_require.py::test_q3_record_unmeasured_under_f_record_and_head_fault_under_f_ready"
+  ],
+  "why": "finding WR-flags-plan-C1-3: the record's unmeasured line is filed under F-REQUIRE"
+ },
+ {
+  "id": "c1-3-head-fault-under-f-record",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "    head = _head_safe(root, config, unmeasured, check=\"F-READY\")",
+  "new": "    head = _head_safe(root, config, unmeasured, check=\"F-RECORD\")",
+  "tests": [
+   "tests/unit/test_flags_plan_require.py::test_q3_record_unmeasured_under_f_record_and_head_fault_under_f_ready"
+  ],
+  "why": "finding WR-flags-plan-C1-3: the integration head's fault is filed under F-RECORD"
+ },
+ {
+  "id": "c2-1-refused-without-remembering",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/fill.py",
+  "old": "    try:\n        head = _head(root)\n    except GitError as exc:\n        error = f\"GitError: {exc}\"\n        _remember_refused(root, error, now=now)\n        return _result(\"refused\", error=error)",
+  "new": "    try:\n        head = _head(root)\n    except GitError as exc:\n        error = f\"GitError: {exc}\"\n        return _result(\"refused\", error=error)",
+  "tests": [
+   "tests/unit/test_flags_plan_fill.py::test_f5_head_git_fault_refuses_the_fill"
+  ],
+  "why": "finding WR-flags-plan-C2-1: the fill answers refused without _remember_refused, the memory's refused stays None"
+ },
+ {
+  "id": "y1-ring-mate-skipped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "        if not behind:\n            continue\n        if story_id not in chains:",
+  "new": "        if not behind or any(story_id in one for one in chains.values()):\n            continue\n        if story_id not in chains:",
+  "tests": [
+   "tests/unit/test_flags_plan_ready.py::test_y1_chain_clauses_by_key"
+  ],
+  "why": "finding WR-flags-plan-7 (4): a story an earlier chain reached is not judged, so one ring mate keeps no interface_lacking clause"
+ },
+ {
+  "id": "f4-not-all-digits-bare",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py",
+  "old": "            and _reads_back_bare(text):",
+  "new": "            and (_reads_back_bare(text) or (text[:1].isdigit() and not text.isdigit())):",
+  "tests": [
+   "tests/unit/test_flags_plan_fill.py::test_f4_render_differential"
+  ],
+  "why": "finding WR-flags-plan-5: numbers that are not all digits go bare, the differential's defaults stop reading back as the captured texts"
+ },
+ {
+  "id": "the-command-drops-only",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/cmd_gate_spec.py",
+  "old": "only=str(args.only or \"\")",
+  "new": "only=\"\"",
+  "tests": [
+   "tests/unit/test_flags_plan_choice.py::test_c8_only_flags"
+  ],
+  "why": "the command drops --only (finding widen-flags-plan-r2-C1-3): the tool answers the whole gate, whose part is '' and whose files are not the flag part's own"
+ }
+]

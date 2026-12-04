@@ -30,7 +30,10 @@ have its own value of, the `[[repo]]` entry's `flags` table is read first, then
 that does not own it: a proposal's key that is no override written in `[flags]`, or `require` in
 `[flags.approved]`, is a configuration error that names the line.
 
-So a flag system that a later approved proposal changes reaches the gates at the next survey, and a person
+`vsdd config set flags.<key>` writes a person's key: every key of the person's table is one leaf of the
+command (a list key takes one TOML value), and a proposal's key is refused, `flags.decision is not a key
+that can be set`. So a flag system that a
+later approved proposal changes reaches the gates at the next survey, and a person
 can still correct one value in a line. `vsdd status` and the briefing list every override; what the next
 `spec` packet shows of them is in [[topic:flag-system-choice]]. No agent can set a key: no tool call can
 write the file.
@@ -109,7 +112,9 @@ What a pattern cannot see is stated once, in the `unmeasured` cell of each check
 `key_env` names the variables that hold the flag source's secret keys, and `key_patterns` gives the shape
 of those keys. The names have three readers: the gates (F-KEY, [[table:flag-story-checks]]); the hook rule
 `secrets` ([[rule:secrets]]); and `vsdd status` and the briefing, which warn while one of the variables is
-set in the session's environment, because an agent's own shell inherits it.
+set in the session's environment, because an agent's own shell inherits it. Hooks, and so the briefing,
+never see a variable that only the Bash tool's start-up files set, so the briefing's key warning is a lower
+bound; `vsdd status`, run through the Bash tool, sees what that shell has and is the fuller check.
 
 `override_env` names the one variable through which flag values are given from outside: to the product's
 wiring for a local run, and to the suite's setup for a test run. Who sets it, and to what, is F-KEY.

@@ -1005,15 +1005,30 @@ def leaf(key: str) -> Leaf | None:
     composite, a key the loader does not know. Never raises.
 
     Four forms answer: ``<section>.<name>``; ``hooks.rules.<rule>.<name>``;
-    ``caps.waived`` and ``caps.<kind>``; ``commands.env.<NAME>``. So
-    ``team.enabled`` becomes a leaf once ``SPECS`` has ``team`` (team-core's
-    row); a ``flags.*`` key stays ``None`` — no row makes it one, and no
-    scalar key waits for one: ``flags-plan`` (3) adds a fifth form of
-    :func:`leaf` for it.
+    ``caps.waived`` and ``caps.<kind>``; ``commands.env.<NAME>`` — and the
+    fifth, ``flags.<key>`` for a person's key of the flag configuration
+    (plan widen/wave-3/flags-plan.md 3.5, finding FC-6): the loader takes a
+    person's ``[flags]`` key and ``vsdd config set`` writes it. A proposal's
+    key, and any other ``flags.*`` spelling, stays ``None``.
     """
     if not isinstance(key, str):
         return None
     parts = key.split(".")
+    if len(parts) == 2 and parts[0] == "flags":
+        name = parts[1]
+        from .flags.settings import KEYS as _FLAG_KEYS, PERSON_KEYS
+
+        rows = {row.name: row for row in _FLAG_KEYS}
+        if name not in PERSON_KEYS or name not in rows:
+            return None
+        row = rows[name]
+        kind = {"bool": BOOL, "int": INT, "str": STR, "env": STR, "adr": STR,
+                "choice": STR, "list": STR_LIST, "patterns": STR_LIST,
+                "regexes": STR_LIST, "envs": STR_LIST}.get(row.kind)
+        if kind is None:
+            return None
+        choices = tuple(row.choices) if row.choices else None
+        return Leaf(key, ("flags",), name, kind, choices)
     if len(parts) == 4 and parts[0] == "hooks" and parts[1] == "rules":
         rule, name = parts[2], parts[3]
         if not _LEAF_RULE_RE.fullmatch(rule):

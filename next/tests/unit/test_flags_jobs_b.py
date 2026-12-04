@@ -3,8 +3,6 @@ tests b::*). Each refusing case first shows the same tree accepted. The
 finding's clause is `F-RUNBOOK.<code>:<path>`, the category `docs`, the
 owner `technical-writer` (3.3, WR-flags-jobs-4)."""
 
-import pytest
-
 from tests.unit import flags_jobs_project as F
 from vsdd.flags import tree_checks as TC
 
@@ -277,29 +275,23 @@ def test_differential(tmp_path, pc_standin):
         body = "\n".join(lines) + "\n"
         want = TC.headed(body, "kill switch")
         assert want == _regex_headed(body, "kill switch"), (case, body)
-        assert [(one[1], one[2]) for one in TC._heading_lines(body)] \
-            == artifacts._headings(body), (case, body)
+        assert [(one[1], one[2]) for one in artifacts.heading_lines(body)] \
+            == artifacts.headings(body), (case, body)
 
 
-def _headings_absent() -> bool:
-    from vsdd.state import artifacts
-
-    return not hasattr(artifacts, "headings")
-
-
-@pytest.mark.skipif(_headings_absent(),
-                    reason="flags-plan: artifacts.headings, the public walker "
-                           "answering line indices, owed at the meeting with "
-                           "flags-plan (WR-flags-jobs-C1-2)")
 def test_headings_real():
-    """Through the real `artifacts.headings`, once flags-plan gives the
-    public walker: its line indices are the heading lines `headed` judges,
-    so `headed` reads the walker instead of keeping a rule of its own."""
+    """Through the real public walker (ORCH-259): the line indices
+    `artifacts.heading_lines` answers are the heading lines `headed`
+    judges, so `headed` reads the walker instead of keeping a rule of its
+    own, and `artifacts.headings` is the walker's ``(level, text)``
+    projection."""
     from vsdd.state import artifacts
 
     body = "# Runbook\n\n## Kill switch\n\nTurn it off.\n"
-    heads = artifacts.headings(body)
+    heads = artifacts.heading_lines(body)
     lines = body.splitlines()
-    texts = [lines[index] for index in heads]
+    texts = [lines[index] for index, _level, _text in heads]
     assert any("Kill switch" in one for one in texts)
+    assert [(level, text) for _index, level, text in heads] \
+        == artifacts.headings(body)
     assert TC.headed(body, "kill switch") is True

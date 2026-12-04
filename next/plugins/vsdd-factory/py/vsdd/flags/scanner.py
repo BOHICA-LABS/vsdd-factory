@@ -32,7 +32,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-__all__ = ["FILE_SECONDS", "START_SECONDS", "Match", "Scan", "added_lines", "scan"]
+__all__ = ["FILE_SECONDS", "START_SECONDS", "Match", "Scan", "added_lines", "files_at", "scan"]
 
 #: The scan of one file is stopped after five seconds
 #: (config/flags.md, "Patterns").
@@ -84,10 +84,13 @@ class Scan:
         return not self.stopped and not self.unreadable and not self.failed
 
 
-def scan(tree, files, patterns, *, added=None, limit=FILE_SECONDS) -> Scan:
+def scan(tree, files, patterns, *, added=None, limit=FILE_SECONDS, rev="") -> Scan:
     """Match every pattern against every file of ``files``, relative to
     ``tree``; ``added`` maps a file's relative path to the lines its diff
-    adds, from 1. Never raises."""
+    adds, from 1. With ``rev``, ``tree`` is any work tree of the repository
+    and each file's bytes are the blob ``rev:<file>``; a path that is no
+    regular blob there is ``unreadable`` (plan widen/wave-3/flags-plan.md
+    3.3). Never raises."""
     tree = Path(tree)
     names = [Path(name).as_posix() for name in files]
     pattern_texts = [str(pattern) for pattern in patterns]
@@ -97,8 +100,22 @@ def scan(tree, files, patterns, *, added=None, limit=FILE_SECONDS) -> Scan:
     failed = ""
     added_map = added or {}
     remaining = list(names)
+    blobs: dict[str, str] = {}
+    if rev:
+        from ..state.gitrun import GitError
+
+        try:
+            blobs = _blobs_at(tree, rev)
+        except GitError as exc:
+            return _result([], [], [], f"cannot measure: git failed at {rev}: {exc}")
+        read_now = [name for name in remaining if name not in blobs]
+        unreadable.extend(read_now)
+        remaining = [name for name in remaining if name in blobs]
     while remaining and not failed:
-        proc = _start(tree, remaining, pattern_texts, limit)
+        # only the blobs of the files this round reads cross the pipe
+        # (finding WR-flags-plan-21)
+        round_blobs = {name: blobs[name] for name in remaining if name in blobs}
+        proc = _start(tree, remaining, pattern_texts, limit, blobs=round_blobs)
         if proc is None:
             failed = "the scanner cannot start"
             break
@@ -138,6 +155,57 @@ def scan(tree, files, patterns, *, added=None, limit=FILE_SECONDS) -> Scan:
         finally:
             _kill(proc)
     return _result(matches, stopped, unreadable, failed)
+
+
+def files_at(tree, rev: str) -> list[str]:
+    """The regular files of ``rev``, raw names (plan flags-plan 3.3):
+    every path ``ls-tree`` carries with the mode of a regular blob, a
+    symbolic link's ``120000`` and git's other modes left out. ``[]`` for
+    ``rev == ""``. Raises :class:`~vsdd.state.gitrun.GitError` for an
+    unknown commit, a missing repository, a git that cannot run."""
+    if not rev:
+        return []
+    return [
+        os.fsdecode(name)
+        for mode, _object_id, name in _ls_tree(tree, rev)
+        if mode in _REGULAR_MODES
+    ]
+
+
+def _ls_tree(tree: Path, rev: str) -> list[tuple[bytes, bytes, bytes]]:
+    """One ``ls-tree -r -z`` pass (the plan's fact 1): every row's
+    ``(mode, object id, path)``, the path raw bytes. Raises
+    :class:`GitError`."""
+    from ..state.gitrun import git_bytes
+
+    raw = git_bytes(tree, "ls-tree", "-r", "-z", str(rev))
+    out: list[tuple[bytes, bytes, bytes]] = []
+    for entry in raw.split(b"\0"):
+        if not entry:
+            continue
+        meta, _, name = entry.partition(b"\t")
+        if not name or not meta:
+            continue
+        parts = meta.split(b" ")
+        if len(parts) != 3:
+            continue
+        out.append((parts[0], parts[2], name))
+    return out
+
+
+#: The modes of a regular file (the plan's fact 1): a symbolic link's
+#: ``120000`` and git's stranger modes are not read.
+_REGULAR_MODES = (b"100644", b"100755")
+
+
+def _blobs_at(tree: Path, rev: str) -> dict[str, str]:
+    """The regular files of ``rev`` mapped to their blob ids, one
+    ``ls-tree`` (plan flags-plan 3.3, fact 1). Raises :class:`GitError`."""
+    return {
+        os.fsdecode(name): object_id.decode("ascii")
+        for mode, object_id, name in _ls_tree(tree, rev)
+        if mode in _REGULAR_MODES
+    }
 
 
 def _result(matches, stopped, unreadable, failed: str) -> Scan:
@@ -187,9 +255,12 @@ def _shape_problem(path: str, payload: object, pattern_count: int) -> str | None
     return None
 
 
-def _start(tree: Path, files: list[str], patterns: list[str], limit: float):
+def _start(tree: Path, files: list[str], patterns: list[str], limit: float,
+           blobs: dict[str, str] | None = None):
     """The child of one round: its command, the spec on its standard input,
-    unbuffered answers on its own. ``None`` when it cannot start."""
+    unbuffered answers on its own. ``None`` when it cannot start. A
+    non-empty ``blobs`` map turns the worker to the commit's blobs (plan
+    flags-plan 3.3)."""
     try:
         proc = subprocess.Popen(  # noqa: S603 - the scanner's own worker, by design
             list(_BASE_CMD) + [str(tree)],
@@ -199,7 +270,8 @@ def _start(tree: Path, files: list[str], patterns: list[str], limit: float):
         )
     except OSError:
         return None
-    spec = json.dumps({"patterns": patterns, "files": files, "limit": limit})
+    spec = json.dumps({"patterns": patterns, "files": files, "limit": limit,
+                       "blobs": blobs or {}})
     try:
         proc.stdin.write(spec.encode("utf-8") + b"\n")
         proc.stdin.flush()
@@ -371,10 +443,13 @@ def _added_of_patch(patch: bytes) -> frozenset[int]:
 
 def _worker() -> None:
     """The child's main: the spec's first line, ``{"ready": ...}``, then one
-    answer a file in order. ``signal.alarm`` per file ends an orphan."""
+    answer a file in order. ``signal.alarm`` per file ends an orphan. With a
+    non-empty ``blobs`` map the bytes come from one ``git cat-file
+    --batch`` child by blob id, never the work tree (plan flags-plan 3.3)."""
     tree = Path(sys.argv[2])  # <scanner.py> --worker <tree>
     spec = json.loads(sys.stdin.buffer.readline().decode("utf-8"))
     limit = float(spec.get("limit", FILE_SECONDS))
+    blobs: dict[str, str] = spec.get("blobs") or {}
     backstop = max(1, int(math.ceil(limit))) + 2
     compiled = []
     for index, text in enumerate(spec["patterns"]):
@@ -384,18 +459,92 @@ def _worker() -> None:
             _say({"ready": False, "error": f"pattern {index}: {exc}"})
             return
     _say({"ready": True})
+    reader = _blob_reader(tree, blobs) if blobs else None
     for path in spec["files"]:
         signal.alarm(backstop)
-        try:
-            data = (tree / path).read_bytes()
-        except (OSError, ValueError):
-            # ValueError: a name the filesystem refuses outright, a NUL among
-            # them — one file's answer is unreadable, the worker goes on
-            _say({"path": path, "unreadable": True})
-            continue
+        data: bytes | None
+        if blobs:
+            if reader is None:
+                _say({"path": path, "unreadable": True})
+                continue
+            data = reader.blob_bytes(blobs.get(path, ""))
+            if data is None:
+                _say({"path": path, "unreadable": True})
+                continue
+        else:
+            try:
+                data = (tree / path).read_bytes()
+            except (OSError, ValueError):
+                # ValueError: a name the filesystem refuses outright, a NUL
+                # among them — one file's answer is unreadable, the worker
+                # goes on
+                _say({"path": path, "unreadable": True})
+                continue
         text = data.decode("utf-8", "surrogateescape")
         _say({"path": path, "matches": _file_matches(text, compiled)})
     signal.alarm(0)
+    if reader is not None:
+        reader.close()
+
+
+def _blob_reader(tree: Path, blobs: dict[str, str]):
+    """The worker's one ``cat-file --batch`` reader, or ``None`` when git
+    cannot serve it: every file then answers unreadable (5.1's last row),
+    never a quiet pass."""
+    try:
+        return _BlobReader(tree)
+    except Exception:  # noqa: BLE001 - one reader, never a worker crash
+        return None
+
+
+class _BlobReader:
+    """One ``git cat-file --batch`` child, the ids read in order (the
+    plan's fact 2). :func:`blob_bytes` answers the blob's bytes, ``None``
+    for an id git calls missing or an answer outside the grammar."""
+
+    def __init__(self, tree: Path):
+        # The worker runs with -I, so the package comes in by path, not
+        # by name (sys.argv[2]'s tree is the project; this file's
+        # grandparents are py/).
+        py_root = str(Path(__file__).resolve().parents[2])
+        if py_root not in sys.path:
+            sys.path.insert(0, py_root)
+        from vsdd.state.gitrun import cat_file_batch
+
+        self._proc = cat_file_batch(tree)
+
+    def blob_bytes(self, object_id: str) -> bytes | None:
+        """The bytes of one blob id, ``None`` when git lacks it."""
+        if not object_id or self._proc is None:
+            return None
+        stdin, stdout = self._proc.stdin, self._proc.stdout
+        try:
+            stdin.write(object_id.encode("ascii", "replace") + b"\n")
+            stdin.flush()
+            header = stdout.readline()
+            if not header:
+                return None
+            fields = header.strip().split()
+            if not fields or fields[-1] == b"missing":
+                return None
+            size = int(fields[-1])
+            data = stdout.read(size)
+            tail = stdout.read(1)  # the LF that ends the blob
+            if len(data) != size or tail != b"\n":
+                return None
+            return data
+        except (OSError, ValueError):
+            return None
+
+    def close(self) -> None:
+        """End the git child, reaped."""
+        proc = self._proc
+        try:
+            if proc.stdin and not proc.stdin.closed:
+                proc.stdin.close()
+        except OSError:
+            pass
+        _kill(proc)
 
 
 def _file_matches(text: str, compiled: list[re.Pattern]) -> list[list]:

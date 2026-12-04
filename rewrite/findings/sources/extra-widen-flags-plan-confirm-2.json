@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WR-flags-plan-C2-1",
+    "origin": "widening flags-plan, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/fill.py",
+    "problem": "Caused by the fix of WR-flags-plan-19. _head no longer swallows a GitError. The error now rises to fill()'s catch-all, which answers refused without calling _remember_refused. So after a git fault at the integration head the memory's refused stays empty and status shows no flags_fill_refused problem; 5.1's fill row and RS P12 call for a note, the memory and a status problem. Measured in a scratch test with PC.integration_head patched to raise GitError(['git', 'rev-parse'], 128, ...) and a new commit on the head: FL.fill answers refused, 'GitError: ...'; FL.memory(root)['refused'] is None; status_flags.problems(root, {}) is []. The plan gate still fails closed, since F-READY's own head read gives 'the integration head cannot be read', and the survey row notes the refusal.",
+    "proposed_resolution": "In fill._fill, catch GitError around `head = _head(root)` and pass it through _remember_refused, as every other refusal of 5.1's fill row is, then answer refused. test_f5_head_git_fault_refuses_the_fill also asserts that memory(root)['refused'] holds the error and that status_flags.problems names flags_fill_refused. Add the break 'refused without remembering' (the catch returns without _remember_refused) to flags_plan_breaks.json.",
+    "packages": ["F5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-plan-C2-2",
+    "origin": "widening flags-plan, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_gate_plan_route.py",
+    "problem": "Made by this fix round (diff 37a7f3ad..61f0ca36). The fixer changed gate-plan's test test_t21_kill_points: PATH now starts with the directory of `uv`, and stdout must begin with '{'. No outcome of the round reports this change, and it answers none of the round's findings. The launch notes list this test among those red on a tree not cut from the trunk; it is repaired on the trunk by a round that reaches this unit at its replay, and the notes say a unit does not repair another unit's test. Measured: the test passes alone on this tree. Also, when uv is not on the PATH the fallback `Path(sys.executable).parent.parent` names .venv rather than its bin directory.",
+    "proposed_resolution": "Remove the hunk from the unit's tree, so that the trunk's repair of test_t21_kill_points arrives at the replay with nothing to conflict with. If the orchestrating session keeps the hunk, the unit's return names it as a hunk of the sanctioned line `flags-plan hunk next/tests/unit/test_gate_plan_*.py`, with its reason, and the fallback becomes Path(sys.executable).parent.",
+    "packages": ["F5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-plan-C2-3",
+    "origin": "widening flags-plan, confirmation",
+    "severity": "minor",
+    "where": "next/tests/cross/test_team_sync__flags_plan.py",
+    "problem": "New text from the fix of WR-flags-plan-16. The docstring of _status_project says '30 open unit decisions', but the loop opens 24 (range(1, 25)); the fixer's account says 25. Measured: x2 passes. status --json keeps 23 decisions with decisions_more 1 from the fitter, problems are emptied, and the compact whole is 8,150 bytes.",
+    "proposed_resolution": "Make the docstring state the 24 decisions the loop opens and what the fit measured: the problem list emptied and one decision cut, the compact object under 8,192 bytes.",
+    "packages": ["F5"],
+    "on_slice_path": false
+  }
+]

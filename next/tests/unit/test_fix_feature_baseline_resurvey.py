@@ -165,6 +165,16 @@ def _standing_ingest(root) -> None:
     from vsdd.state.cycles import STANDING, closure_update
     from vsdd.state.worktrees import target_head
 
+    # F-CHOICE's D2 (the spec gate's choice row): after an ingest the
+    # project's toolchain file carries the ``[flags]`` table with ``detected``,
+    # which the ingest's architect writes from the analyses
+    # (methods/architecture.md: ``flags.detected``). The standing ingest here
+    # stands for that architect, so the table arrives before the decision.
+    from tests.unit.flags_plan_project import TOOLCHAIN_REL
+    from .state_fixtures import spec_file
+
+    spec_file(root, TOOLCHAIN_REL, "[flags]\ndetected = false\n")
+
     spp.approve_spec(root, standing=True)
     config = load(root / ".factory" / "factory.toml")
     _branch, head = target_head(root, config)

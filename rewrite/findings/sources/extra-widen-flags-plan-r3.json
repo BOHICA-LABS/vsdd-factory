@@ -1,0 +1,14 @@
+[
+ {
+  "id": "FLAGS-CHECKPOINT-PARTIAL-1",
+  "origin": "the fixer of widen-flags-plan-r3, from the probe ORCH-351 asked for (2026-12-04, on the unit tree flags-plan at 239dc0bd plus this round's fixture hunk): the feature checkpoint was run in the resurvey test's own arrangement over a standing-ingest project whose toolchain file carried no [flags] table",
+  "severity": "major",
+  "on_slice_path": true,
+  "packages": [
+   "S3"
+  ],
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/checkpoint.py (the feature checkpoint's reply) and next/plugins/vsdd-factory/py/vsdd/state/convergence.py (lines 205 to 210: a review without ok gives outcome failed, reason no_result); the refusal itself is raised in next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py (_f_choice) and recorded with the spec gate's own answer",
+  "problem": "When the spec gate refuses because F-CHOICE finds no_detected, the feature checkpoint answers status partial with decisions [] and its error carries no word of the gate's refusal (measured 2026-12-04 by widen-flags-plan-r3-C1-1 in both arrangements of the resurvey test: with the review leg settled converged the reply's error is empty, as in the launch finding's own probe; with the review verdict failed it reads 'the review verdict is failed (no_result)'; in neither case a word of the gate's refusal). The reason reaches a driver or a person only sideways: through the spec gate's own answer (vsdd gate spec, or the gate result and its evidence record the run holds - measured: measure() returns failures=['this project was ingested: the toolchain file needs [flags] with detected = true or false']), or through the workflow's review step, whose reviewer reads the gate's findings. The checkpoint's own reply never names the refusing gate or its finding.",
+  "proposed_resolution": "Product code, so it is not changed in this tests-only round: when the checkpoint's review leg converges to failed/no_result over a gate that answered with findings, one sentence of the gate's first finding (its key and problem) could ride the checkpoint reply's error or notes, so the driver is pointed at the gate without a second command. Owner: the holder of the feature checkpoint (S3), as a rider. Re-set 2026-12-04 by widen-flags-plan-r3-C1-1: the claim that every real ingest writes the [flags] table is dropped - the launch's ORCH-351 problem says the opposite, 'a real ingest does not write the table this rule asks for', and methods/architecture.md is an instruction to the architect, not a measurement of an ingest - so on_slice_path is now true and the severity major: an ingested project whose architect wrote no [flags].detected gets, at its first feature checkpoint, a partial answer with an empty error, and the packages name S3, the package rewrite/spec/registry.toml gives the command checkpoint, the owner this resolution names."
+ }
+]

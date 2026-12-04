@@ -231,3 +231,26 @@ def git_bytes(cwd, *args: str, timeout: int = 60, input: bytes | None = None) ->
     :class:`GitError`, its ``.stderr`` the decoded text."""
     proc = _run(cwd, args, text=False, timeout=timeout, input=input, env=None, check=True)
     return proc.stdout
+
+
+def cat_file_batch(cwd) -> subprocess.Popen:
+    """One ``git cat-file --batch`` child in ``cwd``, appended last (plan
+    widen/wave-3/flags-plan.md 3.3; ``git()``, which team-sync rewrites,
+    stands unchanged above): feed it an object id a line, and each answers
+    ``<oid> <type> <size>\\n`` then ``size`` bytes then ``\\n``; an absent
+    object answers ``<oid> missing\\n``. Raw streams both ways, no capture:
+    the caller reads as the answers come. The environment is
+    :func:`_environment`'s, so ``cwd`` decides the repository and no
+    credential prompt can hang the child. The caller owns the child: it
+    closes the pipes and waits."""
+    try:
+        return subprocess.Popen(  # noqa: S603 - the product's own git child
+            ["git", "cat-file", "--batch"],
+            cwd=str(cwd),
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            env=_environment(None),
+        )
+    except FileNotFoundError as exc:
+        raise GitError(f"git is not available: {exc}", 127, f"git is not available: {exc}") from exc

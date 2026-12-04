@@ -143,9 +143,24 @@ def _s_items(scope: dict) -> list:
     return list(tree_problems(scope["root"], scope["files"], config=scope["config"]))
 
 
+def _f_choice(scope: dict) -> list:
+    """F-CHOICE (tables/flag-checks.toml): the toolchain file's ``[flags]``
+    proposal judged. Runs over the whole scope, or alone under
+    ``--only flags``; a class part runs it not (plan flags-plan 3.1)."""
+    if not scope.get("run_flags", True):
+        return []
+    from ..flags import plan_checks as PC
+
+    outcome = PC.choice(scope["root"])
+    scope["flags_outcome"] = outcome
+    return list(outcome.findings)
+
+
 #: Ordered ``(id, fn(scope) -> problems)`` (plan gate-plan.md 3.2): every
-#: problem, of every severity; the measure sorts errors from warnings.
-CHECKS = (("S-VALID", _s_valid), ("S-ITEMS", _s_items))
+#: problem, of every severity; the measure sorts errors from warnings. The
+#: F-CHOICE row is last (plan widen/wave-3/flags-plan.md 3.1): it runs over
+#: the whole scope and no class part runs it.
+CHECKS = (("S-VALID", _s_valid), ("S-ITEMS", _s_items), ("F-CHOICE", _f_choice))
 
 
 # --------------------------------------------------------------------------
@@ -178,18 +193,24 @@ def _measure(project, subject: str, run: str, *, wait=None, retry="", full=False
     root = Path(root_of(project))
     config = load(root / ".factory" / "factory.toml")
     cycle_id = PL.cycle_of(root, run=run, cycle=cycle)
-    if only and only not in PARTS:
-        raise Refuse(f"unknown part {only!r}; the parts are: {', '.join(sorted(PARTS))}")
+    if only and only not in PARTS and only != "flags":
+        raise Refuse(f"unknown part {only!r}; the parts are: "
+                     f"{', '.join(sorted(PARTS))}, flags")
     files, scope = files_of(root, config, full=bool(full), cycle=cycle_id)
-    if only:
+    if only and only != "flags":
         wanted = part_of(files, config)
         files = wanted[only]
+    if only == "flags":
+        # the flag part's own files (plan flags-plan 3.1): the toolchain
+        # file, the decision record and the four contracts
+        files = _flags_files(root, config)
     sha = ""
     existing = [rel for rel in files if (root / rel).is_file()]
     if existing:
         sha = digests.digest(existing, root=root)
     if not files:
         metrics = _metrics(scope, only, 0, 0, 0)
+        _add_flags_metrics(metrics, root, config, only, None)
         return PL.gate_result(
             _GATE, _GATE, sha,
             passed=False,
@@ -197,11 +218,22 @@ def _measure(project, subject: str, run: str, *, wait=None, retry="", full=False
                       + (f" of {only}" if only else "")],
             metrics=metrics,
         )
-    check_scope = {"root": root, "files": files, "config": config, "cycle": cycle_id}
+    check_scope = {"root": root, "files": files, "config": config, "cycle": cycle_id,
+                   # F-CHOICE runs over the whole scope or alone as the flag
+                   # part; no class part runs it (plan flags-plan 3.1)
+                   "run_flags": only in ("", "flags"),
+                   "flags_only": only == "flags"}
     findings: list[dict] = []
     warnings = 0
     for check_id, check in CHECKS:
+        if only == "flags" and check_id != "F-CHOICE":
+            continue
         for problem in check(check_scope):
+            if isinstance(problem, dict):
+                # a built finding of the flag row (F-CHOICE): its key, owner
+                # and path are the check's own
+                findings.append(problem)
+                continue
             owner = _owner_of_rel(str(problem.rel), config)
             if problem.severity != "error":
                 warnings += 1
@@ -214,18 +246,41 @@ def _measure(project, subject: str, run: str, *, wait=None, retry="", full=False
                                        subject=str(problem.message)))
     shown, walled, failures = _split_walled(findings, holdout)
     passed = not (shown or walled)  # the gate fails while a finding is unseen (D4)
-    evidence_path = ""
-    if sha:
-        evidence_path = PL.stamp(root, gate=_GATE, subject=_GATE, sha=sha, passed=passed)
+    outcome = check_scope.get("flags_outcome")
     metrics = _metrics(scope, only, len(files), warnings, walled)
     # S5 (wf-spec H1): the review's items, by part in scope. With ``--only <part>`` that
     # part alone; ``scenarios`` only for a caller the wall admits; a part whose list
     # cannot be read is left out. The workflow's scripts read ``metrics.items``.
     metrics["items"] = {
-        part: one for part in (list(PARTS) if not only else [only])
+        part: one for part in (list(PARTS) if not only else ([] if only == "flags" else [only]))
         for one in [items(str(root), _GATE, part)]
         if one is not None and (part != "scenarios" or holdout)
     }
+    # F-CHOICE's nine keys (plan flags-plan 3.1), one statement of its own:
+    # the dict literal above is not edited.
+    _add_flags_metrics(metrics, root, config, only, outcome)
+    # the flag part with nothing to measure is the gate's nothing-to-check:
+    # taken only while the outcome carries no finding either, so the
+    # no_detected path is never masked (plan flags-plan 3.1; findings
+    # WR-flags-plan-9, WR-flags-plan-C1-2)
+    if only == "flags" and not metrics["flags"]["ran"] \
+            and not metrics["flags"]["unmeasured"] \
+            and not (outcome.findings if outcome is not None else []):
+        return PL.gate_result(
+            _GATE, _GATE, sha,
+            passed=False,
+            failures=["nothing to check: the flag part has no check to run"],
+            metrics=metrics,
+        )
+    evidence_path = ""
+    if sha:
+        # the evidence record carries metrics.flags on every path (finding
+        # WR-flags-plan-12)
+        from ..flags.plan_checks import evidence_form
+
+        evidence_path = PL.stamp(
+            root, gate=_GATE, subject=_GATE, sha=sha, passed=passed,
+            evidence_metrics={"flags": evidence_form(metrics["flags"])})
     return PL.gate_result(
         _GATE, _GATE, sha,
         passed=passed,
@@ -234,6 +289,52 @@ def _measure(project, subject: str, run: str, *, wait=None, retry="", full=False
         metrics=metrics,
         evidence=evidence_path,
     )
+
+
+def _flags_files(root: Path, config) -> list[str]:
+    """The flag part's files (plan flags-plan 3.1): the toolchain file, the
+    decision record its ``[flags]`` names and the four contract files,
+    each resolved by its id (finding WR-flags-plan-21). A file that cannot
+    be read leaves the list: F-CHOICE's own findings or unmeasured lines
+    say what is wrong."""
+    from ..state import digests
+    from ..state.artifacts import path_for
+    from ..state.toolchain import TOOLCHAIN_REL
+
+    every = set(digests.spec_file_set(root))
+    out = [rel for rel in every if rel == str(TOOLCHAIN_REL)]
+    import tomllib
+
+    decision = ""
+    contract_ids: list[str] = []
+    try:
+        table = tomllib.loads((root / TOOLCHAIN_REL).read_text(encoding="utf-8")).get(
+            "flags", {})
+        decision = str(table.get("decision", "") or "")
+        contracts = table.get("contracts")
+        if isinstance(contracts, dict):
+            contract_ids = [str(one) for one in contracts.values()]
+    except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError, ValueError):
+        pass  # F-CHOICE's own finding or unmeasured line says what is wrong
+    for ident in [decision, *contract_ids]:
+        if not ident:
+            continue
+        located = path_for(ident)
+        if located and located[1] in every:
+            out.append(located[1])
+    return sorted(set(out))
+
+
+def _add_flags_metrics(metrics: dict, root: Path, config, only: str, outcome) -> None:
+    """``metrics["flags"]``: the nine keys of
+    :mod:`vsdd.flags.plan_checks`, on every path (RESOLUTIONS-state P7)."""
+    from ..flags import plan_checks as PC
+
+    if outcome is not None:
+        metrics["flags"] = dict(outcome.metrics)
+        return
+    state, _flags = PC.flags_state(config)
+    metrics["flags"] = PC.build_metrics(state, [])
 
 
 def _split_walled(findings: list[dict], holdout: bool) -> tuple[list[dict], int, list[str]]:

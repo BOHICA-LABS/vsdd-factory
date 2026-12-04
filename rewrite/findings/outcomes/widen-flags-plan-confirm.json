@@ -1,0 +1,86 @@
+[
+ {
+  "id": "WR-flags-plan-7",
+  "outcome": "not-fixed",
+  "what_was_done": "The D10 chain rule is built inverted. _ready_clauses refuses interface_lacking only for a contract the story itself cites that no chain mate cites, so a story behind a flag with no chain that cites nothing still passes while the interface is lacking: the reviewer's own measurement still holds (probe: S-1.01 behind wizard, contracts=[], no depends_on, no interface on the head -> F-READY findings []). The runbook clause needs the story itself to be docs and to cite kill_switch, where the table and flag-duties ('Order a story behind a flag after the interface, the runbook and its flag's owning story') ask that the chain of any story behind a flag reach a docs story citing contracts['kill_switch']: a feature story behind a flag with an empty chain and no runbook on the head passes (probe -> []). y1 asserts the inverted reading; its 'no chain' case and 'kill_switch cited by a feature story' case of the plan are not tested.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py"
+ },
+ {
+  "id": "WR-flags-plan-5",
+  "outcome": "not-fixed",
+  "what_was_done": "Class not closed: catalogue._render_value now quotes the bool and null spellings only (_SPELLINGS, a second copy of frontmatter._YAML11_SPELLINGS). Every numeric fallback is still refused. Measured through FL.fill over flag(\"ratio\", 0.5), flag(\"hexy\", 0x10), flag(\"big\", 1e3), flag(\"octal\", 012), flag(\"under\", 1_000), flag(\"plain\", 7): all six skipped ('floats are outside the subset', 'a YAML number spelling', 'not a plain integer', 'default must be a string, got int'); only nul, wizard and yesish recorded.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/catalogue.py"
+ },
+ {
+  "id": "WR-flags-plan-3",
+  "outcome": "not-fixed",
+  "what_was_done": "The code parts are built and measured right (a refused memory and an empty flags.runbook make plan unmeasured and failing; integration_head raises on a code other than 1). But q3 does not exist, and four breaks applied in a clone of refs/widen/flags-plan/last fail no test across all 59 unit tests: dropping the plan's 'the last fill was refused' line, dropping the M3 loop of _ready_clauses, integration_head returning '' for every GitError (c7's git test replaces integration_head itself), and removing the hub branch of plan() (c7's hub test asserts only choice, gate spec and fill).",
+  "where": "next/tests/unit/test_flags_plan_require.py"
+ },
+ {
+  "id": "WR-flags-plan-8",
+  "outcome": "not-fixed",
+  "what_was_done": "Parts 1 to 4 are built and their breaks hold (c6 three, c3 for the contract names). Part 5 has no test: the breaks 'level two only' (level_two filtered to level == 2) and 'fence-blind' (_text_under's fence toggle removed) both leave test_flags_plan_choice.py at 17 passed. c5 uses level-2 headings only; the plan's c5 cases (a sub-heading alone and with text, in a fence) and 5.4.2's 200-body second reader are absent. _text_under is still a heading reader of its own beside A.headings.",
+  "where": "next/tests/unit/test_flags_plan_choice.py"
+ },
+ {
+  "id": "WR-flags-plan-9",
+  "outcome": "not-fixed",
+  "what_was_done": "The code holds for parts 1 and 2 (measured: an ingested project with no [flags] gets no_detected; a toolchain file that is not TOML is unmeasured and a finding). Neither has a test: the breaks 'ingested no table passes' and 'TOML error passes' leave all 59 tests green. Part 3 (c8's nothing-to-check) holds and its break holds. The nothing-to-check branch also masks part 1 under --only flags (WR-flags-plan-C1-2).",
+  "where": "next/tests/unit/test_flags_plan_choice.py"
+ },
+ {
+  "id": "WR-flags-plan-10",
+  "outcome": "not-fixed",
+  "what_was_done": "Built in code, and the dead-record, descoped and own-reader breaks hold. Two parts have no test: making the record_removed refusal never fire, and running the behind-only clauses for every story with flag (change stories included), each leave test_flags_plan_require.py at 7 passed.",
+  "where": "next/tests/unit/test_flags_plan_require.py"
+ },
+ {
+  "id": "WR-flags-plan-12",
+  "outcome": "not-fixed",
+  "what_was_done": "The code holds (probe: the plan gate's evidence record carries metrics.flags). No test reads the plan gate's evidence record: replacing both evidence_metrics arguments in gate_plan.py with None leaves all 59 unit tests green. The class-part path of gate spec has no evidence test either.",
+  "where": "next/tests/unit/test_flags_plan_choice.py"
+ },
+ {
+  "id": "WR-flags-plan-13",
+  "outcome": "not-fixed",
+  "what_was_done": "(1) q3 is absent, though the fixer's account says it was written. (3) Only rows 4, 6 and 10 of 1.4 run through bin/vsdd; rows 1, 2, 3, 8 and 9 call gate_spec.measure, PC.choice or PC.plan in process, and row 5 calls fill() (choice.py defines _run and never uses it). (4) The table's 26 entries hold, but the plan's named breaks y1, r2, f3, q1, c4, s2, f2 'take the first decision', f1 'drop skipped on none', c7/q3 'pass with runbook empty' and 'pass after a refused fill', c8 'run it under a class part' and f5 'fill in discover' have no entry. Of 21 breaks I applied, 16 failed no test (listed under WR-3, 8, 9, 10, 12, 15, 19 and 22). f3's 'bad is not None' still cannot fail.",
+  "where": "next/tests/unit/flags_plan_breaks.json"
+ },
+ {
+  "id": "WR-flags-plan-15",
+  "outcome": "not-fixed",
+  "what_was_done": "The code parts are built (probe: _proof refuses a lost line and a target that differs; the repo header is written as [flags.approved.repo.<name>]; comparison and write share one lock, and f6's break holds). The tests do not measure them: 'skip the line test', 'skip the target test' and the old repo header each leave test_flags_plan_fill.py at 11 passed. The generated differential checks only that _proof answers None, over a fixed target, and builds no expected parse. It has no CRLF, quoted repository name or dotted or inline approved case. There is no U+007F case.",
+  "where": "next/tests/unit/test_flags_plan_fill.py"
+ },
+ {
+  "id": "WR-flags-plan-16",
+  "outcome": "not-fixed",
+  "what_was_done": "x2 now writes the exempt stories in the frontmatter and a clone record at sync's maxima, but the core object at _fit's floor that RS P8 names is not built. So the 8,192-byte total is not measured at the worst case. The docstring says stories_more 1 while the test asserts 13. The test was read, not run (tests/cross stays out of this step).",
+  "where": "next/tests/cross/test_team_sync__flags_plan.py"
+ },
+ {
+  "id": "WR-flags-plan-19",
+  "outcome": "not-fixed",
+  "what_was_done": "The broad excepts are narrowed, but three handlers still answer a default. _judged_stories treats a read fault as not descoped. departures returns [] for every fault, ConfigError included, since ConfigError subclasses ValueError, against 3.1's 'only ConfigError leaves them'. fill._head returns '' for a GitError. No test fails when choice and plan swallow ConfigError: the break that makes both return an empty Outcome leaves all 59 tests green.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py"
+ },
+ {
+  "id": "WR-flags-plan-21",
+  "outcome": "not-fixed",
+  "what_was_done": "Parts 1, 3 and 4 hold. Part 2 is not done: fill.py now defines _load_config twice (lines 191 and 197), and the second, a copy of PC._load, shadows the one that delegates to PC.load_config. The _record test helper is still copied in three files, and no reason is given for keeping it.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/fill.py"
+ },
+ {
+  "id": "WR-flags-plan-22",
+  "outcome": "not-fixed",
+  "what_was_done": "Part 1 holds (its break holds). Parts 2 and 3 are built without tests: a break that returns a busy lock as a refusal to remember leaves fill and status at 20 passed. f5 gained no busy case, and no test makes lock_entries raise in the row.",
+  "where": "next/tests/unit/test_flags_plan_fill.py"
+ },
+ {
+  "id": "WR-flags-plan-23",
+  "outcome": "not-fixed",
+  "what_was_done": "The spec sentence is corrected, and l2 checks the printed text and exit 2. FC-6's outcome in rewrite/findings/outcomes/widen-flags-plan.json still says 'the editor the remedy' and names test_l1_set_and_load_through_the_loader, which does not exist.",
+  "where": "rewrite/findings/outcomes/widen-flags-plan.json"
+ }
+]
