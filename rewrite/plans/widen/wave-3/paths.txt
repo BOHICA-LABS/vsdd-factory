@@ -2223,3 +2223,20 @@ fix-feature-brief  hunk next/tests/unit/wf_feature_breaks.json
 fix-feature-brief  hunk next/tests/unit/test_survey_plan_frame.py
 fix-feature-brief  hunk next/tests/unit/test_survey_build_frames.py
 fix-feature-brief  hunk next/tests/unit/test_fix_feature_baseline_resurvey.py
+
+# The round fix-release-seam (ORCH-240, ORCH-241, ORCH-242; two passes at most), cut from the stack's top: the
+# landed wf-release's seam tests follow the release unit's project builder and the tool as built (tests only);
+# the checkpoint's retire reads a relative path of data.superseded against the project the command names (one
+# line of survey-build's landed row, a sentence in the checkpoint's page and in the five methods that fill
+# `superseded`, a test of its own and a break row); the page says that the release frame assesses no unit.
+fix-release-seam  own  rewrite/findings/outcomes/fix-release-seam*.json
+fix-release-seam  own  next/tests/unit/test_fix_release_seam_*.py
+fix-release-seam  own  next/tests/unit/fix_release_seam_breaks.json
+fix-release-seam  hunk next/tests/unit/test_wf_release_seam.py
+fix-release-seam  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/row_units.py
+fix-release-seam  hunk rewrite/spec/commands/checkpoint.md
+fix-release-seam  hunk next/plugins/vsdd-factory/methods/research.md
+fix-release-seam  hunk next/plugins/vsdd-factory/methods/discovery.md
+fix-release-seam  hunk next/plugins/vsdd-factory/methods/market-intel.md
+fix-release-seam  hunk next/plugins/vsdd-factory/methods/risk-sweep.md
+fix-release-seam  hunk next/plugins/vsdd-factory/methods/retrospective.md
