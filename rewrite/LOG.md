@@ -5875,3 +5875,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - fix-spec-assessments stacked (fifth level; whole suite 9,992 passed, no failure). fix-retire-physical's join and suite started. Written at 04:17.
 
 - fix-x3-shell-lint closed and sealed (a5ebc8c4); ORCH-294 appended. Written at 04:23.
+
+- fix-retire-physical stacked (sixth level; 10,016 passed, no failure). The model server's queue fell to 20 waiting: two paused rounds resumed, four waiting reports being taken. sweep-b-design failed of an API error: to be resumed. Written at 04:26.
