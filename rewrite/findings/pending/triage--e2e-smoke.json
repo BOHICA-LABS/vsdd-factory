@@ -4,10 +4,6 @@
   "unit": "close-out"
  },
  {
-  "id": "WR-e2e-smoke-2",
-  "unit": "widen-e2e-smoke-r3"
- },
- {
   "id": "WR-e2e-smoke-F1-1",
   "unit": "close-out"
  },
@@ -40,39 +36,39 @@
   "unit": "spec-round"
  },
  {
-  "id": "ORCH-219",
-  "unit": "widen-e2e-smoke-r3"
- },
- {
-  "id": "widen-e2e-smoke-r2-C2-1",
-  "unit": "widen-e2e-smoke-r3"
- },
- {
-  "id": "widen-e2e-smoke-r2-C1-2",
-  "unit": "widen-e2e-smoke-r3"
- },
- {
-  "id": "widen-e2e-smoke-r2-C2-2",
-  "unit": "widen-e2e-smoke-r3"
- },
- {
-  "id": "widen-e2e-smoke-r2-C2-3",
-  "unit": "widen-e2e-smoke-r3"
- },
- {
-  "id": "ORCH-292",
-  "unit": "widen-e2e-smoke-r3"
- },
- {
-  "id": "ORCH-293",
-  "unit": "widen-e2e-smoke-r3"
- },
- {
-  "id": "ORCH-275",
-  "unit": "widen-e2e-smoke-r3"
- },
- {
   "id": "ORCH-245",
   "unit": "close-out"
+ },
+ {
+  "id": "widen-e2e-smoke-r3-C2-1",
+  "unit": "e2e-smoke-owed"
+ },
+ {
+  "id": "ORCH-378",
+  "unit": "close-out"
+ },
+ {
+  "id": "ORCH-377",
+  "unit": "e2e-smoke-owed"
+ },
+ {
+  "id": "ORCH-314",
+  "unit": "e2e-smoke-owed"
+ },
+ {
+  "id": "ORCH-310",
+  "unit": "e2e-smoke-owed"
+ },
+ {
+  "id": "ORCH-313",
+  "unit": "e2e-smoke-owed"
+ },
+ {
+  "id": "ORCH-315",
+  "unit": "e2e-smoke-owed"
+ },
+ {
+  "id": "ORCH-316",
+  "unit": "e2e-smoke-owed"
  }
 ]

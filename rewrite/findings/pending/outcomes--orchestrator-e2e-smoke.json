@@ -205,8 +205,8 @@
  },
  {
   "id": "WR-e2e-smoke-2",
-  "outcome": "left-for-builder",
-  "what_was_done": "To widen-e2e-smoke-r3: minor, tests only: one comparison of probe 10 without a test of its own; no verdict changes: a rider of the round (the batch co-tests-late dropped it to this unit: U/.orch/co-tests-late/dropped.txt). Probe 10 compares the lock's holder (holder == FIRST_SESSION) and the second leg's refused survey payload (FIRST_SESSION in text) with the constant FIRST_SESSION = 'smoke-identity-first'. That is the scripted world's own session id. A real session's id is the platform's, a UUID, so probe 10 fails on every real run: row 3 of 1.4 ('each probe of 3.3, on a session that does what its prompt asks') does not hold for it.",
+  "outcome": "fixed",
+  "what_was_done": "Fixed and confirmed in the round widen-e2e-smoke-r3 as a rider. Before it: Probe 10 compares the lock's holder (holder == FIRST_SESSION) and the second leg's refused survey payload (FIRST_SESSION in text) with the constant FIRST_SESSION = 'smoke-identity-first'. That is the scripted world's own session id. A real session's id is the platform's, a UUID, so probe 10 fails on every real run: row 3 of 1.4 ('each probe of 3.3, on a session that does what its prompt asks') does not hold for it.",
   "where": "next/tests/e2e/smoke/probes/p10_identity.py (_one_lock_one_run, _second_refused, FIRST_SESSION)"
  },
  {
@@ -259,8 +259,8 @@
  },
  {
   "id": "ORCH-219",
-  "outcome": "left-for-builder",
-  "what_was_done": "NOT REPAIRED, measured again at the report on a scratch tree that holds origin-refusals' latest sealed commit (8a19a6f3, its second round, on co-e2e) with the unit synced onto it: tests/unit/test_e2e_smoke_runner.py::test_paths fails (the shipped probe `prompts` fails its pass world: `extents: builder-extended is ended, not stopped`, `no_prompt_extended: builder-extended raised 1 prompt(s) and 0 step refusal(s)`, `spike_closed: not measurable`) and passes on the stack's top without origin-refusals. The scripted session's step calls carry no origin verdict. BY THE ORCHESTRATING SESSION'S RULE THE UNIT THAT JOINS SECOND REPAIRS: an entry of this unit's round if origin-refusals stands on the stack when it is cut, else an entry of origin-refusals' next round (the class of ORCH-215).",
+  "outcome": "fixed",
+  "what_was_done": "Fixed and confirmed in the round widen-e2e-smoke-r3, on the tree that holds origin-refusals below the unit. Before it: NOT REPAIRED, measured again at the report on a scratch tree that holds origin-refusals' latest sealed commit (8a19a6f3, its second round, on co-e2e) with the unit synced onto it: tests/unit/test_e2e_smoke_runner.py::test_paths fails (the shipped probe `prompts` fails its pass world: `extents: builder-extended is ended, not stopped`, `no_prompt_extended: builder-extended raised 1 prompt(s) and 0 step refusal(s)`, `sp",
   "where": "next/tests/unit/e2e_smoke_world.py; next/tests/e2e/smoke/probes/p07_prompts.py; next/tests/e2e/smoke/probes/p05_workflow.py"
  },
  {
@@ -277,44 +277,44 @@
  },
  {
   "id": "widen-e2e-smoke-r2-C2-1",
-  "outcome": "left-for-builder",
-  "what_was_done": "OPEN, to the round widen-e2e-smoke-r3 (major, on the path of the resume form: a killed try that the resume closes keeps its legs in state `waiting`, none of the five states; no verdict, exit or cost is wrong). Row 2 of 1.4 (`C --dir D` after a kill) closes the killed try with each leg's state still as the record held it at spawn: 'waiting'. That is none of 3.1's five states (ended, stopped, timed_out, crashed, not_run), and report.json carries it. Measured through the real entry point, with the scripted session as --claude and HOME, CLAUDE_CONFIG_DIR and --claude-home in a scratch root: `C identity --dir T` was killed with SIGKILL once both legs had spawned (smoke.json rows first and second: state waiting, attempts 1 and 2). Both children ended on their own (run.json n 2 and n 1, 0.05 each).",
+  "outcome": "fixed",
+  "what_was_done": "Fixed and confirmed in the round widen-e2e-smoke-r3. Before it: Row 2 of 1.4 (`C --dir D` after a kill) closes the killed try with each leg's state still as the record held it at spawn: 'waiting'. That is none of 3.1's five states (ended, stopped, timed_out, crashed, not_run), and report.json carries it.",
   "where": "next/tests/e2e/smoke/run.py"
  },
  {
   "id": "widen-e2e-smoke-r2-C1-2",
-  "outcome": "left-for-builder",
-  "what_was_done": "OPEN, to the round widen-e2e-smoke-r3 (minor, its parts 3 to 5: attribution of a booked cost between legs; the sum holds). Parts 1 and 2 are fixed and held. In a clone of the mark, each of these breaks fails a test: e2e-smoke-last-entry-books fails test_resume_shared_directory_costs; e2e-smoke-last-attempt-read and e2e-smoke-row-attempt-unwritten each fail test_shared_dir. Still open: (3) Part 3 of the entry was not done. The taken check of _leg_booked's own-n lookup ('and one.get(\"n\") not in taken') is still held by no test.",
+  "outcome": "fixed",
+  "what_was_done": "Fixed and confirmed in the round widen-e2e-smoke-r3. Before it: Parts 1 and 2 are fixed and held. In a clone of the mark, each of these breaks fails a test: e2e-smoke-last-entry-books fails test_resume_shared_directory_costs; e2e-smoke-last-attempt-read and e2e-smoke-row-attempt-unwritten each fail test_shared_dir. Still open: (3) Part 3 of the entry was not done. The taken check of _leg_booked's own-n lookup ('and one.get(\"n\") not in taken') is still held by no test.",
   "where": "next/tests/e2e/smoke/run.py (_leg_booked, _read_back_leg)"
  },
  {
   "id": "widen-e2e-smoke-r2-C2-2",
-  "outcome": "left-for-builder",
-  "what_was_done": "OPEN, to the round widen-e2e-smoke-r3 (minor: the report's left_outside names session records a later removal took). report.json's left_outside names session records that a later removal in the same shared run directory took. In probe 10's shared directory, run._remove_records removes each attempt's records in turn and adds runner.left_outside(<slug folder>) after each removal. So attempt-2's records, which the next removal takes, are already named as left.",
+  "outcome": "fixed",
+  "what_was_done": "Fixed and confirmed in the round widen-e2e-smoke-r3. Before it: report.json's left_outside names session records that a later removal in the same shared run directory took. In probe 10's shared directory, run._remove_records removes each attempt's records in turn and adds runner.left_outside(<slug folder>) after each removal. So attempt-2's records, which the next removal takes, are already named as left.",
   "where": "next/tests/e2e/smoke/run.py"
  },
  {
   "id": "widen-e2e-smoke-r2-C2-3",
-  "outcome": "left-for-builder",
-  "what_was_done": "OPEN, to the round widen-e2e-smoke-r3 (minor: three cleanups in the functions the round changed). Cleanups in the functions this round changed. (1) The resolved half of runner.remove_session_records' containment proof (path.resolve().parent != base.resolve()) can now fail on its own: measured, a <sid>/ symlinked to a folder outside the slug folder is refused with the containment sentence. But no test holds it. Dropped in a clone of the mark, test_remove_proofs, test_remove, test_remove_at_closer, test_remove_weak_session and test_remove_records_skip_and_refusal all pass (5 passed), because the symlink proof that follows refuses the same plant.",
+  "outcome": "fixed",
+  "what_was_done": "Fixed and confirmed in the round widen-e2e-smoke-r3. Before it: Cleanups in the functions this round changed. (1) The resolved half of runner.remove_session_records' containment proof (path.resolve().parent != base.resolve()) can now fail on its own: measured, a <sid>/ symlinked to a folder outside the slug folder is refused with the containment sentence. But no test holds it.",
   "where": "next/tests/e2e/smoke/runner.py"
  },
  {
   "id": "ORCH-292",
-  "outcome": "left-for-builder",
-  "what_was_done": "OPEN, to the round widen-e2e-smoke-r3. THREE OF E2E-SMOKE'S OWN TESTS ARE RED WHERE origin-refusals STANDS BELOW THE UNIT, AFTER THE UNIT'S SECOND ROUND AS BEFORE IT. On the joined scratch tree (e2e-smoke 2da7024f's tree on origin-refusals 637da7f0; the sync met no stop) the unit's letter of tests/unit (`tests/unit/test_e*.py`, one process) gave 3 failed, 387 passed, 6 skipped: (1) test_e2e_smoke_probes.py::test_each: 'AssertionError: 1 probe(s) failed their pass world', with `p07_prompts: extents: builder-extended is ended, not stopped`, `p07_prompts: no_prompt_extended: builder-extended raised 1 prompt(s) and 0 step refusal(s)`, `p07_prompts: spike_closed: not measurable: no spike leg closed with a finding`; (2) test_e2e_smoke_",
+  "outcome": "fixed",
+  "what_was_done": "Fixed and confirmed in the round widen-e2e-smoke-r3. THREE OF E2E-SMOKE'S OWN TESTS ARE RED WHERE origin-refusals STANDS BELOW THE UNIT, AFTER THE UNIT'S SECOND ROUND AS BEFORE IT. On the joined scratch tree (e2e-smoke 2da7024f's tree on origin-refusals 637da7f0; the sync met no stop) the unit's letter of tests/unit (`tests/unit/test_e*.py`, one process) gave 3 failed, 387 passed, 6 skipped: (1) test_e2e_smoke_probes.py::test_each: 'AssertionError: 1 probe(s) failed their pass world', with `p07_prompts: extents: builder-extended is ended, not stopped`, `p07_prompts: no_prompt_extended: builder-extended raised 1 prompt(s) and 0 step refusal(s)`, `p07_prompts: spike_closed: not measurable: no spike leg closed with a finding`; (2) test_e2e_smoke_",
   "where": "next/tests/unit/test_e2e_smoke_probes.py::test_each; next/tests/unit/test_e2e_smoke_runner.py::test_paths; next/tests/unit/test_e2e_smoke_scripted.py::test_spike_replay; with the scripted session they run, next/tests/unit/e2e_smoke_world.py, and the pass worlds of next/tests/e2e/smoke/probes/p07_prompts.py and p05_workflow.py"
  },
  {
   "id": "ORCH-293",
-  "outcome": "left-for-builder",
-  "what_was_done": "OPEN, to the round widen-e2e-smoke-r3. THE JOB smoke-macos OF e2e.yml UPLOADS AN ARTIFACT THAT IS NOT NAMED e2e-*, AGAINST THE RULE THE RELEASE READS BY. release-tools' rule (RP 2.2, WR-release-tools-14: every artifact a job of e2e.yml uploads is named e2e-*, and every upload runs also on failure) is held by origin-proof's cross test tests/cross/test_origin_proof__release_tools.py::test_shape, which skips until origin-proof stands; on the rehearsal tree that holds both units it fails: the job smoke-macos uploads `name: smoke-macos`. The upload carries `if: always()`, so the second half of the rule holds.",
+  "outcome": "fixed",
+  "what_was_done": "Fixed and confirmed in the round widen-e2e-smoke-r3. THE JOB smoke-macos OF e2e.yml UPLOADS AN ARTIFACT THAT IS NOT NAMED e2e-*, AGAINST THE RULE THE RELEASE READS BY. release-tools' rule (RP 2.2, WR-release-tools-14: every artifact a job of e2e.yml uploads is named e2e-*, and every upload runs also on failure) is held by origin-proof's cross test tests/cross/test_origin_proof__release_tools.py::test_shape, which skips until origin-proof stands; on the rehearsal tree that holds both units it fails: the job smoke-macos uploads `name: smoke-macos`. The upload carries `if: always()`, so the second half of the rule holds.",
   "where": "next/.github/workflows/e2e.yml, the job `smoke-macos`, its step 'Upload the report' (`name: smoke-macos`); next/tests/lint/test_e2e_smoke_ci.py"
  },
  {
   "id": "ORCH-275",
-  "outcome": "left-for-builder",
-  "what_was_done": "OPEN, to the round widen-e2e-smoke-r3 (major, CI; this unit holds ci.yml and ci.md). The macOS legs unit-2 and unit-3 of the hosted job `unit` ran 2,206 and 2,202 s on the run of 00:24 on 2026-12-04 and 1,778 and 2,197 s on the run of 01:48, of the job's 2,700; the page's rule splits a part whose leg passes 30 minutes.",
+  "outcome": "fixed",
+  "what_was_done": "Fixed and confirmed in the round widen-e2e-smoke-r3: the parts of the job `unit` are split; ITS LAST WORD IS THE macOS LEGS OF THE NEXT HOSTED RUN. The macOS legs unit-2 and unit-3 of the hosted job `unit` ran 2,206 and 2,202 s on the run of 00:24 on 2026-12-04 and 1,778 and 2,197 s on the run of 01:48, of the job's 2,700; the page's rule splits a part whose leg passes 30 minutes.",
   "where": "next/.github/workflows/ci.yml; rewrite/spec/packaging/ci.md; next/tests/lint/test_ci_workflow.py; next/tests/unit/ci_legs_breaks.json"
  },
  {
@@ -328,5 +328,71 @@
   "outcome": "left-for-builder",
   "what_was_done": "Process, the orchestrating session's: the first confirmer of this unit wrote five entries of its own into its sources file and returned only the thirteen it had not held, so the second fix pass was never given them (its account says so) and the workflow's last list carries none of them; one is a blocker for every real run. The five are entries of the round widen-e2e-smoke-r2; the rule for a report-taker (read every sources file a confirmer wrote against the last list) goes to the close-out of the process notes.",
   "where": "rewrite/workflows/widen-build-unit.js (what a second fix pass is given); U/.orch/take_report.txt"
+ },
+ {
+  "id": "widen-prelude-r5-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "Fixed and confirmed in the round widen-e2e-smoke-r3 (the first confirmation held it: 8 of 10). THE ROUND'S FIRST FIX PASS ENDED WITH NO OUTCOME FILE, so this row is the entry's only account of the fix: A SPEC SENTENCE STATES A GRAMMAR THE LOADER NO LONGER HOLDS (the sweep of the tests' entries, 2026-12-04; with it E2S-1, the same sentence): yes, its page half (read on the stack's top c5e6f3e9: rewrite/spec/packaging/sample-project.md line 92); the loader half is built RIDER widen-prelude-r5-C1-3 with E2S-1 (minor, a page; package D5): rewrite/spec/packaging/sample-project.md line 92 still says a directory is refuse",
+  "where": "rewrite/spec/packaging/sample-project.md (the one sentence that says the hook approves `vsdd -C <dir>` only for words of the old character set; line 92 on the trunk)"
+ },
+ {
+  "id": "widen-e2e-smoke-r3-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Written by the first confirmer of widen-e2e-smoke-r3, given to its second fix pass, fixed and confirmed by its second confirmation (ORCH-243 holds). run._leg_booked is removed: its live successor _leg_entry (which answers the entry and whether the row recorded an attempt) is what _close_after_kill reads, and grep finds no dead definition. The row e2e-smoke-last-entry-books is re-aimed at _close_after_kill's live line -- leg[\"cost_usd\"] = float(entry.get(\"cost_usd\") or 0.0) if entry else 0.0 becomes ...",
+  "where": "next/tests/e2e/smoke/run.py (_leg_booked); next/tests/unit/e2e_smoke_breaks.json (rows e2e-smoke-last-entry-books, e2e-smoke-named-literal)"
+ },
+ {
+  "id": "widen-e2e-smoke-r3-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Written by the first confirmer of widen-e2e-smoke-r3, given to its second fix pass, fixed and confirmed by its second confirmation (ORCH-243 holds). The table row of the job `unit` in packaging/ci.md again says what a leg runs -- 'a leg runs `uv run --frozen --python <v> pytest -q <the part's words>` under `failglob` and `LC_ALL=C`', which is the command ci.yml's step runs -- and says 'eighteen legs, each expected inside 30 min, limit 45'.",
+  "where": "rewrite/spec/packaging/ci.md (the table row of the job `unit`; the paragraph on the parts)"
+ },
+ {
+  "id": "widen-e2e-smoke-r3-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Written by the second confirmer of widen-e2e-smoke-r3; it reached no fixer (the round has two passes). Minor, one row of a page, off the path of ordinary use; no test reads the row. To e2e-smoke-owed. Caused by ORCH-275's edit of the row in pass 1, and kept when pass 2 rewrote the same row for widen-e2e-smoke-r3-C1-2. The row names five of the six parts without their directory: 'six parts: `test_[!e-z]*.py`, `test_[e-f]*.py`, `test_[g-i]*.py`, `test_[j-r]*.py`, `test_[s-z]*.py`; then `tests/hooks tests/conformance tests/cross`', and in the same cell says 'a leg runs `uv run --frozen --python <v> pytest -q <the part's words>`'. Read together, the row gives the command `pytest -q test_[!e-z]*.py`.",
+  "where": "rewrite/spec/packaging/ci.md (line 18, the table row of the job `unit`)"
+ },
+ {
+  "id": "ORCH-378",
+  "outcome": "left-for-builder",
+  "what_was_done": "Process, the orchestrating session's: to the close-out of the workflow scripts. A FIX PASS THAT ENDED WITHOUT ITS OUTCOME FILE AND WITHOUT A MARK WAS HANDED TO THE CONFIRMER AS A PASS, AND THE RECORD OF EIGHT CONFIRMED FIXES HAS NO FIXER'S ACCOUNT. The first fix pass of widen-e2e-smoke-r3 returned 'NOT COMPLETE -- the enforcement request arrived mid-round' with `mark` empty, two of its own tests red, most of its checks not run and rewrite/findings/outcomes/widen-e2e-smoke-r3.json 'not yet written'.",
+  "where": "rewrite/workflows/widen-fix-open.js (what the confirmer of a pass is given when the fixer returned no mark and no outcome file); U/.orch/save_result.py (the saved result's `record_files.outcomes` names widen-e2e-smoke-r3.json, a file that was never written); U/.orch/land_record2.py (it leaves a named and absent outcome file out with one line on standard error)"
+ },
+ {
+  "id": "ORCH-377",
+  "outcome": "left-for-builder",
+  "what_was_done": "To e2e-smoke-owed. TWO UNITS MEET IN THE JOB `unit` AND THE PAGE COMES OUT WRONG, WITH NO CHECK RED. The round fix-job-limits (landed at 09:29 on 2026-12-04) raised the job's limit from 45 to 75 minutes as a stopgap 'until the parts are split' (ORCH-325: the macOS leg unit-2 had been cancelled at the limit); the third round of e2e-smoke splits the parts (ORCH-275: six parts, eighteen legs) and, written beside it, rewrote thirty lines of rewrite/spec/packaging/ci.md with the limit as it stood on ITS base.",
+  "where": "next/.github/workflows/ci.yml (the job `unit`: `timeout-minutes: 75`, the stopgap of ORCH-325 that the round fix-job-limits made; the matrix comment 'ran e to i and j to z over 30 minutes of the 45'); rewrite/spec/packaging/ci.md (the table row of `unit`: 'eighteen legs, each expected inside 30 min, limit 45'; the paragraph on the split: 'of the job's limit of 2,700'); next/tests/lint/test_ci_workflow.py (the rule G1's mapping: `\"unit\": 75,     # ORCH-325, a stopgap until the parts are split.`); next/tests/lint/test_ci_legs_split.py (the assertion of the job's limit); next/tests/lint/test_fix_job_limits.py"
+ },
+ {
+  "id": "ORCH-314",
+  "outcome": "left-for-builder",
+  "what_was_done": "From the smoke tier's first real run (smoke-real-1, 2026-12-04); ruled by the orchestrating session into the unit's next round, e2e-smoke-owed (its part 1: the driver's argv; part 2, the guard, is the orchestrating session's own). A REAL TEST SESSION LISTED THE PERSON'S OTHER LIVE CLAUDE SESSIONS. In smoke-real-1 the second session of probe 10 (try 1), unsure whether the lock's holder was alive, called the platform's ListAgents tool at 11:50:06Z and was answered with the list of 20 peer sessions on this machine by name (1,652 characters; not copied anywhere by me), and with the name other sessions would use to message it.",
+  "where": "next/tests/e2e/probe.py (the argv of a real session: `--allowedTools <the leg's tools>` in the default permission mode, with no `--disallowedTools`; the removed environment names the messaging socket and token) and the orchestrating session's own guard U/.orch/claude_guarded.sh (`--dev-bind / /`: the whole machine is seen from inside, the never-list read-only)"
+ },
+ {
+  "id": "ORCH-310",
+  "outcome": "left-for-builder",
+  "what_was_done": "From the smoke tier's first real run (smoke-real-1, 2026-12-04); ruled by the orchestrating session into the unit's next round, e2e-smoke-owed. ON A REAL RUN THE SMOKE TIER NEVER FINDS A SESSION'S MAIN TRANSCRIPT, SO EVERY CHECK THAT READS IT IS 'NOT MEASURABLE' AND THE RECORDS CANNOT BE REMOVED. The platform (2.1.336, Linux) names a project's session folder with EVERY character that is not a letter or a digit turned into `-`: the run directory `.../smoke-real-1/p02_guard.1/read/project` lies under `projects/<...>-smoke-real-1-p02-guard-1-read-project` (the underscore of `p02_guard` is a `-`).",
+  "where": "next/tests/e2e/smoke/leg.py::_copy_main_transcript; next/tests/e2e/smoke/runner.py::session_folders and ::remove_session_records (both build the folder from next/tests/e2e/probe.py::project_slug, which turns `/` and `.` into `-` and nothing else); rewrite/spec/topics/platform-proven-3.md, item 55 (the same rule)"
+ },
+ {
+  "id": "ORCH-313",
+  "outcome": "left-for-builder",
+  "what_was_done": "From the smoke tier's first real run (smoke-real-1, 2026-12-04); ruled by the orchestrating session into the unit's next round, e2e-smoke-owed. PROBE 10 CANNOT PASS ON A REAL RUN: ITS SECOND SESSION IS TOLD BY THE PRODUCT NOT TO START THE STORY, SO IT NEVER ASKS THE SURVEY WHOSE REFUSAL THE PROBE WAITS FOR. The second leg types the same `/vsdd-factory:story S-1.01` into the project while the first's run holds the lock, and _second_refused wants the survey's answer `ok` false with 'the lock is held by a live run' and the first session named. On smoke-real-1 the second session's SessionStart briefing read: 'Running: story S-1.01, started 11:41.",
+  "where": "next/tests/e2e/smoke/probes/p10_identity.py (the leg `second`, its prompt `/vsdd-factory:story S-1.01`, and the check _second_refused, which reads a captured survey answer); the session briefing's line for a live run ('Running: story S-1.01, started <time>. Do not start it again.')"
+ },
+ {
+  "id": "ORCH-315",
+  "outcome": "left-for-builder",
+  "what_was_done": "From the smoke tier's first real run (smoke-real-1, 2026-12-04); ruled by the orchestrating session into the unit's next round, e2e-smoke-owed. THE TIER'S 'SPENT' IS MOSTLY CAPS OF KILLED LEGS, AND ITS DEFAULT TOTAL CANNOT HOLD A SECOND TRY OF PROBE 7. A killed session prints no cost, so the driver books its whole cap; in the smoke tier two legs are killed BY DESIGN (builder-extended, stopped at its stored implement step: 4 dollars; identity's first leg, stopped when the second ends: 2 dollars), and under load more time out.",
+  "where": "next/tests/e2e/probe.py:303 (`if killed and opts.get('budget_usd'): cost = float(opts['budget_usd'])`); next/tests/e2e/smoke/run.py (_fits, the reservation of a try, the default total of 30 dollars, the line 'the total of <spent> dollars is spent'); next/tests/e2e/smoke/runner.py (Leg: 5 minutes and 0.5 dollars unless a probe says more)"
+ },
+ {
+  "id": "ORCH-316",
+  "outcome": "left-for-builder",
+  "what_was_done": "From the smoke tier's first real run (smoke-real-1, 2026-12-04); ruled by the orchestrating session into the unit's next round, e2e-smoke-owed. report.json NAMES NEITHER THE TOOL OF A MAIN-SESSION DENIAL NOR THE AGENT OF A STEP REFUSAL ON A REAL RUN. The platform's result lists a denial as `{tool_name, tool_use_id, tool_input}`; prompt_counts reads the key `tool`, so smoke-real-1's report shows `calls: ['?', ...]` for guard, wall, broken and identity (six denials in all).",
+  "where": "next/tests/e2e/smoke/runner.py::prompt_counts (`str(one.get('tool', '?'))` for a main denial; `f'{one[0]}:{one[1]}'` for a step refusal); next/tests/e2e/probe.py::_refused_step_calls (the agent's type read from the attempt's `workflowProgress` records)"
  }
 ]

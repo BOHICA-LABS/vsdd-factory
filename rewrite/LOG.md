@@ -6059,3 +6059,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - team-mint's run ended; a fork takes its report Written at 11:20.
 
 - co-tests-sweeps-owed closed, sealed and joining; three joins in a chain Written at 11:23.
+
+- e2e-smoke stacked as the fifth level (10,350 passed) Written at 11:24.
