@@ -1,0 +1,20 @@
+[
+ {
+  "id": "co-spec-packaging-r2-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The brief of S5 no longer says the importer's fixtures are taken from the eight real layouts. The generator rewrite/tools/gen_packages.py holds a second table of departures, DELIVERS_DEPARTURES (the cell's words and the words the brief gives in their place), beside DEPENDS_DEPARTURES: for S5 the words 'fixtures cut from the eight real layouts' of the frozen build plan's cell become 'synthetic fixtures in the shapes of the eight real layouts (directory and key names only; nothing real is committed, D40)', and the brief says after its text that it departs from the cell; a departure whose words do not stand in its cell exactly once, or whose id is no package, is refused before any brief is written. The reason stands in rewrite/spec/registry.d/departures.toml and a bullet in rewrite/plans/widen/PACKAGES.md. Prepared on copies by a fork and proven in a scratch clone (batch2_proof.sh, section A, nine cases: of the 91 briefs S5.md alone changes; the words 'cut from the eight' stand nowhere under rewrite/spec; the spec lint reads 0 problems; a second run writes the same brief; both refusals); put in place by the orchestrating session on 2026-12-04 with `put_in_place.sh.next s5-delivers`.",
+  "where": "rewrite/tools/gen_packages.py; rewrite/spec/registry.d/departures.toml; rewrite/plans/widen/PACKAGES.md; rewrite/spec/packages/S5.md"
+ },
+ {
+  "id": "docs-contrib-r3-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "BUILT ALREADY, and never given an outcome under its id: rewrite/tools/spec_lint.py holds the fenced skeleton of rewrite/spec/packaging/repo-claude-md.md equal to next/CLAUDE.md, byte for byte, once that file is the final one (the entry's second way; committed on 2026-12-02 at 14:55 as 09b3d3350; the lint's head names the rule). Measured on 2026-12-04 by the fork that prepared the second batch of the orchestrating session's own repairs: the lint reads 0 problems on the trunk as committed and on the stack's top 76a51003; with one space added in a heading of the skeleton, with one line added at its end, and with a second fenced block on the page, it reads 1 problem each time and names the line of the file (batch2_proof.sh, section B, five cases). A round that changes next/CLAUDE.md changes the skeleton in the same change, or the spec lint of its tree is red.",
+  "where": "rewrite/tools/spec_lint.py; rewrite/spec/packaging/repo-claude-md.md"
+ },
+ {
+  "id": "ORCH-294",
+  "outcome": "fixed",
+  "what_was_done": "Under a named Python the parts runner no longer shows a red of its own. U/.orch/ci_parts_at.sh makes, for each version given, a small environment under its temp root (`uv venv`, offline, from the interpreter `uv python find` names) and links the tree's ruff beside that interpreter, as a hosted leg's own environment has one; the tree's site-packages stay on PYTHONPATH and nothing is written in the tree. Measured on the stack's top 76a51003 (batch2_proof.sh, section C, seven cases): the three landed tests that run `sys.executable -m ruff` fail under 3.11 with the script as it was and pass under 3.11 and 3.15 with the repaired one; with no version given the run is as before; a wider set of six test files gives 138 passed and 2 skipped under both versions where the old script gave 5 failed, 133 passed and 2 skipped. U/.orch/ci_parts_known_reds.txt says that its first item is repaired. Both files are outside the repository; put in place by the orchestrating session on 2026-12-04 with `put_in_place.sh.next ci-parts-ruff`. The other half of the entry (about forty minutes a part as one process on the loaded worker) is the hosted job's own form and is not changed.",
+  "where": "U/.orch/ci_parts_at.sh; U/.orch/ci_parts_known_reds.txt (outside the repository)"
+ }
+]

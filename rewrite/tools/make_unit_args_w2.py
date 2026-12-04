@@ -34,7 +34,8 @@ LANDED = ("seam 1 of wave 1 (the home of cross tests, the computed wiring test, 
           "fix-list-forms, fix-route-waits, fix-route-row12, fix-route-revise, fix-route-blocked, wf-wave, wf-feature, wf-verify, linux-reds, team-harness, release-tools, fix-hook-limits, co-e2e, survey-upkeep, "
           "fix-feature-baseline, release, fix-cross-scan, fix-import-unkeyed, fix-method-paths, fix-validate-strict, wf-maintain, flags-story, fix-commit-made, fix-release-seam, fix-maintain-readers, fix-feature-brief, fix-dev-fd, fix-team-hosted, "
           "and the three levels landed on 2026-12-04 at 01:46 (the first levels of the stack after the forty-two): lint-first, docs-contrib, flags-jobs, "
-          "and the thirteen levels landed on 2026-12-04 at 05:50 (six repairs and seven record-only sweeps): fix-sync-local-arrive, sweep-c-flows, sweep-c-tests, sweep-b-spec, fix-spec-assessments, fix-retire-physical, fix-x3-shell-lint, sweep-c-state, sweep-c-walls, sweep-a-done, fix-flags-core, sweep-a-open, fix-admission-first")
+          "and the thirteen levels landed on 2026-12-04 at 05:50 (six repairs and seven record-only sweeps): fix-sync-local-arrive, sweep-c-flows, sweep-c-tests, sweep-b-spec, fix-spec-assessments, fix-retire-physical, fix-x3-shell-lint, sweep-c-state, sweep-c-walls, sweep-a-done, fix-flags-core, sweep-a-open, fix-admission-first, "
+          "and the fifteen levels landed on 2026-12-04 at 09:29 (the close-out's late rounds and three repairs of the hosted check): sweep-b-design, co-late-plugin-texts, co-spec-late, co-late-tools, co-late-hooks-gates, co-spec-sweeps, co-tests-late-b, co-tests-late-a, co-late-state, co-tests-late-3, co-tests-late-2, co-tests-sweeps, fix-flags-jobs-plugins, fix-job-limits, fix-spike-increment")
 
 COMMON = (
     "The user answered the 23 questions of this wave's planning with \"adopt\" (decision D40, rewrite/spec/decisions-later-2.md): "

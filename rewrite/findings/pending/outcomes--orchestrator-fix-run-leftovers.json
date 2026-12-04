@@ -2,7 +2,7 @@
  {
   "id": "ORCH-182",
   "outcome": "left-for-builder",
-  "what_was_done": "NOT FIXED after two passes; the round is not closed. MADE AND HELD: the survey row of row_leftovers.py (after `waits`, before the opening flush, on every frame) sets an untracked, unrecorded file of an earlier attempt aside under .factory/local/leftovers/svy-<stamp>/ and lists it in the new survey key `leftovers`; the closing checkpoint leaves such a file uncommitted (steps.py::checkpoint_flush commits the complement of the row's candidates), so the failed-checkpoint path holds end to end through the real commands (the second confirmation: the file stays untracked after `checkpoint --outcome failed`, the next survey lists it, the next attempt's Write passes and its result stores its own file; a hand-written file under .factory/specs stays and is committed); the refusal artifact_not_written of step_results.py (a create-only caller that names a file the state repository held tracked and unchanged since before the run began). STILL OPEN, major, on the path of ordinary use (the second confirmation, measured through bin/vsdd and launch.sh): THE CLASS IS NOT CLOSED: every other whole flush still commits the unrecorded attempt's file before a survey's row can set it aside: the compaction flush (rules/compaction.py::_flush_bounded) and `vsdd status --fix` were measured, delivery/deliver.py, state/cycles.py, surveys/brief.py and the team opening sync were read; the next run's Write is then refused create_only and its result is refused artifact_not_written, nothing is stored and the step can never finish: part (b) without part (a), which the ruling forbids; the remedy text promises a set-aside that never happens for a tracked file. TO the next round, fix-run-leftovers-r3, with the ruling it needs: one guarantee in state/commits.py::flush (a whole flush leaves the row's candidates out), or part (b) taken out again. On the tree as sealed after the second round the fork ran the line whole through the queue (1 failed, 1710 passed, 29 skipped, 1 xfailed; the one failure is the cross test of ORCH-222 on this base, repaired on the stack by fix-cross-scan), the node suites (518 of 518), static (30 of 30), the spec lint (0 problems) and the table of breaks (13 of 13 held).",
+  "what_was_done": "THE CLASS IS CLOSED IN THE PRODUCT, AND CONFIRMED, by the third round as the orchestrating session ruled it: ONE guarantee in state/commits.py::flush: a whole flush leaves the leftovers row's candidates out of its commit for every caller (the compaction flush through `sh py/launch.sh hook notify`, `vsdd status --fix`, the failed checkpoint, the cycle close and the brief's checkpoint were each reproduced by the confirmers through the real commands: the attempt's file stays untracked, the next survey lists it, the next Write passes and its result stores its own file); the two paths= hunks of surveys/steps.py are gone; the refusal artifact_not_written names its case (a done record of run R names the file, or a person committed it by hand) and each remedy can be acted on; a store that cannot be read stands the selection down to the class and the flush names the fault (fix-run-leftovers-r3-C1-2). LEFT, tests only and off the path of ordinary use: the two new tests (the cycle close, the brief's checkpoint) are not in the list of the break row rl-whole-flush-put-back, so the table never measures them. The third round ran in the unit's stopped replay onto docs-contrib d36249c8 (two passes; marks 980d1977 and 699bf6a6, the confirmers' 7ee15dd7 and 78beafae). Its second confirmation ran every check on the last mark: the pytest line whole in one process 2285 passed, 35 skipped, 1 xfailed, 0 failed; node 549 of 549; static 30 of 30; the spec lint 0 problems (commands/survey.md 16,371 bytes, rules/step-results.md 12,641, under the cap of 16,384); the table of breaks, each row applied by hand in a clone of the mark: 21 of 22 held (rl-walk-before-classified not held: fix-run-leftovers-r3-C1-1). The report-taker rehearsed `unit.sh continue` in scratch (one commit on d36249c8 whose tree is the mark's) and tried the unit's second sync onto the stack's top co-tests-late-2 76a51003: it stops in three files (U/.orch/fix-run-leftovers-join/README-r3-report.txt). TO THE UNIT'S FOURTH ROUND (U/.orch/fix_run_leftovers_r4.py).",
   "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_leftovers.py; next/plugins/vsdd-factory/py/vsdd/rules/step_results.py"
  },
  {
@@ -19,20 +19,20 @@
  },
  {
   "id": "fix-run-leftovers-C1-3",
-  "outcome": "left-for-builder",
-  "what_was_done": "NOT FIXED, and raised from minor to MAJOR ON THE PATH OF ORDINARY USE by the second confirmation: the second fixer kept the wider set of classes \"under a ruling\" it wrote itself (ruling (2)(ii) says nothing wider); the reviews class is the on-demand review skill's (artifacts.toml [review-report]: a review inside the pipeline writes no file), so no step record ever names a .factory/reviews file and every one is a candidate. MEASURED: `vsdd review prepare security --json` answers a report path under .factory/reviews; the reviewer's Write passes; the person's next `vsdd survey ingest` moves the report to .factory/local/leftovers/svy-.../reviews/ and it is never committed (on the base the flush committed it); skills/review/SKILL.md step 5 gives the person a path that then holds nothing; test_reviews_width_is_the_page_s_ruling pins the move. TO the next round with the ruling proposed by the fork: only the create-only classes whose writer is a workflow stage (today analysis alone); an on-demand report stays at its path and is committed by the opening flush.",
+  "outcome": "fixed",
+  "what_was_done": "The reviews class left the set-aside in the third round: an on-demand report stays at its path and is committed. Confirmed by the first confirmation of fix-run-leftovers-r3 (2026-12-04).",
   "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_leftovers.py (_create_only_state_classes); rewrite/spec/commands/survey.md"
  },
  {
   "id": "fix-run-leftovers-C2-1",
-  "outcome": "left-for-builder",
-  "what_was_done": "The second confirmer's own entry: it reached no fixer (no third pass). MAJOR, ON THE PATH OF ORDINARY USE, caused by the fix of C1-1: the guard _contested stands the row down on ORCH-182's own path \"its run is stopped\": (1) a stale holder's live run contests (the first loop skips a stale entry before it is named, so the second loop meets the killed run's record): session A killed, its lock past the stale window, session B's `vsdd survey ingest` answers ok with leftovers [], B's Write is refused create_only and B's result is stored done WITH THE STALE FILE: the measured bug whole (on the first mark d44495cd the file was moved); (2) for a locking survey any live lock-free run contests (a live spike run of another session: the same result; a dead discover or spike run stays live for retain_runs_days); (3) the stand-down on a store that cannot be read is reached by no test and is not on the survey's page. The confirmer tried its repair of (1) in a clone (a stale entry's run added to `named` before the skip): the reproduction then sets the file aside and test_run_leftovers_row.py passes 13 of 13. TO the next round.",
+  "outcome": "fixed",
+  "what_was_done": "The guard counts a stale holder and a lock-free run as the survey's page says, in the third round. Confirmed by the first confirmation of fix-run-leftovers-r3 (2026-12-04).",
   "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_leftovers.py"
  },
  {
   "id": "fix-run-leftovers-C2-2",
-  "outcome": "left-for-builder",
-  "what_was_done": "The second confirmer's own entry: it reached no fixer. MAJOR by its label, off the path of ordinary use: three test files outside the round's lines of wave-3/paths.txt were changed and not reported (tests/unit/test_checkpoint.py, test_checkpoint_mapping.py, test_survey.py: the monkeypatched flush takes `paths=None`; no assertion changed), and the hunk in steps.py::checkpoint_flush, which extends part (a) past the opening flush, has no recorded ruling. TO the next round: with one guarantee in commits.py::flush the two hunks of steps.py and the three hunks of the mocks go; otherwise `paths=` is passed only when flush_paths answers a tuple and the mocks bind unchanged.",
+  "outcome": "fixed",
+  "what_was_done": "The three hunks in other units' test files are gone, in the third round. Confirmed by the first confirmation of fix-run-leftovers-r3 (2026-12-04).",
   "where": "next/tests/unit/test_checkpoint.py; next/tests/unit/test_checkpoint_mapping.py; next/tests/unit/test_survey.py; next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py"
  },
  {
@@ -43,8 +43,68 @@
  },
  {
   "id": "ORCH-273",
-  "outcome": "left-for-builder",
-  "what_was_done": "The fork's finding at the trial of the join (2026-12-04, in scratch, onto docs-contrib d36249c8): the round makes the survey key `leftovers` required, and the scenario module of the maintain workflow, which landed after the round's base, answers its two canned surveys without it: all 24 tests of tests/workflows/maintain.test.mjs fail (\"result of · survey: missing required property \\\"leftovers\\\"\"), and with them the lint and seam tests that run those scenarios. TO the next round, which is written after the sync: the key in every canned survey answer of the stack.",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the third round and confirmed.",
   "where": "next/tests/workflows/maintain_scenario.mjs (lines 69 and 109); next/plugins/vsdd-factory/schemas/survey.schema.json (required)"
+ },
+ {
+  "id": "ORCH-68",
+  "outcome": "fixed",
+  "what_was_done": "The rider, made by the third round and confirmed by its second confirmation: an agent whose run was ended while it worked is told so and told to stop: the step-results refusal run_not_live says `The run has ended: nothing this agent returns can be stored — stop and say so in your last message` when the run's record carries an end (an unknown run keeps the answer-again text), and every gate command's admission refusal carries the same sentence from ONE home, state/runs.py::RUN_ENDED_AGENT_SENTENCE through ended_message; tests through the real hook and the real `gate red`; the cleared-session arm and another refusal code on an ended run each have a test and a break row. WHAT MEETS IT: origin-refusals' fourth round answers an ended run before the store is asked, in its own words: the second finding of U/.orch/fix_run_leftovers_r3_findings.json.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py; next/plugins/vsdd-factory/py/vsdd/state/runs.py; next/tests/hooks/test_run_leftovers_rule.py"
+ },
+ {
+  "id": "fix-run-leftovers-r3-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "The first confirmer's entry (major by its label, tests only). Its first part holds: rl-specs-limit-widened applies and holds. Its second does not: the new row rl-walk-before-classified is NOT HELD (the test's unreadable entry is a corrupt step record in a run directory with no run.json, which runs_list skips, so the guard `if not in_class: return []` is reached by no test); measured again by the report-taker on the joined tree: 21 of 22 rows held. The confirmer measured the repair: a plain file .factory/local/runs/.DS_Store in the test. TO THE UNIT'S FOURTH ROUND (U/.orch/fix_run_leftovers_r4.py).",
+  "where": "next/tests/unit/test_run_leftovers_row.py; next/tests/unit/run_leftovers_breaks.json"
+ },
+ {
+  "id": "fix-run-leftovers-r3-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Caused by the third round's first pass and fixed by its second, confirmed: when the run records cannot be read (a stray file under .factory/local/runs, a corrupt record) a whole flush no longer fails: it leaves out every untracked file of the create-only classes, commits the rest and names the fault in its answer; reproduced through `vsdd status --fix` and PreCompact with a .DS_Store under local/runs. What no page says of it is fix-run-leftovers-r3-C2-2.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py; next/plugins/vsdd-factory/py/vsdd/state/surveys/row_leftovers.py"
+ },
+ {
+  "id": "fix-run-leftovers-r3-C1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor. The one home holds (the fix equals RUN_ENDED_AGENT_SENTENCE, the equality asserted, the break held); what stands: the rendered block of an ended run holds the sentence twice, once in the reason (which quotes ended_message) and once as the remedy. With origin-refusals below it is a part of the meeting with that unit. TO THE UNIT'S FOURTH ROUND (U/.orch/fix_run_leftovers_r4.py).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py"
+ },
+ {
+  "id": "fix-run-leftovers-r3-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed by the second confirmation: _contested's own catch is gone, set_aside's is the one, and the planted-fault test with its break row measures it.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_leftovers.py"
+ },
+ {
+  "id": "fix-run-leftovers-r3-C1-5",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed by the second confirmation: the page's clause on the width reads `analysis` alone until a table of the stages' task paths exists; the on-demand review skill's `reviews` reports stay put; the page stays under its cap.",
+  "where": "rewrite/spec/commands/survey.md"
+ },
+ {
+  "id": "fix-run-leftovers-r3-C1-6",
+  "outcome": "left-for-builder",
+  "what_was_done": "The first confirmer's entry, met on the way (major by its label, off the path of ordinary use; not caused by the unit): state/cmd_status.py::_flush discards the flush's answer, so `vsdd status --fix --json` prints ok true and the repair row `flush` done while the flush committed nothing. Nobody holds the file (read on 2026-12-04): it rides this unit's next work (the fourth round with --with-next, or the light round after it), its test in the unit's own test files. TO THE UNIT'S FOURTH ROUND (U/.orch/fix_run_leftovers_r4.py).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_status.py"
+ },
+ {
+  "id": "fix-run-leftovers-r3-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "The second confirmer's entry (minor), caused by the fix of ORCH-182's case split: in the rule's _done_record_run the status filter and the StoreError fall-back are reached by no test, the fall-back answers the hand case without having measured it, and the predicate has a second home beside row_leftovers._protected_paths. TO THE UNIT'S FOURTH ROUND (U/.orch/fix_run_leftovers_r4.py).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py; next/plugins/vsdd-factory/py/vsdd/state/surveys/row_leftovers.py"
+ },
+ {
+  "id": "fix-run-leftovers-r3-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "The second confirmer's entry (minor): no page says what a whole flush does when the run records cannot be read (fix-run-leftovers-r3-C1-2's behaviour): one sentence of rules/step-results.md item 9. TO THE UNIT'S FOURTH ROUND (U/.orch/fix_run_leftovers_r4.py).",
+  "where": "rewrite/spec/rules/step-results.md"
+ },
+ {
+  "id": "fix-run-leftovers-r3-C2-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "The second confirmer's entry, met on the way (minor; on the base d36249c8 and on the unit alike): state/runs.py::runs_list raises StoreCorrupt for a plain file under .factory/local/runs (a Finder .DS_Store), and every survey then fails `could not finish`, naming the path. The unit holds a hunk line of the file: it rides this unit's next work beside fix-run-leftovers-r3-C1-6. TO THE UNIT'S FOURTH ROUND (U/.orch/fix_run_leftovers_r4.py).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/runs.py"
  }
 ]

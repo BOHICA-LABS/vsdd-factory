@@ -19,8 +19,8 @@
  },
  {
   "id": "WR-proof-team-1-4",
-  "outcome": "left-for-builder",
-  "what_was_done": "Left by the second confirmation (major; not on the path of ordinary use by its own words): Fixed in part. The swallowed signal is fixed and tested: _Child.wait re-raises _Interrupted, main goes to _interrupted, and no wave is spawned past the signal (break PT1-wait-swallows-signal held by n:signal_full). The finding's second part, _Child.end marking a child killed that had already ended on its own, is fixed in code (team_run.py:577, the poll() guard) but has no test. In a clone of the mark, with the guard removed, test_proof_team_run.py gives 13 passed. Not on the path of ordinary use: the code behaves as asked, and only the guard's test is missing. It rides the light sync round the unit's join owes (widen-proof-team-1-r2).",
+  "outcome": "fixed",
+  "what_was_done": "Open at the unit's report (the second confirmation); fixed and confirmed in the light sync round widen-proof-team-1-r2, whose own outcome file is the account. THE ROUND IS CLOSED AT ITS FIRST CONFIRMATION (checked 7, held 6; the mark 00433142; taken on 2026-12-04 while the code-writing model's server was down): the table of breaks on that tree, run whole by the report's taker: 40 of 40 held, 0 not held, 0 with a failed control; the round's line on the trial join onto the stack's top: 235 passed, 3 warnings in 435.35s (0:07:15).",
   "where": "next/tests/e2e/team_run.py"
  },
  {
@@ -62,8 +62,8 @@
  {
   "id": "WR-proof-team-1-11",
   "outcome": "left-for-builder",
-  "what_was_done": "Left by the second confirmation (major; not on the path of ordinary use by its own words): Class not closed, a third time. The reviewer's four cases are fixed, but two parts of the deny-by-default reader are still lists of words, and git 2.43.0 gets past both. (1) _remote_offline (line 185) reads 'add' as offline when no word equals '-f' or '--fetch'. 'git remote add -ft main x <url>', 'remote add --fet x <url>' and 'remote add --fetc x <url>' each fetched (GIT_TRACE 'run_command: git fetch x1'; refs/remotes/x*/main made), and the reader reads all three as no call. (2) _OFFLINE_BUILTINS holds 'maintenance' (line 81). 'git maintenance run --task=prefetch' ran 'git fetch <remote> --prefetch ...' for every remote, and the reader reads it as no call. Those nested fetches resolve to /usr/lib/git-core/git and are never recorded by the wrapper. Not on the path of ordinary use: the product makes none of these calls. It rides the light sync round the unit's join owes (widen-proof-team-1-r2).",
-  "where": "next/tests/team/gitread.py"
+  "what_was_done": "Open at the unit's report (the second confirmation). In the light sync round widen-proof-team-1-r2 its parts (a), the allow-list of `remote add`, and (b), `maintenance` out of the offline builtins, are built, confirmed and held by their chosen-case rows. PART (c) IS LEFT (tests only; not on the path of ordinary use: the product makes none of these calls): Part (c) is not built as given. Parts (a), the allow-list of 'remote add', and (b), 'maintenance' out of _OFFLINE_BUILTINS, are built and held by their chosen-case rows. The differential row, TestReader::test_differential_against_real_git, skips every form whose GIT_TRACE shows no transport child, and three forms of its own corpus never transport as spelled, so the row passes where it cannot measure. (1) The abbreviated forms are written as options ['--fet', 'peer'] and ['--fetc', 'peer'], and the corpus then appends 'peer' and the bare again. git 2.43.0 exits 129 with 'usage: git remote add [<options>] <name> <url>' and fetches nothing. Spelled 'remote add --fet peer <bare>', each runs 'git fetch peer'. (2) 'maintenance run --task=prefetch' runs in a copy of the template, which has no remote, so it exits 0 and fetches nothing. After 'remote add peer <bare>' it runs 'git fetch peer --prefetch ...' and git-upload-pack. Only -f, --fetch, -ft, the pull and the leased push are measured. Measured in a scratch clone of refs/widen/proof-team-1/last: with 'maintenance' put back among _OFFLIN To close-out: the dead second fixer's change of the differential row and one new row of breaks is kept as U/.orch/proof-team-1-join/fix-2-leftover-20261204.patch, measured by the report's taker (the test file 43 passed with it, and both of the confirmer's breaks then fail the differential row), never confirmed by a confirmer. THE ROUND IS CLOSED AT ITS FIRST CONFIRMATION (checked 7, held 6; the mark 00433142; taken on 2026-12-04 while the code-writing model's server was down): the table of breaks on that tree, run whole by the report's taker: 40 of 40 held, 0 not held, 0 with a failed control; the round's line on the trial join onto the stack's top: 235 passed, 3 warnings in 435.35s (0:07:15).",
+  "where": "next/tests/team/test_proof_team_tools.py; next/tests/unit/proof_team_1_breaks.json"
  },
  {
   "id": "WR-proof-team-1-12",
@@ -127,14 +127,14 @@
  },
  {
   "id": "WR-proof-team-1-C2-1",
-  "outcome": "left-for-builder",
-  "what_was_done": "Left by the second confirmation (major; not on the path of ordinary use by its own words): New, caused by the fix of WR-11. The plan's k:reader break 'drop pull from the set' (PT1-reader-drop-pull) is NOT HELD: it was held at fix-1 (1 failed) and fails nothing at the mark, so run_breaks.py over the table exits 1 on it. The cause is in the rewrite. unread no longer reads REMOTE_COMMANDS, the promised name of 3.1, so the set is said twice: once in REMOTE_COMMANDS and once by absence from _OFFLINE_BUILTINS. The _OTHER_MEMBERS branch (line 239) is redundant. _REMOTE_CONTACTS (line 64) is dead. A regression of a break an earlier pass confirmed. Not on the path of ordinary use. It rides the light sync round the unit's join owes (widen-proof-team-1-r2).",
+  "outcome": "fixed",
+  "what_was_done": "Open at the unit's report (the second confirmation); fixed and confirmed in the light sync round widen-proof-team-1-r2, whose own outcome file is the account. THE ROUND IS CLOSED AT ITS FIRST CONFIRMATION (checked 7, held 6; the mark 00433142; taken on 2026-12-04 while the code-writing model's server was down): the table of breaks on that tree, run whole by the report's taker: 40 of 40 held, 0 not held, 0 with a failed control; the round's line on the trial join onto the stack's top: 235 passed, 3 warnings in 435.35s (0:07:15).",
   "where": "next/tests/team/gitread.py"
  },
  {
   "id": "WR-proof-team-1-C2-2",
-  "outcome": "left-for-builder",
-  "what_was_done": "Left by the second confirmation (minor; not on the path of ordinary use by its own words): New, caused by the fix's tests. (1) n:parent_limit's own-deadline row holds by a margin of seconds: a 20 s limit against stand-ins that sleep 26 s. B is killed only if A's termination and drain finish within about 5 s; otherwise the row fails without any break (E12: a time bound in disguise). (2) n:blind's status row says 'though the log is good', but a's log still holds row 2's non-JSON line (measured under the reviewer's form of the break), so the row is not isolated as the finding asked. (3) n:blind's TimeoutExpired row calls _finish with claude=None, so the record asks the real 'claude --version'; it is kept from running only because the same layer patches subprocess.run for the whole process. (4) k:network_form (test_proof_team_tools.py:398-399) reaches the harness's private Team._sshd, though Team.close() already stops the daemon. The notes (WR-team-harness-8) say to reach the sshd It rides the light sync round the unit's join owes (widen-proof-team-1-r2).",
+  "outcome": "fixed",
+  "what_was_done": "Open at the unit's report (the second confirmation); fixed and confirmed in the light sync round widen-proof-team-1-r2, whose own outcome file is the account. THE ROUND IS CLOSED AT ITS FIRST CONFIRMATION (checked 7, held 6; the mark 00433142; taken on 2026-12-04 while the code-writing model's server was down): the table of breaks on that tree, run whole by the report's taker: 40 of 40 held, 0 not held, 0 with a failed control; the round's line on the trial join onto the stack's top: 235 passed, 3 warnings in 435.35s (0:07:15).",
   "where": "next/tests/team/test_proof_team_run.py"
  },
  {
@@ -163,20 +163,26 @@
  },
  {
   "id": "WR-proof-team-1-F1-1",
-  "outcome": "left-for-builder",
-  "what_was_done": "THE PRODUCT DEFECT THE PROOF FOUND (major, package M1, on the path of team use; the first fixer's finding, measured again by the report-taker: tests/team/test_proof_team_base.py::test_s22_one_machines_data is red on the unit's own tree and on the trial join, at `assert result.get(\"state\") == \"refused\"`): T-LOCAL's row of rewrite/spec/tables/sync-checks.toml says a path under local/ in an arriving commit is 'refused the same way' as a broken record, and PT 22's clause says 'a path under local/ in a commit C pushed is refused'; the built sync only reports it. Measured on this tree: after C pushes local/x on the state branch, A's vsdd sync answers state 'synced' and lists local/x under hand_edits (kinds outside_factory and local_path), A's mount then holds .factory/local/x, and a second sync answers 'synced' too. The assertion the review demanded for WR-proof-team-1-6 (state refused, T-LOCAL and local/x named) is therefore red in tests/team/test_proof_team_base.py::test_s22_one_machines_data -- D6's failing scenario, with the sync's answer in the test output. The flush-side guard (_local_path_part) refuses only this clone's own tracked .factory/local/ paths; the arriving side has the classi By the plan's D6 the scenario stays as the page says it and stays red until the product refuses. Not this unit's files (state/sync.py and state/sync_combine.py are team-sync's, landed; team-claims and team-records hold hunk lines in them): a round of its own, fix-sync-local-arrive, is proposed to the orchestrating session; a proposal of twelve lines of state/sync.py was made and measured in scratch by the report-taker (U/.orch/proof-team-1-join/fix-sync-local-arrive.proposal.patch: the eight scenarios pass with it, the landed sync's own tests too).",
+  "outcome": "fixed",
+  "what_was_done": "THE PRODUCT DEFECT THE PROOF FOUND (major, package M1, on the path of team use: a path under local/ in an arriving commit was reported and not refused, against T-LOCAL) IS REPAIRED BY THE LANDED ROUND fix-sync-local-arrive, whose own record is the account (one block of the locked local step of state/sync.py). The unit was synced onto it (dc007c02) on 2026-12-04; tests/team/test_proof_team_base.py::test_s22_one_machines_data, unchanged byte for byte, passes on the unit's tree and on the trial join, and the row PT1-s22-local-path is re-pointed at the arrival's own guard and held.",
   "where": "next/plugins/vsdd-factory/py/vsdd/state/sync_combine.py, the incoming classifier (incoming), with next/plugins/vsdd-factory/py/vsdd/state/sync.py"
  },
  {
   "id": "ORCH-253",
-  "outcome": "left-for-builder",
-  "what_was_done": "The meeting at the unit's join (the report-taker's finding at the trial in scratch); the first entry of the light sync round widen-proof-team-1-r2.",
+  "outcome": "fixed",
+  "what_was_done": "The meeting at the unit's join (the report-taker's finding at the trial in scratch); fixed and confirmed in the light sync round widen-proof-team-1-r2.",
   "where": "next/tests/team/test_proof_team_run.py; next/tests/e2e/team_run.py"
  },
  {
+  "id": "ORCH-276",
+  "outcome": "fixed",
+  "what_was_done": "The reader of the recorded git calls read a push only with every option before the remote, and the product's own push names the remote first and the lease after (the pre-flight of proof-team-2 found it on a tree with team-claims); fixed and confirmed in the light sync round widen-proof-team-1-r2: the push grammar reads the lease on either side of the remote, always before the refspec; a sync that pushes is asserted read whole with its lease; the row PT1-reader-lease-after-remote holds it.",
+  "where": "next/tests/team/gitread.py; next/tests/team/test_proof_team_tools.py"
+ },
+ {
   "id": "ORCH-254",
-  "outcome": "left-for-builder",
-  "what_was_done": "The first part of scenario 22 had no row in the unit's table of breaks (the report-taker's finding; held by hand in scratch); the last entry of the light sync round widen-proof-team-1-r2.",
+  "outcome": "fixed",
+  "what_was_done": "The first part of scenario 22 had no row in the unit's table of breaks (the report-taker's finding; held by hand in scratch); the row was added and confirmed in the light sync round widen-proof-team-1-r2.",
   "where": "next/tests/unit/proof_team_1_breaks.json"
  }
 ]

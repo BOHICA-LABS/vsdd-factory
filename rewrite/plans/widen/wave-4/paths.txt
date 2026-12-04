@@ -792,3 +792,10 @@ team-claims  hunk next/tests/lint/test_lint_close_halves.py
 # path line of the file (fix-env-head has landed); hub-gates has changed it in its worktree, outside its own lines
 # (six rows retargeted to its env.py, the last newline dropped): a three-way merge of the two is clean, 30 rows.
 fix-flags-jobs-plugins  hunk next/tests/unit/env_head_breaks.json
+
+# origin-refusals, its sync round widen-origin-refusals-r4 (2026-12-04, by the fork that took its report at the first
+# confirmation): ONE FILE the first fix pass changed outside the unit's lines, named by the fixer and by the confirmer
+# (widen-origin-refusals-r4-C1-1, part 1): the judge's stand-in of test_late_line_shipped drops the rule's new
+# `wait=0.0` (three docstring lines and one kwargs.pop); the test's assertions stand. The file is origin-verdict's
+# (landed); co-tests-late-2, on the stack, changed the same test five lines below: git keeps both (tried in scratch).
+origin-refusals  hunk next/tests/hooks/test_origin_verdict_runner.py

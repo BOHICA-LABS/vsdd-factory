@@ -1,0 +1,26 @@
+[
+ {
+  "id": "ci-tests-r3-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "BUILT ON THE STACK BY THE LATE ROUND co-tests-late-3 (8cbad641), under the id ci-tests-r2-C1-1, and never given an outcome under its own id (read by the sweep of the close-out's leftovers on the stack's top 76a51003): tests/unit/test_ci_tests_round.py::test_latency_bound_follows_the_environment reaches the default of hosted() with arranged readings (`assert module.hosted() is True` after GITHUB_ACTIONS is set to 'true', `is False` after it is removed), and the row CI-5-break-hosted-default of next/tests/unit/ci_tests_breaks.json (old `def hosted(environ=os.environ) -> bool:`, new `def hosted(environ={}) -> bool:`) names that test; the report's taker of co-tests-late-3 ran the table: 9 of 9 held. The entry's way (a), whole. MEASURED AGAIN on 2026-12-04 (between 09:08 and 09:10) by the fork that prepared the second batch of the orchestrating session's own repairs, on the stack's top 76a510038f9f71b419b8bfdf490a4c0061cb77d2: the test holds `assert module.hosted() is True` (line 39) and `is False` (line 68), and the row CI-5-break-hosted-default of the table names that test with the entry's own old and new texts (read with git show; the table was not run again).",
+  "where": "next/tests/unit/test_ci_tests_round.py; next/tests/unit/ci_tests_breaks.json"
+ },
+ {
+  "id": "WS-3",
+  "outcome": "fixed",
+  "what_was_done": "BUILT AND HELD ON THE STACK, never given an outcome under its own id (read by the sweep of the close-out's leftovers on the stack's top 76a51003): state/surveys/row_stages.py gives config.frame its `ui` and `scenario_rounds_used` for the spec frame (the block of ORCH-204; verdicts.rounds_used, else 0), and the cross test tests/cross/test_survey_build__wf_spec.py, which skips while either promise of survey-build is absent, runs: 2 passed, none skipped (run alone by the sweep). The real greenfield legs reach the spec decision through that frame. MEASURED AGAIN on 2026-12-04 (between 09:08 and 09:10) by the fork that prepared the second batch of the orchestrating session's own repairs, on the stack's top 76a510038f9f71b419b8bfdf490a4c0061cb77d2: tests/cross/test_survey_build__wf_spec.py through the queue, alone: 2 passed, none skipped.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py; next/tests/cross/test_survey_build__wf_spec.py"
+ },
+ {
+  "id": "ORCH-331",
+  "outcome": "rejected",
+  "what_was_done": "REJECTED BY A RULING OF THE ORCHESTRATING SESSION ON 2026-12-04 (the owner's to overturn): THE ANSWER IS KEPT. Under `apply <path> --retire` a git repository the installs record does not list and that holds no settings file answers `already`, exit 0: it follows from the ruling of WR-release-tools-C2-2 that the late round co-late-tools built, the tool cannot tell a project retired without a settings file from one that never had the plugin, and it changes nothing in either. Nothing is built for this entry; neither the problem line nor the mark of a retire the entry offers is taken. If the page rewrite/spec/packaging/cutover-projects.md is to say what a rerun and an unlisted path answer, that one sentence is a small spec round's and gets its own entry.",
+  "where": "next/tools/cutover.py; rewrite/spec/packaging/cutover-projects.md"
+ },
+ {
+  "id": "WB-survey-build-1",
+  "outcome": "fixed",
+  "what_was_done": "MADE BY THE ORCHESTRATING SESSION ON 2026-12-04, in its own plan file (the sweep sweep-b-design left it as the session's own to make): rewrite/plans/widen/wave-2/survey-plan.md 3.4 says that the frame carries `steps`, that `FR.preconditions_step` is the one implementation every frame points its step at, and that the cycle is the one `FR.pick_cycle` picked. Read on the main checkout by the sweep of the close-out's leftovers (the sentence stands at lines 133 to 139). MEASURED AGAIN on 2026-12-04 (between 09:08 and 09:10) by the fork that prepared the second batch of the orchestrating session's own repairs, on the main checkout: the sentence stands at lines 133 to 139 of the plan file and the file is committed (its last commit 67096ab2e, 06:37 on 2026-12-04).",
+  "where": "rewrite/plans/widen/wave-2/survey-plan.md"
+ }
+]

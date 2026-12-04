@@ -1,0 +1,8 @@
+[
+ {
+  "id": "ORCH-245",
+  "outcome": "fixed",
+  "what_was_done": "The process half of the entry is made in both places. (1) The workflow gives a later pass what a confirmer writes: since 2026-12-03 both workflow scripts tell a confirmer to ADD a new problem to still_open, which is all the next fixer is given (ORCH-243, recorded fixed). (2) A report-taker reads the files: step 1 of U/.orch/take_report.txt now says to read every sources file the run's fixers and confirmers wrote (extra-<name>*.json under the unit's worktree) against the list each next pass was given and the outcome files, and to name every entry that stands in neither the outcomes as fixed nor the last still_open, with a triage row or a place in the next round; put in place by the orchestrating session on 2026-12-04 with `put_in_place.sh.next take-report-sources` (batch2_proof.sh, section D). The five entries of e2e-smoke's first confirmer that the entry names were given to the round widen-e2e-smoke-r2 and are that unit's own rows.",
+  "where": "U/.orch/take_report.txt (outside the repository); rewrite/workflows/widen-fix-open.js; rewrite/workflows/widen-build-unit.js"
+ }
+]

@@ -111,6 +111,11 @@ cold reader (`ORDER.md` section 9.1):
   the departure). The rule `step-results` grounds a finding's location in the reviewed tree, which
   it gets from `unit_tree` of the worktree library that S3 delivers (finding `P3BLD-24`; added on
   2026-12-04, after the code had long followed it).
+- **S5's fixtures are synthetic.** The build plan's Delivers cell says the importer's fixtures are
+  taken from the eight real layouts themselves (the brief is now generated with the departure:
+  `DELIVERS_DEPARTURES` of `rewrite/tools/gen_packages.py`). What is built is D40's: synthetic
+  fixtures in the shapes of the eight real layouts, directory and key names only, nothing real
+  committed (finding `co-spec-packaging-r2-C1-2`; added on 2026-12-04).
 - **A package built in parts** is started before all its dependencies are built wherever a part
   needs only some of them. Each such part is named in `ORDER.md` section 4; the needs a part has of
   a unit built at the same time are in `ORDER.md` section 6.

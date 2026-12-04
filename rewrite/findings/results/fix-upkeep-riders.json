@@ -1,0 +1,103 @@
+{
+ "logs": [
+  "fix-upkeep-riders, round 1: 2 of 2 fixes confirmed, 5 still open.",
+  "[fix-2] failed: API Error: 502 Bad Gateway. This is a server-side issue, usually temporary \u2014 try again in a moment. If it persists, check https://status.claude.com.",
+  "The fixer (round 2) did not return. 5 findings stay open."
+ ],
+ "result": {
+  "name": "fix-upkeep-riders",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/fix-upkeep-riders",
+  "base": "ece0b39673dd9a46f4bee29e312cc003eb852a4c",
+  "given": 2,
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "Light round fix-upkeep-riders on the pushed trunk (since ece0b396), two entries, both fixed in one pass; work uncommitted in /Users/jmagady/dev2/vsdd-factory-units/fix-upkeep-riders (branch widen/fix-upkeep-riders) for the orchestrating session to commit.\n\nORCH-305 (major, survey side only, as ruled): next/plugins/vsdd-factory/py/vsdd/state/surveys/maintain.py gained _report_only_state(ctx) \u2014 report-only when --report-only was asked, when a cycle of another kind than maintenance is open (both keep their own reasons), and now also when [commands] holds no test or no test_report. frame_config emits report_only beside the new keys report_only_reason and report_only_lines. The lines to add ride in the route row's words from ONE HOME: the row-13 text was lifted out of route.py's next_step into the new public state.route.missing_commands_line(config), shared by route and survey \u2014 no second wording. maintain.js and its scenario files untouched; node --test tests/workflows/maintain*.test.mjs as green as the base (24/24). Red shown first (all six new tests KeyError-red before the fix); breaks row fur-maintain-drop-commands-condition held.\n\nORCH-197 (minor, parts 1 and 2 only, as ruled): the status report's lock row (_locks_part) carries stale_at from locks._stale_at \u2014 the one function that computes it, imported, no second arithmetic; the route's human reason for a held run lock was rebuilt in new state/route.py::_live_lock_answer (next_step's branch calls it; the _decisions_first decorator and the def line untouched): \"a run lock is held by a live run: wait until <stale_at>; once the lock is stale, /vsdd-factory:<workflow> typed again takes it over; to free it by hand: vsdd lock release --force\" \u2014 same stale_at as the row, the person's --force form, and the held workflow's command to type. No live entry any more -> the walk goes on. The third part (status_checks.py's fix-or-waive line for a dangling reference into an unreached stage) stays with the close-out's last pass; status_checks.py untouched. Red shown first; break fur-route-drop-stale-at held. The landed test pinning the old wait sentence (tests/unit/test_survey_story_routes.py::test_story_ready_each_step) pins only the opening \"a run lock is held by a live run \", which the new sentence keeps word for word \u2014 it passes unmodified (92 neighbour tests of route/status/locks green).\n\nJOIN MAP (hunks for hub-state, by function and lines): route.py \u2014 next_step's live-lock branch (now lines 54-56), next_step's row-13 branch (now lines 131-136), new _live_lock_answer (lines 295-325, after _live_lock), new missing_commands_line (lines 413-427, after _missing_commands); nothing near the next_step def line or the hub walk. status_report.py \u2014 _locks_part only: import line 498, stale/stale_at try block ~lines 510-514, new row key line ~525; between the section markers untouched. maintain.py \u2014 module docstring lines 4-6, new _report_only_state lines 25-45, report_only lines 47-54, frame_config lines 78-87; row_maintain.py's site/frame row untouched. No signature changed.\n\nChecks, each run: (1) the whole pytest line in one process through the queue from next/ with python -B and TMPDIR at a private root \u2014 288 passed, 0 failed, 3:51; (2) breaks table run directly \u2014 2/2 held, controls green; (3) tools/build.py --check \u2014 all generated copies current (plain build.py not run: no source of its rewrites was changed); (4) ruff (default set) over the four changed/new py files \u2014 clean; (5) node --test tests/workflows/maintain*.test.mjs \u2014 24 pass, 0 fail; (6) spec_lint \u2014 0 problems; (7) git diff --stat vs since \u2014 exactly the seven permitted files plus the two new test files and the outcome file, nothing else. No __pycache__ under next/plugins after the last test line. All five of this run's temp roots removed by their own paths. Outcome file rewrite/findings/outcomes/fix-upkeep-riders.json parses as an array. Mark: c5d1e96fd3a2d5ec6b24b36dddf087da7943930d.",
+     "mark": "c5d1e96fd3a2d5ec6b24b36dddf087da7943930d",
+     "tests_passed": 288,
+     "tests_failed": 0,
+     "checks": "(1) Whole pytest line, one process, through the queue, from next/ with python -B and TMPDIR at a private root: 288 passed, 0 failed, 3:51. (2) Breaks table run directly via rewrite/tools/run_breaks.py: {\"breaks\": 2, \"held\": 2, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}. (3) tools/build.py --check: all generated copies are current (plain build.py not needed \u2014 no rewritten source changed). (4) ruff check over route.py, status_report.py, maintain.py, test_fix_upkeep_riders.py: All checks passed. (5) node --test tests/workflows/maintain*.test.mjs: 24 pass, 0 fail, as green as on the base. (6) rewrite/tools/spec_lint.py: 0 problems. (7) git diff --stat vs since ece0b396: exactly the four product/spec code files (3 hunks of route.py, _locks_part of status_report.py, maintain.py's survey-side hunks), the preconditions table row, the three spec pages, plus the two new test files and the outcome file \u2014 nothing else; no __pycache__ under next/plugins after the last test line; all temp roots of this run removed by their own paths; mark printed: c5d1e96fd3a2d5ec6b24b36dddf087da7943930d.",
+     "not_fixed": []
+    },
+    "confirm": {
+     "checks_rerun": "Confirmer of fix-upkeep-riders, pass 1. Fixer's change: ece0b396..c5d1e96f, read in full. I wrote three things in the worktree: rewrite/findings/outcomes/fix-upkeep-riders-confirm.json ([]), rewrite/findings/sources/extra-fix-upkeep-riders-confirm.json (5 new entries, both files parse as arrays), and the mark refs/widen/fix-upkeep-riders/fix-upkeep-riders-confirm-1 = last = 2a4b80ee, taken with the worktree's copy of rewrite/tools/unit.sh.\n\nCHECKS, each run as one Bash call:\n(1) tools/build.py --check: 'all generated copies are current', exit 0.\n(2) tools/check.py static: 30/30 checks passed, 'SKIP gen_reference (package D2)', 'check: static passed', exit 0.\n(3) The pytest line, whole, in one process, TMPDIR at my own short temp root: 288 passed in 296.23s, 0 failed. I ran it through the queue using the worktree's copy of rewrite/tools/test_slot.py, which is byte-identical to the main checkout's (slot 18 taken after 0 s). The task forbids running anything in the main checkout.\n(4) node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 552 tests, 552 pass, 0 fail. maintain*.test.mjs is included; no JS changed.\n(5) spec_lint.py: 0 problem(s).\n(6) ruff check --no-cache --select F821,F822 and the default set over route.py, status_report.py, surveys/maintain.py and test_fix_upkeep_riders.py: 'All checks passed!' both times.\n(7) Extra neighbours that read the changed files, through the queue: tests/unit/test_survey_story_routes.py (the landed wait-sentence pin, unmodified), tests/lint/test_maintain_workflow.py, tests/unit/test_state_facade.py, tests/unit/test_wf_release_seam.py, tests/unit/test_survey.py and tests/lint/test_lint_homes.py: 40 passed.\n(8) Every other unit's table of breaks with a row on route.py, status_report.py or surveys/maintain.py still finds its `old` text exactly once: route_blocked, route_revise, route_row12, status_standing and survey_build, 20 rows.\n(9) git diff --stat against `since`: only the unit's paths.txt lines (wave-3 lines 2787 to 2797) and its record files. status_checks.py is untouched, as ruled.\n(10) No __pycache__ under next/plugins. One ignored next/.ruff_cache/ is dated 07:58, before this pass; it is not mine, so I left it.\n\nBREAKS, in a clone of the last mark c5d1e96f under my temp root, each run through the queue with the worktree's .venv python -B. The two rows of the fixer's table were applied by hand, because run_breaks.py lives in the main checkout. Baseline: 6 passed. Every break turned a test red:\n- fur-maintain-drop-commands-condition: 2 failed (no_test_command, test_report_missing).\n- fur-route-drop-stale-at: 1 failed.\n- Five breaks of my own: report_only() keeps the old logic, so the lock is taken while the frame says report-only (1 failed, the lock assertion); _missing_commands reads only `test` (2 failed); the status row's stale_at is emptied (1 failed); '--force' is dropped from the reason (1 failed); the workflow is dropped from the reason (1 failed).\n\nREPRODUCTIONS through the real launcher plugins/vsdd-factory/bin/vsdd, on scratch projects:\n- `vsdd survey maintain --json`, [commands] empty: exit 0, report_only true, reason '[commands] holds no test or no test_report command', lines \"the lines to add to factory.toml: [commands] test = <the project's test command> and test_report = <the project's test_report command>\", no lock.json.\n- Both commands set: report_only false, lines '', lock taken.\n- test set, test_report empty: report_only true, the lines name only test_report.\n- `vsdd status --json` beside a live lock of another session: next = human 'a run lock is held by a live run: wait until 2026-12-04T14:42:37Z; once the lock is stale, /vsdd-factory:spec typed again takes it over; to free it by hand: vsdd lock release --force'. The locks row has stale false and the same stale_at.\n- The original ORCH-305 leg (a real maintain run in a Claude session) cannot be played here, because no real session may be started.\n\nVERDICT: ORCH-305 (survey side, as ruled) and ORCH-197 (parts 1 and 2, as ruled) are fixed. Part 3 of ORCH-197 stays with close-out's last pass of the status report, as the launch rules. There is no plan file, so there are no rows of 1.4; each finding's own reproduction was run instead.\n\nBeside the fix I found five new problems, listed under still_open and in the sources file:\n- C1-1 (major, not on the path of ordinary use): spec table routes.toml row 2 is stale.\n- C1-2 (minor, on path): the wait reason dropped the same-session clause and can pair one entry's time with another entry's workflow.\n- C1-3 (minor): route._live_lock is now dead.\n- C1-4 (minor, on path): the rest of ORCH-305 has no owner; neither the run's summary nor the closure report says why the run was report-only or which lines to add.\n- C1-5 (minor, join seam with hub-state): the report-only rule reads the root's configuration, not a member's.\nBy the stop rule, none is a blocker or a major on the path of ordinary use.\n\nRemoved: my temp root /tmp/fix-upkeep-riders.L00vF8, by its own path, with the clone and the play projects in it. Nothing else.",
+     "checked": 2,
+     "confirmed": 2,
+     "still_open": 5
+    }
+   },
+   {
+    "round": 2,
+    "fix": null,
+    "confirm": null
+   }
+  ],
+  "still_open": [
+   {
+    "id": "fix-upkeep-riders-C1-1",
+    "severity": "major",
+    "file": "rewrite/spec/tables/routes.toml",
+    "problem": "Caused by the fix of ORCH-197. Row 2 of the route table ('A run lock is held by a live run', line 66) still gives next = 'human: wait, or inspect the run; a run that stopped in this session continues when its command is run again, and vsdd lock release frees its lock'. That is the old answer: no stale_at, no workflow command, and the plain `vsdd lock release`, which refuses another session's live lock (the subject of ORCH-197, which is marked fixed). The code now answers 'a run lock is held by a live run: wait until <stale_at>; once the lock is stale, /vsdd-factory:<workflow> typed again takes it over; to free it by hand: vsdd lock release --force'. The fixer updated topics/run-lock.md and topics/status-report.md but not this row. It is a stale spec sentence about a finding marked fixed. It is not on the path of ordinary use: the table is not shipped and no test reads its text.",
+    "proposed_fix": "Rewrite the `next` of row 2 in rewrite/spec/tables/routes.toml to the answer route.py::_live_lock_answer builds, including what C1-2 settles: wait until the lock's stale_at; once it is stale, the held workflow's command typed again takes the run over; a run that stopped in this session continues when its command is typed again; to free it by hand: vsdd lock release --force. Then read it back against route.py and run spec_lint.py (0 problems).",
+    "packages": [
+     "S3"
+    ]
+   },
+   {
+    "id": "fix-upkeep-riders-C1-2",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "problem": "Caused by the fix of ORCH-197, in _live_lock_answer. Three parts. (1) The old clause 'a run that stopped in this session continues when its command is run again' is gone. next_step(root) cannot tell whose session asks, and the reason now tells every reader to wait until stale_at. Measured: run_begin(spec, session 'this-session'), then next_step gives 'wait until 2026-12-04T14:44:27Z; once the lock is stale, /vsdd-factory:spec typed again takes it over; ...'. The same run_begin from the same session right away answers ok true, entered 'reentered'; from another session it is refused, with the same stale_at. So a person whose run stopped in a session that stays open is told to wait up to lock_stale_minutes, when typing the command again would go on at once. The remedies the message names still work. (2) With several live entries (different repository:branch scopes), the reason pairs the earliest stale_at of all of them with the workflow of the first entry that has one. These may be two different entries, while the status report's `running` uses the first live entry. No test covers two entries. (3) The fallbacks 'wait' (no stamp) and \"the workflow's command\" (no workflow) are reached by no test.",
+    "proposed_fix": "In route.py::_live_lock_answer, leaving the decorator and the def line of next_step alone: (1) put back the same-session clause, e.g. '...: wait until <stale_at>; a run that stopped in this session continues when its command is typed again; once the lock is stale, /vsdd-factory:<workflow> typed again takes it over; to free it by hand: vsdd lock release --force'; (2) take stale_at and workflow from one entry, the first live one, which is the entry the status report's `running` names; (3) test the fallbacks or remove them. Tests in tests/unit/test_fix_upkeep_riders.py: the reason names the same-session continuation; with two live entries the reason's stale_at and workflow are the first live entry's. Breaks: drop the clause; take the stamp from another entry.",
+    "packages": [
+     "S3"
+    ]
+   },
+   {
+    "id": "fix-upkeep-riders-C1-3",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "problem": "Caused by the fix of ORCH-197. route.py::_live_lock (lines 286-292) has no caller left now that next_step calls _live_lock_answer. A search of next/plugins, next/tests and next/tools finds only its definition. It is dead code and a second reading of 'a live lock stands'.",
+    "proposed_fix": "At the join with hub-state, which changes route.py's walk: delete _live_lock if the hub's walk does not use it. Otherwise make it the predicate _live_lock_answer uses, so one function reads a live lock. Afterwards, a search for `_live_lock(` in next/ finds one reader or none.",
+    "packages": [
+     "S3"
+    ]
+   },
+   {
+    "id": "fix-upkeep-riders-C1-4",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/workflows/maintain.js; next/plugins/vsdd-factory/py/vsdd/state/surveys/maintain.py",
+    "problem": "The rest of ORCH-305 has no owner. The proposed fix asked that the run's report and summary say it is report-only, with the lines to add. The launch limited this round to the survey side, and the fixer's outcome names no package for the rest. The frame now carries report_only_reason and report_only_lines (measured with the real `vsdd survey maintain`), but no shipped script reads them: a search of workflows/*.js finds neither key. maintain.js ends with 'Maintenance: N of M sweeps ran ...; 0 fix stories delivered, 0 waiting, 0 stopped.', and surveys/maintain.py::_closure_step writes only the findings into the report. A person whose project has no test command does not learn why no fix story was written, nor which lines to add.",
+    "proposed_fix": "In maintain.js (W11): when out.report_only came from frame.report_only and frame.report_only_lines is not empty, add the reason and the lines to the summary. Test it with a scenario in tests/workflows/maintain*.test.mjs (frame report_only true, lines set; the summary holds the lines); the break drops that clause. Optionally, surveys/maintain.py::_closure_step (S3) appends the same line to the closure report of a report-only run, tested through `vsdd checkpoint maintain`. Left for builder: W11 has no unit still to come, so this goes to close-out.",
+    "packages": [
+     "W11",
+     "S3"
+    ]
+   },
+   {
+    "id": "fix-upkeep-riders-C1-5",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/maintain.py",
+    "problem": "A seam with hub-state, at the join. _report_only_state reads [commands] from ctx.root/.factory/factory.toml. At a hub, `survey maintain` needs --repo (hub-state plan 3.6, M3), and ctx.site is then the member's Site. row_maintain.frame_row already computes the due sweeps from ctx.site.config when the site has a name. Once hub-state lands, the report-only rule would therefore judge by the hub root's [commands], not the member's, although the ruling's 'the configuration the run reads' is the member's. Nothing sets ctx.site at this base, so nothing is wrong today.",
+    "proposed_fix": "At the join of hub-state and fix-upkeep-riders: _report_only_state reads ctx.site.config when the site's name is set, as row_maintain.frame_row does, and the root's configuration otherwise. It must run where ctx.site is already set, or move into the frame row. Tests at a hub: root [commands] empty with the member's set gives report_only false; the reverse gives true. The break reads the root's configuration.",
+    "packages": [
+     "S3"
+    ]
+   }
+  ],
+  "marks": {
+   "fix-upkeep-riders-1": "c5d1e96fd3a2d5ec6b24b36dddf087da7943930d"
+  },
+  "record_files": {
+   "outcomes": [
+    "fix-upkeep-riders.json",
+    "fix-upkeep-riders-confirm.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-fix-upkeep-riders-confirm.json"
+   ]
+  }
+ },
+ "note": "THE REPORT WAS TAKEN AT THE FIRST CONFIRMATION (2026-12-04, by a fork of the orchestrating session, U/.orch/outage_first_pass.txt): the second fix pass was at work when the worker's local model server went down at 08:37 and returned nothing (round 2 is null here); the resume by run id (task whimkhw1x) died with no answer and no tool call. The worktree equalled the confirmer's mark 2a4b80ee and was sealed as 176e988f2dfb4396146ac141864ff1558a0d3365 at 08:52. NOT CLOSED: a landed lint, tests/unit/test_survey_plan_lint.py, is red by the first pass (the finding of the report, U/.orch/fix_upkeep_riders_findings.json), so the second fix pass runs when the model server answers; the five entries of `still_open` reached no fixer and each has a triage row (rewrite/findings/pending/triage--fix-upkeep-riders.json). Note written at 09:11."
+}

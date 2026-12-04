@@ -32,6 +32,17 @@ DEPENDS_DEPARTURES = {
     "D2": "A*, K*, W*, H*, T*, M5",
     "H7": "H1, S2a, S3, S4",
 }
+# Where the words of a Delivers cell of the build plan no longer say what is built. The blueprint is
+# history and is not edited, so the departure is stated here as (the cell's words, the words the brief
+# gives in their place), and the brief says after its text that it departs from the cell. The cell's
+# words must stand in the cell exactly once, or no brief is written: a departure that no longer
+# meets its cell is taken out, never left to pass in silence. The reasons are in
+# rewrite/spec/registry.d/departures.toml.
+DELIVERS_DEPARTURES = {
+    "S5": ("fixtures cut from the eight real layouts",
+           "synthetic fixtures in the shapes of the eight real layouts (directory and key names only; "
+           "nothing real is committed, D40)"),
+}
 
 
 def blueprint_text() -> str:
@@ -143,6 +154,13 @@ def main() -> int:
     write_registry_block(packages)
     packages += added_packages({p["id"] for p in packages})
     known = {p["id"] for p in packages}
+    for ident, (cell_words, _brief_words) in DELIVERS_DEPARTURES.items():  # every departure meets its cell, or no brief is written
+        cells = [p["delivers"] for p in packages if p["id"] == ident]
+        if not cells:
+            raise SystemExit(f"DELIVERS_DEPARTURES: {ident} is no package of the build plan: no brief is written")
+        if cells[0].count(cell_words) != 1:
+            raise SystemExit(f"DELIVERS_DEPARTURES: the Delivers cell of {ident} holds {cell_words!r} "
+                             f"{cells[0].count(cell_words)} time(s), not once: no brief is written")
     reg = registry()
     implements: dict[str, list[tuple[str, str, str]]] = {}
     for kind, entries in reg.items():
@@ -161,7 +179,12 @@ def main() -> int:
         if departure:
             raw = (f"{package['depends_raw']}. The order of work departs from that cell: {departure} "
                    "(the reason is in `rewrite/spec/registry.d/departures.toml`)")
-        body = [START, "## Delivers", "", package["delivers"] or f"The `{package['title']}` workflow script with its scenario tests.", ""]
+        delivers = package["delivers"] or f"The `{package['title']}` workflow script with its scenario tests."
+        if ident in DELIVERS_DEPARTURES:
+            cell_words, brief_words = DELIVERS_DEPARTURES[ident]
+            delivers = (delivers.replace(cell_words, brief_words) + "\n\nThis text departs from the build plan's cell "
+                        "(the reason is in `rewrite/spec/registry.d/departures.toml`).")
+        body = [START, "## Delivers", "", delivers, ""]
         body += ["## Depends on", ""]
         body += [f"- [[package:{d}]]" for d in depends] or ["- nothing"]
         body += ["", f"As written in the build plan: {raw}", "", "## Implements", ""]

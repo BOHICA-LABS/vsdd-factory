@@ -1,0 +1,8 @@
+[
+ {
+  "id": "WB-docs-user-1-2",
+  "outcome": "fixed",
+  "what_was_done": "NO LONGER STANDS (measured by the sweep of the close-out's leftovers on the stack's top 76a51003, through vsdd.frontmatter.split): a single-quoted scalar that holds a backtick is read: 'run `vsdd status` first', '`x` y', 'a `b` c: d', '`', 'it''s `x`', 'use `vsdd decide <k> approve|reject`', '[`x`]' and 'a # `b`' each give the value, as the double-quoted form does; an unquoted backtick is still refused (tests/unit/test_frontmatter.py, the case 'backtick indicator'). The reader was changed since the entry was written by the commits 806f3348 (ORCH-169) and 34498aaf (the late round co-late-tools); which of the two made the difference was not measured. No test names the single-quoted form: one case for the close-out's last test pass if it is wanted. MEASURED AGAIN on 2026-12-04 (between 09:08 and 09:10) by the fork that prepared the second batch of the orchestrating session's own repairs, on the stack's top 76a510038f9f71b419b8bfdf490a4c0061cb77d2: the eight single-quoted forms are read through vsdd.frontmatter.split (8 of 8), an unquoted value that begins with a backtick is refused as an indicator character, and the single-quoted form is read on the unit docs-user-1's own tree too.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/frontmatter.py"
+ }
+]

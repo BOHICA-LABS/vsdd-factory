@@ -5997,3 +5997,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 09:14 on 2026-12-04: co-spec-probes cut and launched (w6a0ngkrk), eight entries. Written at 09:14.
 
 - the stack at fourteen levels (fix-flags-jobs-plugins, fix-job-limits); check/2's hosted run read: no new red; six fork reports taken, ORCH-351 to ORCH-361; rounds launched: widen-flags-plan-r3, fix-review-data-r2, co-tests-sweeps-owed, fix-job-limits-owed; team-mint resumed; flags-duties sealed; the greenfield leg played on after its two test commands were set by hand Written at 09:25.
+
+- the fourth landing of the day: fifteen levels on the trunk at 09:29; the record written; own tools batch two in place; rulings on the latency bound and SB-5; origin-refusals sealed and folded Written at 09:30.

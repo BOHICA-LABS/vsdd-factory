@@ -17,3 +17,14 @@
 #   subject)` of the worktree library (`rules/step-results.md`, step 5; `topics/state-api.md`), and
 #   S3 delivers that library; the code imports it from `vsdd.state.worktrees` and the test
 #   `test_grounding_uses_the_unit_tree` holds it (finding P3BLD-24). Dependencies: H1, S2a, S3, S4.
+#
+# Where the words of a Delivers cell of the build plan no longer say what is built (the table
+# DELIVERS_DEPARTURES of the same generator: the cell's words and the words the brief gives in their
+# place; the brief says after its text that it departs from the cell):
+#
+# - S5's fixtures are synthetic. The build plan's cell says the importer's fixtures are taken from
+#   the eight real layouts themselves. What is built is D40's: synthetic fixtures in the shapes of the
+#   eight real layouts, directory and key names only, and nothing real is committed
+#   (`packaging/tests-python.md`, "Fixture tests"; `topics/importer.md`). A reader building or
+#   reviewing S5 from the cell's words could take the fixtures from real projects (finding
+#   co-spec-packaging-r2-C1-2).

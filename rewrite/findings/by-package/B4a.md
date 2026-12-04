@@ -87,7 +87,7 @@ Proposed resolution: A rider of ORCH-158's round in origin-refusals, which holds
 
 ## P3BLD-24 (minor; review pass 3; left-for-builder)
 
-Earlier outcome: Update to the builder's outcome, whose remainder listed items 1 to 4 for A5, B4a, H7 and the orchestrating session: item 4 (T5's delivery of assets/design-system/) is now settled -- the starter ships under next/plugins/vsdd-factory/assets/design-system/ (components, constraints.yaml, patterns, tokens) and the unit's L6 (TestCitedPaths::test_design_system_assets) holds it to a file besides .gitkeep. The remainder narrows to items 1 to 3 (the H7 dependency on S3, the [reveals] owner, the A1/B4a shared-block claim) for A5, B4a, H7 and the orchestrating session.
+Earlier outcome: IT STANDS; PLACED: the spec pass of the close-out: neither spec round still running (co-spec-late, co-spec-sweeps) holds the page (holder: rewrite/spec/packages/H7.md: nobody; the sentence: U/.orch/open-survey/riders/sweeps-riders.json). THE CONFIRMATION'S ACCOUNT: LEFT FOR spec-round; confirmed. rewrite/spec/packages/H7.md 4 reads 'depends_on: [H1, S2a, S4]', with no S3, while rules/step-results.md 55 reads unit_tree ([[topic:state-api]]). [reveals] is hand-written by design: packaging/build-step.md 21 and 28.
 
 Files: packages/A2a.md, packages/A5.md, packages/H7.md, packaging/build-step.md
 
@@ -106,7 +106,7 @@ Proposed resolution: - Give the [reveals] generator to B4a.
 
 ## P3OPS-22 (minor; review pass 3; left-for-builder)
 
-Earlier outcome: The remainder is the round WW-2 of wave-4/ORDER.md section 8 (the disputed channel), one round once wf-wave and story-rest are closed; verify.js meanwhile claims every open key fixed with the delivered story's commit (v10) and takes its line after.
+Earlier outcome: IT STANDS; PLACED: the reserved round WW-2 (wave-4/ORDER.md 287 and 440), cut then; else the last pass of the workflows in the close-out (holder: workflows/wave.js: fix-run-leftovers (in its stopped replay) and team-claims hold `workflows/*.js`; next/tests/workflows/wave.test.mjs: team-delivery (to be cut) holds a hunk; the sentence: U/.orch/open-survey/riders/sweeps-riders.json). THE CONFIRMATION'S ACCOUNT: LEFT FOR WW-2 (wave-4/ORDER.md 287, 440; a round the orchestrating session cuts, its files in its launch arguments, wave-4/paths.txt 21); confirmed. workflows/wave.js 4715-4719: claimOf maps every open finding to resolution 'fixed'. tests/workflows/wave.test.mjs 945-946 pins k2, which the child disputed, as {resolution: 'fixed', commit: 'm2'}. The wave test file passed in my node run ('pass 118 fail 0').
 
 Files: topics/prelude-converge.md, workflows/wave.md
 
