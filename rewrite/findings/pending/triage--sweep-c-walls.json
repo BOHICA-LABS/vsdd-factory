@@ -1,0 +1,30 @@
+[
+ {
+  "id": "step4-rules-fix-3-C2-6",
+  "unit": "rules-bash"
+ },
+ {
+  "id": "step4-rules-fix-4-C2-2",
+  "unit": "rules-bash"
+ },
+ {
+  "id": "fix-walls-rule-r4-C2-1",
+  "unit": "fix-walls-paths"
+ },
+ {
+  "id": "WR-walls-read-13",
+  "unit": "fix-walls-paths"
+ },
+ {
+  "id": "WW-6",
+  "unit": "fix-walls-paths"
+ },
+ {
+  "id": "WR-rules-secrets-18",
+  "unit": "rules-bash"
+ },
+ {
+  "id": "sweep-c-walls-C1-1",
+  "unit": "rules-bash"
+ }
+]

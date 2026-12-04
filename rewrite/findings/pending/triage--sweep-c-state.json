@@ -1,0 +1,30 @@
+[
+ {
+  "id": "WV-4",
+  "unit": "close-out"
+ },
+ {
+  "id": "WR-rules-secrets-F2-1",
+  "unit": "co-tests-late-3"
+ },
+ {
+  "id": "GR-6",
+  "unit": "co-spec-sweeps"
+ },
+ {
+  "id": "WR-survey-build-C2-5",
+  "unit": "close-out"
+ },
+ {
+  "id": "WB-survey-build-2",
+  "unit": "fix-packet-sections"
+ },
+ {
+  "id": "WB-team-core-2",
+  "unit": "fix-push-rewind"
+ },
+ {
+  "id": "WR-survey-story-C1-4",
+  "unit": "close-out"
+ }
+]

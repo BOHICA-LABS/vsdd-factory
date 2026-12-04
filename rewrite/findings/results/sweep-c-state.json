@@ -1,0 +1,117 @@
+{
+ "logs": [
+  "sweep-c-state, round 1: 14 of 19 fixes confirmed, 5 still open."
+ ],
+ "result": {
+  "name": "sweep-c-state",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/sweep-c-state",
+  "base": "ae9b6575057b9ecc58a568c52a78e640824c5184",
+  "given": 29,
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "SWEEP sweep-c-state, read and record only: all 29 entries measured on the trunk as landed (commit ae9b65750) and given one outcome in rewrite/findings/outcomes/sweep-c-state.json; no product, test or spec file changed (git status shows the outcome file alone). STANDING MAJOR, named first: WV-4 (still standing; close-out): nothing under next/plugins/vsdd-factory/py answers config.frame.subsystems and no pass in state/verdicts.py counts each record of a method, so verify.js runs one system review a round. Three minors still stand: WR-survey-build-C2-5 (no shipped script reads open_findings and story-unit.schema.json does not declare it; close-out), WB-survey-build-2 (rewrite/spec/records/decision.md documents no raised StoreRefused('unknown'); spec-round), WR-survey-story-C1-4 part 2 (surveys/feature.py lines 82 and 450 still type requests_list(kind=amendment, status=active) all-cycles themselves and no two-cycles test exists; the precondition query and the docstring's part 1 are done). The other 25 are fixed, each with a command run by me: the 29-entry record is closed as 25 fixed and 4 left-for-builder. Counts: 182 measurement tests passed, 0 failed (52 in 52.66s; 130 in 94.51s), none of the five named load-flaky tests appeared. Checks (ruling 7): (a) git status --short lists the round's record file and nothing else; (b) 29 outcomes, ids equal to those given, each once, outcomes ['fixed','left-for-builder']; (c) spec_lint: 0 problem(s); (d) build --check: all generated copies are current; no __pycache__ under next/plugins. Mark: 8dbdfcfde8d4c0a1dd525933964eeea7ed2247f2. The four still-standing entries were previously counted as wrongly red or skipped cross tests and missed consumption wires, not blockers.",
+     "mark": "8dbdfcfde8d4c0a1dd525933964eeea7ed2247f2",
+     "tests_passed": 182,
+     "tests_failed": 0,
+     "checks": "(a) git -C /Users/jmagady/dev2/vsdd-factory-units/sweep-c-state --no-optional-locks status --short: '?? rewrite/findings/outcomes/sweep-c-state.json' only. (b) python3 -B id check: '29 outcomes; the ids are the ones given, each once: True ; ['fixed', 'left-for-builder]' (JSON initially failed to parse on an invalid \\' escape in WR-registers-spikes-14's entry; corrected, now parses). (c) python3 -B rewrite/tools/spec_lint.py: '0 problem(s)'. (d) uv run --no-sync python tools/build.py --check: 'build --check: all generated copies are current'. find plugins -name __pycache__ under next/: none. Measurements through rewrite/tools/test_slot.py: batch 1 (route, settle, facade, status-fix lock, worktrees, frames, events ties, wf-ingest seam, three cross tests, baseline cross tests, rules-secrets, s4 note): '52 passed in 52.66s'; batch 2 (index-wall tables, team-core remotes, registers-spikes open and seam, survey-build story, survey-story close, team-sync net): '130 passed in 94.51s'; no skip and no failure in either. The pytest collection line (--collect-only tests/lint), tools/check.py static and the node suites were not run, per ruling 7. Scratch temp root /tmp/sweep-c-state.BHEqqAh removed by its own mktemp path; no __pycache__ left; no process left running.",
+     "not_fixed": [
+      {
+       "id": "WV-4",
+       "outcome": "not-fixed",
+       "what_was_done": "LEFT FOR close-out: the problem stands. grep -rn subsystems under next/plugins/vsdd-factory/py answers only the artifact-frontmatter field and the import move - nothing answers config.frame.subsystems, and no pass in state/verdicts.py counts each record of a method; verify.js runs one system review a round, which its page states. hub-state and team-handoff hold hunks in the files but are not cut for this.",
+       "test": "grep -rn subsystems next/plugins/vsdd-factory/py (two data hits, no frame config, no per-record pass)"
+      },
+      {
+       "id": "WR-survey-build-C2-5",
+       "outcome": "not-fixed",
+       "what_was_done": "LEFT FOR close-out: the consumer half is still missing. grep -rn open_findings over next/ answers one file, the producer state/surveys/story.py; workflow-lib/prelude.js and workflows/story.js hold no occurrence and story-unit.schema.json does not declare it. story-rest's converge direct is to seed the first fix with the key and the schema to declare it, regenerated.",
+       "test": "grep -rn open_findings over next/ (one hit, the producer); none in prelude.js, story.js or the schema"
+      },
+      {
+       "id": "WB-survey-build-2",
+       "outcome": "not-fixed",
+       "what_was_done": "LEFT FOR spec-round: the behaviour stands as built (decision_read raises StoreRefused('unknown') for an absent decision) but the proposed documentation is missing - rewrite/spec/records/decision.md, read whole, nowhere tells a reader that reading an absent decision is a StoreRefused('unknown') to catch.",
+       "test": "sed -n 1,59p rewrite/spec/records/decision.md; grep -n 'unknown' on it (no hit)"
+      },
+      {
+       "id": "WR-survey-story-C1-4",
+       "outcome": "not-fixed",
+       "what_was_done": "LEFT FOR close-out, part 2 half stands. Part 1 built: requests.amendments_active's docstring names its two readers. The precondition query moved: preconditions._row_gap_amended reads amendments_active(root, cycle) ('WR-survey-story-C1-4 part 2'). Still standing: feature.py's two queries (lines 82 and 450) type requests_list(kind='amendment', status='active') themselves, and no test runs two open cycles with an active amendment of the other cycle; the docstring's 'The feature frame and the unmet-precondition check still type their own requests_list' is now half wrong. Close-out: move both queries onto amendments_active, correct the sentence, add the two-cycle test; break, the all-cycles query.",
+       "test": "grep -rn amendments_active next/plugins/vsdd-factory/py/vsdd/state (no feature.py hit) and grep -rln amendments_active next/tests (no hit)"
+      }
+     ]
+    },
+    "confirm": {
+     "checks_rerun": "I followed the notes' rulings 7 and 8, which override the task text. So I did not run tools/check.py static or the node suites: ruling 7 says nothing they judge changes in a sweep, and they were green on this commit at the landing. The ruff line, the look beside the fix and the rows of 1.4 had nothing to judge, because this round's only change is the outcome file; it has no plan file and no code diff. I made no mark: SCRIPTS.md gives marks to builders and fixers, and my return has no mark field.\n\nThe checks I ran on the worktree:\n(a) `git --no-optional-locks status --short` lists only `?? rewrite/findings/outcomes/sweep-c-state-confirm.json` and `?? rewrite/findings/outcomes/sweep-c-state.json`. The first agent's file is byte-identical to its mark 8dbdfcfde (cmp: SAME), and `git diff HEAD 8dbdfcfde` is that one file, 176 insertions.\n(b) The first agent's file: '29 outcomes; the ids are the ones given, each once: True ; ['fixed', 'left-for-builder']'. My file parses as an array and holds 19 of the given ids, each once.\n(c) `python3 -B rewrite/tools/spec_lint.py`: '0 problem(s)'.\n(d) `tools/build.py --check`: 'build --check: all generated copies are current'.\n(e) `pytest --collect-only tests/lint`: '1066 tests collected in 2.73s'.\n\nMeasurement line: 18 test ids through test_slot.py with TMPDIR set to my own temp root, the cross tests included: '84 passed in 57.85s', no skips and no failures. Afterwards there was no `__pycache__` under next/plugins (count 0).\n\nBreaks were made in a clone of refs/widen/sweep-c-state/last, run with the worktree's .venv through test_slot:\n- remove_story default unforced: 1 failed. test_survey_build_units.py::test_remove_story_forces_by_default fails; the cited test_worktrees.py::test_remove_story_keeps_branch passes.\n- row_scan register never counted: the spike-discover cross test fails.\n- done.py skip put back: 1 failed, 2 passed. The unit test test_stages_measures_the_gated_stage_without_a_record fails; both nodes of the wf_ingest cross test pass.\n- ingest close_rule on port-analysis alone: 2 failed.\n- ORCH-156 leg removed: 4 failed.\n- row 12 testing the kind alone: 2 failed.\n- _apply_selection returning at once: 1 failed.\n- RULE_ERROR_REPEATS put in a literal __all__: 1 failed.\n- --subject dropped from the team_sync cross test: 1 failed.\n- the walls.toml note naming hooks/model.py again: 1 failed.\n- the planted-names loop dropped from events.secret_values: 93 passed. No test holds it.\n- push_remote returning the value instead of refusing: 312 passed. No test holds it.\n- _checked_branch merging unreadable into detached: 1 failed.\n\nSample: I measured 19 of the 29 entries myself, including all nine majors judged fixed. 14 outcomes are right and shown. 5 are listed under still_open:\n- WR-survey-build-F1-1 and WR-wf-ingest-C1-F1: the outcome `fixed` is right, but the test cited does not hold it. The record only needs its test corrected.\n- GR-6: the design copy of the schema still says 'Wave only'.\n- WB-team-core-2 and WR-rules-secrets-F2-1: the code is built, but no test fails on its break.\n\nNo blocker, and no major on the path of ordinary use, still stands.\n\nTwo smaller corrections of the first agent's account, which do not change those outcomes:\n- WR-survey-build-F2-2: the empty `__all__` has been in the file since its first commit, bf71a1105, so nothing was renamed.\n- WR-survey-build-C2-5: story-rest has landed (orchestrator-widen-story-rest.json), not 'not cut'. The close-out destination still holds.\n\nThere were no new problems, so I wrote no sources file. My scratch clone and temp root /tmp/sweep-c-state.cqLIMS are removed by their own paths, and none of my processes are still running.",
+     "checked": 19,
+     "confirmed": 14,
+     "still_open": 5
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "WR-survey-build-F1-1",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/worktrees.py::remove_story (called by next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py::_cleanup)",
+    "problem": "The outcome `fixed` is right, but it is not shown by the test it cites. remove_story defaults to force=True (lines 362-363) and _cleanup's bare call (line 680) forces. But the cited test, tests/unit/test_worktrees.py::test_remove_story_keeps_branch, removes a clean worktree: with the default broken to force=False in a scratch clone it still passed. Only tests/unit/test_survey_build_units.py::test_remove_story_forces_by_default failed ('1 failed, 1 passed').",
+    "proposed_fix": "The orchestrating session keeps the outcome `fixed` and corrects its `where` and test to tests/unit/test_survey_build_units.py::test_remove_story_forces_by_default, which fails on the break `force: bool = False`. No product or test change.",
+    "packages": [
+     "G4b"
+    ]
+   },
+   {
+    "id": "WR-wf-ingest-C1-F1",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py::stages; next/tests/cross/test_survey_build__wf_ingest.py",
+    "problem": "The outcome `fixed` is right: the gated stage is measured with or without a record. But it is held by a different test than the one the outcome names. The outcome says both nodes of tests/cross/test_survey_build__wf_ingest.py hold it. With the proposal's break (the `if stage not in done: continue` skip put back before _measure, the breaks table's wf-ingest-c2-3-record-gate), both cross nodes PASSED and only tests/unit/test_survey_build_frames.py::test_stages_measures_the_gated_stage_without_a_record failed. That is against the proposal's 'both fail'.",
+    "proposed_fix": "Correct the record: keep `fixed`, with the test tests/unit/test_survey_build_frames.py::test_stages_measures_the_gated_stage_without_a_record and the break wf-ingest-c2-3-record-gate. If the cross test is meant to hold the stage-done part too, co-tests-late makes its finished project run store no coverage step record and assert the close at the spec decision; the same break must then fail it. origin-refusals holds a hunk of that file.",
+    "packages": [
+     "S3"
+    ]
+   },
+   {
+    "id": "GR-6",
+    "severity": "minor",
+    "file": "rewrite/spec/schemas/evidence-record.schema.json (properties.checks.description, properties.base.description)",
+    "problem": "Only the shipped copy is fixed. In next/plugins/vsdd-factory/schemas/evidence-record.schema.json, checks reads 'Wave and release records: ... a release record's checks hold passed, stamp, run and rows. The record carries base, route, patch_id and flaky.' The design's copy still reads, for checks, 'Wave only: what the judge wrote per check \u2014 passed, seconds, exit, with the check's own counts beside them.' and, for base, 'Wave only: the base the wave measured from ...'. That is the matter the entry found, now stated as fact, in the spec. The outcome should be left-for-builder, not fixed.",
+    "proposed_fix": "LEFT FOR spec-round. In rewrite/spec/schemas/evidence-record.schema.json, the checks description names the release record's per-check fields (passed, stamp, run, rows) and the record's base, route, patch_id and flaky, as the shipped copy does, and base reads 'Wave records:' (not 'Wave only'). fix-schemas and flags-story, which hold the file, are not in flight. No structural change, so tools/build.py --check and spec_lint stay as they are.",
+    "packages": [
+     "C1"
+    ]
+   },
+   {
+    "id": "WB-team-core-2",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py::push_remote; next/tests/unit/test_team_core_remotes.py",
+    "problem": "The two readers are rebuilt on remotes.branch_remote: push_remote at lines 1127-1149 and worktrees._remote_head at lines 155-170. But the tie test the proposal asks for ('M1 adds the tie test over every status') does not exist, so `fixed` is not shown. I broke push_remote's last line `raise StoreRefused(choice.status, choice.message)` to `return choice.remote or \".\"` in a scratch clone. That is the old reading, which pushes to '.' or to a remote name no remote lists. Every test of test_team_core_remotes.py, the six test_records_locks_*.py files, ten test_team_sync_*.py files, test_status_report.py, test_survey_story_close.py and test_doctor_sandbox.py still passed: '312 passed'. The cited test_team_core_remotes.py pins branch_remote's own answers, not push_remote's.",
+    "proposed_fix": "LEFT FOR co-tests-late. In tests/unit/test_team_core_remotes.py, add one case per status of branch_remote: upstream, single, none, ambiguous, no_remote (both by branch.<b>.remote='.' and by an unlisted name) and other_ref. For each, commits.push_remote answers the remote, '', or StoreRefused carrying that status, and worktrees._remote_head raises WorktreeError with the Choice's message for every answer that is not ok. Break: the replacement above.",
+    "packages": [
+     "M1"
+    ]
+   },
+   {
+    "id": "WR-rules-secrets-F2-1",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/events.py::secret_values (the names loop, lines 293-298); next/tests/unit/test_hook_core_events.py; next/tests/hooks/test_flags_story_secrets.py",
+    "problem": "The private cross-package import is gone: rules/secrets.py::_secret_values calls events.secret_values(..., names=sorted(named)), and grep for _percent_encode outside events.py finds nothing. But no test holds the fold that replaced it. With the planted-names loop dropped in a scratch clone (`for name in names:` -> `for name in ():`), tests/hooks/test_rules_secrets_*.py (six files), test_flags_story_secrets.py, test_auto_allow_inputs.py and tests/unit/test_hook_core_events.py all passed: '93 passed'. Every planted name the tests use (API_KEY, TALLY_SOURCE_KEY) already matches SECRET_NAME_RE, so a flag key variable whose name does not match, such as LD_SDK_VALUE, could lose its mask unnoticed. The cited tests hold the encoder, not the planted name.",
+    "proposed_fix": "LEFT FOR co-tests-late. In tests/unit/test_hook_core_events.py, assert that secret_values({'LD_SDK_VALUE': 'abc def/ghi'}, names=['LD_SDK_VALUE']) holds both 'abc def/ghi' and 'abc%20def%2Fghi'. In tests/hooks/test_flags_story_secrets.py, with key_env = ['LD_SDK_VALUE'] and that variable in the environment, a WebFetch whose URL carries the percent-encoded value is blocked. Break: the names loop of events.secret_values dropped; both tests fail.",
+    "packages": [
+     "H1"
+    ]
+   }
+  ],
+  "marks": {
+   "sweep-c-state-1": "8dbdfcfde8d4c0a1dd525933964eeea7ed2247f2"
+  },
+  "record_files": {
+   "outcomes": [
+    "sweep-c-state.json",
+    "sweep-c-state-confirm.json"
+   ],
+   "sources": []
+  }
+ }
+}
