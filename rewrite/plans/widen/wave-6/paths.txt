@@ -486,3 +486,18 @@ team-delivery  hunk next/tests/workflows/verify_scenario.mjs
 # work-claim. Once this unit sets COMPLETE = True the first assertion fails, and once team-claims is below it the
 # check names nothing. The plan's section 2 does not list the file: that one test is re-pointed here and no other.
 lint-close  hunk next/tests/lint/test_lint_close_halves.py
+
+# hand-commits-1, at its report (2026-12-04, the fork that took it): five lines for files the unit's tree changes
+# outside its lines. Two are the hunks its review named (WR-hand-commits-1-9): the literal path segment `_hand` in
+# the store's list (the evidence subject of the notices, patches and refusals: plan 3.2's evidence_dir(root, '_hand'))
+# and the one entry of the survey lint's allow-list for the row's one broad except (plan 5.1). Three are the
+# generated copies of the schemas H7 changes, written by tools/build.py: the prelude and every script that holds it
+# (the lines team-claims and flags-jobs have for the same cause).
+hand-commits-1  hunk next/plugins/vsdd-factory/py/vsdd/state/store.py
+hand-commits-1  hunk next/tests/unit/test_survey_plan_lint.py
+hand-commits-1  hunk next/workflow-lib/prelude.js
+hand-commits-1  hunk next/tests/workflows/toys/*.js
+hand-commits-1  hunk next/plugins/vsdd-factory/workflows/*.js
+# Two more for the unit's second round (widen-hand-commits-1-r2), which carries the rider co-late-plugin-texts-C1-2
+# where the level below holds that round's lint: the one sentence of review-story-diff.md (the unit's own hunk line)
+# changes together with the row of the lint's owed list and two rows of its table of breaks.

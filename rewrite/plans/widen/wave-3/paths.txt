@@ -2728,3 +2728,53 @@ co-tests-sweeps  own  next/tests/unit/test_co_tests_sweeps_round.py
 co-tests-sweeps  hunk next/tests/lint/test_ingest_workflow.py
 co-tests-sweeps  hunk next/tests/cross/test_hook_core__team_core.py
 co-tests-sweeps  hunk next/tests/unit/test_survey_upkeep_spikes.py
+
+# The round fix-method-command-spelling (2026-12-04; cut from the stack's top above co-late-plugin-texts): ORCH-312, way A by the
+# orchestrating session's ruling: the methods that run a project command say the spelling the auto-allow rule
+# reads, in one sentence, and git as `git -C <worktree> <verb>`; a lint holds the sentence in each, a hook test
+# ties its forms to the rule. No line of the rule changes. A method held by a run in flight is on the lint's
+# owed list and a rider of its holder (U/.orch/fix-method-command-spelling-join/).
+fix-method-command-spelling  own  rewrite/findings/outcomes/fix-method-command-spelling*.json
+fix-method-command-spelling  own  next/tests/lint/test_method_command_spelling.py
+fix-method-command-spelling  own  next/tests/lint/method_command_spelling_owed.json
+fix-method-command-spelling  own  next/tests/lint/fix_method_command_spelling_breaks.json
+fix-method-command-spelling  own  next/tests/hooks/test_method_command_spelling_permits.py
+fix-method-command-spelling  hunk next/plugins/vsdd-factory/methods/ci.md
+fix-method-command-spelling  hunk next/plugins/vsdd-factory/methods/claude-md.md
+fix-method-command-spelling  hunk next/plugins/vsdd-factory/methods/clone-fidelity.md
+fix-method-command-spelling  hunk next/plugins/vsdd-factory/methods/data-migration.md
+fix-method-command-spelling  hunk next/plugins/vsdd-factory/methods/demo.md
+fix-method-command-spelling  hunk next/plugins/vsdd-factory/methods/docs.md
+fix-method-command-spelling  hunk next/plugins/vsdd-factory/methods/e2e-tests.md
+fix-method-command-spelling  hunk next/plugins/vsdd-factory/methods/equivalence-tests.md
+fix-method-command-spelling  hunk next/plugins/vsdd-factory/methods/failing-tests.md
+fix-method-command-spelling  hunk next/plugins/vsdd-factory/methods/fix-findings.md
+fix-method-command-spelling  hunk next/plugins/vsdd-factory/methods/fuzzing.md
+fix-method-command-spelling  hunk next/plugins/vsdd-factory/methods/mutation.md
+fix-method-command-spelling  hunk next/plugins/vsdd-factory/methods/observability.md
+fix-method-command-spelling  hunk next/plugins/vsdd-factory/methods/performance.md
+fix-method-command-spelling  hunk next/plugins/vsdd-factory/methods/port-translation.md
+fix-method-command-spelling  hunk next/plugins/vsdd-factory/methods/proofs.md
+fix-method-command-spelling  hunk next/plugins/vsdd-factory/methods/regression-test.md
+fix-method-command-spelling  hunk next/plugins/vsdd-factory/methods/release-notes.md
+fix-method-command-spelling  hunk next/plugins/vsdd-factory/methods/repo-setup.md
+fix-method-command-spelling  hunk next/plugins/vsdd-factory/methods/sdk-generation.md
+fix-method-command-spelling  hunk next/plugins/vsdd-factory/methods/security-scan.md
+fix-method-command-spelling  hunk next/plugins/vsdd-factory/methods/service-clone.md
+fix-method-command-spelling  hunk next/plugins/vsdd-factory/methods/tdd.md
+fix-method-command-spelling  hunk next/plugins/vsdd-factory/methods/test-fixes.md
+fix-method-command-spelling  hunk next/plugins/vsdd-factory/methods/ui-implementation.md
+fix-method-command-spelling  hunk next/plugins/vsdd-factory/methods/ui-tests.md
+fix-method-command-spelling  hunk rewrite/spec/rules/auto-allow.md
+
+# The round co-late-texts-owed (2026-12-04; cut from a commit that holds co-late-plugin-texts): the rest of ORCH-130 (ORCH-324): the two
+# riders of a closing command in the three methods nobody holds (fix-spec-assessments landed without them;
+# co-tests-late never took verification-properties.md), their rows out of the owed list of the lint, six rows of
+# breaks; and co-late-plugin-texts-C2-1, the differential guard of the lint's table. The lint and the table are co-late-plugin-texts's own
+# files, landed or stacked below this round. architecture.md is NOT on these lines: fix-packet-sections changes it.
+co-late-texts-owed  own  rewrite/findings/outcomes/co-late-texts-owed*.json
+co-late-texts-owed  hunk next/plugins/vsdd-factory/methods/clone-assessment.md
+co-late-texts-owed  hunk next/plugins/vsdd-factory/methods/port-assessment.md
+co-late-texts-owed  hunk next/plugins/vsdd-factory/methods/verification-properties.md
+co-late-texts-owed  hunk next/tests/unit/test_co_late_plugin_texts_methods.py
+co-late-texts-owed  hunk next/tests/unit/co_late_plugin_texts_breaks.json
