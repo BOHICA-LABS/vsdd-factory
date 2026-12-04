@@ -112,6 +112,11 @@ find_unmounted() {
     */) fu_d="${fu_d%/}" ;;
   esac
   case "$fu_d" in /*) ;; *) return 0 ;; esac
+  # Short cut ahead of the configuration-file check two lines below, which
+  # returns for a .git file too, so dropping this -d test changes no answer
+  # (the break B5 is an equivalent mutant;
+  # tests/hooks/test_status_launcher.py::test_a_git_file_instead_of_a_directory_is_silent
+  # holds the behaviour).
   [ -d "$fu_d/.git" ] || return 0
   fu_config="$fu_d/.git/config"
   [ -f "$fu_config" ] || return 0

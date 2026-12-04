@@ -1,0 +1,8 @@
+[
+  {
+    "id": "co-late-hooks-gates-C1-1",
+    "outcome": "not-fixed",
+    "what_was_done": "The record co-last-product.json was corrected: its entry for this id now says 'left-for-builder', what_was_done kept. But the fixer's own record for this pass, rewrite/findings/outcomes/co-last-product-2.json, records the same id again as \"outcome\": \"fixed\". findings.py applies outcome files in outcomes/ORDER, and the order this project keeps for a unit is <unit>.json, <unit>-confirm.json, <unit>-2.json, <unit>-confirm-2.json, orchestrator-<unit>.json (for example lines 1673-1677 of ORDER for co-late-hooks-gates); a later file's entry replaces an earlier one (findings.py lines 132-135), and the status is that entry's 'outcome' (line 169). So the ledger reads this id as 'fixed' again, from co-last-product-2.json, which is the same false claim the first confirmation found. The page half is still not done: rewrite/spec/commands/explain.md lines 46-47 still say 'It reads the governing project's event log through the runner's `events_dir_of`'. The comment half holds: grep on the tree finds the readers of hooks.main.events_dir_of at rules/lifecycle_log.py:189, rules/session_briefing.py:58 and 116, and doctor/checks_project.py:53, and cli/cmd_explain.py:56-58 reads vsdd.events.events_dir_of, as the comment says. Major only by the checklist rule 'an outcome fixed that is not, in any part'. Not on the path of ordinary use. No product code is wrong.",
+    "where": "rewrite/findings/outcomes/co-last-product-2.json (the entry co-late-hooks-gates-C1-1, outcome 'fixed'); rewrite/spec/commands/explain.md lines 46-47 (owed to the spec round, H9)"
+  }
+]

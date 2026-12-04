@@ -119,5 +119,6 @@ lists of scalars, and one level of nested mapping. Anything else raises an error
 which this rule reports as a block (the reader is the one described in [[topic:hook-runner]]). An
 artifact's own frontmatter is narrower: flat lines of at most 200 characters
 ([[topic:artifact-rules]]), which the registry check holds. The subset has a second writer, the import's
-frontmatter writer `state/imports/emit.py`: its `render` produces only what this reader accepts, and what it
-renders reads back to the values it is given ([[topic:importer]]).
+frontmatter writer `state/imports/emit.py`: its `render` refuses with `ValueError` a string that holds a
+line break of `str.splitlines`, the reader's own splitter, which cuts at ten boundaries; it produces only
+what this reader accepts, and what it renders reads back to the values it is given ([[topic:importer]]).

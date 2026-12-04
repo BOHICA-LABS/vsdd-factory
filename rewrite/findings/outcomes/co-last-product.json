@@ -1,0 +1,26 @@
+[
+  {
+    "id": "ORCH-321",
+    "outcome": "fixed",
+    "what_was_done": "_git of next/tools/cutover.py passes GIT_OPTIONAL_LOCKS=0 in every child's environment (the inherited environment, which the tool passed unchanged before, plus the variable, built at the call); the environment variable and not --no-optional-locks before the verb, because one spelling covers every verb the reader serves (status, rev-parse, worktree list, rev-list) at the one call site. Measured on the base first, in a scratch repository under a temp root of this round's own: after a tracked file's time changed, the tool's own status call moved .git/index (st_mtime_ns), and the same call with the variable set did not. Test test_plan_over_a_touched_project_leaves_the_indexes_as_they_were builds a project and one story worktree with real git under tmp_path, touches a tracked tracked file in each, runs CU.plan and holds the bytes and the mtime_ns of .git/index and of .git/worktrees/clean/index; break co-last-product-B1 (the variable taken out) is held by the breaks tool. ORCH-323's part (3) for this file is made here too: the module docstring's two usage lines lost 'cd next && ' and read 'from the tree's root: uv run --no-sync python tools/cutover.py ...', the words of tools/release.py that hold before and after the promotion; no test pins them, as the rider says. ORCH-323 itself is another round's entry; no outcome is written under that id.",
+    "where": "next/tools/cutover.py (_git and the module docstring); test next/tests/unit/test_co_last_product_round.py::test_plan_over_a_touched_project_leaves_the_indexes_as_they_were, row co-last-product-B1 of next/tests/unit/co_last_product_breaks.json"
+  },
+  {
+    "id": "co-spec-late-C1-9",
+    "outcome": "fixed",
+    "what_was_done": "_scalar raises ValueError for a string that holds a line feed or a carriage return, in the words of its other refusal and naming the value: \"emit cannot render a string value holding a line break: {value!r}\". Measured on the base first: _quote('a\\nb') yields '\"a' and 'b\"' on two lines and vsdd.frontmatter.split refuses that block with 'frontmatter line 2: unterminated or badly escaped \"-quoted string'; after the fix render({'k': 'a\\nb'}, ['k']) and render({'k': 'a\\rb'}, ['k']) raise ValueError and a plain string still renders. The docstring of render says the refusal. tests/unit/test_importer_rules.py ran whole in the round's queued line: no import the tests make reaches the refusal. No other reader or writer changed.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/emit.py (_scalar and render's docstring); test next/tests/unit/test_co_last_product_round.py::test_render_refuses_a_string_holding_a_line_break, row co-last-product-B2 of next/tests/unit/co_last_product_breaks.json"
+  },
+  {
+    "id": "co-tests-late-2-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "The comment, not the removal: one comment above '[ -d \"$fu_d/.git\" ] || return 0' in find_unmounted says that it is a short cut ahead of the configuration-file check two lines below, which returns for a .git file too, so that dropping it changes no answer (the break B5 is an equivalent mutant; tests/hooks/test_status_launcher.py::test_a_git_file_instead_of_a_directory_is_silent holds the behaviour). No line of code changes; no test and no row is owed. tests/hooks/test_status_launcher.py ran whole, twice, in the round's queued pytest line (sh, bash and dash legs as the test itself runs them), green. The launcher has NO generated copies of find-root.sh: the file exists only once, at plugins/vsdd-factory/py/find-root.sh, sourced by launch.sh, and tools/build.py generates hooks/hooks.json and the prelude and table regions, nothing from find-root.sh; tools/build.py --check answers all generated copies current.",
+    "where": "next/plugins/vsdd-factory/py/find-root.sh (comment above the -d test in find_unmounted); no test owed; the behaviour stays held by tests/hooks/test_status_launcher.py::test_a_git_file_instead_of_a_directory_is_silent, green in the round's line"
+  },
+  {
+    "id": "co-late-hooks-gates-C1-1",
+    "outcome": "left-for-builder",
+    "what_was_done": "THE COMMENT HALF IS MADE: the comment above 'events_dir_of = _events_dir_of' in next/plugins/vsdd-factory/py/vsdd/hooks/main.py now names the readers that still take the events directory through the runner's name, measured on the base by grep before it was written: the lifecycle rule (rules/lifecycle_log.py:189), the briefing rule (rules/session_briefing.py:58 and 116) and doctor's project check (doctor/checks_project.py:53), and it says expressly that the public name 'vsdd explain' does not, reading vsdd.events.events_dir_of directly since co-late-hooks-gates (cli/cmd_explain.py:56). No code changes and no test: these are sentences. Still owed to the next small spec round, whose page it is and not this round's: rewrite/spec/commands/explain.md lines 46-47 must say that explain reads the log through events_dir_of of vsdd/events.py, the one home to which the runner's name delegates.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/main.py (comment above events_dir_of = _events_dir_of); no test; the page rewrite/spec/commands/explain.md lines 46-47 remains owed to the spec round"
+  }
+]

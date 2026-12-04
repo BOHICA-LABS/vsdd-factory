@@ -39,6 +39,16 @@ def _scalar(value) -> str:
     if isinstance(value, int):
         return str(value)
     if isinstance(value, str):
+        # Refused is any string the reader's own splitter -- str.splitlines,
+        # the split of vsdd.frontmatter._split_index -- breaks into more than
+        # one line. That splitter cuts at ten boundaries, not only at the
+        # line feed and the carriage return (U+000B, U+000C, U+001C, U+001D,
+        # U+001E, U+0085, U+2028 and U+2029 are the others), and a break
+        # inside the quoted value ends the quote. The sentinel "x" pair
+        # keeps a boundary at either end visible ("a\n".splitlines() is
+        # one line; ("xa\nx").splitlines() is not).
+        if len(("x" + value + "x").splitlines()) != 1:
+            raise ValueError(f"emit cannot render a string value holding a line break: {value!r}")
         return _quote(value)
     raise ValueError(f"emit cannot render a {type(value).__name__} value: {value!r}")
 
@@ -63,7 +73,12 @@ def render(frontmatter: dict, order) -> str:
 
     Keys of the mapping missing from ``order`` come after it, sorted, so a
     caller may pass the registry's key order and still have every key
-    written. Round-trips through :func:`vsdd.frontmatter.split` (R5).
+    written. Round-trips through :func:`vsdd.frontmatter.split` (R5). A
+    string that holds a line break of ``str.splitlines`` -- the reader's
+    own splitter, which cuts at ten boundaries, not only at the line feed
+    and the carriage return -- is refused with ``ValueError``: the reader
+    would see the line break past the quote. A value of no other kind
+    rendered here is refused as well.
     """
     lines: list[str] = ["---"]
     keys = [key for key in dict.fromkeys(order) if key in frontmatter]

@@ -2,8 +2,8 @@
 """The cutover of the eight projects (package CO1; spec
 packaging/cutover-projects.md).
 
-    cd next && uv run --no-sync python tools/cutover.py plan [--json]
-    cd next && uv run --no-sync python tools/cutover.py apply <project> [--force] [--retire]
+    from the tree's root: uv run --no-sync python tools/cutover.py plan [--json]
+    from the tree's root: uv run --no-sync python tools/cutover.py apply <project> [--force] [--retire]
 
 The installs it knows are the entries of ``vsdd-factory@claude-mp`` in
 ``${CLAUDE_CONFIG_DIR:-~/.claude}/plugins/installed_plugins.json``.
@@ -144,10 +144,17 @@ def _pick(record: dict, project: str) -> dict:
 
 
 def _git(root: Path, *arguments: str) -> subprocess.CompletedProcess:
+    """One git read in ``root``, on the inherited environment plus
+    ``GIT_OPTIONAL_LOCKS=0``. A read like ``status`` otherwise refreshes the
+    cached stat data through an optional lock and rewrites the ``.git/index``
+    of the project and of every story worktree, taking ``index.lock`` that a
+    session at work there may be holding (ORCH-321). The variable, and not
+    ``--no-optional-locks`` before the verb: one spelling covers every verb
+    this reader serves, at the one call site."""
     try:
         return subprocess.run(
             ["git", *arguments], cwd=str(root), capture_output=True, text=True, timeout=120,
-            stdin=subprocess.DEVNULL,
+            stdin=subprocess.DEVNULL, env={**os.environ, "GIT_OPTIONAL_LOCKS": "0"},
         )
     except subprocess.TimeoutExpired as exc:
         # A hung git read is a named failure of the tool, never an escape

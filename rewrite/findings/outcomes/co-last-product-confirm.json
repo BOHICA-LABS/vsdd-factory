@@ -1,0 +1,14 @@
+[
+  {
+    "id": "co-spec-late-C1-9",
+    "outcome": "not-fixed",
+    "what_was_done": "The example is fixed and the rule is not. _scalar now refuses a string holding '\\n' or '\\r' (measured: render({'k': 'a\\nb'}, ['k']) and 'a\\rb' raise ValueError; on the base af44047d the same call gave 'k: \"a' / 'b\"' and vsdd.frontmatter.split refused it). But the reader splits the block with str.splitlines (vsdd/frontmatter.py, _split_index line 376), which also breaks a line at U+000B, U+000C, U+001C, U+001D, U+001E, U+0085, U+2028 and U+2029. Measured on the fixed tree: render({'k': 'a\\u2028b'}, ['k']) (and the same for each of those seven others) still renders, and frontmatter.split of the result raises FrontmatterError 'frontmatter line 2: unterminated or badly escaped \"-quoted string'. A differential over code points 0 to 0x2FFF, 0xFEFF and 0xFFFE, each alone, between two letters and after one, finds exactly these eight code points (24 strings) that render and do not read back; every other string reads back to its value. So render's docstring ('Round-trips through split') is still false for them, the new docstring sentence names only the line feed and the carriage return, and rules/artifacts.md lines 122-123 ('produces only what this reader accepts') are false for them too. The outcome 'fixed' is not true for the finding's rule. Not on the path of ordinary use: the importer's readers split their input with str.splitlines (oldfm.py 171, 245, 287; plan.py 444), so no value reaching render holds such a character.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/emit.py (_scalar; render's docstring)"
+  },
+  {
+    "id": "co-late-hooks-gates-C1-1",
+    "outcome": "not-fixed",
+    "what_was_done": "The comment half is made and true: the comment above 'events_dir_of = _events_dir_of' in hooks/main.py names the lifecycle rule, the briefing rule and doctor's project check, and grep on the tree confirms these are the readers of the runner's name (rules/lifecycle_log.py:189 through 'from ..hooks import main as runner', rules/session_briefing.py:58 and 116, doctor/checks_project.py:53), while cli/cmd_explain.py:56-58 reads vsdd.events.events_dir_of. What is wrong is the outcome record. The round's ruling for this entry says 'RECORD THE ID AS left-for-builder', and rewrite/findings/outcomes/co-last-product.json records it as 'fixed'. The page half is not done: rewrite/spec/commands/explain.md lines 46-47 still say 'It reads the governing project's event log through the runner's `events_dir_of`'. That page is the next spec round's, not this round's, so 'fixed' is not true in that part.",
+    "where": "rewrite/findings/outcomes/co-last-product.json (the entry co-late-hooks-gates-C1-1); rewrite/spec/commands/explain.md lines 46-47 (owed to the spec round, H9)"
+  }
+]

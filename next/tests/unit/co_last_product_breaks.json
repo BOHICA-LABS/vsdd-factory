@@ -1,0 +1,26 @@
+[
+  {
+    "id": "co-last-product-B1",
+    "file": "next/tools/cutover.py",
+    "old": "            stdin=subprocess.DEVNULL, env={**os.environ, \"GIT_OPTIONAL_LOCKS\": \"0\"},",
+    "new": "            stdin=subprocess.DEVNULL,",
+    "tests": ["tests/unit/test_co_last_product_round.py::test_plan_over_a_touched_project_leaves_the_indexes_as_they_were"],
+    "why": "ORCH-321: without GIT_OPTIONAL_LOCKS=0 the status read of plan refreshes the index through an optional lock and rewrites the story worktree's .git/worktrees/clean/index and the old state's mount's .git/worktrees/-factory/index"
+  },
+  {
+    "id": "co-last-product-B2",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/imports/emit.py",
+    "old": "        if len((\"x\" + value + \"x\").splitlines()) != 1:\n            raise ValueError(f\"emit cannot render a string value holding a line break: {value!r}\")",
+    "new": "",
+    "tests": ["tests/unit/test_co_last_product_round.py::test_render_refuses_a_string_holding_a_line_break"],
+    "why": "co-spec-late-C1-9: with the check dropped the emitter writes a quoted value the reader's own splitter breaks into two lines, and the block its reader refuses"
+  },
+  {
+    "id": "co-last-product-B3",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/imports/emit.py",
+    "old": "        if len((\"x\" + value + \"x\").splitlines()) != 1:",
+    "new": "        if \"\\n\" in value or \"\\r\" in value:",
+    "tests": ["tests/unit/test_co_last_product_round.py::test_render_refuses_a_string_holding_a_line_break"],
+    "why": "co-spec-late-C1-9: with the check put back to only the line feed and the carriage return, the differential fails at U+2028 and at the seven other splitline boundaries that render and do not read back"
+  }
+]

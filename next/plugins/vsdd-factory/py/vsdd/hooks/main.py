@@ -790,8 +790,13 @@ def _events_dir_of(env: dict, root: str | None) -> Path | None:
     return _events.events_dir_of(env, root)
 
 
-#: The public name ``vsdd explain`` and the lifecycle rule read the directory
-#: through (3.1, 3.2; OBS-2 moved it to ``V/events.py`` in wave 2).
+#: The readers that still take the events directory through this name are the
+#: lifecycle rule (``rules/lifecycle_log.py``), the briefing rule
+#: (``rules/session_briefing.py``) and doctor's project check
+#: (``doctor/checks_project.py``) -- not the public name ``vsdd explain``,
+#: which reads :func:`vsdd.events.events_dir_of` directly since
+#: co-late-hooks-gates (3.1, 3.2; OBS-2 moved the answer to ``V/events.py`` in
+#: wave 2).
 events_dir_of = _events_dir_of
 
 

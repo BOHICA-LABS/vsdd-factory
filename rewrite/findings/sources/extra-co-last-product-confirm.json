@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-last-product-C1-1",
+    "origin": "co-last-product, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_last_product_round.py::test_plan_over_a_touched_project_leaves_the_indexes_as_they_were",
+    "problem": "The fix caused this: it is the round's new test. Half of the test holds an index that plan never reads, and the index that plan does refresh in the project is not held. plan runs no git status at the project's root. _uncommitted reads the old state's mount (.factory, a linked worktree whose index is .git/worktrees/-factory/index) and each story worktree, and _worktrees reads the worktrees. Measured in a scratch clone of the mark 080e1c0c with a probe test built on the same project_of and record_of helpers: README.md, .worktrees/clean/started.md and .factory/STATE.md touched, then CU.plan(as_json=True). With the fix, no index moved: project False, clean False, -factory False. With break co-last-product-B1 applied: project False, clean True, -factory True. So the assertion on the project's .git/index cannot fail by this mechanism, and the docstring's 'in the project' is held by nothing. The index that a session at work in the old state would hold (the mount's) is not asserted. B1 is still caught, by the worktree assertion alone.",
+    "proposed_resolution": "In test_plan_over_a_touched_project_leaves_the_indexes_as_they_were, also touch a tracked file of the mount (.factory/STATE.md, its bytes written back unchanged) and hold the bytes and st_mtime_ns of the mount's index. Find that index from the mount's own .git file (its 'gitdir: ' line, then '/index'), not by the name '-factory'. Keep the assertion on the project's .git/index, but say in the docstring that plan runs no status at the project's root, so this assertion holds an index that is never read. Or drop it and say why. Break: co-last-product-B1, unchanged. It then fails on the mount's assertion and on the worktree's.",
+    "packages": ["CO1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-last-product-C1-2",
+    "origin": "co-last-product, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/release_tools_breaks.json (rows rt-cu-already-on-no-entry, rt-cu-retire-fallback-conditions, rt-cu-done-from-blank-agent)",
+    "problem": "This is not co-last-product's file, and this unit did not cause the problem: it was met on the way and stands on the base af44047d. Three rows of the release-tools table of breaks have an `old` that appears 0 times in next/tools/cutover.py, on the base and on this tree alike. A row's `old` must appear exactly once in its file. rt-cu-already-on-no-entry and rt-cu-retire-fallback-conditions quote the retire condition 'if (args.retire and typed.is_dir() and _is_repository(typed)\\n and backup.exists() and _retire_finished(typed)):' (the first line still stands at cutover.py:843, and the second no longer follows it). rt-cu-done-from-blank-agent quotes the two-reader block of row() before widen-release-tools-r3-C1-1 made the settings document be read once (cutover.py:467-492 now holds document_box). The breaks tool can apply none of the three, so the tests they name (test_retire, test_retire_refuses_an_unlisted_repository_with_old_keys, test_row_keeps_the_agent_when_a_residue_file_fails, test_row_done_false_when_the_settings_are_no_object) are held by no break.",
+    "proposed_resolution": "The holder of tools/cutover.py (co-late-tools, or the close-out's product batch) rewrites the three rows against the current text of cutover.py. Each `old` must stand exactly once: the whole current retire condition at main(), and the current agent_of/residue_of block with document_box. Each `new` must keep the row's meaning: the retire's finished test dropped, and the agent read from a blank settings document. Then run rewrite/tools/run_breaks.py over release_tools_breaks.json whole: every row held. A lint that refuses a breaks row whose `old` does not appear exactly once would catch the class.",
+    "packages": ["CO1"],
+    "on_slice_path": false
+  }
+]
