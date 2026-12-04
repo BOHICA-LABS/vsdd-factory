@@ -5893,3 +5893,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - rules-bash r5 not closed (a regression of 17 spellings); joined before fix-walls-paths by my ruling; its sixth round launched in the stopped replay; ORCH-299 numbered Written at 05:09.
 
 - fix-admission-first stacked (490f6955; one test flaky under load, passed alone); fix-spike-increment launched in the mark form Written at 05:10.
+
+- both brownfield driver legs ended at the 150-minute bound in ingest (answer NO); a fork reads them Written at 05:19.
