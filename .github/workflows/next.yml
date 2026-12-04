@@ -46,10 +46,10 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest]
         python: ["3.11", "3.15"]   # the roster's floor; the newest stable CPython
-        part: [unit-1, unit-2, unit-3, hooks]
+        part: [unit-1, unit-2, unit-3, unit-4, unit-5, hooks]
         exclude:
-          # macOS runs the four parts on the floor Python only (CI-10): a
-          # second Python there is four more legs of 17 to 23 minutes, and
+          # macOS runs the six parts on the floor Python only (CI-10): a
+          # second Python there is six more legs of 17 to 23 minutes, and
           # ubuntu already holds the newest stable CPython.
           - os: macos-latest
             python: "3.15"
@@ -58,13 +58,19 @@ jobs:
           # are testpaths directories or file-name patterns in one, so a new
           # test_*.py under a part's directory falls in exactly one part by its
           # name, with no edit of this file. A part is a whole word list: the
-          # words go on the leg's pytest line as they are written here.
+          # words go on the leg's pytest line as they are written here. The
+          # split of unit-2 and unit-3 (ORCH-275): the hosted macOS legs of
+          # 2026-12-04 ran e to i and j to z over 30 minutes of the 45.
           - part: unit-1
             tests: "tests/unit/test_[!e-z]*.py"
           - part: unit-2
-            tests: "tests/unit/test_[e-i]*.py"
+            tests: "tests/unit/test_[e-f]*.py"
           - part: unit-3
-            tests: "tests/unit/test_[j-z]*.py"
+            tests: "tests/unit/test_[g-i]*.py"
+          - part: unit-4
+            tests: "tests/unit/test_[j-r]*.py"
+          - part: unit-5
+            tests: "tests/unit/test_[s-z]*.py"
           - part: hooks
             tests: "tests/hooks tests/conformance tests/cross"
     steps:
@@ -239,3 +245,45 @@ jobs:
         run: uv python install "${{ matrix.python }}"
       - name: Team harness tests
         run: uv run --frozen --python "${{ matrix.python }}" pytest -q tests/team
+
+  e2e-smoke:
+    name: e2e-smoke
+    needs: [static, unit, workflows, validate]
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DISABLE_AUTOUPDATER: "1"
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+      BASE_REPO: ${{ github.event.pull_request.base.repo.full_name }}
+      BASE_REF: ${{ github.event.pull_request.base.ref }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
+        with:
+          enable-cache: false
+          working-directory: next
+      - name: Install the locked environment
+        run: uv sync --frozen
+      - name: The gate
+        id: gate
+        run: uv run --no-sync python -B tests/e2e/smoke/ci_gate.py >> "$GITHUB_OUTPUT"
+      - name: Install Claude Code
+        if: steps.gate.outputs.run == 'true'
+        run: |
+          curl -fsSL https://claude.ai/install.sh | bash
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          mkdir -p "$RUNNER_TEMP/claude-config"
+          echo "CLAUDE_CONFIG_DIR=$RUNNER_TEMP/claude-config" >> "$GITHUB_ENV"
+      - name: Run the smoke tier
+        if: steps.gate.outputs.run == 'true'
+        run: uv run --no-sync python -B tests/e2e/smoke/run.py --dir "$HOME/smoke" --jobs 6
+      - name: Upload the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-smoke
+          path: ~/smoke/report.json
