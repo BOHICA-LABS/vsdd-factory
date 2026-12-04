@@ -1,12 +1,18 @@
 """Gate latency: what a tool call pays for the launch, the median of twenty
-warm launches under the bound in force (120 ms on a person's machine,
-400 ms on a hosted runner) (hooks.md 2.4; the plan's test_gate_latency).
+warm launches under the bound in force (120 ms on macOS, 250 ms on Linux,
+400 ms on a hosted runner of either system) (hooks.md 2.4; the plan's
+test_gate_latency).
 
 The measurement is sensitive to machine load: a failure while other builders
 run is not a finding until it repeats on a quiet machine (ORDER.md 2). A
-person's machine holds the bound of 120 ms, read alone on a quiet machine at
-a wave's close; a GitHub hosted runner holds the ceiling of 400 ms instead
-(CI-5, ruled by the orchestrating session 2026-12-02).
+person's machine holds the bound of its system, read alone on a quiet
+machine at a wave's close: 120 ms on macOS, where the bound was first
+measured, and 250 ms on Linux (ruled by the orchestrating session
+2026-12-04: on the widening's Linux worker of 128 threads, the median of
+twenty warm launches read 162 to 178 ms in eight rounds at half load, and
+the quickest single launch of 160 read 145 ms, so that machine never
+reaches 120 ms). A GitHub hosted runner of either system holds the ceiling
+of 400 ms instead (CI-5, ruled by the orchestrating session 2026-12-02).
 
 What is measured is the warm launch, the cost a session pays per call
 (ORCH-151): the launcher's bytecode cache is written (``PYTHONPYCACHEPREFIX``
@@ -25,6 +31,7 @@ from __future__ import annotations
 import json
 import os
 import statistics
+import sys
 import time
 from pathlib import Path
 
@@ -33,6 +40,7 @@ from tests.hooks._helpers import PLUGIN
 from tests.hooks.test_runner import bash_call
 
 LIMIT_MS = 120.0
+LINUX_LIMIT_MS = 250.0
 HOSTED_LIMIT_MS = 400.0
 RUNS = 20
 
@@ -61,11 +69,26 @@ def hosted(environ=os.environ) -> bool:
     return environ.get("GITHUB_ACTIONS") == "true"
 
 
-def limit_ms(environ) -> float:
-    """The bound in force for the environment ``environ``: the hosted
-    ceiling of 400 ms exactly where its ``GITHUB_ACTIONS`` carries ``true``,
-    the local bound of 120 ms on every other machine (CI-5)."""
-    return HOSTED_LIMIT_MS if hosted(environ) else LIMIT_MS
+def on_linux(platform) -> bool:
+    """True exactly where ``platform``, a value of ``sys.platform``, is
+    ``linux``: no other value and no other spelling counts (the ruling of
+    2026-12-04)."""
+    return platform == "linux"
+
+
+def local_limit_ms(platform) -> float:
+    """The bound of a person's machine on the system ``platform`` (a value
+    of ``sys.platform``): 250 ms on Linux, 120 ms on every other system
+    (the ruling of 2026-12-04)."""
+    return LINUX_LIMIT_MS if on_linux(platform) else LIMIT_MS
+
+
+def limit_ms(environ, platform) -> float:
+    """The bound in force for the environment ``environ`` on the system
+    ``platform``: the hosted ceiling of 400 ms exactly where the
+    environment's ``GITHUB_ACTIONS`` carries ``true``, on either system
+    (CI-5); on every other machine the bound of its system."""
+    return HOSTED_LIMIT_MS if hosted(environ) else local_limit_ms(platform)
 
 
 def median_under(durations, bound_ms: float) -> tuple[float, bool]:
@@ -112,7 +135,7 @@ def test_gate_latency(tmp_path):
     assert not list(SHIPPED_PLUGIN_TREE.rglob("__pycache__")), (
         "bytecode beside a source")
 
-    bound = limit_ms(os.environ)
+    bound = limit_ms(os.environ, sys.platform)
     median, under = median_under(durations, bound)
     assert under, (
         f"median gate launch {median:.0f} ms over {RUNS} runs, "

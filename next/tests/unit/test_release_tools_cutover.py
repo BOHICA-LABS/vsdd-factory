@@ -797,8 +797,9 @@ def test_retire_refuses_a_plain_directory_and_a_backupless_repository(tmp_path):
     # home of the rule, co-late-tools-C1-2): the backup step has not run.
     # A repository the record does not list, holding no settings and no
     # backup, is the state a finished retire leaves indistinguishable from a
-    # project retired while it held no settings file: it is answered from
-    # the record of the retire, not refused for want of a backup.
+    # project retired while it held no settings file. It answers already: the
+    # installs record no longer lists it and _retire_finished finds no
+    # settings file, so there is no backup to wait for.
     record = record_of(tmp_path, tmp_path / "legacy")
     environ = env_of(tmp_path, record)
     empty = tmp_path / "empty"

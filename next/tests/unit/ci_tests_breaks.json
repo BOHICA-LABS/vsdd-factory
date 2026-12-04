@@ -10,10 +10,10 @@
   {
     "id": "CI-5-break-local-on-hosted",
     "file": "next/tests/hooks/test_latency.py",
-    "old": "    return HOSTED_LIMIT_MS if hosted(environ) else LIMIT_MS",
-    "new": "    return LIMIT_MS",
+    "old": "    return HOSTED_LIMIT_MS if hosted(environ) else local_limit_ms(platform)",
+    "new": "    return local_limit_ms(platform)",
     "tests": ["tests/unit/test_ci_tests_round.py::test_latency_bound_follows_the_environment"],
-    "why": "The local bound applied on a hosted runner reads the stand-in of 186 ms (a hosted reading of run 46810807935) against 120 ms, where the ruling holds it under the ceiling of 400 ms, and the round's test of the stand-in readings fails."
+    "why": "A person's bound applied on a hosted runner reads the stand-ins of 186 and 268 ms (hosted readings of run 46810807935) against 250 ms on Linux and 120 ms on macOS, where the ruling holds them under the hosted ceiling of 400 ms on either system, and the hosted case of the round's test fails."
   },
   {
     "id": "CI-5-break-median-to-min",
@@ -70,5 +70,45 @@
     "new": "    unbuilt = '\"\"\"The story\\'s source: the behaviour, not written.\"\"\"\\n\\n\\ndef sharpen(teeth: int) -> int:\\n    return teeth\\n'",
     "tests": ["tests/unit/test_ci_tests_round.py::test_unbuilt_differs_in_length_from_the_fixed_source"],
     "why": "The old arrangement (the red source at 105 bytes, equal to gate_project.BLADE_FIXED) shows the CI-9 red only when both writes fall in one second on a fast runner; the round's test holds the inequality of the lengths that defeats the stale-bytecode check, and fails when the equal length is put back."
+  },
+  {
+    "id": "LAT-break-linux-reads-the-mac-bound",
+    "file": "next/tests/hooks/test_latency.py",
+    "old": "    return LINUX_LIMIT_MS if on_linux(platform) else LIMIT_MS",
+    "new": "    return LIMIT_MS",
+    "tests": ["tests/unit/test_ci_tests_round.py::test_latency_bound_follows_the_environment"],
+    "why": "Linux judged at the Mac's bound of 120 ms, as before the ruling of 2026-12-04: the stand-ins of 162, 178, 186 and 249 ms, which pass at the Linux bound of 250 ms, fail there, and the Linux case of the round's test fails."
+  },
+  {
+    "id": "LAT-break-every-system-reads-linux",
+    "file": "next/tests/hooks/test_latency.py",
+    "old": "    return LINUX_LIMIT_MS if on_linux(platform) else LIMIT_MS",
+    "new": "    return LINUX_LIMIT_MS",
+    "tests": ["tests/unit/test_ci_tests_round.py::test_latency_bound_follows_the_environment"],
+    "why": "Every system given the Linux bound of 250 ms: the stand-in of 186 ms, which fails on a person's Mac at 120 ms, passes there, and the Mac case of the round's test fails."
+  },
+  {
+    "id": "LAT-break-linux-bound-lost",
+    "file": "next/tests/hooks/test_latency.py",
+    "old": "LINUX_LIMIT_MS = 250.0",
+    "new": "LINUX_LIMIT_MS = float(\"inf\")",
+    "tests": ["tests/unit/test_ci_tests_round.py::test_latency_bound_follows_the_environment"],
+    "why": "No bound on Linux: the stand-ins of 250, 268 and 500 ms, which must fail there, all pass, and the Linux case of the round's test fails with them."
+  },
+  {
+    "id": "LAT-break-system-read-loosely",
+    "file": "next/tests/hooks/test_latency.py",
+    "old": "    return platform == \"linux\"",
+    "new": "    return platform.lower().startswith(\"linux\")",
+    "tests": ["tests/unit/test_ci_tests_round.py::test_latency_bound_follows_the_environment"],
+    "why": "The system read by a prefix and without its case: `Linux` and `linux2`, which the ruling does not name, would hold the Linux bound, and the round's exactness loop over the spellings fails."
+  },
+  {
+    "id": "LAT-break-measured-against-another-system",
+    "file": "next/tests/hooks/test_latency.py",
+    "old": "    bound = limit_ms(os.environ, sys.platform)",
+    "new": "    bound = limit_ms(os.environ, \"linux\")",
+    "tests": ["tests/unit/test_ci_tests_round.py::test_latency_bound_follows_the_environment"],
+    "why": "The measuring test no longer asks for the bound of the machine it runs on: a Mac would be judged at the Linux bound of 250 ms, and the round's assertion on the arguments of the call fails."
   }
 ]

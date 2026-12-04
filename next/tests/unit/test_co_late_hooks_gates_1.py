@@ -1,8 +1,9 @@
 """The close-out round co-late-hooks-gates: the holds its own changes stand
 under, one per entry that asks for a guard, and one over the table of breaks
 (``each break's ``old`` stands in its file exactly once``, the count the
-breaks tool applies it by). The findings: WB-observe-2 (the readers of the
-event log read the writer's public names), ci2-tests-C1-3 (the gitfs
+breaks tool applies it by). The findings: WB-observe-2 (``vsdd explain``
+reads ``vsdd.events.events_dir_of``, and the observe reader keeps its own
+day walk, which refuses what it cannot read), ci2-tests-C1-3 (the gitfs
 docstring names no one git version's sentence), co-gate-release-C1-1 (the
 mutation part row has one home in every import order), fix-no-abbrev-C1-3
 and ORCH-127 (the recorder knows the driver's launch shape)."""
@@ -133,8 +134,10 @@ def test_day_walk_refuses_what_it_cannot_read(tmp_path):
     entry spelled like a daily file is refused by ``read`` — the writer's
     ``EventLog.days`` answers ``[]`` for the unlistable directory and skips
     the entry (that delegated body is the break
-    ``wb-observe-days-delegated``). Case one is skipped for root: a
-    mode-000 directory is readable for the superuser."""
+    ``wb-observe-days-delegated``). Case one alone is guarded for root, who
+    skips only the mode-000 directory: a mode-000 directory is readable for
+    the superuser, and case two, the sub-directory daily entry, needs no
+    permission and runs for every user."""
     from vsdd.observe import log as obslog
     from vsdd.observe.log import LogUnreadable
 
@@ -142,15 +145,14 @@ def test_day_walk_refuses_what_it_cannot_read(tmp_path):
     directory.mkdir()
     (directory / "2026-11-24.jsonl").write_text("{}\n", encoding="utf-8")
 
-    if os.geteuid() == 0:
-        pytest.skip("a mode-000 directory is readable for root")
-    directory.chmod(0o000)
-    try:
-        with pytest.raises(LogUnreadable) as unreadable:
-            obslog.read(directory)
-        assert unreadable.value.path == directory
-    finally:
-        directory.chmod(0o755)
+    if os.geteuid() != 0:
+        directory.chmod(0o000)
+        try:
+            with pytest.raises(LogUnreadable) as unreadable:
+                obslog.read(directory)
+            assert unreadable.value.path == directory
+        finally:
+            directory.chmod(0o755)
 
     subdirectory = directory / "2026-11-25.jsonl"
     subdirectory.mkdir()

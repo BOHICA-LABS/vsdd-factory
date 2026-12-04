@@ -1,0 +1,20 @@
+[
+  {
+    "id": "co-late-tools-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "The remaining stale sentence is gone: in next/tests/unit/test_release_tools_cutover.py::test_retire_refuses_a_plain_directory_and_a_backupless_repository the comment's last sentence, 'it is answered from / the record of the retire, not refused for want of a backup.', which was split across the line break of lines 800-801 and so invisible to a one-line search, now reads 'It answers already: the installs record no longer lists it and _retire_finished finds no settings file, so there is no backup to wait for.' — the words of main's comment in next/tools/cutover.py, as the finding's proposed_fix grants. The file is not on co-last-tests-a's lines in wave-3/paths.txt; the one-hunk grant the check's proposed_fix offers was taken, and nothing else in the file changed (no assertion, test name or row touched; rows co-late-tools-B9 and -B15 keep their test names). Verified with the search that joins the comment's lines (re.sub(r'\\s*\\n\\s*#?\\s*', ' ') over every .py under next/tests and next/tools): 'record of the retire' occurs 0 times; before the fix it occurred exactly once, in this file. Round-1's outcome record co-last-tests-a.json was corrected accordingly (its 'already held the words zero times' sentence), and the file compiles; the unrelated pytest of the edited function was run once (passed).",
+    "where": "next/tests/unit/test_release_tools_cutover.py (comment of test_retire_refuses_a_plain_directory_and_a_backupless_repository, lines 798-802); correction in rewrite/findings/outcomes/co-last-tests-a.json"
+  },
+  {
+    "id": "co-last-tests-a-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Both spec sentences now give the bound of the ruling of 2026-12-04. rewrite/spec/topics/hook-runner.md (the Budgets paragraph, lines 95-97): 'the performance test fails if the median of twenty warm `gate` launches reaches the bound of its system: 120 ms on macOS, 250 ms on Linux, 400 ms on a GitHub hosted runner of either system (ruled 2026-12-04; CI-5, 2026-12-02)' — the 'stricter than the 400 ms ceiling of [[packaging:tests-python]]' clause, already partly stale by the hosted ceiling of CI-5, is replaced by the enumeration it foreshadowed. rewrite/spec/topics/rule-testing.md line 76, the Performance test row: 'The median `gate` call stays under the bound of its system ([[topic:hook-runner]]).' Text only, as the ruling allowed; python3 -B rewrite/tools/spec_lint.py reports 0 problems, so the [[topic:hook-runner]] link resolves.",
+    "where": "rewrite/spec/topics/hook-runner.md (Budgets paragraph); rewrite/spec/topics/rule-testing.md (Performance test row)"
+  },
+  {
+    "id": "co-last-tests-a-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "In next/tests/unit/co_late_hooks_gates_breaks.json the `why` of row fix-no-abbrev-none-form-gone now says what the break does: 'without the none form of RUN_FORMS no accepted call whose -C value looks like a flag lacks a --run of its own' — 'carries' changed to 'lacks', which matches the launch entry's wording and the break's effect (with the none form gone, every accepted flag-valued -C call carries a --run of its own; what is lost is the call that carries none, which is why flag_val_accepted stays 0). Text only: `old`, `new` and `tests` are untouched, and the table still parses as JSON with 14 rows. The table test of test_co_late_hooks_gates_1.py (each old stands once) ran again and holds, both alone and in the round's pytest line.",
+    "where": "next/tests/unit/co_late_hooks_gates_breaks.json (row fix-no-abbrev-none-form-gone, its `why`)"
+  }
+]

@@ -68,7 +68,8 @@ def test_interrupted_mount_is_mounted_again(tmp_path):
     """tf::mount, the interrupted mount: a ``.factory`` holding only its own
     ``.git`` pointer is cleared and mounted again — ``ready`` (plan section
     7; D11 sends the command's ``--fix`` to the unmounted refusal, so the
-    repair is asked directly, as the unit's own test does)."""
+    repair is asked directly, as the unit's own test does)
+    (B28: the exit code trusted fails this test)."""
     import test_status_fix as tf
 
     root = tf._mounted(tmp_path, "interrupted")
@@ -90,7 +91,7 @@ def test_mount_on_another_branch_fails_with_the_printed_remedy(tmp_path):
     """tf::mount, another branch: ``failed`` with the terminal remedy of 3.2,
     the rest of the table skipped (D11, plan 5.2); the remedy run as printed
     brings the project back to ``ready`` and keeps this machine's run
-    records."""
+    records (B28: the exit code trusted fails this test)."""
     import test_status_fix as tf
 
     root = tf._mounted(tmp_path, "other-branch")
@@ -169,7 +170,8 @@ def test_a_refused_repair_is_finished_by_status_fix_in_your_own_terminal(
 
 
 def test_pointer_and_admin_entry_gone_answers_failed(tmp_path):
-    """tf::mount, B28: a mount whose pointer and admin entry are both gone
+    """tf::mount, the pointer and the admin entry both gone: a mount whose
+    pointer and admin entry are both gone
     — ``git worktree repair`` exits 1 there (unable to locate the
     repository; the .git file broken), so no remount can run either, and
     the repair is judged by ``detect``, never by an exit code: the answer

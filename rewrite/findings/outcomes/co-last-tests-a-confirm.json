@@ -1,0 +1,8 @@
+[
+  {
+    "id": "co-late-tools-C2-1",
+    "outcome": "not-fixed",
+    "what_was_done": "One of the finding's two places is fixed and one is not. Fixed: the docstring of test_co_late_tools_release.py::test_retire_rerun_without_a_settings_file_is_answered_from_the_record now says what main's comment in next/tools/cutover.py says (lines 838-844), and the test's name is kept. Still stale: the comment of next/tests/unit/test_release_tools_cutover.py::test_retire_refuses_a_plain_directory_and_a_backupless_repository, lines 797-801, ends 'it is answered from' + line break + '# the record of the retire, not refused for want of a backup.' The round's ruling ('on the base the comment ... no longer holds the words (0 times)') and the fixer's account ('already stood reworded on the base (0 stale occurrences)') both used a one-line search, and the sentence is split across a line break. Measured on the tree: a search that joins the comment's lines finds 'it is answered from the record of the retire, not refused for want of a backup' once in test_release_tools_cutover.py and nowhere else under next/tests or next/tools. The file is the same as on the base a926015a, and it is not on co-last-tests-a's lines in wave-3/paths.txt, so this round could not change it. The outcome 'fixed' is wrong about this part. Nothing behaves wrongly, and the problem is not on the path of ordinary use.",
+    "where": "next/tests/unit/test_release_tools_cutover.py"
+  }
+]

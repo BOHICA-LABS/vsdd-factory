@@ -92,8 +92,9 @@ has no third-party imports.
 
 Budgets: a rule may start at most one `git` subprocess, with a 1.5 s timeout, and no rule makes a
 network call. Git facts that can be read from files (`HEAD`, worktree pointers) are read from files.
-Gate calls are expected in 55 to 70 ms warm; the performance test fails if the median `gate` call
-exceeds 120 ms, stricter than the 400 ms ceiling of [[packaging:tests-python]].
+Gate calls are expected in 55 to 70 ms warm; the performance test fails if the median of twenty warm
+`gate` launches reaches the bound of its system: 120 ms on macOS, 250 ms on Linux, 400 ms on a GitHub
+hosted runner of either system (ruled 2026-12-04; CI-5, 2026-12-02).
 
 The readers of git's files answer only the forms git writes, and their rule is a round trip: each
 reader — `HEAD`, the `.git` pointer, `commondir`, `packed-refs` — has one writer that writes its

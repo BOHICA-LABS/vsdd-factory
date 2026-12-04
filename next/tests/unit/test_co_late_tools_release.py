@@ -69,8 +69,9 @@ def _apply(project: str, environ: dict, *extra: str):
 def test_retire_rerun_without_a_settings_file_is_answered_from_the_record(tmp_path):
     """WR-release-tools-C2-2, the part the last round left: a project
     retired while it held no .claude/settings.local.json leaves no backup,
-    and its rerun is answered from the record of the retire, not refused for
-    want of a backup."""
+    and its rerun answers already: the installs record no longer lists the
+    project and ``_retire_finished`` finds no settings file, so there is no
+    backup to wait for."""
     project = legacy_project(tmp_path / "bare")
     (project / ".claude").mkdir(exist_ok=True)
     record = record_of(tmp_path, project)

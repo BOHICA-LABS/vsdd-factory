@@ -101,5 +101,15 @@
       "tests/unit/test_fix_flags_core_closeout.py::test_a_fault_with_no_artifact_names_the_state_directory"
     ],
     "why": "the fallback moved off the state directory points a fault with no artifact of its own at .factory/specs, which reads as the spec set's fault (WR-flags-core-F1-1's ruling)"
+  },
+  {
+    "id": "fix-flags-core-fallback-message",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/artifact_lock.py",
+    "old": "            f\"the lock of the state directory cannot be read: {exc}\",\n",
+    "new": "            f\"the lock cannot be read: {exc}\",\n",
+    "tests": [
+      "tests/unit/test_fix_flags_core_closeout.py::test_a_fault_with_no_artifact_names_the_state_directory"
+    ],
+    "why": "the fallback's message line altered, the break the outcome of fix-flags-core-C1-4 claimed and the confirmer measured: the test holds the fault names the state directory, and the renamed message fails it (finding fix-flags-core-C2-1)"
   }
 ]

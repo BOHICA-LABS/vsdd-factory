@@ -40,5 +40,15 @@
       "tests/unit/test_spawn_bytecode_environ.py::test_spawn_pytest_child_leaves_no_pycache"
     ],
     "why": "The conftest sets the variable only when the suite itself was started with -B: the child pytest of the outer test runs without -B and without the variable (the outer test strips both), so its conftest then leaves the variable unset and the spawn grandchild of the inner test writes bytecode again -- held under a suite started with -B and without it alike (the confirmer's break, finding ORCH-86)."
+  },
+  {
+    "id": "confirm-prefix-entry-dropped",
+    "file": "next/tests/unit/test_spawn_bytecode_environ.py",
+    "old": "    child_environment[\"PYTHONPYCACHEPREFIX\"] = str(child_pycache)\n",
+    "new": "",
+    "tests": [
+      "tests/unit/test_spawn_bytecode_environ.py::test_spawn_pytest_child_leaves_no_pycache"
+    ],
+    "why": "The child's cache prefix gone: what pytest writes before the conftest arms itself -- the conftest's and the tests package's bytecode -- stands beside the sources under next/tests/__pycache__, and the test's watch of names and mtimes before and after fails. Run on a copy whose next/tests/__pycache__ starts empty (the breaks tool's scratch copy: the folder is git-ignored and is not carried); in a worktree where a valid cache already stands the child reuses it and changes nothing, so empty the folder first (finding co-tests-late-b-C2-2)."
   }
 ]

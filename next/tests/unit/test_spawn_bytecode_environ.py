@@ -136,12 +136,17 @@ def test_spawn_pytest_child_leaves_no_pycache(tmp_path):
     The outer test writes a small package into the scratch directory, then
     starts a child pytest WITHOUT ``-B`` and with the variable taken out of
     the child's environment -- a suite started as the helper starts it. The
-    child's own run loads the conftest, and whatever switch the conftest
-    gives its children is what the spawn grandchild of the inner test
-    carries when it imports the scratch package. The outer test holds that
-    the child pytest passed, that the inner test ran rather than skipped --
-    read from the child's own output -- and that no ``__pycache__`` stands
-    under the scratch package afterwards."""
+    child's own cache prefix (``PYTHONPYCACHEPREFIX`` of this test's own,
+    under ``tmp_path``) catches what pytest writes before the conftest arms
+    itself -- the conftest's and the tests package's bytecode -- so the run
+    adds nothing beside a source under ``next/tests`` either (finding
+    co-tests-late-b-C2-2). The child's own run loads the conftest, and
+    whatever switch the conftest gives its children is what the spawn
+    grandchild of the inner test carries when it imports the scratch
+    package. The outer test holds that the child pytest passed, that the
+    inner test ran rather than skipped -- read from the child's own output
+    -- and that no ``__pycache__`` stands under the scratch package
+    afterwards."""
 
     scratch = tmp_path / "spawn-probe"
     package = scratch / PROBE_PACKAGE_NAME
@@ -152,18 +157,37 @@ def test_spawn_pytest_child_leaves_no_pycache(tmp_path):
         'NAME = "spawn-probe"\n',
         encoding="utf-8",
     )
+    child_pycache = tmp_path / "child-pycache"
+
+    # What this run may not add: names and modification times of every file
+    # under next/tests/__pycache__, taken before the child is started. A
+    # tree whose cache folder starts empty shows a write the clearest.
+    watched = NEXT / "tests" / "__pycache__"
+
+    def cache_state() -> dict:
+        if not watched.is_dir():
+            return {}
+        return {
+            str(path.relative_to(watched)): path.stat().st_mtime_ns
+            for path in sorted(watched.rglob("*"))
+            if path.is_file()
+        }
+
+    caches_before = cache_state()
 
     # The child pytest starts as a fresh suite does: no -B on its command
-    # line, no bytecode variable in its environment (nor the cache-prefix
-    # one, which would move the writes somewhere else and blur the
-    # measurement). The switch can reach its children only through the
-    # conftest's own statement.
+    # line, no bytecode variable in its environment. The ambient cache
+    # prefix is stripped with the variable -- this test's own prefix takes
+    # its place, so pytest's first writes land under it and not beside a
+    # source under next/tests. The switch can reach its children only
+    # through the conftest's own statement.
     child_environment = {
         key: value
         for key, value in os.environ.items()
         if key not in ("PYTHONDONTWRITEBYTECODE", "PYTHONPYCACHEPREFIX")
     }
     child_environment[ARM_VARIABLE] = str(scratch)
+    child_environment["PYTHONPYCACHEPREFIX"] = str(child_pycache)
     child = subprocess.run(
         [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider",
          INNER_NODE],
@@ -191,6 +215,19 @@ def test_spawn_pytest_child_leaves_no_pycache(tmp_path):
         f"did not reach the grandchildren: {leftovers}"
     )
 
+    caches_after = cache_state()
+    added = sorted(set(caches_after) - set(caches_before))
+    gone = sorted(set(caches_before) - set(caches_after))
+    changed = sorted(
+        name for name in caches_after
+        if name in caches_before and caches_after[name] != caches_before[name]
+    )
+    assert caches_after == caches_before, (
+        "the child pytest's run added files to next/tests/__pycache__ "
+        f"(names and mtimes before, then after): {added} added, "
+        f"{gone} gone, changed: {changed}"
+    )
+
 
 def test_probe_imports_a_package_under_a_spawn_child():
     """Armed only where ``ARM_VARIABLE`` names a scratch directory.
@@ -199,7 +236,13 @@ def test_probe_imports_a_package_under_a_spawn_child():
     the child pytest of ``test_spawn_pytest_child_leaves_no_pycache``, where
     it starts the spawn child that imports the probe package. The import is
     the whole experiment: the bytecode it writes, or does not, is the only
-    thing the outer test reads."""
+    thing the outer test reads. The spawn child inherits the child pytest's
+    cache prefix, and the prefix's mirror keeps no ``__pycache__`` folder of
+    its own -- so this test counts the probe package's ``__pycache__`` under
+    the scratch directory AND, under ``PYTHONPYCACHEPREFIX``, every ``.pyc``
+    of the mirror that names the probe package: a cache written under the
+    prefix is the conftest's switch lost, exactly as one written beside the
+    probe would be, and a count of the scratch alone would let it hide."""
     scratch = os.environ.get(ARM_VARIABLE)
     if not scratch:
         pytest.skip(f"not armed: {ARM_VARIABLE} does not name a scratch directory")
@@ -209,4 +252,21 @@ def test_probe_imports_a_package_under_a_spawn_child():
     process.join(300)
     assert process.exitcode == 0, (
         f"the spawn child of the probe exited {process.exitcode}"
+    )
+    caches = sorted(
+        str(path)
+        for path in Path(scratch).rglob("__pycache__")
+        if path.parent.name == PROBE_PACKAGE_NAME
+    )
+    inherited_prefix = os.environ.get("PYTHONPYCACHEPREFIX")
+    if inherited_prefix and Path(inherited_prefix).is_dir():
+        caches += sorted(
+            str(path.relative_to(inherited_prefix))
+            for path in Path(inherited_prefix).rglob("*.pyc")
+            if PROBE_PACKAGE_NAME in path.parts
+        )
+    assert caches == [], (
+        "bytecode of the probe package stands beside it or under the "
+        f"inherited cache prefix: the spawn child imported it with "
+        f"bytecode writing on: {caches}"
     )

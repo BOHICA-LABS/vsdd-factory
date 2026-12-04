@@ -21,13 +21,16 @@ NEXT = HERE.parents[1]  # the repository's next/
 
 
 def test_latency_bound_follows_the_environment(monkeypatch):
-    """CI-5, as ruled by the orchestrating session (2026-12-02): the latency
-    test is never skipped — the bound is a function of the environment and
-    the verdict a function of the readings, so both are held here on
-    stand-in readings and not on this machine's clock. A hosted environment
+    """CI-5, as ruled by the orchestrating session (2026-12-02), and the
+    system bound ruled on 2026-12-04: the latency test is never skipped —
+    the bound is a function of the environment and the system, and the
+    verdict a function of the readings, so all are held here on stand-in
+    readings and not on this machine's clock. A hosted environment
     (``GITHUB_ACTIONS`` exactly ``true``) is judged against the ceiling of
-    400 ms, every other value and an unset variable against the bound of
-    120 ms; the median of the readings is the verdict's statistic."""
+    400 ms on either system; every other value and an unset variable
+    against the bound of the system, 120 ms on macOS and 250 ms on Linux
+    (there ``sys.platform`` is exactly ``linux``); the median of the
+    readings is the verdict's statistic."""
     from tests.hooks import test_latency as module
 
     # the hosted case is arranged first, so the ambient readings taken through
@@ -38,30 +41,68 @@ def test_latency_bound_follows_the_environment(monkeypatch):
     monkeypatch.setenv("GITHUB_ACTIONS", "true")
     assert module.hosted() is True
     # the hosted readings of run 46810807935, as stand-ins: each passes under
-    # the hosted ceiling and fails under the local bound
+    # the hosted ceiling on either system and fails under the bound of a
+    # person's Mac
     for readings in ([186.0] * 20, [268.0] * 20):
-        bound = module.limit_ms({"GITHUB_ACTIONS": "true"})
-        median, under = module.median_under(readings, bound)
-        assert under, (median, bound)
-        bound = module.limit_ms({})
+        for platform in ("linux", "darwin"):
+            bound = module.limit_ms({"GITHUB_ACTIONS": "true"}, platform)
+            median, under = module.median_under(readings, bound)
+            assert under, (median, bound, platform)
+        bound = module.limit_ms({}, "darwin")
         median, under = module.median_under(readings, bound)
         assert not under, (median, bound)
-    # 500 ms fails under both bounds
+    # a person's Linux machine holds 250 ms (ruled 2026-12-04): the worker's
+    # own readings of 162, 178 and 186 ms and a near-bound 249 pass there
+    # and fail on a Mac; 250 fails by the strict inequality, as does 268
+    for reading, linux_under in ((162.0, True), (178.0, True), (186.0, True),
+                                 (249.0, True), (250.0, False), (268.0, False)):
+        median, under = module.median_under(
+            [reading] * 20, module.limit_ms({}, "linux"))
+        assert under is linux_under, (reading, median)
+        median, under = module.median_under(
+            [reading] * 20, module.limit_ms({}, "darwin"))
+        assert not under, (reading, median)
+    # 500 ms fails under every bound
     for environ in ({"GITHUB_ACTIONS": "true"}, {}):
-        bound = module.limit_ms(environ)
-        median, under = module.median_under([500.0] * 20, bound)
-        assert not under, (median, bound)
-    # 119 ms passes under both bounds
+        for platform in ("linux", "darwin"):
+            bound = module.limit_ms(environ, platform)
+            median, under = module.median_under([500.0] * 20, bound)
+            assert not under, (median, bound, platform)
+    # 119 ms passes under every bound
     for environ in ({"GITHUB_ACTIONS": "true"}, {}):
-        bound = module.limit_ms(environ)
-        median, under = module.median_under([119.0] * 20, bound)
-        assert under, (median, bound)
+        for platform in ("linux", "darwin"):
+            bound = module.limit_ms(environ, platform)
+            median, under = module.median_under([119.0] * 20, bound)
+            assert under, (median, bound, platform)
     # every spelling but ``true``, and the unset variable, keep the bound of
-    # 120 ms; the predicate keeps reading the value exactly
+    # the system; the predicates keep reading the values exactly
     for value in ("True", "TRUE", "1", "false", "yes"):
-        assert module.limit_ms({"GITHUB_ACTIONS": value}) == module.LIMIT_MS, value
-    assert module.limit_ms({}) == module.LIMIT_MS
-    assert module.limit_ms({"GITHUB_ACTIONS": "true"}) == module.HOSTED_LIMIT_MS
+        assert module.limit_ms({"GITHUB_ACTIONS": value}, "darwin") == module.LIMIT_MS, value
+        assert module.limit_ms({"GITHUB_ACTIONS": value}, "linux") == module.LINUX_LIMIT_MS, value
+    assert module.limit_ms({}, "darwin") == module.LIMIT_MS
+    assert module.limit_ms({}, "linux") == module.LINUX_LIMIT_MS
+    for platform in ("linux", "darwin"):
+        assert module.limit_ms({"GITHUB_ACTIONS": "true"}, platform) == module.HOSTED_LIMIT_MS
+    # the system is read as exactly as the variable is: of these values of
+    # ``sys.platform`` only ``linux`` holds the Linux bound, and a system
+    # unknown here keeps the stricter 120 ms
+    for platform, want_linux in (("linux", True), ("Linux", False), ("linux2", False),
+                                 ("darwin", False), ("win32", False), ("", False)):
+        assert module.on_linux(platform) is want_linux, platform
+        assert module.local_limit_ms(platform) == (
+            module.LINUX_LIMIT_MS if want_linux else module.LIMIT_MS), platform
+    # the measuring test asks for the bound of the machine it runs on: its
+    # one call of limit_ms reads the environment and the system (the source
+    # of test_gate_latency, its arguments)
+    source = ast.parse(Path(module.__file__).read_text(encoding="utf-8"))
+    measuring = next(node for node in source.body
+                     if isinstance(node, ast.FunctionDef)
+                     and node.name == "test_gate_latency")
+    calls = [node for node in ast.walk(measuring)
+             if isinstance(node, ast.Call)
+             and getattr(node.func, "id", "") == "limit_ms"]
+    assert [[ast.unparse(argument) for argument in call.args] for call in calls] == [
+        ["os.environ", "sys.platform"]]
     # the unset case, arranged before it is read: the delenv stands between
     # the arranged hosted case and the ambient unset reading
     monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
@@ -91,7 +132,8 @@ def test_latency_bound_follows_the_environment(monkeypatch):
     monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
     fresh = importlib.reload(module)
     assert not getattr(fresh.test_gate_latency, "pytestmark", [])
-    assert fresh.LIMIT_MS == 120.0  # no bound changes (CI-5)
+    assert fresh.LIMIT_MS == 120.0  # the Mac's bound does not change (CI-5)
+    assert fresh.LINUX_LIMIT_MS == 250.0  # the ruling's bound on Linux (2026-12-04)
     assert fresh.HOSTED_LIMIT_MS == 400.0  # the ruling's hosted ceiling
 
 

@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-last-tests-a-C1-1",
+    "origin": "co-last-tests-a, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/hook-runner.md (lines 95-96); rewrite/spec/topics/rule-testing.md (line 76, the row 'Performance test')",
+    "problem": "Caused by this round's fix of WR-lint-first-F1-2 (the ruling of 2026-12-04), and partly there before it (the hosted ceiling of CI-5, 2026-12-02). Two spec sentences still give one bound of 120 ms for the latency test. hook-runner.md says: 'the performance test fails if the median `gate` call exceeds 120 ms, stricter than the 400 ms ceiling of [[packaging:tests-python]]'. rule-testing.md says: 'The median `gate` call stays under 120 ms.' Since this round, next/tests/hooks/test_latency.py::limit_ms(environ, platform) gives 120 ms only on macOS. It gives 250 ms where sys.platform is 'linux', and 400 ms on a GitHub hosted runner of either system. Measured on this Linux worker: the measuring test passed three times alone at the mark c222b525, and on the base a926015a it failed with 'median gate launch 172 ms over 20 runs, bound 120 ms'. A median of 172 ms passes the test on Linux and breaks what both pages say. The round's ruling allowed tests only and named only rewrite/spec/packaging/tests-python.md, for co-spec-more under ORCH-100. These two pages were left, and neither the round nor its account names them.",
+    "proposed_resolution": "In the spec round that writes ORCH-100's line of rewrite/spec/packaging/tests-python.md, using the words of the same ruling, change two sentences. In rewrite/spec/topics/hook-runner.md: 'the performance test fails if the median of twenty warm `gate` launches reaches the bound of its system: 120 ms on macOS, 250 ms on Linux, and 400 ms on a GitHub hosted runner of either system (ruled 2026-12-04; CI-5, 2026-12-02)'. In rewrite/spec/topics/rule-testing.md, the 'Performance test' row: 'The median `gate` call stays under the bound of its system ([[topic:hook-runner]]).' Check: python3 -B rewrite/tools/spec_lint.py reports 0 problems. Text only, so no break is owed.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-last-tests-a-C1-2",
+    "origin": "co-last-tests-a, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/co_late_hooks_gates_breaks.json (row fix-no-abbrev-none-form-gone, its `why`)",
+    "problem": "Caused by this round's fix of fix-no-abbrev-C1-3. The new row's `why` says the opposite of what its break does: 'without the none form of RUN_FORMS no accepted call whose -C value looks like a flag carries a --run of its own, the axis counter stays at zero'. With the none form gone, every accepted flag-valued -C call carries a --run of its own. What is lost is the call that carries none, and that is why flag_val_accepted stays 0 (tests/hooks/test_liveness.py lines 358-373). The launch entry ('no accepted flag-valued -C call lacks a --run of its own') and the fixer's outcome word it correctly. The break itself is right and held: the breaks tool gave 'fix-no-abbrev-none-form-gone held: 1 failed in 0.52s', and the table read 14 of 14 held.",
+    "proposed_resolution": "In next/tests/unit/co_late_hooks_gates_breaks.json, in the `why` of row fix-no-abbrev-none-form-gone, change 'carries a --run of its own' to 'lacks a --run of its own'. Text only: `old`, `new` and `tests` do not change, so no break is owed. test_co_late_hooks_gates_1.py's check that each row's old stands once keeps holding.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  }
+]

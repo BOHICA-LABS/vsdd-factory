@@ -118,5 +118,25 @@
       "tests/unit/test_co_late_hooks_gates_1.py::test_row_is_one_object_in_both_import_orders"
     ],
     "why": "the re-check after the import is too late: the re-entrant import built the row and the outer ask builds a second and overwrites, so the two orders hold two objects"
+  },
+  {
+    "id": "confirm2-observe-regular-only",
+    "file": "next/plugins/vsdd-factory/py/vsdd/observe/log.py",
+    "old": "        names = sorted(p.stem for p in directory.iterdir() if p.suffix == \".jsonl\")\n",
+    "new": "        names = sorted(p.stem for p in directory.iterdir() if p.suffix == \".jsonl\" and p.is_file())\n",
+    "tests": [
+      "tests/unit/test_co_late_hooks_gates_1.py::test_day_walk_refuses_what_it_cannot_read"
+    ],
+    "why": "the walk filtered to regular files skips the sub-directory named like a daily file, read() stops refusing it, and the test's case two fails — under any user, root included (the second confirmation's break, finding co-late-hooks-gates-C2-1)"
+  },
+  {
+    "id": "fix-no-abbrev-none-form-gone",
+    "file": "next/tests/hooks/test_liveness.py",
+    "old": "    (\"mixed\", (\"--run=r-a\", \"--run\", \"r-b\")),\n    (\"none\", ()),\n",
+    "new": "    (\"mixed\", (\"--run=r-a\", \"--run\", \"r-b\")),\n",
+    "tests": [
+      "tests/hooks/test_liveness.py::test_run_argument_equals_the_parsers_on_accepted_spellings"
+    ],
+    "why": "without the none form of RUN_FORMS no accepted call whose -C value looks like a flag lacks a --run of its own, the axis counter stays at zero, and the differential's axis assertion fails (finding fix-no-abbrev-C1-3)"
   }
 ]
