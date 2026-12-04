@@ -6101,3 +6101,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 13:33 on 2026-12-04: co-spec-riders stacked as the ninth level (two test files of its second pass refused; ORCH-397); docs-user-1 sealed, folded and joining with the whole suite; co-spec-more ended; the disk's growth by the trial joins' scratch measured and watched. Written at 13:33.
 
 - 13:36 on 2026-12-04: two paragraphs from the trial joins ahead put into the notes of fix-when-step-names and fix-staging-paths before their confirmers start (ORCH-398, ORCH-399); fix-method-command-spelling ended, its report with a fork. Written at 13:36.
+
+- 13:43 on 2026-12-04: docs-user-1 joined and stacked as the tenth level (10,456 passed, 0 failed); the hosted parts on the stack's earlier top green but the known latency red; the landing's first try refused for want of a full check of a spec-only top, nothing changed. Written at 13:43.
