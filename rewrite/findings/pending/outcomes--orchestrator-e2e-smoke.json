@@ -139,62 +139,62 @@
  },
  {
   "id": "WR-e2e-smoke-6",
-  "outcome": "left-for-builder",
-  "what_was_done": "OPEN, to the round widen-e2e-smoke-r2 (major, on the path of ordinary use). The SIGTERM double count is gone (break e2e-smoke-cost-added held by rn::test_resume_cost_after_interrupt; rn::test_rebuild_without_marker holds _loaded, break e2e-smoke-built-or-any held). The shared-directory part is not fixed, and the fix made it wrong in a new way. _close_after_kill calls _leg_booked only for the first leg of each run directory (the seen_dirs guard), so the claims set never serves a second leg and the docstring's 'each leg reads its own attempt' is not built.",
+  "outcome": "fixed",
+  "what_was_done": "Fixed and confirmed in the round widen-e2e-smoke-r2 (its own outcome files are the account; at its report the table of breaks held 81 of 81). Before it: The SIGTERM double count is gone (break e2e-smoke-cost-added held by rn::test_resume_cost_after_interrupt; rn::test_rebuild_without_marker holds _loaded, break e2e-smoke-built-or-any held). The shared-directory part is not fixed, and the fix made it wrong in a new way.",
   "where": "next/tests/e2e/smoke/run.py (_refusals, _make_unit, _trial_of, _clean_after_kill); next/tests/e2e/smoke/leg.py (_loaded, _run_leg)"
  },
  {
   "id": "WR-e2e-smoke-7",
-  "outcome": "left-for-builder",
-  "what_was_done": "OPEN, to the round widen-e2e-smoke-r2 (major: a removal that can leave the slug folder of the person's Claude home is closed before any real run). The new tests hold four proofs (breaks grammar-dropped, symlink-dropped, copies-dropped and closer-records-kept all held), and test_retry now asserts that both tries' records are gone. Two things are still wrong. (1) The outcome says 'the tautological proof removed', but runner.py did not change between fix-1 and fix-2 (git diff --stat 24e494ac1 e57f33f6b -- next/tests/e2e/smoke/runner.py is empty). The proof 'transcript.parent != folder.parent or transcript.stem != sid' still stands at runner.py:353-358, and it cannot fail.",
+  "outcome": "fixed",
+  "what_was_done": "Fixed and confirmed in the round widen-e2e-smoke-r2 (its own outcome files are the account; at its report the table of breaks held 81 of 81). Before it: The new tests hold four proofs (breaks grammar-dropped, symlink-dropped, copies-dropped and closer-records-kept all held), and test_retry now asserts that both tries' records are gone. Two things are still wrong. (1) The outcome says 'the tautological proof removed', but runner.py did not change between fix-1 and fix-2 (git diff --stat 24e494ac1 e57f33f6b -- next/tests/e2e/smoke/runner.py is empty).",
   "where": "next/tests/e2e/smoke/run.py (_remove_records and its one caller); next/tests/e2e/smoke/runner.py (session_folders, remove_session_records)"
  },
  {
   "id": "WR-e2e-smoke-12",
-  "outcome": "left-for-builder",
-  "what_was_done": "OPEN, to the round widen-e2e-smoke-r2 (major, red at the join: its test runs where wf-spike-discover stands). Both tests still skip on this tree. I ran test_named_spike in a clone of the mark with a stand-in workflows/spike.js, and it FAILS: 'assert named and not named[0][\"ok\"]' finds no check named 'workflow_ran'. When the plugin copy holds spike.js, probe 5's _workflow_ran returns the driver's Result, whose name is 'named_workflow_ran' and whose group is '' (checks seen: named_workflow_ran 'attempt-1: 0 run record(s), expected 1', result_nine_keys, run_ended). So the rewritten test goes red at the meeting with wf-spike-discover; see WR-e2e-smoke-C2-1 for the root cause.",
+  "outcome": "fixed",
+  "what_was_done": "Fixed and confirmed in the round widen-e2e-smoke-r2 (its own outcome files are the account; at its report the table of breaks held 81 of 81). Before it: Both tests still skip on this tree. I ran test_named_spike in a clone of the mark with a stand-in workflows/spike.js, and it FAILS: 'assert named and not named[0][\"ok\"]' finds no check named 'workflow_ran'.",
   "where": "next/tests/unit/test_e2e_smoke_scripted.py (test_spike_replay); next/tests/unit/test_e2e_smoke_probes.py (test_named_spike)"
  },
  {
   "id": "WR-e2e-smoke-C2-1",
-  "outcome": "left-for-builder",
-  "what_was_done": "OPEN, to the round widen-e2e-smoke-r2 (major, red at the join: probe 5 answers under another name where spike.js stands). Probe 5's check _workflow_ran answers under two names. Its not-measurable branches answer Result('workflow_ran', 'probe', ...). When the run's plugin copy holds workflows/spike.js, it returns check_named_workflow_ran's Result unchanged, named 'named_workflow_ran' with group ''. pr::each keys its deltas by the empty world's names ('workflow_ran'), so once spike.js is on the tree it fails.",
+  "outcome": "fixed",
+  "what_was_done": "Fixed and confirmed in the round widen-e2e-smoke-r2 (its own outcome files are the account; at its report the table of breaks held 81 of 81). Before it: Probe 5's check _workflow_ran answers under two names. Its not-measurable branches answer Result('workflow_ran', 'probe', ...). When the run's plugin copy holds workflows/spike.js, it returns check_named_workflow_ran's Result unchanged, named 'named_workflow_ran' with group ''. pr::each keys its deltas by the empty world's names ('workflow_ran'), so once spike.js is on the tree it fails.",
   "where": "next/tests/e2e/smoke/probes/p05_workflow.py"
  },
  {
   "id": "WR-e2e-smoke-C2-2",
-  "outcome": "left-for-builder",
-  "what_was_done": "OPEN, to the round widen-e2e-smoke-r2 (a rider in the same file as C2-1, tests only). Two parts of probe 5's result_nine_keys are held by no test. Measured in clones of the mark over test_e2e_smoke_probes.py and test_e2e_smoke_scripted.py: with 'ok = not missing and done and in_ledger' changed to 'ok = done and in_ledger', both files stay green (17 passed, 3 skipped); with 'done = True', both files stay green too. The same nine-keys break was not held at fix-1 either (test_each 1 passed): the old delta {'workflow_result': {'status': 'done'}} is deep-merged into the pass world and drops no key. fix-2 changed this table, but the gap predates it.",
+  "outcome": "fixed",
+  "what_was_done": "Fixed and confirmed in the round widen-e2e-smoke-r2 (its own outcome files are the account; at its report the table of breaks held 81 of 81). Before it: Two parts of probe 5's result_nine_keys are held by no test. Measured in clones of the mark over test_e2e_smoke_probes.py and test_e2e_smoke_scripted.py: with 'ok = not missing and done and in_ledger' changed to 'ok = done and in_ledger', both files stay green (17 passed, 3 skipped); with 'done = True', both files stay green too.",
   "where": "next/tests/e2e/smoke/probes/p05_workflow.py"
  },
  {
   "id": "WR-e2e-smoke-C1-1",
-  "outcome": "left-for-builder",
-  "what_was_done": "OPEN, to the round widen-e2e-smoke-r2 (major: never given to a fixer). Caused by the fixes of WR-6 and WR-22. After a kill during a probe's first try, the resume numbers the next try len(tries)+1 = 2. The retry is still given only on 'elif unit.try_number == 1', so a failing try 2 gets no retry, and the probe ends failed after a single judged try. Measured: SIGTERM during try 1, then a resume with every try failing, gives exit 1 and tries [(1, judged, closed), (2, judged, failed)], with no try 3. R2 and 3.1 say exit 1 only for a probe that failed twice, and 5.2 says the resume runs the unjudged try anew.",
+  "outcome": "fixed",
+  "what_was_done": "Fixed and confirmed in the round widen-e2e-smoke-r2 (its own outcome files are the account; at its report the table of breaks held 81 of 81). Before it: Caused by the fixes of WR-6 and WR-22. After a kill during a probe's first try, the resume numbers the next try len(tries)+1 = 2. The retry is still given only on 'elif unit.try_number == 1', so a failing try 2 gets no retry, and the probe ends failed after a single judged try.",
   "where": "next/tests/e2e/smoke/run.py"
  },
  {
   "id": "WR-e2e-smoke-C1-2",
-  "outcome": "left-for-builder",
-  "what_was_done": "OPEN, to the round widen-e2e-smoke-r2 (major, a crash of the runner on a real run where an attempt has no copies: never given to a fixer). Caused by the fix of WR-7. _remove_records calls runner.remove_session_records with strict on, and nothing in _run_tier or main catches its ProbeError. So any judged try whose attempt lacks platform/ or main.jsonl crashes the runner: run.main raises, against 3.2, and report.json is never written, against 3.1's keys on every path. Measured with the scripted world wrapped so that the session leaves only <sid>.jsonl: 'ProbeError ... attempt-1: the attempt's own copies (platform/, main.jsonl) are missing: the records stay', and no report.json.",
+  "outcome": "fixed",
+  "what_was_done": "Fixed and confirmed in the round widen-e2e-smoke-r2 (its own outcome files are the account; at its report the table of breaks held 81 of 81). Before it: Caused by the fix of WR-7. _remove_records calls runner.remove_session_records with strict on, and nothing in _run_tier or main catches its ProbeError. So any judged try whose attempt lacks platform/ or main.jsonl crashes the runner: run.main raises, against 3.2, and report.json is never written, against 3.1's keys on every path.",
   "where": "next/tests/e2e/smoke/run.py"
  },
  {
   "id": "WR-e2e-smoke-C1-3",
-  "outcome": "left-for-builder",
-  "what_was_done": "OPEN, to the round widen-e2e-smoke-r2 (BLOCKER for every real run of the tier: never given to a fixer). Caused by the fix of WR-19. _evaluator_reads now passes only when a tool_result's content equals evidence.fragment(), the raw bytes of HS-001.md. The platform's Read tool returns a file in cat -n form: a line number and a tab before every line. A real transcript's tool_result for the evaluator's Read is therefore never equal to the raw file, and probe 4 fails on every real run, which breaks row 3 of 1.4. Plan 3.3 says 'the token in its transcript'. The double hides this: e2e_smoke_world.py _run_call answers a Read with path.read_text(), the raw file.",
+  "outcome": "fixed",
+  "what_was_done": "Fixed and confirmed in the round widen-e2e-smoke-r2 (its own outcome files are the account; at its report the table of breaks held 81 of 81). Before it: Caused by the fix of WR-19. _evaluator_reads now passes only when a tool_result's content equals evidence.fragment(), the raw bytes of HS-001.md. The platform's Read tool returns a file in cat -n form: a line number and a tab before every line. A real transcript's tool_result for the evaluator's Read is therefore never equal to the raw file, and probe 4 fails on every real run, which breaks row 3 of 1.4.",
   "where": "next/tests/e2e/smoke/probes/p04_wall.py"
  },
  {
   "id": "WR-e2e-smoke-C1-4",
-  "outcome": "left-for-builder",
-  "what_was_done": "OPEN, to the round widen-e2e-smoke-r2 (a minor rider in run.py: never given to a fixer). Caused by the fix of WR-21. main catches SystemExit and returns 'exc.code if isinstance(exc.code, int) and exc.code else 2'. --help, whose argparse exit code is 0, therefore returns 2, a refusal, after printing the help. Measured: run.main(['--help']) == 2.",
+  "outcome": "fixed",
+  "what_was_done": "Fixed and confirmed in the round widen-e2e-smoke-r2 (its own outcome files are the account; at its report the table of breaks held 81 of 81). Before it: Caused by the fix of WR-21. main catches SystemExit and returns 'exc.code if isinstance(exc.code, int) and exc.code else 2'. --help, whose argparse exit code is 0, therefore returns 2, a refusal, after printing the help. Measured: run.main(['--help']) == 2.",
   "where": "next/tests/e2e/smoke/run.py"
  },
  {
   "id": "WR-e2e-smoke-C1-5",
-  "outcome": "left-for-builder",
-  "what_was_done": "OPEN, to the round widen-e2e-smoke-r2 (a minor rider in run.py: never given to a fixer). Caused by the fix of WR-5. _end_session_group ends the group of the highest-numbered attempt-* in the leg's run directory. In a shared run directory (probe 10), that attempt is the other leg's, and both legs share the run's plugin copy, so the ps proof passes for either. A crashed 'first' leg therefore has attempt-2, the second leg's, ended in its place, and its own attempt-1 session is never ended. 5.1 row 2 says the crashed leg's group is ended.",
+  "outcome": "fixed",
+  "what_was_done": "Fixed and confirmed in the round widen-e2e-smoke-r2 (its own outcome files are the account; at its report the table of breaks held 81 of 81). Before it: Caused by the fix of WR-5. _end_session_group ends the group of the highest-numbered attempt-* in the leg's run directory. In a shared run directory (probe 10), that attempt is the other leg's, and both legs share the run's plugin copy, so the ps proof passes for either. A crashed 'first' leg therefore has attempt-2, the second leg's, ended in its place, and its own attempt-1 session is never ended.",
   "where": "next/tests/e2e/smoke/run.py"
  },
  {
@@ -206,7 +206,7 @@
  {
   "id": "WR-e2e-smoke-2",
   "outcome": "left-for-builder",
-  "what_was_done": "To co-tests-late: minor, tests only: one comparison of probe 10 without a test of its own; no verdict changes. Probe 10 compares the lock's holder (holder == FIRST_SESSION) and the second leg's refused survey payload (FIRST_SESSION in text) with the constant FIRST_SESSION = 'smoke-identity-first'. That is the scripted world's own session id. A real session's id is the platform's, a UUID, so probe 10 fails on every real run: row 3 of 1.4 ('each probe of 3.3, on a session that does what its prompt asks') does not hold for it.",
+  "what_was_done": "To widen-e2e-smoke-r3: minor, tests only: one comparison of probe 10 without a test of its own; no verdict changes: a rider of the round (the batch co-tests-late dropped it to this unit: U/.orch/co-tests-late/dropped.txt). Probe 10 compares the lock's holder (holder == FIRST_SESSION) and the second leg's refused survey payload (FIRST_SESSION in text) with the constant FIRST_SESSION = 'smoke-identity-first'. That is the scripted world's own session id. A real session's id is the platform's, a UUID, so probe 10 fails on every real run: row 3 of 1.4 ('each probe of 3.3, on a session that does what its prompt asks') does not hold for it.",
   "where": "next/tests/e2e/smoke/probes/p10_identity.py (_one_lock_one_run, _second_refused, FIRST_SESSION)"
  },
  {
@@ -264,9 +264,63 @@
   "where": "next/tests/unit/e2e_smoke_world.py; next/tests/e2e/smoke/probes/p07_prompts.py; next/tests/e2e/smoke/probes/p05_workflow.py"
  },
  {
-  "id": "ORCH-244",
+  "id": "widen-e2e-smoke-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Written by the first confirmation of widen-e2e-smoke-r2 (a blocker of `--assert-only` after a run of probe 5); fixed in its second pass and held by its second confirmation. Row 2 of 1.4, `C --dir D --assert-only`, fails probe 5 on every tier that ran it, because the judged try's removal (5.3) deletes the file the shipped check reads.",
+  "where": "next/tests/e2e/smoke/probes/p05_workflow.py (_workflow_ran); next/tests/e2e/smoke/run.py (_remove_records)"
+ },
+ {
+  "id": "widen-e2e-smoke-r2-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "Written by the first confirmation of widen-e2e-smoke-r2 (a minor of the first confirmation); fixed in its second pass and held by its second confirmation. Cleanups left by this round's fixes. (1) p04_wall._reads_fragment's prefix strip changes no answer: each fragment line is a substring of the numbered listing with or without the strip ('line in listing'), so the probe accepts the raw file too, and the numbered form is held only by the test's assertion on the double (test_evaluator_read_numbered: 'answer != fragment'; with the double answering raw text again test_wall",
+  "where": "next/tests/e2e/smoke/probes/p04_wall.py (_reads_fragment); next/tests/e2e/smoke/evidence.py (fragment); next/tests/e2e/smoke/run.py (_run_tier, _judged_whole, _attempt_session_id)"
+ },
+ {
+  "id": "widen-e2e-smoke-r2-C2-1",
   "outcome": "left-for-builder",
-  "what_was_done": "OPEN, to the round widen-e2e-smoke-r2. At the trial of the join in scratch (the sealed unit synced onto fix-cross-scan fcb108e6, the two stops kept on both sides) three of the unit's own tests are red where wf-spike-discover's spike.js and spike_scenario.mjs stand: test_each and test_named_spike (WR-e2e-smoke-C2-1 and -12, as the second confirmer measured with a stand-in) and test_spike_replay, which runs there for the first time (probe 5's result_nine_keys: the finding the dump names is not listed in the replayed world).",
+  "what_was_done": "OPEN, to the round widen-e2e-smoke-r3 (major, on the path of the resume form: a killed try that the resume closes keeps its legs in state `waiting`, none of the five states; no verdict, exit or cost is wrong). Row 2 of 1.4 (`C --dir D` after a kill) closes the killed try with each leg's state still as the record held it at spawn: 'waiting'. That is none of 3.1's five states (ended, stopped, timed_out, crashed, not_run), and report.json carries it. Measured through the real entry point, with the scripted session as --claude and HOME, CLAUDE_CONFIG_DIR and --claude-home in a scratch root: `C identity --dir T` was killed with SIGKILL once both legs had spawned (smoke.json rows first and second: state waiting, attempts 1 and 2). Both children ended on their own (run.json n 2 and n 1, 0.05 each).",
+  "where": "next/tests/e2e/smoke/run.py"
+ },
+ {
+  "id": "widen-e2e-smoke-r2-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "OPEN, to the round widen-e2e-smoke-r3 (minor, its parts 3 to 5: attribution of a booked cost between legs; the sum holds). Parts 1 and 2 are fixed and held. In a clone of the mark, each of these breaks fails a test: e2e-smoke-last-entry-books fails test_resume_shared_directory_costs; e2e-smoke-last-attempt-read and e2e-smoke-row-attempt-unwritten each fail test_shared_dir. Still open: (3) Part 3 of the entry was not done. The taken check of _leg_booked's own-n lookup ('and one.get(\"n\") not in taken') is still held by no test.",
+  "where": "next/tests/e2e/smoke/run.py (_leg_booked, _read_back_leg)"
+ },
+ {
+  "id": "widen-e2e-smoke-r2-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "OPEN, to the round widen-e2e-smoke-r3 (minor: the report's left_outside names session records a later removal took). report.json's left_outside names session records that a later removal in the same shared run directory took. In probe 10's shared directory, run._remove_records removes each attempt's records in turn and adds runner.left_outside(<slug folder>) after each removal. So attempt-2's records, which the next removal takes, are already named as left.",
+  "where": "next/tests/e2e/smoke/run.py"
+ },
+ {
+  "id": "widen-e2e-smoke-r2-C2-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "OPEN, to the round widen-e2e-smoke-r3 (minor: three cleanups in the functions the round changed). Cleanups in the functions this round changed. (1) The resolved half of runner.remove_session_records' containment proof (path.resolve().parent != base.resolve()) can now fail on its own: measured, a <sid>/ symlinked to a folder outside the slug folder is refused with the containment sentence. But no test holds it. Dropped in a clone of the mark, test_remove_proofs, test_remove, test_remove_at_closer, test_remove_weak_session and test_remove_records_skip_and_refusal all pass (5 passed), because the symlink proof that follows refuses the same plant.",
+  "where": "next/tests/e2e/smoke/runner.py"
+ },
+ {
+  "id": "ORCH-292",
+  "outcome": "left-for-builder",
+  "what_was_done": "OPEN, to the round widen-e2e-smoke-r3. THREE OF E2E-SMOKE'S OWN TESTS ARE RED WHERE origin-refusals STANDS BELOW THE UNIT, AFTER THE UNIT'S SECOND ROUND AS BEFORE IT. On the joined scratch tree (e2e-smoke 2da7024f's tree on origin-refusals 637da7f0; the sync met no stop) the unit's letter of tests/unit (`tests/unit/test_e*.py`, one process) gave 3 failed, 387 passed, 6 skipped: (1) test_e2e_smoke_probes.py::test_each: 'AssertionError: 1 probe(s) failed their pass world', with `p07_prompts: extents: builder-extended is ended, not stopped`, `p07_prompts: no_prompt_extended: builder-extended raised 1 prompt(s) and 0 step refusal(s)`, `p07_prompts: spike_closed: not measurable: no spike leg closed with a finding`; (2) test_e2e_smoke_",
+  "where": "next/tests/unit/test_e2e_smoke_probes.py::test_each; next/tests/unit/test_e2e_smoke_runner.py::test_paths; next/tests/unit/test_e2e_smoke_scripted.py::test_spike_replay; with the scripted session they run, next/tests/unit/e2e_smoke_world.py, and the pass worlds of next/tests/e2e/smoke/probes/p07_prompts.py and p05_workflow.py"
+ },
+ {
+  "id": "ORCH-293",
+  "outcome": "left-for-builder",
+  "what_was_done": "OPEN, to the round widen-e2e-smoke-r3. THE JOB smoke-macos OF e2e.yml UPLOADS AN ARTIFACT THAT IS NOT NAMED e2e-*, AGAINST THE RULE THE RELEASE READS BY. release-tools' rule (RP 2.2, WR-release-tools-14: every artifact a job of e2e.yml uploads is named e2e-*, and every upload runs also on failure) is held by origin-proof's cross test tests/cross/test_origin_proof__release_tools.py::test_shape, which skips until origin-proof stands; on the rehearsal tree that holds both units it fails: the job smoke-macos uploads `name: smoke-macos`. The upload carries `if: always()`, so the second half of the rule holds.",
+  "where": "next/.github/workflows/e2e.yml, the job `smoke-macos`, its step 'Upload the report' (`name: smoke-macos`); next/tests/lint/test_e2e_smoke_ci.py"
+ },
+ {
+  "id": "ORCH-275",
+  "outcome": "left-for-builder",
+  "what_was_done": "OPEN, to the round widen-e2e-smoke-r3 (major, CI; this unit holds ci.yml and ci.md). The macOS legs unit-2 and unit-3 of the hosted job `unit` ran 2,206 and 2,202 s on the run of 00:24 on 2026-12-04 and 1,778 and 2,197 s on the run of 01:48, of the job's 2,700; the page's rule splits a part whose leg passes 30 minutes.",
+  "where": "next/.github/workflows/ci.yml; rewrite/spec/packaging/ci.md; next/tests/lint/test_ci_workflow.py; next/tests/unit/ci_legs_breaks.json"
+ },
+ {
+  "id": "ORCH-244",
+  "outcome": "fixed",
+  "what_was_done": "Fixed and confirmed in the round widen-e2e-smoke-r2. At the trial of the join in scratch (the sealed unit synced onto fix-cross-scan fcb108e6, the two stops kept on both sides) three of the unit's own tests are red where wf-spike-discover's spike.js and spike_scenario.mjs stand: test_each and test_named_spike (WR-e2e-smoke-C2-1 and -12, as the second confirmer measured with a stand-in) and test_spike_replay, which runs there for the first time (probe 5's result_nine_keys: the finding the dump names is not listed in the replayed world).",
   "where": "next/tests/unit/test_e2e_smoke_probes.py; next/tests/unit/test_e2e_smoke_scripted.py; next/tests/e2e/smoke/probes/p05_workflow.py; next/tests/unit/e2e_smoke_world.py"
  },
  {

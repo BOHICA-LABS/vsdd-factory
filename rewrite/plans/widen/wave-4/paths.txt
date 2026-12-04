@@ -706,3 +706,26 @@ origin-refusals  hunk rewrite/spec/tables/script-origin-checks.toml
 # The row of RUFF_KNOWN in next/tools/check.py needs no line: the unit holds a hunk line on that file (wave 6).
 origin-refusals  hunk next/tests/unit/test_commit_made_story_gates.py
 origin-refusals  hunk next/tests/unit/test_fix_feature_baseline_resurvey.py
+
+# The narrow round fix-flags-jobs-plugins (one entry of the reading of the hosted run 47292202895, tests only):
+# test_flags_jobs_v.py named the TEST module test_env_head_flow as a pytest plugin for two fixtures, and where
+# that module is collected first (the hosted part unit-2) the fixtures are not found. The two fixtures move to
+# a support module that the three files that use them register; a lint keeps test modules out of every
+# pytest_plugins list; a table of breaks of the round's own. No product line, no line of ci.yml.
+fix-flags-jobs-plugins  own  rewrite/findings/outcomes/fix-flags-jobs-plugins*.json
+fix-flags-jobs-plugins  own  next/tests/unit/env_head_fixtures.py
+fix-flags-jobs-plugins  own  next/tests/lint/test_plugin_modules.py
+fix-flags-jobs-plugins  own  next/tests/unit/fix_flags_jobs_plugins_breaks.json
+fix-flags-jobs-plugins  hunk next/tests/unit/test_flags_jobs_v.py
+fix-flags-jobs-plugins  hunk next/tests/unit/test_env_head_flow.py
+fix-flags-jobs-plugins  hunk next/tests/unit/test_env_head_cli.py
+
+# e2e-smoke (wave 4, E1), three lines owed for its THIRD round, widen-e2e-smoke-r3, read at the report of its second
+# round on 2026-12-04: ORCH-275 (the split of the parts of the hosted job `unit`; the unit holds ci.yml and ci.md by
+# hunk lines already). The landed units ci-legs and ci-tests wrote these files; no run in flight holds or has changed
+# them (U/.orch/sweeps/holders_of.py at 03:16: lint-close, not yet cut, has a hunk line for test_ci_workflow.py).
+# test_ci_workflow.py spells the three words of the parts at its lines 1218 and 1219; four rows of the breaks table
+# spell a range; test_ci_legs_split.py spells `test_[e-i]*.zzz` in one rule (L5) and is touched only if that range goes.
+e2e-smoke  hunk next/tests/lint/test_ci_workflow.py
+e2e-smoke  hunk next/tests/unit/ci_legs_breaks.json
+e2e-smoke  hunk next/tests/lint/test_ci_legs_split.py

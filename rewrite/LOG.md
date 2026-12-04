@@ -5869,3 +5869,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - The real story legs plain and pr passed on the landed top (2,571 s and 2,568 s; slow by the model server's queue). The director's measure: this session takes about half the model server's places; the queue fell to 29 to 35 after the pauses. Written at 03:11.
 
 - D-R1 passed (0.67 dollars); its never-list alarm read as bookkeeping, no plugin installed or enabled. flags-duties-b closed and sealed (eee61e9b); ORCH-289 appended. Written at 03:15.
+
+- The hosted run's new red legs read: ORCH-290 (a test file's pytest_plugins), round fix-flags-jobs-plugins launched (w1jwj5ora); ORCH-291: the hosted parts are run here from now on. e2e-smoke sealed not closed (2da7024f), synced, third round launched with the CI split (wr6bmv1td). co-tests-late-b paused. Written at 03:36.
