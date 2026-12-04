@@ -1,0 +1,38 @@
+[
+ {
+  "id": "ORCH-100",
+  "outcome": "fixed",
+  "what_was_done": "Fixed at the round's second pass and confirmed at its second confirmation, to the ruling of 2026-12-04, which holds over the entry's own text: the `tests/hooks/` latency bullet of rewrite/spec/packaging/tests-python.md gives the bound by the machine the test runs on (120 ms on macOS, 250 ms on Linux, 400 ms on a GitHub hosted runner of either system, `GITHUB_ACTIONS` exactly `true`), says how the test runs (a factory project, one launch that fills the launcher's bytecode cache, twenty warm launches timed, the median judged), where it is read and where the widening leaves it out, and dates the readings of run 46810807935; the row 'Performance test' of rewrite/spec/topics/rule-testing.md links the page and restates no number. THE PAGE AND THE TEST LAND IN ONE LANDING: next/tests/hooks/test_latency.py holds the Linux bound only with the round co-last-tests-a (`LINUX_LIMIT_MS = 250.0`; on the stack without it the local bound is 120 ms on every system). No test reads the page's numbers against the test's (read by the report-taker on the stack's top 6a60fe08 and in co-last-tests-a's worktree: its change reads no spec page), so no test is red on a tree that holds one of the two without the other; the check of the landing's tree is `grep -c 'LINUX_LIMIT_MS = 250.0' next/tests/hooks/test_latency.py` reading 1 with this round in the same landing. What the second confirmer found in and beside the bullet is co-spec-more-C2-1 and co-spec-more-C2-2; the budget sentence of rewrite/spec/rules/auto-allow.md (line 24: 120 ms) rides fix-method-command-spelling's second pass, as ruled. The round is joined as 1b283ad434c27d42570f0b3c2226f7a94dd1135e.",
+  "where": "rewrite/spec/packaging/tests-python.md; rewrite/spec/topics/rule-testing.md"
+ },
+ {
+  "id": "co-spec-more-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Fixed at the round's second pass and confirmed at its second confirmation: the Time box section of rewrite/spec/rules/spike-bounds.md says what the tables hold: the entry's `minutes` is the configuration key `spikes.minutes` at the opening ([[config:spikes]]), its row in [[table:limits]] names the hook as what enforces it, and [[table:config-keys]] holds its default; the spec lint reads 0 problems on the round joined onto the stack's top (the report-taker's own run). The round is joined as 1b283ad434c27d42570f0b3c2226f7a94dd1135e.",
+  "where": "rewrite/spec/rules/spike-bounds.md"
+ },
+ {
+  "id": "AU-S2-09",
+  "outcome": "left-for-builder",
+  "what_was_done": "Left for the builder overall, as the round was ruled; major, off the path of ordinary use. THIS ROUND'S PART, THE SPIKE PAGES, IS MADE AND CONFIRMED at both confirmations: the Time box heading of rewrite/spec/rules/spike-bounds.md names the limit by its key and the body sends the default to the key table (no link, test or tool named the old heading); the cached-finding rule is stated on the rule's page and step 2 of rewrite/spec/topics/spikes.md links it in a clause. The rider U/.orch/fix-spike-increment-join/rider-au-s2-09-spike-bounds.txt is answered by it. WHAT REMAINS, read again by the report-taker on the round joined onto the stack's top: (1) two partial copies of the covers rule, rules/spike-bounds.md lines 161-163 and topics/spikes.md line 84 ('and under the rule of step 2 besides', a rule step 2 now only links): each becomes a clause that links [[artifact:spike-ledger-entry]], in the close-out's spec pass (the rider U/.orch/close-out-spec-pass-join/rider-co-spec-more-leftovers.txt); (2) commands/status.md line 71, 'the lock lapses after 20 minutes': fix-packet-sections holds the page (the rider U/.orch/fix-packet-sections-join/rider-au-s2-09-status-lock-minutes.txt; it is no entry of that unit's third round, so the spec pass takes it once the unit is stacked); (3) the exempt kinds of workflows/story.md: team-delivery-a (the rider U/.orch/team-delivery-a-join/rider-au-s2-09-story-exempt-kinds.txt, for its launch notes); (4) the other copies the finding's WHERE lists (event types, tiers, GOVERNED, roster, callers, holdout thresholds, the other lock_stale_minutes): the spec pass. The round is joined as 1b283ad434c27d42570f0b3c2226f7a94dd1135e.",
+  "where": "rewrite/spec/rules/spike-bounds.md; rewrite/spec/topics/spikes.md; rewrite/spec/commands/status.md; rewrite/spec/workflows/story.md"
+ },
+ {
+  "id": "SB-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "Left for the builder, as ruled on 2026-12-04: 1.0 SHIPS WITHOUT THE REMOVER of the admission files of sessions that are over, and the page names it as a limit. This round's part is made and confirmed at both confirmations: the writes paragraph of rewrite/spec/records/spike-admission.md says the store deletes nothing, that in 1.0 nothing else removes the files of sessions that are over, and that the runners' bound bites as the refusal `runners_full`, never as a deletion (read against hooks/admissions.py and state/surveys/ by both confirmers). The remover itself (a survey that removes those files under the session's lock, with a test that a live session's file stays and an ended session's goes, and its break) is survey-build's package (H9), after 1.0; the limit stands on the list shown to the owner before the cutover. Minor, off the path of ordinary use. The round is joined as 1b283ad434c27d42570f0b3c2226f7a94dd1135e.",
+  "where": "rewrite/spec/records/spike-admission.md; next/plugins/vsdd-factory/py/vsdd/state/surveys/"
+ },
+ {
+  "id": "co-spec-more-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Written by the second confirmer; caused by the round's own fix of ORCH-100; minor, off the path of ordinary use; no fixer comes after a second confirmation. Read again by the report-taker on the round joined onto the stack's top: line 29 of rewrite/spec/packaging/tests-python.md says 'The hosted legs read it on every push and pull request', while next/.github/workflows/ci.yml runs on pushes to `main` and `develop` only and on pull requests, as rewrite/spec/packaging/ci.md line 13 says. One clause is to be replaced: 'on every pull request and every push to the integration branch ([[packaging:ci]])'. Nobody in flight changes the page. It goes to the close-out's spec pass: the rider U/.orch/close-out-spec-pass-join/rider-co-spec-more-leftovers.txt. The round is joined as 1b283ad434c27d42570f0b3c2226f7a94dd1135e.",
+  "where": "rewrite/spec/packaging/tests-python.md"
+ },
+ {
+  "id": "co-spec-more-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Written by the second confirmer; made stale by the round's fix of ORCH-100, on a page that is not this round's; minor, off the path of ordinary use. Read again by the report-taker on the round joined onto the stack's top: rewrite/spec/topics/hook-runner.md lines 95-96 say 'the performance test fails if the median `gate` call exceeds 120 ms, stricter than the 400 ms ceiling of [[packaging:tests-python]]', while the linked page now gives three bounds by machine. The clause is to link the owning page and restate no bound. No worktree in flight changes the page (fix-walls-paths holds a line on it and does not land in 1.0). It goes to the close-out's spec pass with co-spec-more-C2-1: the rider U/.orch/close-out-spec-pass-join/rider-co-spec-more-leftovers.txt. The round is joined as 1b283ad434c27d42570f0b3c2226f7a94dd1135e.",
+  "where": "rewrite/spec/topics/hook-runner.md"
+ }
+]

@@ -2984,6 +2984,9 @@ fix-route-toolchain  own  next/tests/unit/fix_route_toolchain_breaks.json
 fix-route-toolchain  hunk next/plugins/vsdd-factory/py/vsdd/state/route.py
 fix-route-toolchain  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/maintain.py
 fix-route-toolchain  hunk rewrite/spec/tables/routes.toml
+# fix-route-toolchain, its second pass (fix-route-toolchain-C1-3, the first confirmer's entry: the round's change to
+# _report_only_state made the report-only sentence of the maintain page stale; one sentence of that paragraph changed).
+fix-route-toolchain  hunk rewrite/spec/workflows/maintain.md
 
 # The round fix-scaffold-lack (2026-12-04; cut from the stack's top): ORCH-373: the readiness lack `scaffold` asks for a
 # source file of the product at the integration head (a file of the class source that is no document), so a
@@ -3078,3 +3081,11 @@ co-last-product  hunk next/plugins/vsdd-factory/py/vsdd/hooks/main.py
 # U/.orch/late-state-owed-join/correct_co_late_state_2_record.py (late-state-owed-C1-2: the words (and dicts) struck from the
 # outcome record of co-late-state-C1-2, which this round's fix of co-late-state-C2-1 made stale).
 late-state-owed  hunk rewrite/findings/outcomes/co-late-state-2.json
+
+# co-last-tests-a at its report (2026-12-04): two files its second fix pass changed outside the lines the round was cut with, each
+# read by the report-taker: the comment of one test of the cutover tests (co-late-tools-C2-1: the finding's own resolution grants
+# the hunk; fix-origin-riders changes the same file at its head, a clean three-way merge) and the Budgets sentence of
+# topics/hook-runner.md (co-last-tests-a-C1-1: the three bounds; nobody in flight changes the page; fix-walls-paths, which holds
+# a line on it, does not land in 1.0). The unit's hunk of topics/rule-testing.md is NOT sanctioned: that line is co-spec-more's.
+co-last-tests-a  hunk next/tests/unit/test_release_tools_cutover.py
+co-last-tests-a  hunk rewrite/spec/topics/hook-runner.md

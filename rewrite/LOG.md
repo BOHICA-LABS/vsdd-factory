@@ -6145,3 +6145,7 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 14:37 on 2026-12-04: the record made whole for a compaction; late-state-owed stacked as the fourth level; co-last-tests-b closed clean; two rounds on the proofs' path ready (ORCH-425). Written at 14:37.
 
 - co-last-tests-b (four owed test repairs, clean in one pass) stacked as the fifth level; the whole suite green. Written at 14:50.
+
+- The report of co-last-tests-a taken: closed by the stop rule; its hunk of rule-testing.md put back, two path lines added; co-spec-more joined above co-last-tests-b and co-last-tests-a sealed and joining above it with the whole suite. Written at 14:55.
+
+- co-spec-more and co-last-tests-a stacked (seven levels; whole suite green); P3COV-08 part 3 measured: every runner paired in both orders; the greenfield rehearsal spent at the second wave's gate: ORCH-426 and ORCH-427 numbered and ruled. Written at 15:05.

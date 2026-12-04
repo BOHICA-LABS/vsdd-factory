@@ -1,0 +1,74 @@
+[
+ {
+  "id": "co-late-hooks-gates-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "Fixed by the round co-last-tests-a and confirmed; the entry was left to the close-out by its round's owner record and this row is its last word. next/tests/unit/test_co_late_hooks_gates_1.py::test_day_walk_refuses_what_it_cannot_read no longer skips for root: the root check guards case one alone (the mode-000 directory) and case two, the sub-directory spelled like a daily file, runs for every user; a row of next/tests/unit/co_late_hooks_gates_breaks.json holds it. Confirmed at the first confirmation; the table read 14 of 14 held on the unit's tree before the seal (the report-taker's own run). The round is joined as 3cce080a6177cd5906ec91a90a6467eee81422ba.",
+  "where": "next/tests/unit/test_co_late_hooks_gates_1.py; next/tests/unit/co_late_hooks_gates_breaks.json"
+ },
+ {
+  "id": "fix-no-abbrev-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "Fixed by the round co-last-tests-a and confirmed; the entry was left to the close-out by its round's owner record and this row is its last word. The row its outcome said was added now stands: fix-no-abbrev-none-form-gone in next/tests/unit/co_late_hooks_gates_breaks.json (the none form of RUN_FORMS of tests/hooks/test_liveness.py taken out; held). Confirmed at the first confirmation; the row's `why` was put right in the second pass (co-last-tests-a-C1-2). The round is joined as 3cce080a6177cd5906ec91a90a6467eee81422ba.",
+  "where": "next/tests/unit/co_late_hooks_gates_breaks.json"
+ },
+ {
+  "id": "co-tests-late-2-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "Fixed by the round co-last-tests-a and confirmed; the entry was left to the close-out by its round's owner record and this row is its last word. Three docstrings of next/tests/unit/test_co_tests_late_2_round.py say what their tests measure (the mount with pointer and administrative entry both gone; no claim of a break that does not exist). Confirmed at the first confirmation. The round is joined as 3cce080a6177cd5906ec91a90a6467eee81422ba.",
+  "where": "next/tests/unit/test_co_tests_late_2_round.py"
+ },
+ {
+  "id": "co-tests-late-b-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "Fixed by the round co-last-tests-a and confirmed; the entry was left to the close-out by its round's owner record and this row is its last word. next/tests/unit/test_spawn_bytecode_environ.py no longer leaves bytecode beside a source when it runs without -B (measured first on the base: two .pyc files under next/tests), with a row of next/tests/unit/spawn_bytecode_breaks.json that holds it (5 of 5 held on the unit's tree before the seal). Confirmed at the first confirmation. The round is joined as 3cce080a6177cd5906ec91a90a6467eee81422ba.",
+  "where": "next/tests/unit/test_spawn_bytecode_environ.py; next/tests/unit/spawn_bytecode_breaks.json"
+ },
+ {
+  "id": "co-late-tools-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "Fixed by the round co-last-tests-a and confirmed; the entry was left to the close-out by its round's owner record and this row is its last word. Both places: the docstring of test_co_late_tools_release.py::test_retire_rerun_without_a_settings_file_is_answered_from_the_record (first pass) and the comment of test_release_tools_cutover.py::test_retire_refuses_a_plain_directory_and_a_backupless_repository (second pass; its stale sentence was split over a line break and a one-line search had missed it) say what main's comment in tools/cutover.py says. Confirmed at the second confirmation, where the queue was broken for four minutes by the orchestrating session's own change (14:19 to 14:23 on 2026-12-04) and the confirmer ran that one test directly; the report-taker ran it again through the queue: 1 passed on the unit's tree and on the joined tree. The cutover test file was outside the unit's lines: one path line was added at the report (the finding's own resolution grants the hunk). The round is joined as 3cce080a6177cd5906ec91a90a6467eee81422ba.",
+  "where": "next/tests/unit/test_co_late_tools_release.py; next/tests/unit/test_release_tools_cutover.py"
+ },
+ {
+  "id": "fix-flags-core-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "Fixed by the round co-last-tests-a and confirmed; the entry was left to the close-out by its round's owner record and this row is its last word. By way (a): one row, no code: fix-flags-core-fallback-message in next/tests/unit/fix_flags_core_breaks.json (the artifact lock's message line; held; the table 11 of 11 on the unit's tree before the seal). Confirmed at the first confirmation. The round is joined as 3cce080a6177cd5906ec91a90a6467eee81422ba.",
+  "where": "next/tests/unit/fix_flags_core_breaks.json"
+ },
+ {
+  "id": "WR-lint-first-F1-2",
+  "outcome": "fixed",
+  "what_was_done": "Fixed by the round co-last-tests-a and confirmed; the entry was left to the close-out by its round's owner record and this row is its last word. THE LATENCY BOUND FOLLOWS THE SYSTEM, as ruled on 2026-12-04: next/tests/hooks/test_latency.py holds `LINUX_LIMIT_MS = 250.0` beside the Mac's 120 ms and the hosted ceiling of 400 ms (`GITHUB_ACTIONS` exactly `true`, on either system); no bound is raised for a Mac, no skip and no warning line is added; tests/unit/test_ci_tests_round.py::test_latency_bound_follows_the_environment holds the three bounds by platform, and next/tests/unit/ci_tests_breaks.json holds them by breaks (14 of 14 held on the unit's tree before the seal, plain and with GITHUB_ACTIONS=true). Confirmed at the first confirmation. On this Linux worker the latency test, the worker's known red at the old bound (172 ms against 120 ms on the base, the first confirmer's measure), passes: on the unit's tree and three times on the round joined above the stack (the report-taker's runs through the queue). IT LANDS IN ONE LANDING WITH co-spec-more, whose page rewrite/spec/packaging/tests-python.md says 250 ms on Linux. The round is joined as 3cce080a6177cd5906ec91a90a6467eee81422ba.",
+  "where": "next/tests/hooks/test_latency.py; next/tests/unit/test_ci_tests_round.py; next/tests/unit/ci_tests_breaks.json"
+ },
+ {
+  "id": "WB-lint-first-3",
+  "outcome": "fixed",
+  "what_was_done": "Answered by the change of WR-lint-first-F1-2 in the round co-last-tests-a (the same test and bound, as another agent met it): the latency test holds 250 ms on Linux, 120 ms on macOS and 400 ms on a hosted runner; confirmed with that entry. The round is joined as 3cce080a6177cd5906ec91a90a6467eee81422ba.",
+  "where": "next/tests/hooks/test_latency.py"
+ },
+ {
+  "id": "WR-lint-first-F2-8",
+  "outcome": "fixed",
+  "what_was_done": "Answered by the change of WR-lint-first-F1-2 in the round co-last-tests-a (the same test and bound, as another agent met it): the latency test holds 250 ms on Linux, 120 ms on macOS and 400 ms on a hosted runner; confirmed with that entry. The round is joined as 3cce080a6177cd5906ec91a90a6467eee81422ba.",
+  "where": "next/tests/hooks/test_latency.py"
+ },
+ {
+  "id": "co-last-tests-a-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Written by the first confirmer (the `why` of the row fix-no-abbrev-none-form-gone said the opposite of what its break does); fixed at the second pass ('carries' became 'lacks'; text only) and confirmed at the second confirmation. The round is joined as 3cce080a6177cd5906ec91a90a6467eee81422ba.",
+  "where": "next/tests/unit/co_late_hooks_gates_breaks.json"
+ },
+ {
+  "id": "co-last-tests-a-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Written by the first confirmer: two spec sentences still gave one bound of 120 ms for the latency test. FIXED BY THE PAIR OF THE LATENCY RULING: the Budgets sentence of rewrite/spec/topics/hook-runner.md is this round's (its second pass: the test fails if the median of twenty warm `gate` launches reaches the bound of its system, 120 ms on macOS, 250 ms on Linux, 400 ms on a GitHub hosted runner; confirmed at the second confirmation; the page was outside the unit's lines and one path line was added at the report), and the row 'Performance test' of rewrite/spec/topics/rule-testing.md is co-spec-more's line, which links packaging/tests-python.md: THE UNIT'S OWN HUNK OF THAT ROW WAS DROPPED BEFORE THE SEAL (U/.orch/co-last-tests-a-join/drop_rule_testing_hunk.sh), because the two rounds changed one line and the unit as its worktree stood stopped there when joined above co-spec-more (the report-taker's trial). What the sentence of hook-runner.md still owes is co-last-tests-a-C2-1. The round is joined as 3cce080a6177cd5906ec91a90a6467eee81422ba.",
+  "where": "rewrite/spec/topics/hook-runner.md; rewrite/spec/topics/rule-testing.md"
+ },
+ {
+  "id": "co-last-tests-a-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Written by the second confirmer; minor, off the path of ordinary use; no fixer comes after a second confirmation. Its three parts as they stand after the seal and on the stack: (1) the row of rewrite/spec/topics/rule-testing.md that this round and co-spec-more both changed: CLOSED, the unit's hunk was dropped before the seal and co-spec-more's line stands; (2) rewrite/spec/topics/hook-runner.md states the three bounds, which packaging/tests-python.md states too, the home ORCH-100's ruling gave the fact: the sentence becomes 'Gate calls are expected in 55 to 70 ms warm; the performance test holds the median of twenty warm `gate` launches under the bound of the machine it runs on, which [[packaging:tests-python]] gives.', which closes this part and co-spec-more-C2-2 with one text; (3) the budget sentence of rewrite/spec/rules/auto-allow.md: ANSWERED ON THE STACK by fix-method-command-spelling, whose page reads '(120 ms on macOS, 250 ms on Linux: [[packaging:tests-python]]; ...)' (read by the report-taker on the stack's top 78e1f01c). Part (2) goes to the close-out's spec pass: the rider U/.orch/close-out-spec-pass-join/rider-co-last-tests-a-c2-1-hook-runner.txt. The round is joined as 3cce080a6177cd5906ec91a90a6467eee81422ba.",
+  "where": "rewrite/spec/topics/hook-runner.md; rewrite/spec/topics/rule-testing.md; rewrite/spec/rules/auto-allow.md"
+ }
+]
