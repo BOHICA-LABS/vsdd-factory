@@ -5693,3 +5693,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - The continuation of B-R4 read: ORCH-198's repair holds; a new blocker ORCH-236 (a feature cycle on an ingested project stops at its first review for want of a brief), ORCH-237 to ORCH-239; the round fix-feature-brief ruled, being prepared. Written at 19:52.
 
 - fix-import-unkeyed joined as the 32nd level (291816f2); fix-method-paths synced above it (56e604eb), its checks running. Written at 19:53.
+
+- The whole suite of the 32-level top: three red, two new (ORCH-240: wf-release's seam tests meet release's helper); a fork prepares fix-release-seam; the second continuation of B-R4 started after the person's direction (rehearse-b-r4-cont3). Written at 19:57.
