@@ -6007,3 +6007,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - co-late-texts-owed closed and joining; fix-upkeep-riders' second pass resumed with ORCH-366; the gauge under 40 s after the pauses Written at 09:40.
 
 - proof-team-1 stacked as the new stack's first level (10,218 passed) Written at 09:41.
+
+- forks started for ORCH-357's round and the two flags defects; the hosted run twelve green so far Written at 09:44.
