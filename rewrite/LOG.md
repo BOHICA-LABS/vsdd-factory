@@ -5753,3 +5753,7 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 22:30 the product round fix-sync-local-arrive launched (a local/ path in an arriving commit is refused); it joins before proof-team-1. Written at 22:30.
 
 - 22:49 fix-release-seam's report taken: closed, sealed af90340a; its real join and the whole suite run; the older product hole in the retire (C1-2) gets a narrow round of its own. Written at 22:50.
+
+- 22:51 the owner's word on check/1 arrived through the director ("VSDD: you have my permission"); my one call of the deletion was denied by the permission system again; not retried; the branch stands. Written at 22:53.
+
+- 22:51 the cut of team-delivery is ready and ruled (flags-duties-a joined before hand-commits-1; the ten tests red by ORCH-250 are the builder's first hunks). Written at 22:53.

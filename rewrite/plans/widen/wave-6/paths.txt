@@ -469,3 +469,13 @@ proof-drivers  hunk rewrite/spec/packaging/sample-project.md
 # (the table `wanted` of test_corpus_rows; the `old` of the break row row10-corpus-rows) follow the corpus.
 lint-first  hunk next/tests/lint/test_feature_workflow.py
 lint-first  hunk next/tests/unit/wf_feature_breaks.json
+
+# team-delivery (part B), a line owed, read at the pre-flight of its cut on 2026-12-03: release's test of M-HOST
+# (rl::host_release) is test_host_release_limit in test_release_work.py on release's built tree; the line above
+# for test_release_land.py names another file of that unit. REL-5 ends M-HOST, so that test changes.
+team-delivery  hunk next/tests/unit/test_release_work.py
+
+# team-delivery (part B), a line owed ONLY IF the orchestrating session rules that the builder of team-delivery
+# adds the keys the tool's answers have required since team-claims to the canned answers of wf-verify's scenario
+# module (JUDGEMENTS.txt, 2, way b): wave_scenario.mjs and wave.test.mjs have lines of the unit already.
+team-delivery  hunk next/tests/workflows/verify_scenario.mjs
