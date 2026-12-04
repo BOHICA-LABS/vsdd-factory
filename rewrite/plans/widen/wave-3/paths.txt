@@ -2917,3 +2917,20 @@ co-collect-stop  hunk next/tests/unit/co_tests_late_3_breaks.json
 # and one review step of test_unit_outcome.py gained the four required keys; nobody else holds either.
 fix-review-data  hunk next/tests/conformance/cases/r12-invalid-review-data.json
 fix-review-data  hunk next/tests/unit/test_unit_outcome.py
+
+# The small spec round co-spec-probes (2026-12-04; cut from the stack's top of that
+# minute): PAGES OF rewrite/spec ONLY.
+# 8 entries: P9A-3d (minor), co-tests-late-2-C1-2 (minor), P3OPS-22 (minor), co-spec-sweeps-C1-2 (minor), ORCH-335 (minor), co-late-hooks-gates-C1-1 (minor), WB-wf-feature-1 (minor), WB-flags-jobs-3 (minor).
+# A hunk here is BOUND to the place its entry names: status.md is also fix-packet-sections, team-claims's, on other lines; wave.md is also team-delivery's, on other lines.
+co-spec-probes  own  rewrite/findings/outcomes/co-spec-probes*.json
+co-spec-probes  hunk rewrite/spec/commands/config-set.md
+co-spec-probes  hunk rewrite/spec/commands/explain.md
+co-spec-probes  hunk rewrite/spec/commands/gate-plan.md
+co-spec-probes  hunk rewrite/spec/commands/status.md
+co-spec-probes  hunk rewrite/spec/records/job.md
+co-spec-probes  hunk rewrite/spec/topics/hook-failure.md
+co-spec-probes  hunk rewrite/spec/topics/hook-platform-facts.md
+co-spec-probes  hunk rewrite/spec/topics/platform-proven-7.md
+co-spec-probes  hunk rewrite/spec/topics/project-configuration.md
+co-spec-probes  hunk rewrite/spec/workflows/verify.md
+co-spec-probes  hunk rewrite/spec/workflows/wave.md
