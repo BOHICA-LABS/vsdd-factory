@@ -105,5 +105,13 @@
     "new": "    return \"1970-01-01T00:00:00.000Z\"",
     "tests": ["tests/hooks/test_co_hook_core_closeout.py::test_ov5_one_home_of_the_event_stamp"],
     "why": "A capture stamp that stops taking the one home's value departs from the stamped-once instant the test fixes on the clock: the _meta.json comparison separates them."
+  },
+  {
+    "id": "wr-rules-secrets-f2-1-fold-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/events.py",
+    "old": "    for name in names:\n        value = env.get(name)",
+    "new": "    for name in ():\n        value = env.get(name)",
+    "tests": ["tests/unit/test_hook_core_events.py::test_te_secret_values_folds_planted_names"],
+    "why": "The fold of the planted names is the half of secret_values that rules/secrets.py's D4 reading rides on (WR-rules-secrets-F2-1): a fold that reads no name returns the environment's own secret values alone, the planted value escapes the mask, and the fold test fails."
   }
 ]

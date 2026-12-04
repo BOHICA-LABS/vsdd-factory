@@ -1,0 +1,26 @@
+[
+  {
+    "id": "sweep-c-flows-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Replaced the xfail probe by a plain test, the entry's second way: test_ingest_cross_test_scopes_its_event_stream lost its @pytest.mark.xfail(..., strict=False) and now asserts '\"VSDD_FACTORY_ROOT\": str(root)' in tests/cross/test_survey_build__wf_ingest.py (the run_hook call's env dict, the scratch project as VSDD_FACTORY_ROOT, what holds since wf-wave-14's repair); the old assertion ('VSDD_EVENTS_DIR' in text) is gone with the probe it belonged to, named here as the round's replacement of the probe. Measured first on the base: the probe XFAILed (pytest: 1 xfailed, through the queue); after the change the test passes in the round's line (497 passed). One row in next/tests/unit/co_last_tests_b_breaks.json (ingest-cross-root-set-back-to-the-tree: the cross test's env set back to str(NEXT)): the breaks tool held it, and the guard test_co_last_tests_b_round.py holds every row's old standing exactly once in its file.",
+    "where": "next/tests/unit/test_wf_verify_seam.py::test_ingest_cross_test_scopes_its_event_stream; table next/tests/unit/co_last_tests_b_breaks.json; guard next/tests/unit/test_co_last_tests_b_round.py"
+  },
+  {
+    "id": "widen-importer-r6-C2-3",
+    "outcome": "fixed",
+    "what_was_done": "Parts 2 and 3 only, as the round's reading directs (part 1, the spec page, was made and confirmed on the base before this round). (2) The docstring of test_c4_generated_combinations_hold_the_property now says what _crossed_places builds: 'Every combination of what stands at .factory and where the state branch is; the third list, what else git lists, crossed with the four places the pinned rows name (_ELSE_ON), its second-prunable entries with the two of _SECOND_PRUNABLE_ON (...)' - read from the function, which crosses the four _ELSE_ON places with the non-'none' entries of _ELSE and the second-prunable entries only with _SECOND_PRUNABLE_ON. (3) _FIRST_FOUR, which held three names while each use site prepended 'none', is renamed _PINNED_ELSE and holds 'none' too; the two pinning loops read the one tuple. THE GENERATED COMBINATIONS ARE THE SAME SET: the parametrised cases of the test number 414 before and 414 after (pytest --collect-only, 469 collected in the file, 55 deselected; both counts). No assertion changed.",
+    "where": "next/tests/unit/test_importer_cmd.py::test_c4_generated_combinations_hold_the_property (docstring) and the _PINNED_ELSE constant with its two readers"
+  },
+  {
+    "id": "WR-wf-spike-discover-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "What the third round's confirmer left, and nothing of the script. (1) di::score_range now also feeds a 0.5 (candidate C4) that the later 'score > 0' check does not refuse and holds that the idea is left unregistered and named, beside the high-bound eleven and the zero it already fed; MEASURED FIRST in a scratch copy: with 'row.value >= 1 &&' dropped from workflows/discover.js every discover test passed on the base (31/31 before and after the drop in the copy), so no test held the low bound; after the change the whole file passes on the worktree (31/31) and the break fails it. One row in next/tests/unit/wf_spike_discover_breaks.json in the form of its neighbours (B61-low-bound-dropped, the runner key among them): the breaks tool held all 27 rows of the table that name discover.test.mjs, B61 among them. (2) The docstring of tests/lint/test_discover_workflow.py::test_score_bounds now says both: the schema holds each value to 1 to 10, and the scoring loop checks the range again (it said the loop no longer re-checks the range, false on this base).",
+    "where": "next/tests/workflows/discover.test.mjs::di::score_range; next/tests/lint/test_discover_workflow.py::test_score_bounds (docstring); row B61-low-bound-dropped in next/tests/unit/wf_spike_discover_breaks.json"
+  },
+  {
+    "id": "WR-rules-secrets-F2-1",
+    "outcome": "fixed",
+    "what_was_done": "Tests only, as the round's reading directs (the product was landed on the base: rules/secrets.py calls events.secret_values(ctx.env or {}, names=sorted(named)), and no _percent_encode stands outside events.py). New test_te_secret_values_folds_planted_names in next/tests/unit/test_hook_core_events.py: secret_values(env) returns exactly the own secret variable's value and its percent-encoded form (a name shaped by SECRET_NAME_RE; a planted name carrying no KEY/TOKEN/... word returns nothing from the name-shaped loop); with names=['DEPLOY_MARKER'] the planted name's value and its percent-encoded form ride beside it; and a name absent from the environment adds nothing (names with NOT_SET_ANYWHERE return the same list). One row in next/tests/unit/co_hook_core_breaks.json (wr-rules-secrets-f2-1-fold-dropped: the fold loop reads '()' instead of names): the breaks tool held the table whole, 14/14 rows.",
+    "where": "next/tests/unit/test_hook_core_events.py::test_te_secret_values_folds_planted_names; row wr-rules-secrets-f2-1-fold-dropped in next/tests/unit/co_hook_core_breaks.json"
+  }
+]

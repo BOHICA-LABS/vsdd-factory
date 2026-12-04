@@ -1,0 +1,10 @@
+[
+  {
+    "id": "ingest-cross-root-set-back-to-the-tree",
+    "file": "next/tests/cross/test_survey_build__wf_ingest.py",
+    "old": "env={\"VSDD_FACTORY_ROOT\": str(root), \"VSDD_CALLER\": key})",
+    "new": "env={\"VSDD_FACTORY_ROOT\": str(NEXT), \"VSDD_CALLER\": key})",
+    "tests": ["tests/unit/test_wf_verify_seam.py::test_ingest_cross_test_scopes_its_event_stream"],
+    "why": "The seam test holds the cross test's run_hook call scoped to the scratch project (sweep-c-flows-C1-1, the repair of WR-wf-verify-F1): the environment set back to the repository tree is the old defect again, and the text hold reads it."
+  }
+]

@@ -374,6 +374,28 @@ def test_te_percent_encode_ties_to_urllib():
     assert _percent_encode(sample) == urllib.parse.quote(sample, safe="")
 
 
+def test_te_secret_values_folds_planted_names():
+    """WR-rules-secrets-F2-1 (rules-secrets D4): the ``names`` fold of
+    ``secret_values`` returns a planted name's value and its percent-encoded
+    form beside the values of the environment's own secret variables, and a
+    name absent from the environment adds nothing. The planted name carries
+    no KEY/TOKEN/SECRET/PASSWORD/PASSWD/CREDENTIAL/AUTHORIZATION/COOKIE
+    word, so the name-shaped loop returns nothing for it: only the fold
+    does."""
+    own = "s3cr3t value"
+    planted = "st4ge wheel v3"
+    env = {"DEPLOY_API_KEY": own, "DEPLOY_MARKER": planted, "PATH": "/usr/bin", "LOG": "x"}
+    plain = events.secret_values(env)
+    assert plain == [own, urllib.parse.quote(own, safe="")], plain
+    folded = events.secret_values(env, names=["DEPLOY_MARKER"])
+    assert folded == [
+        own, urllib.parse.quote(own, safe=""),
+        planted, urllib.parse.quote(planted, safe=""),
+    ], folded
+    # a name absent from the environment adds nothing to the fold
+    assert events.secret_values(env, names=["DEPLOY_MARKER", "NOT_SET_ANYWHERE"]) == folded
+
+
 def test_te_mask_walks_sets_and_cycles(monkeypatch):
     """WR-hook-core-C2-2: the mask's set branches are reached and pinned.
     `_replace_values` walks a set field and a frozenset field of a mapping;

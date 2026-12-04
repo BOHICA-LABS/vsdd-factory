@@ -500,18 +500,17 @@ def test_s5_hook_runner_stores_the_located_finding(tmp_path):
     assert stored["data"]["findings"][0]["location"]["path"] == "src/x.py"
 
 
-# ------------------------------------------------- a foreign defect, shown, not worked around
+# ------------------------------------------------- the cross test's scoped event stream
 
 
-@pytest.mark.xfail(reason="WR-wf-verify-F1 (foreign, W9): the ingest cross test's run_hook call "
-                   "passes VSDD_FACTORY_ROOT=<this repository's next/> and pins no VSDD_EVENTS_DIR, "
-                   "so the hook's event stream is written into the repository's own "
-                   "next/.factory/local/events (the worktree holds 2026-12-02.jsonl with three "
-                   "sess-cross-ingest events). Repaired by scoping the events to tmp_path; this "
-                   "probe passes once that repair lands.", strict=False)
 def test_ingest_cross_test_scopes_its_event_stream():
-    """Shows WR-wf-verify-F1 without editing the file (it is W9's): the
-    defective call aims the hook at the repository tree and scopes no event
-    directory of its own."""
+    """The ingest cross test scopes its hook's event stream to the scratch
+    project: its run_hook call gives the project root as VSDD_FACTORY_ROOT,
+    the way WR-wf-verify-F1 was repaired (wf-wave-14: the scratch project
+    holds the events, and a byte guard keeps the tree's own next/.factory
+    free of the cross test's writes). This replaces the former xfail probe
+    that waited for that repair: the repair landed another way, so the
+    plain hold is asserted from the cross test's own text."""
     text = (NEXT / "tests" / "cross" / "test_survey_build__wf_ingest.py").read_text(encoding="utf-8")
-    assert "VSDD_EVENTS_DIR" in text, "the ingest cross test pins no event directory beside VSDD_FACTORY_ROOT"
+    assert '"VSDD_FACTORY_ROOT": str(root)' in text, \
+        "the ingest cross test must give its run_hook call the scratch project as VSDD_FACTORY_ROOT"

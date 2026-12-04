@@ -650,5 +650,16 @@
       "tests/unit/test_wf_spike_discover_replay.py::test_rp_close_unopened"
     ],
     "why": "test_rp_close_unopened asserts the close row's dictated survey line exactly (--question-uri close%20ghost); a mission without the close word dictates another question and fails it."
+  },
+  {
+    "id": "B61-low-bound-dropped",
+    "file": "next/plugins/vsdd-factory/workflows/discover.js",
+    "old": "row.value >= 1 &&",
+    "new": "",
+    "tests": [
+      "tests/workflows/discover.test.mjs"
+    ],
+    "runner": "node",
+    "why": "di::score_range feeds a 0.5 that the later score > 0 check does not refuse and holds the idea unregistered and named; the low bound dropped registers it and fails the test (WR-wf-spike-discover-C2-2)."
   }
 ]

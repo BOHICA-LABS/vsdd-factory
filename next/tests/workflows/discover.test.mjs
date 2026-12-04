@@ -594,26 +594,31 @@ test('di::close_fit_table: every class of close and every summary length through
 
 test('di::score_range: a value out of 1 to 10 is left out by the script\'s own range (C2-2)', async () => {
   // The scores reach the loop past the step's schema check (the scenario's one relaxed call):
-  // C1 carries an eleven, C3 a zero, and whatever the platform's schema check enforces, a
-  // value out of 1 to 10 never registers — the idea is left unregistered and named.
+  // C1 carries an eleven, C3 a zero and C4 a 0.5 the later `score > 0` check does not refuse,
+  // and whatever the platform's schema check enforces, a value out of 1 to 10 never registers
+  // — the idea is left unregistered and named.
   const r = await runDiscover({
     rawScores: true,
     candidates: [
       { title: 'Over the top', summary: 's' },
       { title: 'Bounds', summary: 's' },
       { title: 'Zero sum', summary: 's' },
+      { title: 'Low half', summary: 's' },
     ],
     scoreOverrides: {
       C1: { 'score-product-owner': 11 },
       C2: { 'score-product-owner': 1, 'score-architect': 10 },
       C3: { 'score-architect': 0 },
+      C4: { 'score-product-owner': 0.5 },
     },
   })
   assert.equal(r.error, null, String(r.error))
   assert.deepEqual(r.problems, [], r.problems)
-  // C1 (eleven) and C3 (zero) left out and named; C2, bounded by one and ten, registered.
+  // C1 (eleven), C3 (zero) and C4 (0.5, past `score > 0`, under the low bound) left out and
+  // named; C2, bounded by one and ten, registered.
   assert.ok(r.result.summary.includes('C1 scored incompletely'), r.result.summary)
   assert.ok(r.result.summary.includes('C3 scored incompletely'), r.result.summary)
+  assert.ok(r.result.summary.includes('C4 scored incompletely'), r.result.summary)
   assert.equal(clerk(r, 'idea register').length, 1, 'one register relay for the one bounded idea')
   assert.equal(JSON.stringify(r.result.ideas), JSON.stringify([
     { id: 'ID-001', title: 'Bounds', outcome: 'registered', score: 3.37 },

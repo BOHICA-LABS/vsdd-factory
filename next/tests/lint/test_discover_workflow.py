@@ -100,9 +100,9 @@ def test_relay_lost_literal() -> None:
 
 def test_score_bounds() -> None:
     """S_SCORE_DATA's value carries minimum 1 and maximum 10 (ld::score_bounds,
-    WR-wf-spike-discover-6 part 4): the scoring loop no longer re-checks the
-    range, so the schema the platform validates each scorer's answer against is
-    what holds a 0 or an 11 out."""
+    WR-wf-spike-discover-6 part 4): the schema holds each value to 1 to 10,
+    and the scoring loop checks the range again (discover.js holds
+    row.value >= 1 && row.value <= 10 beside its later score > 0 check)."""
     literal = _literal("S_SCORE_DATA")
     value = re.search(r'"value": \{(.*?)\}', literal, re.S)
     assert value, "S_SCORE_DATA names no value property"

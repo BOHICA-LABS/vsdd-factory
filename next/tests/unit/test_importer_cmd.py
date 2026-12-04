@@ -1847,7 +1847,9 @@ _BASE_PLACES = (
 # left on no ref); a second prunable record crosses the local row too, for
 # M3 prunes and moves nothing (widen-importer-r5-C2-1).
 _ELSE_ON = ("local", "one-remote", "one-remote-slash", "prunable-at-factory")
-_FIRST_FOUR = ("story", "detached-live-elsewhere", "locked-gone-other")
+# The entries of _ELSE the pinned rows cross every place with, 'none' among
+# them (widen-importer-r6-C2-3: the tuple is named for what it holds).
+_PINNED_ELSE = ("none", "story", "detached-live-elsewhere", "locked-gone-other")
 _SECOND_PRUNABLE_ON = ("local", "prunable-at-factory")
 
 
@@ -1938,11 +1940,11 @@ for _place, _pin in (
     ("one-remote-slash", _M3_TEXT),
     ("prunable-at-factory", _M3_PRUNED_TEXT),
 ):
-    for _else in ("none",) + _FIRST_FOUR:
+    for _else in _PINNED_ELSE:
         _PINNED_COMMAND[("nothing", _crossed_name(_place, _else))] = _pin
 for _shape in ("empty-directory", "directory-with-files", "regular-file",
                "dangling-link"):
-    for _else in ("none",) + _FIRST_FOUR:
+    for _else in _PINNED_ELSE:
         _PINNED_COMMAND[(_shape, _crossed_name("local", _else))] = \
             _m3_move_aside(".factory.aside")
 for _else in ("second-prunable-branch", "second-prunable-detached"):
@@ -2055,10 +2057,13 @@ def _combination_ids():
     ids=_combination_ids(),
 )
 def test_c4_generated_combinations_hold_the_property(tmp_path, shape_name, place_name):
-    """Every combination of what stands at .factory, where the state branch
-    is, and what else git lists (WR-importer-C1-3, the ruling of round 5;
-    the third list of widen-importer-r5-C2-1): exit 2 and nothing written;
-    then either the general refusal, whole, or a printed command that runs
+    """Every combination of what stands at .factory and where the state
+    branch is; the third list, what else git lists, crossed with the four
+    places the pinned rows name (_ELSE_ON), its second-prunable entries
+    with the two of _SECOND_PRUNABLE_ON (WR-importer-C1-3, the ruling of
+    round 5; the third list of widen-importer-r5-C2-1): exit 2 and nothing
+    written; then either the general refusal, whole, or a printed command
+    that runs
     as printed through sh and holds the property -- every live worktree
     still listed with its HEAD, the state ref where it was, the files at the
     named target or where they were, the target's gitdir not the new mount's
