@@ -10,8 +10,8 @@ tool (``run_breaks.py``), never by this test.
 The second half guards the lines the round's finding names: the import's
 entry in the generated coverage, the argument that runs ``sync``, the
 planting the marker-through break cuts, the marked title plantings the
-markers ride in (ORCH-71), the minted request's id-only body and title the
-rewritten title-marker breaks cut in the planner
+markers ride in (ORCH-71), the planner's in-flight record and the
+request's title, the lines the rewritten title-marker breaks cut
 (``conf-story-title-marker``, ``conf-epic-title-marker``), and the wiring
 that runs the import beside the scratch project and judges its conversion
 with the same differential. A change of any of them fails here until the
@@ -42,10 +42,10 @@ GUARDED: tuple[str, ...] = (
     "%s body of the old story.",
     # the argument that runs the whole-named sync command
     '("sync",): (),',
-    # the marked title plantings (ORCH-71): the old story's heading, whose
-    # text the conversion reads as its title, and the old epic's plant
-    # (its name marked too, fix-import-titles-C1-1), whose heading's title
-    # the minted request rode before the ruling
+    # the marked title plantings (ORCH-71): the old story's heading, the
+    # line orch66-import-marker-through cuts, and the old epic's plant key,
+    # the line conf2-epic-plant-moved-out cuts; the titles the importer
+    # reads (plan D5: the frontmatter title first) are MARKED's
     "# Story S-2.01: %s fast login",
     '"stories/E-2/epic-MKLZ08.md": fm_text(',
 )

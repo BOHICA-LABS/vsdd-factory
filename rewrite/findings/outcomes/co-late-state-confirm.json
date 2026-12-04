@@ -1,0 +1,20 @@
+[
+ {
+  "id": "WB-catalogue-6",
+  "outcome": "not-fixed",
+  "what_was_done": "The help form works: on the mark 21158d18 `vsdd new --help` and `-h` exit 0 with the usage text, where the base ae9b6575 exits 2 with no artifact kind named '--help'. Three parts are still wrong. (1) The usage text is supposed to name the kinds the registry lets new make, but its list includes deferred-item, and `vsdd new deferred-item` exits 2 with 'add a deferred item with: vsdd defer add --title <text>' (_split refuses it). The round's test pins the error: it walks the same filter and asserts that every kind, deferred-item included, is in the output. (2) The break row wb-catalogue-6-new-help-branch is not the break the entry defines. Its `old` also takes the line `tokens = list(args.tokens)`, so with the row applied every `vsdd new` fails with 'internal error: NameError: name 'tokens' is not defined' (exit 2). Measured in a clone of the mark: 9 of the 11 tests of tests/unit/test_catalogue_new.py fail, and the round's test fails on the NameError, not on the kind refusal the row's `why` names. A break that keeps the tokens line (my own: `(\"--help\", \"-h\")` reduced to `(\"--help\",)`) does fail the test on the behaviour. (3) Next to the fix: `vsdd new --json --help` answers {\"ok\": true} at exit 0, with no usage text, because the help Reply has text and no data.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_new.py (_usage, _run's help branch); next/tests/unit/co_late_state_breaks.json (wb-catalogue-6-new-help-branch); next/tests/unit/test_co_late_state_round.py::test_new_help_is_a_usage_text"
+ },
+ {
+  "id": "fix-method-paths-C1-3",
+  "outcome": "not-fixed",
+  "what_was_done": "The epilog is built as the entry gives it. On the mark, `vsdd path --help` ends with the registry's forms (ADR-001, SS-01, S-1.01, BC-1.01.001, E-1, CAP-001, ...). The break row holds, and so does my own break (zfill dropped, which gives ADR-1). B2 of fix_method_paths_breaks.json and B6 of fix_item_forms_breaks.json each still stand exactly once. The page part is not made. rewrite/spec/commands/path.md lists 19 kinds without an `id` cell, but the registry has 20 (artifacts.registry(): analysis, architecture-overview, assessment, asset, brief, deferred-item, demo-evidence, dependencies, design-system, domain-spec, holdout-evaluation, module-map, prd, project-conventions, research-report, review-report, review-rules, supplement, toolchain, ux-overview). holdout-evaluation is missing, although the finding names it among the eight that were left out. The outcome record says it was added. The refusal's last clause is left-for-builder, as the round rules; the reason holds.",
+  "where": "rewrite/spec/commands/path.md (the list of kinds whose row has no id cell)"
+ },
+ {
+  "id": "WR-status-14",
+  "outcome": "not-fixed",
+  "what_was_done": "What the owner record leaves is the docstring, and it is unchanged. The catch was already on the tree. Since 1e23ad3aa, test_status_report.py::test_push_row_survives_a_busy_store_through_a_real_checkpoint guards it through a real checkpoint, and it fails on the catch-to-raise break (measured in the clone). The round's own test fails on that break and on my own break, which narrows the catch to StoreRefused. But the _store_push docstring in row_push_record.py still says the checkpoint's 'answer must not degrade to ``ok false``'. In fact checkpoint_answer (surveys/steps.py, `if ctx.errors: ... ctx.output[\"ok\"] = False`) answers ok false whenever the row appends its line. The landed real-checkpoint test shows that answer: ok False, with the error naming the push record. The outcome cites that untrue sentence as its evidence.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_push_record.py (_store_push docstring)"
+ }
+]

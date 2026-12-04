@@ -103,7 +103,7 @@ class _Out:
     defaults: list[dict] = field(default_factory=list)
     not_imported: list[str] = field(default_factory=list)
     now: str = ""
-    epics: dict = field(default_factory=dict)       # epic number -> title
+    epics: set = field(default_factory=set)  # epic numbers converted
     in_flight: list[tuple] = field(default_factory=list)  # (epic, id)
 
     def drop(self, rel: str, reason: str) -> None:
@@ -263,7 +263,7 @@ def _emit_one(out: _Out, rel: str, text: str, verdict: rules.Verdict, data: dict
     if accepted and verdict.kind == "epic":
         match = re.fullmatch(r"\.factory/stories/E-(\d+)/epic\.md", verdict.to)
         if match:
-            out.epics[int(match.group(1))] = title
+            out.epics.add(int(match.group(1)))
     return accepted
 
 
@@ -658,13 +658,6 @@ def _plan_stories(out: _Out, stories: list, data: dict, kinds) -> None:
                     match = _STORY_ID.fullmatch(ident)
                     epic = int(match.group(1)) if match else 1
                 out.in_flight.append((epic, ident))
-
-
-def _body_of(ordered, rel: str) -> str:
-    for item_rel, _text, _fm, body, _verdict in ordered:
-        if item_rel == rel:
-            return body
-    return ""
 
 
 def _story_to(ident: str) -> str:

@@ -37,6 +37,19 @@ def _previous_of(parse: dict, table: tuple[str, ...], name: str) -> object:
     return node[name]
 
 
+def _without_u007f(value: object) -> object:
+    """A copy of the TOML value with the U+007F characters taken out of
+    every string (co-late-state-C1-2): toml_value on it answers only the
+    value's other faults, if it has any."""
+    if isinstance(value, str):
+        return value.replace("\x7f", "")
+    if isinstance(value, list):
+        return [_without_u007f(item) for item in value]
+    if isinstance(value, dict):
+        return {key: _without_u007f(item) for key, item in value.items()}
+    return value
+
+
 def _value_argument(argument: str, key_leaf, config, config_edit) -> object:
     """The value as typed for a text kind, else the one TOML value it
     parses to, which must hold ``v`` alone (decision D2, fact F5)."""
@@ -61,6 +74,22 @@ def _value_argument(argument: str, key_leaf, config, config_edit) -> object:
     try:
         config_edit.toml_value(value)
     except config_edit.EditRefused as exc:
+        if "U+007F" in str(exc):
+            # A value whose only fault is a string holding U+007F is one
+            # TOML value: it is not refused here but by set_key_text, whose
+            # bad_value refusal _run wraps with the editor remedy the
+            # placement row of 5.1 gives (review WR-config-set-C2-2), as a
+            # text kind's already is. Which member met toml_value first
+            # decides nothing (co-late-state-C1-2): the value is accepted
+            # only when toml_value takes the copy with the U+007F characters
+            # taken out of every string, and any other fault — a date, a
+            # table, an integer out of range — refuses early, naming that
+            # fault, as it would have on its own.
+            try:
+                config_edit.toml_value(_without_u007f(value))
+            except config_edit.EditRefused as other:
+                raise Refuse(f"{argument!r} is not one TOML value: {other}") from None
+            return value
         raise Refuse(f"{argument!r} is not one TOML value: {exc}") from None
     return value
 

@@ -3,7 +3,7 @@
   "id": "fit-story-title-into-the-request-body",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/imports/plan.py",
   "old": "out.in_flight.append((epic, ident))",
-  "new": "out.in_flight.append((epic, ident + \": \" + (_title_of(fm, _body_of(ordered, rel), ident, old) or \"\")))",
+  "new": "out.in_flight.append((epic, ident + \": \" + (_title_of(fm, _body, ident, old) or \"\")))",
   "tests": [
    "tests/unit/test_import_titles_round.py::test_two_epics_in_flight_mint_requests_carrying_ids_only"
   ],
@@ -13,7 +13,7 @@
   "id": "fit-epic-title-into-the-request-title",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/imports/plan.py",
   "old": "                    \"title\": f\"Resume E-{epic}\",",
-  "new": "                    \"title\": f\"Resume E-{epic}: {out.epics.get(epic, '')}\",",
+  "new": "                    \"title\": f\"Resume E-{epic}: \" + re.search(r\"^title: (.*)$\", out.writes[f\".factory/stories/E-{epic}/epic.md\"].decode(), re.M).group(1),",
   "tests": [
    "tests/unit/test_import_titles_round.py::test_two_epics_in_flight_mint_requests_carrying_ids_only"
   ],

@@ -1,0 +1,32 @@
+[
+ {
+  "id": "co-late-state-C1-1",
+  "origin": "co-late-state, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/plan.py (_emit_one: `out.epics.add(int(match.group(1)))`; _plan_stories: `in_use = set(occupied) | set(out.epics)`)",
+  "problem": "Not caused by the fix, but it sits on a line the round changed. No test guards the one product use of _Out.epics, plan D6's 'the first epic number above all in use' counting the converted epics. The fixer's outcome says the landed importer suite at equal counts guards the epics hunk. It does not. In a clone of the mark, with `out.epics.add(int(match.group(1)))` replaced by `pass`, tests/unit/test_importer_plan.py, test_import_titles_round.py, test_importer_apply.py, test_importer_cmd.py and test_co_importer_closeout.py give 567 passed, 0 failed. In every layout (importer_layouts.py 'renumbered': E-2 holds the fit story S-2.01), each converted epic also holds a fit story, so `occupied` already holds its number.",
+  "proposed_resolution": "Add a test in next/tests/unit/test_co_late_state_round.py. It plans an import whose old state holds a converted epic E-5 with no fit story, plus one story with an unfit id and no epic_id; the story is minted S-6.01, the first epic number above all in use, the converted E-5 among them. Add a row in next/tests/unit/co_late_state_breaks.json: `            out.epics.add(int(match.group(1)))` -> `            pass`, failing that test.",
+  "packages": ["S5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-late-state-C1-2",
+  "origin": "co-late-state, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_config_set.py (_value_argument, the `if \"U+007F\" in str(exc)` branch)",
+  "problem": "The fix's comment and the entry say the rule applies to a value whose ONLY fault is a string holding U+007F. The code decides on the FIRST fault that config_edit.toml_value meets, so the answer depends on the order of the list. Measured through bin/vsdd with a pty on the mark: `config set paths.tests '[\"a\\u007fb\", 1979-05-27]'` gives exit 2 and the editor remedy for U+007F, and the date's early refusal does not stand. `config set paths.tests '[1979-05-27, \"a\\u007fb\"]'` gives exit 2 with \"is not one TOML value: a value of type date ...\". By the same code, an integer beyond 64 bits after the U+007F string goes the same way. Both answers leave the file byte for byte as it was.",
+  "proposed_resolution": "In _value_argument's U+007F branch, return the value only when toml_value accepts it once every string in it has its U+007F characters removed (a small recursive copy over lists). Otherwise raise the early 'is not one TOML value' refusal with that other fault. Add a test in test_co_late_state_round.py: the two orders above both answer the date's early refusal, and the single-fault list still gets the editor remedy. Add a break row: the re-check removed.",
+  "packages": ["S1"],
+  "on_slice_path": false
+ },
+ {
+  "id": "co-late-state-C1-3",
+  "origin": "co-late-state, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/policy/artifacts.toml ([prd] frontmatter `status = \"\"`) and the stamp in next/plugins/vsdd-factory/py/vsdd/state/catalogue.py",
+  "problem": "Not this unit's, and not caused by it: it is the same on the base ae9b6575 and on the mark. On a fresh project from make_project, `vsdd new prd` (and `vsdd new prd title=Product`) exits 2 with \".factory/specs/product/prd.md would not validate: frontmatter_invalid: frontmatter line 2: 'None' is a YAML 1.1 spelling; use true, false, null or quote it\". The prd is the one row whose status cell is empty, and the stamp renders the skeleton's empty `status:` as None. No shipped method directs `vsdd new prd`, but the new usage text of `vsdd new --help` now lists prd among the kinds new makes.",
+  "proposed_resolution": "In catalogue.stamp, leave out a status key whose skeleton value is empty, as 'a key that is not given is left out', or give the [prd] row's status cell its value. Add a test in the catalogue's test file: `vsdd new prd` on a fresh project exits 0 and the file validates. Break: the old rendering of the empty status.",
+  "packages": ["S1"],
+  "on_slice_path": false
+ }
+]

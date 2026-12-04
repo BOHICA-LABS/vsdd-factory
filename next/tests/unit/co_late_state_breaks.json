@@ -1,0 +1,72 @@
+[
+ {
+  "id": "wb-catalogue-6-new-help-branch",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_new.py",
+  "old": "    if tokens and tokens[0] in (\"--help\", \"-h\"):\n        text = _usage()\n        return Reply(code=0, text=text, data={\"usage\": text})\n",
+  "new": "    # the help branch removed: --help is no usage text (wb-catalogue-6)\n",
+  "tests": [
+   "tests/unit/test_co_late_state_round.py::test_new_help_is_a_usage_text"
+  ],
+  "why": "The help branch of the raw command out, the tokens line kept: the first token --help rides to _split as a kind, the command answers the kind refusal of the base ('no artifact kind named --help') at exit 2, and the help test's exit-0 and usage assertions fail; tests/unit/test_catalogue_new.py passes as before under the break (the first row's wide old took the tokens line with it and every vsdd new died of a NameError, measured on the mark: 9 of its 11 tests failed)."
+ },
+ {
+  "id": "wb-catalogue-6-help-json-data",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_new.py",
+  "old": "        return Reply(code=0, text=text, data={\"usage\": text})\n",
+  "new": "        return Reply(code=0, text=text)\n",
+  "tests": [
+   "tests/unit/test_co_late_state_round.py::test_new_help_is_a_usage_text"
+  ],
+  "why": "The reply's data cell out: --json --help answers {\"ok\": true} and no usage text — the first pass's answer, measured on the mark — and the test's payload[\"usage\"] assertion fails."
+ },
+ {
+  "id": "wr-config-set-c2-2-early-refusal",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_config_set.py",
+  "old": "            try:\n                config_edit.toml_value(_without_u007f(value))\n            except config_edit.EditRefused as other:\n                raise Refuse(f\"{argument!r} is not one TOML value: {other}\") from None\n            return value\n",
+  "new": "            # refuse early again: no re-check, no remedy (wr-config-set-C2-2)\n            raise Refuse(f\"{argument!r} is not one TOML value: {exc}\") from None\n",
+  "tests": [
+   "tests/unit/test_co_late_state_round.py::test_config_set_list_u007f_takes_the_editor_remedy"
+  ],
+  "why": "The non-text branch refuses early again: a list kind whose only fault is a string holding U+007F is answered 'is not one TOML value' with no editor remedy (the base's answer, measured), and the remedy test's 'in an editor' assertion fails."
+ },
+ {
+  "id": "co-late-state-c1-2-u007f-recheck",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_config_set.py",
+  "old": "            try:\n                config_edit.toml_value(_without_u007f(value))\n            except config_edit.EditRefused as other:\n                raise Refuse(f\"{argument!r} is not one TOML value: {other}\") from None\n",
+  "new": "            # the re-check removed: the first fault decides (co-late-state-C1-2)\n",
+  "tests": [
+   "tests/unit/test_co_late_state_round.py::test_config_set_u007f_order_leaves_the_other_fault_standing"
+  ],
+  "why": "The re-check out: the branch answers on the first fault toml_value meets, so the order of the members decides again — the list with the U+007F string first takes the editor remedy and the date's early refusal does not stand (the mark's order-dependence, measured) — and the test's date assertion for that order fails."
+ },
+ {
+  "id": "co-late-state-c1-1-epics-add",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/imports/plan.py",
+  "old": "            out.epics.add(int(match.group(1)))\n",
+  "new": "            pass  # the epics hunk out (co-late-state-C1-1)\n",
+  "tests": [
+   "tests/unit/test_co_late_state_round.py::test_import_plan_spare_epic_counts_a_converted_epic_without_fit_story"
+  ],
+  "why": "The converted epics drop out of 'in use': the spare epic is 1, not 6 — the first epic number above all in use counts only the occupied story numbers — and the test's S-6.01 assertion fails; the converted epic itself is still written. Every landed layout has a fit story in each converted epic, which is why the landed importer suite does not catch it (measured on the mark: 567 passed with the line a pass)."
+ },
+ {
+  "id": "fix-method-paths-c1-3-epilog",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_path.py",
+  "old": "    parser.formatter_class = argparse.RawDescriptionHelpFormatter\n    parser.epilog = _identifier_forms()\n",
+  "new": "    pass  # the epilog replaced by the old example alone (fix-method-paths-C1-3)\n",
+  "tests": [
+   "tests/unit/test_co_late_state_round.py::test_path_help_carries_the_registry_forms"
+  ],
+  "why": "The epilog's registry walk replaced by the old example alone: `vsdd path --help` says only 'the artifact's identifier, e.g. S-9.01', and the test finds neither ADR-001 nor CAP-001 nor any kind's marker, so its assertions fail."
+ },
+ {
+  "id": "wr-status-14-store-catch",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_push_record.py",
+  "old": "    except (StoreBusy, StoreRefused) as exc:\n        ctx.errors.append(f\"the push answer was not stored in the run record: {exc}\")\n",
+  "new": "    except (StoreBusy, StoreRefused) as exc:\n        raise\n",
+  "tests": [
+   "tests/unit/test_co_late_state_round.py::test_push_record_store_fault_is_one_error_line"
+  ],
+  "why": "The catch removed so that the store's error rises: the busy store's StoreBusy climbs out of _store_push, no line names the push answer that was not stored, and the test's assertions fail."
+ }
+]

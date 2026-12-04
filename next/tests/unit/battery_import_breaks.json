@@ -33,7 +33,7 @@
     "id": "conf-story-title-marker",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/imports/plan.py",
     "old": "out.in_flight.append((epic, ident))",
-    "new": "out.in_flight.append((epic, ident + \": \" + (_title_of(fm, _body_of(ordered, rel), ident, old) or \"\")))",
+    "new": "out.in_flight.append((epic, ident + \": \" + (_title_of(fm, _body, ident, old) or \"\")))",
     "tests": [
       "tests/unit/test_index_wall_markers.py::TestMarkerDifferential::test_no_row_may_read_a_marker_of_a_denied_class"
     ],
@@ -43,7 +43,7 @@
     "id": "conf-epic-title-marker",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/imports/plan.py",
     "old": "                    \"title\": f\"Resume E-{epic}\",",
-    "new": "                    \"title\": f\"Resume E-{epic}: {out.epics.get(epic, '')}\",",
+    "new": "                    \"title\": f\"Resume E-{epic}: \" + re.search(r\"^title: (.*)$\", out.writes[f\".factory/stories/E-{epic}/epic.md\"].decode(), re.M).group(1),",
     "tests": [
       "tests/unit/test_index_wall_markers.py::TestMarkerDifferential::test_no_row_may_read_a_marker_of_a_denied_class"
     ],

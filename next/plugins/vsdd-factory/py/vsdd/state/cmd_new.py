@@ -11,6 +11,39 @@ _DEFERRED_ITEM_MESSAGE = (
     "add a deferred item with: vsdd defer add --title <text>"
 )
 
+#: The kinds _split refuses however the registry's rows read: one place for
+#: _split's refusal and _usage's list, so the usage never names a kind
+#: ``new`` then refuses (WB-catalogue-6).
+_REFUSED_KINDS = ("deferred-item",)
+
+
+def _usage() -> str:
+    """The help form of a raw command (finding WB-catalogue-6): ``vsdd new
+    --help`` answers this and exit 0, where without it the kind ``--help``
+    is refused and exit 2. The form is the spec page's (commands/new.md);
+    the kinds are the registry's own, those whose row a stamp stamps and
+    _split does not refuse: a template to stamp and, minted, an ``id`` cell
+    to mint from."""
+    from . import artifacts
+
+    kinds = sorted(
+        name
+        for name, row in artifacts.registry().kinds.items()
+        if row.template
+        and not (row.mint and row.id_re is None)
+        and name not in _REFUSED_KINDS
+    )
+    return (
+        "usage: vsdd new <kind> [<name>] [<key>=<value> ...]"
+        "\n\n"
+        "stamps an artifact skeleton with the next free identifier; the"
+        " unminted file exists is the negative answer (exit 1), every"
+        " refusal a usage error (exit 2) that writes nothing."
+        "\n\nthe kinds the registry lets new make:\n"
+        "  " + ", ".join(kinds) +
+        "\na deferred item is added with: vsdd defer add --title <text>\n"
+    )
+
 
 def _split(words: list[str]) -> tuple[str, str, dict[str, str]]:
     if not words:
@@ -31,7 +64,7 @@ def _split(words: list[str]) -> tuple[str, str, dict[str, str]]:
         # D7: a value is percent-encoded free text; a malformed escape is a
         # refusal here, before anything is stamped.
         given[key] = decode_text(value)
-    if kind == "deferred-item":
+    if kind in _REFUSED_KINDS:
         raise Refuse(_DEFERRED_ITEM_MESSAGE)
     return kind, name, given
 
@@ -41,7 +74,15 @@ def _run(inv, args) -> Reply:
     from .artifacts import ArtifactError
     from .store import StoreBusy
 
-    kind, name, given = _split(list(args.tokens))
+    # The raw command reads its own first token (WB-catalogue-6): --help and
+    # -h are a usage text at exit 0, not a kind; --json carries the usage in
+    # its "usage" cell, so the reply holds data and not text alone.
+    tokens = list(args.tokens)
+    if tokens and tokens[0] in ("--help", "-h"):
+        text = _usage()
+        return Reply(code=0, text=text, data={"usage": text})
+
+    kind, name, given = _split(tokens)
     try:
         stamped = catalogue.stamp(
             inv.root, kind, name=name, values=given, config=inv.config

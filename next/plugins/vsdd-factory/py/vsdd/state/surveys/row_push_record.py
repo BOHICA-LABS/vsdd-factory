@@ -17,10 +17,12 @@ __all__ = ["ROWS"]
 
 def _store_push(ctx) -> None:
     """Store the push the checkpoint made in the run record. A store that
-    refuses (a busy ``flush.lock``, a refusal) is one line in the frame's
-    errors, not a lost fault through the generic handler: the checkpoint has
-    already closed, flushed and pushed, and its answer must not degrade to
-    ``ok false`` for the briefing's one push line (finding WR-status-14)."""
+    refuses (a busy ``flush.lock``, a refusal) becomes one line in the
+    frame's errors, not a fault through the generic handler: the checkpoint
+    has already closed, flushed and pushed, so the release and answer steps
+    still run, and because ``checkpoint_answer`` sets ``ok`` false for any
+    error the answer is ``ok false`` with the error naming the push record
+    that was not stored (finding WR-status-14)."""
     from ..runs import run_set
     from ..store import StoreBusy, StoreRefused
 

@@ -42,6 +42,12 @@ The forms of the identifiers, read from the registry: `SS-01` (subsystem), `BC-1
 (flow), `E-7` (epic), `HS-001` (holdout-scenario), `SP-001` (spike-ledger-entry), `ID-001` (idea),
 `CR-001` (change-request); and the items a level-2 heading defines: `CAP-001`, `ENT-001`, `DI-001`,
 `EVT-001`, `DEC-001`, `ASM-001`, `R-001`, `FM-001` in a domain-spec file, `NFR-001` and `E-<AREA>-001`
-in a supplement. A kind whose row has no `id` cell (the brief, the prd, a domain section, a supplement,
-the architecture overview, the module map, the conventions, the review rules, the toolchain, an
-assessment, the dependencies, the ux overview) answers no identifier: its file is placed by its method.
+in a supplement. A kind whose row has no `id` cell — an analysis, the architecture overview, an
+assessment, an asset, the brief, a deferred item, the demo evidence, the dependencies, a design system,
+a domain section, a holdout evaluation, the module map, the prd, the project conventions, a research
+report, a review report (its owning command mints the id), the review rules, a supplement, the
+toolchain, the ux overview —
+answers no identifier: its file is placed by its method. `vsdd path --help` ends in an epilog built
+from the registry (nothing typed): each kind with an `id` cell and a mint, its mint rendered at its
+least value, and each [[item]] with its first form — the forms this page spells (finding
+fix-method-paths-C1-3).
