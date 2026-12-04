@@ -5889,3 +5889,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - hub-run's early signal (04:58); snapshot early-1 6b9f1f92; the early cut of hub-deliver started Written at 04:59.
 
 - team-handoff closed and sealed (dd6e4e02); ORCH-295 to ORCH-298 numbered; its sync round prepared; widen-proof-team-1-r2 restarted after a stall on the model Written at 05:05.
+
+- rules-bash r5 not closed (a regression of 17 spellings); joined before fix-walls-paths by my ruling; its sixth round launched in the stopped replay; ORCH-299 numbered Written at 05:09.
