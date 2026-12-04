@@ -6113,3 +6113,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 13:51 on 2026-12-04: the closed flags units' trial join ahead returned (ORCH-407 to ORCH-410); three sync rounds ready, a rider for the team line's join written; the disk back at 926 GiB used. Written at 13:51.
 
 - 13:52 on 2026-12-04: co-spec-probes ended (two passes); its report with the fork of the two other spec rounds. Written at 13:52.
+
+- 13:54 on 2026-12-04: the proof line's trial join ahead returned (ORCH-411, ORCH-412); my ruling on a session ended by a server error put into proof-green's notes; a fork prepares origin-proof's next round and fix-review-data's sync round. Written at 13:54.
