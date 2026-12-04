@@ -5711,3 +5711,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - fix-validate-strict closed and joined as the 34th level (9930f95d); its judge passes today's real validator 2.1.336. Written at 20:31.
 
 - The early signal of hub-gates stood at 20:41; the snapshot early-1 (0fd1f3f4) taken and the early cut of hub-run started. Written at 20:42.
+
+- hub-run cut early from hub-gates' snapshot and launched (wb33riqh9; base 56415f17); the launch tool's built-mark check repaired for early cuts; the early-signal watcher of hub-run started. Written at 20:50.
