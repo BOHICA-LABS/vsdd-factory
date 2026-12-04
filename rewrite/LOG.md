@@ -5741,3 +5741,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - fix-maintain-readers cut from the top and launched (wb20m2son): ORCH-251. Written at 21:53.
 
 - fix-team-hosted sealed not closed (f256a849): its new descriptor test fails under Python 3.11 (ORCH-252); fix-team-hosted-r2 launched (wef843k69). Written at 22:02.
+
+- hand-commits-1 built (30e43a1b); the cut script of team-delivery, the chain's fifth link, is being written. Written at 22:03.
