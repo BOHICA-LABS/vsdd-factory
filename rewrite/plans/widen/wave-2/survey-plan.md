@@ -131,7 +131,12 @@ session="", run="", assessment="") -> dict`, also the `discover` assess close.
 | No brief file, or one failing `check_paths`; `brief` approved or another cycle open; `drop` | exit 1; "cycle <id> is open"; M4 |
 
 **3.4 For later units.** `FR.Frame(workflow, lock, options, preconditions, gates, decision, begin,
-close)`. On first use the package imports each module of `FR/` once, in name order (not
+close)`. As built since `survey-build` (wave 3, its 3.1; added here on 2026-12-04 for
+`WB-survey-build-1`): the frame also carries `steps` (default none), a map from `(table, step)`
+to the frame's own function, run in place of the table's built-in while the rows after that
+step still run; `FR.preconditions_step` is the one implementation every frame points its
+preconditions step at, and the cycle it checks is the one `FR.pick_cycle` picked for the frame
+(`pick=False` keeps the cycle the frame's request step chose). On first use the package imports each module of `FR/` once, in name order (not
 `notify_worker`, a script), taking its `FRAME` into `FR.FRAMES` and its `ROWS` into the tables:
 a later frame or row is one new module (`FR/<workflow>.py`, `FR/row_<x>.py`), no edit here.
 `FR.Stop(Exception)` (`error`, `code=1`, `fields`) is the one exception a step raises; only
