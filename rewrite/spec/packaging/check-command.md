@@ -10,7 +10,7 @@ sources: [packaging.md#2.6]
 One command runs everything that does not cost money:
 
 ```
-uv run --no-sync python tools/check.py            # static + unit + workflows, about three minutes on a quiet machine
+uv run --no-sync python tools/check.py            # static + unit + workflows; the unit tier is the long one
 uv run --no-sync python tools/check.py static     # the check registry, ruff, the lint suite (pytest tests/lint), gen_reference --check
 uv run --no-sync python tools/check.py e2e-smoke  # starts real model sessions; needs credentials
 ```
@@ -18,7 +18,11 @@ uv run --no-sync python tools/check.py e2e-smoke  # starts real model sessions; 
 With no word the command runs all three tiers -- the static tier, the unit tier (the pytest suite but the
 lint suite) and the workflow tier (`node --test` over the workflow and conformance suites). The tiers are
 no words of the command: `unit` and `workflows` alone are refused with the usage line, like any unknown
-word.
+word. Measured on 2026-12-02 on the hosted runners, with the suite of that day (7,481 tests outside
+`tests/lint`): the unit tier takes about three quarters of an hour on Linux and an hour and a half to an
+hour and three quarters on macOS, the static tier about a minute; so the command with no word is run in
+the background or left to the hosted workflow, and a change is checked as it is made with `static` and
+the test files it touches.
 
 The static tier runs the check registry, then ruff over the shipped Python (`plugins/vsdd-factory/py`) and the two
 tools, then the lint suite (`pytest -q -p no:cacheprovider tests/lint`, without the registry test that runs the

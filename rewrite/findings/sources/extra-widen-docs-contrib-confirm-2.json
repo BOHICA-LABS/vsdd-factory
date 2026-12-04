@@ -1,0 +1,22 @@
+[
+  {
+    "id": "WR-docs-contrib-C2-1",
+    "origin": "widening docs-contrib, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/docs_contrib_lint.py",
+    "problem": "Caused by the fix of WR-docs-contrib-C1-2. The function-word guard of G-COUNT is `_COUNT_GAP = r\"(?:(?!(?:%s)\\b)[a-z-]+\\s+){0,3}\"` (line 167). Its `\\b` also matches before a hyphen. So a hyphenated word whose first part is a function word counts as a function word, although the docstrings say that only a word of _FUNCTION_WORDS is one. Measured with python -B over the mark fc2ce369: count_problems gives [] for each of '20 in-process hooks', '12 on-demand skills', '3 run-time checks', '3 for-each scripts', '20 to-do checks', '4 at-risk hooks' and '2 if-then rules'. At 34246c2a, before the guard, each was refused. The guard therefore lets through counts that documentation.md's sentence refuses, and that the lint used to read. No case of test_count_examples has such a word, so no test sees it. It is not on the path of ordinary use: the five live documents pass either way.",
+    "proposed_resolution": "In DL._COUNT_GAP, end the lookahead with whitespace rather than a word boundary: `(?:(?!(?:%s)\\s)[a-z-]+\\s+){0,3}`. Measured on a scratch copy of the mark: all seven cases are refused again, TestCounts passes (the six prose cases still pass, and the nine refused cases are still refused), and the live documents give []. TestCounts::test_count_examples gains '20 in-process hooks' and '12 on-demand skills' as refused cases. Add a break row that restores `\\b)` in _COUNT_GAP; test_count_examples must fail.",
+    "packages": ["D3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-docs-contrib-C2-2",
+    "origin": "widening docs-contrib, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/docs_contrib_lint.py",
+    "problem": "Not caused by this round's fix. It was found beside the fix of WR-docs-contrib-C1-3, in secret_problems, a function that fix changed. The rule for what counts as a workflow file has two homes in the module: `path.suffix not in (\".yml\", \".yaml\")` in _workflow_texts (line 453), and `path.suffix in (\".yml\", \".yaml\")` in secret_problems' own glob for 'no workflow file stands' (line 524). Both agree today. If either one changes alone, secret_problems would report 'no workflow file stands' for files that the reader does read, or the other way round.",
+    "proposed_resolution": "Add one helper, `_workflow_files(directory) -> list`, giving the sorted `*.yml` and `*.yaml` paths under the directory. _workflow_texts iterates over it, and secret_problems uses it for its 'no workflow file stands' test, so the suffix tuple stands once. TestTiesMapCannot::test_cannot_no_workflow_file and ::test_cannot_unreadable_workflow keep passing. Add a break row that drops \".yaml\" from the helper; a new case with a lone `ci.yaml` that reads a secret the document does not list must then fail.",
+    "packages": ["D3"],
+    "on_slice_path": false
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "id": "WB-docs-contrib-1",
+    "origin": "widening docs-contrib, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/packaging/documentation.md",
+    "problem": "The spec's documentation.md page, which lists the documentation set, says of README only 'Under 150 lines', where the plan's D5 fixes 149 and the built lint holds both sides of each cap; the page carries no cap for RELEASING.md's 'about fifty' (80 as built) and none for CLAUDE.md's 60 lines and 4,096 bytes. The one fact in one place is spread: the caps live in the built lint's CAPS table and nowhere in the spec.",
+    "proposed_resolution": "docs-user (7) or the spec round adds the built caps (CLAUDE.md 60 lines and 4,096 bytes, README.md 149 lines, RELEASING.md 80 lines) to SP/packaging/documentation.md, whose file this unit does not own (paths.txt gives only repo-claude-md.md).",
+    "packages": ["D2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-docs-contrib-2",
+    "origin": "widening docs-contrib, builder",
+    "severity": "minor",
+    "where": "next/tests/lint/test_roster_lint.py",
+    "problem": "docs-contrib's tf reads RL.reference_problems by loading the whole test file test_roster_lint.py as a module (importlib from T/lint), because that is where the reference half of L-XREF lives. A test file is no home for a function another unit's lint calls; the function belongs in shipped_lint.py with its siblings, and the plan's 4.1 reads it as `RL.reference_problems` with RL = test_roster_lint, so the plan and the file agree -- but the placement is a smell the lint-close consolidation could settle.",
+    "proposed_resolution": "lint-close (B6), which already reshapes shipped_lint.py, moves reference_problems beside the other L-XREF readers in shipped_lint.py and leaves a re-export in test_roster_lint.py; tf then reads SL.reference_problems.",
+    "packages": ["B6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "DC-F1",
+    "origin": "widening docs-contrib, plan section 6 (entered at fix round 1; the builder's return named it but this record stood missing)",
+    "severity": "minor",
+    "where": "rewrite/spec/packaging/documentation.md",
+    "problem": "DOC lists no page of team use, which D2 delivers after M5 (plan docs-contrib 6, D2). The README documentation map (one list line a page, in DOC's order) therefore has no line for a page of team use, and a docs/*.md of team use landing unmapped would fail the lint R10.",
+    "proposed_resolution": "a bullet for the team-use page is added to DOC, and docs-user adds its line to the map (a hunk in next/README.md). Taken by docs-user-1 and docs-user-3 (wave 7) per wave-6 ORDER.md 9.8, which names DC-F1 as 'the map's line for docs/team.md'.",
+    "packages": ["D2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "DC-OPEN-1",
+    "origin": "widening docs-contrib, plan section 5.4 and decision D6 (entered at fix round 1; rewritten at fix round 2 with the exact inputs and measurements, WR-docs-contrib-11)",
+    "severity": "minor",
+    "where": "next/tests/lint/docs_contrib_lint.py",
+    "problem": "The grammars of DL read raw text by regular expression (D6) and cannot read every form a hand may write. Measured with python -B at the builder's round, at fix round 1 and again at fix round 2. Built since the builder's round: G-COUNT takes up to three content words between number and noun -- none a function word of _FUNCTION_WORDS, so 'Node 24 runs the workflows', 'step 2 runs the hooks', 'exit 2 when the hooks', 'line 12 of the checks', 'Python 3 and the rules' and 'the 2 tiers and the checks' each gave 'counts the shipped parts' before the guard and pass now -- with emphasis and backticks around the number and hyphenated ones to nine, so 'twenty-two agents' is refused while 'thirty agents' is not read; G-STAGE and G-PATH accept a leading './'; the item reader takes -, * and + bullets; the install-line reader takes only a line indented with blanks on a line of its own, so an unindented '/plugin install z@w' after a blank line is not read. Still unread, each case named: a root-level file name (no anchor, 'LICENSE' for one); a path outside the anchors of ANCHORS ('rewrite/STATE.md'); a count written in words above twenty-nine ('thirty agents'); 'one' as a count ('one agent' passes by design, a count written 'one agents' is unread); the staging tree named without a slash ('the `next` tree', '`next`' -- G-STAGE fires on the '/' alone); a secret read by 'secrets: inherit' or 'secrets[...]' of a workflow call; a '## ' line inside a fenced block, which reads as a heading (D6).",
+    "proposed_resolution": "held by review, as plan 5.4 and the docstrings of DL say: what the grammars cannot read is not measured by the lint and is left to the reviewer of the document that writes it. Closing the class would take a reader of code spans and fences, which D6 rules out. The module docstring and the comment on _COUNT_RE carry the same list, corrected at fix round 2 to 'above twenty-nine'.",
+    "packages": ["D3"],
+    "on_slice_path": true
+  }
+]

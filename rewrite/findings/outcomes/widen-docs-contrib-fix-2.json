@@ -1,0 +1,50 @@
+[
+  {
+    "id": "WR-docs-contrib-4",
+    "outcome": "fixed",
+    "what_was_done": "tie_problems now gives one `cannot measure: tests/lint/roster.toml [platform]: <key> absent` for each of min_claude_code and python_floor that is absent, in place of the any() guard and its single 'no floor stands' message (the guarding and the naming of each floor now share one loop). test_tie_cannot_measure asserts, each with its exact message: both keys absent together (the two cannot-measure lines), each key absent alone, a text without README.md ('cannot measure: README.md: absent or empty') and a text without CONTRIBUTING.md ('cannot measure: CONTRIBUTING.md: absent or empty'). Four new break rows: B35 drops the min_claude_code guard, B36 the python_floor guard, B37 the README-absent branch, B38 the CONTRIBUTING-absent branch; run_breaks over the whole table exits 0, every break held. The signature of tie_problems is unchanged; the wording of one cannot-measure message changed, which no other file reads.",
+    "where": "next/tests/lint/docs_contrib_lint.py (tie_problems); next/tests/lint/test_docs_contrib_files.py::TestTiesMapCannot::test_tie_cannot_measure; next/tests/lint/docs_contrib_breaks.json B35-B38"
+  },
+  {
+    "id": "WR-docs-contrib-6",
+    "outcome": "fixed",
+    "what_was_done": "New test test_token_import_restores_sys_path: it removes plugins/vsdd-factory/py from sys.path (mock.patch.object(sys, 'path', ...)), sets DL._TOKEN_FORMAT to None (mock.patch.object), calls DL.token_problems over the live documents and asserts the path is still absent from sys.path. New break row B39 drops the restore (if False: sys.path.remove(plugin_py)); it is held. Before the fix the restore never ran under the suite, because pyproject's pytest pythonpath already carries plugins/vsdd-factory/py, and dropping it left the file green.",
+    "where": "next/tests/lint/test_docs_contrib_files.py::TestStagingAndTokens::test_token_import_restores_sys_path; next/tests/lint/docs_contrib_breaks.json B39"
+  },
+  {
+    "id": "WR-docs-contrib-7",
+    "outcome": "fixed",
+    "what_was_done": "test_exits_pin_the_command_sentence now skips when hasattr(CK, 'SMOKE_EXITS') stands, with the reason 'held by test_check_exits against CK.SMOKE_EXITS'. B15 is thereby held by the pin before lint-first lands (CK.SMOKE_EXITS is absent at this base, so the pin is the active half and test_check_exits skips) and by test_check_exits after lint-first lands. No product file changed.",
+    "where": "next/tests/lint/test_docs_contrib_files.py::TestSecretsAndJobs::test_exits_pin_the_command_sentence"
+  },
+  {
+    "id": "WR-docs-contrib-9",
+    "outcome": "fixed",
+    "what_was_done": "CONTRIBUTING.md's tests/ row of the Layout table now carries CLAUDE.md's row word for word ('`unit/`, `hooks/`, `lint/`, `cross/` (pytest); `conformance/` (pytest and node --test); `workflows/` (node --test); `e2e/`'), so the two documents agree on the row (plan 3.2). test_layout_covers_the_claude_table also asserts that the second cell of the tests/ row is equal in both tables. New break row B42 reverts the row; it is held. The first-cell comparisons are unchanged.",
+    "where": "next/CONTRIBUTING.md (## Layout, the tests/ row); next/tests/lint/test_docs_contrib_files.py::TestTiesMapCannot::test_layout_covers_the_claude_table; next/tests/lint/docs_contrib_breaks.json B42"
+  },
+  {
+    "id": "WR-docs-contrib-11",
+    "outcome": "fixed",
+    "what_was_done": "(1) G-STAGE's unread forms are now recorded and tested: test_staging_example accepts 'the `next` tree' and '`next`' with the DC-OPEN-1 reason, and the case stands in the rewritten DC-OPEN-1 and in the module docstring. (2) The module docstring and the comment on _COUNT_RE are corrected to 'above twenty-nine' (G-COUNT reads 'twenty-two agents'; 'thirty agents' is unread and recorded). (3) _INSTALL_LINE_RE is changed to `(?m)^[ \\t]+(/plugin .+)$`, so the newline before an unindented line is no longer read as the indentation; the worked case test_install_lines_are_read_only_when_indented measures both halves (the plugin README whose only install line is unindented gives 'cannot measure: plugins/vsdd-factory/README.md: no indented `/plugin` install line stands'; a README's stray unindented line is no install line) and break B40 restores the old `\\s+` form and is held. (4) DC-OPEN-1 in rewrite/findings/sources/extra-widen-docs-contrib.json is rewritten with these exact inputs and measurements, naming the cases still held by review: a root-level file name, a path outside the anchors, a count in words above twenty-nine, 'one agents', 'secrets: inherit' and 'secrets[...]', and a '## ' line inside a fence.",
+    "where": "next/tests/lint/docs_contrib_lint.py (_INSTALL_LINE_RE, docstring, the _COUNT_RE comment); next/tests/lint/test_docs_contrib_files.py::TestTiesMapCannot::test_install_lines_are_read_only_when_indented and ::TestStagingAndTokens::test_staging_example; next/tests/lint/docs_contrib_breaks.json B40; rewrite/findings/sources/extra-widen-docs-contrib.json (DC-OPEN-1)"
+  },
+  {
+    "id": "WR-docs-contrib-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "The second definition of test_cannot_unreadable_workflow in TestTiesMapCannot is deleted; the first stands. `uv run --no-sync ruff check --no-cache` over the unit's three Python files (tests/lint/docs_contrib_lint.py, tests/lint/test_docs_contrib_files.py, tests/cross/test_release_tools__docs_contrib.py) exits 0; before the deletion it exited 1 on F811. No finding is written for the ruff scope, which the finding itself records as known.",
+    "where": "next/tests/lint/test_docs_contrib_files.py (TestTiesMapCannot: the duplicate removed)"
+  },
+  {
+    "id": "WR-docs-contrib-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "The words between the number and the noun in G-COUNT may no longer include a function word: the closed list is the new tuple _FUNCTION_WORDS (the, a, an, of, and, or, to, in, on, at, by, for, from, with, when, if, than, run, runs, is, are), one tuple beside _PART_NOUNS, applied by _COUNT_GAP, the new name the count regex substitutes. test_count_examples keeps its nine refused cases and gains the six measured sentences as passing cases ('Node 24 runs the workflows.', 'step 2 runs the hooks.', 'exit 2 when the hooks.', 'line 12 of the checks.', 'Python 3 and the rules.', 'the 2 tiers and the checks.'), each asserted with the exact message absent; the live documents pass counts_live unchanged. New break row B41 drops the guard and is held. B30, whose old text was the pre-gap count regex, is re-pointed at the {0,3} of _COUNT_GAP (it becomes {0,1} on the break) and is held; B20, whose old text the WR-4 refactor had removed, is re-pointed at the new naming half of the floor loop and is held.",
+    "where": "next/tests/lint/docs_contrib_lint.py (_FUNCTION_WORDS, _COUNT_GAP, _COUNT_RE, count_problems docstring); next/tests/lint/test_docs_contrib_files.py::TestCounts::test_count_examples; next/tests/lint/docs_contrib_breaks.json B30, B41"
+  },
+  {
+    "id": "WR-docs-contrib-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "The read of the workflow files and the GITHUB_TOKEN exclusion now stand once, in the helper _secrets_read(items) -> set over _workflow_texts' (path, text) pairs, called by both secret_names and secret_problems; secret_problems' duplicated read is gone. B27 breaks that one home (it drops the exclusion inside _secrets_read) and is held by test_github_token_is_excluded, whose two assertions both go through the helper. The signatures and messages of secret_names and secret_problems are unchanged.",
+    "where": "next/tests/lint/docs_contrib_lint.py (_secrets_read, secret_names, secret_problems); next/tests/lint/test_docs_contrib_files.py::TestTiesMapCannot::test_github_token_is_excluded; next/tests/lint/docs_contrib_breaks.json B27"
+  }
+]

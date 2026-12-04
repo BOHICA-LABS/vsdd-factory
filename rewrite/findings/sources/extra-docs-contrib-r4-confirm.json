@@ -1,0 +1,22 @@
+[
+  {
+    "id": "docs-contrib-r4-C1-1",
+    "origin": "docs-contrib-r4, confirmation",
+    "severity": "minor",
+    "where": "next/tests/cross/test_release_tools__docs_contrib.py::TestReleaseToolsMeetsDocs::test_notes_out_writes_the_section",
+    "problem": "Made by this round's fix (ORCH-226 part 2). The new test's docstring and the outcome docs-contrib-r4.json claim that `notes <v> --out <file>` writes nothing into the tree, but the test measures that only for the st_mtime_ns of the five root documents (CHANGELOG.md, CLAUDE.md, CONTRIBUTING.md, README.md, RELEASING.md). A write of any other file under the tree passes. Measured in a clone of refs/widen/docs-contrib/last (c8273e70): next/tools/release.py `_atomic_write(Path(out), body + \"\\n\")` made `_atomic_write(Path(out), body + \"\\n\"); _atomic_write(root / \"notes.md\", body + \"\\n\")`; tests/cross/test_release_tools__docs_contrib.py gives `6 passed`, and `git status` of the clone shows `?? next/notes.md`. The product does not do this today (the worktree's git status is unchanged after a real `tools/release.py notes 1.0.0 --out <temp>` run), so ordinary use is not affected; the gap is the reach of the test's own assertion.",
+    "proposed_resolution": "In test_notes_out_writes_the_section, measure the whole tree rather than five mtimes: take `git -C <NEXT> status --porcelain --untracked-files=all` (run as a child with GIT_CONFIG_GLOBAL=/dev/null and GIT_CONFIG_NOSYSTEM=1) before and after the tool's run and assert the two are equal; or run the tool on a copy (CHANGELOG.md and plugin.json copied into a temporary root, `notes <v> --root <copy> --out <other temp file>` with cwd=<copy>) and assert the copy's file listing is exactly the copied files afterwards. Keep the mtime check of the five documents. Add a row to next/tests/lint/docs_contrib_breaks.json: the break above (a second write of the section to root / \"notes.md\" in a scratch copy of next/tools/release.py) must fail test_notes_out_writes_the_section. Correct the sentence of the docstring to what is measured.",
+    "packages": ["D3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "docs-contrib-r4-C1-2",
+    "origin": "docs-contrib-r4, confirmation",
+    "severity": "major",
+    "where": "next/tests/lint/test_lint_xref.py::test_the_case_tables_quote_their_placeholders (the corpus of ordinary commands, ordinary-commands.toml)",
+    "problem": "Not this unit's, and not caused by it (d69ab0d1..c8273e70 touches neither the corpus nor test_lint_xref.py). On this tree `tools/check.py static` exits 1: 30 stages PASS, the pytest stage gives `1 failed, 1232 passed, 14 skipped, 1 deselected`, the one failure being `AssertionError: 32 unquoted placeholder(s), first: ordinary-commands.toml:wf-spike-discover-1 command: the placeholder {root} stands unquoted in shell text`. This is the known red of the level lint-first named in the launch notes of docs-contrib-r4, repaired by that level's own round widen-lint-first-r3; recorded here only because the confirmer met it. Close as a duplicate when widen-lint-first-r3 lands.",
+    "proposed_resolution": "Owned by lint-first (B6): quote each of the 32 bare placeholders of the corpus of ordinary commands as WR-spike-bounds-C1-6 did for the first 49 (single-quote the placeholder's whole word), measured bare against quoted for identical argv; the live test test_the_case_tables_quote_their_placeholders must then pass and `tools/check.py static` exit 0 on the joined tree. Nothing to do in docs-contrib.",
+    "packages": ["B6"],
+    "on_slice_path": false
+  }
+]

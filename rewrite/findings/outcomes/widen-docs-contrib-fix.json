@@ -1,0 +1,68 @@
+[
+  {
+    "id": "WR-docs-contrib-1",
+    "outcome": "fixed",
+    "what_was_done": "xr::first_release rebuilt: git runs as a direct child (no sys.executable prefix) under GIT_CONFIG_GLOBAL=/dev/null; checks_origin.py is copied from plugins/vsdd-factory/py/vsdd/doctor/checks_origin.py to its own path, asserted to exist (no silent skip); the assertion reads the module's TESTED_THROUGH line and holds it to the double's --version output, not to a TESTED_THROUGH file; the --claude double is release-tools' own tests/doubles/claude_plugin/claude (its version is probed first); prepare's answer is parsed as JSON and held to state=prepared and files.changelog=already; xr::jobs asserts push.branches holds main and develop. timeout=300 dropped from the child (plan 7: no bound in seconds).",
+    "where": "next/tests/cross/test_release_tools__docs_contrib.py::TestReleaseToolsMeetsDocs::test_first_release, ::test_jobs"
+  },
+  {
+    "id": "WR-docs-contrib-2",
+    "outcome": "fixed",
+    "what_was_done": "DL.section and DL.heading_problems read a heading's title through _title, which strips an optional ' — <text>' tail (L-DOC's form; the manifest's version ties unchanged). Worked case added: '## 1.0.1 — 2027-01-05' over the bare '## 1.0.0' passes SL.changelog_problems('1.0.1') and both DL readings. Break B18 drops the dash clause.",
+    "where": "next/tests/lint/docs_contrib_lint.py (_title, _TITLE_RE, section, heading_problems); next/tests/lint/test_docs_contrib_files.py::TestChangelog::test_changelog_dated_heading_over_bare; docs_contrib_breaks.json B18"
+  },
+  {
+    "id": "WR-docs-contrib-3",
+    "outcome": "fixed",
+    "what_was_done": "CONTRIBUTING's Layout table gained the tools/ and docs/ rows (CLAUDE.md's five first cells now all stand there, held by a live test that intersects the two tables' first cells); 'Adding a rule' gained 'The build writes plugins/vsdd-factory/hooks/hooks.json.'; RELEASING step 1 now states the refusals R1 to R6 of release-tools 3.1 with their remedies (a version not above the newest released heading or below plugin.json's, an existing tag, neither heading, an empty [Unreleased], no version from the binary, a Claude Code below the floor), keeping the exit-2 usage refusal. Break B17 deletes the tools/ row.",
+    "where": "next/CONTRIBUTING.md (## Layout, ## Adding a rule); next/RELEASING.md (## The procedure step 1); next/tests/lint/test_docs_contrib_files.py::TestTiesMapCannot::test_layout_covers_the_claude_table; docs_contrib_breaks.json B17"
+  },
+  {
+    "id": "WR-docs-contrib-4",
+    "outcome": "fixed",
+    "what_was_done": "tie_problems returns 'cannot measure' for each absent input (no description, no roster floors, no indented install line in the plugin README, README/CONTRIBUTING absent or empty, no job workflows, no node --test line in it) and never passes in silence; install lines are measured in both directions (a README line absent from the plugin README is named); the missing-line message names plugins/vsdd-factory/README.md. One worked example per half that passes with the tie in place and fails with it broken (description, floors, install lines, node line), each with a break row (B19 to B22).",
+    "where": "next/tests/lint/docs_contrib_lint.py::tie_problems; next/tests/lint/test_docs_contrib_files.py::TestTiesMapCannot::{test_tie_description,test_tie_floors,test_tie_install_lines,test_tie_node_line,test_tie_cannot_measure}; docs_contrib_breaks.json B19-B22"
+  },
+  {
+    "id": "WR-docs-contrib-5",
+    "outcome": "fixed",
+    "what_was_done": "One reader, _workflow_texts, reads every workflow file and never skips in silence: its cannot measure is worded by the exception kind (not UTF-8 for UnicodeDecodeError, unreadable for OSError); secret_names takes the optional problems list and secret_problems routes through the reader; the Secrets-absent, no-workflow-directory, no-workflow-file and not-UTF-8 branches each get a tf::cannot case and a break row (B24, B25, B26, B23 for read_documents' not-UTF-8 branch, B28 for the mislabelled OSError); the GITHUB_TOKEN exclusion gets its own case and break (B27); job_names takes an optional problems list and the absent job list gives cannot measure (test_job_list_absent_cannot_measure).",
+    "where": "next/tests/lint/docs_contrib_lint.py (_workflow_texts, secret_names, secret_problems, job_names, read_documents); next/tests/lint/test_docs_contrib_files.py::TestTiesMapCannot::{test_cannot_not_utf8_document,test_cannot_secret_sections_absent,test_cannot_no_workflow_directory,test_cannot_no_workflow_file,test_github_token_is_excluded,test_secret_names_reports_the_unreadable,test_job_list_absent_cannot_measure}; docs_contrib_breaks.json B23,B24,B25,B26,B27,B28"
+  },
+  {
+    "id": "WR-docs-contrib-6",
+    "outcome": "fixed",
+    "what_was_done": "token_problems calls vsdd.rules.secrets.token_format on each line of each document (the Bearer shape spans a space, so no pre-split can stand in) and the _TOKENISH_RE pre-split is gone; the import restores sys.path after loading (no insertion left behind); a worked Bearer case and break B34 (the call dropped) added.",
+    "where": "next/tests/lint/docs_contrib_lint.py (token_problems, _token_format); next/tests/lint/test_docs_contrib_files.py::TestStagingAndTokens::{test_token_bearer_line,test_token_live_and_example}; docs_contrib_breaks.json B34"
+  },
+  {
+    "id": "WR-docs-contrib-7",
+    "outcome": "fixed",
+    "what_was_done": "The anchors tie is a live test asserting set(DL.ANCHORS) equals the first segments of CK.SKELETON_DIRS, and DL.ANCHORS's comment names the one home (break B33 adds an anchor); DL.NEXT and SL.NEXT are tied by TestOneHome::test_next_tie (DL stays import-free of SL, so the alias stands, held equal by the test); tf's _waived is gone and the waiver rule's one home is DL.waived_paths, which both path_problems and the tests read; test_check_exits asserts only against CK.SMOKE_EXITS once it stands, the four-code pin moving to its own test_exits_pin_the_command_sentence, which B15 also targets; timeout=300 dropped from every child in tf and xr.",
+    "where": "next/tests/lint/docs_contrib_lint.py (waived_paths, ANCHORS comment); next/tests/lint/test_docs_contrib_files.py (TestOneHome, _waived deletion, test_check_exits, test_exits_pin_the_command_sentence); next/tests/cross/test_release_tools__docs_contrib.py (_child)"
+  },
+  {
+    "id": "WR-docs-contrib-8",
+    "outcome": "fixed",
+    "what_was_done": "The sentence is now 'A ruff finding outside the table of tolerated findings in tools/check.py fails the static tier, with the remedy printed.', agreeing with RUFF_KNOWN and check-command.md.",
+    "where": "next/CONTRIBUTING.md (## The check command)"
+  },
+  {
+    "id": "WR-docs-contrib-9",
+    "outcome": "fixed",
+    "what_was_done": "CLAUDE.md's tests row reads 'conformance/ (pytest and node --test)' (with lint/ and cross/ as pytest); CONTRIBUTING's layer 1 names tests/conformance/; the fenced skeleton of repo-claude-md.md follows the built file.",
+    "where": "next/CLAUDE.md (## Where things are); next/CONTRIBUTING.md (## The four test layers); rewrite/spec/packaging/repo-claude-md.md"
+  },
+  {
+    "id": "WR-docs-contrib-10",
+    "outcome": "fixed",
+    "what_was_done": "DC-F1 (plan 6, documentation.md's missing team-use page, taker docs-user wave 7) and DC-OPEN-1 (plan 5.4/D6, the raw-text grammar's unread forms, taker D3/review) were written into rewrite/findings/sources/extra-widen-docs-contrib.json with the plan's texts; DC-OPEN-1 carries WR-docs-contrib-11's measured cases and records which of them the fix round built. The correction to the builder's return is this record; the outcome file rewrite/findings/outcomes/widen-docs-contrib.json stood empty and remains the builder's.",
+    "where": "rewrite/findings/sources/extra-widen-docs-contrib.json (DC-F1, DC-OPEN-1)"
+  },
+  {
+    "id": "WR-docs-contrib-11",
+    "outcome": "fixed",
+    "what_was_done": "G-COUNT allows up to three words between number and noun, takes a hyphenated ones-word ('twenty-one'), and reads emphasis and backticks around the number ('**20** agents', '`20` agents'); G-STAGE and G-PATH accept a leading './' ('./next/', './tools/absent.py' now read and judged); the item reader takes -, * and + bullets. Each change has a worked case and a break (B29 to B32); the cases are also recorded in DC-OPEN-1.",
+    "where": "next/tests/lint/docs_contrib_lint.py (_COUNT_RE, _STAGING_RE, named_paths, _ITEM_RE); next/tests/lint/test_docs_contrib_files.py::{TestCounts::test_count_examples,TestStagingAndTokens::test_staging_example,TestPathExamples::test_a_leading_dot_slash_is_read,TestSecretsAndJobs::test_star_bullet_items}; docs_contrib_breaks.json B29,B30,B31,B32; rewrite/findings/sources/extra-widen-docs-contrib.json (DC-OPEN-1)"
+  }
+]

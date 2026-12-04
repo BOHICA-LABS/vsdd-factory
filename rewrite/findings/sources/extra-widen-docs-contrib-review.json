@@ -1,0 +1,112 @@
+[
+  {
+    "id": "WR-docs-contrib-1",
+    "origin": "widening docs-contrib, review",
+    "severity": "major",
+    "where": "next/tests/cross/test_release_tools__docs_contrib.py",
+    "problem": "xr::first_release, the leg that holds P1 at the meeting, cannot pass as written, whatever release-tools builds. Rule broken: a cross test is read against the promise (ORDER.md 6.4, P1: `prepare 1.0.0 --root` on a `git init` tree with the real plugin.json, CHANGELOG.md and checks_origin.py, RT's double as `--claude`: `prepared`, `files.changelog` `already`, `TESTED_THROUGH` written). Parts: (1) `_child(\"git\", \"init\", \"-q\", str(root))` runs `[sys.executable, \"-B\", \"git\", ...]`; measured: exit 2, `python: can't open file '.../next/git': [Errno 2] No such file or directory`, so the leg fails at its first assertion. (2) It copies `tools/checks_origin.py`, which exists nowhere; the module is `plugins/vsdd-factory/py/vsdd/doctor/checks_origin.py` (`TESTED_THROUGH = \"\"` at line 27), and `if source.is_file()` skips the copy without a word. (3) It asserts a file `plugins/vsdd-factory/TESTED_THROUGH`; the spec (`rewrite/spec/packaging/proof-script-origin.md`: \"one constant of the tool's code, `TESTED_THROUGH`\", which `tools/release.py prepare` writes) makes it a constant in that module, not a file. (4) The `--claude` double is `#!/bin/sh` / `exit 0`, printing no version, where `prepare` reads the tested version from that binary and the plan names RT's own double. (5) xr::jobs does not hold the triggers RELEASING.md states (push to `main` and to `develop`, promise 6.4); no test holds that sentence.",
+    "proposed_resolution": "In xr::first_release: run `git init -q <root>` with `subprocess.run([\"git\", ...])` under `GIT_CONFIG_GLOBAL=/dev/null`, `GIT_CONFIG_NOSYSTEM=1`; copy `plugins/vsdd-factory/py/vsdd/doctor/checks_origin.py` to the same path under the root and fail (not skip) when the source is absent; assert that the copied module's `TESTED_THROUGH = \"<v>\"` line holds the double's version after `prepare`; take the double release-tools ships for its own tests by the name its 3.x gives, looked up inside the test (a skip naming release-tools while it is absent). In xr::jobs assert `main` and `develop` in `on.push.branches` of release.yml. The breaks are run at the meeting: drop each assertion and see the leg fail on the tree with release-tools.",
+    "packages": ["D3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-docs-contrib-2",
+    "origin": "widening docs-contrib, review",
+    "severity": "major",
+    "where": "next/tests/lint/docs_contrib_lint.py",
+    "problem": "The changelog checks read a version's section only under a bare heading, while RELEASING.md step 1 (and RT 3.1) says `prepare` writes `## <x.y.z> — <date>`, and S2 of RESOLUTIONS-tree.md lets `## 1.0.0` carry ` — <text>`. `DL.section` matches `line[3:].strip() == heading` exactly. Parts: (1) tf::changelog's second assertion `DL.section(CHANGELOG, version)`: measured over the base's CHANGELOG with `## 1.0.1 — 2027-01-05` and an entry above `## 1.0.0`: `SL.changelog_problems(..., \"1.0.1\", False, True)` is `[]` but `DL.section(..., \"1.0.1\")` is `''`, so the version pull request of the first release after 1.0.0 fails the static tier at U7's \"CI passes\". (2) xr::notes compares `notes <version>` with the same `DL.section` and fails on that tree likewise. (3) `HEADINGS[\"CHANGELOG.md\"] == (\"1.0.0\",)` is matched exactly by `heading_problems`, so a dated `## 1.0.0 — <text>`, which L-DOC's form admits, fails tf::headings.",
+    "proposed_resolution": "Make `section(text, heading)` and `heading_problems` take a heading line `## <heading>` or `## <heading> — <text>` (the one dated form these documents use; no other heading of the five carries ` — `), and say so in the docstring. Worked case in tf::changelog: `## 1.0.1 — 2027-01-05` over `## 1.0.0`, manifest version 1.0.1: `section` holds the entry; and `## 1.0.0 — 2026-12-10` passes `heading_problems`. Break: drop the ` — ` clause; the worked case fails.",
+    "packages": ["D3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-docs-contrib-3",
+    "origin": "widening docs-contrib, review",
+    "severity": "major",
+    "where": "next/CONTRIBUTING.md; next/RELEASING.md",
+    "problem": "Three facts that the plan's section 3 (the documents are its interfaces, 3.1 to 3.5) writes are missing, and the builder's return reports no departure. Parts: (1) CONTRIBUTING.md `## Layout` (3.2: \"the paths of CL's table, a line each, with pv/py/vsdd/ and .github/workflows/\") has five rows and lacks `tools/` and `docs/`, two of CLAUDE.md's five. (2) CONTRIBUTING.md `## Adding a rule` lacks \"the build writes `plugins/vsdd-factory/hooks/hooks.json`\" (3.2), so a contributor adding a rule is not told that the hook wiring is generated. (3) RELEASING.md step 1 names one refusal of `prepare` (a version that is no `x.y.z`, exit 2); 3.4 says the step gives what RT 3.1 says the command writes \"and refuses\", which RESOLUTIONS-tree.md 5 (C1) reads as refusals R1 to R6.",
+    "proposed_resolution": "Add the `tools/` and `docs/` rows to CONTRIBUTING.md's Layout table and the generated hooks.json clause to `## Adding a rule`; tf::headings stays, and a live assertion that every first-cell directory of CLAUDE.md's table is a first cell of CONTRIBUTING.md's Layout table holds part (1) (break: delete the `tools/` row). For part (3), write R1 to R6 in one clause each from release-tools 3.1, or, if the orchestrating session does not sanction that read, record that RELEASING.md's refusal list is completed when it is read against tools/release.py at the meeting (OWED AT THE MEETING).",
+    "packages": ["D3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-docs-contrib-4",
+    "origin": "widening docs-contrib, review",
+    "severity": "major",
+    "where": "next/tests/lint/docs_contrib_lint.py",
+    "problem": "`tie_problems` passes when it cannot measure, and none of its four halves has a test that fails when the half is dropped. Rule broken: a check that cannot measure must not pass (5.1: roster or manifest absent or unparsable, the test errors or fails), and every guard has a test that fails on its break. Parts, each measured with python -B over the live documents: (1) a ci document whose jobs lack `workflows`, or whose `workflows` job runs no `node --test` line: `[]`, so the U6 tie vanishes in silence if a later round renames the job or its step. (2) A plugin README whose install lines are not indented: no line read, `[]`. (3) A roster without `[platform]` floors: `[]`. (4) README.md carrying an extra wrong line `/plugin install vsdd-factory@wrong-mp`: `[]`; only one direction of the install lines is held. (5) The message for a line missing from README.md reads \"the install line `/plugin marketplace add bohica-labs/claude-mp` does not stand in plugins/vsdd-factory/README.md\", the reverse of the fact. (6) Reviewer breaks in a clone of the mark, the unit's test file run whole: the node-line half dropped, the install-line half dropped, the description half dropped, the floor half dropped: each NOT HELD (36 passed, 1 skipped). test_tie_examples asserts only that some problem appears for an input where every half fails, and does not first accept with the reason absent (plan section 7). B13 holds only because it breaks the document, not the checker.",
+    "proposed_resolution": "In `tie_problems`: return `cannot measure: ci.yml: no job workflows with a node --test line`, `cannot measure: plugins/vsdd-factory/README.md: no install line`, `cannot measure: tests/lint/roster.toml: no <key> under [platform]`; hold the install lines both ways (README.md's indented `/plugin` lines equal the plugin README's) and word the message by the side that lacks the line. In tf: one worked example per half that passes with every tie in place and fails with that one tie broken, plus a case per cannot-measure branch. Breaks: drop each half; each must fail its own example.",
+    "packages": ["D3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-docs-contrib-5",
+    "origin": "widening docs-contrib, review",
+    "severity": "major",
+    "where": "next/tests/lint/docs_contrib_lint.py; next/tests/lint/test_docs_contrib_files.py",
+    "problem": "Rows of 5.1 and branches of the readers that no test reaches. Reviewer breaks in a clone of the mark, the unit's test file run whole, each NOT HELD (36 passed, 1 skipped): (1) `read_documents`' not-UTF-8 branch dropped (5.1 row 1: a document not UTF-8). (2) `secret_problems`' `## Secrets`-absent branch dropped. (3) Its no-workflow-file branch dropped. (4) Its no-workflow-directory branch dropped. With (3) or (4) dropped, `secret_problems` over a tree without workflows passes in silence. (5) Its `both` half dropped (only the cross test, not yet run, reaches it). (6) `secret_names`' exclusion of `GITHUB_TOKEN` dropped. Also: (7) `secret_names` catches `OSError` and `UnicodeDecodeError` and skips the file with no `cannot measure` (5.1: each reader's except gives its cannot measure), a default from a handler in a public name; (8) `secret_problems` labels an `OSError` \"not UTF-8\"; (9) the job list absent has no `cannot measure` result from any function (5.1 row 1), only a message string in test_jobs' assertion.",
+    "proposed_resolution": "In tf::cannot: a document written as `b\"\\xff\\xfe\"` gives `cannot measure: <name>: not UTF-8`; RELEASING.md text without `## Secrets`, a workflows directory with no `.yml`, and an absent directory each give their `cannot measure` line; a fixture with a listed secret no workflow reads fails with `both=True`; a workflow reading `secrets.GITHUB_TOKEN` alone passes an empty `## Secrets` list. Let `secret_names` read through the same reader as `secret_problems` (or make it private) so an unreadable file is never skipped in silence; word the message by the exception. Give `job_names`' caller a `cannot measure` when `## The procedure` is absent. Add a break row for each branch.",
+    "packages": ["D3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-docs-contrib-6",
+    "origin": "widening docs-contrib, review",
+    "severity": "minor",
+    "where": "next/tests/lint/docs_contrib_lint.py",
+    "problem": "R4 misses one of the shapes its docstring says it takes from `vsdd.rules.secrets.token_format`. `token_problems` first splits the text into runs of `[A-Za-z0-9_./+-]{12,}` and judges each run, so the shape `Bearer\\s+[A-Za-z0-9._-]{16,}` of `events.TOKEN_PATTERNS`, which holds a space, can never match. Measured: `token_problems({\"RELEASING.md\": \"Send the header Authorization: Bearer abcdefgh12345678ijkl to the host.\\n\"})` is `[]`, while `token_format` of the same text is `True`. Also, `token_problems` inserts the plugin's `py/` at `sys.path[0]` as a side effect of a module the plan calls pure.",
+    "proposed_resolution": "Judge each document's text, or each line, with `token_format` directly, and name the matched span in the message by `events.TOKEN_PATTERNS`' own search; drop `_TOKENISH_RE`. Worked case in tf::token: the Bearer line above is refused. Break: restore the pre-split; the case fails.",
+    "packages": ["D3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-docs-contrib-7",
+    "origin": "widening docs-contrib, review",
+    "severity": "minor",
+    "where": "next/tests/lint/docs_contrib_lint.py; next/tests/lint/test_docs_contrib_files.py; next/tests/cross/test_release_tools__docs_contrib.py",
+    "problem": "Second homes and a claim with no test. Parts: (1) `DL.ANCHORS` is a retyped tuple (plan 4.2 One home: \"never retyped: ... the anchors\"; G-PATH: `A` the first segments of `CK.SKELETON_DIRS`), and its comment says \"the test file holds the two side by side\": no test in tf compares them (grep: `SKELETON_DIRS` appears in no test of the unit). They agree today. (2) `DL.NEXT` is a second root beside `SL.NEXT` (D3). (3) tf's `_waived` re-implements the waiver rule of `path_problems`. (4) test_check_exits pins `{0, 1, 2, 130}` beside the constant it is to read, `CK.SMOKE_EXITS`. (5) The children of tf and xr carry `timeout=300` where plan section 7 says \"no bound in seconds\".",
+    "proposed_resolution": "Derive the anchors in tf from `CK.SKELETON_DIRS` and assert `set(DL.ANCHORS) == {d.split('/')[0] for d in CK.SKELETON_DIRS}` (break: add an anchor to `DL.ANCHORS`), or compute them; take `SL.NEXT` for the plugin path in `token_problems`; replace `_waived` by asking `path_problems` with and without the waits; once `CK.SMOKE_EXITS` stands, assert only against its keys; drop the `timeout` of the children.",
+    "packages": ["D3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-docs-contrib-8",
+    "origin": "widening docs-contrib, review",
+    "severity": "minor",
+    "where": "next/CONTRIBUTING.md",
+    "problem": "`## The check command` says \"A ruff finding is a failure of the static tier, none tolerated by hand.\" At the base `tools/check.py` tolerates the seven rows of `RUFF_KNOWN` (lines 1574 to 1582), `check-command.md` says ruff tolerates that table while the build runs, and lint-first leaves its row for `rules/step_results.py` standing (lint-first.md 1.3: an empty `RUFF_KNOWN` is lint-close's). The unit lands after lint-first and before lint-close, so the trunk would hold a sentence the code contradicts, which the plan's landing order exists to prevent.",
+    "proposed_resolution": "Word the sentence so it holds before and after lint-close: \"Ruff reads the shipped Python and `tools/`; a finding outside the table of tolerated findings in `tools/check.py` fails the static tier, with the remedy printed.\" No test reads it; review holds it.",
+    "packages": ["D3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-docs-contrib-9",
+    "origin": "widening docs-contrib, review",
+    "severity": "minor",
+    "where": "next/CLAUDE.md; next/CONTRIBUTING.md; rewrite/spec/packaging/repo-claude-md.md",
+    "problem": "The two documents place `tests/conformance/` in different layers and each is half right. CLAUDE.md's table (and the skeleton of `repo-claude-md.md`) puts `conformance/` under pytest only; CONTRIBUTING.md's layer 1 omits it and layer 2 gives it to node. The directory holds `test_conformance.py` and `test_prelude_walled_replay.py`, which pytest collects (pyproject `testpaths`), and `conformance.test.mjs`, which the node line runs. An agent changing a conformance case may run one runner and not the other.",
+    "proposed_resolution": "CLAUDE.md's row: `conformance/` (pytest and node --test); CONTRIBUTING.md layer 1 names `tests/conformance/` beside `tests/cross/`; the skeleton of `repo-claude-md.md` follows. tf::paths_live and tf::caps still pass.",
+    "packages": ["D3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-docs-contrib-10",
+    "origin": "widening docs-contrib, review",
+    "severity": "minor",
+    "where": "rewrite/findings/sources/extra-widen-docs-contrib.json",
+    "problem": "The records the plan says are written here are not written, and the account claims one that does not exist. Parts: (1) DC-F1 (plan section 6, \"Written here\", minor, for D2: DOC lists no page of team use) stands in no record: a search of `rewrite/findings` finds no DC-F1. (2) DC-OPEN-1 (plan 5.4 and D6: the one ledger entry for what the grammars do not read) stands in no record; only a comment of `docs_contrib_lint.py` names it. (3) The return says the check_words reading was \"logged as a finding\"; neither entry of the sources file is about it (they are WB-docs-contrib-1, caps in documentation.md, and WB-docs-contrib-2, the home of `reference_problems`), and there is no departure to log: plan U1 says the usage line \"holds each word a document writes\", which is the subset the test asserts.",
+    "proposed_resolution": "Add DC-F1 and DC-OPEN-1 to `rewrite/findings/sources/extra-widen-docs-contrib.json` with the plan's texts (DC-OPEN-1 taking the cases of WR-docs-contrib-11), and correct the return: no check_words departure.",
+    "packages": ["D3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-docs-contrib-11",
+    "origin": "widening docs-contrib, review",
+    "severity": "minor",
+    "where": "next/tests/lint/docs_contrib_lint.py",
+    "problem": "Open list for D3: text the closed grammars pass while it holds what they refuse, measured with python -B, beyond the cases DC-OPEN-1 names. G-COUNT: `It ships 20 shipped Python rules.` passes; `It ships 12 model-visible user skills.` passes (two words between number and noun); `It ships **20** agents.` and `It ships `20` agents.` pass (emphasis or a code span around the number); `It ships twenty-one agents.` passes (above twenty, already named). G-STAGE: `Work under ./next/ now.` passes; `The `next` tree.` passes. G-PATH: `` `./tools/absent.py` `` is not read (`./` before the anchor). G-JOBS and G-SECRET: an item opened with `*` (`* `check` - x`) is not read, so `job_names` and `listed_secrets` drop it. Each grammar fails loudly on what it reads; these pass in silence and are held by review, as the plan says.",
+    "proposed_resolution": "Change of approach that would close the classes: G-COUNT allows up to three words between number and noun and strips `*`, `_` and backticks around the number; G-STAGE and G-PATH accept a leading `./`; the item reader takes `-`, `*` and `+` bullets. Each with a worked case and a break. Until then the cases go into DC-OPEN-1.",
+    "packages": ["D3"],
+    "on_slice_path": false
+  }
+]

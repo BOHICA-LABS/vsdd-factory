@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WR-docs-contrib-C1-1",
+    "origin": "widening docs-contrib, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_docs_contrib_files.py",
+    "problem": "Caused by the fix. TestTiesMapCannot defines test_cannot_unreadable_workflow twice, at line 587 and again at line 667, with identical bodies. The second copy, added by the fix round, shadows the first, so only one runs. `cd next && uv run --no-sync ruff check --no-cache tests/lint/test_docs_contrib_files.py` prints 'F811 Redefinition of unused `test_cannot_unreadable_workflow` from line 587' and exits 1; ruff's default rule set over a new file of the unit must be clean (REVIEW-CHECKLIST reviewer step 3). The static tier does not see it, because RUFF_SCOPE in tools/check.py is plugins/vsdd-factory/py and tools.",
+    "proposed_resolution": "Delete the second definition (lines 667 to 673) and keep the first. `uv run --no-sync ruff check --no-cache` over tests/lint/docs_contrib_lint.py, tests/lint/test_docs_contrib_files.py and tests/cross/test_release_tools__docs_contrib.py then exits 0.",
+    "packages": ["D3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-docs-contrib-C1-2",
+    "origin": "widening docs-contrib, confirmation",
+    "severity": "major",
+    "where": "next/tests/lint/docs_contrib_lint.py",
+    "problem": "Caused by the fix of WR-docs-contrib-11. G-COUNT now lets up to three words stand between the number and the noun: `(?:[a-z-]+\\s+){0,3}` in _COUNT_RE. It now refuses prose that states no count of shipped parts. Measured with python -B over the mark 34246c2a, count_problems({'README.md': <text>}) gives \"README.md: counts the shipped parts (...)\" for each of these: 'Node 24 runs the workflows.', 'step 2 runs the hooks.', 'exit 2 when the hooks.', 'line 12 of the checks.', 'Python 3 and the rules.', 'the 2 tiers and the checks.'. The spec's sentence (rewrite/spec/packaging/documentation.md: 'hand-written pages never state a count of agents, skills, hooks or anything else') refuses none of them. The computed rule therefore gives a different answer from the spec, which is major. It is not on the path of ordinary use: the five live documents pass, and the false refusal falls on a later edit, which fails the static tier until it is reworded.",
+    "proposed_resolution": "In DL._COUNT_RE, the words between the number and the noun may not include a function word of a closed list: the, a, an, of, and, or, to, in, on, at, by, for, from, with, when, if, than, run, runs, is, are. That list is one tuple beside _PART_NOUNS. TestCounts::test_count_examples keeps its nine refused cases ('20 shipped Python rules' and '12 model-visible user skills' among them) and gains the six measured sentences above as passing cases. Break: drop the guard; test_count_examples must fail. '20 of the agents' then goes to the open list of WR-docs-contrib-11.",
+    "packages": ["D3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-docs-contrib-C1-3",
+    "origin": "widening docs-contrib, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/docs_contrib_lint.py",
+    "problem": "Caused by the fix of WR-docs-contrib-5. secret_problems no longer calls secret_names. It now repeats both the read of the workflow secrets and the exclusion of GITHUB_TOKEN at lines 506 to 510, beside secret_names' own copy at lines 456 to 457. That is a second home within the module. B27 breaks only secret_names' copy. secret_problems' copy is held only by the second assertion of test_github_token_is_excluded: I dropped its exclusion on a clone of the mark and that test failed, but no row of the breaks table names it.",
+    "proposed_resolution": "Put the read and the exclusion in one helper `_secrets_read(items) -> set` over the (path, text) pairs of _workflow_texts, called by both secret_names and secret_problems. B27 then breaks that one home, and test_github_token_is_excluded holds both callers.",
+    "packages": ["D3"],
+    "on_slice_path": false
+  }
+]
