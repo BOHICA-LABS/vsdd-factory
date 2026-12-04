@@ -1,0 +1,218 @@
+[
+  {
+    "id": "ORCH-76",
+    "outcome": "fixed",
+    "what_was_done": "CONFIRMED. next/tests/tool_path.py with_uv() appends one session directory holding one link named uv (lines 59-69). Run by the confirmer through the queue, in one call with other ids: tests/unit/test_ci_tool_path_round.py whole plus the ten ids the entry names (test_t15_person_only, test_launch_sh_cli_merges, test_launcher, test_pending, test_lock_span, test_t21_kill_points, test_tc_rewrite_carries_plugin_bin, test_tp_selftest, test_copied_entry_imports_sibling_package, test_readonly_cache_names_uv_unusable): the batch printed '45 passed in 232.80s'. BREAK in a scratch clone of the mark 122633ab: with_uv() made to return its base. test_real_launcher_reaches_uv_through_the_helper and tests/unit/test_cycles_cmd.py::test_t15_person_only failed with 'vsdd-factory: uv is not installed, so the vsdd tool cannot run', '2 failed, 1 passed'. Two corrections to the first agent's text. (1) The hosted-runner failure IS reproduced on this machine: uv is only in ~/.local/bin, which the launcher's fallback cannot find under a scratch HOME. (2) The class test does not 'pass over' the 39 files that hold the literal. Its guard reads only the eleven converted files (test_the_converted_arrangements_stay_converted, docstring: 'reads the eleven files the round converted and no other file of the suite'). The walker over every file was removed under ORCH-69, and what is left of the class has its own entries, ci2-uv-python-C1-2 and ci-tool-path-r2-C1-1 (both left-for-builder).",
+    "where": "next/tests/tool_path.py (with_uv); next/tests/unit/test_ci_tool_path_round.py; the ten ids of the entry"
+  },
+  {
+    "id": "ORCH-84",
+    "outcome": "fixed",
+    "what_was_done": "CONFIRMED. next/.github/workflows/ci.yml, job unit (lines 38-66): parts unit-1, unit-2, unit-3 and hooks; timeout-minutes 45; macOS on Python 3.11 only. tests/lint/test_ci_legs_split.py through the queue: '7 passed in 1.42s'. BREAKS in the scratch clone. unit-3 narrowed to test_[k-z]: test_L1 and test_L6 failed ('2 failed, 5 passed'). The leg limit set to 90: test_L4_the_ruled_matrix failed ('1 failed, 6 passed'). What shows the legs now fit their limit is the hosted run, quoted from rewrite/STATE.md. Run 46950733850 on the landed trunk: 'every Ubuntu leg ended in 10 to 15 minutes (the twelve-leg split of ci-legs holds: the two runs before it died at 45 minutes)'. The same run on macOS: 'WITH EVERY LEG INSIDE ITS LIMIT (macOS: unit-1 1124 s, hooks 1316 s, unit-3 1564 s and green, unit-2 1972 s)'. Run 47209308482 also finished every leg. Counted here by --collect-only: unit-1 1012 tests, unit-2 1896, unit-3 2348, hooks 3371. The hooks part is above the proposal's 'about 2,000', so it is the leg to watch as waves 4 to 7 add tests. python3 -B rewrite/tools/gen_next_yml.py --check printed '.github/workflows/next.yml is up to date'.",
+    "where": "next/.github/workflows/ci.yml (job unit); next/tests/lint/test_ci_legs_split.py; rewrite/STATE.md (hosted runs 46950733850, 47209308482)"
+  },
+  {
+    "id": "PR10-steps-1",
+    "outcome": "fixed",
+    "what_was_done": "CONFIRMED. py/vsdd/rules/spike_bounds.py _note_step, _step_journal and _journal_label (lines 527-622): at the runner's first guarded call the rule reads the 'started' line whose agentId is the payload's, from the journal.jsonl beside the one agent-<id>.jsonl, and calls admissions.step_admit. A missing file or line is no error. rewrite/spec/rules/spike-bounds.md line 101: 'The journal is an undocumented platform file: a missing or unreadable file, a ...'. Through the queue: tests/hooks/test_spike_label_acceptance.py plus test_step_journal_limit, test_step_key_mismatch, test_journal_after_first_call and test_question_label_records_nothing printed '18 passed in 70.78s'. BREAK in the scratch clone (the 'started' match made false): test_step_key_mismatch FAILED, '1 failed, 2 passed'.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py; next/tests/hooks/test_spike_bounds_rule.py::test_step_key_mismatch"
+  },
+  {
+    "id": "S5P-N7",
+    "outcome": "fixed",
+    "what_was_done": "CONFIRMED. Each piece is on the tree: runSpike in workflows/story.js (line 4003), workflows/spike.js, agents/spike-runner.md, py/vsdd/state/cmd_spike.py and rules/spike_bounds.py. The E2 remainder, the story tier's spike probe with limits above 0, is the e2e leg 'plain' (tests/e2e/legs.py FLAGS: '--spikes', 'shipped') with check_spikes_served. Through the queue, tests/unit/test_story_rest_seams.py::test_se_spike_open plus tests/unit/test_e2e_story_legs.py (test_spikes_served among them) printed '24 passed in 363.55s'. node --test tests/workflows/story_rest.test.mjs printed 'tests 25, pass 25, fail 0'.",
+    "where": "next/plugins/vsdd-factory/workflows/story.js (runSpike); next/tests/e2e/legs.py (check_spikes_served); next/tests/unit/test_e2e_story_legs.py::test_spikes_served"
+  },
+  {
+    "id": "PR4C-15",
+    "outcome": "fixed",
+    "what_was_done": "CONFIRMED. rewrite/spike/probes-round-7/CHECK.md line 248: 'PR4C-15 | The interactive probe it asked for has run, twice, with the same shape'. The ledger has P3OPS-20 'fixed' (part 3: the lock at a clear, through tx::refusal) and PR7-3 'fixed'. liveness.py lines 9-10: 'release runs on SessionEnd, whatever its reason (D3)'. hooks/main.py _liveness calls liveness.release(ctx) on SessionEnd. Through the queue, in the batch: tests/hooks/test_status_clear.py::test_clear_ends_the_run_and_both_refusals_name_it and ::test_gate_red_run_after_a_clear_names_it passed (batch '45 passed').",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/liveness.py; next/tests/hooks/test_status_clear.py"
+  },
+  {
+    "id": "P9A-3",
+    "outcome": "rejected",
+    "what_was_done": "NOT CONFIRMED AS FIXED. The first agent says all four parts stand. Two do not. Each part has its own ledger id, so the parent closes as the same matter as its parts: P9A-3a fixed, P9A-3b left-for-builder (origin-refusals), P9A-3c fixed, P9A-3d open (B8, no outcome). It does not close as 'fixed'. MEASURED: 3a holds; test_origin_manifest_install.py passed in the batch. 3c holds; decide SKILL.md line 12. 3b STANDS: the ledger's P9A-3b remainder is 'the assertion in its message test that the text holds =1 and does not hold is set'. grep finds no such assertion: the only test that names platform_unrecognised (tests/hooks/test_origin_verdict_runner.py line 438) checks the state alone. The codes table naming '=1' is only the table half. 3d STANDS: P9A-3d asks for a B8 probe leg, a plugin UserPromptExpansion hook with onFailure block and a timeout shorter than its sleep. No such leg has run. rewrite/spec/topics/platform-proven-7.md, item 91: 'Not shown: onFailure: \"block\" on this event (item 74: PreToolUse only)'. The hook-failure.md row the first agent cites rests on items 74 (PreToolUse) and 83 (PreCompact), not on UserPromptExpansion. A hooks.json that declares the key is not the probe.",
+    "where": "rewrite/findings/ledger.json (P9A-3a to P9A-3d); rewrite/spec/topics/platform-proven-7.md (item 91); next/tests/hooks/test_origin_verdict_runner.py"
+  },
+  {
+    "id": "PR8-4",
+    "outcome": "left-for-builder",
+    "what_was_done": "LEFT FOR spec-round: export's sandbox-off limit is not written. Built: the TMPDIR difference (rewrite/spec/packaging/sandbox-needs.md lines 40-45, quoted by the first agent) and preview's limit (rewrite/spec/skills/preview.md line 29: 'built for sessions with the Bash sandbox off'). The proposal reads 'preview and export keep the limit sandbox off'. grep -n -i sandbox over rewrite/spec/skills/export-pdf.md and rewrite/spec/commands/export-pdf.md finds nothing. The platform.md lines the first agent cites (91, 202) are the headless-run needs of a factory run, not the person's export-pdf skill. The npx call this entry saw refused under the sandbox is what export runs. The cache writes and allowances stay with PR7-4's later leg, as proposed.",
+    "where": "rewrite/spec/skills/export-pdf.md; rewrite/spec/commands/export-pdf.md"
+  },
+  {
+    "id": "PR8-7",
+    "outcome": "fixed",
+    "what_was_done": "CONFIRMED. rewrite/spec/rules/gate-guard.md, section 'Settings files' (lines 140-149), lists the files and keys. Its Limit paragraph (lines 151-155): 'Limit: probe round 8 (P8-6, PR8-7) proved the keys of this paragraph in the project's settings.local.json only ... The user-level, CLAUDE_CONFIG_DIR and managed settings files, the project settings.json and enabledPlugins are documented behaviour, not probed'. Item 78 is in platform-proven-6.md line 42.",
+    "where": "rewrite/spec/rules/gate-guard.md (Settings files)"
+  },
+  {
+    "id": "S5P-N2",
+    "outcome": "fixed",
+    "what_was_done": "CONFIRMED. rewrite/spec/topics/result-schemas.md lines 29-33 state the rule and cite decision D40, item 23. grep of 'Returns in data' over rewrite/spec/agents/*.md: the rows the record named have moved to summary lines (demo-recorder: 'criteria_with_evidence, and criteria_missing ... go in summary'; ui-reviewer: 'measurements go in summary'; researcher; product-owner; test-writer; verifier). The fields a script reads stay in data with a stated Limit (architect: 'no schema types feasibility, clones_required, port_candidates or recommended in 1.0'; ux-designer: recommended). build.py --check: all generated copies are current.",
+    "where": "rewrite/spec/topics/result-schemas.md; rewrite/spec/agents/*.md"
+  },
+  {
+    "id": "ORCH-16",
+    "outcome": "fixed",
+    "what_was_done": "NOT CONFIRMED AS LEFT: the question is answered on the record, and the first agent's 'the push of 00:24 on 2026-12-04 is the first with the two jobs' is wrong. git log -S'git-floor:' -- .github/workflows/next.yml shows the root workflow gained git-floor at 16a3b5c27 on 2026-12-02. rewrite/STATE.md on hosted run 46855919755 of that trunk: 'THE JOB git-floor PASSED ON ITS FIRST RUN EVER (git 2.34.1, 26 passed)'. git-floor passed again on 46950733850 and 47209308482. git-floor runs in 'container: ubuntu:22.04'. Its run steps 'uv sync --frozen' and 'uv run --no-sync pytest -q tests/gitfloor' carry no working-directory of their own. The repository root has no pyproject.toml and no tests/gitfloor (ls: 'No such file or directory'), so those steps passed only because the workflow-level working-directory: next reached the container job. The team job's container legs (linux-git-floor) ran tests/team on 47209308482. They were red for causes of their own (ORCH-209 to ORCH-212: a zombie, git 2.34, Python 3.15's date, git 2.56), none of them the working directory. So no generator rule is owed.",
+    "where": ".github/workflows/next.yml (defaults, job git-floor); rewrite/STATE.md (hosted runs 46855919755, 47209308482)"
+  },
+  {
+    "id": "PR10-session-1",
+    "outcome": "left-for-builder",
+    "what_was_done": "LEFT FOR flags-plan (closed, not yet landed; /Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-3/paths.txt line 450: 'flags-plan  hunk rewrite/spec/config/flags.md'). CONFIRMED: rewrite/spec/config/flags.md lines 109-112 name the three readers and give no lower-bound sentence. grep -n -i 'lower bound\\|start-up files\\|fuller check' rewrite/spec/config/flags.md prints nothing. The sentence is ready in rewrite/plans/widen/wave-3/LAUNCH-NOTES.md line 393.",
+    "where": "rewrite/spec/config/flags.md (Keys and local runs)"
+  },
+  {
+    "id": "PR8-1",
+    "outcome": "fixed",
+    "what_was_done": "CONFIRMED. rewrite/spec/rules/read-walls.md lines 160-168 (the D10 bullet): payload first, then the transcript's assistant text, then final_message_unreadable. read_walls.py raises ValueError('no last_assistant_message and no agent_transcript_path') at line 2277, which maps to final_message_unreadable (lines 44 and 92). Item 76 is in platform-proven-6.md line 40. tests/hooks/test_walls_read_stop.py passed in the batch ('45 passed'). The product handles both outcomes of the later probe, so the probe adds to the record and does not hold up the build.",
+    "where": "rewrite/spec/rules/read-walls.md (D10); next/tests/hooks/test_walls_read_stop.py"
+  },
+  {
+    "id": "PR8-3",
+    "outcome": "left-for-builder",
+    "what_was_done": "LEFT FOR THE ORCHESTRATING SESSION'S RULING (B8's probe), as the entry's last outcome had it. Not fixed. The program half is proved: tests/unit/test_preview_cli.py::test_install_fail and ::test_viewer_remedy passed in the batch. The live check the proposal makes the condition for closing has not run: the program, given the substituted --data path in a real skill call, writing there itself. rewrite/spec/topics/platform-proven-6.md, item 73: 'the model's Write into the data folder, and a Bash mkdir -p ... && printf ... > there, were refused with both tools allowed' and 'Not shown: a program that is given the substituted path and writes there itself; a skill the model invokes; a forked skill; an installed plugin.' The two ways: if the write is allowed, item 73 gains the line and the entry closes; if it is refused, preview's data go under the project's ignored local state (the proposal's fallback), a plan change in K3a. The sentence is owed in rewrite/spec/topics/skill-file.md.",
+    "where": "rewrite/spec/topics/platform-proven-6.md (item 73); next/tests/unit/test_preview_cli.py"
+  },
+  {
+    "id": "PR8-5",
+    "outcome": "fixed",
+    "what_was_done": "CONFIRMED. rewrite/spec/rules/auto-allow.md has the registration table (lines 15-21), part one (line 34) and the scopes off, core and extended (lines 101-171). Item 79 is in the check's wording: platform-proven-6.md line 43 and its section at line 147 ('The read-only compound ran with no decision at all'). The note was optional ('may note'). One correction to the first agent's text: the sentence it quotes as that note (lines 167-171, 'still raises prompts for builders' read-only commands') is not that note. It covers dispatched agents, which item 79 does not show ('Not shown: the same calls in a dispatched agent or a step').",
+    "where": "rewrite/spec/rules/auto-allow.md; rewrite/spec/topics/platform-proven-6.md (item 79)"
+  },
+  {
+    "id": "INST-C-1-1",
+    "outcome": "left-for-builder",
+    "what_was_done": "LEFT FOR R0, the short round that applies the user's answer to INST-3 (rewrite/STATE.md line 181 names INST-C-1-1 for it; Waiting on the user, item 13). CONFIRMED by sed -n 86-130 of rewrite/spike/install-check/.github/workflows/install-check.yml. The jq block derives an https url only when '(.source // \"\") == \"github\" and (.repo // \"\") != \"\"'. Otherwise '{url: (.url // \"\") ...}' passes a shorthand unchanged to 'git ls-remote \"$entry_url\"' (line 128).",
+    "where": "rewrite/spike/install-check/.github/workflows/install-check.yml (lines 89-128)"
+  },
+  {
+    "id": "INST-C-2-1",
+    "outcome": "left-for-builder",
+    "what_was_done": "LEFT FOR R0 (the same round). The outcome is right but the account of the parts is wrong: all five corrections stand, unchanged. git log -- rewrite/spike/install-check/RESULTS.md COMMANDS.md shows the last change at d4e9f0a3c on 2026-11-25, the record of this very entry, so no later pass corrected anything. The lines read today: (1) RESULTS.md 44-45 and 217, COMMANDS.md 37 and 110 still say 23. (2) COMMANDS.md 38: 'ran in the ordinary shell and touch no credential', bare. (3) RESULTS.md 131: '(which exits 128 with fatal: bad repository)', still with no attribution to the confirmation's probe, which is the defect; the first agent's 'CORRECTED' is wrong. (4) RESULTS.md 83: 'Quotes, leg C (log logs/leg-C.out):'. (5) RESULTS.md 178-179 still read 'An X1-shaped entry ... sha set to the tag's commit', and line 74 still says '(X1 shape)'; the first agent's 'SUBSTANTIALLY' is wrong.",
+    "where": "rewrite/spike/install-check/RESULTS.md; rewrite/spike/install-check/COMMANDS.md"
+  },
+  {
+    "id": "fix-env-head-r2-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "CONFIRMED as ORCH-20 ('fixed' in the ledger, orchestrator-fix-size-cap.json, decision D42). THE ONE MEASUREMENT, made once by the confirmer for all fourteen entries of this matter. (1) next/tests/lint/shipped_lint.py line 878: 'PLUGIN_TOTAL_MAX = 10 * 1024 * 1024'. (2) The check's own functions with python -B from next/ (shipped_files, size_problems) printed 'files 544 total 6640046 cap 10485760 problems []'. (3) tests/lint/test_lint_tree.py::TestSizeExamples through the queue printed '8 passed in 0.36s'. It includes test_the_spec_sentences_tie_to_the_constants, the tie of the [L-SIZE] row ('at most 10 MB -- 10 x 1024 x 1024 bytes', lint-checks.toml line 115) and of the repo-layout bullet ('Total size at most 10 MB (10 × 1024 × 1024 bytes ...', line 69). (4) BREAK in the scratch clone, the constant set back to 3 * 1024 * 1024: test_a_total_over_the_old_figure_passes, test_the_real_tree ('the plugin is 6640046 bytes in all, over the 3145728-byte cap') and test_the_spec_sentences_tie_to_the_constants FAILED. D42 carries the measured growth (an estimate of 7 to 8 MB for the finished plugin). This entry names nothing beyond the cap.",
+    "where": "next/tests/lint/shipped_lint.py (line 878); next/tests/lint/test_lint_tree.py::TestSizeExamples"
+  },
+  {
+    "id": "fix-gate-release-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "CONFIRMED as ORCH-20 (fixed, D42), with the one measurement of fix-env-head-r2-C2-1: line 878 PLUGIN_TOTAL_MAX = 10 * 1024 * 1024; size_problems printed total 6640046, problems []; TestSizeExamples '8 passed'; the break of the constant at 3 MiB failed 3 tests. Way (a) of this entry is what was built, with the row and the constant moved together. Nothing beyond the cap.",
+    "where": "next/tests/lint/shipped_lint.py (line 878); next/tests/lint/test_lint_tree.py::TestSizeExamples"
+  },
+  {
+    "id": "widen-agents-reviewers-r3-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "CONFIRMED as ORCH-20 (fixed, D42), with the one measurement (constant 10 * 1024 * 1024; 6640046 bytes, []; TestSizeExamples '8 passed'; the break at 3 MiB failed). Its extra ask, 'the planned growth of waves 3 to 6 measured against it', is in D42 (rewrite/spec/decisions-later-2.md: 'at about 64 KB a unit the finished plugin is estimated at 7 to 8 MB ... 10 MB still stops that, and it holds the estimate with a quarter to spare').",
+    "where": "next/tests/lint/shipped_lint.py (line 878); rewrite/spec/decisions-later-2.md (D42)"
+  },
+  {
+    "id": "widen-prelude-r3-C2-3",
+    "outcome": "fixed",
+    "what_was_done": "CONFIRMED as ORCH-20 (fixed, D42), with the one measurement (constant at line 878; 6640046 bytes, []; TestSizeExamples '8 passed'; the break at 3 MiB failed). The one constant, the L-SIZE row and the repo-layout bullet are tied by test_the_spec_sentences_tie_to_the_constants. Its old break (a 200 KB file) is replaced by the cap-and-one-over example of the class. Nothing beyond the cap.",
+    "where": "next/tests/lint/shipped_lint.py; next/tests/lint/test_lint_tree.py::TestSizeExamples"
+  },
+  {
+    "id": "widen-rules-order-r3-C1-4",
+    "outcome": "fixed",
+    "what_was_done": "CONFIRMED as ORCH-20 (fixed, D42), with the one measurement (constant at line 878; 6640046 bytes, []; TestSizeExamples '8 passed'; the break at 3 MiB failed). The crossing was put to the user (D42, 2026-12-01). Nothing beyond the cap.",
+    "where": "next/tests/lint/shipped_lint.py; rewrite/spec/tables/lint-checks.toml ([L-SIZE])"
+  },
+  {
+    "id": "widen-spike-bounds-r3-C1-4",
+    "outcome": "fixed",
+    "what_was_done": "CONFIRMED as ORCH-20 (fixed, D42), with the one measurement (constant at line 878; 6640046 bytes, []; TestSizeExamples '8 passed'; the break at 3 MiB failed). The public constant, the tie and the worked example at the cap and one over (test_the_total_at_the_default_cap_and_one_over) stand as this entry asked. Nothing beyond the cap.",
+    "where": "next/tests/lint/test_lint_tree.py::TestSizeExamples"
+  },
+  {
+    "id": "widen-wf-ingest-r3-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "CONFIRMED as ORCH-20 (fixed, D42), with the one measurement (constant at line 878; 6640046 bytes, []; TestSizeExamples '8 passed'; the break at 3 MiB failed). Nothing beyond the cap.",
+    "where": "next/tests/lint/shipped_lint.py (line 878)"
+  },
+  {
+    "id": "widen-wf-spec-r3-C2-4",
+    "outcome": "fixed",
+    "what_was_done": "CONFIRMED as ORCH-20 (fixed, D42), with the one measurement (constant at line 878; 6640046 bytes, []; TestSizeExamples '8 passed'; the break at 3 MiB failed). The row and the bullet of repo-layout.md moved with the constant (lines quoted under fix-env-head-r2-C2-1). Nothing beyond the cap.",
+    "where": "next/tests/lint/shipped_lint.py; rewrite/spec/packaging/repo-layout.md (line 69)"
+  },
+  {
+    "id": "fix-git-forms-r3-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "CONFIRMED as ORCH-20 (fixed, D42), with the one measurement (constant at line 878; 6640046 bytes, []; TestSizeExamples '8 passed'; the break at 3 MiB failed). The entry also names rewrite/spec/packaging/tests-lint.md. grep shows that file states no figure (it lists L-SIZE by name only), so nothing there is stale. Nothing beyond the cap.",
+    "where": "next/tests/lint/shipped_lint.py; rewrite/spec/packaging/tests-lint.md"
+  },
+  {
+    "id": "fix-hook-caller-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "CONFIRMED as ORCH-20 (fixed, D42), with the one measurement (constant at line 878; 6640046 bytes, []; TestSizeExamples '8 passed', test_the_real_tree among them; the break at 3 MiB failed). Nothing beyond the cap.",
+    "where": "next/tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree"
+  },
+  {
+    "id": "fix-no-abbrev-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "CONFIRMED as ORCH-20 (fixed, D42), with the one measurement (constant at line 878; 6640046 bytes, []; TestSizeExamples '8 passed'; the break at 3 MiB failed). Nothing beyond the cap.",
+    "where": "next/tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree"
+  },
+  {
+    "id": "fix-story-resume-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "CONFIRMED as ORCH-20 (fixed, D42), with the one measurement (constant at line 878; 6640046 bytes, []; TestSizeExamples '8 passed'; the break at 3 MiB failed). tests-lint.md states no figure. Nothing beyond the cap.",
+    "where": "next/tests/lint/shipped_lint.py (line 878)"
+  },
+  {
+    "id": "widen-importer-r3-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "CONFIRMED as ORCH-20 (fixed, D42), with the one measurement (constant at line 878; 6640046 bytes, []; TestSizeExamples '8 passed'; the break at 3 MiB failed). The cap is raised to a figure D42 measured, in the owning spec files. Nothing beyond the cap.",
+    "where": "next/tests/lint/shipped_lint.py; rewrite/spec/tables/lint-checks.toml"
+  },
+  {
+    "id": "widen-importer-r6-C2-4",
+    "outcome": "fixed",
+    "what_was_done": "CONFIRMED as ORCH-20 (fixed, D42), with the one measurement (constant at line 878; 6640046 bytes, []; TestSizeExamples '8 passed'; the break at 3 MiB failed). The cap is raised with a margin: 6,640,046 of 10,485,760 bytes. The check still counts every shipped file's st_size (size_problems, lines 882-899). Nothing beyond the cap.",
+    "where": "next/tests/lint/shipped_lint.py (size_problems)"
+  },
+  {
+    "id": "ORCH-216",
+    "outcome": "fixed",
+    "what_was_done": "CONFIRMED. Read only. Rule 5 of /Users/jmagady/dev2/vsdd-factory-units/.orch/machine_paragraph_20261203.txt, line 1: 'A TEMP ROOT IS ITS MAKER'S ... make yours with mktemp -d /tmp/<your unit's key>.XXXXXX, remove at the end ONLY a path that your own mktemp printed in this run, by that exact path, and never remove a path under /tmp that you did not make'. This round's launch notes carry the same text. take_report.txt line 9: '... no other path under /tmp (ORCH-216)'. rewrite/tools/run_breaks.py now names its copy by the unit (line 140, mkdtemp prefix run-breaks-<key>-, ORCH-247). A vanished copy reads as CONTROL FAILED or CANNOT APPLY (its OSError is caught, lines 162-166), not as a traceback. The per-break 'the scratch copy is gone' exit 3 of part (3) is absent, as the first agent says, and stays with the orchestrating session's tools.",
+    "where": "/Users/jmagady/dev2/vsdd-factory-units/.orch/machine_paragraph_20261203.txt (rule 5); .orch/take_report.txt (line 9); rewrite/tools/run_breaks.py"
+  },
+  {
+    "id": "ORCH-227",
+    "outcome": "left-for-builder",
+    "what_was_done": "LEFT FOR THE ORCHESTRATING SESSION'S OWN HAND. Not fixed: the defect the entry names is still in the tool, and only part (2), the callers' workaround, is built. Read only. /Users/jmagady/dev2/vsdd-factory-units/.orch/red_owners.py run() (lines 74-100) still runs one pytest call over 'have'. It reads red only from re.finditer(r'^(?:FAILED|ERROR) (\\S+)', text). It checks neither done.returncode nor a closing summary line, and has no NOT MEASURED state (grep -n 'NOT MEASURED\\|returncode' finds only the git worktree retry at line 62). So a tree whose call ends with a usage error still owns nothing. Part (3), a scratch-repository test of the tool, is absent. Part (2) stands: cut_hub_run.sh lines 182-191 and cut_hub_deliver.sh line 421 call the tool once per test file. cut_hub_gates.sh line 173 still calls it once for every test, as ruled.",
+    "where": "/Users/jmagady/dev2/vsdd-factory-units/.orch/red_owners.py (run)"
+  },
+  {
+    "id": "ORCH-243",
+    "outcome": "fixed",
+    "what_was_done": "CONFIRMED. rewrite/workflows/widen-fix-open.js line 244 and widen-build-unit.js line 455 read: 'If a fix introduced a new problem, or you find a problem in this unit's own files that no finding above names, ADD IT TO still_open with a new id (...): the next fixer is given still_open and nothing else, so a problem you write only into a file reaches no fixer (twice on 2026-12-03 ...)'. The schema requires still_open (fix-open line 158, build-unit line 270). The loop takes 'open = confirm.still_open' (fix-open line 264, build-unit line 475). A new id adds the sources file to record_files (fix-open lines 249-251).",
+    "where": "rewrite/workflows/widen-fix-open.js (line 244); rewrite/workflows/widen-build-unit.js (line 455)"
+  },
+  {
+    "id": "ORCH-174",
+    "outcome": "left-for-builder",
+    "what_was_done": "LEFT FOR origin-refusals for parts (1) and (2). It holds the hunks of next/tests/unit/story_ready.py and gate_project.py (/Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-4/paths.txt lines 69-70). Part (4) goes to close-out. Severity: minor, not major. The measured failure is GONE on the trunk, and the first agent's 'the two texts ... remain 105 bytes each' is false. The test's own source has been 109 bytes since CI-9 (commit 198097b78, 2026-12-02, round ci-tests). next/tests/unit/test_gate_wave_job.py lines 396-401: 'The red source differs in length from gate_project.BLADE_FIXED (this one 109 bytes, that 105)'. Measured with python3: 105 and 109. The base the entry was measured on, 17d8eaca, lacks that commit (git merge-base --is-ancestor: '17d8eaca lacks CI-9 fix'; c1ee8375 and HEAD contain it). The guard runs: tests/unit/test_ci_tests_round.py::test_unbuilt_differs_in_length_from_the_fixed_source, '1 passed'. BREAK in the scratch clone (the source back to 'not written', 105 bytes): it FAILED, '1 failed'. test_after_real_delivery run 8 times through the queue: 8 of 8 '1 passed'. What stands: part (1), story_ready.py line 39 'test=\"python -m pytest -q\"' still writes bytecode, so a future same-length pair is not shut out by class. Part (2), the helper test, is absent. Part (4) is the product-side question.",
+    "where": "next/tests/unit/test_gate_wave_job.py (lines 396-401); next/tests/unit/test_ci_tests_round.py; next/tests/unit/story_ready.py (line 39)"
+  },
+  {
+    "id": "ORCH-67",
+    "outcome": "rejected",
+    "what_was_done": "CONFIRMED: the rejection holds under ruling (9) of the notes ('a temp folder emptied once with no cause found'), with one correction. The first agent writes that the Linux worker's pytest temp root 'is not shared that way'. That is false. ls -ld /tmp/pytest-of-jmagady shows it exists and is written now (04:13 today), and with TMPDIR unset tempfile.gettempdir() is /tmp. Every run that leaves TMPDIR unset shares that root here as on the Mac. What keeps runs apart is practice, not the machine. Rule 5 of the machine paragraph gives each run its own root and forbids removing a pytest-of-* folder. The notes say a run that fails with a missing temp folder while other runs are at work is run again alone.",
+    "where": "/Users/jmagady/dev2/vsdd-factory-units/.orch/machine_paragraph_20261203.txt (rule 5)"
+  },
+  {
+    "id": "ORCH-72",
+    "outcome": "rejected",
+    "what_was_done": "CONFIRMED. The entry is the Mac's clamshell sleep, read from pmset. The work runs on the Linux worker. 'uptime' printed 'up 1 day, 11:03', so it has not slept since 2026-12-02. Nothing in the product or the record changes for it.",
+    "where": "none: the machine changed"
+  }
+]
