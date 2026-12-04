@@ -5867,3 +5867,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - The model server measured as the limit of parallel work (32 served, 43 waiting; the chain's builder at half its evening pace): six rounds and one fork paused, four story legs dropped, nine close-out rounds to be paused at their next step. The hosted run of the 01:48 push: 17 of 21 green, three new red unit-2 legs being read. Written at 03:08.
 
 - The real story legs plain and pr passed on the landed top (2,571 s and 2,568 s; slow by the model server's queue). The director's measure: this session takes about half the model server's places; the queue fell to 29 to 35 after the pauses. Written at 03:11.
+
+- D-R1 passed (0.67 dollars); its never-list alarm read as bookkeeping, no plugin installed or enabled. flags-duties-b closed and sealed (eee61e9b); ORCH-289 appended. Written at 03:15.

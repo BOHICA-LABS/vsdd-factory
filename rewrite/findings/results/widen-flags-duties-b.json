@@ -1,0 +1,343 @@
+{
+ "logs": [
+  "Review of flags-duties-b: Not done. The checks match the builder's numbers. The canned half (fs) works through the shipped scripts. The measured half (rl) does not hold the plan's measured column, and the two halves are not tied (D3).\n\nScope and tree:\n- Every changed path is on the unit's lines of paths.txt (4 own files, the breaks-table hunk, its record files).\n- No `!!` file is read by the tests.\n- No sign of reads or writes under the main checkout.\n- The tree equals the mark 12b2ce80; I judged the mark's tree.\n- One minor scope issue: part A's breaks table was re-serialized whole (WR-6).\n\nMeasured through the real bin/vsdd, in a clone of the mark:\n- Removal (rl::removalHuman, rl::removalAuto): both run in a world where the feature cycle c-1 is open. new-fix --maintain then refuses with \"maintain is report-only until it closes\" before any flag code runs, and their \"writes nothing\" assertions pass on that refusal, not on FL5 M4.\n- The whole removal row can be reached in a world built as ordinary use is (c-1 closed, the run holding no cycle):\n  - new-fix prints M4 exactly.\n  - The checkpoint opens merge.flag-removeme.\n  - The person's decide approve settles it.\n  - The next run's new-fix writes the cleanup story S-0.01 (kind fix, flag_change: remove).\n  - With removal auto it writes that story at once.\n- Withdraw (rl::withdraw): its remedy call answers \"no red record\", and the test passes only because it checks that one line is absent.\n- Breaks I applied:\n  - Lifecycle cleanup taken out of new-fix, plus M4's text changed: both removal tests still pass. Not held.\n  - The withdrawal's F-STATES line printed forever: rl::withdraw still passes. Not held.\n  - A canned line the tool never prints (the plan's own rl break): fs 12/12 and rl::required still pass. Not held.\n  - D4's enable stop removed: rl::kinds fails. Held.\n- fs::removalHuman's canned new-fix answer (ok true) is not what the tool prints (ok false with M4). Fed the real answer, the run's summary becomes M4's line and the test's \"0 fix stories delivered\" assertion fails.\n\nTwo defects met in flags-story (F2):\n- WR-1, blocker: a withdrawal's red gate can never pass. Gate._withdraw writes a passing red record without `frozen`, and gate_evidence refuses it with refreeze_incomplete. Measured as the test-writer and as the implementer.\n- WR-2, major: F-ON's judge (_flag_judge_of) drops the rerun class. A base test that the flag breaks is silently passed while a baseline record exists. Shown by a probe of the real function: with a record it answers ([], [], ''); without one, the failure stands. The builder met this as a departure and recorded no finding.\n\nDepartures:\n- rl::moved: right only for its F-ON line, whose cause is WR-2. The rename / re-freeze / `moved` half is reachable and not built.\n- rl::removalAuto (\"not reachable\"): not right; it is reachable as shown above.\n- rl::approval skipping (flags-approve, H1): right.\n- Both halves in place for these scenarios:\n  - required: fs::required and rl::required.\n  - enable: fs::enable and rl::enable, except that M3's remedy is not typed.\n  - enablePending: fs::enablePending and rl::enable_pending.\n  - approval: canned in fs::approval; its measured run is owed at the meeting.\n- The interfaces FLAG_SCENARIOS, runFlag, its refusal and the dump form are as written.\n\nRows of 1.4:\n- Row 3 holds for required, enable, enablePending and approval (as cut).\n- Row 3 fails in its measured half for moved, removalHuman, removalAuto and withdraw.\n- Row R holds for D4's stop, but its remedy is not typed as D4 says.\n\nOpen after this review:\n- On the path of ordinary use: WR-1, WR-2, WR-3, WR-4.\n- Off the path: WR-5 (major); WR-6, WR-7, WR-8 (minor).\n\nFindings file: rewrite/findings/sources/extra-widen-flags-duties-b-review.json (8 entries, parses as an array). All scratch directories I made were removed.. 8 findings, 5 blocker or major.",
+  "Round 1 for flags-duties-b: 4 of 10 fixes confirmed, 7 still open.",
+  "Round 2 for flags-duties-b: 3 of 7 fixes confirmed, 3 still open."
+ ],
+ "result": {
+  "unit": "widen-flags-duties-b",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/flags-duties-b",
+  "base": "b772b3c7f904400dd2b614a28349b218bd14b39e",
+  "marks": {
+   "built": "12b2ce806b6873790ea2cf62c7ad166720bda4b3",
+   "fix-1": "c6023e21874c21471077e20204fc38b916b44e55",
+   "fix-2": "717926bbddbc0acfa763d96bbb135dfddb3172e1"
+  },
+  "record_files": {
+   "outcomes": [
+    "widen-flags-duties-b.json",
+    "widen-flags-duties-b-fix.json",
+    "widen-flags-duties-b-confirm.json",
+    "widen-flags-duties-b-fix-2.json",
+    "widen-flags-duties-b-confirm-2.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-widen-flags-duties-b.json",
+    "rewrite/findings/sources/extra-widen-flags-duties-b-review.json",
+    "rewrite/findings/sources/extra-widen-flags-duties-b-fix.json",
+    "rewrite/findings/sources/extra-widen-flags-duties-b-confirm.json",
+    "rewrite/findings/sources/extra-widen-flags-duties-b-fix-2.json"
+   ]
+  },
+  "build": {
+   "summary": "Built the brief's eight flag scenarios: next/tests/workflows/flag_scenario.mjs (FLAG_SCENARIOS, runFlag, the dump form), flag.test.mjs (fs through the shipped scripts), flags_duties_project.py + test_flags_duties_real.py (rl through bin/vsdd: red/green/plan gates, checkpoint maintain, story new-fix, person decide via pty), and three break rows in part A's table. rl::approval skips naming flags-approve and H1 while KINDS[\"spec\"] takes no flags; fs/rl run team-delivery's builder, never hand-written delivery answers; feature/maintain canned units pass through withReviewItems. Breaks 53/53 held. Checks: build --check clean; static, pytest line and node line green but for the base's documented review_items reds (2 lint tests, 32 node tests, both groups not mine); spec_lint clean. Deviations: rl::moved's judged F-ON line is unmeasurable in this world (the baseline judge drops on-run failures), so moved is measured by the F-STATES/F-ON-pending lines; the withdrawal's F-USED tension recorded as WB-flags-duties-b-2. Mark recorded.",
+   "mark": "12b2ce806b6873790ea2cf62c7ad166720bda4b3",
+   "files_changed": 7,
+   "tests": [
+    {
+     "test": "fs::moved (flag.test.mjs, + its not_checkable overlay test)",
+     "state": "passed"
+    },
+    {
+     "test": "fs::required (+ never-passing overlay test)",
+     "state": "passed"
+    },
+    {
+     "test": "fs::approval",
+     "state": "passed"
+    },
+    {
+     "test": "fs::enable",
+     "state": "passed"
+    },
+    {
+     "test": "fs::enablePending",
+     "state": "passed"
+    },
+    {
+     "test": "fs::removalHuman",
+     "state": "passed"
+    },
+    {
+     "test": "fs::removalAuto",
+     "state": "passed"
+    },
+    {
+     "test": "fs::withdraw (+ unchecked overlay test)",
+     "state": "passed"
+    },
+    {
+     "test": "fs::names",
+     "state": "passed"
+    },
+    {
+     "test": "rl::required",
+     "state": "passed"
+    },
+    {
+     "test": "rl::kinds",
+     "state": "passed"
+    },
+    {
+     "test": "rl::enable",
+     "state": "passed"
+    },
+    {
+     "test": "rl::enablePending",
+     "state": "passed"
+    },
+    {
+     "test": "rl::withdraw",
+     "state": "passed"
+    },
+    {
+     "test": "rl::withdraw_tokens",
+     "state": "passed"
+    },
+    {
+     "test": "rl::removalHuman",
+     "state": "passed"
+    },
+    {
+     "test": "rl::removalAuto",
+     "state": "passed"
+    },
+    {
+     "test": "rl::approval",
+     "state": "skipped (names flags-approve and its H1, while KINDS['spec'] takes no flags)"
+    }
+   ],
+   "breaks": [
+    {
+     "applied": "story.js implement-stage test-defects branch off (fd-b-test-defects-off)",
+     "test_that_failed": "tests/workflows/flag.test.mjs (fs::moved)"
+    },
+    {
+     "applied": "story.js flagItems out of the review prompt (fd-b-flagitems-out)",
+     "test_that_failed": "tests/workflows/flag.test.mjs (fs::moved)"
+    },
+    {
+     "applied": "story_checks.py F-ON's pending clause off (fd-b-pending-line-off)",
+     "test_that_failed": "tests/unit/test_flags_duties_real.py::test_rl_enable_pending"
+    }
+   ],
+   "spec_readback": "The plan's section 2 declares no spec files for this unit and none were changed: spec_lint prints 0 problems, and the spec tree in the worktree is untouched.",
+   "check_output": "build --check: \"build --check: all generated copies are current\". check.py static: \"2 failed, 967 passed, 12 skipped, 1 deselected, 1 xfailed\" with \"FAILED tests/lint/test_feature_workflow.py::test_feature_scenarios_pass_in_node\" and \"FAILED tests/lint/test_maintain_workflow.py::test_lint_node\"; its own summary line \"FAIL pytest: the test run failed\", \"SKIP gen_reference: tools/gen_reference.py is not built (package D2)\". pytest line: \"2 failed, 1025 passed, 13 skipped, 1 xfailed\", the same two. node --test: \"tests 342, pass 310, fail 32\", failures all \"missing required property \\\"review_items\\\"\" in feature.test.mjs/maintain.test.mjs. spec_lint: \"0 problem(s)\". run_breaks: \"{\\\"breaks\\\": 53, \\\"held\\\": 53, \\\"not_held\\\": 0, \\\"control_failed\\\": 0, \\\"cannot_apply\\\": 0, \\\"not_run\\\": 0}\". Both red groups are the launch notes' documented base reds (flags-story meets wf-feature/wf-maintain), not this unit's files.",
+   "tests_passed": 1335,
+   "tests_failed": 34,
+   "findings_fixed": 1,
+   "findings_left": [
+    "d31-fix-2-C1-2's own part is held by flags-story (F2): this unit built and proved the scenario of the moved test (its recorded part in the outcome file)."
+   ],
+   "new_findings": 2,
+   "departures_from_plan": [
+    "rl::moved: the green gate's judged F-ON line ('... fails with checkout_v2 on (the base report holds it)') is unreachable in the measured world because _flag_judge_of drops on-run failures against a baseline record; moved is therefore measured through the real F-STATES line 'the moved test ... of the base report has not come back' and F-ON's pending and moved-passing lines, which the plan's green column describes",
+    "rl::removalAuto: the at-once cleanup story is not reachable through the real commands in this world (story new-fix --maintain refuses while the cycle is open, and after the real checkpoint the run is ended); the at-once leg stays with fs::removalAuto and the boundary refusals are asserted live",
+    "These are returned under 'each tool line that differs from 3.4's table'; the interfaces of section 3 (FLAG_SCENARIOS, runFlag, the dump form) stand exactly as written"
+   ],
+   "spec_files_changed": [],
+   "deferred": [
+    "F-APPROVE in `vsdd decide` (flags= on a spec approval) to flags-approve; rl::approval skips and its first run is owed at the meeting",
+    "hand_items in a delivery answer and the hand: statements of story.js to team-delivery; fs runs again at this unit's sync onto it",
+    "The overlay, its loader and the leg behind-flag to flags-duties (part C)",
+    "The real story run of rule 3 is the orchestrating session's; nothing shipped changes here"
+   ],
+   "needs": [
+    {
+     "from_unit": "flags-approve (wave 5, FA5 2, H1)",
+     "what": "approve taking flags=<source> in vsdd decide, so rl::approval's remedy can be typed; the test skips naming the unit and H1 while KINDS['spec'] takes no flags",
+     "blocking": false
+    },
+    {
+     "from_unit": "team-delivery (wave 6, its 3.1/3.6)",
+     "what": "hand_items as a required key of every vsdd story deliver answer and the DELIVERY builder/default of story_scenario.mjs; fs runs again at the sync onto it (OWED AT THE MEETING: each fs test with the file it waits for is in the return's deferred list)",
+     "blocking": false
+    }
+   ],
+   "foreign_defects": [
+    {
+     "id": "WB-flags-duties-b-1",
+     "file": "next/tests/workflows/feature_scenario.mjs, next/tests/workflows/maintain_scenario.mjs",
+     "package": "W6, W11",
+     "blocking": false
+    },
+    {
+     "id": "WB-flags-duties-b-2",
+     "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+     "package": "F2",
+     "blocking": false
+    }
+   ],
+   "cross_tests": [],
+   "blocked": false
+  },
+  "review": {
+   "verdict": "Not done. The checks match the builder's numbers. The canned half (fs) works through the shipped scripts. The measured half (rl) does not hold the plan's measured column, and the two halves are not tied (D3).\n\nScope and tree:\n- Every changed path is on the unit's lines of paths.txt (4 own files, the breaks-table hunk, its record files).\n- No `!!` file is read by the tests.\n- No sign of reads or writes under the main checkout.\n- The tree equals the mark 12b2ce80; I judged the mark's tree.\n- One minor scope issue: part A's breaks table was re-serialized whole (WR-6).\n\nMeasured through the real bin/vsdd, in a clone of the mark:\n- Removal (rl::removalHuman, rl::removalAuto): both run in a world where the feature cycle c-1 is open. new-fix --maintain then refuses with \"maintain is report-only until it closes\" before any flag code runs, and their \"writes nothing\" assertions pass on that refusal, not on FL5 M4.\n- The whole removal row can be reached in a world built as ordinary use is (c-1 closed, the run holding no cycle):\n  - new-fix prints M4 exactly.\n  - The checkpoint opens merge.flag-removeme.\n  - The person's decide approve settles it.\n  - The next run's new-fix writes the cleanup story S-0.01 (kind fix, flag_change: remove).\n  - With removal auto it writes that story at once.\n- Withdraw (rl::withdraw): its remedy call answers \"no red record\", and the test passes only because it checks that one line is absent.\n- Breaks I applied:\n  - Lifecycle cleanup taken out of new-fix, plus M4's text changed: both removal tests still pass. Not held.\n  - The withdrawal's F-STATES line printed forever: rl::withdraw still passes. Not held.\n  - A canned line the tool never prints (the plan's own rl break): fs 12/12 and rl::required still pass. Not held.\n  - D4's enable stop removed: rl::kinds fails. Held.\n- fs::removalHuman's canned new-fix answer (ok true) is not what the tool prints (ok false with M4). Fed the real answer, the run's summary becomes M4's line and the test's \"0 fix stories delivered\" assertion fails.\n\nTwo defects met in flags-story (F2):\n- WR-1, blocker: a withdrawal's red gate can never pass. Gate._withdraw writes a passing red record without `frozen`, and gate_evidence refuses it with refreeze_incomplete. Measured as the test-writer and as the implementer.\n- WR-2, major: F-ON's judge (_flag_judge_of) drops the rerun class. A base test that the flag breaks is silently passed while a baseline record exists. Shown by a probe of the real function: with a record it answers ([], [], ''); without one, the failure stands. The builder met this as a departure and recorded no finding.\n\nDepartures:\n- rl::moved: right only for its F-ON line, whose cause is WR-2. The rename / re-freeze / `moved` half is reachable and not built.\n- rl::removalAuto (\"not reachable\"): not right; it is reachable as shown above.\n- rl::approval skipping (flags-approve, H1): right.\n- Both halves in place for these scenarios:\n  - required: fs::required and rl::required.\n  - enable: fs::enable and rl::enable, except that M3's remedy is not typed.\n  - enablePending: fs::enablePending and rl::enable_pending.\n  - approval: canned in fs::approval; its measured run is owed at the meeting.\n- The interfaces FLAG_SCENARIOS, runFlag, its refusal and the dump form are as written.\n\nRows of 1.4:\n- Row 3 holds for required, enable, enablePending and approval (as cut).\n- Row 3 fails in its measured half for moved, removalHuman, removalAuto and withdraw.\n- Row R holds for D4's stop, but its remedy is not typed as D4 says.\n\nOpen after this review:\n- On the path of ordinary use: WR-1, WR-2, WR-3, WR-4.\n- Off the path: WR-5 (major); WR-6, WR-7, WR-8 (minor).\n\nFindings file: rewrite/findings/sources/extra-widen-flags-duties-b-review.json (8 entries, parses as an array). All scratch directories I made were removed.",
+   "tests_rerun": "- build --check: \"all generated copies are current\", exit 0.\n- check.py static: 30/30 checks passed; pytest \"2 failed, 967 passed, 12 skipped, 1 deselected, 1 xfailed\". The two failures are tests/lint/test_feature_workflow.py::test_feature_scenarios_pass_in_node and tests/lint/test_maintain_workflow.py::test_lint_node, both base reds of group (c) in the launch notes.\n- pytest tests/unit/test_flags_duties_real.py (through the queue): 8 passed, 1 skipped (rl::approval).\n- node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: tests 342, pass 310, fail 32. Per file: feature.test.mjs 23 fail, maintain.test.mjs 9 fail (all \"missing required property review_items\", base reds c); flag.test.mjs 12/12 pass.\n- spec_lint: 0 problem(s).\n- ruff F821,F822 and the default rule set over the two Python files: all checks passed.\n- run_breaks.py flags-duties-b over the whole table: {breaks 53, held 53, not_held 0, control_failed 0, cannot_apply 0, not_run 0}, exit 0.\n- Environment step (GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8, stdin closed, TMPDIR a symlink to a directory with a space): pytest 8 passed 1 skipped; flag.test.mjs 12/12.\n- My own breaks in a clone of the mark: 1 of 4 held (D4's enable stop off, rl::kinds failed). Not held:\n  - lifecycle cleanup out of newfix._other_writer plus M4's text changed: 2 removal tests passed;\n  - Gate._withdraw failing every head test: rl::withdraw passed;\n  - a canned line the tool never prints: fs 12/12 and rl::required passed.\n- Probes through the real bin/vsdd in the clone (outputs quoted in WR-1, WR-3, WR-4, WR-8); a probe of gatelib._flag_judge_of (WR-2).",
+   "interfaces_checked": 24,
+   "interfaces_as_promised": 16,
+   "outcomes_checked": 1,
+   "outcomes_confirmed": 0,
+   "findings": 8,
+   "blockers": 1,
+   "majors": 4
+  },
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "All eight review findings of widen/flags-duties-b are settled in the fixer round; mark fix-1 is c6023e21874c21471077e20204fc38b916b44e55. Five I fixed outright. WR-3: the measured column of plan 3.4 is built for real in test_flags_duties_real.py \u2014 rl::removal_human runs on a world between cycles (cycle_close c-1, locks.run_begin, no run cycle), asserts M4's exact line from new-fix, the checkpoint's merge.flag-removeme, the person's decide approve through the pty, the next run's cleanup unit (kind fix, fixes the finding, review_items flag-removed:removeme) and the cleanup story's green refusing 'still reads removeme'/'the entry ... is still there' until the remedy; rl::removal_auto asserts the at-once cleanup; rl::withdraw types the remedy (rename back, plain red) and asserts the moved line gone; rl::moved is new (green refuses F-ON naming tests.test_bill.TestBill::test_bill, the rename plus test-writer re-freeze, green passes, metrics.flags.moved names it); rl::kinds covers both D4 sentences with the gate passing after each remedy; rl::enable asserts F-DEFINITION's exact line; breaks added for each (60/60 held by run_breaks). WR-4: D3's tie \u2014 every rl test dumps the scenario, asserts the canned answer the tool must print, and for required/removalHuman/removalAuto feeds the real answers back as an overlay file with 'dump <name> <file>' asserted to the status fs asserts; fs::removalHuman takes the real answer shape (ok false, M4's line) with its second leg; runFlag merges steps/coverage per key; break fd-b-required-canned-line. WR-5: the outcome record of d31-fix-2-C1-2 is rewritten truthfully (prompt path built, remedy claim dropped, the F-ON-naming half left-for-builder F2 then F4). WR-6: part A's 50 break rows restored byte for byte, diff from base additive, run_breaks exits 0. WR-7: DEFS_BODY imported from flags_jobs_project, the run begun through locks.run_begin, the sweep write isolated as deposit_flags with a named source, dead branch and odd-path docstring gone, vsdd() timeout 180. WR-1, WR-2 and WR-8 are defects in product files this unit does not own (story_checks.py, gatelib.py, lifecycle.py \u2014 F2/F2/F3): refilled in rewrite/findings/sources/extra-widen-flags-duties-b-fix.json with my measurements, their unit-side parts delivered as expected failures naming them (test_rl_withdraw_red_passes, test_rl_moved_fon_with_baseline skip, test_rl_checkpoint_without_cycle). Two further foreign defects surfaced while building the ties, both blocking, both with expected-failure twins: WR-flags-duties-b-F1-1 (F2: a removal story's red can never pass \u2014 s1 plus 'no new tests' contradict the duties' removal row) and WR-flags-duties-b-F1-2 (G4b: the real new-fix answer carries a unit's fixes as a string while the story-unit schema wants an array, so the shipped maintain script refuses the real answer), plus WR-flags-duties-b-F1-3 (F2, minor: F-USED versus the withdrawal's read-deleting duty, carrying WB-flags-duties-b-2). Checks: build.py --check clean; check.py static 967 passed with the 2 known flags-story \u00d7 wf-feature/maintain reds; the pytest line 1026 passed, 2 failed (same known reds); node --test 343 tests, 311 pass, 32 fail (exactly the base's 32 known review_items reds); spec_lint 0 problems; run_breaks 60/60 held. Scratch directories of this round are removed; nothing was run outside the worktree but the two sanctioned main-checkout tools.",
+     "mark": "c6023e21874c21471077e20204fc38b916b44e55",
+     "tests_passed": 1337,
+     "tests_failed": 34,
+     "checks": "build.py --check: 'all generated copies are current'. check.py static: 967 passed, 2 failed, 12 skipped, 1 xfailed \u2014 the 2 failures are the launch notes' known reds (tests/lint/test_feature_workflow.py::test_feature_scenarios_pass_in_node, tests/lint/test_maintain_workflow.py::test_lint_node; flags-story's review_items key meets the feature/maintain canned units; not this unit's). Pytest line (queue): 1026 passed, 2 failed, 14 skipped, 5 xfailed \u2014 the same 2 known reds. node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 343 tests, 311 pass, 32 fail \u2014 exactly the base's 32 known review_items reds of feature.test.mjs and maintain.test.mjs; flag.test.mjs 13/13. spec_lint.py: 0 problem(s). run_breaks.py flags-duties-b: {\"breaks\": 60, \"held\": 60, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}. Mark c6023e21874c21471077e20204fc38b916b44e55 recorded at refs/widen/flags-duties-b/fix-1. All 34 test failures are the notes' known reds at the base; no test of this unit failed. No target of the line was dropped. No __pycache__ under next/plugins; the round's scratch directories removed.",
+     "foreign_defects": [
+      {
+       "id": "WR-flags-duties-b-1",
+       "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+       "package": "F2",
+       "blocking": true
+      },
+      {
+       "id": "WR-flags-duties-b-2",
+       "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+       "package": "F2",
+       "blocking": true
+      },
+      {
+       "id": "WR-flags-duties-b-8",
+       "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+       "package": "F3",
+       "blocking": false
+      },
+      {
+       "id": "WR-flags-duties-b-F1-1",
+       "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+       "package": "F2",
+       "blocking": true
+      },
+      {
+       "id": "WR-flags-duties-b-F1-2",
+       "file": "next/plugins/vsdd-factory/py/vsdd/delivery/newfix.py",
+       "package": "G4b",
+       "blocking": true
+      },
+      {
+       "id": "WR-flags-duties-b-F1-3",
+       "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+       "package": "F2",
+       "blocking": false
+      }
+     ],
+     "rejected": [
+      {
+       "id": "WR-flags-duties-b-1",
+       "outcome": "not-fixed",
+       "what_was_done": "The code fix is flags-story's (F2; Gate._withdraw is not this unit's file). This unit's part is delivered: test_rl_withdraw asserts today's exact state with the remedy typed as the F-STATES line says (the moved test given its own name back, then a plain red) answering 'refreeze_incomplete' with the moved line gone, and test_rl_withdraw_red_passes is an expected failure asserting the fixed state (red exit 0, passed true, metrics.flags.withdraw true), naming WR-flags-duties-b-1 and F2. Filed in the extra-findings file with the measurement.",
+       "test": "next/tests/unit/test_flags_duties_real.py::test_rl_withdraw (passes), ::test_rl_withdraw_red_passes (xfail while F2 stands)"
+      },
+      {
+       "id": "WR-flags-duties-b-2",
+       "outcome": "not-fixed",
+       "what_was_done": "The judge lives in gatelib.py, not this unit's file; the fix is F2's. This unit's part: rl::moved built in full for the reachable refusal \u2014 green refuses with the F-ON line naming the base test, the rename to __flag_old_checkout_v2 with the test-writer's re-freeze, green passes, and the re-freeze's metrics.flags.moved names tests.test_bill.TestBill::test_bill. The baseline-backed half skips naming F2 and the finding (test_rl_moved_fon_with_baseline). Filed in the extra-findings file.",
+       "test": "next/tests/unit/test_flags_duties_real.py::test_rl_moved (passes), ::test_rl_moved_fon_with_baseline (skip naming F2)"
+      },
+      {
+       "id": "WR-flags-duties-b-8",
+       "outcome": "not-fixed",
+       "what_was_done": "The fix is flags-lifecycle's (F3; lifecycle.py is not this unit's). This unit's part: test_rl_checkpoint_without_cycle is the expected failure \u2014 the maintain world between cycles, 'checkpoint maintain' before any new-fix, asserting exit 0 and no path-segment fault; today it fails exactly as the review measured. Measured addition: the fault is not the flags row's alone \u2014 the removal='auto' world's checkpoint before new-fix answers the same 'path segment must not be empty' \u2014 so F3's fix is in the checkpoint's empty-cycle path at large. Filed in the extra-findings file; the break row belongs to F3's table with its own test.",
+       "test": "next/tests/unit/test_flags_duties_real.py::test_rl_checkpoint_without_cycle (xfail while F3 stands)"
+      },
+      {
+       "id": "WB-flags-duties-b-2",
+       "outcome": "not-fixed",
+       "what_was_done": "Carried unchanged to the extra-findings file (WR-flags-duties-b-F1-3) beside this round's papers: the F-USED clause's demand contradicts the withdrawal's read-deleting duty, and the settlement belongs to flags-story's story_checks.py. No test of this unit pins the contradiction; the measured worlds lean on the clause as built.",
+       "test": "next/tests/unit/test_flags_duties_real.py::test_rl_withdraw_tokens exercises the clause as built"
+      }
+     ]
+    },
+    "confirm": {
+     "tests_rerun": "The tree equals its last mark, refs/widen/flags-duties-b/last = c6023e21 (every file's hash matched). I judged that tree, with breaks made on a clone of that mark as ORCHESTRATION.md section 3 gives it.\n\nChecks, each as one call:\n- tools/build.py --check: 'all generated copies are current', exit 0.\n- tools/check.py static: '30/30 checks passed'; its pytest leg ends '2 failed, 967 passed, 12 skipped, 1 deselected, 1 xfailed' and 'check: static failed'. The two failures are tests/lint/test_feature_workflow.py::test_feature_scenarios_pass_in_node and tests/lint/test_maintain_workflow.py::test_lint_node, the base reds of note (c) ('missing required property review_items'). Not this unit's.\n- pytest tests/unit/test_flags_duties_real.py (run through test_slot.py): '9 passed, 2 skipped, 4 xfailed in 60.34s', exit 0.\n- node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 343 tests, 311 pass, 32 fail. The failures are feature.test.mjs (23) and maintain.test.mjs (9), exactly the review_items base red of note (2). flag.test.mjs passes 13 of 13.\n- rewrite/tools/spec_lint.py: '0 problem(s)', exit 0.\n- ruff --select F821,F822 and default ruff over the unit's two Python files: 'All checks passed!'.\n- run_breaks.py flags-duties-b over the whole table: 60 breaks, 60 held, 0 not held, 0 control failures, exit 0.\n\nNo target was dropped. build.py was not run, since I changed no source. The scratch directory is removed; no process of mine is left running; no __pycache__ is under next/plugins.\n\nMy own breaks, each on the clone, each file restored after:\n- F-DEFINITION's line reworded: test_rl_enable fails.\n- _open_removals iterating over [] in place of due(...): test_rl_removal_human fails.\n- newfix._other_writer answering None: test_rl_removal_human fails.\n- The read-left clause off for remove: test_rl_removal_human fails.\n- The reason dropped from story.js's test-defects prompt: test_rl_moved passes and only fs::moved fails. The rl assertion is vacuous.\n- enable's canned route need changed to one the tool never names: fs 13/13 and test_rl_enable pass. That answer is untied.\n\nStand-ins of the owners' fixes, on the clone:\n- frozen: [] in Gate._withdraw: red answers exit 0 and passed true, but metrics.flags is {}, so the withdraw twin still fails; test_rl_withdraw then fails 'assert 0 == 1'.\n- row['fixes'] = [fkey] at lifecycle.py:536: the replay twin passes, and test_rl_removal_auto fails on its string-pinning assertion.\n\n--runxfail:\n- test_rl_checkpoint_without_cycle fails with 'path segment must not be empty' (WR-8 stands).\n- test_rl_removal_cleanup_green_passes fails on 'no new tests' plus the three F-STATES s1 lines (F1-1 stands).\n- After the remedy, the cleanup story's green also refuses 'F-DEFINITION: the entry of checkout_v2 has no record'. That is a defect of this unit's world.\n\nProblems met in files that are not this unit's and that its change did not cause, written to rewrite/findings/sources/extra-widen-flags-duties-b-confirm.json:\n- WR-flags-duties-b-C1-2 (F3): the cleanup unit's fixes is a string set in flags/lifecycle.py cleanup() line 536. The fixer's F1-2 sent it to G4b and newfix.py, where nothing sets it; fixstories.fix_units already emits an array.\n- WR-flags-duties-b-C1-3 (F2): a withdrawal's red never reaches flags.stamp, because gatelib._red returns early at line 794 and the stamp is at 836. metrics.flags (withdraw included) is therefore absent at red, against flags-story's 3.3 and 3.4.\n\nRecords: d31-fix-2-C1-2's superseding entry in widen-flags-duties-b-fix.json wins by outcomes order. The widened test_defects description stands in implement-data.schema.json. The fixer's WR-flags-duties-b-F1-3 is the same defect as WB-flags-duties-b-2.",
+     "checked": 10,
+     "confirmed": 4,
+     "still_open": 7
+    }
+   },
+   {
+    "round": 2,
+    "fix": {
+     "summary": "Fixer round 2 of widen/flags-duties-b, worktree /Users/jmagady/dev2/vsdd-factory-units/flags-duties-b, all seven findings fixed. No product file was edited: every fix this round is this unit's test/world half, with the product halves refiled for their owners in rewrite/findings/sources/extra-widen-flags-duties-b-fix-2.json (WR-flags-duties-b-F2-1 the withdraw record's frozen key plus the C1-3 stamp, F2, blocking; WR-flags-duties-b-F2-2 the judge's dropped rerun, F2, blocking; WR-flags-duties-b-F2-3 the F-USED exemption for withdrawals, F2, minor; WR-flags-duties-b-F3-1 the maintain checkpoint's empty-cycle path building a path from '', F3, major \u2014 traced this round to checkpoint_run setting ctx.cycle from a run whose cycle is '' between cycles, the stages step then building cycles//maintain; story new-fix --maintain stamps the maintenance cycle, which is why only the pre-new-fix checkpoint crashes). Proof demanded by C1-1: each owner's proposed fix stood in on a clone of the worktree \u2014 the five settled twins XPASS under strict (the failure shape the finding's test column asks) and the nine passing legs still pass; clone and script removed afterwards. OWED AT THE MEETING: rl::approval's run waits for flags-approve (its skip test raises if KINDS['spec'] grows flags without it); test_rl_moved_fon_with_baseline's and the withdrawal twins' xfails turn green when F2's halves land. Interface notes for other units: FLAG_SCENARIOS entries gained an additive `toolJson` key (the canned answers that are the real tool's JSON) and enable's canned readiness need now carries the real trivial-route shape (method ''), tying D3 exactly \u2014 runFlag, the scenario names and the runner wiring are unchanged; fs runs 13 of 13. Machine notes: no load flakes observed; every failure met was reproduced alone and accounted for. Shipped bytes: this unit ships nothing; the plugin stands at 7,204 KB (E7), 0 bytes added shipped. Breaks: run_breaks over the whole shared table, 65 of 65 held, exit 0. Checks printed: build.py --check clean ('all generated copies are current'); check.py static 2 failed 967 passed, the two being the known base reds of the notes' group (c) (tests/lint/test_feature_workflow.py::test_feature_scenarios_pass_in_node, tests/lint/test_maintain_workflow.py::test_lint_node \u2014 flags-story's review_items key against the feature/maintain scenario modules, not this unit's); the pytest line 2 failed 1026 passed 13 skipped 7 xfailed, the same two known reds; node --test over the workflows and conformance suites 311 pass 32 fail, all 32 in feature.test.mjs and maintain.test.mjs (the same group-(c) fault; the other eleven files including flag.test.mjs pass 224 of 224); spec lint 0 problems. pytest line passed 1035 of 1037 with the 2 failures the named base reds (tests_failed counts those two known-red checks, not this unit's).",
+     "mark": "717926bbddbc0acfa763d96bbb135dfddb3172e1",
+     "tests_passed": 1035,
+     "tests_failed": 2,
+     "checks": "build.py --check: all generated copies are current. check.py static: 2 failed (tests/lint/test_feature_workflow.py::test_feature_scenarios_pass_in_node, tests/lint/test_maintain_workflow.py::test_lint_node \u2014 the known base reds of the notes' group (c), not this unit's), 967 passed. Pytest line (queue, one process): 2 failed (the same two known base reds), 1026 passed, 13 skipped, 7 xfailed. node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 343 tests, 311 pass, 32 fail \u2014 all 32 in feature.test.mjs and maintain.test.mjs (group (c), the two modules' repair at their sync); the other files incl. flag.test.mjs pass 224/224. spec_lint.py: 0 problems. run_breaks.py flags-duties-b: {\"breaks\": 65, \"held\": 65, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}.",
+     "foreign_defects": [
+      {
+       "id": "WR-flags-duties-b-F2-1",
+       "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py (Gate._withdraw) and next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py (_red, the flags.red early return)",
+       "package": "F2",
+       "blocking": true
+      },
+      {
+       "id": "WR-flags-duties-b-F2-2",
+       "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py (_flag_judge_of)",
+       "package": "F2",
+       "blocking": true
+      },
+      {
+       "id": "WR-flags-duties-b-F2-3",
+       "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py (_used_clause)",
+       "package": "F2",
+       "blocking": false
+      },
+      {
+       "id": "WR-flags-duties-b-F3-1",
+       "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py / the maintain checkpoint's empty-cycle path (state/surveys/steps.py checkpoint_run, done.stages)",
+       "package": "F3",
+       "blocking": true
+      }
+     ],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "Tree judged: the mark refs/widen/flags-duties-b/last (717926bb). The worktree's five unit files are byte-identical to it (cmp). No uncommitted change since the mark.\n\nCHECKS, each run once, sequentially:\n(1) tools/build.py --check: 'all generated copies are current', exit 0.\n(2) tools/check.py static: 30/30 checks passed. Its tests/lint run: 2 failed, 967 passed, 12 skipped, 1 deselected, 1 xfailed. gen_reference SKIP (D2 not built). Exit 1. The two reds are the base's known group (c), not this unit's: tests/lint/test_feature_workflow.py::test_feature_scenarios_pass_in_node and tests/lint/test_maintain_workflow.py::test_lint_node ('missing required property \"review_items\"'). Owners W6/W11, already filed as WB-flags-duties-b-1.\n(3) pytest tests/unit/test_flags_duties_real.py, through test_slot: 9 passed, 1 skipped (rl::approval, owed to flags-approve), 6 xfailed, in 65 s, exit 0. 16 collected.\n(4) node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 343 tests, 311 pass, 32 fail, exit 1. All 32 are the base's known group: feature.test.mjs 23, maintain.test.mjs 9, from the review_items key. tests/workflows/flag.test.mjs alone: 13/13 pass.\n(5) rewrite/tools/spec_lint.py: 0 problems.\nruff (F821,F822 and the default set) over test_flags_duties_real.py and flags_duties_project.py: clean. No target was dropped. tools/build.py was not run: I changed no source of it.\n\nBREAKS: run_breaks.py over the whole table: {\"breaks\": 65, \"held\": 65, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0}. All five new rows are held: fd-b-definition-line-reworded, fd-b-removal-decision-off, fd-b-removal-read-left-off, fd-b-enable-route-canned, fd-b-defects-reason-out. fd-b-withdraw-states-always is now held through the F-STATES assertion. The table's diff against b772b3c7 adds lines only (106 added, 1 changed for the comma); 65 unique ids.\n\nPROOFS on a clone of the mark (ORCHESTRATION section 3 form; tests run with the worktree's .venv python -B; I checked the clone imports its own plugin):\n- --runxfail: each of the six twins fails today for the reason it names.\n- WR-1 + C1-3 stood in (frozen [] on Gate._withdraw's passing record; flags.stamp on gatelib._red's early return): test_rl_withdraw_red_passes XPASS(strict); test_rl_withdraw and test_rl_withdraw_tokens pass.\n- WB-2 stood in (F-USED skipped for withdraw): test_rl_withdraw_deletes_the_last_read XPASS(strict); the legs pass.\n- C1-2 stood in (lifecycle.py:536 fixes = [fkey]): test_rl_removal_auto_replay_schema XPASS(strict); removal_human and removal_auto pass.\n- F1-1 + WR-1 stood in: test_rl_removal_cleanup_green_passes XPASS(strict).\n- WR-2 rerun fix stood in: under the stub's name _last_override the twin XPASSes; under _on_override it stays XFAIL on AttributeError (still open as C1-1 part 4).\n- WR-8: F3-1's own resolution stood in, the twin stays XFAIL. The crash is surveys/done.py:28 closure_read with cycle ''. The world begun in cycles.STANDING with no product change: the twin XPASSes and the legs pass (still open).\n- WR-4: removalHuman's canned close decision changed to one the tool never prints: fs 13/13 and rl::removal_human still pass (still open).\n\nFINDINGS:\n- Confirmed for this unit's part: WR-1, WR-3, WB-2. Their product halves still stand in F2's files (measured: red refused 'refreeze_incomplete'; the F-USED line present). They are owned by entries already in the sources: WR-flags-duties-b-F2-1 and C1-3, and F2-3 and F1-3. I filed nothing new for them.\n- WR-2: not confirmed. Its F4 half is C1-1 part 4 (still open); its F2 half is carried by F2-2.\n\nFOR TRIAGE:\n(a) WR-1 was a blocker. Its F2 home WR-flags-duties-b-F2-1 is filed at major; carry the blocker severity.\n(b) WB-2's defect stands under three ids: WB-2 (the outcome says it is kept), WR-flags-duties-b-F1-3 (still in sources/extra-widen-flags-duties-b-fix.json, which the outcome calls dropped), and WR-flags-duties-b-F2-3 (whose entry says keep it). Fold them to one.\n(c) WR-1 and C1-3 overlap F2-1; WR-2 overlaps F2-2.\n(d) WR-flags-duties-b-F1-2, routed to G4b, still stands beside C1-2 (F3); drop it.\n(e) WR-flags-duties-b-F3-1 (major, on_slice_path) is a false finding; withdraw it (see WR-8).\n\n1.4 rows 3 and R hold as this unit measures them. Nothing else was found failing. The worktree is unchanged apart from my outcome file. No __pycache__ under next/plugins. My scratch directory /tmp/7gqZGK is removed, and the breaks run (pid 1446705) has ended.",
+     "checked": 7,
+     "confirmed": 3,
+     "still_open": 3
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "WR-flags-duties-b-4",
+    "severity": "major",
+    "file": "next/tests/unit/test_flags_duties_real.py",
+    "problem": "Class not closed again, after the change of approach. toolJson is declared but not enforced: fs::names checks only that the listed keys exist, and no rl test reads it. (a) removalHuman's canned close is the relay of the dictated 'checkpoint maintain --run'. rl::removal_human runs that command (line 595) but neither declares nor replays its answer. Measured: with the canned close decision changed to {id 'nothing-the-tool-prints', kind 'spec', summary 'a summary the checkpoint never prints'}, flag.test.mjs passes 13/13 and test_rl_removal_human passes. The canned summary 'remove flag checkout-v2: ...' is itself not the tool's form; lifecycle.py:475 prints 'remove flag {key}'. enablePending's and approval's canned close are undeclared too. (b) Two whole-run ties remain, each satisfied by the canned answer alone: test_rl_enable_pending:241 (json.dumps(dumped) matches the canned implement result) and test_rl_withdraw:502 (it matches the canned survey unit). Not on the path of ordinary use.",
+    "proposed_fix": "Enforce the rule. (1) toolJson names every canned answer of a relay of a dictated vsdd command, close included. What the meeting owes goes in an owed list naming the unit (approval: flags-approve). fs::names asserts every canned relay key is in one of the two. (2) A TIES table of (scenario, key) pairs in test_flags_duties_real.py. One test reads the module's toolJson through node and asserts the two sets are equal. Every replay goes through one helper that checks its pair is in TIES. (3) rl::removal_human replays its real checkpoint answer as close, with step-scoped asserts on status and decision. The canned summary becomes the tool's form. (4) The two whole-run ties become step-scoped. Breaks: the canned close decision changed (held by rl::removal_human); a toolJson key dropped (held by the TIES test).",
+    "packages": [
+     "F4"
+    ]
+   },
+   {
+    "id": "WR-flags-duties-b-8",
+    "severity": "minor",
+    "file": "next/tests/unit/flags_duties_project.py",
+    "problem": "The premise is the test world's. make_removal_world (lines 218-219) and rl::removal_human's second run (test file lines 619-620) begin the maintain run with cycle=''. The real survey maintain never does: maintain.survey_request picks a maintenance cycle or STANDING '_standing'. The crash is in the checkpoint frame (surveys/done.py:28 closure_read with ''), not in _open_removals. Measured: removal='auto' crashes the same way. F3-1's own resolution stood in leaves the twin XFAIL. With the world begun in STANDING and no product change, the twin XPASSes: checkpoint maintain answers exit 0, needs_human, merge.flag-removeme. The removal legs still pass. The strict twin and the docstring send F3 after a fault that ordinary use does not reach.",
+    "proposed_fix": "Begin both maintain runs in the cycle survey_request picks (vsdd.state.cycles.STANDING when no maintenance cycle is open), and drop 'no cycle of its own yet' from the docstring. test_rl_checkpoint_without_cycle becomes a passing leg (no xfail): exit 0, status needs_human, decision merge.flag-removeme, kind merge, summary 'remove flag removeme: is it on for everyone?'. Remove WR-8 from the module docstring. Break: the cycle back to ''. At triage, withdraw WR-flags-duties-b-F3-1 and WR-8's F3 routing.",
+    "packages": [
+     "F4"
+    ]
+   },
+   {
+    "id": "WR-flags-duties-b-C1-1",
+    "severity": "major",
+    "file": "next/tests/unit/test_flags_duties_real.py",
+    "problem": "Parts 1, 2, 3, 5 and 6 hold (measured with each owner's fix stood in: the twins XPASS under strict and the legs pass). Part 4 is not properly fixed. test_rl_moved_fon_with_baseline drives the private gatelib._flag_judge_of through a stub Gate that supplies _last_override, an attribute the real Gate lacks. It asserts the closure's keep list rather than the F-ON line through the gate. Measured: F2's rerun fix keeping the override under _last_override makes the twin XPASS. The same fix under _on_override leaves it XFAIL on AttributeError, so strict never reports a correct fix that picks another name. Its judge_tests(second=...) half passes today. Not on the path of ordinary use.",
+    "proposed_fix": "Rewrite the twin through bin/vsdd. In make_moved_world, make the story cycle's baseline record with vsdd.gates.baseline's public create/take, as tests/unit/baseline_project.py does: tests part in mode ids, test_bill passing at the base (green reads it in gatelib._baseline_prepare). Then run red, the fixed world and green, and assert exit 1 and 'F-ON: tests.test_bill.TestBill::test_bill fails with checkout_v2 on (the base report holds it)'. Keep it strict, naming WR-flags-duties-b-2 / F2-2 (F2). No stub Gate, no invented attribute, no import of _flag_judge_of. Break: the baseline record not written.",
+    "packages": [
+     "F4"
+    ]
+   }
+  ]
+ }
+}
