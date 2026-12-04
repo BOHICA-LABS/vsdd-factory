@@ -5709,3 +5709,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - e2e-smoke sealed not closed (dab0240c), synced onto the stack (0c09748d); widen-e2e-smoke-r2 launched (wv2b49tb4); ORCH-243 (a confirmer's new entries reached no fixer: both workflow scripts repaired), ORCH-244, ORCH-245 entered; origin-report reported. Written at 20:28.
 
 - fix-validate-strict closed and joined as the 34th level (9930f95d); its judge passes today's real validator 2.1.336. Written at 20:31.
+
+- The early signal of hub-gates stood at 20:41; the snapshot early-1 (0fd1f3f4) taken and the early cut of hub-run started. Written at 20:42.
