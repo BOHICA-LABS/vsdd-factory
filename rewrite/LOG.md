@@ -6035,3 +6035,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - the brownfield ingest leg read: yes at open=spec; ORCH-370 to ORCH-372; not played on Written at 10:21.
 
 - widen-e2e-smoke-r3 reported; a fork takes it Written at 10:35.
+
+- the greenfield leg stopped again: a blocked decision on its first story; a fork reads it Written at 10:37.
