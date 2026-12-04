@@ -6019,3 +6019,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - origin-refusals joined onto the top; its one-pass round for three break rows launched; ORCH-367, ORCH-368 Written at 09:53.
 
 - the model server's limit measured as a level of about twenty code-writing runs; the gauge started a third time Written at 10:04.
+
+- the brownfield ingest leg reached its spec decision; origin_driver failed; a fork reads it Written at 10:05.
