@@ -61,7 +61,7 @@ export const config = (extra = {}) => ({
 export const survey = (extra = {}) => ({
   ok: true, error: '', run_id: 'r1', workflow: 'plan', subject: '', cycle: 'C-1', scope: 'full',
   project_dir: '/proj', plugin_root: '/plugin', head: 'b0', preconditions: [], done: [], units: [],
-  config: config(), limits: {}, spikes_used: 0, rounds_used: 0, elsewhere: [], hand_commits: [], decisions: [], waived: [],
+  config: config(), limits: {}, leftovers: [], spikes_used: 0, rounds_used: 0, elsewhere: [], hand_commits: [], decisions: [], waived: [],
   next: { kind: 'workflow', command: 'vsdd-factory:wave', args: {} },
   ...extra,
 })

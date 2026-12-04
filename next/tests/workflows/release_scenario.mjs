@@ -62,7 +62,7 @@ export function facts(extra = {}) {
 export const survey = (extra = {}) => ({
   ok: true, error: '', run_id: 'r1', workflow: 'release', subject: '', cycle: 'C-1', scope: 'full',
   project_dir: '/proj', plugin_root: '/plugin', head: 'b0', preconditions: [], done: [], units: [],
-  config: config(), limits: {}, spikes_used: 0, rounds_used: 0, decisions: [], waived: [],
+  config: config(), limits: {}, leftovers: [], spikes_used: 0, rounds_used: 0, decisions: [], waived: [],
   next: { kind: 'done', command: '', args: {} },
   ...extra,
 })

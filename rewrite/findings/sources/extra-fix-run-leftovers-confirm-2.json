@@ -1,0 +1,32 @@
+[
+  {
+    "id": "fix-run-leftovers-C2-1",
+    "origin": "fix-run-leftovers, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_leftovers.py",
+    "problem": "Caused by the fix of fix-run-leftovers-C1-1: the liveness guard _contested stands the row down on ORCH-182's own path 'its run is stopped', so the measured bug comes back whole. (1) A stale holder's live run record contests. Loop 1 skips a stale entry before `named.add(run_id)`, so loop 2 meets the killed run's record (ended '' until begin's takeover, which runs after the row) and returns 'run R1 of ingest is live'. MEASURED through bin/vsdd and launch.sh: session A's ingest run R1; the reviewer's security.md is written and the session dies; the lock entry ages past lock_stale_minutes. Session B's `vsdd survey ingest` answers ok with a new run (taken over) and leftovers []. security.md stays untracked at its path. B's Write exits 2 (write-scopes/create_only), and B's result naming the file exits 0 and stores done with artifacts ['.factory/analysis/codebase/security.md']. On the previous mark (d44495cd) the same script moved the file and B stored its own. survey.md says a stale holder is no contest. (2) For a locking survey, any live lock-free run contests. MEASURED: session C's `vsdd survey spike` run is live (spike.md: available while any other workflow runs); session A's ingest closes failed with the file untracked; A's next `vsdd survey ingest` answers leftovers [], the Write is refused, and the result stores done with the stale file. A lock-free run has no lock to go stale. A dead one stays live until status ends it after state.retain_runs_days (30 by default), so one session that dies in discover or spike stands the set-aside down for a month. Yet discover dispatches only researcher and spike no agent, so a lock-free run can hold no file of the create-only classes. (3) The store-fault stand-down ('the state store could not be read: no set-aside', in _contested and again in set_aside) is reached by no test and is not on the survey's page.",
+    "proposed_resolution": "In row_leftovers.py::_contested, add a stale entry's run to `named` before skipping it. Tried in a scratch clone of the last mark: the stale-holder reproduction then sets the file aside, B's Write passes and its result stores its own file, and tests/unit/test_run_leftovers_row.py passes 13 of 13. For a locking survey, let loop 2 count only a live record whose parent is a non-stale entry's run (a child run). Keep 'any live run' for a lock-free survey. Name the store-fault stand-down in rewrite/spec/commands/survey.md and cover it with a planted-fault test. Tests through the real survey: the stale-holder path (lock aged past lock_stale_minutes, another session), and a live spike run of a third session during the continuation. In each, leftovers lists the file, the next attempt's Write passes and its result stores its own file. Breaks in run_leftovers_breaks.json: the stale run not added to named; loop 2 unchanged.",
+    "packages": ["S3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "fix-run-leftovers-C2-2",
+    "origin": "fix-run-leftovers, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_checkpoint.py; next/tests/unit/test_checkpoint_mapping.py; next/tests/unit/test_survey.py; next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py",
+    "problem": "Caused by the fix: a change to files outside the unit's lines that the account does not report. This round changed the monkeypatched flush in each of three tests to take `paths=None`: test_checkpoint.py::test_checkpoint_releases_lock_when_flush_fails, test_checkpoint_mapping.py::test_checkpoint_flush_failure_after_decision_is_loud and test_survey.py::test_survey_failed_flush_takes_no_lock. No assertion changed, but none of the three files is among fix-run-leftovers' lines in wave-3/paths.txt, and the fixer's account does not name them. Beside it: the launch's file note made survey_flush read-only unless the row cannot stand before it, and the earlier confirmation said that extending (a) to checkpoint_flush needs the orchestrating session's ruling. The account reports both hunks of steps.py, but no ruling is recorded.",
+    "proposed_resolution": "In steps.py::survey_flush and ::checkpoint_flush, pass `paths=` only when row_leftovers.flush_paths answers a tuple, calling flush(root, reason[, run=...]) as before when it answers None (the precedent is sync._flush). The three mocks then bind unchanged and their hunks are dropped. Otherwise the orchestrating session accepts the three hunks and records them in paths.txt. Either way the ruling on checkpoint_flush is recorded. Test: the three tests pass at their base text, and test_run_leftovers_row.py::test_failed_checkpoint_leaves_the_attempt_file_untracked still passes.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-run-leftovers-C2-3",
+    "origin": "fix-run-leftovers, confirmation",
+    "severity": "minor",
+    "where": "next/tests/cross/test_survey_upkeep__wf_spike_discover.py",
+    "problem": "Not this unit's, and not caused by it: this is ORCH-222, named in the notes. tests/cross/test_survey_upkeep__wf_spike_discover.py::test_scan_closes_on_ideas_and_spike_checkpoint_is_ok fails in the confirmer's pytest line (the line's one failure: 1 failed, 1710 passed, 29 skipped, 1 xfailed) and fails again when run alone (1 failed in 1.26s), at `assert 'register' in {}`.",
+    "proposed_resolution": "Owned by the round fix-cross-scan, which repairs the test file and nothing else; recorded here only as met, already ORCH-222.",
+    "packages": ["W1", "W10"],
+    "on_slice_path": false
+  }
+]

@@ -71,7 +71,7 @@ def _survey_answer(root: Path, run_id: str, *, head: str, done: list[str] | None
         "ok": True, "error": "", "run_id": run_id, "workflow": "ingest", "subject": "",
         "cycle": "_standing", "scope": "", "project_dir": str(root), "plugin_root": str(NEXT),
         "head": head, "preconditions": [], "done": done or [], "units": [],
-        "config": config, "limits": {}, "spikes_used": 0, "rounds_used": 0,
+        "config": config, "limits": {}, "leftovers": [], "spikes_used": 0, "rounds_used": 0,
         "decisions": [], "waived": [], "next": {"kind": "workflow", "command": "vsdd-factory:ingest", "args": {}},
     }
 

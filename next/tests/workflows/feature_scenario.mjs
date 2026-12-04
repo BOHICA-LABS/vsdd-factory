@@ -378,7 +378,7 @@ const surveyResult = ({ sc, config }) => ({
   done: sc.done || [], units: sc.units === undefined ? [storyUnit('S-1.01')] : sc.units,
   elsewhere: sc.elsewhere || [],
   config: config || surveyConfig({ frame: { request: 'CR-1', amendment: false, baseline: 'v1.2.0', brief: BRIEF_PATH } }),
-  limits: sc.limits || {}, spikes_used: 0, rounds_used: sc.rounds_used || 0,
+  limits: sc.limits || {}, leftovers: [], spikes_used: 0, rounds_used: sc.rounds_used || 0,
   decisions: [], waived: [], next: { kind: 'workflow', command: 'vsdd-factory:feature', args: {} },
 })
 

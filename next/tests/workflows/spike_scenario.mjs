@@ -134,7 +134,7 @@ const surveyAnswer = (sc) => ({
   project_dir: '/proj', plugin_root: '/plugin', head: 'h0',
   preconditions: sc.preconditions || [], done: [], units: [],
   config: surveyConfig({ ...(sc.config || {}) }),
-  limits: sc.limits || {}, spikes_used: 0, rounds_used: 0,
+  limits: sc.limits || {}, leftovers: [], spikes_used: 0, rounds_used: 0,
   decisions: [], waived: [], next: sc.surveyNext || { kind: 'workflow', command: 'vsdd-factory:spike', args: {} },
 })
 

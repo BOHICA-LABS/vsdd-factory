@@ -66,7 +66,7 @@ export const config = (extra = {}) => surveyConfig({
 export const survey = (extra = {}) => ({
   ok: true, error: '', run_id: 'r1', workflow: 'maintain', subject: '', cycle: 'C-1', scope: 'full',
   project_dir: '/proj', plugin_root: '/plugin', head: 'b0', preconditions: [], done: [], units: [],
-  config: config(), limits: {}, spikes_used: 0, rounds_used: 0, decisions: [], waived: [],
+  config: config(), limits: {}, leftovers: [], spikes_used: 0, rounds_used: 0, decisions: [], waived: [],
   next: { kind: 'workflow', command: 'vsdd-factory:story', args: {} },
   ...extra,
 })
@@ -106,7 +106,7 @@ export const unit = (id, extra = {}) => ({
 export const newfix = (extra = {}) => ({
   ok: true, error: '', run_id: 'r1', workflow: 'story', subject: 'S-9.01', cycle: 'C-1', scope: 'full',
   project_dir: '/proj', plugin_root: '/plugin', head: 'b0', preconditions: [], done: [],
-  units: [unit('S-9.01')], config: config(), limits: {}, spikes_used: 0, rounds_used: 0,
+  units: [unit('S-9.01')], config: config(), limits: {}, leftovers: [], spikes_used: 0, rounds_used: 0,
   decisions: [], waived: [], next: { kind: 'workflow', command: 'vsdd-factory:story', args: {} },
   ...extra,
 })

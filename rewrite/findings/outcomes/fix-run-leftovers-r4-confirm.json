@@ -1,0 +1,8 @@
+[
+ {
+  "id": "ORCH-363",
+  "outcome": "not-fixed",
+  "what_was_done": "Most of the entry holds. The four cases are kept. The rule tests carry the shipped verdict through the tree's helpers (SHIPPED_ROW, caller_markers.shipped()). The set run gives 2435 passed. Through sh py/launch.sh hook gate (sh, bash, dash) the ended block holds RUN_ENDED_AGENT_SENTENCE exactly once, and the cleared block keeps 'Run vsdd status'. test_rule_tables.py gives 115 passed. Part (3)'s ruled condition is not met. The ruling was that _refusal_fix's run_not_live branch goes only if no call reaches it, and stays otherwise. The fixer's own account names a call that reaches it: the run ends between the liveness check and the store. Measured in a clone of the last mark, with _liveness_block patched to answer None and the run ended: the block is run_not_live, its fix reads 'Answer again with a result the store takes: the run must be live ...', and the sentence appears 0 times. The _store strip str(exc).replace(RUN_ENDED_AGENT_SENTENCE, '') is reached by no test: with it dropped, test_run_leftovers_rule.py and test_step_results.py give 45 passed. rl-ended-store-sentence breaks the liveness block's strip, not this one. A nit in the same expressions: the strip leaves a '.;' in every ended reason.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py"
+ }
+]

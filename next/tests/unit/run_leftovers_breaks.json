@@ -1,0 +1,318 @@
+[
+ {
+  "id": "rl-specs-limit-widened",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_leftovers.py",
+  "old": "        if wanted & set(classes):\n            in_class.append(name)",
+  "new": "        if True:\n            in_class.append(name)",
+  "tests": [
+   "tests/unit/test_run_leftovers_row.py::test_person_spec_file_stays_and_commits"
+  ],
+  "runner": "pytest",
+  "why": "Moving every untracked state file the classes call sees takes the person's own new file under .factory/specs with the leftovers, and the test that holds it in place and commits it fails. Rewritten (fix-run-leftovers-r3-C1-1) to the module's current text, where the classification collects into in_class."
+ },
+ {
+  "id": "rl-walk-before-classified",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_leftovers.py",
+  "old": "    in_class = _classified(root, project)\n    if not in_class:\n        return []  # a stray untracked file never wakes the record walk\n    protected = _protected_paths(root)",
+  "new": "    protected = _protected_paths(root)\n    in_class = _classified(root, project)\n    if not in_class:\n        return []  # a stray untracked file never wakes the record walk",
+  "tests": [
+   "tests/unit/test_run_leftovers_row.py::test_a_stray_file_and_an_unreadable_run_entry_do_not_fail"
+  ],
+  "runner": "pytest",
+  "why": "Putting the done-record walk before the classification wakes it for every project, and an unreadable entry under .factory/local/runs — a corrupt step record of the first survey's run — then raises out of the survey: the survey and the whole flush the test runs stop instead of answering (fix-run-leftovers-r3-C1-1)."
+ },
+ {
+  "id": "rl-row-tracked-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_leftovers.py",
+  "old": "        if flag == \"??\":\n            found.append(name)",
+  "new": "        if flag != \"D\":\n            found.append(name)",
+  "tests": [
+   "tests/unit/test_run_leftovers_row.py::test_tracked_file_stays"
+  ],
+  "runner": "pytest",
+  "why": "Taking every status record but a deletion as a candidate moves the tracked audit file, whose test holds it at its path, tracked, after the survey."
+ },
+ {
+  "id": "rl-rule-editor-not-asked",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py",
+  "old": "    covering = [grant for grant in paths.write_grants(row) if grant.cls in classes]\n    if not covering or not all(grant.create for grant in covering):\n        return None  # a caller that may edit the file is not asked",
+  "new": "    covering = [grant for grant in paths.write_grants(row) if grant.cls in classes]\n    if False:\n        return None  # a caller that may edit the file is not asked",
+  "tests": [
+   "tests/hooks/test_run_leftovers_rule.py::test_editor_caller_not_asked"
+  ],
+  "runner": "pytest",
+  "why": "Asking the refusal of a caller whose row may edit the file refuses the implementer's result that names the tracked file, and the test that stores it fails."
+ },
+ {
+  "id": "rl-refusal-without-the-row",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_leftovers.py",
+  "old": "    Row(\"survey\", \"waits\", \"leftovers\", set_aside),",
+  "new": "    Row(\"survey\", \"done\", \"leftovers\", set_aside),",
+  "tests": [
+   "tests/unit/test_run_leftovers_row.py::test_killed_attempt_file_is_set_aside"
+  ],
+  "runner": "pytest",
+  "why": "A row after `done` runs after the flush: the opening flush commits the killed attempt's file, so the measured case's commit is not clean of it and the answer lists no move — with the refusal live the step then stops for good, the wall refusing its write and the rule its result."
+ },
+ {
+  "id": "rl-guard-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_leftovers.py",
+  "old": "    if contest:\n        return  # a live run's files stay at their paths, out of the flush",
+  "new": "    if False:\n        return  # a live run's files stay at their paths, out of the flush",
+  "tests": [
+   "tests/unit/test_run_leftovers_row.py::test_live_run_audit_survives_a_spike_survey",
+   "tests/unit/test_run_leftovers_row.py::test_refused_survey_of_another_session_moves_nothing",
+   "tests/unit/test_run_leftovers_row.py::test_reentry_moves_nothing"
+  ],
+  "runner": "pytest",
+  "why": "Without the liveness guard the row moves a live run's in-flight file to the leftovers, and each test finds the audit gone from its path."
+ },
+ {
+  "id": "rl-undo-loop-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_leftovers.py",
+  "old": "        for _state_rel, path, target in reversed(moved):",
+  "new": "        for _state_rel, path, target in ():",
+  "tests": [
+   "tests/unit/test_run_leftovers_row.py::test_two_leftovers_second_unmovable_undoes_the_first"
+  ],
+  "runner": "pytest",
+  "why": "Without the undo, the first leftover stays at the target when the survey refuses over the second, and the test that finds both files at their paths fails."
+ },
+ {
+  "id": "rl-status-clause-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py",
+  "old": "        status = git(factory, \"status\", \"--porcelain=v1\", \"-z\", \"-uall\", \"--\", state_rel)\n        if status.strip():\n            return False",
+  "new": "        status = git(factory, \"status\", \"--porcelain=v1\", \"-z\", \"-uall\", \"--\", state_rel)",
+  "tests": [
+   "tests/hooks/test_run_leftovers_rule.py::test_tracked_but_changed_stores"
+  ],
+  "runner": "pytest",
+  "why": "Reading a working-tree change as nothing refuses a result whose artifact the run's own work changed, and the test that stores it fails."
+ },
+ {
+  "id": "rl-wall-fault-raise",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py",
+  "old": "    try:\n        row = ctx.row\n        if not hasattr(row, \"get\"):\n            return None\n        from ..hooks import paths\n\n        paths.write_grants(row)  # a row outside the grant grammar is a fault\n        return row\n    except Exception:  # noqa: BLE001 — a wall fault is the write rule's to name\n        return None",
+  "new": "    row = ctx.row\n    from ..hooks import paths\n\n    paths.write_grants(row)  # a row outside the grant grammar is a fault\n    return row",
+  "tests": [
+   "tests/hooks/test_run_leftovers_rule.py::test_wall_fault_refuses_nothing"
+  ],
+  "runner": "pytest",
+  "why": "Without the fall-back the planted policy fault crashes the rule, and the test that stands the rule through the fault fails."
+ },
+ {
+  "id": "rl-git-fault-raise",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py",
+  "old": "    try:\n        tracked = git(factory, \"ls-files\", \"-z\", \"--\", state_rel).strip()\n        if not tracked:\n            return False\n        status = git(factory, \"status\", \"--porcelain=v1\", \"-z\", \"-uall\", \"--\", state_rel)\n        if status.strip():\n            return False\n        last = git(factory, \"log\", \"-1\", \"--format=%ct\", \"--\", state_rel).strip()\n        return bool(last) and int(last) <= started\n    except (GitError, ValueError, OSError):\n        return False  # a git fault refuses nothing here",
+  "new": "    tracked = git(factory, \"ls-files\", \"-z\", \"--\", state_rel).strip()\n    if not tracked:\n        return False\n    status = git(factory, \"status\", \"--porcelain=v1\", \"-z\", \"-uall\", \"--\", state_rel)\n    if status.strip():\n        return False\n    last = git(factory, \"log\", \"-1\", \"--format=%ct\", \"--\", state_rel).strip()\n    return bool(last) and int(last) <= started",
+  "tests": [
+   "tests/hooks/test_run_leftovers_rule.py::test_git_fault_refuses_nothing"
+  ],
+  "runner": "pytest",
+  "why": "Without the fall-back the planted git fault crashes the rule, and the test that stands the rule through the fault fails."
+ },
+ {
+  "id": "rl-policy-fault-raise",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_leftovers.py",
+  "old": "    try:\n        policy = tables()\n    except PolicyInvalid:\n        return set()",
+  "new": "    policy = tables()",
+  "tests": [
+   "tests/unit/test_run_leftovers_row.py::test_policy_fault_moves_nothing"
+  ],
+  "runner": "pytest",
+  "why": "Without the fall-back the planted policy fault rises out of the row instead of leaving the set empty, and the test that moves nothing fails."
+ },
+ {
+  "id": "rl-reviews-readmitted",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_leftovers.py",
+  "old": "_STAGE_CLASSES = frozenset({\"analysis\"})",
+  "new": "_STAGE_CLASSES = frozenset({\"analysis\", \"reviews\"})",
+  "tests": [
+   "tests/unit/test_run_leftovers_row.py::test_an_on_demand_review_report_stays_and_is_committed"
+  ],
+  "runner": "pytest",
+  "why": "The reviews class readmitted to the set-aside moves the on-demand review report off its path again, and the test that holds the report at its path and committed fails."
+ },
+ {
+  "id": "rl-whole-flush-put-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+  "old": "        if excluded:\n            changed = [\n                rel for rel in changed if rel[len(\".factory/\"):] not in excluded\n            ]",
+  "new": "        if excluded:\n            changed = list(changed)",
+  "tests": [
+   "tests/unit/test_run_leftovers_row.py::test_failed_checkpoint_leaves_the_attempt_file_untracked",
+   "tests/unit/test_run_leftovers_row.py::test_live_run_audit_survives_a_spike_survey",
+   "tests/unit/test_run_leftovers_row.py::test_the_status_fix_leaves_the_attempt_file_untracked",
+   "tests/hooks/test_run_leftovers_rule.py::test_after_a_failed_checkpoint_the_next_attempt_writes_and_stores",
+   "tests/hooks/test_run_leftovers_rule.py::test_after_the_compaction_flush_the_next_attempt_writes_and_stores",
+   "tests/unit/test_run_leftovers_row.py::test_the_cycle_close_leaves_the_attempt_file_untracked",
+   "tests/unit/test_run_leftovers_row.py::test_the_briefs_checkpoint_leaves_the_attempt_file_untracked"
+  ],
+  "runner": "pytest",
+  "why": "The whole flush put back commits the attempt's file at every caller again: the closing checkpoint, the compaction flush, status --fix, the stood-down survey, the cycle close and the brief's checkpoint each make the file tracked, and every loop test that holds the state HEAD clean of it fails (the two ruled tests of the fourth round joined)."
+ },
+ {
+  "id": "rl-stale-run-unnamed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_leftovers.py",
+  "old": "        if lock_is_stale(root, entry):\n            stale.add(run_id)  # the survey takes the stale holder over\n            continue",
+  "new": "        if lock_is_stale(root, entry):\n            continue",
+  "tests": [
+   "tests/unit/test_run_leftovers_row.py::test_the_stale_holders_run_is_judged_with_its_entry"
+  ],
+  "runner": "pytest",
+  "why": "Without its run judged with the stale entry, loop 2 meets the killed session's still-live record and the row stands down: the stale-holder reproduction returns leftovers [] and the file stays at the attempt's path."
+ },
+ {
+  "id": "rl-loop2-any-live",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_leftovers.py",
+  "old": "        parent = str(record.get(\"parent\", \"\") or \"\")\n        if locking and parent not in named:\n            continue  # a lock-free run's child only (C2-1 2)",
+  "new": "        parent = str(record.get(\"parent\", \"\") or \"\")",
+  "tests": [
+   "tests/unit/test_run_leftovers_row.py::test_a_live_spike_run_of_a_third_session_is_no_contest"
+  ],
+  "runner": "pytest",
+  "why": "Loop 2 back to counting any live run makes the third session's live spike run contest a locking survey again: the row stands down, the leftovers list stays empty and the stale file stays put."
+ },
+ {
+  "id": "rl-ended-store-sentence",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py",
+  "old": "            f\"{refusal.replace(runs_store.RUN_ENDED_AGENT_SENTENCE, '').rstrip('.')};\"\n            \" the run has ended, and nothing this agent returns can be stored.\",",
+  "new": "            f\"{refusal}; the run has \"\n            \"ended, and nothing this agent returns can be stored.\",",
+  "tests": [
+   "tests/hooks/test_run_leftovers_rule.py::test_an_ended_run_is_told_to_stop"
+  ],
+  "runner": "pytest",
+  "why": "The store's message keeps the sentence in the reason beside the remedy's own, and the rendered block says the agent sentence twice with a '.;' where the unstripped period meets the clause after it (ORCH-363): the test that counts the sentence once in the block fails. Brought level (ORCH-363, the second pass) with the ended branch's strip and its trailing period taken."
+ },
+ {
+  "id": "rl-refusal-code-check",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py",
+  "old": "    return _STORE_REFUSED_FIX",
+  "new": "    return _ARTIFACT_HAND_COMMITTED_FIX",
+  "tests": [
+   "tests/hooks/test_run_leftovers_rule.py::test_a_refusal_of_another_code_keeps_the_answer_again"
+  ],
+  "runner": "pytest",
+  "why": "The answer-again text dropped from the store refusal's fallback, a refusal of another code hands the agent the hand-committed case's remedy instead, and the test that holds the answer-again text for another code fails. Brought level (ORCH-363, the second pass) with the ended-run branch restored beside it."
+ },
+ {
+  "id": "rl-cleared-arm-sentence",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/runs.py",
+  "old": "        \"while it ran, and a clear ends the session's runs. Run vsdd status for the \"\n        \"command that starts the work again.\" + RUN_ENDED_AGENT_SENTENCE",
+  "new": "        \"while it ran, and a clear ends the session's runs. Run vsdd status for the \"\n        \"command that starts the work again.\"",
+  "tests": [
+   "tests/hooks/test_run_leftovers_rule.py::test_the_cleared_sessions_end_carries_both_sentences"
+  ],
+  "runner": "pytest",
+  "why": "The cleared session's arm put back to the person's way back alone drops the agent sentence from every gate command's admission refusal for a cleared run, and the test that reads both sentences out of the failures line fails."
+ },
+ {
+  "id": "rl-store-catch-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_leftovers.py",
+  "old": "    try:\n        contest = _contested(\n            root,\n            str(ctx.frame.workflow),\n            str(getattr(ctx, \"subject\", \"\") or \"\"),\n            _session(ctx),\n            bool(getattr(ctx.frame, \"lock\", False)),\n        )\n    except StoreCorrupt:\n        contest = \"the state store could not be read: no set-aside\"",
+  "new": "    contest = _contested(\n        root,\n        str(ctx.frame.workflow),\n        str(getattr(ctx, \"subject\", \"\") or \"\"),\n        _session(ctx),\n        bool(getattr(ctx.frame, \"lock\", False)),\n    )",
+  "tests": [
+   "tests/unit/test_run_leftovers_row.py::test_the_store_fault_stands_the_row_down"
+  ],
+  "runner": "pytest",
+  "why": "The one catch of the store fault gone, a lock store the row cannot read raises out of the row instead of standing it down, and the planted-fault test that measures the branch fails (fix-run-leftovers-r3-C1-4)."
+ },
+ {
+  "id": "rl-selection-fault-raised",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/commits.py",
+  "old": "        fault = \"\"\n        try:\n            excluded = set(leftovers_candidates(root))\n        except StoreError as exc:\n            excluded = set(leftovers_classified(root))\n            fault = f\"the leftovers selection stood down to the classified half: {exc}\"",
+  "new": "        fault = \"\"\n        excluded = set(leftovers_candidates(root))",
+  "tests": [
+   "tests/unit/test_run_leftovers_row.py::test_the_store_fault_stands_the_selection_down"
+  ],
+  "runner": "pytest",
+  "why": "The stand-down put back to the raise, an unreadable runs tree beside an untracked analysis file fails every whole flush with a StoreCorrupt again — nothing commits, the person's spec file stays uncommitted, and the test that reads the committed state and the named fault fails (fix-run-leftovers-r3-C1-2)."
+ },
+ {
+  "id": "rl-case-split-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py",
+  "old": "    try:\n        named = _done_record_run(project, entry)\n    except StoreError:",
+  "new": "    try:\n        named = \"\"\n    except StoreError:",
+  "tests": [
+   "tests/hooks/test_run_leftovers_rule.py::test_a_done_record_names_the_run_in_the_refusal"
+  ],
+  "runner": "pytest",
+  "why": "The case split dropped, every refusal answers the hand-committed case: a file a done record names is met with 'write your own file beside it', which the agent cannot act on at the taken path, and the test that reads the run's name out of the reason and the fix fails (ORCH-182, the ruled split)."
+ },
+ {
+  "id": "rl-ended-gate-sentence",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/runs.py",
+  "old": "        return f\"run {record.get('id', '')!r} ended {ended}.{RUN_ENDED_AGENT_SENTENCE}\"",
+  "new": "        return f\"run {record.get('id', '')!r} ended {ended}\"",
+  "tests": [
+   "tests/hooks/test_run_leftovers_rule.py::test_the_gate_of_an_ended_run_carries_the_sentence"
+  ],
+  "runner": "pytest",
+  "why": "The plain end put back drops the agent sentence from every gate command's admission refusal, and the test that reads the sentence out of the gate's failures line fails."
+ },
+ {
+  "id": "rl-ended-way-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py",
+  "old": "            _ended_remedy(),",
+  "new": "            f\"{runs_store.RUN_ENDED_AGENT_SENTENCE.strip()}\",",
+  "tests": [
+   "tests/hooks/test_run_leftovers_rule.py::test_the_cleared_sessions_block_keeps_the_way_back"
+  ],
+  "runner": "pytest",
+  "why": "The remedy keeps the agent sentence but loses the workflow's way back beside it, and the cleared-session test that reads both the sentence and the way back out of the block fails (ORCH-363, a break each). Brought level (ORCH-363, the second pass) with the remedy read from _ended_remedy."
+ },
+ {
+  "id": "rl-unknown-return-again",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py",
+  "old": "        \"Return again only as a step of the live run the prompt named.\",",
+  "new": "        \"Stop, and say in your last message that the run has ended.\",",
+  "tests": [
+   "tests/hooks/test_run_leftovers_rule.py::test_every_other_refusal_keeps_the_answer_again_text"
+  ],
+  "runner": "pytest",
+  "why": "The unknown run is told to stop instead of returning under the live run the prompt named, and the test that holds its own remedy fails (ORCH-363, a break each)."
+ },
+ {
+  "id": "rl-done-status-filter-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_leftovers.py",
+  "old": "        if record.get(\"status\", \"\") != \"done\":\n            continue",
+  "new": "        if False:\n            continue",
+  "tests": [
+   "tests/hooks/test_run_leftovers_rule.py::test_a_failed_record_naming_the_file_answers_the_hand_case"
+  ],
+  "runner": "pytest",
+  "why": "The walk's status filter dropped, a failed record that names the tracked file names the run, and the rule answers the done case where the hand case holds (fix-run-leftovers-r3-C2-1)."
+ },
+ {
+  "id": "rl-records-catch-removed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py",
+  "old": "    try:\n        named = _done_record_run(project, entry)\n    except StoreError:\n        return _block(",
+  "new": "    named = _done_record_run(project, entry)\n    if False:\n        return _block(",
+  "tests": [
+   "tests/hooks/test_run_leftovers_rule.py::test_an_unreadable_runs_tree_names_the_records_fault"
+  ],
+  "runner": "pytest",
+  "why": "The catch around the record walk removed, a stray file under .factory/local/runs raises out of the rule instead of a refusal that names the unreadable records (fix-run-leftovers-r3-C2-1)."
+ },
+ {
+  "id": "rl-race-store-strip-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py",
+  "old": "        message = str(exc).replace(runs_store.RUN_ENDED_AGENT_SENTENCE, \"\").rstrip(\".\")",
+  "new": "        message = str(exc)",
+  "tests": [
+   "tests/hooks/test_run_leftovers_rule.py::test_a_run_ended_between_the_checks_is_told_to_stop"
+  ],
+  "runner": "pytest",
+  "why": "The _store strip dropped, the raced run_not_live keeps the sentence in the reason beside the remedy's own, and the race test counts it twice over reason and fix instead of once (ORCH-363)."
+ },
+ {
+  "id": "rl-race-answer-again",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py",
+  "old": "        if record is not None and record.get(\"ended\", \"\") != \"\":\n            return _ended_remedy()",
+  "new": "        if False:\n            return _ended_remedy()",
+  "tests": [
+   "tests/hooks/test_run_leftovers_rule.py::test_a_run_ended_between_the_checks_is_told_to_stop"
+  ],
+  "runner": "pytest",
+  "why": "The _refusal_fix branch dropped, the raced run_not_live falls back to the answer-again text, and an agent of an ended run is asked for another answer, which the rider ORCH-68 ruled out: the race test meets 'Answer again' in the fix (ORCH-363)."
+ }
+]

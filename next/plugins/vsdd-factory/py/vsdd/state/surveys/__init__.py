@@ -327,7 +327,7 @@ def _checked_subject(value: str) -> str:
 
 
 def _survey_empty(inv, frame: Frame, subject: str) -> dict:
-    """The 20 keys of ``survey.schema.json``, empty where there is nothing
+    """The 21 keys of ``survey.schema.json``, empty where there is nothing
     to say (plan 3.1: one function builds the object)."""
     from ...cli.dispatch import empty_of
 
@@ -348,6 +348,7 @@ def _survey_empty(inv, frame: Frame, subject: str) -> dict:
         "units": [],
         "config": empty_of("survey")["config"],
         "limits": {},
+        "leftovers": [],
         "spikes_used": 0,
         "rounds_used": 0,
         "elsewhere": [],

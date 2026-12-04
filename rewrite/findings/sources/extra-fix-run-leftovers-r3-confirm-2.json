@@ -1,0 +1,32 @@
+[
+ {
+  "id": "fix-run-leftovers-r3-C2-1",
+  "origin": "fix-run-leftovers-r3, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py",
+  "problem": "Caused by the fix of ORCH-182 (1). The new rules/step_results.py::_done_record_run has four problems. (1) Its status filter (`if record.get(\"status\", \"\") != \"done\": continue`) is reached by no test. Removed in a clone of the last mark, it fails none of the 38 tests of tests/hooks/test_run_leftovers_rule.py and tests/hooks/test_step_results.py. Without it, a failed record that names the file answers the done case ('The step was done before'). (2) Its fall-back `except StoreError: return \"\"` is reached by no test. Replaced by a raise, it fails none of the same 38 tests. (3) When that fall-back is taken, the block's reason says 'a person committed by hand', which the rule did not measure. rewrite/spec/rules/step-results.md item 9 does not say what a fault of the record walk does: its 'Two faults refuse nothing here' names only the grants and the git read. (4) The predicate 'a stored done record names this file' now has two homes, state/surveys/row_leftovers.py::_protected_paths and step_results._done_record_run. They agree today. Not on the path of ordinary use.",
+  "proposed_resolution": "Give the walk one home: a helper in state/surveys/row_leftovers.py, for example done_record_runs(root) -> dict of state-relative path to run id, read by both _protected_paths and _done_record_run. On a StoreError, make the rule's reason say the step records could not be read, instead of claiming the hand case, and keep the hand-case fix. Say this in step-results.md item 9 beside the two faults. Add tests in tests/hooks/test_run_leftovers_rule.py: a stored failed record naming the tracked file answers the hand case; a .factory/local/runs/.DS_Store file gives a block whose reason names the unreadable records. Add break rows that drop the status filter and that remove the catch.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-run-leftovers-r3-C2-2",
+  "origin": "fix-run-leftovers-r3, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/rules/step-results.md",
+  "problem": "Caused by the fix of fix-run-leftovers-r3-C1-2. No spec file says what the flush's stand-down does. When the run records cannot be read, a whole flush (state/commits.py::_flush_locked) leaves out every untracked file of the create-only classes, including one a done record names. It commits the rest and answers ok true, with the fault named in `error`. A grep of rewrite/spec for the stand-down finds nothing. The survey page says only 'What stands, every whole flush leaves out of its commit', and step-results.md item 9 lists the whole flushes without the fault case. Measured through the real commands, with a .factory/local/runs/.DS_Store file, an untracked audit and a person's new spec file: PreCompact (sh py/launch.sh hook notify) exits 0 and does not report a failure; `vsdd status --fix` exits 0; the spec file is in the state HEAD and the audit stays untracked. The callers read only ok and state, so the named fault reaches only a direct caller of commits.flush. Not on the path of ordinary use.",
+  "proposed_resolution": "Add one sentence to rewrite/spec/rules/step-results.md item 9, where the whole flushes are listed. The survey page has 13 bytes left under the 16,384-byte cap, so it cannot take the sentence. The sentence: 'when the run records cannot be read, a whole flush leaves out every untracked file of those classes, commits the rest and names the fault in its answer's error'. spec_lint must report 0 problems.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-run-leftovers-r3-C2-3",
+  "origin": "fix-run-leftovers-r3, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/runs.py",
+  "problem": "Not this unit's file and not caused by it. It was met while measuring fix-run-leftovers-r3-C1-1. state/runs.py::runs_list reads `<entry>/run.json` for every entry under .factory/local/runs. A plain file there, such as a Finder .DS_Store, raises StoreCorrupt ('.../local/runs/.DS_Store/run.json: cannot be read: [Errno 20] Not a directory'). Every survey then fails: `vsdd survey ingest` (bin/vsdd) answered exit 1, ok false, 'the ingest survey could not finish: ...'. It answered the same on the base d36249c8 and on this unit's last mark. A directory without run.json is skipped, but a file is not. runs.run_children already skips a record it cannot read.",
+  "proposed_resolution": "In state/runs.py::runs_list, skip an entry that is not a directory, as run_children skips an unreadable record, and keep raising for a corrupt run.json inside a run directory. Test: a .factory/local/runs/.DS_Store file; runs_list answers the real runs and `vsdd survey ingest` answers ok. Break: the is_dir check removed.",
+  "packages": ["S2a"],
+  "on_slice_path": false
+ }
+]

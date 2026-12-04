@@ -218,7 +218,47 @@ def test_n11_flush_commits_the_samples(tmp_path):
     tracked = [".factory/" + name for name in tracked]
     assert ".factory/research/inputs/x/2026-11-25.json" in tracked
     for kind, (rel, _body) in SAMPLES.items():
+        if kind == "analysis":
+            continue
         assert rel in tracked, (kind, rel)
+    # ORCH-182's ruled guarantee, the fourth round's reading of this test
+    # (the old assertion counted the analysis sample tracked after one
+    # flush): a whole flush leaves an untracked file of a create-only class
+    # whose writer is a workflow stage out of its commit when no done record
+    # names it — the next survey's row sets it aside.
+    analysis_rel = SAMPLES["analysis"][0]
+    assert analysis_rel not in tracked, ("analysis", analysis_rel)
+    assert (root / analysis_rel).is_file()
+
+    # a done step record that names it, stored through the store's own
+    # function, puts the file in the second whole flush's commit
+    from vsdd.state import runs as runs_store
+    from vsdd.state import steps as step_store
+
+    run = runs_store.run_open(root, workflow="ingest", cycle="", session="sess-n11")
+    record = {
+        "step": {
+            "run": run["id"],
+            "name": "synthesize",
+            "workflow": "ingest",
+            "subject": "",
+            "attempt": 1,
+            "method": "tdd",
+        },
+        "status": "done",
+        "summary": "the analyzer's finding stands",
+        "head": "",
+        "artifacts": [analysis_rel],
+        "gates": [],
+        "data": {},
+    }
+    step_store.store_step(root, record, "clerk", "")
+    result = flush(root, "test")
+    assert result["state"] == "committed", result
+    tracked = subprocess.run(
+        ["git", "-C", str(root / ".factory"), "ls-files"], capture_output=True, text=True
+    ).stdout.splitlines()
+    assert analysis_rel in [".factory/" + name for name in tracked], tracked
 
 
 def test_n12_dependencies_cap(tmp_path):

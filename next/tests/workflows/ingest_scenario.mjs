@@ -211,7 +211,7 @@ const surveyAnswer = (sc) => ({
     // the member, so the survey prints the empty object (ORCH-205).
     frame: ('frame' in sc ? sc.frame : { mode: sc.ref ? 'reference' : 'project', source: sc.ref || sc.src || '/proj', inventory: [] }) ?? {},
   }),
-  limits: sc.limits || {}, spikes_used: 0, rounds_used: sc.rounds_used ?? 0,
+  limits: sc.limits || {}, leftovers: [], spikes_used: 0, rounds_used: sc.rounds_used ?? 0,
   elsewhere: [], hand_commits: [], decisions: [], waived: sc.waived || [], next: { kind: 'workflow', command: 'vsdd-factory:ingest', args: {} },
 })
 

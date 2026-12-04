@@ -87,6 +87,7 @@ def check(ctx, cfg):
             )
 
     blocks.extend(_gate_blocks(project, result))
+    blocks.extend(_pre_run_artifact_blocks(project, ctx, step, result))
 
     failing = _grounding(project, result, step, blocks, ctx.agent_type)
     marker = _marker_path(ctx, step)
@@ -124,9 +125,13 @@ def _liveness_block(ctx, step):
     told apart (r3-C2-3): the unknown run is told to return under the live
     run the prompt named, while an ended run is told that nothing it returns
     can be stored, to stop and say so in its last message, and that the way
-    back is the workflow started again by its name (ORCH-68). A record that
-    cannot be read is answered by the store, whose fault is its own."""
-    from ..state import steps as step_store
+    back is the workflow started again by its name (ORCH-68). The store's
+    message carries the agent sentence, whose one home is
+    :data:`~vsdd.state.runs.RUN_ENDED_AGENT_SENTENCE`; the ended branch
+    strips it from the reason, so the rendered block says it exactly once
+    (ORCH-363). A record that cannot be read is answered by the store, whose
+    fault is its own."""
+    from ..state import runs as runs_store, steps as step_store
 
     run = str(step.get("run", "") or "")
     try:
@@ -139,11 +144,9 @@ def _liveness_block(ctx, step):
     if ended:
         return _block(
             "run_not_live",
-            f"{refusal}; the run has ended, and nothing this agent returns "
-            "can be stored.",
-            "Stop, and say in your last message that the run has ended; the "
-            "workflow is started again by its name, and the survey continues "
-            "the run from its records.",
+            f"{refusal.replace(runs_store.RUN_ENDED_AGENT_SENTENCE, '').rstrip('.')};"
+            " the run has ended, and nothing this agent returns can be stored.",
+            _ended_remedy(),
         )
     return _block(
         "run_not_live",
@@ -197,13 +200,15 @@ def _store(ctx, project, result, step, failing, marker):
             origin=getattr(ctx, "origin", None),
         )
     except StoreRefused as exc:
+        from ..state import runs as runs_store
+
         ctx.log(_REJECTED, "warn", code=exc.code, **_identity(step))
+        message = str(exc).replace(runs_store.RUN_ENDED_AGENT_SENTENCE, "").rstrip(".")
         return _block(
             exc.code,
-            f"the step store refused the result ({exc}); the step record is "
-            "not written, so the step counts for nothing.",
-            "Answer again with a result the store takes: the run must be live "
-            "and the identity the prompt gave.",
+            f"the step store refused the result ({message}); the step "
+            "record is not written, so the step counts for nothing.",
+            _refusal_fix(project, exc, step),
         )
     except StoreError as exc:
         ctx.log(_REJECTED, "warn", code="step_store_failed", **_identity(step))
@@ -222,6 +227,49 @@ def _store(ctx, project, result, step, failing, marker):
         # what the agent sent (plan 3.4; S4R-rules-24).
         return Rewrite(adjusted, "the step result with the grounding mark")
     return None
+
+
+_STORE_REFUSED_FIX = (
+    "Answer again with a result the store takes: the run must be live "
+    "and the identity the prompt gave."
+)
+
+
+def _ended_remedy() -> str:
+    """What an agent of an ended run is told to do (the rider ORCH-68): the
+    sentence of its one home,
+    :data:`~vsdd.state.runs.RUN_ENDED_AGENT_SENTENCE`, then the way back.
+    The liveness block's ended branch and the store's raced
+    ``run_not_live`` read it, so both say the same words from the same
+    place (ORCH-363)."""
+    from ..state import runs as runs_store
+
+    return (
+        runs_store.RUN_ENDED_AGENT_SENTENCE.strip()
+        + " The workflow is started again by its name, and the survey "
+        "continues the run from its records."
+    )
+
+
+def _refusal_fix(project, exc, step) -> str:
+    """The fix text of a store refusal. The ended run's sentence is the
+    liveness block's to say — it answers before the store is asked
+    (ORCH-170), with the sentence's one home in
+    :data:`~vsdd.state.runs.RUN_ENDED_AGENT_SENTENCE` — so the one call
+    that reaches a ``run_not_live`` of the store itself is the race
+    between the two checks: the run ends after the liveness answer and
+    before the store (ORCH-363). That race is told the ended remedy again,
+    read from the same home as the liveness block's; the reason has
+    stripped the sentence from the store's message, so the words stand
+    once in the rendered block. Every other refusal asks for an answer
+    again."""
+    from ..state import runs as runs_store
+
+    if exc.code == "run_not_live":
+        record = runs_store.run_read(project, str(step.get("run", "") or ""))
+        if record is not None and record.get("ended", "") != "":
+            return _ended_remedy()
+    return _STORE_REFUSED_FIX
 
 
 def _marked(result, failing):
@@ -566,6 +614,185 @@ def _identity(step):
         "name": step.get("name", ""),
         "attempt": step.get("attempt", ""),
     }
+
+
+_ARTIFACT_HAND_COMMITTED_FIX = (
+    "Write your own file at the task path, beside the file a person "
+    "committed, and name yours. The tracked file the refusal names stays "
+    "where it is — a tracked file is never set aside."
+)
+
+
+def _pre_run_artifact_blocks(project, ctx, step, result):
+    """The artifact of an earlier attempt (ORCH-182): for a caller whose row
+    may only create the file, a result whose ``artifacts`` names a file the
+    state repository holds tracked and unchanged since before the run began
+    is refused ``artifact_not_written`` — the caller cannot have written it.
+    With the flush's guarantee (a whole flush commits no unrecorded attempt
+    file) two cases alone still reach the refusal, and the rule — not the
+    agent, whose row reads no file under ``.factory/local/runs`` — works
+    out which one holds and says it in the reason and the fix: a file a
+    done record of a run names (the step was done before), or a file a
+    person committed by hand. A caller whose row may edit the file is not
+    asked."""
+    artifacts = result.get("artifacts")
+    if not isinstance(artifacts, list):
+        return []
+    row = _wall_row(ctx)
+    if row is None:
+        return []
+    started = _run_started(project, step)
+    if started is None:
+        return []
+    blocks = []
+    for entry in artifacts:
+        if not isinstance(entry, str):
+            continue
+        held = _held_before_run(project, ctx, row, entry, started)
+        if held is not None:
+            blocks.append(held)
+    return blocks
+
+
+def _wall_row(ctx):
+    """The caller's wall row as a plain row of grants, ``None`` when the
+    walls table does not answer (the write rule's own failure codes cover
+    that case)."""
+    try:
+        row = ctx.row
+        if not hasattr(row, "get"):
+            return None
+        from ..hooks import paths
+
+        paths.write_grants(row)  # a row outside the grant grammar is a fault
+        return row
+    except Exception:  # noqa: BLE001 — a wall fault is the write rule's to name
+        return None
+
+
+def _run_started(project, step):
+    """The epoch the result's run began at, from the run record's ``start``;
+    ``None`` when the record is gone or its stamp does not parse."""
+    from ..state import runs as runs_store
+    from ..state.store import parse_time
+
+    run_id = (step or {}).get("run", "")
+    record = runs_store.run_read(project, str(run_id)) if run_id else None
+    if not record:
+        return None
+    started = parse_time(record.get("start", ""))
+    return started or None
+
+
+def _held_before_run(project, ctx, row, entry, started):
+    """The block for one ``artifacts`` entry that names a file of the state
+    repository tracked and unchanged since ``started``, for a caller whose
+    row may only create it; ``None`` when any part of that does not hold.
+    The create-only question is the write rule's own, asked through the
+    functions :func:`vsdd.hooks.paths.classes_of` and
+    :func:`vsdd.hooks.paths.write_grants` — never a copy of the tables.
+    The block names its case (ORCH-182): a done record of a run that names
+    the file, or a person who committed it by hand — the two ways a tracked
+    file can still stand at a task path when the refusal fires."""
+    from pathlib import Path
+
+    from ..hooks import paths
+    from ..state.store import StoreError
+
+    path = _state_path(project, entry)
+    if path is None or not path.is_file():
+        return None
+    classes = paths.classes_of(
+        str(path), project, where=ctx.cwd or str(project.root),
+        plugin_root=ctx.env.get("CLAUDE_PLUGIN_ROOT", ""),
+    )
+    covering = [grant for grant in paths.write_grants(row) if grant.cls in classes]
+    if not covering or not all(grant.create for grant in covering):
+        return None  # a caller that may edit the file is not asked
+    factory = Path(project.root) / ".factory"
+    state_rel = path.resolve().relative_to(factory.resolve()).as_posix()
+    if not _tracked_unchanged_before(factory, state_rel, started):
+        return None
+    try:
+        named = _done_record_run(project, entry)
+    except StoreError:
+        return _block(
+            "artifact_not_written",
+            f"{entry} is held tracked and unchanged since before the run "
+            "began, and your row may only create it; the step records could "
+            "not be read to say who left it there.",
+            _ARTIFACT_HAND_COMMITTED_FIX,
+        )
+    if named:
+        return _block(
+            "artifact_not_written",
+            f"{entry} is what an earlier run left: a done record of run {named} "
+            "names it, the state repository holds it tracked and unchanged "
+            f"since before the run began, and your row may only create it.",
+            f"The step was done before: the file stands from run {named}. Do "
+            "not write or name it — give the result without the file, and say "
+            f"in the summary that the file stands from run {named}. A tracked "
+            "file is never set aside.",
+        )
+    return _block(
+        "artifact_not_written",
+        f"{entry} is what a person committed by hand: the state repository "
+        "holds it tracked and unchanged since before the run began, and your "
+        "row may only create it.",
+        _ARTIFACT_HAND_COMMITTED_FIX,
+    )
+
+
+def _done_record_run(project, entry) -> str:
+    """The run id of the stored done record whose ``artifacts`` names
+    ``entry``, ``''`` when none does. One walk with the row's protection
+    (``row_leftovers.done_record_runs``, fix-run-leftovers-r3-C2-1); a fault
+    of the read rises, and the refusal says the records could not be read."""
+    from ..state.surveys import row_leftovers
+
+    state_rel = row_leftovers.state_relative(str(entry), project.root)
+    if not state_rel:
+        return ""
+    return row_leftovers.done_record_runs(project.root).get(state_rel, "")
+
+
+def _tracked_unchanged_before(factory, state_rel: str, started: float) -> bool:
+    """Whether the state worktree holds ``state_rel`` tracked, unchanged in
+    the working tree, and last committed at or before ``started`` — the
+    reading of "before the run began": the file's last commit against the
+    run record's start, whose opening flush had not run when the run began."""
+    from ..state.gitrun import GitError, git
+
+    try:
+        tracked = git(factory, "ls-files", "-z", "--", state_rel).strip()
+        if not tracked:
+            return False
+        status = git(factory, "status", "--porcelain=v1", "-z", "-uall", "--", state_rel)
+        if status.strip():
+            return False
+        last = git(factory, "log", "-1", "--format=%ct", "--", state_rel).strip()
+        return bool(last) and int(last) <= started
+    except (GitError, ValueError, OSError):
+        return False  # a git fault refuses nothing here
+
+
+def _state_path(project, entry):
+    """The project-root path one ``artifacts`` entry names, under
+    ``.factory/``; ``None`` for anything else."""
+    from pathlib import Path
+
+    text = entry.strip()
+    if not text:
+        return None
+    path = Path(text)
+    if not path.is_absolute():
+        path = Path(project.root) / path
+    factory = Path(project.root) / ".factory"
+    try:
+        path.resolve().relative_to(factory.resolve())
+    except ValueError:
+        return None
+    return path
 
 
 def _block(code: str, reason: str, fix: str = ""):

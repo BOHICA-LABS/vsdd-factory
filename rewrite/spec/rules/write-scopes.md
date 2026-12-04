@@ -52,7 +52,11 @@ Enforces the write half of the information walls, keyed on the calling agent's t
    `@<method>` counts only in a
    story whose resolved method for the caller's own stage (its `impl_method` for the implement
    agent, `tests_method` for the tests agent) is that one.
-3. The grant is `:create` and P already exists: block.
+3. The grant is `:create` and P already exists: block. This is the one create-only question, and it
+   is asked a second time from the same tables by [[rule:step-results]], over a result's `artifacts`
+   against the state repository: a caller whose row may only create a file cannot name as its
+   artifact a file the repository held before the run began (ORCH-182). The survey's set-aside that
+   keeps an attempt's file untracked between the runs is [[topic:survey-leftovers]].
 4. The call is a `Bash` command that writes into the state directory (a redirect, `tee`, `sed -i`,
    `perl -i`, `cp`, `mv`, `rm`, `touch`, `truncate`, `dd of=`, `ln`, and a `git checkout`, `git
    restore`, `git rm` or `git mv` of a path): block for every caller, with the

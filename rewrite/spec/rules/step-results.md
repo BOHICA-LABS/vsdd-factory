@@ -91,6 +91,43 @@ hook does it (`pipeline.md` needs H1 and H2).
    [[topic:walled-findings]].
 8. **Spike runners.** When the caller is a spike runner and the result is its spike finding,
    [[rule:spike-bounds]] runs on this same call.
+9. **Artifacts of an earlier attempt.** For a caller whose row may only create the file — the
+   create-only question of [[rule:write-scopes]], asked through the wall tables' own grant and class
+   readers, never a copy of the tables — a result whose `artifacts` names a file the state repository
+   holds tracked, unchanged in the working tree, and last committed at or before the run record's
+   `start` (the reading of "before the run began": the file's last commit against the run's start) is
+   refused `artifact_not_written`, naming the file and its case; the caller cannot have written it,
+   and naming it would store an artifact the step did not produce (ORCH-182). The rule — not the
+   agent, whose row reads no file under `.factory/local/runs` — works out which case holds and says
+   it in the reason: a done record of a run that names the file, or a person who committed it by
+   hand. For the done case the fix is: "The step was done before: the file stands from run <R>. Do
+   not write or name it — give the result without the file, and say in the summary that the file
+   stands from run <R>. A tracked file is never set aside." For the hand-committed case the fix is:
+   "Write your own file at the task path, beside the file a person committed, and name yours. The
+   tracked file the refusal names stays where it is — a tracked file is never set aside." A caller
+   whose row may edit the file is not asked, and an entry that names no file of the state repository
+   is not refused here. The refusal is logged `step.rejected` beside the other blocks. It is safe to land
+   only beside the survey's set-aside of leftovers ([[command:survey]];
+   [[topic:survey-leftovers]]; the survey's row moves an
+   unrecorded file under `.factory/local/leftovers/` before the opening flush and lists the moves in
+   the survey's `leftovers` key, and every whole flush — the opening flush, the closing checkpoint,
+   the compaction flush, `status --fix`, the delivery, the cycle close, the brief's checkpoint and
+   the team sync — leaves the row's candidates out of its commit, so no caller makes an attempt's
+   file tracked before the next survey's row can set it aside). Without the set-aside the refusal
+   would stop every second attempt of a create-only step for good — the wall refuses the write, and
+   this refusal the result. When the run records cannot be read, a whole flush leaves out every
+   untracked file of those classes, commits the rest and names the fault in its answer's error. The
+   refusal's own record walk, meeting the same fault, says the step records could not be read and
+   keeps the hand-committed fix (fix-run-leftovers-r3-C2-1). The promise covers an unrecorded file
+   standing at its path when a survey
+   runs; a file a done stage's record names, a file a live run holds, and a file a team's opening
+   sync has already committed are not the survey's to move, and the fix does not promise them. With
+   the flush's guarantee two cases alone still reach this refusal: a file a done record of an
+   earlier run names — the step was done before — and a file a person committed by hand; the fix
+   says what the agent does with each. Two faults refuse nothing here, said
+   where they fall: a caller row whose grants do not parse leaves the create-only question unanswered
+   (the wall rule names the fault its own way), and a git fault of the tracking read answers "not
+   held" — the rule never refuses over a fault it cannot measure.
 
 Cases in `tests/hooks/cases/step-results.toml` hold the gate check: a passing entry that names no
 evidence record (blocked); one whose commit differs from its record's (blocked); one that matches

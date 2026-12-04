@@ -1,0 +1,12 @@
+[
+ {
+  "id": "fix-run-leftovers-r4-C2-1",
+  "origin": "fix-run-leftovers-r4, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py (_store); next/tests/hooks/test_run_leftovers_rule.py (test_a_run_ended_between_the_checks_is_told_to_stop, test_a_refusal_of_another_code_keeps_the_answer_again)",
+  "problem": "Caused by this pass's fix of ORCH-363. (1) The race test's assertion '.;' not in block.reason can never fail. _store puts the message inside parentheses ('(...); the step record is not written'), so a period that stays reads '.)', never '.;'. _store's new .rstrip('.') is pinned by no test, although it drops the final period from the reason of every store refusal, of every code. Measured in a clone of the last mark 7dc1f6fc: with .rstrip('.') taken out of _store's message line, tests/hooks/test_run_leftovers_rule.py and tests/hooks/test_step_results.py give 46 passed. The '.;' that ORCH-363 (b) measured stands only in the liveness block's ended branch, whose strip is guarded: with that rstrip dropped, test_an_ended_run_is_told_to_stop and test_the_cleared_sessions_block_keeps_the_way_back fail. (2) The docstring of test_a_refusal_of_another_code_keeps_the_answer_again still says 'the ended-run sentence is the liveness block's alone (ORCH-363)'. The restored _refusal_fix branch made that untrue. Not on the path of ordinary use: the text is cosmetic and the remedies are right.",
+  "proposed_resolution": "(1) Keep the strip in _store and pin it. In test_a_run_ended_between_the_checks_is_told_to_stop, keep the '.;' assertion and add `assert \".)\" not in block.reason, block.reason` (the stripped message reads 'ended <ts>);'). Add a break row to next/tests/unit/run_leftovers_breaks.json, rl-race-store-rstrip-dropped: old `        message = str(exc).replace(runs_store.RUN_ENDED_AGENT_SENTENCE, \"\").rstrip(\".\")`, new the same line without `.rstrip(\".\")`, test tests/hooks/test_run_leftovers_rule.py::test_a_run_ended_between_the_checks_is_told_to_stop. Run the whole table; every row must hold. (2) Rewrite that docstring to say that a store refusal of any code but run_not_live of an ended run asks for another answer, and that the ended remedy comes from _ended_remedy (ORCH-363). No assertion changes.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]

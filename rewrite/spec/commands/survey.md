@@ -115,7 +115,9 @@ whether each is met, the units and their positions, each stage name recorded as 
 is `todo`), the limits and thresholds from project configuration, open and settled decisions, and `next`".
 The `config` requires its seven members — `tier_override`, `review_rules`, `holdout`, `notes`,
 `revise`, `guidance` and `frame` — every one printed, empty where the survey has nothing to say
-(ORCH-205), so a clerk's relay can lose none without the loss named.
+(ORCH-205), so a clerk's relay can lose none without the loss named. Its `leftovers` key lists the
+unrecorded files of an earlier attempt that the survey's row set aside; the key's classes, the row's
+stand-down and the whole flushes' guarantee are [[topic:survey-leftovers]].
 Failure: no caller marker ("the survey refuses to start a run when its call has no marker, because that
 means the hooks are not active for this session"), an unmet precondition, or a lock held by a live run
 (`ok: false` with the holder). A lock the caller's own session holds for the same workflow and subject is

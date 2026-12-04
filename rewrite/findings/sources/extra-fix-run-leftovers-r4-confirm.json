@@ -1,0 +1,22 @@
+[
+ {
+  "id": "fix-run-leftovers-r4-C1-1",
+  "origin": "fix-run-leftovers-r4, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/schemas/survey.schema.json; rewrite/spec/rules/step-results.md",
+  "problem": "The round's spec edits lose a fact and break a sentence, beside ORCH-362 and fix-run-leftovers-r3-C2-2, both marked fixed. The fix caused both. (1) The pointer's description lost 'Delivered built by C1, typed whole by B4a'. Both sides of the stopped region carried it (git show 657f99a5:rewrite/spec/schemas/survey.schema.json: both lines begin 'Pointer. Delivered built by C1, typed whole by B4a:'). The ruling was 'shorten the words, lose no fact', and no other spec file says that B4a typed the survey schema. (2) In rules/step-results.md item 9, the parenthesis opened at '([[command:survey]];' lost its closing ')'. The old text closed it after 'set it aside'. The inserted sentences end '...keeps the hand-committed fix (fix-run-leftovers-r3-C2-1): without the set-aside', so the parenthesis never closes, and the C2-2 sentence reads inside it. spec_lint sees neither (0 problems).",
+  "proposed_resolution": "(1) Write line 4 of rewrite/spec/schemas/survey.schema.json as: 'Pointer. Delivered built by C1, typed whole by B4a: single source next/plugins/vsdd-factory/schemas/survey.schema.json, enforced by the shipped checker and fixtures. `config` requires its seven members (`tier_override`, `review_rules`, `holdout`, `notes`, `revise`, `guidance`, `frame`); a refusal prints their empty values (ORCH-205). `leftovers` is the row's moves (ORCH-182).' That line measures 398 characters, under the 400 limit. Keep \"required\": []. (2) In rules/step-results.md item 9, close the parenthesis after '...before the next survey's row can set it aside)'. The two fault sentences (the whole flush's stand-down and the refusal's record walk) then follow as sentences of their own after '...and this refusal the result.'. spec_lint must give 0 problems.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-run-leftovers-r4-C1-2",
+  "origin": "fix-run-leftovers-r4, confirmation",
+  "severity": "major",
+  "where": "next/tests/cross/test_origin_refusals__team_claims.py",
+  "problem": "Not this unit's: a cross test that team-claims owns (wave-4/paths.txt: team-claims own next/tests/cross/test_origin_refusals__team_claims*.py) is red on the stack's top 70922baf itself. It fails alone on a clean clone of 70922baf and on the unit's last mark 8b384f64 alike, with the tree's own interpreter (Python 3.14.10, Linux). test_an_unjudged_survey_leaves_the_remote_as_it_was asserts that the unjudged survey exits 1 and names project_ready, hooks_alive and shipped_script. The survey exits 2 instead: AssertionError: (2, \"vsdd survey: this is not an initialised vsdd-factory project (condition 'ready'); run /vsdd-factory:setup\") at tests/cross/test_origin_refusals__team_claims.py:63. The launch notes list it in neither list of known reds.",
+  "proposed_resolution": "team-claims (M2): read why dispatch.main(['-C', <origin>, 'survey', 'story', '--subject', 'S-9.01'], environ={'HOME': <origin>, 'VSDD_CALLER': <key>}) meets the 'ready' condition on the project that tests/unit/_team_claims.pair() builds. Either make the pair's origin an initialised project, as the survey's ready check reads it, or assert the refusal the survey gives first on that project. Keep the three preconditions asserted by name. The test must pass alone on 70922baf, and must fail when the judge row is removed from the survey's rows.",
+  "packages": ["M2"],
+  "on_slice_path": false
+ }
+]

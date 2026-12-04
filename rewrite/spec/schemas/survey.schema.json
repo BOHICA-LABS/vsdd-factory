@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "survey.schema.json",
-  "description": "Pointer. Delivered built by C1, typed whole by B4a: the single source is next/plugins/vsdd-factory/schemas/survey.schema.json, enforced by the shipped checker and the fixtures of that directory. `config` requires its seven members (`tier_override`, `review_rules`, `holdout`, `notes`, `revise`, `guidance`, `frame`); a refusal prints their empty values (ORCH-205).",
+  "description": "Pointer. Delivered built by C1, typed whole by B4a: single source next/plugins/vsdd-factory/schemas/survey.schema.json, enforced by the shipped checker and fixtures. `config` requires its seven members (`tier_override`, `review_rules`, `holdout`, `notes`, `revise`, `guidance`, `frame`); a refusal prints their empty values (ORCH-205). `leftovers` is the row's moves (ORCH-182).",
   "required": []
 }

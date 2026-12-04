@@ -54,7 +54,7 @@ const surveyAnswer = (sc) => ({
   ok: true, error: '', run_id: 'r1', workflow: 'wave', subject: 'W-1',
   cycle: 'C-1', scope: 'full', project_dir: '/proj', plugin_root: '/plugin', head: 'b000',
   preconditions: [], done: [], units: [], config: surveyConfig(sc.config),
-  limits: { ...(sc.limits || {}) }, spikes_used: 0, rounds_used: 0, decisions: [], waived: [],
+  limits: { ...(sc.limits || {}) }, leftovers: [], spikes_used: 0, rounds_used: 0, decisions: [], waived: [],
   next: { kind: 'workflow', command: 'vsdd-factory:verify', args: {} },
   ...(sc.survey || {}),
   units: (sc.units || []).map((u) => storyUnit(u)),

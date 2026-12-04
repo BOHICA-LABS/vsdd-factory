@@ -219,7 +219,7 @@ const surveyAnswer = (sc) => ({
     // requires the member, so the survey prints the empty object (ORCH-205).
     frame: ('frame' in sc ? sc.frame : { route: 'standard', first_release: false, required: ['baseline'] }) ?? {},
   }),
-  limits: sc.limits || {}, spikes_used: 0, rounds_used: sc.rounds_used ?? 0,
+  limits: sc.limits || {}, leftovers: [], spikes_used: 0, rounds_used: sc.rounds_used ?? 0,
   decisions: [], waived: sc.waived || [], next: { kind: 'workflow', command: 'vsdd-factory:verify', args: {} },
 })
 
@@ -276,7 +276,7 @@ const defaultStep = (sc) => {
         run_id: 'r1', workflow: 'story', subject: '',
         cycle: 'c-1', scope: '', project_dir: '/proj', plugin_root: '/plugin', head: '',
         preconditions: [], done: [], units: (next && next.units) || [], config: surveyConfig({}),
-        limits: {}, spikes_used: 0, rounds_used: 0, decisions: [], waived: [], next: { kind: '' },
+        limits: {}, leftovers: [], spikes_used: 0, rounds_used: 0, decisions: [], waived: [], next: { kind: '' },
       }
     }
     if (/checkpoint verify/.test(line)) return closeAnswer(line)

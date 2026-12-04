@@ -452,6 +452,11 @@ summary = "Decisions as a person meets them: the three routine stops, the except
 group = "workflows"
 sources = ["pipeline.md#2.6", "BLUEPRINT.md#4.11"]
 
+[topic.survey-leftovers]
+summary = "The opening survey's set-aside of leftovers: the classes the row moves, when the row stands down, and what every whole flush leaves out of its commit."
+group = "state"
+sources = ["BLUEPRINT.md#4.9", "state.md#2.16", "pipeline.md#2.5"]
+
 [topic.amendments]
 summary = "A specification gap found during a wave: the amendment request, the amendment run and what follows its approval."
 group = "workflows"

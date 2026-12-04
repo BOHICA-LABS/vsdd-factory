@@ -2577,6 +2577,25 @@ const S_SURVEY = {
       "type": "integer",
       "minimum": 0
     },
+    "leftovers": {
+      "type": "array",
+      "description": "The unrecorded files of an earlier attempt that the opening survey row set aside under .factory/local/leftovers, which the state repository never commits (ORCH-182). Empty when nothing was moved; each entry names the path the file had and the path it has.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ]
+      }
+    },
     "rounds_used": {
       "type": "integer",
       "minimum": 0,
@@ -2635,6 +2654,7 @@ const S_SURVEY = {
     "units",
     "config",
     "limits",
+    "leftovers",
     "spikes_used",
     "rounds_used",
     "decisions",

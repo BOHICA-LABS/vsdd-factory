@@ -866,7 +866,7 @@ def test_ended_run_remedy_says_the_run_has_ended(tmp_path):
     assert "step-results/run_not_live" in err, err
     assert f"run '{p.run}' ended" in err, err
     assert "nothing this agent returns can be stored" in err, err
-    assert "Stop, and say in your last message that the run has ended" in err, err
+    assert "stop and say so in your last message" in err, err
     assert "started again by its name" in err, err
     assert "the survey continues the run from its records" in err, err
     assert "origin" not in err, err

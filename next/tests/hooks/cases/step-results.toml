@@ -62,3 +62,19 @@ payload = "PreToolUse/structured-step.json"
 set = { "session_id" = "{session}", "agent_id" = "{agent}", "transcript_path" = "{transcript}", "tool_input.step.run" = "{run}", "tool_input.step.subject" = "{story}" }
 expect = { outcome = "allow", rule = "step-results" }
 launcher = true
+
+[[case]]
+name = "an artifact of a class the create-only caller holds no grant for stores"
+project = "shipped-run"
+payload = "PreToolUse/structured-step.json"
+set = { "session_id" = "{session}", "agent_id" = "{agent}", "transcript_path" = "{transcript}", "tool_input.step.run" = "{run}", "tool_input.step.subject" = "{story}", "agent_type" = "vsdd-factory:security-reviewer", "tool_input.artifacts" = [".factory/notes.json"] }
+expect = { outcome = "allow", rule = "step-results" }
+launcher = true
+
+[[case]]
+name = "an artifact named by a caller whose row may edit stores"
+project = "shipped-run"
+payload = "PreToolUse/structured-step.json"
+set = { "session_id" = "{session}", "agent_id" = "{agent}", "transcript_path" = "{transcript}", "tool_input.step.run" = "{run}", "tool_input.step.subject" = "{story}", "agent_type" = "vsdd-factory:implementer", "tool_input.artifacts" = [".factory/notes.json"] }
+expect = { outcome = "allow", rule = "step-results" }
+launcher = true

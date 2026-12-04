@@ -303,7 +303,7 @@ const surveyResult = ({ sc, config }) => ({
   ok: true, error: '', run_id: 'r1', workflow: 'spec', subject: '', cycle: 'c-1', scope: 'full',
   project_dir: '/proj', plugin_root: '/plugin', head: 'b000', preconditions: [],
   done: sc.done || [], units: [], config: config || surveyConfig({ frame: { ui: false } }),
-  limits: sc.limits || {}, spikes_used: 0, rounds_used: sc.rounds_used || 0,
+  limits: sc.limits || {}, leftovers: [], spikes_used: 0, rounds_used: sc.rounds_used || 0,
   elsewhere: [], hand_commits: [], decisions: [], waived: [], next: { kind: 'workflow', command: 'vsdd-factory:spec', args: {} },
 })
 

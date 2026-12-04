@@ -149,7 +149,7 @@ const surveyAnswer = (sc) => ({
     ...(sc.config || {}),
     frame: ('frame' in sc ? sc.frame : { sources: [], ideas_dir: '.factory/ideas' }) ?? {},
   }),
-  limits: sc.limits || {}, spikes_used: 0, rounds_used: 0,
+  limits: sc.limits || {}, leftovers: [], spikes_used: 0, rounds_used: 0,
   decisions: [], waived: [], next: sc.surveyNext || { kind: 'workflow', command: 'vsdd-factory:discover', args: {} },
 })
 

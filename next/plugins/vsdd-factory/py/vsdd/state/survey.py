@@ -82,6 +82,7 @@ def _empty(inv, workflow: str, subject: str, cycle_id: str) -> dict:
         "units": [],
         "config": _empty_config(),
         "limits": {},
+        "leftovers": [],
         "spikes_used": 0,
         "rounds_used": 0,
         "elsewhere": [],

@@ -113,7 +113,12 @@ def flush(root, reason: str, *, run: str = "", paths=None) -> dict:
 
     ``paths`` (plan team-sync 3.2): the state-relative paths a partial
     flush commits, one ending ``/`` a subtree; ``None`` is the whole flush
-    as always; ``()`` commits nothing and answers ``clean``."""
+    as always; ``()`` commits nothing and answers ``clean``. A whole flush
+    leaves the leftovers row's candidates out of its commit, for every
+    caller (ORCH-182): the survey's row sets them aside. When the runs tree
+    cannot be read, the selection stands down to its classified half and
+    the answer names the fault (fix-run-leftovers-r3-C1-2): the rest still
+    commits."""
     from .store import locked
 
     root = root_of(root)
@@ -154,22 +159,61 @@ def _flush_locked(root: Path, reason: str, *, run: str, paths=None) -> dict:
         )
     except GitError as exc:
         return _failure(str(exc), exc.stderr)
+    if paths is None:
+        # The leftovers row's candidates (ORCH-182, the round's ruling): a
+        # whole flush — the survey's opening flush, the closing checkpoint,
+        # the compaction flush, `vsdd status --fix`, the delivery, the cycle
+        # close, the brief's checkpoint, the team sync — leaves the
+        # unrecorded attempt files the next survey's row will set aside out
+        # of its commit, so no caller makes one tracked before the row can
+        # move it: a file of a create-only state class is committed only
+        # once a done stage's record names it. A flush given ``paths=`` is
+        # unchanged: its caller chose.
+        #
+        # A store fault stands the selection down to its classified half
+        # (fix-run-leftovers-r3-C1-2): the runs tree unreadable — a stray
+        # file beside the run records, a corrupt record — costs the walk
+        # over the done records, never the whole flush, which commits the
+        # rest and names the fault in its answer.
+        from .surveys.row_leftovers import candidates as leftovers_candidates
+        from .surveys.row_leftovers import classified as leftovers_classified
+        from .store import StoreError
+
+        fault = ""
+        try:
+            excluded = set(leftovers_candidates(root))
+        except StoreError as exc:
+            excluded = set(leftovers_classified(root))
+            fault = f"the leftovers selection stood down to the classified half: {exc}"
+        if excluded:
+            changed = [
+                rel for rel in changed if rel[len(".factory/"):] not in excluded
+            ]
+
+        def named(answer: dict) -> dict:
+            if fault and not answer.get("error"):
+                return {**answer, "error": fault}
+            return answer
+    else:
+
+        def named(answer: dict) -> dict:
+            return answer
     if paths is not None:
         changed = _in_paths(changed, tuple(paths))  # paths are state-relative
     if not changed:
-        return dict(_CLEAN)
+        return named(dict(_CLEAN))
 
     try:
         config = load_config(base / "factory.toml")
         cfg = getattr(config, "data", config)
     except ConfigError as exc:
-        return {
+        return named({
             **_CLEAN,
             "ok": False,
             "state": "failed",
             "rejected": [{"path": ".factory/factory.toml", "problems": [str(exc)]}],
             "error": "factory.toml does not load",
-        }
+        })
 
     # Team use on, two added branches read sync.stamp before anything is
     # staged (plan team-sync 3.2): the clone's identity and record (M-WHO,
@@ -178,13 +222,13 @@ def _flush_locked(root: Path, reason: str, *, run: str, paths=None) -> dict:
     stamp_text = _team_stamp(root, cfg)
     problems_by_path: dict[str, list[str]] = {}
     if stamp_text:
-        return {
+        return named({
             **_CLEAN,
             "ok": False,
             "state": "failed",
             "rejected": [],
             "error": stamp_text,
-        }
+        })
     if _team_on(cfg):
         for rel in changed:
             local_part = _local_path_part(rel)
@@ -214,13 +258,13 @@ def _flush_locked(root: Path, reason: str, *, run: str, paths=None) -> dict:
     ]
     valid = [rel for rel in changed if rel not in problems_by_path]
     if not valid:
-        return {
+        return named({
             **_CLEAN,
             "ok": False,
             "state": "partial",
             "rejected": rejected,
             "error": "nothing committed; every changed file was refused",
-        }
+        })
     try:
         trailer_run = run or _live_lock_run(root)
         # With team use on the message is built again (plan team-sync 3.2):
@@ -266,13 +310,13 @@ def _flush_locked(root: Path, reason: str, *, run: str, paths=None) -> dict:
         if not commit_rels:
             # Staging cancelled every valid change; only the rejected files,
             # unstaged, can stand between the tree and clean.
-            return {
+            return named({
                 **_CLEAN,
                 "ok": not rejected,
                 "state": "partial" if rejected else "clean",
                 "rejected": rejected,
                 "error": "" if not rejected else "some changed files stay uncommitted",
-            }
+            })
         # git config exits 1 when the key is unset; that is the answer, not
         # an error (the no-identity fallback must be reachable).
         identity = run_git(base, "config", "user.email", check=False).strip()
@@ -292,14 +336,14 @@ def _flush_locked(root: Path, reason: str, *, run: str, paths=None) -> dict:
             args = ["-c", "user.name=vsdd-factory", "-c", "user.email=vsdd-factory@example.invalid", *args]
         run_git(base, *args, env=_LITERAL_PATHSPECS)
         commit = run_git(base, "rev-parse", "HEAD")
-        return {
+        return named({
             "ok": not rejected,
             "state": "partial" if rejected else "committed",
             "commit": commit,
             "files": commit_rels,
             "rejected": rejected,
             "error": "" if not rejected else "some changed files stay uncommitted",
-        }
+        })
     except GitError as exc:
         return _failure(str(exc), exc.stderr)
 

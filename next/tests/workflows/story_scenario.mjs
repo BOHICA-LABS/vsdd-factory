@@ -248,7 +248,7 @@ const nextHead = () => `h${++counter}`
 const surveyResult = ({ u, config, limits, run_id, project_dir, plugin_root }) => ({
   ok: true, error: '', run_id: run_id || 'r1', workflow: 'story', subject: u.id, cycle: 'C-1', scope: 'full',
   project_dir: project_dir || '/proj', plugin_root: plugin_root || '/plugin', head: 'b000', preconditions: [], done: [],
-  units: [u], config: config || surveyConfig(), limits: limits || {}, spikes_used: 0, rounds_used: 0,
+  units: [u], config: config || surveyConfig(), limits: limits || {}, leftovers: [], spikes_used: 0, rounds_used: 0,
   elsewhere: [], hand_commits: [],
   decisions: [], waived: [], next: { kind: 'workflow', command: 'vsdd-factory:story', args: {} },
 })

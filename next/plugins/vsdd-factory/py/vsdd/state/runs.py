@@ -134,16 +134,30 @@ def _bind_claims(project, record: dict) -> None:
               file=sys.stderr)
 
 
+#: The sentence an agent of an ended run is told (the rider ORCH-68): what
+#: is true and what to do, since no answer of its can store the record any
+#: more — the run's script closed it at its checkpoint while the agent
+#: worked. One home, beside the end itself in :func:`ended_message`, so the
+#: step store's refusal and every gate command's admission refusal carry
+#: the same words.
+RUN_ENDED_AGENT_SENTENCE = (
+    " The run has ended: nothing this agent returns can be stored — stop and "
+    "say so in your last message."
+)
+
+
 def ended_message(record: dict) -> str:
     """The ``run_ended`` message of a record: the plain end for most runs;
-    for one whose session was cleared, the reason and the way back (D10)."""
+    for one whose session was cleared, the reason and the way back (D10).
+    Both arms carry the agent sentence (the rider ORCH-68); the cleared
+    arm keeps the person's way back beside it."""
     ended = record.get("ended", "")
     if record.get("ended_by", "") != "clear":
-        return f"run {record.get('id', '')!r} ended {ended}"
+        return f"run {record.get('id', '')!r} ended {ended}.{RUN_ENDED_AGENT_SENTENCE}"
     return (
         f"run {record.get('id', '')!r} ended {ended}: the session was cleared (/clear) "
         "while it ran, and a clear ends the session's runs. Run vsdd status for the "
-        "command that starts the work again."
+        "command that starts the work again." + RUN_ENDED_AGENT_SENTENCE
     )
 
 
