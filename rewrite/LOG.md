@@ -5653,3 +5653,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - The unit release sealed (5f54c2ba), synced onto the top as cbc04719, not stacked: its join repairs go through the light round widen-release-r2 (ORCH-229, ORCH-230). Written at 18:18.
 
 - widen-release-r2 launched (won9abwme): the join repairs of release, one pass. Written at 18:25.
+
+- fix-feature-baseline reported; a fork takes the report and prepares the continuation of B-R4. Written at 18:28.
