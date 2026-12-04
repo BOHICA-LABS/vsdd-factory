@@ -5771,3 +5771,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 23:18 the narrow product round fix-retire-physical launched: the retire of a register row can delete a file outside the project through a directory link (reproduced four ways on the stack's top). Written at 23:18.
 
 - 23:24 the cut of hand-commits (chain link 6) is ready and ruled; the cut of team-delivery ran word for word in scratch to its launch script. Written at 23:24.
+
+- 23:25 proof-drivers' builder stopped and started again by its run id after 30 minutes on one model answer; fix-team-hosted-r2 reported and its report is being taken. Written at 23:25.
