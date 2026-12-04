@@ -8,5 +8,8 @@
     "kind": "done",
     "command": "",
     "args": {}
-  }
+  },
+  "sync": null,
+  "not_pushed": [],
+  "uncommitted": []
 }

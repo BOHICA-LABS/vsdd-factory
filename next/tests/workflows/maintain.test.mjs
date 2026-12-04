@@ -789,7 +789,7 @@ test('batch::form: the team-claims fixture through the CLI form', async () => {
   try {
     const file = path.join(dir, 'cases.json')
     fs.writeFileSync(file, JSON.stringify({
-      cases: [{ name: 'one', units: [unit('S-1.01')], limits: {} }],
+      unit_cases: [{ name: 'one', units: [unit('S-1.01')], limits: {} }],
     }), 'utf8')
     const out = execFileSync(process.execPath, [scenario.pathname, 'batch', file],
       { encoding: 'utf8', timeout: 120000 })

@@ -1,0 +1,38 @@
+[
+  {
+    "id": "D33-5",
+    "outcome": "left-for-builder",
+    "what_was_done": "Parts 1 to 3 of this unit: the work-claim schema shipped with fixtures (s:schemas, tests/unit/test_team_claims_store.py); `elsewhere` in the survey object and the claim rows of every frame (sv, tests/unit/test_team_claims_survey.py); the `work_claims` lines of `status` (rp, tests/unit/test_team_claims_report.py). Remainder per the plan: the checkpoint's three writers (`sync`, `not_pushed`, `uncommitted`) are M3's (`team-records`, wave 5), `hand_commits`' writer is M4's (`team-delivery`, wave 6); the schemas declare the fields and the checker's relay rule is met (every new property is in `required`, as the survey object always carries every key).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/claims.py; next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_claims.py; next/plugins/vsdd-factory/py/vsdd/state/status_claims.py; next/plugins/vsdd-factory/schemas/survey.schema.json; next/plugins/vsdd-factory/schemas/checkpoint-result.schema.json"
+  },
+  {
+    "id": "D33-32",
+    "outcome": "fixed",
+    "what_was_done": "The batch as the survey row's arithmetic and the scope table's `when` words it: `_batch` by D33-32's formula with the reserve read from `config.CLOSE_RESERVE`, worked by hand over tests/unit/fixtures/team_claims/batch.json (b:table) and started by the harness's own `runStories(units.filter(starts))` with a child stub (tb, tests/workflows/team_claims_batch.test.mjs); the limit falls to the first unheld unit (b:limit, _judge at the row's answer). Team use off is the quiet yes of every row (test_collect_empty_without_team_use, test_take_off_is_a_quiet_yes).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_claims.py; next/tests/unit/test_team_claims_batch.py; next/tests/workflows/team_claims_batch.test.mjs"
+  },
+  {
+    "id": "D33-4",
+    "outcome": "fixed",
+    "what_was_done": "This unit's part by name: `claim take` on the person-only list for every caller and `claim release` in the `[callers].author` group (g, tests/hooks/test_team_claims_callers.py), the pin of both walls' rows and of the spec copy in rewrite/spec/tables/callers.toml.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py; next/plugins/vsdd-factory/py/vsdd/policy/walls.toml; next/tests/hooks/test_team_claims_callers.py"
+  },
+  {
+    "id": "D33-6",
+    "outcome": "fixed",
+    "what_was_done": "This unit's parts: the claim taken after the lock and before the admission (sv:wave, test_the_claim_precedes_the_admission_sv_wave), the removal before the checkpoint's flush (the `release` row after `notify`, r:checkpoint), the claim in place of the lease on the wall-table's callers, and the claim lines of `status` (rp). M3's remainder (T-HANDOFF, an unpublished settlement) stays with `team-records`.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/admission.py; next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py; next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_claims.py; next/tests/unit/test_team_claims_release.py"
+  },
+  {
+    "id": "D33-18",
+    "outcome": "fixed",
+    "what_was_done": "This unit's part: T-SWITCH asks `host.serves(remote.address(root, <the integration branch's remote>))` in its `switch` row, refused with M-SWITCH and the remedy `vsdd config set team.enabled false` (tests/unit/test_team_claims_publish.py::test_switch_refusal_refuses_a_hub, test_switch_refusal_names_the_causes_in_order).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py"
+  },
+  {
+    "id": "D33-26",
+    "outcome": "left-for-builder",
+    "what_was_done": "This unit's part: the claim's state passed to the adoption (`state_of` read before `admit` in `admit_units`, hunk 6 as the base stands) and `here`/`elsewhere` accounted in the batch. The rules `here` and `elsewhere` of `state/adoption.py::RULES` and survey-upkeep's literal `\"none\"` becoming the state are NOT built: `survey-upkeep` was cut beside this unit from the same commit and `vsdd/state/adoption.py` is not on this tree. Owed at the meeting with survey-upkeep (see tests/unit/test_team_claims_survey.py's skipped `sv:adopt` seam and the return's OWED list).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/units.py"
+  }
+]

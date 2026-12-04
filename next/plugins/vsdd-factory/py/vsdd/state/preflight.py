@@ -202,6 +202,11 @@ def _identity(root) -> dict:
     )
 
 
+#: The public name the work-claim store reads it by (finding
+#: WR-team-claims-16: shared helpers carry public names).
+identity = _identity
+
+
 def _listing(root, chosen: str, network: bool) -> tuple[dict, str]:
     """The remote line and the head it listed (``""`` for none)."""
     if not network:

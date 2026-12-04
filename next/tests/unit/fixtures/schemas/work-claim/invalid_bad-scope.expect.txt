@@ -1,0 +1,1 @@
+$.scope: missing required property 'scope'

@@ -1,0 +1,182 @@
+[
+  {
+    "id": "WR-team-claims-1",
+    "origin": "widening team-claims, review",
+    "severity": "blocker",
+    "where": "next/plugins/vsdd-factory/schemas/checkpoint-result.schema.json; next/plugins/vsdd-factory/schemas/survey.schema.json; next/plugins/vsdd-factory/py/vsdd/state/surveys/brief.py (open_brief); next/plugins/vsdd-factory/py/vsdd/state/cmd_checkpoint_brief.py",
+    "problem": "Rule broken: the plan (section 2, 'all optional') and D33-5's resolution ('all optional with empty defaults') make the five new properties optional; the unit put `sync`, `not_pushed`, `uncommitted` (checkpoint-result) and `elsewhere`, `hand_commits` (survey) in `required`, so every producer and every stub of the two objects must now carry them. Parts. (1) `vsdd checkpoint brief` is broken on every path, the success path included: `open_brief` builds none of the three keys, `cmd_checkpoint_brief._violations` refuses, and the dispatcher's failure merge answers status `failed`, exit 2. Measured: tests/unit/test_survey_plan_brief.py::test_t15_a_hotfix_cycle_is_no_refusal fails with `'error': \"the checkpoint object fails its schema: $.sync: missing required property 'sync'; $.not_pu... missing required property 'uncommitted'\"`; test_t15_refusals fails (`'failed' == ''`); test_survey_plan_frame.py::test_t23_m4_and_m5_remedies fails (`assert 2 == 1`); with test_t15_no_cycle_opens_cycle_and_decision and test_t15_same_or_other_digest_reopens, five tests of survey-plan red on this unit's tree and green at the base. The marker battery, a command walker of note E13, errors at setup in all seven of its tests: tests/unit/test_index_wall_markers.py::TestMarkerDifferential answers `AssertionError: (('checkpoint', 'brief'), 2, 0)` (measured in the reviewer's line of the tests around the unit: 5 failed, 1273 passed, 7 skipped, 1 xfailed, 7 errors); the return reports no error at all. The builder recorded the five failures (WB-team-claims-5) and left them red; by the checklist a broken test of an earlier unit is this unit's. (2) To keep the rest green the unit edited the stubs of eight test files of other units (tests/workflows/{story,spec,plan,ingest}_scenario.mjs, {plan,spec,story,story_rest}.test.mjs) and two files of hub-state (state/survey.py, state/surveys/__init__.py); the units built beside it from the same commit (wf-wave, wf-verify, wf-maintain, wf-feature, survey-upkeep, release, flags-story) whose scenario stubs or producers answer a checkpoint or survey object without the five keys will be refused by the prelude's shape check at their replay above this unit. (3) The promise to the Workflows group (ORDER.md 6.1 row 3, plan 3.3: `elsewhere` 'absent with team use off and where a survey ends before answer') no longer holds: it is always present, `[]`; the shipped schema's and the prelude's own description of `elsewhere` still say 'Absent with team use off'.",
+    "proposed_resolution": "Keep the relay rule's `required` (the survey schema's own description says every field is printed on every exit) and give the empty values one home at the producers: `surveys/brief.py::open_brief` builds its answer over `dispatch.empty_of(\"checkpoint-result\")` (a hunk in survey-plan's file, named in the return), as `delivery/newfix.py` already builds over `empty_of(\"survey\")`. Add one test that runs every registered command whose `output` is `survey` or `checkpoint-result` on a refusal and on a success path and validates the object (break: drop the fill in open_brief). The five t15/t23 tests pass unedited. Write the departure into ORDER.md 6.1 row 3 and plan 3.3 ('empty with team use off'), fix the `elsewhere` description in the schema (regenerate the prelude), and give the orchestrating session the list of stub files of the units cut beside it that must gain the five keys at their replay.",
+    "packages": ["M2", "survey-plan"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-team-claims-2",
+    "origin": "widening team-claims, review",
+    "severity": "blocker",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py (_local: the carried loop after _run_local_rows; the branches that run no local row); next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py (local, _open_unwritten, _claim_in_flight); next/plugins/vsdd-factory/py/vsdd/state/claims.py (_opening); next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_claims.py (checkpoint_bind)",
+    "problem": "Rule broken: T-RELEASE's removals and T-SWITCH's claims never reach the remote in ordinary team use, so rows 3 and 6 of 1.4 do not work. Root: in `sync._local`, after `_run_local_rows`, every path of `plan.stage` and `plan.remove` that a `carried` row claims is popped and put in `plan.take` (the fetched tree stands), and `claims_sync.carried` claims every claim file — so whatever the local row removes or adds is undone; and the local rows run only in the combine branch and (mutations dropped) the only-theirs branch, never where the heads agree or only this clone moved. Measured by two-clone probes over `_team_sync.pair` in a scratch clone of the mark: (1) checkpoint release while the remote moved (B took a story claim): A unlinks its `cycle` claim as `release_run` does, `sync(A, \"sync\")` answers `synced`, and the released claim is still on the remote and back in A's mount; with the remote still, it is removed. (2) A full sync with a dead run's `cycle` claim (`releasable(full=True)` says 'the claim names a run that is not live'): kept on the remote with the heads equal and kept in a combine with the remote moved; `early` answers true for ever, so every sync leaves its fast path. (3) An opening with team use on (`cycle_open(kind=\"hotfix\")`): `cycles/_standing/claims/open.hotfix.json` stays on the remote after the opening and after a full sync. `_opening` pushes the claim commit but never takes it into the mount, so `_unlink_claim` unlinks nothing and the closing sync brings the claim in; `_open_unwritten` is inverted against T-RELEASE (it keeps the claim when every cycle record of the scope's kinds is on the remote; the spec removes it then) and its `cat-file -e` runs with `check=False`, which never raises, so its 'not on the remote yet' branch is dead (fact F3 says read absence by `ls-tree`). Every other clone's next opening is then refused `claim_held` until a person takes the claim over. (4) T-SWITCH: a clone with an admitted story whose closure records `delivery.pushed` other than its base, in an open cycle, switches team use on: no story claim on the remote after the switch sync or a second sync, and `in_flight` stays `\"\"` (the local row never ran). In a later combine `plan.add` is reverted by the carried loop. (5) `checkpoint_bind` sets `in_flight` to `claimed` whenever the checkpoint's run holds any claim, against D6 ('set only by a sync that found nothing owed'); records/work-claim.md was changed to say so. No test covers any part: the `r` tests call `releasable` directly, `h:switch`, `h:join`, `r:open`, `r:dead_run` are absent, and the breaks 'opening claim dropped', 'T-HOLD (d) switch claims off' and 'T-RELEASE (c) full-sync removal off' fail no test.",
+    "proposed_resolution": "In `sync._local`, the carried loop leaves alone the paths the local rows themselves staged or removed (the local row's plan records them, e.g. `plan.owned`, and the loop skips those), and the local rows run in every branch of `_local` that can build a commit — heads equal and only-ours included — building the combined commit when a row changed the plan (a named hunk in team-sync's file; or team-sync's next round folds it into its runner). `_opening` takes its claim commit in (the sync after the push, as `take` does) so its unlink is a tracked deletion in the closing flush. `_open_unwritten` reads presence by `ls-tree -r -z --name-only <remote_head> -- cycles` and removes the claim when no record of the kinds is missing from the remote. `checkpoint_bind` settles `in_flight` only per D6, and records/work-claim.md says D6. Tests through two clones, each with the remote moved and still: a checkpoint's release reaches the remote (break: keep the claim carried); a dead run's claim leaves at a full sync (break: drop duty (c)); an opening leaves no `open` claim and a second clone opens after it (break: drop the take-in); a switch claims a begun story in its first push and `in_flight` then reads `claimed` (break: drop duty (d)).",
+    "packages": ["M2", "team-sync"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-team-claims-3",
+    "origin": "widening team-claims, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py (_set_asides, _holder_covering); next/plugins/vsdd-factory/py/vsdd/state/sync_combine.py (Plan.set_aside, the N1 hunk); next/plugins/vsdd-factory/py/vsdd/state/sync.py (_write_aside_files)",
+    "problem": "T-HOLD duty (b) is wrong both ways. (1) It sets aside this clone's own changes under its own claim: `_holder_covering` returns any holder of the covering claim at the fetched head and `_set_asides` never compares it with this clone's id. Measured: A takes `spec`, commits `specs/notes.md`, `_set_asides(A, plan, base, ours, theirs)` gives `[{'path': 'specs/notes.md', 'reason': 'claim_held_elsewhere', 'who': '8fa0f7707c02cbad'}]`, and `who` is A's own clone id. In a real sync this runs at every combine in which this clone changed a unit it holds while another clone pushed, writing aside files and aside entries into the clone record each time. (2) It withholds nothing: the N1 `Plan.set_aside` only appends an entry and leaves the path in `stage`, so a change under another clone's claim is still published (decide's own set-aside moves the path to `take`), and `_write_aside_files` then overwrites the reason with `record_changed_on_both`. (3) A `covers_new` path is set aside when modified, not only when this clone added it (3.4 (b)). The tests do not measure it: test_a_covered_path_set_aside_and_a_settlement_not writes `specs/product/brief.md`, which `spec`'s `not_paths` excludes, and asserts only `ok`; test_a_decision_settlement_is_never_withheld asserts nothing; the break 'T-HOLD (b) set-asides off' fails no test.",
+    "proposed_resolution": "`_set_asides` sets aside a path only when the covering claim at the fetched head names another clone (or does not read), skips paths covered by a claim this clone holds there, and for a `covers_new` path only on status `A`; `Plan.set_aside` moves the path out of `stage` into `take` (or `remove` when the fetched tree lacks it) besides recording it, keeping `claim_held_elsewhere` as the entry's reason through `_write_aside_files`. Tests through two clones: B holds `spec`, A's change to a covered file is set aside and the remote's version stands; A's change under its own claim is published and not set aside (breaks: drop the comparison; leave the path staged).",
+    "packages": ["M2", "team-sync"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-team-claims-4",
+    "origin": "widening team-claims, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_team_claims_survey.py; next/tests/unit/test_team_claims_hold.py; next/tests/unit/test_team_claims_release.py; next/tests/unit/test_team_claims_take.py; next/tests/workflows/team_claims_batch.test.mjs",
+    "problem": "Rule broken: no test fails for the guards, refusals and paths of 1.4 rows 1 to 4, 6 and 8 and of section 7's sv, b:limit, h and r rows. Parts. (1) The survey rows are never run with team use on: `survey_claim` and `survey_answer` are reached only with team use off; no test runs `survey story`, `survey wave`, `checkpoint wave`, `gate plan --story`, `story new-fix` or `feature route` through `bin/vsdd` on two clones (sv:story, sv:wave through the real survey, sv:elsewhere, sv:reenter, sv:admit, sv:route, sv:refused, sv:not_held, sv:off, sv:hub, b:limit are absent; the survey file's docstring hands the real survey to the orchestrating session's story run). (2) Breaks applied in a scratch clone of the mark, each failing no test: the limit never falls to the first unheld unit; the claim row takes no optional story; the claim row moved after `answer` (the claim follows admission, D2, D33-6); the release row unregistered; the claim row takes nothing; T-SWITCH's host check removed; the opening's decorator removed; duties (b), (c), (d) of the local row removed; feature route's spec claim removed (the one failure in that run, test_gate_plan_route.py::test_t21_kill_points, fails in the scratch clone with and without the break, a JSONDecodeError of the clone's environment, and passes in the unit's tree). (3) Tests that cannot fail for what they name: test_the_claim_precedes_the_admission_sv_wave only spies that `admit_units` calls `state_of`; tb (team_claims_batch.test.mjs) slices `units.filter(starts).slice(0, N)` itself and passes exactly N units to `runStories`, so its `started` is its own slice; test_begun_by_a_commit_beyond_the_base asserts only when a story tree happens to exist; test_takeover_publishes_the_old_holder_and_the_note ends `assert taken.get('at') == claim.get('at') or taken.get('at')` and calls `takeover()`, not `vsdd claim take` under a pty (no test of a successful take through the command). (4) sv:adopt, which the launch notes require written whole and skipping with a reason naming survey-upkeep and its promise, is absent, though the D33-26 outcome and the return cite it as a skipped seam.",
+    "proposed_resolution": "Add the plan's tests through the real entry points on `_team_claims.pair` with `caller(root)` markers: sv:story and sv:wave by `bin/vsdd survey ...` (the claim on the remote, B sees it, two story claims and `limits.stories_per_run` 2, `elsewhere` naming B's story), sv:reenter, sv:admit, sv:route, sv:refused, sv:not_held, sv:off, b:limit (survey_answer over worked examples), r:checkpoint through `checkpoint wave`, r:dead_run, r:open, h:switch, h:join, t:take exit 0 under a pty, and sv:adopt skipping as the notes say; tb passes all `units.filter(starts)` with `RUN.limits.stories_per_run` = N and asserts the started ids. Each test with the break of section 7 that makes it fail; the ten breaks above each fail a test.",
+    "packages": ["M2"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-team-claims-5",
+    "origin": "widening team-claims, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_claims.py (_wants, survey_claim, survey_answer)",
+    "problem": "The batch differs from D33-32's resolution and plan 3.3 / D2 (a computed rule, K16). (1) `survey_answer` never caps the limit at N: it answers the index of the first starting unit that is not `here`, else the count of all starting units. Measured: limits (agents 110, attempts 2, story_agents 40, stories_per_run 24) give N = 1 by the formula; five starting units all `here` answer `limits.stories_per_run` 5. By hand from the spec's sentence ('N, or the index of the first of the first N units that starts and is not here') it is 1; a second example, N 2 with units here, here, free answers 2 by the sentence and 2 by the code; a third, N 2 with five here, answers 2 by the sentence and 5 by the code. The script then starts more stories than the agent budget fits. (2) `_wants` claims the first N story ids of `cycle_units`, not the first N whose built unit `starts`: a blocked unit (an open blocking decision) is claimed, held against the other clones, and not started, and the answer's limit falls below N. (3) The optional stories lost in the take's race are not added to `elsewhere` ('the listed and the lost'): `survey_claim` drops the take's `lost`, so such a story leaves `units` silently. (4) `batch(limits)` and `starts(u)` of 3.3 are named `_batch` and `_starts`.",
+    "proposed_resolution": "In `survey_answer`, compute N = `_batch` over the survey's limits and answer `min(N, index of the first of the first N starting units not here)`; in `_wants`, build the units (`story_unit.build`) and claim the free ones among the first N that `starts`; keep the take's `lost` in `ctx.measured` and append each to `elsewhere` with its holder and `at`; export `batch` and `starts` under the promised names (keeping the private ones as aliases if wanted). Tests b:limit over the three worked examples above and a blocked first unit (breaks: drop the cap; claim from cycle_units), and sv:wave with a lost optional listed in `elsewhere`.",
+    "packages": ["M2"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-team-claims-6",
+    "origin": "widening team-claims, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/feature_route.py (_measure hunk); next/plugins/vsdd-factory/py/vsdd/state/claims.py (admit_claim)",
+    "problem": "Refusal messages that name no holder or the wrong cause. (1) `feature route` passes the holder object where `m_held` reads a claim: `m_held(\"spec\", STANDING, claimed.get(\"holder\") or {})`. Measured with a full holder {name Ada, email, clone abc, label lap}: 'spec of _standing is held on another clone:  ,  (), since . Wait for that run to end; ...'. An unreadable claim gives the same empty text. (2) `admit_claim` and the feature-route hunk turn every take that is not ok — a sync `failed` or `unreachable`, `unpushed`, `busy`, `refused` — into `claim_held` with M-HELD, which says another clone holds the scope and names `vsdd claim take`, a remedy that then refuses ('no claim'). No test reaches either path (sv:route, sv:not_held absent).",
+    "proposed_resolution": "Both callers read the claim (`claims.read`) for M-HELD, as `admit_claim` does, and raise `claim_held` only for state `elsewhere`; any other state raises with the take's own error and remedy (`PlanRefused`/`AdmissionError` with a code naming the sync state). Tests sv:route and sv:not_held: B holds spec, A's `feature route` names B's person, clone, label and time; a sync that cannot reach the remote is refused naming the sync's remedy, not M-HELD.",
+    "packages": ["M2"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-team-claims-7",
+    "origin": "widening team-claims, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_claim.py (run)",
+    "problem": "`vsdd claim take` differs from promise 3.5 and commands/claim-take.md. (1) A free scope exits 2 through `Refuse`, not 1 with the answer keys and state `free`: measured under a pty, `vsdd claim take story.S-1.01 --cycle 1.0` with no claim printed 'claim take: no cycle's claims/ holds story.S-1.01. vsdd status' and exited 2 (the spec: '`ok: false` when the scope is not claimed (start the workflow instead)'). The test test_scope_claimed_in_no_cycle_refused holds the departure; test_takeover_of_a_free_claim_answers_free calls `takeover()` directly. (2) It does not sync before it reads (spec step 1: 'It syncs, then prints the claim'): `_cycles_holding` and `_holder_at` read the mount as it stands, so a claim the remote holds that this clone has not fetched is 'no claim', exit 2. Not reported in the return.",
+    "proposed_resolution": "Sync (`sync.sync(root, \"claim\")`, refusing with its state and remedy when not synced) before reading; with `--cycle` and no claim, and without `--cycle` when no cycle holds the scope, answer takeover's `free` (`ok` false, exit 1, the nine keys, the remedy 'start the workflow instead'); only 'several cycles hold it' stays exit 2. Tests t:free under a pty (exit 1, keys) and t:fresh (a claim taken on B after A's last sync is found by A's command).",
+    "packages": ["M2"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-team-claims-8",
+    "origin": "widening team-claims, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/claims.py (guard, _guard_free)",
+    "problem": "The write guard's case 2 never asks whether team use is on, and a clone record outlives team use. Measured: A switches (the record is written), then `[team] enabled = false`, `claims.team_on(A)` is false, a `wave` run is required (bound), and `write_via_tmp(.factory/cycles/1.0/units/wave.W-01.json)` is refused `claim_not_held`: 'cycles/1.0/units/wave.W-01.json belongs to cycle, held by no clone: this run may not write it. vsdd status'. No claim can ever be taken there (`take` answers `off`), so every run of a story-, wave- or cycle-taking workflow is blocked on that clone; 1.4 row 7 (team use off behaves as the base) fails on it. Case 1 likewise refuses with team use off when a stale claim of another clone stands in the tree.",
+    "proposed_resolution": "`guard` returns at once when `team_on(root)` is false (both cases; T-CLAIM is a team rule), and `_guard_free` also. Test s:guard_off: a switched clone with team use turned off writes its unit under a bound run (break: drop the check).",
+    "packages": ["M2"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-team-claims-9",
+    "origin": "widening team-claims, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/claims.py (take, _claim_commit, takeover); next/plugins/vsdd-factory/py/vsdd/state/status_claims.py (problems)",
+    "problem": "5.1's row 'a name of 900 -> refused' is not built: `take` never measures a record against `CLAIM_CAP` before it pushes. Measured with `user.name` of 900 characters: the take pushed a 1,217-byte claim, answered `elsewhere` ('the remote took the push and spec of _standing is not this clone's claim in the mount'), and the remote now holds a claim every clone reads as unreadable — held by nobody for good: `takeover` answers `unreadable`, `releasable` keeps an unreadable claim, and the status problem `claim_unreadable` names the remedy 'vsdd claim take rewrites it', which refuses. A takeover's record (two holders and a 200-character note) can reach the cap with ordinary long names and labels. No test (s:record lacks the case).",
+    "proposed_resolution": "In `take`, before `_claim_commit`, serialise each record as the commit will and answer `refused` (nothing pushed) when it exceeds `CLAIM_CAP`, naming the field to shorten; `takeover` of an unreadable claim publishes a fresh record (the person's act is the remedy the status text names) or the text names the remedy that works. Tests s:record (a 900-character name is refused, nothing on the remote; break: drop the measure) and t:unreadable.",
+    "packages": ["M2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-claims-10",
+    "origin": "widening team-claims, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/claims.py (_budget, take, _opening)",
+    "problem": "The take's budget of 30 seconds (D6, T-FRESH; 3.2 'the budget (busy)') bounds nothing: `_budget()` starts a new 30-second deadline whenever the old one has lapsed, so `if _budget() <= 0.0` never fires. Measured: after `_budget_until` was set five seconds in the past, `_budget()` answered 30.0. The `busy` answer of the budget is unreachable, and `take` calls `sync.sync` without passing the remaining time, so each of up to five rounds runs two syncs of their own 60-second budget and a 30-second push. WB-team-claims-3's account of a 'busy' second take is the opposite of the code. No test.",
+    "proposed_resolution": "One deadline per process, set by the first take and never renewed (or per call, as the spec's 'one budget ... every take and its syncs' is settled in RS), the loop ending `busy` when it is spent, and `budget=<remaining>` passed to every `sync.sync` of the take and the opening. Test p:budget with team-sync's `hook` holding the push: the take answers `busy` within the budget (break: renew the deadline).",
+    "packages": ["M2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-claims-11",
+    "origin": "widening team-claims, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py (_remote_unserved)",
+    "problem": "T-SWITCH's last cause ('the host module answers that it cannot serve that remote', plan 3.4, D33-18) exempts every address that starts with `/`, `file:`, `.` or `~`, though `host.serves` answers `None` for them (measured: `host.serves('/tmp/x/remote.git')` and `host.serves('file:///tmp/x.git')` are `None`; `git@github.com:o/r.git` is served). A team whose integration remote is a path or a file URL turns team use on with `delivery.mode = pr` and finds out at its first delivery — the case D33-18 exists to stop. D33-18 is marked `fixed`, but no test reaches the cause: test_switch_refusal_names_the_causes_in_order covers mode and ci, test_switch_refusal_refuses_a_hub the hub; the break 'host.serves never asked' fails no test. The departure is not in the return.",
+    "proposed_resolution": "Drop the path exemption: refuse whenever `host.serves(address)` is `None` (the tests' pair already names the bare repository at a github address through `insteadOf`). Test h:refusals' fourth cause: a path remote is refused with M-SWITCH and `vsdd config set team.enabled false`, run as a person runs it (break: skip the call). The D33-18 outcome stays open until then.",
+    "packages": ["M2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-claims-12",
+    "origin": "widening team-claims, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+    "problem": "Promised names of section 3 missing or different, not reported: `claims.SCOPES` (3.1, 'the rows of SP/tables/work-claim-scopes.toml as Scope objects') is not defined (the module has `_TEMPLATES` and `SCOPE_IDS`; the store test's comment names SCOPES); N1's `plan.remove(path)` stays a list (`plan.remove.append`); `commits.state_message` (N2) is built but nothing calls it, while its docstring says 'Claims_sync's flush uses it', and the claim commits carry the bare title 'factory: work claims' without the Run, Clone and Plugin trailers a team flush carries. team-records (wave 5) extends claims.py and hub-state is cut from this tree against these names.",
+    "proposed_resolution": "Define `SCOPES` as the tuple of the five `Scope` rows (the typed view s:table_tie holds); either add `Plan.remove` as a method or write the departure into ORDER.md 6.4 N1; build the claim commit's message with `commits.state_message(root, \"claim\", run=run)` or drop the docstring's claim. Name each in the return so the units cut from this tree read them.",
+    "packages": ["M2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-claims-13",
+    "origin": "widening team-claims, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_claims.py (problems)",
+    "problem": "`claims_old_record` (3.6: 'how remade: claims with this label and person under another id') lists every claim of every other clone on a remade clone: the code checks only `holder.clone != this clone's id`, never the label or the person. On a remade clone `vsdd status` says each teammate's claim 'names another id of this clone's label and person' and proposes `vsdd claim take`, which would take a live teammate's work. No test (rp has none for `remade`).",
+    "proposed_resolution": "List a claim only when its holder's `label` is this clone record's label and its `name` and `email` are this clone's identity (the preflight's line), under another id. Test rp:old_record: a remade clone lists its own old claim and not a teammate's (break: drop the label/person test).",
+    "packages": ["M2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-claims-14",
+    "origin": "widening team-claims, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/survey.py; next/plugins/vsdd-factory/py/vsdd/state/surveys/__init__.py; next/tests/unit/_team_sync.py; next/tests/unit/test_survey_plan_lint.py; next/tests/workflows/{story,spec,plan,ingest}_scenario.mjs; next/tests/workflows/{plan,spec,story,story_rest}.test.mjs; rewrite/spec/",
+    "problem": "Changed files outside the unit's lines of wave-4/paths.txt, and an account that claims what the tree does not hold. (1) Out of lines, not named as hunks with their reasons: state/survey.py (hub-state's `own` file) and state/surveys/__init__.py (a hub-state hunk file) gain the five keys; tests/unit/_team_sync.py (team-sync's `pair`: delivery mode pr, ci required, the shared remote renamed to a github address with an `insteadOf` rewrite — named only as foreign defect WB-team-claims-1); tests/unit/test_survey_plan_lint.py (two ALLOWED broad handlers); four scenario modules and four test files of the workflow units (the stubs of WR-team-claims-1). (2) The return's spec_files_changed and spec_readback list eleven spec files 'written'; nine are byte-identical to the base (tables/work-claim-checks.toml, tables/work-claim-scopes.toml, topics/team-claims.md, commands/claim-take.md, commands/survey.md, commands/checkpoint.md, commands/status.md, topics/briefing.md, topics/status-report.md): only records/work-claim.md and tables/callers.toml changed. So D4, D5 (a delivered or descoped story's claim removed whatever its run), D6, the batch formula, the flush row's place in the survey and checkpoint pages, claim take's exit codes, `work_claims` in status and the Yours/Elsewhere lines are in no spec file. (3) The return says 'sv:adopt full form ... skips naming survey-upkeep'; no such test exists. No sign was found that the unit read or wrote under /Users/jmagady/dev2/vsdd-factory.",
+    "proposed_resolution": "Name each out-of-lines file in the return as a hunk with its reason so the orchestrating session sanctions or refuses it (hub-state, cut from this tree, owns survey.py); write the spec sentences of plan section 2 into the nine files (T-RELEASE's D5 clause, D4's two cases in T-CLAIM, D6 in T-PUBLISH, the batch formula in work-claim-scopes.toml's `when`, claim-take.md's exit codes, survey.md's `elsewhere` and `limits.stories_per_run`, checkpoint.md's rows, status.md's `work_claims`, briefing.md's two lines) and rerun spec_lint; correct the return.",
+    "packages": ["M2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-claims-15",
+    "origin": "widening team-claims, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/claims.py (_judge, _held_answer)",
+    "problem": "An unreadable optional claim is counted as held by this clone: `_judge`'s optional branch reads `holder == {}` (the unreadable answer) as 'not another clone' and appends the scope to `held`; 3.2 and 5.4 (1) make it held by somebody else and put it in `lost`. Measured: a claim file failing its schema gives `state_of` 'elsewhere' while `_judge(A, [], [(story.S-5.01, 1.0)])` answers `held ['story.S-5.01']`, `lost []`. The survey path filters such a story out before (state_of says elsewhere), so only a direct caller of `take` with `optional` meets it. `lost` entries also differ in type between the two paths (`holder` a dict in `_judge`, the clone id in `_held_answer`).",
+    "proposed_resolution": "In both functions treat `claim.get('unreadable') or not holder` as another holder: the optional goes to `lost` with holder `{}` and the reason; one shape of `lost` entry, `{scope, cycle, holder: <object>}`. Test p:unreadable_optional (break: drop the unreadable test).",
+    "packages": ["M2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-claims-16",
+    "origin": "widening team-claims, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/claims.py; claims_sync.py; cmd_claim.py; surveys/row_team_claims.py",
+    "problem": "Broad handlers beyond the one 5.1 allows (`_bind_claims`): (1) `claims.bind` (`except Exception` around `run_read`); (2) `claims_sync._held_kind`; (3) `claims_sync._claim_at_covering`; (4) `row_team_claims._ingest_mode_project`; (5) `row_team_claims.checkpoint_bind`; (6) `cmd_claim._cycles_holding`; (7) `cmd_claim._pushed_of`. Two were registered in another unit's lint table (test_survey_plan_lint.py ALLOWED) instead of being narrowed. Imports of other modules' underscore names (one home, K8): `preflight._identity`, `commits._record_unknown`, `claims_sync._write_flush_row`, `claims._TEMPLATES`, `claims._record`.",
+    "proposed_resolution": "Narrow each handler to the errors the call raises (ClaimError, StoreCorrupt, OSError, ValueError) or make it a row of 5.1; give the shared helpers public names in their home modules (e.g. `preflight.identity`, `commits.record_unknown`, `claims_sync.write_flush_row`, `claims.SCOPES`).",
+    "packages": ["M2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-claims-17",
+    "origin": "widening team-claims, review",
+    "severity": "minor",
+    "where": "next/tests/cross/test_origin_refusals__team_claims.py; next/tests/cross/test_origin_report__team_claims.py",
+    "problem": "The two cross tests do not measure their promises. (1) test_origin_refusals__team_claims runs `survey story` with no caller marker at all and asserts `code != 0`: a markerless survey is refused before the row `judge`, so it passes on any refusal; the promise is exit 1 for a marker not judged shipped, with `project_ready`, `hooks_alive` and `shipped_script` listed. (2) test_origin_report__team_claims validates an object holding none of the status schema's nineteen required keys (`condition`, `cycle`, `driver`, `locks`, `project`, `stories`, ...), so `validate(obj) == []` fails once origin-report declares the properties, for a reason in the test.",
+    "proposed_resolution": "(1) Write the marker with `caller(root)` given an origin not judged shipped (the replay's form F1), assert exit 1 and the three listed preconditions, and the remote's refs and claims unchanged. (2) Build the object over `dispatch.empty_of(\"status\")` and add the three properties.",
+    "packages": ["M2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-claims-18",
+    "origin": "widening team-claims, review",
+    "severity": "minor",
+    "where": "next/tests/unit/_team_claims.py; next/tests/unit/test_team_claims_{hold,release,survey,take}.py; next/tests/hooks/test_team_claims_callers.py; next/tests/cross/test_origin_refusals__team_claims.py; next/plugins/vsdd-factory/py/vsdd/state/claims.py; status_claims.py",
+    "problem": "Small things. (1) The default ruff rule set finds 15 problems in the unit's new test files (13 F401 unused imports, an F811 redefinition of `lock_entries`, an F841 unused `answer` in test_takeover_publishes_the_old_holder_and_the_note). (2) `claims.WAYS` names three ways on, 'ask the holder to run vsdd claim release' among them, while M-HELD's text names two (TC-1 adds the third in M3): two homes that disagree. (3) `_claimed_opening`'s wrapper drops the wrapped function's name and docstring (`cycle_open.__name__` is 'opener'; no `functools.wraps`). (4) `status_claims._fit`'s docstring says it cuts the longest entry; it cuts the last. (5) The batch fixture's `reserve` 30 is not tied to `config.CLOSE_RESERVE` by a test.",
+    "proposed_resolution": "Remove the unused names; derive M-HELD's ways from `WAYS` (two now, the third added with TC-1); wrap with `functools.wraps`; correct the docstring; assert `table['reserve'] == config.CLOSE_RESERVE` in b:table.",
+    "packages": ["M2"],
+    "on_slice_path": false
+  }
+]

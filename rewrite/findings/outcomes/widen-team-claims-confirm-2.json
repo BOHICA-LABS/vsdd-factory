@@ -1,0 +1,44 @@
+[
+  {
+    "id": "WR-team-claims-2",
+    "outcome": "not-fixed",
+    "what_was_done": "The product is right, and records/work-claim.md is corrected. The tests are still missing for three of the four legs. Measured in a clone of the last mark (163aad7f), running the whole unit set: (B18) disabling the in-place claims commit of the branch where the heads agree (sync.py _local, the 'if seeded.stage or seeded.removals:' after 'claim_losses = list(seeded.lost)') fails no test; (B19) disabling the in-place commit of the branch where only the remote moved ('if seeded[0].stage or seeded[0].removals:') fails no test. The two tests the outcome cites ride the combine branch, and their breaks tc-carried-restores-removal and tc-local-rows-fullness are in that branch. My probes reach both in-place branches on a clean mount, and each fails on its break: commit the origin's team line; sync; take cycle with run r-dead; full sync, and the cycle claim leaves the bare repository; the same with B's person claim (run '') moving the remote first. (B5) test_checkpoint_bind_leaves_the_in_flight_mark_to_the_sync takes no claim for r-live, so the built mark's checkpoint_bind passes it (it returned early when the run held no claim). Only an unconditional write fails it. tc-bind-settles, cited by the outcome, is not in team_claims_breaks.json.",
+    "where": "next/tests/unit/test_team_claims_hold.py; next/tests/unit/test_team_claims_release.py; next/tests/unit/team_claims_breaks.json (sync.py _local's two in-place branches; row_team_claims.checkpoint_bind)"
+  },
+  {
+    "id": "WR-team-claims-3",
+    "outcome": "not-fixed",
+    "what_was_done": "The product is right on both branches. My probe: B holds spec by a person's claim (run ''); the remote holds specs/product/prd.md at the base; A modifies it. With the remote still, and again after B moved the remote, A's sync sets the file aside, the bare repository keeps the base version, A's worktree returns to it, and A's version is in the aside file. Two parts still fail no test, measured over the whole unit set and the team-sync test files: (a) the fetched-blob half of sync._restore_their_versions, where 'plan.stage[path] = blob' is replaced by 'pass'. h:hold covers only a file the base lacks, so only the removal half is held. (b) B17, Plan.set_aside's stage/take move, which carries the combine branch when both sides moved. My two probes fail on these two breaks; no unit test does.",
+    "where": "next/tests/unit/test_team_claims_hold.py; next/tests/unit/team_claims_breaks.json (sync._restore_their_versions; sync_combine.Plan.set_aside)"
+  },
+  {
+    "id": "WR-team-claims-4",
+    "outcome": "not-fixed",
+    "what_was_done": "The sv battery runs through dispatch.main with the one maker's marker. I ran rows 1, 2, 3, 5 and 8 of 1.4 through the real bin/vsdd launcher on a served pair, and they hold. Still wrong: (1) sv:adopt is not written whole. test_sv_adopt_whole_against_survey_upkeep checks only that RULES has 'none', 'here' and 'elsewhere' and that decide, Verdict and AdoptionError exist. It never calls look or decide. It never checks that decide('here', facts) equals decide('none', facts), that decide('elsewhere', facts).action is 'none', or that a claim that is no key raises AdoptionError('claim_not_built') (survey-upkeep 3.4). (2) Row 4's `gate plan --story` and `story new-fix` have no test with team use on through their commands. sv:admit is asserted only as the wave survey's admitted_by. (3) team_claims_breaks.json names no break for test_sv_refused_a_held_scope_ends_the_survey_exit_one, test_sv_not_held_an_unreadable_claim_ends_the_survey or test_the_join_claims_a_begun_story_in_flight. h:join fails on my break (the join's 'joined' dropped from _claim_in_flight's how tuple). Two other breaks fail neither of their tests: take treating an unreadable claim as free, and the claim row's Stop removed for the story survey.",
+    "where": "next/tests/unit/test_team_claims_survey.py; next/tests/unit/team_claims_breaks.json"
+  },
+  {
+    "id": "WR-team-claims-5",
+    "outcome": "not-fixed",
+    "what_was_done": "The approach is built: one function, the_batch, called by both rows. The product is right, measured with the real rows on a served pair whose stories all have files: A holds S-1.01 and N=2, so B claims S-1.02 and S-1.03 with limit 2; A holds the first two, so B claims S-1.03 and S-1.04 with limit 2. But the differential cannot see the regression this finding measured. The break that counts a story held elsewhere among the first N (the_batch's 'continue' after the elsewhere entry dropped) fails no test over the whole unit set, and my probe fails on it. Cause: in the case two-held-three-free, the held stories get no story file (wave_story is called for the free ones only), so they are never built units. In life they are built on both clones. The case delivered-blocked-free calls the_batch alone, not the rows.",
+    "where": "next/tests/unit/test_team_claims_survey.py::test_the_batch_differential_over_every_unit_case; next/tests/unit/team_claims_breaks.json"
+  },
+  {
+    "id": "WR-team-claims-10",
+    "outcome": "not-fixed",
+    "what_was_done": "take's two syncs and three of _opening's syncs now get min(the remaining budget, DEFAULT_BUDGET), and p:budget holds the take (tc-budget-min-max is held). One sync of the class is left. _opening's failure path, the 'except Exception:' around function(...) at claims.py about line 1290, still calls run_sync(root, 'open', run='', budget=max(_budget(), DEFAULT_BUDGET)), which is always 60 s. The outcome says 'the opening's three syncs'; there are four. This is not on the path of ordinary use: it runs only when an opening raises.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/claims.py (_opening)"
+  },
+  {
+    "id": "WR-team-claims-18",
+    "outcome": "not-fixed",
+    "what_was_done": "The reserve is asserted equal to config.CLOSE_RESERVE, and the test files pass ruff. But ruff's default set still finds 2 F401 in tests/unit/_team_claims.py: line 20 `launcher` and line 22 `caller_key`. Both were in the first confirmer's list. The fixer's ruff run left that file out.",
+    "where": "next/tests/unit/_team_claims.py"
+  },
+  {
+    "id": "WR-team-claims-C1-1",
+    "outcome": "not-fixed",
+    "what_was_done": "nargs='*' reads --cycle after the scope only on an interpreter whose argparse matches a '*' positional after options. Measured through the real dispatch.main under Python 3.11.17 (the floor): `claim take cycle --cycle 1.0 -- Ada is away` exits 2 with 'vsdd claim take: unrecognized arguments: -- Ada is away'. Under 3.14.10 it parses. The shipped configure() gives the same result under 3.12.3, Ubuntu 24.04's own python3. That form is the synopsis in commands/claim-take.md, `vsdd claim take <scope> [--cycle <id>] [-- note]`. It is M-HELD's remedy with a note, and it is the exact argv of test_the_remedy_as_printed_with_two_cycles_holding_the_scope, which therefore passes only on newer interpreters. The remedy as printed with no note, and `claim take story.S-1 -- Ada is away`, parse on all three versions.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_claim.py (configure, _note_of); next/tests/unit/test_team_claims_take.py"
+  }
+]

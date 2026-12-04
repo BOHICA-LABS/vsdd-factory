@@ -380,6 +380,7 @@ def record_kinds() -> list[dict]:
     it first lands in the state tree: flush refuses a tracked file under the
     record folders that no row claims, naming it, so a kind added later
     cannot ride into a commit unchecked (finding S3B-records-2)."""
+    from .claims import CLAIM_CAP
     from .cycles import CLOSURE_CAP
     from .decisions import PACKET_CAP, RECORD_CAP
 
@@ -420,6 +421,16 @@ def record_kinds() -> list[dict]:
             "claim": lambda name: name == "notes.json",
             "schema": None,
             "cap": None,
+            "parse": True,
+        },
+        {
+            "kind": "work-claim",
+            "claim": lambda name: (
+                name.startswith("cycles/") and "/claims/" in name
+                and name.endswith(".json")
+            ),
+            "schema": "work-claim",
+            "cap": CLAIM_CAP,
             "parse": True,
         },
     ]
@@ -588,6 +599,17 @@ def _message(reason: str, trailer_run: str, integration_head: str, *, clone_id: 
     if plugin_version_:
         lines.append(f"Plugin: {plugin_version_}")
     return "\n".join(lines)
+
+
+def state_message(root, reason: str, *, run: str = "") -> str:
+    """A team flush's message with its trailers (N1's second name,
+    wave-4/ORDER.md 6.4; team-claims' hunk): the private ``_message`` as
+    the flush builds it, read through the clone record and the plugin's
+    version. The claim commit's builders use it — the claims ``take``
+    (``claims.COMMIT_TITLE``'s commit), the opening's claim (T-OPEN) and
+    the sync rows' in-place commit (``sync._inplace_claims_commit``)."""
+    return _message(reason, run, "", clone_id=_clone_id(root),
+                    plugin_version_=_plugin_version())
 
 
 def _clone_id(root: Path) -> str:

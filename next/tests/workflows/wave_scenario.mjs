@@ -515,11 +515,12 @@ const commands = async () => {
   process.stdout.write(`${JSON.stringify(unique)}\n`)
 }
 
-// batch <file>: the team-claims cross test (RX P7). The file holds {cases: [{name, units,
-// limits, args}]}: for each case the form prints the story ids the first runStories() call
-// started, in the order the call was given them, under `started`.
+// batch <file>: the team-claims cross test (RX P7). The file holds {unit_cases: [{name, units,
+// limits, args}]} (ORCH-264: the team-claims batch fixture's one shape): for each case the form
+// prints the story ids the first runStories() call started, in the order the call was given
+// them, under `started`.
 const batch = async (file) => {
-  const cases = JSON.parse(fs.readFileSync(file, 'utf8')).cases || []
+  const cases = JSON.parse(fs.readFileSync(file, 'utf8')).unit_cases || []
   const out = []
   for (const one of cases) {
     const subject = (one.survey || {}).subject || 'W-1'

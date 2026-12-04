@@ -37,7 +37,8 @@ when = """
 A standalone `story` takes its story. A workflow that runs child stories takes the free ones in the
 batch its first call of `runStories()` will start ([[topic:prelude-run-stories]]): the first N of the
 units that call would start, in the order the survey returns them. N is the smaller of
-`limits.stories_per_wave_run` and the number that fits the agent budget, which the survey works out with
+`limits.stories_per_run`, as the survey object carries it, and the number that fits the agent budget,
+which the survey works out with
 the formula and the reserve `runStories()` uses, counting its own `limits.step_attempts` agents as
 spent. The survey returns N to the script as the limit `stories_per_run`, so the script starts no story
 outside the batch, and a test runs both on a table of limits and unit lists and asserts that the

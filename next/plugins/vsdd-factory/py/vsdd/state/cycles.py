@@ -236,6 +236,16 @@ def _check_cycle_id(cycle: str) -> None:
         raise StoreRefused("bad_cycle_id", f"{cycle!r} is not a cycle id")
 
 
+def _claimed_opening(function):
+    """The opening's claim (T-OPEN; team-claims' hunk 5): with team use
+    on, the opening takes the ``open`` scope its ``kind`` names, and the
+    claim's removal rides the opening's own push. Off with team use."""
+    from .claims import _claimed_opening as decorated
+
+    return decorated(function)
+
+
+@_claimed_opening
 def cycle_open(project, *, kind: str, title: str, request: str, id: str | None = None,
                baseline: str = "", now: str | None = None) -> dict:
     """Open a cycle and activate its request, in 5.2's write order.

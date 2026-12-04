@@ -58,6 +58,7 @@ HUMAN_ONLY: tuple[str, ...] = (
     "init --fresh",
     "import",
     "obs up --adopt",
+    "claim take",
 )
 
 #: The plugin's name, as the manifest carries it, and the folder the hooks

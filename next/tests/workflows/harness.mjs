@@ -111,6 +111,19 @@ export async function universalProfile(file) {
 
 // ----------------------------------------------------------------- schema validation
 
+// The five team keys of team-claims at their empty values — empty with team
+// use off (ORCH-250). The harness fills a canned answer with exactly these,
+// only where the step's schema requires the key and the answer does not set
+// it; every other required key a scenario leaves out is still refused.
+// tests/unit/test_team_claims_canned.py holds this table to the schemas.
+export const TEAM_EMPTY_KEYS = {
+  elsewhere: [],
+  hand_commits: [],
+  sync: null,
+  not_pushed: [],
+  uncommitted: [],
+}
+
 export function validateValue(schema, value, where) {
   if (schema === true || schema === undefined) return
   if (schema === false) throw new Error(`${where}: schema forbids any value`)
@@ -336,6 +349,19 @@ function buildRealm(shared, opts) {
       return answer
     }
     checkSchemaShape(agentOpts.schema, `schema of ${label || agentOpts.agentType}`)
+    // ORCH-250: a scenario of a landed workflow answers as the schemas
+    // stood before team-claims. The fill gives a canned answer the five
+    // team keys at their empty values where the step's schema requires
+    // the key and the answer does not set it; a scenario that sets one
+    // of the five keeps its value, and a scenario that leaves out any
+    // other required key is still refused.
+    if (answer && typeof answer === 'object' && !Array.isArray(answer)) {
+      for (const [key, empty] of Object.entries(TEAM_EMPTY_KEYS)) {
+        if ((agentOpts.schema.required || []).includes(key) && !(key in answer)) {
+          answer[key] = structuredClone(empty)
+        }
+      }
+    }
     validateValue(agentOpts.schema, answer, `result of ${label || agentOpts.agentType}`)
     return structuredClone(answer)
   }

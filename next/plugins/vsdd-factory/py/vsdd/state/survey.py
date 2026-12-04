@@ -84,6 +84,8 @@ def _empty(inv, workflow: str, subject: str, cycle_id: str) -> dict:
         "limits": {},
         "spikes_used": 0,
         "rounds_used": 0,
+        "elsewhere": [],
+        "hand_commits": [],
         "decisions": [],
         "waived": [],
         "next": {"kind": "", "command": "", "args": {}},

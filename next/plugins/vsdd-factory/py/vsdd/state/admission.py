@@ -114,6 +114,9 @@ def admit(root, *, cycle: str, story: str, run: str, admitted_by: str) -> dict:
         raise AdmissionError(
             "not_holder", f"run {run!r} holds no lock; run the survey again"
         )
+    from . import claims
+
+    claims.admit_claim(root, cycle, story, run)
 
     # The site of the story (hub-state 3.6, below team-claims' claim): the
     # member's at a hub, the project's own otherwise. The configuration,

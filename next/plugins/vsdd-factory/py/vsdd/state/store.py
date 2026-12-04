@@ -221,6 +221,7 @@ def write_via_tmp(path, data: bytes) -> int:
     whole: a reader sees the old file or the new one, never a truncated one.
     """
     path = Path(path)
+    _claim_guard(path)
     if ".factory" in path.parts:
         anchor = path.parts.index(".factory")
         root = Path(*path.parts[: anchor + 1])
@@ -240,6 +241,17 @@ def write_via_tmp(path, data: bytes) -> int:
         tmp.unlink(missing_ok=True)
         raise
     return len(data)
+
+
+def _claim_guard(path) -> None:
+    """The work claims' half of the write path (T-CLAIM, plan
+    widen/wave-4/team-claims.md 2, hunk 1): a tracked write the claims
+    refuse is refused here, before anything moves. The one line of
+    ``claims`` the store calls; the guard raises
+    ``StoreRefused("claim_not_held")`` or answers quietly."""
+    from .claims import guard
+
+    guard(path)
 
 
 def write_record(path, obj: dict, *, cap: int | None, schema: str | None = None) -> bytes:

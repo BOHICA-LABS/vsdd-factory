@@ -69,7 +69,7 @@ def test_first_run_stories_gets_the_started_units():
     """The promise is whole: the first ``runStories()`` call starts the first
     N of the units the filter keeps, in the survey's order, N the survey
     answer's own batch arithmetic."""
-    cases = json.loads(FIXTURE.read_text(encoding="utf-8"))["cases"]
+    cases = json.loads(FIXTURE.read_text(encoding="utf-8"))["unit_cases"]
     proc = subprocess.run(
         ["node", str(SCENARIO), "batch", str(FIXTURE)],
         cwd=NEXT,

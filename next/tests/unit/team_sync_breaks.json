@@ -544,7 +544,7 @@
  {
   "id": "c1-1-decide-remove-taken",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/sync_combine.py",
-  "old": "            plan.remove.append(path)  # deleted here, untouched on the remote",
+  "old": "            plan.remove(path)  # deleted here, untouched on the remote",
   "new": "            plan.take.append(path)  # deleted here, untouched on the remote",
   "tests": [
    "tests/unit/test_team_sync_outcomes.py::test_a_one_sided_deletion_stays_deleted"
@@ -554,8 +554,8 @@
  {
   "id": "c1-1-build-force-remove",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/sync_combine.py",
-  "old": "    for path in plan.remove:\n        git(root, \"update-index\", \"--force-remove\", \"--\", path, env=env)",
-  "new": "    for path in plan.remove:\n        _ = path  # the deletion is dropped (the break)",
+  "old": "    for path in plan.removals:\n        git(root, \"update-index\", \"--force-remove\", \"--\", path, env=env)",
+  "new": "    for path in plan.removals:\n        _ = path  # the deletion is dropped (the break)",
   "tests": [
    "tests/unit/test_team_sync_outcomes.py::test_a_one_sided_deletion_stays_deleted"
   ],
@@ -715,8 +715,8 @@
  {
   "id": "c1-1-build-two-parents",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/sync_combine.py",
-  "old": "    return git(root, \"commit-tree\", tree, \"-p\", theirs_head, \"-p\", ours_head, \"-m\", message)",
-  "new": "    return git(root, \"commit-tree\", tree, \"-p\", theirs_head, \"-m\", message)",
+  "old": "    for parent in parents:\n        command += [\"-p\", parent]",
+  "new": "    for parent in parents[:1]:\n        command += [\"-p\", parent]",
   "tests": [
    "tests/unit/test_team_sync_outcomes.py::test_two_clones_exchange_measurements",
    "tests/unit/test_team_sync_outcomes.py::test_tools_text_merges_both_lines_through_the_combine"

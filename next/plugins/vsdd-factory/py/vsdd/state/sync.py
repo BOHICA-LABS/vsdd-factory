@@ -68,6 +68,10 @@ ROWS = (
     # >>> sync rows
     # Shipped: the switch row. team-claims (4) adds its rows.
     Row("switch", "vsdd.state.sync:push_on"),
+    Row("early", "vsdd.state.claims_sync:early"),
+    Row("switch", "vsdd.state.claims_sync:switch_refusal"),
+    Row("local", "vsdd.state.claims_sync:local"),
+    Row("carried", "vsdd.state.claims_sync:carried"),
     # <<< sync rows
 )
 
@@ -722,6 +726,7 @@ def _sync_under_lock(root, reason, paths, *, run, cfg, config_object, team_on, d
                     aside=local_answer.get("aside", []),
                     settled=local_answer.get("settled", []),
                     hand_edits=local_answer.get("hand_edits", []),
+                    lost=local_answer.get("lost", []),
                 ), root=root)
 
             # Step 5, push, judged by commits (T-PUSH). The head we built
@@ -775,6 +780,7 @@ def _sync_under_lock(root, reason, paths, *, run, cfg, config_object, team_on, d
                     aside=local_answer.get("aside", []),
                     settled=local_answer.get("settled", []),
                     hand_edits=local_answer.get("hand_edits", []),
+                    lost=local_answer.get("lost", []),
                 ), root=root)
             if verdict == "lost_race" and rounds < MAX_ROUNDS:
                 continue  # back to the listing, with R0 as it was (fact 20)
@@ -890,6 +896,53 @@ def _give_record(root: Path, reason: str, fetched_cfg: dict, listed: str, *, lab
         return {"_state": "refused", "error": f"no clone record could be made: {exc}"}
 
 
+def _claims_plan(root, full: bool, base: str, head: str, listed: str):
+    """A combine plan seeded with the spans, for the branches of the local
+    step where the combine itself does not run and the claims row still
+    owes its reports (team-claims' hunk). Answers ``(plan, refusal)``."""
+    from .sync_combine import Plan
+
+    plan = Plan()
+    plan.root = root
+    plan.full = bool(full)
+    plan.base = str(base or "")
+    plan.ours = str(head or "")
+    plan.theirs = str(listed or "")
+    refusal = _run_local_rows(root, plan)
+    return plan, refusal
+
+
+def _inplace_claims_commit(root, plan, base_head: str, run: str):
+    """The claims rows' tree mutations as one commit over ``base_head``'s
+    own tree — a single parent, the head (finding WR-team-claims-2): a
+    release or an in-flight taking rides the sync that proposed it. The
+    caller merges the answer with ``--ff-only``."""
+    from .commits import state_message
+    from .sync_combine import build
+
+    return build(
+        root, plan, ours_head=base_head, theirs_head=base_head,
+        message=state_message(root, "sync claims", run=run),
+    )
+
+
+def _theirs_claim_releasable(root, at: str, path: str, full: bool) -> bool:
+    """Whether the claim file ``path`` names at the fetched head ``at`` is
+    releasable — or absent there at all: the removal then stands over the
+    fetched tree (T-RELEASE; finding WR-team-claims-2, parts 1 and 2)."""
+    from .claims import is_claim
+    from .claims_sync import claim_at, releasable
+
+    if not is_claim(path):
+        return False
+    record = claim_at(root, at, path)
+    if record is None:
+        return True  # the fetched tree has no such claim: nothing is restored
+    if not isinstance(record, dict) or record.get("unreadable"):
+        return False  # a file that does not read is another holder's (5.4)
+    return bool(releasable(record, full=full, root=root))
+
+
 def _local(root: Path, cfg: dict, record: dict, remote: str, listed: str, head: str,
            *, deadline: float, full: bool, run: str = "", call_limit=None) -> dict:
     """Step 4 under ``flush.lock``: T-INCOMING's reports, the settlement of
@@ -968,12 +1021,51 @@ def _local(root: Path, cfg: dict, record: dict, remote: str, listed: str, head: 
             entries_done = False
             remote_advanced = listed
             lease_head = listed
+            claim_losses: list = []
             if head == listed:
-                combined, pulled = listed, 0  # the two heads agree: nothing to combine
+                # The two heads agree: nothing to combine — but the claims
+                # rows still run here, and a release or in-flight taking
+                # they propose rides this sync as one in-place commit
+                # (finding WR-team-claims-2: a dead run's claim must go
+                # even when the remote sits still).
+                combined, pulled = listed, 0
+                seeded, seeded_refusal = _claims_plan(root, full, base, head, listed)
+                if seeded_refusal:
+                    return _result("failed", remote=remote, head=head,
+                                   remote_head=listed, error=seeded_refusal)
+                claim_losses = list(seeded.lost)
+                if seeded.stage or seeded.removals:
+                    commit = _inplace_claims_commit(root, seeded, head, run)
+                    if commit is None:
+                        return _result("failed", remote=remote, head=head,
+                                       remote_head=listed,
+                                       error="the claims commit was not built")
+                    blocked = _blocked_file(root, head, commit)
+                    if blocked:
+                        return _result(
+                            "blocked", remote=remote, head=head, remote_head=listed,
+                            error=(
+                                f"the state directory holds an uncommitted file the "
+                                f"fast-forward would overwrite: {blocked}; move or "
+                                "commit it, then run vsdd sync"
+                            ),
+                        )
+                    git(root / ".factory", "merge", "--ff-only", commit)
+                    combined = commit
+                    head = commit
             elif theirs_paths and not ours_paths:
                 # Only the remote moved (finding WR-team-sync-2): the mount
                 # fast-forwards onto it, no commit is built and its commits
                 # are the `pulled` count.
+                # The claims row runs for its reports alone (team-claims'
+                # hunk): a claim this clone held and lost, taken over by
+                # another, is answered on this very sync (T-HOLD). Tree
+                # mutations it proposes wait for a sync that combines.
+                seeded = _claims_plan(root, full, base, head, listed)
+                if seeded[1]:
+                    return _result("failed", remote=remote, head=head,
+                                   remote_head=listed, error=seeded[1])
+                claim_losses = list(seeded[0].lost)
                 entries_done = True
                 entry_state, entry_error = _record_entries(root, aside_entries, settled, unknown)
                 if entry_error:
@@ -993,6 +1085,30 @@ def _local(root: Path, cfg: dict, record: dict, remote: str, listed: str, head: 
                 git(root / ".factory", "merge", "--ff-only", listed)
                 combined, pulled = listed, _count_between(root, base, listed)
                 forwarded = True
+                if seeded[0].stage or seeded[0].removals:
+                    # The rows' releases and takings ride this sync too, one
+                    # in-place commit over the fetched head (finding
+                    # WR-team-claims-2): the mount takes it, the push
+                    # publishes it.
+                    commit = _inplace_claims_commit(root, seeded[0], listed, run)
+                    if commit is None:
+                        return _result("failed", remote=remote, head=combined,
+                                       remote_head=listed,
+                                       error="the claims commit was not built")
+                    blocked = _blocked_file(root, combined, commit)
+                    if blocked:
+                        return _result(
+                            "blocked", remote=remote, head=combined,
+                            remote_head=listed,
+                            error=(
+                                f"the state directory holds an uncommitted file the "
+                                f"fast-forward would overwrite: {blocked}; move or "
+                                "commit it, then run vsdd sync"
+                            ),
+                        )
+                    git(root / ".factory", "merge", "--ff-only", commit)
+                    combined = commit
+                    forwarded = False
             elif ours_paths and not theirs_paths and base == listed:
                 # Only this clone moved and the remote sits at the base:
                 # the push publishes the mount's head, no combine in between
@@ -1003,24 +1119,76 @@ def _local(root: Path, cfg: dict, record: dict, remote: str, listed: str, head: 
                 combined, pulled = head, 0
                 remote_advanced = seen_head or listed
                 lease_head = listed
+                # The claims rows run in this branch too: the takings and
+                # releases they propose ride this sync's push as one
+                # in-place commit over the mount's head (finding
+                # WR-team-claims-2).
+                seeded, seeded_refusal = _claims_plan(root, full, base, head, listed)
+                if seeded_refusal:
+                    return _result("failed", remote=remote, head=head,
+                                   remote_head=listed, error=seeded_refusal)
+                claim_losses = list(seeded.lost)
+                if seeded.aside:
+                    _write_aside_files(root, seeded, head, listed, aside_entries)
+                    _restore_their_versions(root, seeded, listed)
+                    entries_done = True
+                    entry_state, entry_error = _record_entries(
+                        root, aside_entries, settled, unknown)
+                    if entry_error:
+                        return _result(
+                            entry_state, remote=remote, head=head,
+                            remote_head=listed, aside=[e for e in aside_entries],
+                            settled=settled, error=entry_error,
+                        )
+                if seeded.stage or seeded.removals:
+                    commit = _inplace_claims_commit(root, seeded, head, run)
+                    if commit is None:
+                        return _result("failed", remote=remote, head=head,
+                                       remote_head=listed,
+                                       error="the claims commit was not built")
+                    blocked = _blocked_file(root, head, commit)
+                    if blocked:
+                        return _result(
+                            "blocked", remote=remote, head=head, remote_head=listed,
+                            error=(
+                                f"the state directory holds an uncommitted file the "
+                                f"fast-forward would overwrite: {blocked}; move or "
+                                "commit it, then run vsdd sync"
+                            ),
+                        )
+                    git(root / ".factory", "merge", "--ff-only", commit)
+                    combined = commit
             else:
                 plan = decide(
                     root, ours_paths, theirs_paths,
                     ours_head=head, theirs_head=listed, base=base,
                 )
+                plan.full = full
                 refusal = _run_local_rows(root, plan)
+                claim_losses = list(plan.lost)
                 if refusal:
                     return _result(
                         "failed", remote=remote, head=head, remote_head=listed,
                         error=refusal,
                     )
-                for path in list(plan.stage) + list(plan.remove):
+                theirs_set = {p for _status, p in theirs_paths}
+                for path in list(plan.stage) + list(plan.removals):
                     if _carried(path):
                         # A carried path is the claiming unit's to reconcile:
-                        # the fetched tree stands for it (plan 3.3).
+                        # the fetched tree stands for it (plan 3.3) — except
+                        # where the claims unit owns the path: a taking the
+                        # rows staged with nothing fetched against it, or a
+                        # removal whose fetched claim is releasable or
+                        # already gone (finding WR-team-claims-2, parts 1
+                        # and 2).
+                        if path in plan.stage and path not in theirs_set:
+                            continue
+                        if path in plan.removals \
+                                and _theirs_claim_releasable(root, listed, path, full):
+                            continue
                         plan.stage.pop(path, None)
-                        if path in plan.remove:
-                            plan.remove.remove(path)
+                        if path in plan.removals:
+                            plan.removals.remove(path)
                         if path not in plan.take:
                             plan.take.append(path)
                 if plan.conflicts:
@@ -1049,7 +1217,7 @@ def _local(root: Path, cfg: dict, record: dict, remote: str, listed: str, head: 
                         error=entry_error,
                     )
                 pulled = len(plan.take) + len(plan.stage)
-                if base == listed and not plan.stage and not plan.remove:
+                if base == listed and not plan.stage and not plan.removals:
                     combined = head  # nothing to combine: the mount already holds it
                 else:
                     message = (
@@ -1087,7 +1255,7 @@ def _local(root: Path, cfg: dict, record: dict, remote: str, listed: str, head: 
                 "ok", remote=remote, head=combined, remote_head=remote_advanced,
                 pulled=pulled, aside=aside_entries, settled=settled,
                 hand_edits=hand_edits, ok=True,
-                lost=list(unknown),
+                lost=list(unknown) + claim_losses,
             )
             out["forwarded"] = forwarded
             out["lease_head"] = lease_head
@@ -1265,12 +1433,38 @@ def _write_aside_files(root: Path, plan, ours_head: str, theirs_head: str, sink:
         target = folder / f"{index:02d}-{safe}"
         target.write_text(text, encoding="utf-8", errors="surrogateescape")
         entry["kept"] = target.relative_to(state_dir).as_posix()
-        entry["reason"] = "record_changed_on_both"
-        entry["theirs_by"] = entry.get("who", "the remote's")
+        # The claims row's own reason stands; the combine's default is
+        # written only where the path has none (finding WR-team-claims-3).
+        entry["reason"] = entry.get("reason") or "record_changed_on_both"
+        entry["theirs_by"] = entry.get("theirs_by") or entry.get("who", "the remote's")
         entry["at"] = now()
         sink.append(entry)
     plan.aside.clear()
     plan.aside.extend(sink)
+
+
+def _restore_their_versions(root: Path, plan, theirs: str) -> None:
+    """Each set-aside path yields in the tree the in-place commit builds:
+    the fetched version stands and this clone's is kept in the aside file
+    (finding WR-team-claims-3). A path the fetched tree holds is staged
+    with its fetched blob; one this clone added is removed from the tree.
+    Without it, the commit over the mount's own head would withhold
+    nothing and the push would publish this clone's version under the
+    other clone's claim."""
+    base = root / ".factory"
+    for entry in plan.aside:
+        path = str(entry.get("path", ""))
+        if not path:
+            continue
+        try:
+            blob = git(base, "rev-parse", "--verify", "--quiet",
+                       f"{theirs}:{path}", check=False).strip()
+        except (GitError, OSError):
+            blob = ""
+        if blob:
+            plan.stage[path] = blob
+        else:
+            plan.remove(path)
 
 
 def _blocked_file(root: Path, head: str, combined: str) -> str:
@@ -1514,6 +1708,11 @@ def _record_unknown(root: Path, commit: str) -> None:
         clone_update(root, mutate)
     except (StoreRefused, StoreCorrupt):
         pass
+
+
+#: The public name the claims' take records an unknown push by (finding
+#: WR-team-claims-16: shared helpers carry public names).
+record_unknown = _record_unknown
 
 
 # ----------------------------------------------------- besides the sync ----

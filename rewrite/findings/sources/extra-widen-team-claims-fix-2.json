@@ -1,0 +1,26 @@
+[
+ {
+  "id": "WR-team-claims-F2-1",
+  "origin": "widening team-claims, fixer round 2",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py; next/plugins/vsdd-factory/py/vsdd/state/clone.py; next/plugins/vsdd-factory/py/vsdd/state/sync.py (the record's remote-head bookkeeping)",
+  "problem": "Measured on this tree: `vsdd init` on a fresh clone of a repository whose state branch carries team use (exit 0) leaves NO clone record at all — `clone_read(clone)` is None after init. The record the later flows then mint lazily carries a placeholder `sync.remote_head` of zeroes, and the following syncs answer `synced` without writing the real head into it, so the joining clone's first `claims.take` (and any leased push) is refused with 'the mount's head ... does not descend from 0000000000000000000000000000000000000000000000000000000000000000, the head the record names: the push is refused'. Measured twice with two builders (a story-ready origin and a plain one); the unit's test helpers (tests/unit/_team_claims.py::served_pair and tests/unit/test_team_claims_take.py::_mounted) carry a work-around that names the record's remote head from the bare repository after init.",
+  "proposed_resolution": "Have `vsdd init` write the clone record (how `joined`, the mounted head as `sync.remote_head`) when it mounts a team's state branch, and have the sync's synced answer refresh a record whose `remote_head` is still a placeholder.",
+  "packages": [
+   "S1"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-team-claims-F2-2",
+  "origin": "widening team-claims, fixer round 2",
+  "severity": "major",
+  "where": "next/tests/unit/test_gate_plan_route.py::test_t21_kill_points (a gate-plan test over the survey-build preview's records)",
+  "problem": "Red on this tree, alone as well as in the line: the third and fourth killers' second `FR.measure` call fails inside the measure with `json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)` — a stored record read back empty after the killed step. The unit's own paths are inert in this test (team use is off, so the claims half of the measure returns `off` before any of this round's statements run), and the test file is not this unit's; the failure stands after the round's feature-route hunks were reverted for a bisect run. Measured: `1 failed in 5.52s` alone; the same measure answers `passed: True, route: standard` when the kill is not applied (probe with all four killers, this tree, 2026-12-04).",
+  "proposed_resolution": "Repair in the gate-plan worktree or at survey-build's replay: a killed step of the T21 sequence leaves a record file that the recovery's second measure reads as an empty JSON document.",
+  "packages": [
+   "G5"
+  ],
+  "on_slice_path": false
+ }
+]

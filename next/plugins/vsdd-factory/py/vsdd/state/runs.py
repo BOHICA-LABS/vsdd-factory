@@ -104,7 +104,8 @@ def run_require(project, run_id: str, *, story: str | None = None) -> dict:
     ``run_ended``, or, with ``story``, ``story_not_in_run`` — the one
     membership check (findings P3OPS-07, P3REQ-07). A run the session was
     cleared out of says so, with the command that starts the work again
-    (D10, PR7-3)."""
+    (D10, PR7-3). Binding the run for the claims' guard rides here
+    (team-claims' hunk 2)."""
     record = run_read(project, run_id)
     if record is None:
         raise StoreRefused("run_unknown", f"no run {run_id!r}")
@@ -112,7 +113,25 @@ def run_require(project, run_id: str, *, story: str | None = None) -> dict:
         raise StoreRefused("run_ended", ended_message(record))
     if story is not None and story not in record.get("stories", []):
         raise StoreRefused("story_not_in_run", f"story {story!r} is not admitted to {run_id!r}")
+    _bind_claims(project, record)
     return record
+
+
+def _bind_claims(project, record: dict) -> None:
+    """Bind the run for the claims' guard's case 2 (D4, team-claims' hunk
+    2): a line on standard error when the binding cannot be made, and
+    nothing bound — the guard is never the reason a run check fails. The
+    one broad except the unit's plan allows."""
+    import sys
+
+    run_id = str(record.get("id", ""))
+    try:
+        from .claims import bind
+
+        bind(project, run_id)
+    except Exception as exc:  # noqa: BLE001 — nothing bound is the answer
+        print(f"vsdd: the claims guard is not bound for {run_id!r}: {exc!r}",
+              file=sys.stderr)
 
 
 def ended_message(record: dict) -> str:

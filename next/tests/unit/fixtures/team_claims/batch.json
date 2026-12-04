@@ -1,0 +1,138 @@
+{
+  "reserve": 30,
+  "limit_cases": [
+    {
+      "name": "fits-two",
+      "limits": {
+        "agents": 900,
+        "attempts": 2,
+        "story_agents": 40,
+        "stories_per_run": 24
+      },
+      "N": 21
+    },
+    {
+      "name": "stories-capped",
+      "limits": {
+        "agents": 900,
+        "attempts": 2,
+        "story_agents": 40,
+        "stories_per_run": 10
+      },
+      "N": 10
+    },
+    {
+      "name": "agents-110",
+      "limits": {
+        "agents": 110,
+        "attempts": 2,
+        "story_agents": 40,
+        "stories_per_run": 24
+      },
+      "N": 1
+    },
+    {
+      "name": "agents-72",
+      "limits": {
+        "agents": 72,
+        "attempts": 2,
+        "story_agents": 40,
+        "stories_per_run": 24
+      },
+      "N": 1
+    },
+    {
+      "name": "agents-71",
+      "limits": {
+        "agents": 71,
+        "attempts": 2,
+        "story_agents": 40,
+        "stories_per_run": 24
+      },
+      "N": 0
+    },
+    {
+      "name": "agents-20",
+      "limits": {
+        "agents": 20,
+        "attempts": 2,
+        "story_agents": 40,
+        "stories_per_run": 24
+      },
+      "N": 0
+    }
+  ],
+  "unit_cases": [
+    {
+      "name": "empty",
+      "units": [],
+      "limits": {
+        "agents": 900,
+        "story_agents": 40,
+        "stories_per_run": 2
+      },
+      "N": 2,
+      "started": []
+    },
+    {
+      "name": "two-held-three-free",
+      "held": [
+        "S-1.01",
+        "S-1.02"
+      ],
+      "units": [
+        {
+          "id": "S-1.03",
+          "position": "ready"
+        },
+        {
+          "id": "S-1.04",
+          "position": "ready"
+        },
+        {
+          "id": "S-1.05",
+          "position": "ready"
+        }
+      ],
+      "limits": {
+        "agents": 900,
+        "story_agents": 40,
+        "stories_per_run": 2
+      },
+      "N": 2,
+      "started": [
+        "S-1.03",
+        "S-1.04"
+      ]
+    },
+    {
+      "name": "delivered-blocked-free",
+      "units": [
+        {
+          "id": "S-1.01",
+          "position": "delivered"
+        },
+        {
+          "id": "S-1.02",
+          "position": "ready",
+          "blocked": {
+            "open": true
+          }
+        },
+        {
+          "id": "S-1.03",
+          "position": "ready"
+        }
+      ],
+      "limits": {
+        "agents": 900,
+        "story_agents": 40,
+        "stories_per_run": 4
+      },
+      "N": 4,
+      "started": [
+        "S-1.03"
+      ]
+    }
+  ]
+}

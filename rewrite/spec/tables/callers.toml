@@ -14,5 +14,5 @@
 # ([[rule:merge-guard]]); HUMAN_ONLY is refused for every caller, the main session's model included.
 # Sources: hooks.md#2.7, hooks.md#2.11.10, BLUEPRINT.md#4.9.
 
-HUMAN_ONLY = ["decide", "config set", "cycle close", "lock release --force", "init --fresh", "import", "obs up --adopt"]
+HUMAN_ONLY = ["decide", "config set", "cycle close", "lock release --force", "init --fresh", "import", "obs up --adopt", "claim take"]
 GOVERNED = ["story deliver", "release"]

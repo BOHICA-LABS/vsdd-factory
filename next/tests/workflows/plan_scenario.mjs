@@ -61,7 +61,7 @@ export const config = (extra = {}) => ({
 export const survey = (extra = {}) => ({
   ok: true, error: '', run_id: 'r1', workflow: 'plan', subject: '', cycle: 'C-1', scope: 'full',
   project_dir: '/proj', plugin_root: '/plugin', head: 'b0', preconditions: [], done: [], units: [],
-  config: config(), limits: {}, spikes_used: 0, rounds_used: 0, decisions: [], waived: [],
+  config: config(), limits: {}, spikes_used: 0, rounds_used: 0, elsewhere: [], hand_commits: [], decisions: [], waived: [],
   next: { kind: 'workflow', command: 'vsdd-factory:wave', args: {} },
   ...extra,
 })
@@ -309,11 +309,11 @@ const clerkAnswer = (sc, stepStub) => (prompt) => {
     return { ok: false, error: '', gate: 'plan', subject: 'plan', passed: false, sha: '', evidence: '', failures: [], metrics: {}, ...g }
   }
   if (/checkpoint plan/.test(tail)) {
-    const list = sc.close && sc.close.length ? sc.close : [{ ok: true, error: '', status: 'done', progress: true, decisions: [], next: { kind: 'done' } }]
+    const list = sc.close && sc.close.length ? sc.close : [{ ok: true, error: '', status: 'done', progress: true, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: 'done' } }]
     const c = list.length > 1 ? list.shift() : list[0]
-    return { ok: false, error: '', status: '', progress: false, decisions: [], next: { kind: '' }, ...c }
+    return { ok: false, error: '', status: '', progress: false, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: '' }, ...c }
   }
-  return { ok: false, error: 'the clerk was asked for an unknown command', gate: '', subject: '', passed: false, sha: '', evidence: '', failures: [], status: '', progress: false, decisions: [], next: { kind: '' } }
+  return { ok: false, error: 'the clerk was asked for an unknown command', gate: '', subject: '', passed: false, sha: '', evidence: '', failures: [], status: '', progress: false, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: '' } }
 }
 
 // ---------------------------------------------------------------- the run
@@ -364,11 +364,11 @@ export const scenarioNames = () => Object.keys(SCENARIOS)
 // ---------------------------------------------------------------- the scenarios
 
 // A close answer: the tool decides from disk, and the script returns its word (D10).
-const CLOSED = (status) => [{ ok: true, error: '', status, progress: true, decisions: [], next: { kind: 'done' } }]
+const CLOSED = (status) => [{ ok: true, error: '', status, progress: true, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: 'done' } }]
 
 // The failed close, for a run that ends failed and closes with --outcome failed (3.3).
-const FAILED_CLOSE = [{ ok: true, error: '', status: 'failed', progress: true, decisions: [], next: { kind: '' } }]
-const BLOCKED_CLOSE = [{ ok: true, error: '', status: 'blocked', progress: true, decisions: [], next: { kind: '' } }]
+const FAILED_CLOSE = [{ ok: true, error: '', status: 'failed', progress: true, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: '' } }]
+const BLOCKED_CLOSE = [{ ok: true, error: '', status: 'blocked', progress: true, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: '' } }]
 
 export const SCENARIOS = {
   // j1: row 1, every stage in order, the close answering done.
@@ -586,14 +586,14 @@ export const SCENARIOS = {
   closeNeedsHuman: { close: CLOSED('needs_human') },
   closeSilentAlways: {
     close: [
-      { ok: false, error: 'nothing', status: '', progress: false, decisions: [], next: { kind: '' } },
-      { ok: false, error: 'still nothing', status: '', progress: false, decisions: [], next: { kind: '' } },
+      { ok: false, error: 'nothing', status: '', progress: false, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: '' } },
+      { ok: false, error: 'still nothing', status: '', progress: false, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: '' } },
     ],
   },
   closeNotOnPath: {
     close: [
-      { ok: false, error: 'vsdd_not_on_path', status: '', progress: false, decisions: [], next: { kind: '' } },
-      { ok: false, error: 'vsdd_not_on_path', status: '', progress: false, decisions: [], next: { kind: '' } },
+      { ok: false, error: 'vsdd_not_on_path', status: '', progress: false, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: '' } },
+      { ok: false, error: 'vsdd_not_on_path', status: '', progress: false, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: '' } },
     ],
   },
   throwingStep: {
@@ -630,8 +630,8 @@ export const SCENARIOS = {
   // The close silent once, answered by close-2 (WR-wf-plan-2).
   closeSilentOnce: {
     close: [
-      { ok: false, error: 'nothing', status: '', progress: false, decisions: [], next: { kind: '' } },
-      { ok: true, error: '', status: 'done', progress: true, decisions: [], next: { kind: 'done' } },
+      { ok: false, error: 'nothing', status: '', progress: false, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: '' } },
+      { ok: true, error: '', status: 'done', progress: true, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: 'done' } },
     ],
   },
   // The gate's 20 failures ride whole (j7 deep-equals the whole list: any cut fails), and the

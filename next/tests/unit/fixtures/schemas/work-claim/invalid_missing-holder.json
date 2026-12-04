@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "scope": "cycle",
+  "cycle": "auth-sso",
+  "workflow": "wave",
+  "subject": "W-01",
+  "run": "r-20261126-1402-7q",
+  "at": "2026-11-26T14:02:11Z",
+  "plugin": "1.0.0"
+}

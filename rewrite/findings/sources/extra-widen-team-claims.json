@@ -1,0 +1,124 @@
+[
+  {
+    "id": "WB-team-claims-1",
+    "origin": "widening team-claims, builder",
+    "severity": "major",
+    "where": "next/tests/unit/_team_sync.py",
+    "problem": "T-SWITCH's causes (delivery.mode pr, delivery.ci required, the host that serves the remote) refuse the switch the landed team-sync tests exercise: their pair fixture carries delivery.mode = local and a bare file remote, so 55 of 62 of test_team_sync_outcomes.py failed at this unit's base run. The team's shared fixture `pair` now sets the delivery keys and names the bare repository at a github address through git's `insteadOf` rewrite (no test reaches a network host) - a sanctioned-shape hunk in team-sync's test support, named in the return.",
+    "proposed_resolution": "The orchestrating session reads the `pair` hunk at the report; any later fixture that forms a team needs the same three keys.",
+    "packages": [
+      "team-sync"
+    ],
+    "on_slice_path": true
+  },
+  {
+    "id": "WB-team-claims-2",
+    "origin": "widening team-claims, builder",
+    "severity": "minor",
+    "where": "rewrite/plans/widen/wave-4/RESOLUTIONS-state.md; next/plugins/vsdd-factory/schemas/survey.schema.json; next/plugins/vsdd-factory/schemas/checkpoint-result.schema.json",
+    "problem": "P6's 'none of them in required' is worded over `status.schema.json` alone, but reads as if it spared every schema the wave edits. The checker's relay rule (tests/lint/test_seam_2_schema_names.py) requires every property of `survey` and `checkpoint-result` in `required`, because the survey object always carries every key; this unit's four properties are therefore in `required` there.",
+    "proposed_resolution": "One sentence in RS P6 at the spec round: the required rule is per schema family - result schemas relay whole, the status object does not.",
+    "packages": [
+      "origin-report"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-team-claims-3",
+    "origin": "widening team-claims, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+    "problem": "The take budget of 30 seconds is one deadline per process (T-FRESH). Any future test of another unit that takes a claim twice in one pytest process must reset `claims._budget_until` or the second take answers busy; the unit's own tests carry the one-line fixture.",
+    "proposed_resolution": "Fixers that see a surprising `busy` from a second take in one process check the budget fixture first.",
+    "packages": [
+      "M2"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "TC-1",
+    "origin": "widening team-claims, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/claims.py",
+    "problem": "M-HELD's three ways on are wait; ask the holder to run `vsdd claim release <scope>`; a person takes it over. The middle way names the command of package M3, which is not built in this wave: until `team-records` ships it, the printed remedy is ahead of the tool.",
+    "proposed_resolution": "`team-records` (5) builds `vsdd claim release` and the M-HELD sentence that names it (the plan's TC-1, taken unchanged).",
+    "packages": [
+      "team-records"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "TC-2",
+    "origin": "widening team-claims, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_claims.py",
+    "problem": "A checkpoint that meets `claim_not_held` on one unit maps the others and returns `partial` rather than failing the run; today the refusal rises from `admit` per unit and the frame answers it whole. Taken unchanged as the plan's TC-2.",
+    "proposed_resolution": "`team-delivery` (6) owns the partial mapping with T-BRANCH and T-DELIVERY.",
+    "packages": [
+      "team-delivery"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "TC-3",
+    "origin": "widening team-claims, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_claims.py",
+    "problem": "`render` prints a section's lines after the core's, not after `Running` as the briefing topic's older sentence read; the claims lines ride the `running` slot and land where the renderer orders it. Taken unchanged as the plan's TC-3.",
+    "proposed_resolution": "S2c (`close-out` or the spec round) fixes the renderer's ordering sentence in topics/briefing.md.",
+    "packages": [
+      "M2",
+      "S2c"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "TC-4",
+    "origin": "widening team-claims, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py",
+    "problem": "T-INCOMING's report of another clone's claim changed by a third clone (a claim that is neither this clone's at the base nor at the fetched head) is unbuilt: only the departure of a claim this clone held is a loss entry. Taken unchanged as the plan's TC-4.",
+    "proposed_resolution": "M1 owns the third-party change report with T-INCOMING's next round.",
+    "packages": [
+      "M1"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-team-claims-4",
+    "origin": "widening team-claims, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+    "problem": "The sync's `local` rows as shipped run only in the branch that combines both heads, but the claims' duties (d) of plan 3.4 must run on a switch or join whose first sync has nothing to combine. The unit's named hunk on `sync.py` therefore seeds a plan and runs the local rows in the heads-equal and only-ours branches too, building the claims commit there when the rows demand one; when the rows are passive the branch's behaviour is unchanged.",
+    "proposed_resolution": "Named for the orchestrating session's sanction at the report; `team-sync`'s next round folds the seeding into its own runner if it prefers.",
+    "packages": [
+      "team-sync"
+    ],
+    "on_slice_path": true
+  },
+  {
+    "id": "WB-team-claims-6",
+    "origin": "widening team-claims, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+    "problem": "A clone whose first team sync's reason is `claim` (a take's own sync) is refused with M_NOREC when the fetched factory.toml still carries team off: `_give_record` writes the switch record only for a full-reason sync. A second clone whose first taste of the team is another clone's take cannot bootstrap its record on that path (measured: tests/unit/test_team_claims_publish.py, the skipped test_optional_held_elsewhere_joins_lost; the full-reason catch-up path works, which the passing hold tests use).",
+    "proposed_resolution": "team-sync's next round: `_give_record` writes the switch record for any reason when the clone's own configuration asks for team use and the switch rows pass.",
+    "packages": [
+      "team-sync"
+    ],
+    "on_slice_path": true
+  },
+  {
+    "id": "WB-team-claims-5",
+    "origin": "widening team-claims, builder",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/__init__.py; next/plugins/vsdd-factory/schemas/{survey,checkpoint-result}.schema.json",
+    "problem": "With the wave's new required properties in the survey and checkpoint-result schemas, the refusal answers of `checkpoint brief` (and the t15/t23 refusals of the survey-plan frame) answer `status: 'failed'` through the dispatcher's failure merge where the landed tests assert `status: ''`. Measured: tests/unit/test_survey_plan_brief.py::test_t15_{no_cycle_opens_cycle_and_decision,same_or_other_digest_reopens,a_hotfix_cycle_is_no_refusal,refusals} and tests/unit/test_survey_plan_frame.py::test_t23_m4_and_m5_remedies fail on this unit's tree; five failures in the unit's measured line.",
+    "proposed_resolution": "Either the failure objects of the brief/plan refusals carry the empty status (a sentence in the dispatcher's failure merge), or the t15/t23 expectations move; the schemed relay rule (required == properties) itself stands.",
+    "packages": [
+      "M2",
+      "survey-plan"
+    ],
+    "on_slice_path": true
+  }
+]

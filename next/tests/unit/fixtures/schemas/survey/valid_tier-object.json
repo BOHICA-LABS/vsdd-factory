@@ -37,5 +37,7 @@
     "kind": "workflow",
     "command": "",
     "args": {}
-  }
+  },
+  "elsewhere": [],
+  "hand_commits": []
 }

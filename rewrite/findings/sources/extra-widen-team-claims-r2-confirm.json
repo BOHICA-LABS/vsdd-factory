@@ -1,0 +1,42 @@
+[
+  {
+    "id": "widen-team-claims-r2-C1-1",
+    "origin": "widen-team-claims-r2, confirmation",
+    "severity": "major",
+    "where": "next/tests/lint/test_lint_close_halves.py (TestSchemaHalves::test_the_live_registration_reads_the_switch, TestMappingHalf::test_complete_names_a_mapped_name_with_no_file, TestMappingHalf::test_a_second_missing_mapped_name_joins_the_named), read against next/plugins/vsdd-factory/schemas/work-claim.schema.json",
+    "problem": "Caused by the unit at its join, not by this round's fix. team-claims ships work-claim.schema.json; lint-first's T7 tests, landed in e09d5af8 (after the trial join on 75b19422, so never measured beside this unit), hold it as the tree's one waiting schema ('Fact 3 of the plan: the schema work-claim waits -- mapped, not shipped -- so the two-sided half names it until its unit ships it'). On this tree the file gives 3 failed, 17 passed: 'CheckError not raised'; BD._mapping_problems(complete=True) == []; and with one literal removed ['mapped schemas with no shipped file, COMPLETE holds the other half: finding.schema.json'] without work-claim. At the base d36249c8 (a clone checked out there) the same file gives 20 passed. `tools/check.py static` fails on these three tests ('3 failed, 1245 passed, 14 skipped, 1 deselected', 'check: static failed'), and the round's pytest line ends '7 failed, 2775 passed': the four sanctioned D33-26 tests and these three. The fixer's account names only the four.",
+    "proposed_resolution": "The orchestrating session grants team-claims a hunk line for next/tests/lint/test_lint_close_halves.py (lint-first's file, package B6). In the unit's next pass: the two TestMappingHalf tests stop naming work-claim. They compute the waiting set from the tree, (BD.LITERAL_NAMES | BD.NON_PRELUDE_SCHEMAS) - set(BD._shipped_schemas()) (today {finding.schema.json}), assert that it is not empty and that _mapping_problems(complete=True) names each member, and assert that work-claim.schema.json is no longer named because it ships. No DESIGN_SCHEMAS name waits on this tree, so test_the_live_registration_reads_the_switch points CK.PLUGIN at a temp copy of the plugin's schemas folder with one DESIGN_SCHEMAS file removed (TestRelayHalf already points CK.PLUGIN at a fixture) and asserts that the switch names that file. The class docstring's 'Fact 3' sentence then says that work-claim shipped with team-claims. Breaks: a call site of schemas_are_the_single_source that forces complete=False must fail the live-registration test; deleting work-claim.schema.json in a copy must make the mapping tests name it. If the session keeps tests/lint out of this unit, the item goes to lint-close (B6) as left-for-builder, with the same text, and `check.py static` on the landed tree stays red until then.",
+    "packages": ["M2", "B6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-team-claims-r2-C1-2",
+    "origin": "widen-team-claims-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_claim.py (configure, _words_parser, run); next/tests/unit/test_team_claims_take.py (_parse_form, PARSE_PROOF, test_the_synopsis_forms_parse_in_process, test_the_synopsis_forms_parse_under_python_3_11)",
+    "problem": "New, made by the fix for WR-team-claims-C1-1 (the finding itself is fixed: the five forms of probe_c11.py parse through the real dispatch.main under 3.11.17 and 3.14.10). (1) The command is raw=True, so dispatch.main never calls configure(). Its REMAINDER is dead, and its docstring ('The dispatcher's parser takes the command's words as one argparse.REMAINDER') is false. The shipped path is dispatch._split_raw -> args.tokens -> run's _split_note -> _words_parser. (2) The two parse tests build _Parser + configure() rather than that path, so the 3.11 leg measures a composition the command never runs. The fifth form of probe_c11.py, `--cycle 1.0 cycle -- Ada is away`, parses through the real dispatcher (measured: scope 'cycle', cycle '1.0', note 'Ada is away'), but the tests' REMAINDER composition would refuse it. (3) The inner parser is a plain argparse.ArgumentParser. It writes 'usage: vsdd claim take [-h] [--cycle id] scope' (no `-- note`) and 'error: unrecognized arguments: --cycl 1.0' straight to the process's stderr, and the Refuse that follows drops argparse's reason from the --json failure object (measured: 'claim take: the words before -- name a scope and at most --cycle id; ...'). Also, `vsdd claim take --help` outside a mounted, team-on project now answers exit 2 'this is not an initialised vsdd-factory project'; at f5b66451 the dispatcher printed the usage with exit 0.",
+    "proposed_resolution": "In cmd_claim.py: drop configure from the Command, as decide and new have none (or keep a configure that is used and whose docstring is true). Build _words_parser as dispatch._Parser (whole option names; error -> Refuse(argparse's own message)) with usage 'vsdd claim take <scope> [--cycle <id>] [-- note]'. In test_team_claims_take.py: _parse_form and PARSE_PROOF run dispatch._split_raw, then cmd_claim._split_note, then the inner parse, over the five forms of probe_c11.py (the four synopsis forms and `--cycle 1.0 cycle -- Ada is away`), both in-process and under 3.11. Alternatively they run dispatch.main with the downstream stubbed after the parse, as this confirmation's probe did. Break: put a REMAINDER parse in place of _split_raw's rest in the test's composition, or make run read the words from anywhere but args.tokens; the rewritten tests must fail on the fifth form.",
+    "packages": ["M2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-team-claims-r2-C1-3",
+    "origin": "widen-team-claims-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/_team_claims.py (take, docstring)",
+    "problem": "Found in a function this round changed. The fixer edited the helper's docstring and kept its first sentence: 'The real claims.take, with the result's ok asserted here so a test that forgot to look still fails.' The helper asserts nothing: it sets claims._budget_until to 0.0 and returns claim_take(root, wants, **keyword). The ten takes that ORCH-159 routed through it in test_team_claims_survey.py assert ok themselves, so nothing fails today, but a later caller that trusts the sentence and does not look gets no failure.",
+    "proposed_resolution": "Drop the false clause, so the docstring says the helper returns the real answer and the caller asserts it (`assert taken['ok'] is True, taken`). Assert ok in the helper only after checking that no importer of tests.unit._team_claims.take expects a failed take. No break is needed for a docstring.",
+    "packages": ["M2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-team-claims-r2-C1-4",
+    "origin": "widen-team-claims-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/workflows/maintain.test.mjs (test 'batch::form: the team-claims fixture through the CLI form')",
+    "problem": "The fixer changed a file outside the unit's lines. The file is wf-maintain's own (wave-4/paths.txt: 'wf-maintain own next/tests/workflows/maintain.test.mjs') and stands in neither team-claims' lines nor the round's owed paths (U/.orch/team-claims-join/paths-owed-for-the-round.txt). Its synthetic batch file changed from {cases: [...]} to {unit_cases: [...]}. The fixer's account discloses the change. The change is right and is needed by ORCH-264's one shape: with only this file reverted to f5b66451 in a clone of the mark, node --test tests/workflows/maintain.test.mjs gives 23 of 24, and 'batch::form' fails.",
+    "proposed_resolution": "Keep the change; the fixer edits nothing for this entry. The orchestrating session enters 'team-claims hunk next/tests/workflows/maintain.test.mjs' in wave-4/paths.txt beside the eight consumer lines of ORCH-264 and tells wf-maintain (W11) that its test module reads the batch form's one shape.",
+    "packages": ["M2", "W11"],
+    "on_slice_path": false
+  }
+]

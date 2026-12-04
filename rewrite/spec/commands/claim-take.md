@@ -14,7 +14,11 @@ Takes over a work claim another clone holds. Person only, in a terminal.
 ## Syntax
 
 `vsdd claim take <scope> [--cycle <id>] [-- note]`, for example `vsdd claim take story.S-7.03 -- Ada is
-away until Monday`. The scopes are [[table:work-claim-scopes]].
+away until Monday`. The scopes are [[table:work-claim-scopes]]. The command's words are read whole:
+the scope and `--cycle` stand before a literal `--`, every word after the `--` is the note, and an
+unknown or abbreviated option before the `--` is refused (the dispatcher parses none of the command's
+words; its own parser does, with the whole option names only). `--help` prints the usage in a mounted
+project; elsewhere the dispatcher's needs gate answers first, as for every raw command.
 
 ## What it does
 
@@ -46,7 +50,10 @@ The claim file ([[record:work-claim]]), through one commit and push.
 
 ## Output and failure cases
 
-The new claim, the old holder and what was pushed. `ok: false` when the scope is not claimed (start the
-workflow instead), when this clone already holds it, when the sync or the push does not end well (with
+The new claim, the old holder and what was pushed. The exit is 0 taken; 1 for every `ok: false`
+answer, a free scope included, which answers with the same keys and no refusal (`state: free`, no
+claim, nothing pushed: start the workflow instead); and 2, a refusal, only for a bad scope, several
+cycles holding the scope, a tool call, no terminal, or team use off. `ok: false` also when this clone
+already holds it, when the sync or the push does not end well (with
 its state), and when the claim changed under the command. What the old holder's clone is told, and what
 it can still do, is T-HOLD.

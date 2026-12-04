@@ -4,29 +4,77 @@
   "type": "object",
   "description": "Output of vsdd survey: the survey object every workflow starts from (pipeline.md#2.10.8, pipeline.md#2.5). The command prints every field on every exit, empty where it has nothing to say, so a script never reads an absent field.",
   "properties": {
-    "ok": {"type": "boolean"},
-    "error": {"type": "string", "description": "One line; empty when ok."},
-    "run_id": {"type": "string"},
-    "workflow": {"type": "string"},
-    "subject": {"type": "string"},
-    "cycle": {"type": "string"},
-    "scope": {"type": "string", "enum": ["", "full", "delta"]},
-    "project_dir": {"type": "string"},
-    "plugin_root": {"type": "string"},
-    "head": {"type": "string"},
+    "ok": {
+      "type": "boolean"
+    },
+    "error": {
+      "type": "string",
+      "description": "One line; empty when ok."
+    },
+    "run_id": {
+      "type": "string"
+    },
+    "workflow": {
+      "type": "string"
+    },
+    "subject": {
+      "type": "string"
+    },
+    "cycle": {
+      "type": "string"
+    },
+    "scope": {
+      "type": "string",
+      "enum": [
+        "",
+        "full",
+        "delta"
+      ]
+    },
+    "project_dir": {
+      "type": "string"
+    },
+    "plugin_root": {
+      "type": "string"
+    },
+    "head": {
+      "type": "string"
+    },
     "preconditions": {
       "type": "array",
       "items": {
         "type": "object",
-        "properties": {"name": {"type": "string"}, "met": {"type": "boolean"}, "detail": {"type": "string"}},
-        "required": ["name", "met", "detail"]
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "met": {
+            "type": "boolean"
+          },
+          "detail": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "met",
+          "detail"
+        ]
       }
     },
-    "done": {"type": "array", "description": "The stage names recorded as done.", "items": {"type": "string"}},
+    "done": {
+      "type": "array",
+      "description": "The stage names recorded as done.",
+      "items": {
+        "type": "string"
+      }
+    },
     "units": {
       "type": "array",
       "description": "The units and their positions; story units carry the fields of story-unit.schema.json.",
-      "items": {"$ref": "story-unit.schema.json"}
+      "items": {
+        "$ref": "story-unit.schema.json"
+      }
     },
     "config": {
       "type": "object",
@@ -34,11 +82,23 @@
       "properties": {
         "tier_override": {
           "oneOf": [
-            {"type": "null"},
+            {
+              "type": "null"
+            },
             {
               "type": "object",
-              "properties": {"model": {"type": "string"}, "effort": {"type": "string"}},
-              "required": ["model", "effort"]
+              "properties": {
+                "model": {
+                  "type": "string"
+                },
+                "effort": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "model",
+                "effort"
+              ]
             }
           ],
           "description": "The tier every step after the survey takes; null is the roster's own tiers. Every member is required: a refusal prints their empty values (null, empty string, three zero thresholds)."
@@ -51,15 +111,33 @@
           "type": "object",
           "description": "The thresholds holdoutFindings() needs, each a ratio from 0 to 1.",
           "properties": {
-            "mean_min": {"type": "number", "minimum": 0, "maximum": 1},
-            "must_pass_min": {"type": "number", "minimum": 0, "maximum": 1},
-            "stddev_max": {"type": "number", "minimum": 0, "maximum": 1}
+            "mean_min": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "must_pass_min": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "stddev_max": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
           },
-          "required": ["mean_min", "must_pass_min", "stddev_max"]
+          "required": [
+            "mean_min",
+            "must_pass_min",
+            "stddev_max"
+          ]
         },
         "notes": {
           "type": "array",
-          "items": { "type": "string" },
+          "items": {
+            "type": "string"
+          },
           "description": "What the survey notes beyond the fields; empty when it has nothing to note."
         },
         "revise": {
@@ -75,28 +153,78 @@
           "description": "The workflow's own values (decision D5 of commands/survey.md); the empty object where the frame has none."
         }
       },
-      "required": ["tier_override", "review_rules", "holdout", "notes", "revise", "guidance", "frame"]
+      "required": [
+        "tier_override",
+        "review_rules",
+        "holdout",
+        "notes",
+        "revise",
+        "guidance",
+        "frame"
+      ]
     },
     "limits": {
       "type": "object",
-      "description": "Under the prelude's names (see tables/limits.toml); an unknown key fails the run."
+      "description": "Under the prelude's names (see tables/limits.toml); an unknown key fails the run. With team use on, stories_per_run is the batch the claim row took, and the limit the script's first runStories() call reads."
     },
-    "spikes_used": {"type": "integer", "minimum": 0},
+    "elsewhere": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "description": "Team use: the stories of the batch another clone holds, each {story, holder, at}. Empty with team use off and where a survey ends before its answer."
+    },
+    "hand_commits": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "description": "Team use: the hand commits the run noticed on the target branch; written with team-records (D33-5). Empty with team use off."
+    },
+    "spikes_used": {
+      "type": "integer",
+      "minimum": 0
+    },
     "rounds_used": {
       "type": "integer",
       "minimum": 0,
       "description": "Wave and verify: rounds this unit used in earlier runs."
     },
-    "decisions": {"type": "array", "items": {"type": "string"}, "description": "Ids of the open and settled decisions."},
-    "waived": {"type": "array", "items": {"type": "string"}},
+    "decisions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Ids of the open and settled decisions."
+    },
+    "waived": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
     "next": {
       "type": "object",
       "properties": {
-        "kind": {"type": "string", "enum": ["", "workflow", "human", "done"]},
-        "command": {"type": "string"},
-        "args": {"type": "object"}
+        "kind": {
+          "type": "string",
+          "enum": [
+            "",
+            "workflow",
+            "human",
+            "done"
+          ]
+        },
+        "command": {
+          "type": "string"
+        },
+        "args": {
+          "type": "object"
+        }
       },
-      "required": ["kind"]
+      "required": [
+        "kind"
+      ]
     }
   },
   "required": [
@@ -119,6 +247,8 @@
     "rounds_used",
     "decisions",
     "waived",
-    "next"
+    "next",
+    "elsewhere",
+    "hand_commits"
   ]
 }

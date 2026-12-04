@@ -115,7 +115,7 @@ test('waits names the kind and the link, each when the answer carries it', async
 
 test('odd state is blocked with the state named', async () => {
   const run = await story('awaitingMerge', {
-    close: [{ ok: true, error: '', status: 'blocked', progress: true, decisions: [], next: { kind: 'done' } }],
+    close: [{ ok: true, error: '', status: 'blocked', progress: true, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: 'done' } }],
     deliveries: [{ ok: true, error: '', state: 'checkout_dirty', pr: '', merged_sha: '', detail: '', reviewed_sha: '', changed_files: [], diff_patch: '', needs_person: '' }],
   })
   assert.equal(run.result.status, 'blocked')
@@ -126,7 +126,7 @@ test('odd state is blocked with the state named', async () => {
 test('a repairable state with no usable reviewed_sha fails naming the field', async () => {
   for (const reviewed_sha of ['', '-x oops']) {
     const run = await runStory({
-      close: [{ ok: true, error: '', status: 'failed', progress: true, decisions: [], next: { kind: 'done' } }],
+      close: [{ ok: true, error: '', status: 'failed', progress: true, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: 'done' } }],
       deliveries: [{ ok: true, error: '', state: 'ci_failed', pr: '', merged_sha: '', detail: 'ci red', reviewed_sha, changed_files: [], diff_patch: '', needs_person: '' }],
     })
     assert.equal(run.error, null, String(run.error && run.error.message))
@@ -219,7 +219,7 @@ test('a bare blocked repair keeps its own summary', async () => {
   // 5.1: test_defects empty. A made() result with no data at all (the gate budget spent, the
   // gate stuck) takes the same end, held by the base's own frozen-test repair test.
   const run = await story('refreezeAfterRepair', {
-    close: [{ ok: true, error: '', status: 'blocked', progress: true, decisions: [], next: { kind: 'done' } }],
+    close: [{ ok: true, error: '', status: 'blocked', progress: true, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: 'done' } }],
     steps: { 'repair-1': (r) => ({ ...r, status: 'blocked', summary: 'the green gate is red', gates: [], head: '', data: { test_defects: [] } }) },
   })
   assert.equal(run.result.status, 'blocked')
@@ -233,7 +233,7 @@ test('a bare blocked repair keeps its own summary', async () => {
 
 test('a stopping test-writer ends the round as its own word', async () => {
   const stop = (status) => ({
-    close: [{ ok: true, error: '', status, progress: true, decisions: [], next: { kind: 'done' } }],
+    close: [{ ok: true, error: '', status, progress: true, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: 'done' } }],
     steps: {
       'repair-1': (r) => ({
         ...r, status: 'blocked', summary: 'first report', gates: [], head: '',

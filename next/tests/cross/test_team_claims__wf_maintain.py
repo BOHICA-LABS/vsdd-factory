@@ -35,8 +35,9 @@ def test_first_runstories_starts_the_units_that_start() -> None:
         cwd=NEXT, capture_output=True, text=True, timeout=600)
     assert done.returncode == 0, done.stdout + done.stderr
     cases = json.loads(done.stdout)
+    assert cases, "the batch form ran no unit case of the fixture"
     fixture = json.loads(FIXTURE.read_text(encoding="utf-8"))
-    by_name = {one.get("name"): one for one in fixture.get("cases", [])}
+    by_name = {one.get("name"): one for one in fixture.get("unit_cases", [])}
     for case in cases:
         source = by_name.get(case.get("name"), {})
         units = [one for one in source.get("units", [])]

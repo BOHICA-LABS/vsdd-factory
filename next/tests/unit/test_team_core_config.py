@@ -93,12 +93,34 @@ _SYNC_STATES = frozenset({
 
 
 class TestPushTeam:
+    def _team_posture(self, clone, origin_url: str) -> None:
+        """The team formation the switch rows ask for before any push
+        (finding WR-team-claims-C1-2: with team use on, delivery is
+        mode pr with CI required, and the integration branch's remote
+        named the way a team's host serves it — git's insteadOf rewrite
+        puts the local origin under that address, so no test reaches a
+        network host and the push itself is still the origin's
+        checked-out branch refusal this fixture measures)."""
+        import subprocess
+
+        set_keys(clone, "delivery", mode="pr", ci="required")
+        served = "git@github.com:vsdd-factory/pushed.git"
+        subprocess.run(
+            ["git", "-C", str(clone), "remote", "set-url", "shared", served],
+            check=True, capture_output=True,
+        )
+        subprocess.run(
+            ["git", "-C", str(clone), "config", f"url.{origin_url}.insteadOf", served],
+            check=True, capture_output=True,
+        )
+
     def test_team_enabled_pushes_nothing_and_answers_team(self, tmp_path):
         built = team_repo(tmp_path, enabled=False)
         clone = built.clone
         code, data, err = _cli(clone, "init", "--auto-allow", "off")
         assert (code, data["state"]) == (0, "ready"), err
         set_keys(clone, "team", enabled=True)
+        self._team_posture(clone, str(built.url))
         before = gitrun.git(built.origin, "rev-parse", "refs/heads/factory-artifacts")
         result = commits.push(clone)
         # team-sync's resolution of hunk H: the team answer became the sync's
@@ -128,6 +150,7 @@ class TestPushTeam:
         code, data, err = _cli(clone, "init", "--auto-allow", "off")
         assert (code, data["state"]) == (0, "ready"), err
         set_keys(clone, "team", enabled=True)
+        self._team_posture(clone, str(built.url))
         set_keys(clone, "state", push=False)
         before = gitrun.git(built.origin, "rev-parse", "refs/heads/factory-artifacts")
         result = commits.push(clone)

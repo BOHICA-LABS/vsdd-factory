@@ -39,7 +39,7 @@ def test_first_run_stories_gets_the_started_units_in_survey_order() -> None:
     assert proc.returncode == 0, f"batch failed:\n{proc.stdout}\n{proc.stderr}"
     cases = json.loads(proc.stdout)
     assert cases, "the batch fixture holds no case"
-    table = json.loads(BATCH.read_text(encoding="utf-8")).get("cases", [])
+    table = json.loads(BATCH.read_text(encoding="utf-8")).get("unit_cases", [])
     by_name = {one["name"]: one for one in table}
     for got in cases:
         one = by_name[got["name"]]

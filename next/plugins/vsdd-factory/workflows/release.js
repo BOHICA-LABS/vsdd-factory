@@ -2566,7 +2566,21 @@ const S_SURVEY = {
     },
     "limits": {
       "type": "object",
-      "description": "Under the prelude's names (see tables/limits.toml); an unknown key fails the run."
+      "description": "Under the prelude's names (see tables/limits.toml); an unknown key fails the run. With team use on, stories_per_run is the batch the claim row took, and the limit the script's first runStories() call reads."
+    },
+    "elsewhere": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "description": "Team use: the stories of the batch another clone holds, each {story, holder, at}. Empty with team use off and where a survey ends before its answer."
+    },
+    "hand_commits": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "description": "Team use: the hand commits the run noticed on the target branch; written with team-records (D33-5). Empty with team use off."
     },
     "spikes_used": {
       "type": "integer",
@@ -2634,7 +2648,9 @@ const S_SURVEY = {
     "rounds_used",
     "decisions",
     "waived",
-    "next"
+    "next",
+    "elsewhere",
+    "hand_commits"
   ]
 };
 const S_CLOSE = {
@@ -2662,6 +2678,31 @@ const S_CLOSE = {
     "progress": {
       "type": "boolean",
       "description": "False when the run changed nothing on disk."
+    },
+    "sync": {
+      "oneOf": [
+        {
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Team use: the outcome of the sync that carried the team's records; null while team use is off or nothing was owed (D33-5, team-records)."
+    },
+    "not_pushed": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "description": "Team use: the work the checkpoint could not push, with its reason (D33-5, team-records). Empty with team use off."
+    },
+    "uncommitted": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "description": "Team use: the uncommitted work the checkpoint left standing (D33-5, team-records). Empty with team use off."
     },
     "decisions": {
       "type": "array",
@@ -2715,7 +2756,10 @@ const S_CLOSE = {
     "status",
     "progress",
     "decisions",
-    "next"
+    "next",
+    "sync",
+    "not_pushed",
+    "uncommitted"
   ]
 };
 const S_DELIVERY = {

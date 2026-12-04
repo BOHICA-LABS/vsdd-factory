@@ -743,7 +743,7 @@ test('the result fits the shipped schema', async () => {
 test('the status is the checkpoint', async () => {
   const run = await runStory({
     ...SCENARIOS.clean,
-    close: [{ ok: true, error: '', status: 'blocked', progress: false, decisions: [], next: { kind: 'human' } }],
+    close: [{ ok: true, error: '', status: 'blocked', progress: false, decisions: [], next: { kind: 'human' }, sync: null, not_pushed: [], uncommitted: [] }],
   })
   assert.equal(run.result.status, 'blocked', 'the script must return the checkpoint status')
   assert.equal(run.result.next.kind, 'human')

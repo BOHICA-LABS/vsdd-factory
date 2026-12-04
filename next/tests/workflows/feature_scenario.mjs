@@ -376,7 +376,7 @@ const surveyResult = ({ sc, config }) => ({
   ok: true, error: '', run_id: 'r1', workflow: 'feature', subject: '', cycle: 'c-1', scope: 'delta',
   project_dir: '/proj', plugin_root: '/plugin', head: 'b000', preconditions: [],
   done: sc.done || [], units: sc.units === undefined ? [storyUnit('S-1.01')] : sc.units,
-  elsewhere: sc.elsewhere,
+  elsewhere: sc.elsewhere || [],
   config: config || surveyConfig({ frame: { request: 'CR-1', amendment: false, baseline: 'v1.2.0', brief: BRIEF_PATH } }),
   limits: sc.limits || {}, spikes_used: 0, rounds_used: sc.rounds_used || 0,
   decisions: [], waived: [], next: { kind: 'workflow', command: 'vsdd-factory:feature', args: {} },
@@ -1006,11 +1006,11 @@ const BATCH_CHILD = (() => {
 })()
 
 const batch = async (file) => {
-  const cases = JSON.parse(fs.readFileSync(file, 'utf8'))
+  const cases = JSON.parse(fs.readFileSync(file, 'utf8')).unit_cases || []
   const out = []
   for (const one of cases) {
     const run = await runFeature({
-      units: one.units || [],
+      units: (one.units || []).map((u) => storyUnit(u.id, u)),
       elsewhere: one.elsewhere,
       limits: one.limits || {},
       done: one.done || [],

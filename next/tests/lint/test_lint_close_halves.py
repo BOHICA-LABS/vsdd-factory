@@ -66,38 +66,87 @@ class TestSchemaHalves(unittest.TestCase):
         assert not problems, problems
 
     def test_the_live_registration_reads_the_switch(self):
-        # The registered check forwards CK.COMPLETE: with the switch on, the
-        # tree's one waiting schema (work-claim, fact 3 of the plan) is
-        # named. A call site that forces complete=False silences it.
+        # The registered check forwards CK.COMPLETE: with the switch on, a
+        # listed schema with no shipped file is named. No listed name waits
+        # as built -- team-claims shipped work-claim (fact 3 of the plan,
+        # updated by widen-team-claims-r2-C1-1) -- so the gap is planted:
+        # CK.PLUGIN points at a temp copy of the schemas folder with one
+        # listed file removed, a file no other schema $refs, so the
+        # missing-name problem is the only one (TestRelayHalf points
+        # CK.PLUGIN at a fixture the same way).
+        import shutil
+        import tempfile
+
         assert CK.COMPLETE is False
         original = CK.COMPLETE
-        CK.COMPLETE = True
-        try:
-            with self.assertRaises(CK.CheckError) as ctx:
-                CK.schemas_are_the_single_source()
-        finally:
-            CK.COMPLETE = original
-        assert "work-claim" in str(ctx.exception), str(ctx.exception)
+        original_path = CK.PLUGIN
+        schemas = CK.PLUGIN / "schemas"
+        texts = {p.name: p.read_text(encoding="utf-8")
+                 for p in schemas.glob("*.schema.json")}
+        referenced = {name for name in texts
+                      if any(f'"$ref": "{name}"' in text for text in texts.values())}
+        missing = next(name for name in sorted(CK.DESIGN_SCHEMAS & set(texts))
+                       if name not in referenced)
+        with tempfile.TemporaryDirectory(prefix="vsdd-switch-") as td:
+            shutil.copytree(schemas, Path(td) / "schemas")
+            (Path(td) / "schemas" / missing).unlink()
+            CK.PLUGIN = Path(td)
+            CK.COMPLETE = True
+            try:
+                with self.assertRaises(CK.CheckError) as ctx:
+                    CK.schemas_are_the_single_source()
+            finally:
+                CK.PLUGIN = original_path
+                CK.COMPLETE = original
+        message = str(ctx.exception)
+        assert "COMPLETE holds the other half" in message, message
+        assert missing in message, message
 
 
 class TestMappingHalf(unittest.TestCase):
     """T7 :: mapping: ``BD._mapping_problems`` both ways. Fact 3 of the
-    plan: the schema ``work-claim`` waits -- mapped, not shipped -- so the
-    two-sided half names it until its unit ships it."""
+    plan held the schema ``work-claim`` waiting -- mapped, not shipped --
+    and team-claims shipped it (widen-team-claims-r2-C1-1): the waiting set
+    is read from the tree, and the tests plant the gap a waiting name
+    would be."""
 
     def test_as_built(self):
         assert BD._mapping_problems() == []
 
     def test_complete_names_a_mapped_name_with_no_file(self):
-        problems = BD._mapping_problems(complete=True)
-        assert any("work-claim.schema.json" in p for p in problems), problems
-        # As built the half waits.
-        assert BD._mapping_problems(complete=False) == []
+        # The tree's waiting set, live: work-claim is no longer in it (its
+        # unit shipped the schema), and whatever the tree does wait on the
+        # complete half names.
+        waiting = (set(BD.LITERAL_NAMES) | set(BD.NON_PRELUDE_SCHEMAS)) \
+            - set(BD._shipped_schemas())
+        assert "work-claim.schema.json" not in waiting, waiting
+        for name in waiting:
+            assert any(name in p for p in BD._mapping_problems(complete=True)), name
+        # The half still holds: a planted gap -- a mapped name's shipped
+        # file gone, work-claim's here -- is named with the switch on and
+        # stays silent without it (break tc-lint-mapping-work-claim-gone
+        # takes the file from the shipped set).
+        victim = "work-claim.schema.json"
+        shipped = dict(BD._shipped_schemas())
+        del shipped[victim]
+        original = BD._shipped_schemas
+        BD._shipped_schemas = lambda: shipped
+        try:
+            problems = BD._mapping_problems(complete=True)
+            silent = BD._mapping_problems(complete=False)
+        finally:
+            BD._shipped_schemas = original
+        assert any(victim in p for p in problems), problems
+        assert silent == [], silent
 
     def test_a_second_missing_mapped_name_joins_the_named(self):
+        # Two mapped names taken from the shipped set at once -- one
+        # literal and work-claim -- are named together in the complete
+        # half's answer.
         literal = next(iter(BD.LITERAL_NAMES))
         shipped = BD._shipped_schemas()
         del shipped[literal]
+        del shipped["work-claim.schema.json"]
         original = BD._shipped_schemas
         BD._shipped_schemas = lambda: shipped
         try:

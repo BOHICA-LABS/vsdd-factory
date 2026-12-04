@@ -19,7 +19,10 @@ fix-no-abbrev-C1-2). Those numbers are recorded here and asserted nowhere.
 The Python floor is 3.11, where ``allow_abbrev=False``
 does not touch grouped short options; no command has a single-letter option
 in its parser (the one short option, ``-C``, the dispatcher reads by hand
-before parsing).
+before parsing). ``claim take`` joined the raw commands on 2026-12-04
+(finding WR-team-claims-C1-1): its words arrive unparsed, split at the first
+lone ``--``, and the words before it are read by the command's own strict
+parser with ``allow_abbrev=False``, so ``--cycle`` is read whole or refused.
 """
 
 from __future__ import annotations
@@ -51,7 +54,10 @@ WHOLE = {
 }
 
 #: Raw commands parse nothing; ``_split_raw`` reads their ``--json``/``--wait``.
-RAW_WORDS = (("decide",), ("new",))
+#: ``claim take`` reads its scope and ``--cycle`` from the raw tokens by whole
+#: name only (the command's own strict parser is built with
+#: ``allow_abbrev=False``; finding WR-team-claims-C1-1).
+RAW_WORDS = (("decide",), ("new",), ("claim", "take"))
 
 
 def dispatcher_parser(command: Command) -> _Parser:

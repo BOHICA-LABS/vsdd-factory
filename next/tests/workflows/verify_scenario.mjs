@@ -577,11 +577,11 @@ const dump = async (name, file) => {
 // from the child steps the run actually started.
 const batch = async (file) => {
   const parsed = JSON.parse(fs.readFileSync(file, 'utf8'))
-  const cases = parsed.cases || []
+  const cases = parsed.unit_cases || []
   const out = []
   for (const one of cases) {
     const run = await runVerify({
-      units: one.units,
+      units: (one.units || []).map((u) => unit(u.id, u)),
       limits: one.limits || {},
       args: { cycle: one.cycle || 'c-1' },
     })

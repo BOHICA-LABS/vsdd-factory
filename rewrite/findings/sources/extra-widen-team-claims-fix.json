@@ -1,0 +1,38 @@
+[
+ {
+  "id": "WR-team-claims-F1-1",
+  "origin": "widening team-claims, fixer round 1",
+  "severity": "minor",
+  "where": "rewrite/plans/widen/wave-4/ORDER.md section 6.1 row 3; rewrite/plans/widen/wave-4/team-claims.md section 3.3",
+  "problem": "ORDER.md 6.1 row 3 and plan 3.3 promise the survey object's `elsewhere` is 'absent with team use off'. As built and now described in the schema, the key is carried EMPTY with team use off, because the seam-2 relay rule (required == properties, tests/lint/test_seam_2_schema_names.py) forbids an optional key in a relayed schema: every producer fills every key. The schema description was corrected to 'empty with team use off'; the two plan texts are outside this unit's write scope.",
+  "proposed_resolution": "At the wave's meeting with the seal, amend both texts to 'empty with team use off', and record that D33-5's 'optional' is superseded by the seam-2 relay rule for relayed schemas, so a future builder does not reintroduce conditional absence.",
+  "packages": [
+   "M2"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-team-claims-F1-2",
+  "origin": "widening team-claims, fixer round 1",
+  "severity": "minor",
+  "where": "next/tests/unit/test_team_core_config.py (::TestPushTeam::test_team_enabled_pushes_nothing_and_answers_team)",
+  "problem": "With team-claims' switch rows on the tree, a team-enabled clone whose delivery.ci is not required is refused at the switch (M-SWITCH, by design) BEFORE the clone record is written, so team-core's push test -- which expects refused AND a recorded outcome -- finds record None. The test's project never sets delivery.ci=required. Shown by the expected-failure test test_team_claims_hold.py::test_team_core_push_formation_records_a_refused_switch (WR-team-claims-F1-2).",
+  "proposed_resolution": "On the chained tree, team-core's push test sets delivery.ci=required on its clone (the designed team posture), or asserts the refused switch and no record; team-sync's break wr12-hunk-h control fails for the same reason while the team-sync worktree is absent.",
+  "packages": [
+   "M2"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-team-claims-F1-3",
+  "origin": "widening team-claims, fixer round 1",
+  "severity": "minor",
+  "where": "next/tests/unit/test_gate_plan_route.py (::test_t21_kill_points, the bin/vsdd leg; the launch script's uv discovery)",
+  "problem": "After the move to the Linux worker, the test's restricted environment (PATH=/usr/bin:/bin) hides uv, which lives at ~/.local/bin here; the bin/vsdd launcher answers 'uv is not installed' with exit 2 and empty stdout, so the leg's json.loads sees an empty string. On the Mac uv sat where the restricted PATH found it, which is why the leg was green at the base checks. Proven: the same command with ~/.local/bin on PATH answers rc 0, ok true.",
+  "proposed_resolution": "At the wave's replay on this worker, the leg's PATH (or the launcher's find_uv) gains the uv location of the real user; until then the leg is red on this machine and green on a machine where uv is on the system PATH.",
+  "packages": [
+   "M2"
+  ],
+  "on_slice_path": true
+ }
+]

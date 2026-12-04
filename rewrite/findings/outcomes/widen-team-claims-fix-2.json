@@ -1,0 +1,98 @@
+[
+ {
+  "id": "WR-team-claims-1",
+  "outcome": "fixed",
+  "what_was_done": "(1) The unit that registers `claim take` is entered in the marker battery: tests/unit/test_index_wall_markers.py carries `claim take` in SKIPPED with its reason (person only, needs a terminal, refused for every caller, D33-4) — the battery is the hunk that file names for the unit, per notes [E13]. (2) test_producers_carry_the_schema_shape was rewritten whole: it validates open_brief's refusal paths (an approved brief; an unreadable brief) and its success path (a brief that opens a cycle), the real `vsdd checkpoint brief` answer on both shapes, and the real `vsdd survey story` answer with team use off and with team use on (a served story-ready pair with the caller marker), every object against the shipped schema. A break (tc-producer-brief-keys) drops the team keys from the brief producer's result and the test fails on it.",
+  "where": "next/tests/unit/test_index_wall_markers.py; next/tests/unit/test_team_claims_survey.py::test_producers_carry_the_schema_shape; next/tests/unit/team_claims_breaks.json (tc-producer-brief-keys)"
+ },
+ {
+  "id": "WR-team-claims-2",
+  "outcome": "fixed",
+  "what_was_done": "The four untested true behaviours now have two-clone tests with breaks: B18/B19 — test_a_dead_run_claim_is_removed_by_full_syncs_remote_still and test_a_released_cycle_claim_stays_released_when_the_remote_moved ride tc-carried-restores-removal and tc-local-rows-fullness (existing); B1 — test_a_team_on_opening_leaves_no_open_claim_on_the_remote (the opening's take-in sync puts the claim's unlink on the tracked tree; break tc-opening-takein drops it and the remote keeps the claim); B5 — test_checkpoint_bind_leaves_the_in_flight_mark_to_the_sync (break tc-bind-settles makes the bind row settle the mark, which D6 forbids). records/work-claim.md's flush-row text no longer says the checkpoint settles `in_flight`: the settlement is the sync's alone (D6).",
+  "where": "next/tests/unit/test_team_claims_hold.py (B1, the two full-sync tests); next/tests/unit/test_team_claims_release.py::test_checkpoint_bind_leaves_the_in_flight_mark_to_the_sync; rewrite/spec/records/work-claim.md; next/tests/unit/team_claims_breaks.json (tc-opening-takein, tc-bind-settles)"
+ },
+ {
+  "id": "WR-team-claims-3",
+  "outcome": "fixed",
+  "what_was_done": "sync.py gained `_restore_their_versions`: in the only-this-clone-moved branch, once the aside files are written, each set-aside path is staged with the fetched version's blob (or removed where the fetched tree lacks it), so the in-place commit withholds this clone's version and the push publishes the remote's. The h:hold test asserts the remote no longer holds A's version while the aside file keeps it. The own-claim skip (B12) is held by test_the_own_claim_sets_nothing_aside at plan level (`_set_asides` over the real spans: the own claim's aside is empty; under tc-set-aside-own-claim it fills); the covers_new addition check (B13) by test_a_modified_not_added_novelty_is_not_set_aside (a modification of an in-base decisions file is not set aside and pushes; under tc-set-aside-added-only it is set aside).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py (_restore_their_versions); next/tests/unit/test_team_claims_hold.py (three tests); next/tests/unit/team_claims_breaks.json (tc-sync-aside-restore, tc-set-aside-own-claim, tc-set-aside-added-only)"
+ },
+ {
+  "id": "WR-team-claims-4",
+  "outcome": "fixed",
+  "what_was_done": "The missing 1.4 rows run through the real dispatcher (dispatch.main with the one maker's caller marker) on served story-ready pairs: sv:story (the claim reaches the remote, B sees it), sv:wave and sv:elsewhere (cycle and batch claims taken, the held story listed with its holder, the claimed story admitted), sv:reenter (the checkpoint releases, the survey re-enters with a new run), sv:admit (asserted in the wave test's admitted_by), sv:refused (B surveys a story A holds: exit 1, M-HELD's three ways), sv:not_held (an unreadable claim: exit 1), sv:off (team off: elsewhere empty, no claims anywhere), h:join (test_the_join_claims_a_begun_story_in_flight), t:take (test_the_person_shown_the_claim_without_a_prior_sync under a pty) and sv:adopt whole against survey-upkeep 3.4 (RULES none/here/elsewhere; skipping until vsdd/state/adoption.py is on the tree, as the launch notes' OWED list records). The `_wants`/`survey_claim` layer these tests drive had a real defect the confirm's review had missed: the done step replaces ctx.measured wholesale, so the claim row's findings never reached the answer row — the claim row now carries them on the ctx (finding WR-team-claims-5's fix rides it).",
+  "where": "next/tests/unit/test_team_claims_survey.py (the sv battery); next/tests/unit/_team_claims.py (served_pair); next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_claims.py"
+ },
+ {
+  "id": "WR-team-claims-5",
+  "outcome": "fixed",
+  "what_was_done": "The approach the finding prescribes: one function, `the_batch(root, cycle, ids, units, count)`, computes the batch as the first N of the built units, in cycle_units' order, that are not held elsewhere and start — the claim row takes its optionals from the batch's free entries and the answer row measures its limit in the batch's here-prefix, so both rows work from one list. The differential test runs the real claim and answer rows over the fixture's unit cases on pairs (a race-loss case rides a stubbed take, asserting the loss joins elsewhere — B15); breaks tc-batch-no-starts (B14), tc-batch-lost-not-joining (B15) and the rewritten tc-answer-uncapped hold it. The dead private aliases `_batch` and `_starts` are gone (WR-team-claims-18).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_claims.py (the_batch, _wants, survey_answer); next/tests/unit/test_team_claims_survey.py (differential, race-loss); next/tests/unit/team_claims_breaks.json (tc-batch-no-starts, tc-batch-lost-not-joining, tc-answer-uncapped)"
+ },
+ {
+  "id": "WR-team-claims-6",
+  "outcome": "fixed",
+  "what_was_done": "sv:route runs `vsdd feature route`'s measure on a pair of planning-gate projects with team use on: when another clone holds the spec claim the gate result's refusal carries claim_held's M-HELD (the holder's clone id and every way on named), and when the take's sync fails the refusal is claim_not_taken carrying the take's own error and — where the take answers one — its remedy, joined to the message (`... — vsdd sync` asserted with a stubbed take; the real no-remote run asserts the sync's own remedy words surface). Breaks tc-route-no-claim (the take dropped) and tc-route-remedy-missing (the join dropped) hold both halves.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/feature_route.py; next/tests/unit/test_team_claims_survey.py::test_sv_route_feature_route_claims_spec; next/tests/unit/team_claims_breaks.json (tc-route-no-claim, tc-route-remedy-missing)"
+ },
+ {
+  "id": "WR-team-claims-7",
+  "outcome": "fixed",
+  "what_was_done": "test_the_person_shown_the_claim_without_a_prior_sync: A takes the spec claim; B has not synced since; a person on B (pty) runs `vsdd claim take spec -- Ada is away` — exit 0, the holder shown, the takeover published with the note in taken_from (the free answer's nine keys were already held by test_scope_claimed_in_no_cycle_answers_free_with_exit_1). Break tc-claim-sync-ignored drops the command's own sync and the test fails on it.",
+  "where": "next/tests/unit/test_team_claims_take.py; next/tests/unit/team_claims_breaks.json (tc-claim-sync-ignored)"
+ },
+ {
+  "id": "WR-team-claims-8",
+  "outcome": "fixed",
+  "what_was_done": "claims.guard now returns at once when team_on(root) is false, before case 1 and case 2 both (the checks table's head: a check runs only while team use is on); the check inside _guard_free is folded away. s:guard_off — test_guard_case_one_stays_quiet_with_team_use_off — writes under a foreign claim with team use off and expects quiet, and case 2's test is unchanged. The existing case-1 test now turns team use on explicitly. Break tc-guard-off-fires reverts the early return and both tests fail on it.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/claims.py (guard); next/tests/unit/test_team_claims_store.py; next/tests/unit/team_claims_breaks.json (tc-guard-off-fires)"
+ },
+ {
+  "id": "WR-team-claims-10",
+  "outcome": "fixed",
+  "what_was_done": "Every sync inside claims.take — the opening sync and the take-in — now answers busy when the take's budget is spent and otherwise receives min(the remaining budget, DEFAULT_BUDGET); _opening's three syncs get the same treatment. p:budget (test_each_sync_inside_the_take_spends_the_remaining_budget) spies the sync's budget argument through a real take with stubbed push: each budget is at most the remainder (strictly shrinking, never the 60 s default). Break tc-budget-min-max restores the max() and the test fails on it. The opening's closing sync runs whatever remains, at least the one second the lock's wait has — the unlink is done and its commit travels there or with the next sync.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/claims.py (take, _opening); next/tests/unit/test_team_claims_publish.py; next/tests/unit/team_claims_breaks.json (tc-budget-min-max)"
+ },
+ {
+  "id": "WR-team-claims-12",
+  "outcome": "fixed",
+  "what_was_done": "test_the_claim_commit_on_the_remote_carries_its_trailers reads the remote's claim commit (`git log -1 factory-artifacts -- <the claim path>` on the bare) and asserts the trailers Run: r-9, Code-Head:, Clone: and Plugin:; break tc-trailers-plain builds the commit with the bare title instead and the test fails on it. commits.state_message's docstring now names the real callers — the claims take, the opening's claim and the sync rows' in-place commit — instead of the stale 'Claims_sync's flush uses it'.",
+  "where": "next/tests/unit/test_team_claims_publish.py; next/plugins/vsdd-factory/py/vsdd/state/commits.py; next/tests/unit/team_claims_breaks.json (tc-trailers-plain)"
+ },
+ {
+  "id": "WR-team-claims-14",
+  "outcome": "fixed",
+  "what_was_done": "Plan section 2's sentences are in the spec files: D4's limits of the store's two cases and the nothing-judged-with-team-use-off rule are in T-CLAIM of tables/work-claim-checks.toml; D5's full-sync case (a story claim whose story is delivered or descoped, whatever its run) is in T-RELEASE's full-sync list; D2 (the claim precedes the admission; the batch; the limit falling to the first unheld; a free story a unit and not admitted) is in topics/team-claims.md's 'A wave on a team'; records/work-claim.md's flush row is corrected (WR-team-claims-2). Hunks outside the unit's own lines, with their reasons: state/preflight.py (the identity the holder records read; the fixer of round 1, confirmed by this round's runs), state/survey.py and state/surveys/__init__.py (the schema's empty builders and the row registration the survey object's new keys need — hub-state's files, cut second), tests/unit/_team_sync.py and tests/unit/team_sync_breaks.json plus tests/unit/test_team_sync_breaks.py (team-sync's pair helper and table: this unit's switch rows and record boot are what they carry), the workflow scenario/test .mjs files (the producers' new optional keys in the stubs the prelude's shape check reads), and hooks/workflow-scripts.toml (the claim-take entry the marker battery's [callers] table reads).",
+  "where": "rewrite/spec/tables/work-claim-checks.toml; rewrite/spec/topics/team-claims.md; rewrite/spec/records/work-claim.md"
+ },
+ {
+  "id": "WR-team-claims-16",
+  "outcome": "fixed",
+  "what_was_done": "Both broad handlers in cmd_claim.py are narrowed: _cycles_holding catches ClaimError (rel's own), _pushed_of catches (ConfigError, OSError, ValueError, TypeError, AttributeError). The underscore imports are gone: claims_sync reads claims.TEMPLATES, and _claim_at and _record_unknown gained public names (claims_sync.claim_at, sync.record_unused→record_unknown) that sync.py and claims.py import — which also fixes a latent ImportError: claims.take's unknown branch imported `_record_unknown` from .commits, but the function lives in sync.py. The dead aliases _RowBroken, _batch and _starts are dropped and the tests import the public names. state_message's docstring is corrected under WR-team-claims-12.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py; next/plugins/vsdd-factory/py/vsdd/state/sync.py; next/plugins/vsdd-factory/py/vsdd/state/claims.py; next/plugins/vsdd-factory/py/vsdd/state/cmd_claim.py; next/tests/unit/test_team_claims_batch.py"
+ },
+ {
+  "id": "WR-team-claims-17",
+  "outcome": "fixed",
+  "what_was_done": "test_an_unjudged_survey_leaves_the_remote_as_it_was passes VSDD_CALLER=caller(ns.origin) in the environ, and asserts exit 1 with the three preconditions named — project_ready, hooks_alive and shipped_script (ORDER.md 6.1 row 1) — beside the unchanged remote refs and claims. The test skips until origin-refusals is on the tree, as before.",
+  "where": "next/tests/cross/test_origin_refusals__team_claims.py"
+ },
+ {
+  "id": "WR-team-claims-18",
+  "outcome": "fixed",
+  "what_was_done": "ruff check --fix ran over the unit's test files (15 auto fixes) and the one F841 removed by hand (the unused takeover answer in test_takeover_publishes_the_old_holder_and_the_note); `ruff check` over tests/unit/test_team_claims_*.py, tests/hooks/test_team_claims_*.py and the cross file answers 'All checks passed!'. The batch fixture's reserve is asserted against config.CLOSE_RESERVE in test_the_fixture_file_is_the_consumers_too, not against the literal 30.",
+  "where": "next/tests/unit/test_team_claims_*.py; next/tests/hooks/test_team_claims_*.py; next/tests/cross/test_origin_refusals__team_claims.py; next/tests/unit/test_team_claims_batch.py"
+ },
+ {
+  "id": "WR-team-claims-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "cmd_claim.configure's note is `nargs=\"*\"` instead of argparse.REMAINDER: options after the scope are read wherever they stand, and the words after a literal `--` stay note words even when they begin with a dash. test_the_remedy_as_printed_with_two_cycles_holding_the_scope runs M-HELD's remedy as printed (`vsdd claim take cycle --cycle 1.0`) against two cycles holding the scope under a pty — exit 0, the named cycle taken, the note recorded — for both cycles; break tc-note-remainder restores the REMAINDER and the test fails on it.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_claim.py; next/tests/unit/test_team_claims_take.py; next/tests/unit/team_claims_breaks.json (tc-note-remainder)"
+ },
+ {
+  "id": "WR-team-claims-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The named hunk in team-core's test: TestPushTeam gained _team_posture, which sets delivery.mode=pr and delivery.ci=required on the clone (the team formation the switch rows ask for) and addresses the remote the way a team's host serves it — git's insteadOf rewrite putting the local origin under that address, so the push itself is still the checked-out-branch refusal the tests pin. Both tests are green in this tree (13 passed in the file) and the xfail stand-in test_team_core_push_formation_records_a_refused_switch is removed from this unit's hold file. team-sync's breaks table ran whole afterwards: 103 breaks, 103 held, 0 not held, 0 control failed — notes [2]'s 'every break still held' holds again.",
+  "where": "next/tests/unit/test_team_core_config.py; next/tests/unit/test_team_claims_hold.py (the stand-in removed); next/tests/unit/team_sync_breaks.json (rerun: 103/103 held)"
+ }
+]

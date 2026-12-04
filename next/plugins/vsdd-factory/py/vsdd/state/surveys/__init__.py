@@ -350,6 +350,8 @@ def _survey_empty(inv, frame: Frame, subject: str) -> dict:
         "limits": {},
         "spikes_used": 0,
         "rounds_used": 0,
+        "elsewhere": [],
+        "hand_commits": [],
         "decisions": [],
         "waived": [],
         "next": {"kind": "", "command": "", "args": {}},
@@ -402,6 +404,9 @@ def run_checkpoint(inv, args) -> tuple[dict, int]:
         "progress": False,
         "decisions": [],
         "next": {"kind": "", "command": "", "args": {}},
+        "sync": None,
+        "not_pushed": [],
+        "uncommitted": [],
     }
     try:
         for step in CHECKPOINT_STEPS:

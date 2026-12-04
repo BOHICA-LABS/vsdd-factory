@@ -1,0 +1,22 @@
+[
+ {
+  "id": "WR-team-claims-C1-1",
+  "origin": "widening team-claims, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_claim.py (configure, _note_of)",
+  "problem": "vsdd claim take never reads --cycle when it comes after the scope. configure puts note_args (argparse.REMAINDER) right after the positional scope, so every word after the scope, --cycle included, becomes the note. Measured: ['spec','--cycle','_standing'] parses as cycle='' note_args=['--cycle','_standing']; ['cycle','--cycle','1.0','--','Ada is away'] parses as cycle='' note_args=['--cycle','1.0','--','Ada is away']. Through bin/vsdd under a pty on a pair, 'claim take spec --cycle _standing -- Ada is away' records taken_from.note '--cycle _standing -- Ada is away'. This is the form M-HELD's remedy prints ('vsdd claim take <scope> --cycle <cycle>'), as do take's own remedy, the spec's syntax line and plan 3.5. Every run of that remedy records a false note. Where two cycles hold the scope, the remedy as printed is refused with exit 2 'name one with --cycle', every time. This round's fix did not cause it: configure is unchanged since the built mark.",
+  "proposed_resolution": "Read the note only after a literal '--', so --cycle is an option wherever it stands: split argv at the first '--' before argparse, or use a note option. In t:remedies, run M-HELD's remedy exactly as printed, with two open cycles holding 'cycle', and assert the cycle chosen and the note recorded. Add a break that restores the REMAINDER positional.",
+  "packages": ["M2"],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-team-claims-C1-2",
+  "origin": "widening team-claims, confirmation",
+  "severity": "major",
+  "where": "next/tests/unit/test_team_core_config.py (TestPushTeam); next/tests/unit/team_sync_breaks.json (wr12-hunk-h-off)",
+  "problem": "This unit's tree turns two tests of team-core red: tests/unit/test_team_core_config.py::TestPushTeam::test_team_enabled_pushes_nothing_and_answers_team and ::test_team_beats_state_push_off. Both fail with 'AssertionError: record None': the switch refuses ('team use cannot be turned on while delivery.ci is not required') before the clone record is written. Measured: green at the base 17d8eaca (13 passed), red at the built mark and at the last mark. The same test makes the control of team-sync's break wr12-hunk-h-off fail in this tree (run_breaks on next/tests/unit/team_sync_breaks.json: 103 breaks, 102 held, 1 control_failed), so notes [2]'s 'every break still held' does not hold. The fixer recorded this as WR-team-claims-F1-2 (minor), added an expected-failure stand-in to this unit's test file and left the fix to the chained tree. The unit is not done while a test of an earlier unit is red in its tree.",
+  "proposed_resolution": "In this unit's tree, make a named hunk in team-core's test: give the TestPushTeam project delivery.mode=pr and delivery.ci=required, the designed team posture. If the ruling is that the refusal comes first, assert the refused switch and no record instead. Remove the xfail test test_team_core_push_formation_records_a_refused_switch. Then run team-sync's breaks table until every break is held.",
+  "packages": ["M2"],
+  "on_slice_path": false
+ }
+]

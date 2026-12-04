@@ -55,12 +55,25 @@ def pair(tmp_path, *, enable_team: bool = True):
     _git(origin, "remote", "rename", "origin", "shared")
     # The state branch goes to the bare with team use OFF, as it was mounted;
     # the origin's own factory.toml carries the person's new [team] line,
-    # uncommitted — the switch the first sync publishes.
+    # uncommitted — the switch the first sync publishes. A story reaches the
+    # shared branch through a pull request and CI (T-SWITCH), so the pair's
+    # delivery is the team's: mode pr, CI required, and the integration
+    # branch's remote named the way a team's host serves it — git's
+    # insteadOf rewrite puts the bare repository under the address, so no
+    # test reaches a network host.
     _git(origin / ".factory", "push", "shared", F)
     if enable_team:
+        set_keys(origin, "delivery", mode="pr", ci="required")
         set_keys(origin, "team", enabled=True)
+    _git(origin, "remote", "set-url", "shared", "git@github.com:vsdd-factory/pair.git")
+    _git(origin, "config", f"url.{bare}.insteadOf", "git@github.com:vsdd-factory/pair.git")
     clone = tmp_path / "clone-b"
     _git(tmp_path, "clone", "-o", "upstream", str(bare), str(clone))
+    # B joins under the team's switch rows, so its remote's CONFIGURED
+    # address is served the way A's is: git's insteadOf rewrite puts the
+    # bare repository under the same team address.
+    _git(clone, "remote", "set-url", "upstream", "git@github.com:vsdd-factory/pair.git")
+    _git(clone, "config", f"url.{bare}.insteadOf", "git@github.com:vsdd-factory/pair.git")
     _identity(origin, 1)
     _identity(clone, 2)
     return SimpleNamespace(origin=origin, clone=clone, bare=bare, remote=str(bare))

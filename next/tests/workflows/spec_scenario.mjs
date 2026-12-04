@@ -304,7 +304,7 @@ const surveyResult = ({ sc, config }) => ({
   project_dir: '/proj', plugin_root: '/plugin', head: 'b000', preconditions: [],
   done: sc.done || [], units: [], config: config || surveyConfig({ frame: { ui: false } }),
   limits: sc.limits || {}, spikes_used: 0, rounds_used: sc.rounds_used || 0,
-  decisions: [], waived: [], next: { kind: 'workflow', command: 'vsdd-factory:spec', args: {} },
+  elsewhere: [], hand_commits: [], decisions: [], waived: [], next: { kind: 'workflow', command: 'vsdd-factory:spec', args: {} },
 })
 
 // The default step answer: the identity echoed, a head, and a passing entry of the closing
@@ -383,7 +383,7 @@ const clerkAnswer = (sc) => (prompt) => {
   // The checkpoint spec.
   const list = sc.close && sc.close.length ? sc.close : [{ ok: true, error: '', status: 'done', progress: true, decisions: [{ id: 'spec@c-1', kind: 'spec', summary: 'the set' }], next: { kind: 'done' } }]
   const answer = list.length > 1 ? list.shift() : list[0]
-  return { ok: false, error: '', status: '', progress: false, decisions: [], next: { kind: '' }, ...answer }
+  return { ok: false, error: '', status: '', progress: false, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: '' }, ...answer }
 }
 
 // ---------------------------------------------------------------- the run
@@ -488,9 +488,9 @@ export const SCENARIOS = {
   // A fresh run with no judgement in hand asks the architect (D8); absent is not ok.
   feasFreshNone: {
     steps: { architecture: (r) => ({ ...r, data: { clones_required: [], port_candidates: [] } }), feasibility: (r) => ({ ...r, data: {} }) },
-    close: [{ ok: true, error: '', status: 'blocked', progress: true, decisions: [], next: { kind: '' } }],
+    close: [{ ok: true, error: '', status: 'blocked', progress: true, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: '' } }],
   },
-  onlyFeas: { args: { only: 'feasibility', guidance: 'g' }, close: [{ ok: true, error: '', status: 'blocked', progress: true, decisions: [], next: { kind: '' } }] },
+  onlyFeas: { args: { only: 'feasibility', guidance: 'g' }, close: [{ ok: true, error: '', status: 'blocked', progress: true, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: '' } }] },
   // assessments and the ux decision.
   assessNone: { steps: { architecture: (r) => ({ ...r, data: { clones_required: [], port_candidates: [], feasibility: { ok: true, issues: [] } } }) } },
   assessClonesOnly: { steps: { architecture: (r) => ({ ...r, data: { clones_required: ['svc'], port_candidates: [], feasibility: { ok: true, issues: [] } } }) } },
@@ -550,14 +550,14 @@ export const SCENARIOS = {
       checkResult({ passed: false, sha: '', findings: [finding()], failures: ['f2'] }),
       checkResult({ passed: false, sha: '', findings: [finding()], failures: ['f3'] }),
     ],
-    close: [{ ok: true, error: '', status: 'blocked', progress: true, decisions: [], next: { kind: '' } }],
+    close: [{ ok: true, error: '', status: 'blocked', progress: true, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: '' } }],
   },
-  checksOkFalse: { checks: [checkResult({ ok: false, error: 'the store is corrupt', passed: false })], close: [{ ok: true, error: '', status: 'blocked', progress: true, decisions: [], next: { kind: '' } }] },
-  checksNoItems: { checks: [checkResult({ metrics: { scope: 'full', part: '', files: 4, warnings: 0, walled: 0 } })], close: [{ ok: true, error: '', status: 'blocked', progress: true, decisions: [], next: { kind: '' } }] },
+  checksOkFalse: { checks: [checkResult({ ok: false, error: 'the store is corrupt', passed: false })], close: [{ ok: true, error: '', status: 'blocked', progress: true, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: '' } }] },
+  checksNoItems: { checks: [checkResult({ metrics: { scope: 'full', part: '', files: 4, warnings: 0, walled: 0 } })], close: [{ ok: true, error: '', status: 'blocked', progress: true, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: '' } }] },
   // A check that neither passes nor names anything: R8 (WF wf-spec-11).
   checksPrintsNothing: {
     checks: [checkResult({ passed: false, sha: '', findings: [], failures: [], metrics: { scope: 'full', part: '', files: 4, warnings: 0, walled: 0 } })],
-    close: [{ ok: true, error: '', status: 'blocked', progress: true, decisions: [], next: { kind: '' } }],
+    close: [{ ok: true, error: '', status: 'blocked', progress: true, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: '' } }],
   },
   // The walled check: no findings reach the clerk, the count and the wall line do (WF wf-spec-3).
   checksWalled: {
@@ -594,7 +594,7 @@ export const SCENARIOS = {
       checkResult({ passed: false, sha: '', findings: [finding()], failures: ['f1'] }),
     ],
     steps: { 'checks-fix-requirements-r1': (r) => ({ ...r, status: 'blocked', summary: 'the store refuses writes', gates: [], head: '' }) },
-    close: [{ ok: true, error: '', status: 'blocked', progress: true, decisions: [], next: { kind: '' } }],
+    close: [{ ok: true, error: '', status: 'blocked', progress: true, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: '' } }],
   },
   // routing: held findings, owners, a coverage finding.
   routed: {
@@ -626,18 +626,18 @@ export const SCENARIOS = {
     ],
     findings: { 'review-product-l1-p1': [finding({ key: 'code:specs:m1', title: 'HS-007-marker', observed: 'HS-007-marker', location: { path: '.factory/specs/../holdout/HS-007.md' }, owner: 'implementer' })] },
     coverage: { 'review-product-l1-p1': [{ item: '.factory/specs/product/domain/DC-1.md', state: 'checked', note: 'ok' }, { item: '.factory/specs/product/BC-1.md', state: 'checked', note: 'ok' }] },
-    close: [{ ok: true, error: '', status: 'needs_human', progress: true, decisions: [], next: { kind: '' } }],
+    close: [{ ok: true, error: '', status: 'needs_human', progress: true, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: '' } }],
   },
   // A UI product with ux items: the ui-reviewer joins under the heuristics lens (WF wf-spec-2).
   uiItems: {
     checks: [checkResult({ metrics: { scope: 'full', part: '', files: 5, warnings: 0, walled: 0, items: itemsWithUx() } })],
-    close: [{ ok: true, error: '', status: 'needs_human', progress: true, decisions: [], next: { kind: '' } }],
+    close: [{ ok: true, error: '', status: 'needs_human', progress: true, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: '' } }],
   },
   // An item the ui-reviewer marks skipped is not missing: only an adversary's row accounts (3.5).
   uiSkipped: {
     checks: [checkResult({ metrics: { scope: 'full', part: '', files: 5, warnings: 0, walled: 0, items: itemsWithUx() } })],
     coverage: { 'review-ui-l1-p1': [{ item: UX_ITEM, state: 'skipped', note: 'no lens' }] },
-    close: [{ ok: true, error: '', status: 'needs_human', progress: true, decisions: [], next: { kind: '' } }],
+    close: [{ ok: true, error: '', status: 'needs_human', progress: true, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: '' } }],
   },
   // Loop paths: the caps, the stops.
   loopAtCap: {
@@ -659,22 +659,22 @@ export const SCENARIOS = {
   blockedReviewer: {
     findings: { 'review-product-l1-p1': [finding()] },
     steps: { 'review-product-l1-p1': (r) => ({ ...r, status: 'blocked', summary: 'cannot read the tree', gates: [], head: '' }) },
-    close: [{ ok: true, error: '', status: 'blocked', progress: true, decisions: [], next: { kind: '' } }],
+    close: [{ ok: true, error: '', status: 'blocked', progress: true, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: '' } }],
   },
   foreignSha: {
     findings: { 'review-product-l1-p1': [finding()] },
     steps: { 'review-product-l1-p1': (r) => ({ ...r, data: { ...r.data, reviewed_sha: 'elsewhere' } }) },
-    close: [{ ok: true, error: '', status: 'failed', progress: true, decisions: [], next: { kind: '' } }],
+    close: [{ ok: true, error: '', status: 'failed', progress: true, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: '' } }],
   },
   blockedFixer: {
     findings: { 'review-product-l1-p1': [finding()] },
     steps: { 'fix-requirements-l1-p1': (r) => ({ ...r, status: 'blocked', summary: 'no writer for the store', gates: [], head: '' }) },
-    close: [{ ok: true, error: '', status: 'blocked', progress: true, decisions: [], next: { kind: '' } }],
+    close: [{ ok: true, error: '', status: 'blocked', progress: true, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: '' } }],
   },
   failedFixer: {
     findings: { 'review-product-l1-p1': [finding()] },
     steps: { 'fix-requirements-l1-p1': (r) => ({ ...r, status: 'failed', summary: 'the step exploded', gates: [], head: '' }) },
-    close: [{ ok: true, error: '', status: 'failed', progress: true, decisions: [], next: { kind: '' } }],
+    close: [{ ok: true, error: '', status: 'failed', progress: true, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: '' } }],
   },
   // The loop's re-check fails after the fix round: R9 (WF wf-spec-7).
   loopCheckFails: {
@@ -684,7 +684,7 @@ export const SCENARIOS = {
       checkResult({ passed: false, sha: '', findings: [finding({ key: 'code:specs:later', owner: 'product-owner', location: { path: '.factory/specs/product/BC-1.md' } })], failures: ['loop-f1'] }),
     ],
     findings: { 'review-product-l1-p1': [finding({ key: 'code:specs:r9', owner: 'product-owner', location: { path: '.factory/specs/product/BC-1.md' } })] },
-    close: [{ ok: true, error: '', status: 'blocked', progress: true, decisions: [], next: { kind: '' } }],
+    close: [{ ok: true, error: '', status: 'blocked', progress: true, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: '' } }],
   },
   // The fix round's re-check is not passed and names nothing at all: R9 with M1, no pass 2
   // (WF wf-spec-11).
@@ -698,18 +698,18 @@ export const SCENARIOS = {
       } } }),
     ],
     findings: { 'review-product-l1-p1': [finding({ key: 'code:specs:r9b', owner: 'product-owner', location: { path: '.factory/specs/product/BC-1.md' } })] },
-    close: [{ ok: true, error: '', status: 'blocked', progress: true, decisions: [], next: { kind: '' } }],
+    close: [{ ok: true, error: '', status: 'blocked', progress: true, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: '' } }],
   },
   // A passing check whose items leave every specification part empty: no reviewer is
   // dispatched, the run ends blocked with M1 (WF wf-spec-11).
   reviewNoParts: {
     checks: [checkResult({ metrics: { scope: 'full', part: '', files: 4, warnings: 0, walled: 0, items: { product: [], architecture: [], ux: [], scenarios: ['.factory/holdout/HS-001.md'] } } })],
-    close: [{ ok: true, error: '', status: 'blocked', progress: true, decisions: [], next: { kind: '' } }],
+    close: [{ ok: true, error: '', status: 'blocked', progress: true, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: '' } }],
   },
   // A blocked scenario-reviewer ends the run blocked (R9; WF wf-spec-6).
   scenarioReviewerBlocked: {
     steps: { 'review-scenarios-l1-p1': (r) => ({ ...r, status: 'blocked', summary: 'cannot read the holdout', gates: [], head: '' }) },
-    close: [{ ok: true, error: '', status: 'blocked', progress: true, decisions: [], next: { kind: '' } }],
+    close: [{ ok: true, error: '', status: 'blocked', progress: true, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: '' } }],
   },
   // A thrown parallel job is a failed run, never a done one (R3/R5; WF wf-spec-6).
   parallelThrow: {
@@ -718,7 +718,7 @@ export const SCENARIOS = {
       architecture: (r) => ({ ...r, data: { feasibility: { ok: true, issues: [] }, clones_required: ['svc'], port_candidates: ['ref'] } }),
       'assessments-clones': () => { throw new Error('the assessments exploded') },
     },
-    close: [{ ok: true, error: '', status: 'failed', progress: true, decisions: [], next: { kind: '' } }],
+    close: [{ ok: true, error: '', status: 'failed', progress: true, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: '' } }],
   },
   // A converging loop whose re-check replaces the set, and whose fix receives the advisory list.
   loopRegate: {
@@ -752,7 +752,7 @@ export const SCENARIOS = {
     checks: [checkResult()],
     findings: { 'review-scenarios-l1-p1': [finding({ key: 'holdout:hs2', category: 'holdout', scope: 'integration', owner: 'product-owner', location: { path: '' }, spec_ref: 'HS-001' })] },
     gateEntries: { 'fix-scenarios-l1-p1': { metrics: { items: { product: [] } } } },
-    close: [{ ok: true, error: '', status: 'blocked', progress: true, decisions: [], next: { kind: '' } }],
+    close: [{ ok: true, error: '', status: 'blocked', progress: true, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: '' } }],
   },
   freshSinglePart: {
     checks: [checkResult({ metrics: { scope: 'full', part: '', files: 2, warnings: 0, walled: 0, items: { product: ['.factory/specs/product/domain/DC-1.md', '.factory/specs/product/BC-1.md'], architecture: [], ux: [], scenarios: ['.factory/holdout/HS-001.md'] } } })],
@@ -769,7 +769,7 @@ export const SCENARIOS = {
   scenNoItems: {
     checks: [checkResult({ metrics: { scope: 'full', part: '', files: 4, warnings: 0, walled: 0, items: { product: [], architecture: [], ux: [], scenarios: [] } } })],
     gateEntries: { scenarios: { metrics: undefined } },
-    close: [{ ok: true, error: '', status: 'blocked', progress: true, decisions: [], next: { kind: '' } }],
+    close: [{ ok: true, error: '', status: 'blocked', progress: true, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: '' } }],
   },
   // Ends (R2 to R11).
   badArg: { args: { only: 'nope' } },
@@ -786,26 +786,26 @@ export const SCENARIOS = {
   },
   tierUnusable: {
     config: (c) => ({ ...c, tier_override: { model: 'fable', effort: 'low' } }),
-    close: [{ ok: true, error: '', status: 'blocked', progress: true, decisions: [], next: { kind: '' } }],
+    close: [{ ok: true, error: '', status: 'blocked', progress: true, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: '' } }],
   },
-  unknownLimit: { limits: { bogus_limit: 7 }, close: [{ ok: true, error: '', status: 'failed', progress: true, decisions: [], next: { kind: '' } }] },
+  unknownLimit: { limits: { bogus_limit: 7 }, close: [{ ok: true, error: '', status: 'failed', progress: true, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: '' } }] },
   closeSilent: {
     close: [
-      { ok: false, error: 'nothing', status: '', progress: false, decisions: [], next: { kind: '' } },
-      { ok: false, error: 'nothing twice', status: '', progress: false, decisions: [], next: { kind: '' } },
+      { ok: false, error: 'nothing', status: '', progress: false, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: '' } },
+      { ok: false, error: 'nothing twice', status: '', progress: false, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: '' } },
     ],
   },
   partialNoDecision: {
-    close: [{ ok: true, error: '', status: 'partial', progress: true, decisions: [], next: { kind: '' } }],
+    close: [{ ok: true, error: '', status: 'partial', progress: true, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: '' } }],
   },
   // M4 is the done path's word: a blocked run keeps its own summary (WF wf-spec-15).
   partialBlocked: {
     checks: [checkResult({ ok: false, error: 'the store is corrupt', passed: false })],
-    close: [{ ok: true, error: '', status: 'partial', progress: true, decisions: [], next: { kind: '' } }],
+    close: [{ ok: true, error: '', status: 'partial', progress: true, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: '' } }],
   },
   throwingStep: {
     steps: { domain: () => { throw new Error('the step exploded') } },
-    close: [{ ok: true, error: '', status: 'failed', progress: true, decisions: [], next: { kind: '' } }],
+    close: [{ ok: true, error: '', status: 'failed', progress: true, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: '' } }],
   },
 }
 

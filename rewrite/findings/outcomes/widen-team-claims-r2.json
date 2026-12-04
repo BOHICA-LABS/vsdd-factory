@@ -1,0 +1,56 @@
+[
+ {
+  "id": "team-claims-join-1",
+  "outcome": "fixed",
+  "what_was_done": "The stopped replay's region resolved in admit_units: the unit's import line `from .. import claims as _claims` stands first, then survey-upkeep's `_adopt` whole and unchanged, no marker left, nothing else of the file touched. `git diff HEAD -- next/plugins/vsdd-factory/py/vsdd/state/surveys/units.py` against HEAD (d36249c82) shows the unit's own twelve lines and no other. D33-26 not built here; state/adoption.py and state/admission.py untouched; no replay git command run, nothing staged.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/units.py"
+ },
+ {
+  "id": "ORCH-250",
+  "outcome": "fixed",
+  "what_was_done": "Way (b), one place: tests/workflows/harness.mjs gains one small table `TEAM_EMPTY_KEYS` (elsewhere [], hand_commits [], sync null, not_pushed [], uncommitted []) and fills a stub's answer with exactly those keys where the step's schema requires the key and the answer does not set it; nothing else is filled, so a scenario that leaves out any other required key is still refused. RED SHOWN FIRST on this tree before the fill: node --test ... 550 tests, 332 pass, 218 fail (`missing required property \"sync\"` 108, `\"elsewhere\"` 97, `\"hand_commits\"` 23) and tests/unit/test_wf_wave_seam.py::test_seam_commands red; after the fill the node line answers 550 of 550 and the seam tests are green. The new lint next/tests/unit/test_team_claims_canned.py holds the table to the shipped schemas (every key a required property of survey.schema.json or checkpoint-result.schema.json whose description says empty/null with team use off, the empty value validated with vsdd.schema.validate, the fill the table's only reader, every required property the scenario modules do not set in the table). The three descriptions that lacked the empty sentence (hand_commits, not_pushed, uncommitted) gained `Empty with team use off.` in the two shipped schemas (the spec copies carry no descriptions). Break row tc-canned-table-empty empties the table and fails the node line of wave.test.mjs (runner node). No scenario module, test module or seam test of another unit edited.",
+  "where": "next/tests/workflows/harness.mjs; next/tests/unit/test_team_claims_canned.py; next/plugins/vsdd-factory/schemas/survey.schema.json; next/plugins/vsdd-factory/schemas/checkpoint-result.schema.json; next/tests/unit/team_claims_breaks.json (tc-canned-table-empty)"
+ },
+ {
+  "id": "ORCH-264",
+  "outcome": "fixed",
+  "what_was_done": "One shape: the fixture keeps its three keys (reserve, limit_cases, unit_cases) and each unit case gains the `limits` its N was computed from — agents 900, story_agents 40, stories_per_run = the case's N (the survey's answer as returned, the row's N written into stories_per_run; the consumers' D33-32 fit for those numbers is 21, so stories_per_run binds). The four consumers read `unit_cases`: wave (`.unit_cases || []`), verify (`.unit_cases || []`), maintain (`unit_cases || []`) and feature (`JSON.parse(...).unit_cases`), and each maps the case's units through its own unit builder (storyUnit/unit) so the engines get built units; the four cross tests read unit_cases too, and wf-maintain's now asserts the run list is not empty. DISCLOSED READER BEYOND THE EIGHT: tests/workflows/maintain.test.mjs's own CLI-form test fed the form a synthetic `{cases: [...]}` file; it now feeds `{unit_cases: [...]}` (the one shape), which turns its test green again — the wf-maintain owner should be told its test module read the form's contract. No expected value of a consumer changed (wave starts[:per_run], verify/feature min(fit, per_run), maintain's wanted[:limit]); every cross test ran every unit case and each case's started matched the consumer's own arithmetic, so there is nothing for still_open. The one-sentence shape statement stands in the head comment of tests/unit/test_team_claims_batch.py; the fixture's own tests (test_team_claims_batch.py, team_claims_batch.test.mjs) stay green.",
+  "where": "next/tests/unit/fixtures/team_claims/batch.json; next/tests/workflows/{wave,verify,maintain,feature}_scenario.mjs; next/tests/cross/test_team_claims__wf_{wave,verify,maintain,feature}.py; next/tests/unit/test_team_claims_batch.py; next/tests/workflows/maintain.test.mjs (disclosed reader)"
+ },
+ {
+  "id": "WR-team-claims-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "No argparse intermixing: the command is raw (Command raw=True, entered in RAW_WORDS of tests/unit/test_no_abbrev_cli.py with the whole-name proof in the file's header); configure() takes the words as one argparse.REMAINDER positional; run() splits at the first literal `--` (_split_note) and parses the head with a strict inner parser (_words_parser: allow_abbrev=False, unknown options refused, missing scope refused) — `take cycle --cycle 1.0 -- Ada is away` parses under 3.11. The parse test test_the_synopsis_forms_parse_in_process runs the four forms through configure() + the split + the inner parse in the test's own process and refuses `--cycl`; test_the_synopsis_forms_parse_under_python_3_11 runs the same composition under `uv python find 3.11` (green here, `ok 3.11`). The break tc-note-remainder is kept, rewritten to the split line (dropping the split makes the remedy form a usage error again). Spec commands/claim-take.md states the grammar.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_claim.py; next/tests/unit/test_no_abbrev_cli.py; next/tests/unit/test_team_claims_take.py; next/tests/unit/team_claims_breaks.json (tc-note-remainder); rewrite/spec/commands/claim-take.md"
+ },
+ {
+  "id": "ORCH-159",
+  "outcome": "fixed",
+  "what_was_done": "Every real take of tests/unit/test_team_claims_survey.py (ten sites) goes through the helper tests/unit/_team_claims.py::take, which sets claims._budget_until to 0.0 before each take; the manual per-test resets before takes came out. The asserts on taken['ok'] print the whole answer (`, taken`, `, cycle_taken`, `, (taken, case['name'])`) — the old `, taken['error']` and bare forms stand in the outcome record for comparison: `assert taken[\"ok\"] is True, taken[\"error\"]` and `assert taken[\"ok\"] is True` became `assert taken[\"ok\"] is True, taken`; no assertion weakened. The helper's docstring says the budget is one deadline a process and that a test of another unit that takes a claim uses it.",
+  "where": "next/tests/unit/test_team_claims_survey.py; next/tests/unit/_team_claims.py"
+ },
+ {
+  "id": "WR-team-claims-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "p:unknown added: test_a_take_whose_push_gets_no_verdict_answers_unpushed runs a real take with sync stubbed synced and push_commit answering {'verdict': 'unknown'}, asserts state 'unpushed', ok false, the error line, the commit, that exactly that commit was pushed, and the clone record's unknown entry carrying the commit (the origin's record is made when absent — the plain pair() origin has none). The break tc-take-unknown-commits-import restores the commits._record_unknown import (from .commits import _record_unknown), which raises ImportError at the take and fails the test.",
+  "where": "next/tests/unit/test_team_claims_publish.py; next/tests/unit/team_claims_breaks.json (tc-take-unknown-commits-import)"
+ },
+ {
+  "id": "WR-team-claims-C2-3",
+  "outcome": "fixed",
+  "what_was_done": "_guard_free's docstring sentence 'It asks whether team use is on first (finding WR-team-claims-8): a solo clone's writes are never a claim's business.' dropped; the last sentence, which says team use is the caller's (guard's) question, kept.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/claims.py"
+ },
+ {
+  "id": "WR-team-claims-10",
+  "outcome": "fixed",
+  "what_was_done": "_opening's failure-path sync now asks for min(max(_budget(), 1.0), DEFAULT_BUDGET), as the closing sync spends what remains; the fourth sync is inside the take's allowance. p:budget (test_each_sync_inside_the_take_spends_the_remaining_budget) extended: after the take it calls claims._opening with a team-on cycle_open whose function raises (RuntimeError) and asserts the three further budgets — the failure path's included — are all at most TAKE_BUDGET and under DEFAULT_BUDGET. The break tc-budget-opening-max puts the max() back and the test fails (the failure sync reads 60).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/claims.py; next/tests/unit/test_team_claims_publish.py; next/tests/unit/team_claims_breaks.json (tc-budget-opening-max)"
+ },
+ {
+  "id": "WR-team-claims-18",
+  "outcome": "fixed",
+  "what_was_done": "The two unused imports of tests/unit/_team_claims.py removed: `from tests.unit._fresh_repo import launcher` (line 20; _launcher() reads LAUNCHER) and `from tests.unit.survey_plan_project import caller_key` (line 22; caller() imports caller_key itself). `uv run --no-sync ruff check --no-cache tests/unit/_team_claims.py`: All checks passed!",
+  "where": "next/tests/unit/_team_claims.py"
+ }
+]

@@ -24,6 +24,13 @@ open the cycle and the brief decision when the draft is ready (no run)
 - needs: initialised
 - output: checkpoint-result
 
+## vsdd claim take
+
+take over a work claim another clone holds: person only, in a terminal
+
+- needs: mounted
+- the words after the command are read as typed
+
 ## vsdd config
 
 print the project configuration as data

@@ -45,8 +45,8 @@ def test_batch_starts_the_first_units_that_start() -> None:
             "s.units.filter(starts) in the survey's order, and team-claims builds "
             "tests/unit/fixtures/team_claims/batch.json"
         )
-    cases = json.loads(FIXTURE.read_text(encoding="utf-8"))
-    assert isinstance(cases, list) and cases, "the fixture is a non-empty array of cases"
+    cases = json.loads(FIXTURE.read_text(encoding="utf-8")).get("unit_cases", [])
+    assert isinstance(cases, list) and cases, "the fixture is a non-empty array of unit cases"
     proc = subprocess.run(
         ["node", str(SCENARIO), "batch", str(FIXTURE)],
         capture_output=True, text=True, timeout=300, cwd=NEXT,

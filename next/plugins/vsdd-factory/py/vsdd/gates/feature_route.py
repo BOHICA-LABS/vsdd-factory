@@ -327,6 +327,33 @@ def _measure(project, subject: str, run: str, *, wait=None, retry="",
         lacks = PL.lacks(root, config)
         if route in ("trivial", "bugfix", "hotfix"):
             readiness = _readiness(route, lacks, delta)
+        if route == "standard":
+            # The spec claim (team-claims' hunk; the scope's `when`): the
+            # run that may write the specification takes it before the
+            # route's writes stand in the cycle. `claim_held` and M-HELD
+            # only when another clone holds the scope; every other not-ok
+            # answer carries the take's own error (finding
+            # WR-team-claims-6: a failed sync is no held claim).
+            from ..state.claims import STANDING, read as claim_read
+            from ..state.claims import m_held, take as claim_take_fn
+
+            claimed = claim_take_fn(
+                root, [("spec", STANDING)], run=run, workflow="feature",
+                subject=str(run_record.get("subject", "")),
+            )
+            if not claimed.get("ok"):
+                if str(claimed.get("state", "")) == "elsewhere":
+                    raise PL.PlanRefused(
+                        "claim_held",
+                        m_held("spec", STANDING,
+                               claim_read(root, STANDING, "spec") or {}),
+                    )
+                message = str(claimed.get("error", "the claim was not taken"))
+                remedy = str(claimed.get("remedy", ""))
+                raise PL.PlanRefused(
+                    "claim_not_taken",
+                    f"{message}{' — ' + remedy if remedy else ''}",
+                )
         # 5.2's order: (1) the stored delta, (2) cycle.json, (3) the run,
         # (4) the record — a kill in a gap is finished by the next call (T21)
         _store_delta(root, cycle, delta, route, readiness, story_items, run)

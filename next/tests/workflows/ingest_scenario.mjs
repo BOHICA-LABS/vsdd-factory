@@ -212,7 +212,7 @@ const surveyAnswer = (sc) => ({
     frame: ('frame' in sc ? sc.frame : { mode: sc.ref ? 'reference' : 'project', source: sc.ref || sc.src || '/proj', inventory: [] }) ?? {},
   }),
   limits: sc.limits || {}, spikes_used: 0, rounds_used: sc.rounds_used ?? 0,
-  decisions: [], waived: sc.waived || [], next: { kind: 'workflow', command: 'vsdd-factory:ingest', args: {} },
+  elsewhere: [], hand_commits: [], decisions: [], waived: sc.waived || [], next: { kind: 'workflow', command: 'vsdd-factory:ingest', args: {} },
 })
 
 // The relay answer builders. The sequences are made once per run and consumed in order; the last
@@ -232,7 +232,7 @@ const closeAnswerOf = (sc) => {
   return (prompt) => {
     if (list.length) {
       const c = list.length > 1 ? list.shift() : list[0]
-      return { ok: false, error: '', status: '', progress: false, decisions: [], next: { kind: '' }, ...c }
+      return { ok: false, error: '', status: '', progress: false, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: '' }, ...c }
     }
     // No canned word: the close answers by the --outcome the script sent, so a stop test reads
     // the script's own word, not the stub's. failed is failed; every other word leaves the
@@ -241,6 +241,7 @@ const closeAnswerOf = (sc) => {
     return {
       ok: true, error: '', status: failed ? 'failed' : 'needs_human', progress: true, decisions: [],
       next: failed ? { kind: '' } : { kind: 'human', command: 'vsdd decide', args: {} },
+      sync: null, not_pushed: [], uncommitted: [],
     }
   }
 }
@@ -329,7 +330,7 @@ export async function runIngest(scenario = {}) {
           next.used = true
           return next.result
         }
-        return { ok: false, error: 'the replay answers ran out', status: '', progress: false, decisions: [], next: { kind: '' } }
+        return { ok: false, error: 'the replay answers ran out', status: '', progress: false, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: '' } }
       }
     : null
   // Width tracking: every step stub parks on a timer slice before answering, so the highest
@@ -373,7 +374,7 @@ export const SCENARIOS = {
   // A close list is given only where the close's own behaviour is the subject (a word of its
   // own, silence, a lost tool): every stop scenario lets the close answer by the --outcome the
   // script sent, so a test reads the script's word and never a canned one.
-  reference: { ref: 'libfoo', close: [{ ok: true, error: '', status: 'done', progress: true, decisions: [], next: { kind: 'done' } }] },
+  reference: { ref: 'libfoo', close: [{ ok: true, error: '', status: 'done', progress: true, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: 'done' } }] },
   // The map gate (D4).
   mapEmpty: {
     steps: { map: (r) => ({ ...r, data: { modules: [] } }), 'map-retry1': (r) => ({ ...r, data: { modules: [] } }) },
@@ -558,20 +559,20 @@ export const SCENARIOS = {
   // Ends and errors.
   closeSilent: {
     close: [
-      { ok: false, error: 'printed nothing', status: '', progress: false, decisions: [], next: { kind: '' } },
-      { ok: true, error: '', status: 'done', progress: true, decisions: [], next: { kind: 'done' } },
+      { ok: false, error: 'printed nothing', status: '', progress: false, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: '' } },
+      { ok: true, error: '', status: 'done', progress: true, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: 'done' } },
     ],
   },
   closeSilentTwice: {
     close: [
-      { ok: false, error: 'printed nothing', status: '', progress: false, decisions: [], next: { kind: '' } },
-      { ok: false, error: 'still nothing', status: '', progress: false, decisions: [], next: { kind: '' } },
+      { ok: false, error: 'printed nothing', status: '', progress: false, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: '' } },
+      { ok: false, error: 'still nothing', status: '', progress: false, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: '' } },
     ],
   },
   closeNotOnPath: {
     close: [
-      { ok: false, error: 'vsdd_not_on_path', status: '', progress: false, decisions: [], next: { kind: '' } },
-      { ok: false, error: 'vsdd_not_on_path', status: '', progress: false, decisions: [], next: { kind: '' } },
+      { ok: false, error: 'vsdd_not_on_path', status: '', progress: false, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: '' } },
+      { ok: false, error: 'vsdd_not_on_path', status: '', progress: false, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: '' } },
     ],
   },
   surveySilent: {

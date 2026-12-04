@@ -275,16 +275,58 @@ class Plan:
 
     ``take`` are the paths the fetched tree already holds right; ``stage``
     maps a path to the blob id whose content the combined commit takes;
-    ``remove`` are the paths this clone deleted that the combined tree
-    drops; ``aside`` carries this clone's set-aside versions; ``conflicts``
-    are the ``diverged`` details. Empty ``conflicts`` means a tree can be
-    built."""
+    ``removals`` are the paths this clone deleted that the combined tree
+    drops (``remove(path)`` adds one — N1's method); ``aside`` carries
+    this clone's set-aside versions; ``conflicts`` are the ``diverged``
+    details. Empty ``conflicts`` means a tree can be built.
+
+    The spans the claims row reads (N1, wave-4/ORDER.md 6.4): ``full``
+    whether the sync's flush was a full one, ``base`` the merge base the
+    combine decided over, ``ours`` the mount's head, ``theirs`` the fetched
+    head, and ``lost`` the claim losses the sync's result returns."""
 
     take: list[str] = field(default_factory=list)
     stage: dict[str, str] = field(default_factory=dict)
-    remove: list[str] = field(default_factory=list)
+    removals: list[str] = field(default_factory=list)
     aside: list[dict] = field(default_factory=list)
     conflicts: list[dict] = field(default_factory=list)
+    full: bool = False
+    base: str = ""
+    ours: str = ""
+    theirs: str = ""
+    lost: list = field(default_factory=list)
+    root: object = None
+
+    def remove(self, path: str) -> None:
+        """One more path the combined tree drops (N1), recorded once."""
+        path = str(path)
+        if path not in self.removals:
+            self.removals.append(path)
+
+    def set_aside(self, path: str, reason: str, theirs_by: str) -> None:
+        """One more path set aside, with its reason and who holds the
+        remote's version (N1). The remote's version stands: the path's
+        staged or taken copy yields, and the entry keeps its reason
+        (finding WR-team-claims-3)."""
+        path = str(path)
+        if any(entry.get("path") == path for entry in self.aside):
+            return
+        self.aside.append({"path": path, "reason": str(reason),
+                           "who": str(theirs_by)})
+        self.stage.pop(f"ours:{path}", None)
+        self.stage.pop(path, None)
+        if path not in self.take and path not in self.removals:
+            self.take.append(path)
+
+    def add(self, path: str, data) -> None:
+        """One more path the combined commit takes with the content
+        ``data`` (N1): hashed whole, so the exact bytes land."""
+        base = root_of(self.root) if self.root is not None else self.root
+        if isinstance(data, bytes):
+            blob = _hash_bytes(base, data)
+        else:
+            blob = _hash_text(base, str(data))
+        self.stage[str(path)] = blob
 
 
 def _blob(root, commit: str, path: str) -> str | None:
@@ -339,6 +381,10 @@ def decide(
     deleted on both sides, and paths both sides changed to the same
     content, take no merge (finding WR-team-sync-1)."""
     plan = Plan()
+    plan.root = root
+    plan.base = str(base or "")
+    plan.ours = str(ours_head or "")
+    plan.theirs = str(theirs_head or "")
     ours = {path: status for status, path in ours_paths}
     theirs = {path: status for status, path in theirs_paths}
     for path in sorted(set(ours) | set(theirs)):
@@ -362,7 +408,7 @@ def decide(
                         {"path": path, "commit": ours_head, "who": "the remote's"}
                     )
                 if theirs_blob is None:
-                    plan.remove.append(path)
+                    plan.remove(path)
                 else:
                     plan.take.append(path)
                 continue
@@ -379,7 +425,7 @@ def decide(
             plan.take.append(path)  # the fetched tree holds it or its deletion
             continue
         if ours[path] == "D":
-            plan.remove.append(path)  # deleted here, untouched on the remote
+            plan.remove(path)  # deleted here, untouched on the remote
             continue
         plan.stage[f"ours:{path}"] = ours_head  # this clone's alone: read at build
     return plan
@@ -520,7 +566,7 @@ def build(root, plan: Plan, *, ours_head: str, theirs_head: str, message: str) -
     env = {"GIT_INDEX_FILE": str(tmp_index)}
     tree_of_theirs = git(root, "rev-parse", f"{theirs_head}^{{tree}}")
     git(root, "read-tree", tree_of_theirs, env=env)
-    for path in plan.remove:
+    for path in plan.removals:
         git(root, "update-index", "--force-remove", "--", path, env=env)
     for path in plan.take:
         _ = path  # already in the fetched tree
@@ -541,4 +587,12 @@ def build(root, plan: Plan, *, ours_head: str, theirs_head: str, message: str) -
             git(root, "update-index", "--add", "--cacheinfo", f"{mode},{source},{key}", env=env)
     tree = git(root, "write-tree", env=env)
     os.unlink(tmp_index)
-    return git(root, "commit-tree", tree, "-p", theirs_head, "-p", ours_head, "-m", message)
+    # One parent when both heads are the same commit — the claims rows'
+    # in-place commit over an agreed head (finding WR-team-claims-2) — a
+    # merge of the two heads otherwise.
+    parents = [thead for thead in (theirs_head, ours_head) if thead]
+    parents = list(dict.fromkeys(parents))
+    command = ["commit-tree", tree, "-m", message]
+    for parent in parents:
+        command += ["-p", parent]
+    return git(root, *command)

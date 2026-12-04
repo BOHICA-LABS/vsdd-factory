@@ -1,0 +1,12 @@
+[
+ {
+  "id": "widen-team-claims-r2-C2-1",
+  "origin": "widen-team-claims-r2, confirmation",
+  "severity": "minor",
+  "where": "next/tests/lint/test_lint_close_halves.py (TestSchemaHalves::test_the_live_registration_reads_the_switch, TestMappingHalf); rewrite/plans/widen/wave-4/paths.txt",
+  "problem": "Caused by the fix for widen-team-claims-r2-C1-1. The fix itself is right: 20 of 20 pass. A forced complete=False at check.py's registered call fails the live test. Deleting work-claim.schema.json, or making _mapping_problems ignore complete, fails both mapping tests, the first naming work-claim. tools/check.py static gives 30/30. But the file is lint-first's own (wave-6/paths.txt line 33), and the round's notes list tests/lint as not the unit's. The main checkout's wave-4/paths.txt holds no team-claims line for it, and the grant that C1-1's proposed fix asked of the orchestrating session is not entered. lint-close (B6) also has a hunk on the same test (wave-6/paths.txt lines 483-488). It means to re-point test_the_live_registration_reads_the_switch, whose first line `assert CK.COMPLETE is False` fails once B6 turns the switch on, and it wrote that note on the belief that the test names work-claim.",
+  "proposed_resolution": "The orchestrating session enters 'team-claims  hunk next/tests/lint/test_lint_close_halves.py' in rewrite/plans/widen/wave-4/paths.txt and tells lint-close (B6) the new state of the test. The live test now plants its gap in a temp copy of schemas/ (one listed, unreferenced DESIGN_SCHEMAS file removed) and depends on no waiting schema, so B6's re-pointing touches only the `assert CK.COMPLETE is False` line. TestMappingHalf reads the waiting set from the tree (empty on this tree) and plants work-claim's absence. If the grant is refused, the hunk is put back and C1-1 goes to B6 as left-for-builder with C1-1's own text, and `tools/check.py static` on the landing stays red on three tests until then.",
+  "packages": ["M2", "B6"],
+  "on_slice_path": false
+ }
+]

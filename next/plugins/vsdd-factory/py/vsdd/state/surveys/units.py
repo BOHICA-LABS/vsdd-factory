@@ -133,6 +133,8 @@ def admit_units(root, cycle: str, stories, run: str, *, wait: int, retry: str = 
     notes: list = []
     pending: list = []
 
+    from .. import claims as _claims
+
     def _adopt(story: str) -> bool:
         """Survey-upkeep 3.4, the one adoption call (D33-26 part 2: the
         claim is ``none`` while no claim store exists). A conflict writes
@@ -170,6 +172,16 @@ def admit_units(root, cycle: str, stories, run: str, *, wait: int, retry: str = 
 
     for story in stories:
         story = str(story)
+        # The claim's state is read before the admission (D2, team-claims'
+        # hunk 6): a story another clone holds is no unit of this run and
+        # no note; a free story is listed and not admitted, so the script
+        # starts nothing unclaimed.
+        state = _claims.state_of(root, cycle, story)
+        if state == "elsewhere":
+            continue
+        if state == "free":
+            units.append(build(root, cycle, story))
+            continue
         blocking = unit_decisions(root, cycle, story)["blocking"]
         if blocking is not None and blocking["status"] == "rejected":
             answer = descope(root, cycle, story, blocking, config=config)

@@ -41,7 +41,7 @@ GUARDED: dict[str, tuple[str, ...]] = {
         "if _must_parse(root, path) and not _record_parses(merged):",
         'plan.stage[path] = _hash_bytes(root, merged.encode("utf-8", "surrogateescape"))',
         "if in_theirs:",
-        "plan.remove.append(path)  # deleted here, untouched on the remote",
+        "plan.remove(path)  # deleted here, untouched on the remote",
         'plan.stage[f"ours:{path}"] = ours_head',
         # the aside entry names the commit it kept (r3-C1-1, ruled)
         '{"path": path, "commit": ours_head, "who": "the remote\'s"}',
@@ -50,7 +50,7 @@ GUARDED: dict[str, tuple[str, ...]] = {
         "for path in plan.take:",
         'blob = git(root, "rev-parse", f"{source}:{path}")',
         'git(root, "update-index", "--add", "--cacheinfo", f"{mode},{source},{key}", env=env)',
-        'git(root, "commit-tree", tree, "-p", theirs_head, "-p", ours_head, "-m", message)',
+        'command += ["-p", parent]',
         # the mode, read in a form git 2.34 has (r3-C2-4)
         'listing = git(root, "ls-tree", "-z", source, "--", path)',
         # _merge_notes: the branches a finding names

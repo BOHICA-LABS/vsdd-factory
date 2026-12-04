@@ -50,7 +50,7 @@ test('path::fresh: every step of 3.3 in order, closed, needs_human from the chec
   // assessment steps of 3.3 run on the lists the architecture returns.
   const sc = {
     ...SCENARIOS.ui,
-    close: [{ ok: true, error: '', status: 'needs_human', progress: true, decisions: [], next: { kind: '' } }],
+    close: [{ ok: true, error: '', status: 'needs_human', progress: true, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: '' } }],
     steps: { architecture: (r) => ({ ...r, data: { feasibility: { ok: true, issues: [] }, clones_required: ['svc'], port_candidates: ['ref'] } }) },
   }
   const run = await runSpec({ ...sc, args: { guidance: 'g', sources: 'docs/prd.md' } })
@@ -152,7 +152,7 @@ test('intake::covers: accepted names skip their stage; out-of-scope and malforme
   assert.match(logged, /\.\.\/x/, 'the malformed claim was not logged')
   // The covered domains: domain and contracts from the product-owner, architecture (+properties)
   // and assessments from the architect - none of those steps run again.
-  const run2 = await runSpec({ ...SCENARIOS.covered, close: [{ ok: true, error: '', status: 'done', progress: true, decisions: [], next: { kind: '' } }] })
+  const run2 = await runSpec({ ...SCENARIOS.covered, close: [{ ok: true, error: '', status: 'done', progress: true, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: '' } }] })
   const names2 = namesOf(run2)
   assert.ok(!names2.includes('domain'), 'a covered stage ran again')
   assert.ok(!names2.includes('contracts'), 'a covered stage ran again')
@@ -269,7 +269,7 @@ test('feas::absent_is_not_ok: a fresh run with no judgement asks the architect, 
         architecture: (r) => ({ ...r, data: { clones_required: [], port_candidates: [] } }),
         feasibility: (r) => ({ ...r, data: { feasibility: feas } }),
       },
-      close: [{ ok: true, error: '', status: 'blocked', progress: true, decisions: [], next: { kind: '' } }],
+      close: [{ ok: true, error: '', status: 'blocked', progress: true, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: '' } }],
     })
     const wnames = namesOf(wrong)
     assert.equal(wnames.filter((n) => n === 'feasibility').length, 1, `${what}: the architect judged once, not "a wrong-typed judgement read as none"`)
@@ -340,7 +340,7 @@ test('ux::frame: true runs three steps, false none, no boolean blocks after doma
   const yes = await runSpec(SCENARIOS.uxTrue)
   let names = namesOf(yes)
   assert.ok(names.includes('ux-spec') && names.includes('ux-design-system') && names.includes('ux'), 'three ux steps for ui true')
-  const absent = await runSpec({ ...SCENARIOS.uxFramesAbsent, close: [{ ok: true, error: '', status: 'blocked', progress: true, decisions: [], next: { kind: '' } }] })
+  const absent = await runSpec({ ...SCENARIOS.uxFramesAbsent, close: [{ ok: true, error: '', status: 'blocked', progress: true, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: '' } }] })
   const r = assertShape(absent, { closed: true })
   assert.equal(r.status, 'blocked')
   assert.match(r.summary, /UI \(config\.frame\.ui\)/)

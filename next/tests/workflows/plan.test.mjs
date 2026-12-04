@@ -217,7 +217,7 @@ test('j4: the start table, by hand', async () => {
   assert.match(reviewed.result.summary, /The plan was scheduled and reviewed by an earlier run\./)
   assert.doesNotMatch(reviewed.result.summary, /0 stories in 0 waves/)
   // And the M2 wording for that case names the earlier run, not this run.
-  const reviewedPartial = await runPlan({ survey: (s) => ({ ...s, done: ['review'] }), close: [{ ok: true, error: '', status: 'partial', progress: true, decisions: [], next: { kind: '' } }] })
+  const reviewedPartial = await runPlan({ survey: (s) => ({ ...s, done: ['review'] }), close: [{ ok: true, error: '', status: 'partial', progress: true, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: '' } }] })
   assertResultShape('j4-reviewedPartial', reviewedPartial)
   assert.match(reviewedPartial.result.summary, /The stages of the plan were finished by an earlier run, but the checkpoint answered "partial": the plan is not closed\./)
 
@@ -307,7 +307,7 @@ test('j7: at most 2 fix rounds, by hand', async () => {
   assert.equal(once.result.status, 'done')
 
   // Two failures: three relays, two fixes, then the review.
-  const twice = await runPlan({ ...SCENARIOS.gateFailsThreeTimes, close: [{ ok: true, error: '', status: 'done', progress: true, decisions: [], next: { kind: 'done' } }], schedules: [gate(1, { passed: false, failures: ['f1'] }), gate(2, { passed: false, failures: ['f2'] }), gate(3)] })
+  const twice = await runPlan({ ...SCENARIOS.gateFailsThreeTimes, close: [{ ok: true, error: '', status: 'done', progress: true, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: 'done' } }], schedules: [gate(1, { passed: false, failures: ['f1'] }), gate(2, { passed: false, failures: ['f2'] }), gate(3)] })
   assertResultShape('j7-twice', twice)
   assert.deepEqual(namesOf(twice).filter((n) => /^schedule-\d+$/.test(n)), ['schedule-1', 'schedule-2', 'schedule-3'])
   assert.deepEqual(namesOf(twice).filter((n) => /^schedule-fix-\d+$/.test(n)), ['schedule-fix-1', 'schedule-fix-2'])

@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "scope": "spec",
+  "cycle": "_standing",
+  "workflow": "spec",
+  "subject": "",
+  "holder": {"name": "Grace Driver", "email": "grace@example.invalid",
+             "clone": "0aa1b2c3d4e5f607"},
+  "run": "",
+  "at": "2026-11-27T09:00:00Z",
+  "plugin": "1.0.0",
+  "taken_from": {"name": "Ada Example", "email": "ada@example.invalid",
+                 "clone": "5f0c2a9d81b3e746", "label": "ada-laptop",
+                 "at": "2026-11-26T14:02:11Z", "note": "Ada is away"}
+}

@@ -4,27 +4,109 @@
   "type": "object",
   "description": "Output of vsdd checkpoint (pipeline.md#2.10.8, Close row): ok, plus status, progress, decisions and next exactly as the workflow result types them (workflow-result.schema.json), because the script returns this object as the workflow's result. Every field is printed on every exit.",
   "properties": {
-    "ok": {"type": "boolean"},
-    "error": {"type": "string", "description": "One line; empty when ok."},
-    "status": {"type": "string", "enum": ["", "done", "partial", "needs_human", "blocked", "failed"], "description": "Empty when the command itself could not run."},
-    "progress": {"type": "boolean", "description": "False when the run changed nothing on disk."},
+    "ok": {
+      "type": "boolean"
+    },
+    "error": {
+      "type": "string",
+      "description": "One line; empty when ok."
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "",
+        "done",
+        "partial",
+        "needs_human",
+        "blocked",
+        "failed"
+      ],
+      "description": "Empty when the command itself could not run."
+    },
+    "progress": {
+      "type": "boolean",
+      "description": "False when the run changed nothing on disk."
+    },
+    "sync": {
+      "oneOf": [
+        {
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Team use: the outcome of the sync that carried the team's records; null while team use is off or nothing was owed (D33-5, team-records)."
+    },
+    "not_pushed": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "description": "Team use: the work the checkpoint could not push, with its reason (D33-5, team-records). Empty with team use off."
+    },
+    "uncommitted": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "description": "Team use: the uncommitted work the checkpoint left standing (D33-5, team-records). Empty with team use off."
+    },
     "decisions": {
       "type": "array",
       "items": {
         "type": "object",
-        "properties": {"id": {"type": "string"}, "kind": {"type": "string"}, "summary": {"type": "string"}},
-        "required": ["id", "kind", "summary"]
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "summary"
+        ]
       }
     },
     "next": {
       "type": "object",
       "properties": {
-        "kind": {"type": "string", "enum": ["", "workflow", "human", "done"]},
-        "command": {"type": "string"},
-        "args": {"type": "object"}
+        "kind": {
+          "type": "string",
+          "enum": [
+            "",
+            "workflow",
+            "human",
+            "done"
+          ]
+        },
+        "command": {
+          "type": "string"
+        },
+        "args": {
+          "type": "object"
+        }
       },
-      "required": ["kind"]
+      "required": [
+        "kind"
+      ]
     }
   },
-  "required": ["ok", "error", "status", "progress", "decisions", "next"]
+  "required": [
+    "ok",
+    "error",
+    "status",
+    "progress",
+    "decisions",
+    "next",
+    "sync",
+    "not_pushed",
+    "uncommitted"
+  ]
 }

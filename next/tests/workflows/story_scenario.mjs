@@ -249,6 +249,7 @@ const surveyResult = ({ u, config, limits, run_id, project_dir, plugin_root }) =
   ok: true, error: '', run_id: run_id || 'r1', workflow: 'story', subject: u.id, cycle: 'C-1', scope: 'full',
   project_dir: project_dir || '/proj', plugin_root: plugin_root || '/plugin', head: 'b000', preconditions: [], done: [],
   units: [u], config: config || surveyConfig(), limits: limits || {}, spikes_used: 0, rounds_used: 0,
+  elsewhere: [], hand_commits: [],
   decisions: [], waived: [], next: { kind: 'workflow', command: 'vsdd-factory:story', args: {} },
 })
 
@@ -338,9 +339,9 @@ const clerkAnswer = (scenario) => (prompt) => {
   }
   // The checkpoint. Asked once more when it printed nothing (D3); a sequence is consumed to its
   // last entry, which then repeats.
-  const list = scenario.close && scenario.close.length ? scenario.close : [{ ok: true, error: '', status: 'done', progress: true, decisions: [], next: { kind: 'done' } }]
+  const list = scenario.close && scenario.close.length ? scenario.close : [{ ok: true, error: '', status: 'done', progress: true, decisions: [], next: { kind: 'done' }, sync: null, not_pushed: [], uncommitted: [] }]
   const answer = list.length > 1 ? list.shift() : list[0]
-  return { ok: false, error: '', status: '', progress: false, decisions: [], next: { kind: '' }, ...answer }
+  return { ok: false, error: '', status: '', progress: false, decisions: [], sync: null, not_pushed: [], uncommitted: [], next: { kind: '' }, ...answer }
 }
 
 // ---------------------------------------------------------------- the run
@@ -404,7 +405,7 @@ const DELIVERY = (extra = {}) => ({
 
 // What the checkpoint answers for a run whose word is `status`: it decides from disk, and the
 // script returns its word (D1). A scenario whose run ends otherwise names its close.
-const CLOSED = (status) => [{ ok: true, error: '', status, progress: true, decisions: [], next: { kind: 'done' } }]
+const CLOSED = (status) => [{ ok: true, error: '', status, progress: true, decisions: [], next: { kind: 'done' }, sync: null, not_pushed: [], uncommitted: [] }]
 
 // A scenario whose review finds `f` on pass 1 and is clean on pass 2, so the fix ran.
 export const SCENARIOS = {
@@ -885,30 +886,30 @@ export const SCENARIOS = {
   },
   closeSilentOnce: {
     close: [
-      { ok: false, error: 'the terminal printed nothing', status: '', progress: false, decisions: [], next: { kind: '' } },
-      { ok: true, error: '', status: 'done', progress: true, decisions: [], next: { kind: 'done' } },
+      { ok: false, error: 'the terminal printed nothing', status: '', progress: false, decisions: [], next: { kind: '' }, sync: null, not_pushed: [], uncommitted: [] },
+      { ok: true, error: '', status: 'done', progress: true, decisions: [], next: { kind: 'done' }, sync: null, not_pushed: [], uncommitted: [] },
     ],
   },
   closeSilentAlways: {
     close: [
-      { ok: false, error: 'nothing', status: '', progress: false, decisions: [], next: { kind: '' } },
-      { ok: false, error: 'still nothing', status: '', progress: false, decisions: [], next: { kind: '' } },
+      { ok: false, error: 'nothing', status: '', progress: false, decisions: [], next: { kind: '' }, sync: null, not_pushed: [], uncommitted: [] },
+      { ok: false, error: 'still nothing', status: '', progress: false, decisions: [], next: { kind: '' }, sync: null, not_pushed: [], uncommitted: [] },
     ],
   },
   closeNotOnPath: {
     // The tool went missing after the survey, as the first real run ended (E2RUN-3): the story runs
     // to its delivery, and both closes answer the clerk's dictated error vsdd_not_on_path.
     close: [
-      { ok: false, error: 'vsdd_not_on_path', status: '', progress: false, decisions: [], next: { kind: '' } },
-      { ok: false, error: 'vsdd_not_on_path', status: '', progress: false, decisions: [], next: { kind: '' } },
+      { ok: false, error: 'vsdd_not_on_path', status: '', progress: false, decisions: [], next: { kind: '' }, sync: null, not_pushed: [], uncommitted: [] },
+      { ok: false, error: 'vsdd_not_on_path', status: '', progress: false, decisions: [], next: { kind: '' }, sync: null, not_pushed: [], uncommitted: [] },
     ],
   },
   closeNotOnPathPrinted: {
     // As closeNotOnPath, but the clerk appended the shell's printed line to the dictated name: the
     // name matched as a word anywhere in the error still brings the remedy summary (E2RUN-3).
     close: [
-      { ok: false, error: 'vsdd_not_on_path (zsh: command not found: vsdd)', status: '', progress: false, decisions: [], next: { kind: '' } },
-      { ok: false, error: 'vsdd_not_on_path (zsh: command not found: vsdd)', status: '', progress: false, decisions: [], next: { kind: '' } },
+      { ok: false, error: 'vsdd_not_on_path (zsh: command not found: vsdd)', status: '', progress: false, decisions: [], next: { kind: '' }, sync: null, not_pushed: [], uncommitted: [] },
+      { ok: false, error: 'vsdd_not_on_path (zsh: command not found: vsdd)', status: '', progress: false, decisions: [], next: { kind: '' }, sync: null, not_pushed: [], uncommitted: [] },
     ],
   },
   ungroundedFinding: {

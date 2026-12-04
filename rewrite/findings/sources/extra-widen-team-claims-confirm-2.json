@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WR-team-claims-C2-1",
+    "origin": "widening team-claims, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/claims.py (take, the 'unknown' push verdict); next/tests/unit/test_team_claims_publish.py",
+    "problem": "Caused by the fix for WR-team-claims-16, which corrected a crash on this path and added no test. When the push's answer is lost, take's own branch was broken until this round: at a5e02710 it imported commits._record_unknown, which does not exist, so the branch raised ImportError. The fix imports sync.record_unknown, but no test reaches the branch. Measured in a clone of the mark: sync.sync is stubbed synced and sync_push.push_commit is stubbed to answer verdict 'unknown'. The take answers state 'unpushed' with the commit. With the old import put back, that probe fails with the traceback, and test_team_claims_publish.py, test_team_claims_take.py and test_team_claims_hold.py still pass (42 passed, 1 skipped). This is not on the path of ordinary use: it runs only when a push's answer is lost.",
+    "proposed_resolution": "Add p:unknown to test_team_claims_publish.py: a real take with sync.sync stubbed synced and push_commit answering {'verdict': 'unknown'}. Assert state 'unpushed', the commit named, and record_unknown's entry in the clone record. Add the break 'from .commits import _record_unknown as record_unknown' (or the record_unknown call dropped) to team_claims_breaks.json.",
+    "packages": ["M2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-claims-C2-2",
+    "origin": "widening team-claims, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/tables/work-claim-checks.toml",
+    "problem": "Caused by the fix for WR-team-claims-14. To fit D4 and D5 under spec_lint's 16 KB cap, the file was cut to 16,381 of 16,384 bytes, and four facts were dropped. (1) T-CLAIM's error no longer names 'the time the holder wrote'; M-HELD still prints 'since <at>'. (2) T-RELEASE's first full-sync bullet lost '(`held = \"run\"`)'. (3) T-RELEASE lost 'Nothing else defines it.' after the definition of a begun story. (4) The head comment lost the link '([[schema:claim]])' that tells a work claim from a fixer's claim.",
+    "proposed_resolution": "Split the table, which is the remedy spec_lint itself prints ('split it'). For example, move D4's limits of the two cases into topics/team-claims.md or a table of their own. Then restore the four clauses word for word from a5e02710's text, and run rewrite/tools/spec_lint.py to 0 problems.",
+    "packages": ["M2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-claims-C2-3",
+    "origin": "widening team-claims, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/claims.py (_guard_free docstring)",
+    "problem": "Caused by the fix for WR-team-claims-8. _guard_free's docstring still says 'It asks whether team use is on first (finding WR-team-claims-8)'. That check moved to guard, and the docstring's own last sentence now says so.",
+    "proposed_resolution": "Drop the sentence 'It asks whether team use is on first (finding WR-team-claims-8): a solo clone's writes are never a claim's business.' and keep the last one.",
+    "packages": ["M2"],
+    "on_slice_path": false
+  }
+]

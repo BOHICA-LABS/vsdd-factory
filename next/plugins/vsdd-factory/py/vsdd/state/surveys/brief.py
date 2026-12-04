@@ -38,7 +38,10 @@ def open_brief(root, *, session: str = "", run: str = "", assessment: str = "") 
 
     def result(ok: bool, status: str, progress: bool, error: str = "",
                decisions=None, cycle: str = "") -> dict:
-        return {
+        from ...cli.dispatch import empty_of
+
+        out = empty_of("checkpoint-result")
+        out.update({
             "ok": ok,
             "error": error,
             "status": status,
@@ -46,7 +49,14 @@ def open_brief(root, *, session: str = "", run: str = "", assessment: str = "") 
             "decisions": list(decisions or []),
             "cycle": cycle,
             "next": _next(root),
-        }
+            # The team keys this unit's schemas declare, at their empty
+            # spellings: a producer of the shape answers every key the
+            # schema knows (finding WR-team-claims-1).
+            "sync": None,
+            "not_pushed": [],
+            "uncommitted": [],
+        })
+        return out
 
     brief_rel = _BRIEF_REL
     open_cycles = cycles_open(root)

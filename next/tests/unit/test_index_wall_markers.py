@@ -271,6 +271,8 @@ ARGUMENTS = {
 #: its closure record with ``delivery.base`` (fix-index-wall-C2-1).
 SKIPPED = {
     "checkpoint": "records a boundary of a run, which the scratch project does not hold",
+    "claim take": "takes over a live claim in the person's own terminal: person only, "
+                  "it needs a terminal and is refused for every caller (D33-4)",
     "cycle close": "closes a cycle of a lived project",
     "decide": "settles a change request in a live cycle",
     "discover collect": "collects the pages an approved request names",

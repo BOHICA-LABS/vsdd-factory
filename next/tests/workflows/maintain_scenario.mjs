@@ -567,11 +567,11 @@ const replay = async (name, file) => {
 const batch = async (file) => {
   const cases = JSON.parse(fs.readFileSync(file, 'utf8'))
   const out = []
-  for (const one of cases.cases || []) {
+  for (const one of cases.unit_cases || []) {
     const scenario = {
       survey: (s) => ({
         ...s,
-        units: one.units || [],
+        units: (one.units || []).map((u) => unit(u.id, u)),
         limits: one.limits || {},
       }),
       fixes: [newfix({ units: [] })],

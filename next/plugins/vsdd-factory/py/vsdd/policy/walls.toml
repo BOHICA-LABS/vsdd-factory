@@ -239,7 +239,7 @@ route = ["feature route"]
 pipeline = ["survey", "checkpoint", "plan schedule", "story", "release", "idea", "report", "discover", "repos split", "status --fix"]
 spike = ["spike"]
 env = ["env"]
-author = ["new", "note", "defer", "retire", "driver", "lock release", "review prepare", "init", "import --dry-run", "checkpoint brief", "status --fix", "sync"]
+author = ["new", "note", "defer", "retire", "driver", "lock release", "review prepare", "init", "import --dry-run", "checkpoint brief", "status --fix", "sync", "claim release"]
 operator = ["doctor", "events", "obs", "export", "render", "hooks", "repos scan"]
 
 # One entry per artifact kind, keyed `list <kind id>` from the kind ids of artifacts.toml, so the
