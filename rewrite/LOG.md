@@ -5679,3 +5679,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - widen-release-r2, fix-cross-scan and fix-method-paths reported; release synced onto the top (485d54e6), fix-cross-scan sealed (531feb36). Written at 19:32.
 
 - release joined as the 30th level (485d54e6); fix-cross-scan synced above it (fcb108e6), its line running. Written at 19:35.
+
+- fix-cross-scan joined as the 31st level (fcb108e6); the continuation of B-R4 ended: the survey passes, the feature workflow ends blocked twice; a fork reads it. Written at 19:37.
