@@ -35,7 +35,7 @@ false, `kind` and `path` empty, and `detail` — the one key added 2026-12-03 (O
 sentence the plain form prints: that the name is no identifier of an artifact kind or of an item, which
 kinds have identifiers (every kind whose registry row holds an `id` cell, except the flag, whose record
 is found by its path), and that a file of a kind with no identifier is placed by its method under the
-directory the task gives, `vsdd path` not asked for it.
+directory the task gives, `vsdd path` not asked for it — and that their forms are in `vsdd path --help`.
 
 The forms of the identifiers, read from the registry: `SS-01` (subsystem), `BC-1.01.001` (contract),
 `S-9.01` (story), `ADR-001` (adr), `VP-001` (verification-property), `SCR-001` (screen), `FLOW-001`

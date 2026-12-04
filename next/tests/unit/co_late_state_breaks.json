@@ -25,9 +25,10 @@
   "old": "            try:\n                config_edit.toml_value(_without_u007f(value))\n            except config_edit.EditRefused as other:\n                raise Refuse(f\"{argument!r} is not one TOML value: {other}\") from None\n            return value\n",
   "new": "            # refuse early again: no re-check, no remedy (wr-config-set-C2-2)\n            raise Refuse(f\"{argument!r} is not one TOML value: {exc}\") from None\n",
   "tests": [
-   "tests/unit/test_co_late_state_round.py::test_config_set_list_u007f_takes_the_editor_remedy"
+   "tests/unit/test_co_late_state_round.py::test_config_set_list_u007f_takes_the_editor_remedy",
+   "tests/unit/test_config_set_cmd.py::test_refusals_leave_the_file"
   ],
-  "why": "The non-text branch refuses early again: a list kind whose only fault is a string holding U+007F is answered 'is not one TOML value' with no editor remedy (the base's answer, measured), and the remedy test's 'in an editor' assertion fails."
+  "why": "The non-text branch refuses early again: a list kind whose only fault is a string holding U+007F is answered 'is not one TOML value' with no editor remedy (the base's answer, measured), and the remedy test's 'in an editor' assertion fails — as does the T19 row the landed test holds for the same answer (review WR-config-set-C2-2)."
  },
  {
   "id": "co-late-state-c1-2-u007f-recheck",
@@ -58,6 +59,16 @@
    "tests/unit/test_co_late_state_round.py::test_path_help_carries_the_registry_forms"
   ],
   "why": "The epilog's registry walk replaced by the old example alone: `vsdd path --help` says only 'the artifact's identifier, e.g. S-9.01', and the test finds neither ADR-001 nor CAP-001 nor any kind's marker, so its assertions fail."
+ },
+ {
+  "id": "fix-method-paths-c1-3-forms-clause",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_path.py",
+  "old": "        \"and vsdd path is not asked for it; their forms: vsdd path --help\"\n",
+  "new": "        \"and vsdd path is not asked for it\"\n",
+  "tests": [
+   "tests/unit/test_co_late_state_round.py::test_path_no_identifier_refusal_names_where_the_forms_are"
+  ],
+  "why": "The refusal's last clause out: the answer to a name that is no identifier (AD-001, the guess the finding measured) stops naming `vsdd path --help` as where the identifier forms stand, and the clause test's 'their forms' assertion fails."
  },
  {
   "id": "wr-status-14-store-catch",

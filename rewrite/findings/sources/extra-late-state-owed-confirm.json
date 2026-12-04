@@ -1,0 +1,22 @@
+[
+ {
+  "id": "late-state-owed-C1-1",
+  "origin": "late-state-owed, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_config_set.py (the comment of the U+007F branch of _value_argument, lines 84-85)",
+  "problem": "Caused by the fix of co-late-state-C2-1, part (1). The same class as part (2) of that finding: the comment claims more than the code does. It still says the value is accepted only when toml_value takes 'the copy with the U+007F characters taken out of every string'. With the dict branch of _without_u007f removed, the copy no longer strips a string inside a dict. The function's new docstring says what it does now ('out of the strings of the value and of its lists'), and the comment eight lines below it does not. No answer changes: toml_value refuses every dict by its type. Measured through the worktree's bin/vsdd with a pty, in a root named 'pro jé': `config set paths.tests '[{x = \"a\\u007fb\"}]'` gives exit 2 and 'a value of type dict is not one writable TOML value', the bytes equal, the same as on the base 88e7ae8a.",
+  "proposed_resolution": "In cmd_config_set.py, in the comment of the U+007F branch of _value_argument, replace 'taken out of every string' with 'taken out of the strings of the value and of its lists', the docstring's words. This changes a comment only: no behaviour, test or break row is owed.",
+  "packages": ["S1"],
+  "on_slice_path": false
+ },
+ {
+  "id": "late-state-owed-C1-2",
+  "origin": "late-state-owed, confirmation",
+  "severity": "minor",
+  "where": "rewrite/findings/outcomes/co-late-state-2.json (the outcome of co-late-state-C1-2)",
+  "problem": "This is not this unit's file, and this unit did not cause the problem. It is listed here so that the record gets an owner. The outcome of co-late-state-C1-2 still describes _without_u007f as 'a small recursive copy over lists (and dicts)'. Since co-late-state-C2-1 (this round) the copy recurses over lists only. The proposed_fix of co-late-state-C2-1 asked for this sentence to be corrected. The round's 'what this round makes of it' left that step out, and the file is outside late-state-owed's lines in wave-3/paths.txt. The fixer named the sentence in its outcome and left the file alone, as the round's notes require.",
+  "proposed_resolution": "The orchestrating session, which owns the outcome records under rewrite/findings/outcomes/, corrects the sentence in co-late-state-2.json. It changes '(and dicts)' to say that the copy recurses over lists only: a dict is refused by toml_value by its type (co-late-state-C2-1).",
+  "packages": ["S1"],
+  "on_slice_path": false
+ }
+]

@@ -346,6 +346,13 @@ def test_refusals_leave_the_file(tmp_path):
         assert proc.returncode == 2, (value, proc.stderr)
         assert factory.read_bytes() == original, value
         assert "is not one TOML value" in proc.stdout or "must be" in proc.stdout, value
+    # A list kind whose only fault is a string holding U+007F is refused by
+    # set_key_text with the editor remedy (review WR-config-set-C2-2), as a
+    # text kind's already is: the escape typed as text, as the other rows.
+    proc = set_("paths.tests", '["a\\u007fb"]')
+    assert proc.returncode == 2, (proc.stdout, proc.stderr)
+    assert factory.read_bytes() == original
+    assert "in an editor" in (proc.stdout + proc.stderr), (proc.stdout, proc.stderr)
 
     # The result does not load: the loader's sentence, the file unchanged.
     for key, value in (

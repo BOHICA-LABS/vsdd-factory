@@ -175,7 +175,7 @@ def _run(inv, args) -> Reply:
         f"identifiers exist for the kinds {', '.join(kinds)}, and for items the "
         "heading identifiers of their kind's files; a file of a kind with no "
         "identifier goes under the directory the task gives, as its method says, "
-        "and vsdd path is not asked for it"
+        "and vsdd path is not asked for it; their forms: vsdd path --help"
     )
     return Reply(
         ok=False,

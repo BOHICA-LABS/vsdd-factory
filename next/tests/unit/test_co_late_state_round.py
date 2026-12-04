@@ -32,6 +32,7 @@ ROW_IDS = (
     "co-late-state-c1-2-u007f-recheck",
     "co-late-state-c1-1-epics-add",
     "fix-method-paths-c1-3-epilog",
+    "fix-method-paths-c1-3-forms-clause",
     "wr-status-14-store-catch",
 )
 
@@ -126,6 +127,23 @@ def test_path_help_carries_the_registry_forms(tmp_path, capsys):
             assert item.pattern.fullmatch(form), (name, form)
 
 
+def test_path_no_identifier_refusal_names_where_the_forms_are(tmp_path):
+    """fix-method-paths-C1-3, the refusal's last clause: the answer to a name
+    that is no identifier — AD-001, the guess the finding measured — ends by
+    naming `vsdd path --help` as where the identifier forms stand, so the
+    forms are readable where the architect reads. The base answered the
+    sentence without the clause (measured through bin/vsdd with a pty on the
+    base 88e7ae8a: exit 1, no clause); the row
+    ``fix-method-paths-c1-3-forms-clause`` of the round's table drops the
+    clause and this test fails."""
+    root = make_project(tmp_path / "pathclause")
+    proc = _run_bin(root, "path", "AD-001", "--json")
+    out = proc.stdout + proc.stderr
+    assert proc.returncode == 1, out
+    assert "vsdd path is not asked for it" in out, out
+    assert "their forms: vsdd path --help" in out, out
+
+
 def test_config_set_list_u007f_takes_the_editor_remedy(tmp_path):
     """WR-config-set-C2-2 (the T19 row the entry gives): a value of a list
     kind whose only fault is a string holding U+007F through a TOML escape
@@ -151,7 +169,10 @@ def test_config_set_u007f_order_leaves_the_other_fault_standing(tmp_path):
     refusal with no editor remedy, the file byte for byte as it was, and the
     single-fault list still takes the remedy. Measured on the mark 21158d18
     through bin/vsdd with a pty: order A took the editor remedy for U+007F
-    and the date's refusal did not stand; order B answered the date."""
+    and the date's refusal did not stand; order B answered the date. The
+    table member is the pin of co-late-state-C2-1: the dict's early refusal
+    with no remedy, the same answer with the dead copy branch and without it
+    (measured on the base 88e7ae8a both ways)."""
     root = make_project(tmp_path / "u007forder")
     factory = root / ".factory" / "factory.toml"
     original = factory.read_bytes()
@@ -167,6 +188,15 @@ def test_config_set_u007f_order_leaves_the_other_fault_standing(tmp_path):
     assert proc.returncode == 2, out
     assert "a value holding U+007F is not one writable TOML value" in out, out
     assert "in an editor" in out, out
+    # The table member the U+007F branch's comment names (co-late-state-C2-1):
+    # pinned, not order-dependent — the dict is refused by its type whether
+    # _without_u007f copies it or passes it through, with no editor remedy.
+    proc = _run_bin(root, "config", "set", "paths.tests", '["a\\u007fb", {x = 1}]', "--json")
+    out = proc.stdout + proc.stderr
+    assert proc.returncode == 2, out
+    assert factory.read_bytes() == original
+    assert "a value of type dict is not one writable TOML value" in out, out
+    assert "in an editor" not in out, out
 
 
 def test_import_plan_spare_epic_counts_a_converted_epic_without_fit_story():

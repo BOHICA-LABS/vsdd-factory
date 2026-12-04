@@ -12,7 +12,7 @@
   {
     "id": "B2",
     "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_path.py",
-    "old": "    detail = (\n        f\"vsdd path: {ident} is no identifier of an artifact kind or of an item; \"\n        f\"identifiers exist for the kinds {', '.join(kinds)}, and for items the \"\n        \"heading identifiers of their kind's files; a file of a kind with no \"\n        \"identifier goes under the directory the task gives, as its method says, \"\n        \"and vsdd path is not asked for it\"\n    )",
+    "old": "    detail = (\n        f\"vsdd path: {ident} is no identifier of an artifact kind or of an item; \"\n        f\"identifiers exist for the kinds {', '.join(kinds)}, and for items the \"\n        \"heading identifiers of their kind's files; a file of a kind with no \"\n        \"identifier goes under the directory the task gives, as its method says, \"\n        \"and vsdd path is not asked for it; their forms: vsdd path --help\"\n    )",
     "new": "    detail = f\"vsdd path: no artifact kind matches {ident}\"",
     "tests": [
       "tests/unit/test_fix_method_paths_path_cmd.py::test_a_name_that_is_no_identifier_says_so_and_names_the_kinds",

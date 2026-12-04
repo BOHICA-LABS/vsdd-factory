@@ -38,15 +38,15 @@ def _previous_of(parse: dict, table: tuple[str, ...], name: str) -> object:
 
 
 def _without_u007f(value: object) -> object:
-    """A copy of the TOML value with the U+007F characters taken out of
-    every string (co-late-state-C1-2): toml_value on it answers only the
-    value's other faults, if it has any."""
+    """A copy of the value with the U+007F characters taken out of the
+    strings of the value and of its lists (co-late-state-C1-2): toml_value
+    on it answers only the value's other faults, if it has any. A dict
+    needs no copy: toml_value refuses every dict by its type
+    (co-late-state-C2-1)."""
     if isinstance(value, str):
         return value.replace("\x7f", "")
     if isinstance(value, list):
         return [_without_u007f(item) for item in value]
-    if isinstance(value, dict):
-        return {key: _without_u007f(item) for key, item in value.items()}
     return value
 
 
@@ -82,9 +82,13 @@ def _value_argument(argument: str, key_leaf, config, config_edit) -> object:
             # text kind's already is. Which member met toml_value first
             # decides nothing (co-late-state-C1-2): the value is accepted
             # only when toml_value takes the copy with the U+007F characters
-            # taken out of every string, and any other fault — a date, a
-            # table, an integer out of range — refuses early, naming that
-            # fault, as it would have on its own.
+            # taken out of the strings of the value and of its lists, and
+            # any other fault toml_value meets (a date, a table, an integer
+            # out of range) refuses
+            # early, naming that fault; a fault only the loader finds, such
+            # as a number in a list of strings, comes after set_key_text's
+            # refusal, so such a value gets the U+007F remedy first, as a
+            # text kind's does.
             try:
                 config_edit.toml_value(_without_u007f(value))
             except config_edit.EditRefused as other:

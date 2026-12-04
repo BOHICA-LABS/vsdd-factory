@@ -1,0 +1,8 @@
+[
+ {
+  "id": "late-state-owed-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The comment of the U+007F branch of _value_argument now says what the code does after the removal of _without_u007f's dict branch: the value is accepted only when toml_value takes the copy with the U+007F characters 'taken out of the strings of the value and of its lists', the docstring's words, where it said 'taken out of every string'. Comment only: no behaviour, test or break row owed, and none made. Measured on this tree after the change, through the tree's own bin/vsdd with a pty in a scratch project under this round's temp root (the mechanics of _run_bin): `config set paths.tests '[{x = \"a\\\\u007fb\"}]'` answers exit 2, 'a value of type dict is not one writable TOML value', no 'in an editor', the file's bytes equal - what the check measured, the same as on the base 88e7ae8a. The file is on this unit's lines of wave-3/paths.txt, so the S1 hand-off is met here.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_config_set.py (the comment of the U+007F branch of _value_argument); behaviour re-measured through next/plugins/vsdd-factory/bin/vsdd; no test changed, none owed"
+ }
+]
