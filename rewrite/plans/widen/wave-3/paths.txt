@@ -2660,3 +2660,26 @@ fix-admission-first  own  rewrite/findings/outcomes/fix-admission-first*.json
 fix-admission-first  own  next/tests/unit/test_fix_admission_first*.py
 fix-admission-first  own  next/tests/unit/fix_admission_first_breaks.json
 fix-admission-first  hunk next/plugins/vsdd-factory/py/vsdd/state/admission.py
+
+# The round fix-packet-sections, its report of 2026-12-04: ten files its two passes changed outside its lines, each
+# read by the report's taker and each a hunk: the three frames that declare their packet's sections (feature.py,
+# plan.py, spec.py: one PACKET_SECTIONS name each; spec.py is shared with team-records), survey-upkeep's table of
+# breaks (ONE row, su-up-baseline-row-dropped; the second round restores the file's formatting), four tests of landed
+# units adapted to the ruled change of skip and of the word cut (test_packets.py, test_state_decisions.py), to the
+# renamed home of a broad catch (test_survey_plan_lint.py) and to the frame passed to the packet
+# (test_survey_upkeep_stages.py), and two spec files (records/decision.md: the field skips, shared with team-records;
+# tables/decision-kinds.toml: the note of the kind blocked, shared with flags-approve).
+fix-packet-sections  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py
+fix-packet-sections  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/plan.py
+fix-packet-sections  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/spec.py
+fix-packet-sections  hunk next/tests/unit/survey_upkeep_breaks.json
+fix-packet-sections  hunk next/tests/unit/test_packets.py
+fix-packet-sections  hunk next/tests/unit/test_state_decisions.py
+fix-packet-sections  hunk next/tests/unit/test_survey_plan_lint.py
+fix-packet-sections  hunk next/tests/unit/test_survey_upkeep_stages.py
+fix-packet-sections  hunk rewrite/spec/records/decision.md
+fix-packet-sections  hunk rewrite/spec/tables/decision-kinds.toml
+# Its second round fix-packet-sections-r2 (a sync round on the joined tree): the tie sentence of one status test
+# (fix-packet-sections-C1-3) and ONE new node test file of its own for the relay of config.notes (ORCH-199, part 3).
+fix-packet-sections  hunk next/tests/unit/test_status_checks.py
+fix-packet-sections  own  next/tests/workflows/packet_sections_*.test.mjs

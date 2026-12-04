@@ -5851,3 +5851,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - origin-refusals closed, sealed 02e839d3, synced onto the stack's top; its sync round widen-origin-refusals-r4 launched (w8k96omkw). ORCH-279, ORCH-280 appended. The pre-flight of proof-green and proof-brown returned (cut_proof_checks.sh); its measure of the proofs' real runs puts their end on Saturday evening under the present rules: two questions put to the owner. Written at 02:14.
 
 - proof-drivers built at 02:24; proof-green and proof-brown cut and launched at 02:26 (wmo8uavae, wl0u0amhe); the rehearsal tree for the proof driver is being made. Written at 02:27.
+
+- D-R1 (the schedule recipe's real run) started 02:34. fix-packet-sections sealed not closed (30004a03), synced, second round launched (wwso7jfjp). ORCH-282 to ORCH-285 appended. Written at 02:35.
