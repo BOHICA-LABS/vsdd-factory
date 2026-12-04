@@ -5843,3 +5843,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - Three levels landed at 01:46 (lint-first, docs-contrib, flags-jobs; suite 9,961 passed, no failure); record written; six real story legs started on the landed top; two pre-flight forks for the off-chain cuts. Written at 01:47.
 
 - The trunk pushed at 01:48 (9fc196b8, 32 signed commits, fast-forward); hosted run watched. The date measured at risk on the longest chain; one question put to the owner on the early-cut condition. Written at 01:51.
+
+- fix-sync-local-arrive closed, sealed cbdc3d4c, joined onto the pushed trunk as dc007c02 (suite running); proof-team-1 synced above it and its round widen-proof-team-1-r2 launched (wf1buwf44, seven entries); ORCH-277, ORCH-278 appended; join_and_check.sh's trunk form mended; the chain's cut scripts mended by their fork. Written at 01:58.

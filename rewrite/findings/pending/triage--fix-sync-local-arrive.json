@@ -1,0 +1,14 @@
+[
+ {
+  "id": "fix-sync-local-arrive-C1-4",
+  "unit": "hub-state"
+ },
+ {
+  "id": "fix-sync-local-arrive-C2-1",
+  "unit": "close-out"
+ },
+ {
+  "id": "fix-sync-local-arrive-C2-2",
+  "unit": "close-out"
+ }
+]
