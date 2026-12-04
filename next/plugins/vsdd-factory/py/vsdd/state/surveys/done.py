@@ -20,7 +20,13 @@ def stages(root, frame, cycle: str, subject: str, *, run: str, wait: int = 0,
            retry: str = "") -> dict:
     """``{state, done, gates, error}``: ``state`` ``ok``, ``pending`` or
     ``failed``; ``done`` the stage names; ``gates`` each measured gate's
-    answer, by name. Raises only what the stores raise."""
+    answer, by name. While the closure read at the function's head stands
+    closed, a run its own checkpoint closed — its id in the closure's
+    ``closed_runs``, or its start strictly before the closure's
+    ``closed_since``, and not the current ``run`` — lends no record; a
+    closure with neither key (every other frame's, and every record written
+    before they existed) behaves as before. Raises only what the stores
+    raise."""
     root = root_of(root)
     from ..cycles import closure_read
 
@@ -45,6 +51,18 @@ def stages(root, frame, cycle: str, subject: str, *, run: str, wait: int = 0,
         candidates[str(mine.get("id", ""))] = mine
     for record in candidates.values():
         if stamp and str(record.get("start", "")) < stamp:
+            continue
+        # A run this unit's checkpoint closed (WR-wf-maintain-C2-1) lends the
+        # next survey nothing while the closure stands closed: by id in the
+        # closure's closed_runs, bounded by closed_since
+        # (widen-wf-maintain-r3-C1-1 — a run the list let go started before
+        # the previous close, which listed it); the current run and every
+        # unclosed run lend as before.
+        closed_since = str(closure.get("closed_since", ""))
+        if str(closure.get("state", "")) == "closed" \
+                and (str(record.get("id", "")) in (closure.get("closed_runs") or [])
+                     or (closed_since and str(record.get("start", "")) < closed_since)) \
+                and str(record.get("id", "")) != run:
             continue
         done |= _final_done(root, str(record.get("id", "")), steps_list)
 

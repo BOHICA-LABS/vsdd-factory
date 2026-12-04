@@ -1,0 +1,12 @@
+[
+  {
+    "id": "WR-wf-maintain-F1-1",
+    "origin": "widening wf-maintain, fixer round 1",
+    "severity": "minor",
+    "where": "next/tests/cross/test_survey_build__wf_ingest.py",
+    "problem": "With VSDD_FACTORY_ROOT=NEXT the hook under test writes next/.factory/local/events/2026-12-02.jsonl (sess-cross-ingest) inside the checkout; the file is git-ignored, so the tree is quietly polluted on every run of the cross test.",
+    "proposed_resolution": "Point the event log at the test's project directory or tmp_path (the same reading the hook's caller gives it), and assert next/.factory is absent after the test.",
+    "packages": ["W9"],
+    "on_slice_path": true
+  }
+]

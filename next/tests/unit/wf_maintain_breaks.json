@@ -1,0 +1,476 @@
+[
+  {
+    "id": "wm-spent-on-A",
+    "file": "next/plugins/vsdd-factory/workflows/maintain.js",
+    "old": "  return { ...out, status: 'failed', summary: usage.slice(0, 600), ...COUNTS() }",
+    "new": "  const { agents, spent, ...restOut } = out; void agents; void spent;  return { ...restOut, status: 'failed', summary: usage.slice(0, 600) }",
+    "tests": [
+      "tests/workflows/maintain.test.mjs"
+    ],
+    "runner": "node",
+    "why": "path A's result carries agents and spent (RX P2, result::paths)"
+  },
+  {
+    "id": "wm-report-only-default",
+    "file": "next/plugins/vsdd-factory/workflows/maintain.js",
+    "old": "  return 'report_only is true or false.'",
+    "new": "  return ''",
+    "tests": [
+      "tests/workflows/maintain.test.mjs"
+    ],
+    "runner": "node",
+    "why": "an unusable report_only word is refused, never defaulted (R1, open::usage)"
+  },
+  {
+    "id": "wm-sweeps-ignored",
+    "file": "next/plugins/vsdd-factory/workflows/maintain.js",
+    "old": "const S = askedWords.length ? frame.sweeps.filter((e) => askedWords.includes(e.name)) : frame.sweeps",
+    "new": "const S = frame.sweeps",
+    "tests": [
+      "tests/workflows/maintain.test.mjs"
+    ],
+    "runner": "node",
+    "why": "the asked sweep names narrow the due list (1.4 row 3, args::forms)"
+  },
+  {
+    "id": "wm-followers-unlinked",
+    "file": "next/plugins/vsdd-factory/workflows/maintain.js",
+    "old": "const FOLLOWERS = ['dependency-triage', 'post-release-signals']",
+    "new": "const FOLLOWERS = []",
+    "tests": [
+      "tests/workflows/maintain.test.mjs"
+    ],
+    "runner": "node",
+    "why": "the measured relay runs beside a follower (3.4 stage 2, sweeps::worked)"
+  },
+  {
+    "id": "wm-triage-when-present",
+    "file": "next/plugins/vsdd-factory/workflows/maintain.js",
+    "old": "  else if (checks.audit && checks.audit.passed === false) {",
+    "new": "  else if (checks.audit) {",
+    "tests": [
+      "tests/workflows/maintain.test.mjs"
+    ],
+    "runner": "node",
+    "why": "dependency triage runs only when the audit's check failed (3.4, sweeps::gate)"
+  },
+  {
+    "id": "wm-fixes-in-report-only",
+    "file": "next/plugins/vsdd-factory/workflows/maintain.js",
+    "old": "phase('Fixes')\n  if (!out.report_only) {",
+    "new": "phase('Fixes')\n  if (true) {",
+    "tests": [
+      "tests/workflows/maintain.test.mjs"
+    ],
+    "runner": "node",
+    "why": "a report-only run stops after the sweeps (1.3, path::report_only)"
+  },
+  {
+    "id": "wm-child-summary-pasted",
+    "file": "next/plugins/vsdd-factory/workflows/maintain.js",
+    "old": "  if (status === 'done') out.stories.delivered++",
+    "new": "  if (status) out.stories.delivered++",
+    "tests": [
+      "tests/workflows/maintain.test.mjs"
+    ],
+    "runner": "node",
+    "why": "the story counts follow the child statuses (1.4 row 4, path::waiting)"
+  },
+  {
+    "id": "wm-outcome-always-failed",
+    "file": "next/plugins/vsdd-factory/workflows/maintain.js",
+    "old": "const cmd = `vsdd checkpoint maintain --run ${RUN.id}${word === 'failed' ? ' --outcome failed' : ''} --json`",
+    "new": "const cmd = `vsdd checkpoint maintain --run ${RUN.id} --outcome failed --json`",
+    "tests": [
+      "tests/workflows/maintain.test.mjs"
+    ],
+    "runner": "node",
+    "why": "only the failed word closes with --outcome failed (3.2 E, close::word)"
+  },
+  {
+    "id": "wm-sweep-summary-pasted",
+    "file": "next/plugins/vsdd-factory/workflows/maintain.js",
+    "old": "  else markUnfinished(name, r.status)",
+    "new": "  else markUnfinished(name, `${r.status}: ${r.summary}`)",
+    "tests": [
+      "tests/workflows/maintain.test.mjs"
+    ],
+    "runner": "node",
+    "why": "a sweep's summary text reaches no result field (D5, the walls test)"
+  },
+  {
+    "id": "wm-renamed-sweep-row",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_maintain.py",
+    "old": "    (\"measured-sweeps\", _due_measured),",
+    "new": "    (\"measured-sweep\", _due_measured),",
+    "tests": [
+      "tests/lint/test_maintain_workflow.py"
+    ],
+    "runner": "pytest",
+    "why": "the sweep names are one set in the script, the row module and the spec (lint::ties)"
+  },
+  {
+    "id": "wm-due-ui-ignored",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_maintain.py",
+    "old": "    if not bool(config.get(\"project\", \"ui\")):",
+    "new": "    if False:",
+    "tests": [
+      "tests/unit/test_wf_maintain_rows.py"
+    ],
+    "runner": "pytest",
+    "why": "accessibility is due only for a UI product (3.5, mr::hub)"
+  },
+  {
+    "id": "wm-hub-repo-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_maintain.py",
+    "old": "        if repo:\n            return worktrees.unit_tree(ctx.root, WORKFLOW, \"\", repo=repo)",
+    "new": "        if repo:\n            return worktrees.unit_tree(ctx.root, WORKFLOW, \"\")",
+    "tests": [
+      "tests/unit/test_wf_maintain_rows.py"
+    ],
+    "runner": "pytest",
+    "why": "at a hub the tree is the member's (ORDER.md 9.2, mr::hub)"
+  },
+  {
+    "id": "wm-settle-without-digest",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_maintain.py",
+    "old": "    if not record.get(\"accepted\") or not batch_holds(root, cycle, record):\n        return",
+    "new": "    if not record.get(\"accepted\"):\n        return",
+    "tests": [
+      "tests/unit/test_wf_maintain_batch.py"
+    ],
+    "runner": "pytest",
+    "why": "a batch answered for other patches settles nothing (R4, 5.3, mb::differential)"
+  },
+  {
+    "id": "wm-batch-read-as-story",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_maintain.py",
+    "old": "    named = {_bare(one) for one in (opened_row.get(\"accepted\") or [])}\n    named |= {f\"merge.{one['story']}\" for one in waits}\n    ctx.opened = [\n        row for row in ctx.opened\n        if not (isinstance(row, dict) and _bare(row.get(\"id\", \"\")) in named)]\n",
+    "new": "",
+    "tests": [
+      "tests/unit/test_wf_maintain_batch.py"
+    ],
+    "runner": "pytest",
+    "why": "the answer and the notification name one decision (D3, mb::states)"
+  },
+  {
+    "id": "wm-triage-renamed",
+    "file": "next/plugins/vsdd-factory/workflows/maintain.js",
+    "old": "  else followJobs.push({ name: 'dependency-triage', kind: 'step', run: () =>\n        sweepStep('dependency-triage',",
+    "new": "  else followJobs.push({ name: 'triage', kind: 'step', run: () =>\n        sweepStep('triage',",
+    "tests": [
+      "tests/unit/test_wf_maintain_seam.py"
+    ],
+    "runner": "pytest",
+    "why": "the triage step bears its sweep's name (3.3, seam::run)"
+  },
+  {
+    "id": "wm-replace-settled-batch",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_maintain.py",
+    "old": "        holds = batch_holds(root, cycle, record)\n        if holds and not _spent(root, record):\n            return",
+    "new": "        if waits:\n            return",
+    "tests": [
+      "tests/unit/test_wf_maintain_batch.py"
+    ],
+    "runner": "pytest",
+    "why": "a settled batch that holds and is not spent is never replaced (5.3, mb::keeps_answer)"
+  },
+  {
+    "id": "wm-first-batch-by-names",
+    "file": "next/plugins/vsdd-factory/workflows/maintain.js",
+    "old": "  for (const job of firstJobs) {\n    if (job.kind === 'step') recordStep(job.name, firstByName.get(job.name))\n  }",
+    "new": "  for (const name of ['docs-drift', 'pattern-consistency', 'risks-and-assumptions']) {\n    if (names.has(name)) recordStep(name, firstByName.get(name))\n  }",
+    "tests": [
+      "tests/workflows/maintain.test.mjs"
+    ],
+    "runner": "node",
+    "why": "the first batch is recorded by its own jobs: a sweep named in done ran no job and is no lost step (WR-wf-maintain-1, resume::table)"
+  },
+  {
+    "id": "wm-comma-split",
+    "file": "next/plugins/vsdd-factory/workflows/maintain.js",
+    "old": "  return list.flatMap((one) => one.trim().split(/[\\s,]+/)).filter(Boolean)",
+    "new": "  return list.flatMap((one) => one.trim().split(/\\s+/)).filter(Boolean)",
+    "tests": [
+      "tests/workflows/maintain.test.mjs"
+    ],
+    "runner": "node",
+    "why": "the main argument splits on runs of whitespace and commas, so the comma form is two names (1.4 row 3, WR-wf-maintain-4, args::forms)"
+  },
+  {
+    "id": "wm-apply-without-lock",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_maintain.py",
+    "old": "    if not lock_holder(ctx.root, ctx.run_id):\n        return",
+    "new": "    if False:\n        return",
+    "tests": [
+      "tests/unit/test_wf_maintain_batch.py"
+    ],
+    "runner": "pytest",
+    "why": "the survey's row settles only under the run's lock (3.6, WR-wf-maintain-6, mb::apply)"
+  },
+  {
+    "id": "wm-kind-clause-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_maintain.py",
+    "old": "        if not isinstance(other, dict) or str(other.get(\"kind\", \"\")) != \"merge\":\n            return False",
+    "new": "        if not isinstance(other, dict):\n            return False",
+    "tests": [
+      "tests/unit/test_wf_maintain_batch.py"
+    ],
+    "runner": "pytest",
+    "why": "a batch over a record of another kind does not hold, its digest kept (3.6, WR-wf-maintain-6, mb::holds_reads_the_kind)"
+  },
+  {
+    "id": "wm-brief-named-twice",
+    "file": "next/plugins/vsdd-factory/workflows/maintain.js",
+    "old": "    else if (key !== 'brief') lines.push(`${LABELS[key] || key}: ${JSON.stringify(value)}`)",
+    "new": "    else lines.push(`${LABELS[key] || key}: ${JSON.stringify(value)}`)",
+    "tests": [
+      "tests/workflows/maintain.test.mjs"
+    ],
+    "runner": "node",
+    "why": "the signals prompt names the brief once (WR-wf-maintain-11, sweeps::worked)"
+  },
+  {
+    "id": "wm-brief-undefined",
+    "file": "next/plugins/vsdd-factory/workflows/maintain.js",
+    "old": "      const briefPath = briefList.length ? briefList[0] : 'none'",
+    "new": "      const briefPath = briefList[0]",
+    "tests": [
+      "tests/workflows/maintain.test.mjs"
+    ],
+    "runner": "node",
+    "why": "an empty brief list reads none, never 'Brief: undefined' (WR-wf-maintain-11, sweeps::worked)"
+  },
+  {
+    "id": "wm-risks-sentence-dropped",
+    "file": "next/plugins/vsdd-factory/workflows/maintain.js",
+    "old": "  else if (name === 'risks-and-assumptions') lines.push('Judge every risk and assumption in them.')",
+    "new": "",
+    "tests": [
+      "tests/workflows/maintain.test.mjs"
+    ],
+    "runner": "node",
+    "why": "the risks task carries the judging sentence (WR-wf-maintain-11, sweeps::worked)"
+  },
+  {
+    "id": "wm-ran-whole",
+    "file": "next/plugins/vsdd-factory/workflows/maintain.js",
+    "old": "  const ranCount = out.sweeps.ran.filter((n) => sNames.has(n)).length",
+    "new": "  const ranCount = out.sweeps.ran.length",
+    "tests": [
+      "tests/workflows/maintain.test.mjs"
+    ],
+    "runner": "node",
+    "why": "the close counts due sweeps, so a clean run never reads 10 of 9 (WR-wf-maintain-11, sweeps::worked)"
+  },
+  {
+    "id": "wm-triage-reason-undistinguished",
+    "file": "next/plugins/vsdd-factory/workflows/maintain.js",
+    "old": "    } else if (checks.audit && checks.audit.passed === true) {\n      markSkipped('dependency-triage', 'the audit reported nothing')\n    } else markSkipped('dependency-triage', 'no audit was measured')",
+    "new": "    } else markSkipped('dependency-triage', 'the audit reported nothing')",
+    "tests": [
+      "tests/workflows/maintain.test.mjs"
+    ],
+    "runner": "node",
+    "why": "one reason a measured state: an absent audit is no silent audit (WR-wf-maintain-C1-2, sweeps::worked)"
+  },
+  {
+    "id": "wm-signals-reason-undistinguished",
+    "file": "next/plugins/vsdd-factory/workflows/maintain.js",
+    "old": "    } else if (checks.collect && checks.collect.passed === true) {\n      markSkipped('post-release-signals', 'the collect check passed with no files')\n    } else if (checks.collect && checks.collect.passed === false) {\n      markSkipped('post-release-signals', 'the collect check failed')\n    } else markSkipped('post-release-signals', 'no collect check was measured')",
+    "new": "    } else markSkipped('post-release-signals', 'the collect check passed with no files')",
+    "tests": [
+      "tests/workflows/maintain.test.mjs"
+    ],
+    "runner": "node",
+    "why": "one reason a measured state: a failed or absent collect check is not one passed with no files (WR-wf-maintain-C1-2, sweeps::worked)"
+  },
+  {
+    "id": "wm-close-refusal-silenced",
+    "file": "next/plugins/vsdd-factory/workflows/maintain.js",
+    "old": "  return !err || err === RELAY_LOST ? 'silent' : 'refused'",
+    "new": "  return 'silent'",
+    "tests": [
+      "tests/workflows/maintain.test.mjs"
+    ],
+    "runner": "node",
+    "why": "a refusal is an answer, not silence: the reason is kept (ORCH-118, close::refusal)"
+  },
+  {
+    "id": "wm-close-refusal-asked-twice",
+    "file": "next/plugins/vsdd-factory/workflows/maintain.js",
+    "old": "  let c = await relay('close', '', cmd, S_CLOSE, 'Close')\n  if (closeClass(c) === 'silent') {",
+    "new": "  let c = await relay('close', '', cmd, S_CLOSE, 'Close')\n  if (closeClass(c) !== 'answered') {",
+    "tests": [
+      "tests/workflows/maintain.test.mjs"
+    ],
+    "runner": "node",
+    "why": "only a silent close is asked once more; a refusal ends the exchange (ORCH-118, close::refusal)"
+  },
+  {
+    "id": "wm-close-refusal-error-dropped",
+    "file": "next/plugins/vsdd-factory/workflows/maintain.js",
+    "old": "      summary: fitSummary(out.summary, loud + String(c.error || '')),",
+    "new": "      summary: out.summary,",
+    "tests": [
+      "tests/workflows/maintain.test.mjs"
+    ],
+    "runner": "node",
+    "why": "the refusal's reason rides whole after the summary (ORCH-118, close::refusal)"
+  },
+  {
+    "id": "wm-close-done-sentence-dropped",
+    "file": "next/plugins/vsdd-factory/workflows/maintain.js",
+    "old": "    const loud = word === 'done'\n      ? 'The sweeps ran, but the checkpoint refused the close: the run is not closed. '\n      : ''",
+    "new": "    const loud = ''",
+    "tests": [
+      "tests/workflows/maintain.test.mjs"
+    ],
+    "runner": "node",
+    "why": "the done path says the sweeps ran and the run is not closed (ORCH-118, close::classes)"
+  },
+  {
+    "id": "wm-close-composer-room",
+    "file": "next/plugins/vsdd-factory/workflows/maintain.js",
+    "old": "  const head = String(summary).slice(0, 600 - word.length - 1).trimEnd()",
+    "new": "  const head = String(summary).slice(0, 599).trimEnd()",
+    "tests": [
+      "tests/workflows/maintain.test.mjs"
+    ],
+    "runner": "node",
+    "why": "the composer's room is computed from the word's length (ORCH-118, close::refusal)"
+  },
+  {
+    "id": "wm-close-refused-progress",
+    "file": "next/plugins/vsdd-factory/workflows/maintain.js",
+    "old": "      progress: false,\n      decisions: [],\n      next: c.next || surveyNext || { kind: '' },",
+    "new": "      progress: true,\n      decisions: [],\n      next: c.next || surveyNext || { kind: '' },",
+    "tests": [
+      "tests/workflows/maintain.test.mjs"
+    ],
+    "runner": "node",
+    "why": "a refused close claims no progress and no decisions (ORCH-118, close::refusal)"
+  },
+  {
+    "id": "wm-relay-lost-constant",
+    "file": "next/plugins/vsdd-factory/workflows/maintain.js",
+    "old": "const RELAY_LOST = 'The clerk step returned nothing, twice.'",
+    "new": "const RELAY_LOST = 'The clerk step returned nothing, twice!'",
+    "tests": [
+      "tests/lint/test_maintain_workflow.py::test_close_lost_answer_word_ties_to_the_relay"
+    ],
+    "runner": "pytest",
+    "why": "the lost-answer constant is tied to the stamped relay by the lint test (ORCH-118)"
+  },
+  {
+    "id": "wm-apply-choice-approved",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_maintain.py",
+    "old": "    choice = str(record.get(\"choice\", \"\"))",
+    "new": "    choice = \"approve\"",
+    "tests": [
+      "tests/unit/test_wf_maintain_batch.py::test_mb_differential"
+    ],
+    "runner": "pytest",
+    "why": "apply_batch settles a reject batch as reject, not as approve (WR-wf-maintain-6, mb::differential)"
+  },
+  {
+    "id": "wm-open-batch-unconditioned",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_maintain.py",
+    "old": "        same = (not waits or batch_holds(root, cycle, record)) and \\",
+    "new": "        same = True and \\",
+    "tests": [
+      "tests/unit/test_wf_maintain_batch.py::test_mb_differential"
+    ],
+    "runner": "pytest",
+    "why": "open_batch leaves an open batch standing only with its holds check (WR-wf-maintain-6, mb::differential)"
+  },
+  {
+    "id": "wm-closed-run-membership-by-stamp",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py",
+    "old": "        closed_since = str(closure.get(\"closed_since\", \"\"))\n        if str(closure.get(\"state\", \"\")) == \"closed\" \\\n                and (str(record.get(\"id\", \"\")) in (closure.get(\"closed_runs\") or [])\n                     or (closed_since and str(record.get(\"start\", \"\")) < closed_since)) \\\n                and str(record.get(\"id\", \"\")) != run:\n            continue",
+    "new": "        closed_since = str(closure.get(\"closed_since\", \"\"))\n        if str(record.get(\"start\", \"\")) <= str(closure.get(\"closed\", \"\")):\n            continue",
+    "tests": [
+      "tests/unit/test_wf_maintain_done.py::test_a_taken_over_run_still_lends_its_done",
+      "tests/unit/test_wf_maintain_done.py::test_the_close_writes_each_run_id_once"
+    ],
+    "runner": "pytest",
+    "why": "the membership is by the run's id, bounded by closed_since only as a cover for the ids the bound let go: a stamp alone deciding skips a run born in the close's own second, so the taken-over test races and the closing run's own read fails always (WR-wf-maintain-C2-1; widen-wf-maintain-r3-C1-1)"
+  },
+  {
+    "id": "wm-closed-run-row-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_maintain.py",
+    "old": "    Row(\"checkpoint\", \"closure\", \"maintain_closed_runs\", close_runs),",
+    "new": "",
+    "tests": [
+      "tests/unit/test_wf_maintain_done.py::test_a_closed_run_does_not_sweep_again"
+    ],
+    "runner": "pytest",
+    "why": "the closing checkpoint writes the runs it closes into the closure (WR-wf-maintain-C2-1)"
+  },
+  {
+    "id": "wm-closed-runs-grow",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_maintain.py",
+    "old": "        record[\"closed_runs\"] = held",
+    "new": "        record[\"closed_runs\"] = sorted(set(held) | set(record.get(\"closed_runs\") or []))",
+    "tests": [
+      "tests/unit/test_wf_maintain_done.py::test_seeded_closed_runs_stay_under_the_cap"
+    ],
+    "runner": "pytest",
+    "why": "the close writes the runs listed since closed_since afresh, bounded, so the capped record comes back out from under CLOSURE_CAP; the append of every id ever listed climbs past it, over_cap (widen-wf-maintain-r3-C1-1)"
+  },
+  {
+    "id": "wm-closed-run-current-not-excepted",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py",
+    "old": "                and str(record.get(\"id\", \"\")) != run:",
+    "new": "                and True:",
+    "tests": [
+      "tests/unit/test_wf_maintain_done.py::test_the_close_writes_each_run_id_once"
+    ],
+    "runner": "pytest",
+    "why": "the current run is excepted from the closed_runs membership, its own read keeps its stages (WR-wf-maintain-C2-1)"
+  },
+  {
+    "id": "wm-closed-run-state-condition-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py",
+    "old": "        if str(closure.get(\"state\", \"\")) == \"closed\" \\",
+    "new": "        if True \\",
+    "tests": [
+      "tests/unit/test_wf_maintain_done.py::test_a_closure_without_closed_runs_lends_as_before"
+    ],
+    "runner": "pytest",
+    "why": "only a closed closure prunes its closed runs; an open one lends as before (WR-wf-maintain-C2-1)"
+  },
+  {
+    "id": "wm-closed-runs-missing-key-reads-closed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py",
+    "old": "                and (str(record.get(\"id\", \"\")) in (closure.get(\"closed_runs\") or [])\n",
+    "new": "                and (str(record.get(\"id\", \"\")) in (closure.get(\"closed_runs\") or [])\n                     or \"closed_runs\" not in closure\n",
+    "tests": [
+      "tests/unit/test_wf_maintain_done.py::test_a_closure_without_closed_runs_lends_as_before"
+    ],
+    "runner": "pytest",
+    "why": "a closure with no closed_runs key lends as before; reading the missing key as every earlier run closed prunes it (widen-wf-maintain-r3-C1-2)"
+  },
+  {
+    "id": "wm-closed-run-write-bound-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_maintain.py",
+    "old": "            if since and start < since:\n                continue\n",
+    "new": "",
+    "tests": [
+      "tests/unit/test_wf_maintain_done.py::test_the_close_writes_only_the_runs_since_the_last_close"
+    ],
+    "runner": "pytest",
+    "why": "the write's bound keeps the ids before closed_since out of the list, so the capped record cannot climb past its cap on the back of old ids; deleted, 650 ended runs of the cycle ride the close and the checkpoint refuses over CLOSURE_CAP (widen-wf-maintain-r3-C1-1)"
+  },
+  {
+    "id": "wm-closed-run-read-bound-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py",
+    "old": "                     or (closed_since and str(record.get(\"start\", \"\")) < closed_since)) \\\n",
+    "new": "                     or False) \\\n",
+    "tests": [
+      "tests/unit/test_wf_maintain_done.py::test_a_run_older_than_the_close_lends_nothing"
+    ],
+    "runner": "pytest",
+    "why": "the read's closed_since clause keeps a run older than the close, whose id the write's bound let go, from lending; dropped, the survey answers docs-drift done again (widen-wf-maintain-r3-C1-1)"
+  }
+]

@@ -1,0 +1,12 @@
+[
+  {
+    "id": "WR-wf-maintain-C2-1",
+    "origin": "widening wf-maintain, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py (stages); next/plugins/vsdd-factory/py/vsdd/state/surveys/maintain.py (the close's mutate)",
+    "problem": "The fix of WR-wf-maintain-2 and C1-1 handed S3 a rule, in WR-wf-maintain-F2-1 and F2-2, taken from C1-1's resolution: while the frame's closure stands closed, an earlier run lends no record if its start is at or before the closure's closed stamp. That rule cannot separate the runs it has to separate. Run starts and the closure's closed stamp are stamps of one-second resolution (store.now, YYYY-MM-DDTHH:MM:SSZ), and the closure records no run id; it holds only state, closed and report. Measured in a clone of the mark, with that rule written into stages(): test_a_closed_run_does_not_sweep_again xpasses, but test_a_taken_over_run_still_lends_its_done fails, with done [] where ['docs-drift'] is asserted. Run 1's start, its close and the killed run 2's start were all 2026-12-03T18:11:29Z, so run 2 counts as 'at or before' the close and its done sweeps are dropped. If S3 builds the rule as handed, wf-maintain's guard test turns red at the join, and a run started in the same second as the previous close loses its done stages. F2-1's problem text also contradicts itself: it says the second survey 'answers done []', while its own measurement and the test show that at the base the second survey's done carries docs-drift.",
+    "proposed_resolution": "S3, two edits, no stamp comparison. (1) In surveys/maintain.py's close, the mutate that sets state 'closed' and the closed stamp also stores in the closure the ids of the runs the close covers: the closing run, and every earlier run of the frame whose records stages() counted for it. A later close adds to the list (for example closure['closed_runs']). (2) In surveys/done.py stages(), while the closure stands closed, skip the records of a run whose id is in that list and is not the current run. A run not in the list lends its records, ended or not. Tests: wf-maintain's test_a_closed_run_does_not_sweep_again (un-xfailed at the join) and test_a_taken_over_run_still_lends_its_done, both inside one second as they run now. Break: compare start <= closed in place of the membership; the taken-over test must fail. This entry corrects the resolution of WR-wf-maintain-F2-1 and F2-2 and needs no change in wf-maintain's own files.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

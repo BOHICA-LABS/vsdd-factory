@@ -1,0 +1,38 @@
+[
+  {
+    "id": "WR-wf-maintain-2",
+    "outcome": "fixed",
+    "what_was_done": "The done.py hunk is withdrawn from this unit's change: next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py is byte-identical to the base again (git diff over the file is empty; no git write, the three edits reversed the round-1 hunk). The defect is handed to S3 as WR-wf-maintain-F2-1 in rewrite/findings/sources/extra-widen-wf-maintain-fix-2.json, with the rule of C1-1: while the frame's closure stands closed, an earlier run other than the current one lends no record whose start is at or before the closure's closed stamp; a run started after the newest close lends, ended or not. The unit's test holds the defect as a non-strict expected failure naming the id (it passes again, as xpass, when survey-build's fix lands at the replay). Interface note: none of this unit's own interfaces changed; the maintain script reads s.done as before.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py (withdrawn, base state); next/tests/unit/test_wf_maintain_done.py::test_a_closed_run_does_not_sweep_again (xfail, WR-wf-maintain-F2-1); rewrite/findings/sources/extra-widen-wf-maintain-fix-2.json"
+  },
+  {
+    "id": "WR-wf-maintain-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Withdrawal of the round-1 hunk (WR-wf-maintain-2 above) removes the over-skipping from this tree, and the rule goes to S3 as WR-wf-maintain-F2-2 in extra-widen-wf-maintain-fix-2.json: the same one edit as F2-1, with the start-versus-closed-stamp comparison. The new test_a_taken_over_run_still_lends_its_done guards the loan side on this tree: closed run 1, a killed run 2 of another session with a done docs-drift record ended by the takeover (run_end), and run 3's done == ['docs-drift'] — green without any hunk, and the shape S3's fix must keep.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py (withdrawn); next/tests/unit/test_wf_maintain_done.py::test_a_taken_over_run_still_lends_its_done; rewrite/findings/sources/extra-widen-wf-maintain-fix-2.json"
+  },
+  {
+    "id": "WR-wf-maintain-6",
+    "outcome": "fixed",
+    "what_was_done": "(1) test_mb_holds_reads_the_kind now writes the accepted record raw: the story's own merge.<S> record is rewritten through the store (read_record/write_record, schema decision-record) with kind 'finding' and id, digest and status kept, the batch is opened over it and settled, and only the kind check of batch_holds separates — under the break the batch holds and the survey settles the story, so the test fails. New break row wm-kind-clause-dropped. (2) test_mb_differential is generated: 16 cases from random.Random(20261202) over 1-3 waiting stories, accepted = the waiting ids / a subset / a superset / a foreign id, digest right or wrong, each named record open / settled / opened again over other patches, batch open / approved / rejected, with a coverage assert over the dimensions; the oracle (_sentences) is computed from 3.6's sentences over the records as they stand (waits, holds, spent, the survey's settlements, then the checkpoint's cell), and _run_case reads the whole settled set over every story decision of the cycle (not only the expected stories) beside kept, M2 and open. Helper interface note: none; the test-only helpers _expected is gone, _run_case gained no public form.",
+    "where": "next/tests/unit/test_wf_maintain_batch.py (test_mb_holds_reads_the_kind, test_mb_differential, _sentences, _run_case); next/tests/unit/wf_maintain_breaks.json (wm-kind-clause-dropped)"
+  },
+  {
+    "id": "WR-wf-maintain-11",
+    "outcome": "fixed",
+    "what_was_done": "The brief rides as JSON: the post-release step's prompt line reads `Brief: <JSON string of the path or \"none\">.` (JSON.stringify of the path, 'none' for an empty or missing list; taskOf still skips the brief key, so the prompt names the brief once). The four untested behaviours are asserted in sweeps::worked: the signals prompt names 'Brief:' exactly once and carries the JSON path; with inputs.brief [] it reads 'Brief: \"none\".'; the risks task carries 'Judge every risk and assumption in them.'; a clean run's summary reads 'Maintenance: 9 of 9 sweeps ran', also with two evaluator batches (scenario-freshness-b2 runs and the count stays 9 of 9). New break rows: wm-brief-named-twice, wm-brief-undefined, wm-risks-sentence-dropped, wm-ran-whole.",
+    "where": "next/plugins/vsdd-factory/workflows/maintain.js (the post-release brief line); next/tests/workflows/maintain.test.mjs (sweeps::worked); next/tests/unit/wf_maintain_breaks.json (four rows)"
+  },
+  {
+    "id": "WR-wf-maintain-12",
+    "outcome": "fixed",
+    "what_was_done": "The cross test now checks the member's view: project_dir must be the member's own directory (not the hub's own, and its parent is the hub's repos/ directory, so it is the member repository whichever spelling its directory carries), and the due list is read against that member's configuration — vsdd.config.load over the member's factory.toml partitions api and web by project.ui, exactly one member has a UI product, the one with it runs accessibility and the other names accessibility in skipped with the reason 'no UI product'. The stale comment ('the clerk alone asked twice') now says once, over the clerkCalls == 1 assertion. The test still skips, naming hub-state and the promise, until tests/unit/hub_project.py lands.",
+    "where": "next/tests/cross/test_hub_state__wf_maintain.py (test_maintain_at_a_hub)"
+  },
+  {
+    "id": "WR-wf-maintain-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "One reason per measured state in maintain.js: dependency-triage is skipped 'the audit reported nothing' only when the audit was measured and passed, and 'no audit was measured' when no audit stands; post-release-signals distinguishes 'the collect check passed with no files' (passed, no or empty files), 'the collect check failed' (passed false) and 'no collect check was measured' (absent). A check named in metrics.skipped keeps the sweep's own reason; a follower without a measured relay stays 'unmeasured'. sweeps::worked asserts all five states: the existing gateAuditPassed run (audit reported nothing; collect failed) and the two previously unchecked words over checks {} — named-wording note: the three new reason strings are result text this unit owns, no promised key changed.",
+    "where": "next/plugins/vsdd-factory/workflows/maintain.js (the two follower branches); next/tests/workflows/maintain.test.mjs (sweeps::worked); next/tests/unit/wf_maintain_breaks.json (wm-triage-reason-undistinguished, wm-signals-reason-undistinguished)"
+  }
+]

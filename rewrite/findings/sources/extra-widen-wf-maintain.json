@@ -1,0 +1,141 @@
+[
+  {
+    "id": "WB-wf-maintain-1",
+    "origin": "widening wf-maintain, builder",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_maintain.py (G4B-7, part 1); next/plugins/vsdd-factory/workflows/maintain.js; rewrite/spec/workflows/maintain.md 'The merge batch' (part 2)",
+    "problem": "G4B-7: one batched `merge` decision a maintain run. Both parts built: the batch in `row_maintain.py` (waiting, batch_digest, batch_holds, open_batch after the checkpoint's decide, apply_batch a survey row after begin) and 'The merge batch' section of the spec page. Held by mb::* in tests/unit/test_wf_maintain_batch.py, through the real survey, checkpoint and store.",
+    "proposed_resolution": "Built; nothing left. The route row WM-2 and the records/decision.md sentence (WB-wf-maintain-5) are the other units' parts.",
+    "packages": [
+      "W11"
+    ],
+    "on_slice_path": true
+  },
+  {
+    "id": "WB-wf-maintain-2",
+    "origin": "widening wf-maintain, builder",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/workflows/maintain.js (GS-3); next/tests/unit/test_wf_maintain_rows.py, tests/workflows/maintain.test.mjs (sweeps::gate)",
+    "problem": "GS-3: the keys of the sweep result the script reads. Built as the gate-sweep close decided: `metrics.checks.<check>.{passed, output}`, for `collect` also `files`, `metrics.skipped`, `findings`, `metrics.fixable`; an absent check key means not measured, a check in `metrics.skipped` puts its follower in `skipped` with that reason, an unusable result leaves the followers `unmeasured`, not started.",
+    "proposed_resolution": "Built; the keys are typed by one reader (`unreadable`) in the script and held by sweeps::gate.",
+    "packages": [
+      "W11",
+      "G7"
+    ],
+    "on_slice_path": true
+  },
+  {
+    "id": "WB-wf-maintain-3",
+    "origin": "widening wf-maintain, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/workflows/maintain.js (researcher steps take no data schema); rewrite/spec/workflows/maintain.md; tests/workflows/maintain_scenario.mjs (contract)",
+    "problem": "WB-agents-reviewers-1: what a researcher sweep returns. Widened as the plan's section 2 item 2 asks: `risk-sweep` and `discovery` take no data schema and write a research report, so their findings reach no fix story (WM-5). The spec page says it.",
+    "proposed_resolution": "Built; the scenario's contract refuses a researcher step that carries a data schema.",
+    "packages": [
+      "W11",
+      "A6b"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-wf-maintain-4",
+    "origin": "widening wf-maintain, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/records/decision.md (not this unit's path); next/plugins/vsdd-factory/py/vsdd/state/surveys/row_maintain.py",
+    "problem": "WM-1 (S2a): `records/decision.md` has no sentence for the `accepted` key of a `merge` decision that names no story. The batch opens `accepted` with the ids of the story decisions it settles.",
+    "proposed_resolution": "S2a adds one sentence to `records/decision.md`: '`accepted`: for `merge.maintain`, the ids of the story decisions it settles'.",
+    "packages": [
+      "S2a"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-wf-maintain-5",
+    "origin": "widening wf-maintain, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/routes.toml and the status table (not this unit's paths)",
+    "problem": "WM-2 (S3, S2c): a maintenance cycle that holds an admitted story neither delivered nor descoped, with no decision open, has no route row, and `status` shows no story's decision under the batch. 1.4's row 4 meanwhile test (mb::remedy) holds the packet naming `/vsdd-factory:maintain`.",
+    "proposed_resolution": "S3 adds the route row 'a maintenance cycle holds an admitted story neither delivered nor descoped, and no decision is open: `maintain`'; S2c adds the `status` line that shows a story's decision under the batch.",
+    "packages": [
+      "S3",
+      "S2c"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-wf-maintain-6",
+    "origin": "widening wf-maintain, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/workflows/maintain.md (not this unit's path beyond the page itself)",
+    "problem": "WM-3 (S3): the report lists each due sweep with no done record, and the evaluator's scores. As built, the closure's `report` carries the sweep findings' lines and the result carries `findings.scenarios`; a sweep that finished with nothing to report shows only in `sweeps.ran`.",
+    "proposed_resolution": "S3's report reader lists a due sweep with no done record beside the sweep findings, and prints the evaluator's scores.",
+    "packages": [
+      "S3"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-wf-maintain-7",
+    "origin": "widening wf-maintain, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/workflows/maintain.js; rewrite/spec/workflows/maintain.md; tests/workflows/maintain.test.mjs (sweeps::gate)",
+    "problem": "WM-4 (G7, S3 or G1): a tree no sweep job reset is read as current. Closed for the script's side by the amendment (`env start --head`, on the stack): the three tree sweeps' tasks dictate the product start with the head the measured job measured, through `safe()`; a bad or empty `sha` leaves them `unfinished` as `unmeasured`, never started.",
+    "proposed_resolution": "Built as the amendment dictates; the limit sentence stands in the spec page. The gate's side (setting the tree whenever a product sweep is due) remains `gate-sweep`'s or G1's.",
+    "packages": [
+      "G7",
+      "S3",
+      "G1"
+    ],
+    "on_slice_path": true
+  },
+  {
+    "id": "WB-wf-maintain-8",
+    "origin": "widening wf-maintain, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/workflows/maintain.js; rewrite/spec/workflows/maintain.md",
+    "problem": "WM-5 (A3): `risk-sweep` and `discovery` return no sweep data, so their findings reach no fix story. A maintain run whose due sweeps are the researcher's alone still runs the measured relay, so the run can close (RESOLUTIONS-workflows.md WG4-workflows-21).",
+    "proposed_resolution": "A3 decides whether a researcher sweep should carry sweep data after all; until then the script's relay rule and the spec's sentence stand.",
+    "packages": [
+      "A3"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-wf-maintain-9",
+    "origin": "widening wf-maintain, builder",
+    "severity": "minor",
+    "where": "next/workflow-lib/prelude.js (not this unit's path); next/plugins/vsdd-factory/workflows/maintain.js",
+    "problem": "WM-6 (B4a): `starts` \u2014 `u.position !== 'delivered' && !(u.blocked && u.blocked.open)` \u2014 is written in each parent script (wave.js's, verify.js's and feature.js's the same), though the plan's close routes it to the prelude.",
+    "proposed_resolution": "B4a lifts `starts` into the prelude beside `runStories` and the four scripts drop their copies in the same landing.",
+    "packages": [
+      "B4a"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-wf-maintain-10",
+    "origin": "widening wf-maintain, builder",
+    "severity": "minor",
+    "where": "rewrite/plans/widen/wave-4/wf-maintain.md 7 (the worked example of `path::waiting`); next/workflow-lib/prelude.js holdoutFindings",
+    "problem": "The plan's worked example reads: 'scores 0.4 (must-pass), 0.9, 0.9 at the default thresholds give 2'. The prelude's `holdoutFindings` gives 3: the must-pass floor (0.4 under 0.6), the mean (0.73 under 0.85) and the spread (0.24 over 0.15). The plan's example missed the spread finding.",
+    "proposed_resolution": "Taken as a plan slip, not a prelude defect: the tool's rule holds, and `path::waiting` asserts 3 with the arithmetic named.",
+    "packages": [
+      "W11",
+      "B4a"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-wf-maintain-11",
+    "origin": "widening wf-maintain, builder",
+    "severity": "minor",
+    "where": "next/tests/cross/test_survey_build__team_sync.py::test_story_frame_holds_the_team_row",
+    "problem": "The cross test runs `vsdd survey story` with no `--subject` and expects the team-sync Stop ('state' or 'no run starts' in the answer), but the answer is the dispatcher's usage refusal ('usage: vsdd survey story --subject <story-id>'). Measured on this unit's tree (base 17d8eaca plus this unit's files; the unit edits no story-path code and its rows no-op outside `maintain`, held by mr::other_frames).",
+    "proposed_resolution": "The team-sync round or the story frame orders the sync row and the usage refusal for a missing subject; the cross test's expectation or the row order settles it. Not this unit's files.",
+    "packages": [
+      "S3",
+      "A6b"
+    ],
+    "on_slice_path": false
+  }
+]

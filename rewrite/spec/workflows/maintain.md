@@ -9,9 +9,33 @@ sources: [pipeline.md#2.3, pipeline.md#2.5, pipeline.md#2.9.10, pipeline.md#2.9.
 
 Runs maintenance sweeps and delivers the fixes that are mechanical.
 
-Arguments: `sweeps` (names), `report_only`, `repo`. Preconditions: none beyond the common one.
-`maintain` runs report-only while a product cycle is open ([[table:preconditions]]). Sweeps run in
-parallel and each returns sweep data: its findings and which of them are mechanically fixable.
+Arguments: `sweeps` is the main argument: sweep names, the headings below in lower case with
+hyphens for spaces; `report_only` is `true` or `false`; `repo`. Preconditions: none beyond the
+common one. `maintain` runs report-only while a product cycle is open ([[table:preconditions]]).
+Sweeps run in parallel. A name asked for that is none of the headings is refused with the list of
+them, before any call.
+
+The survey names the sweeps that are due, each with its inputs, and says why each other one is
+not, in `config.frame.{tree, sweeps, skipped}` (the frame row of `vsdd.state.surveys.row_maintain`).
+A sweep returns sweep data, except `holdout-eval`, which returns holdout data, and the two
+researcher sweeps, which write a research report.
+
+## Step names
+
+A step bears its sweep's name, except that each evaluator batch of `scenario-freshness` is
+`scenario-freshness-b<i>`, and a step retries under the same name. The relays are the clerk's:
+`survey`, `measured-sweeps`, `new-fix`, `close` (and its second ask, `close-2`). Subject: the
+empty string. A sweep's task opens `Maintenance sweep <name>. Sweep name: <name>. Tree root:
+<config.frame.tree>.` and adds its inputs as JSON; paths ride in the JSON, never in a command.
+
+Dependency triage and post-release signals follow the measured job: when its `audit` check
+failed, and when its `collect` check passed with files. The three sweeps that run the product
+(`scenario-freshness`, `accessibility`, `design-drift`) follow it too: each of their steps
+dictates the start line `vsdd -C <dir> env start --subject maintain --head <sha> --json`, the
+measured job's head, and the integration worktree stands at that head before anything is
+launched. A follower whose check is not due is named in the result's `skipped`, with the reason.
+Stories admitted in an earlier run are delivered before the sweeps. A sweep that does not finish
+does not stop the others; the result names it.
 
 ## Sweeps in order
 
@@ -32,13 +56,13 @@ parallel and each returns sweep data: its findings and which of them are mechani
 ### docs drift
 
 - Step and agent: technical-writer (builder), method `docs-drift`.
-- Runs when: always.
+- Runs when: `paths.docs` is not empty.
 
 ### pattern consistency
 
 - Step and agent: code-reviewer (reviewer), method `pattern-sweep`, which reads the code against
   `conventions.md` and needs no diff.
-- Runs when: always.
+- Runs when: a `project-conventions` entry exists.
 
 ### scenario freshness
 
@@ -80,10 +104,28 @@ Fixes are delivered inside a cycle. When the run is about to deliver fix stories
 open, the tool opens a maintenance cycle (kind `maintenance`, its request written by code from the
 sweep findings), so the fixes go through `verify` in delta scope and a `release` decision like any
 other change, and the route after the run is `verify`. When a product cycle is open the run is
-report-only, so the question does not arise. A run with nothing to deliver opens no cycle.
+report-only, so the question does not arise. A run with nothing to deliver opens no cycle. The
+checkpoint that closes a run records the runs it closes in the closure's `closed_runs` — each close
+rewriting the list to the runs born since the previous close's stamp, `closed_since`, which
+`done` also reads — so that the next run sweeps anew while a run that was stopped unfinished still
+lends its finished sweeps to the run that takes over.
 
-Ends: a report; no routine stop of its own. When fixes were delivered, the cycle it opened ends at
-decision `release`. The return value is a workflow result ([[schema:workflow-result]]).
+Ends: a report; no routine stop of its own. A close that refuses with an error of its own is an
+answer: the run ends `failed` with the checkpoint's reason kept whole after the summary, and the
+close is asked again only when it printed nothing. When fixes were delivered, the cycle it opened
+ends at decision `release`. The return value is a workflow result ([[schema:workflow-result]]).
+
+## The merge batch
+
+While a delivered fix story waits for a person, the run's checkpoint opens `merge.maintain`, one
+decision of kind `merge` that names every waiting story's own `merge.<s>` ([[topic:decisions]]).
+`vsdd decide merge.maintain approve` (or `reject`) answers it; the next `/vsdd-factory:maintain`
+run settles each named decision with that choice, one settlement a story, and a kill between two
+leaves a batch the next survey still applies. The batch holds while every id it names reads as
+such a waiting record and the digest over their records is the batch's; a settled record keeps
+its digest. A batch answered for other patches settles nothing: the checkpoint opens the batch
+again for what waits, saying so. The batch names no story: no reader takes its unit for a story
+id ([[topic:human-stops]]).
 
 ## Feature flags (decision D31; built when the build widens)
 

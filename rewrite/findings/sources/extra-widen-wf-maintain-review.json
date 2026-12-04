@@ -1,0 +1,152 @@
+[
+  {
+    "id": "WR-wf-maintain-1",
+    "origin": "widening wf-maintain, review",
+    "severity": "blocker",
+    "where": "next/plugins/vsdd-factory/workflows/maintain.js",
+    "problem": "Rule broken: plan 3.4 'a step whose name is in done is not run' and 5.2 'a resumed run skips the names in done'. A sweep of the first batch that the survey names in `done` is counted twice and then read as lost, so the run fails. Parts: (1) `doneOrJob` puts a done docs-drift, pattern-consistency or risks-and-assumptions into `sweeps.ran` and leaves it out of `firstJobs`. The loop `for (const name of ['docs-drift', 'pattern-consistency', 'risks-and-assumptions']) if (names.has(name)) recordStep(name, firstByName.get(name))` then reads `undefined` for it. recordStep marks the sweep `unfinished: unreadable` and sets `failing = 'A sweep step was lost.'`, so the run skips new-fix and closes with `--outcome failed`. Measured with `node tests/workflows/maintain_scenario.mjs dump resume`: summary 'A sweep step was lost.', unfinished {\"docs-drift\":\"unreadable\"}, docs-drift also listed in ran, and the close command 'vsdd -C /proj checkpoint maintain --run r1 --outcome failed --json'. done ['pattern-consistency'] gives the same. (2) post-release-signals has no done check: with done ['post-release-signals'] the step ' · post-release-signals #1' is called again. (3) The test resume::table checks only `ran` and the step labels, so it passes on this broken run. Its relay check `· measured-sweeps ` (with a trailing space) can never match the relay's label ' · measured-sweeps'. (4) This is not only row 5 of 1.4, the command again after a kill: it also breaks row 1 on every second ordinary run. The real survey's `done` for maintain carries the done sweeps of every earlier maintain run in the cycle, closed runs included. Measured: run 1 stores a done docs-drift record and its checkpoint answers 'done'; the next `vsdd survey maintain` in the standing cycle answers done ['docs-drift'] (see WR-wf-maintain-2).",
+    "proposed_resolution": "W11, maintain.js stage 2: record the first batch the way the followers are recorded, by looping over `firstJobs` (the relay excepted) and never over the due names. Give post-release-signals the same `doneNames` check that dependency-triage has. Extend resume::table: `sweeps.unfinished` is empty, the close carries no `--outcome failed`, new-fix ran, no step call for any done name, and relay labels are matched exactly. Add a case with done ['post-release-signals']. Break: restore the loop over the names; resume::table must fail.",
+    "packages": ["W11"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-wf-maintain-2",
+    "origin": "widening wf-maintain, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py",
+    "problem": "survey-build's `stages()` counts the final done records of every run of the frame's workflow and subject in the cycle. Its docstring speaks of 'an earlier run of the same workflow and unit that ended without a checkpoint', but the code does not apply that limit. For `maintain`, each run is a fresh sweep, yet every later run in the standing cycle (or the same maintenance cycle) gets the earlier closed runs' sweep names in `done`. Under the frame's rule that a done step is not run again, those sweeps are never run again in that cycle. Measured in a scratch clone: no product cycle, survey 1 in the standing cycle (done []). A docs-drift done record stored by steps.store_step. `checkpoint maintain` answered status 'done'. The next `survey maintain` answered done ['docs-drift']. With WR-wf-maintain-1 this makes every second ordinary maintain run fail; once WR-wf-maintain-1 is fixed, it still silently skips the sweep. A defect of survey-build met by this unit: written here with the measurement, not worked around.",
+    "proposed_resolution": "S3 (survey-build), done.py `stages()`: for the maintain frame, `done` is the current run's final done records plus those of an earlier maintain run that ended without a checkpoint, as the docstring states. The stored closure stages of a closed maintain run do not count. Test: two maintain runs in the standing cycle, the first closed by its checkpoint; the second survey answers done []. A run killed before its checkpoint still has its done sweeps named. Break: count every run of the cycle; the test fails.",
+    "packages": ["S3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-wf-maintain-3",
+    "origin": "widening wf-maintain, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/workflows/maintain.js",
+    "problem": "Promise 3.2 path E says that an unknown limit key or a throw is answered by the checkpoint, asked with `--outcome failed`, and that no exception leaves the script. maintain.js has no try around its body. story.js, ingest.js, plan.js and spec.js each wrap everything after the run id in try/catch so the checkpoint always runs. Parts: (1) `applyLimits(s.limits)` throws on an unknown key. Measured: SCENARIOS.unknownLimit (defined in the scenario module but run by no test) gives run.error 'Unknown limit key \"bogus_limit\" from the survey.' after one call. The checkpoint never runs, and the run whose lock the survey took is left open. (2) Line 4451, `out.report_only = out.report_only || s.config.frame.report_only === true`, reads the frame before R3's type check. A frame that is null or absent therefore throws 'Cannot read properties of null (reading 'report_only')' (measured) instead of the R3 answer 'blocked'. That fails 5.1's first row (frame no object). (3) The same holds for any other throw after the run id: `holdoutFindings` without numeric thresholds, and `step()` for an agent that is not in the roster.",
+    "proposed_resolution": "W11, maintain.js: from `RUN.id = s.run_id` to the close, put the body in `try { ... } catch (e) { return end('failed', String(e).slice(0, 600)) }`, as story.js does. Move the frame's report_only read below the R3 check. Tests: in open::frame, a frame that is null and one that is absent both answer 'blocked' through the checkpoint. In result::paths or open::survey, unknownLimit closes with `--outcome failed` and the result carries every key. Break: remove the try; the unknownLimit test fails.",
+    "packages": ["W11"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-wf-maintain-4",
+    "origin": "widening wf-maintain, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/workflows/maintain.js",
+    "problem": "Row 3 of 1.4 lists `sweeps=docs-drift,accessibility` as its first form, and it is refused. Both readers of the asked names (`askedOf` for the usage check, `askedWords` for narrowing) split on whitespace only. Measured: args 'sweeps=docs-drift,accessibility' and the object {sweeps: 'docs-drift,accessibility'} both give status 'failed', 0 calls, and the summary '\"docs-drift,accessibility\" is not a sweep; the sweeps are measured-sweeps, ...'. The words form and the array form work. args::forms tests only those two. Having two readers of one argument is itself a second definition.",
+    "proposed_resolution": "W11, maintain.js: one helper reads the asked names, splitting a string on /[\\s,]+/, dropping empties and keeping array entries as typed. The usage check and the narrowing both use it. Tests: args::forms runs 'sweeps=docs-drift,accessibility' and {sweeps: 'docs-drift,accessibility'}, and each gives ran ['measured-sweeps', 'docs-drift', 'accessibility']. Break: split on whitespace only; args::forms fails.",
+    "packages": ["W11"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-wf-maintain-5",
+    "origin": "widening wf-maintain, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_maintain.py",
+    "problem": "Rule broken: 5.2's table opens a spent batch again for what waits without M2. M2 belongs to the 'Settled, does not hold' row alone, and the spec page says the batch says so only when it was 'answered for other patches'. `open_batch` adds M2 to every batch it opens over a settled record that has a choice unless that record 'holds and is not spent', so a spent batch gets M2 too. Measured through the real commands in a scratch clone. The checkpoint opened merge.maintain for S-9.01. A person typed `vsdd decide merge.maintain approve --json` (exit 0). The next `survey maintain` settled merge.S-9.01@maint-1 as approved, 'by merge.maintain'. A later run's checkpoint then opened the batch for S-9.03, and its packet reads '- merge.maintain was approve for other patches: that answer settled nothing'. That is false: the answer settled S-9.01. Parts: (1) the condition; (2) the message prints the verb ('was approve') where 3.6 means the settled word ('approved' or 'rejected'). Neither test sees it. mb::remedy does not read the new batch's packet. mb::differential's 'settled-spent' case calls await_merge again, which opens the story's decision again, so the case measures the holding row and not the spent one.",
+    "proposed_resolution": "W11, row_maintain.open_batch: add M2 only when `not batch_holds(root, cycle, record)`, and name the record's settled status ('approved' or 'rejected'). Tests: mb::remedy reads the new batch's packet and asserts that it holds no 'for other patches'. mb::differential's spent case leaves the story's decision settled and makes another story wait, then asserts the batch was opened again without M2. Break: the present condition; both tests fail.",
+    "packages": ["W11"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-wf-maintain-6",
+    "origin": "widening wf-maintain, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_wf_maintain_batch.py",
+    "problem": "The batch's guards of 5.1, 5.2 and 5.4 (2) have no test that fails when they are broken. Each break below was applied with run_breaks.py over the whole batch file (or the rows file), and each was NOT HELD. Parts: (1) RV-open-stale-left: an open batch is always left alone, which removes 5.2's 'else opened again for W'. mb::stale cannot see this. It calls `decision_open(kind='merge')` with no subject, which writes the id `merge`, not merge.S-9.01, so it changes nothing the batch names. It never settles the batch, and it asserts what an unchanged open batch already holds. R4, a refusal row of 1.4, therefore has a test that cannot fail; only the differential's settled-foreign case reaches R4. (2) RV-apply-without-lock: apply_batch settles without the run's lock (5.2, 'The survey, under the run's lock'). A report-only survey holds no lock. With the guard in place I measured that such a survey after an approved batch settles nothing; without the guard no test notices. (3) RV-waiting-any-delivery: a story whose closure holds no awaiting_merge delivery counts as waiting (5.1's row 'a story without delivery ... not waiting'). (4) RV-holds-any-kind: an accepted id of another kind holds (5.1, 5.4 (2)). (5) mb::differential is six hand-chosen cases with written expectations, not 5.4 (2)'s second checker written from 3.6's sentences over generated batches, and its spent case measures another row (WR-wf-maintain-5). (6) Row 4's remedy is never typed as a person types it. The batch tests settle through settle_decision. wfmp.decide always sends the agent caller key, so `vsdd decide` refuses it: measured 'decide: the caller is an agent (...); only a person may run it'. Typed as a person, the remedy works (measured).",
+    "proposed_resolution": "W11, test_wf_maintain_batch.py and wf_maintain_project.py: (a) rewrite mb::stale. Settle the batch with approve, open merge.S-9.01 again over another patch through `sbp.await_merge(..., patch_id='p2')`, and run the checkpoint: the batch is opened again for both stories with M2 first, and the next survey settles nothing. (b) Add a case for each of breaks (2) to (4): a report-only survey after an approved batch settles nothing; a story whose closure delivery is not awaiting_merge is not in waiting(); a batch whose accepted names a decision of another kind does not hold. (c) Replace the chosen cases with a generated differential: batch status x accepted x digests x the named records' states, with an oracle written from 3.6's sentences, run against apply_batch and open_batch. (d) wfmp.decide runs as a person, with no caller marker, and mb::remedy uses it. Breaks: the four above, each held.",
+    "packages": ["W11"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-wf-maintain-7",
+    "origin": "widening wf-maintain, review",
+    "severity": "major",
+    "where": "next/tests/workflows/maintain_scenario.mjs",
+    "problem": "The plan's section 2 promises a `batch` form for the cross test of ORDER.md 6.1 promise 3, and the form cannot be used. (1) `node maintain_scenario.mjs batch <file>`, which is how tests/cross/test_team_claims__wf_maintain.py calls it, exits 2 with the usage line. isMain reads the file from the third word (`form === 'batch' && file`), but with `batch <file>` the path is the second word. Measured: exit 2, 'usage: node maintain_scenario.mjs dump <name> | replay <name> <file> | seam <file> | batch <file>'. (2) With the path moved to the third word, `started` also lists the units of the second runStories call (new-fix's S-9.01), not only 'the ids in the order the first call started them'. Measured on a fixture whose first call starts S-1.01 alone: [{\"name\":\"two\",\"started\":[\"S-1.01\",\"S-9.01\"]}]. The cross test can never pass once team-claims' fixture lands.",
+    "proposed_resolution": "W11, maintain_scenario.mjs: accept `batch <file>` (read `name` as the file, as `seam` does). In batch(), count only the first runStories call, for example by answering new-fix with no units. Add a node test that runs the form on a two-case fixture written by the test: exit 0, and `started` holds the starts() units in order, cut at stories_per_run. Break: the present argument read; the node test fails.",
+    "packages": ["W11"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-wf-maintain-8",
+    "origin": "widening wf-maintain, review",
+    "severity": "major",
+    "where": "next/tests/workflows/maintain.test.mjs",
+    "problem": "Script-side tests that cannot fail for what they claim. Parts: (1) stories::calls computes `charged` and `boom` and only voids them, and asserts `tight.result.stories.skipped >= 0`, which is always true. So `stories.skipped` (5.1, 'the budget spent ... skipped') and the charge of a thrown child are untested. Break RV-skipped-count, which deletes `out.stories.skipped += rs.skipped.length`, is NOT HELD. (2) sweeps::paths_are_data has a loop over the clerk lines that asserts nothing, although the builder claims 'clerk lines safe'. (3) path::waiting never returns a needs_human child, so `stories.waiting` is never counted. (4) lint::ties' script-side tie (`call = re.search(...)`) is unused; only `script.count(agent) >= 1` remains. (5) No test covers LIST_MAX, `inputs.truncated` or the '(<n> more not listed)' line (3.3, 3.5). Break RV-truncated is NOT HELD. (6) The product start line is asserted for the evaluator only, not for accessibility or design-drift.",
+    "proposed_resolution": "W11: in stories::calls, assert `charged.result.spent - charged.result.agents >= 40` and, for a budget that fits one story of three, `stories.skipped == 2`. In paths_are_data, assert that every clerk command line is one of the four commands with no path in it, and that each path appears as JSON in its prompt. In path::waiting, add a child that returns needs_human and assert `waiting == 1`. In lint::ties, check each sweepStep call's agent and method next to its name. In mr::due, build 201 screens and assert `inputs.truncated == 1` and the '(1 more not listed)' line in the task. In sweeps::worked, assert the start line for all three tree sweeps. Breaks RV-skipped-count and RV-truncated are then held.",
+    "packages": ["W11"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-wf-maintain-9",
+    "origin": "widening wf-maintain, review",
+    "severity": "minor",
+    "where": "rewrite/spec/workflows/maintain.md",
+    "problem": "Spec read-back. (1) The page states WM-4's limit: the three product sweeps run 'in the integration worktree as the last gate job left it (WM-4's limit, `../plans/widen/wave-4/ORDER.md` 9.5)'. Launch note [2] rules WM-4 closed by `env start --head` and says not to write that sentence, and the code dictates `env start --subject maintain --head <sha>` (the measured job's sha). WB-wf-maintain-7's resolution ('the limit sentence stands in the spec page') is wrong for the same reason. (2) 'Runs when: always' still stands for docs drift and pattern consistency, but the frame row skips docs-drift when paths.docs is empty and pattern-consistency when there is no project-conventions entry. (3) The spec page cites the process record `../plans/widen/wave-4/ORDER.md` (9.3 and 9.5). (4) commands/gate-sweep.md still quotes the sentence this unit removed from maintain.md ('returns sweep data: its findings and which of them are mechanically fixable').",
+    "proposed_resolution": "W11, maintain.md: replace the limit clause with 'each starts the product at the commit the measured job measured (`vsdd env start --subject maintain --head <sha>`); a sha the script cannot use leaves them unmeasured'. Write the frame row's due rules under 'Runs when' for docs drift ('paths.docs is not empty') and pattern consistency ('a project-conventions entry exists'). Drop the plan citations. The gate-sweep.md quote is brought to the new sentence by its owner (G7) or as a hunk of W11.",
+    "packages": ["W11"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-wf-maintain-10",
+    "origin": "widening wf-maintain, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/workflows/maintain.js",
+    "problem": "The product start line differs from launch note [2]. (1) The note names `scenario-freshness-b<i>`, `accessibility` and `design-drift`. The script also adds the line to the scenario-freshness reviewer step (review-scenarios), which runs no product: measured, that prompt holds 'env start --subject maintain'. The departure is not reported. (2) The note puts the command in backticks ('Start the product with: `vsdd -C <dir> env start ... --json`, the method's start command ...'). The script has none, so '--json,' runs straight into the following words.",
+    "proposed_resolution": "W11, maintain.js: add productLine to the evaluator batches, accessibility and design-drift only, and wrap the command in backticks as the note gives it. In sweeps::worked, assert the reviewer's prompt holds no 'env start' and that each of the three holds the line.",
+    "packages": ["W11"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-wf-maintain-11",
+    "origin": "widening wf-maintain, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/workflows/maintain.js",
+    "problem": "Texts and counts that mislead. Parts: (1) post-release-signals with no brief: `((entry.inputs && entry.inputs.brief) || ['none'])[0]` takes `[][0]`. Measured line: 'Kind: feedback. The post-release step. Input paths: [...]. Brief: undefined.' The brief is also written twice, once as JSON by taskOf and once raw, and the raw copy breaks 'paths are JSON in a prompt' (5.1). (2) risks-and-assumptions lacks 3.3's 'judge every risk and assumption in them.' (3) The summary counts the evaluator batches and the relay against `S.length`. Every clean run prints 'Maintenance: 10 of 9 sweeps ran' (measured). (4) `findings.total` prefers `g.findings.length` over `metrics.findings_total`, so a list the gate cut within 48,000 bytes under-reports: measured total 3 for findings_total 120. (5) An unsafe `repo` (for example 'a b', '../x' or '$(id)') sends 'vsdd survey maintain --repo  --wait 540 --json' (measured) instead of 5.4 (1)'s early block. (6) A follower that does not run because the audit passed, or because the collection has no files, appears in none of ran, skipped and unfinished.",
+    "proposed_resolution": "W11, maintain.js: write the brief once, as JSON, with 'none' for an empty list. Add the risk sentence. Count `S` names in the summary: a done name, the relay and the evaluator batches do not count again. Use `metrics.findings_total` when it is a number. Refuse an unsafe repo before any call, as R1 does ('repo is a repository name'). Put a follower that is not due into `skipped` with 'the audit reported nothing' or 'nothing was collected'. A node case for each.",
+    "packages": ["W11"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-wf-maintain-12",
+    "origin": "widening wf-maintain, review",
+    "severity": "minor",
+    "where": "next/tests/cross/test_hub_state__wf_maintain.py",
+    "problem": "The cross test differs from ORDER.md 9.7 and promise 4 of 6.1. It asserts `replayed[\"clerkCalls\"] == 2`. 9.7 says 'one clerk step ran and no other', and promise 4 says the script does not ask again when the answer names its workflow. The survey's failure object carries `workflow: frame.workflow` (state/surveys/__init__.py, _survey_empty), so the script asks once and the test will fail when hub-state lands. The test also does not hold that `next` is the answer's, that `project_dir` is the member's directory, or 9.2's 'the sweeps due by api's view, and --repo web those of web's'; it checks the tree only.",
+    "proposed_resolution": "W11: assert `clerkCalls == 1` and `next` equal to the answer's next. At the hub, for each member, assert project_dir is the member's directory and the due sweep names follow that member's view (one member with project.ui true and one with it false).",
+    "packages": ["W11"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-wf-maintain-13",
+    "origin": "widening wf-maintain, review",
+    "severity": "minor",
+    "where": "next/tests/unit/test_wf_maintain_batch.py",
+    "problem": "wave-2/ORDER.md 7 rule 4: `uv run --no-sync ruff check --no-cache` over the unit's new files finds 10 errors. In test_wf_maintain_batch.py: F401 for SimpleNamespace, pytest, CYCLE, decision_open and settle_decision; F811 for SimpleNamespace redefined; F841 for `waiting`. In test_wf_maintain_seam.py: F401 for CYCLE and STORY. In tests/lint/test_maintain_workflow.py: F841 for `call`. F821 and F822 are clean.",
+    "proposed_resolution": "W11: remove the unused imports and names (the `call` of lint::ties is replaced by WR-wf-maintain-8 part 4). Running `ruff check --no-cache` over the unit's files then reports nothing.",
+    "packages": ["W11"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-wf-maintain-14",
+    "origin": "widening wf-maintain, review",
+    "severity": "minor",
+    "where": "next/tests/unit/wf_maintain_breaks.json",
+    "problem": "A changed path outside the unit's lines in wave-4/paths.txt. The unit's lines cover wf_maintain_project.py and test_wf_maintain_*.py, not next/tests/unit/wf_maintain_breaks.json, which the builder added. The launch notes' fourth correction names that exact path, so the file is sanctioned, but paths.txt has no line for it. The other changed paths are within the unit's lines, the generated manifest's `*` line, or its record files under rewrite/findings/.",
+    "proposed_resolution": "The orchestrating session adds `wf-maintain  own  next/tests/unit/wf_maintain_breaks.json` to wave-4/paths.txt before the seal. No code change.",
+    "packages": ["W11"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-wf-maintain-15",
+    "origin": "widening wf-maintain, review",
+    "severity": "minor",
+    "where": "next/tests/cross/test_survey_build__wf_ingest.py",
+    "problem": "A test writes inside the checkout. The worktree holds a git-ignored `next/.factory/local/events/2026-12-02.jsonl` (the only `!!` line of the status) with two `step.recorded` events of session 'sess-cross-ingest' at 11:06Z and 15:11Z, written while the builder's line ran. test_located_finding_of_the_review_is_stored calls run_hook with env VSDD_FACTORY_ROOT=str(NEXT), so the hook's event log lands under the checkout's next/.factory and not under the test's project. Not this unit's file.",
+    "proposed_resolution": "W9 (wf-ingest, owner of the cross test): pass the project root (or a temporary root) as VSDD_FACTORY_ROOT's companion state location, or point the event log at tmp_path, so that no run writes under next/. Test: after the cross test, next/.factory does not exist.",
+    "packages": ["W9"],
+    "on_slice_path": false
+  }
+]

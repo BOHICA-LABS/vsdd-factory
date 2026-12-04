@@ -2106,3 +2106,33 @@ name = "wf-verify-8"
 command = "vsdd -C {root} env start --subject c-1 --head 0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c --json"
 where = "root"
 caller = "vsdd-factory:ui-reviewer"
+
+[[entry]]
+name = "wf-maintain-1"
+command = "vsdd -C '{root}' survey maintain --wait 540 --json"
+where = "root"
+caller = "vsdd-factory:clerk"
+
+[[entry]]
+name = "wf-maintain-2"
+command = "vsdd -C '{root}' survey maintain --report-only --wait 540 --json"
+where = "root"
+caller = "vsdd-factory:clerk"
+
+[[entry]]
+name = "wf-maintain-3"
+command = "vsdd -C '{root}' story new-fix --maintain --run r-1 --json"
+where = "root"
+caller = "vsdd-factory:clerk"
+
+[[entry]]
+name = "wf-maintain-4"
+command = "vsdd -C '{root}' checkpoint maintain --run r-1 --json"
+where = "root"
+caller = "vsdd-factory:clerk"
+
+[[entry]]
+name = "wf-maintain-5"
+command = "vsdd -C '{root}' checkpoint maintain --run r-1 --outcome failed --json"
+where = "root"
+caller = "vsdd-factory:clerk"

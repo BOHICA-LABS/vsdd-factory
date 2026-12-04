@@ -1,0 +1,22 @@
+[
+  {
+    "id": "WR-wf-maintain-C1-1",
+    "origin": "widening wf-maintain, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py",
+    "problem": "Caused by the fix of WR-wf-maintain-2. stages() now skips an earlier ended run's records while the frame's closure stands closed, and that drops a killed run's done sweeps after the first close. In the standing cycle the maintain closure stays closed from its first close on: nothing reopens it, and settle.py reopens a closure only on a revise. A killed maintain run is always ended before the next survey measures, because maintain is a locking frame: run_begin ends a same-session run that has step records, and ends a stale holder's run by takeover. Measured by a probe test in a clone of the mark. Run 1 is closed by its checkpoint. Run 2 stores a done docs-drift and is killed. The next survey, in the same session, ends run 2 (ended 2026-12-02T19:43:12Z) and answers run 3 with done []. With the pre-fix done.py the same probe answers run 3 with ['docs-drift', 'pattern-consistency']. So after the first close, 5.2's 'a resumed run skips the names in done' and 1.4 row 5 ('the command again after a kill') do not hold: every resumed run sweeps again. The fixer's test_a_killed_run_still_lends_its_done does not reach this case: its run is never ended and its closure never closed.",
+    "proposed_resolution": "S3 (survey-build), in surveys/done.py stages(): when the closure for the frame stands closed, an earlier run other than the current one lends no record if its `start` is at or before the closure's `closed` stamp. A run started after the newest close still lends its records, ended or not, because its checkpoint never came. Tests: two runs in the standing cycle, the first closed, and the second survey's done is [] (the first case of tests/unit/test_wf_maintain_done.py); run 1 closed, run 2 with a done docs-drift killed and taken over by the next survey of the same session, and run 3's done == ['docs-drift']. Break: drop the start comparison, and the second test fails. The hunk wf-maintain made in done.py leaves this unit (WR-wf-maintain-2).",
+    "packages": ["S3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-wf-maintain-C1-2",
+    "origin": "widening wf-maintain, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/workflows/maintain.js",
+    "problem": "Caused by the fix of WR-wf-maintain-11. The reasons it gives for a non-due follower in skipped are not the gate result's. post-release-signals is skipped as 'the collect check passed with no files' also when collect failed (passed false) or is absent. dependency-triage is skipped as 'the audit reported nothing' also when no audit key was measured; launch note [1] says an absent key is no audit measured. Measured: `node tests/workflows/maintain_scenario.mjs dump gateAuditPassed`, whose collect is {passed: false, files: []}, answers skipped {\"dependency-triage\": \"the audit reported nothing\", \"post-release-signals\": \"the collect check passed with no files\"}.",
+    "proposed_resolution": "In maintain.js's follower block, give one reason per measured state: audit passed true is 'the audit reported nothing'; audit key absent is 'no audit was measured'; collect passed true with no files is 'the collect check passed with no files'; collect passed false is 'the collect check failed'; collect absent is 'no collect was measured'. sweeps::worked asserts each reason over gateAuditPassed and over a gate result whose checks are {}. Break: one reason for every state.",
+    "packages": ["W11"],
+    "on_slice_path": true
+  }
+]

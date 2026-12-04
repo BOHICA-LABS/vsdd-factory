@@ -1,0 +1,22 @@
+[
+  {
+    "id": "WR-wf-maintain-F2-1",
+    "origin": "widening wf-maintain, fixer round 2 (WR-wf-maintain-2 with the hunk withdrawn)",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py (stages)",
+    "problem": "A maintain run's own checkpoint closes the standing cycle's closure, and it stays closed from that first close. While it stands closed, stages() still lends an earlier ended run's done records to the next survey, so the second run after a close answers done [] not because the records are gone but because the already-done stages count again: the second ordinary run does not sweep again, and 5.2's 'a resumed run skips the names in done' (1.4 row 5) reads the wrong way. The fixer of round 1 patched stages() inside wf-maintain's round, but surveys/done.py is survey-build's file and carries no wf-maintain line in wave-4/paths.txt; the hunk is withdrawn from the wf-maintain round and the defect handed here (the orchestrating session decides the hunk). Measured on the wf-maintain tree: run 1 closed with a done docs-drift record, the second survey's done carries docs-drift again (test_wf_maintain_done.py::test_a_closed_run_does_not_sweep_again, held as an expected failure naming this id).",
+    "proposed_resolution": "In surveys/done.py stages(): while the cycle's closure for the frame stands closed, an earlier run other than the current one lends no record if its start is at or before the closure's closed stamp; a run started after the newest close lends its records, ended or not. Tests (wf-maintain's test_wf_maintain_done.py holds two of them, to be un-xfailed at the replay): the two-runs case, the second survey's done == []; closed run 1, killed and taken-over run 2 with a done docs-drift, run 3's done == ['docs-drift'] (test_a_taken_over_run_still_lends_its_done). Break: drop the start comparison.",
+    "packages": ["S3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-wf-maintain-F2-2",
+    "origin": "widening wf-maintain, fixer round 2 (WR-wf-maintain-C1-1, caused by the withdrawn fix of WR-wf-maintain-2)",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py (stages)",
+    "problem": "The withdrawn hunk skipped an earlier ended run whenever the closure stands closed. A killed maintain run is always ended before the next survey measures (run_begin ends it: same session with step records, or a stale takeover), so under that hunk a killed run's done sweeps are dropped from the moment the closure stands closed: run 1 closed; run 2 stores a done docs-drift and is killed and taken over; the next survey ends run 2 and answers run 3 with done [] instead of ['docs-drift']. Measured on the wf-maintain tree before the withdrawal; the round-1 killed-run test never ended its run and never closed its closure, so it could not see it.",
+    "proposed_resolution": "One rule with WR-wf-maintain-F2-1 (one edit in surveys/done.py stages()): the closure standing closed costs an earlier run its records only when the run started at or before the closure's closed stamp; the taken-over run of a later start lends its records, ended or not. Tests: test_wf_maintain_done.py::test_a_taken_over_run_still_lends_its_done (written, green on the withdrawn tree: closed run 1, killed and taken-over run 2 with a done docs-drift, run 3's done == ['docs-drift']); the two-runs case beside it. Break: drop the start comparison.",
+    "packages": ["S3"],
+    "on_slice_path": true
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "id": "widen-wf-maintain-r3-C1-1",
+    "origin": "widen-wf-maintain-r3, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_maintain.py (close_runs); next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py (the hunk in stages())",
+    "problem": "THE CLOSED-RUN LIST GROWS WITHOUT BOUND IN A CAPPED, TRACKED RECORD, SO AFTER ABOUT SIX HUNDRED RUNS NO MAINTAIN RUN OF THE PROJECT CAN CLOSE AGAIN AND WR-wf-maintain-2 COMES BACK. This round's fix of WR-wf-maintain-C2-1 introduced it, as ruled: close_runs adds the id of every run of the cycle at every close and never drops one. The closure is .factory/cycles/_standing/units/maintain.json. It is tracked, written with indent=2, and capped by CLOSURE_CAP = 16,000 bytes (state/cycles.py). Every run of a project with no cycle open (1.4 row 1) closes in _standing. Measured in a scratch clone of the mark with a probe test built on tests/unit/wf_maintain_project.py: after one close with a one-line report the closure is 298 bytes. Each id costs 26 bytes. After 603 ids, closure_update refuses with 'maintain.json is 16002 bytes; the cap is 16000'. The next run's survey answers done [], and its checkpoint answers ok false, status '', error 'the maintain checkpoint could not finish: maintain.json is 16002 bytes; the cap is 16000' (ORCH-118's fix now reports this as a refusal). The survey after that answers done ['docs-drift']: the refused run lends its sweeps. Every later close refuses the same way, so the project's maintain cannot close again until someone edits a tracked record by hand. A larger report (one line per finding) brings the limit lower, and killed and taken-over runs add ids too. This is on the path of ordinary use: 1.4 rows 1 and 5, repeated over the project's life. A nightly run reaches the limit in under two years; several runs a day reach it in months.",
+    "proposed_resolution": "Bound what the closure keeps. The orchestrating session chooses between two options. (a) Within the unit's own files: close_runs keeps a key of its own beside closed_runs, closed_since, which holds the previous close's stamp (taken from the closure's `closed` as it stands after _closure_step, for use at the next close). At each close, closed_runs is written as only the ids listed then whose start is at or after closed_since. The done.py hunk skips a candidate (closure closed, not the current run) when its id is in closed_runs or its start is strictly before closed_since. This is sound because a run that started in an earlier second than the previous close existed at that close and was listed by it, and the list then holds only the runs since the previous close. It compares a stamp (strictly, with one close of margin), which the ruling of C2-1 excluded, so it needs that ruling's leave. (b) No stamp at all: the closing checkpoint marks each run it closes on the run's own record, as a closed_by field through state/runs.py::run_set (its owner adds the keyword and the run-record schema's property). The done.py hunk then skips a candidate whose run record carries the mark, and the closure keeps no list. Test, in next/tests/unit/test_wf_maintain_done.py: seed a closure with 700 closed run ids of the cycle (or 700 run records), then run one more survey, sweep and checkpoint. The checkpoint answers status done, the closure stays under CLOSURE_CAP, and the next survey answers done []. Break: close_runs appending every listed id with no bound (the code as it stands) makes it fail with over_cap.",
+    "packages": ["W11"],
+    "on_slice_path": true
+  },
+  {
+    "id": "widen-wf-maintain-r3-C1-2",
+    "origin": "widen-wf-maintain-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_wf_maintain_done.py::test_a_closure_without_closed_runs_lends_as_before",
+    "problem": "The test's second half says it holds 'The closure as a record written before this round stands: closed, the key absent', but it runs on an open closure. The first half sets state open (the reopen), and nothing closes it again before closed_runs is popped. Measured with a probe in a scratch clone: at the pop the closure reads {state: open, closed: <stamp>, closed_runs: None}. So no test reaches the case that done.stages's docstring names, a closed closure with no closed_runs lending as before. The break in done.py that turns `and str(record.get(\"id\", \"\")) in (closure.get(\"closed_runs\") or []) \\` into `and (str(record.get(\"id\", \"\")) in (closure.get(\"closed_runs\") or []) or \"closed_runs\" not in closure) \\` (a missing key read as every earlier run closed) passes test_wf_maintain_done.py (6 passed) and the whole of tests/unit/test_survey*.py (243 passed). The fixer's account and outcome record call this half the closed no-key case. This round's fix introduced it. It is not on the path of ordinary use: no closure of 1.0 was written before the key existed, and other frames' done rests on their closures' stage entries.",
+    "proposed_resolution": "In the second half, close the closure again when the key is dropped (the mutate sets state 'closed' and pops closed_runs). Assert that closure_read shows state closed and no closed_runs, then that the survey's done holds docs-drift. Or test the closed no-key case first, before the reopen. Add the break above as a row of next/tests/unit/wf_maintain_breaks.json that names this test.",
+    "packages": ["W11"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-wf-maintain-r3-C1-3",
+    "origin": "widen-wf-maintain-r3, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/records/closure.md",
+    "problem": "The closure record now carries closed_runs (written by row_maintain.py::close_runs, read by done.py::stages), and the record's page does not name it. The ruling of WR-wf-maintain-C2-1 gave this sentence to the spec round as a finding. The fixer wrote the sentence only inside the text of its outcome record (rewrite/findings/outcomes/widen-wf-maintain-r3.json, the WR-wf-maintain-C2-1 entry) and filed no sources entry for it: 'The closure may carry closed_runs, the ids of the runs the unit's closing checkpoint closed, each once in the order added; while the closure stands closed, a run on that list lends its final done records to no later run of the unit.' This unit's change caused it, but it is in another unit's page.",
+    "proposed_resolution": "In the spec round, add that sentence to the fields of rewrite/spec/records/closure.md. Adjust it to whatever bound the ruling of widen-wf-maintain-r3-C1-1 gives the list, and name the key closed_since or the run-record mark if one of that finding's options is taken.",
+    "packages": ["S2a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-wf-maintain-r3-C1-4",
+    "origin": "widen-wf-maintain-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/cross/test_survey_build__wf_ingest.py::test_located_finding_of_the_review_is_stored",
+    "problem": "The test writes into the checkout it runs in. Its hook call (tests/hooks/runner_helpers.py::run_hook, in process, with env VSDD_FACTORY_ROOT set to next/ and the payload's cwd set to the tmp project) appends a step.recorded event line to next/.factory/local/events/<date>.jsonl of the worktree instead of under the test's tmp project. It shows in this worktree as the ignored folder next/.factory/ (git status --ignored: '!! next/.factory/'), which holds three lines with session_id 'sess-cross-ingest', one per run of the pytest line (21:30, 21:56 and 22:42 UTC on 2026-12-03; the last run was mine). It fails no test, but a test run leaves a file in the repository tree. This is not wf-maintain's file, and wf-maintain's change did not cause it.",
+    "proposed_resolution": "Have the test's hook call write its events under the test's project: run the hook with the project as its cwd, or point its events root at tmp_path, so that nothing lands under next/. After the call, assert that next/.factory/ does not exist if it did not exist before. If the event writer takes its events root from VSDD_FACTORY_ROOT or the process cwd rather than the payload's cwd, the hook core settles that part.",
+    "packages": ["W9"],
+    "on_slice_path": false
+  }
+]
