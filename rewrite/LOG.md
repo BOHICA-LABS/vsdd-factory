@@ -6099,3 +6099,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 13:26 on 2026-12-04: late-state-owed ended (two passes); the fork of its trial join takes its report. Written at 13:26.
 
 - 13:33 on 2026-12-04: co-spec-riders stacked as the ninth level (two test files of its second pass refused; ORCH-397); docs-user-1 sealed, folded and joining with the whole suite; co-spec-more ended; the disk's growth by the trial joins' scratch measured and watched. Written at 13:33.
+
+- 13:36 on 2026-12-04: two paragraphs from the trial joins ahead put into the notes of fix-when-step-names and fix-staging-paths before their confirmers start (ORCH-398, ORCH-399); fix-method-command-spelling ended, its report with a fork. Written at 13:36.
