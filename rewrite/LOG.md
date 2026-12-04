@@ -5799,3 +5799,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 00:21 the round fix-review-data launched (ORCH-256, ORCH-257, ORCH-258) with my ruling on what a person's answer buys at the specification perimeter (one more pass for revise or direct, none for retry); eight forks at work. Written at 00:23.
 
 - 00:24 THE PUSH: rewrite/v1 moved from c1ee8375 to ae9b6575 (193 signed commits, a fast-forward): the landing of forty-two levels, its record and the generated root workflow; the hosted run is watched; lint-first is being synced as the first level of the new stack. Written at 00:25.
+
+- 00:27 flags-duties cut (join 9a9fe788) and launched; ORCH-260 to ORCH-262 appended. Written at 00:27.
