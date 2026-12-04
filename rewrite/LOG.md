@@ -6005,3 +6005,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - fix-run-leftovers-r3 closed and continued; ORCH-362 to ORCH-365; its fourth round waits for team-claims and origin-refusals Written at 09:37.
 
 - co-late-texts-owed closed and joining; fix-upkeep-riders' second pass resumed with ORCH-366; the gauge under 40 s after the pauses Written at 09:40.
+
+- proof-team-1 stacked as the new stack's first level (10,218 passed) Written at 09:41.
