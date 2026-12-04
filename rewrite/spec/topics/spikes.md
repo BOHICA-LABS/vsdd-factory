@@ -25,8 +25,8 @@ The protocol, the same from every entrance.
 2. Open. The spike runner's first command is `vsdd spike open` ([[command:spike-open]]). The tool
    first establishes who asked, from a record the hook wrote and never from the runner's word, and
    refuses if it cannot. It then checks the ledger. If the same question already has a finding in the
-   same unit — matched by a hash of the normalised question — and the runner that produced it worked
-   under a read-deny set that covers this asker's, it returns that finding and the spike ends. If a
+   same unit — matched by a hash of the normalised question — the cached-finding rule of
+   [[rule:spike-bounds]] decides when it is returned, and the spike ends with it when it is. If a
    limit is reached it refuses. Otherwise it writes a ledger entry
    ([[artifact:spike-ledger-entry]]): question, the asker's agent type, the effective read-deny set,
    the runner's agent id and working directory, the run, the starting commit, the time box.

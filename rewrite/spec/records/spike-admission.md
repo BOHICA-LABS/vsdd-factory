@@ -30,8 +30,9 @@ carries (`run` — the prelude's `RUN.id`, the same id the opening's `--run` nam
 
 Written by the `spike-bounds` rule ([[rule:spike-bounds]]) on `PreToolUse` for `Agent` and `Task`,
 at the reading of a step journal, and at the runner's first sight. Old session files stay: the
-store deletes nothing, and removing the files of sessions that are over is a survey's work
-([[topic:spikes]]). Every write holds the session's
+store deletes nothing, and in 1.0 nothing else removes the files of sessions that are over; the
+runners' bound bites as the refusal `runners_full`, never as a deletion ([[topic:spikes]]). Every
+write holds the session's
 one lock and passes the [[schema:spike-admission]] under a write cap sized to the schema's
 bounds (the admissions' `maxItems` of 200 and the runners' bound of 64, refused
 `runners_full` past it — the schema language of [[schema:spike-admission]] has no

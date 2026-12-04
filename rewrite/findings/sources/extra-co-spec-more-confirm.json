@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-spec-more-C1-1",
+    "origin": "co-spec-more, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/rules/spike-bounds.md lines 52-53 (the Time box section)",
+    "problem": "Caused by this round's fix for AU-S2-09. The new sentence 'The box's length is the configuration key `spikes.minutes`, whose row in [[table:limits]] holds the number.' says more than the table holds. The spike_minutes row of rewrite/spec/tables/limits.toml (lines 97-101) has the name, the key, 'Spike time box', enforced_by 'Hook' and at_the_limit, and no default. The table's own header (lines 5-6) says a row without a `default` repeats nothing and the key table holds the key's default. The number 20 is in rewrite/spec/tables/config-keys.toml lines 399-402, and in the code at next/plugins/vsdd-factory/py/vsdd/config.py line 208 (`minutes=(20, INT1)`). Also, the box's length is the entry's `minutes`, which `spike open` writes from the key at the opening (next/plugins/vsdd-factory/py/vsdd/state/spikes.py line 1333). A later change of the key does not move an open entry's box.",
+    "proposed_resolution": "Replace the sentence with one the tables hold, for example: 'The entry's `minutes` is the configuration key `spikes.minutes` at the opening ([[config:spikes]]); its row in [[table:limits]] names the hook as what enforces it, and [[table:config-keys]] holds its default.' Leave the heading as it is. Check: python3 -B rewrite/tools/spec_lint.py gives 0 problems (every link names a thing in the registry), the page stays under 16,384 bytes (11,917 now), and no other line of the page changes.",
+    "packages": ["H8"],
+    "on_slice_path": false
+  }
+]

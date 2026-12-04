@@ -46,10 +46,13 @@ known forms outside are closed, for one ledger entry: the opening command spelle
 quote, `$`, a joiner or `sh -c` is `other`; a step's runner that types `--question-file` takes a
 dispatch's admission.
 
-### Time box (default 20 minutes, from project configuration)
+### Time box (the `spikes.minutes` of the project configuration)
 
 "The clock starts at the runner's first guarded call and runs for the `minutes` of its ledger
-entry." The comparison is strict: more than `minutes` past the first sight is over. Past the box,
+entry." The entry's `minutes` is the configuration key `spikes.minutes` at the opening
+([[config:spikes]]); its row in [[table:limits]] names the hook as what enforces it, and
+[[table:config-keys]] holds its default. The comparison is strict: more than `minutes` past the
+first sight is over. Past the box,
 the opening command, the method read and every other call are blocked `time_box_over` — "time box
 over: record what you have", with the minutes and the hour the box ended; `spike record`, the
 `Write` of the finding file and a `spike close` still pass, so the runner can comply, and the

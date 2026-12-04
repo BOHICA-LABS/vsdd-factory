@@ -73,5 +73,5 @@ rightly blocks gains a `[[corpus_block]]` in the rule's own file.
 | Inert tests | In a directory with no configuration file: exit 0, empty stdout and stderr, no file created, and uv never invoked (a stub `uv` on `PATH` records calls). In a directory with only pre-1.0 state, and in a clone whose state is not mounted: the same, plus that condition's one fixed line on `SessionStart` (see [[topic:hooks-inert]]). |
 | Location tests | The whole suite runs with the plugin copied to a temporary directory outside the repository, so no rule can depend on a path that exists only in this repository. |
 | Policy tests | Every agent file has a row in `walls.toml` and the reverse; every class named in a row exists in `classes.toml`; every walled class matches at least one path in the sample project. |
-| Performance test | The median `gate` call stays under 120 ms. |
+| Performance test | The median `gate` call stays under the bound of the system it runs on — macOS, Linux, or a GitHub hosted runner; the three bounds are [[packaging:tests-python]]'s. |
 | Live probes | In the end-to-end tier, [[packaging:tests-e2e]]: one call that each of `bash-destructive`, `read-walls` and `tests-first` must block, and one briefing check, asserted from the event log. The same run re-captures the payloads, so a change in Claude Code's payload shape shows up as a diff. |

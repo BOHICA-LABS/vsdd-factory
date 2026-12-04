@@ -22,8 +22,15 @@ Directories and what they test:
 - `tests/hooks/` failure modes — `uv` missing from `PATH` exits 2 with the message; a rule that raises behaves as the
   hooks design says; an unknown tool (`Workflow`, `StructuredOutput`) passes; a project that is not initialised gets
   exit 0 and no output. These run on Linux and macOS, on the Python floor and on the newest stable CPython.
-- `tests/hooks/` latency — twenty launches of the hook entry in an uninitialised project. Fails if the median exceeds
-  400 ms; warns above 150 ms. Every tool call pays this cost.
+- `tests/hooks/` latency — in a factory project (`.factory/factory.toml`), one launch of
+  `sh py/launch.sh hook gate` on a `Bash` call fills the launcher's bytecode cache, then twenty warm
+  launches are timed. The median must stay under the bound of the machine the test runs on: 120 ms on
+  macOS, 250 ms on Linux, and 400 ms on a GitHub hosted runner of either system (`GITHUB_ACTIONS` exactly
+  `true`). The hosted legs read it on every push and pull request (the `hooks` part of the CI's `unit`
+  job) and in the release's `verify` (`tools/check.py`, the whole check); a unit's own run of the widening
+  leaves it out with `--deselect tests/hooks/test_latency.py`, and it is read alone, on a quiet machine,
+  at a wave's close. Run 46810807935 read 186 ms (ubuntu py3.11), 268 ms (ubuntu py3.15) and 261 ms
+  (macOS py3.15), uncached, before the launches were warm. Every tool call pays this cost.
 - `tests/cross/` — the promises of a wave, one test per crossed pair: the consumer's cross test
   against the provider's code, first run when the consumer is stacked above the provider. A plain
   `pytest` run collects the directory; a unit's own run leaves it out with

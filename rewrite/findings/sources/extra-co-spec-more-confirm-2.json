@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-spec-more-C2-1",
+    "origin": "co-spec-more, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/packaging/tests-python.md line 29 (the `tests/hooks/` latency bullet)",
+    "problem": "Caused by this round's fix for ORCH-100. The bullet says 'The hosted legs read it on every push and pull request (the `hooks` part of the CI's `unit` job)'. next/.github/workflows/ci.yml lines 4-7 trigger on `push` to the branches [main, develop] only and on `pull_request`; a push to any other branch runs no CI. The page that owns the fact, rewrite/spec/packaging/ci.md line 13, says '`ci.yml` runs on pushes to the integration branch (`main`, and `develop` until cutover step X6) and on pull requests.' So two spec pages disagree, and the bullet says more than the tree holds. Not on the path of ordinary use.",
+    "proposed_resolution": "In that bullet only, replace 'on every push and pull request' with 'on every pull request and every push to the integration branch ([[packaging:ci]])'. Leave the rest of the bullet as it is. Check: python3 -B rewrite/tools/spec_lint.py gives 0 problems (the link resolves; packaging/ci.md exists), the page stays under 16,384 bytes (6,906 now), and no other line changes.",
+    "packages": ["B7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-spec-more-C2-2",
+    "origin": "co-spec-more, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/hook-runner.md lines 95-96 (the Budgets paragraph)",
+    "problem": "Made stale by the fix for ORCH-100 (the latency bullet of rewrite/spec/packaging/tests-python.md). hook-runner.md says 'the performance test fails if the median `gate` call exceeds 120 ms, stricter than the 400 ms ceiling of [[packaging:tests-python]].' The page it links now gives three bounds by machine (tests-python.md lines 27-29: 120 ms on macOS, 250 ms on Linux, 400 ms on a GitHub hosted runner with GITHUB_ACTIONS exactly 'true'), so the test does not fail above 120 ms on Linux or on a hosted runner, and 400 ms is no longer a ceiling of the page but the hosted runner's bound. The same round already turned the copy in rewrite/spec/topics/rule-testing.md line 76 into a link to the three bounds; this copy was left. Not on the path of ordinary use.",
+    "proposed_resolution": "Replace that clause with one that links the owning page and restates no number but the expectation, for example: 'Gate calls are expected in 55 to 70 ms warm; the performance test holds the median `gate` call under the bound of the machine it runs on, which [[packaging:tests-python]] gives.' No other line changes. Check: python3 -B rewrite/tools/spec_lint.py gives 0 problems and the page stays under 16,384 bytes (11,279 now).",
+    "packages": ["H1"],
+    "on_slice_path": false
+  }
+]
