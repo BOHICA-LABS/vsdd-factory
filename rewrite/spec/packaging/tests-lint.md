@@ -12,8 +12,27 @@ cannot merge.
 
 The checks, by id and what each verifies, are the lint-checks table [[table:lint-checks]]: L-MAN, L-MCP, L-HOOK,
 L-AGENT, L-METHOD, L-TEMPLATE, L-KIND, L-POLICY, L-SKILL, L-ROSTER, L-BUDGET, L-XREF, L-DEAD, L-PY, L-SH, L-SIZE,
-L-DOC and L-OBS. Where each check lives, and what of it waits, is `tests/lint/checks.toml`;
-`shipped_lint.COMPLETE` turns the waiting half on.
+L-DOC and L-OBS. Where each check lives, and what of it waits, is `tests/lint/checks.toml`; `tools/check.py`'s
+`COMPLETE` is the one switch that turns a waiting half on, and `shipped_lint.COMPLETE` is that same object
+re-exported, not a second switch.
+
+## What the Markdown readers read
+
+The mention, path, citation and link checks read Markdown by one grammar, stated here; the readers are
+`tests/lint/shipped_lint.py`'s `inline_spans` and `link_targets`. Blocks, in order: tabs expand to 4-column
+stops; a list item's content column is stripped and the content is read as blocks of its own, to any depth, by
+a loop, and a block quote's every leading `>` is stripped from its line in one pass (a quote nested k deep
+costs one pass, not k); an ATX heading is a block; a fence opens indented at most 3 and closes on a
+run of its own character, at least as long, indented at most 3; indented code is 4 columns inside its container
+and never interrupts a paragraph; an HTML comment block is taken out. Inline, a block at a time: the first
+backtick run opens a span, literal to the next run of equal length, with one leading and trailing space
+stripped; a reference definition is read only at a paragraph's start; link text balances brackets, and an
+inline link's destination is the angle form or a bare run with balanced parentheses and an optional title.
+A command written outside a backticked span is not read, and inside one only the command's own words are:
+what follows the command's words stays unread (D7). Nothing else is read that the grammar does not reach: an
+anchor target, an absolute or a schemed destination (`https:`, `mailto:`), a table cell, an entity, a setext
+heading and a lazy continuation line pass unread (the open list is finding LC-3). A construct outside this
+list is not read: a command named there is not checked.
 
 ## The roster
 

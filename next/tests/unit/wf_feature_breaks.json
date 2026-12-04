@@ -100,7 +100,7 @@
   "tests": ["tests/unit/test_wf_feature_import.py::test_order_refused"],
   "why": "P-ORDER refuses the change story while an admitted readiness chore is undelivered; the rule made deaf, the fixture's fix story is drafted first."},
  {"id": "row10-corpus-rows", "file": "next/tests/hooks/cases/ordinary-commands.toml",
-  "old": "[[entry]]\nname = \"wf-feature-3\"\ncommand = \"vsdd -C {root} feature route --run r1 --wait 540 --json\"\nwhere = \"root\"\ncaller = \"vsdd-factory:clerk\"",
+  "old": "[[entry]]\nname = \"wf-feature-3\"\ncommand = \"vsdd -C '{root}' feature route --run r1 --wait 540 --json\"\nwhere = \"root\"\ncaller = \"vsdd-factory:clerk\"",
   "new": "",
   "tests": ["tests/lint/test_feature_workflow.py::test_corpus_rows"],
   "why": "The corpus carries the unit's five ordinary commands; a row dropped is a row the registry never measures."},

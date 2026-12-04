@@ -520,14 +520,16 @@ class TestShippedAgentAndMethodFiles(unittest.TestCase):
         self.agents, self.methods = _all_files()
 
     def test_files_on_disk_are_covered_by_the_tables(self):
-        """One-sided (SA-b): every file on disk has its row; a row -- or a method
-        of a row -- with no file yet is no problem, so the exact-set equality is
-        gone."""
+        """Equality both ways (D2 of the lint's close): every file on disk has
+        its row and is listed, and every listed method has its file -- the
+        tables are no wider than the disk."""
         for name in self.agents:
             self.assertIn(name, AGENT_METHODS, f"agents/{name}.md has no row")
         listed = {m for ms in AGENT_METHODS.values() for m in ms}
         for name in self.methods:
             self.assertIn(name, listed, f"methods/{name}.md is listed by no agent")
+        for name in listed:
+            self.assertIn(name, self.methods, f"methods/{name}.md has no row's file on disk")
 
     def test_every_listed_method_has_a_file_within_budget_with_the_headings_in_order(self):
         problems = []

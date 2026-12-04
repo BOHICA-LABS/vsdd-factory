@@ -43,8 +43,10 @@ its description at most 400 characters; `SKILL.md` at most 150 lines; no skill h
 
 One frame for the twelve skill files of packages K1, K2 and K3b: every skill but `preview`. Each of the
 three packages holds its own four files to it in its lint, a quoted sentence word for word.
-`lint-close` (B6) holds every skill file to it in L-SKILL; `preview` is brought to it or named as the
-exception. The lint checks are [[table:lint-checks]]. A paragraph is cited by its letter.
+`lint-close` (B6) holds every skill file to it in L-SKILL; `preview` is the exception, named so in the
+checker (`preview` carries the frame exemption K3a), and the exemption is held current: a skill the frame
+exempts that comes to pass every clause is named, for its exemption is stale. The lint checks are
+[[table:lint-checks]]. A paragraph is cited by its letter.
 
 **F-a. File and frontmatter.** `skills/<name>/SKILL.md`, the only file of its folder, within the line
 cap above. Frontmatter keys in this order and no other: `name` (the folder's name); `description`;

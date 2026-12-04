@@ -68,6 +68,19 @@ class TestStepNameCases(unittest.TestCase):
         script = "const r = await step('a', `totally-unchecked-${x}`, s, t, {})\n"
         self.assertEqual(SL.step_name_problems(script), [])
 
+    def test_a_bad_prefixed_name_outside_converge_is_named(self):
+        # WV-6/D10: outside converge(, a name that is a template literal
+        # beginning review-, fix- or arbitrate- holds the same three forms;
+        # a bad one is named.
+        script = "const r = await step('a', `review-bad-name`, s, t, {})\n"
+        problems = SL.step_name_problems(script)
+        self.assertTrue(any("not one of the three forms" in p for p in problems), problems)
+
+    def test_setup_outside_converge_passes(self):
+        # 'setup' outside converge( is another name: not read, no problem.
+        script = "const r = await step('a', `setup`, s, t, {})\n"
+        self.assertEqual(SL.step_name_problems(script), [])
+
     def test_a_converge_that_never_closes_is_not_read(self):
         script = "await converge({\n  review: async () => {\n    await step('a', `check`, s)\n"
         self.assertEqual(SL.step_name_problems(script), [])

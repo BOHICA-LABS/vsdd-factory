@@ -12,7 +12,10 @@ below; tests/lint/ runs the same functions, so pytest and this script can
 never disagree.
 
 Standard library only. Exit 0 when every tier passed, 1 when a step failed,
-and 2 on a usage error or a tier that is not built.
+and 2 on a usage error or a tier that is not built. e2e-smoke returns the
+smoke runner's own exit, one of the codes of ``SMOKE_EXITS`` (0 passed, 1
+failed, 2 refused, 130 interrupted); a runner exit outside them, or a runner
+that cannot start, is a step failure that cannot measure.
 """
 
 from __future__ import annotations
@@ -23,6 +26,7 @@ import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -52,6 +56,13 @@ def _spec_dir_home() -> Path:
 SPEC_DIR = _spec_dir_home()
 
 REGISTRY: list = []
+
+
+#: The one switch of the two-sided checks (decision D2 of the lint's close): a
+#: half the tree cannot satisfy while the build runs reads it and waits.
+#: ``tests/lint/shipped_lint.py`` re-exports it (``SL.COMPLETE`` is this
+#: object), and ``lint-close`` (B6) is the unit that turns it on.
+COMPLETE = False
 
 
 def check(fn):
@@ -922,13 +933,19 @@ def roster_parses_and_matches_the_blueprint() -> None:
     )
 
 
-@check
-def build_is_current() -> None:
-    """tools/build.py --check: no stamped or generated copy has drifted."""
+def _build_module():
+    """tools/build.py, loaded fresh: the checks read its constants and mappings."""
     spec = importlib.util.spec_from_file_location("vsdd_build", NEXT / "tools" / "build.py")
     build = importlib.util.module_from_spec(spec)
     assert spec.loader is not None
     spec.loader.exec_module(build)
+    return build
+
+
+@check
+def build_is_current() -> None:
+    """tools/build.py --check: no stamped or generated copy has drifted."""
+    build = _build_module()
     drifted, problems = build.build(check_only=True)
     expect(not problems, "; ".join(problems[:5]))
     expect(not drifted, f"{len(drifted)} file(s) drifted; run tools/build.py: {', '.join(drifted[:5])}")
@@ -1091,6 +1108,34 @@ def python_compiles_on_the_floor() -> None:
             ) from exc
 
 
+def schema_name_problems(shipped: set[str], complete: bool) -> list:
+    """The shipped schema names against the design's list ``DESIGN_SCHEMAS``
+    (wave 2 ORDER section 3, item 2). As built the check is one-sided: a
+    shipped file outside the list is a problem, a listed name whose unit has
+    not shipped it yet is not. With ``complete`` the waiting halves hold too:
+    every name of the design's list is shipped, and every name the build's
+    mappings cover has its shipped file (``tools/build.py``'s
+    ``_mapping_problems``, two-sided)."""
+    problems: list[str] = []
+    extra = shipped - DESIGN_SCHEMAS
+    if extra:
+        problems.append(
+            "shipped schemas outside the design's list DESIGN_SCHEMAS: "
+            + ", ".join(sorted(extra))
+            + "; a new schema is added to rewrite/spec/schemas/ first, then to "
+            "DESIGN_SCHEMAS and to LITERAL_NAMES or NON_PRELUDE_SCHEMAS in tools/build.py"
+        )
+    if complete:
+        missing = DESIGN_SCHEMAS - shipped
+        if missing:
+            problems.append(
+                "design schemas with no shipped file, COMPLETE holds the other half: "
+                + ", ".join(sorted(missing))
+            )
+        problems.extend(_build_module()._mapping_problems(complete=True))
+    return problems
+
+
 @check
 def schemas_are_the_single_source() -> None:
     """Every shipped schema parses, is draft 2020-12, and its $id matches the
@@ -1101,14 +1146,8 @@ def schemas_are_the_single_source() -> None:
     schemas = sorted((PLUGIN / "schemas").glob("*.schema.json"))
     expect(schemas, "no schemas shipped")
     shipped = {p.name for p in schemas}
-    extra = shipped - DESIGN_SCHEMAS
-    expect(
-        not extra,
-        "shipped schemas outside the design's list DESIGN_SCHEMAS: "
-        + ", ".join(sorted(extra))
-        + "; a new schema is added to rewrite/spec/schemas/ first, then to "
-        "DESIGN_SCHEMAS and to LITERAL_NAMES or NON_PRELUDE_SCHEMAS in tools/build.py",
-    )
+    problems = schema_name_problems(shipped, COMPLETE)
+    expect(not problems, "; ".join(problems))
     names: set[str] = set()
     texts: dict[str, str] = {}
     for path in schemas:
@@ -1209,6 +1248,12 @@ def relayed_outputs_require_every_property() -> None:
     for name in relayed:
         path = PLUGIN / "schemas" / f"{name}.schema.json"
         if not path.is_file():
+            if COMPLETE:
+                expect(
+                    False,
+                    f"{name}.schema.json is relayed by a script and not shipped: "
+                    "the relay rule needs the schema file",
+                )
             continue  # not shipped yet; listed so the arriving schema cannot dodge the rule
         schema = read_json(path)
         properties = set(schema.get("properties") or {})
@@ -1555,7 +1600,8 @@ def event_schema_is_the_shipped_file() -> None:
 # The command: check.py [static | e2e-smoke] (CI-F1, packaging/check-command.md)
 #
 # With no word the three tiers run, each whatever the one before gave. A step
-# that cannot measure fails the tier (D3). e2e-smoke is not built yet (E1).
+# that cannot measure fails the tier (D3). e2e-smoke runs the smoke runner
+# (ES-1) and answers with the runner's own exit.
 
 
 def _run_registry() -> bool:
@@ -1657,18 +1703,15 @@ def _under_root(root: Path, filename: str) -> str:
         return path.as_posix()
 
 
-#: The finding counts at this unit's base, made by the builder with
+#: The findings ruff reports on the tree today, made by the builder with
 #: `uv run --no-sync python -m ruff check --no-cache --output-format json` over
-#: the scope (D2). A pair the table lacks, or a higher count, fails; LINT-F1
-#: carries the cleaning to the owning packages, and this table shrinks.
+#: the scope (D2, held current both ways by D18: every row is a finding ruff
+#: reports at that count, and every finding is a row). This is the one row
+#: left of LINT-F1's cleaning: the binding `stored =` of `_store`, which
+#: `origin-refusals` (wave 4) drops with its own change of that call, and the
+#: unit synced second removes the row. T15 holds the table both ways.
 RUFF_KNOWN: dict = {
-    "plugins/vsdd-factory/py/vsdd/hooks/writes.py": {"F401": 1},
     "plugins/vsdd-factory/py/vsdd/rules/step_results.py": {"F841": 1},
-    "plugins/vsdd-factory/py/vsdd/state/artifacts.py": {"F401": 1, "F841": 1},
-    "plugins/vsdd-factory/py/vsdd/state/decisions.py": {"F541": 1},
-    "plugins/vsdd-factory/py/vsdd/state/gate_evidence.py": {"F401": 1, "F541": 1},
-    "plugins/vsdd-factory/py/vsdd/state/unit_outcome.py": {"F401": 1},
-    "tools/build.py": {"F841": 1},
 }
 
 
@@ -1773,6 +1816,64 @@ def _run_gen_reference() -> bool:
     return True
 
 
+#: The smoke runner (ES-1): the command `check.py e2e-smoke` runs it as a
+#: child and answers with its exit. The runner is `e2e-smoke`'s (package E1);
+#: until that unit ships it, the step refuses with the remedy printed.
+SMOKE_RUNNER = NEXT / "tests" / "e2e" / "smoke" / "run.py"
+
+#: The exits `check.py e2e-smoke` answers with, the runner's own codes (3.2):
+#: the word after `check: e2e-smoke` for each code. docs-contrib's
+#: `tf::check_exits` reads the keys.
+SMOKE_EXITS: dict[int, str] = {0: "passed", 1: "failed", 2: "refused", 130: "interrupted"}
+
+
+def _smoke() -> int:
+    """Run the smoke runner as a child and return its exit, one of
+    ``SMOKE_EXITS``' keys. The child runs with ``-B``, a closed standard
+    input, the output inherited, no argument and no time limit (3.1). The
+    parent ignores SIGINT while the child runs and restores its handler
+    after: Ctrl-C sends the signal to the whole foreground group, and the
+    runner's own interrupt path -- stopping its sessions and writing its
+    report -- is what answers with exit 130; a parent that took the
+    KeyboardInterrupt would cut that path short with a kill. The runner's
+    exit is the step's; an exit outside the table, or a child that cannot
+    start, cannot measure (exit 1); the runner absent is a refusal that
+    names the package which ships it (exit 2). The last line of each path
+    is the table of 3.2's."""
+    if not SMOKE_RUNNER.is_file():
+        print(
+            "check.py e2e-smoke cannot run: tests/e2e/smoke/run.py is absent "
+            "(package E1). Nothing was run."
+        )
+        return 2
+    try:
+        child = subprocess.Popen(
+            [sys.executable, "-B", str(SMOKE_RUNNER)],
+            cwd=str(NEXT),
+            stdin=subprocess.DEVNULL,
+        )
+    except OSError as exc:
+        print(f"FAIL e2e-smoke: cannot measure: the runner cannot start: {exc}")
+        return 1
+    previous = signal.getsignal(signal.SIGINT)
+    signal.signal(signal.SIGINT, signal.SIG_IGN)
+    try:
+        code = child.wait()
+    finally:
+        signal.signal(signal.SIGINT, previous)
+    if code not in SMOKE_EXITS:
+        print(
+            f"FAIL e2e-smoke: cannot measure: the runner exited {code}, "
+            f"outside the exits of SMOKE_EXITS {sorted(SMOKE_EXITS)}"
+        )
+        return 1
+    if code == 2:
+        print("check: e2e-smoke refused: see the runner's line above")
+    else:
+        print(f"check: e2e-smoke {SMOKE_EXITS[code]}")
+    return code
+
+
 def _static() -> bool:
     steps = (
         ("registry", _run_registry),
@@ -1820,15 +1921,15 @@ def _finish(results) -> int:
 def main(argv: list[str] | None = None, *, tiers=None) -> int:
     """`check.py [static | e2e-smoke]`. No word: the three tiers, each run
     whatever the one before gave. `static` runs the static tier alone;
-    e2e-smoke is not built (exit 2), and an unknown or a second word -- which
-    takes the tiers' own names, `unit` and `workflows` too -- exits 2."""
+    e2e-smoke runs the smoke runner and answers with its exit (3.2); an
+    unknown or a second word -- which takes the tiers' own names, `unit` and
+    `workflows` too -- exits 2."""
     words = list(sys.argv[1:] if argv is None else argv)
     if len(words) > 1 or (words and words[0] not in ("static", "e2e-smoke")):
         print("usage: check.py [static | e2e-smoke]")
         return 2
     if words and words[0] == "e2e-smoke":
-        print("check.py e2e-smoke is not built: the smoke tier comes with package E1. Nothing was run.")
-        return 2
+        return _smoke()
     table = TIERS if tiers is None else tiers
     results = []
     for name in (words or ["static", "unit", "workflows"]):

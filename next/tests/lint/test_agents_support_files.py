@@ -537,6 +537,42 @@ class TestFinishRerunRule(unittest.TestCase):
                     f"the spelling went unnoticed: {joined}",
                 )
 
+
+    def test_a_block_cut_at_a_blank_line_keeps_lines_apart(self):
+        # widen-agents-support-r3-C2-1 (a): the cut at a blank line is held
+        # by a test of its own -- two neighbouring lines of content are two
+        # blocks, so a job-gate spelling does not reach across the blank.
+        finish = (
+            "# fixture\n\n## Finish\n"
+            + "- Run the closing command as given (`gate green`).\n\n"
+            + "Run the gate named green.\n"
+            + "- " + AF.FINISH_BACKGROUND_SENTENCE + "\n\n## Result\nx\n"
+        )
+        problems = self._rule_problems({"fixture": finish})
+        joined = "\n".join(problems)
+        self.assertTrue("cannot read" in joined or "no closing command is a job" in joined,
+                        f"the blank-line cut is lost: {joined}")
+        # and the mechanism: the two lines are separate blocks
+        blocks = self._finish_blocks("first line\n\nsecond line")
+        self.assertEqual(blocks, ["first line", "second line"])
+
+    def test_a_block_cut_at_a_numbered_or_star_opener_keeps_lines_apart(self):
+        # widen-agents-support-r3-C2-1 (b): the numbered and star list
+        # openers cut a block as the dash does. With LIST_ITEM_RE reduced to
+        # the dash alone, a numbered opener would join the previous line.
+        blocks = self._finish_blocks("first line\n2. second line\n* third line")
+        self.assertEqual(blocks, ["first line", "second line", "third line"], blocks)
+        finish = (
+            "# fixture\n\n## Finish\n"
+            + "- Run the closing command as given (`gate green`).\n"
+            + "2. Run the gate named green.\n"
+            + "- " + AF.FINISH_BACKGROUND_SENTENCE + "\n\n## Result\nx\n"
+        )
+        problems = self._rule_problems({"fixture": finish})
+        joined = "\n".join(problems)
+        self.assertTrue("cannot read" in joined or "no closing command is a job" in joined,
+                        f"the numbered-opener cut is lost: {joined}")
+
     def test_a_no_closing_command_finish_is_no_job_and_the_plain_shape_is_reported(self):
         # WR-agents-support-2 (ii): "No closing command" reads as no job --
         # the arbitrate and reviewer shapes. But a Finish that says "the
@@ -559,9 +595,12 @@ class TestFinishRerunRule(unittest.TestCase):
         self.assertEqual(self._rule_problems({"fixture": fixture}), [])
 
     def test_a_wrapped_bullet_hiding_the_gate_name_is_reported(self):
-        # WR-agents-support-2 (i): clause (i) reads bullets and sentences, not
-        # physical lines -- the wrap between the name and `gate` hides nothing.
-        # Read by line, the bullet passes again, which is the break.
+        # WR-agents-support-2 (i), the comment brought to what the check
+        # reads (widen-agents-support-r3-C2-1, part 3): clause (i) reads the
+        # block, the unit the grammar reads -- the bullets and the sentences
+        # of one block, not physical lines -- so the wrap between the name
+        # and `gate` hides nothing. Read by line, the bullet passes again,
+        # which is the break.
         wrapped = (
             "# fixture\n\n## Finish\n- Close the run with the green\n"
             "  gate as given; again while it prints state `pending`.\n\n## Result\nx\n"
@@ -854,27 +893,54 @@ class TestPinnedSentences(unittest.TestCase):
             with self.subTest(method=name):
                 self.assertEqual(self._pinned_problems(name, _method(name)), [])
 
-    @staticmethod
-    def _do_not_problems(name: str, text: str) -> list:
-        # WR-agents-support-6: a ## Do not bullet states what not to do in the
-        # positive; the pinned sentences that read as double negatives close
-        # ## Steps instead.
-        return [
-            f"methods/{name}.md: the Do-not bullet reads as a double negative: {line!r}"
-            for line in AF.section(text, "## Do not").splitlines()
-            if line.startswith("- ")
-            and (
-                line.startswith("- No ")
-                or line.startswith("- Never ")
-                or line.startswith("- Write nothing")
-            )
-        ]
+    #: The negation words of D15 (WR-agents-product-F1-4): a Do-not bullet
+    #: whose first or second word is one of these states what not to do in
+    #: the negative twice over.
+    NEGATIONS = frozenset({"no", "not", "never", "nothing", "none"})
+
+    @classmethod
+    def _do_not_problems(cls, name: str, text: str) -> list:
+        # WR-agents-support-6, widened to D15 (WR-agents-product-F1-4): a
+        # ## Do not bullet whose first or second word is no, not, never,
+        # nothing or none states what not to do as a double negative; the
+        # pinned sentences that read that way close ## Steps instead. The
+        # first word is the bullet's first word after the dash, the second
+        # the next, so '- Write no file: ...' is caught by its second.
+        problems = []
+        for line in AF.section(text, "## Do not").splitlines():
+            if not line.startswith("- "):
+                continue
+            leading = line[2:].split()[:2]
+            if any(word.lower().strip(":,.") in cls.NEGATIONS for word in leading):
+                problems.append(
+                    f"methods/{name}.md: the Do-not bullet reads as a double negative: {line!r}"
+                )
+        return problems
 
     def test_no_do_not_bullet_is_a_negated_sentence(self):
         # Held over every method on disk.
         for name, text in _methods().items():
             with self.subTest(method=name):
                 self.assertEqual(self._do_not_problems(name, text), [])
+
+    def test_d15_negations_in_each_spelling_are_named(self):
+        # D15 (WR-agents-product-F1-4): a negation as the first or the
+        # second word of a Do-not bullet is named, in each of the five
+        # spellings. The narrow spellings this check began with (- No ,
+        # - Never , - Write nothing) are cases of the clause, not the clause.
+        spellings = (
+            "- No secret value in a file: name the host's secret by reference.",
+            "- Not the runner's task: the story's own lanes run it.",
+            "- Never call vsdd another way: the launcher finds it.",
+            "- Write nothing under the walls: the gate refuses the rest.",
+            "- Ship none of the drafts: the record carries one.",
+            "- Touch nothing outside the lane: the walls refuse it.",
+        )
+        for bullet in spellings:
+            with self.subTest(bullet=bullet):
+                broken = _method("ci").replace("## Do not\n", f"## Do not\n{bullet}\n", 1)
+                problems = self._do_not_problems("ci", broken)
+                self.assertTrue(any("double negative" in p for p in problems), problems)
 
     def test_break_moving_a_secret_sentence_back_into_do_not_is_reported(self):
         # WR-agents-support-6 break: the sentence back in ## Do not.

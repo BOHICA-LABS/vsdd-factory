@@ -13,7 +13,7 @@ open = ""
 
 [L-HOOK]
 home = "tests/lint/test_hooks_wiring.py"
-open = "the wired-entry lint (P3OPS-18) waits for session-rules (wave 2)"
+open = ""
 
 [L-AGENT]
 home = "tests/lint/test_roster_lint.py"
@@ -21,7 +21,7 @@ open = ""
 
 [L-METHOD]
 home = "tests/lint/shipped_lint.py"
-open = "the reach half waits for the agent units' method files, and runs with COMPLETE (lint-close)"
+open = ""
 
 [L-TEMPLATE]
 home = "tests/lint/shipped_lint.py"
@@ -57,7 +57,7 @@ open = ""
 
 [L-PY]
 home = "tools/check.py"
-open = "ruff runs over the shipped Python and the two tools in the static tier; the nine findings of the base sit in RUFF_KNOWN until their owners clean them (LINT-F1)"
+open = ""
 
 [L-SH]
 home = "tools/check.py"

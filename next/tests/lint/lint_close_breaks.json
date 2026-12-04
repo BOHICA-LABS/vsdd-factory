@@ -1,0 +1,872 @@
+[
+  {
+    "id": "T1-rows-swapped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/registry.py",
+    "old": "    RuleEntry(\n        id=\"gate-guard\",\n        on=((\"PreToolUse\", (\"Edit\", \"Write\", \"MultiEdit\", \"Bash\")),),\n        kind=\"gate\",\n        fail=\"closed\",\n        locked=True,\n        summary=(\n            \"Protects the gates themselves: plugin files, runner records, settings, \"\n            \"person-only commands, and vsdd subcommands the caller's row does not grant.\"\n        ),\n    ),\n\n    RuleEntry(\n        id=\"secrets\",\n        on=(\n            (\n                \"PreToolUse\",\n                (\n                    \"Bash\",\n                    \"Read\",\n                    \"Grep\",\n                    \"WebFetch\",\n                    \"WebSearch\",\n                    \"mcp__(plugin_vsdd-factory_)?playwright__browser_(navigate|navigate_back|tabs|file_upload)\",\n                    \"mcp__(plugin_vsdd-factory_)?(perplexity|tavily|context7)__.*\",\n                ),\n            ),\n        ),\n        kind=\"gate\",\n        fail=\"closed\",\n        summary=(\n            \"Blocks reading, copying, archiving or printing secrets, and a \"\n            \"secret value in a web call or an upload of an agent row.\"\n        ),\n    ),\n",
+    "new": "    RuleEntry(\n        id=\"secrets\",\n        on=(\n            (\n                \"PreToolUse\",\n                (\n                    \"Bash\",\n                    \"Read\",\n                    \"Grep\",\n                    \"WebFetch\",\n                    \"WebSearch\",\n                    \"mcp__(plugin_vsdd-factory_)?playwright__browser_(navigate|navigate_back|tabs|file_upload)\",\n                    \"mcp__(plugin_vsdd-factory_)?(perplexity|tavily|context7)__.*\",\n                ),\n            ),\n        ),\n        kind=\"gate\",\n        fail=\"closed\",\n        summary=(\n            \"Blocks reading, copying, archiving or printing secrets, and a \"\n            \"secret value in a web call or an upload of an agent row.\"\n        ),\n    ),\n\n    RuleEntry(\n        id=\"gate-guard\",\n        on=((\"PreToolUse\", (\"Edit\", \"Write\", \"MultiEdit\", \"Bash\")),),\n        kind=\"gate\",\n        fail=\"closed\",\n        locked=True,\n        summary=(\n            \"Protects the gates themselves: plugin files, runner records, settings, \"\n            \"person-only commands, and vsdd subcommands the caller's row does not grant.\"\n        ),\n    ),\n",
+    "tests": [
+      "tests/lint/test_lint_close_order.py::TestLiveOrder::test_live"
+    ],
+    "why": "two adjacent rows exchanged: the live order lint must name the pair"
+  },
+  {
+    "id": "T2-complete-ignored",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "    if complete:\n        for name in order:",
+    "new": "    if False:\n        for name in order:",
+    "tests": [
+      "tests/lint/test_lint_close_order.py::TestWorkedExamples::test_a_table_rule_with_no_row_switch_off_and_on"
+    ],
+    "why": "the complete half of the order check switched off: a table rule with no row passes unseen"
+  },
+  {
+    "id": "T3-getattr-dropped",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "VERDICT_READ = re.compile(r\"\\bctx\\.origin\\b|getattr\\(\\s*ctx\\s*,\\s*[\\\"']origin[\\\"']\")\n",
+    "new": "VERDICT_READ = re.compile(r\"\\bctx\\.origin\\b\")\n",
+    "tests": [
+      "tests/lint/test_lint_close_order.py::TestVerdictReaders::test_a_reader_above_script_origin_is_named_by_getattr"
+    ],
+    "why": "the getattr form of the verdict reader is unread: a rule reading the verdict by getattr slips past"
+  },
+  {
+    "id": "T5-tabs",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "[line.expandtabs(4) for line in text.split(\"\\n\")]",
+    "new": "[line for line in text.split(\"\\n\")]",
+    "tests": [
+      "tests/lint/test_lint_close_markdown.py::TestGrammarCases::test_1_tabs_expand_to_four_column_stops"
+    ],
+    "why": "tabs no longer expand: a leading tab opens no indented code, so a hidden span is read"
+  },
+  {
+    "id": "T5-fence-run",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "len(closing.group(1)) >= len(fence_run)",
+    "new": "len(closing.group(1)) >= 3",
+    "tests": [
+      "tests/lint/test_lint_close_markdown.py::TestGrammarCases::test_5_fences_open_low_and_close_on_an_equal_or_longer_run"
+    ],
+    "why": "a shorter run closes a longer fence: the fence content's spans are wrongly read"
+  },
+  {
+    "id": "T5-indented-code",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "        if indent >= 4 and not started:",
+    "new": "        if False:",
+    "tests": [
+      "tests/lint/test_lint_close_markdown.py::TestGrammarCases::test_6_indented_code_is_four_columns_and_interrupts_nothing"
+    ],
+    "why": "indented code is no longer taken out: its hidden spans are read"
+  },
+  {
+    "id": "T5-heading-block",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "        if indent <= 3 and _ATX_RE.match(stripped) is not None:",
+    "new": "        if False:",
+    "tests": [
+      "tests/lint/test_lint_close_markdown.py::TestGrammarCases::test_4_an_atx_heading_is_a_block"
+    ],
+    "why": "a heading no longer ends the paragraph: a span pairs across it"
+  },
+  {
+    "id": "T5-html-comment",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "        if indent <= 3 and stripped.startswith(\"<!--\"):",
+    "new": "        if False:",
+    "tests": [
+      "tests/lint/test_lint_close_markdown.py::TestGrammarCases::test_7_an_html_comment_block_is_taken_out"
+    ],
+    "why": "an HTML comment block is read as prose: its spans are no longer hidden"
+  },
+  {
+    "id": "T5-quote-strip",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "        quoted = _QUOTE_RE.match(line) if indent <= 3 else None",
+    "new": "        quoted = None",
+    "tests": [
+      "tests/lint/test_lint_close_markdown.py::TestGrammarCases::test_2_block_quotes_are_stripped_and_read"
+    ],
+    "why": "block quotes are no longer stripped: the line after a quote rejoins its paragraph and its definition is lost"
+  },
+  {
+    "id": "T5-list-marker",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "        marked = _LIST_MARKER_RE.match(stripped) if indent <= 3 else None",
+    "new": "        marked = None",
+    "tests": [
+      "tests/lint/test_lint_close_markdown.py::TestGrammarCases::test_3_list_items_are_stripped_and_read"
+    ],
+    "why": "list markers are no longer stripped: the unindented line after an item rejoins the paragraph and its definition is lost"
+  },
+  {
+    "id": "T6-loop-recursion",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "            results.extendleft(reversed(_read_level(payload)))",
+    "new": "            blocks.extend(_blocks(\"\\n\".join(payload)))",
+    "tests": [
+      "tests/lint/test_lint_close_markdown.py::TestUnreadInputs::test_three_thousand_nested_list_levels_raise_nothing"
+    ],
+    "why": "the container loop made a recursion: 10,000 nested list levels exhaust the stack instead of returning"
+  },
+  {
+    "id": "T7-call-site-forced-false",
+    "file": "next/tools/check.py",
+    "old": "    problems = schema_name_problems(shipped, COMPLETE)",
+    "new": "    problems = schema_name_problems(shipped, False)",
+    "tests": [
+      "tests/lint/test_lint_close_halves.py::TestSchemaHalves::test_the_live_registration_reads_the_switch"
+    ],
+    "why": "the registered schema check ignores COMPLETE: the waiting half never fires"
+  },
+  {
+    "id": "T8-direction-dropped",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "candidate == name[: len(candidate)] or name == candidate[: len(name)]",
+    "new": "candidate == name[: len(candidate)]",
+    "tests": [
+      "tests/lint/test_lint_close_halves.py::TestDesignCommands::test_the_reverse_direction_is_a_design_name_the_start_of_a_registered"
+    ],
+    "why": "the design-name-as-prefix direction dropped: a design name that starts a registered command is named wrongly"
+  },
+  {
+    "id": "T9-af-phantom-row",
+    "file": "next/tests/lint/test_agent_files.py",
+    "old": "        listed = {m for ms in AGENT_METHODS.values() for m in ms}\n        for name in self.methods:\n            self.assertIn(name, listed, f\"methods/{name}.md is listed by no agent\")\n        for name in listed:",
+    "new": "        listed = {m for ms in AGENT_METHODS.values() for m in ms} | {\"phantom\"}\n        for name in self.methods:\n            self.assertIn(name, listed, f\"methods/{name}.md is listed by no agent\")\n        for name in listed:",
+    "tests": [
+      "tests/lint/test_agent_files.py::TestShippedAgentAndMethodFiles::test_files_on_disk_are_covered_by_the_tables"
+    ],
+    "why": "a listed method with no file slips into the tables: the two-way equality must name it"
+  },
+  {
+    "id": "T10-frontmatter-order",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "    if keys != order:",
+    "new": "    if False:",
+    "tests": [
+      "tests/lint/test_lint_close_frame.py::TestFixtureAClause::test_each_broken_clause_is_named"
+    ],
+    "why": "the frontmatter order clause removed: the broken order passes"
+  },
+  {
+    "id": "T10-fail-sentence",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "    if _folded(fail_section_sentence()) not in _folded(after):",
+    "new": "    if False:",
+    "tests": [
+      "tests/lint/test_lint_close_frame.py::TestFixtureAClause::test_each_broken_clause_is_named"
+    ],
+    "why": "the failure-sentence clause removed: a reworded sentence passes"
+  },
+  {
+    "id": "T10-prompt-head",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "    if not lines or not lines[0].strip().startswith(\"Method: \"):",
+    "new": "    if False:",
+    "tests": [
+      "tests/lint/test_lint_close_frame.py::TestFixtureAClause::test_each_broken_clause_is_named"
+    ],
+    "why": "the prompt block's head clause removed: a block without Method: passes"
+  },
+  {
+    "id": "T10-frame-registered",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "        if not any(tuple(words[:k]) in known for k in range(1, len(words) + 1)):\n            problems.append(\n                f\"{label}: names the vsdd subcommand {' '.join(words)!r}, which is not registered (F-d)\"",
+    "new": "        if False:\n            problems.append(\n                f\"{label}: names the vsdd subcommand {' '.join(words)!r}, which is not registered (F-d)\"",
+    "tests": [
+      "tests/lint/test_lint_close_frame.py::TestFixtureAClause::test_each_broken_clause_is_named"
+    ],
+    "why": "the registered-command clause of F-d removed: an unregistered command passes"
+  },
+  {
+    "id": "T10-preview-on-the-walk",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "        exempt_kind = exempt.get(name)",
+    "new": "        exempt_kind = None",
+    "tests": [
+      "tests/lint/test_lint_close_frame.py::TestLiveSkills::test_the_live_tree_passes"
+    ],
+    "why": "the exemption ignored: preview is judged by the frame and fails, so the live tree is red"
+  },
+  {
+    "id": "T11-launcher-dropped",
+    "file": "next/tests/lint/test_lint_close_events.py",
+    "old": "    return {site_type for _module, _line, site_type in OE.every_sites() if site_type} | launcher_literals()",
+    "new": "    return {site_type for _module, _line, site_type in OE.every_sites() if site_type}",
+    "tests": [
+      "tests/lint/test_lint_close_events.py::TestLiveCounts::test_documented_minus_emitted_is_contained"
+    ],
+    "why": "the launcher's literals uncounted: its two types read as never-emitted, and containment of the silent set in {commit.made} fails"
+  },
+  {
+    "id": "T12-every-code-one",
+    "file": "next/tools/check.py",
+    "old": "        print(f\"check: e2e-smoke {SMOKE_EXITS[code]}\")\n    return code",
+    "new": "        print(f\"check: e2e-smoke {SMOKE_EXITS[code]}\")\n    return 1",
+    "tests": [
+      "tests/lint/test_lint_close_cmd.py::SmokeTable::test_main_returns_the_runners_code"
+    ],
+    "why": "the runner's exit no longer travels: refused and interrupted read as failed"
+  },
+  {
+    "id": "T15-unused-import-planted",
+    "file": "next/tools/check.py",
+    "old": "import tomllib\nfrom pathlib import Path\nfrom urllib.parse import urlparse",
+    "new": "import tomllib\nimport uuid\nfrom pathlib import Path\nfrom urllib.parse import urlparse",
+    "tests": [
+      "tests/lint/test_lint_check_cmd.py::TestRuffExamples::test_known_table_is_current"
+    ],
+    "why": "an unused import planted in ruff's scope: the table must name the finding that arrives"
+  },
+  {
+    "id": "T15-stale-row-planted",
+    "file": "next/tools/check.py",
+    "old": "\"plugins/vsdd-factory/py/vsdd/rules/step_results.py\": {\"F841\": 1},",
+    "new": "\"plugins/vsdd-factory/py/vsdd/rules/step_results.py\": {\"F841\": 2},",
+    "tests": [
+      "tests/lint/test_lint_check_cmd.py::TestRuffExamples::test_known_table_is_current"
+    ],
+    "why": "a stale row planted: a count ruff no longer reports must be named for removal"
+  },
+  {
+    "id": "T16-corpus-entry-unquoted",
+    "file": "next/tests/hooks/cases/ordinary-commands.toml",
+    "old": "command = \"vsdd obs register '{root}'\"",
+    "new": "command = \"vsdd obs register {root}\"",
+    "tests": [
+      "tests/lint/test_lint_xref.py::test_the_case_tables_quote_their_placeholders"
+    ],
+    "why": "a quoted corpus entry back to bare: the asserting placeholder test must fail"
+  },
+  {
+    "id": "T16-basetemp-branch",
+    "file": "next/tests/conftest.py",
+    "old": "        return [Path(basetemp)]",
+    "new": "        return []",
+    "tests": [
+      "tests/lint/test_lint_cache.py::test_a_child_session_with_a_given_basetemp_leaking_against_its_tmp_path_fails"
+    ],
+    "why": "the given-basetemp branch gutted: the child's leak against its own --basetemp passes unseen"
+  },
+  {
+    "id": "T16-finish-blank-cut",
+    "file": "next/tests/lint/test_agents_support_files.py",
+    "old": "            elif not line:",
+    "new": "            elif False:",
+    "tests": [
+      "tests/lint/test_agents_support_files.py::TestFinishRerunRule::test_a_block_cut_at_a_blank_line_keeps_lines_apart"
+    ],
+    "why": "the blank-line cut removed: two content lines read as one block"
+  },
+  {
+    "id": "T16-finish-list-openers",
+    "file": "next/tests/lint/test_agents_support_files.py",
+    "old": "    LIST_ITEM_RE = re.compile(r\"(?:[-*]|\\d+[.)])\\s+\")",
+    "new": "    LIST_ITEM_RE = re.compile(r\"-\\s+\")",
+    "tests": [
+      "tests/lint/test_agents_support_files.py::TestFinishRerunRule::test_a_block_cut_at_a_numbered_or_star_opener_keeps_lines_apart"
+    ],
+    "why": "the numbered and star openers dropped: a numbered line joins the previous block"
+  },
+  {
+    "id": "T16-architect-fallback",
+    "file": "next/tests/lint/test_agents_architect_files.py",
+    "old": "            elif got in (None, \"_unknown\"):",
+    "new": "            elif False:",
+    "tests": [
+      "tests/lint/test_agents_architect_files.py::TestCitedFilesAreTheirKinds::test_a_stated_place_no_kind_holds_is_named"
+    ],
+    "why": "the fallback branch gutted: a stated place no registry kind holds passes"
+  },
+  {
+    "id": "T16-arch7-clause-judge",
+    "file": "next/tests/cross/test_schemas__agents_architect.py",
+    "old": "        if f\"`{field}`\" not in clause:\n            problems.append(f\"{schema_name}: the data clause lacks `{field}`\")",
+    "new": "        if False:\n            problems.append(f\"{schema_name}: the data clause lacks `{field}`\")",
+    "tests": [
+      "tests/cross/test_schemas__agents_architect.py::test_a_required_name_outside_the_data_clause_is_named"
+    ],
+    "why": "the data-clause judge gutted: a required name outside the clause passes"
+  },
+  {
+    "id": "T16-arch7-property-judge",
+    "file": "next/tests/cross/test_schemas__agents_architect.py",
+    "old": "    for missing in sorted(properties - named):",
+    "new": "    for missing in []:",
+    "tests": [
+      "tests/cross/test_schemas__agents_architect.py::test_an_optional_property_the_result_never_names_is_named"
+    ],
+    "why": "the property judge gutted: an unnamed optional property passes"
+  },
+  {
+    "id": "T14-review-form-dropped",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "    re.compile(rf\"review-{_SLOT}-l{_SLOT}-p{_INTERPOLATION}\"),\n",
+    "new": "",
+    "tests": [
+      "tests/lint/test_lint_steps.py::TestStepNameCases::test_the_three_forms"
+    ],
+    "why": "the review form dropped: a valid review- name is judged untrue and named"
+  },
+  {
+    "id": "T14-outer-reading-dropped",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "    if not where.startswith(\"inside\") and not re.match(\n        r\"^(?:review-|fix-|arbitrate-)\", inner\n    ):\n        return []",
+    "new": "    if False:\n        return []",
+    "tests": [
+      "tests/lint/test_lint_steps.py::TestStepNameCases::test_a_step_outside_converge_is_not_read"
+    ],
+    "why": "the outside reading judges every name: 'setup' outside converge is named"
+  },
+  {
+    "id": "fix1-sigint-ignored",
+    "file": "next/tools/check.py",
+    "old": "    signal.signal(signal.SIGINT, signal.SIG_IGN)",
+    "new": "    pass",
+    "tests": [
+      "tests/lint/test_lint_close_cmd.py::SmokeInterrupt::test_ctrl_c_interrupts_through_the_group"
+    ],
+    "why": "the parent takes the SIGINT again and dies of the KeyboardInterrupt before the runner's interrupt path answers: no 130, no interrupted line (WR-lint-first-1)"
+  },
+  {
+    "id": "fix3-head-comparison",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "        if position == 0:\n            continue  # a subsequence may start anywhere in the table\n        previous = rows[known[position - 1]]",
+    "new": "        if position == 0:\n            if place != 0:\n                problems.append(\n                    f\"{row} stands late; tables/rules.toml places it first: move the row there\"\n                )\n            continue\n        previous = rows[known[position - 1]]",
+    "tests": [
+      "tests/lint/test_lint_close_order.py::TestWorkedExamples::test_a_valid_subsequence_passes"
+    ],
+    "why": "the first row judged by its place in the table restored: a valid subsequence whose first row is no rule of the table's head is flagged again, with the remedy naming the row's table neighbour (WR-lint-first-3)"
+  },
+  {
+    "id": "fix4-literal-false-order",
+    "file": "next/tests/lint/test_lint_close_order.py",
+    "old": "    return SL.rule_order_problems(rows, _table_order(), SL.COMPLETE)",
+    "new": "    return SL.rule_order_problems(rows, _table_order(), False)",
+    "tests": [
+      "tests/lint/test_lint_close_order.py::TestLiveOrder::test_the_live_call_reads_the_switch"
+    ],
+    "why": "the live call passes a literal False: the switch no longer travels and the complete half never fires at the call (WR-lint-first-4)"
+  },
+  {
+    "id": "fix4-literal-false-design",
+    "file": "next/tests/lint/test_lint_close_halves.py",
+    "old": "        SL.command_names_design(), SL.command_names_registered(), SL.COMPLETE",
+    "new": "        SL.command_names_design(), SL.command_names_registered(), False",
+    "tests": [
+      "tests/lint/test_lint_close_halves.py::TestDesignCommands::test_the_live_call_reads_the_switch"
+    ],
+    "why": "the live call passes a literal False: flipping the switch changes nothing at the call (WR-lint-first-4)"
+  },
+  {
+    "id": "fix4-own-false-binding",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "COMPLETE = _check.COMPLETE",
+    "new": "COMPLETE = False",
+    "tests": [
+      "tests/lint/test_lint_close_halves.py::TestSwitch::test_the_switch_binding_reads_the_check"
+    ],
+    "why": "shipped_lint binds its own False instead of the check's object: the is-comparison alone passes it, the AST binding does not (WR-lint-first-4)"
+  },
+  {
+    "id": "fix5-frame-utf8-guard",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "    except UnicodeDecodeError as exc:\n        return [f\"cannot measure: {label} is not UTF-8: {exc}\"]",
+    "new": "    except UnicodeDecodeError:\n        return []",
+    "tests": [
+      "tests/lint/test_lint_close_frame.py::TestClauseByClause::test_a_skill_file_that_is_not_utf8_cannot_measure"
+    ],
+    "why": "a non-UTF-8 SKILL.md passes silently instead of the cannot-measure problem (WR-lint-first-5)"
+  },
+  {
+    "id": "fix5-design-empty",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "    if not design:\n        return [\"cannot measure: the design holds no command page to read\"]",
+    "new": "    if False:\n        return [\"cannot measure: the design holds no command page to read\"]",
+    "tests": [
+      "tests/lint/test_lint_close_halves.py::TestDesignCommands::test_no_design_command_cannot_measure"
+    ],
+    "why": "an empty design set reads as a clean pass instead of cannot measure (WR-lint-first-5)"
+  },
+  {
+    "id": "fix5-documented-empty",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "    if not documented:\n        return [\"cannot measure: no documented event type was given\"]",
+    "new": "    if False:\n        return [\"cannot measure: no documented event type was given\"]",
+    "tests": [
+      "tests/lint/test_lint_close_events.py::TestFixture::test_no_documented_type_cannot_measure"
+    ],
+    "why": "no documented type reads as a clean pass instead of cannot measure (WR-lint-first-5)"
+  },
+  {
+    "id": "fix5-emitted-empty",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "    if not emitted:\n        return [\"cannot measure: no emit site was given\"]",
+    "new": "    if False:\n        return [\"cannot measure: no emit site was given\"]",
+    "tests": [
+      "tests/lint/test_lint_close_events.py::TestFixture::test_no_emit_site_cannot_measure"
+    ],
+    "why": "no emit site reads as a clean pass instead of cannot measure (WR-lint-first-5)"
+  },
+  {
+    "id": "fix6-line-cap",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "    if len(lines) > line_cap:\n        problems.append(f\"{label}: {len(lines)} lines, over the roster's {line_cap}\")",
+    "new": "    if False:\n        problems.append(f\"{label}: {len(lines)} lines, over the roster's {line_cap}\")",
+    "tests": [
+      "tests/lint/test_lint_close_frame.py::TestClauseByClause::test_a_file_over_the_rosters_line_cap_is_named"
+    ],
+    "why": "F-a's line cap removed: an over-cap file passes (WR-lint-first-6)"
+  },
+  {
+    "id": "fix6-desc-quote",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "            if \": \" in value.strip('\"') and not value.startswith('\"'):",
+    "new": "            if False:",
+    "tests": [
+      "tests/lint/test_lint_close_frame.py::TestClauseByClause::test_an_unquoted_description_colon_is_named"
+    ],
+    "why": "F-a's description-quoting clause removed: an unquoted ': ' passes (WR-lint-first-6)"
+  },
+  {
+    "id": "fix6-roster-row",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "    if statuses and name not in statuses:",
+    "new": "    if False:",
+    "tests": [
+      "tests/lint/test_lint_close_frame.py::TestClauseByClause::test_a_skill_without_a_roster_row_is_named"
+    ],
+    "why": "F-a's roster-row clause removed: a skill of no roster row passes (WR-lint-first-6)"
+  },
+  {
+    "id": "fix6-fork-keys",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "        for wanted in (\"context: fork\", \"agent: vsdd-factory:researcher\"):",
+    "new": "        for wanted in ():",
+    "tests": [
+      "tests/lint/test_lint_close_frame.py::TestClauseByClause::test_fork_keys_are_the_frames"
+    ],
+    "why": "F-a's fork-keys clause removed: a fork without the researcher agent line passes (WR-lint-first-6)"
+  },
+  {
+    "id": "fix6-fork-arguments",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "    if \"context\" in keys:\n        holds = [row for row in body_lines if \"$ARGUMENTS\" in row]",
+    "new": "    if False:\n        holds = [row for row in body_lines if \"$ARGUMENTS\" in row]",
+    "tests": [
+      "tests/lint/test_lint_close_frame.py::TestClauseByClause::test_a_fork_holds_arguments_once_on_its_labelled_line"
+    ],
+    "why": "F-b removed whole: a fork without its $ARGUMENTS line passes (WR-lint-first-6)"
+  },
+  {
+    "id": "fix6-sh-sentence",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "    if seen_sh and not said:",
+    "new": "    if False:",
+    "tests": [
+      "tests/lint/test_lint_close_frame.py::TestClauseByClause::test_an_sh_block_says_the_frames_sentence_once"
+    ],
+    "why": "F-c's once-a-file sentence demand removed: an sh block without the page's sentence passes (WR-lint-first-6)"
+  },
+  {
+    "id": "fix6-fence-kind",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "            if open_kind is not None and open_kind not in (\"sh\", \"text\", \"prompt\"):",
+    "new": "            if False:",
+    "tests": [
+      "tests/lint/test_lint_close_frame.py::TestFixtureAClause::test_each_broken_clause_is_named"
+    ],
+    "why": "F-c's three-kinds clause removed: a fence of another kind passes (WR-lint-first-6)"
+  },
+  {
+    "id": "fix6-glob-word",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "    if \"*\" in unquoted or \"[\" in unquoted:",
+    "new": "    if False:",
+    "tests": [
+      "tests/lint/test_lint_close_frame.py::TestClauseByClause::test_a_glob_word_outside_the_grammar_is_named"
+    ],
+    "why": "F-e's glob clause removed: a bare word with * or [ passes (WR-lint-first-6)"
+  },
+  {
+    "id": "fix6-non-ascii",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "    if any(ord(char) > 127 for char in unquoted):",
+    "new": "    if False:",
+    "tests": [
+      "tests/lint/test_lint_close_frame.py::TestClauseByClause::test_a_non_ascii_letter_in_a_bare_word_is_named"
+    ],
+    "why": "F-e's non-ASCII clause removed: a bare word with a non-ASCII letter passes (WR-lint-first-6)"
+  },
+  {
+    "id": "fix6-md-link",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "            if re.search(r\"\\[[^\\]]+\\]\\([^)]+\\)\", line):",
+    "new": "            if False:",
+    "tests": [
+      "tests/lint/test_lint_close_frame.py::TestClauseByClause::test_a_markdown_link_in_the_skill_is_named"
+    ],
+    "why": "F-g's link clause removed: a Markdown link in the skill passes (WR-lint-first-6)"
+  },
+  {
+    "id": "fix6-skills-read",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "            if re.search(r\"\\bskills/[A-Za-z0-9-]+/\", line):",
+    "new": "            if False:",
+    "tests": [
+      "tests/lint/test_lint_close_frame.py::TestClauseByClause::test_a_read_under_skills_is_named"
+    ],
+    "why": "F-g's skills/ read removed: a Read of a file under skills/ passes (WR-lint-first-6)"
+  },
+  {
+    "id": "fix6-exempt-absent",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "    for name in sorted(set(exempt) - {d.name for d in directories}):",
+    "new": "    for name in sorted(()):",
+    "tests": [
+      "tests/lint/test_lint_close_frame.py::TestClauseByClause::test_an_exemption_of_an_absent_skill_is_named"
+    ],
+    "why": "an exemption whose skill directory is absent passes unnoticed (WR-lint-first-6)"
+  },
+  {
+    "id": "fix7-workflow-open",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "_WORKFLOW_RE = re.compile(r\"\\bworkflow\\(\\s*['\\\"]([^'\\\">\\s]+)['\\\"]\")",
+    "new": "_WORKFLOW_RE = re.compile(r\"\\bworkflow\\(\\s*['\\\"]([^'\\\">\\s]+)['\\\"]\\)\")",
+    "tests": [
+      "tests/lint/test_lint_xref.py::TestPrefixCases::test_workflow_call_open_form"
+    ],
+    "why": "the workflow reader back to the closed form: a call with arguments after the reference is read by nothing (WR-lint-first-7)"
+  },
+  {
+    "id": "fix7-concat-dropped",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "        for prefix in _AGENT_TYPE_CONCAT_RE.findall(text):",
+    "new": "        for prefix in []:",
+    "tests": [
+      "tests/lint/test_lint_xref.py::TestPrefixCases::test_the_agent_type_prefix_built_by_concatenation"
+    ],
+    "why": "the '<p>:' + form's judge dropped: a drifted concatenation prefix passes (WR-lint-first-7)"
+  },
+  {
+    "id": "fix8-star-guard",
+    "file": "next/tests/lint/test_agents_product_files.py",
+    "old": "    if \"<\" in alts[0] or \"*\" in parts[-1] or len(parts) < 4:",
+    "new": "    if \"<\" in alts[0] or len(parts) < 4:",
+    "tests": [
+      "tests/lint/test_agents_product_files.py::TestCitedPaths::test_the_guards_of_fixed_places_have_examples"
+    ],
+    "why": "the FIRST alternate's star guard removed ('*' in parts[-1]): a first alternate ending in a star fixes a place (WR-lint-first-8)"
+  },
+  {
+    "id": "fix8-d15-dropped",
+    "file": "next/tests/lint/test_agents_support_files.py",
+    "old": "            if any(word.lower().strip(\":,.\") in cls.NEGATIONS for word in leading):",
+    "new": "            if False:",
+    "tests": [
+      "tests/lint/test_agents_support_files.py::TestPinnedSentences::test_d15_negations_in_each_spelling_are_named"
+    ],
+    "why": "D15's clause dropped: the planted negation bullets of each spelling pass (WR-lint-first-8)"
+  },
+  {
+    "id": "fix11-cwd-dropped",
+    "file": "next/tools/check.py",
+    "old": "            [sys.executable, \"-B\", str(SMOKE_RUNNER)],\n            cwd=str(NEXT),",
+    "new": "            [sys.executable, \"-B\", str(SMOKE_RUNNER)],\n            cwd=\".\",",
+    "tests": [
+      "tests/lint/test_lint_close_cmd.py::SmokeTable::test_the_codes_returned_are_smoke_exits_keys"
+    ],
+    "why": "the smoke child's working directory dropped: the runner no longer runs at the tree root its relative paths resolve against (WR-lint-first-11)"
+  },
+  {
+    "id": "fix3b-unknown-neighbour",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "        previous = rows[known[position - 1]]",
+    "new": "        previous = rows[known[position - 1]]\n        if rows[index - 1] not in order_at:\n            continue",
+    "tests": [
+      "tests/lint/test_lint_close_order.py::TestWorkedExamples::test_case_4_a_row_after_an_unknown_row_now_compared"
+    ],
+    "why": "the comparison skipped when the row physically before is unknown: the record's case (4) passes unjudged (WR-lint-first-3)"
+  },
+  {
+    "id": "fix5b-reader-source-none",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "        elif sources[row] is None:\n            problems.append(f\"cannot measure: the source of {row} is not UTF-8\")",
+    "new": "        elif False:\n            problems.append(f\"cannot measure: the source of {row} is not UTF-8\")",
+    "tests": [
+      "tests/lint/test_lint_close_order.py::TestVerdictReaders::test_a_rule_module_that_is_not_utf8_cannot_measure"
+    ],
+    "why": "the None arm dropped: a module that will not decode is read as a clean source and the cannot-measure problem never reaches the check (WR-lint-first-5)"
+  },
+  {
+    "id": "fix8-alt-star-guard",
+    "file": "next/tests/lint/test_agents_product_files.py",
+    "old": "        if \"<\" in alt or \"*\" in tail:",
+    "new": "        if \"<\" in alt:",
+    "tests": [
+      "tests/lint/test_agents_product_files.py::TestCitedPaths::test_the_guards_of_fixed_places_have_examples"
+    ],
+    "why": "the later alternate's star half dropped: 'a.md, b*.md' fixes a surplus place (WR-lint-first-8)"
+  },
+  {
+    "id": "fix17-typed-fail-sentence",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "def fail_section_sentence() -> str:\n    \"\"\"F-f's failure-section sentence, as the design's page quotes it.\"\"\"\n    return _design_quoted_sentence(\"**F-f.\")",
+    "new": "def fail_section_sentence() -> str:\n    \"\"\"F-f's failure-section sentence, typed (the drift one home forbids).\"\"\"\n    return \"A command that exits 127, exits with a code this page does not name, or prints no JSON object where `--json` was given, could not run: show what it printed and stop.\"",
+    "tests": [
+      "tests/lint/test_lint_close_frame.py::TestDesignHome::test_a_changed_failure_sentence_is_what_the_checker_demands"
+    ],
+    "why": "fail_section_sentence answers a typed sentence instead of the page's: a changed page leaves the unchanged fixture unjudged (WR-lint-first-17)"
+  },
+  {
+    "id": "site-skill_frame_problems-0",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "    skills_dir = Path(plugin) / \"skills\"\n    if not skills_dir.is_dir():\n        return [\"cannot measure: no skills directory under the plugin\"]",
+    "new": "    skills_dir = Path(plugin) / \"skills\"\n    if not skills_dir.is_dir():\n        return [\"disabled\"]",
+    "tests": [
+      "tests/lint/test_lint_close_frame.py::TestSiteTable::test_the_table_holds_every_site"
+    ],
+    "why": "the message site skill_frame_problems#0 disabled: its message is gone and the loop test misses its needle (WR-lint-first-6)"
+  },
+  {
+    "id": "site-skill_frame_problems-1",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "        return [\"cannot measure: no skill directory under the plugin's skills/\"]",
+    "new": "        return [\"disabled\"]",
+    "tests": [
+      "tests/lint/test_lint_close_frame.py::TestSiteTable::test_the_table_holds_every_site"
+    ],
+    "why": "the message site skill_frame_problems#1 disabled: its message is gone and the loop test misses its needle (WR-lint-first-6)"
+  },
+  {
+    "id": "site-skill_frame_problems-3",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "        return [f\"cannot measure: skills/ cannot be listed: {exc}\"]",
+    "new": "        return [\"disabled\"]",
+    "tests": [
+      "tests/lint/test_lint_close_frame.py::TestSiteTable::test_the_table_holds_every_site"
+    ],
+    "why": "the message site skill_frame_problems#3 disabled: its message is gone and the loop test misses its needle (WR-lint-first-6)"
+  },
+  {
+    "id": "site-skill_frame_problems-4",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "                problems.append(\n                    f\"{label}: the frame exempts {name} ({exempt_kind}), but the file passes \"\n                    \"every clause: name the exception in topics/skill-file.md or drop the exemption\"\n                )",
+    "new": "                problems.append(\"disabled\")",
+    "tests": [
+      "tests/lint/test_lint_close_frame.py::TestSiteTable::test_the_table_holds_every_site"
+    ],
+    "why": "the message site skill_frame_problems#4 disabled: its message is gone and the loop test misses its needle (WR-lint-first-6)"
+  },
+  {
+    "id": "site-_frame_clause_problems-0",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "        return [f\"{label}: absent\"]",
+    "new": "        return [\"disabled\"]",
+    "tests": [
+      "tests/lint/test_lint_close_frame.py::TestSiteTable::test_the_table_holds_every_site"
+    ],
+    "why": "the message site _frame_clause_problems#0 disabled: its message is gone and the loop test misses its needle (WR-lint-first-6)"
+  },
+  {
+    "id": "site-_frame_clause_problems-1",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "        problems.append(f\"{label}: the folder holds {[p.name for p in files]}, and SKILL.md is the only file of it\")",
+    "new": "        problems.append(\"disabled\")",
+    "tests": [
+      "tests/lint/test_lint_close_frame.py::TestSiteTable::test_the_table_holds_every_site"
+    ],
+    "why": "the message site _frame_clause_problems#1 disabled: its message is gone and the loop test misses its needle (WR-lint-first-6)"
+  },
+  {
+    "id": "site-_frame_clause_problems-2",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "        problems.append(\n            f\"{label}: the folder holds the subdirectory {[p.name for p in subdirectories][0]}/\"\n            \", and SKILL.md is the only file of it\"\n        )",
+    "new": "        problems.append(\"disabled\")",
+    "tests": [
+      "tests/lint/test_lint_close_frame.py::TestSiteTable::test_the_table_holds_every_site"
+    ],
+    "why": "the message site _frame_clause_problems#2 disabled: its message is gone and the loop test misses its needle (WR-lint-first-6)"
+  },
+  {
+    "id": "site-_frame_clause_problems-4",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "        return problems + [f\"{label}: no frontmatter block to read\"]",
+    "new": "        return [\"disabled\"]",
+    "tests": [
+      "tests/lint/test_lint_close_frame.py::TestSiteTable::test_the_table_holds_every_site"
+    ],
+    "why": "the message site _frame_clause_problems#4 disabled: its message is gone and the loop test misses its needle (WR-lint-first-6)"
+  },
+  {
+    "id": "site-_frame_clause_problems-5",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "        return [f\"cannot measure: {label.rsplit('/SKILL.md', 1)[0]}/ cannot be listed: {exc}\"]",
+    "new": "        return [\"disabled\"]",
+    "tests": [
+      "tests/lint/test_lint_close_frame.py::TestSiteTable::test_the_table_holds_every_site"
+    ],
+    "why": "the message site _frame_clause_problems#5 disabled: its message is gone and the loop test misses its needle (WR-lint-first-6)"
+  },
+  {
+    "id": "site-_frame_clause_problems-7",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "        return [f\"cannot measure: {label} cannot be read: {exc}\"]",
+    "new": "        return [\"disabled\"]",
+    "tests": [
+      "tests/lint/test_lint_close_frame.py::TestSiteTable::test_the_table_holds_every_site"
+    ],
+    "why": "the message site _frame_clause_problems#7 disabled: its message is gone and the loop test misses its needle (WR-lint-first-6)"
+  },
+  {
+    "id": "site-_frame_clause_problems-8",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "        return problems + [f\"{label}: the frontmatter block never closes\"]",
+    "new": "        return [\"disabled\"]",
+    "tests": [
+      "tests/lint/test_lint_close_frame.py::TestSiteTable::test_the_table_holds_every_site"
+    ],
+    "why": "the message site _frame_clause_problems#8 disabled: its message is gone and the loop test misses its needle (WR-lint-first-6)"
+  },
+  {
+    "id": "site-_frame_arguments_problems-1",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "            problems.append(f\"{label}: {name} holds no $ARGUMENTS (F-b)\")",
+    "new": "            problems.append(\"disabled\")",
+    "tests": [
+      "tests/lint/test_lint_close_frame.py::TestSiteTable::test_the_table_holds_every_site"
+    ],
+    "why": "the message site _frame_arguments_problems#1 disabled: its message is gone and the loop test misses its needle (WR-lint-first-6)"
+  },
+  {
+    "id": "site-_frame_arguments_problems-2",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "            problems.append(f\"{label}: the body opens with {first.strip()!r}, not 'Arguments: $ARGUMENTS' (F-b)\")",
+    "new": "            problems.append(\"disabled\")",
+    "tests": [
+      "tests/lint/test_lint_close_frame.py::TestSiteTable::test_the_table_holds_every_site"
+    ],
+    "why": "the message site _frame_arguments_problems#2 disabled: its message is gone and the loop test misses its needle (WR-lint-first-6)"
+  },
+  {
+    "id": "site-_frame_arguments_problems-3",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "            problems.append(f\"{label}: the fork's $ARGUMENTS line is not labelled: {holds[0]!r} (F-b)\")",
+    "new": "            problems.append(\"disabled\")",
+    "tests": [
+      "tests/lint/test_lint_close_frame.py::TestSiteTable::test_the_table_holds_every_site"
+    ],
+    "why": "the message site _frame_arguments_problems#3 disabled: its message is gone and the loop test misses its needle (WR-lint-first-6)"
+  },
+  {
+    "id": "site-_frame_sh_line_problems-0",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "        problems.append(f\"{label}: the sh line holds a percent escape, and only defer add decodes one (F-e): {text!r}\")",
+    "new": "        problems.append(\"disabled\")",
+    "tests": [
+      "tests/lint/test_lint_close_frame.py::TestSiteTable::test_the_table_holds_every_site"
+    ],
+    "why": "the message site _frame_sh_line_problems#0 disabled: its message is gone and the loop test misses its needle (WR-lint-first-6)"
+  },
+  {
+    "id": "site-_frame_sh_line_problems-3",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "        problems.append(f\"{label}: the sh line holds an unclosed single quote (F-e): {text!r}\")",
+    "new": "        problems.append(\"disabled\")",
+    "tests": [
+      "tests/lint/test_lint_close_frame.py::TestSiteTable::test_the_table_holds_every_site"
+    ],
+    "why": "the message site _frame_sh_line_problems#3 disabled: its message is gone and the loop test misses its needle (WR-lint-first-6)"
+  },
+  {
+    "id": "site-_frame_sh_line_problems-4",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "        problems.append(\n            f\"{label}: the word {token!r} of the sh line is outside the grammar (F-e): {text!r}\"\n        )",
+    "new": "        problems.append(\"disabled\")",
+    "tests": [
+      "tests/lint/test_lint_close_frame.py::TestSiteTable::test_the_table_holds_every_site"
+    ],
+    "why": "the message site _frame_sh_line_problems#4 disabled: its message is gone and the loop test misses its needle (WR-lint-first-6)"
+  },
+  {
+    "id": "site-_frame_sh_line_problems-5",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "            problems.append(f\"{label}: the sh line carries -C, and the launcher finds the project (F-d): {text!r}\")",
+    "new": "            problems.append(\"disabled\")",
+    "tests": [
+      "tests/lint/test_lint_close_frame.py::TestSiteTable::test_the_table_holds_every_site"
+    ],
+    "why": "the message site _frame_sh_line_problems#5 disabled: its message is gone and the loop test misses its needle (WR-lint-first-6)"
+  },
+  {
+    "id": "site-_frame_sh_line_problems-6",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "            problems.append(f\"{label}: the sh line begins no command's words (F-d): {text!r}\")",
+    "new": "            problems.append(\"disabled\")",
+    "tests": [
+      "tests/lint/test_lint_close_frame.py::TestSiteTable::test_the_table_holds_every_site"
+    ],
+    "why": "the message site _frame_sh_line_problems#6 disabled: its message is gone and the loop test misses its needle (WR-lint-first-6)"
+  },
+  {
+    "id": "site-_frame_fail_problems-0",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "        problems.append(f\"{label}: no {_FAIL_HEAD} section (F-f)\")",
+    "new": "        problems.append(\"disabled\")",
+    "tests": [
+      "tests/lint/test_lint_close_frame.py::TestSiteTable::test_the_table_holds_every_site"
+    ],
+    "why": "the message site _frame_fail_problems#0 disabled: its message is gone and the loop test misses its needle (WR-lint-first-6)"
+  },
+  {
+    "id": "site-_frame_root_problems-0",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "            problems.append(f\"{label}: ${{CLAUDE_PLUGIN_ROOT}} stands outside a text line (F-g)\")",
+    "new": "            problems.append(\"disabled\")",
+    "tests": [
+      "tests/lint/test_lint_close_frame.py::TestSiteTable::test_the_table_holds_every_site"
+    ],
+    "why": "the message site _frame_root_problems#0 disabled: its message is gone and the loop test misses its needle (WR-lint-first-6)"
+  },
+  {
+    "id": "site-_frame_root_problems-1",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "                problems.append(f\"{label}: ${{CLAUDE_PLUGIN_ROOT}} stands outside a text block (F-g)\")",
+    "new": "                problems.append(\"disabled\")",
+    "tests": [
+      "tests/lint/test_lint_close_frame.py::TestSiteTable::test_the_table_holds_every_site"
+    ],
+    "why": "the message site _frame_root_problems#1 disabled: its message is gone and the loop test misses its needle (WR-lint-first-6)"
+  },
+  {
+    "id": "site-_frame_prompt_block_problems-1",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "        problems.append(f\"{label}: the prompt block's second line is 'Project directory: <project dir>.' (F-h)\")",
+    "new": "        problems.append(\"disabled\")",
+    "tests": [
+      "tests/lint/test_lint_close_frame.py::TestSiteTable::test_the_table_holds_every_site"
+    ],
+    "why": "the message site _frame_prompt_block_problems#1 disabled: its message is gone and the loop test misses its needle (WR-lint-first-6)"
+  },
+  {
+    "id": "site-_frame_prompt_block_problems-2",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "            problems.append(f\"{label}: the prompt line {line.strip()!r} does not end in a full stop (F-h)\")",
+    "new": "            problems.append(\"disabled\")",
+    "tests": [
+      "tests/lint/test_lint_close_frame.py::TestSiteTable::test_the_table_holds_every_site"
+    ],
+    "why": "the message site _frame_prompt_block_problems#2 disabled: its message is gone and the loop test misses its needle (WR-lint-first-6)"
+  },
+  {
+    "id": "site-_frame_prompt_block_problems-3",
+    "file": "next/tests/lint/shipped_lint.py",
+    "old": "            problems.append(f\"{label}: the prompt block names a file of the plugin (F-h): {line.strip()!r}\")",
+    "new": "            problems.append(\"disabled\")",
+    "tests": [
+      "tests/lint/test_lint_close_frame.py::TestSiteTable::test_the_table_holds_every_site"
+    ],
+    "why": "the message site _frame_prompt_block_problems#3 disabled: its message is gone and the loop test misses its needle (WR-lint-first-6)"
+  }
+]

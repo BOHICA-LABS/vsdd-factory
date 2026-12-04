@@ -1,0 +1,98 @@
+[
+  {
+    "id": "WR-lint-first-F2-1",
+    "origin": "widening lint-first, fixer round 2",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_walls_read_rule.py::test_device_exemption_decided_per_word_property",
+    "problem": "Red in this unit's full pytest line on the Linux worker, alone reproducible (ORCH-145): 'cat /dev/null lnk/../../../../../dev/fd/1' (cwd factory-project) passed but opens /tmp/.../dev/fd/1, a regular file of a class the row does not allow (test_walls_read_rule.py:3811). The walls class judges /dev/fd by the judging process; on Linux the descriptor files present as regular. on the launch notes' own list of machine reds (measured by the orchestrating session), not this unit's file and not edited.",
+    "proposed_resolution": "The walls reader classes /dev/fd per the platform proven file (macOS legs are the hosted run's); the fix belongs to the read-walls unit's sync on Linux.",
+    "packages": [
+      "H3"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-lint-first-F2-2",
+    "origin": "widening lint-first, fixer round 2",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_walls_read_rule.py::test_differential_on_variant_spellings",
+    "problem": "Red in this unit's full pytest line on the Linux worker; KeyError 'cwd-case' per the launch notes' measurement. on the launch notes' own list of machine reds (measured by the orchestrating session), not this unit's file and not edited.",
+    "proposed_resolution": "The variant-spelling differential's key set needs the Linux spellings row; the read-walls unit's sync.",
+    "packages": [
+      "H3"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-lint-first-F2-3",
+    "origin": "widening lint-first, fixer round 2",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_merge_guard.py::test_unreadable_head_forms_block_at_every_placement",
+    "problem": "Red in this unit's full pytest line on the Linux worker; on the launch notes' every-tree list. on the launch notes' own list of machine reds (measured by the orchestrating session), not this unit's file and not edited.",
+    "proposed_resolution": "Owner's sync on Linux.",
+    "packages": [
+      "H5"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-lint-first-F2-4",
+    "origin": "widening lint-first, fixer round 2",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_hook_core_caller.py::test_tc_rewrite_quotes_plugin_root",
+    "problem": "Red in this unit's full pytest line on the Linux worker; on the launch notes' list for a tree not cut from c1ee8375 ('most of them repaired on the trunk by rounds that landed since and reaching you at your replay'). on the launch notes' own list of machine reds (measured by the orchestrating session), not this unit's file and not edited.",
+    "proposed_resolution": "Reached at this unit's replay from the trunk.",
+    "packages": [
+      "H9"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-lint-first-F2-5",
+    "origin": "widening lint-first, fixer round 2",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_hook_core_prompt.py::test_tp_selftest",
+    "problem": "Red in this unit's full pytest line on the Linux worker; on the launch notes' list for a tree not cut from c1ee8375. on the launch notes' own list of machine reds (measured by the orchestrating session), not this unit's file and not edited.",
+    "proposed_resolution": "Reached at this unit's replay from the trunk.",
+    "packages": [
+      "H9"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-lint-first-F2-6",
+    "origin": "widening lint-first, fixer round 2",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_sibling_import.py::TestSiblingImportSurvivesSafepath::test_copied_entry_imports_sibling_package",
+    "problem": "Red in this unit's full pytest line on the Linux worker; on the launch notes' list for a tree not cut from c1ee8375. on the launch notes' own list of machine reds (measured by the orchestrating session), not this unit's file and not edited.",
+    "proposed_resolution": "Reached at this unit's replay from the trunk.",
+    "packages": [
+      "H9"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-lint-first-F2-7",
+    "origin": "widening lint-first, fixer round 2",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_spike_walled_worktree.py::test_relative_readings_by_identity",
+    "problem": "Red in this unit's full pytest line on the Linux worker; on the launch notes' list for a tree not cut from c1ee8375. on the launch notes' own list of machine reds (measured by the orchestrating session), not this unit's file and not edited.",
+    "proposed_resolution": "Reached at this unit's replay from the trunk.",
+    "packages": [
+      "G1"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-lint-first-F2-8",
+    "origin": "widening lint-first, fixer round 2",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_latency.py::test_gate_latency",
+    "problem": "Red in this unit's full pytest line AND once more alone, so it is not the run's load: 'AssertionError: median gate launch 496 ms over 20 runs' against LIMIT_MS = 120 (test_latency.py:37) on this Linux worker. Not on the launch notes' red lists. The gate's launch path is a file this unit does not own and did not change (no product file changed in this round); the bound is measured on another machine.",
+    "proposed_resolution": "Either the bound is re-measured for this worker or the launcher's startup cost on Linux is read; the orchestrating session measures it on the unit's base.",
+    "packages": [
+      "H6"
+    ],
+    "on_slice_path": false
+  }
+]

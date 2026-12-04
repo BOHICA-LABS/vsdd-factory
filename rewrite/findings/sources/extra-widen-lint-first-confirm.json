@@ -1,0 +1,12 @@
+[
+  {
+    "id": "WR-lint-first-C1-1",
+    "origin": "widening lint-first, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_lint_close_halves.py (TestDesignCommands.test_the_live_call_reads_the_switch, _switch); next/tests/lint/test_lint_close_order.py (_switch)",
+    "problem": "Caused by the fix of WR-lint-first-4. (1) TestDesignCommands.test_the_live_call_reads_the_switch forces SL.COMPLETE on and compares the live call with design_command_problems(live design, live registered, True). It catches a literal False at the call site only while the design holds a command that no registration covers. Measured today: 64 design names, 76 registered, 7 problems with the switch on (claim release, claim take, gate contracts, gate integration, release, repos scan and one more). When the units that register those commands land, the complete answer is [], both sides are equal, and the break fix4-literal-false-design passes. The test rests on other units being absent, against launch note [E11]. The order half's twin does not have this weakness: it drops a registry row itself. (2) The helper the finding asked for, 'through one helper', is defined twice: _switch in test_lint_close_order.py and again in test_lint_close_halves.py. That is a second definition that agrees today ([K8]).",
+    "proposed_resolution": "In test_the_live_call_reads_the_switch, plant the gap rather than read it: patch SL.command_names_design (unittest.mock.patch.object) to return the live set plus ('no-such-command',), force the switch on, and assert that the live helper names 'no-such-command'. Break: the literal False at the call site (fix4-literal-false-design); the test fails whatever later units register. For (2), read SL.COMPLETE at each live call, or move one switch reader into shipped_lint.py and call it from both files.",
+    "packages": ["B6"],
+    "on_slice_path": false
+  }
+]

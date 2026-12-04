@@ -1,0 +1,50 @@
+[
+  {
+    "id": "WR-lint-first-3",
+    "outcome": "fixed",
+    "what_was_done": "TestWorkedExamples gains the record's case (4) as its own test: rows ['read-walls', 'no-such', 'gate-guard'] give a problem naming 'gate-guard stands after read-walls' (test_case_4_a_row_after_an_unknown_row_now_compared; the old test put the unknown row first, where the unremodelled code named the row too). The remedy loop now runs over case (3) as well: it is factored into TestWorkedExamples._worked_remedy, and test_remedy_over_the_record_case_ends_with_no_problem works ['gate-guard', 'auto-allow', 'read-walls'] to a quiet, sorted subsequence, beside the full-table case in test_remedy_moves_the_row_and_sees_it_pass. Break row fix3b-unknown-neighbour inserts the confirming officer's skip ('if rows[index - 1] not in order_at: continue') after the previous-row assignment and fails the case-(4) test.",
+    "where": "next/tests/lint/test_lint_close_order.py (TestWorkedExamples); next/tests/lint/lint_close_breaks.json fix3b-unknown-neighbour (measured held)"
+  },
+  {
+    "id": "WR-lint-first-5",
+    "outcome": "fixed",
+    "what_was_done": "(4) _rule_sources stores None for a rule module that will not decode or cannot be read, and verdict_reader_problems answers 'cannot measure: the source of <rule> is not UTF-8' for a None source before any reader judgement, so the check cannot pass because it could not measure. The test plants a non-UTF-8 module beside UTF-8 twins and goes through verdict_reader_problems (test_a_rule_module_that_is_not_utf8_cannot_measure), holds the UTF-8 twin named, and holds the live tree free of None sources. Break row fix5b-reader-source-none (the None arm dropped) measured held. (1) The listings and the read are guarded: the skills/ listing in skill_frame_problems and the skill folder's listing and the SKILL.md read in _frame_clause_problems catch (OSError, UnicodeDecodeError) and answer cannot measure -- no PermissionError reaches the caller (3.1's 'none raises'). Tests plant mode-0 fixtures (test_an_unreadable_skills_directory_cannot_measure, test_an_unreadable_skill_directory_cannot_measure, test_an_unreadable_skill_file_cannot_measure), each skipped when the run is root. Break rows site-skill_frame_problems-3, site-_frame_clause_problems-5 and site-_frame_clause_problems-7 disable each guard and are measured held.",
+    "where": "next/tests/lint/shipped_lint.py (verdict_reader_problems, skill_frame_problems, _frame_clause_problems); next/tests/lint/test_lint_close_order.py (TestVerdictReaders); next/tests/lint/test_lint_close_frame.py (TestCannotMeasureInput); next/tests/lint/lint_close_breaks.json fix5b-reader-source-none and the three site rows"
+  },
+  {
+    "id": "WR-lint-first-6",
+    "outcome": "fixed",
+    "what_was_done": "Change of approach, as the confirmation recorded: one table, one loop, one rule. SITE_ROWS of next/tests/lint/test_lint_close_frame.py holds one row per message site of the frame checker -- 42 sites, every problems.append and every message return of skill_frame_problems and the ten _frame_* functions, enumerated from the source by AST as function#ordinal. One test runs every row (TestSiteTable::test_the_table_holds_every_site): a clause name, a transform of CLEAN or FORK (with the skill's name, the exemption, the roster budgets or a change of the planted folder beside the text where the site needs one), and the needle of the site's message. A second test holds the table to the checker's own source: every message site has a row and every row is a site (test_the_sites_table_holds_every_message_site). A third holds the breaks table's coverage (test_the_breaks_table_names_every_site): the 25 generated site- rows cover the sites without one, and the 17 sites the earlier rows of T10 and fix6 already disable are named by those rows in the test. Among the rows are the eight guards the confirmation measured unheld: the fork's unlabelled $ARGUMENTS line, decide or drive holding $ARGUMENTS, a main-session body not opening with 'Arguments: $ARGUMENTS', a subdirectory in the skill folder, an sh line whose first word after vsdd is an option, ${CLAUDE_PLUGIN_ROOT} in a block that is not text, no frontmatter block, and SKILL.md absent. All 25 generated rows measured held; the whole table (87 rows) exits 0.",
+    "where": "next/tests/lint/test_lint_close_frame.py (SITE_ROWS, TestSiteTable, _run_site); next/tests/lint/lint_close_breaks.json (the 25 site- rows)"
+  },
+  {
+    "id": "WR-lint-first-8",
+    "outcome": "fixed",
+    "what_was_done": "Part (3)'s open half: test_the_guards_of_fixed_places_have_examples gains assertEqual(_fixed_places('.factory/specs/product/supplements/a.md, b*.md'), [('product', 'supplements/a.md', '.factory/specs/product/supplements')]) -- the later alternate's star ('*' in tail) contributes no place while the first alternate still fixes its own. Break row fix8-alt-star-guard reduces the guard to 'if \"<\" in alt:' and fails the new assertion with the surplus place 'supplements/b*.md'; measured held. The outcome entry widen-agents-product-r3-C1-2 of widen-lint-first.json is corrected to name the guard each round's case holds, and the why of fix8-star-guard now says the FIRST alternate's star guard, which that row breaks.",
+    "where": "next/tests/lint/test_agents_product_files.py (TestCitedPaths.test_the_guards_of_fixed_places_have_examples); next/tests/lint/lint_close_breaks.json fix8-alt-star-guard, fix8-star-guard; rewrite/findings/outcomes/widen-lint-first.json"
+  },
+  {
+    "id": "WR-lint-first-10",
+    "outcome": "fixed",
+    "what_was_done": "The sh-line grammar built, the first of the resolution's two ways, so L-SKILL's sentence ('sh lines of bare words and single-quoted strings') holds as written and no spec change is needed. _frame_sh_line_problems keeps the percent, */[, non-ASCII and -C clauses and gains the grammar: the line's single-quoted strings are taken as words of their own and its whole <placeholder> runs as one word (a standalone <...>, spaces inside kept), and every remaining word must be a bare word of the safe characters (letters, digits, _ . / = @ , : + -); anything else -- a double quote, ;, |, &, $, a backtick, a redirect -- is named 'the word ... is outside the grammar (F-e)', and an unclosed single quote is named. Measured against every shipped sh line: the live tree of thirteen skills passes. TestShLineGrammar gives one case per form (double quote, separator, pipe, ampersand, dollar, backtick, redirect), the passing forms beside them, and the site rows of _frame_sh_line_problems (#0 to #6) each carry a break row against the loop test.",
+    "where": "next/tests/lint/shipped_lint.py (_frame_sh_line_problems, _SAFE_WORD_RE); next/tests/lint/test_lint_close_frame.py (TestShLineGrammar, the site rows of _frame_sh_line_problems in lint_close_breaks.json)"
+  },
+  {
+    "id": "WR-lint-first-12",
+    "outcome": "fixed",
+    "what_was_done": "LC-3 now holds cases (a) to (f), as the confirmation recorded: the record WB-lint-first-2 of rewrite/findings/sources/extra-widen-lint-first.json carries lc3_cases_measured, one entry per case with the measurement and CommonMark's answer beside it -- (a) a span across quote depths read as one, (b), (c) lazy-continuation definitions read, (d) an ordered list from 4 interrupting a paragraph and losing the open span, (e) a marker plus five spaces read as the item's content, (f) '* * *' read as a list item. All six are pinned by TestLC3OpenList of next/tests/lint/test_lint_close_markdown.py. The parser's tree with a differential test, or CommonMark's container rules, remain waiting on the user (item 25) -- a development dependency cannot be added in this unit, which installs nothing -- and the record says so.",
+    "where": "rewrite/findings/sources/extra-widen-lint-first.json (WB-lint-first-2, lc3_cases_measured); next/tests/lint/test_lint_close_markdown.py (TestLC3OpenList, standing)"
+  },
+  {
+    "id": "WR-lint-first-17",
+    "outcome": "fixed",
+    "what_was_done": "TestDesignHome gains the F-f half of the changed-copy hold: test_a_changed_failure_sentence_is_what_the_checker_demands plants a copy of topics/skill-file.md with 'show what it printed and stop' reworded and shows the unchanged CLEAN fixture named with the failure-section problem (F-f), then a fixture reworded alike passing the frame whole -- the checker demands the page's sentence, whatever the page says it is. Break row fix17-typed-fail-sentence makes fail_section_sentence answer a typed sentence and fails the test; measured held.",
+    "where": "next/tests/lint/test_lint_close_frame.py (TestDesignHome); next/tests/lint/lint_close_breaks.json fix17-typed-fail-sentence"
+  },
+  {
+    "id": "WR-lint-first-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "TestDesignCommands.test_the_live_call_reads_the_switch plants the gap instead of reading it: SL.command_names_design is patched to the live set plus ('no-such-command',), the switch is forced on, and the live call must name 'no-such-command' -- the test holds whatever the units landing later register, no longer resting on their absence (launch note E11). The twice-defined helper is gone: _switch is deleted from both files and each live call reads SL.COMPLETE at the call site (the order file's _live_order_problems, the halves' _live_design_command_problems), the resolution's first way. The break rows fix4-literal-false-order and fix4-literal-false-design follow the moved anchors (the literal False planted where SL.COMPLETE is read) and both are measured held.",
+    "where": "next/tests/lint/test_lint_close_halves.py (TestDesignCommands, _live_design_command_problems); next/tests/lint/test_lint_close_order.py (_live_order_problems); next/tests/lint/lint_close_breaks.json fix4-literal-false-order, fix4-literal-false-design"
+  }
+]

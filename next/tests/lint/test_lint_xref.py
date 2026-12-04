@@ -298,11 +298,11 @@ class TestSpanReading(unittest.TestCase):
     punctuation, and CommonMark link destinations that skip URI schemes."""
 
     def test_a_tilde_fence_is_taken_out(self):
-        spans = list(SL._inline_spans("~~~\n`vsdd nope`\n~~~\nThen `vsdd gate red`.\n"))
+        spans = list(SL.inline_spans("~~~\n`vsdd nope`\n~~~\nThen `vsdd gate red`.\n"))
         self.assertEqual(spans, ["vsdd gate red"])
 
     def test_a_code_span_across_lines_is_one_span(self):
-        self.assertEqual(list(SL._inline_spans("begin `vsdd\ngate red` end\n")), ["vsdd\ngate red"])
+        self.assertEqual(list(SL.inline_spans("begin `vsdd\ngate red` end\n")), ["vsdd\ngate red"])
         problems = SL.mention_problems({"a.md": "begin `vsdd\nnope` end\n"}, SL.command_names(True))
         self.assertTrue(any("nope" in p for p in problems), problems)
 
@@ -458,19 +458,109 @@ def test_the_case_tables_quote_their_placeholders():
     """WR-gate-guard-F2-1, live: an unquoted {root}/{wt}/{worktree}/{tmp} in the
     shell text of a hook case file is refused, and so — with the corpus's own
     [[entry]] commands joined in (WR-rules-order-12) — is an unquoted
-    placeholder in the corpus of ordinary commands. The shipped tables held
-    unquoted rows until rules-order's hunk landed, so this was an expected
-    failure naming the finding; it passes once they are quoted."""
+    placeholder in the corpus of ordinary commands. Every bare placeholder is
+    single-quoted in place (D14, WR-spike-bounds-C1-6); a bare one that
+    arrives fails here with the remedy printed."""
     cases = sorted((NEXT / "tests" / "hooks" / "cases").glob("*.toml"))
     problems = SL.case_placeholder_problems(cases)
     corpus = NEXT / "tests" / "hooks" / "cases" / "ordinary-commands.toml"
     for entry in tomllib.loads(corpus.read_text(encoding="utf-8")).get("entry", []):
         problems.extend(SL._unquoted(
             entry["command"], f"ordinary-commands.toml:{entry.get('name', '?')} command"))
-    if problems:
-        import pytest
+    assert not problems, (
+        f"{len(problems)} unquoted placeholder(s), first: {problems[0]} — single-quote the "
+        "placeholder's whole word ('{root}/x.json'), the substitution is a path and a path "
+        "with a space splits"
+    )
 
-        pytest.xfail(f"WR-gate-guard-F2-1: {len(problems)} unquoted placeholder(s), first: {problems[0]}")
+
+class TestPrefixCases(unittest.TestCase):
+    """PR8-6: the manifest's name is the prefix of every self-reference,
+    in each written form. `vsdd:adversary` -- the probe's misspelling -- is
+    named in every one of them."""
+
+    ROSTER = {"agents": {"adversary"}, "skills": set(), "workflows": set()}
+
+    def test_agent_type(self):
+        problems = SL.prefix_problems({"a.js": "agentType: 'vsdd:adversary'"}, "vsdd-factory", self.ROSTER)
+        assert any("vsdd:adversary" in p and "PR8-6" in p for p in problems), problems
+
+    def test_subagent_type(self):
+        problems = SL.prefix_problems({"a.js": "subagent_type: 'vsdd:adversary'"}, "vsdd-factory", self.ROSTER)
+        assert any("vsdd:adversary" in p for p in problems), problems
+
+    def test_agent_field(self):
+        problems = SL.prefix_problems({"a.js": "agent: vsdd:adversary"}, "vsdd-factory", self.ROSTER)
+        assert any("vsdd:adversary" in p for p in problems), problems
+
+    def test_workflow_call(self):
+        problems = SL.prefix_problems({"a.js": "await workflow('vsdd:story')"}, "vsdd-factory",
+                                      {"agents": set(), "skills": set(), "workflows": {"story"}})
+        assert any("vsdd:story" in p for p in problems), problems
+
+    def test_workflow_call_open_form(self):
+        # The call's open form: the reference is the first string argument
+        # and further arguments follow it, as the tree's four sites are
+        # written (WR-lint-first-7). The closed form -- a `')` right after
+        # the quote -- reads none of them.
+        problems = SL.prefix_problems(
+            {"a.js": "return await workflow('vsdd:story', {\n  step: 'one',\n})"},
+            "vsdd-factory", {"agents": set(), "skills": set(), "workflows": {"story"}},
+        )
+        assert any("vsdd:story" in p for p in problems), problems
+
+    def test_the_agent_type_prefix_built_by_concatenation(self):
+        # `agentType: '<p>:' + type`: the quoted prefix before the + is
+        # judged against the manifest's name (WR-lint-first-7).
+        problems = SL.prefix_problems({"a.js": "agentType: 'vsdd:' + type"}, "vsdd-factory", self.ROSTER)
+        assert any("vsdd:" in p and "PR8-6" in p for p in problems), problems
+        good = SL.prefix_problems({"a.js": "agentType: 'vsdd-factory:' + type"}, "vsdd-factory", self.ROSTER)
+        assert good == [], good
+
+    def test_the_right_prefix_passes_and_an_unknown_name_is_not_read(self):
+        good = "agentType: 'vsdd-factory:adversary'"
+        assert SL.prefix_problems({"a.js": good}, "vsdd-factory", self.ROSTER) == []
+        # A name the roster does not know is the roster readers' to refuse.
+        unknown = "agentType: 'vsdd:nobody'"
+        assert SL.prefix_problems({"a.js": unknown}, "vsdd-factory", self.ROSTER) == []
+
+
+class TestPrefixOverTheShippedTree(unittest.TestCase):
+    """WR-lint-first-7: the prefix check runs over the shipped files, the
+    manifest's name and the roster against every shipped text."""
+
+    def _texts(self) -> dict:
+        texts = {}
+        for path in SL.shipped_files(PLUGIN):
+            rel = path.relative_to(PLUGIN).as_posix()
+            try:
+                texts[rel] = path.read_text(encoding="utf-8")
+            except UnicodeDecodeError:
+                pass
+        return texts
+
+    def _roster(self) -> dict:
+        return tomllib.loads((NEXT / "tests" / "lint" / "roster.toml").read_text(encoding="utf-8"))
+
+    def _manifest_name(self) -> str:
+        import json
+
+        manifest = json.loads((PLUGIN / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
+        return manifest["name"]
+
+    def test_the_live_references_carry_the_manifests_name(self):
+        problems = SL.prefix_problems(self._texts(), self._manifest_name(), self._roster())
+        assert problems == [], problems
+
+    def test_a_drifted_site_in_a_copy_is_named(self):
+        # A shipped site drifted in a copy: one workflow reference's prefix
+        # dropped on a copy of the tree's texts is named against the roster.
+        texts = self._texts()
+        label = next(k for k, t in sorted(texts.items()) if "workflow('vsdd-factory:" in t)
+        drifted = dict(texts)
+        drifted[label] = texts[label].replace("workflow('vsdd-factory:", "workflow('vsdd:", 1)
+        problems = SL.prefix_problems(drifted, self._manifest_name(), self._roster())
+        assert any(label in p and "'vsdd:" in p for p in problems), problems
 
 
 if __name__ == "__main__":

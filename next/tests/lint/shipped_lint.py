@@ -24,13 +24,11 @@ import re
 import subprocess
 import sys
 import tomllib
+from collections import deque
 from pathlib import Path
 
 NEXT = Path(__file__).resolve().parents[2]
 PLUGIN = NEXT / "plugins" / "vsdd-factory"
-
-#: The one switch of the one-sided checks (D4). ``lint-close`` sets it.
-COMPLETE = False
 
 _TRUTH = tomllib.loads((NEXT / "tests" / "lint" / "roster.toml").read_text(encoding="utf-8"))
 
@@ -45,6 +43,12 @@ def _load_check_module():
 
 
 _check = _load_check_module()
+
+#: The one switch of the one-sided checks (D2 of the lint's close): a half the
+#: tree cannot satisfy while the build runs reads it and waits. It is
+#: ``tools/check.py``'s object, re-exported (the same object); ``lint-close``
+#: (B6) turns it on.
+COMPLETE = _check.COMPLETE
 
 
 # ---------------------------------------------------------------------------
@@ -218,7 +222,7 @@ def _relative_link_problems(skill_md: Path, text: str, label: str) -> list:
     inside code are literal and unread; anchors, absolute, templated and
     schemed targets are not the lint's reading)."""
     problems = []
-    for target in _link_targets(text):
+    for target in link_targets(text):
         if target.startswith(("#", "/", "${")) or _URI_SCHEME_RE.match(target):
             continue
         clean = _unpunctuated(target).split("#", 1)[0]
@@ -340,7 +344,7 @@ def _span_words(span: str) -> list:
     return [w for w in _WORD_RE.findall(without_placeholders) if w not in ("vsdd", "C")]
 
 
-def _inline_spans(text: str):
+def inline_spans(text: str):
     """The backticked spans of the prose blocks, read the way CommonMark reads
     them (D6, WR-lint-15): a block pass takes the fenced code (by character
     and run length), the indented code and the HTML comment blocks out, then
@@ -366,28 +370,65 @@ _FENCE_RUN_RE = re.compile(r"(`{3,}|~{3,})")
 _HTML_COMMENT_RE = re.compile(r"<!--.*?-->", re.S)
 
 
+#: An ATX heading: one to six ``#`` followed by a space or the line's end.
+_ATX_RE = re.compile(r"#{1,6}(?:\s|$)")
+
+#: A list marker at the level's left margin: a bullet or a number with its
+#: dot or parenthesis, followed by the content it introduces.
+_LIST_MARKER_RE = re.compile(r"(?:[-*+]|\d{1,9}[.)])(?:\s+|$)")
+
+#: A block quote's ``>`` and its one optional space: a line that opens with
+#: it is quoted, and the quote markers are stripped by ``_QUOTE_ALL_RE``.
+_QUOTE_RE = re.compile(r"^ {0,3}> ?")
+
+#: Every leading block-quote level of a line, taken at once, so nesting k
+#: deep costs one pass and not k: each ``>`` takes its one optional space,
+#: and a line of markers alone reads as a blank line of the content, which
+#: breaks the paragraph there as the levels' own blank lines would.
+_QUOTE_ALL_RE = re.compile(r"^ {0,3}(?:> ?)+")
+
+
 def _blocks(text: str) -> list[str]:
-    """The prose blocks of ``text``, in CommonMark's order (WR-lint-15): the
-    fenced code (read by character and run length: a fence closes at a run of
-    its own character of at least its length), the indented code -- an
-    indented `` ``` `` line opens code, not a fence -- the HTML comment
-    blocks and the blank lines are taken out, and the rest is paragraphs,
-    which end at a blank line. An inline reading never reaches across a
-    paragraph break."""
-    lines = text.split("\n")
+    """The prose blocks of ``text``, in the reading of decision D6 of the
+    lint's close (WR-lint-15): tabs expand to 4-column stops; a block quote's
+    ``>`` and a list item's content column are stripped and the content is
+    read as blocks of its own, to any depth, by a loop and never by a
+    recursion; an ATX heading is a block; a fence opens indented at most 3
+    and closes on a run of its own character, at least as long, indented at
+    most 3; indented code is 4 columns inside its container and never
+    interrupts a paragraph; an HTML comment block is taken out. The rest is
+    paragraphs, which end at a blank line; an inline reading never reaches
+    across a paragraph break."""
     blocks: list[str] = []
+    results: deque = deque(_read_level([line.expandtabs(4) for line in text.split("\n")]))
+    while results:
+        kind, payload = results.popleft()
+        if kind == "block":
+            blocks.append(payload)
+        else:
+            results.extendleft(reversed(_read_level(payload)))
+    return blocks
+
+
+def _read_level(lines: list[str]) -> list[tuple]:
+    """One container level: the leaf blocks of ``lines`` and the container
+    contents to read as levels of their own, in text order. A ``("block",
+    text)`` result is a leaf block; a ``("group", lines)`` result is a
+    container's content, read at the next turn of the loop in ``_blocks``."""
+    results: list[tuple] = []
     para: list[str] = []
 
     def flush() -> None:
         if para:
-            blocks.append("\n".join(para))
+            results.append(("block", "\n".join(para)))
             para.clear()
 
     i = 0
-    while i < len(lines):
+    n = len(lines)
+    while i < n:
         line = lines[i]
-        indent = len(line) - len(line.lstrip(" "))
         stripped = line.lstrip(" ")
+        indent = len(line) - len(stripped)
         if stripped == "":
             flush()
             i += 1
@@ -400,24 +441,26 @@ def _blocks(text: str) -> list[str]:
             flush()
             fence_run, char = opening.group(1), opening.group(1)[0]
             i += 1
-            while i < len(lines):
-                closing = _FENCE_RUN_RE.match(lines[i].lstrip(" "))
+            while i < n:
+                closer = lines[i]
+                closer_indent = len(closer) - len(closer.lstrip(" "))
+                closing = _FENCE_RUN_RE.match(closer.lstrip(" ")) if closer_indent <= 3 else None
                 if (closing is not None and closing.group(1)[0] == char
                         and len(closing.group(1)) >= len(fence_run)
-                        and lines[i].lstrip(" ").rstrip() == closing.group(1)):
+                        and closer.lstrip(" ").rstrip() == closing.group(1)):
                     break
                 i += 1
             i += 1
             continue
         if indent <= 3 and stripped.startswith("<!--"):
             flush()
-            while i < len(lines) and "-->" not in lines[i]:
+            while i < n and "-->" not in lines[i]:
                 i += 1
             i += 1
             continue
         if indent >= 4 and not started:
             i += 1
-            while i < len(lines):
+            while i < n:
                 following = lines[i]
                 follow_indent = len(following) - len(following.lstrip(" "))
                 if following.strip() == "" or follow_indent >= 4:
@@ -425,10 +468,50 @@ def _blocks(text: str) -> list[str]:
                 else:
                     break
             continue
+        quoted = _QUOTE_RE.match(line) if indent <= 3 else None
+        if quoted is not None:
+            flush()
+            group: list[str] = []
+            while i < n:
+                found = _QUOTE_RE.match(lines[i])
+                if found is not None:
+                    group.append(_QUOTE_ALL_RE.sub("", lines[i]))
+                    i += 1
+                    continue
+                break
+            results.append(("group", group))
+            continue
+        marked = _LIST_MARKER_RE.match(stripped) if indent <= 3 else None
+        if marked is not None:
+            flush()
+            column = indent + marked.end()
+            group = [line[column:] if len(line) >= column else ""]
+            i += 1
+            blanks: list[str] = []
+            while i < n:
+                if lines[i].strip() == "":
+                    blanks.append("")
+                    i += 1
+                    continue
+                follow_indent = len(lines[i]) - len(lines[i].lstrip(" "))
+                if follow_indent >= column:
+                    group.extend(blanks)
+                    blanks = []
+                    group.append(lines[i][column:] if len(lines[i]) >= column else "")
+                    i += 1
+                    continue
+                break
+            results.append(("group", group))
+            continue
+        if indent <= 3 and _ATX_RE.match(stripped) is not None:
+            flush()
+            results.append(("block", line))
+            i += 1
+            continue
         para.append(line)
         i += 1
     flush()
-    return blocks
+    return results
 
 
 def _code_spans(body: str) -> list[tuple[int, int]]:
@@ -475,7 +558,7 @@ def _mask_code(body: str) -> str:
     return "".join(pieces)
 
 
-def _link_targets(text: str) -> list[str]:
+def link_targets(text: str) -> list[str]:
     """The destinations of ``text``'s links, in CommonMark's reading: inline
     links (a bare destination carries balanced parentheses, a title may sit
     beside it), reference links through their definitions, and the shorthand
@@ -496,9 +579,12 @@ def _link_targets(text: str) -> list[str]:
 
 def _scan_links(body: str, definitions: dict[str, str], targets: list[str] | None) -> None:
     """One link scan of ``body``. With ``targets`` None the reference
-    definitions are collected; with it, the link destinations are appended to
-    it and the definitions are read."""
+    definitions are collected -- read only at a paragraph's start (D6): a
+    definition begins the block, or follows a run of definition lines. With
+    ``targets``, the link destinations are appended to it and the
+    definitions are read."""
     i, n = 0, len(body)
+    last_definition_end = -1
     while i < n:
         char = body[i]
         if char == "\\" and i + 1 < n and body[i + 1] in _ASCII_PUNCT:
@@ -514,9 +600,16 @@ def _scan_links(body: str, definitions: dict[str, str], targets: list[str] | Non
         label = body[i + 1:close]
         after = close + 1
         if after < n and body[after] == ":" and targets is None:
+            at_paragraph_start = not body[:i].strip() or (
+                last_definition_end >= 0 and not body[last_definition_end:i].strip()
+            )
+            if not at_paragraph_start:
+                i = close + 1
+                continue
             destination, end = _definition_target(body, after + 1)
             if destination is not None:
                 definitions[label.strip().lower()] = destination
+                last_definition_end = end
                 i = end
                 continue
         if after < n and body[after] == "(":
@@ -543,15 +636,22 @@ def _scan_links(body: str, definitions: dict[str, str], targets: list[str] | Non
 
 
 def _closing_bracket(body: str, start: int) -> int:
-    """The first unescaped ``]`` after ``start``, or -1."""
+    """The first unescaped ``]`` after ``start`` that the opening ``[`` at
+    ``start`` pairs with: link text balances brackets (D6), so an unescaped
+    ``[`` inside opens a level of its own. -1 when it never closes."""
+    depth = 0
     i, n = start + 1, len(body)
     while i < n:
         char = body[i]
         if char == "\\" and i + 1 < n and body[i + 1] in _ASCII_PUNCT:
             i += 2
             continue
-        if char == "]":
-            return i
+        if char == "[":
+            depth += 1
+        elif char == "]":
+            if depth == 0:
+                return i
+            depth -= 1
         i += 1
     return -1
 
@@ -649,7 +749,7 @@ def mention_problems(texts, names) -> list:
     for path, text in sorted(texts.items()):
         if not path.endswith(".md"):
             continue
-        for span in _inline_spans(text):
+        for span in inline_spans(text):
             if span.startswith("vsdd-factory:") or not re.match(r"(?:vsdd|gate)(?:\s|$)", span):
                 continue
             words = _span_words(span)
@@ -1107,20 +1207,25 @@ def _call_arguments(code: str, call_at: int):
 
 
 def step_name_problems(js: str) -> list:
-    """D10: inside the parentheses of each ``converge(``, the second argument of
-    each ``step(`` and ``gated(`` call is one template literal
+    """D10 (WV-6): inside the parentheses of each ``converge(``, the second
+    argument of each ``step(`` and ``gated(`` call is one template literal
     ``review-<w>-l<x>-p${…}``, ``fix-<w>-l<x>-p${…}`` or ``arbitrate-l${…}``:
     the ``p`` slot and ``arbitrate``'s ``l`` slot are interpolations, so no
     name repeats on every pass, while ``<w>`` and, for review and fix, the
-    ``l`` slot may be a word or an interpolation. Outside ``converge(``
-    nothing is read; a ``converge(`` that never closes is not read."""
+    ``l`` slot may be a word or an interpolation. Outside ``converge(`` the
+    same holds for a name that is a template literal beginning with
+    ``review-``, ``fix-`` or ``arbitrate-``; another name there is not read,
+    nor is a name held in a variable. A ``converge(`` that never closes is
+    not read."""
     problems: list[str] = []
     region = _without_comments(_region_without_stamped_prelude(js))
+    outside = region
     for converge_at in (m.start() for m in re.finditer(r"\bconverge\(", region)):
         converge_end = _matched_region(region, converge_at + len("converge"))
         if converge_end < 0:
             continue  # a converge( that never closes: its body is not read
         body = region[converge_at:converge_end]
+        outside = outside.replace(body, " " * len(body), 1)
         for kind in ("step", "gated"):
             for call_at in (m.start() for m in re.finditer(rf"\b{kind}\(", body)):
                 arguments = _call_arguments(body, body.index("(", call_at))
@@ -1129,20 +1234,39 @@ def step_name_problems(js: str) -> list:
                 if len(arguments) < 2:
                     problems.append(f"a {kind}( call inside converge( carries no name argument")
                     continue
-                name = arguments[1]
-                if not (name.startswith("`") and name.endswith("`")):
-                    problems.append(
-                        f"the {kind}( name {name!r} is no template literal "
-                        "(review-<w>-l<x>-p${…}, fix-<w>-l<x>-p${…} or arbitrate-l${…})"
-                    )
-                    continue
-                if not any(pattern.fullmatch(name[1:-1]) for pattern in _STEP_NAME_RES):
-                    problems.append(
-                        f"the {kind}( name {name[1:-1]!r} is not one of the three forms "
-                        "review-<w>-l<x>-p${…}, fix-<w>-l<x>-p${…} or arbitrate-l${…} "
-                        "(the p slot and arbitrate's l slot interpolate)"
-                    )
+                problems.extend(_step_name_problems_of(kind, arguments[1], "inside converge("))
+    for kind in ("step", "gated"):
+        for call_at in (m.start() for m in re.finditer(rf"\b{kind}\(", outside)):
+            arguments = _call_arguments(outside, outside.index("(", call_at))
+            if arguments is None or len(arguments) < 2:
+                continue  # outside converge, a call with no name argument is not read
+            problems.extend(_step_name_problems_of(kind, arguments[1], "outside converge("))
     return problems
+
+
+def _step_name_problems_of(kind: str, name: str, where: str) -> list:
+    """The name clause of one ``step(``/``gated(`` call: a template literal
+    beginning with one of the three prefixes must match its form whole; the
+    outside reading reads nothing else."""
+    if not (name.startswith("`") and name.endswith("`")):
+        if where.startswith("inside"):
+            return [
+                f"the {kind}( name {name!r} is no template literal "
+                "(review-<w>-l<x>-p${…}, fix-<w>-l<x>-p${…} or arbitrate-l${…})"
+            ]
+        return []
+    inner = name[1:-1]
+    if not where.startswith("inside") and not re.match(
+        r"^(?:review-|fix-|arbitrate-)", inner
+    ):
+        return []
+    if not any(pattern.fullmatch(inner) for pattern in _STEP_NAME_RES):
+        return [
+            f"the {kind}( name {inner!r} is not one of the three forms "
+            "review-<w>-l<x>-p${…}, fix-<w>-l<x>-p${…} or arbitrate-l${…} "
+            "(the p slot and arbitrate's l slot interpolate)"
+        ]
+    return []
 
 
 # ---------------------------------------------------------------------------
@@ -1185,4 +1309,608 @@ def _unquoted(shell_text: str, label: str) -> list:
                     f"{label}: the placeholder {match.group(0)} stands unquoted in shell text "
                     "(quote it: the substitution is a path, and a path with a space splits)"
                 )
+    return problems
+
+
+# ---------------------------------------------------------------------------
+# The lint's close (B6): the rule rows' order, the verdict's readers, the
+# two-sided halves, the skill frame, the prefix and the event types.
+
+
+def rule_order_problems(rows: list, order: list, complete: bool) -> list:
+    """The rows of ``hooks/registry.py`` against the order of
+    ``tables/rules.toml`` (3.1): every row is in ``order``, the rows are a
+    subsequence of it -- while the build runs a registry holds any
+    subsequence, so the rows are compared each with the nearest earlier row
+    that stands, never with the table's head -- no id stands twice, and an
+    out-of-place row is named with the remedy of its move: the nearest
+    earlier table rule that has a row, or the table's first place. With
+    ``complete``: every id of ``order`` has a row. No rows, or no table:
+    cannot measure."""
+    if not rows:
+        return ["cannot measure: no rule rows were given"]
+    if not order:
+        return ["cannot measure: the rules table holds no rule"]
+    problems: list[str] = []
+    seen = set()
+    for row in rows:
+        if row in seen:
+            problems.append(f"{row} stands twice in the registry; a rule is one row")
+        seen.add(row)
+    order_at = {name: index for index, name in enumerate(order)}
+    for row in rows:
+        if row not in order_at:
+            problems.append(f"{row} is no rule of tables/rules.toml: add the row to the table, or drop it")
+    known = [index for index, row in enumerate(rows) if row in order_at]
+    for position, index in enumerate(known):
+        row = rows[index]
+        place = order_at[row]
+        if position == 0:
+            continue  # a subsequence may start anywhere in the table
+        previous = rows[known[position - 1]]
+        if order_at[previous] <= place:
+            continue
+        mover = next(
+            (rows[j] for j in reversed(known[:position]) if order_at[rows[j]] < place),
+            None,
+        )
+        where = "first" if mover is None else f"directly after {mover}"
+        problems.append(
+            f"{row} stands after {previous}; tables/rules.toml places it {where}: move the row there"
+        )
+    if complete:
+        for name in order:
+            if name not in seen:
+                problems.append(f"{name} of tables/rules.toml has no row in the registry")
+    return problems
+
+
+#: A reader of the origin verdict, as the code writes it: the attribute, or
+#: the ``getattr`` form ``origin-refusals`` gives the call of ``_store``.
+VERDICT_READ = re.compile(r"\bctx\.origin\b|getattr\(\s*ctx\s*,\s*[\"']origin[\"']")
+
+
+def verdict_reader_problems(rows: list, sources: dict) -> list:
+    """The order the origin verdict is read under (OV-4, D5): ``script-origin``
+    stands directly above ``step-results`` -- order carries meaning there
+    alone -- and every other rule whose source reads the verdict
+    (``SL.VERDICT_READ``) stands below ``script-origin``. A rule of ``rows``
+    with no source, or a source that is absent or not UTF-8's reading (the
+    reader of the sources hands a ``None`` over, WR-lint-first-5), is a
+    problem naming it; none raises."""
+    problems: list[str] = []
+    if "script-origin" not in rows or "step-results" not in rows:
+        return ["cannot measure: script-origin or step-results is no row of the registry"]
+    for row in rows:
+        if row not in sources:
+            problems.append(f"cannot measure: no source was given for the rule {row}")
+        elif sources[row] is None:
+            problems.append(f"cannot measure: the source of {row} is not UTF-8")
+    if problems:
+        return problems
+    gap = abs(rows.index("script-origin") - rows.index("step-results"))
+    if gap != 1 or rows.index("script-origin") > rows.index("step-results"):
+        problems.append(
+            "script-origin stands no longer directly above step-results: PreToolUse rules run "
+            "in table order, and step-results reads the verdict script-origin sets in the same call"
+        )
+    origin = rows.index("script-origin")
+    for row in rows:
+        if row == "script-origin":
+            continue
+        if VERDICT_READ.search(str(sources.get(row) or "")) and rows.index(row) < origin:
+            problems.append(
+                f"{row} reads the origin verdict and stands above script-origin: move the rule "
+                "below script-origin, which sets the verdict in the same call"
+            )
+    return problems
+
+
+def design_command_problems(design: set, registered: set, complete: bool) -> list:
+    """The half of L-XREF that waits for the build to be whole (3.1): with
+    ``complete``, for each design name ``d`` a registered ``r`` exists with
+    ``r == d[:len(r)]`` (a registered command is the start of the design's)
+    or ``d == r[:len(d)]`` (the design's is the start of a registered one).
+    With ``complete`` false there is no problem: the commands are still
+    arriving. Names are word tuples."""
+    if not complete:
+        return []
+    if not design:
+        return ["cannot measure: the design holds no command page to read"]
+    problems: list[str] = []
+    for name in sorted(design, key=lambda value: " ".join(value)):
+        known = any(
+            candidate == name[: len(candidate)] or name == candidate[: len(name)]
+            for candidate in registered
+        )
+        if not known:
+            problems.append(
+                f"the design's command {' '.join(name)!r} is no registered command, nor the "
+                "start of one: register it or rename the design's"
+            )
+    return problems
+
+
+#: The one exemption of the skill frame (D10): ``preview`` stands as built,
+#: K3a brings it to the frame or names it as the exception.
+FRAME_EXEMPT = {"preview": "K3a"}
+
+_FAIL_HEAD = "## If something fails"
+
+
+def _design_quoted_sentence(paragraph_head: str) -> str:
+    """The sentence ``topics/skill-file.md`` quotes after ``in these
+    words:`` in the paragraph that begins with ``paragraph_head`` (one home:
+    the design's page, read through ``design_path`` -- no typed copy stands
+    beside it to drift, WR-lint-first-17). A page in neither home, a
+    paragraph missing, or no quoted sentence: ``CheckError``, the cannot of
+    the plan's 5.1."""
+    page = _check.design_path("topics/skill-file.md")
+    text = page.read_text(encoding="utf-8")
+    at = text.find(paragraph_head)
+    if at < 0:
+        raise _check.CheckError(
+            f"cannot measure: topics/skill-file.md holds no {paragraph_head} paragraph"
+        )
+    paragraph = text[at:]
+    stop = paragraph.find("\n\n", 1)
+    if stop >= 0:
+        paragraph = paragraph[:stop]
+    found = re.search(r"in these words:\s*\"([^\"]+)\"", paragraph, re.S)
+    if found is None:
+        raise _check.CheckError(
+            "cannot measure: the {head} paragraph of topics/skill-file.md quotes no sentence "
+            "after 'in these words:'".format(head=paragraph_head)
+        )
+    return " ".join(found.group(1).split())
+
+
+def sh_frame_sentence() -> str:
+    """F-c's once-a-file sentence, as the design's page quotes it."""
+    return _design_quoted_sentence("**F-c.")
+
+
+def fail_section_sentence() -> str:
+    """F-f's failure-section sentence, as the design's page quotes it."""
+    return _design_quoted_sentence("**F-f.")
+
+
+def _folded(sentence: str) -> str:
+    """The sentence with every run of white space folded to one space, so a
+    file may wrap it (F-i)."""
+    return " ".join(sentence.split())
+
+
+def skill_frame_problems(plugin: Path, roster, exempt: dict = FRAME_EXEMPT) -> list:
+    """The frame of ``topics/skill-file.md``, F-a to F-h, a clause a paragraph
+    (D10, SC-6), over every skill directory of ``plugin``. The first checker
+    of the three skills units stays; this is the second, and it holds every
+    skill file to the frame but the exempted ones -- and an exempt skill that
+    passes every clause fails, for its exemption is stale."""
+    problems: list[str] = []
+    skills_dir = Path(plugin) / "skills"
+    if not skills_dir.is_dir():
+        return ["cannot measure: no skills directory under the plugin"]
+    try:
+        directories = sorted(p for p in skills_dir.iterdir() if p.is_dir())
+    except (OSError, UnicodeDecodeError) as exc:
+        return [f"cannot measure: skills/ cannot be listed: {exc}"]
+    if not directories:
+        return ["cannot measure: no skill directory under the plugin's skills/"]
+    line_cap = int((roster.get("budgets") or {}).get("skill_file_lines", 150))
+    statuses = set(roster.get("skills") or {})
+    for directory in directories:
+        name = directory.name
+        label = f"skills/{name}/SKILL.md"
+        exempt_kind = exempt.get(name)
+        clause = _frame_clause_problems(directory, name, label, line_cap, statuses)
+        if exempt_kind is not None:
+            if not clause:
+                problems.append(
+                    f"{label}: the frame exempts {name} ({exempt_kind}), but the file passes "
+                    "every clause: name the exception in topics/skill-file.md or drop the exemption"
+                )
+            continue
+        problems.extend(clause)
+    for name in sorted(set(exempt) - {d.name for d in directories}):
+        problems.append(
+            f"the frame exempts {name} ({exempt[name]}), and no skill directory of the plugin "
+            "carries the name: the exemption is stale (WR-lint-first-6)"
+        )
+    return problems
+
+
+def _frame_clause_problems(directory: Path, name: str, label: str, line_cap: int, statuses: set) -> list:
+    """F-a to F-h over one skill directory, a clause a paragraph. A folder
+    that cannot be listed, or a file that cannot be read, is cannot measure,
+    no raise (3.1, WR-lint-first-5)."""
+    problems: list[str] = []
+    try:
+        entries = sorted(directory.iterdir())
+    except (OSError, UnicodeDecodeError) as exc:
+        return [f"cannot measure: {label.rsplit('/SKILL.md', 1)[0]}/ cannot be listed: {exc}"]
+    files = [p for p in entries if p.is_file() and p.name != "SKILL.md"]
+    subdirectories = [p for p in entries if p.is_dir()]
+    skill_md = directory / "SKILL.md"
+    if not skill_md.is_file():
+        return [f"{label}: absent"]
+    if files:
+        problems.append(f"{label}: the folder holds {[p.name for p in files]}, and SKILL.md is the only file of it")
+    if subdirectories:
+        problems.append(
+            f"{label}: the folder holds the subdirectory {[p.name for p in subdirectories][0]}/"
+            ", and SKILL.md is the only file of it"
+        )
+    try:
+        text = skill_md.read_text(encoding="utf-8")
+    except UnicodeDecodeError as exc:
+        return [f"cannot measure: {label} is not UTF-8: {exc}"]
+    except OSError as exc:
+        return [f"cannot measure: {label} cannot be read: {exc}"]
+    lines = text.splitlines()
+    if len(lines) > line_cap:
+        problems.append(f"{label}: {len(lines)} lines, over the roster's {line_cap}")
+    if not (lines and lines[0] == "---"):
+        return problems + [f"{label}: no frontmatter block to read"]
+    try:
+        closing = lines.index("---", 1)
+    except ValueError:
+        return problems + [f"{label}: the frontmatter block never closes"]
+    front = lines[1:closing]
+    body = "\n".join(lines[closing + 1:])
+    keys = [row.split(":", 1)[0].strip() for row in front if row.strip() and not row.startswith((" ", "-", "#"))]
+    fork = "context" in keys
+    problems.extend(_frame_frontmatter_problems(name, front, keys, label, statuses))
+    problems.extend(_frame_arguments_problems(name, body, keys, label))
+    problems.extend(_frame_blocks_problems(name, body, label))
+    problems.extend(_frame_fail_problems(name, body, label, fork))
+    problems.extend(_frame_root_problems(body, label))
+    problems.extend(_frame_prompt_problems(name, body, label))
+    problems.extend(_frame_commands_problems(name, body, label))
+    return problems
+
+
+def _frame_commands_problems(name: str, body: str, label: str) -> list:
+    """F-d's last clause: every ``vsdd`` command the file names, in an ``sh``
+    line or a backticked span, is registered. The one exception is ``repos
+    scan`` in ``setup``, which the K1 lint lists as not built until W12
+    registers it."""
+    problems: list[str] = []
+    known = command_names_registered()
+    spans = list(inline_spans(body))
+    for line, inside in _walk_fences(body):
+        if inside == "sh":
+            spans.append(line.strip())
+    for span in spans:
+        if not re.match(r"(?:vsdd|gate)(?:\s|$)", span):
+            continue
+        words = _span_words(span)
+        if not words:
+            continue
+        if name == "setup" and tuple(words) == ("repos", "scan"):
+            continue
+        if not any(tuple(words[:k]) in known for k in range(1, len(words) + 1)):
+            problems.append(
+                f"{label}: names the vsdd subcommand {' '.join(words)!r}, which is not registered (F-d)"
+            )
+    return problems
+
+
+def _frame_frontmatter_problems(name: str, front: list, keys: list, label: str, statuses: set) -> list:
+    """F-a: the keys, in this order and no other; the description one line,
+    double-quoted when it holds ': '."""
+    order = ["name", "description"]
+    if name != "drive":
+        order.append("argument-hint")
+    if name != "status":
+        order.append("disable-model-invocation")
+    fork = "context" in keys
+    if fork:
+        order.extend(["context", "agent"])
+    problems: list[str] = []
+    if keys != order:
+        problems.append(f"{label}: frontmatter keys {keys} are not the frame's {order} in this order (F-a)")
+    joined = "\n".join(front)
+    for row in front:
+        if row.strip().startswith("description:"):
+            value = row.split(":", 1)[1].strip()
+            if ": " in value.strip('"') and not value.startswith('"'):
+                problems.append(f"{label}: the description holds ': ' and is not double-quoted (F-a)")
+    if fork:
+        for wanted in ("context: fork", "agent: vsdd-factory:researcher"):
+            if wanted not in joined:
+                problems.append(f"{label}: a fork carries {wanted!r} (F-a)")
+    if statuses and name not in statuses:
+        problems.append(f"{label}: no roster row for the skill {name!r} (F-a)")
+    return problems
+
+
+def _frame_arguments_problems(name: str, body: str, keys: list, label: str) -> list:
+    """F-b: a main-session skill that reads arguments opens its body with
+    ``Arguments: $ARGUMENTS``; a fork holds ``$ARGUMENTS`` once, on a labelled
+    line; ``decide`` and ``drive`` hold none."""
+    problems: list[str] = []
+    body_lines = [row for row in body.splitlines() if row.strip()]
+    if "context" in keys:
+        holds = [row for row in body_lines if "$ARGUMENTS" in row]
+        if len(holds) != 1:
+            problems.append(f"{label}: a fork holds $ARGUMENTS once, on its labelled line (F-b)")
+        elif not re.match(r"^[A-Z][A-Za-z ]*: \$ARGUMENTS$", holds[0].strip()):
+            problems.append(f"{label}: the fork's $ARGUMENTS line is not labelled: {holds[0]!r} (F-b)")
+        return problems
+    if name in ("decide", "drive"):
+        if "$ARGUMENTS" in body:
+            problems.append(f"{label}: {name} holds no $ARGUMENTS (F-b)")
+        return problems
+    if "$ARGUMENTS" in body:
+        first = next((row for row in body_lines if row.strip()), "")
+        if first.strip() != "Arguments: $ARGUMENTS":
+            problems.append(f"{label}: the body opens with {first.strip()!r}, not 'Arguments: $ARGUMENTS' (F-b)")
+    return problems
+
+
+_FENCE_INFO_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})([A-Za-z]*)\s*$")
+
+
+def _walk_fences(body: str):
+    """The lines of ``body`` paired with the named block they sit in
+    (``None`` for prose, the fence's word inside one), by F-i's own reading:
+    a block runs from a line that begins with three backticks or tildes to
+    the next such line, and the word on the opening fence names it."""
+    inside: str | None = None
+    for line in body.split("\n"):
+        info = _FENCE_INFO_RE.match(line)
+        if info is None:
+            yield line, inside
+            continue
+        if inside is None:
+            inside = info.group(2)
+            yield line, None  # the fence line itself is no prose and no block line
+        else:
+            inside = None
+            yield line, None
+
+
+def _frame_blocks_problems(name: str, body: str, label: str) -> list:
+    """F-c and F-d over the fenced blocks: three kinds, ``sh``, ``text`` and
+    ``prompt``, each named by the word on its opening fence; the once-a-file
+    sentence beside the first ``sh`` block; an ``sh`` line is bare
+    ``vsdd <words>``, no ``-C``, of safe characters and single-quoted strings;
+    a fork holds no fence."""
+    problems: list[str] = []
+    seen_sh = False
+    said = _folded(sh_frame_sentence()) in _folded(body)
+    open_kind: str | None = None  # the word of the block the walk sits in
+    for line, inside in _walk_fences(body):
+        info = _FENCE_INFO_RE.match(line)
+        if info is not None:
+            # The walk yields None for a fence line whether it opens the
+            # block or closes it, so the kind of a block that opens here is
+            # read from the line's own word (WR-lint-first-6: the walk alone
+            # never answers sh, and both F-c clauses stayed dead).
+            open_kind = info.group(2) if open_kind is None else None
+            if open_kind is not None and open_kind not in ("sh", "text", "prompt"):
+                problems.append(f"{label}: the fence {line.strip()} is no sh, text or prompt block (F-c)")
+            if open_kind == "sh":
+                seen_sh = True
+            continue
+        if inside == "sh":
+            problems.extend(_frame_sh_line_problems(line, label, name))
+    if seen_sh and not said:
+        problems.append(f"{label}: a file with an sh block says once: {sh_frame_sentence()!r} (F-c)")
+    return problems
+
+
+#: The grammar of an ``sh`` line's words (F-d, WR-lint-first-10): a whole
+#: ``<placeholder>``, a bare word of the safe characters, or one single-quoted
+#: string; anything else -- a double quote, a separator (``;``, ``|``, ``&``),
+#: a command substitution, a redirect, a bare ``$`` -- is named. A
+#: single-quoted string is a word of its own and its interior is not judged;
+#: a placeholder is a standalone ``<…>`` run, whose interior words with
+#: spaces it keeps whole.
+_SAFE_WORD_RE = re.compile(r"[A-Za-z0-9_./=@,:+-]+")
+_SH_PLACEHOLDER_RE = re.compile(r"(?<!\S)<[^<>\n]+>(?!\S)")
+_QUOTED_SPAN_RE = re.compile(r"'[^']*'")
+
+
+def _frame_sh_line_problems(line: str, label: str, name: str) -> list:
+    """F-d and F-e over one ``sh`` line: bare ``vsdd <words>`` (with the one
+    K1 exception, ``repos scan`` in ``setup``), no ``-C``, no percent escapes
+    but ``defer add``'s, and -- the grammar of F-d (WR-lint-first-10) -- every
+    word a whole ``<placeholder>``, a bare word of the safe characters, or one
+    single-quoted string; anything else is named."""
+    problems: list[str] = []
+    text = line.strip()
+    if not text:
+        return problems
+    if "%" in text and not text.startswith("vsdd defer add"):
+        problems.append(f"{label}: the sh line holds a percent escape, and only defer add decodes one (F-e): {text!r}")
+    unquoted = re.sub(r"'[^']*'", "", text)
+    if "*" in unquoted or "[" in unquoted:
+        problems.append(f"{label}: a bare word holds a * or [ outside the grammar (F-e): {text!r}")
+    if any(ord(char) > 127 for char in unquoted):
+        problems.append(f"{label}: a bare word holds a non-ASCII letter (F-e): {text!r}")
+    spoken = _SH_PLACEHOLDER_RE.sub(" p ", _QUOTED_SPAN_RE.sub(" q ", text))
+    if "'" in spoken:
+        problems.append(f"{label}: the sh line holds an unclosed single quote (F-e): {text!r}")
+        spoken = spoken.replace("'", " ")
+    tokens = spoken.split()
+    words = [token for token in tokens if token not in ("p", "q")]
+    if words and words[0] == "vsdd":
+        if "-C" in words:
+            problems.append(f"{label}: the sh line carries -C, and the launcher finds the project (F-d): {text!r}")
+        rest = words[1:]
+        if rest == ["repos", "scan"] and name == "setup":
+            return problems
+        if rest and rest[0].startswith("-"):
+            problems.append(f"{label}: the sh line begins no command's words (F-d): {text!r}")
+    for token in tokens:
+        if token in ("p", "q") or _SAFE_WORD_RE.fullmatch(token):
+            continue
+        problems.append(
+            f"{label}: the word {token!r} of the sh line is outside the grammar (F-e): {text!r}"
+        )
+    return problems
+
+
+def _frame_fail_problems(name: str, body: str, label: str, fork: bool) -> list:
+    """F-f: every main-session file but ``decide`` ends with
+    ``## If something fails``, begun with the quoted sentence. A fork holds
+    no failure section."""
+    if name == "decide" or fork:
+        return []
+    problems: list[str] = []
+    if _FAIL_HEAD not in body:
+        problems.append(f"{label}: no {_FAIL_HEAD} section (F-f)")
+        return problems
+    at = body.find(_FAIL_HEAD)
+    after = body[at + len(_FAIL_HEAD):]
+    if _folded(fail_section_sentence()) not in _folded(after):
+        problems.append(f"{label}: the failure section does not open with the frame's sentence (F-f)")
+    return problems
+
+
+def _frame_root_problems(body: str, label: str) -> list:
+    """F-g: ``${{CLAUDE_PLUGIN_ROOT}}`` stands only in a ``text`` line; no
+    other plugin variable, no Markdown link, no Read of a file under
+    ``skills/``."""
+    problems: list[str] = []
+    for line, inside in _walk_fences(body):
+        if _FENCE_INFO_RE.match(line):
+            continue
+        if inside is not None and inside != "text" and "${CLAUDE_PLUGIN_ROOT}" in line:
+            problems.append(f"{label}: ${{CLAUDE_PLUGIN_ROOT}} stands outside a text line (F-g)")
+        if inside is None:
+            if "${CLAUDE_PLUGIN_ROOT}" in line:
+                problems.append(f"{label}: ${{CLAUDE_PLUGIN_ROOT}} stands outside a text block (F-g)")
+            if re.search(r"\[[^\]]+\]\([^)]+\)", line):
+                problems.append(f"{label}: a Markdown link stands in the skill (F-g)")
+            if re.search(r"\bskills/[A-Za-z0-9-]+/", line):
+                problems.append(f"{label}: the skill reads a file under skills/ (F-g)")
+    return problems
+
+
+def _frame_prompt_problems(name: str, body: str, label: str) -> list:
+    """F-h: a ``prompt`` block is labelled lines, each ending in a full stop;
+    its first two are ``Method: <name>.`` and ``Project directory: <project
+    dir>.``; it names no file of the plugin."""
+    problems: list[str] = []
+    block: list[str] = []
+    for line, inside in _walk_fences(body):
+        if inside == "prompt":
+            block.append(line)
+        elif inside not in ("prompt", None) or (inside is None and block):
+            problems.extend(_frame_prompt_block_problems(block, label))
+            block = []
+    problems.extend(_frame_prompt_block_problems(block, label))
+    return problems
+
+
+
+def _frame_prompt_block_problems(block: list, label: str) -> list:
+    """One ``prompt`` block: labelled lines, each ending in a full stop, the
+    two heads first, and no file of the plugin named. A line that is a whole
+    angle-bracket placeholder is a template slot, no line of the run."""
+    if not block:
+        return []
+    problems: list[str] = []
+    lines = [row for row in block if row.strip()]
+    for line in lines:
+        if not line.strip().endswith(".") and not re.fullmatch(r"<[a-z ]+>", line.strip()):
+            problems.append(f"{label}: the prompt line {line.strip()!r} does not end in a full stop (F-h)")
+    if not lines or not lines[0].strip().startswith("Method: "):
+        problems.append(f"{label}: the prompt block opens with 'Method: <name>.' (F-h)")
+    if len(lines) < 2 or not lines[1].strip().startswith("Project directory: "):
+        problems.append(f"{label}: the prompt block's second line is 'Project directory: <project dir>.' (F-h)")
+    for line in lines:
+        if re.search(r"\b(?:methods|skills|agents|workflows|templates)/", line):
+            problems.append(f"{label}: the prompt block names a file of the plugin (F-h): {line.strip()!r}")
+    return problems
+
+_AGENT_TYPE_RE = re.compile(r"agentType:\s*['\"`]([^'\"`]+)['\"`]")
+_SUBAGENT_TYPE_RE = re.compile(r"subagent_type['\"]?\s*[:=]\s*['\"]([^'\"]+)['\"]")
+_AGENT_FIELD_RE = re.compile(r"\bagents?\s*\(([^)]+)\)|\bagent:\s*([A-Za-z0-9_:-]+)")
+#: The workflow call's open form: the reference is the first string
+#: argument, and further arguments may follow it (the tree's four sites are
+#: ``workflow('vsdd-factory:story', {``) -- a closing parenthesis right
+#: after the quote would read none of them.
+_WORKFLOW_RE = re.compile(r"\bworkflow\(\s*['\"]([^'\">\s]+)['\"]")
+#: The prefixed form built by concatenation: ``agentType: 'vsdd-factory:' +
+#: type`` -- the quoted prefix before the ``+`` is judged against the
+#: manifest's name, a site the quoted-span readers never see.
+_AGENT_TYPE_CONCAT_RE = re.compile(r"agentType:\s*['\"]([A-Za-z0-9_-]+):['\"]\s*\+")
+
+
+def prefix_problems(texts: dict, name: str, roster) -> list:
+    """PR8-6: the plugin's own name, taken from the manifest, is the prefix of
+    every self-reference, for a plugin addressed by ``<p>:<n>`` breaks when the
+    manifest's name and the assumptions drift. In ``agentType: '<p>:<n>'``, a
+    ``subagent_type`` value, ``agent: <p>:<n>`` and ``workflow('<p>:<n>'`` --
+    the call's open form, further arguments permitted -- of each text,
+    ``<p>`` is ``name``; the reference is read when ``<n>`` is a roster
+    agent, skill or workflow. The ``'<p>:' +`` form of an ``agentType`` is
+    judged by its quoted prefix alone. The keys of ``texts`` are labels,
+    echoed in the problems."""
+    problems: list[str] = []
+    known = set((roster or {}).get("agents") or {}) | set((roster or {}).get("skills") or {}) \
+        | set((roster or {}).get("workflows") or {})
+    for label, text in sorted(texts.items()):
+        for found in _AGENT_TYPE_RE.findall(text):
+            problems.extend(_prefix_problem(label, found, name, known, "agent type"))
+        for found in _SUBAGENT_TYPE_RE.findall(text):
+            problems.extend(_prefix_problem(label, found, name, known, "subagent_type"))
+        for found in _AGENT_FIELD_RE.findall(text):
+            for alternative in found:
+                if not alternative:
+                    continue
+                problems.extend(_prefix_problem(label, alternative.strip(), name, known, "agent"))
+        for found in _WORKFLOW_RE.findall(text):
+            problems.extend(_prefix_problem(label, found, name, known, "workflow"))
+        for prefix in _AGENT_TYPE_CONCAT_RE.findall(text):
+            if prefix != name:
+                problems.append(
+                    f"{label}: the agent-type prefix {prefix + ':'!r} is not the manifest's "
+                    f"name {name + ':'!r} (PR8-6)"
+                )
+    return problems
+
+
+def _prefix_problem(label: str, reference: str, name: str, known: set, kind: str) -> list:
+    """One reference: with the form ``<p>:<n>`` and a ``<n>`` the roster knows,
+    ``<p>`` is the manifest's name."""
+    prefix, _, tail = reference.partition(":")
+    if not tail:
+        return []  # no <p>:<n> form; the bare name is not the lint's reading
+    if prefix == name:
+        return []
+    if tail not in known:
+        return []  # an unknown <n> is the roster's to refuse, not the prefix's
+    return [
+        f"{label}: the {kind} {reference!r} names the plugin {prefix!r}, and the manifest's "
+        f"name is {name!r} (PR8-6)"
+    ]
+
+
+def never_emitted_problems(documented: set, emitted: set, exempt: dict) -> list:
+    """The reader of the event types nothing emits, as a pure function (D13):
+    ``documented - emitted`` is exactly ``exempt``'s keys. A documented type
+    no site emits and no exemption names is a problem; a type an exemption
+    covers that a site emits, or that is undocumented, makes the exemption
+    stale. The exemptions are the caller's: this function ships none. No
+    documented type, or no emit site to read: cannot measure (5.1)."""
+    problems: list[str] = []
+    if not documented:
+        return ["cannot measure: no documented event type was given"]
+    if not emitted:
+        return ["cannot measure: no emit site was given"]
+    silent = documented - emitted
+    for name in sorted(silent - set(exempt)):
+        problems.append(
+            f"the event type {name} is documented and no site emits it: emit it where it happens, "
+            "or extend the reader's exemptions with the reason"
+        )
+    for name in sorted(set(exempt) - silent):
+        problems.append(
+            f"the exemption of the event type {name} is stale: the type is emitted or undocumented"
+        )
     return problems

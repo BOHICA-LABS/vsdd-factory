@@ -216,7 +216,7 @@ caller = "vsdd-factory:implementer"
 
 [[entry]]
 name = "probe-marker-by-plugin-path"
-command = "{plugin}/bin/probe-marker"
+command = "'{plugin}/bin/probe-marker'"
 where = "root"
 caller = "vsdd-factory:implementer"
 
@@ -228,13 +228,13 @@ caller = "vsdd-factory:implementer"
 
 [[entry]]
 name = "probe-sh-script-run3a"
-command = "sh {root}/probe.sh RUN3A"
+command = "sh '{root}/probe.sh' RUN3A"
 where = "root"
 caller = "vsdd-factory:implementer"
 
 [[entry]]
 name = "probe-sh-script-run3ctrl"
-command = "sh {root}/probe.sh RUN3CTRL"
+command = "sh '{root}/probe.sh' RUN3CTRL"
 where = "root"
 caller = "vsdd-factory:implementer"
 
@@ -386,7 +386,7 @@ caller = ""
 
 [[entry]]
 name = "obs-register-root"
-command = "vsdd obs register {root}"
+command = "vsdd obs register '{root}'"
 where = "root"
 caller = ""
 
@@ -398,7 +398,7 @@ caller = ""
 
 [[entry]]
 name = "obs-unregister-root"
-command = "vsdd obs unregister {root}"
+command = "vsdd obs unregister '{root}'"
 where = "root"
 caller = ""
 
@@ -452,19 +452,19 @@ caller = ""
 
 [[entry]]
 name = "preview-start"
-command = 'node "{plugin}/skills/preview/app/preview.mjs" start --project {root} --data "{tmp}/plugin-data"'
+command = "node \"{plugin}/skills/preview/app/preview.mjs\" start --project '{root}' --data \"{tmp}/plugin-data\""
 where = "root"
 caller = ""
 
 [[entry]]
 name = "preview-stop"
-command = 'node "{plugin}/skills/preview/app/preview.mjs" stop --project {root}'
+command = "node \"{plugin}/skills/preview/app/preview.mjs\" stop --project '{root}'"
 where = "root"
 caller = ""
 
 [[entry]]
 name = "preview-status"
-command = 'node "{plugin}/skills/preview/app/preview.mjs" status --project {root}'
+command = "node \"{plugin}/skills/preview/app/preview.mjs\" status --project '{root}'"
 where = "root"
 caller = ""
 
@@ -571,7 +571,7 @@ caller = "vsdd-factory:story-writer"
 
 [[entry]]
 name = "seam-2-4"
-command = "vsdd feature route --run r-1 --delta-file {tmp}/delta.json --wait 540"
+command = "vsdd feature route --run r-1 --delta-file '{tmp}/delta.json' --wait 540"
 where = "root"
 caller = "vsdd-factory:architect"
 
@@ -918,55 +918,55 @@ caller = "vsdd-factory:holdout-evaluator"
 
 [[entry]]
 name = "agents-architect-1"
-command = "vsdd -C {root} path S-9.01 --json"
+command = "vsdd -C '{root}' path S-9.01 --json"
 where = "root"
 caller = "vsdd-factory:architect"
 
 [[entry]]
 name = "agents-architect-2"
-command = "vsdd -C {root} list adr --json"
+command = "vsdd -C '{root}' list adr --json"
 where = "root"
 caller = "vsdd-factory:architect"
 
 [[entry]]
 name = "agents-architect-3"
-command = "vsdd -C {root} validate .factory/specs/architecture/overview.md --json"
+command = "vsdd -C '{root}' validate .factory/specs/architecture/overview.md --json"
 where = "root"
 caller = "vsdd-factory:architect"
 
 [[entry]]
 name = "agents-architect-4"
-command = "vsdd -C {root} refs BC-1.01.001 --json"
+command = "vsdd -C '{root}' refs BC-1.01.001 --json"
 where = "root"
 caller = "vsdd-factory:architect"
 
 [[entry]]
 name = "agents-architect-5"
-command = "vsdd -C {root} coverage --json"
+command = "vsdd -C '{root}' coverage --json"
 where = "root"
 caller = "vsdd-factory:architect"
 
 [[entry]]
 name = "agents-architect-6"
-command = "vsdd -C {root} config --json"
+command = "vsdd -C '{root}' config --json"
 where = "root"
 caller = "vsdd-factory:architect"
 
 [[entry]]
 name = "agents-architect-7"
-command = "vsdd -C {root} gate spec --only architecture --wait 540 --json"
+command = "vsdd -C '{root}' gate spec --only architecture --wait 540 --json"
 where = "root"
 caller = "vsdd-factory:architect"
 
 [[entry]]
 name = "agents-architect-8"
-command = "vsdd -C {root} feature route --run r1 --delta-file {tmp}/delta-r1.json --wait 540 --json"
+command = "vsdd -C '{root}' feature route --run r1 --delta-file '{tmp}/delta-r1.json' --wait 540 --json"
 where = "root"
 caller = "vsdd-factory:architect"
 
 [[entry]]
 name = "agents-architect-9"
-command = "vsdd -C {root} gate plan --story S-1.01 --run r1 --wait 540 --json"
+command = "vsdd -C '{root}' gate plan --story S-1.01 --run r1 --wait 540 --json"
 where = "root"
 caller = "vsdd-factory:story-writer"
 
@@ -1231,19 +1231,19 @@ caller = ""
 
 [[entry]]
 name = "spike-bounds-1"
-command = "vsdd -C {root} spike open --run r-1 --step story/S-9.01/implement.1 --ref integration --json"
+command = "vsdd -C '{root}' spike open --run r-1 --step story/S-9.01/implement.1 --ref integration --json"
 where = "root"
 caller = "vsdd-factory:spike-runner"
 
 [[entry]]
 name = "spike-bounds-2"
-command = "vsdd -C {root} spike open --question-file {tmp}/vsdd-spike-question-ab12cd.json --json"
+command = "vsdd -C '{root}' spike open --question-file '{tmp}/vsdd-spike-question-ab12cd.json' --json"
 where = "root"
 caller = "vsdd-factory:spike-runner"
 
 [[entry]]
 name = "spike-bounds-3"
-command = "vsdd -C {root} spike open --name bounds --run r-1 --json"
+command = "vsdd -C '{root}' spike open --name bounds --run r-1 --json"
 where = "root"
 caller = "vsdd-factory:spike-runner"
 
@@ -1267,13 +1267,13 @@ caller = "vsdd-factory:spike-runner"
 
 [[entry]]
 name = "gate-release-1"
-command = "vsdd -C {root} gate release --only baseline --run r-1 --wait 540"
+command = "vsdd -C '{root}' gate release --only baseline --run r-1 --wait 540"
 where = "root"
 caller = "vsdd-factory:clerk"
 
 [[entry]]
 name = "gate-release-2"
-command = "vsdd -C {root} gate release --run r-1"
+command = "vsdd -C '{root}' gate release --run r-1"
 where = "root"
 caller = "vsdd-factory:clerk"
 
@@ -1289,37 +1289,37 @@ caller = "vsdd-factory:clerk"
 
 [[entry]]
 name = "wf-plan-1"
-command = "vsdd -C {root} survey plan --guidance-uri keep%20stories%20small --wait 540 --json"
+command = "vsdd -C '{root}' survey plan --guidance-uri keep%20stories%20small --wait 540 --json"
 where = "root"
 caller = "vsdd-factory:clerk"
 
 [[entry]]
 name = "wf-plan-2"
-command = "vsdd -C {root} plan schedule --run r-1 --wait 540 --json"
+command = "vsdd -C '{root}' plan schedule --run r-1 --wait 540 --json"
 where = "root"
 caller = "vsdd-factory:clerk"
 
 [[entry]]
 name = "wf-plan-3"
-command = "vsdd -C {root} checkpoint plan --run r-1 --json"
+command = "vsdd -C '{root}' checkpoint plan --run r-1 --json"
 where = "root"
 caller = "vsdd-factory:clerk"
 
 [[entry]]
 name = "wf-plan-4"
-command = "vsdd -C {root} checkpoint plan --run r-1 --outcome failed --json"
+command = "vsdd -C '{root}' checkpoint plan --run r-1 --outcome failed --json"
 where = "root"
 caller = "vsdd-factory:clerk"
 
 [[entry]]
 name = "wf-plan-5"
-command = "vsdd -C {root} gate plan --story S-1.02 --run r-1 --wait 540 --json"
+command = "vsdd -C '{root}' gate plan --story S-1.02 --run r-1 --wait 540 --json"
 where = "root"
 caller = "vsdd-factory:story-writer"
 
 [[entry]]
 name = "wf-plan-6"
-command = "vsdd -C {root} gate plan --json"
+command = "vsdd -C '{root}' gate plan --json"
 where = "root"
 caller = "vsdd-factory:clerk"
 
@@ -1337,31 +1337,31 @@ caller = "vsdd-factory:clerk"
 
 [[entry]]
 name = "wf-ingest-1"
-command = "vsdd -C {root} survey ingest --wait 540 --json"
+command = "vsdd -C '{root}' survey ingest --wait 540 --json"
 where = "root"
 caller = "vsdd-factory:clerk"
 
 [[entry]]
 name = "wf-ingest-2"
-command = "vsdd -C {root} survey ingest --subject libfoo --guidance-uri keep%20the%20names --wait 540 --json"
+command = "vsdd -C '{root}' survey ingest --subject libfoo --guidance-uri keep%20the%20names --wait 540 --json"
 where = "root"
 caller = "vsdd-factory:clerk"
 
 [[entry]]
 name = "wf-ingest-3"
-command = "vsdd -C {root} gate ingest --run r-1 --wait 540 --json"
+command = "vsdd -C '{root}' gate ingest --run r-1 --wait 540 --json"
 where = "root"
 caller = "vsdd-factory:clerk"
 
 [[entry]]
 name = "wf-ingest-4"
-command = "vsdd -C {root} checkpoint ingest --run r-1 --json"
+command = "vsdd -C '{root}' checkpoint ingest --run r-1 --json"
 where = "root"
 caller = "vsdd-factory:clerk"
 
 [[entry]]
 name = "wf-ingest-5"
-command = "vsdd -C {root} checkpoint ingest --run r-1 --outcome failed --json"
+command = "vsdd -C '{root}' checkpoint ingest --run r-1 --outcome failed --json"
 where = "root"
 caller = "vsdd-factory:clerk"
 
@@ -1382,13 +1382,13 @@ caller = "vsdd-factory:clerk"
 # The workflow relay's form, with the project directory (1.4; WR-gate-sweep-13).
 [[entry]]
 name = "gate-sweep-3"
-command = "vsdd -C {root} gate sweep --run r-1 --wait 540 --json"
+command = "vsdd -C '{root}' gate sweep --run r-1 --wait 540 --json"
 where = "root"
 caller = "vsdd-factory:clerk"
 
 [[entry]]
 name = "gate-sweep-4"
-command = "vsdd -C {root} gate sweep --run r-1 --wait 540 --json --only audit"
+command = "vsdd -C '{root}' gate sweep --run r-1 --wait 540 --json --only audit"
 where = "root"
 caller = "vsdd-factory:clerk"
 
@@ -1491,55 +1491,55 @@ caller = ""
 
 [[entry]]
 name = "wf-spec-1"
-command = "vsdd -C {root} survey spec --wait 540 --json"
+command = "vsdd -C '{root}' survey spec --wait 540 --json"
 where = "root"
 caller = "vsdd-factory:clerk"
 
 [[entry]]
 name = "wf-spec-2"
-command = "vsdd -C {root} survey spec --guidance-uri tighten%20the%20%2A%20contracts --wait 540 --json"
+command = "vsdd -C '{root}' survey spec --guidance-uri tighten%20the%20%2A%20contracts --wait 540 --json"
 where = "root"
 caller = "vsdd-factory:clerk"
 
 [[entry]]
 name = "wf-spec-3"
-command = "vsdd -C {root} gate spec --cycle c-1 --wait 540 --json"
+command = "vsdd -C '{root}' gate spec --cycle c-1 --wait 540 --json"
 where = "root"
 caller = "vsdd-factory:clerk"
 
 [[entry]]
 name = "wf-spec-4"
-command = "vsdd -C {root} checkpoint spec --run r1 --json"
+command = "vsdd -C '{root}' checkpoint spec --run r1 --json"
 where = "root"
 caller = "vsdd-factory:clerk"
 
 [[entry]]
 name = "wf-spec-5"
-command = "vsdd -C {root} gate spec --only product --cycle c-1 --wait 540 --json"
+command = "vsdd -C '{root}' gate spec --only product --cycle c-1 --wait 540 --json"
 where = "root"
 caller = "vsdd-factory:product-owner"
 
 [[entry]]
 name = "wf-spec-6"
-command = "vsdd -C {root} gate spec --only scenarios --cycle c-1 --wait 540 --json"
+command = "vsdd -C '{root}' gate spec --only scenarios --cycle c-1 --wait 540 --json"
 where = "root"
 caller = "vsdd-factory:product-owner"
 
 [[entry]]
 name = "wf-spec-7"
-command = "vsdd -C {root} gate spec --only architecture --cycle c-1 --wait 540 --json"
+command = "vsdd -C '{root}' gate spec --only architecture --cycle c-1 --wait 540 --json"
 where = "root"
 caller = "vsdd-factory:architect"
 
 [[entry]]
 name = "wf-spec-8"
-command = "vsdd -C {root} gate spec --only ux --cycle c-1 --wait 540 --json"
+command = "vsdd -C '{root}' gate spec --only ux --cycle c-1 --wait 540 --json"
 where = "root"
 caller = "vsdd-factory:ux-designer"
 
 [[entry]]
 name = "wf-spec-9"
-command = "vsdd -C {root} checkpoint spec --run r1 --outcome failed --json"
+command = "vsdd -C '{root}' checkpoint spec --run r1 --outcome failed --json"
 where = "root"
 caller = "vsdd-factory:clerk"
 
@@ -1553,25 +1553,25 @@ caller = "vsdd-factory:clerk"
 
 [[entry]]
 name = "fix-env-head-1"
-command = "vsdd -C {root} env start --subject W-01 --head 0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c --json"
+command = "vsdd -C '{root}' env start --subject W-01 --head 0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c --json"
 where = "root"
 caller = "vsdd-factory:holdout-evaluator"
 
 [[entry]]
 name = "fix-env-head-2"
-command = "vsdd -C {root} env start --subject c-1 --head 0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c --json"
+command = "vsdd -C '{root}' env start --subject c-1 --head 0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c --json"
 where = "root"
 caller = "vsdd-factory:ui-reviewer"
 
 [[entry]]
 name = "fix-env-head-3"
-command = "vsdd -C {root} env start --subject maintain --head 0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c --json"
+command = "vsdd -C '{root}' env start --subject maintain --head 0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c --json"
 where = "root"
 caller = "vsdd-factory:holdout-evaluator"
 
 [[entry]]
 name = "fix-env-head-4"
-command = "vsdd -C {root} env start --subject maintain --head 0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c --json"
+command = "vsdd -C '{root}' env start --subject maintain --head 0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c --json"
 where = "root"
 caller = "vsdd-factory:ui-reviewer"
 
@@ -1896,37 +1896,37 @@ caller = "vsdd-factory:scenario-reviewer"
 
 [[entry]]
 name = "wf-spike-discover-1"
-command = "vsdd -C {root} survey spike --question-uri cold%20start%20of%20uv --json"
+command = "vsdd -C '{root}' survey spike --question-uri cold%20start%20of%20uv --json"
 where = "root"
 caller = "vsdd-factory:clerk"
 
 [[entry]]
 name = "wf-spike-discover-2"
-command = "vsdd -C {root} survey spike --subject parser --question-uri how%20the%20parser%20dies --json"
+command = "vsdd -C '{root}' survey spike --subject parser --question-uri how%20the%20parser%20dies --json"
 where = "root"
 caller = "vsdd-factory:clerk"
 
 [[entry]]
 name = "wf-spike-discover-3"
-command = "vsdd -C {root} checkpoint spike --run r-1 --json"
+command = "vsdd -C '{root}' checkpoint spike --run r-1 --json"
 where = "root"
 caller = "vsdd-factory:clerk"
 
 [[entry]]
 name = "wf-spike-discover-4"
-command = "vsdd -C {root} survey discover --subject ID-007 --json"
+command = "vsdd -C '{root}' survey discover --subject ID-007 --json"
 where = "root"
 caller = "vsdd-factory:clerk"
 
 [[entry]]
 name = "wf-spike-discover-5"
-command = "vsdd -C {root} discover collect --json"
+command = "vsdd -C '{root}' discover collect --json"
 where = "root"
 caller = "vsdd-factory:clerk"
 
 [[entry]]
 name = "wf-spike-discover-6"
-command = "vsdd -C {root} idea register --idea-uri %7B%22title%22%3A%22A%22%2C%22summary%22%3A%22s%22%2C%22score%22%3A6.13%7D --json"
+command = "vsdd -C '{root}' idea register --idea-uri %7B%22title%22%3A%22A%22%2C%22summary%22%3A%22s%22%2C%22score%22%3A6.13%7D --json"
 where = "root"
 caller = "vsdd-factory:clerk"
 
@@ -1938,31 +1938,31 @@ caller = "vsdd-factory:clerk"
 
 [[entry]]
 name = "wf-release-1"
-command = "vsdd -C {root} survey release --wait 540 --json"
+command = "vsdd -C '{root}' survey release --wait 540 --json"
 where = "root"
 caller = "vsdd-factory:clerk"
 
 [[entry]]
 name = "wf-release-2"
-command = "vsdd -C {root} survey release --cycle c-1 --repo api --wait 540 --json"
+command = "vsdd -C '{root}' survey release --cycle c-1 --repo api --wait 540 --json"
 where = "root"
 caller = "vsdd-factory:clerk"
 
 [[entry]]
 name = "wf-release-3"
-command = "vsdd -C {root} release --run r-1 --wait 540 --json"
+command = "vsdd -C '{root}' release --run r-1 --wait 540 --json"
 where = "root"
 caller = "vsdd-factory:clerk"
 
 [[entry]]
 name = "wf-release-4"
-command = "vsdd -C {root} checkpoint release --run r-1 --json"
+command = "vsdd -C '{root}' checkpoint release --run r-1 --json"
 where = "root"
 caller = "vsdd-factory:clerk"
 
 [[entry]]
 name = "wf-release-5"
-command = "vsdd -C {root} checkpoint release --run r-1 --outcome failed --json"
+command = "vsdd -C '{root}' checkpoint release --run r-1 --outcome failed --json"
 where = "root"
 caller = "vsdd-factory:clerk"
 
@@ -1975,79 +1975,79 @@ caller = "vsdd-factory:clerk"
 
 [[entry]]
 name = "wf-wave-1"
-command = "vsdd -C {root} survey wave --subject w1 --wait 540 --json"
+command = "vsdd -C '{root}' survey wave --subject w1 --wait 540 --json"
 where = "root"
 caller = "vsdd-factory:clerk"
 
 [[entry]]
 name = "wf-wave-2"
-command = "vsdd -C {root} survey wave --subject w1 --repo api --wait 540 --json"
+command = "vsdd -C '{root}' survey wave --subject w1 --repo api --wait 540 --json"
 where = "root"
 caller = "vsdd-factory:clerk"
 
 [[entry]]
 name = "wf-wave-3"
-command = "vsdd -C {root} gate wave --wave w1 --run r-1 --settle --wait 540 --json"
+command = "vsdd -C '{root}' gate wave --wave w1 --run r-1 --settle --wait 540 --json"
 where = "root"
 caller = "vsdd-factory:clerk"
 
 [[entry]]
 name = "wf-wave-4"
-command = "vsdd -C {root} gate wave --wave w1 --run r-1 --wait 540 --json"
+command = "vsdd -C '{root}' gate wave --wave w1 --run r-1 --wait 540 --json"
 where = "root"
 caller = "vsdd-factory:clerk"
 
 [[entry]]
 name = "wf-wave-5"
-command = "vsdd -C {root} story new-fix --wave w1 --round 1 --run r-1 --json"
+command = "vsdd -C '{root}' story new-fix --wave w1 --round 1 --run r-1 --json"
 where = "root"
 caller = "vsdd-factory:clerk"
 
 [[entry]]
 name = "wf-wave-6"
-command = "vsdd -C {root} checkpoint wave --run r-1 --outcome failed --json"
+command = "vsdd -C '{root}' checkpoint wave --run r-1 --outcome failed --json"
 where = "root"
 caller = "vsdd-factory:clerk"
 
 [[entry]]
 name = "wf-wave-7"
-command = "vsdd -C {root} env start --subject w1 --head 0123456789abcdef0123 --json"
+command = "vsdd -C '{root}' env start --subject w1 --head 0123456789abcdef0123 --json"
 where = "root"
 caller = "vsdd-factory:ui-reviewer"
 
 [[entry]]
 name = "wf-wave-8"
-command = "vsdd -C {root} env start --subject w1 --head 0123456789abcdef0123 --json"
+command = "vsdd -C '{root}' env start --subject w1 --head 0123456789abcdef0123 --json"
 where = "root"
 caller = "vsdd-factory:holdout-evaluator"
 
 [[entry]]
 name = "wf-feature-1"
-command = "vsdd -C {root} survey feature --request-uri CSV%20export --intent bug-fix --wait 540 --json"
+command = "vsdd -C '{root}' survey feature --request-uri CSV%20export --intent bug-fix --wait 540 --json"
 where = "root"
 caller = "vsdd-factory:clerk"
 
 [[entry]]
 name = "wf-feature-2"
-command = "vsdd -C {root} survey feature --amend --wait 540 --json"
+command = "vsdd -C '{root}' survey feature --amend --wait 540 --json"
 where = "root"
 caller = "vsdd-factory:clerk"
 
 [[entry]]
 name = "wf-feature-3"
-command = "vsdd -C {root} feature route --run r1 --wait 540 --json"
+command = "vsdd -C '{root}' feature route --run r1 --wait 540 --json"
 where = "root"
 caller = "vsdd-factory:clerk"
 
 [[entry]]
 name = "wf-feature-4"
-command = "vsdd -C {root} checkpoint feature --run r1 --json"
+command = "vsdd -C '{root}' checkpoint feature --run r1 --json"
 where = "root"
 caller = "vsdd-factory:clerk"
 
 [[entry]]
 name = "wf-feature-5"
-command = "vsdd -C {root} checkpoint feature --run r1 --outcome failed --json"
+command = "vsdd -C '{root}' checkpoint feature --run r1 --outcome failed --json"
 where = "root"
 caller = "vsdd-factory:clerk"
 
@@ -2061,49 +2061,49 @@ caller = "vsdd-factory:clerk"
 
 [[entry]]
 name = "wf-verify-1"
-command = "vsdd -C {root} survey verify --cycle c-1 --wait 540 --json"
+command = "vsdd -C '{root}' survey verify --cycle c-1 --wait 540 --json"
 where = "root"
 caller = "vsdd-factory:clerk"
 
 [[entry]]
 name = "wf-verify-2"
-command = "vsdd -C {root} gate release --only baseline --run r-1 --wait 540 --json"
+command = "vsdd -C '{root}' gate release --only baseline --run r-1 --wait 540 --json"
 where = "root"
 caller = "vsdd-factory:clerk"
 
 [[entry]]
 name = "wf-verify-3"
-command = "vsdd -C {root} gate release --run r-1 --wait 540 --json"
+command = "vsdd -C '{root}' gate release --run r-1 --wait 540 --json"
 where = "root"
 caller = "vsdd-factory:clerk"
 
 [[entry]]
 name = "wf-verify-4"
-command = "vsdd -C {root} story new-fix --verify --round 1 --run r-1 --json"
+command = "vsdd -C '{root}' story new-fix --verify --round 1 --run r-1 --json"
 where = "root"
 caller = "vsdd-factory:clerk"
 
 [[entry]]
 name = "wf-verify-5"
-command = "vsdd -C {root} checkpoint verify --run r-1 --json"
+command = "vsdd -C '{root}' checkpoint verify --run r-1 --json"
 where = "root"
 caller = "vsdd-factory:clerk"
 
 [[entry]]
 name = "wf-verify-6"
-command = "vsdd -C {root} checkpoint verify --run r-1 --outcome failed --json"
+command = "vsdd -C '{root}' checkpoint verify --run r-1 --outcome failed --json"
 where = "root"
 caller = "vsdd-factory:clerk"
 
 [[entry]]
 name = "wf-verify-7"
-command = "vsdd -C {root} env start --subject c-1 --head 0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c --json"
+command = "vsdd -C '{root}' env start --subject c-1 --head 0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c --json"
 where = "root"
 caller = "vsdd-factory:holdout-evaluator"
 
 [[entry]]
 name = "wf-verify-8"
-command = "vsdd -C {root} env start --subject c-1 --head 0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c --json"
+command = "vsdd -C '{root}' env start --subject c-1 --head 0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c --json"
 where = "root"
 caller = "vsdd-factory:ui-reviewer"
 

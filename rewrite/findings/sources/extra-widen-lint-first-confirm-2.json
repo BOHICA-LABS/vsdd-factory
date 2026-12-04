@@ -1,0 +1,12 @@
+[
+  {
+    "id": "WR-lint-first-C2-1",
+    "origin": "widening lint-first, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/shipped_lint.py (_frame_clause_problems, verdict_reader_problems); next/tests/lint/test_lint_close_order.py (_rule_sources)",
+    "problem": "The cannot-measure messages name the wrong cause. Neither case raises or passes. (1) Measured as uid 1000: a skill folder that can be listed but not searched (mode 0o600) gives ['skills/probe/SKILL.md: absent']. SKILL.md is there, and the problem does not begin with 'cannot measure:', which 3.1 asks of an input the checker cannot read. Path.is_file answers False on the EACCES of its stat. This was there before the round. (2) Caused by the fix of WR-lint-first-5: _rule_sources now maps an OSError to None as well as a UnicodeDecodeError, and verdict_reader_problems names every None 'is not UTF-8'. A rule module of mode 0 gives ['cannot measure: the source of reader-x is not UTF-8'].",
+    "proposed_resolution": "(1) In _frame_clause_problems, read SKILL.md's stat inside the try. FileNotFoundError keeps ': absent'; any other OSError gives 'cannot measure: <label> cannot be read: <why>'. Test: a planted folder of mode 0o600 (skipped when the run is root) gives one problem beginning 'cannot measure:'. Break: the OSError arm of the stat dropped. (2) Name the cause the reader met. Either _rule_sources keeps None for a module that will not decode and gives a distinct marker for one that cannot be read, and verdict_reader_problems says 'cannot be read'; or the one message reads 'cannot measure: the source of <rule> cannot be read as UTF-8'. Test: a mode-0 module through verdict_reader_problems, skipped when root. Break: the message for that case changed back.",
+    "packages": ["B6"],
+    "on_slice_path": false
+  }
+]

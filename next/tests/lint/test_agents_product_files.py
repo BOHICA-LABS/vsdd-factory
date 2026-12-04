@@ -498,11 +498,11 @@ def method_spans(text: str) -> list:
     suite reads inline code (one home; its public name is owed by B6,
     WR-agents-product-8, and awaited under that id). The shared consumer is
     the walls-read cross test, which runs every span through the hook."""
-    from tests.lint.shipped_lint import _inline_spans
+    from tests.lint.shipped_lint import inline_spans
 
     return [
         span
-        for span in _inline_spans(text)
+        for span in inline_spans(text)
         if re.match(r"(?:vsdd|gate)(?:\s|$)", span) and not span.startswith("vsdd-factory:")
     ]
 
@@ -864,11 +864,19 @@ class TestCitedPaths(unittest.TestCase):
     def test_the_guards_of_fixed_places_have_examples(self):
         """Loudness (WR-agents-product-r3-C1-2): the two guards of
         ``_fixed_places`` are reached -- a glob of fewer than four parts
-        fixes nothing, and a placeholder in a later comma alternate
-        contributes no place of its own."""
+        fixes nothing, a placeholder in a later comma alternate contributes
+        no place of its own, a star in the first alternate's file name
+        fixes nothing either, and so does a star in a later alternate's
+        file name, which contributes no place while the first alternate
+        still fixes its own (the star halves, WR-lint-first-8)."""
         self.assertEqual(_fixed_places(".factory/x.md"), [])
         self.assertEqual(
             _fixed_places(".factory/specs/product/supplements/a.md, <x>.md"),
+            [("product", "supplements/a.md", ".factory/specs/product/supplements")],
+        )
+        self.assertEqual(_fixed_places(".factory/specs/product/supplements/*.md"), [])
+        self.assertEqual(
+            _fixed_places(".factory/specs/product/supplements/a.md, b*.md"),
             [("product", "supplements/a.md", ".factory/specs/product/supplements")],
         )
 

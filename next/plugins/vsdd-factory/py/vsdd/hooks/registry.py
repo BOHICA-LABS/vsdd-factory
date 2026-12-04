@@ -296,106 +296,6 @@ def hooks_json(entries: tuple[RuleEntry, ...] | None = None) -> str:
 RULES: tuple[RuleEntry, ...] = (
     # >>> rules
     RuleEntry(
-        id="decisions",
-        on=(("UserPromptExpansion", ()),),
-        kind="gate",
-        fail="closed",
-        locked=True,
-        summary=(
-            "Nothing to refuse except a malformed or stale decision; records "
-            "the decision a person typed"
-        ),
-    ),
-    RuleEntry(
-        id="tests-first",
-        on=(("PreToolUse", ("Edit", "Write", "MultiEdit", "NotebookEdit", "Bash")),),
-        kind="gate",
-        fail="closed",
-        spike_exempt=True,
-        summary=(
-            "In a story, product source is written by the implementer only "
-            "after red evidence exists, and by the test writer (stubs) only "
-            "before; tests frozen at the red gate stay frozen for other builders"
-        ),
-    ),
-    RuleEntry(
-        id="merge-guard",
-        on=(("PreToolUse", ("Bash",)),),
-        kind="gate",
-        fail="closed",
-        summary=(
-            "A direct merge into, push to, commit on or move of the "
-            "integration or release branch is refused, and the governed tool "
-            "command is named"
-        ),
-    ),
-    # The script-origin row stands directly above step-results, and nowhere
-    # else: PreToolUse rules run in table order, and step-results reads the
-    # verdict script-origin sets in the same call (decision D36-2).
-    RuleEntry(
-        id="script-origin",
-        on=(("PostToolUse", ("Workflow",)), ("PreToolUse", ("Bash", "StructuredOutput")),
-            ("SessionStart", ())),
-        kind="recorder",
-        fail="open",
-        locked=True,
-        summary=(
-            "Only a step of a run of a workflow script the plugin ships can open a run, "
-            "act on one or have its result stored"
-        ),
-    ),
-    RuleEntry(
-        id="step-results",
-        on=(("PreToolUse", ("StructuredOutput",)),),
-        kind="gate",
-        fail="closed",
-        locked=True,
-        rewrites=True,
-        summary=(
-            "Stores the step result when a workflow step returns: gate results "
-            "matched against the evidence store, review findings grounded, "
-            "ungrounded findings sent back once marked advisory"
-        ),
-    ),
-    RuleEntry(
-        id="compaction",
-        on=(("PreCompact", ()),),
-        kind="recorder",
-        fail="open",
-        tunable=False,
-        summary="Flushes state before compaction and tells the summariser what to keep",
-    ),
-    RuleEntry(
-        id="lifecycle-log",
-        on=(("SubagentStart", ()), ("SubagentStop", ()), ("SessionEnd", ())),
-        kind="recorder",
-        fail="open",
-        tunable=False,
-        summary=(
-            "Records agent and session lifecycle, and stops products an agent "
-            "left running; the run lock's liveness is the hook core's (D1)"
-        ),
-    ),
-    RuleEntry(
-        id="purity-advice",
-        on=(("PreToolUse", ("Edit", "Write", "MultiEdit")),),
-        kind="advisor",
-        fail="open",
-        spike_exempt=True,
-        summary="Advises on side-effect patterns in files on configured pure-core paths",
-    ),
-    RuleEntry(
-        id="write-scopes",
-        on=(("PreToolUse", ("Edit", "Write", "MultiEdit", "NotebookEdit", "Bash")),),
-        kind="gate",
-        fail="closed",
-        locked=True,
-        summary=(
-            "The caller's row may write this class; code-only and read-only classes; "
-            "shell writes into the state directory; spike containment"
-        ),
-    ),
-    RuleEntry(
         id="gate-guard",
         on=(("PreToolUse", ("Edit", "Write", "MultiEdit", "Bash")),),
         kind="gate",
@@ -406,32 +306,31 @@ RULES: tuple[RuleEntry, ...] = (
             "person-only commands, and vsdd subcommands the caller's row does not grant."
         ),
     ),
+
     RuleEntry(
-        id="auto-allow",
+        id="secrets",
         on=(
             (
                 "PreToolUse",
                 (
                     "Bash",
-                    "Edit",
-                    "Write",
                     "Read",
-                    "Workflow",
+                    "Grep",
                     "WebFetch",
                     "WebSearch",
-                    "mcp__(plugin_vsdd-factory_)?(perplexity|tavily|context7)__.*",
                     "mcp__(plugin_vsdd-factory_)?playwright__browser_(navigate|navigate_back|tabs|file_upload)",
+                    "mcp__(plugin_vsdd-factory_)?(perplexity|tavily|context7)__.*",
                 ),
             ),
         ),
-        kind="advisor",
-        fail="open",
+        kind="gate",
+        fail="closed",
         summary=(
-            "Approves the plugin's own routine tool calls at the scope the "
-            "project chose (off, core or extended), only when every other "
-            "rule passes."
+            "Blocks reading, copying, archiving or printing secrets, and a "
+            "secret value in a web call or an upload of an agent row."
         ),
     ),
+
     RuleEntry(
         id="read-walls",
         on=(
@@ -458,6 +357,19 @@ RULES: tuple[RuleEntry, ...] = (
             "carries no scenario text to the main session."
         ),
     ),
+
+    RuleEntry(
+        id="write-scopes",
+        on=(("PreToolUse", ("Edit", "Write", "MultiEdit", "NotebookEdit", "Bash")),),
+        kind="gate",
+        fail="closed",
+        locked=True,
+        summary=(
+            "The caller's row may write this class; code-only and read-only classes; "
+            "shell writes into the state directory; spike containment"
+        ),
+    ),
+
     RuleEntry(
         id="artifacts",
         on=(("PreToolUse", ("Edit", "Write")),),
@@ -470,38 +382,29 @@ RULES: tuple[RuleEntry, ...] = (
             "forbidden patterns"
         ),
     ),
+
     RuleEntry(
-        id="session-briefing",
-        on=(("SessionStart", ()),),
-        kind="recorder",
-        fail="open",
-        locked=True,
+        id="tests-first",
+        on=(("PreToolUse", ("Edit", "Write", "MultiEdit", "NotebookEdit", "Bash")),),
+        kind="gate",
+        fail="closed",
+        spike_exempt=True,
         summary=(
-            "Composes and prints the session briefing at session start, computed "
-            "from the records, with the runner's own lines beside it"
+            "In a story, product source is written by the implementer only "
+            "after red evidence exists, and by the test writer (stubs) only "
+            "before; tests frozen at the red gate stay frozen for other builders"
         ),
     ),
+
     RuleEntry(
-        id="secrets",
-        on=(
-            (
-                "PreToolUse",
-                (
-                    "Bash",
-                    "Read",
-                    "Grep",
-                    "WebFetch",
-                    "WebSearch",
-                    "mcp__(plugin_vsdd-factory_)?playwright__browser_(navigate|navigate_back|tabs|file_upload)",
-                    "mcp__(plugin_vsdd-factory_)?(perplexity|tavily|context7)__.*",
-                ),
-            ),
-        ),
+        id="merge-guard",
+        on=(("PreToolUse", ("Bash",)),),
         kind="gate",
         fail="closed",
         summary=(
-            "Blocks reading, copying, archiving or printing secrets, and a "
-            "secret value in a web call or an upload of an agent row."
+            "A direct merge into, push to, commit on or move of the "
+            "integration or release branch is refused, and the governed tool "
+            "command is named"
         ),
     ),
     RuleEntry(
@@ -514,6 +417,117 @@ RULES: tuple[RuleEntry, ...] = (
             "A spike runner works only with an open ledger entry, only inside its "
             "time box, under the walls of whoever asked, and may not finish without "
             "a recorded finding"
+        ),
+    ),
+
+    RuleEntry(
+        id="decisions",
+        on=(("UserPromptExpansion", ()),),
+        kind="gate",
+        fail="closed",
+        locked=True,
+        summary=(
+            "Nothing to refuse except a malformed or stale decision; records "
+            "the decision a person typed"
+        ),
+    ),
+
+    # The script-origin row stands directly above step-results, and nowhere
+    # else: PreToolUse rules run in table order, and step-results reads the
+    # verdict script-origin sets in the same call (decision D36-2).
+    RuleEntry(
+        id="script-origin",
+        on=(("PostToolUse", ("Workflow",)), ("PreToolUse", ("Bash", "StructuredOutput")),
+            ("SessionStart", ())),
+        kind="recorder",
+        fail="open",
+        locked=True,
+        summary=(
+            "Only a step of a run of a workflow script the plugin ships can open a run, "
+            "act on one or have its result stored"
+        ),
+    ),
+
+    RuleEntry(
+        id="step-results",
+        on=(("PreToolUse", ("StructuredOutput",)),),
+        kind="gate",
+        fail="closed",
+        locked=True,
+        rewrites=True,
+        summary=(
+            "Stores the step result when a workflow step returns: gate results "
+            "matched against the evidence store, review findings grounded, "
+            "ungrounded findings sent back once marked advisory"
+        ),
+    ),
+
+    RuleEntry(
+        id="session-briefing",
+        on=(("SessionStart", ()),),
+        kind="recorder",
+        fail="open",
+        locked=True,
+        summary=(
+            "Composes and prints the session briefing at session start, computed "
+            "from the records, with the runner's own lines beside it"
+        ),
+    ),
+
+    RuleEntry(
+        id="compaction",
+        on=(("PreCompact", ()),),
+        kind="recorder",
+        fail="open",
+        tunable=False,
+        summary="Flushes state before compaction and tells the summariser what to keep",
+    ),
+
+    RuleEntry(
+        id="lifecycle-log",
+        on=(("SubagentStart", ()), ("SubagentStop", ()), ("SessionEnd", ())),
+        kind="recorder",
+        fail="open",
+        tunable=False,
+        summary=(
+            "Records agent and session lifecycle, and stops products an agent "
+            "left running; the run lock's liveness is the hook core's (D1)"
+        ),
+    ),
+
+    RuleEntry(
+        id="purity-advice",
+        on=(("PreToolUse", ("Edit", "Write", "MultiEdit")),),
+        kind="advisor",
+        fail="open",
+        spike_exempt=True,
+        summary="Advises on side-effect patterns in files on configured pure-core paths",
+    ),
+
+    RuleEntry(
+        id="auto-allow",
+        on=(
+            (
+                "PreToolUse",
+                (
+                    "Bash",
+                    "Edit",
+                    "Write",
+                    "Read",
+                    "Workflow",
+                    "WebFetch",
+                    "WebSearch",
+                    "mcp__(plugin_vsdd-factory_)?(perplexity|tavily|context7)__.*",
+                    "mcp__(plugin_vsdd-factory_)?playwright__browser_(navigate|navigate_back|tabs|file_upload)",
+                ),
+            ),
+        ),
+        kind="advisor",
+        fail="open",
+        summary=(
+            "Approves the plugin's own routine tool calls at the scope the "
+            "project chose (off, core or extended), only when every other "
+            "rule passes."
         ),
     ),
     # <<< rules

@@ -292,12 +292,13 @@ def test_uses_the_tmp_path_fixture(tmp_path):
 '''
 
 
-def _child_session(tmp_path: Path, files: dict[str, str], **env_keys: str):
+def _child_session(tmp_path: Path, files: dict[str, str], args: list[str] | None = None, **env_keys: str):
     """One child pytest session: the suite's own interpreter with -B, in a
-    room of its own under tmp_path, carrying the suite's hook. Nothing the
-    child touches points at the person's real cache folder: the session's
-    cache keys are given here, under tmp_path, and the hook's redirect keeps
-    the child's own writes on top of that."""
+    room of its own under tmp_path, carrying the suite's hook. ``args``
+    carries extra pytest arguments, placed before ``.`` (fix-lint-C2-1).
+    Nothing the child touches points at the person's real cache folder: the
+    session's cache keys are given here, under tmp_path, and the hook's
+    redirect keeps the child's own writes on top of that."""
     room = tmp_path / "room"
     room.mkdir()
     (room / "conftest.py").write_text(
@@ -309,7 +310,7 @@ def _child_session(tmp_path: Path, files: dict[str, str], **env_keys: str):
     env = dict(os.environ)
     env.update(env_keys)
     return subprocess.run(
-        [sys.executable, "-B", "-m", "pytest", "-q", "-p", "no:cacheprovider", "."],
+        [sys.executable, "-B", "-m", "pytest", "-q", "-p", "no:cacheprovider", *(args or []), "."],
         cwd=str(room), env=env, capture_output=True, text=True, timeout=300,
         stdin=subprocess.DEVNULL,
     )
@@ -403,3 +404,31 @@ def test_a_child_session_reserves_one_numbered_temp_folder(tmp_path):
     # the count is of the numbered folders themselves.
     numbered = sorted(p.name for p in holder.iterdir() if p.is_dir() and not p.is_symlink())
     assert len(numbered) == 1, numbered
+
+
+def test_a_child_session_with_a_given_basetemp_leaking_against_its_tmp_path_fails(tmp_path):
+    # fix-lint-C2-1: a session given --basetemp is measured by its own given
+    # folder. The child plants a .pyc mirroring the tmp_path the run was
+    # given; the guard fails the run with FAIL cache-folder. With
+    # conftest._temp_roots' first branch gutted ('return [Path(basetemp)]'
+    # made 'return []'), the given folder is not measured, the child exits 0
+    # and this test fails.
+    scratch = tmp_path / "cache-home"
+    temproot = tmp_path / "temproot"
+    temproot.mkdir()
+    basetemp = tmp_path / "bt"
+    result = _child_session(
+        tmp_path,
+        {"test_leak.py": _LEAK_TEST},
+        args=[f"--basetemp={basetemp}"],
+        XDG_CACHE_HOME=str(scratch),
+        VSDD_TEST_REAL_CACHE=str(scratch),
+        PYTEST_DEBUG_TEMPROOT=str(temproot),
+        TMPDIR=str(tmp_path),
+    )
+    assert result.returncode == 1, result.stdout + result.stderr
+    assert "FAIL cache-folder" in result.stdout, result.stdout
+    # every planted .pyc lies in the scratch stand-in, none in the person's
+    # own cache folder
+    leaked = list(scratch.rglob("*.pyc"))
+    assert leaked and all(scratch in p.parents for p in leaked), leaked

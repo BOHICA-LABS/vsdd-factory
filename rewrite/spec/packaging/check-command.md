@@ -25,9 +25,13 @@ tools, then the lint suite (`pytest -q -p no:cacheprovider tests/lint`, without 
 registry again), then `tools/gen_reference.py --check` once that file exists — until then the step prints
 `SKIP gen_reference: tools/gen_reference.py is not built (package D2)`. The first sync needs the package index:
 `uv sync --frozen`, with `UV_SYSTEM_CERTS=1` where uv does not trust the shell's certificates. A step that cannot
-measure fails. Exit 0: all passed; 1: a failure; 2: usage, or a tier not built. Ruff reads the shipped Python and
-`tools/`; while the build runs it tolerates what `RUFF_KNOWN` lists, file and code and count, and anything outside
-the table fails the tier with the remedy printed.
+measure fails. `e2e-smoke` runs `tests/e2e/smoke/run.py` as a child -- `-B`, closed standard input, the output
+inherited, no argument and no time limit -- and answers with the runner's own exit: 0 `check: e2e-smoke passed`,
+1 failed, 2 refused, 130 interrupted; a runner that is absent refuses with the remedy printed (`tests/e2e/smoke/
+run.py is absent (package E1). Nothing was run.`), and an exit outside those codes, or a child that cannot start,
+cannot measure (exit 1). Exit 0: all passed; 1: a failure; 2: usage, or a tier not built. Ruff reads the shipped
+Python and `tools/`; it tolerates exactly what `RUFF_KNOWN` lists, file and code and count, the table held current
+both ways, and anything outside the table fails the tier with the remedy printed.
 
 The test layers it draws on:
 

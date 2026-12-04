@@ -392,7 +392,7 @@ def decision_open(
         if reason not in BLOCKED_REASONS:
             raise StoreRefused(
                 "bad_reason",
-                f"a blocked decision's reason is one of "
+                "a blocked decision's reason is one of "
                 + ", ".join(BLOCKED_REASONS),
             )
     if kind == "release" and (

@@ -131,6 +131,13 @@ class TestReachExamples(unittest.TestCase):
         problems = SL.reach_problems(plugin, self.methods, self.steps, self.kinds, True)
         self.assertTrue(all(unreached not in p for p in problems), problems)
 
+    def test_the_real_methods_are_reached_with_complete_true(self):
+        # D2 of the lint's close: the live tree satisfies the reach half with
+        # the switch on -- the plan's fact 3.
+        methods, steps = _tables()
+        problems = SL.reach_problems(PLUGIN, methods, steps, _kinds(), True)
+        self.assertEqual(problems, [], "\n".join(problems))
+
     def test_an_unreached_method_is_named(self):
         plugin = self._plugin({"methods/zz-unreached-probe.md": "body\n"})
         problems = SL.reach_problems(plugin, self.methods, self.steps, self.kinds, True)

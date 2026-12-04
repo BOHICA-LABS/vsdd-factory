@@ -1,0 +1,116 @@
+[
+  {
+    "id": "WR-spike-walled-C2-4",
+    "outcome": "fixed",
+    "what_was_done": "The six ruff findings the table tolerated are cleaned at their statements: the dataclasses `field` import dropped and the dead `registry_ = registry()` of `_item_ids` deleted in state/artifacts.py; the f dropped from the one string of `decision_open` in state/decisions.py; the f dropped from the '*.json' glob of `_evidence_records` and the dead `from .store import git` of `evidence` in state/gate_evidence.py; the dead `from .cycles import closure_read` of `failed_runs` in state/unit_outcome.py. The two stale rows of RUFF_KNOWN are gone; the table holds exactly the one row of rules/step_results.py that ruff still reports. rules/step_results.py itself is untouched, as the cut's line gives it to origin-refusals.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/{artifacts,decisions,gate_evidence,unit_outcome}.py; next/tools/check.py RUFF_KNOWN; next/tests/lint/test_lint_check_cmd.py::TestRuffExamples::test_known_table_is_current (T15, both ways)"
+  },
+  {
+    "id": "WR-lint-15",
+    "outcome": "fixed",
+    "what_was_done": "The Markdown readers rebuilt on the stated grammar of D6, one reader each for spans and links, public: tabs to 4-column stops; block quotes and list items stripped and the content read as blocks of its own to any depth by a loop (a one-shot strip per line, so nesting 10,000 deep costs one pass); an ATX heading a block; a fence open at most 3 indented closing on a run of its character at least as long; indented code 4 columns; HTML comment blocks out; inline, equal-length backtick runs, a reference definition only at a paragraph's start, link text balancing brackets, CommonMark destinations with titles and balanced parentheses. Cases (a) to (f) of the entry hold each on a test; the limits that remain are written as LC-3.",
+    "where": "next/tests/lint/shipped_lint.py (inline_spans, link_targets, _blocks); next/tests/lint/test_lint_close_markdown.py (T5, T6); rewrite/spec/packaging/tests-lint.md, section 'What the Markdown readers read'"
+  },
+  {
+    "id": "WR-agents-product-F1-3",
+    "outcome": "fixed",
+    "what_was_done": "The span and link readers are public (`SL.inline_spans`, `SL.link_targets`); the underscore names are gone. Both callers moved: tests/lint/test_agents_product_files.py imports the public name, and tests/lint/test_lint_xref.py calls it directly.",
+    "where": "next/tests/lint/shipped_lint.py; next/tests/lint/test_agents_product_files.py; next/tests/lint/test_lint_xref.py"
+  },
+  {
+    "id": "WR-agents-product-F1-4",
+    "outcome": "fixed",
+    "what_was_done": "D15's wider double-negative clause: a Do-not bullet whose first or second word is no, not, never, nothing or none is named. Worked on both sides: the 276 Do-not bullets on disk hold none (the tree is clean, the pinned positives close ## Steps), and the break test plants a bullet of each spelling and is named. The record's own list of the base's 26 bullets was measured against the support unit's narrower check, which already caught none of them on disk; the wider clause is held by its own loudness test rather than by a break on a shipped file. Correction (fix round, WR-lint-first-8): the wider clause had not been built and the break test named here did not exist; both stand now -- the clause is D15's (a negation as the first or second word of a Do-not bullet names it), held by test_d15_negations_in_each_spelling_are_named over six planted bullets, and the live tree answers [].",
+    "where": "next/tests/lint/test_agents_support_files.py::_do_not_problems (D15), test_d15_negations_in_each_spelling_are_named (the break), test_no_do_not_bullet_is_a_negated_sentence (the live tree); the break row fix8-d15-dropped of lint_close_breaks.json"
+  },
+  {
+    "id": "WR-agents-architect-7",
+    "outcome": "fixed",
+    "what_was_done": "The two loudness tests the record prescribes, each judging one branch of the shared predicate: (1) `ui` moved out of the data clause into a sentence past the clause's stop, still in ## Result, names 'the data clause lacks `ui`'; (2) the schema fixture widened with an optional property the method never names, naming 'the ## Result names no `extra-field`'. The module docstring is reworded to what the predicate checks: two judges, each held by a test of its own.",
+    "where": "next/tests/cross/test_schemas__agents_architect.py (test_a_required_name_outside_the_data_clause_is_named; test_an_optional_property_the_result_never_names_is_named; the docstring of schema_method_problems)"
+  },
+  {
+    "id": "WR-agents-architect-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "The fallback branch of fixed_place_problems has its loudness test: a fixture method stating `brand-new-file.md` under the architecture directory, a cited name neither the CITATIONS table nor any registry kind holds, is named with 'no registry kind holds that place'. The break (the branch made `elif False:`) is a row of the breaks table.",
+    "where": "next/tests/lint/test_agents_architect_files.py::TestCitedFilesAreTheirKinds::test_a_stated_place_no_kind_holds_is_named; next/tests/lint/lint_close_breaks.json T16-architect-fallback"
+  },
+  {
+    "id": "widen-agents-product-r3-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "Confirmed built on the base and re-held: the docstring of test_fixed_name_files_sit_where_the_registry_says states the rule as built (the full relative path, comma alternates in the first alternate's directory), _fixed_places carries the two guards with their examples test, and stated_fixed_places is the one parse the predicate and the differential test share. All pass; nothing to change. Correction (fix round, WR-lint-first-8): the star half of _fixed_places' FIRST guard ('*' in parts[-1]) had no test and 45 passed with it removed; the guard's example test now plants '.factory/specs/product/supplements/*.md' and holds the empty answer, with the break row fix8-star-guard. Correction (fix round 2, WR-lint-first-8): the LATER alternate's star half ('*' in tail) was still untested; the example test now plants '.factory/specs/product/supplements/a.md, b*.md' and holds the one place of the first alternate, with the break row fix8-alt-star-guard.",
+    "where": "next/tests/lint/test_agents_product_files.py (test_the_guards_of_fixed_places_have_examples; test_the_stated_places_equal_the_required_set)"
+  },
+  {
+    "id": "PR8-6",
+    "outcome": "fixed",
+    "what_was_done": "(1) Confirmed built: CK.plugin_manifest holds exactly the fields of packaging.md 2.4, the manifest's name included. (2) Built: SL.prefix_problems judges agentType, subagent_type, agent and workflow() references whose tail is a roster name, holding the manifest's name as the prefix; `vsdd:adversary` in each form is named, and the correct prefix passes. (3) Rejected as the plan rules: a reference's correctness beyond the prefix needs a real session, and probe round 8 shows it.",
+    "where": "next/tests/lint/shipped_lint.py (prefix_problems); next/tests/lint/test_lint_xref.py::TestPrefixCases (T14)"
+  },
+  {
+    "id": "OV-4",
+    "outcome": "fixed",
+    "what_was_done": "D5: the ordered pair is computed from source, not pinned. rule_order_problems keeps every row in the table's order, and verdict_reader_problems holds script-origin directly above step-results and every other reader of the verdict -- by attribute or by the getattr form, the regex SL.VERDICT_READ -- below script-origin. The live registry clause skips, naming origin-refusals and its promise, until step_results.py holds the getattr form: it never passes in silence. The sentence stands in the lint-checks table's L-HOOK.",
+    "where": "next/tests/lint/shipped_lint.py (rule_order_problems, verdict_reader_problems, VERDICT_READ); next/tests/lint/test_lint_close_order.py (T1 to T3); rewrite/spec/tables/lint-checks.toml [L-HOOK]"
+  },
+  {
+    "id": "WB-skills-control-6",
+    "outcome": "fixed",
+    "what_was_done": "The frame of topics/skill-file.md is L-SKILL's second checker, a clause a paragraph (F-a to F-h) over every skill directory: the frontmatter keys in the frame's order, the Arguments line, the three block kinds with the once-a-file sh sentence, bare registered vsdd commands (the one setup/repos-scan exception), single-quoted values, the failure section's sentence, the plugin variable only in a text line, prompt blocks of labelled lines with their two heads. FRAME_EXEMPT = {preview: K3a}; an exempt skill that passes every clause fails. The live tree of thirteen skills passes every clause.",
+    "where": "next/tests/lint/shipped_lint.py (skill_frame_problems, FRAME_EXEMPT); next/tests/lint/test_lint_close_frame.py (T10); rewrite/spec/topics/skill-file.md, the frame's paragraph amended"
+  },
+  {
+    "id": "ES-1",
+    "outcome": "fixed",
+    "what_was_done": "check.py e2e-smoke built to 3.2: SMOKE_RUNNER at tests/e2e/smoke/run.py, the child [sys.executable, -B, runner] with closed standard input, output inherited, no argument, no time limit; _smoke returns the runner's own exit, one of SMOKE_EXITS' keys {0 passed, 1 failed, 2 refused, 130 interrupted}; the runner absent refuses with the remedy; an exit outside the table or a child that cannot start cannot measure (exit 1). The usage line is unchanged, exit 2. docs-contrib's tf::check_exits reads the keys.",
+    "where": "next/tools/check.py (SMOKE_RUNNER, SMOKE_EXITS, _smoke, main's e2e-smoke branch, the docstring's exits sentence); next/tests/lint/test_lint_close_cmd.py (T12); rewrite/spec/packaging/check-command.md"
+  },
+  {
+    "id": "WV-6",
+    "outcome": "fixed",
+    "what_was_done": "D9: step names declared outside converge( are read. Inside converge(, as built, the three forms; outside it, a step( or gated( call whose name is a template literal beginning review-, fix- or arbitrate- holds one of the three forms, another name there is not read, nor is a name held in a variable. Two cases hold the outside reading, with breaks for a dropped form and for the outer reading dropped.",
+    "where": "next/tests/lint/shipped_lint.py (step_name_problems, _step_name_problems_of); next/tests/lint/test_lint_steps.py (test_a_bad_prefixed_name_outside_converge_is_named; test_setup_outside_converge_passes); next/tests/lint/lint_close_breaks.json T14-*"
+  },
+  {
+    "id": "fix-lint-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "As the record prescribes: _child_session gained an args parameter (extra pytest arguments before '.'), and test_a_child_session_with_a_given_basetemp_leaking_against_its_tmp_path_fails plants a leak mirroring the --basetemp the child is given and expects FAIL cache-folder. The break guts _temp_roots' first branch ('return [Path(basetemp)]' to 'return []') in a scratch copy and the test fails.",
+    "where": "next/tests/lint/test_lint_cache.py (_child_session, the new test); next/tests/lint/lint_close_breaks.json T16-basetemp-branch"
+  },
+  {
+    "id": "widen-agents-support-r3-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "The two boundaries of _finish_blocks each have a test that fails when it is gutted: (a) the blank-line cut, over a fixture with two content lines separated by a blank and a block-level assertion of the two blocks; (b) the numbered and star list openers, over a fixture with a numbered and a starred line. The breaks (the cut made `elif False:`; LIST_ITEM_RE reduced to the dash alone) are rows of the breaks table. Correction (fix round, WR-lint-first-8): part (3) -- the test comment that still said 'bullets and sentences' -- is reworded to the block the grammar reads.",
+    "where": "next/tests/lint/test_agents_support_files.py::TestFinishRerunRule (test_a_block_cut_at_a_blank_line_keeps_lines_apart; test_a_block_cut_at_a_numbered_or_star_opener_keeps_lines_apart); next/tests/lint/lint_close_breaks.json T16-finish-*"
+  },
+  {
+    "id": "LINT-F3",
+    "outcome": "fixed",
+    "what_was_done": "(1) and (2) are stated limits now: a command outside backticks and the words after a command's words stay unread, said in tests-lint.md's 'What the Markdown readers read' (D7). (3) is D9, built. The entry's own residue -- a step name built by a helper rather than written as one template literal -- is the stated outside reading of D9 and LC-3.",
+    "where": "rewrite/spec/packaging/tests-lint.md; next/tests/lint/test_lint_steps.py"
+  },
+  {
+    "id": "S5B-agents-3",
+    "outcome": "rejected",
+    "what_was_done": "Rejected by D7: one reader of command mentions, not three; a command outside backticks stays unread, and tests-lint.md says so. The extraction is no third reader -- the mention reader is the one, and the frame's F-d clause reads the skills' own sh lines beside it, where the frame's checker owns them.",
+    "where": "rewrite/spec/packaging/tests-lint.md; next/tests/lint/shipped_lint.py (mention_problems unchanged in shape; _frame_commands_problems is the frame's, not a second extraction over agents)"
+  },
+  {
+    "id": "L2-b6-1",
+    "outcome": "rejected",
+    "what_was_done": "Rejected by D7 as the plan rules: the L-KIND encodings stay as the lint's data; lifting them into a second table the lint-checks prose would hold is the very duplication the finding warns against, and no widening of an agent's methods arrives in this unit.",
+    "where": "next/tests/lint/test_roster_lint.py (unchanged)"
+  },
+  {
+    "id": "LINT-F1",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: six of the seven statements, and the table of tolerated findings held current both ways. Left for lint-close (the unit lint-close, package B6, cut last of the wave): the binding `stored =` of state/rules/step_results.py::_store, which origin-refusals drops with its own change of that call, and with it the one remaining row of RUFF_KNOWN; the unit synced second removes the row (T15 names it).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py (untouched here); next/tools/check.py RUFF_KNOWN; next/tests/lint/test_lint_check_cmd.py::TestRuffExamples::test_known_table_is_current"
+  },
+  {
+    "id": "WR-spike-bounds-C1-6",
+    "outcome": "fixed",
+    "what_was_done": "D14: each of the 49 bare placeholder entries of the corpus of ordinary commands is quoted. The measured table: all 49 entries, run bare and quoted against a scratch root without a space in its name with stub executables on PATH, give identical argv word for word -- 49 of 49 identical, 0 mismatched. The quoting is the whole shell word that holds the placeholder ('{root}/probe.sh'), chosen after the placeholder-in-place form ('{tmp}'/x.json) proved to fall outside the caller grammar of hooks/caller.py, which refuses a quote glued to a bare run: with in-place quoting three corpus families (ordinary commands, spike-bounds corpus, gate-guard b5) fail on gate-guard/tool_only and spike-bounds/no_open_entry; with whole-word quoting all pass. The placeholder test asserts instead of xfailing, so a bare entry that arrives fails at its unit's sync with the remedy printed.",
+    "where": "next/tests/hooks/cases/ordinary-commands.toml (49 command values); next/tests/lint/test_lint_xref.py::test_the_case_tables_quote_their_placeholders"
+  }
+]

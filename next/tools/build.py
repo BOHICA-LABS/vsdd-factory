@@ -273,12 +273,14 @@ def _hand_literal_problems(path: Path, text: str, regions: list[tuple[str, str]]
     ]
 
 
-def _mapping_problems() -> list[str]:
+def _mapping_problems(complete: bool = False) -> list[str]:
     """The name sets describe the design's schemas (wave 2 ORDER section 3, item 1).
 
-    One-sided on purpose: a mapped name with no shipped file is no problem (its
-    unit has not shipped the schema yet, and `_generate_schemas` skips it), a
-    shipped file in neither set is one, and a name in both sets is one.
+    One-sided while the build runs: a mapped name with no shipped file is no
+    problem (its unit has not shipped the schema yet, and `_generate_schemas`
+    skips it), a shipped file in neither set is one, and a name in both sets
+    is one. With ``complete`` the waiting half holds: every mapped name has
+    its shipped file.
     """
     shipped = set(_shipped_schemas())
     literals = set(LITERAL_NAMES)
@@ -294,6 +296,13 @@ def _mapping_problems() -> list[str]:
         problems.append(
             "names in both LITERAL_NAMES and NON_PRELUDE_SCHEMAS: " + ", ".join(sorted(both))
         )
+    if complete:
+        unshipped = (literals | NON_PRELUDE_SCHEMAS) - shipped
+        if unshipped:
+            problems.append(
+                "mapped schemas with no shipped file, COMPLETE holds the other half: "
+                + ", ".join(sorted(unshipped))
+            )
     return problems
 
 

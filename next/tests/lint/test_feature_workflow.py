@@ -141,11 +141,11 @@ def test_corpus_rows() -> None:
     corpus = NEXT / "tests" / "hooks" / "cases" / "ordinary-commands.toml"
     entries = {one["name"]: one for one in tomllib.loads(corpus.read_text(encoding="utf-8"))["entry"]}
     wanted = {
-        "wf-feature-1": "vsdd -C {root} survey feature --request-uri CSV%20export --intent bug-fix --wait 540 --json",
-        "wf-feature-2": "vsdd -C {root} survey feature --amend --wait 540 --json",
-        "wf-feature-3": "vsdd -C {root} feature route --run r1 --wait 540 --json",
-        "wf-feature-4": "vsdd -C {root} checkpoint feature --run r1 --json",
-        "wf-feature-5": "vsdd -C {root} checkpoint feature --run r1 --outcome failed --json",
+        "wf-feature-1": "vsdd -C '{root}' survey feature --request-uri CSV%20export --intent bug-fix --wait 540 --json",
+        "wf-feature-2": "vsdd -C '{root}' survey feature --amend --wait 540 --json",
+        "wf-feature-3": "vsdd -C '{root}' feature route --run r1 --wait 540 --json",
+        "wf-feature-4": "vsdd -C '{root}' checkpoint feature --run r1 --json",
+        "wf-feature-5": "vsdd -C '{root}' checkpoint feature --run r1 --outcome failed --json",
     }
     for name, command in wanted.items():
         assert entries.get(name, {}).get("command") == command, name

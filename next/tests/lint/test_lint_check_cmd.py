@@ -43,15 +43,10 @@ def _finding(path: str, code: str, row: int, message: str = "boom") -> dict:
 
 class TestCommandShape(unittest.TestCase):
     """T1: the refusals as a child process; the tier rows with a stub
-    ``tiers``; all tiers run after a failure; the SKIP line."""
-
-    def test_e2e_smoke_is_refused_loudly(self):
-        result = _child("e2e-smoke")
-        self.assertEqual(result.returncode, 2)
-        self.assertIn(
-            "check.py e2e-smoke is not built: the smoke tier comes with package E1. Nothing was run.",
-            result.stdout,
-        )
+    ``tiers``; all tiers run after a failure; the SKIP line. The e2e-smoke
+    refusals are the smoke branch's: its table is
+    ``test_lint_close_cmd.py``'s, and an unknown word still prints
+    ``usage: check.py [static | e2e-smoke]`` with exit 2."""
 
     def test_an_unknown_word_and_a_second_word_are_refused(self):
         for words in (["nope"], ["static", "unit"]):
@@ -319,12 +314,25 @@ class TestRuffExamples(unittest.TestCase):
         self.assertTrue(any("new.py: E501 is not in RUFF_KNOWN" in p for p in problems))
 
     def test_known_table_is_current(self):
+        # D18: the table is held current both ways while it is not empty --
+        # every finding is a row at its count, and every row is a finding ruff
+        # reports at that count. A stale row fails, naming the row to remove.
         findings = CK.ruff_findings()
+        counted: dict = {}
         for finding in findings:
             rel = Path(finding["filename"]).relative_to(NEXT).as_posix()
             code = finding["code"]
+            counted.setdefault(rel, {})
+            counted[rel][code] = counted[rel].get(code, 0) + 1
             self.assertIn(rel, CK.RUFF_KNOWN, f"{rel}: {code} arrived; RUFF_KNOWN must name it")
             self.assertIn(code, CK.RUFF_KNOWN[rel], f"{rel}: {code} arrived; RUFF_KNOWN must name it")
+        for rel, codes in CK.RUFF_KNOWN.items():
+            for code, count in codes.items():
+                self.assertEqual(
+                    counted.get(rel, {}).get(code, 0), count,
+                    f"RUFF_KNOWN holds {rel}: {count} x {code}, but ruff reports "
+                    f"{counted.get(rel, {}).get(code, 0)}: remove the row",
+                )
 
 
 class TestRuffCannotMeasure(unittest.TestCase):

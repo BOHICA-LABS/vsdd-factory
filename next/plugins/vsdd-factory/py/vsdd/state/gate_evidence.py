@@ -84,7 +84,7 @@ def _evidence_records(project, subject: str, gate: str | None = None) -> list[di
     if not directory.is_dir():
         return []
     found: list[tuple[str, dict]] = []
-    for path in sorted(directory.glob(f"*.json" if gate is None else f"{safe_segment(gate)}.*.json")):
+    for path in sorted(directory.glob("*.json" if gate is None else f"{safe_segment(gate)}.*.json")):
         record = read_record(path, "evidence-record")
         if record is None:
             continue
@@ -309,8 +309,6 @@ def evidence(project, gate: str, subject: str) -> dict | None:
     """The per-gate lookup; ``None`` when nothing covers the head, or without
     a worktree or a base. Any other gate refuses ``gate_lookup_not_built``
     after the first lookup has imported the gate modules that are built."""
-    from .store import git
-
     if gate not in _LOOKUPS:
         _ensure_gates_loaded()
         raise StoreRefused("gate_lookup_not_built", f"no evidence lookup for gate {gate!r}")

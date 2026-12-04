@@ -1,0 +1,48 @@
+[
+  {
+    "id": "WB-lint-first-1",
+    "origin": "widening lint-first, builder",
+    "severity": "minor",
+    "where": "the wave-6 plan of this unit, section 6 (LC-2); next/plugins/vsdd-factory/agents/holdout-evaluator.md",
+    "problem": "LC-2 (A6b): the holdout-evaluator agent carries the reviewers' ## Severity table, but its evaluation returns no findings -- its result is a verdict, not a finding list -- so the severity table judges nothing. Either the agent drops the table, or its method states what is rated.",
+    "proposed_resolution": "A6b (the holdout evaluator's own package) drops the severity table from the agent file, or names in its method the one place a severity is recorded.",
+    "packages": [
+      "A6b"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-lint-first-2",
+    "origin": "widening lint-first, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/packaging/tests-lint.md, section 'What the Markdown readers read'; next/tests/lint/shipped_lint.py (_blocks, link_targets, VERDICT_READ, _frame_*)",
+    "problem": "LC-3 (B6): the stated limits of the close's readers. (1) Markdown: HTML blocks other than comments, setext headings, lazy continuation lines, table cells and entities pass unread -- the shipped tree is clean under the reading, and each form is stated in tests-lint.md. (2) Rule sources: a reader of the origin verdict through a helper module, or under another name than ctx, is unread by VERDICT_READ. (3) SKILL.md: the frame reads the fence words, the labelled lines and the key order of F-a to F-h; a skill aspect outside those clauses is not read.",
+    "proposed_resolution": "Each limit is the stated edge of its check, not a silence: a case that arrives is added to the grammar with a test, as WR-lint-15 was.",
+    "packages": [
+      "B6"
+    ],
+    "on_slice_path": false,
+    "lc3_cases_measured": {
+      "round": "fix-2 (WR-lint-first-12): the open list of the Markdown readers, case by case, as measured on the tree (D6's answer; CommonMark's answer beside each)",
+      "a": "inline_spans('> `vsdd one\\n>> two`') gives ['vsdd one\\ntwo']: a span across quote depths of one line each is read as one, the one-pass quote strip joining the lines; CommonMark reads the same here",
+      "b": "link_targets('> intro\\n[d]: gone.md\\nsee [d]\\n') gives ['gone.md']: a reference definition after a block quote is read, where CommonMark's lazy continuation joins the line to the open paragraph and reads no definition",
+      "c": "link_targets('- item\\n[d]: gone.md\\nsee [d]\\n') gives ['gone.md']: the same laziness after a list item",
+      "d": "inline_spans('See `vsdd one\\n4. two` end') gives []: an ordered list from 4 ends the paragraph, so the span open across it is lost; CommonMark holds a list from 4 continuing and reads the span",
+      "e": "inline_spans('-      `vsdd code`') gives ['vsdd code']: a marker plus five spaces reads as the item's content, no indented code; CommonMark agrees here",
+      "f": "inline_spans('* * *\\n`vsdd out`') gives ['vsdd out']: '* * *' opens a list item whose content is '* *', where CommonMark reads a thematic break",
+      "note": "Each case is pinned by TestLC3OpenList of next/tests/lint/test_lint_close_markdown.py. The parser's tree with a differential test, or the container rules, still wait on the user (item 25)."
+    }
+  },
+  {
+    "id": "WB-lint-first-3",
+    "origin": "widening lint-first, builder",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_latency.py::test_gate_latency",
+    "problem": "Measured in this unit's full line and reproduced on a pristine base-commit tree side by side: the median gate-launch latency test fails under the machine's load (median 990 ms against the 120 ms limit, 20 launcher spawns), and fails the same way on the unmodified base. It is a timer assertion over real child spawns, and the machine's load average dominates it.",
+    "proposed_resolution": "Raise the limit, or take the median against a baseline measured in the same run (the launcher's own inert path), so the assertion compares two measurements of one run rather than a measurement against a constant.",
+    "packages": [
+      "B6"
+    ],
+    "on_slice_path": false
+  }
+]

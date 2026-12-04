@@ -1,0 +1,26 @@
+[
+  {
+    "id": "WR-lint-first-F1-1",
+    "origin": "widening lint-first, fixer round 1",
+    "severity": "minor",
+    "where": "next/tests/lint/test_skills_tools_files.py; next/tests/lint/test_skills_control_files.py; next/tests/unit/test_skills_authoring_support.py; next/tests/lint/test_lint_close_frame.py (fixture texts)",
+    "problem": "WR-lint-first-17's finding speaks of five copies of the frame's two design sentences (F-c's once-a-file sh sentence and F-f's failure-section sentence, topics/skill-file.md) against the plan's one-home rule. This unit's copy, shipped_lint.py's typed constants, is now replaced by the design_path reader. Four more typed copies stand in test files this unit has no lines for: the sentences are re-typed as expected-string literals in tests/lint/test_skills_tools_files.py, tests/lint/test_skills_control_files.py and tests/unit/test_skills_authoring_support.py (the frame test's own fixture texts are planted data, not a checker's copy). A drift of the design page's wording is named by nothing in those three files.",
+    "proposed_resolution": "Each of the three files reads the sentence it asserts from topics/skill-file.md through design_path, the way shipped_lint.py::_design_quoted_sentence now does, with a changed-copy test; the unit that takes it adds its own changed-copy fixture.",
+    "packages": [
+      "B6"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-lint-first-F1-2",
+    "origin": "widening lint-first, fixer round 1",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_latency.py::test_gate_latency",
+    "problem": "The latency bound of 120 ms median over 20 gate launches is sized to the Mac and fails on the Linux worker the work moved to on 2026-12-03: the median measures about 500 ms there (a cold start of sh + LAUNCH_SH), and it fails identically on the pristine base 4252401a with no unit's changes. It is measured red by every unit stacked on this tree until the bound is keyed to the machine or the launch path gets faster.",
+    "proposed_resolution": "Key the bound to a measured baseline of the machine (a calibration run of an empty hook), or raise it for Linux, or mark the test skip-unless-fast-startup; the finding is for the owner of tests/hooks/test_latency.py, not lint-first.",
+    "packages": [
+      "B2"
+    ],
+    "on_slice_path": false
+  }
+]

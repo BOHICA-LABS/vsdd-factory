@@ -21,7 +21,11 @@ environment variable of the same effect."""
 what = """
 hooks.json has the top-level hooks key. Every command goes through the launcher. Every handler has a timeout, and
 it is 60 or less: the unit is seconds, and the old value of 10000 was read as nearly three hours. Event names are
-real. Referenced files exist."""
+real. Referenced files exist. The rows of the registry's RULES stand in the order of tables/rules.toml -- a row
+out of place is named with the row the table places it beside -- and the rules whose source reads the origin
+verdict (as ``ctx.origin`` or as ``getattr(ctx, "origin", ...)``) stand below script-origin, which itself stands
+directly above step-results: PreToolUse rules run in table order, and step-results reads the verdict
+script-origin sets in the same call."""
 
 [L-AGENT]
 what = """
@@ -69,7 +73,12 @@ product, and the registry-vocabulary test holds the content.
 what = """
 The directory name equals name. description plus when_to_use is at most 1,536 characters, the platform's
 truncation point. The invocation mode equals the roster's. The file is within its size cap. Supporting files it
-names exist."""
+names exist. Every skill but preview holds the frame of topics/skill-file.md, a clause a paragraph: the
+frontmatter keys in the frame's order, the Arguments line, the three block kinds with the once-a-file sh
+sentence, bare registered vsdd commands in sh lines of bare words and single-quoted strings, the failure
+section's sentence, the plugin variable only in a text line, and prompt blocks of labelled lines with their
+two heads. An exempt skill that passes every clause is named, for its exemption is stale, and so is an
+exemption whose skill directory the plugin no longer ships."""
 
 [L-ROSTER]
 what = """
@@ -87,7 +96,11 @@ Every vsdd-factory:<name> written in any shipped file resolves to a real agent, 
 vsdd <subcommand> in a backticked span of a .md file names a command: its first k words, k at least 1, are one
 name -- the design's commands beside the registered ones while the build runs, the registered ones alone once COMPLETE -- and
 what follows the command's words is not read. Every ${CLAUDE_PLUGIN_ROOT}/... path exists. A workflow that another
-workflow calls does not itself call workflow().
+workflow calls does not itself call workflow(). Once COMPLETE, the design's commands and the registered ones
+agree: each design command is a registered command or the start of one, and the other way. Where the shipped
+files address the plugin itself as <p>:<n> -- agentType, subagent_type, agent and workflow(, in the call's
+open form, the first string argument -- <p> is the manifest's name, and the quoted prefix of an agentType's
+'<p>:' + form is it too; the check reads the shipped files against the manifest and the roster.
 """
 
 [L-DEAD]
@@ -101,7 +114,9 @@ reads the old tree.
 what = """
 Shipped Python imports only standard-library modules (checked against sys.stdlib_module_names) and the vsdd
 package, and none of the network modules. It compiles on the floor. ruff is clean over the shipped Python and the
-two tools; while the build runs, ruff tolerates exactly what RUFF_KNOWN lists, file and code and count.
+two tools; ruff tolerates exactly what RUFF_KNOWN lists, file and code and count, and the table is held current
+both ways: every row is a finding ruff reports at that count, and every finding is a row, so a cleaned finding
+removes its row and an arrived finding adds it.
 """
 
 [L-SH]

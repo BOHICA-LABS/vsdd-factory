@@ -1,0 +1,118 @@
+[
+  {
+    "id": "WR-lint-first-1",
+    "outcome": "fixed",
+    "what_was_done": "_smoke starts the runner with subprocess.Popen and, only after the child has started, sets the parent's SIGINT handler to SIG_IGN, restoring the previous handler in a finally when the child's wait ends: Ctrl-C reaches the whole foreground group, the runner's own interrupt path (stop the sessions, write the report) finishes, and the parent answers with the runner's exit 130 and the last line 'check: e2e-smoke interrupted' instead of dying of a KeyboardInterrupt that would kill the runner 0.25 s into its interrupt path. cmd::interrupt added: a driver runs check.py's e2e-smoke in a session of its own over a stub runner that installs its SIGINT handler, writes a start file, and on SIGINT writes its report and exits 130; the test waits on the start file (a bounded event wait, no sleep), sends SIGINT to the process group, and holds exit 130, the interrupted last line, and the runner's report on disk. The two tests that monkeypatched subprocess.run now monkeypatch subprocess.Popen. The break (the parent's SIG_IGN replaced by a pass) is the row fix1-sigint-ignored and fails the interrupt test.",
+    "where": "next/tools/check.py (_smoke, import signal); next/tests/lint/test_lint_close_cmd.py::SmokeInterrupt::test_ctrl_c_interrupts_through_the_group; next/tests/lint/lint_close_breaks.json fix1-sigint-ignored"
+
+  },
+  {
+    "id": "WR-lint-first-1-hardening",
+    "outcome": "fixed",
+    "what_was_done": "Fix-round hardening of the interrupt test after two full-table breaks runs measured fix1-sigint-ignored NOT HELD against a break that provably kills the parent: the race was in the stub, whose handler exited 130 immediately, so under a loaded table the parent could be past its wait and swallowing its copy of SIGINT in interpreter shutdown when the signal landed. The stub handler now lingers 0.5 s before exiting (the parent is inside child.wait() when its own copy arrives -- the break raises KeyboardInterrupt there, deterministically), and the driver installs signal.default_int_handler before loading check.py, so the parent's disposition is set by the test, not inherited from the queue's ancestry. Verified: six runs, broken fails and unbroken passes each time, direct and through the queue; the full table then held all 58 rows.",
+    "where": "next/tests/lint/test_lint_close_cmd.py::SmokeInterrupt (stub handler, driver preamble)"
+  },
+  {
+    "id": "WR-lint-first-2",
+    "outcome": "fixed",
+    "what_was_done": "test_the_runner_takes_no_argument_and_answers_an_exit_of_the_table deleted: by e2e-smoke 3.1 it ran every probe of the real runner, a paid run, against the person's cache and the real claude, and the suite's cache-folder hook fails such a run besides. test_the_list_exits_zero keeps its exit-only assertion (neither the leg names nor any other word of --list's stdout is promised here) and runs every child with HOME=tmp_path in its environment. An exit of the table is held only through the refusal that makes nothing: test_a_missing_claude_refuses_with_an_exit_of_the_table calls the runner with --claude pointing at a missing path under tmp_path, expecting exit 2 (e2e-smoke 3.1: claude missing, refused before anything is made). Both tests still skip, naming e2e-smoke and its plan, until the runner stands.",
+    "where": "next/tests/cross/test_e2e_smoke__lint_close.py"
+  },
+  {
+    "id": "WR-lint-first-3",
+    "outcome": "fixed",
+    "what_was_done": "rule_order_problems rewritten: each row is compared with the nearest earlier row that stands (a registry mid-build holds any subsequence, so the first row is compared with no row at all and valid subsequences such as ['secrets','read-walls'] and ['read-walls'] pass with complete off); a row that follows an unknown row is compared with the nearest earlier known row, never skipped; and the remedy names the nearest earlier table rule that has a row, or the table's first place, so it names no row the registry does not hold. The unreachable neighbour branch (dead since the first row could never reach it with a place) is gone with the rewrite. The four measured cases and the remedy loop are tests; test_one_row_is_late, which pinned the defect's two-problem answer, now holds the one true problem. Break: the first-row-judged-by-its-place restored (fix3-head-comparison, re-cut in this round -- the round's first cut of it replaced a line the rewritten function no longer reached, and held nothing) fails test_a_valid_subsequence_passes.",
+    "where": "next/tests/lint/shipped_lint.py (rule_order_problems); next/tests/lint/test_lint_close_order.py (TestWorkedExamples: test_one_row_is_late, test_a_valid_subsequence_passes, test_a_row_after_an_unknown_row_is_still_compared, test_the_remedy_names_the_nearest_earlier_row_that_has_one, test_the_remedy_names_no_row_that_has_no_row, test_remedy_moves_the_row_and_sees_it_pass); next/tests/lint/lint_close_breaks.json fix3-head-comparison"
+  },
+  {
+    "id": "WR-lint-first-4",
+    "outcome": "fixed",
+    "what_was_done": "Both live calls read the switch: TestLiveOrder's live call and the halves' live design-command call go through one _switch() helper per file (each reads that file's SL.COMPLETE, the module copy the call actually makes) via the factored _live_order_problems and _live_design_command_problems; each file gains test_the_live_call_reads_the_switch, which forces the switch on and holds that the live call's answer is the complete half's answer (a literal False at the call site leaves it empty and fails the test). test_the_switch_is_one_object_in_both_homes is joined by test_the_switch_binding_reads_the_check, which holds the binding by AST: shipped_lint's single module-level COMPLETE must be assigned from _check.COMPLETE, so a clone with its own COMPLETE = False fails it where the is-comparison of two False singletons passed. Breaks: fix4-literal-false-order, fix4-literal-false-design, fix4-own-false-binding.",
+    "where": "next/tests/lint/test_lint_close_order.py (_switch, _live_order_problems, TestLiveOrder::test_the_live_call_reads_the_switch); next/tests/lint/test_lint_close_halves.py (_switch, _live_design_command_problems, TestDesignCommands::test_the_live_call_reads_the_switch, TestSwitch::test_the_switch_binding_reads_the_check); next/tests/lint/shipped_lint.py; next/tests/lint/lint_close_breaks.json fix4-*"
+  },
+  {
+    "id": "WR-lint-first-5",
+    "outcome": "fixed",
+    "what_was_done": "The cannot-measure promises: skill_frame_problems returns 'cannot measure: skills/<name>/SKILL.md is not UTF-8: ...' for a non-UTF-8 SKILL.md where it raised UnicodeDecodeError; design_command_problems returns 'cannot measure: the design holds no command page to read' for an empty design set; never_emitted_problems returns 'cannot measure: no documented event type was given' and 'cannot measure: no emit site was given' for its two empty inputs; the order file's _rule_sources answers a non-UTF-8 rule module with the cannot-measure problem naming it instead of raising (a fixture plants one, and the live tree is held to carry none); and TestCannot in the halves file holds design_path's CheckError for a design file in neither home, with the found side beside it. Each guard has a fixture test and a break row (fix5-frame-utf8-guard, fix5-design-empty, fix5-documented-empty, fix5-emitted-empty).",
+    "where": "next/tests/lint/shipped_lint.py (_frame_clause_problems, design_command_problems, never_emitted_problems); next/tests/lint/test_lint_close_frame.py::TestClauseByClause::test_a_skill_file_that_is_not_utf8_cannot_measure; next/tests/lint/test_lint_close_halves.py (TestDesignCommands::test_no_design_command_cannot_measure, TestCannot); next/tests/lint/test_lint_close_events.py (TestFixture::test_no_documented_type_cannot_measure, test_no_emit_site_cannot_measure); next/tests/lint/test_lint_close_order.py (_rule_sources, TestVerdictReaders::test_a_rule_module_that_is_not_utf8_cannot_measure); next/tests/lint/lint_close_breaks.json fix5-*"
+  },
+  {
+    "id": "WR-lint-first-6",
+    "outcome": "fixed",
+    "outcome_note": "the review's eleven unheld clause checks are each held by a broken-fixture case of its own, and the twelve included a genuine dead pair: the measurement found _walk_fences yielding None for every fence line, so F-c's fence-kind clause and the once-a-file sh-sentence demand could never fire at all",
+    "what_was_done": "In shipped_lint.py, _frame_blocks_problems reads the opening fence's kind from the line's own word (the walk's yielded inside is None on every fence line), so F-c's three-kinds clause fires on a fence of another kind and seen_sh is true for an sh block, making the once-a-file sentence demand live; the live tree of thirteen skills still passes. Every clause the review named has a broken-fixture case: the line cap (a roster cap of 5), the description's unquoted ': ', a skill of no roster row, the fork keys (a fork fixture whose agent line is drifted), F-b's fork $ARGUMENTS (a clean FORK fixture passing every clause beside it), the sh sentence, the fence kind, the glob word, the non-ASCII letter, the Markdown link, and the skills/ read. An exemption whose skill directory the plugin does not ship is named stale. The frame's two sentences now come from the design's page (WR-lint-first-17), and the fixture tree plants an exempt preview like the live tree's, so the default exemption does not haunt the fixtures. A break row per clause: fix6-line-cap, fix6-desc-quote, fix6-roster-row, fix6-fork-keys, fix6-fork-arguments, fix6-sh-sentence, fix6-fence-kind, fix6-glob-word, fix6-non-ascii, fix6-md-link, fix6-skills-read, fix6-exempt-absent, fix6-sentence-home.",
+    "where": "next/tests/lint/shipped_lint.py (_frame_blocks_problems, skill_frame_problems); next/tests/lint/test_lint_close_frame.py (TestClauseByClause, TestDesignHome, TestExemption, the FORK and PREVIEW_FIXTURE fixtures); next/tests/lint/lint_close_breaks.json fix6-*"
+  },
+  {
+    "id": "WR-lint-first-7",
+    "outcome": "fixed",
+    "what_was_done": "prefix_problems reads the workflow call in its open form -- the first string argument, further arguments permitted, the closing parenthesis no longer demanded right after the quote, which is how the tree's four workflow('vsdd-factory:story', { sites are written -- and judges the quoted prefix of an agentType's '<p>:' + form against the manifest's name, the concatenation the quoted-span readers never see (the tree holds 'vsdd-factory:' + type). A live test runs prefix_problems over SL.shipped_files with the manifest's name read from plugin.json and the roster: the tree answers []. test_a_drifted_site_in_a_copy_is_named drifts one live workflow reference's prefix on a copy of the tree's texts and holds the naming. Fixture cases: the open-form drift and the concatenation drift. Breaks: fix7-workflow-open (the closed form restored, the open-form fixture passing under it), fix7-concat-dropped.",
+    "where": "next/tests/lint/shipped_lint.py (_WORKFLOW_RE, _AGENT_TYPE_CONCAT_RE, prefix_problems); next/tests/lint/test_lint_xref.py (TestPrefixCases::test_workflow_call_open_form, test_the_agent_type_prefix_built_by_concatenation, TestPrefixOverTheShippedTree); next/tests/lint/lint_close_breaks.json fix7-*"
+  },
+  {
+    "id": "WR-lint-first-8",
+    "outcome": "fixed",
+    "what_was_done": "(1) D15 built at last: a Do-not bullet whose first or second word is no, not, never, nothing or none is named by _do_not_problems; five spellings plus a second-word spelling are planted and named by test_d15_negations_in_each_spelling_are_named, and the live tree answers [] (the held test_no_do_not_bullet_is_a_negated_sentence); the break row fix8-d15-dropped drops the clause and the planted bullets pass. (2) widen-agents-support-r3-C2-1 part (3): the test comment that still said 'bullets and sentences' is reworded to the block, the unit the grammar reads. (3) widen-agents-product-r3-C1-2: the star half of _fixed_places' guard has its case ('.factory/specs/product/supplements/*.md' fixes nothing), with the break row fix8-star-guard (45 passed without it; the single assertion now fails). (4) The three outcome entries of widen-lint-first.json are corrected in place to say what stands and which tests hold it.",
+    "where": "next/tests/lint/test_agents_support_files.py (_do_not_problems, NEGATIONS, test_d15_negations_in_each_spelling_are_named, the reworded comment of test_a_wrapped_bullet_hiding_the_gate_name_is_reported); next/tests/lint/test_agents_product_files.py::TestCitedPaths::test_the_guards_of_fixed_places_have_examples; next/tests/lint/lint_close_breaks.json fix8-*; rewrite/findings/outcomes/widen-lint-first.json"
+  },
+  {
+    "id": "WR-lint-first-9",
+    "outcome": "fixed",
+    "what_was_done": "The pinned live set is gone: test_documented_minus_emitted_is_commit_made, which pinned {'commit.made'} as equality, is replaced by test_documented_minus_emitted_is_contained, which holds silent <= {'commit.made'} -- the commit.made round may land and empty the silent set, and a new silent type beside it is the finding the containment names. test_the_launcher_writes_two_types_as_literals, which pinned the launcher's literal set, is replaced by test_the_launcher_reader_reads_a_fixture_launch_script, which holds the reader itself over a planted launch.sh; the shipped script's two literals stay held by containment in test_no_documented_type_lost_by_the_ast_reader. The break T11-launcher-dropped's named test is updated to the containment test, which still fails when the launcher reader is dropped.",
+    "where": "next/tests/lint/test_lint_close_events.py (TestLiveCounts); next/tests/lint/lint_close_breaks.json T11-launcher-dropped"
+  },
+  {
+    "id": "WR-lint-first-10",
+    "outcome": "fixed",
+    "what_was_done": "The five spec sentences brought to what is built. (1) tests-lint.md now says tools/check.py's COMPLETE is the one switch and shipped_lint.COMPLETE is the same object re-exported. (2) The D7 limit is written: a command outside a backticked span is not read, and inside one only the command's own words are. (3) L-XREF's prefix sentence names the open form of the workflow call, the '<p>:' + form's prefix, and the shipped-files check against the manifest and the roster, which is what runs. (4) The Markdown section no longer says the quote strip recurs: a list item's content is read as blocks of its own to any depth by a loop, and a block quote's every leading '>' is stripped in one pass. (5) L-SKILL no longer says 'values single-quoted': sh lines are bare words and single-quoted strings, and the row also names the absent-exemption staleness the checker now holds. spec_lint passes.",
+    "where": "rewrite/spec/packaging/tests-lint.md; rewrite/spec/tables/lint-checks.toml (L-SKILL, L-XREF)"
+  },
+  {
+    "id": "WR-lint-first-11",
+    "outcome": "fixed",
+    "what_was_done": "As the record gives each: (1) test_a_row_with_no_file_is_named, set arithmetic, deleted -- T9's row-with-no-file is held by the two-way equality and its break T9-af-phantom-row; (2) test_one_direction_dropped_fails, which asserted its own lambda, deleted -- the direction is held by the reverse-direction fixture test and the break T8-direction-dropped; (3) the vacuous as-built relay test replaced by the fixture it should have been: an empty plugin folder, switch off raises nothing, switch on names the relayed file; (4) the smoke child's cwd is asserted (captured kwargs['cwd'] == the tree root, the runner runs at the root its relative paths resolve against), with the break row fix11-cwd-dropped; (5) the preview test that duplicated the live-tree test deleted; (6) the absent-runner comparison's always-true 'and' replaced by the plain comparison of the last line; (7) every row of 3.2 travels through CK.main(['e2e-smoke']), _smoke_lines calls main.",
+    "where": "next/tests/lint/test_lint_close_halves.py (TestRelayHalf, TestSwitch); next/tests/lint/test_lint_close_cmd.py (_smoke_lines, test_the_codes_returned_are_smoke_exits_keys, test_an_absent_runner_refuses_with_the_remedy); next/tests/lint/test_lint_close_frame.py (TestExemption); next/tests/lint/lint_close_breaks.json fix11-cwd-dropped"
+  },
+  {
+    "id": "WR-lint-first-12",
+    "outcome": "not-fixed",
+    "what_was_done": "Recorded as the open list the plan holds it for, not built: a CommonMark parser's tree with a differential test is a development dependency the wave's rules reserve to the user's answer ( Waiting on the user, item 25 ), so the six measured cases stand recorded and the readers stay on D6's grammar. What was done is the record: the six cases are measured and pinned by TestLC3OpenList (a span across quote depths read as one; lazy-continuation definitions read, where CommonMark would join them to the open paragraph; an ordered list from 4 interrupting a paragraph and losing the open span; a marker plus five spaces not read as indented code; '* * *' read as a list item), test_2's and test_3's comments now say the readings are the grammar's answer and not CommonMark's, the spec's Markdown section points at the open list by its finding name, and this entry is the LC-3 record: cases (a) to (f), unread, passed without a word by markdown::unread.",
+    "where": "next/tests/lint/test_lint_close_markdown.py (TestLC3OpenList, the corrected comments of test_2 and test_3); rewrite/spec/packaging/tests-lint.md"
+  },
+  {
+    "id": "WR-lint-first-13",
+    "outcome": "fixed",
+    "what_was_done": "The three comment lines that describe the script-origin row moved whole from two rows above (above spike-bounds, where the builder's sort had left them) to directly above the script-origin row they describe.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/registry.py"
+  },
+  {
+    "id": "WR-lint-first-14",
+    "outcome": "fixed",
+    "what_was_done": "Ruff's findings over the new files cleaned: the unused pytest import in the events file, the unused copy import in the frame file and the unused sys import in the halves file gone; the order file's duplicated module-loading block (the _sl_spec lines typed twice, which left the module import after statements and ruff's E402) collapsed to one; the dead code of shipped_lint.py removed -- _SAFE_SH_WORD, _CONTINUATION_RE, the unused group of _QUOTE_RE (the reader only tests the line, it never reads the group) -- and the unreachable neighbour branch of rule_order_problems dissolved in the finding-3 rewrite. Ruff over the six new files and shipped_lint.py reports nothing.",
+    "where": "next/tests/lint/test_lint_close_events.py; next/tests/lint/test_lint_close_frame.py; next/tests/lint/test_lint_close_halves.py; next/tests/lint/test_lint_close_order.py; next/tests/lint/shipped_lint.py"
+  },
+  {
+    "id": "WR-lint-first-15",
+    "outcome": "fixed",
+    "what_was_done": "The frame tests plant only under a TemporaryDirectory the test holds and cleans (the holder is passed to _plant and plugin_tree builds inside it); the two bare tempfile.mkdtemp calls that leaked about twenty vsdd-frame-* directories per run are gone.",
+    "where": "next/tests/lint/test_lint_close_frame.py (_plant and every call site)"
+  },
+  {
+    "id": "WR-lint-first-16",
+    "outcome": "fixed",
+    "what_was_done": "The implied check dropped: 'the ## Result lacks `<field>`' never fired alone (the clause is a part of the section, so the data-clause judge covers it) and its removal left the four tests passing. schema_method_problems now carries exactly the two judges its docstring names -- the data clause and the property -- and the docstring says the implied judge is deliberately not repeated. The rename test's wording follows.",
+    "where": "next/tests/cross/test_schemas__agents_architect.py (schema_method_problems, test_a_renamed_field_is_named)"
+  },
+  {
+    "id": "WR-lint-first-17",
+    "outcome": "fixed",
+    "what_was_done": "The F-c and F-f sentences are no longer typed in shipped_lint.py: _design_quoted_sentence reads each paragraph's quoted sentence after 'in these words:' from topics/skill-file.md through design_path (a page in neither home, a missing paragraph or no quoted sentence raises CheckError, the 5.1 cannot), and sh_frame_sentence and fail_section_sentence are what the checker demands. The typed _SH_FRAME_SENTENCE and _FAIL_SENTENCE constants are gone; the T10-fail-sentence break row's anchor follows the reader. The holding test plants a changed copy of the page and shows the checker demanding the changed sentence of a fixture skill -- and passing the fixture that says the changed words. The four other copies of the two sentences stand in test files this unit has no lines for (tests/lint/test_skills_tools_files.py, tests/lint/test_skills_control_files.py, tests/unit/test_skills_authoring_support.py and this unit's own frame test, whose fixture texts are data beside the page); the one-home reading for those is a finding for their owners.",
+    "where": "next/tests/lint/shipped_lint.py (_design_quoted_sentence, sh_frame_sentence, fail_section_sentence); next/tests/lint/test_lint_close_frame.py::TestDesignHome; next/tests/lint/lint_close_breaks.json fix6-sentence-home, T10-fail-sentence"
+  },
+  {
+    "id": "LC-3",
+    "outcome": "not-fixed",
+    "what_was_done": "The open list of the Markdown readers' 5.4, written here as the plan's section 6 gives it, with the six measured cases of the fix round: (a) a span across quote depths is read as one, the one-pass quote strip joining the lines; (b), (c) a lazy-continuation reference definition after a quote or a list item is read, where CommonMark's lazy continuation would join the line to the open paragraph and read no definition; (d) an ordered list from 4 interrupts a paragraph, where CommonMark holds it continuing, and the span open across it is lost; (e) a marker plus five spaces is not read as indented code inside the item; (f) '* * *' is read as a list item whose content is '* *', where CommonMark reads a thematic break. Each is pinned by TestLC3OpenList; the forms pass the readers without a word; the grammar's stated limits are the spec's 'What the Markdown readers read', which names this finding. Not built in this round: the CommonMark container rules or the parser's tree with a differential test, which wait on the user's answer.",
+    "where": "next/tests/lint/test_lint_close_markdown.py::TestLC3OpenList; rewrite/spec/packaging/tests-lint.md"
+  }
+]

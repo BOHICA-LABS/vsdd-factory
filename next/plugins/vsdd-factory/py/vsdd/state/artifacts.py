@@ -28,7 +28,7 @@ from __future__ import annotations
 
 import functools
 import re
-from dataclasses import dataclass, field, replace as _dc_replace
+from dataclasses import dataclass, replace as _dc_replace
 from pathlib import Path
 
 from ..frontmatter import FrontmatterError, split as split_frontmatter
@@ -1578,7 +1578,6 @@ def _item_ids(root, item) -> list[str]:
     kind that cannot be read or decoded is an ``ArtifactError``, never a
     silent skip: the allocator must not mint a number a heading already
     holds."""
-    registry_ = registry()
     out: list[str] = []
     for rel in tree_rels(root):
         if kind_of(rel) != item.in_kind:

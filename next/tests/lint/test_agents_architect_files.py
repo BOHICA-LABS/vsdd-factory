@@ -880,6 +880,23 @@ class TestCitedFilesAreTheirKinds(unittest.TestCase):
             any("architecture.md" in p and "product" in p for p in problems), problems)
 
 
+    def test_a_stated_place_no_kind_holds_is_named(self):
+        """Loudness (WR-agents-architect-C2-1): a cited name neither the
+        CITATIONS table nor any registry kind holds is named -- the fallback
+        branch, reached on a fixture method of the test's own."""
+        methods = _texts()
+        methods["fallback-probe"] = "# probe\n\n`brand-new-file.md` under the architecture directory\n"
+        original = list(METHODS)
+
+        with mock.patch(f"{__name__}.METHODS", original + ["fallback-probe"]):
+            problems = fixed_place_problems(methods)
+        self.assertTrue(
+            any("fallback-probe" in p and "no registry kind holds that place" in p
+                for p in problems),
+            problems,
+        )
+
+
 class TestFlagRoom(unittest.TestCase):
     """L9, lifted (flags-duties-a): the bounds only -- the flag room is the
     flag-duties lint's."""
