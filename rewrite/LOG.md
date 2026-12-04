@@ -6165,3 +6165,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - proof-drivers' report taken: sealed, not closed (the class of real sessions from tests still open in the driver's default); its second round launched. Written at 15:39.
 
 - origin-proof's report taken: not closed (three blockers of the proof's own tool); sealed, joined above origin-report, its second round launched; ORCH-438 numbered. Written at 15:40.
+
+- fix-when-step-names stacked as the tenth level (whole suite green); three greenfield repair rounds launched; ORCH-440 to ORCH-444 numbered and ruled; the cut of team-delivery ready with its script in place; origin-report's fourth round closed clean and is being joined; hub-state's second round ended. Written at 15:53.

@@ -1,0 +1,56 @@
+[
+ {
+  "id": "WB-wf-wave-3",
+  "outcome": "fixed",
+  "what_was_done": "The section ## When of review-wave.md, review-system.md, security-review.md, ui-review.md and holdout-eval.md names the steps the shipped scripts build, each read in its call (wave.js, verify.js, story.js, spec.js, feature.js, maintain.js, ingest.js); the new lint next/tests/lint/test_when_step_names.py reads the scripts and refuses a step name no script builds; its owed list is empty. Fixed in the first pass and confirmed at the first confirmation. THE ROUND fix-when-step-names IS CLOSED BY THE STOP RULE after its second confirmation (two passes; marks f98ea76e and 93b86a5f; its table of breaks 12 of 12 held, run whole by the report-taker before the seal; joined 59169800c266ae345a97217fb92f34b42a3e9eed).",
+  "where": "next/plugins/vsdd-factory/methods/{review-wave,review-system,security-review,ui-review,holdout-eval}.md (## When); next/tests/lint/test_when_step_names.py; next/tests/lint/when_step_names_owed.json; next/tests/lint/fix_when_step_names_breaks.json"
+ },
+ {
+  "id": "ORCH-50",
+  "outcome": "fixed",
+  "what_was_done": "Measured first through the real command: env start for a subject that is no story is refused without --head and starts with it. Both starters and the lint's pin R10 carry the start sentence with --head <commit> and the words \"or the start command the task gives\"; since the second pass (fix-when-step-names-C1-1, ORCH-399) the clause stands before \"as the whole command of its own Bash call\", so that jobs-rest's pinned sentence \"`ok` false, or `ready` false, means `blocked`, with its `error` or the `log` it names.\" keeps its full stop. THE ROUND fix-when-step-names IS CLOSED BY THE STOP RULE after its second confirmation (two passes; marks f98ea76e and 93b86a5f; its table of breaks 12 of 12 held, run whole by the report-taker before the seal; joined 59169800c266ae345a97217fb92f34b42a3e9eed).",
+  "where": "next/plugins/vsdd-factory/methods/ui-review.md (step 1), next/plugins/vsdd-factory/methods/holdout-eval.md (step 2), next/tests/lint/test_agents_reviewers_files.py (R10)"
+ },
+ {
+  "id": "WB-gate-wave-5",
+  "outcome": "fixed",
+  "what_was_done": "FIXED BY THE FINDING'S OWN SECOND WAY (its words: \"or document that a product measured at a wave runs under the round's tree and must be restarted by the step that started it\"): one restart sentence stands in both starters directly after the start sentence, held by the lint beside R10 (test_the_starters_carry_the_start_and_restart_sentences). THE PRODUCT HALF (a tree of its own for a product started for a subject that is no story: gates/env.py's _worktree_dir, gates/job_worker.py) WAS NOT THIS ROUND'S. The fixer measured through the real commands that with --head the product runs in .worktrees/_integration at the commit named and that a wave gate's round (set_integration under the delivery lock) re-sets the files beneath the running process. That first way of the finding is not taken; a ruling that it is owed all the same is recorded by running this tool with --product-half-left. THE ROUND fix-when-step-names IS CLOSED BY THE STOP RULE after its second confirmation (two passes; marks f98ea76e and 93b86a5f; its table of breaks 12 of 12 held, run whole by the report-taker before the seal; joined 59169800c266ae345a97217fb92f34b42a3e9eed).",
+  "where": "next/plugins/vsdd-factory/methods/ui-review.md and next/plugins/vsdd-factory/methods/holdout-eval.md (the restart sentence); next/tests/lint/test_when_step_names.py"
+ },
+ {
+  "id": "ORCH-399",
+  "outcome": "fixed",
+  "what_was_done": "The red the trial ahead measured (tests/unit/test_jobs_rest_cli.py::test_callers: \"holdout-eval.md does not hold the P-READY sentence\") is ended by the second pass with the orchestrating session's measured repair, as fix-when-step-names-C1-1: the landed pin stands word for word and was not edited; the break row B-the-p-ready-sentence-survives-orch-50 holds it. THE ROUND fix-when-step-names IS CLOSED BY THE STOP RULE after its second confirmation (two passes; marks f98ea76e and 93b86a5f; its table of breaks 12 of 12 held, run whole by the report-taker before the seal; joined 59169800c266ae345a97217fb92f34b42a3e9eed).",
+  "where": "next/plugins/vsdd-factory/methods/holdout-eval.md, next/plugins/vsdd-factory/methods/ui-review.md, next/tests/lint/test_agents_reviewers_files.py, next/tests/lint/fix_when_step_names_breaks.json"
+ },
+ {
+  "id": "fix-when-step-names-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Major, caused by the first pass, fixed in the second and confirmed (the same repair as ORCH-399; the second confirmer put the old ending back in ui-review.md and test_callers went red). THE ROUND fix-when-step-names IS CLOSED BY THE STOP RULE after its second confirmation (two passes; marks f98ea76e and 93b86a5f; its table of breaks 12 of 12 held, run whole by the report-taker before the seal; joined 59169800c266ae345a97217fb92f34b42a3e9eed).",
+  "where": "next/plugins/vsdd-factory/methods/holdout-eval.md, next/plugins/vsdd-factory/methods/ui-review.md, next/tests/lint/test_agents_reviewers_files.py"
+ },
+ {
+  "id": "fix-when-step-names-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The selector's number form needs its prefix (-r<k>, -l1, -p<k>, -b<i>): python3 and sha256 are no step names; the new test test_the_selector_reads_a_number_form_not_a_digit and the break row B-the-number-form-needs-its-prefix hold it. Fixed in the second pass and confirmed. THE ROUND fix-when-step-names IS CLOSED BY THE STOP RULE after its second confirmation (two passes; marks f98ea76e and 93b86a5f; its table of breaks 12 of 12 held, run whole by the report-taker before the seal; joined 59169800c266ae345a97217fb92f34b42a3e9eed).",
+  "where": "next/tests/lint/test_when_step_names.py (_NUMBER_FORM); next/tests/lint/fix_when_step_names_breaks.json"
+ },
+ {
+  "id": "fix-when-step-names-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "FIXED IN PART by the second pass and NOT CONFIRMED (minor, tests only, off the path of ordinary use): wave.js's oneStep and oneEval and verify.js's reviewStep now give one form per call site, so an invented review-integration-l<loop>-p<pass> is refused in review-wave.md, review-system.md and ui-review.md (the break row B-the-wildcard-is-bound-at-its-sites holds). THE CLASS IS NOT CLOSED: two other static bindings stay wildcards (story.js's lenses.map(([l, m]) => ...) and verify.js's const lens = `holdout-b${n}`), so the same invented name passes in security-review.md and holdout-eval.md. LEFT TO THE CLOSE-OUT'S LAST PASS, tests only, one entry with its sister (the rider U/.orch/leftovers/rider-fix-when-step-names-lint-binder.txt: next/tests/lint/test_when_step_names.py and next/tests/lint/fix_when_step_names_breaks.json, both this unit's own). THE ROUND fix-when-step-names IS CLOSED BY THE STOP RULE after its second confirmation (two passes; marks f98ea76e and 93b86a5f; its table of breaks 12 of 12 held, run whole by the report-taker before the seal; joined 59169800c266ae345a97217fb92f34b42a3e9eed).",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out: the last pass)"
+ },
+ {
+  "id": "fix-when-step-names-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Written by the second confirmer; it reached no fixer because the run ended there (ORCH-243). Minor, tests only, CAUSED BY THE SECOND PASS: the new bound branch of built_step_forms skips a call site whose value is no literal, so a helper with one literal site and one other loses the other site's names: ingest.js's chain lost analyze-${id}, review-${id}-l1-p${pass} and fix-${id}-l1-p${pass}. The lint fails closed and no shipped When names these steps today; a method that named analyze-m-<module> would be refused wrongly. LEFT TO THE CLOSE-OUT'S LAST PASS, tests only, one entry with its sister (the rider U/.orch/leftovers/rider-fix-when-step-names-lint-binder.txt: next/tests/lint/test_when_step_names.py and next/tests/lint/fix_when_step_names_breaks.json, both this unit's own). THE ROUND fix-when-step-names IS CLOSED BY THE STOP RULE after its second confirmation (two passes; marks f98ea76e and 93b86a5f; its table of breaks 12 of 12 held, run whole by the report-taker before the seal; joined 59169800c266ae345a97217fb92f34b42a3e9eed).",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out: the last pass)"
+ },
+ {
+  "id": "fix-when-step-names-C1-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "Written by the first confirmer; IT REACHED NO FIXER (the second pass was given three of its four entries). Minor, a comment only, not this round's file and not caused by it: gates/gate_wave.py, _covered_by_scores, says \"the wave script names the step holdout-r<k>-b<i>, method holdout-eval\"; wave.js builds review-holdout-b<i>-l<loop>-p<pass>, and the code keys on the method alone, so the behaviour is right. LEFT TO THE UNIT THAT HOLDS THE FILE: hub-gates (hub-run changes it too): the rider U/.orch/hub-gates-join/rider-fix-when-step-names-gate-wave-comment-and-env.txt. THE ROUND fix-when-step-names IS CLOSED BY THE STOP RULE after its second confirmation (two passes; marks f98ea76e and 93b86a5f; its table of breaks 12 of 12 held, run whole by the report-taker before the seal; joined 59169800c266ae345a97217fb92f34b42a3e9eed).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py (_covered_by_scores, the comment)"
+ }
+]

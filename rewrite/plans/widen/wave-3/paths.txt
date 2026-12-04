@@ -3127,3 +3127,65 @@ co-tests-a-owed  hunk next/tests/cross/test_gate_plan__gate_wave.py
 co-tests-a-owed  hunk next/tests/unit/co_load_tests_breaks.json
 co-tests-a-owed  hunk next/tests/unit/test_co_methods_texts.py
 co-tests-a-owed  hunk next/tests/unit/co_methods_breaks.json
+
+# The round fix-demo-story (2026-12-04; cut from the stack's top): a product with nothing to start. ORCH-421: the plan gate
+# refuses a `demo: true` story there and the story method says when a story is a demo story;
+# ORCH-422: `vsdd gate demo` writes report.md itself (the platform refuses a workflow agent's Write of that name);
+# ORCH-427: such a product has no evaluated hidden scenario (way A for 1.0, a named limit): the plan records the
+# reason for every wave and no holdout batch runs; tests through the real gates and a table of breaks of its own.
+fix-demo-story  own  rewrite/findings/outcomes/fix-demo-story*.json
+fix-demo-story  own  next/tests/unit/test_fix_demo_story.py
+fix-demo-story  own  next/tests/unit/fix_demo_story_breaks.json
+fix-demo-story  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py
+fix-demo-story  hunk next/plugins/vsdd-factory/methods/story.md
+fix-demo-story  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_demo.py
+fix-demo-story  hunk next/plugins/vsdd-factory/methods/demo.md
+fix-demo-story  hunk rewrite/spec/commands/gate-plan.md
+fix-demo-story  hunk rewrite/spec/commands/gate-demo.md
+fix-demo-story  hunk next/plugins/vsdd-factory/py/vsdd/gates/schedule.py
+fix-demo-story  hunk next/plugins/vsdd-factory/methods/holdout-scenarios.md
+fix-demo-story  hunk rewrite/spec/artifacts/holdout-scenario.md
+fix-demo-story  hunk rewrite/spec/commands/plan-schedule.md
+fix-demo-story  hunk next/tests/unit/gate_plan_project.py
+
+# The round fix-first-manifest (2026-12-04; cut from the stack's top): ORCH-423: the keys `package` and `managed` of a
+# pyproject.toml's [tool.uv] pass unread, so a greenfield project's first manifest is read and its delivery opens
+# no merge decision; the scaffold's method says what a first manifest may hold; the topic names the keys; the
+# dependency list's skeleton says the toolchain's own tools have their row; tests through the dependency reader
+# and a table of breaks of its own.
+fix-first-manifest  own  rewrite/findings/outcomes/fix-first-manifest*.json
+fix-first-manifest  own  next/tests/unit/test_fix_first_manifest.py
+fix-first-manifest  own  next/tests/unit/fix_first_manifest_breaks.json
+fix-first-manifest  hunk next/plugins/vsdd-factory/py/vsdd/delivery/dependencies.py
+fix-first-manifest  hunk next/plugins/vsdd-factory/methods/repo-setup.md
+fix-first-manifest  hunk rewrite/spec/topics/governed-delivery.md
+fix-first-manifest  hunk next/plugins/vsdd-factory/templates/dependencies.toml
+
+# The round fix-builder-sentence (2026-12-04; cut from the stack's top): ORCH-424, the part the ruling gives the methods: one
+# bullet, the last of `## Do not`, in every method that commits: a folder is made by writing a file into it, a
+# quick check is a test run by the configured command, a scratch file goes under the temporary directory; a
+# lint, a hook test of its claims and a table of breaks of its own. No rule changes.
+fix-builder-sentence  own  rewrite/findings/outcomes/fix-builder-sentence*.json
+fix-builder-sentence  own  next/tests/lint/test_builder_sentence.py
+fix-builder-sentence  own  next/tests/lint/fix_builder_sentence_breaks.json
+fix-builder-sentence  own  next/tests/hooks/test_builder_sentence_permits.py
+fix-builder-sentence  hunk next/plugins/vsdd-factory/methods/clone-fidelity.md
+fix-builder-sentence  hunk next/plugins/vsdd-factory/methods/data-migration.md
+fix-builder-sentence  hunk next/plugins/vsdd-factory/methods/e2e-tests.md
+fix-builder-sentence  hunk next/plugins/vsdd-factory/methods/equivalence-tests.md
+fix-builder-sentence  hunk next/plugins/vsdd-factory/methods/failing-tests.md
+fix-builder-sentence  hunk next/plugins/vsdd-factory/methods/fix-findings.md
+fix-builder-sentence  hunk next/plugins/vsdd-factory/methods/fuzzing.md
+fix-builder-sentence  hunk next/plugins/vsdd-factory/methods/mutation.md
+fix-builder-sentence  hunk next/plugins/vsdd-factory/methods/performance.md
+fix-builder-sentence  hunk next/plugins/vsdd-factory/methods/port-translation.md
+fix-builder-sentence  hunk next/plugins/vsdd-factory/methods/proofs.md
+fix-builder-sentence  hunk next/plugins/vsdd-factory/methods/regression-test.md
+fix-builder-sentence  hunk next/plugins/vsdd-factory/methods/repo-setup.md
+fix-builder-sentence  hunk next/plugins/vsdd-factory/methods/sdk-generation.md
+fix-builder-sentence  hunk next/plugins/vsdd-factory/methods/security-scan.md
+fix-builder-sentence  hunk next/plugins/vsdd-factory/methods/service-clone.md
+fix-builder-sentence  hunk next/plugins/vsdd-factory/methods/tdd.md
+fix-builder-sentence  hunk next/plugins/vsdd-factory/methods/test-fixes.md
+fix-builder-sentence  hunk next/plugins/vsdd-factory/methods/ui-implementation.md
+fix-builder-sentence  hunk next/plugins/vsdd-factory/methods/ui-tests.md
