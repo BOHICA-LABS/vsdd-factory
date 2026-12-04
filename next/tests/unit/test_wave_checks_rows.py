@@ -44,7 +44,8 @@ def test_rows():
     for name in checks.NAMES:
         assert f'("{name}", "vsdd.gates.checks.{name}:CHECK"),' in block, block
     names = [name for name, _row in gate_wave.CHECKS]
-    assert names[-3:] == ["mutation", "fidelity", "ui"]
+    tail = names[names.index("mutation"):]
+    assert tail[:3] == ["mutation", "fidelity", "ui"]
     assert names.index("build") < names.index("mutation")
 
 
@@ -324,22 +325,22 @@ def test_line_keeps_its_head_when_the_room_is_five(tmp_path, monkeypatch):
     characters of room — five here, not a negative room — still leaves the
     head's fixed clause standing: the path is cut to its end, and the line
     begins ``mutation: the report cannot be read: ``, not a head cut
-    mid-word."""
+    mid-word. The cap is computed from the path the run got, so the room is
+    five whatever the length of the temporary root (ORCH-74)."""
     from vsdd.gates import gatelib
 
     ns = sample.project(tmp_path / "roomy", commands={"mutation": "true {report}"},
                         modules=MAP, changes={STORY: {"tally/blade.py": "x = 1\n"}})
-    wanted = 229  # at the cap of 250 the kept tail leaves exactly five of room
-    key_length = wanted - len(".mutation.json") - len(str(mutation_check.report_path(ns.scope).parent) + "/")
-    assert key_length > 0
-    ns.scope.key = "k" * key_length
+    ns.scope.key = "k" * 60
     path = mutation_check.report_path(ns.scope)
-    assert len(str(path)) == wanted, len(str(path))
-    assert 250 - (len("; it is kept at ") + len(str(path))) == 5
+    # the room of five is made by the cap: the line's fixed parts plus the
+    # whole path, and five more characters
+    cap = len(str(path)) + len("; it is kept at ") + 5
+    assert cap - (len("; it is kept at ") + len(str(path))) == 5
     payload = {"files": {"/elsewhere.py": {"mutants": [{"status": "Zapped"}]}}}
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(payload), encoding="utf-8")
-    monkeypatch.setattr(gatelib, "FAILURE_LENGTH", 250)
+    monkeypatch.setattr(gatelib, "FAILURE_LENGTH", cap)
     ran = {"mutation": treejob.Ran(0, 0.1, "", str(ns.scope.tree))}
     outcome = mutation_check.CHECK.judge(ns.scope, ran)
 

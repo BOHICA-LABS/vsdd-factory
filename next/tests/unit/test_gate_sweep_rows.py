@@ -32,19 +32,23 @@ def _ran(name: str, code=0, output="/dev/null", cwd="/tmp"):
 
 
 def test_table():
-    """3.4: CHECKS is DESIGN_CHECKS less flags, in order, between the
-    markers, loaded by treejob.load; every shipped row's fix_group ''."""
+    """3.4: CHECKS is DESIGN_CHECKS in order, between the markers, loaded by
+    treejob.load; every shipped row's fix_group ''. The flags row is
+    ``tree_checks.CHECK`` (the flags build's)."""
+    from vsdd.flags import tree_checks as TC
     from vsdd.gates import gate_sweep as gs
 
     names = [name for name, _dotted in gs.CHECKS]
-    assert names == ["audit", "bench", "fidelity", "spec", "debt", "collect"]
+    assert names == ["audit", "bench", "fidelity", "spec", "debt", "collect", "flags"]
     assert "flags" in gs.DESIGN_CHECKS
     text = (Path(gs.__file__).read_text(encoding="utf-8"))
     assert "# >>> sweep checks" in text and "# <<< sweep checks" in text
     between = text.partition("# >>> sweep checks")[2].partition("# <<< sweep checks")[0]
-    assert "flags" not in between
+    assert '("flags", "vsdd.flags.tree_checks:CHECK")' in between
     loaded = treejob.load(gs.CHECKS)
     assert [one.name for one in loaded] == names
+    assert dict(gs.CHECKS)["flags"] == "vsdd.flags.tree_checks:CHECK"
+    assert treejob.load([("flags", "vsdd.flags.tree_checks:CHECK")])[0] is TC.CHECK
     for one in (commands.AUDIT, commands.BENCH, spec.SPEC, debt.DEBT, collect.COLLECT):
         assert one.fix_group == ""
 

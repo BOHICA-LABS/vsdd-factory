@@ -107,7 +107,9 @@ def test_worked_examples(tmp_path):
     checks, skipped = output["metrics"]["checks"], output["metrics"]["skipped"]
     assert set(checks) == {"spec", "debt"}
     assert set(skipped) == {"audit", "bench", "fidelity", "collect", "flags"}
-    assert skipped["flags"] == "not built yet"
+    from vsdd.flags import tree_checks as TC
+
+    assert skipped["flags"] == TC.NOT_ON["off"]
     for name in ("audit", "bench", "fidelity"):
         assert "not configured" in skipped[name]
     assert "[[discover.source]]" in skipped["collect"]

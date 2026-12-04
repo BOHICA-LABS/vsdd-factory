@@ -50,9 +50,9 @@ def test_standing_examples(tmp_path, tmp_path_factory):
     assert set(st) >= {"ok", "error", "cycle", "sha", "base", "route", "required",
                        "checks", "out_of_date", "complete", "proven", "flaky"}
     assert st["complete"] is False
-    assert st["out_of_date"] == ["formal", "perf", "ui"]
+    assert st["out_of_date"] == ["formal", "perf", "ui", "flags"]
     assert st["checks"] == {"baseline": "passed", "formal": "due",
-                            "perf": "due", "ui": "due"}
+                            "perf": "due", "ui": "due", "flags": "due"}
     assert st["proven"] == []
     # a failed required check is complete false and never served
     record = _record(ns)
@@ -69,6 +69,7 @@ def test_standing_examples(tmp_path, tmp_path_factory):
     _work(ns, only="formal", key="serv0005work000")
     _work(ns, only="perf", key="serv0006work000")
     _work(ns, only="ui", key="serv0007work000")
+    _work(ns, only="flags", key="serv0009work000")
     st = gr.standing(ns.root, ns.cycle)
     assert st["complete"] is True, st
     del st

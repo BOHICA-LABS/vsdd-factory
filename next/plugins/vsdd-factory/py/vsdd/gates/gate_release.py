@@ -66,11 +66,13 @@ ROWS = (
     ("baseline", "coverage", "vsdd.gates.checks.release_rows:COVERAGE"),
     ("baseline", "scan", "vsdd.gates.checks.scan:CHECK"),
     ("baseline", "docs", "vsdd.gates.checks.release_rows:DOCS"),
+    ("baseline", "runbook", "vsdd.flags.tree_checks:RUNBOOK"),
     ("formal", "harness", "vsdd.gates.checks.formal:HARNESS"),
     ("formal", "proofs", "vsdd.gates.checks.formal:PROOFS"),
     ("formal", "fuzz", "vsdd.gates.checks.formal:FUZZ"),
     ("perf", "perf", "vsdd.gates.checks.perf:CHECK"),
     ("ui", "ui", "vsdd.gates.checks.release_rows:UI"),
+    ("flags", "flags", "vsdd.flags.tree_checks:CHECK"),
     # <<< release checks
 )
 

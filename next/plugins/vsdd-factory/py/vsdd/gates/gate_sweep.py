@@ -99,6 +99,7 @@ CHECKS = (
     ("spec", "vsdd.gates.sweeps.spec:SPEC"),
     ("debt", "vsdd.gates.sweeps.debt:DEBT"),
     ("collect", "vsdd.gates.sweeps.collect:COLLECT"),
+    ("flags", "vsdd.flags.tree_checks:CHECK"),
     # <<< sweep checks
 )
 

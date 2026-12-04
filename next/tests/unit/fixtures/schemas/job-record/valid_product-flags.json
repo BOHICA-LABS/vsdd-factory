@@ -1,0 +1,23 @@
+{
+  "v": 1,
+  "key": "a1b2c3d4e5f60718",
+  "kind": "product",
+  "command": "npm run dev",
+  "subject": "S-9.01",
+  "commit": "",
+  "state": "running",
+  "created": "2026-11-29T06:00:00Z",
+  "started": "2026-11-29T06:00:02Z",
+  "finished": null,
+  "pid": 4321,
+  "nonce": "fedcba9876543210",
+  "session_id": null,
+  "agent_id": "agent-1",
+  "port": 28100,
+  "url": "http://127.0.0.1:28100",
+  "cwd": "/proj/.worktrees/_integration",
+  "flags": {
+    "on": ["checkout_v2"],
+    "on_n": 1
+  }
+}

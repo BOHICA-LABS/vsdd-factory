@@ -132,15 +132,18 @@ def test_bad_config(tmp_path):
 
 def test_usage(tmp_path):
     """R2: ``--only nosuch`` and ``--repo`` are caller faults, exit 2; no
-    ``--run`` is refused by the grammar. ``--only flags`` — a design check
-    with no row — is refused too (3.1 (1), the review's finding 9)."""
+    ``--run`` is refused by the grammar. ``--only flags`` measures (flags
+    off: skipped with its reason, and passed)."""
     ns = rp.make(tmp_path, stories=None, commands=dict(KEYS))
     code, result, err = _run(ns, "--only", "nosuch", "--run", ns.run)
     assert code == 2, (code, err)
     del result
-    code, result, err = _run(ns, "--only", "flags", "--run", ns.run)
-    assert code == 2, (code, err)
-    assert "is not a check of the release gate" in err, err
+    code, result, err = _run(ns, "--only", "flags", "--run", ns.run, wait=120)
+    assert code == 0, (code, err)
+    assert result["passed"] is True, result
+    from vsdd.flags import tree_checks as TC
+
+    assert result["metrics"]["skipped"]["flags"] == TC.NOT_ON["off"]
     del result
     o, e = io(), io()
     code = dispatch.main(["-C", str(ns.root), "gate", "release", "--run", ns.run,
@@ -210,7 +213,7 @@ def test_measured_after_baseline(tmp_path):
     code, result, err = _run(ns, "--run", ns.run)
     assert code == 0, (result, err)
     assert result["passed"] is True, result["failures"]
-    assert result["metrics"]["measured"] == ["formal", "perf", "ui"]
+    assert result["metrics"]["measured"] == ["formal", "perf", "ui", "flags"]
     code, served, err = _run(ns, "--run", ns.run)
     assert served["metrics"]["cached"] is True
     # a fix round moves the head: everything due again, no pass carried
@@ -218,7 +221,7 @@ def test_measured_after_baseline(tmp_path):
     ns.head = _head(ns.root)
     code, again, err = _run(ns, "--run", ns.run)
     assert again["passed"] is True, again.get("failures")
-    assert again["metrics"]["measured"] == ["baseline", "formal", "perf", "ui"]
+    assert again["metrics"]["measured"] == ["baseline", "formal", "perf", "ui", "flags"]
     assert again["metrics"]["cached"] is False
 
 

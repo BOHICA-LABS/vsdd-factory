@@ -1,0 +1,56 @@
+[
+  {
+    "id": "WR-flags-jobs-3",
+    "outcome": "not-fixed",
+    "what_was_done": "The code is right now: _fixable skips every '<row>:unmeasured' clause, and the D8 line 'removal stories not built yet' is noted only on ImportError. Confirmer probes, run in a clone of the mark, pass: a sweep with flags.runbook empty gives F-RUNBOOK:unmeasured, and that key is not in fixable; with the lifecycle module stood in, the D8 line is absent. But no unit test fails without either fix. With the ':unmeasured' exclusion removed from _fixable, g, r, m and b give 34 passed, 3 skipped: the loop of g::sweep over unmeasured findings is empty, because its world has none. With the D8 line noted on every sweep, m, g and r give 30 passed, 2 skipped. A cleanup_ready that raises OSError is still swallowed (`except (OSError,): continue`), and a lifecycle module with no cleanup_ready attribute raises AttributeError out of measure(). To do: through GS.work, a sweep world with flags.runbook empty and the other keys set, asserting that every '<row>:unmeasured' key is outside metrics.fixable; in m::not_fixable_meanwhile, assert the D8 line is absent once the module is stood in; make a cleanup_ready fault a CheckFault of F-REMOVE. Break each change.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (_fixable); next/tests/unit/test_flags_jobs_g.py::test_sweep; next/tests/unit/test_flags_jobs_m.py::test_not_fixable_meanwhile"
+  },
+  {
+    "id": "WR-flags-jobs-4",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 1 to 5 are fixed and guarded: missing is a docs refusal by technical-writer (the break 'missing as cannot-measure' fails 3 tests of b), the clause is F-RUNBOOK.<code>:<path>, F-DEFINITION's owner is story-writer (break held by r::clauses), and FORMS gives F-RUNBOOK to the sweep alone (break runbook-judged-under-flags held). Part 6 is built but no test fails without it. The runbook row's findings ride the check 'runbook', yet g::release asserts only `'/runbook.' in f['key']`. Every key contains that text through its path docs/runbook.md: 'docs:docs/runbook.md:c-1/flags.F-RUNBOOK.missing:...' matches as well as '.../runbook.F-RUNBOOK...'. With _runbook_outcome changed to check='flags', g::release and b give 5 passed, 1 skipped. To do: assert the check segment of the key, for example ':c-1/runbook.F-RUNBOOK.missing:' in key, and break it with check='flags'.",
+    "where": "next/tests/unit/test_flags_jobs_g.py::test_release"
+  },
+  {
+    "id": "WR-flags-jobs-8",
+    "outcome": "not-fixed",
+    "what_was_done": "Fixed: an unknown gate fails with 'no form for gate <x>' (break held by r::unknown_gate), and _captured_value raises on Entries.problems. Still wrong: (1) the per-form handler of _collect takes the row-three classes. A probe raising OSError from RC.state gives F-USED:unmeasured with every evidence key. But with the handler narrowed to CheckFault alone, r, m, b, e and g give 40 passed, 3 skipped. The StoreCorrupt that r::store_faults raises is turned into a CheckFault inside each form, so the handler never sees a row-three class. (2) Default-returning handlers remain. closure_read_quiet still answers None for a StoreCorrupt closure. Measured in a clone: with a story's closure corrupted, story_released answers False and raises nothing. after:<story>, an epic's stories and D7's enable story then read 'not released': a cannot-measure answered as a measurement, wherever RC.state does not happen to read the same closure. on() falls back to the root tree on any exception from worktrees.integration_path (`except Exception: tree = root`). _fault_measured is a branch no test reaches. To do: closure_read_quiet lets StoreCorrupt out (or keeps only the dropped-cycle case its docstring names, recognised by the cycle record, not by the parse error), so it reaches F-REMOVE's handler and removal()'s promised raise. integration_path catches only its own documented class, else FlagsUnmeasured. Tests: r::store_faults with an OSError or GitError raised from a reader the forms do not wrap (RC.state, gatelib.tracked_of_class), asserting the row's ':unmeasured' finding; m::released with a corrupt closure raising StoreCorrupt. Break each.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (_collect, closure_read_quiet, story_released, on); next/tests/unit/test_flags_jobs_r.py::test_store_faults; next/tests/unit/test_flags_jobs_m.py::test_released"
+  },
+  {
+    "id": "WR-flags-jobs-9",
+    "outcome": "not-fixed",
+    "what_was_done": "Fixed and guarded: one compaction rule over every list (break evidence-no-cut held), and r::caps with long paths stays under 1200 bytes. The _n keys are named in the code and in TAB. Built but unguarded: remove.rest and unknown. A probe with 23 inherited unknown-lifetime records gives rest 3 and fills unknown. But writing rest as 0, or never filling unknown, leaves all six unit files green (45 passed, 3 skipped each). unknown is filled only by F-REMOVE, after its skips of non-live and permanent records. So it is [] in every wave and release, and for a permanent inherited record of unknown type. TAB says every job's evidence carries the inherited records of unknown type or lifetime. To do: fill unknown in _collect for every gate from the records (inherited, with type or lifetime unknown, apart from the removal's skips). r::caps asserts remove.rest (23 findings give 20 and rest 3); r::paths asserts unknown in all three gates. Break: rest 0; unknown never filled.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (_form_remove, _collect); next/tests/unit/test_flags_jobs_r.py::test_caps, ::test_paths"
+  },
+  {
+    "id": "WR-flags-jobs-10",
+    "outcome": "not-fixed",
+    "what_was_done": "Fixed and guarded: last() takes the newest by write order (the break 'no pop before re-insert' fails e::last); removal() raises FlagsUnmeasured, not CheckFault (break held by m::held_until); planned records take no row; last() adds no key (break held). Built but unguarded: (3) lifetime before type. m::due_examples holds only a boolean permanent record. With the permanent test moved after the type test, a permanent string record (the reviewer's measured case) is listed as lifetime-unknown, and m gives 11 passed, 2 skipped. A probe with a type-string permanent record shows the fix. (2) on()'s translation of ConfigError and OSError to FlagsUnmeasured is built: a probe with a broken factory.toml gives FlagsUnmeasured. But with its except narrowed to nothing, m, e, r and g give 36 passed, 2 skipped. To do: in m::due_examples, a record with type string and lifetime permanent that is not listed; in m::on_examples, a broken configuration that raises FlagsUnmeasured. Break each.",
+    "where": "next/tests/unit/test_flags_jobs_m.py::test_due_examples, ::test_on_examples"
+  },
+  {
+    "id": "WR-flags-jobs-12",
+    "outcome": "not-fixed",
+    "what_was_done": "Fixed: the 12 breaks the reviewer named are in flags_jobs_breaks.json and run_breaks.py holds 30/30; e::busy runs the real _remember; g::only exists; g::sweep runs GS.work; m::findings runs the real story new-fix --maintain; d11 has its own test. Still wrong: (a) g::release still calls the wave gate's _work, imported from test_gate_wave_job, and judges the release rows by calling TC._judged directly. W2 (gate release --only baseline, then --run R, then again, served) never runs through gate_release.work; _work_release exists, but only g::only uses it. (b) g::choice_in_spec cannot fail for WC3-15. In its world the full sweep returns no finding at all: a probe asserting spec_findings is not empty fails with findings keys []. Both of its assertions are therefore vacuous. (c) W4 never runs env start. v::record calls product_record directly with a story subject, and test_env_statement pins the source text of _launch_locked. The plan's v::record ('a real product prints its environment'; break 'another subject') and v::cap ('an oversize record refused as at the base'; break 'the key after the bar') are not built. A probe of mine through dispatch.main env start shows W4 holds: S-9.01 gives flags {on: [checkout_v2], on_n: 1}, W-01 gives {on: [], on_n: 0}, and with flags off the key is absent. To do: g::release through _work_release with only='baseline', then the full run, then the served answer. g::choice_in_spec in a world where gate spec --full refuses F-CHOICE (a [flags] proposal with a required key missing), asserting that the finding's key is outside fixable. v::record and v::cap through env start (dispatch.main with a scratch HOME and the patches/finish fixtures of test_env_head_flow), with the break 'the statement after the size bar'.",
+    "where": "next/tests/unit/test_flags_jobs_g.py::test_release, ::test_choice_in_spec; next/tests/unit/test_flags_jobs_v.py::test_record, ::test_cap"
+  },
+  {
+    "id": "WR-flags-jobs-14",
+    "outcome": "not-fixed",
+    "what_was_done": "Fixed: artifacts._headings and the sys.modules fallback for plan_checks are gone; one pc_standin fixture is set by monkeypatch; three tests through the real names skip, naming flags-plan. Still wrong: product code imports the private SCK._flags_data, in tree_checks.py:121 (_flags_data) and :1616 (product_record). _cap_names (tree_checks.py:130) still duplicates SCK._cap and keeps a parameter total_of that nothing uses. To do: report SCK._flags_data and SCK._cap as owed public names of flags-story (F2), sanctioned at the close as aliases in story_checks.py, and call them; drop total_of.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (_flags_data, _cap_names, product_record)"
+  },
+  {
+    "id": "WR-flags-jobs-15",
+    "outcome": "not-fixed",
+    "what_was_done": "tree_checks.py is clean under default ruff, but the unit's test files are not. `uv run --no-sync ruff check --no-cache` over tests/unit/test_flags_jobs_*.py and tests/unit/flags_jobs_project.py reports 44 findings: F811 x37 and F401 x5, from `from tests.unit.flags_jobs_project import pc_standin` in five files beside the fixture parameter; F401 for `job_context` in flags_jobs_project.py:20; F541 at test_flags_jobs_r.py:354. The fixer's claim that ruff runs inside check.py's lint tier does not hold for these files: check.py static passes, ruff reports 44. To do: register the fixture through `pytest_plugins` or a conftest, drop the direct imports, the unused job_context and the f prefix, so that ruff reports nothing.",
+    "where": "next/tests/unit/test_flags_jobs_*.py; next/tests/unit/flags_jobs_project.py"
+  },
+  {
+    "id": "WR-flags-jobs-18",
+    "outcome": "not-fixed",
+    "what_was_done": "Fixed: _Scans takes the reads, the bypasses, the entries and the source listing once per collect. Still wrong: RC.removed runs once per keyed read in _form_registered, before the seen check (the finding's last clause), and SCK.records is read again in each of five forms. To do: judge removed once per key, after the seen check or from a set kept in _Scans, and read the records once in _Scans.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (_form_registered, _Scans)"
+  }
+]

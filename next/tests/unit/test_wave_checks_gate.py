@@ -45,7 +45,9 @@ def _plant_report(ns, statuses):
 
 def test_through_the_command(tmp_path):
     """U1: the default configuration skips all three with their reasons; no
-    design name is ``not built yet`` but ``flags``."""
+    design name is unexplained (flags off is its own reason)."""
+    from vsdd.flags import tree_checks as TC
+
     ns = delivered(tmp_path, failing=FAILING_TEST)
     wave_project.set_keys(ns.root, "commands", mutation="", fidelity="", ui_check="")
     result = _invoke(ns, tmp_path)
@@ -54,9 +56,8 @@ def test_through_the_command(tmp_path):
     assert skipped["mutation"] == "commands.mutation is not configured"
     assert skipped["fidelity"] == "commands.fidelity is not configured"
     assert skipped["ui"] == "no story of the wave has ui"
-    assert skipped["flags"] == "not built yet"
-    assert not any(one == "not built yet" for name, one in skipped.items()
-                   if name != "flags"), skipped
+    assert skipped["flags"] == TC.NOT_ON["off"]
+    assert not any(one == "not built yet" for name, one in skipped.items()), skipped
 
 
 def test_ui_through_the_command(tmp_path):

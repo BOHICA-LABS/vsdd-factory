@@ -2136,3 +2136,15 @@ name = "wf-maintain-5"
 command = "vsdd -C '{root}' checkpoint maintain --run r-1 --outcome failed --json"
 where = "root"
 caller = "vsdd-factory:clerk"
+
+[[entry]]
+name = "flags-jobs-1"
+command = "vsdd gate release --only flags --run r-1 --wait 540 --json"
+where = "root"
+caller = "vsdd-factory:clerk"
+
+[[entry]]
+name = "flags-jobs-2"
+command = "vsdd gate sweep --run r-1 --wait 540 --json"
+where = "root"
+caller = "vsdd-factory:clerk"

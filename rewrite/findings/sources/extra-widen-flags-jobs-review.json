@@ -1,0 +1,192 @@
+[
+  {
+    "id": "WR-flags-jobs-1",
+    "origin": "widening flags-jobs, review",
+    "severity": "blocker",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (_remove_when, _is_known_subject, _condition_met, _epic_released)",
+    "problem": "Rule broken: D6 and artifact:flag give two forms of remove_when, date:<d> and after:<story or epic id>; the after: form does not work in any part, so the sweep's flags row crashes for every project with a temporary flag removed after a story. (1) _is_known_subject imports `from ..state import project`; there is no vsdd/state/project.py (STORY_GRAMMAR is in vsdd/project.py), so every after: text raises ImportError, which is not a class of 5.1's row three: measured in a scratch clone of the mark, TC.removal raises `ImportError: cannot import name 'project' from 'vsdd.state'` and the job's judge answers `check flags crashed: ImportError: cannot import name 'project' from 'vsdd.state'` for the whole row (records {after_flag: remove_when after:S-9.01}, gate sweep). (2) With (1) mended, _condition_met answers False for every story id: its test `ident.startswith(\"E-\") or \".\" in ident` is true for every S-\\d+.\\d{2} id, and the branch returns False unless the id starts with E-, so after:S-9.01 is never met. (3) _is_known_subject accepts STORY_GRAMMAR alone, so after:E-9 is refused as unreadable (measured: the same ImportError first), and _epic_released matches an epic's stories by `id.startswith(ident + \".\")`, which no story id (S-9.01, filed under .factory/stories/E-9/) satisfies, so an epic always raises 'holds no story'. (4) _epic_released answers True when every story of the epic is dropped; D6 asks that its directory have a story not dropped. No test reaches after: through _removal_rows (m::* write date: only), and m::released's epic cases of plan section 7 (one of two released, both, one dropped, all dropped, an unknown id) are absent.",
+    "proposed_resolution": "In tree_checks.py: _is_known_subject reads `from ..project import STORY_GRAMMAR` and an epic grammar (E-\\d+, from the one place the project defines it, never retyped); _condition_met decides story or epic by those two grammars, never by a '.'; _epic_released takes the epic's stories by the catalogue entry's directory (.factory/stories/<epic>/) or by the story id's epic number, skips dropped ones, and answers not met when none is left. Tests in test_flags_jobs_m.py: m::released gains the plan's epic cases and an unknown id; a new case runs after:S-9.01 and after:E-9 through TC.removal and TC.measure(gate sweep) (open cycle: waiting; closed with a version: met). Breaks: the '.' test restored; 'skip the dropped' removed; the import made wrong again.",
+    "packages": ["F6"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-flags-jobs-2",
+    "origin": "widening flags-jobs, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (_enable_story, _flag_on, on); next/tests/unit/test_flags_jobs_m.py (test_when_examples, test_on_examples); rewrite/findings/outcomes/widen-flags-jobs.json (FC-2 fixed)",
+    "problem": "Computed rule gives another answer than the spec: D7 says a RELEASED story names the key with flag_change: enable, and artifact:flag ('Computed, not written') says a live flag is on once a delivered story names it with flag_change: enable AND the cycle that delivered that story has closed. _enable_story uses decisions.story_done, which is delivery alone (a story closure with delivery.merged_sha). Measured: with S-9.02 enabling checkout_v2 delivered into the open cycle c-1 (cycle_read: closed None), TC.on answers (True, False) while TC.story_released(root, 'S-9.02') answers False. F-REMOVE inherits it: a flag is 'due' before the release that turns it on. test_when_examples asserts state 'due' with the cycle open, so the test pins the defect; m::on_examples tests only 'no enable story' and none of the plan's D7 cases (cycle open then closed; the value still the default; none captured), and the plan's break 'on from delivery alone' is the code itself. FC-2 (WB-flags-core-6) is exactly 'on needs the fact that the cycle that delivered the enabling story has closed', so the outcome 'fixed' for FC-2 is not true.",
+    "proposed_resolution": "tree_checks._enable_story keeps a story only when story_released(root, story) holds (TC's own D6 reader; no second reader); TC.on and _flag_on follow. test_flags_jobs_m.py: m::on_examples gains the four D7 cases (enable story delivered, cycle open: not on; cycle_close with a version: on; entry value still the default: not on; no value captured: (True, False)); test_when_examples closes the cycle with a version before it asserts 'due'. Break: _enable_story back to story_done alone fails m::on_examples. The outcome entry FC-2 'fixed' is rewritten once this holds.",
+    "packages": ["F6"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-flags-jobs-3",
+    "origin": "widening flags-jobs, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (_fixable)",
+    "problem": "Rule broken: D8 makes fixable the bypass, default and runbook findings (and remove-due when cleanup_ready says so); _fixable selects by spec_ref.startswith(('F-INTERFACE', 'F-DEFAULT', 'F-RUNBOOK')), and every 5.1 finding's clause is '<row>:unmeasured', so findings no story can fix are fixable and maintain writes stories for them. Parts: (1) M1's empty flags.runbook: 'F-RUNBOOK:unmeasured' (spec, architect) in fixable; (2) a missing runbook, through the real `vsdd gate sweep --run R --only flags` (sweep_project, flags on, lib/byp.py with a bypass): metrics.fixable = ['code:lib/byp.py:sweep/flags.F-INTERFACE:...', 'integration:docs/runbook.md:sweep/flags.F-RUNBOOK:unmeasured']; (3) at a hub every sweep row fails 'in a hub' and F-INTERFACE:unmeasured, F-DEFAULT:unmeasured and F-RUNBOOK:unmeasured are fixable (measured: True, True, True); (4) a scanner problem of F-INTERFACE or F-DEFAULT, the same. Beside it: (5) 'removal stories not built yet' is added to unmeasured on every sweep, also when vsdd.flags.lifecycle exists, and with count 0, so unmeasured_n does not count it; (6) a cleanup_ready that raises is swallowed (`except Exception: continue`), a silent not-fixable.",
+    "proposed_resolution": "tree_checks._fixable takes the refusal clauses of the three rows only (the bypass, default and runbook codes), never a clause ending ':unmeasured' or a hub finding; it notes 'removal stories not built yet' only on the ImportError branch and counts it in unmeasured_n; a raise of cleanup_ready is a 5.1 failure naming it. Test g::sweep through the real GS.work (not TC._judged): an empty flags.runbook, a missing runbook and a hub each leave their unmeasured keys out of metrics.fixable. Break: the ':unmeasured' exclusion removed fails it.",
+    "packages": ["F6"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-flags-jobs-4",
+    "origin": "widening flags-jobs, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (FORMS, _form_runbook, _read_utf8, _runbook_outcome, _form_definition)",
+    "problem": "F-RUNBOOK's findings and rows are not those of plan 3.3 and tables/flag-release-checks.toml. (1) A missing runbook is a 5.1 cannot-measure ('F-RUNBOOK:unmeasured', category integration, owner devops), not the refusal 'missing' with docs and technical-writer; TAB: 'A file that is missing ... The finding carries the owner technical-writer and becomes a fix story of kind docs'; newfix.kind_of follows the owner, so a missing runbook is never a docs story. Measured through `vsdd gate release --only baseline --run R` (release_project, flags on): failures ['flags: F-RUNBOOK: cannot measure: docs/runbook.md is missing']. (2) A heading refusal carries category 'code' (measured: ('F-RUNBOOK:Verify a rollback', 'code', 'technical-writer')), so its key reads 'code:docs/runbook.md:...'. (3) The clause is 'F-RUNBOOK:<phrase>' ('F-RUNBOOK:Kill switch'), not 3.3's codes missing, kill-switch, verify-rollback in the form <row>.<code>:<subject>. (4) F-DEFINITION's finding has owner implementer; 3.3 names story-writer. (5) FORMS gives F-RUNBOOK the gates ('release', 'sweep'), so the release gate's `flags` row runs it too: a release with a runbook lacking a heading refuses it in both `runbook` and `flags` (measured: TC.measure(gate release) failures ['flags: F-RUNBOOK: 1 finding(s): docs/runbook.md']), under one key, since both rows call TJ.finding(scope, 'flags', ...). 3.3 gives F-RUNBOOK the jobs 'sweep; runbook in release', TAB's form 'A part of the baseline check of vsdd gate release, and of the flags check of vsdd gate sweep', and g::release 'a missing runbook fails the baseline, nothing else runs'. (6) The runbook row's findings name the check flags in their key. Break measured: RUNBOOK's judge sent through the flags path (metrics and MEM) fails no test of the unit nor test_gate_release_rows.py or test_gate_release_job.py.",
+    "proposed_resolution": "tree_checks: FORMS gives F-RUNBOOK ('sweep',) alone; _form_runbook returns the refusal 'missing' (also for the path refusals of 5.1's fifth row) as a finding of category docs, owner technical-writer, clauses F-RUNBOOK.missing:<path>, F-RUNBOOK.kill-switch:<path>, F-RUNBOOK.verify-rollback:<path>; _runbook_outcome passes 'runbook' as the check of TJ.finding; _form_definition sets owner story-writer. Tests: b::clauses asserts category, owner and clause for each code; g::release through the real release gate asserts one refusal in baseline and none in flags. Breaks: F-RUNBOOK's gates with 'release' again; category 'code'.",
+    "packages": ["F6"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-flags-jobs-5",
+    "origin": "widening flags-jobs, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (_read_utf8, _form_runbook); next/tests/unit/test_flags_jobs_b.py (test_paths)",
+    "problem": "5.1's fifth row, 'The runbook path absolute, with .., a directory or a link: refused as missing', is not built for a link: _read_utf8 tests Path.is_file(), which follows links, and D10 asks for 'a regular file of the tree'. Measured: flags.runbook = 'docs/link.md', committed as a symlink to a file outside the project (<tmp>/outside.md holding the two headings): the release runbook row answers failures [] with no finding, so the baseline passes on a file that is not in the tree. b::paths tries /etc/passwd, ../outside.md and docs, and no link.",
+    "proposed_resolution": "tree_checks._read_utf8 refuses as missing any path with a symlink component (os.lstat per component, stat.S_ISREG on the last) and any path whose resolve() leaves the tree. Test b::paths gains a link to a file inside the tree and one to a file outside, both refused as missing. Break: is_file() back fails it.",
+    "packages": ["F6"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-flags-jobs-6",
+    "origin": "widening flags-jobs, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (headed, _heading_offsets); next/tests/unit/test_flags_jobs_b.py (test_differential)",
+    "problem": "A grant on a closed surface (5.4, 1; D10) accepts a text it must refuse, and refuses texts it must accept. headed takes the walker's (level, text) pairs and then re-finds each heading's line by comparing `'#' * level + ' ' + text` with each line from the top, so the line it finds need not be the heading the walker read. (1) A fenced copy of the heading with text under it, then the real heading with none: '# R\\n\\n```\\n## Kill switch\\nfenced text\\n```\\n\\n## Kill switch\\n## Other\\n\\nx\\n' answers True (the real heading has no text under it; D10 answers False). (2) A heading the walker reads with more than one space after the hashes or with indentation ('##   Kill switch' then text) answers False. b::differential is no differential: four fixed variants repeated 300 times, the list `under` dead behind `if False`, `re` imported and unused, no second reader; none of these cases is generated.",
+    "proposed_resolution": "headed locates each heading by line with the walker's own rule: for each line, the reader applied to that line alone, under the fence parity the walker keeps (or a public answer of artifacts.headings that carries line numbers, asked of flags-plan at the meeting); no second heading grammar. b::differential becomes a real one: a regular-expression reader of D10 over generated bodies with fences, fenced copies, extra spaces, indentation, sub-headings and the heading last, compared with headed. Break: the text re-find back fails it.",
+    "packages": ["F6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-jobs-7",
+    "origin": "widening flags-jobs, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (measure, the forms); next/tests/unit/test_flags_jobs_r.py (test_unmeasured)",
+    "problem": "A check that passes when it cannot measure: 5.1's first row ('read_patterns, bypass_patterns, interface or definitions empty (runbook, for its row); no tracked source file: M1; no file of class source in the tree') is built for flags.runbook alone. SCK._scan answers Found([], []) with no pattern, and nothing asks PC.required_empty (section 4's need; no test through it either). Measured with TC.measure: gate sweep, bypass_patterns [] gives failures []; definitions [] gives []; interface [] gives []; read_patterns [] gives an F-USED refusal ('2 finding(s)') instead of M1; paths.source matching no tracked file (gate wave) gives only an F-DEFINITION refusal, never 'no file of class source in the tree', while F-REGISTERED and F-USED pass.",
+    "proposed_resolution": "measure calls PC.required_empty(config, keys) (imported inside, flags-plan's promise) for each form's keys (read_patterns, bypass_patterns, interface, definitions; runbook for its row) and fails the form with M1 for each empty key; a form that scans source files fails 'cannot measure: no file of class source in the tree' when gatelib.tracked_of_class lists none. Tests r::unmeasured: each key emptied, M1's line, then the remedy written and the check passing; one skipping test through the real PC.required_empty. Break: the required_empty call removed fails r::unmeasured.",
+    "packages": ["F6"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-flags-jobs-8",
+    "origin": "widening flags-jobs, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (_outcome, _fault_outcome, _collect, _removal_attempts, _open_removal_story, _enable_story, closure_read_quiet, _fixable, _epic_released, on, _captured_value)",
+    "problem": "5.1's third row and 3.2's last path are built only in part, and the rest of the faults are defaults. (1) A row-three class raised outside a form's own handler is answered by _fault_outcome: 'flags: cannot measure: OSError: disk went away' with no <row>, no finding and no metrics, and _judged then writes MEM with flags {} (measured with SCK.entries made to raise OSError). 3.2 asks one finding, the same keys and unmeasured saying it. (2) Broad handlers return defaults (5.1: 'One except in measure, for exactly the classes of row three; none broad'): _removal_attempts `except Exception: return {}` (an unreadable decision store drops every hold and the flag reads due); _open_removal_story `return False` (reads due); _enable_story `return None` (reads not on); closure_read_quiet turns a corrupt closure into 'not released' (5.1 names closures); _fixable `continue`; on() falls back to the root's tree when integration_path raises; _epic_released catches everything. (3) A gate with no FORMS row passes with no failure (measured: scope.gate 'story' gives failures [], findings 0); 5.1 says 'no form for gate <x>' and r::unknown_gate asserts the pass. (4) _captured_value ignores Entries.problems.",
+    "proposed_resolution": "_collect catches exactly the row-three classes per form (one handler, the form's id as <row>), builds the one finding and keeps _blank()'s keys with unmeasured saying it; the catalogue, decision and closure readers raise to it instead of returning defaults; a gate with no row of FORMS fails 'flags: cannot measure: no form for gate <x>'. Tests r::store_faults: a corrupt closure, a corrupt decision and an unreadable story, each failing its row with the keys of 3.4 present; r::unknown_gate asserts the failure line. Breaks: the broad handler of _removal_attempts restored fails r::store_faults; the pass for an unknown gate fails r::unknown_gate.",
+    "packages": ["F6"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-flags-jobs-9",
+    "origin": "widening flags-jobs, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (_fit, _blank, _form_interface, _form_remove, _trimmed); rewrite/spec/tables/flag-release-checks.toml (header)",
+    "problem": "The evidence (3.4) breaks its bound and its keys. (1) 'Compact, it stays under SCK.EVIDENCE_BYTES' (1,200): _fit cuts only unkeyed_at and unmeasured, while bypasses holds up to 50 places, files 8 names of 100 characters and remove five such lists. Measured: a sweep with 60 bypasses under lib/deep/directory/name/ gives 2,573 bytes, bypasses 50 places; r::caps passes only because its paths are lib/bN.py. (2) With entries that large, MEM's 6,000-byte cap (_trimmed) keeps two or three entries, so a wave's entry is dropped after a couple of sweeps and last('wave') answers None. (3) The key unknown ('inherited records of type or lifetime unknown') is never filled (measured: [] while remove.unknown holds the record). (4) bypasses and defaults are lists of places and names with counts bypasses_n, defaults_n beside them, and unkeyed_at_n is written too: the plan's r::caps reads 'bypasses 25', and neither the plan nor the table's header names the three _n keys. (5) F-REMOVE 'returns at most 20 findings a sweep, in path order, and counts the rest' (plan section 2; TAB): findings[:SWEEP_MAX] drops the rest uncounted.",
+    "proposed_resolution": "One compaction rule in _fit over every list of the evidence (cut from the end, each list's count kept), measured with real 100-character paths; unknown filled from the inherited records of type or lifetime unknown; one decision for bypasses and defaults (counts, or lists with _n) written into the table's header; F-REMOVE's dropped findings counted (remove_n or the like). Tests: r::caps with long paths asserts the 1,200-byte bound; r::paths asserts the bound and every key on each of the three paths; e::two_writers with evidence at its maxima keeps three entries. Break: _fit's loop over the other lists removed fails r::caps.",
+    "packages": ["F6"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-flags-jobs-10",
+    "origin": "widening flags-jobs, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (_remember, last, removal, _removal_rows, on)",
+    "problem": "The readers of 3.5 differ from their promises. (1) last(project, gate='') answers 'the newest' by the dict's insertion order, and _remember re-writes an existing key in its old place: measured, wave then release then the same wave again at the same head, last(root) answers the release entry (at 19:58:50Z) though the wave's was written after it; last(gate) can pick an older subject the same way, and _trimmed can drop the newest entry first. (2) removal() raises TC's own CheckFault for an unreadable remove_when or a store fault (measured: 'vsdd.flags.tree_checks.CheckFault: flags: due_flag: remove_when ... is not a condition the tool reads'), not the promised StoreCorrupt, ArtifactError or SCK.FlagsUnmeasured; on() lets ConfigError out. (3) removal() lists records that are not live and misreads permanent ones: measured, a planned record (owning story S-8.01 not delivered, date past) is 'not-on' with a remove-not-on finding, and a permanent record of type string is 'unknown' with a lifetime-unknown finding, because the type test runs before the permanent test; 3.5 says 'a live record not permanent' and TAB 'a live flag whose lifetime is unknown'. (4) last() adds a key field outside {gate, subject, sha, at, passed, flags}.",
+    "proposed_resolution": "_remember pops the key before it re-inserts it (or last orders by at); removal and on map CheckFault and ConfigError to the promised classes at the reader's boundary (ArtifactError for an unreadable condition, StoreCorrupt for the store); _removal_rows keeps RC.state == live records only and tests lifetime before type; last returns the six promised fields. Tests: e::last re-measures a gate and asserts the newest; m::due_examples gains a planned and a permanent non-boolean record (not listed); m::unreadable asserts ArtifactError from removal. Breaks: the pop removed; the live filter removed.",
+    "packages": ["F6"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-flags-jobs-11",
+    "origin": "widening flags-jobs, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (measure)",
+    "problem": "A promised interface differs and the account does not report it: plan 3.1 promises `measure(scope, *, today=\"\") -> Measured(failures, findings, fixable, evidence)`, which writes nothing and raises for nothing a project holds. The built measure returns TJ.Outcome (measured: type 'Outcome', no attributes fixable or evidence; they sit in metrics['fixable'] and metrics['evidence']), and it raises ImportError for an after: condition (WR-flags-jobs-1). The departures of the return name neither.",
+    "proposed_resolution": "tree_checks: a Measured named tuple (failures, findings, fixable, evidence) returned by measure, from which _outcome builds the Outcome; or the departure reported to the orchestrating session for the units built against 3.1 (flags-lifecycle). Test r::paths asserts the four fields on each path. Break: measure returning the Outcome again fails it.",
+    "packages": ["F6"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-flags-jobs-12",
+    "origin": "widening flags-jobs, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_flags_jobs_r.py, test_flags_jobs_m.py, test_flags_jobs_e.py, test_flags_jobs_g.py, test_flags_jobs_v.py; next/tests/unit/flags_jobs_breaks.json",
+    "problem": "Guards, rows and parts of findings have no test that fails, and the account claims tests that are not there. Measured with run_breaks.py over a reviewer's table of 14 breaks, all six test files named: 12 NOT HELD, 2 held (the schema's maxItems; the due rule). Parts: (1) D11/F-DEFAULT has no test: comparing raw instead of through SCK.normal, and counting a key with no fallback, both pass; the account says the D11 by-hand cases are in test_clauses, and no test names F-DEFAULT. (2) F-DEFINITION switched off passes (no test of it or of M3's remedy). (3) F-REGISTERED's 'dropped' refusal switched off passes. (4) F-USED counting a bypass for a new flag passes (the plan's break; 'new, read only by a bypass', 'removed' and 'permanent' are untested). (5) F-REMOVE's held state switched off passes (test_due_examples' held_flag asserts waiting; 'until tomorrow: held; today: due' and the delivered removing story are absent); 'skip the dropped' removed from _epic_released passes. (6) D31-9 part 4: the one statement of env.py removed passes v::*, test_env.py and test_cmd_env.py; W4 ('env start --subject W-01, flags on and off') is never run (v::* call product_record), though the outcome marks D31-9 fixed with that statement as part 4 (through env.start in a scratch clone the record does carry flags {on: [...], on_n: 2}). (7) MEM written outside its lock passes: e::busy replaces _remember itself, and e::two_writers is sequential (a real held lock does give M4 'busy' and keeps the entry). (8) fixable made in the wave passes (the plan's break of g::sweep). (9) the hub read from scope.config passes: r::hub never builds the decisive case, a single-layout scope.config beside a root whose own file says hub. (10) RUNBOOK judged through the flags path passes. Beside the breaks: g::release runs the wave gate's _work (test_gate_wave_job), never the release gate, the runbook row, last('release') or GR.standing; g::only does not exist; g::sweep calls TC._judged instead of GS.work; W1 and W2 never run through P/bin/vsdd; the real story new-fix --maintain over real sweep data is never run (m::findings' docstring says it is); m::not_fixable_meanwhile and m::ready test each other's subject; r::marked_tie cannot fail (the marked files' places never reach bypasses, so its marked branch never runs, and TC marking nothing or everything passes it); g::choice_in_spec asserts another unit's constant (SPEC.fix_group == ''); r::paths checks only the passing path and builds a dummy finding instead of validating the measured ones against finding.schema.json, and never runs GW.work. WC3-15's outcome 'fixed' therefore rests on a test no change of this unit can fail.",
+    "proposed_resolution": "Write each test of plan section 7 as the plan names it (r::clauses' F-USED and D11 cases, r::examples or its cases in r::clauses, F-DEFINITION with M3's remedy, F-REGISTERED dropped and removed, m::due_examples' held and until rows, m::released's epic cases, m::on_examples' D7 cases, g::release and g::only through the real release and sweep commands, g::sweep through GS.work, v::record through env.start with the record read back, m::not_fixable_meanwhile through the real story new-fix --maintain, e::busy with a held lock, r::marked_tie comparing TC's excused places with SCK.marked_lines both ways, r::paths on all three paths with schema validation and GW.work); add the twelve not-held breaks of this review to flags_jobs_breaks.json, each held.",
+    "packages": ["F6"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-flags-jobs-13",
+    "origin": "widening flags-jobs, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (_removal_attempts, _real_day)",
+    "problem": "5.4's third surface and 5.1's fourth row ('a rejected merge.flag-<stem> whose until is no day: the key and the text') are not built for until: _removal_attempts tests until with date.fromisoformat alone, which on Python 3.11 accepts the compact form (RESOLUTIONS-gates.md section 6 measured '20270131'), and then compares the texts as strings. Measured: _real_day('20261201') is True and '20261201' > '2026-12-02' is True, so an until already past holds the flag as ahead; an until that is no day is skipped with no failure, so its decision silently holds nothing.",
+    "proposed_resolution": "_removal_attempts takes until only when it fullmatches \\d{4}-\\d{2}-\\d{2} and is a real day, compares datetime.date values, and raises CheckFault naming the key and the text otherwise (5.1's fourth row). Test m::ready: until tomorrow held, today due, '20261201' and '2026-02-30' each a cannot-measure naming the key. Break: the fullmatch removed fails it.",
+    "packages": ["F6"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-flags-jobs-14",
+    "origin": "widening flags-jobs, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (headed, _remove_when, _flags_data, _cap_names); next/tests/unit/test_flags_jobs_m.py, test_flags_jobs_g.py (pc_standin)",
+    "problem": "The notes' rules for the names owed by flags-plan and for one home are not kept. (1) Product code is written for two forms of one name: headed reads `getattr(artifacts, 'headings', None) or artifacts._headings`, and _remove_when falls back to sys.modules.get('vsdd.flags.plan_checks') on ImportError; the notes put a stand-in in the tests alone ('do not code for two forms of one name'). (2) Imports of another module's underscore names: SCK._flags_data, artifacts._headings. (3) _cap_names is a second copy of SCK._cap (and its total_of parameter is unused). (4) Only one test through a real name skips until flags-plan is on the tree (test_remove_when_real); none for artifacts.headings or PC.required_empty, which the notes ask for each of the three. (5) pc_standin puts a whole module object at sys.modules['vsdd.flags.plan_checks'], which replaces the real module once flags-plan is on the tree (wave notes E9: a test never replaces a whole module in sys.modules), and pc_standin is written twice (test_flags_jobs_m.py and test_flags_jobs_g.py).",
+    "proposed_resolution": "tree_checks reads artifacts.headings and plan_checks by their public names only; the tests' fixture sets them with monkeypatch.setattr(artifacts, 'headings', artifacts._headings, raising=False) and monkeypatch.setattr on the real plan_checks module's remove_when when it exists (sys.modules only while it does not); one fixture in flags_jobs_project.py; SCK's two helpers read through public aliases asked of flags-story; two more skipping tests through artifacts.headings and PC.required_empty.",
+    "packages": ["F6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-jobs-15",
+    "origin": "widening flags-jobs, review",
+    "severity": "minor",
+    "where": "next/tests/unit/flags_jobs_project.py, test_flags_jobs_b.py, test_flags_jobs_e.py, test_flags_jobs_g.py, test_flags_jobs_m.py, test_flags_jobs_r.py; next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py",
+    "problem": "ruff's default set (wave-2 ORDER.md 7, rule 4) finds 14 in the new test files (the edited files hold none, as at the base): flags_jobs_project.py:18 F401 job_context; test_flags_jobs_b.py:4 F401 pytest, :58 and :60 E731, :138 F401 re, :143 F841 under; test_flags_jobs_e.py:4 F401 json; test_flags_jobs_g.py:5 F401 json, :9 F811 pytest, :13 F401 wave_project, :17 F401 gate_sweep; test_flags_jobs_m.py:6 F401 json; test_flags_jobs_r.py:5 F401 json, :7 F401 pytest. Dead code in tree_checks.py: `ev[\"unkeyed_at_n\"] = ev[\"unkeyed_at_n\"]` in _fit; the parameter sweep_only of every form, never read; `except CheckFault: raise` in _removal_rows; evidence(), public and called by nothing, which runs _collect a second time.",
+    "proposed_resolution": "Remove the unused imports, the two lambdas and the dead list; remove the no-op line, the unused parameter and the re-raise; evidence() either becomes the one builder _outcome calls (3.4: 'built by evidence() alone') or goes. `uv run --no-sync ruff check --no-cache` over the unit's files reports nothing.",
+    "packages": ["F6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-jobs-16",
+    "origin": "widening flags-jobs, review",
+    "severity": "minor",
+    "where": "rewrite/spec/tables/flag-release-checks.toml (header, F-RUNBOOK, F-REMOVE)",
+    "problem": "The spec file says things the code does not do, and cites the plan's decision numbers. (1) The header and F-RUNBOOK's runs cite 'D1', 'D2', 'D9', 'D10' and '(3.4)', which are flags-jobs.md's decision and section numbers, inside rewrite/spec where rewrite/spec/decisions.md has its own D1 to Dn: a reader follows the wrong decision. (2) The header lists unknown among the evidence's keys (never filled, WR-flags-jobs-9) and not the three _n keys the code writes. (3) F-REMOVE's 'the rest counted' is not built (WR-flags-jobs-9). (4) F-RUNBOOK's form ('A part of the baseline check of vsdd gate release, and of the flags check of vsdd gate sweep') is not what FORMS does (WR-flags-jobs-4).",
+    "proposed_resolution": "Replace each plan id with the sentence it stands for; once WR-flags-jobs-4 and -9 are fixed, make the header's key list and F-REMOVE's sentence the code's; spec_lint stays at 0.",
+    "packages": ["F6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-jobs-17",
+    "origin": "widening flags-jobs, review",
+    "severity": "minor",
+    "where": "next/tests/unit/test_wave_checks_rows.py (test_line_fits_when_the_kept_path_alone_passes_the_cap)",
+    "problem": "A hunk outside the named functions, not in the account: paths.txt names test_rows in this file (and the notes ORCH-74's test_line_keeps_its_head_when_the_room_is_five); the builder also rewrote test_line_fits_when_the_kept_path_alone_passes_the_cap (cap = 250 bound to a name, the assertion and the monkeypatch reading it). The behaviour is unchanged, and the return's departures do not name it.",
+    "proposed_resolution": "Revert that function to the base's text, or name the hunk with its reason in the return so the orchestrating session decides it.",
+    "packages": ["F6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-jobs-18",
+    "origin": "widening flags-jobs, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (_form_registered, _form_used, _form_default, _form_interface, _captured_value, _form_registered's RC.removed)",
+    "problem": "The whole tree is scanned more often than the forms need, inside the gates' jobs on a machine under load: the read scan runs three times in the sweep (F-REGISTERED, F-USED, F-DEFAULT) and twice elsewhere, the bypass scan twice (F-INTERFACE, F-USED), the definition entries once for F-DEFINITION and again for every met flag in _captured_value, and RC.removed walks every story once per keyed read rather than once per key.",
+    "proposed_resolution": "_collect scans reads, bypasses and entries once per measurement and hands the Found and Entries to the forms; RC.removed once per key. No change of answer; the r::* tests stand.",
+    "packages": ["F6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-jobs-19",
+    "origin": "widening flags-jobs, review",
+    "severity": "minor",
+    "where": "next/tests/cross/test_survey_build__wf_ingest.py (the test that runs the step-results rule with session sess-cross-ingest)",
+    "problem": "Met on the way, not this unit's: a run of tests/cross writes into the checkout. The worktree holds an ignored next/.factory/local/events/2026-12-02.jsonl (git status --ignored: '!! next/.factory/') with one step.recorded event of session sess-cross-ingest, agent agent-cross-1, at 18:34:59Z, the builder's line; the only test with that session runs the hook with env VSDD_FACTORY_ROOT=<next/>, so the event log lands under next/.factory instead of the test's project.",
+    "proposed_resolution": "The test runs the hook with an environment whose roots are its own tmp project (and the plugin root where the hook needs it), and asserts that nothing is written under next/.factory; the stray file is removed by the session that owns the worktree.",
+    "packages": ["W9"],
+    "on_slice_path": false
+  }
+]

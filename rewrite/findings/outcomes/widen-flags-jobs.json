@@ -1,0 +1,38 @@
+[
+  {
+    "id": "D31-9",
+    "outcome": "fixed",
+    "what_was_done": "Parts 4 and 5 of six, the part this unit holds: (4) the key `flags` in a product's job record — `env._launch_locked` gained the one statement `record.update(_flag_record(root, config, subject, worktree))` directly after `record = _product_record(...)`, and `_flag_record` answers `vsdd.flags.tree_checks.product_record` (`{\"flags\": {\"on\": [keys], \"on_n\": n}}`, `{}` when flags are off, never raising, the key joined before the record-size bar); (5) the `job-record` schema's product branch declares `flags` not required (`on`: at most 8 strings of at most 100 characters; `on_n`: integer), with the fixtures `valid_product-flags.json` and `invalid_product-flags-on.json` beside it. Parts 1 to 3 were the unit flags-story's. Tests: tests/unit/test_flags_jobs_v.py (v::record, ::off_same, ::cap, ::schema), held by tests/unit/test_env.py, test_cmd_env.py, test_jobs_rest_loop.py, test_jobs_rest_schema.py passing unchanged.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/env.py (_flag_record, _launch_locked); next/plugins/vsdd-factory/schemas/job-record.schema.json; next/tests/unit/test_flags_jobs_v.py"
+  },
+  {
+    "id": "FC-2",
+    "outcome": "fixed",
+    "what_was_done": "The readers this unit owes: `TC.story_released(project, story)` (D6: the closure with `delivery.merged_sha` in a cycle whose record holds `closed` and a non-empty `version`, every cycle directory walked, closed ones included) and `TC.on(project, key, *, entries=None)` (D7, with the measured second answer). The home of 'the cycle that delivered a story has closed' in the state API is another part of the finding.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (story_released, on); tests/unit/test_flags_jobs_m.py (m::released, m::on_examples)"
+  },
+  {
+    "id": "FC-2",
+    "outcome": "left-for-builder",
+    "what_was_done": "The state-API home for 'the cycle that delivered a story has closed' is not this unit's: package S3's close-out builds it, as the plan's 1.3 and section 6 say. This unit's `TC.story_released` is the one reader until then; the unit close-out must not write a second.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py; the package close-out (S3) must take it"
+  },
+  {
+    "id": "GS-4",
+    "outcome": "fixed",
+    "what_was_done": "The `flags` row of the sweep's table: `(\"flags\", \"vsdd.flags.tree_checks:CHECK\")` above the sweep-checks marker, so `vsdd gate sweep --only flags` measures and a full sweep judges the row; the sweep's wrapper reads the outcome's `metrics[\"fixable\"]` (the bypass, default and runbook keys; a due flag's key when the lifecycle module's `cleanup_ready` says so) and `metrics.checks.flags.evidence` carries 3.4's evidence. The test `sweeps registers` expectation and the landed sweep tests were moved onto it.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_sweep.py (CHECKS); next/tests/unit/test_gate_sweep_rows.py, test_gate_sweep_cli.py, test_gate_sweep_job.py"
+  },
+  {
+    "id": "WC3-15",
+    "outcome": "fixed",
+    "what_was_done": "F-CHOICE in the sweep stays as the wave closed it: a finding of the sweep's `spec` check is never fixable, and this unit's fixable list takes none of its keys (the wrapper filters every finding to its own key set). The table's row went into the spec with FJ-2.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (_fixable); tests/unit/test_flags_jobs_g.py (g::choice_in_spec)"
+  },
+  {
+    "id": "ORCH-74",
+    "outcome": "fixed",
+    "what_was_done": "The test's arrangement no longer depends on the length of the temporary root: `test_line_keeps_its_head_when_the_room_is_five` fixes the job key at sixty characters and computes the cap from the path the run got (`cap = len(str(path)) + len(\"; it is kept at \") + 5`), so the room is exactly five whatever the temp root's length. No assertion was weakened: the line still begins `mutation: the report cannot be read: `, the path is still cut to its end, and the break that computes a negative room (five less) fails it.",
+    "where": "next/tests/unit/test_wave_checks_rows.py::test_line_keeps_its_head_when_the_room_is_five; the break `evidence-no-cut` room break rides the same file's breaks table next/tests/unit/flags_jobs_breaks.json"
+  }
+]

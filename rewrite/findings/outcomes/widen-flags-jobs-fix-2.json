@@ -1,0 +1,68 @@
+[
+  {
+    "id": "WR-flags-jobs-3",
+    "outcome": "fixed",
+    "what_was_done": "All three unguarded parts are now guarded, and the swallowed fault is loud. (1) g::unmeasured_never_fixable runs a sweep whose flags.runbook is empty and asserts that every '<row>:unmeasured' finding's key is outside metrics.fixable (the F-RUNBOOK:unmeasured finding present, so the loop is no longer empty). (2) m::not_fixable_meanwhile asserts the D8 line 'removal stories not built yet' is ABSENT from the evidence once the lifecycle module is stood in with cleanup_ready true. (3) _fixable no longer swallows a cleanup_ready OSError: it raises CheckFault('F-REMOVE', ...), and measure() wraps the _fixable call in the 5.1 fault net, so a readiness fault fails the sweep loudly through _fault_measured (which m::cleanup_ready_fault also reaches, closing that untested branch). Breaks: fixable-unmeasured-not-excluded, d8-line-always-noted, cleanup-ready-swallowed.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (_fixable, measure); next/tests/unit/test_flags_jobs_g.py::test_unmeasured_never_fixable; next/tests/unit/test_flags_jobs_m.py::test_not_fixable_meanwhile, ::test_cleanup_ready_fault"
+  },
+  {
+    "id": "WR-flags-jobs-4",
+    "outcome": "fixed",
+    "what_was_done": "Part 6's assertion now names the check segment of the key: g::release asserts ':c-1/runbook.F-RUNBOOK.missing:' in the refusal's key of the --only baseline run through the real release worker, so changing _runbook_outcome to check='flags' fails the test (the key would spell '/flags.'). The whole test now runs W2 through gate_release.work/_work_release: --only baseline refusing the missing runbook, the repaired full run passing with the flags row clean of F-RUNBOOK (whose findings all ride '/runbook.'), and the served repeat through gr.measure answering cached=True with the checks standing. Break: runbook-key-under-flags.",
+    "where": "next/tests/unit/test_flags_jobs_g.py::test_release; next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (_runbook_outcome unchanged, now pinned)"
+  },
+  {
+    "id": "WR-flags-jobs-8",
+    "outcome": "fixed",
+    "what_was_done": "closure_read_quiet now answers None only for a dropped cycle's closure, recognised with the cycle-drop rule of state.cycles (cycle_dropped, D39); every other StoreCorrupt escapes, reaches F-REMOVE's per-form handler as the row's ':unmeasured' finding, and leaves removal() as the promised FlagsUnmeasured. r::store_faults gained the row-three cases: an OSError raised from RC.state gives F-USED:unmeasured, a GitError raised from gatelib.tracked_of_class gives the failing forms' ':unmeasured' findings with every evidence key kept — so narrowing the per-form handler to CheckFault now fails the test. on()'s fallback to the root tree catches only OSError, the integration path's documented operational class. m::released asserts a corrupt closure in a cycle that is not dropped raises StoreCorrupt out of story_released. measure's other untested branch _fault_measured is reached by m::cleanup_ready_fault (WR-flags-jobs-3). Breaks: fault-handler-narrowed, released-quiet-on-corrupt.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (closure_read_quiet, on, _collect); next/tests/unit/test_flags_jobs_r.py::test_store_faults; next/tests/unit/test_flags_jobs_m.py::test_released"
+  },
+  {
+    "id": "WR-flags-jobs-9",
+    "outcome": "fixed",
+    "what_was_done": "unknown is filled for every gate: _form_used (which runs in the wave, the release and the sweep) fills the evidence's 'unknown' from the records — every non-dropped inherited record whose lifetime is unknown or whose type is not boolean — so TAB's inherited records of unknown type or lifetime ride every job's evidence; the sweep's F-REMOVE rows feed the same list through _append. r::paths asserts ev['unknown'] == ['uk_flag'] on all three gates. r::caps grew a rest world: 23 live unknown-lifetime records, each keyed-read, give 23 lifetime-unknown findings, 20 kept and remove.rest == 3. Breaks: unknown-never-filled, rest-never-counted.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (_form_used, _form_remove); next/tests/unit/test_flags_jobs_r.py::test_paths, ::test_caps"
+  },
+  {
+    "id": "WR-flags-jobs-10",
+    "outcome": "fixed",
+    "what_was_done": "m::due_examples plants a permanent record of type string (perm_string_flag) and asserts it is listed nowhere — the lifetime is judged before the type, so the reviewer's reordered form (type first) lists it as lifetime-unknown and fails the test. m::on_examples breaks the project's factory.toml in the cycle-closed world and asserts on() raises SCK.FlagsUnmeasured, never the raw ConfigError — removing the _reader_classes translation fails the test. Breaks: lifetime-after-type, on-raw-config-error.",
+    "where": "next/tests/unit/test_flags_jobs_m.py::test_due_examples, ::test_on_examples; next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (_removal_rows, on unchanged, now pinned)"
+  },
+  {
+    "id": "WR-flags-jobs-12",
+    "outcome": "fixed",
+    "what_was_done": "(a) g::release no longer touches the wave worker's _work or TC._judged: --only baseline, then the full run, then the served answer all run through the release gate (gr.work via _work_release, then gr.measure path F with cached True and the checks standing). (b) g::choice_in_spec is no longer vacuous: the world's spec gate is stood in with monkeypatch (gate_spec.measure answering a refusal whose relayed finding is the F-CHOICE flag-choice finding, valid against the finding schema), the real sweep worker relays it under the spec check, and the test asserts the finding is present and its key is outside fixable, with every fixable key a finding of the flags row. (c) W4 runs env start: v::env_record starts a product through dispatch.main (scratch HOME, the patches/finish fixtures of test_env_head_flow, a non-story subject with --head) and asserts the written job record's flags key is the override's true keys (on [checkout_v2], on_n 1); v::env_cap calibrates the record's own bytes, climbs the run command's padding until the size-bar refusal fires, and asserts the same start with the flags key out of the record is taken — the flags key is inside the record the bar measures. Break: flags-key-after-the-bar.",
+    "where": "next/tests/unit/test_flags_jobs_g.py::test_release, ::test_choice_in_spec; next/tests/unit/test_flags_jobs_v.py::test_env_record, ::test_env_cap"
+  },
+  {
+    "id": "WR-flags-jobs-14",
+    "outcome": "fixed",
+    "what_was_done": "_cap_names no longer duplicates SCK._cap: it calls it, and the unused parameter total_of is gone (no caller passed it). product_record reads the flags data through this module's own _flags_data wrapper, so the private SCK._flags_data is named at exactly one statement of the product (the wrapper), not two. OWED AT THE MEETING WITH flags-story (F2), for the close to sanction as one-assignment public aliases in story_checks.py, after which this module calls them: SCK._flags_data (called at tree_checks.py's _flags_data wrapper, and once indirectly by every reader through it) and SCK._cap (called at tree_checks.py's _cap_names). Reported here because story_checks.py is F2's file and no path line gives this unit a hunk in it.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (_cap_names, _flags_data, product_record)"
+  },
+  {
+    "id": "WR-flags-jobs-15",
+    "outcome": "fixed",
+    "what_was_done": "The pc_standin fixture is registered through pytest_plugins = [\"tests.unit.flags_jobs_project\"] in each of the unit's test files and the direct module-level imports are gone (ruff F811 x37, F401 x5 cleared); the unused job_context import left flags_jobs_project.py (F401) and the placeholder-less f-prefix at the r unmeasured assertion (F541). test_flags_jobs_v.py also registers tests.unit.test_env_head_flow, whose patches/finish fixtures its new env-start tests consume. uv run --no-sync ruff check --no-cache over tests/unit/test_flags_jobs_*.py and tests/unit/flags_jobs_project.py: 'All checks passed!' (44 findings before).",
+    "where": "next/tests/unit/test_flags_jobs_{r,b,e,g,m,v}.py; next/tests/unit/flags_jobs_project.py"
+  },
+  {
+    "id": "WR-flags-jobs-18",
+    "outcome": "fixed",
+    "what_was_done": "_Scans gained records(): the flag records are read once per collect and handed to every form that read SCK.records again (F-REGISTERED, F-USED, F-DEFINITION, F-DEFAULT and _removal_rows through its scans argument; removal() without a scans keeps its own read). _form_registered judges RC.removed once per key: the seen check moved to the top of the loop, so a key whose record stands and is not removed is marked judged on its first read and no later read of the same key asks the store again; the emitted findings, their order and the refused counters are unchanged.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (_Scans, _form_registered, _form_used, _form_definition, _form_default, _removal_rows)"
+  },
+  {
+    "id": "WR-flags-jobs-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "_required calls PC.required_empty(scope.config, keys) once per form with the form's whole key list and formats M1 for each key of the promised list[str] answer; the stand-in _standin_required_empty and the skipping real-name test test_required_empty_real use the same promised list form. The break passes one key string, which the promise's list iteration turns into per-character nonsense the tests refuse. Break: required-single-string.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (_required); next/tests/unit/flags_jobs_project.py (_standin_required_empty); next/tests/unit/test_flags_jobs_m.py::test_required_empty_real"
+  },
+  {
+    "id": "WR-flags-jobs-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "b::differential now also asserts, over all 300 generated bodies, that the module's heading walk (the new _heading_pairs, the rule headed judges its headings on) equals state.artifacts._headings' own — so headed is no second rule beside the walker. test_headings_real's stale premise was repointed: it skips until flags-plan's public walker answering line indices exists (the reason names the owed promise WR-flags-jobs-C1-2), and then asserts the heading lines headed judges are the walker's. OWED AT THE MEETING WITH flags-plan (F5): the public walker artifacts.headings answering line indices, from which headed will read its headings; this unit stops carrying the private mirror when it lands. Recorded in this outcome entry and in the return of the step.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (_heading_pairs); next/tests/unit/test_flags_jobs_b.py::test_differential, ::test_headings_real"
+  }
+]

@@ -403,6 +403,15 @@ def _product_record(
     }
 
 
+def _flag_record(root: Path, config, subject: str, worktree: Path) -> dict:
+    """The ``flags`` key of the product's job record (F6, D31-9 parts 4 and
+    5): the flags the override variable was given, while flags are on.
+    ``{}`` when they are off; never raises."""
+    from ..flags.tree_checks import product_record
+
+    return product_record(root, config, subject, worktree)
+
+
 def _choose_port(
     store: Path, key: str, tried: set[int], tool: str | None, log_path: Path
 ) -> tuple[int | None, int | None, tuple[dict, int] | None]:
@@ -504,6 +513,7 @@ def _launch_locked(
             return refused
         tried.add(port)
         record = _product_record(subject, caller, port, worktree, head, run_command, key)
+        record.update(_flag_record(root, config, subject, worktree))
         size = len(json.dumps(record, ensure_ascii=False, sort_keys=True).encode("utf-8"))
         # Measured with the running write in mind (S3R-jobs-C1-3): it adds
         # started and the pid to the starting record. The message names the

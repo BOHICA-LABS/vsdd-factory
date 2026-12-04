@@ -81,6 +81,7 @@ CHECKS = (
     ("mutation", "vsdd.gates.checks.mutation:CHECK"),
     ("fidelity", "vsdd.gates.checks.fidelity:CHECK"),
     ("ui", "vsdd.gates.checks.ui:CHECK"),
+    ("flags", "vsdd.flags.tree_checks:CHECK"),
     # <<< wave checks
 )
 

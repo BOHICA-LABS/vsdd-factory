@@ -1,0 +1,22 @@
+[
+  {
+    "id": "WR-flags-jobs-C2-1",
+    "origin": "widening flags-jobs, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py",
+    "problem": "New, caused by the fix of WR-flags-jobs-3. measure() answers a cleanup_ready fault through _fault_measured, which throws away the whole sweep measurement and departs from 3.2's row for 5.1 ('failures `flags: <row>: cannot measure: ...` | findings: one | metrics: the same keys') and from 5.1 ('each fails the check, with one finding'). Measured in a clone of the mark, in m::cleanup_ready_fault's world with cleanup_ready answering False, the sweep holds 3 refusal lines (F-REGISTERED, F-USED, F-DEFINITION) and 6 findings. With cleanup_ready raising OSError, it holds one line, 'flags: cannot measure: CheckFault: the removal readiness of due_flag cannot be read: the cycles are unreadable', which names no row. It holds 0 findings, and _outcome relays 0 findings. fixable is None, so the sweep's metrics lose `fixable`, and evidence rows is []. One unreadable readiness hides every refusal of the other rows. m::cleanup_ready_fault pins the departure (`assert outcome.findings == []`). The builder reported no such departure.",
+    "proposed_resolution": "In measure() (or by asking the readiness inside _form_remove, so that the per-form handler answers it), a CheckFault or row-three class from the readiness becomes F-REMOVE's own cannot-measure: _unmeasured_finding(scope, 'F-REMOVE', exc, lines, ev) is appended. Every other row's lines and findings are kept, `fixable` stays a list of the bypass, default and runbook keys without the faulted key, and evidence rows stays filled. The line reads 'flags: F-REMOVE: cannot measure: the removal readiness of <key> cannot be read: <exc>' with one finding F-REMOVE:unmeasured (integration, devops). m::cleanup_ready_fault asserts that line, the one F-REMOVE:unmeasured finding, the other rows' findings, and a fixable list without the due key. Break: the fault raised out to _fault_measured (today's code).",
+    "packages": ["F6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-jobs-C2-2",
+    "origin": "widening flags-jobs, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_flags_jobs_v.py",
+    "problem": "Not caused by a fix; met on row W4 of 1.4. The plan's break for v::record (section 7: 'another subject') is held by no test. Measured in a clone: with product_record calling SCK.product_env(root, config, 'S-0.00', tree) in place of the subject it was given, the whole of test_flags_jobs_v.py passes (7 passed). v::env_record starts only W-01, a subject that is no story. For any such subject product_env turns on every finished flag, so a swapped subject cannot be seen in that world. The code passes the subject through correctly (tree_checks.py:1674). Only the guard is missing.",
+    "proposed_resolution": "v::env_record also starts a story subject (S-9.01 with `flag` set) in a world with a second finished flag. The written record's flags.on is the story's key alone, and on_n is 1, where W-01 gives both keys. Break: product_record hands product_env another subject (a fixed 'W-01', or an unknown id).",
+    "packages": ["F6"],
+    "on_slice_path": false
+  }
+]

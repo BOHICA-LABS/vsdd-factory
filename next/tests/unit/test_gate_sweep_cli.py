@@ -96,11 +96,13 @@ def test_default_project(tmp_path):
     assert result["subject"] == "sweep" and result["gate"] == "sweep"
     checks, skipped = result["metrics"]["checks"], result["metrics"]["skipped"]
     assert set(checks) == {"spec", "debt"}
-    assert skipped["flags"] == "not built yet"
+    from vsdd.flags import tree_checks as TC
+
+    assert skipped["flags"] == TC.NOT_ON["off"]
     record = evidence_read(ns.root, "sweep", "sweep", result["sha"])
     assert record is not None, "the sweep records its evidence"
     assert record["passed"] is True and record["run"] == ns.run
-    assert record["table"] == ["audit", "bench", "fidelity", "spec", "debt", "collect"]
+    assert record["table"] == ["audit", "bench", "fidelity", "spec", "debt", "collect", "flags"]
     expected = ns.root / ".factory" / "local" / "evidence" / "sweep" / (
         f"sweep.{result['sha'][:12]}.json")
     assert result["evidence"] == str(expected)
@@ -183,10 +185,15 @@ def test_only(tmp_path):
     full = evidence_read(ns.root, "sweep", "sweep", result["sha"])
     assert full is None, "the full sweep's record is not written by --only"
 
-    # --only flags: the design name with no row is exit 1, not built yet
+    # --only flags: the row is built now; flags off, it is skipped with its
+    # reason and the gate passes under the subject sweep.flags
+    from vsdd.flags import tree_checks as TC
+
     code, result, err = _run(ns, "--run", ns.run, "--only", "flags")
-    assert code == 1 and result["ok"] is False
-    assert result["error"] == "check flags is not built yet"
+    assert code == 0, (code, err)
+    assert result["ok"] is True and result["passed"] is True
+    assert result["subject"] == "sweep.flags"
+    assert result["metrics"]["skipped"]["flags"] == TC.NOT_ON["off"]
 
 
 def test_only_not_due(tmp_path):

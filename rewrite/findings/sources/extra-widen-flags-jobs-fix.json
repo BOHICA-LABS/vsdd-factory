@@ -1,0 +1,12 @@
+[
+  {
+    "id": "WR-flags-jobs-F1-1",
+    "origin": "widening flags-jobs, fixer round 1",
+    "severity": "minor",
+    "where": "next/tests/cross/test_survey_build__wf_ingest.py",
+    "problem": "The cross test runs the survey-ingest hook with env VSDD_FACTORY_ROOT pointed at the repository's own next/ tree (line 136: env={\"VSDD_FACTORY_ROOT\": str(NEXT), \"VSDD_CALLER\": key}), so the hook's event file can land in next/.factory/local/events/ (measured in this worktree: next/.factory/local/events/2026-12-02.jsonl appeared as ignored, session sess-cross-ingest). A test run therefore writes into the shipped tree, which the lint tier's cache-folder rule and the artifact rules do not expect. The review finding WR-flags-jobs-19 names it; the file is not this unit's, so it is recorded, not edited.",
+    "proposed_resolution": "Point the hook's VSDD_FACTORY_ROOT (and the caller key's root) at the test's tmp project instead of the repository's next/, and assert in the test that nothing is written under next/.factory; package W9 owns the file.",
+    "packages": ["W9"],
+    "on_slice_path": true
+  }
+]

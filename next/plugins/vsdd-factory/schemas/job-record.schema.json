@@ -60,7 +60,21 @@
         "agent_id": {"type": ["string", "null"]},
         "port": {"type": "integer", "minimum": 28100, "maximum": 28199},
         "url": {"type": "string", "minLength": 1},
-        "cwd": {"type": "string", "minLength": 1}
+        "cwd": {"type": "string", "minLength": 1},
+        "flags": {
+          "type": "object",
+          "description": "Written by env start while flags are on: the flags the override variable turned on (F-KEY)",
+          "additionalProperties": false,
+          "required": ["on", "on_n"],
+          "properties": {
+            "on": {
+              "type": "array",
+              "maxItems": 8,
+              "items": {"type": "string", "maxLength": 100}
+            },
+            "on_n": {"type": "integer", "minimum": 0}
+          }
+        }
       }
     },
     {

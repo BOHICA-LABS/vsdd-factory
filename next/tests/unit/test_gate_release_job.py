@@ -48,9 +48,11 @@ class T(unittest.TestCase):
     wave_project.set_keys(ns2.root, "paths", harness=["proofs/**"])
     output = _work(ns2, key="job00002work000")
     assert output["passed"] is True, output["failures"]
-    assert output["metrics"]["measured"] == ["baseline", "formal", "perf", "ui"]
+    assert output["metrics"]["measured"] == ["baseline", "formal", "perf", "ui", "flags"]
     assert "flags" in output["metrics"]["skipped"]
-    assert output["metrics"]["skipped"]["flags"] == "not built yet"
+    from vsdd.flags import tree_checks as TC
+
+    assert output["metrics"]["skipped"]["flags"] == TC.NOT_ON["off"]
 
 
 def test_through_real_rows(tmp_path):

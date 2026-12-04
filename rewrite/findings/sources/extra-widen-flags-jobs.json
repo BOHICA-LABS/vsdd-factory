@@ -1,0 +1,72 @@
+[
+  {
+    "id": "WB-flags-jobs-1",
+    "origin": "widening flags-jobs, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/tables/flag-story-checks.toml",
+    "problem": "The whole-tree rows' evidence names live in the code (TC.evidence's rows, files, reads, unkeyed_at, bypasses, defaults, unknown, refused, remove, unmeasured, unmeasured_n) but the story table's F-INTERFACE and F-DEFAULT rows still speak of `metrics.flags.bypasses` and `metrics.flags.defaults`, and the two bypass counts are not distinguished: `gate plan` counts every match, marked lines included, while the three jobs count the unmarked ones only.",
+    "proposed_resolution": "Package F2's table (flag-story-checks.toml) gains a sentence per row naming the check's evidence keys and the two bypass counts; the owner or a spec round writes it, the code holding the names (tests/unit/test_flags_jobs_r.py::test_paths asserts the keys on every path).",
+    "packages": ["F2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-flags-jobs-2",
+    "origin": "widening flags-jobs, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/tables/flag-checks.toml",
+    "problem": "The header's table of the three jobs' shared row (the sentence 'In the wave, release and sweep jobs the rows that name those jobs are one check, flags, selectable with --only flags') carries no pointer to the evidence, and F-CHOICE's sweep form is worded 'advisory finding for the next amendment' where the build makes a finding of the sweep's spec check never fixable.",
+    "proposed_resolution": "The header of flag-checks.toml gains the three jobs' row: the evidence of `vsdd.flags.tree_checks.evidence()` with 3.4's keys while flags are on, and F-CHOICE's cell becomes 'a finding of the sweep's `spec` check, never fixable' (the wave's WC3-15 answer).",
+    "packages": ["F5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-flags-jobs-3",
+    "origin": "widening flags-jobs, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/records/job.md",
+    "problem": "The job record's page does not name the product's `flags` key the schema now declares (the record page enumerates the keys a product record carries).",
+    "proposed_resolution": "The record page `records/job.md` gains one sentence in the product branch: 'a product started while flags are on carries `flags`: the keys the override variable turned on (F-KEY), at most 8 named with their total'.",
+    "packages": ["G1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-flags-jobs-4",
+    "origin": "widening flags-jobs, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/state-layout.md",
+    "problem": "The state layout page does not list `local/flags-checks.json`, the one file the flags check writes (the evidence of the three jobs, keyed by gate, subject and head).",
+    "proposed_resolution": "The state layout page's `local/` list gains `flags-checks.json`, the flags check's evidence of one measurement per gate, subject and head, kept under `flags-checks.lock`.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-flags-jobs-5",
+    "origin": "widening flags-jobs, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/gate-release.md; rewrite/spec/commands/gate-sweep.md; rewrite/spec/commands/gate-wave.md",
+    "problem": "A served pass does not see a flag record changed since the measurement (the wave's cache keys on the table's names, the release's standing on the stamp of the dues and the formal set; a record edit moves neither). A caller reading the served answer takes stale flags evidence until another row's stamp moves.",
+    "proposed_resolution": "The command pages gain the limit sentence ('a served pass does not re-measure a flag record changed since') and the `--only flags`/skip sentences: 'skipped with its reason while flags are not on'. Whoever owns the cache (G6a/G6b) may key the wave cache on a digest of the flag records.",
+    "packages": ["G6a", "G6b", "G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-flags-jobs-6",
+    "origin": "widening flags-jobs, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/flag-lifecycle.md",
+    "problem": "The lifecycle topic's readers (`TC.last`, `TC.on`, `TC.removal`, `TC.story_released`) are built but the topic's prose does not name the module that holds them, so a reader of the topic cannot find their homes and caps.",
+    "proposed_resolution": "The topic gains one sentence in its Removal section: 'the sweep's readers live in `vsdd.flags.tree_checks` (3.5 of the unit's plan): `last` reads `local/flags-checks.json`, `removal` answers the per-flag states, `on` and `story_released` the computed facts'.",
+    "packages": ["F3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-flags-jobs-7",
+    "origin": "widening flags-jobs, builder",
+    "severity": "minor",
+    "where": "rewrite/plans/widen/wave-4/ORDER.md 6.1 (the hub unit)",
+    "problem": "The per-repository form of the `flags` check at a hub is unbuilt: every `SCK` call must take `repo=`, and F-USED must expect the records whose `repo` names that repository and those a delivered story of it names. Until then a hub with flags on passes none of the three gates, refused as `cannot measure: in a hub`.",
+    "proposed_resolution": "The hub unit of wave 5 (hub-run's row, FJ-7) builds the per-repository form; this unit's rows test `getattr(scope, \"repo\", \"\")` first and load the root's own file only then, so the refusal is one clause to lift.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  }
+]

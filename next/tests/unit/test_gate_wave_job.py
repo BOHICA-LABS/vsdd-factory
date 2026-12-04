@@ -110,7 +110,7 @@ def test_pass_records_everything(tmp_path):
     assert output["worktree"] == str(ns.root / ".worktrees" / "_integration")
     record = json.loads(Path(output["evidence"]).read_text())
     assert record["gate"] == "wave" and record["passed"] is True
-    assert record["table"] == ["suite", "lint", "build", "mutation", "fidelity", "ui"]
+    assert record["table"] == [name for name, _row in gate_wave.CHECKS]
     assert Path(record["diff_patch"]).is_file()
     assert Path(output["test_output"]).is_file()
     assert Path(output["evidence"]).with_suffix(".xml").is_file()
@@ -119,11 +119,13 @@ def test_pass_records_everything(tmp_path):
     assert checks["build"]["passed"] is True
     assert output["metrics"]["checks"] == checks
     built = set(checks) | set(output["metrics"]["skipped"])
+    from vsdd.flags import tree_checks as TC
+
     assert output["metrics"]["skipped"] == {
         "mutation": "commands.mutation is not configured",
         "fidelity": "commands.fidelity is not configured",
         "ui": "no story of the wave has ui",
-        "flags": "not built yet",
+        "flags": TC.NOT_ON["off"],
     }
     assert set(gate_wave.DESIGN_CHECKS) - built == set()
     assert output["metrics"]["round"] == 1

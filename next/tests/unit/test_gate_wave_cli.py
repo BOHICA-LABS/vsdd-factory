@@ -319,15 +319,17 @@ def test_cached_keeps_skipped_reasons(tmp_path):
     assert output["metrics"]["skipped"]["lint"] == "commands.lint is not configured"
     result = _measured_with_stub(tmp_path, ns)  # path F: the served record
     assert result["passed"] is True and result["metrics"]["cached"] is True
-    # the three rows are built, so the record carries their own reasons, and
-    # 'not built yet' is left to flags (WB-wave-checks-6, WR-wave-checks-9)
+    # the rows are built, so the record carries their own reasons, and
+    # flags off is its own reason (WB-wave-checks-6, WR-wave-checks-9)
+    from vsdd.flags import tree_checks as TC
+
     assert result["metrics"]["skipped"] == {
         "build": "commands.build is not configured",
         "lint": "commands.lint is not configured",
         "mutation": "commands.mutation is not configured",
         "fidelity": "commands.fidelity is not configured",
         "ui": "no story of the wave has ui",
-        "flags": "not built yet",
+        "flags": TC.NOT_ON["off"],
     }
 
 

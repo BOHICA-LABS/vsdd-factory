@@ -1,0 +1,494 @@
+[
+  {
+    "id": "orch74-message-shortened",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/checks/mutation.py",
+    "old": "_KEPT_AT = \"; it is kept at \"",
+    "new": "_KEPT_AT = \"; kept at \"",
+    "tests": [
+      "tests/unit/test_wave_checks_rows.py::test_line_keeps_its_head_when_the_room_is_five"
+    ],
+    "why": "the ORCH-74 second break: the message's fixed clause changed, the test no longer guards the same head, and the line's length math moves"
+  },
+  {
+    "id": "orch74-room-negative",
+    "file": "next/tests/unit/test_wave_checks_rows.py",
+    "old": "cap = len(str(path)) + len(\"; it is kept at \") + 5",
+    "new": "cap = len(str(path)) + len(\"; it is kept at \") - 5",
+    "tests": [
+      "tests/unit/test_wave_checks_rows.py::test_line_keeps_its_head_when_the_room_is_five"
+    ],
+    "why": "the ORCH-74 break: the room computed negative fails the test, so the test still guards the line's room"
+  },
+  {
+    "id": "wave-row-line-removed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+    "old": "    (\"flags\", \"vsdd.flags.tree_checks:CHECK\"),\n",
+    "new": "",
+    "tests": [
+      "tests/unit/test_flags_jobs_g.py::test_wave_on"
+    ],
+    "why": "the break of g::wave_on and of the wave table: the flags row gone, the gate no longer measures it"
+  },
+  {
+    "id": "release-rows-lines-swapped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+    "old": "    (\"baseline\", \"runbook\", \"vsdd.flags.tree_checks:RUNBOOK\"),\n",
+    "new": "",
+    "tests": [
+      "tests/unit/test_flags_jobs_g.py::test_routes"
+    ],
+    "why": "the break of g::routes: the release baseline keeps no runbook row, so hotfix loses it"
+  },
+  {
+    "id": "sweep-row-line-removed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_sweep.py",
+    "old": "    (\"flags\", \"vsdd.flags.tree_checks:CHECK\"),\n",
+    "new": "",
+    "tests": [
+      "tests/unit/test_gate_sweep_rows.py::test_table"
+    ],
+    "why": "the break of the sweep table: the flags row gone, --only flags refuses again"
+  },
+  {
+    "id": "evidence-drops-a-key",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py",
+    "old": "        \"unmeasured\": [],\n        \"unmeasured_n\": 0,\n    }",
+    "new": "        \"unmeasured\": [],\n    }",
+    "tests": [
+      "tests/unit/test_flags_jobs_r.py::test_paths"
+    ],
+    "why": "the break of r::paths: a key of 3.4's evidence missing on the passing path"
+  },
+  {
+    "id": "evidence-no-cut",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py",
+    "old": "    while probe > SCK.EVIDENCE_BYTES and not exhausted:",
+    "new": "    while False and probe > SCK.EVIDENCE_BYTES:",
+    "tests": [
+      "tests/unit/test_flags_jobs_r.py::test_caps"
+    ],
+    "why": "the break of r::caps, no cut: the evidence is kept whole over the byte cap"
+  },
+  {
+    "id": "bypass-reads-own-line-only",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py",
+    "old": "    for number in (item.line, item.line - 1):\n        if 1 <= number <= len(lines):",
+    "new": "    for number in (item.line,):\n        if 1 <= number <= len(lines):",
+    "tests": [
+      "tests/unit/test_flags_jobs_r.py::test_marked"
+    ],
+    "why": "the break of r::marked: a marker on the line before no longer excuses the match (D3)"
+  },
+  {
+    "id": "bypass-no-cap",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py",
+    "old": "    for item in unmarked:\n        if len(findings) >= SWEEP_MAX:\n            break",
+    "new": "    for item in unmarked:\n        if False:\n            break",
+    "tests": [
+      "tests/unit/test_flags_jobs_r.py::test_caps"
+    ],
+    "why": "the break of r::caps, no cap: the sweep returns every bypass finding instead of twenty"
+  },
+  {
+    "id": "runbook-equality-not-contains",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py",
+    "old": "            if wanted in text.casefold():",
+    "new": "            if wanted == text.casefold():",
+    "tests": [
+      "tests/unit/test_flags_jobs_b.py::test_examples"
+    ],
+    "why": "the break of b::examples, equality for contains: `Kill switch procedure` no longer holds"
+  },
+  {
+    "id": "runbook-blank-line-is-text",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py",
+    "old": "        if armed is not None and stripped:\n            return True",
+    "new": "        if armed is not None:\n            return True",
+    "tests": [
+      "tests/unit/test_flags_jobs_b.py::test_differential",
+      "tests/unit/test_flags_jobs_b.py::test_examples"
+    ],
+    "why": "the break of b::examples, a blank line as text: a heading with only blank lines under it is counted held"
+  },
+  {
+    "id": "released-ignores-the-version",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py",
+    "old": "        if bool(record.get(\"closed\")) and bool(str(record.get(\"version\", \"\") or \"\")):\n            return True",
+    "new": "        if bool(record.get(\"closed\")):\n            return True",
+    "tests": [
+      "tests/unit/test_flags_jobs_m.py::test_released"
+    ],
+    "why": "the break of m::released, closed for released: a cycle closed with no version releases its stories"
+  },
+  {
+    "id": "condition-strict-inequality",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py",
+    "old": "    if kind == \"date\":\n        return ident <= day",
+    "new": "    if kind == \"date\":\n        return ident < day",
+    "tests": [
+      "tests/unit/test_flags_jobs_m.py::test_when_examples"
+    ],
+    "why": "the break of m::when_examples, `>` for `>=`: the flag is not due on the day itself"
+  },
+  {
+    "id": "last-forgives-a-corrupt-file",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py",
+    "old": "    if not isinstance(record, dict) or record.get(\"schema\") != 1 \\\n            or not isinstance(record.get(\"checks\"), dict):\n        raise StoreCorrupt(\"corrupt\", f\"{MEM_NAME} is not a flags-checks record\")",
+    "new": "    if False:\n        raise StoreCorrupt(\"corrupt\", f\"{MEM_NAME} is not a flags-checks record\")",
+    "tests": [
+      "tests/unit/test_flags_jobs_e.py::test_corrupt"
+    ],
+    "why": "the break of e::corrupt: a file of the wrong shape is served as None instead of refusing loud"
+  },
+  {
+    "id": "job-record-counts-none",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py",
+    "old": "        return {\"flags\": {\"on\": [one[:100] for one in on_keys[:8]],\n                          \"on_n\": len(on_keys)}}",
+    "new": "        return {\"flags\": {\"on\": [one[:100] for one in on_keys[:8]],\n                          \"on_n\": 0}}",
+    "tests": [
+      "tests/unit/test_flags_jobs_v.py::test_record"
+    ],
+    "why": "the break of v::record: the total beside the names is written 0"
+  },
+  {
+    "id": "d11-compares-raw",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py",
+    "old": "            len({SCK.normal(one) for one in values}) > 1\n            or default is None\n            or any(not _same_value(one, str(default)) for one in values)",
+    "new": "            len({str(one) for one in values}) > 1\n            or default is None\n            or any(one != str(default) for one in values)",
+    "tests": [
+      "tests/unit/test_flags_jobs_r.py::test_d11_examples"
+    ],
+    "why": "the break of the D11 examples, compared raw: `False` against the default `false` counts as a finding where D11 holds one value"
+  },
+  {
+    "id": "d11-counts-no-fallback",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py",
+    "old": "        if not with_fallback:\n            unmeasured_reads += len(items)\n            continue",
+    "new": "        if not with_fallback:\n            counted.append(key)\n            continue",
+    "tests": [
+      "tests/unit/test_flags_jobs_r.py::test_d11_examples"
+    ],
+    "why": "the break of the D11 examples, a key whose reads captured none counted instead of unmeasured"
+  },
+  {
+    "id": "definition-switched-off",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py",
+    "old": "        if not key or key in known or key in seen:\n            continue",
+    "new": "        if True:\n            continue",
+    "tests": [
+      "tests/unit/test_flags_jobs_r.py::test_clauses"
+    ],
+    "why": "the break of r::clauses, F-DEFINITION switched off: an entry whose key has no record is no finding"
+  },
+  {
+    "id": "registered-dropped-refused",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py",
+    "old": "        elif str(record.get(\"status\", \"\")) == \"dropped\":\n            why = \"dropped\"",
+    "new": "        elif False:\n            why = \"dropped\"",
+    "tests": [
+      "tests/unit/test_flags_jobs_r.py::test_clauses"
+    ],
+    "why": "the break of r::clauses, the dropped case: a read of a dropped record is no longer refused"
+  },
+  {
+    "id": "used-counts-a-bypass",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py",
+    "old": "        if not inherited or key not in bypass_keys:",
+    "new": "        if not inherited:",
+    "tests": [
+      "tests/unit/test_flags_jobs_r.py::test_clauses"
+    ],
+    "why": "the break of r::clauses, F-USED counting a bypass for a new flag: the inherited, bypassed record is refused"
+  },
+  {
+    "id": "epic-counts-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py",
+    "old": "    lived = [entry for entry in mine\n             if str(entry.frontmatter.get(\"status\", \"\")) != \"dropped\"]",
+    "new": "    lived = list(mine)",
+    "tests": [
+      "tests/unit/test_flags_jobs_m.py::test_after_epic"
+    ],
+    "why": "the break of m::after_epic, the epic's skip of dropped stories: an all-dropped epic answers met"
+  },
+  {
+    "id": "enable-from-delivery-alone",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py",
+    "old": "                and story_released(root, str(entry.id)):",
+    "new": "                and True:",
+    "tests": [
+      "tests/unit/test_flags_jobs_m.py::test_on_examples"
+    ],
+    "why": "the break of m::on_examples (WR-flags-jobs-2), on from delivery alone: the enable story's open cycle answers on"
+  },
+  {
+    "id": "held-ignores-until",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py",
+    "old": "        until = attempts.get(key)\n        if until is not None and until > day:",
+    "new": "        until = attempts.get(key)\n        if False:",
+    "tests": [
+      "tests/unit/test_flags_jobs_m.py::test_held_until"
+    ],
+    "why": "the break of m::held_until, held switched off: a rejected removal's ahead `until` holds nothing"
+  },
+  {
+    "id": "until-any-form",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py",
+    "old": "        if not UNTIL_RE.fullmatch(until) or not _real_day(until):",
+    "new": "        if not _real_day(until):",
+    "tests": [
+      "tests/unit/test_flags_jobs_m.py::test_held_until"
+    ],
+    "why": "the break of m::held_until (WR-flags-jobs-13), the compact day: `20261201` is read and compared as a text, so a past until holds the flag"
+  },
+  {
+    "id": "fixable-in-the-wave",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py",
+    "old": "    if scope.gate != \"sweep\":\n        return None",
+    "new": "    if False:\n        return None",
+    "tests": [
+      "tests/unit/test_flags_jobs_g.py::test_wave_on"
+    ],
+    "why": "the break of g::wave_off (WR-flags-jobs-12), fixable in the wave: D8's keys are the sweep's alone"
+  },
+  {
+    "id": "hub-reads-scope-config",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py",
+    "old": "            cfg = load(Path(scope.root) / \".factory\" / \"factory.toml\")",
+    "new": "            cfg = scope.config",
+    "tests": [
+      "tests/unit/test_flags_jobs_r.py::test_hub"
+    ],
+    "why": "the break of r::hub (WR-flags-jobs-12), the hub read from scope.config: a member's config view decides instead of the root's own file"
+  },
+  {
+    "id": "mem-written-outside-the-lock",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py",
+    "old": "        with locked(root, \"flags-checks.lock\", wait=3):\n            current = _mem_current(path)\n            current[\"checks\"].pop(key, None)\n            current[\"checks\"][key] = entry\n            write_record(path, _trimmed(current), cap=6000)",
+    "new": "        current = _mem_current(path)\n        current[\"checks\"].pop(key, None)\n        current[\"checks\"][key] = entry\n        write_record(path, _trimmed(current), cap=6000)",
+    "tests": [
+      "tests/unit/test_flags_jobs_e.py::test_lock"
+    ],
+    "why": "the break of e::lock (WR-flags-jobs-12), MEM written outside its lock"
+  },
+  {
+    "id": "runbook-judged-under-flags",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py",
+    "old": "    (\"F-RUNBOOK\", (\"sweep\",), _form_runbook),",
+    "new": "    (\"F-RUNBOOK\", (\"release\", \"sweep\"), _form_runbook),",
+    "tests": [
+      "tests/unit/test_flags_jobs_g.py::test_release"
+    ],
+    "why": "the break of g::release (WR-flags-jobs-4), F-RUNBOOK judged under the release flags row: one release refuses it twice under one key"
+  },
+  {
+    "id": "env-statement-removed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/env.py",
+    "old": "        record.update(_flag_record(root, config, subject, worktree))\n",
+    "new": "",
+    "tests": [
+      "tests/unit/test_flags_jobs_v.py::test_env_statement"
+    ],
+    "why": "the break of v::env_statement (WR-flags-jobs-12, D31-9 part 4): the flags key leaves the started product's job record"
+  },
+  {
+    "id": "last-adds-the-key",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py",
+    "old": "    entries = [dict(one) for one in record[\"checks\"].values()]",
+    "new": "    entries = [dict(one, key=key) for key, one in record[\"checks\"].items()]",
+    "tests": [
+      "tests/unit/test_flags_jobs_e.py::test_last"
+    ],
+    "why": "the break of e::last (WR-flags-jobs-10), the reader adding a key of the file's own to the promised entry"
+  },
+  {
+    "id": "fixable-unmeasured-not-excluded",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py",
+    "old": "        clause = str(made.get(\"spec_ref\", \"\"))\n        if clause.endswith(\":unmeasured\") or clause == \"no-form:unmeasured\":\n            continue\n",
+    "new": "        clause = str(made.get(\"spec_ref\", \"\"))\n",
+    "tests": [
+      "tests/unit/test_flags_jobs_g.py::test_unmeasured_never_fixable"
+    ],
+    "why": "the break of g::unmeasured_never_fixable (WR-flags-jobs-3): a row's '<row>:unmeasured' key rides fixable after all"
+  },
+  {
+    "id": "d8-line-always-noted",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py",
+    "old": "    try:\n        # the name read through the from-import: a lifecycle module that\n        # ships no `cleanup_ready` yet is 'not built yet' — the same answer\n        # as the module's absence, never an AttributeError out of measure\n        # (WR-flags-jobs-3)\n        from ..flags.lifecycle import cleanup_ready as project_ready  # noqa: F401\n    except ImportError:\n        _add_unmeasured(ev, \"removal stories not built yet\")\n        return keys\n",
+    "new": "    _add_unmeasured(ev, \"removal stories not built yet\")\n    try:\n        from ..flags.lifecycle import cleanup_ready as project_ready\n    except ImportError:\n        pass\n",
+    "tests": [
+      "tests/unit/test_flags_jobs_m.py::test_not_fixable_meanwhile"
+    ],
+    "why": "the break of m::not_fixable_meanwhile (WR-flags-jobs-3): the D8 line is noted on every sweep, module stood in included"
+  },
+  {
+    "id": "cleanup-ready-swallowed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py",
+    "old": "    try:\n        return project_ready(scope.root, key)\n    except OSError as exc:\n        raise CheckFault(\n            \"F-REMOVE\",\n            [f\"the removal readiness of {key} cannot be read: {exc}\"]) from exc\n",
+    "new": "    try:\n        return project_ready(scope.root, key)\n    except OSError:\n        return None\n",
+    "tests": [
+      "tests/unit/test_flags_jobs_m.py::test_cleanup_ready_fault"
+    ],
+    "why": "the break of m::cleanup_ready_fault (WR-flags-jobs-3, WR-flags-jobs-C2-1): the readiness fault swallowed into a silent not-ready, so the sweep answers today's raise out to _fault_measured"
+  },
+  {
+    "id": "runbook-key-under-flags",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py",
+    "old": "        findings = _form_runbook(scope, scope.config, scope.tree, ev, scans,\n                                 check=\"runbook\")\n",
+    "new": "        findings = _form_runbook(scope, scope.config, scope.tree, ev, scans,\n                                 check=\"flags\")\n",
+    "tests": [
+      "tests/unit/test_flags_jobs_g.py::test_release"
+    ],
+    "why": "the break of g::release (WR-flags-jobs-4): the runbook row's refusal key rides the flags check, so the key's check segment lies"
+  },
+  {
+    "id": "fault-handler-narrowed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py",
+    "old": "        except (CheckFault, *_fault_classes()) as exc:\n            findings.append(_unmeasured_finding(scope, name, exc, failures, ev))\n",
+    "new": "        except CheckFault as exc:\n            findings.append(_unmeasured_finding(scope, name, exc, failures, ev))\n",
+    "tests": [
+      "tests/unit/test_flags_jobs_r.py::test_store_faults"
+    ],
+    "why": "the break of r::store_faults (WR-flags-jobs-8): the per-form handler narrowed to CheckFault loses the row-three classes"
+  },
+  {
+    "id": "released-quiet-on-corrupt",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py",
+    "old": "    if not cycle_dropped(project, cycle):\n        return closure_read(project, cycle, workflow, subject)\n    try:\n        return closure_read(project, cycle, workflow, subject)\n    except StoreCorrupt:\n        return None\n",
+    "new": "    try:\n        return closure_read(project, cycle, workflow, subject)\n    except StoreCorrupt:\n        return None\n",
+    "tests": [
+      "tests/unit/test_flags_jobs_m.py::test_released"
+    ],
+    "why": "the break of m::released (WR-flags-jobs-8): a corrupt closure of a cycle that is not dropped answers None instead of raising"
+  },
+  {
+    "id": "rest-never-counted",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py",
+    "old": "        ev[\"remove\"][\"rest\"] = len(findings) - SWEEP_MAX\n",
+    "new": "        ev[\"remove\"][\"rest\"] = 0\n",
+    "tests": [
+      "tests/unit/test_flags_jobs_r.py::test_caps"
+    ],
+    "why": "the break of r::caps (WR-flags-jobs-9): the findings over the sweep cap are not counted in remove.rest"
+  },
+  {
+    "id": "unknown-never-filled",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py",
+    "old": "    for key, record in sorted(known.items()):\n        if _inherited_unknown(record):\n            ev[\"unknown\"] = _append(ev[\"unknown\"], key)\n",
+    "new": "",
+    "tests": [
+      "tests/unit/test_flags_jobs_r.py::test_paths"
+    ],
+    "why": "the break of r::paths (WR-flags-jobs-9): the inherited records of unknown type or lifetime never reach the evidence in the wave and the release"
+  },
+  {
+    "id": "lifetime-after-type",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py",
+    "old": "        if lifetime == \"permanent\":\n            # the lifetime is judged before the type: a permanent record of\n            # any type is out of the removal's scope (WR-flags-jobs-10)\n            continue\n",
+    "new": "        if lifetime == \"permanent\" and False:\n            continue\n",
+    "tests": [
+      "tests/unit/test_flags_jobs_m.py::test_due_examples"
+    ],
+    "why": "the break of m::due_examples (WR-flags-jobs-10): the type judged first lists a permanent string record as lifetime-unknown"
+  },
+  {
+    "id": "on-raw-config-error",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py",
+    "old": "        try:\n            parsed = SCK.entries(tree, load(root / \".factory\" / \"factory.toml\"))\n        except _reader_classes() as exc:\n            raise SCK.FlagsUnmeasured(\n                f\"the entries of {key} cannot be read: {exc}\") from exc\n",
+    "new": "        parsed = SCK.entries(tree, load(root / \".factory\" / \"factory.toml\"))\n",
+    "tests": [
+      "tests/unit/test_flags_jobs_m.py::test_on_examples"
+    ],
+    "why": "the break of m::on_examples (WR-flags-jobs-10): a broken configuration leaves on() as the raw ConfigError, not FlagsUnmeasured"
+  },
+  {
+    "id": "required-single-string",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py",
+    "old": "    empty = PC.required_empty(scope.config, keys)  # the promise: list[str]\n",
+    "new": "    empty = PC.required_empty(scope.config, keys[0])  # one key string\n",
+    "tests": [
+      "tests/unit/test_flags_jobs_r.py::test_unmeasured"
+    ],
+    "why": "the break of r::unmeasured (WR-flags-jobs-C1-1): required_empty called with one key string against the promised list form"
+  },
+  {
+    "id": "flags-key-after-the-bar",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/env.py",
+    "old": "        record.update(_flag_record(root, config, subject, worktree))\n        size = len(json.dumps(record, ensure_ascii=False, sort_keys=True).encode(\"utf-8\"))\n",
+    "new": "        size = len(json.dumps(record, ensure_ascii=False, sort_keys=True).encode(\"utf-8\"))\n        record.update(_flag_record(root, config, subject, worktree))\n",
+    "tests": [
+      "tests/unit/test_flags_jobs_v.py::test_env_cap"
+    ],
+    "why": "the break of v::env_cap (WR-flags-jobs-12): the flags key is written after the size bar, so the refusal no longer counts its bytes"
+  },
+  {
+    "id": "unknown-not-the-predicate",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py",
+    "old": "    return (str(record.get(\"type\", \"unknown\")) == \"unknown\"\n            or lifetime == \"unknown\")",
+    "new": "    return (str(record.get(\"type\", \"unknown\")) != \"boolean\"\n            or lifetime == \"unknown\")",
+    "tests": [
+      "tests/unit/test_flags_jobs_r.py::test_paths"
+    ],
+    "why": "the break of r::paths (WR-flags-jobs-9): the other rule, type != boolean, lists the inherited permanent string record in unknown again"
+  },
+  {
+    "id": "readiness-ask-left-the-form",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py",
+    "old": "        if state == \"due\":\n            ready = _check_ready(scope, key)",
+    "new": "        if state == \"due\":\n            ready = None",
+    "tests": [
+      "tests/unit/test_flags_jobs_m.py::test_cleanup_ready_fault"
+    ],
+    "why": "the break of m::cleanup_ready_fault (WR-flags-jobs-C2-1): the readiness asked in _fixable again, the fault raising out to _fault_measured and dropping the whole sweep measurement"
+  },
+  {
+    "id": "cleanup-ready-attr-access-back",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py",
+    "old": "    try:\n        # the name read through the from-import: a lifecycle module that\n        # ships no `cleanup_ready` yet is 'not built yet' — the same answer\n        # as the module's absence, never an AttributeError out of measure\n        # (WR-flags-jobs-3)\n        from ..flags.lifecycle import cleanup_ready as project_ready  # noqa: F401\n    except ImportError:\n        _add_unmeasured(ev, \"removal stories not built yet\")\n        return keys\n",
+    "new": "    try:\n        from ..flags import lifecycle\n\n        project_ready = lifecycle.cleanup_ready\n    except ImportError:\n        _add_unmeasured(ev, \"removal stories not built yet\")\n        return keys\n",
+    "tests": [
+      "tests/unit/test_flags_jobs_m.py::test_module_without_cleanup_ready"
+    ],
+    "why": "the break of m::module_without_cleanup_ready (WR-flags-jobs-3): the attribute access put back, a lifecycle module without the name raising AttributeError out of measure"
+  },
+  {
+    "id": "heading-fence-widened",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py",
+    "old": "    for index, line in enumerate(body.splitlines()):\n        stripped = line.strip()\n        if stripped.startswith(\"```\"):\n            fenced = not fenced\n            continue\n",
+    "new": "    for index, line in enumerate(body.splitlines()):\n        stripped = line.strip()\n        if stripped.startswith((\"```\", \"~~~\")):\n            fenced = not fenced\n            continue\n",
+    "tests": [
+      "tests/unit/test_flags_jobs_b.py::test_differential"
+    ],
+    "why": "the break of b::differential (WR-flags-jobs-C1-2): the one walker's fence rule widened to ~~~, its projection leaves state.artifacts._headings and headed diverges from the second reader"
+  },
+  {
+    "id": "heading-needs-a-space",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py",
+    "old": "        if fenced or not stripped.startswith(\"#\"):\n            continue\n        level = len(stripped) - len(stripped.lstrip(\"#\"))\n",
+    "new": "        if fenced or not re.match(r\"#{1,6} \", stripped):\n            continue\n        level = len(stripped) - len(stripped.lstrip(\"#\"))\n",
+    "tests": [
+      "tests/unit/test_flags_jobs_b.py::test_differential"
+    ],
+    "why": "the break of b::differential (WR-flags-jobs-C1-2): the one walker requiring a space after the hashes, so a #text heading leaves its projection and headed's agreement"
+  },
+  {
+    "id": "cap-second-argument-back",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py",
+    "old": "    return SCK._cap(list(names))\n",
+    "new": "    return SCK._cap(list(names), len(tuple(names)))\n",
+    "tests": [
+      "tests/unit/test_flags_jobs_r.py::test_cap_names_asks_the_helper",
+      "tests/unit/test_flags_jobs_g.py::test_rows_measure_never_crash"
+    ],
+    "why": "the break of r::cap_names_asks_the_helper and of the gates' rows (ORCH-233): the second argument put back in _cap_names, every measurement with flags on crashing with the TypeError the doctor answers as check flags crashed"
+  },
+  {
+    "id": "readiness-asked-twice",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py",
+    "old": "        if str(made.get(\"spec_ref\", \"\")) == \"remove-due\":\n            key = str(made.get(\"key\", \"\"))\n            if key in ready:\n                keys.append(key)\n    return keys\n",
+    "new": "        if str(made.get(\"spec_ref\", \"\")) == \"remove-due\":\n            key = str(made.get(\"key\", \"\"))\n            if project_ready(scope.root, key) and key in ready:\n                keys.append(key)\n    return keys\n",
+    "tests": [
+      "tests/unit/test_flags_jobs_m.py::test_readiness_asked_once"
+    ],
+    "why": "the break of m::readiness_asked_once (widen-flags-jobs-r2-C1-1): the second ask put back in _fixable, a reader that answers true once and faults on its second call breaking the measurement again"
+  }
+]

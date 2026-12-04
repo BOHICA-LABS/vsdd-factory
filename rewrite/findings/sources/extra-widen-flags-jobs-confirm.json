@@ -1,0 +1,22 @@
+[
+  {
+    "id": "WR-flags-jobs-C1-1",
+    "origin": "widening flags-jobs, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (_required); next/tests/unit/flags_jobs_project.py (_standin_required_empty); next/tests/unit/test_flags_jobs_m.py::test_required_empty_real",
+    "problem": "Caused by the fix of WR-flags-jobs-7. _required calls `PC.required_empty(scope.config, key)` with one key string per call. The stand-in `_standin_required_empty(config, key)` and the skipping real-name test (`PC.required_empty(config, \"runbook\") == [\"runbook\"]`) are written in the same single-key form. The promise in flags-plan.md 3.1 and the launch notes is `required_empty(config, keys) -> list[str]`: a list of keys in, the empty ones out. Measured in a clone of the mark, with the stand-in rewritten in the promised form (`[key for key in keys if not ST.value(data, key)]`): g::wave_on fails with failures [\"check flags crashed: KeyError: 'r'\"], and r::paths raises KeyError 'r', because the string is iterated by character. Once flags-plan is on the tree, every flags row with flags on crashes or fails 'cannot measure' (W1, W2, W3 on a clean tree). The tests stay green only because the stand-in follows the product's form instead of the promise. It is on the path of ordinary use at the meeting with flags-plan.",
+    "proposed_resolution": "In _required, call `PC.required_empty(scope.config, list(REQUIRED[name]))` once per form, and format M1 for each returned key, in order. Write the stand-in from the promised form (`keys` in, the empty ones returned in order). Have test_required_empty_real pass lists (`[\"runbook\"]`, `[\"read_patterns\"]`) and assert the list it answers. Break: pass one key string; the stand-in in the promised form then fails g::wave_on and r::unmeasured.",
+    "packages": ["F6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-jobs-C1-2",
+    "origin": "widening flags-jobs, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (headed); next/tests/unit/test_flags_jobs_b.py::test_headings_real",
+    "problem": "Caused by the fix of WR-flags-jobs-6. headed now holds its own copy of the rule of state/artifacts.py::_headings: the ``` fence toggle, the count of '#', and the skip of an empty heading text. It is a second heading reader, which plan 4's 'One home' and the launch notes forbid ('no second reader, parser or copy of one is written in your files'). artifacts.headings is no longer called by the product. So test_headings_real tests a name nothing uses, and the list 'owed at the meeting with flags-plan' that the stand-in comments name is stale. The copy agrees with the walker today: the differential and the WR-6 trap (a fenced copy of the heading with text under it, then the real heading with none) answer as D10 says.",
+    "proposed_resolution": "At the meeting with flags-plan (F5), ask for a public walker that answers line indices (for example artifacts.heading_lines(body) -> [(index, level, text)], or the indices from artifacts.headings), and make headed read it. Until then, b::differential also asserts that the (level, text) pairs headed treats as headings equal artifacts._headings(body), over its 300 bodies. Break: another fence rule in headed. Update the owed list.",
+    "packages": ["F6", "F5"],
+    "on_slice_path": false
+  }
+]

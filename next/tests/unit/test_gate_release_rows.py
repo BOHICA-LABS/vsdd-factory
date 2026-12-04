@@ -34,9 +34,10 @@ def test_table():
     assert targets["ui"] == "vsdd.gates.checks.release_rows:UI"
     assert [row for row in CHECK_ROWS()] == [
         "build", "suite", "lint", "traceability", "mutation", "coverage", "scan",
-        "docs", "harness", "proofs", "fuzz", "perf", "ui"]
+        "docs", "runbook", "harness", "proofs", "fuzz", "perf", "ui", "flags"]
     assert gr.CHECKS_TABLE["baseline"] == ("build", "suite", "lint", "traceability",
-                                           "mutation", "coverage", "scan", "docs")
+                                           "mutation", "coverage", "scan", "docs",
+                                           "runbook")
     # every row sits between the markers (the review's finding 11: a row
     # outside the block breaks this)
     import inspect
@@ -62,14 +63,14 @@ def test_route_examples(tmp_path):
     """3.3: trivial 2 rows, hotfix 8, bugfix 11, standard, empty and unknown
     13; required follows the checks with a row left; reviews per Q3."""
     assert len(gr._route_rows("trivial")) == 2
-    assert len(gr._route_rows("hotfix")) == 8
-    assert len(gr._route_rows("bugfix")) == 11
+    assert len(gr._route_rows("hotfix")) == 9
+    assert len(gr._route_rows("bugfix")) == 12
     for route in ("standard", "", "weird"):
-        assert len(gr._route_rows(route)) == 13
+        assert len(gr._route_rows(route)) == 15
     assert gr.required("trivial") == ("baseline",)
     assert gr.required("hotfix") == ("baseline",)
     assert gr.required("bugfix") == ("baseline", "formal")
-    assert gr.required("standard") == ("baseline", "formal", "perf", "ui")
+    assert gr.required("standard") == ("baseline", "formal", "perf", "ui", "flags")
     assert gr.reviews("trivial") == frozenset()
     assert gr.reviews("hotfix") == frozenset()
     assert gr.reviews("bugfix") == frozenset({"security", "scenarios"})

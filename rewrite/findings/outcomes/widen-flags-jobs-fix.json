@@ -1,0 +1,122 @@
+[
+  {
+    "id": "WR-flags-jobs-1",
+    "outcome": "fixed",
+    "what_was_done": "_is_known_subject now reads vsdd.project's STORY_GRAMMAR plus the module's EPIC_GRAMMAR (E-<n>) and never a '.'; _condition_met picks story against the story grammar, else the epic reader. _epic_released takes the epic's stories from the catalogue by directory (PurePosixPath(rel).parent.name == ident), skips dropped stories, and answers not met when none is left. Tests: m::after_story (after:S through the sweep row, open then closed cycle), m::after_epic (one of two, both, one dropped, all dropped).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (_is_known_subject, _condition_met, _epic_released); next/tests/unit/test_flags_jobs_m.py::test_after_story, ::test_after_epic"
+  },
+  {
+    "id": "WR-flags-jobs-2",
+    "outcome": "fixed",
+    "what_was_done": "_enable_story keeps only stories for which story_released holds (delivery merged_sha plus the cycle closed with a version); the broad handlers are gone. m::on_examples holds all four D7 cases: cycle open (False, False), closed (True, False), value still the default (False, True), another value (True, True).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (_enable_story via story_released); next/tests/unit/test_flags_jobs_m.py::test_on_examples"
+  },
+  {
+    "id": "WR-flags-jobs-3",
+    "outcome": "fixed",
+    "what_was_done": "Required configuration is checked per form through PC.required_empty (REQUIRED table) and no-table source file, before each form; _fixable keeps only F-INTERFACE/F-DEFAULT/F-RUNBOOK clause findings and never a ':unmeasured' finding; 'removal stories not built yet' is noted only when the lifecycle module is absent. Tests: r::unmeasured (five empty keys, each with its remedy, and the no-sources tree), r::store_faults, g::sweep.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (_fixable, REQUIRED/_required); next/tests/unit/test_flags_jobs_r.py::test_unmeasured, ::test_store_faults; next/tests/unit/test_flags_jobs_g.py::test_sweep"
+  },
+  {
+    "id": "WR-flags-jobs-4",
+    "outcome": "fixed",
+    "what_was_done": "FORMS gives F-RUNBOOK the sweep alone, so the release's flags row never repeats the runbook row; 'missing' is a refusal finding of category docs with owner technical-writer; refusals carry the codes F-RUNBOOK.<missing|kill-switch|verify-rollback>:<path>; the runbook row passes check='runbook' so its findings' keys ride TJ.finding('runbook'); F-DEFINITION's owner is story-writer. Tests: b::clauses (codes, owner, category, missing), g::release (real gate: runbook refused once, the release flags row clean).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (FORMS, _runbook_finding, _runbook_outcome); next/tests/unit/test_flags_jobs_b.py::test_clauses; next/tests/unit/test_flags_jobs_g.py::test_release"
+  },
+  {
+    "id": "WR-flags-jobs-5",
+    "outcome": "fixed",
+    "what_was_done": "_regular_inside lstats every path component under the tree and requires directories and, at the end, a regular file; a symlink anywhere — into the tree or out of it — is refused as missing. Test: b::paths gained the link-inside and link-outside cases.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (_regular_inside); next/tests/unit/test_flags_jobs_b.py::test_paths"
+  },
+  {
+    "id": "WR-flags-jobs-6",
+    "outcome": "fixed",
+    "what_was_done": "headed walks the lines with the fence-parity rule itself, tracking the armed heading (level, line) and answering at the first non-blank, non-heading line under it; the text-matching _heading_offsets, the artifacts fallback and the 'underline' mixing are gone. b::differential is a real randomised regex differential over 300 generated bodies with fence-copy traps.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (headed); next/tests/unit/test_flags_jobs_b.py::test_differential, ::test_examples"
+  },
+  {
+    "id": "WR-flags-jobs-7",
+    "outcome": "fixed",
+    "what_was_done": "The REQUIRED table and _required() call PC.required_empty per form and fail with M1 per empty key, and add 'no file of class source in the tree' from gatelib.tracked_of_class when the tree holds no tracked source file. Tests: r::unmeasured per key with its remedy (including runbook), plus the no-sources case; the required-empty real-name test skips until flags-plan lands.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (REQUIRED, _required, _Scans.source_files); next/tests/unit/test_flags_jobs_r.py::test_unmeasured"
+  },
+  {
+    "id": "WR-flags-jobs-8",
+    "outcome": "fixed",
+    "what_was_done": "_collect catches, per form, CheckFault and exactly _fault_classes() (5.1 row three), and _unmeasured_finding builds the row's unmeasured finding while the evidence keeps every key; _fault_outcome is folded into measure's fault path and MEM's entry keeps its flags evidence. An unknown gate fails with 'no form for gate <x>' and its finding. Store readers raise. Tests: r::store_faults (raised StoreCorrupt -> the row's finding, evidence keys intact), r::unknown_gate.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (_collect, _unmeasured_finding, unknown-gate branch); next/tests/unit/test_flags_jobs_r.py::test_store_faults, ::test_unknown_gate"
+  },
+  {
+    "id": "WR-flags-jobs-9",
+    "outcome": "fixed",
+    "what_was_done": "_fit applies one compaction rule — pop from the end — to every evidence list (_FIT_ORDER: unkeyed_at, unmeasured, then the rest); `unknown` is filled from the unknown-lifetime rows; `remove.rest` counts F-REMOVE's findings over SWEEP_MAX; the _n keys are named in TAB. r::caps measures a 1200-byte cap over long paths (90-char stems).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (_fit, _FIT_ORDER, remove.rest, unknown); next/tests/unit/test_flags_jobs_r.py::test_caps, ::test_marked_tie"
+  },
+  {
+    "id": "WR-flags-jobs-10",
+    "outcome": "fixed",
+    "what_was_done": "_remember pops the key before re-inserting, so last() answers the newest by write order (e::last: wave, release, wave again -> wave; the entry carries only the promised keys). removal() and on() translate faults at the boundary: removal raises SCK.FlagsUnmeasured from CheckFault, on() raises FlagsUnmeasured for a configuration or tree fault and keeps StoreCorrupt. _removal_rows keeps live records only and judges lifetime before type (m::due_examples: a planned record takes no row; perm_flag not listed).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (_remember pop-before-insert, removal/on translation, _removal_rows); next/tests/unit/test_flags_jobs_e.py::test_last; next/tests/unit/test_flags_jobs_m.py::test_due_examples, ::test_held_until"
+  },
+  {
+    "id": "WR-flags-jobs-11",
+    "outcome": "fixed",
+    "what_was_done": "measure() answers the promised named tuple Measured(failures, findings, fixable, evidence) (module-level, collections.namedtuple); _outcome builds the judge's TJ.Outcome from it. Interface change versus the built tree, per the finding; reported here because other units were built against 3.1: measure's return type is the tuple, TJ.Outcome only from _outcome/_judged. Test: r::paths asserts the Measured type and _outcome's derivation.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (Measured, _outcome); next/tests/unit/test_flags_jobs_r.py::test_paths"
+  },
+  {
+    "id": "WR-flags-jobs-12",
+    "outcome": "fixed",
+    "what_was_done": "The test files were rewritten against the plan's section 7 with the pc_standin fixture in one place (flags_jobs_project): D11 through normal (r::d11_examples), the no-fallback key unmeasured, F-DEFINITION and F-REGISTERED's dropped case, F-USED's bypass case, the epic's dropped skip, the env.py statement (v::env_statement), MEM under its lock (e::lock spying store.locked), fixable in the wave asserted absent (g::wave_off), the hub read from the root's file (r::hub's view case), RUNBOOK under the release flags row absent (g::release), g::sweep and g::only through the real GS.work and the real gates, m::findings running the real story new-fix --maintain over a real sweep step, r::marked_tie over 200 generated files, g::choice_in_spec through the real worker.",
+    "where": "next/tests/unit/test_flags_jobs_{r,b,m,e,g,v}.py rewritten to the plan's section 7; next/tests/unit/flags_jobs_breaks.json (30 entries, all held)"
+  },
+  {
+    "id": "WR-flags-jobs-13",
+    "outcome": "fixed",
+    "what_was_done": "_removal_attempts requires UNTIL_RE.fullmatch plus a real day, compares datetime.date values, and raises CheckFault naming the key and the text otherwise (the reader boundary translates it to FlagsUnmeasured). Test: m::held_until with until tomorrow, yesterday, the compact 20261201 and the impossible 2026-13-40.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (_removal_attempts, _remove_when); next/tests/unit/test_flags_jobs_m.py::test_held_until"
+  },
+  {
+    "id": "WR-flags-jobs-14",
+    "outcome": "fixed",
+    "what_was_done": "The artifacts._headings fallback and the sys.modules plan_checks fallback are gone (plain 'from . import plan_checks'); _flags_data and the pc_standin stand-ins live once in flags_jobs_project as the fixture every test file imports; _cap_names keeps the module's own name; two real-name tests (PC.remove_when, PC.required_empty) skip naming flags-plan and the promise.",
+    "where": "next/tests/unit/flags_jobs_project.py (pc_standin, one fixture); next/tests/unit/test_flags_jobs_b.py::test_headings_real and next/tests/unit/test_flags_jobs_r.py's real-name test, both skipping while flags-plan is off the tree"
+  },
+  {
+    "id": "WR-flags-jobs-15",
+    "outcome": "fixed",
+    "what_was_done": "The module was rewritten: the dead _fit line, the unused sweep_only parameters, the needless re-raise, evidence() (nothing calls it), the unused re-side _heading_offsets and the double import in the g-file are gone; the b/e/g files carry no unused imports. Ruff is not installed here (no uv add permitted); the static check tools/check.py static runs in the checks.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py; the unit's test files; measured by tools/check.py static and the lint tier"
+  },
+  {
+    "id": "WR-flags-jobs-16",
+    "outcome": "fixed",
+    "what_was_done": "rewrite/spec/tables/flag-release-checks.toml now names the codes and sentences (missing/kill-switch/verify-rollback, F-RUNBOOK.<code>:<path>, docs/technical-writer), the sweep-alone run, the Measured tuple, the full evidence key list with unkeyed_at_n, bypasses_n, defaults_n, unknown, remove.rest, the compaction order, and F-REMOVE's at-most-20 with the rest counted; no plan ids D1/D2/D9/D10/3.4 remain in the table.",
+    "where": "rewrite/spec/tables/flag-release-checks.toml; checked by rewrite/tools/spec_lint.py"
+  },
+  {
+    "id": "WR-flags-jobs-17",
+    "outcome": "fixed",
+    "what_was_done": "test_wave_checks_rows.py::test_line_fits_when_the_kept_path_alone_passes_the_cap was reverted to the landed form (literal 250 in the assert and in the monkeypatch) — the only named hunk in that file is test_rows, whose names[-3:] change stands.",
+    "where": "next/tests/unit/test_wave_checks_rows.py::test_line_fits_when_the_kept_path_alone_passes_the_cap (reverted to the landed form)"
+  },
+  {
+    "id": "WR-flags-jobs-18",
+    "outcome": "fixed",
+    "what_was_done": "_collect builds one _Scans (lazy, once-per-collect) and hands it to every form: reads, bypasses and entries are each scanned at most once per measurement, and _required's source listing is taken once; RC.removed still runs per keyed record read, which is its own reader.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (_Scans); next/tests/unit/test_flags_jobs_r.py (the whole line runs it)"
+  },
+  {
+    "id": "WR-flags-jobs-19",
+    "outcome": "fixed",
+    "what_was_done": "Not edited (the cross test belongs to W9); recorded as a foreign defect in rewrite/findings/sources/extra-widen-flags-jobs-fix.json (WR-flags-jobs-F1-1) with the proposed resolution: point VSDD_FACTORY_ROOT at the test's tmp project and assert nothing is written under next/.factory.",
+    "where": "next/tests/cross/test_survey_build__wf_ingest.py not edited (W9's file); recorded in rewrite/findings/sources/extra-widen-flags-jobs-fix.json"
+  },
+  {
+    "id": "ORCH-74",
+    "outcome": "fixed",
+    "what_was_done": "tests/unit/test_wave_checks_rows.py::test_line_keeps_its_head_when_the_room_is_five no longer derives its room from pytest's temporary root: the scope's key is a fixed 60 characters, and the cap is computed from the report path the run actually got (cap = len(str(path)) + len('; it is kept at ') + 5), so the line keeps exactly five characters of room whatever the temp root's length. No assertion is weakened: the head still begins 'mutation: the report cannot be read: ', '; it is kept at ' with the path cut to its end. The two breaks (orch74-room-negative, orch74-message-shortened) sit in flags_jobs_breaks.json and are held; the test was measured green under a long TMPDIR of this session's making and under a short one.",
+    "where": "next/tests/unit/test_wave_checks_rows.py::test_line_keeps_its_head_when_the_room_is_five; breaks orch74-room-negative and orch74-message-shortened in next/tests/unit/flags_jobs_breaks.json"
+  }
+]
