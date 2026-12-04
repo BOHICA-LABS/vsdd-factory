@@ -104,14 +104,38 @@ def test_scan_closes_on_ideas_and_spike_checkpoint_is_ok(tmp_path: Path) -> None
     kinds = [d.get("kind") for d in closed.get("decisions", [])]
     assert "ideas" in kinds, closed
     # Register counts among the closed stages: the registry, not a step record.
-    record = json.loads(
-        (root / ".factory" / "local" / "runs" / run_id / "run.json").read_text(encoding="utf-8")
+    # The closed stages stand in the scan's closure record — the checkpoint's
+    # one closure_update, read through the same cycle the survey named — never
+    # in the run record, which holds no stages at all (rewrite/spec/records/
+    # closure.md, rewrite/spec/records/run.md).
+    from vsdd.state.cycles import closure_read
+
+    closure = closure_read(root, str(survey["cycle"]), "discover", "") or {}
+    assert closure.get("state") == "closed", closure
+    stages = closure.get("stages") or {}
+    assert "register" in stages, stages
+    assert stages["register"].get("state") == "done", stages
+
+    # The close opened the decision ``ideas``, and every survey of the unit
+    # waits on it (survey.md, M1: exit 1, nothing written) until the person
+    # settles it, through the real command and no caller key.
+    from vsdd.state.registers import ideas as idea_rows
+
+    code, out, err = survey_plan_project.vsdd(
+        root, "survey", "discover", "--json", key=key, tmp=tmp_path
     )
-    assert "register" in record.get("stages", {}), record.get("stages")
-    assert record["stages"]["register"].get("state") == "done", record["stages"]
+    assert code == 1, f"{out}\n{err}"
+    assert "discover waits on decision ideas" in out, f"{out}\n{err}"
+    ident = [str(row["id"]) for row in idea_rows(root) if row["title"] == "Cross idea"][0]
+    code, out, err = survey_plan_project.vsdd(
+        root, "decide", "ideas", "select", f"defer={ident}", "--json", tmp=tmp_path
+    )
+    assert code == 0, f"{out}\n{err}"
 
     # The negative case: a candidate the register relay never delivered holds the
-    # close, and the close names it (survey-upkeep 3.8, row 20).
+    # close, and the close names it (survey-upkeep 3.8, row 20). The hold stands
+    # the close down loudly: exit 1, ok false, status partial, the candidate
+    # named; the unit stays open (checkpoint.md, the three judgements).
     code, out, err = survey_plan_project.vsdd(
         root, "survey", "discover", "--json", key=key, tmp=tmp_path
     )
@@ -121,8 +145,9 @@ def test_scan_closes_on_ideas_and_spike_checkpoint_is_ok(tmp_path: Path) -> None
     code, out, err = survey_plan_project.vsdd(
         root, "checkpoint", "discover", "--run", second["run_id"], "--json", key=key, tmp=tmp_path
     )
-    assert code == 0, f"{out}\n{err}"
+    assert code == 1, f"{out}\n{err}"
     held = json.loads(out)
+    assert held["ok"] is False, held
     assert held["status"] == "partial", held
     assert "Withheld idea" in json.dumps(held), held
 
