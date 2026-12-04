@@ -6033,3 +6033,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - co-collect-stop stacked (10,220 passed); widen-docs-user-1-r3 resumed by the gauge Written at 10:20.
 
 - the brownfield ingest leg read: yes at open=spec; ORCH-370 to ORCH-372; not played on Written at 10:21.
+
+- widen-e2e-smoke-r3 reported; a fork takes it Written at 10:35.
