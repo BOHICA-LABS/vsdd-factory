@@ -5751,3 +5751,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 22:12 proof-team-1's report taken: closed by the stop rule, sealed b6c31e7c; ORCH-253 and ORCH-254 appended; scenario 22 is red by the product (a local/ path in an arriving commit is not refused): the round fix-sync-local-arrive is being prepared and joins before the unit. Written at 22:17.
 
 - 22:30 the product round fix-sync-local-arrive launched (a local/ path in an arriving commit is refused); it joins before proof-team-1. Written at 22:30.
+
+- 22:49 fix-release-seam's report taken: closed, sealed af90340a; its real join and the whole suite run; the older product hole in the retire (C1-2) gets a narrow round of its own. Written at 22:50.
