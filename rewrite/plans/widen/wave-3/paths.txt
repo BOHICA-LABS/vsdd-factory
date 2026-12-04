@@ -3053,3 +3053,23 @@ fix-run-leftovers  hunk next/tests/unit/test_catalogue_validate.py
 # fix-run-leftovers, its fourth round: the passage on `leftovers` moves off commands/survey.md (the page's cap)
 fix-run-leftovers  own  rewrite/spec/topics/survey-leftovers.md
 fix-run-leftovers  hunk rewrite/spec/registry.toml
+
+# The round co-last-docs-lint (2026-12-04; a small round of the close-out's leftovers, cut from the stack's top): the documentation lint's open classes: a guard that passes a hyphenated count, a rule with two homes, the duration grammar as a closed table of time words, the one open list brought level, a test that says 'nothing is written into the tree' and measures five files, and one space.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was cut).
+co-last-docs-lint  own  rewrite/findings/outcomes/co-last-docs-lint*.json
+co-last-docs-lint  own  next/tests/lint/test_co_last_docs_lint_round.py
+co-last-docs-lint  hunk next/tests/lint/docs_contrib_lint.py
+co-last-docs-lint  hunk next/tests/lint/docs_contrib_breaks.json
+co-last-docs-lint  hunk next/tests/cross/test_release_tools__docs_contrib.py
+co-last-docs-lint  hunk next/CLAUDE.md
+co-last-docs-lint  hunk rewrite/spec/packaging/repo-claude-md.md
+
+# The round co-last-product (2026-12-04; a small round of the close-out's leftovers, cut from the stack's top): four small product entries in files nobody holds: the cutover tool's `plan` refreshes a project's git index, the importer's emitter renders a string its own reader refuses, and two comments.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was cut).
+co-last-product  own  rewrite/findings/outcomes/co-last-product*.json
+co-last-product  own  next/tests/unit/test_co_last_product_round.py
+co-last-product  own  next/tests/unit/co_last_product_breaks.json
+co-last-product  hunk next/tools/cutover.py
+co-last-product  hunk next/plugins/vsdd-factory/py/vsdd/state/imports/emit.py
+co-last-product  hunk next/plugins/vsdd-factory/py/find-root.sh
+co-last-product  hunk next/plugins/vsdd-factory/py/vsdd/hooks/main.py
