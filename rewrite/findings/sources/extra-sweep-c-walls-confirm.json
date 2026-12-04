@@ -1,0 +1,12 @@
+[
+  {
+    "id": "sweep-c-walls-C1-1",
+    "origin": "sweep-c-walls, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_merge_guard.py::test_multi_minus_c_last_gitdir_and_function_bodies (the CDPATH row and the docstring); next/plugins/vsdd-factory/py/vsdd/hooks/shell.py (_cd_target)",
+    "problem": "The test's docstring says 'a cd under CDPATH ... is unknowable' (step4-rules-fix-3-C1-5) and its row f\"export CDPATH={tmp_path}; cd {p.story} && git commit -m x\" from the main checkout is asserted to block, but the code reads no CDPATH: shell._cd_target's docstring says 'the CDPATH spellings are package H5's', and the row blocks for an unrelated reason. Measured by the sweep-c-walls confirmer through the hook entry with the merge-guard row: 'export CDPATH=<tmp>; cd S-9.01 && git commit -m x' from the main checkout exits 10 commit_on_guarded, and so does 'cd S-9.01 && git commit -m x' with no CDPATH at all (the cd target resolves to <root>/S-9.01, inside the main checkout on develop). The entry's own form, 'export CDPATH=<parent of root>; cd <root name> && git commit -m x' from the story worktree, exits 0. So the row tests nothing about CDPATH, and the docstring states a guard that does not exist; a reader of the test (as the sweep's first agent did) takes CDPATH as handled. Not caused by the sweep.",
+    "proposed_resolution": "Drop the CDPATH row from test_multi_minus_c_last_gitdir_and_function_bodies and correct its docstring to say a cd under CDPATH stays inside the stated limit (rewrite/spec/rules/merge-guard.md 'Limit': '`CDPATH` for a bare relative `cd`'); if H5 instead rules the form ordinary, build the reading in shell._cd_target (a relative operand with CDPATH set or assigned is where '') with the entry's own row, from the story worktree, as the blocked case; break: the CDPATH test removed, under which that row exits 0. Owner by paths: rules-bash's hunk of test_merge_guard.py (the round widen-rules-bash-r5).",
+    "packages": ["H5"],
+    "on_slice_path": false
+  }
+]

@@ -1,0 +1,128 @@
+[
+  {
+    "id": "step4-rules-fix-3-C1-5",
+    "outcome": "fixed",
+    "what_was_done": "Measured by the confirmer through the in-process hook entry with the merge-guard row (tests/hooks/runner_helpers.run_hook, as test_merge_guard.call does) on rule_projects.story_project, from the story worktree: (a) 'git -C . -C ../.. commit -m x', 'git -C . -C <root> commit -m x' and the two --git-dir form exit 10 commit_on_guarded; (c) a symlink to <root>/.git made BEFORE the call, then 'git --git-dir=<out>/g commit -m x', exits 10 commit_on_guarded (made in the same command: 10 where_unknown); (d) 'git worktree add -f <out>/x develop && cd <out>/x && git commit -m x' exits 10 where_unknown; (e) 'f() { git commit -m x; }; cd <root> && f' exits 10 where_unknown. Breaks in a clone of refs/widen/sweep-c-walls/last: _minus_c stopped at the first -C -> tests/hooks/test_merge_guard.py::test_multi_minus_c_last_gitdir_and_function_bodies '1 failed' at 'git -C . -C ../.. commit'; body_group never set -> the same test '1 failed' at the function row. PART (b) IS NOT BUILT AND THE FIRST AGENT'S ACCOUNT OF IT IS WRONG: the entry's own form 'export CDPATH=<parent of root>; cd <root name> && git commit -m x' from the story worktree exits 0, and 'CDPATH=<parent> cd <root name> && git commit -m x' exits 0; shell._cd_target has no CDPATH reading (its docstring: 'the CDPATH spellings are package H5's'). Part (b) stays inside the stated limit (rewrite/spec/rules/merge-guard.md, 'Limit': '`CDPATH` for a bare relative `cd`'; orchestrator-rules-6's reading: inside the limit). The CDPATH row the account cites blocks for another reason: 'export CDPATH=<tmp>; cd S-9.01 && git commit -m x' from the main checkout exits 10 commit_on_guarded, and so does 'cd S-9.01 && git commit -m x' with no CDPATH at all (new entry sweep-c-walls-C1-1).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py (_minus_c, _build_segment body_group, _cd_target); next/tests/hooks/test_merge_guard.py::test_multi_minus_c_last_gitdir_and_function_bodies"
+  },
+  {
+    "id": "step4-rules-fix-3-C2-7",
+    "outcome": "fixed",
+    "what_was_done": "Measured by the confirmer through the hook with the merge-guard row from the story worktree: 'builtin cd <root> && git commit --allow-empty -m x' exits 10 commit_on_guarded (rewrite/spec/rules/merge-guard.md: '`builtin cd` is read as `cd`'); tests-first after red, from the main checkout: 'builtin cd <wt> && perl -pi -e 's/a/b/' tests/test_sample.py' exits 10 red_test_frozen. THE ENTRY'S OTHER FORMS STILL PASS, AND THE FIRST AGENT'S ACCOUNT OF THEM IS WRONG: 'eval cd <root>; git commit -m x' exits 0, 'source /dev/stdin <<<\"cd <root>\"; git commit -m x' exits 0 (the account says it exits 10), '. /dev/stdin <<<\"cd <root>\"; git commit -m x' exits 0, 'eval \"cd <root>\" && git commit -m x' exits 0; the account's eval row ('eval \"cd <root>; git commit\"', git inside the eval string) is not the entry's form. tests-first: 'eval cd <wt>; perl -pi -e 's/a/b/' tests/test_sample.py' exits 0. These stay inside the stated limit: merge-guard.md 'Limit' names '`eval`' and 'text piped to `bash -`', orchestrator-rules-6 read them as inside the limit ('eval and source moving the shell'), and for tests-first decision ORCH-8 ('A write behind a cd the parse cannot follow passes, silently', test_tests_first.py::test_a_write_behind_a_cd_passes_unread). The record should say so instead of 'source ... exits 10'.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py (_WRAPPER_PROGRAMS 'builtin'); next/tests/hooks/test_rules_order_inner.py::test_builtin_cd_and_arithmetic_command; rewrite/spec/rules/merge-guard.md 'Limit'"
+  },
+  {
+    "id": "step4-rules-fix-3-C1-4",
+    "outcome": "fixed",
+    "what_was_done": "Measured by the confirmer through the hook with the merge-guard row: on the main checkout 'git -c alias.ci=commit ci -m x', 'git config alias.ci commit && git ci -m x' and 'git ci -m x' with the alias configured first each exit 10 opaque_git; from the story worktree 'git -c 'alias.p=push origin HEAD:develop' p', 'git -c remote.origin.push=HEAD:refs/heads/develop push origin', 'git config remote.origin.push HEAD:refs/heads/develop && git push origin', 'GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=remote.origin.push GIT_CONFIG_VALUE_0=HEAD:refs/heads/develop git push origin' and 'printf ... | git fast-import' exit 10 opaque_git, 'git send-pack <dir> HEAD:refs/heads/develop' exits 10 push_to_guarded. Breaks in a clone of the last mark: gitcmd._why's foreign_verb answering '' -> test_config_redirected_git_is_not_plain_in_a_worktree '1 failed' (test_merge_guard.py:1574); the config_redirect clause cut -> the same test '1 failed' at 'git -c remote.origin.push=...'; UNREADABLE_VERBS emptied -> test_aliases_and_config_cannot_speak_for_git '1 failed' at 'git fast-import'.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitcmd.py (_why, GIT_COMMANDS, UNREADABLE_VERBS, _config_directed); next/tests/hooks/test_merge_guard.py::test_config_redirected_git_is_not_plain_in_a_worktree, ::test_aliases_and_config_cannot_speak_for_git"
+  },
+  {
+    "id": "step4-rules-fix-3-C2-4",
+    "outcome": "fixed",
+    "what_was_done": "The fixture's project runs delivery.mode local with [branches] integration = release = 'develop', so the entry's 'main' forms are measured with develop (with main they exit 0 because main is not guarded there). From the story worktree through the hook: 'git checkout develop && git commit --allow-empty -m x', 'git switch -q develop && ...', 'git checkout -q develop && git merge -q --no-edit story/S-9.01', 'git checkout develop && git reset --hard story/S-9.01', 'git checkout --ignore-other-worktrees develop && ...' exit 10; 'git checkout -d && git commit -m x' and 'git switch -d HEAD && git commit -m x' exit 10 commit_on_guarded; 'git checkout -- src/x.py && git commit -m x' exits 0. Break in a clone: _thread_heads returning at once -> test_merge_guard.py::test_checkout_earlier_in_the_command_is_seen '1 failed' at 'git checkout develop && git commit --allow-empty -m x'.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py (_thread_heads); next/tests/hooks/test_merge_guard.py::test_checkout_earlier_in_the_command_is_seen"
+  },
+  {
+    "id": "step4-rules-fix-3-C2-5",
+    "outcome": "rejected",
+    "what_was_done": "NOT BUILT, AND THE FIRST AGENT'S 'fixed' IS WRONG. Measured by the confirmer through the hook with the merge-guard row: from the story worktree 'git push origin HEAD:heads/develop', 'git push origin HEAD:heads/main', 'git push origin 'refs/heads/*:refs/heads/*'', 'git push origin 'refs/heads/*'', 'git push origin :' and 'git fetch origin '+refs/heads/m*:refs/heads/m*'' each exit 0; on the main checkout (develop) 'git update-ref HEAD story/S-9.01' and 'git update-ref -d HEAD' exit 0; from the worktree 'git -C <root> update-ref HEAD story/S-9.01' exits 0. The control 'git push origin HEAD:refs/heads/develop' exits 10. merge_guard._refspec_destination (1272) reads no heads/<name>, _is_ref (1286) matches only <name> and refs/heads/<name>, and the update-ref branch (671) reads no HEAD; test_push_forms and test_ref_moves hold none of the entry's commands (the account says they do). The forms stay inside the stated limit: rewrite/spec/rules/merge-guard.md 'Limit' names 'a ref written as git resolves it but nobody types it (`heads/<name>`, a wildcard, a bare `:`), a `update-ref` or `symbolic-ref` reached through `HEAD`' among the forms that 'stay inside this limit and get neither' a reading nor a case, under decision D38; orchestrator-rules-6 read them so.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py (_refspec_destination, _is_ref, the update-ref branch of _git); rewrite/spec/rules/merge-guard.md 'Limit'"
+  },
+  {
+    "id": "step4-rules-fix-3-C2-6",
+    "outcome": "left-for-builder",
+    "what_was_done": "LEFT FOR widen-rules-bash-r5 (rules-bash holds merge_guard.py and test_merge_guard.py hunks): built in part, still standing in part. Measured by the confirmer through the hook: on the main checkout 'git push -o ci.skip origin' and 'git push --push-option ci.skip origin' exit 10 push_to_guarded, 'git checkout --conflict merge -B develop story/S-9.01' and 'git checkout story/S-9.01 -B develop' exit 10 moves_guarded_branch (break in a clone: '-o', '--push-option' cut from gitcmd.VALUE_OPTIONS['push'] -> tests/hooks/test_rules_order_guard.py::test_blocked_forms '1 failed'). STILL STANDING: from the story worktree 'git rebase story/S-9.01 develop -X theirs' exits 0 and 'git rebase story/S-9.01 develop --exec true' exits 0, while 'git rebase story/S-9.01 develop' exits 10 integrate_on_guarded: merge_guard._rebase_branch_args (886-905) skips only --onto's value, so 'theirs'/'true' is taken for the branch argument, against the page's sentence that rebase '-x', '--exec', '-X', '-s', '--strategy' consume the next word (rewrite/spec/rules/merge-guard.md, What it checks) — a form 'What it checks' covers, so a defect whatever the form ('Limit'). gitcmd.read already reads it right (test_rules_order_gitcmd.py:100: 'git rebase a main -X theirs' gives operands ('a', 'main')). No test holds the rebase forms: test_rebase_rewrites_the_branch_argument has no -X or --exec row (the account says 'rebase story/S-9.01 main -X theirs blocks on main'; main is not guarded in the fixture and the row does not exist). Resolution: in _rebase_branch_args consume the value of each option of gitcmd.VALUE_OPTIONS['rebase'], or read the branch arguments from gitcmd.read(seg).operands; add both commands as blocked integrate_on_guarded rows from the story worktree to test_rebase_rewrites_the_branch_argument; break: the --onto-only skip restored, under which both exit 0.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py (_rebase_branch_args, lines 886-905); next/tests/hooks/test_merge_guard.py::test_rebase_rewrites_the_branch_argument"
+  },
+  {
+    "id": "step4-rules-fix-4-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Measured by the confirmer through the hook on the main checkout (develop): the nine commands of the entry ('git checkout story/S-9.01; git commit --allow-empty -m x' ... 'git checkout topic; git push') each exit 10, and the last outcome's 'git checkout topic; git add -A && git commit -m x' exits 10 commit_on_guarded; the passing cases 'git checkout -b topic && git commit --allow-empty -m x' (main checkout) and 'git checkout story/S-9.01 && git commit --allow-empty -m x' (story worktree) exit 0. Break in a clone: _candidates returning the threaded set without its before ('return found, note') -> test_merge_guard.py::test_failed_checkouts_are_judged_on_both_branches '1 failed' at 'git checkout story/S-9.01; git commit --allow-empty -m x'.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py (_candidates, _thread_heads before); next/tests/hooks/test_merge_guard.py::test_failed_checkouts_are_judged_on_both_branches"
+  },
+  {
+    "id": "step4-rules-fix-4-C2-2",
+    "outcome": "left-for-builder",
+    "what_was_done": "LEFT FOR widen-rules-bash-r5 (rules-bash holds the test_merge_guard.py hunk): the code is right and the test is missing. Measured by the confirmer through the hook from the story worktree: 'sh -c 'GIT_DIR=<root>/.git git commit --allow-empty -m x'', 'bash -c 'GIT_DIR=<root>/.git git reset --hard HEAD~1'', 'sh -c 'env GIT_DIR=<root>/.git git commit --allow-empty -m x'' and 'sh -c 'env -C <root> git commit --allow-empty -m x'' each exit 10 commit_on_guarded (merge_guard._walk_inner judges each inner segment with _segment at its own place). But no test holds them: the rows the account cites in test_judged_at_the_git_directory are outer segments ('GIT_DIR=<root>/.git git commit -m x', 'env GIT_DIR=...'), and grep finds no 'sh -c 'GIT_DIR' or 'sh -c 'env -C' row in next/tests. Break in a clone of the last mark: _walk_inner given each inner segment with its assignments stripped (dataclasses.replace(sub, assignments=())) -> the first three commands exit 0 again, and tests/hooks/test_merge_guard.py with the six test_rules_order_*.py files give '135 passed, 2 skipped'. Resolution: add the four commands as blocked commit_on_guarded rows from the story worktree (the proposal's 'Add the four commands as blocked cases'), naming the id; break: the assignments stripped as above (three rows exit 0) and the inner where forced to the outer segment's (the env -C row exits 0).",
+    "where": "next/tests/hooks/test_merge_guard.py (test_judged_at_the_git_directory or a test of its own); next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py (_walk_inner)"
+  },
+  {
+    "id": "widen-walls-write-r3-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "Read by the confirmer: hooks/paths.py::_disk_spelling (351-366) re-roots a path at its first ancestor os.path.samefile the resolved root and respells below it with _on_disk, and _forms (320-328) applies it to every form inside 'if _folds(root)', dropping duplicates, as the proposal asked. tests/hooks/test_classes.py::test_case_variant and test_walls_read_registry.py::test_main_write_of_the_brief_and_the_implementer_source passed in the confirmer's battery ('125 passed, 2 skipped'), but their fold legs sit behind paths._folds and do not run on this case-sensitive disk; a folding directory cannot be staged here (ext4 without the casefold feature: 'chattr +F' answers 'Operation not supported'). The break (the re-rooting applied to the anchored form only) is a macOS leg, the hosted run's. The walls-write companion row the first agent calls a remainder is not needed: the full-registry case already holds main's Write through write-scopes.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/paths.py (_disk_spelling, _forms); next/tests/hooks/test_classes.py::test_case_variant"
+  },
+  {
+    "id": "widen-walls-write-r3-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "Break by the confirmer in a clone of the last mark: in paths.stray_state_path 'if os.path.exists(prefix) and os.path.samefile(prefix, state):' made 'if os.path.exists(prefix):' -> tests/hooks/test_classes.py::test_stray_state_path fails ('assert None == .../factory-project/.factory/specs/prd.md', test_classes.py:400) and tests/hooks/test_walls_read_registry.py::test_main_write_into_a_stray_factory fails (test_walls_read_registry.py:113): '2 failed, 1 passed'. Restored, both pass in the battery.",
+    "where": "next/tests/hooks/test_classes.py::test_stray_state_path; next/tests/hooks/test_walls_read_registry.py::test_main_write_into_a_stray_factory; next/plugins/vsdd-factory/py/vsdd/hooks/paths.py (stray_state_path, line 241)"
+  },
+  {
+    "id": "fix-walls-rule-r4-C2-1",
+    "outcome": "left-for-builder",
+    "what_was_done": "LEFT FOR fix-walls-paths-r4 (fix-walls-paths holds hunks of rules/read_walls.py and rewrite/spec/rules/read-walls.md, wave-3/paths.txt 1828-1829): read by the confirmer, the clause stands at rules/read_walls.py::_group_span lines 1633-1636 ('if close < 0 or opener < 0 or any(pair[0] == \",\" and pair[1] == \"q\" for pair in group[opener + 1 : close]): return (-1, -1)'), and rewrite/spec/rules/read-walls.md still says 'braces expanded as the shell expands them'; no differential against bash exists. The first agent's outcome is right.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_group_span 1612-1637); rewrite/spec/rules/read-walls.md"
+  },
+  {
+    "id": "widen-spike-walled-r3-C1-4",
+    "outcome": "fixed",
+    "what_was_done": "Run by the confirmer: tests/hooks/test_paths_unlistable.py alone gives '59 passed, 1 skipped in 1.41s' (the skip: 'this filesystem does not fold case'; the account's '60 passed' counts the skip); with -rA the six rows the entry names, test_measurement_passes[vsdd-factory:implementer-1, -2, -3, -5, -21, -22], each PASSED.",
+    "where": "next/tests/hooks/test_paths_unlistable.py::test_measurement_passes"
+  },
+  {
+    "id": "WR-origin-manifest-13",
+    "outcome": "fixed",
+    "what_was_done": "Read by the confirmer: next/plugins/vsdd-factory/hooks/hooks.json has a PostToolUse entry with matcher '^Workflow$' that runs the launcher's 'hook notify'; rewrite/spec/commands/doctor.md says 'the shipped install carries the PostToolUse wire for `Workflow` (origin-verdict's wiring), so a sound install shows no `origin.install.wire` line'. tests/unit/test_origin_manifest_install.py::TestDoctorRow (asserting 'not [one for one in sound[\"checks\"] if one[\"id\"] == \"origin.install.wire\"]', citing the id) passed in the confirmer's battery.",
+    "where": "next/plugins/vsdd-factory/hooks/hooks.json; next/tests/unit/test_origin_manifest_install.py::TestDoctorRow"
+  },
+  {
+    "id": "step4-rules-fix-3-C2-8",
+    "outcome": "rejected",
+    "what_was_done": "Measured by the confirmer through the hook: 'git push origin HEAD:dev{elop,}' and 'git push origin HEAD:{develop,x}' from the story worktree exit 0, 'git branch -f {main,HEAD}' on the main checkout exits 0, as the first agent found. But the outcome is not left-for-builder: a brace in a branch name is a form the design keeps outside the reading. rewrite/spec/rules/merge-guard.md 'Limit' names 'an expansion, glob or brace in the program or in a branch name' among the forms that 'stay inside this limit and get neither' a reading nor a blocked case (decision D38), and orchestrator-rules-6 read this entry as 'inside the limit (brace expansion in a branch name, a directory or a path)'; the tests-first half is decision ORCH-8's (the rule blocks what it positively reads). Sending it to widen-rules-bash-r5 asks a round to widen the rule to chase spellings, which the page forbids.",
+    "where": "rewrite/spec/rules/merge-guard.md 'Limit'; next/plugins/vsdd-factory/py/vsdd/hooks/shell.py (_read_word)"
+  },
+  {
+    "id": "step4-rules-fix-3-C2-9",
+    "outcome": "rejected",
+    "what_was_done": "Measured by the confirmer through the hook from the story worktree: 'G=git; $G push origin HEAD:develop', 'git$(echo) push origin HEAD:develop', '/usr/bin/gi? push origin HEAD:develop' and 'alias g=git' + newline + 'g push origin HEAD:develop' each exit 0, as the first agent found. The outcome is not left-for-builder: rewrite/spec/rules/merge-guard.md 'Limit' names 'the program reached through an expansion, a glob or an alias' among the forms that stay inside the limit and get neither a reading nor a case (decision D38); orchestrator-rules-6 read it as 'inside the limit (the program reached through an expansion, a substitution, a glob or an alias)'; the tests-first half ('G=perl; $G -pi ...') is decision ORCH-8's.",
+    "where": "rewrite/spec/rules/merge-guard.md 'Limit'; next/plugins/vsdd-factory/py/vsdd/hooks/gitcmd.py (bearing)"
+  },
+  {
+    "id": "step4-rules-fix-5-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "Measured by the confirmer through the hook from the story worktree: '((git push origin develop))' exits 10 opaque_git. Break in a clone: the '((' branch of shell._build_segment no longer setting opaque -> tests/hooks/test_rules_order_inner.py::test_builtin_cd_and_arithmetic_command fails ('assert (1 == 1 and False)', line 112), while test_merge_guard.py stays green ('1 failed, 65 passed, 2 skipped'): the merge-guard blocked cases the proposal named were not added, but the opacity is held. test_a_real_heredoc_after_an_arithmetic_command_passes passed in the battery.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py (_build_segment, the '((' branch); next/tests/hooks/test_rules_order_inner.py::test_builtin_cd_and_arithmetic_command"
+  },
+  {
+    "id": "WB-auto-allow-4",
+    "outcome": "fixed",
+    "what_was_done": "Read and run by the confirmer: hooks/caller.py exports ARGUMENT_PATTERN (line 29, defined 135), rules/auto_allow.py line 83 'ARGUMENT_PATTERN = _caller.ARGUMENT_PATTERN'; tests/cross/test_auto_allow__hook_core.py::test_argument_pattern_is_the_core_s asserts 'auto_allow.ARGUMENT_PATTERN is caller.ARGUMENT_PATTERN' and 'caller.ARGUMENT_PATTERN in caller.CALL_TEXT_RE.pattern', and passed in the confirmer's battery.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/caller.py (ARGUMENT_PATTERN); next/tests/cross/test_auto_allow__hook_core.py::test_argument_pattern_is_the_core_s"
+  },
+  {
+    "id": "WR-rules-order-18",
+    "outcome": "fixed",
+    "what_was_done": "Measured by the confirmer through the hook from the story worktree: (1) \"git -c core.fsmonitor='git push origin HEAD:develop' status\" and \"GIT_EXTERNAL_DIFF='git push origin HEAD:develop #' git diff --ext-diff\" exit 10 push_to_guarded; (2) 'git checkout @{-1} && git commit -m x' exits 10 commit_on_guarded; (3) 'GIT_DIR=$(echo <root>/.git) git commit -m x' exits 10 where_unknown; (5) 'pushd <root> | cat; git commit -m x' exits 0, as the page now states (a pipeline element followed by another moves no later segment), and 'pushd <root> && git commit -m x' exits 10. Break in a clone: 'core.fsmonitor' cut from gitcmd._COMMAND_KEYS -> tests/hooks/test_rules_order_guard.py::test_command_values_are_read_as_commands '1 failed' at the fsmonitor row. Part (4), the hotfix prefix by letter case, is a macOS leg (the fold), the hosted run's.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitcmd.py (_COMMAND_KEYS, _why); next/tests/hooks/test_rules_order_guard.py::test_command_values_are_read_as_commands"
+  },
+  {
+    "id": "fix-walls-read-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "Read by the confirmer: paths.physical_form (332) is called by paths._forms (316), reads.search_root (675) and read_walls._read_tool (413); no other realpath derivation of the raw '..' form remains in those three. Breaks in a clone: physical_form answering None always -> tests/hooks/test_walls_read_rule.py::test_read_rows, tests/hooks/test_walls_write_rule.py::test_dotdot_after_symlink_write_blocks and tests/hooks/test_classes.py (line 520) fail; the proposal's own break (the '..' test dropped) fails nothing ('70 passed, 10 skipped' over the three files), on this machine and by reading on any other, since realpath of a text without '..' is its resolved form.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/paths.py (physical_form); next/tests/hooks/test_walls_read_rule.py::test_read_rows; next/tests/hooks/test_walls_write_rule.py::test_dotdot_after_symlink_write_blocks"
+  },
+  {
+    "id": "fix-index-wall-C1-5",
+    "outcome": "fixed",
+    "what_was_done": "Break by the confirmer in a clone, the one the proposal names (the row condition restored in read_walls._bash: 'if not product_row and not _root_judged(...)' made 'if not product_row:') -> tests/hooks/test_walls_read_rule.py::test_recursive_search_judged_inside_state_for_every_row '1 failed'. Restored, it passed in the confirmer's battery.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py (_bash, the recursive roots, line 1261); next/tests/hooks/test_walls_read_rule.py::test_recursive_search_judged_inside_state_for_every_row"
+  },
+  {
+    "id": "WB-walls-write-4",
+    "outcome": "rejected",
+    "what_was_done": "Read by the confirmer: grep -rn method_grant_unread over next/plugins finds only the comment of rules/write_scopes.py line 672 ('`method_grant_unread` is gone: the stage method is read from the story (state/story_unit.stage_method), and an unmet grant answers `class_not_granted` (the finding WR-rules-order-13, D5)'). The block whose remedy the entry wants tested no longer exists, so the reason holds. tests/hooks/test_walls_write_rule.py::test_path_table passed in the confirmer's battery.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py (remedy table, line 672)"
+  }
+]
