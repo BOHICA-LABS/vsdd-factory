@@ -5719,3 +5719,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - hub-gates built (8c8bd858), 24 minutes after its early signal; its built tree differs from hub-run's base by five lines in two files. Written at 21:06.
 
 - The unit team-records reported; a fork takes the report. Written at 21:09.
+
+- The cut of team-delivery-a ready and rehearsed end to end; cut_hub_deliver.sh repaired (it would have stopped at its third step). Written at 21:13.
