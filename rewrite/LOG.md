@@ -5803,3 +5803,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 00:27 flags-duties cut (join 9a9fe788) and launched; ORCH-260 to ORCH-262 appended. Written at 00:27.
 
 - 00:29 the survey of open entries read: 940 active, 269 held nowhere; three sweeps and nine late rounds are being prepared by four forks. Written at 00:29.
+
+- 00:33 the late test repairs launched as two rounds (co-tests-late-a and -b, eight entries each); sixteen entries dropped to the units that hold their files; the latency bound is the owner's. Written at 00:33.

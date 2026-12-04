@@ -2354,3 +2354,41 @@ fix-review-data  hunk next/tests/unit/wf_feature_breaks.json
 fix-review-data  hunk next/tests/unit/fix_feature_brief_breaks.json
 fix-review-data  hunk next/tests/unit/close_refusal_breaks.json
 fix-review-data  hunk next/tests/unit/survey_build_breaks.json
+
+# The round co-tests-late-a of the batch co-tests-late (the late test repairs, 2026-12-04; cut from the landed top of
+# the forty-two levels): entries that report-takers and owner records left for the batch, TESTS ONLY, each in
+# a landed test file or table of breaks that no unit or round in flight holds a line for (read against the
+# index's BUILDS, ROUNDS and CLOSED AND NOT STACKED on 2026-12-04; the table is U/.orch/co_tests_late_rounds.py).
+co-tests-late-a  own  rewrite/findings/outcomes/co-tests-late-a*.json
+co-tests-late-a  own  next/tests/unit/test_co_tests_late_a_round.py
+co-tests-late-a  hunk next/tests/lint/test_fix_method_paths_sentences.py
+co-tests-late-a  hunk next/tests/unit/fix_method_paths_breaks.json
+co-tests-late-a  hunk next/tests/unit/test_fix_method_paths_path_cmd.py
+co-tests-late-a  hunk next/tests/lint/test_ci_validate.py
+co-tests-late-a  hunk next/tests/lint/fix_validate_strict_breaks.json
+co-tests-late-a  hunk next/tests/unit/test_co_methods_texts.py
+co-tests-late-a  hunk next/tests/unit/co_methods_breaks.json
+co-tests-late-a  hunk next/tests/unit/test_ci2_tests_round.py
+co-tests-late-a  hunk next/tests/unit/ci2_tests_breaks.json
+co-tests-late-a  hunk next/tests/hooks/test_latency.py
+co-tests-late-a  hunk next/tests/hooks/test_doctor_hooks.py
+co-tests-late-a  hunk next/tests/unit/co_load_tests_breaks.json
+
+# The round co-tests-late-b of the batch co-tests-late (the late test repairs, 2026-12-04; cut from the landed top of
+# the forty-two levels): entries that report-takers and owner records left for the batch, TESTS ONLY, each in
+# a landed test file or table of breaks that no unit or round in flight holds a line for (read against the
+# index's BUILDS, ROUNDS and CLOSED AND NOT STACKED on 2026-12-04; the table is U/.orch/co_tests_late_rounds.py).
+co-tests-late-b  own  rewrite/findings/outcomes/co-tests-late-b*.json
+co-tests-late-b  own  next/tests/unit/test_co_tests_late_b_round.py
+co-tests-late-b  own  next/tests/lint/test_co_tests_late_b_env_names.py
+co-tests-late-b  own  next/tests/unit/co_tests_late_b_breaks.json
+co-tests-late-b  hunk next/tests/unit/test_co_e2e_round.py
+co-tests-late-b  hunk next/tests/unit/co_e2e_breaks.json
+co-tests-late-b  hunk next/tests/unit/test_e2e_probe.py
+co-tests-late-b  hunk next/tests/cross/test_survey_upkeep__wf_spike_discover.py
+co-tests-late-b  hunk next/tests/unit/test_baseline_green.py
+co-tests-late-b  hunk next/tests/unit/test_jobs_rest_ready.py
+co-tests-late-b  hunk next/tests/unit/test_linux_reds_round.py
+co-tests-late-b  hunk next/tests/unit/linux_reds_breaks.json
+co-tests-late-b  hunk next/tests/unit/spawn_bytecode_breaks.json
+co-tests-late-b  hunk next/tests/unit/test_spawn_bytecode_environ.py
