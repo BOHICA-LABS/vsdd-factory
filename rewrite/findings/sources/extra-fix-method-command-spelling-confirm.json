@@ -1,0 +1,62 @@
+[
+  {
+    "id": "fix-method-command-spelling-C1-1",
+    "origin": "fix-method-command-spelling, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/methods/tdd.md (and the 19 other methods that carry the git sentence); next/tests/lint/test_method_command_spelling.py::GIT_SENTENCE; next/tests/hooks/test_method_command_spelling_permits.py::GIT_FORMS",
+    "problem": "THE GIT SENTENCE PROMISES A PERMIT THE RULE DOES NOT GIVE FOR MOST VERBS. The fix caused this: the new sentence 'Git is typed as `git -C <worktree> <verb> ...`, one verb a call, never after `cd`.' teaches one spelling for every verb. The rule's git table (GIT in py/vsdd/rules/auto_allow.py) reads only add, commit, status, diff and log. Yet the same Inputs paragraph names `rm`, `mv`, `restore` and read commands as allowed git writes ('Git writes: `add`, `commit`, `rm`, `mv`, `restore` and read commands only'). The page sentence this round added to rewrite/spec/rules/auto-allow.md says the methods carry the spelling that is approved and that the limits are what an agent meets 'when it types another'. Measured through the real hook runner (hook_main.run with the auto-allow row; implementer and test-writer; story worktree; scopes core and extended; all four cells each): `git -C <wt> rev-parse HEAD` none; `git -C <wt> rm src/stats.py` none; `git -C <wt> mv src/stats.py src/stats2.py` none; `git -C <wt> restore src/stats.py` none; `git -C <wt> show HEAD` none. Permitted: `git -C <wt> add|add -A|add .|commit -m x|commit -m \"S-1.02: add stats\"|status --short|status --porcelain|log --oneline -1|log -1 --format=%H|diff`. The real run of ORCH-312 typed `git rev-parse HEAD` in its commit chain, and tdd.md's Result asks for the worktree's commit when no gate ran. An agent that follows the sentence still meets the prompt, which a headless step answers no, so probe 7's `no_prompt_extended` can still fail. The hook test measures add, commit and status only, so no test sees this.",
+    "proposed_resolution": "The git sentence's text was set by the orchestrating session's ruling, so the session rules on one of two fixes. (a) Text, this unit: the new git sentence (no existing sentence) names the verbs the rule reads, for example 'Git is typed as `git -C <worktree> <verb> ...`, one verb a call, never after `cd`; the approval rule reads `add`, `commit`, `status`, `diff` and `log` (the head's id: `git -C <worktree> log -1 --format=%H`), and another verb, `rm`, `mv`, `restore` and `rev-parse` among them, meets the ordinary prompt.' Splice it into the 20 committing carriers and the lint constant. In the hook test, add `diff` and `log -1 --format=%H` to the permitted git forms, and add `rev-parse HEAD`, `rm`, `mv` and `restore` as forms that get none. Add one tie test: the verbs the sentence names equal the keys of vsdd.rules.auto_allow.GIT, read from the module, not spelled again. Break: add `rev-parse` to the sentence's verb list; the tie test fails. (b) Way B for `rev-parse` (H6 adds it to GIT as git-read, with case rows). The ruling deferred this to a second real run.",
+    "packages": ["A2a", "H6"],
+    "on_slice_path": true
+  },
+  {
+    "id": "fix-method-command-spelling-C1-2",
+    "origin": "fix-method-command-spelling, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_method_command_spelling.py::TestShippedMethods::test_the_owed_row_is_live",
+    "problem": "THE LINT PINS A ROW ITS OWN DESIGN SAYS A LATER UNIT TAKES OUT. The test ends with `self.assertIn(\"toolchain.md\", {row[\"method\"] for row in owed_rows()})`. The owed list's row for toolchain.md says its holder 'adds the sentence and takes this row out', and the lint reports a row as stale once the method carries the sentence. So the holder's ruled step turns this assertion red: keep the row and the stale report fails; take it out and the assertIn fails. The holder must then edit this unit's test file. This is the ORCH-69 class: a test pins a listing that a later unit changes.",
+    "proposed_resolution": "Delete the one assertIn line. The loop above it already holds every row live (a carrier without either sentence, with a holder and a reason), and spelling_violations reports a stale row. Break: put the line back and simulate the retired state in a fixture (spelling_violations over methods where toolchain.md carries both sentences, owed list without its row). The fixture reports nothing, and the reinstated line is the only red.",
+    "packages": ["A2a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-method-command-spelling-C1-3",
+    "origin": "fix-method-command-spelling, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_method_command_spelling.py::MEASURED_FILTERS; next/tests/hooks/test_method_command_spelling_permits.py::MEASURED_FILTERS",
+    "problem": "THE CONSTANT IS DEFINED TWICE, AND THE LINT'S COPY IS DEAD. MEASURED_FILTERS is defined in both files. The lint never uses its own copy; its comment says 'the hook test holds the shipped methods to it', but the hook test holds its own copy instead of importing it. The two agree today. A change to one copy alone either goes unnoticed (the lint's copy) or does not reach the other.",
+    "proposed_resolution": "Keep one home. Delete the lint's unused MEASURED_FILTERS and its comment, or have the hook test import it from tests.lint.test_method_command_spelling beside COMMAND_SENTENCE and GIT_SENTENCE and delete the hook test's copy. Break: change one entry of the remaining constant; test_the_command_sentence_names_only_the_measured_filters fails.",
+    "packages": ["A2a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-method-command-spelling-C1-4",
+    "origin": "fix-method-command-spelling, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_agents_support_files.py::TestCommands (_git_family_problems); next/tests/lint/method_command_spelling_owed.json (rows ci.md, observability.md, claude-md.md, release-notes.md); rewrite/spec/rules/auto-allow.md",
+    "problem": "FOUR SUPPORT METHODS STAY WITHOUT THE SPELLING BECAUSE THE WALKER READS A TEACHING SPAN AS A CALL. The walker reads the git sentence's teaching span `git -C <worktree> <verb> ...` as a concrete call whose subcommand '<verb>' is no FAMILY key. Measured in a scratch clone of the mark: with both sentences spliced into ci.md (and its owed row taken out), three tests fail: TestCommands::test_every_git_span_maps_to_a_granted_family, test_git_log_add_and_status_spans_are_granted, test_break_git_global_options_still_reach_the_subcommand. With the command sentence alone in ci.md the walker passes (62 passed). Under the round's contingency ruling, ci.md, observability.md, claude-md.md and release-notes.md are owed rows, so the devops and technical-writer steps still lack the command spelling. The rows name 'lint-first or lint-close (wave-6)', two units. Until the rows are retired, the page sentence this round added ('The methods that run a project command carry the spelling') does not hold for these four or for toolchain.md.",
+    "proposed_resolution": "lint-close (B6, the unit still to come). (1) Teach `_git_family_problems` in tests/lint/test_agents_support_files.py to skip a span whose subcommand slot is a `<...>` placeholder (a teaching form, not a call). (2) Splice both sentences into ci.md, observability.md, claude-md.md and release-notes.md after 'naming the Bash sandbox and git's line.', byte for byte as in the lint's constants. (3) Take their four rows out of method_command_spelling_owed.json. Break: a concrete `git -C <worktree> push origin HEAD` span in ci.md is still reported. The holder field of the four rows should name lint-close alone.",
+    "packages": ["B6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-method-command-spelling-C1-5",
+    "origin": "fix-method-command-spelling, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py::check; next/plugins/vsdd-factory/hooks/hooks.json (PreToolUse matcher)",
+    "problem": "ORCH-312'S MAIN-SESSION PROMPT IS NOT ROUTED. The finding also saw the Skill tool for the plugin's own skill refused: a session that typed `/vsdd-factory:story` called Skill(vsdd-factory:story) and met the prompt. This round's ruling excluded it (no line of auto_allow.py), and the fixer's outcome reads `fixed` without naming this remainder. On this tree check() has no row for the tool `Skill`, and the PreToolUse matcher of hooks.json does not name Skill. So the prompt stands at every scope.",
+    "proposed_resolution": "H6. (1) In auto_allow.check, add a `skill` row at `core` for the tool `Skill`: the skill name is `vsdd-factory:<stem>`, the stem matches [a-z][a-z0-9-]*, and `skills/<stem>/SKILL.md` is shipped under gate_guard.PLUGIN_ROOT; the main session and plugin agents only. (2) Add `Skill` to the PreToolUse matcher of hooks.json. (3) Add case rows to tests/hooks/cases/auto-allow.toml: the plugin's own skill gets a permit; another plugin's skill and an unshipped stem get none. Break: drop the shipped-file check; the unshipped-stem row fails. A new row of the rule needs the orchestrating session's ruling, as ORCH-312's proposed fix proposed it.",
+    "packages": ["H6"],
+    "on_slice_path": true
+  },
+  {
+    "id": "fix-method-command-spelling-C1-6",
+    "origin": "fix-method-command-spelling, confirmation",
+    "severity": "minor",
+    "where": "next/tests/e2e/smoke/probes/p07_prompts.py::_no_prompt_extended (not on this base: e2e-smoke)",
+    "problem": "ORCH-312'S PROPOSED FIX ALSO ASKED THAT PROBE 7'S REPORT PRINT EACH REFUSED COMMAND, WHICH TODAY'S REPORT CUTS TO THE TOOL'S NAME. This round's ruling did not take it up, and the fixer's outcome does not name it as a remainder. The probe is not on this base (no file under next/tests holds `no_prompt_extended`), so it cannot be measured here.",
+    "proposed_resolution": "E1 (e2e-smoke). In `_no_prompt_extended`, print each refused step command (its text cut to 300 characters, with the platform's reason) beside the count. Break: cut the text back to the tool's name; a unit test of the report over a recorded refusal fails.",
+    "packages": ["E1"],
+    "on_slice_path": false
+  }
+]

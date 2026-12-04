@@ -21,8 +21,8 @@ cannot be scoped by agent role.
 | Relax | a scope, not a strength: `off`, `core` or `extended`, written by `vsdd init --auto-allow` from the answer `setup` collected (decision D4). See [[topic:tool-call-approval]]. |
 
 Changed promises: a session start no longer calls `[hooks.rules.auto-allow]` unknown; `Workflow` now
-starts the runner, and so does `Read` — the runner answers within the latency budget of 120 ms
-([[topic:hook-platform-facts]]).
+starts the runner, and so does `Read` — the runner answers within the latency bound of its system
+(120 ms on macOS, 250 ms on Linux: [[packaging:tests-python]]; [[topic:hook-platform-facts]]).
 
 The platform probe of 2026-11-23 proved the permit in the default permission mode, in the main session,
 a dispatched agent and a workflow step. In the `auto` permission mode, which the user's own sessions
@@ -72,7 +72,10 @@ remaining call is
 then approved by the first form that holds (below), or there is no permit.
 
 A command outside these forms is not refused: it meets the ordinary permission prompt. To have a
-routine command approved, run it as one of them.
+routine command approved, run it as one of them. The methods that run a project command carry the
+spelling an agent types (`plugins/vsdd-factory/methods/`), held by the lint
+`tests/lint/test_method_command_spelling.py`; the limits below are what an agent meets when it
+types another.
 
 Limit: a routine command in one of these forms gets no permit and asks, though a person would call it
 ordinary: a here-document or a commit message with a line break inside one quoted `-m` (a message given as

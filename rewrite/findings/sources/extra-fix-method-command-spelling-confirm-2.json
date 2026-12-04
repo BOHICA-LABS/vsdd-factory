@@ -1,0 +1,12 @@
+[
+  {
+    "id": "fix-method-command-spelling-C2-1",
+    "origin": "fix-method-command-spelling, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_method_command_spelling_permits.py (GIT_FORMS row git-log-head; test_the_git_sentence_names_the_verbs_the_rule_reads); next/tests/lint/test_method_command_spelling.py::GIT_SENTENCE",
+    "problem": "NO TEST TIES THE HEAD'S-ID SPELLING IN THE GIT SENTENCE TO THE MEASURED FORM. The fix caused this. The fix added '(the head's id: `git -C <worktree> log -1 --format=%H`)' to the git sentence. The hook test measures that form, but from a second spelling, GIT_FORMS ('git -C {wt} log -1 --format=%H'), and not from the sentence. The tie test parses only the span before '(the head's id' (the verb list). So the two spellings agree today, and nothing holds them together. Measured in a clone of the mark (e43d3885): '(the head's id: `git -C <worktree> rev-parse HEAD`)' replaced the form in all 20 committing methods, in GIT_SENTENCE and in the breaks row's old. That is 22 replacements, and the new form is one that REFUSED_FORMS row git-rev-parse-head measures as getting no permit. Then tests/lint/test_method_command_spelling.py, tests/hooks/test_method_command_spelling_permits.py and tests/lint/test_agents_support_files.py all pass: 166 passed. The sentence could then teach a head's-id reading that meets the prompt, which is C1-1's class (a sentence that promises a permit the rule does not give). No test would see it.",
+    "proposed_resolution": "A2a, in tests/hooks/test_method_command_spelling_permits.py. Derive the head's-id command from GIT_SENTENCE and spell it nowhere else. Take the text between \"(the head's id: `\" and the next backtick, and replace '<worktree>' with the quoted worktree. Then either run it through _run in a parametrised test over the four cells (CALLERS x SCOPES) and assert the permit, or replace GIT_FORMS row git-log-head with the derived command. Break: change the head's-id form to `git -C <worktree> rev-parse HEAD` in GIT_SENTENCE and in the 20 methods (and the breaks row's old); the derived test fails in all four cells.",
+    "packages": ["A2a"],
+    "on_slice_path": false
+  }
+]

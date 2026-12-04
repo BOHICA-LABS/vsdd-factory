@@ -1,0 +1,72 @@
+[
+  {
+    "id": "mcs-tdd-command-sentence-gone",
+    "file": "next/plugins/vsdd-factory/methods/tdd.md",
+    "old": "A project command is the whole command of its own Bash call, typed exactly as `cd <worktree> && <the command as the configuration prints it>`: nothing before it, and nothing after it but ` 2>&1` and one filter the approval rule reads (`| tail -n <N>`, `| head -n <N>`, `| wc -l`, `| grep <one pattern>`); no `;`, no `||`, no `echo $?` (the exit code is in the tool's answer), no redirect to a file.",
+    "new": "",
+    "tests": ["tests/lint/test_method_command_spelling.py"],
+    "why": "the command sentence taken out of the carrier tdd.md: the lint fails, the method then teaches a spelling no sentence holds (ORCH-312)"
+  },
+  {
+    "id": "mcs-failing-tests-git-sentence-gone",
+    "file": "next/plugins/vsdd-factory/methods/failing-tests.md",
+    "old": "Git is typed as `git -C <worktree> <verb> ...`, one verb a call, never after `cd`; the approval rule reads `add`, `commit`, `status`, `diff` and `log` (the head's id: `git -C <worktree> log -1 --format=%H`), and another verb, `rm`, `mv`, `restore` and `rev-parse` among them, meets the ordinary prompt.",
+    "new": "",
+    "tests": ["tests/lint/test_method_command_spelling.py"],
+    "why": "the git sentence taken out of the committing method failing-tests.md: the lint fails, the verbs the rule reads and the head's id reading go untaught (ORCH-312)"
+  },
+  {
+    "id": "mcs-dup-turned-into-a-file-redirect",
+    "file": "next/plugins/vsdd-factory/methods/tdd.md",
+    "old": "but ` 2>&1` and one filter",
+    "new": "but `> build/junit.log` and one filter",
+    "tests": ["tests/hooks/test_method_command_spelling_permits.py"],
+    "why": "the sentence's dup turned into a redirect to a file: the hook test fails, the sentence then promises a form the rule's grammar does not read (ORCH-312)"
+  },
+  {
+    "id": "mcs-sort-filter-added",
+    "file": "next/plugins/vsdd-factory/methods/tdd.md",
+    "old": "`| grep <one pattern>`); no `;`",
+    "new": "`| grep <one pattern>`, `| sort`); no `;`",
+    "tests": ["tests/hooks/test_method_command_spelling_permits.py"],
+    "why": "a filter the rule does not read added to the sentence: the hook test fails, `sort` is no program of the filter row (ORCH-312)"
+  },
+  {
+    "id": "mcs-owed-row-on-a-carrier",
+    "file": "next/tests/lint/method_command_spelling_owed.json",
+    "old": "    \"why\": \"held by a run in flight when the round fix-method-command-spelling was cut: its holder adds the sentence and takes this row out\"\n  }\n]",
+    "new": "    \"why\": \"held by a run in flight when the round fix-method-command-spelling was cut: its holder adds the sentence and takes this row out\"\n  },\n  {\n    \"method\": \"tdd.md\",\n    \"holder\": \"fixture\",\n    \"why\": \"fixture row: tdd.md already carries the sentence\"\n  }\n]",
+    "tests": ["tests/lint/test_method_command_spelling.py"],
+    "why": "a row of the owed list added for a method that already carries the sentence: the lint fails, the list cannot go stale (ORCH-312)"
+  },
+  {
+    "id": "mcs-rev-parse-named-as-read",
+    "file": "next/tests/lint/test_method_command_spelling.py",
+    "old": "    \"the approval rule reads `add`, `commit`, `status`, `diff` and `log` \"\n",
+    "new": "    \"the approval rule reads `add`, `commit`, `status`, `diff`, `log` and `rev-parse` \"\n",
+    "tests": [
+      "tests/hooks/test_method_command_spelling_permits.py::test_the_git_sentence_names_the_verbs_the_rule_reads"
+    ],
+    "why": "a verb the rule's table does not hold named as read in the git sentence: the tie fails, the sentence then promises a permit the rule does not give (fix-method-command-spelling-C1-1)"
+  },
+  {
+    "id": "mcs-pinned-owed-row-back",
+    "file": "next/tests/lint/test_method_command_spelling.py",
+    "old": "        rows = [r for r in owed_rows() if r[\"method\"] != \"toolchain.md\"]\n        self.assertEqual(\n            spelling_violations({\"toolchain.md\": self.RETIRED}, rows), [])\n",
+    "new": "        rows = [r for r in owed_rows() if r[\"method\"] != \"toolchain.md\"]\n        self.assertEqual(\n            spelling_violations({\"toolchain.md\": self.RETIRED}, rows), [])\n        self.assertIn(\"toolchain.md\", {r[\"method\"] for r in rows})\n",
+    "tests": [
+      "tests/lint/test_method_command_spelling.py::TestShippedMethods::test_the_retired_state_reports_nothing"
+    ],
+    "why": "the deleted pin carried back: against the retired state the fixture alone goes red, so no later unit is blocked by a test pinning the listing (fix-method-command-spelling-C1-2)"
+  },
+  {
+    "id": "mcs-measured-filters-drift",
+    "file": "next/tests/lint/test_method_command_spelling.py",
+    "old": "    \"`| wc -l`\",\n",
+    "new": "    \"`| wc -l <N>`\",\n",
+    "tests": [
+      "tests/hooks/test_method_command_spelling_permits.py::test_the_command_sentence_names_only_the_measured_filters"
+    ],
+    "why": "one entry of MEASURED_FILTERS' one home changed under the sentence: the hook test's filter tie fails, the enumeration and the sentence have drifted apart (fix-method-command-spelling-C1-3)"
+  }
+]
