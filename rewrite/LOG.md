@@ -6123,3 +6123,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 14:00 on 2026-12-04: flags-plan stacked (10,555 passed); origin-report joining above it; flags-lifecycle's second round launched; hub-deliver's early signal came and the cut of team-delivery-a started from the early mark. Written at 14:00.
 
 - 14:01 on 2026-12-04: co-last-docs-lint and co-last-product launched on a measure of low waits; no lane is held for room. Written at 14:01.
+
+- 14:04 on 2026-12-04: the hosted run of the trunk pushed at 13:46 shows four failed legs (team on the git floor, unit-4 on ubuntu, each under both Pythons); logs when the run completes; rules-bash's sixth round ended, its report with fork D. Written at 14:04.
