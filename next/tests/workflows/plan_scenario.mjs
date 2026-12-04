@@ -44,7 +44,7 @@ const tierTable = () => {
 
 // ---------------------------------------------------------------- the shapes
 
-// The canned config of a plan survey: the three required members of the typed survey.config,
+// The canned config of a plan survey: the seven required members of the typed survey.config,
 // the plan frame's own values beside them (survey-plan 3.2, as built).
 export const config = (extra = {}) => ({
   tier_override: null,
@@ -53,6 +53,7 @@ export const config = (extra = {}) => ({
   guidance: '',
   revise: {},
   notes: [],
+  frame: {},
   ...extra,
 })
 

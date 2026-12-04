@@ -10,9 +10,9 @@ import { fileURLToPath } from 'node:url'
 
 import { runWorkflowFile, surveyConfig, validateValue } from './harness.mjs'
 import {
-  BACKGROUND_SENTENCES, ERR_20, ERR_200, ERR_700, FEATURE_FILE, OPENER, SCENARIOS, RELAY_LOST_SENTENCE,
-  WALL_LINE, contract, finding, runFeature, startedIds, storyUnit, routeResult, checkResult,
-  gateEntry, deltaData, heldClose, refusalClose, silentClose,
+  BACKGROUND_SENTENCES, ERR_20, ERR_200, ERR_700, FEATURE_FILE, NO_BRIEF_SENTENCE, OPENER, SCENARIOS,
+  RELAY_LOST_SENTENCE, WALL_LINE, contract, finding, runFeature, startedIds, storyUnit, routeResult,
+  checkResult, gateEntry, deltaData, heldClose, refusalClose, silentClose,
 } from './feature_scenario.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
@@ -206,6 +206,15 @@ test('std::fresh, ::evolve, by hand', async () => {
   assert.deepEqual(stepNames(idle, /^evolve-scenarios$/), [])
   assert.deepEqual(stepNames(idle, /^evolve-ux$/), [])
   assert.ok(stepNames(idle, /^evolve-architecture$/).length === 1)
+  // The fresh run's own evolve-architecture data decides the two assessments
+  // (ORCH-204): the idle profile's canned architecture answers two empty
+  // lists, so neither assessment step runs; stdFresh's lists are typed into
+  // the two tasks.
+  assert.deepEqual(stepNames(idle, /^evolve-clones$/), [], 'two empty lists from the fresh step: no clone step')
+  assert.deepEqual(stepNames(idle, /^evolve-port$/), [], 'two empty lists from the fresh step: no port step')
+  const taskOf = (run, name) => (((run.calls || []).find((c) => c.result && c.result.step && c.result.step.name === name) || {}).prompt) || ''
+  assert.ok(taskOf(fresh, 'evolve-clones').includes('["svc"]'), 'the clone task carries the list the step returned')
+  assert.ok(taskOf(fresh, 'evolve-port').includes('["ref"]'), 'the port task carries the list the step returned')
 
   // ui true: the ux step runs.
   const withUx = await runFeature({ ...SCENARIOS.stdUxTrue })
@@ -236,6 +245,75 @@ test('std::fresh, ::evolve, by hand', async () => {
   const assessed = await runFeature({ ...SCENARIOS.archAssessTodo })
   assert.deepEqual(stepNames(assessed, /^evolve-clones$/), ['evolve-clones'])
   assert.deepEqual(stepNames(assessed, /^evolve-port$/), ['evolve-port'])
+})
+
+test('assess::stored: the frame\'s stored lists decide the evolve assessments (ORCH-204)', async () => {
+  // A resumed standard route: the architecture ran in an earlier run, and the
+  // frame carries its stored data (D5). Two empty lists: no assessment step.
+  const storedNone = await runFeature({
+    ...SCENARIOS.resumeStd,
+    config: (c) => ({ ...c, frame: { ...c.frame, architecture: { clones_required: [], port_candidates: [] } } }),
+  })
+  assert.deepEqual(stepNames(storedNone, /^evolve-clones$/), [], 'stored empty lists: no clone step')
+  assert.deepEqual(stepNames(storedNone, /^evolve-port$/), [], 'stored empty lists: no port step')
+  // One stored list of one: its step runs; the empty one's does not. The
+  // stage's own steps are still each asked by their todo (D2), so the done
+  // list of this scenario leaves the two assessments to run.
+  const storedCloned = await runFeature({
+    ...SCENARIOS.resumeStd,
+    done: ['delta', 'evolve', 'evolve-architecture', 'evolve-properties', 'evolve-scenarios', 'evolve-ux'],
+    config: (c) => ({ ...c, frame: { ...c.frame, architecture: { clones_required: ['svc'], port_candidates: [] } } }),
+  })
+  assert.deepEqual(stepNames(storedCloned, /^evolve-clones$/), ['evolve-clones'])
+  assert.deepEqual(stepNames(storedCloned, /^evolve-port$/), [])
+  // A stored record that holds no list is the not-established form: both steps
+  // run, told to establish the answer from the architecture and the brief,
+  // never handed a missing input; a canned 'none' answer ends done.
+  const establish = await runFeature({
+    ...SCENARIOS.resumeStd,
+    done: ['delta', 'evolve', 'evolve-architecture', 'evolve-properties', 'evolve-scenarios', 'evolve-ux'],
+    config: (c) => ({ ...c, frame: { ...c.frame, architecture: false } }),
+  })
+  assert.deepEqual(stepNames(establish, /^evolve-clones$/), ['evolve-clones'])
+  assert.deepEqual(stepNames(establish, /^evolve-port$/), ['evolve-port'])
+  for (const name of ['evolve-clones', 'evolve-port']) {
+    const call = (establish.calls || []).find((c) => (c.label || '').includes(` · ${name} `))
+    assert.match(call.prompt, /establish it from the architecture and the brief/, 'the establishing words reach the step')
+    assert.ok(!call.prompt.includes('not in hand'), 'no task types the missing-input words')
+    assert.ok(!call.prompt.includes('undefined'), 'no task types the word undefined')
+  }
+  // The same establishing rows on a project without a brief (the frame names
+  // none): the tasks then follow the frame and name the change request
+  // (ORCH-270), and no task of the run holds 'the brief' outside the
+  // no-brief sentence.
+  const establishBare = await runFeature({
+    ...SCENARIOS.resumeStd,
+    done: ['delta', 'evolve', 'evolve-architecture', 'evolve-properties', 'evolve-scenarios', 'evolve-ux'],
+    config: (c) => ({ ...c, frame: { ...c.frame, brief: '', architecture: false } }),
+  })
+  assert.deepEqual(stepNames(establishBare, /^evolve-clones$/), ['evolve-clones'])
+  assert.deepEqual(stepNames(establishBare, /^evolve-port$/), ['evolve-port'])
+  for (const name of ['evolve-clones', 'evolve-port']) {
+    const call = (establishBare.calls || []).find((c) => (c.label || '').includes(` · ${name} `))
+    assert.match(call.prompt, /establish it from the architecture and the change request/,
+      'the establishing words follow the frame without a brief')
+    assert.ok(!call.prompt.includes('not in hand'), 'no task types the missing-input words')
+    assert.ok(!call.prompt.includes('undefined'), 'no task types the word undefined')
+  }
+  for (const call of establishBare.calls || []) {
+    const rest = (call.prompt || '').split(NO_BRIEF_SENTENCE).join('')
+    assert.ok(!rest.includes('the brief'), `${call.label}: the task holds 'the brief'`)
+  }
+  // The architecture step's data schema requires the lists: a canned result
+  // without them is refused by the platform's validation, the parallel stage
+  // ends the run failed, and the run says so. The refusal's own words are held
+  // by spec's assess::examples row and by the schema's fixtures.
+  const refused = await runFeature({
+    ...SCENARIOS.stdFresh,
+    steps: { 'evolve-architecture': (r) => ({ ...r, data: { feasibility: { ok: true, issues: [] } } }) },
+  })
+  assert.match(refused.result.summary, /ended in an error/)
+  assert.equal(refused.result.status, "needs_human", "the close of the failed run answers, its word the run takes")
 })
 
 test('loop::clean, ::units', async () => {

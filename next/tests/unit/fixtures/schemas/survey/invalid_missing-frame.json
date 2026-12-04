@@ -1,0 +1,37 @@
+{
+  "ok": true,
+  "error": "",
+  "run_id": "r-7f3a1c",
+  "workflow": "feature",
+  "subject": "B5",
+  "cycle": "1.0",
+  "scope": "full",
+  "project_dir": "/p",
+  "plugin_root": "/n/plugins/vsdd-factory",
+  "head": "abc123",
+  "preconditions": [],
+  "done": [],
+  "units": [],
+  "config": {
+    "tier_override": null,
+    "review_rules": "",
+    "holdout": {
+      "mean_min": 0.85,
+      "must_pass_min": 0.6,
+      "stddev_max": 0.15
+    },
+    "notes": [],
+    "revise": {},
+    "guidance": ""
+  },
+  "limits": {},
+  "spikes_used": 0,
+  "rounds_used": 0,
+  "decisions": [],
+  "waived": [],
+  "next": {
+    "kind": "workflow",
+    "command": "",
+    "args": {}
+  }
+}

@@ -1,0 +1,129 @@
+[
+  {
+    "id": "orch204-r1-task-conditional",
+    "file": "next/plugins/vsdd-factory/workflows/spec.js",
+    "old": "return data.clones_required and data.port_candidates ALWAYS, an empty list where the product has no service to clone and no reference implementation to port from.",
+    "new": "return data.clones_required and data.port_candidates when the product has external services or a reference implementation.",
+    "tests": [
+      "tests/workflows/spec.test.mjs"
+    ],
+    "runner": "node",
+    "why": "clause 1: the architecture task asks for the two lists ALWAYS, the empty list an answer; the conditional wording again is pinned word for word by the assess::examples row, whose prompt assertion fails"
+  },
+  {
+    "id": "orch204-r2-schema-one-list-required",
+    "file": "next/plugins/vsdd-factory/schemas/architecture-data.schema.json",
+    "old": "\"required\": [\"clones_required\", \"port_candidates\"]",
+    "new": "\"required\": [\"clones_required\"]",
+    "build": true,
+    "tests": [
+      "tests/unit/test_schema_fixtures.py"
+    ],
+    "why": "clause 1: the data schema requires both lists, so the invalid fixture that omits port_candidates must not pass; the requirement dropped, the fixture passes and the fixture test fails"
+  },
+  {
+    "id": "orch204-r2-seed-ignored",
+    "file": "next/plugins/vsdd-factory/workflows/spec.js",
+    "old": "  if (!archRan) {\n    const stored = frame && frame.architecture && typeof frame.architecture === 'object' && !Array.isArray(frame.architecture)\n      ? frame.architecture : {}\n    archData = { clones_required: stored.clones_required, port_candidates: stored.port_candidates }\n  }",
+    "new": "  if (false) {\n    const stored = frame && frame.architecture && typeof frame.architecture === 'object' && !Array.isArray(frame.architecture)\n      ? frame.architecture : {}\n    archData = { clones_required: stored.clones_required, port_candidates: stored.port_candidates }\n  }",
+    "tests": [
+      "tests/workflows/spec.test.mjs"
+    ],
+    "runner": "node",
+    "why": "clause 2: archData for a done architecture stage is the frame's stored lists, never {}; the seed off, the resumed run starts both assessment steps and the assess::examples resume assertions on the skipped steps fail"
+  },
+  {
+    "id": "orch204-c1-seed-whole-frame",
+    "file": "next/plugins/vsdd-factory/workflows/spec.js",
+    "old": "  if (!archRan) {\n    const stored = frame && frame.architecture && typeof frame.architecture === 'object' && !Array.isArray(frame.architecture)\n      ? frame.architecture : {}\n    archData = { clones_required: stored.clones_required, port_candidates: stored.port_candidates }\n  }",
+    "new": "  if (!archRan) {\n    archData = frame && frame.architecture && typeof frame.architecture === 'object' && !Array.isArray(frame.architecture)\n      ? frame.architecture : {}\n  }",
+    "tests": [
+      "tests/workflows/spec.test.mjs"
+    ],
+    "runner": "node",
+    "why": "C1-1: only the two lists ride the frame on a resumed run, so a stored feasibility judgement is never this run's (D8); the whole stored data seeded again, the assess::resume feasibility rows fail - the stored not-ok judgement opens the rounds, the stored ok judgement silences a named stage"
+  },
+  {
+    "id": "orch204-a-stored-scope-wide",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+    "old": "    for record in runs_list(ctx.root, workflow=ctx.frame.workflow, subject=ctx.subject):\n        if str(record.get(\"cycle\", \"\")) != ctx.cycle:\n            continue  # this unit's records, not another cycle's (plan 3.5)",
+    "new": "    for record in runs_list(ctx.root, workflow=ctx.frame.workflow):",
+    "tests": [
+      "tests/unit/test_fix_spec_assessments_orch204.py"
+    ],
+    "why": "clause 4a: the frame reads this unit's records only - the cycle and the subject filter it; the filters dropped, a record of another cycle or another subject rides the frame and test_a_record_of_another_cycle_or_subject_is_not_the_units fails"
+  },
+  {
+    "id": "orch204-b-fresh-archdata-discarded",
+    "file": "next/plugins/vsdd-factory/workflows/feature.js",
+    "old": "        archData = r.data || {}",
+    "new": "        archData = {}",
+    "tests": [
+      "tests/workflows/feature.test.mjs"
+    ],
+    "runner": "node",
+    "why": "clause 4b: a fresh standard route reads the lists its own evolve-architecture returned; the data discarded for {}, the idle profile starts both assessment steps and the std::fresh rows on the empty lists and the typed tasks fail"
+  },
+  {
+    "id": "orch204-r2-survey-frame-architecture-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+    "old": "        config_frame[\"architecture\"] = _stored_architecture(ctx)",
+    "new": "        pass  # the frame carries no stored architecture (the break)",
+    "tests": [
+      "tests/unit/test_fix_spec_assessments_orch204.py"
+    ],
+    "why": "clause 2: the survey hands the stored lists in config.frame; the row's hunk dropped, the real survey answers no architecture member and test_the_stored_architecture_rides_the_spec_frame fails"
+  },
+  {
+    "id": "orch204-r3-port-blocked-for-no-reference",
+    "file": "next/plugins/vsdd-factory/methods/port-assessment.md",
+    "old": "A required input that is missing means `blocked`, not a substitute. `blocked` is for a reference that is named and whose documents are not there, never for a project with no reference at all, which is the void step of `When`.",
+    "new": "A required input that is missing means `blocked`, not a substitute.",
+    "tests": [
+      "tests/unit/test_fix_spec_assessments_orch204.py"
+    ],
+    "why": "clause 3: the port method answers blocked for no reference again, the void rule out of its Inputs line, and test_the_assessment_methods_say_what_none_is fails on the missing sentence"
+  },
+  {
+    "id": "orch205-r1-config-frame-not-required",
+    "file": "next/plugins/vsdd-factory/schemas/survey.schema.json",
+    "old": "\"required\": [\"tier_override\", \"review_rules\", \"holdout\", \"notes\", \"revise\", \"guidance\", \"frame\"]",
+    "new": "\"required\": [\"tier_override\", \"review_rules\", \"holdout\", \"notes\", \"revise\", \"guidance\"]",
+    "tests": [
+      "tests/lint/test_seam_2_schema_names.py"
+    ],
+    "why": "ORCH-205: config requires every member it names, so the clerk's relay can lose none; frame out of required, the seam-2 config test's required-equals-properties assertion fails"
+  },
+  {
+    "id": "orch205-r2-relay-check-off",
+    "file": "next/workflow-lib/prelude.js",
+    "old": "function lostKey(schema, answer, prefix) {",
+    "new": "function lostKey(schema, answer, prefix) { return ''",
+    "tests": [
+      "tests/workflows/prelude.test.mjs"
+    ],
+    "runner": "node",
+    "why": "ORCH-205: the relay's own check of the required keys at every depth; the checker neutered, the p17 table answers '' for every lost key and the lost-key assertion fails"
+  },
+  {
+    "id": "orch205-r3-refused-config-three-members",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py",
+    "old": "    output[\"config\"] = {\n        \"tier_override\": _tier_override(ctx.inv),\n        \"review_rules\": _review_rules(ctx.root),\n        \"holdout\": _holdout(ctx.root),\n        \"notes\": list(ctx.errors),\n        \"revise\": _revise(ctx),\n        \"guidance\": ctx.texts.get(\"guidance\", \"\"),\n        \"frame\": dict(frame_config(ctx)) if frame_config else {},\n    }",
+    "new": "    output[\"config\"] = {\n        \"tier_override\": _tier_override(ctx.inv),\n        \"review_rules\": _review_rules(ctx.root),\n        \"holdout\": _holdout(ctx.root),\n        \"frame\": dict(frame_config(ctx)) if frame_config else {},\n    }",
+    "tests": [
+      "tests/unit/test_fix_spec_assessments_orch204.py"
+    ],
+    "why": "ORCH-205: the frame survey's config assembly prints all seven members for every workflow, the story's included; the assembly pinned at the three members again, the real spec survey's config loses notes, revise and guidance, and test_the_stored_architecture_rides_the_spec_frame fails reading config.frame"
+  },
+  {
+    "id": "orch270-words-never-follow-the-frame",
+    "file": "next/plugins/vsdd-factory/workflows/feature.js",
+    "old": "  const inHand = (v) => (Array.isArray(v) ? JSON.stringify(v)\n    : `establish it from the architecture and ${BRIEF ? 'the brief' : 'the change request'}`)",
+    "new": "  const inHand = (v) => (Array.isArray(v) ? JSON.stringify(v) : 'establish it from the architecture and the brief')",
+    "tests": [
+      "tests/workflows/feature.test.mjs"
+    ],
+    "runner": "node",
+    "why": "ORCH-270: the establishing words follow the opener's BRIEF (the brief; the change request on a project without one); pinned to 'the brief', a resumed run on a project without a brief tells its two assessment steps both that there is no brief and to establish the answer from the brief, and assess::stored's no-brief rows fail"
+  }
+]

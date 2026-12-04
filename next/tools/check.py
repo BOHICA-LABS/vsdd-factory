@@ -1036,6 +1036,7 @@ def roster_platform() -> dict:
 #: list, held to rewrite/spec/schemas/ by tests/lint/test_seam_2_schema_names.py.
 DESIGN_SCHEMAS = frozenset({
     "finding.schema.json",
+    "architecture-data.schema.json",
     "gate-result.schema.json",
     "pending-output.schema.json",
     "caller-marker.schema.json",

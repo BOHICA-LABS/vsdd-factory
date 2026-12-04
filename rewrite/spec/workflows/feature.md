@@ -116,8 +116,12 @@ ingest whose `spec` decision is approved, or an import). With `amend`: a cycle i
 - Skip rules: `evolve-properties` and `evolve-scenarios` run only when this run's delta data does
   not hold `contracts_changed` and `contracts_added` as arrays of length 0; `evolve-ux` only when
   the delta's `ui` is not false; `evolve-clones` and `evolve-port` are the assessments, over this
-  run's `evolve-architecture` data. Data not in hand — the step ran in an earlier run — the step
-  runs.
+  run's `evolve-architecture` data — whose two lists the step's data schema requires always, an
+  empty list where the delta brings none (ORCH-204). The step ran in an earlier run: the lists
+  are read from the frame's stored architecture data (`config.frame.architecture`), and a record
+  that holds none is told to the step as something to establish from the architecture and the
+  brief — or, on a project without a brief, the change request — never as a missing input; the
+  step runs.
 - Produces: contract, architecture, verification-property and UX deltas; new hidden scenarios;
   assessments again if a new external service or reference implementation appears.
 - Gate: none — the evolve steps close with no gate (D5): in delta scope

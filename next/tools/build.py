@@ -167,6 +167,7 @@ def _generate_tables() -> str:
 
 LITERAL_NAMES = {
     "finding.schema.json": "S_FINDING",
+    "architecture-data.schema.json": "S_ARCHITECTURE_DATA",
     "gate-result.schema.json": "S_GATE",
     "pending-output.schema.json": "S_PENDING_OUTPUT",
     "review-data.schema.json": "S_REVIEW_DATA",

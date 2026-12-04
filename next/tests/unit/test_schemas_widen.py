@@ -174,8 +174,8 @@ CONSTRAINTS = {
             "required": ["name", "path"],
         },
     },
-    #: Stage 1 of D7: two members typed, none required; `tier_override` stays
-    #: untyped until the harness reads a union.
+    #: The config whole since ORCH-205: seven members, every one required, the
+    #: frame and revise open objects (each frame's own values by D5).
     "survey": {
         "config": {
             "properties": {
@@ -191,8 +191,20 @@ CONSTRAINTS = {
                 },
                 "review_rules": {"type": "string"},
                 "holdout": {"type": "object"},
+                "notes": {"type": "array", "items": {"type": "string"}},
+                "revise": {"type": "object"},
+                "guidance": {"type": "string"},
+                "frame": {"type": "object"},
             },
-            "required": ["tier_override", "review_rules", "holdout"],
+            "required": [
+                "tier_override",
+                "review_rules",
+                "holdout",
+                "notes",
+                "revise",
+                "guidance",
+                "frame",
+            ],
         },
         "config.holdout": {
             "properties": {"mean_min": _TH, "must_pass_min": _TH, "stddev_max": _TH},
@@ -648,7 +660,17 @@ def test_refused_survey_passes_the_edited_schema(tmp_path):
     survey = json.loads(done.stdout)
     errors = validate(survey, schema_of("survey"), REGISTRY)
     assert not errors, "; ".join(str(e) for e in errors)
-    assert survey["config"] == {"tier_override": None, "review_rules": "", "holdout": {"mean_min": 0, "must_pass_min": 0, "stddev_max": 0}}
+    # All seven members, empty where the refusal has nothing (ORCH-205; the
+    # three of L2-catchup-fix-1 stage 1 and the four of this round).
+    assert survey["config"] == {
+        "tier_override": None,
+        "review_rules": "",
+        "holdout": {"mean_min": 0, "must_pass_min": 0, "stddev_max": 0},
+        "notes": [],
+        "revise": {},
+        "guidance": "",
+        "frame": {},
+    }
 
 
 def test_descriptions_say_what_the_code_does():

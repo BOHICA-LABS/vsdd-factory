@@ -1,0 +1,8 @@
+[
+  {
+    "id": "ORCH-204",
+    "outcome": "not-fixed",
+    "what_was_done": "The blocker is gone: confirmer reproduction (i) through runSpec shows a resumed run whose frame holds two empty stored lists starting no assessment step (the base's spec.js started both with 'not in hand'), and reproduction (ii) through the tree's real bin/vsdd shows config.frame.architecture carrying the stored lists and answering false for a newer record without lists. Two parts of the ruling's clause (2) and clause (4) have no test that fails on their break: (a) the unit and cycle scope of row_stages._stored_architecture. With the cycle filter removed (the 'another unit or cycle' break the ruling asks the confirmer for), tests/unit/test_fix_spec_assessments_orch204.py and the survey set (test_survey_build_*, test_survey_plan_*, test_wf_*_seam, tests/cross) still give 413 passed, 16 skipped, 1 xfailed. (b) Clause (4)'s 'same three for feature.js' lacks the fresh row with TWO EMPTY lists. With feature.js's `archData = r.data || {}` after evolve-architecture broken to `archData = {}`, feature.test.mjs and the conformance suite still give 71 of 71 passing. A new problem the fix caused is recorded on its own as fix-spec-assessments-C1-1.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py (_stored_architecture), next/tests/unit/test_fix_spec_assessments_orch204.py, next/plugins/vsdd-factory/workflows/feature.js (evolve-architecture), next/tests/workflows/feature.test.mjs"
+  }
+]

@@ -326,7 +326,7 @@ const defaultStep = (sc) => {
     }
     if (need.data === 'covers') out.data = { covers: (sc.covers && sc.covers[identity.name]) || [] }
     else if (need.data === 'resolutions') out.data = { resolutions: (sc.resolutions && sc.resolutions[identity.name]) || [] }
-    else if (identity.name === 'architecture') out.data = { feasibility: { ok: true, issues: [] } }
+    else if (identity.name === 'architecture') out.data = { feasibility: { ok: true, issues: [] }, clones_required: [], port_candidates: [] }
     if (method === 'review-specs' || method === 'ui-review' || method === 'review-scenarios') {
       // Every item the prompt names is answered checked, unless the scenario names the rows.
       const itemsLine = /Review items: (.*?)\. The commit under review/.exec(prompt)?.[1] || ''
@@ -455,38 +455,39 @@ export const SCENARIOS = {
   resumeProps: { done: ['intake', 'domain', 'contracts', 'architecture', 'assessments', 'scenarios'] },
   resumeAssessments: { done: ['assessments-clones', 'intake', 'domain', 'contracts', 'architecture', 'scenarios'] },
   resumeUx: { done: ['ux-spec'], config: (c) => ({ ...c, frame: { ui: true } }) },
-  // Row 5: feasibility.
+  // Row 5: feasibility. A canned architecture carries the two lists the data
+  // schema requires (ORCH-204), empty in this profile.
   feasNotOk: {
     steps: {
-      architecture: (r) => ({ ...r, data: { feasibility: { ok: false, issues: ['the latency budget cannot be met'] } } }),
+      architecture: (r) => ({ ...r, data: { feasibility: { ok: false, issues: ['the latency budget cannot be met'] }, clones_required: [], port_candidates: [] } }),
       feasibility: (r) => ({ ...r, data: { feasibility: { ok: false, issues: ['the latency budget cannot be met'] } } }),
       'feasibility-retry1': (r) => ({ ...r, data: { feasibility: { ok: false, issues: ['still the latency budget'] } } }),
     },
   },
   feasOkRound1: {
     steps: {
-      architecture: (r) => ({ ...r, data: { feasibility: { ok: false, issues: ['x'] } } }),
+      architecture: (r) => ({ ...r, data: { feasibility: { ok: false, issues: ['x'] }, clones_required: [], port_candidates: [] } }),
       'feasibility-contracts-r1': (r) => r,
       feasibility: (r) => ({ ...r, data: { feasibility: { ok: true, issues: [] } } }),
     },
   },
   feasNotAfter2: {
-    steps: { architecture: (r) => ({ ...r, data: { feasibility: { ok: false, issues: ['x'] } } }) },
+    steps: { architecture: (r) => ({ ...r, data: { feasibility: { ok: false, issues: ['x'] }, clones_required: [], port_candidates: [] } }) },
   },
   feasNamed: {
     config: (c) => ({ ...c, revise: { stage: 'feasibility', note: '' } }),
-    steps: { architecture: (r) => ({ ...r, data: {} }) },
+    steps: { architecture: (r) => ({ ...r, data: { clones_required: [], port_candidates: [] } }) },
   },
   feasNone: {
     config: (c) => ({ ...c, revise: { stage: 'feasibility', note: '' } }),
     steps: {
-      architecture: (r) => ({ ...r, data: {} }),
+      architecture: (r) => ({ ...r, data: { clones_required: [], port_candidates: [] } }),
       feasibility: (r) => ({ ...r, data: {} }),
     },
   },
   // A fresh run with no judgement in hand asks the architect (D8); absent is not ok.
   feasFreshNone: {
-    steps: { architecture: (r) => ({ ...r, data: {} }), feasibility: (r) => ({ ...r, data: {} }) },
+    steps: { architecture: (r) => ({ ...r, data: { clones_required: [], port_candidates: [] } }), feasibility: (r) => ({ ...r, data: {} }) },
     close: [{ ok: true, error: '', status: 'blocked', progress: true, decisions: [], next: { kind: '' } }],
   },
   onlyFeas: { args: { only: 'feasibility', guidance: 'g' }, close: [{ ok: true, error: '', status: 'blocked', progress: true, decisions: [], next: { kind: '' } }] },
@@ -494,9 +495,48 @@ export const SCENARIOS = {
   assessNone: { steps: { architecture: (r) => ({ ...r, data: { clones_required: [], port_candidates: [], feasibility: { ok: true, issues: [] } } }) } },
   assessClonesOnly: { steps: { architecture: (r) => ({ ...r, data: { clones_required: ['svc'], port_candidates: [], feasibility: { ok: true, issues: [] } } }) } },
   assessBoth: { steps: { architecture: (r) => ({ ...r, data: { clones_required: ['svc'], port_candidates: ['ref'], feasibility: { ok: true, issues: [] } } }) } },
-  assessAbsent: { steps: { architecture: (r) => ({ ...r, data: { feasibility: { ok: true, issues: [] } } }) } },
+  // The refused architecture (no lists) stops the run in an error, closed failed (ORCH-204).
+  assessAbsent: {
+    steps: { architecture: (r) => ({ ...r, data: { feasibility: { ok: true, issues: [] } } }) },
+    close: [{ ok: true, error: '', status: 'failed', progress: true, decisions: [], next: { kind: '' } }],
+  },
+  // A resumed run after the architecture stage: the survey hands the stored
+  // lists of the newest done record in the frame (D5; ORCH-204). Empty stored
+  // lists skip both assessment steps, as a fresh empty pair does; a stored
+  // record that holds no list is the frame's not-established form, and the
+  // steps are told to establish the answer, never handed a missing input.
+  assessResumeNone: {
+    done: ['domain', 'contracts', 'architecture'],
+    config: (c) => ({ ...c, frame: { ui: false, architecture: { clones_required: [], port_candidates: [] } } }),
+  },
+  assessResumeCloned: {
+    done: ['domain', 'contracts', 'architecture'],
+    config: (c) => ({ ...c, frame: { ui: false, architecture: { clones_required: ['svc'], port_candidates: [] } } }),
+  },
+  assessEstablish: {
+    done: ['domain', 'contracts', 'architecture'],
+    config: (c) => ({ ...c, frame: { ui: false, architecture: false } }),
+  },
+  // The resumed run's feasibility settles by itself (D8): the stored
+  // architecture's judgement is an earlier run's word, so only the two lists
+  // ride the frame, and the stage runs again only when a person names it.
+  feasResumeNotOk: {
+    done: ['domain', 'contracts', 'architecture'],
+    config: (c) => ({ ...c, frame: { ui: false, architecture: { clones_required: [], port_candidates: [], feasibility: { ok: false, issues: ['an older run judged the contracts infeasible'] } } } }),
+  },
+  feasResumeOnly: {
+    done: ['domain', 'contracts', 'architecture'],
+    args: { only: 'feasibility', guidance: 'g' },
+    config: (c) => ({ ...c, frame: { ui: false, architecture: { clones_required: [], port_candidates: [], feasibility: { ok: true, issues: [] } } } }),
+    steps: { feasibility: (r) => ({ ...r, data: { feasibility: { ok: true, issues: [] } } }) },
+  },
+  feasResumeRevise: {
+    done: ['domain', 'contracts', 'architecture'],
+    config: (c) => ({ ...c, frame: { ui: false, architecture: { clones_required: [], port_candidates: [], feasibility: { ok: true, issues: [] } } }, revise: { stage: 'feasibility', note: '' } }),
+    steps: { feasibility: (r) => ({ ...r, data: { feasibility: { ok: true, issues: [] } } }) },
+  },
   uxTrue: { config: (c) => ({ ...c, frame: { ui: true } }) },
-  uxFramesAbsent: { config: (c) => ({ ...c, frame: undefined }) },
+  uxFramesAbsent: { config: (c) => ({ ...c, frame: {} }) },
   // Row 6: the check and the loops.
   checksFixOnce: {
     checks: [
@@ -673,7 +713,11 @@ export const SCENARIOS = {
   },
   // A thrown parallel job is a failed run, never a done one (R3/R5; WF wf-spec-6).
   parallelThrow: {
-    steps: { 'assessments-clones': () => { throw new Error('the assessments exploded') } },
+    // Both lists carry an item, so the clone assessment's lane is the one that throws.
+    steps: {
+      architecture: (r) => ({ ...r, data: { feasibility: { ok: true, issues: [] }, clones_required: ['svc'], port_candidates: ['ref'] } }),
+      'assessments-clones': () => { throw new Error('the assessments exploded') },
+    },
     close: [{ ok: true, error: '', status: 'failed', progress: true, decisions: [], next: { kind: '' } }],
   },
   // A converging loop whose re-check replaces the set, and whose fix receives the advisory list.

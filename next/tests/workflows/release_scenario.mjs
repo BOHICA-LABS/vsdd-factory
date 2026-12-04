@@ -22,13 +22,16 @@ export const RELEASE_FILE = path.join(PLUGIN, 'workflows', 'release.js')
 
 // ---------------------------------------------------------------- the shapes
 
-// The canned config of a release survey: the three required members of the
+// The canned config of a release survey: the seven required members of the
 // typed survey.config, with the frame's own values beside them (wf-release 3.4).
 // `released` empty means the release still runs; the universal profile fills it.
 export const config = (extra = {}) => ({
   tier_override: null,
   review_rules: '',
   holdout: { mean_min: 0.85, must_pass_min: 0.6, stddev_max: 0.15 },
+  notes: [],
+  revise: {},
+  guidance: '',
   frame: { released: { version: '', tag: '' }, retro: facts() },
   ...extra,
 })

@@ -9,12 +9,11 @@ export const meta = {
 // from tests/lint/roster.toml and <plugin>/schemas/*.json, then copies this whole file between the
 // ">>> stamped:prelude" markers of every workflow. The 400-line cap excludes the generated sub-blocks.
 //
-// Top-level names introduced (everything else a script sees is a platform global):
-//   RUN, TOKEN_FLOOR, LIMIT_KEYS, applyLimits, safe, shellWord, enc, parseArgs, stepSchema, made, brief,
-//   runSpike, step, gated, relay, emptyOf, runStories, HARD, REACH, judge, walled, converge,
-//   holdoutFindings, JOB_COMMANDS, notOnPath, NOT_ON_PATH_SUMMARY
-// plus the generated constants (CLOSE_RESERVE, TIER, ROLE, OVERRIDE and every S_* schema literal).
-// Constraints (packaging.md 2.5): declarations only; no import/export; no clocks.
+// Top-level names introduced (everything else a script sees is a platform global): RUN, TOKEN_FLOOR,
+//   LIMIT_KEYS, applyLimits, safe, shellWord, enc, parseArgs, stepSchema, made, brief, runSpike, step,
+//   gated, relay, lostKey, emptyOf, runStories, HARD, REACH, judge, walled, converge, holdoutFindings,
+//   JOB_COMMANDS, notOnPath, NOT_ON_PATH_SUMMARY; plus the generated constants (CLOSE_RESERVE, TIER, ROLE,
+//   OVERRIDE and every S_* schema literal). Constraints (packaging.md 2.5): declarations only; no import/export; no clocks.
 
 // >>> generated:tables
 const TIER = {
@@ -195,6 +194,47 @@ const S_FINDING = {
     "repro",
     "observed",
     "expected"
+  ]
+};
+const S_ARCHITECTURE_DATA = {
+  "type": "object",
+  "properties": {
+    "clones_required": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The external services to clone, named by the brief, the architecture or the task; empty when the product has no service to clone."
+    },
+    "port_candidates": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The reference implementations to port from; empty when there is none."
+    },
+    "feasibility": {
+      "type": "object",
+      "properties": {
+        "ok": {
+          "type": "boolean"
+        },
+        "issues": {
+          "type": "array"
+        }
+      }
+    },
+    "recommended": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The recommended topology, one string such as topology: single."
+    }
+  },
+  "required": [
+    "clones_required",
+    "port_candidates"
   ]
 };
 const S_GATE = {
@@ -2436,7 +2476,7 @@ const S_SURVEY = {
     },
     "config": {
       "type": "object",
-      "description": "The configuration values a run needs: tier_override (an object with model and effort, or null), review_rules, holdout with its three thresholds (topic:holdout-findings), notes, revise, guidance, and frame (a workflow's own values). Empty when the survey refused; a queued feature request prints it whole.",
+      "description": "The configuration values a run needs: tier_override (an object with model and effort, or null), review_rules, holdout with its three thresholds (topic:holdout-findings), notes, revise, guidance, and frame (a workflow's own values). Every member is required: the clerk's relay can lose none without the loss named (ORCH-205). Empty when the survey refused; a queued feature request prints it whole.",
       "properties": {
         "tier_override": {
           "oneOf": [
@@ -2459,7 +2499,7 @@ const S_SURVEY = {
               ]
             }
           ],
-          "description": "The tier every step after the survey takes; null is the roster's own tiers. The three members are required: a refusal prints their empty values (null, empty string, three zero thresholds)."
+          "description": "The tier every step after the survey takes; null is the roster's own tiers. Every member is required: a refusal prints their empty values (null, empty string, three zero thresholds)."
         },
         "review_rules": {
           "type": "string",
@@ -2490,12 +2530,35 @@ const S_SURVEY = {
             "must_pass_min",
             "stddev_max"
           ]
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "What the survey notes beyond the fields; empty when it has nothing to note."
+        },
+        "revise": {
+          "type": "object",
+          "description": "A person's settled direction (stage, note); the empty object when none stands."
+        },
+        "guidance": {
+          "type": "string",
+          "description": "The run's free text; empty when none was typed."
+        },
+        "frame": {
+          "type": "object",
+          "description": "The workflow's own values (decision D5 of commands/survey.md); the empty object where the frame has none."
         }
       },
       "required": [
         "tier_override",
         "review_rules",
-        "holdout"
+        "holdout",
+        "notes",
+        "revise",
+        "guidance",
+        "frame"
       ]
     },
     "limits": {
@@ -3934,16 +3997,11 @@ const S_REPOS_SPLIT = {
 // <<< generated:schemas
 const RUN = {
   id: '', dir: '', root: '', wf: '', tier: null, agents: 0, spikes: 0,
-  limits: {
-    agents: 900, story_agents: 40, stories_per_run: 24, attempts: 2, passes: 3, rounds: 3, delivery_rounds: 3,
-    gate_minutes: 60, ci_minutes: 30, spikes_per_step: 2, spikes_per_run: 6, spike_minutes: 20,
-  },
+  limits: { agents: 900, story_agents: 40, stories_per_run: 24, attempts: 2, passes: 3, rounds: 3, delivery_rounds: 3, gate_minutes: 60, ci_minutes: 30, spikes_per_step: 2, spikes_per_run: 6, spike_minutes: 20 },
 }
 const TOKEN_FLOOR = 20000 // the smallest token budget a step may start with
 // The survey returns limits under these names (blueprint 4.12); an unknown key fails the run.
-const LIMIT_KEYS = [
-  'agents', 'story_agents', 'stories_per_run', 'attempts', 'passes', 'rounds', 'delivery_rounds', 'gate_minutes', 'ci_minutes', 'spikes_per_step', 'spikes_per_run', 'spike_minutes',
-]
+const LIMIT_KEYS = ['agents', 'story_agents', 'stories_per_run', 'attempts', 'passes', 'rounds', 'delivery_rounds', 'gate_minutes', 'ci_minutes', 'spikes_per_step', 'spikes_per_run', 'spike_minutes']
 function applyLimits(from) {
   for (const k of Object.keys(from || {})) {
     if (!LIMIT_KEYS.includes(k)) throw new Error(`Unknown limit key "${k}" from the survey.`)
@@ -3953,26 +4011,20 @@ function applyLimits(from) {
 const safe = (s) => (/^[A-Za-z0-9][A-Za-z0-9._\/-]*$/.test(String(s || '')) ? String(s) : '') // identifiers only; never an option (-C...)
 const shellWord = (w) => { const s = String(w); return /^[A-Za-z0-9._\/-]*$/.test(s) ? s : "'" + s.replace(/'/g, "'\\''") + "'" } // one POSIX shell word: quoted (each ' as '\'') unless every character is in safe()'s set
 const enc = (s) => encodeURIComponent(String(s || '')).replace(/[!'()*]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase()) // free text on a command line; even the RFC 3986 extras; the tool decodes it
-// A person's typed text, or an object, becomes the argument object; a key=value word is a named
-// argument only when key is in names.
+// A person's typed text, or an object, becomes the argument object; a key=value word is a named argument only when key is in names.
 function parseArgs(raw, main, names = []) {
   if (raw && typeof raw === 'object') return raw
   const out = {}, rest = []
   for (const w of String(raw || '').trim().split(/\s+/).filter(Boolean)) {
     const m = /^([a-z_-]+)=(.+)$/.exec(w)
-    if (m && names.includes(m[1])) out[m[1]] = m[2]
-    else rest.push(w)
+    if (m && names.includes(m[1])) out[m[1]] = m[2]; else rest.push(w)
   }
   if (rest.length) out[main] = rest.join(' ')
   return out
 }
 const stepSchema = (data) => ({
   type: 'object',
-  properties: {
-    ...S_STEP_RESULT.properties,
-    spike_request: S_SPIKE_REQUEST,
-    data: data || { type: 'object', properties: {} },
-  },
+  properties: { ...S_STEP_RESULT.properties, spike_request: S_SPIKE_REQUEST, data: data || { type: 'object', properties: {} } },
   required: S_STEP_RESULT.required,
 })
 const made = (id, status, kind, reason) => ({ step: { ...id, attempt: 0 }, status, summary: reason, head: '', blocked: { kind, reason }, data: {} })
@@ -3983,14 +4035,12 @@ function brief(id, n, task, spikes, o) {
     `Method: ${o.method}. Read ${RUN.root}/methods/${o.method}.md first.`,
     task,
     `Project directory: ${RUN.dir}.`,
-    'You are running as a workflow step. If you cannot finish without an experiment, stop, return status ' +
-      '"needs_spike" and fill spike_request with one question. A spike will be run for you in isolation and this step will be started again with the finding.',
+    'You are running as a workflow step. If you cannot finish without an experiment, stop, return status "needs_spike" and fill spike_request with one question. A spike will be run for you in isolation and this step will be started again with the finding.',
     spikes.length ? `Spike findings already obtained for this step: ${JSON.stringify(spikes)}` : '',
     n > 1 || o.dirty ? 'Earlier work on this step may be on disk, some of it uncommitted. Check before redoing it.' : '',
     `Return step = ${JSON.stringify({ ...id, attempt: n })} unchanged. The store holds the result to these limits: the summary is at most ${S_STEP_RESULT.properties.summary.maxLength} characters, data is present (an empty object where the method names none), and every gate entry is the gate's output whole.`,
     o.closing
-      ? `Finish by running${o.each ? `, once for each ${o.each}` : ''}: vsdd -C ${shellWord(RUN.dir)} ${o.closing} --wait 540 --json  with a Bash timeout of 600000. ` +
-        'If it prints state "pending", run the same command again. Put its final output in gates.'
+      ? `Finish by running${o.each ? `, once for each ${o.each}` : ''}: vsdd -C ${shellWord(RUN.dir)} ${o.closing} --wait 540 --json  with a Bash timeout of 600000. If it prints state "pending", run the same command again. Put its final output in gates.`
       : '',
   ].filter(Boolean).join('\n')
 }
@@ -4105,8 +4155,7 @@ async function gated(type, name, subject, task, gate, o = {}) {
   return made({ run: RUN.id, workflow: RUN.wf, name, subject, method: o.method }, 'blocked', 'gate', `The ${gate} gate still fails after ${RUN.limits.attempts} attempts.`)
 }
 function emptyOf(schema) {
-  const s = (schema && schema.anyOf && schema.anyOf[0]) || schema || {}
-  const out = {}
+  const s = (schema && schema.anyOf && schema.anyOf[0]) || schema || {}, out = {}
   for (const key of s.required || []) {
     const p = (s.properties || {})[key] || {}
     const t = p.type
@@ -4116,29 +4165,41 @@ function emptyOf(schema) {
 }
 // The vsdd commands whose call survives being moved to the background (topics/long-commands.md); the relay names a job to the clerk by its own list, so no script can forget (D4).
 const JOB_COMMANDS = ['gate red', 'gate green', 'gate wave', 'gate release', 'gate ingest', 'gate contracts', 'gate integration', 'gate sweep', 'story deliver', 'release', 'plan schedule', 'sync']
-// Run one vsdd command through the clerk and return its JSON output. One retry on nothing.
+// The first required key the answer lost, dotted at every depth the schema names ('config.frame'); '' when none is. A required value of the wrong type is the key lost; a null branch keeps its null (ORCH-205).
+function lostKey(schema, answer, prefix) {
+  const s = (schema && schema.anyOf && schema.anyOf[0]) || schema || {}
+  for (const key of s.required || []) {
+    const node = (s.properties || {})[key] || {}, path = prefix ? `${prefix}.${key}` : key
+    const have = answer ? answer[key] : undefined, kind = node.type
+    const nullOk = Array.isArray(node.oneOf) && node.oneOf.some((b) => b && b.type === 'null'), shaped = kind === 'object' ? typeof have === 'object' && !Array.isArray(have) : kind === 'array' ? Array.isArray(have) : kind === 'string' ? typeof have === 'string' : kind === 'boolean' ? typeof have === 'boolean' : kind === 'integer' || kind === 'number' ? typeof have === 'number' : undefined
+    if (have === undefined || (have === null && !nullOk) || shaped === false) return path
+    if (kind === 'object') { const sub = lostKey(node, have, path); if (sub) return sub }
+  }
+  return ''
+}
+// Run one vsdd command through the clerk and return its JSON output. One retry on nothing or on a lost key.
 async function relay(name, subject, command, schema, phaseTitle) {
   const full = RUN.dir ? command.replace(/^vsdd /, `vsdd -C ${shellWord(RUN.dir)} `) : command
-  const rest = command.startsWith('vsdd ') ? command.slice(5) : null
+  const rest = command.startsWith('vsdd ') ? command.slice(5) : null // the command without its "vsdd" head
   const job = rest && JOB_COMMANDS.some((j) => rest === j || rest.startsWith(j + ' ')) ? ' This command is a job.' : ''
+  let lost = ''
   for (let n = 1; n <= 2; n++) {
     // No agent-limit check: the checkpoint releases the lock and must always
     // be attempted; runStories reserves the close (the child deliver relay too).
     RUN.agents++
     const r = await agent(
-      'Run exactly this command, with a Bash timeout of 600000, and return the JSON it prints as your result. ' +
-        'If the JSON has state "pending", run the same command again, and repeat until it does not. ' +
-        'Do not interpret, repair or summarise it. If a call that finished printed no JSON, return ' + JSON.stringify(emptyOf(schema)) +
-        ' with "error" set to what it printed. Call `vsdd` by its bare name; when a call ends 127 (the program was not found), do not search for it and do not call it by another path: return the schema\'s empty object with "ok" false and "error" set to "vsdd_not_on_path". ' +
+      'Run exactly this command, with a Bash timeout of 600000, and return the JSON it prints as your result, whole: every key of every object the schema names. ' +
+        'If the JSON has state "pending", run the same command again, and repeat until it does not. Do not interpret, repair or summarise it. If a call that finished printed no JSON, return ' + JSON.stringify(emptyOf(schema)) + ' with "error" set to what it printed. ' +
+        'Call `vsdd` by its bare name; when a call ends 127 (the program was not found), do not search for it and do not call it by another path: return the schema\'s empty object with "ok" false and "error" set to "vsdd_not_on_path". ' +
         'If the call is moved to the background and your task says the command is a job, run the same command again: it re-attaches. Otherwise wait for it, as the notice says.' + job + '\n' + full,
       {
         agentType: 'vsdd-factory:clerk', model: (RUN.tier || TIER.clerk).model, effort: (RUN.tier || TIER.clerk).effort,
         schema, phase: phaseTitle, label: `${subject} · ${name}${n > 1 ? ' (retry)' : ''}`,
       },
     )
-    if (r) return r
+    if (r && !(lost = lostKey(schema, r, ''))) return r
   }
-  // The clerk invented nothing twice: the schema's own empty object, with the failure said.
+  if (lost) return { ...emptyOf(schema), ok: false, error: `The clerk's relay lost ${lost}.` }
   return { ...emptyOf(schema), ok: false, error: 'The clerk step returned nothing, twice.' }
 }
 // Start child stories (wave, verify, feature, maintain, multi). A batch starts only if it fits beside

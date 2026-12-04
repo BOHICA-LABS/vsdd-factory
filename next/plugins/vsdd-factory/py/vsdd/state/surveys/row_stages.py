@@ -264,10 +264,11 @@ def _counters_row(ctx) -> None:
     """Path A also prints ``rounds_used`` and ``waived`` from the verdict
     (RS P9 a; WR-survey-build-16: the waived of every judged frame, not the
     story's and the wave's alone); ``config.frame`` gains ``items`` for the
-    specification and plan perimeters and, for ``spec``, ``ui`` and
-    ``scenario_rounds_used`` (RS P9 b). A corrupt record rises to the
-    machine's path H (5.1, WR-survey-build-18); only a refusal is the
-    counter's default."""
+    specification and plan perimeters, ``architecture`` for ``spec`` and
+    ``feature`` (the stored data of the newest done architecture record,
+    ORCH-204) and, for ``spec``, ``ui`` and ``scenario_rounds_used``
+    (RS P9 b). A corrupt record rises to the machine's path H (5.1,
+    WR-survey-build-18); only a refusal is the counter's default."""
     from .. import verdicts
     from ..store import StoreRefused
 
@@ -303,6 +304,10 @@ def _counters_row(ctx) -> None:
     config_frame = ((output.get("config") or {}).get("frame") or {})
     if perimeter not in ("spec", "plan"):
         return
+    if ctx.frame.workflow in ("spec", "feature"):
+        # The stored architecture data rides the frame (D5; ORCH-204): the
+        # two lists a resumed run reads, or the not-established form.
+        config_frame["architecture"] = _stored_architecture(ctx)
     items = verdicts.items(ctx.root, ctx.frame.workflow, waivers_at)
     if items is None:
         config_frame["items"] = []
@@ -319,6 +324,57 @@ def _counters_row(ctx) -> None:
         except (StoreRefused, ValueError):
             config_frame["scenario_rounds_used"] = 0
     ctx.output["config"]["frame"] = config_frame
+
+
+def _stored_architecture(ctx) -> dict | bool:
+    """The data of the newest done architecture step record of the unit
+    (``architecture`` for ``spec``, ``evolve-architecture`` for ``feature``),
+    read the way the done list reads the records: the run's own and every run
+    of this workflow and unit in this cycle, none begun before the newest
+    settled ``revise`` or ``hold``, the record of the highest file time
+    winning (D1, D2, D5). ``False`` — the frame's not-established form — when
+    no done record holds the two lists as arrays: a record written before the
+    lists were always returned. The assessment steps are told to establish
+    the answer from the architecture and the brief then, never handed an
+    input that is missing (ORCH-204)."""
+    from ..runs import run_read, runs_list
+    from ..steps import steps_dir
+    from ..store import read_record
+    from .done import revise_point
+
+    name = "architecture" if ctx.frame.workflow == "spec" else "evolve-architecture"
+    stamp = revise_point(ctx.root, ctx.cycle, ctx.subject or ctx.frame.workflow,
+                         ctx.frame.workflow, ctx.frame.decision)
+    runs: list[str] = []
+    for record in runs_list(ctx.root, workflow=ctx.frame.workflow, subject=ctx.subject):
+        if str(record.get("cycle", "")) != ctx.cycle:
+            continue  # this unit's records, not another cycle's (plan 3.5)
+        if stamp and str(record.get("start", "")) < stamp:
+            continue
+        runs.append(str(record.get("id", "")))
+    mine = run_read(ctx.root, ctx.run_id)
+    if mine is not None:
+        runs.append(str(mine.get("id", "")))
+    best: tuple[tuple[int, str], dict] | None = None
+    for run_id in runs:
+        directory = steps_dir(ctx.root, run_id)
+        if not directory.is_dir():
+            continue
+        for path in directory.rglob("*.json"):
+            record = read_record(path, "step-record") or {}
+            step_name = str((record.get("step") or {}).get("name", "") or "")
+            if step_name.split("-retry", 1)[0] != name or record.get("status", "") != "done":
+                continue
+            key = (path.stat().st_mtime_ns, str(path))
+            if best is None or key > best[0]:
+                best = (key, record)
+    if best is None:
+        return False
+    data = best[1].get("data")
+    if isinstance(data, dict) and isinstance(data.get("clones_required"), list) \
+            and isinstance(data.get("port_candidates"), list):
+        return data
+    return False
 
 
 def _direct_stands(ctx) -> bool:

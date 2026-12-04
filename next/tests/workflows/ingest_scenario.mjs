@@ -207,7 +207,9 @@ const surveyAnswer = (sc) => ({
     ...(sc.config || {}),
     // The real survey's frame names a reference by its bare name (state/surveys/ingest.py
     // frame_config): source is the subject, never an absolute path.
-    frame: 'frame' in sc ? sc.frame : { mode: sc.ref ? 'reference' : 'project', source: sc.ref || sc.src || '/proj', inventory: [] },
+    // A scenario's `frame: undefined` is the frame silent: the schema requires
+    // the member, so the survey prints the empty object (ORCH-205).
+    frame: ('frame' in sc ? sc.frame : { mode: sc.ref ? 'reference' : 'project', source: sc.ref || sc.src || '/proj', inventory: [] }) ?? {},
   }),
   limits: sc.limits || {}, spikes_used: 0, rounds_used: sc.rounds_used ?? 0,
   decisions: [], waived: sc.waived || [], next: { kind: 'workflow', command: 'vsdd-factory:ingest', args: {} },
@@ -590,7 +592,7 @@ export const SCENARIOS = {
     frame: { mode: 'reference', source: '/elsewhere', inventory: 'not-an-array' },
   },
   frameAbsent: {
-    frame: undefined,
+    frame: {},
   },
   // A project survey that names no project directory, its frame silent too: no codebase root
   // (WR-wf-ingest-C1-4; the guard is the project run's alone).

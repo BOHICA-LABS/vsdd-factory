@@ -1,0 +1,1 @@
+$.config.frame: missing required property 'frame'

@@ -56,6 +56,18 @@ class TestSeam2SchemaNames(unittest.TestCase):
     def test_the_real_tree_maps_cleanly(self):
         self.assertEqual(build_mod._mapping_problems(), [])
 
+    def test_the_survey_config_requires_every_member_it_names(self):
+        """The relay rule one level down (ORCH-205): the survey's ``config``
+        carries members the scripts read through the relayed answer, so
+        ``required`` equals ``properties`` there as the relayed-output rule
+        holds at the root."""
+        schema = json.loads((PLUGIN / "schemas" / "survey.schema.json").read_text(encoding="utf-8"))
+        config = schema["properties"]["config"]
+        assert sorted(config["required"]) == sorted(config["properties"]), (
+            "survey.schema.json: the config's members are required whole "
+            f"(missing from required: {sorted(set(config['properties']) - set(config['required']))})"
+        )
+
     def _mapping_problems_over(self, schemas_dir: Path) -> list:
         """The build module's mapping problems, with the plugin read from a copy."""
         original = build_mod.PLUGIN

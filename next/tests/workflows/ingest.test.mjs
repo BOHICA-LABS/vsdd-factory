@@ -905,8 +905,16 @@ test('close::word: the checkpoint word is the run word; --outcome failed only fo
 test('close::word: the tier_override guard and the unknown limit key stop the run', async () => {
   // A tier_override that is neither an object nor null stops before any step (WR-wf-ingest-6,
   // the guard; the scenario is no longer unused).
+  // The dropped member is lost twice at the relay and named (ORCH-205); the
+  // run is blocked at the survey, before any step.
+  // Guard this row no longer reaches, and why: the script's own tier guard
+  // (ingest.js, 'The survey answered no usable tier_override; ...', the very guard this
+  // test's title names) heard the absent key before the relay demanded the member; every
+  // value that would trip it now is one the schema's oneOf (typed object or null) refuses
+  // at the clerk's own call, so no relayed survey carries one, and the guard stands as
+  // defence. The scenario comment in ingest_scenario.mjs says the same of its shape.
   const bad = await runIngest(SCENARIOS.badTierOverride)
-  assert.match(bad.result.summary, /no usable tier_override/)
+  assert.match(bad.result.summary, /The clerk's relay lost config\.tier_override\./)
   assert.equal(CALLS(bad, 'map').length, 0)
   assert.ok(!CLOSE_LINE(bad).includes('--outcome failed'))
   // An unknown limit key fails the run through the close, loudly.

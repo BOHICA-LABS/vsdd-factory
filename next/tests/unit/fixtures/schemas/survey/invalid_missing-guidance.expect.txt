@@ -1,0 +1,1 @@
+$.config.guidance: missing required property 'guidance'

@@ -260,7 +260,10 @@ def test_seam_stages(tmp_path: Path) -> None:
     run_id = answer["run_id"]
     assert run_id, f"the survey opened no run: {out[:200]}"
 
-    dumped = _dump("fresh")
+    # The dumped run carries both assessment steps, whose stage the frame's
+    # stored lists would skip on the plain profile (ORCH-204): the storage rule
+    # under test is indifferent to which steps the run dispatched.
+    dumped = _dump("assessBoth")
     records = _records(dumped)
     # The subjects the script emitted, read before anything stores a record: _records
     # copies each dumped result shallowly, so record["step"] is the dumped step dict

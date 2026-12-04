@@ -1,0 +1,6 @@
+{
+  "clones_required": ["billing"],
+  "port_candidates": ["acme/reference"],
+  "feasibility": {"ok": true, "issues": []},
+  "recommended": ["topology: single"]
+}

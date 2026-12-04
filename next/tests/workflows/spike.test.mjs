@@ -275,8 +275,18 @@ test('sp::repo: the survey carries --repo when it is a safe name', async () => {
 test('sp::tier: a misshapen tier_override is blocked and closed; an unknown limit key fails closed', async () => {
   const tier = await runSpikeWorkflow(SCENARIOS.badTierOverride)
   assert.equal(tier.result.status, 'blocked')
-  assert.ok(tier.result.summary.includes('tier_override'), tier.result.summary)
-  assert.ok(clerkCommands(tier, 'close').length >= 1, 'blocked closes without --outcome')
+  // The dropped member is lost twice at the relay and named (ORCH-205); the
+  // survey refused before the run opened, so no close ran to carry --outcome.
+  // Guards this row no longer reaches, and why: (a) the script's own tier guard
+  // (spike.js, 'The survey answered no usable tier_override; ...') heard the absent key
+  // before the relay demanded the member; every value that would trip it now is one the
+  // schema's oneOf (typed object or null) refuses at the clerk's own call, so no relayed
+  // survey carries one, and the guard stands as defence. (b) The blocked close of the old
+  // shape: a relayed loss ends the run before any close, as sp::lost_survey's silence
+  // does; the close on a blocked end is still held by sp::refused_survey, which runs the
+  // close on nothing without --outcome.
+  assert.ok(tier.result.summary.includes("The clerk's relay lost config.tier_override."), tier.result.summary)
+  assert.deepEqual(clerkCommands(tier, 'close'), [], 'blocked at the survey, no close ran')
   const limit = await runSpikeWorkflow(SCENARIOS.unknownLimit)
   assert.equal(limit.result.status, 'failed')
   assert.match(clerkCommands(limit, 'close')[0], /--outcome failed/)

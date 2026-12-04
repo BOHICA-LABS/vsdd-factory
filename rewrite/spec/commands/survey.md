@@ -115,6 +115,9 @@ first-survey measurements.
 The survey object ([[schema:survey]]): "project directory, plugin root, the run id, preconditions with
 whether each is met, the units and their positions, each stage name recorded as `done` (a stage not listed
 is `todo`), the limits and thresholds from project configuration, open and settled decisions, and `next`".
+The `config` requires its seven members — `tier_override`, `review_rules`, `holdout`, `notes`,
+`revise`, `guidance` and `frame` — every one printed, empty where the survey has nothing to say
+(ORCH-205), so a clerk's relay can lose none without the loss named.
 Failure: no caller marker ("the survey refuses to start a run when its call has no marker, because that
 means the hooks are not active for this session"), an unmet precondition, or a lock held by a live run
 (`ok: false` with the holder). A lock the caller's own session holds for the same workflow and subject is
@@ -147,7 +150,12 @@ whole object in the schema's empty form ([[topic:command-conventions]]). Decisio
   none (ORCH-198); `brief` — the artifact kind `brief`'s path when its file stands on disk, and
   the empty string when it does not, read from the registry and the disk, never from the
   baseline's word (ORCH-236); `discover` `mode`, `sources`, `ideas_dir`; `ingest` `mode`, `source`,
-  `inventory`; `spike` `question`.
+  `inventory`; `spike` `question`. The `spec` and `feature` frames carry `architecture` too, the
+  stored data of the newest done architecture step record of the unit, read the way the done list
+  is read (ORCH-204); `false` — the not-established form — where no done record holds the two
+  lists, and the scripts' assessment steps are told to establish the answer from the architecture
+  and the brief — or, on a project without a brief, the change request — then, never handed a
+  missing input.
 - D6: a `feature` request is resolved and written once `project_ready` and the marker hold, before
   any other check; the text is a `CR` id, or the body of a queued or active request, or new; with no
   text, the cycle's active request, else the oldest queued; with a cycle open the request is written

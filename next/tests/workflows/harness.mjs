@@ -34,12 +34,16 @@ const PRELUDE_FILE = path.join(ROOT, 'workflow-lib', 'prelude.js')
 const WALLS_FILE = path.join(ROOT, 'plugins', 'vsdd-factory', 'py', 'vsdd', 'policy', 'walls.toml')
 const WORKFLOWS_DIRECTORY = path.join(ROOT, 'plugins', 'vsdd-factory', 'workflows')
 
-// The canned `config` of a survey a test answers with: the three required members (typed
-// survey.config), a frame or other extras merged in from `extra`.
+// The canned `config` of a survey a test answers with: the seven required members (typed
+// survey.config, ORCH-205), a frame or other extras merged in from `extra`.
 export const surveyConfig = (extra = {}) => ({
   tier_override: null,
   review_rules: '',
   holdout: { mean_min: 0.85, must_pass_min: 0.6, stddev_max: 0.15 },
+  notes: [],
+  revise: {},
+  guidance: '',
+  frame: {},
   ...extra,
 })
 

@@ -398,6 +398,11 @@ const defaultStep = (sc) => {
       step: { ...identity, attempt: Number(identity.attempt) || 1 }, status: 'done', summary: '',
       head, gates: [], data: {},
     }
+    // The architecture step's data schema requires the two lists, always
+    // (ORCH-204); the canned profile's change brings none.
+    if (((((opts || {}).schema || {}).properties || {}).data || {}).required?.includes('clones_required')) {
+      out.data = { clones_required: [], port_candidates: [] }
+    }
     if (identity.name === 'delta') out.data = deltaData(sc.deltaExtra || {})
     const readiness = /Write the one readiness chore story for ([a-z]+): kind chore, impl_method ([a-z-]+)/.exec(prompt)
     if (readiness) {
@@ -630,6 +635,9 @@ export const SCENARIOS = {
   stdFresh: {
     routes: [routeResult({ route: 'standard', readiness: [] })],
     checks: [checkResult()],
+    // The change brings one service to clone and one reference to port from,
+    // so all four of the architect's steps run (ORCH-204).
+    steps: { 'evolve-architecture': (r) => ({ ...r, data: { clones_required: ['svc'], port_candidates: ['ref'] } }) },
     close: [{ ok: true, error: '', status: 'needs_human', progress: true, decisions: [{ id: 'spec@c-1', kind: 'spec', summary: 'the delta packet' }], next: { kind: 'human' } }],
   },
   stdEvolveIdle: {
@@ -818,7 +826,7 @@ export const SCENARIOS = {
     close: [{ ok: true, error: '', status: 'blocked', progress: true, decisions: [], next: { kind: '' } }],
   },
   frameAbsent: {
-    config: (c) => ({ ...c, frame: undefined }),
+    config: (c) => ({ ...c, frame: {} }),
     close: [{ ok: true, error: '', status: 'blocked', progress: true, decisions: [], next: { kind: '' } }],
   },
   unknownLimit: { limits: { bogus_limit: 7 }, close: [{ ok: true, error: '', status: 'failed', progress: true, decisions: [], next: { kind: '' } }] },

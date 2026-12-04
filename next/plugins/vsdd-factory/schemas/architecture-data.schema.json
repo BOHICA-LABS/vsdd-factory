@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "architecture-data.schema.json",
+  "type": "object",
+  "description": "The data a spec architecture step or a feature evolve-architecture step returns. The two assessment lists are always present: an empty list is an answer, the product having no service to clone and no reference implementation to port from (ORCH-204); beside them stand the feasibility judgement and the recommended topology the method names.",
+  "properties": {
+    "clones_required": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "The external services to clone, named by the brief, the architecture or the task; empty when the product has no service to clone."
+    },
+    "port_candidates": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "The reference implementations to port from; empty when there is none."
+    },
+    "feasibility": {
+      "type": "object",
+      "properties": {
+        "ok": { "type": "boolean" },
+        "issues": { "type": "array" }
+      }
+    },
+    "recommended": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "The recommended topology, one string such as topology: single."
+    }
+  },
+  "required": ["clones_required", "port_candidates"]
+}

@@ -13,7 +13,7 @@ runner load them. Each one is a file here, starting at [[schema:step-result]].
 
 Every shape is such a file, and package C1 delivers all of them: the step result; the data a step returns
 ([[schema:review-data]], [[schema:fix-data]], [[schema:ruling-data]], [[schema:holdout-data]],
-[[schema:intake-data]], [[schema:implement-data]] and the others registered as schemas); the output of each
+[[schema:intake-data]], [[schema:architecture-data]], [[schema:implement-data]] and the others registered as schemas); the output of each
 tool command a script relays ([[schema:survey]], [[schema:checkpoint-result]], [[schema:delivery-data]],
 [[schema:gate-result]], [[schema:wave-gate-data]], [[schema:release-result]] and
 [[schema:repos-split-result]]); and the records ([[topic:machine-records]]). No shape is
@@ -34,9 +34,12 @@ Rules that apply across them:
 - A tool command a script relays prints every field of its output schema on every exit, with an empty value
   (`""`, `0`, `false`, `[]`, `{}`) where it has nothing to say, an error included. Every field of those
   schemas is therefore required, and a clerk relaying an error invents nothing. Each of those schemas
-  declares `ok` and `error`: the dispatcher prints both on every refusal. When the clerk returns
-  nothing twice, `relay()` returns that same empty object for the schema it was given, with `ok: false` and
-  `error` set ([[topic:prelude-steps]]).
+  declares `ok` and `error`: the dispatcher prints both on every refusal. `relay()` holds the answer it
+  gets against the required keys of the schema it was given, at every depth the schema names, and asks the
+  clerk once more where one is lost, as it does for no answer (ORCH-205). When the clerk returns
+  nothing twice, or no whole answer twice, `relay()` returns that same empty object for the schema it was
+  given, with `ok: false` and `error` set — the lost key named (`The clerk's relay lost config.frame`)
+  — which every script already ends on as a lost answer ([[topic:prelude-steps]]).
 - The checkpoint's output is the workflow result's `status`, `progress`, `decisions` and `next`, typed as
   [[schema:workflow-result]] types them, plus `ok` and `error`: the script returns it as the workflow's
   result, and the drive loop tests `progress` as a boolean.
@@ -47,7 +50,7 @@ Rules that apply across them:
 - A walled finding is carried as its walled key and severity only, except inside the holdout class
   ([[topic:walled-findings]]).
 - A schema that becomes a prelude literal gives each property one `type` name, or a `oneOf` of `null` and
-  one other type, as `survey.config.tier_override` is; `config` requires its three members. The harness and
+  one other type, as `survey.config.tier_override` is; `config` requires its seven members (ORCH-205). The harness and
   both empty builders read a `oneOf` of `null` and one other type, whose empty value is `null`; a literal
   holds no other union.
 - The hook runner re-validates nothing the platform has already validated: the `step-results` rule reads only

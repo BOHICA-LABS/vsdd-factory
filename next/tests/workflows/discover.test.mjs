@@ -312,19 +312,29 @@ test('di::tier: an unknown limit key fails the run through the close', async () 
 })
 
 test('di::tier: a misshapen tier_override is blocked with its message, before any step', async () => {
-  // 5.1: config.tier_override that is neither null nor an object with model and effort is
-  // refused at once — no lane, scorer or brief runs (WR-wf-spike-discover-6 part 5). The
-  // close answers blocked, and its word is the run's (3.2).
+  // 5.1: a tier_override that is neither null nor an object with model and effort never
+  // starts a lane, scorer or brief (WR-wf-spike-discover-6 part 5). The schema requires the
+  // member, so the dropped one is lost twice at the relay and named (ORCH-205): the survey
+  // refuses with the loss, and no step of the run did.
+  // Guards this row no longer reaches, and why: (a) the script's own tier guard
+  // (discover.js, 'The survey answered no usable tier_override; ...') heard the absent key
+  // before the relay demanded the member; every value that would trip it now is one the
+  // schema's oneOf (typed object or null) refuses at the clerk's own call, so no relayed
+  // survey carries one, and the guard stands as defence. (b) The blocked close of the old
+  // shape: this loss ends the run before any close, like a lost survey does; the close on a
+  // blocked run is still held by the di::collect and di::register rows with BLOCKED_CLOSE.
   const r = await runDiscover({ ...SCENARIOS.badTierOverride, close: [BLOCKED_CLOSE] })
   assert.equal(r.result.status, 'blocked')
   assert.ok(
-    r.result.summary.includes('The survey answered no usable tier_override; config.tier_override is neither an object with model and effort nor null.'),
+    r.result.summary.includes("The clerk's relay lost config.tier_override."),
     r.result.summary,
   )
+  // Count measured on 2026-12-03: discover relays the survey on both of its
+  // entries, the relay asks twice on each, and neither reaches a close.
   assert.equal(
     r.calls.filter((c) => c.agentType.endsWith(':clerk')).length,
-    2,
-    'the survey and the close ran, and no step of the run did',
+    4,
+    'the survey answered twice on both of its relays, and no close and no step of the run did',
   )
   assert.ok(!r.calls.some((c) => /· (research|synthesize|score|brief)/.test(c.label || '')), 'no step ran')
 })

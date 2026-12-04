@@ -491,7 +491,10 @@ export const SCENARIOS = {
     close: [silentClose(''), refusalClose(REFUSED_REASON)],
   },
   closeRefusedNoNext: {
-    close: [refusalClose(REFUSED_REASON, { next: undefined })],
+    // The refusal's next is the checkpoint's own empty one: every field of
+    // the answer prints now (ORCH-205). A next dropped outright is the
+    // relay's lost key, held by close::classes's last block.
+    close: [refusalClose(REFUSED_REASON)],
   },
   closeNotOnPath: {
     close: [

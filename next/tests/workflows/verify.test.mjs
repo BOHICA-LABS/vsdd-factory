@@ -699,15 +699,21 @@ test('v15: unusable reviewers, the agent limit, the throw and the tier override'
   held('v15 limit', limit)
   assert.equal(limit.result.status, 'needs_human', limit.result.summary)
   assert.match(limit.result.summary, /not delivered: S-1\.01\./)
-  // No holdout thresholds: the prelude throws, loudly, and the run ends failed through the close.
+  // No holdout thresholds: the answer's holdout is lost twice at the relay and
+  // named (ORCH-205), so the run is blocked at the survey, before any step. The
+  // guard this row no longer reaches, and why: the prelude's own throw for a
+  // missing threshold (holdoutFindings, 'no silent thresholds') heard a survey
+  // whose config.holdout carried no thresholds; the schema requires holdout with
+  // its three thresholds, so a relayed answer without one is the relay's lost
+  // key first. The throw is still held directly by p9 in prelude.test.mjs.
   const noThreshold = await runVerify({
     survey: (s0) => ({ ...s0, config: { ...s0.config, holdout: undefined } }),
     frame: { route: 'standard', first_release: false, required: ['baseline', 'adversarial'] },
     gates: [{ passed: true, sha: 'h1', diff_patch: '/p/d.patch', metrics: { required: ['baseline'], needs: {}, holdout_batches: [{}], base: 'h0', holdout: { seed: '', contracts: {} } } }],
   })
   held('v15 no threshold', noThreshold)
-  assert.equal(noThreshold.result.status, 'failed', noThreshold.result.summary)
-  assert.match(noThreshold.result.summary, /stopped on an error|holdoutFind/)
+  assert.equal(noThreshold.result.status, 'blocked', noThreshold.result.summary)
+  assert.match(noThreshold.result.summary, /The clerk's relay lost config\.holdout/)
   // A tier override on the survey reaches every step after it.
   const override = await runVerify({
     config: { tier_override: { model: 'sonnet', effort: 'low' } },
@@ -841,12 +847,17 @@ test('v18: the close table, each class of answer through the real script (ORCH-1
       }
     }
   }
-  // One refusal whose answer carries no next at all: the survey's next is the run's.
-  const noNext = await runVerify({ close: [{ ok: false, error: E20, status: '', progress: false, decisions: [], next: undefined }] })
+  // One refusal whose next is the checkpoint's own empty one: every field of the
+  // answer prints now (ORCH-205), so the close's next stands, not the survey's.
+  // Guard this row no longer reaches, and why: the refused branch's fallback to
+  // the survey's next (verify.js, 'out.next = c.next ? c.next : ...') heard a
+  // close answer without a next; the close's schema requires next, so a relayed
+  // refusal always carries one, a dropped next being asked twice at the relay
+  // and answered by the schema's empty form. The fallback stands as defence.
+  const noNext = await runVerify({ close: [{ ok: false, error: E20, status: '', progress: false, decisions: [], next: { kind: '' } }] })
   held('v18 refusal no next', noNext)
   assert.equal(noNext.result.status, 'failed', noNext.result.summary)
-  assert.equal(noNext.result.next.kind, 'workflow', `the survey's next stands: ${JSON.stringify(noNext.result.next)}`)
-  assert.equal(noNext.result.next.command, 'vsdd-factory:verify')
+  assert.deepEqual(noNext.result.next, { kind: '' }, `the close's next stands: ${JSON.stringify(noNext.result.next)}`)
 })
 
 // WR-wf-verify-C1-2: the inputs the script's own table (INPUT_ROWS in verify.js) states for

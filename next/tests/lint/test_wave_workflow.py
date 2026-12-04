@@ -153,10 +153,11 @@ def test_reads_are_required() -> None:
         for member in members:
             assert member in required, f"{name}: the script reads {member}, which is not required"
             assert member in schemas[name]["properties"], f"{name}: no property {member}"
-    # config.revise and the gate holdout's seed and contracts are read but optional: the tool
-    # writes them only when they stand (5.1, D8), and the survey config pins no revise member.
+    # Every member of the survey's config is required now (ORCH-205), revise
+    # among them, so the wave's read is guaranteed; the gate holdout's seed and
+    # contracts stay read-but-optional (the gate's own metric, D8).
     config = schemas["S_SURVEY"]["properties"]["config"]
-    assert "revise" not in config.get("required", [])
+    assert "revise" in config.get("required", [])
     gate_holdout = schemas["S_WAVE_GATE"]["properties"]["holdout"]
     for member in ("seed", "contracts"):
         assert member in gate_holdout["properties"]

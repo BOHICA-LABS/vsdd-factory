@@ -81,8 +81,18 @@ def _survey_call(root: Path, subject: str, marker: str | None) -> subprocess.Com
     )
 
 
-MEMBERS = ("tier_override", "review_rules", "holdout")
-EMPTY_CONFIG = {"tier_override": None, "review_rules": "", "holdout": {"mean_min": 0, "must_pass_min": 0, "stddev_max": 0}}
+# The seven required members of the survey's config (ORCH-205): the walker at
+# test_s1 names each, and the empty config below pins the whole of a refusal's.
+MEMBERS = ("tier_override", "review_rules", "holdout", "notes", "revise", "guidance", "frame")
+EMPTY_CONFIG = {
+    "tier_override": None,
+    "review_rules": "",
+    "holdout": {"mean_min": 0, "must_pass_min": 0, "stddev_max": 0},
+    "notes": [],
+    "revise": {},
+    "guidance": "",
+    "frame": {},
+}
 
 # The contract the story_ready fixture story cites (BC-1.00.001), in the shape the shipped
 # registry validates; the plan gate's P-CITE reads it from the tracked spec tree.
@@ -115,8 +125,8 @@ One vector.
 """
 
 
-def test_s1_started_survey_prints_the_three_members(tmp_path):
-    """Row 3 of 1.4: started, `config` has the three members."""
+def test_s1_started_survey_prints_the_seven_members(tmp_path):
+    """Row 3 of 1.4: started, `config` has the seven members."""
     from . import story_ready
 
     root = story_ready.make_project(tmp_path)
@@ -157,6 +167,15 @@ def test_s3_usage_error_prints_the_empty_config(tmp_path):
     assert done.returncode == 2, done.stderr
     survey = json.loads(done.stdout)
     assert survey["config"] == EMPTY_CONFIG
+
+
+def test_empty_configs_keys_are_the_schemas_required():
+    """The empty config's keys are exactly the `required` of survey.schema.json's
+    `config`: the equality pins of s2 and s3 hold the whole of it, and the next
+    change of the schema's own members shows here."""
+    schema = json.loads((SCHEMAS / "survey.schema.json").read_text(encoding="utf-8"))
+    required = schema["properties"]["config"]["required"]
+    assert sorted(EMPTY_CONFIG) == sorted(required)
 
 
 def test_s5_the_two_empty_builders_agree_per_command():

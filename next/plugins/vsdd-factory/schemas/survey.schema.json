@@ -30,7 +30,7 @@
     },
     "config": {
       "type": "object",
-      "description": "The configuration values a run needs: tier_override (an object with model and effort, or null), review_rules, holdout with its three thresholds (topic:holdout-findings), notes, revise, guidance, and frame (a workflow's own values). Empty when the survey refused; a queued feature request prints it whole.",
+      "description": "The configuration values a run needs: tier_override (an object with model and effort, or null), review_rules, holdout with its three thresholds (topic:holdout-findings), notes, revise, guidance, and frame (a workflow's own values). Every member is required: the clerk's relay can lose none without the loss named (ORCH-205). Empty when the survey refused; a queued feature request prints it whole.",
       "properties": {
         "tier_override": {
           "oneOf": [
@@ -41,7 +41,7 @@
               "required": ["model", "effort"]
             }
           ],
-          "description": "The tier every step after the survey takes; null is the roster's own tiers. The three members are required: a refusal prints their empty values (null, empty string, three zero thresholds)."
+          "description": "The tier every step after the survey takes; null is the roster's own tiers. Every member is required: a refusal prints their empty values (null, empty string, three zero thresholds)."
         },
         "review_rules": {
           "type": "string",
@@ -56,9 +56,26 @@
             "stddev_max": {"type": "number", "minimum": 0, "maximum": 1}
           },
           "required": ["mean_min", "must_pass_min", "stddev_max"]
+        },
+        "notes": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "What the survey notes beyond the fields; empty when it has nothing to note."
+        },
+        "revise": {
+          "type": "object",
+          "description": "A person's settled direction (stage, note); the empty object when none stands."
+        },
+        "guidance": {
+          "type": "string",
+          "description": "The run's free text; empty when none was typed."
+        },
+        "frame": {
+          "type": "object",
+          "description": "The workflow's own values (decision D5 of commands/survey.md); the empty object where the frame has none."
         }
       },
-      "required": ["tier_override", "review_rules", "holdout"]
+      "required": ["tier_override", "review_rules", "holdout", "notes", "revise", "guidance", "frame"]
     },
     "limits": {
       "type": "object",

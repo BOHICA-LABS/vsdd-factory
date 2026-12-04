@@ -147,7 +147,7 @@ const surveyAnswer = (sc) => ({
   preconditions: [], done: sc.done || [], units: [],
   config: surveyConfig({
     ...(sc.config || {}),
-    frame: 'frame' in sc ? sc.frame : { sources: [], ideas_dir: '.factory/ideas' },
+    frame: ('frame' in sc ? sc.frame : { sources: [], ideas_dir: '.factory/ideas' }) ?? {},
   }),
   limits: sc.limits || {}, spikes_used: 0, rounds_used: 0,
   decisions: [], waived: [], next: sc.surveyNext || { kind: 'workflow', command: 'vsdd-factory:discover', args: {} },
@@ -343,7 +343,7 @@ export const SCENARIOS = {
   // The survey refused and opened nothing (R2): one clerk call, its next passed on.
   surveyRefused: { survey: (s) => ({ ...s, ok: false, error: 'the subject is over the cap', run_id: '' }), surveyNext: { kind: 'human', command: 'vsdd decide', args: {} } },
   // 5.1: no frame, or an idea subject with no ideas_dir.
-  frameAbsent: { frame: undefined },
+  frameAbsent: { frame: {} },
   // A stage the platform dropped: the step's call throws, parallel answers null.
   laneThrown: {
     steps: { 'research-market': () => { throw new Error('the lane exploded') } },

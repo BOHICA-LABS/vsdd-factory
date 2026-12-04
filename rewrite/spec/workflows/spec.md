@@ -91,9 +91,16 @@ service-clone creation move to `plan` and to ordinary stories.
 
 - Step and agent: architect (planner).
 - Produces: service-clone assessment, reference-implementation assessment.
-- Done when: artifacts valid. The steps run when the architecture's `data.clones_required`
-  resp. `data.port_candidates` is not an empty array; the last step that runs is named
-  `assessments`, so the stage closes under its own name.
+- Done when: artifacts valid. The architecture's data schema requires `data.clones_required`
+  and `data.port_candidates` always — an empty list is an answer, the product having no
+  service to clone and no reference implementation to port from — so the lists are always
+  in hand: the run that wrote the architecture reads them from its step result, and a run
+  that resumes after the architecture stage reads them from the frame, which carries the
+  stored data of the newest done architecture record (`config.frame.architecture`; the
+  not-established `false` for a record written before then). The steps run when the list
+  in hand is not an empty array; a list absent all the same is told to the step as
+  something to establish from the architecture and the brief, never as a missing input;
+  the last step that runs is named `assessments`, so the stage closes under its own name.
 
 ### scenarios
 

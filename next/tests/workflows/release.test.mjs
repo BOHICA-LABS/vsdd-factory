@@ -174,9 +174,16 @@ test('r3: an opened run whose survey fails closes failed', async () => {
 })
 
 test('r3: the frame and its released are checked, M2', async () => {
+  // The survey prints frame whole now (ORCH-205): the empty frame is the
+  // frame the guard reads, and its released is the first unreadable member.
+  // Guard this row no longer reaches, and why: the summary 'config.frame is no
+  // object' (release.js) needed a frame of another shape through the relay; the
+  // schema requires frame as an object and the relay's lostKey refuses a frame
+  // that is no object, so the branch is defence only, and the row holds the
+  // readable shape: the empty frame's missing released.
   const missing = await runScenario('frameMissing')
   assert.equal(missing.result.status, 'failed')
-  assert.equal(missing.result.summary, "The survey's answer is unusable: config.frame is no object.")
+  assert.equal(missing.result.summary, "The survey's answer is unusable: config.frame.released is no object.")
   const noObject = await runScenario('releasedNoObject')
   assert.equal(noObject.result.summary, "The survey's answer is unusable: config.frame.released is no object.")
   const noString = await runScenario('versionNoString')
@@ -445,8 +452,17 @@ test('r10: the close\'s tool missing: the one remedy, no second ask', async () =
 test('r10: next from the checkpoint, else the survey\'s', async () => {
   const fromClose = await runScenario('clean')
   assert.deepEqual(fromClose.result.next, { kind: 'done' })
+  // A survey answer whose next is dropped is lost twice and named (ORCH-205):
+  // the run is blocked at the survey, the loss its own error.
+  // Guards this row no longer reaches, and why: the old row held 'next from the
+  // checkpoint, else the survey's' over an answer that carried no next at all.
+  // Both relayed answers are required to carry next now (the survey's and the
+  // close's schema), so a dropped next is the relay's lost key, asked twice and
+  // named, and the fallback `c.next || surveyNext` in release.js never sees an
+  // answer without one; it stands as defence.
   const noNext = await runScenario('noNext')
-  assert.deepEqual(noNext.result.next, { kind: 'done' })
+  assert.equal(noNext.result.status, 'blocked')
+  assert.equal(noNext.result.summary, "The clerk's relay lost next.")
   // The close silent twice answers with the survey's next (r3's fallback).
   const silent = await runScenario('closeSilentAlways')
   assert.deepEqual(silent.result.next, { kind: 'done', command: '', args: {} })

@@ -46,7 +46,13 @@ const assertCloseForm = (run, r) => {
 // ---------------------------------------------------------------- row 1: the fresh path
 
 test('path::fresh: every step of 3.3 in order, closed, needs_human from the checkpoint', async () => {
-  const sc = { ...SCENARIOS.ui, close: [{ ok: true, error: '', status: 'needs_human', progress: true, decisions: [], next: { kind: '' } }] }
+  // The profile's product has one external service and no reference, so both
+  // assessment steps of 3.3 run on the lists the architecture returns.
+  const sc = {
+    ...SCENARIOS.ui,
+    close: [{ ok: true, error: '', status: 'needs_human', progress: true, decisions: [], next: { kind: '' } }],
+    steps: { architecture: (r) => ({ ...r, data: { feasibility: { ok: true, issues: [] }, clones_required: ['svc'], port_candidates: ['ref'] } }) },
+  }
   const run = await runSpec({ ...sc, args: { guidance: 'g', sources: 'docs/prd.md' } })
   const r = assertShape(run, { closed: true })
   assert.equal(r.status, 'needs_human')
@@ -249,7 +255,9 @@ test('feas::absent_is_not_ok: a fresh run with no judgement asks the architect, 
   assert.ok(names.includes('feasibility'), 'only=feasibility ran no step at all')
   assert.ok(!names.includes('architecture'), 'only=feasibility ran the architecture')
   // A wrongly typed judgement counts as none, whichever limb is mistyped: the architect
-  // judges first, no revise round opens, and no judgement is R6 (D13; WS-5/B7).
+  // judges first, no revise round opens, and no judgement is R6 (D13; WS-5/B7). The
+  // architecture's own data is typed by the step's data schema now (ORCH-204), so the
+  // wrongly typed judgement rides the judging step's answer, which carries no schema.
   const shapes = [
     ['a word', 'nope'],
     ['ok no boolean', { ok: 'yes', issues: [] }],
@@ -258,8 +266,8 @@ test('feas::absent_is_not_ok: a fresh run with no judgement asks the architect, 
   for (const [what, feas] of shapes) {
     const wrong = await runSpec({
       steps: {
-        architecture: (r) => ({ ...r, data: { feasibility: feas } }),
-        feasibility: (r) => ({ ...r, data: {} }),
+        architecture: (r) => ({ ...r, data: { clones_required: [], port_candidates: [] } }),
+        feasibility: (r) => ({ ...r, data: { feasibility: feas } }),
       },
       close: [{ ok: true, error: '', status: 'blocked', progress: true, decisions: [], next: { kind: '' } }],
     })
@@ -282,8 +290,50 @@ test('assess::examples: the lists decide which assessment steps run; the last on
   assert.deepEqual(namesOf(clones).filter((n) => n.startsWith('assessments')), ['assessments'], 'clones only: one step, named assessments')
   const both = await runSpec(SCENARIOS.assessBoth)
   assert.deepEqual(namesOf(both).filter((n) => n.startsWith('assessments')), ['assessments-clones', 'assessments'], 'both lists: two steps')
+  // The task asks for the two lists ALWAYS, the empty list an answer (ORCH-204):
+  // never again 'when the product has external services or a reference implementation'.
+  const archCall = (both.calls || []).find((c) => (c.label || '').includes(' · architecture '))
+  assert.match(archCall.prompt, /return data\.clones_required and data\.port_candidates ALWAYS, an empty list/,
+    'the architecture task asks for the lists always')
+  // The architecture step's data schema requires the lists (ORCH-204): the
+  // platform's validation refuses a canned result without them, and the run
+  // stops on the refusal that names the list. The script's own tolerance for
+  // a stored record that holds no list is held by the resume rows below.
   const absent = await runSpec(SCENARIOS.assessAbsent)
-  assert.deepEqual(namesOf(absent).filter((n) => n.startsWith('assessments')).length, 2, 'a list absent: its step runs')
+  assert.match(`${absent.error && absent.error.message} ${absent.result && absent.result.summary}`, /clones_required/, 'an architecture result without the lists is refused, the list named')
+  // A resumed run reads the stored lists from the frame (D5).
+  const stored = await runSpec(SCENARIOS.assessResumeNone)
+  assert.equal(namesOf(stored).filter((n) => n.startsWith('assessments')).length, 0, 'stored empty lists: no assessment step')
+  const storedCloned = await runSpec(SCENARIOS.assessResumeCloned)
+  assert.deepEqual(namesOf(storedCloned).filter((n) => n.startsWith('assessments')), ['assessments'], 'a stored list of one: its step runs')
+  // A stored record that holds no list is the not-established form: the steps
+  // run, told to establish the answer, never handed a missing input.
+  const establish = await runSpec(SCENARIOS.assessEstablish)
+  assert.equal(namesOf(establish).filter((n) => n.startsWith('assessments')).length, 2, 'no stored list: both steps run')
+  for (const call of (establish.calls || []).filter((c) => / · assessments/.test(c.label || ''))) {
+    assert.match(call.prompt, /establish it from the architecture and the brief/, 'the establishing words reach the step')
+    assert.ok(!call.prompt.includes('not in hand'), 'no task types the missing-input words')
+    assert.ok(!call.prompt.includes('undefined'), 'no task types the word undefined')
+  }
+  assert.equal(establish.result.status, 'done', 'a stored record without lists does not block the run')
+})
+
+test('assess::resume feasibility: a stored judgement is an earlier run\'s word (D8)', async () => {
+  // The frame carries the stored architecture's whole data, but only the two
+  // lists ride: a feasibility judgement in hand is the run that wrote the
+  // architecture's, so this run's stage settles by itself (D8) and opens only
+  // when a person names it.
+  const resumed = (run) => (run.calls || []).map((c) => /^([^·]*) · ([a-z0-9-]+)/.exec(c.label || '')?.[2])
+  // A stored judgement that is not ok, and nothing named: no round opens.
+  const settled = await runSpec(SCENARIOS.feasResumeNotOk)
+  assert.equal(resumed(settled).filter((n) => n.startsWith('feasibility')).length, 0,
+    'a stored not-ok judgement opens no feasibility round by itself')
+  // A stored ok judgement, the stage named by only: the architect judges again.
+  const only = await runSpec(SCENARIOS.feasResumeOnly)
+  assert.ok(resumed(only).includes('feasibility'), 'only=feasibility runs the stage despite a stored ok judgement')
+  // ... and the stage named by revise stage=: the same.
+  const revise = await runSpec(SCENARIOS.feasResumeRevise)
+  assert.ok(resumed(revise).includes('feasibility'), 'revise stage=feasibility runs the stage despite a stored ok judgement')
 })
 
 test('ux::frame: true runs three steps, false none, no boolean blocks after domain ran', async () => {

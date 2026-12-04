@@ -171,7 +171,10 @@ test('open::survey: asked once more when silent, the remedy of a refusal with no
 })
 
 test('open::frame: every key of config.frame is typed, one refusal a key', async () => {
-  for (const name of ['frameNoObject', 'frameNull', 'frameAbsent', 'frameNoBoolean', 'frameNoSweeps',
+  // frameAbsent passes the schema (the key present and empty) and reaches the
+  // relay's lostKey ('The clerk's relay lost config.frame.'); the five frames
+  // that are objects reach the script's own sentence, one refusal a key.
+  for (const name of ['frameAbsent', 'frameNoBoolean', 'frameNoSweeps',
     'frameEntryNoInputs', 'frameForeignName', 'frameNoSkipped']) {
     const run = await runMaintain({ ...SCENARIOS[name] })
     assert.equal(run.error, null, `${name}: ${run.error}`)
@@ -180,6 +183,22 @@ test('open::frame: every key of config.frame is typed, one refusal a key', async
     // No sweep ran, no story started.
     same(run.result.sweeps.ran, [], name)
     assert.equal(run.result.stories.started, 0, name)
+  }
+  // A frame that is no object at all is refused before the script hears of
+  // it: the survey's schema types config.frame as an object (ORCH-205), so
+  // the harness's own validation of the canned answer refuses, named.
+  // Guards this row no longer reaches, and why: maintain.js's frame guard
+  // `!frame || typeof frame !== 'object' || Array.isArray(frame)`
+  // ('The survey answered no usable config.frame.report_only, ...') heard a
+  // relayed survey whose config.frame was 'yes' or null; no relayed survey
+  // carries one now, so the guard's no-object arm stands as defence. Its
+  // typing arms are still reached by frameNoBoolean, frameNoSweeps,
+  // frameEntryNoInputs and frameNoSkipped above.
+  for (const name of ['frameNoObject', 'frameNull']) {
+    const run = await runMaintain({ ...SCENARIOS[name] })
+    assert.ok(run.error, `${name}: no refusal`)
+    assert.match(String(run.error), /survey\.config\.frame: expected an object$/, name)
+    assert.equal(run.result, null, name)
   }
 })
 
@@ -515,11 +534,16 @@ test('close::refusal: a close that refuses with a reason of its own is an answer
   assert.ok(late.result.summary.length <= 600, 'the summary is over the cap')
   const lateCloses = late.calls.filter((c) => (c.label || '').includes('· close'))
   assert.equal(lateCloses.length, 2, 'the silent close was not asked once more')
-  // A refusal that answers no next: the survey's next stands.
+  // A refusal carries the checkpoint's own empty next: the close's next
+  // stands, not the survey's. Guard this row no longer reaches, and why: the
+  // refused branch's fallback `c.next || surveyNext` (maintain.js) heard a
+  // relayed refusal without a next; the close's schema requires next now, so
+  // a dropped next is the relay's lost key, asked twice and named
+  // (close::classes's last block holds it), and the `|| surveyNext` half
+  // never hears an answer without one; it stands as defence.
   const nextless = await runMaintain({ ...SCENARIOS.closeRefusedNoNext })
   assert.equal(nextless.result.status, 'failed')
-  same(nextless.result.next, { kind: 'workflow', command: 'vsdd-factory:story', args: {} },
-    JSON.stringify(nextless.result.next))
+  same(nextless.result.next, { kind: '' }, JSON.stringify(nextless.result.next))
   // A long path summary is what the composer cuts to make room: the word
   // rides whole at its end, everything under the cap.
   const longWhy = await runMaintain({
@@ -619,12 +643,23 @@ test('close::classes: every class of the close on every path, through the script
       }
     }
   }
-  // One answered close with no next: the survey's next stands.
-  const run = await runMaintain({
+  // One answered close whose next is dropped outright: the relay's lost key,
+  // asked twice and named (ORCH-205), as release.test.mjs's r10 holds for
+  // release. The lost answer is a refusal to the script: failed, and the
+  // done word rides beside the loss on this path. Guard this row no longer
+  // reaches, and why: the answered branch's fallback `c.next || surveyNext`
+  // (maintain.js) heard an answered close without a next and stood on the
+  // survey's next; the close's schema requires next, so the fallback always
+  // hears one, and it stands as defence.
+  const noNext = await runMaintain({
     close: [{ ok: true, error: '', status: 'done', progress: true, decisions: [], next: undefined }],
   })
-  same(run.result.next, { kind: 'workflow', command: 'vsdd-factory:story', args: {} },
-    JSON.stringify(run.result.next))
+  assert.equal(noNext.result.status, 'failed', noNext.result.summary)
+  assert.ok(noNext.result.summary.endsWith(`${REFUSED_WORD} The clerk's relay lost next.`),
+    noNext.result.summary)
+  const noNextCloses = noNext.calls.filter((c) => (c.label || '').includes('· close'))
+  assert.equal(noNextCloses.length, 2, 'the dropped next was not asked twice')
+  same(noNext.result.next, { kind: '' }, JSON.stringify(noNext.result.next))
 })
 
 test('resume::table: a resumed run skips the names in done', async () => {

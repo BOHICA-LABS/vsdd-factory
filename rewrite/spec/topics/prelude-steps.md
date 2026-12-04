@@ -22,14 +22,12 @@ function brief(id, n, task, spikes, o) {
     `Method: ${o.method}. Read ${RUN.root}/methods/${o.method}.md first.`,
     task,
     `Project directory: ${RUN.dir}.`,
-    'You are running as a workflow step. If you cannot finish without an experiment, stop, return status ' +
-      '"needs_spike" and fill spike_request with one question. A spike will be run for you in isolation and this step will be started again with the finding.',
+    'You are running as a workflow step. If you cannot finish without an experiment, stop, return status "needs_spike" and fill spike_request with one question. A spike will be run for you in isolation and this step will be started again with the finding.',
     spikes.length ? `Spike findings already obtained for this step: ${JSON.stringify(spikes)}` : '',
     n > 1 || o.dirty ? 'Earlier work on this step may be on disk, some of it uncommitted. Check before redoing it.' : '',
     `Return step = ${JSON.stringify({ ...id, attempt: n })} unchanged. The store holds the result to these limits: the summary is at most ${S_STEP_RESULT.properties.summary.maxLength} characters, data is present (an empty object where the method names none), and every gate entry is the gate's output whole.`,
     o.closing
-      ? `Finish by running${o.each ? `, once for each ${o.each}` : ''}: vsdd -C ${shellWord(RUN.dir)} ${o.closing} --wait 540 --json  with a Bash timeout of 600000. ` +
-        'If it prints state "pending", run the same command again. Put its final output in gates.'
+      ? `Finish by running${o.each ? `, once for each ${o.each}` : ''}: vsdd -C ${shellWord(RUN.dir)} ${o.closing} --wait 540 --json  with a Bash timeout of 600000. If it prints state "pending", run the same command again. Put its final output in gates.`
       : '',
   ].filter(Boolean).join('\n')
 }
@@ -107,35 +105,47 @@ async function gated(type, name, subject, task, gate, o = {}) {
 // the relay names a job to the clerk by its own list, so no script can forget (D4).
 const JOB_COMMANDS = ['gate red', 'gate green', 'gate wave', 'gate release', 'gate ingest', 'gate contracts', 'gate integration', 'gate sweep', 'story deliver', 'release', 'plan schedule', 'sync']
 
-// Run one vsdd command through the clerk and return its JSON output. One retry on nothing.
+// The first required key the answer lost, dotted at every depth the schema names ('config.frame'); '' when none
+// is. A required value of the wrong type is the key lost; a null branch keeps its null (ORCH-205).
+function lostKey(schema, answer, prefix) {
+  const s = (schema && schema.anyOf && schema.anyOf[0]) || schema || {}
+  for (const key of s.required || []) {
+    const node = (s.properties || {})[key] || {}, path = prefix ? `${prefix}.${key}` : key
+    const have = answer ? answer[key] : undefined, kind = node.type
+    const nullOk = Array.isArray(node.oneOf) && node.oneOf.some((b) => b && b.type === 'null'), shaped = kind === 'object' ? typeof have === 'object' && !Array.isArray(have) : kind === 'array' ? Array.isArray(have) : kind === 'string' ? typeof have === 'string' : kind === 'boolean' ? typeof have === 'boolean' : kind === 'integer' || kind === 'number' ? typeof have === 'number' : undefined
+    if (have === undefined || (have === null && !nullOk) || shaped === false) return path
+    if (kind === 'object') { const sub = lostKey(node, have, path); if (sub) return sub }
+  }
+  return ''
+}
+// Run one vsdd command through the clerk and return its JSON output. One retry on nothing or on a lost key.
 async function relay(name, subject, command, schema, phaseTitle) {
   const full = RUN.dir ? command.replace(/^vsdd /, `vsdd -C ${shellWord(RUN.dir)} `) : command
-  const rest = command.startsWith('vsdd ') ? command.slice(5) : null
+  const rest = command.startsWith('vsdd ') ? command.slice(5) : null // the command without its "vsdd" head
   const job = rest && JOB_COMMANDS.some((j) => rest === j || rest.startsWith(j + ' ')) ? ' This command is a job.' : ''
+  let lost = ''
   for (let n = 1; n <= 2; n++) {
     // No agent-limit check: the checkpoint releases the lock and must always
     // be attempted; runStories reserves the close (the child deliver relay too).
     RUN.agents++
     const r = await agent(
-      'Run exactly this command, with a Bash timeout of 600000, and return the JSON it prints as your result. ' +
-        'If the JSON has state "pending", run the same command again, and repeat until it does not. ' +
-        'Do not interpret, repair or summarise it. If a call that finished printed no JSON, return ' + JSON.stringify(emptyOf(schema)) +
-        ' with "error" set to what it printed. Call `vsdd` by its bare name; when a call ends 127 (the program was not found), do not search for it and do not call it by another path: return the schema\'s empty object with "ok" false and "error" set to "vsdd_not_on_path". ' +
+      'Run exactly this command, with a Bash timeout of 600000, and return the JSON it prints as your result, whole: every key of every object the schema names. ' +
+        'If the JSON has state "pending", run the same command again, and repeat until it does not. Do not interpret, repair or summarise it. If a call that finished printed no JSON, return ' + JSON.stringify(emptyOf(schema)) + ' with "error" set to what it printed. ' +
+        'Call `vsdd` by its bare name; when a call ends 127 (the program was not found), do not search for it and do not call it by another path: return the schema\'s empty object with "ok" false and "error" set to "vsdd_not_on_path". ' +
         'If the call is moved to the background and your task says the command is a job, run the same command again: it re-attaches. Otherwise wait for it, as the notice says.' + job + '\n' + full,
       {
         agentType: 'vsdd-factory:clerk', model: (RUN.tier || TIER.clerk).model, effort: (RUN.tier || TIER.clerk).effort,
         schema, phase: phaseTitle, label: `${subject} · ${name}${n > 1 ? ' (retry)' : ''}`,
       },
     )
-    if (r) return r
+    if (r && !(lost = lostKey(schema, r, ''))) return r
   }
-  // The clerk invented nothing twice: the schema's own empty object, with the failure said.
+  if (lost) return { ...emptyOf(schema), ok: false, error: `The clerk's relay lost ${lost}.` }
   return { ...emptyOf(schema), ok: false, error: 'The clerk step returned nothing, twice.' }
 }
 
 function emptyOf(schema) {
-  const s = (schema && schema.anyOf && schema.anyOf[0]) || schema || {}
-  const out = {}
+  const s = (schema && schema.anyOf && schema.anyOf[0]) || schema || {}, out = {}
   for (const key of s.required || []) {
     const p = (s.properties || {})[key] || {}
     const t = p.type

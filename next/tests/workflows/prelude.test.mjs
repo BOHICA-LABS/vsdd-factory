@@ -53,7 +53,15 @@ test('p1. emptyOf: the survey config empties to null, empty string and three zer
   assert.equal(
     JSON.stringify({ config: res.result.config, plain: res.result.plain, none: res.result.none }),
     JSON.stringify({
-      config: { tier_override: null, review_rules: '', holdout: { mean_min: 0, must_pass_min: 0, stddev_max: 0 } },
+      config: {
+        tier_override: null,
+        review_rules: '',
+        holdout: { mean_min: 0, must_pass_min: 0, stddev_max: 0 },
+        notes: [],
+        revise: {},
+        guidance: '',
+        frame: {},
+      },
       plain: { a: '' },
       none: {},
     }),
@@ -678,4 +686,59 @@ test('p16. brief states the limits the store holds, its summary cap the schema c
   const returnLine = text.split('\n').find((l) => l.startsWith('Return step = '))
   assert.ok(returnLine, `no Return-step line in the brief:\n${text}`)
   assert.match(returnLine, /at most \d+ characters/, 'the limits sentence does not ride the Return-step line')
+})
+
+// p17: the relay's own check of the required keys, at every depth the schema
+// names (ORCH-205). The first lost key travels as a dotted path; a value of
+// the wrong type is the key lost; a oneOf of null and one other type keeps
+// its null. In the harness the platform's validation refuses a lost key
+// before relay sees it (the same refusal, named, is asserted in the
+// scenario tests); the relay's check is the second belt on the live platform.
+test('p17. relay: the lost key of a relayed answer is named', async (t) => {
+  const probe = await run(t, 'p17',
+    `const base = emptyOf(S_SURVEY)\n` +
+    `base.ok = true\n` +
+    `base.config = ${JSON.stringify(surveyConfig())}\n` +
+    `const out = {}\n` +
+    `out.whole = lostKey(S_SURVEY, base, '')\n` +
+    `const noFrame = JSON.parse(JSON.stringify(base)); delete noFrame.config.frame\n` +
+    `out.frame = lostKey(S_SURVEY, noFrame, '')\n` +
+    `const noNotes = JSON.parse(JSON.stringify(base)); delete noNotes.config.notes\n` +
+    `out.notes = lostKey(S_SURVEY, noNotes, '')\n` +
+    `const noDepth = JSON.parse(JSON.stringify(base)); delete noDepth.config.holdout.stddev_max\n` +
+    `out.stddev = lostKey(S_SURVEY, noDepth, '')\n` +
+    `const stringFrame = JSON.parse(JSON.stringify(base)); stringFrame.config.frame = 'yes'\n` +
+    `out.stringFrame = lostKey(S_SURVEY, stringFrame, '')\n` +
+    `return out\n`)
+  assert.equal(probe.error, null, String(probe.error))
+  assert.equal(JSON.stringify(probe.result), JSON.stringify({
+    whole: '', frame: 'config.frame', notes: 'config.notes',
+    stddev: 'config.holdout.stddev_max', stringFrame: 'config.frame',
+  }))
+  // The relay asks once more for a lost key, as it does for no answer, and its
+  // fallback after two asks names what was lost: a dead clerk twice, whose
+  // empty answer carries the four members' empty forms (the harness's
+  // validator refuses the misshapen answer first on the live path).
+  let calls = 0
+  const res = await run(t, 'p17b',
+    `RUN.wf = 'p17b'\n` +
+    `const r = await relay('survey', '', 'vsdd survey spec --wait 540 --json', S_SURVEY, 'P')\n` +
+    `return { ok: r.ok, error: r.error, config: r.config }\n`,
+    { agents: { 'vsdd-factory:clerk': (prompt, opts) => { calls++; return calls === 1 ? null : minimal(opts.schema) } } },
+  )
+  assert.equal(res.error, null, String(res.error))
+  assert.equal(calls, 2, 'the clerk answered again after the dead first ask')
+  assert.equal(res.result.error, '', 'the second answer is used whole, no lost-key word')
+  assert.equal(JSON.stringify(res.result.config.frame), '{}', 'the answer is used whole')
+  const silent = await run(t, 'p17c',
+    `RUN.wf = 'p17c'\n` +
+    `const r = await relay('survey', '', 'vsdd survey spec --wait 540 --json', S_SURVEY, 'P')\n` +
+    `return { ok: r.ok, error: r.error, config: r.config }\n`,
+    { agents: { 'vsdd-factory:clerk': () => null } },
+  )
+  assert.equal(silent.result.ok, false)
+  assert.equal(silent.result.error, 'The clerk step returned nothing, twice.')
+  assert.equal(silent.result.config.notes.length, 0, 'the empty forms of the four members')
+  assert.equal(JSON.stringify(silent.result.config.revise), '{}')
+  assert.equal(JSON.stringify(silent.result.config.frame), '{}')
 })

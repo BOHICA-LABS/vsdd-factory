@@ -215,8 +215,9 @@ const surveyAnswer = (sc) => ({
   preconditions: [], done: [], units: sc.units || [],
   config: surveyConfig({
     ...(sc.config || {}),
-    frame: 'frame' in sc ? sc.frame
-      : { route: 'standard', first_release: false, required: ['baseline'] },
+    // A scenario's `frame: undefined` means no frame values stood: the schema
+    // requires the member, so the survey prints the empty object (ORCH-205).
+    frame: ('frame' in sc ? sc.frame : { route: 'standard', first_release: false, required: ['baseline'] }) ?? {},
   }),
   limits: sc.limits || {}, spikes_used: 0, rounds_used: sc.rounds_used ?? 0,
   decisions: [], waived: sc.waived || [], next: { kind: 'workflow', command: 'vsdd-factory:verify', args: {} },

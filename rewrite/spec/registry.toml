@@ -1113,7 +1113,7 @@ package = "H1"
 group = "records"
 sources = ["BLUEPRINT.md#4.7", "hooks.md#2.6", "BLUEPRINT.md#5.4"]
 
-# ---- schema (47)
+# ---- schema (48)
 
 [schema.step-result]
 summary = "What every step returns."
@@ -1192,6 +1192,12 @@ summary = "What a long command prints while its job runs."
 package = "C1"
 group = "records"
 sources = ["pipeline.md#2.10.8", "BLUEPRINT.md#4.9"]
+
+[schema.architecture-data]
+summary = "Step data of the spec architecture step and the feature evolve-architecture step: the two assessment lists, always."
+package = "C1"
+group = "records"
+sources = ["BLUEPRINT.md#4.10"]
 
 [schema.delta-data]
 summary = "Step data of the feature delta step."
