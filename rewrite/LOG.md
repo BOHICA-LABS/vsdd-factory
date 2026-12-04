@@ -6163,3 +6163,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - The census of homeless findings reviewed by eight independent reviewers: one repair before 1.0 among the 94 blockers and majors (ORCH-303), nineteen named limits, the rest records or gone; my rulings given to the fork that prepares the last rounds. Written at 15:32.
 
 - proof-drivers' report taken: sealed, not closed (the class of real sessions from tests still open in the driver's default); its second round launched. Written at 15:39.
+
+- origin-proof's report taken: not closed (three blockers of the proof's own tool); sealed, joined above origin-report, its second round launched; ORCH-438 numbered. Written at 15:40.
