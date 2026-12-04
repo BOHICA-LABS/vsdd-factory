@@ -1,0 +1,44 @@
+[
+ {
+  "id": "ORCH-335",
+  "outcome": "fixed",
+  "what_was_done": "Fixed over the round's two passes and confirmed at its second confirmation: on rewrite/spec/topics/project-configuration.md, '## Team use', the sentence 'Code never writes it.' is replaced by 'After `vsdd init`, which writes the section with both defaults, only a person changes it ([[config:team]]).', agreeing fact for fact with rewrite/spec/config/team.md. The first pass left the parenthesis open and the spec lint read 0 problems (the first confirmer found it by reading; the lint's gap is co-spec-probes-C2-2); the second pass closed it, and no other line of the page changed. The round is joined as 9fc65db5bd3c32942952b5729a62e423b6b4ce5a.",
+  "where": "rewrite/spec/topics/project-configuration.md"
+ },
+ {
+  "id": "co-tests-late-2-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Fixed over the round's two passes and confirmed at its second confirmation, by way A as ruled (the tool's answer stands and the page tells the two cases apart): one new paragraph of rewrite/spec/commands/status.md under '## Messages and failure cases' says that a mount whose pointer alone is gone is repaired by `--fix`, and that with the pointer and the worktree's administrative entry both gone `--fix` answers `failed` with the terminal remedy, named as the code prints it (state/status_fix.py, the failed branch of repair_mount). The facts are right; the order of the sentence's last clauses is co-spec-probes-C2-1. The rider U/.orch/close-out-spec-pass-join/rider-co-tests-late-2-c1-2-status-mount.txt is answered by it. The round is joined as 9fc65db5bd3c32942952b5729a62e423b6b4ce5a.",
+  "where": "rewrite/spec/commands/status.md"
+ },
+ {
+  "id": "co-spec-probes-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Written by the first confirmer (the fix of P9A-3d had cost two sentences of rewrite/spec/topics/hook-failure.md their referent); fixed at the second pass and confirmed at the second confirmation, both numbered parts: the gate cell of the row on Claude Code's own timeout names `onFailure: \"block\"` again (the row measures 390 characters, under the lint's 400), and the launcher paragraph names its two rows ('No Python 3.11 or newer', 'uv cannot run') instead of 'Both of those rows'. The round is joined as 9fc65db5bd3c32942952b5729a62e423b6b4ce5a.",
+  "where": "rewrite/spec/topics/hook-failure.md"
+ },
+ {
+  "id": "P3OPS-22",
+  "outcome": "left-for-builder",
+  "what_was_done": "Left for the builder, as ruled on 2026-12-04 (the owner's to overturn): P3OPS-22 SHIPS AS A NAMED LIMIT OF 1.0. This round's part is made and confirmed at the first confirmation: the same sentence on rewrite/spec/workflows/wave.md (a bullet after the Gate bullet of 'fix (inside the gate loop)') and on rewrite/spec/workflows/verify.md (a paragraph under 'Fix rounds and required checks'): a fix story's dispute has no channel at this gate in 1.0; the script claims every open finding fixed with the delivered story's commit, so the arbiter rules on what the reviewers still uphold and can dismiss nothing as disputed; a finding upheld at the cap goes to a person. No script, test or tool changed. The channel itself is the reserved round WW-2, which is not cut before 1.0; the limit stands on the list shown to the owner before the cutover. Minor. The round is joined as 9fc65db5bd3c32942952b5729a62e423b6b4ce5a.",
+  "where": "rewrite/spec/workflows/wave.md; rewrite/spec/workflows/verify.md; next/plugins/vsdd-factory/workflows/wave.js"
+ },
+ {
+  "id": "co-late-hooks-gates-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "THE PAGE HALF IS MADE AND CONFIRMED at the round's first confirmation, as the round was ruled: rewrite/spec/commands/explain.md says that explain reads the event log through `events_dir_of` of `vsdd/events.py`, the one home to which the runner's name delegates (read against cli/cmd_explain.py and py/vsdd/events.py). THE OTHER HALF OF THE ENTRY, a comment in next/plugins/vsdd-factory/py/vsdd/hooks/main.py, is no page and not this round's: it is an entry of the prepared round co-last-product (U/.orch/co_last_rounds.py product), so the entry stays open for the close-out until that round closes. Part 4 of U/.orch/close-out-spec-pass-join/rider-co-spec-sweeps-leftovers.txt is answered by the page half. The round is joined as 9fc65db5bd3c32942952b5729a62e423b6b4ce5a.",
+  "where": "rewrite/spec/commands/explain.md; next/plugins/vsdd-factory/py/vsdd/hooks/main.py"
+ },
+ {
+  "id": "co-spec-probes-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Written by the second confirmer; caused by the second pass's fix of co-tests-late-2-C1-2; minor, off the path of ordinary use; no fixer comes after a second confirmation. Read again by the report-taker on the round joined onto the pushed trunk 4bc8c849: lines 70-72 of rewrite/spec/commands/status.md read 'the terminal remedy `mv .factory .factory.old && git worktree prune && vsdd init`, then copy `.factory.old/local` to `.factory/local` to keep this machine's run records, which a person runs: the tool never moves ...', so 'which a person runs' follows 'this machine's run records'. The facts are right. The paragraph's last lines are to read: 'terminal remedy, which a person runs: `mv ...`, then copy ... to keep this machine's run records. The tool never moves a person's state directory by itself.' fix-packet-sections changes the same page in its worktree (two other places; a three-way trial of the two copies merges with no conflict), so the sentence goes to the close-out's spec pass once that unit is stacked: the rider U/.orch/close-out-spec-pass-join/rider-co-spec-probes-leftovers.txt. The round is joined as 9fc65db5bd3c32942952b5729a62e423b6b4ce5a.",
+  "where": "rewrite/spec/commands/status.md"
+ },
+ {
+  "id": "co-spec-probes-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Written by the second confirmer, asked by the rule at the head of the round's notes to say when a sentence has no guard; not caused by this round and not in its files; minor. rewrite/tools/spec_lint.py checks that every link resolves, and nothing checks that a paragraph's parentheses and brackets close: with the parenthesis of ORCH-335's first pass put back the lint reads 0 problems. MEASURED by the report-taker on the round joined onto the pushed trunk 4bc8c849 (U/.orch/co-spec-probes-join/measure_bracket_balance.py: fenced blocks left out, inline code spans taken out, each paragraph counted): of 6,667 paragraphs on 466 pages ONE does not balance today (topics/state-directory.md, the paragraph at line 135), and with ORCH-335's parenthesis put back the measure names that page as a second. So the rule is cheap: it is the orchestrating session's own tool (rewrite/tools), to be prepared with its proof like the other own-tool repairs, with the one paragraph of state-directory.md read first. The confirmer's parts (2) and (3) (restated code text, a sentence's referent) have no check and are held by reading. The rider: U/.orch/own-tools/rider-co-spec-probes-c2-2-spec-lint-brackets.txt. The round is joined as 9fc65db5bd3c32942952b5729a62e423b6b4ce5a.",
+  "where": "rewrite/tools/spec_lint.py"
+ }
+]

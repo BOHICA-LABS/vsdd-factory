@@ -1,0 +1,18 @@
+[
+ {
+  "id": "P3OPS-22",
+  "unit": "WW-2"
+ },
+ {
+  "id": "co-late-hooks-gates-C1-1",
+  "unit": "close-out"
+ },
+ {
+  "id": "co-spec-probes-C2-1",
+  "unit": "spec-round"
+ },
+ {
+  "id": "co-spec-probes-C2-2",
+  "unit": "close-out"
+ }
+]
