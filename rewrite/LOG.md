@@ -6127,3 +6127,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 14:04 on 2026-12-04: the hosted run of the trunk pushed at 13:46 shows four failed legs (team on the git floor, unit-4 on ubuntu, each under both Pythons); logs when the run completes; rules-bash's sixth round ended, its report with fork D. Written at 14:04.
 
 - 14:08 on 2026-12-04: origin-report joined above flags-plan; one red in its whole suite (a seam with flags-plan's cross test on the status object's budget; ORCH-415); not stacked; a fork prepares its round. Written at 14:08.
+
+- 14:09 on 2026-12-04: the greenfield rehearsal ended NO at the first story's delivery (blocked.S-1.01); its home-rule line on the owner's plugins folder is being measured by a fork; no real session until then. Written at 14:09.
