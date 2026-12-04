@@ -1,0 +1,8 @@
+[
+  {
+    "id": "ORCH-357",
+    "outcome": "not-fixed",
+    "what_was_done": "The greenfield path holds (valid file: next workflow plan, survey plan writes both values, plan current; test alone, env line, the leg's file under the bound, no file, the closed-plan bound and maintain all measured as ruled; 7 of 7 breaks held). Two parts of the ruled fix are not built. (1) The refusal is named only under the plan-row bound: row 13 passes the root only when plan_next, so with another row next a refused file is not read and not named. Measured: story_ready project (plan closed), both keys unset, the real leg's file, the spec approved again: toolchain_plan answers refused ('[paths].package is not a key of the project configuration') and vsdd status --json answers 'the lines to add to factory.toml: [commands] test = <the project's test command> and test_report = <the project's test_report command>' with no clause. The ruling (a) says 'State refused: ... whichever row would answer next', and routes.toml's own answer says a refused file is named, with no condition. (2) routes.toml row 13 leaves out the bound: its condition says the row does not arise when the pending lines supply every missing key, and its answer says only the keys the file does not supply are named. The code asks for every missing key whenever the plan row would not answer. Measured: plan closed, valid file, approved again, gives the human line with both keys (by the table it would be wave); a feature cycle on route bugfix with a valid pending file gives both keys.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/route.py (next_step row 13, asked_commands); rewrite/spec/tables/routes.toml (row 13)"
+  }
+]

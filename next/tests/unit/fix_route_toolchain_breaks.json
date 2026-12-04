@@ -1,0 +1,123 @@
+[
+  {
+    "id": "frt-route-plan-not-read",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "    line = missing_commands_line(config, root, supply=plan_next)",
+    "new": "    line = missing_commands_line(config, None)",
+    "tests": [
+      "tests/unit/test_fix_route_toolchain.py::test_valid_file_the_plan_row_answers_and_its_survey_applies"
+    ],
+    "runner": "pytest",
+    "why": "Row 13 reading factory.toml alone asks the person again for keys the approved, pending plan supplies, and the walk stops at the human line instead of going on to the plan row whose survey applies the file."
+  },
+  {
+    "id": "frt-route-any-missing-key-passes-the-row",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "        return [key for key in missing if key not in supplied], \"\"",
+    "new": "        if any(key in supplied for key in missing):\n            return [], \"\"\n        return missing, \"\"",
+    "tests": [
+      "tests/unit/test_fix_route_toolchain.py::test_the_file_that_supplies_test_alone_names_the_rest"
+    ],
+    "runner": "pytest",
+    "why": "Passing row 13 over when the plan supplies any one missing key leaves the rest unasked: with a file that supplies test alone the person is never told the test_report they owe."
+  },
+  {
+    "id": "frt-route-env-table-not-checked",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "            for line in plan.get(\"lines\", [])\n            if line.get(\"table\") == \"commands\"",
+    "new": "            for line in plan.get(\"lines\", [])",
+    "tests": [
+      "tests/unit/test_fix_route_toolchain.py::test_an_env_line_supplies_no_command"
+    ],
+    "runner": "pytest",
+    "why": "Taking every line's key as a supplied command lets a [commands.env] line of the same name stand for the person's command, and the key they owe is not asked."
+  },
+  {
+    "id": "frt-route-refusal-clause-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "    if refusal:\n        line += f\" (the toolchain file supplies none of them: {refusal})\"\n    return line",
+    "new": "    return line",
+    "tests": [
+      "tests/unit/test_fix_route_toolchain.py::test_a_refused_file_is_named_with_the_plans_error"
+    ],
+    "runner": "pytest",
+    "why": "Dropping the refusal's clause leaves a refused toolchain file unnamed: the person is asked in placeholders with no word of the plan's error or the file's path."
+  },
+  {
+    "id": "frt-route-bound-taken-off",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "    line = missing_commands_line(config, root, supply=plan_next)",
+    "new": "    line = missing_commands_line(config, root)",
+    "tests": [
+      "tests/unit/test_fix_route_toolchain.py::test_the_bound_a_closed_plan_keeps_the_person_asked"
+    ],
+    "runner": "pytest",
+    "why": "Without the plan-row bound the pending lines stand for the person's in every state: with the plan unit closed the walk answers workflow wave, whose precondition commands_configured refuses before any settle step — a loop with no word to the person."
+  },
+  {
+    "id": "frt-route-refusal-named-only-under-the-bound",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "    if state == \"refused\":\n        return missing, f\"{TOOLCHAIN_REL} is refused: {plan.get('error', '')}\"",
+    "new": "    if state == \"refused\" and supply:\n        return missing, f\"{TOOLCHAIN_REL} is refused: {plan.get('error', '')}\"",
+    "tests": [
+      "tests/unit/test_fix_route_toolchain.py::test_a_refused_file_is_named_whichever_row_answers"
+    ],
+    "runner": "pytest",
+    "why": "Naming the refusal only when the pending keys are taken off leaves the file unnamed in every other state: with the plan closed a refused file is read as pending-none and the person is asked in bare placeholders with no word of the plan's error."
+  },
+  {
+    "id": "frt-route-amend-row-satisfies-the-bound",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "            plan_next = not (phase == \"open\" and wave and not effective) and (",
+    "new": "            plan_next = (phase == \"open\" and wave and not effective) or (",
+    "tests": [
+      "tests/unit/test_fix_route_toolchain.py::test_the_bound_row_10s_amend_survey_keeps_the_person_asked"
+    ],
+    "runner": "pytest",
+    "why": "Letting row 10's amendment survey satisfy the bound has the pending plan stand for the person while the amendment request is in flight: with the plan closed the human line is passed over and the walk answers feature --amend, whose survey writes no toolchain value."
+  },
+  {
+    "id": "frt-route-bound-clause-taken-off",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "            plan_next = not (phase == \"open\" and wave and not effective) and (\n                (standard and not _plan_closed(root, cycle_id)) or phase == \"approved\"\n            )",
+    "new": "            plan_next = (\n                (standard and not _plan_closed(root, cycle_id)) or phase == \"approved\"\n            )",
+    "tests": [
+      "tests/unit/test_fix_route_toolchain.py::test_the_bound_clause_taken_off_reopened_plan_keeps_the_person_asked"
+    ],
+    "runner": "pytest",
+    "why": "With the bound's first clause gone the plan row's own condition satisfies the bound: while the amendment request is in flight (row 10 answering) the pending plan stands for the person and the walk answers feature --amend instead of the human line."
+  },
+  {
+    "id": "frt-maintain-root-not-passed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/maintain.py",
+    "old": "    lines = missing_commands_line(config, ctx.root)",
+    "new": "    lines = missing_commands_line(config)",
+    "tests": [
+      "tests/unit/test_fix_route_toolchain.py::test_maintain_runs_when_the_pending_plan_supplies"
+    ],
+    "runner": "pytest",
+    "why": "Without the root the maintain survey reads no plan: a pending plan that supplies both keys makes the begin report-only, the run takes no lock, and the frame's own survey_begin is never reached."
+  },
+  {
+    "id": "frt-maintain-approved-word-back",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "        line += f\" (the toolchain file supplies none of them: {refusal})\"",
+    "new": "        line += f\" (the approved toolchain file supplies none of them: {refusal})\"",
+    "tests": [
+      "tests/unit/test_fix_route_toolchain.py::test_maintain_a_refused_file_is_not_called_approved"
+    ],
+    "runner": "pytest",
+    "why": "Calling the file approved when nothing approved it — the plan validates the file before it checks the approval — says a word the state does not hold: the maintain frame's clause names the file refused with no spec decision at all."
+  },
+  {
+    "id": "frt-route-plan-read-twice",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "    plan = toolchain_plan(root)\n    state = str(plan.get(\"state\", \"\"))",
+    "new": "    plan = toolchain_plan(root)\n    state = str(toolchain_plan(root).get(\"state\", \"\"))",
+    "tests": [
+      "tests/unit/test_fix_route_toolchain.py::test_the_plan_is_read_once_and_only_when_a_key_is_missing"
+    ],
+    "runner": "pytest",
+    "why": "A second read of the plan in one walk breaks the once-per-walk bound the count test holds."
+  }
+]

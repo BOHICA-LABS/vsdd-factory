@@ -1,0 +1,26 @@
+[
+  {
+    "id": "ORCH-357",
+    "outcome": "fixed",
+    "what_was_done": "Both open parts. (1) In state/route.py the readers gained the bound as a keyword: asked_commands(config, root=None, *, supply=True) and missing_commands_line(config, root=None, *, supply=True). Row 13 of next_step now passes the root ALWAYS and the bound as supply=plan_next (line: missing_commands_line(config, root, supply=plan_next)), so the plan is read once whenever a key is missing, and a refused toolchain file is named with TOOLCHAIN_REL and the plan's own error whichever row would answer next; the bound governs only taking the pending keys of the table commands off the asked list. The maintain survey keeps its call missing_commands_line(config, ctx.root), supply defaulting True. The read count stands: none with both keys set, one with a key missing (test_the_plan_is_read_once_and_only_when_a_key_is_missing). (2) rewrite/spec/tables/routes.toml row 13's condition and answer carry the bound: condition '... and, while the plan row answers next (row 10 not before it), the pending lines of the approved toolchain file do not supply every one of them'; answer '... the keys the approved toolchain file's pending lines do not supply while the plan row's survey would write them, every missing key otherwise ...'; no line of the table passes 400 characters. Measured: the new test (closed-plan project with the real leg's file) was red on the tree before the fix (the human line had no clause) and is green after, through vsdd status --json; the hand CLI pass in a scratch project named the refusal under the closed plan too. spec_lint 0 problems.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/route.py (row 13's call, asked_commands, missing_commands_line); rewrite/spec/tables/routes.toml (row 13's two lines); test next/tests/unit/test_fix_route_toolchain.py::test_a_refused_file_is_named_whichever_row_answers; break next/tests/unit/fix_route_toolchain_breaks.json row frt-route-refusal-named-only-under-the-bound (held)"
+  },
+  {
+    "id": "fix-route-toolchain-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Two states added to next/tests/unit/test_fix_route_toolchain.py, through vsdd status --json, on the helpers of tests/unit/test_survey_story_routes.py (_survey_run, _stamp_plan_closure, _settle_amend): a shared builder _closed_and_amended (story_ready.make_project, story survey and checkpoint run, the plan closure stamped closed, both keys unset, a valid toolchain file, the spec approved, a spec-gap amend settled). (1) test_the_bound_row_10s_amend_survey_keeps_the_person_asked: the amendment in flight under the closed plan answers the human line naming both keys, not feature --amend — it fails under the break 'plan_next = (phase == ... ) or ('. (2) test_the_bound_clause_taken_off_reopened_plan_keeps_the_person_asked: the plan closure reopened (state open, its waves kept) with the amendment in flight, so row 14's condition holds while row 10 answers — it fails under the break that takes the bound's first clause off. Both breaks added as rows of next/tests/unit/fix_route_toolchain_breaks.json (frt-route-amend-row-satisfies-the-bound, frt-route-bound-clause-taken-off); the breaks tool held every row, 11 of 11.",
+    "where": "next/tests/unit/test_fix_route_toolchain.py (the two tests plus the shared builder); breaks next/tests/unit/fix_route_toolchain_breaks.json (the two rows)"
+  },
+  {
+    "id": "fix-route-toolchain-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "In state/route.py::missing_commands_line the refusal clause is worded without 'approved': ' (the toolchain file supplies none of them: <TOOLCHAIN_REL> is refused: <error>)' — its three parts (the supplies-none phrase, the path, the plan's error) kept. The new test test_maintain_a_refused_file_is_not_called_approved builds the maintain project with no spec decision at all, both keys unset and the real leg's file: vsdd survey maintain --json answers report_only true and the frame's report_only_lines carries the path, the error, the supplies-none phrase and no 'approved'. The break frt-maintain-approved-word-back puts the word back and the test fails under it (the breaks tool held it).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/route.py (missing_commands_line's clause); test next/tests/unit/test_fix_route_toolchain.py::test_maintain_a_refused_file_is_not_called_approved; break next/tests/unit/fix_route_toolchain_breaks.json row frt-maintain-approved-word-back (held)"
+  },
+  {
+    "id": "fix-route-toolchain-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "The stale sentence of rewrite/spec/workflows/maintain.md (the report-only paragraph) now reads 'It runs report-only too while the configuration's [commands] holds no test or no test_report that the approved toolchain file's pending lines do not supply (the run's settle step writes those)', and the rest of the paragraph stands unchanged. python3 -B rewrite/tools/spec_lint.py answers 0 problems.",
+    "where": "rewrite/spec/workflows/maintain.md (the report-only paragraph)"
+  }
+]

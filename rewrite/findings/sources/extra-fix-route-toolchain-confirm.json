@@ -1,0 +1,52 @@
+[
+  {
+    "id": "fix-route-toolchain-C1-1",
+    "origin": "fix-route-toolchain, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_fix_route_toolchain.py (the bound's row-10 clause in next/plugins/vsdd-factory/py/vsdd/state/route.py::next_step)",
+    "problem": "No test reaches the row-10 clause of the plan-row bound (plan_next = not (phase == \"open\" and wave and not effective) and (...)). Two breaks made in a clone of the last mark left tests/unit/test_fix_route_toolchain.py, tests/unit/test_survey_story_routes.py and tests/unit/test_route.py all green (29 passed each): 'plan_next = (phase == \"open\" and wave and not effective) or (' (row 10's survey satisfies the bound) and 'plan_next = (' (the clause taken off). The first changes a state you can build. Project from story_ready.make_project, the story survey and checkpoint run, the plan closure stamped, both keys unset, a valid toolchain file, the spec approved, then a spec-gap settled amend. The fixed tree answers the human line naming both keys; under the break it answers {kind: workflow, command: feature, args: {amend: true}}, with commands_unset listed and the toolchain plan pending.",
+    "proposed_resolution": "In tests/unit/test_fix_route_toolchain.py add a case for that state, through vsdd status --json, using the helpers of tests/unit/test_survey_story_routes.py (_survey_run, _stamp_plan_closure, _settle_amend). It asserts the human line naming both keys, not feature --amend. Add a second state for the clause taken off: the plan closure reopened (state open, waves kept) with the amendment in flight, so that row 14's condition holds while row 10 answers. Add both breaks to next/tests/unit/fix_route_toolchain_breaks.json, each naming its test. If the second state cannot be built, remove the clause and say why.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-route-toolchain-C1-2",
+    "origin": "fix-route-toolchain, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/route.py::missing_commands_line (the refusal clause)",
+    "problem": "The refusal clause calls the file 'the approved toolchain file' even when nothing approved it. toolchain_plan validates the file before it checks the approval, so an invalid file reads refused with no spec decision at all, and the maintain survey passes the root with no approval condition. Measured: wf_maintain_project.make(product_cycle=False), both keys unset, the real leg's file, no spec decision (spec_approved answers (False, 'no spec decision')). vsdd survey maintain --json gives report_only true, and report_only_lines ends '(the approved toolchain file supplies none of them: .factory/specs/architecture/toolchain.toml is refused: [paths].package is not a key of the project configuration)'.",
+    "proposed_resolution": "Word the clause without 'approved' (for example ' (the toolchain file supplies none of them: <TOOLCHAIN_REL> is refused: <error>)'), keeping its three parts: the keys, the path, and the plan's error. Test: the maintain case above asserts that the line names the path and the error and does not call the file approved. Break: put the word back, and the test fails.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-route-toolchain-C1-3",
+    "origin": "fix-route-toolchain, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/workflows/maintain.md (the report-only sentence, lines 15-17)",
+    "problem": "The fix made a spec sentence stale. maintain.md says 'It runs report-only too while the configuration's [commands] holds no test or no test_report'. Since this round, a pending approved toolchain plan whose [commands] lines supply the missing keys makes the run not report-only. Measured (case 7): vsdd survey maintain --json gives report_only false, both values are written and the plan reads current. The page owns the fact that the fix to _report_only_state changed.",
+    "proposed_resolution": "Add one clause to that sentence in rewrite/spec/workflows/maintain.md, for example: '... holds no test or no test_report that the approved toolchain file's pending lines do not supply (the run's settle step writes those)'. Then run python3 -B rewrite/tools/spec_lint.py (0 problems).",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-route-toolchain-C1-4",
+    "origin": "fix-route-toolchain, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/settle.py::_apply_toolchain (not this unit's: it was there before, at 8dcb2909)",
+    "problem": "A report-only maintain run applies the toolchain without the run's lock. _apply_toolchain checks only the frame's static lock (True for maintain), not whether this run holds one. That contradicts its docstring ('applied only under the run's lock (T21)'). Measured on the fixed tree: a maintain project, both keys unset, a file supplying test alone, the spec approved standing. vsdd survey maintain --json gives report_only true with no lock entries afterwards, and factory.toml now holds test = \"pytest -q\" and the plan reads current. On the base 8dcb2909 the same happened with both keys: the begin was report-only, with no lock, and both values were written.",
+    "proposed_resolution": "Settle the rule in surveys/settle.py::_apply_toolchain. Either apply only when the run holds the lock (skip when the frame's report_only text is set or the run has no lock entry), or keep the write under toolchain_apply's own flush.lock and change the docstring and T21's sentence. Test: a report-only maintain run with a pending plan, then factory.toml as the rule says. Break: the other branch.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-route-toolchain-C1-5",
+    "origin": "fix-route-toolchain, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/settle.py::_apply_toolchain (not this unit's: it was there before)",
+    "problem": "When the survey's application is refused, the note ends 'set them by hand:' with nothing after it. The candidate lines ride only in the result's text, which _apply_toolchain drops. Measured in a clone with toolchain._measure made to refuse: vsdd survey plan --json gives config.notes ['the toolchain could not be applied: probe: the measurement failed; set them by hand:']. plan.js's close prints that note as 'Survey notes: ...'. Afterwards the route answers workflow plan while the plan unit is open. Once the unit closes, row 13 asks for both keys in placeholders, because the plan still reads pending.",
+    "proposed_resolution": "In surveys/settle.py::_apply_toolchain, append the planned lines ('table.key = value' from result['lines'], or the candidate text) after 'set them by hand:'. Test: the forced refusal above, with config.notes naming test and test_report and their values. Break: drop the lines.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

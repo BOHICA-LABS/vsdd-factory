@@ -28,7 +28,10 @@ def _report_only_state(ctx) -> tuple[bool, str, str]:
     or ``[commands]`` of the configuration the run reads holding no
     ``test`` or no ``test_report`` — the lines to add to factory.toml
     riding in the route row's own words, from the one home
-    :func:`state.route.missing_commands_line` keeps (ORCH-305). An
+    :func:`state.route.missing_commands_line` keeps (ORCH-305). The
+    project's root rides with the call, without the route's plan-row
+    bound: a maintain run that is not report-only takes its own lock, and
+    its settle step applies the approved toolchain file (ORCH-357). An
     explicit ``--report-only`` and the open cycle of another kind keep
     their own reasons. A configuration that does not load is no reason
     here: the loader's ``ConfigError`` (a file it cannot read or TOML that
@@ -49,7 +52,7 @@ def _report_only_state(ctx) -> tuple[bool, str, str]:
         config = load(ctx.root / ".factory" / "factory.toml")
     except (ConfigError, UnicodeDecodeError):
         return False, "", ""
-    lines = missing_commands_line(config)
+    lines = missing_commands_line(config, ctx.root)
     if lines:
         return True, "[commands] holds no test or no test_report command", lines
     return False, "", ""

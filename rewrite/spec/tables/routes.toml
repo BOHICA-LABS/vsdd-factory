@@ -118,8 +118,8 @@ condition = "A cycle is open: it is a standard product cycle (a feature cycle's 
 next = "spec"
 
 [[row]]
-condition = "A cycle is open: the specification is approved and [commands] has no test or test_report"
-next = "human: the lines to add to factory.toml (this arises only when the approved toolchain file did not supply them)"
+condition = "A cycle is open: the specification is approved, [commands] has no test or test_report, and, while the plan row answers next (row 10 not before it), the pending lines of the approved toolchain file do not supply every one of them"
+next = "human: the lines to add to factory.toml, the keys the approved toolchain file's pending lines do not supply while the plan row's survey would write them, every missing key otherwise (a key its pending lines supply is written by the plan row's survey, [[command:survey]]); a toolchain file the plan refuses is named with its refusal"
 
 [[row]]
 condition = "A cycle is open that needs a plan (the route in its cycle.json is standard, which a cycle that began with a brief has from its opening): the specification is approved and the plan unit is not closed. Or, in any open cycle, an amendment was approved and the plan has not been re-traced"

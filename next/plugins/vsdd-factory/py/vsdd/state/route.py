@@ -126,16 +126,25 @@ def next_step(root) -> dict:
         ):
             return _workflow("spec", cycle_arg)
         # Row 13: the specification is approved and [commands] has no test
-        # or test_report.
+        # or test_report. The plan is read whenever a key is missing, so a
+        # refused file is named with its error whichever row would answer;
+        # while the plan row answers in this row's place, the keys the
+        # approved toolchain's pending plan supplies are not asked: that
+        # survey holds the run's lock, and its settle step applies the file
+        # (ORCH-357). In every other state the row asks as it would
+        # without the plan.
         if _spec_ok(root):
-            line = missing_commands_line(config)
-            if line:
-                return _human(line)
             # The R4 region, in the table's order (WR-survey-story-1): row
             # 10, then the plan row (row 14), then the spike line and rows
-            # 15 and 16.
+            # 15 and 16. Read once, for the bound and the rows alike.
             wave, waiting, runnable, held, effective = _wave_walk_state(root, cycle_id)
             phase = _amendment_phase(root, cycle_id)
+            plan_next = not (phase == "open" and wave and not effective) and (
+                (standard and not _plan_closed(root, cycle_id)) or phase == "approved"
+            )
+            line = missing_commands_line(config, root, supply=plan_next)
+            if line:
+                return _human(line)
             # Row 10: the amendment request is in flight and the cycle's own
             # specification is not approved again after it — the amendment
             # survey, with nothing else in the open wave able to run.
@@ -403,19 +412,52 @@ def _missing_commands(config) -> list[str]:
     return [key for key in ("test", "test_report") if not commands.get(key)]
 
 
-def missing_commands_line(config) -> str:
+def asked_commands(config, root=None, *, supply=True) -> tuple[list[str], str]:
+    """The ``[commands]`` keys a person is asked for, and the refusal of the
+    toolchain file when its plan refuses it (ORCH-357). With ``root`` the
+    plan is read once, and only when a key is missing. A refused file comes
+    back as the second answer, with every key still asked, whichever row
+    would answer next. Under ``supply`` — the plan row answering in this
+    row's place, the route's bound — a key the pending lines of the table
+    ``commands`` supply is not asked (an env or paths line of the same name
+    supplies no command). Without ``root`` nothing more is read."""
+    missing = _missing_commands(config)
+    if not missing or root is None:
+        return missing, ""
+    from .toolchain import TOOLCHAIN_REL, toolchain_plan
+
+    plan = toolchain_plan(root)
+    state = str(plan.get("state", ""))
+    if state == "refused":
+        return missing, f"{TOOLCHAIN_REL} is refused: {plan.get('error', '')}"
+    if state == "pending" and supply:
+        supplied = {
+            str(line.get("key", ""))
+            for line in plan.get("lines", [])
+            if line.get("table") == "commands"
+        }
+        return [key for key in missing if key not in supplied], ""
+    return missing, ""
+
+
+def missing_commands_line(config, root=None, *, supply=True) -> str:
     """Row 13's line, the one home of the wording (ORCH-305): the route's
     human answer and the maintain survey's report-only frame say the lines
-    to add to factory.toml alike. ``""`` when nothing is missing."""
-    missing = _missing_commands(config)
+    to add to factory.toml alike. ``root`` lets the toolchain's pending
+    plan stand for the person's keys, under the route's bound (``supply``,
+    ORCH-357); ``""`` when no key is asked."""
+    missing, refusal = asked_commands(config, root, supply=supply)
     if not missing:
         return ""
-    return (
+    line = (
         "the lines to add to factory.toml: [commands] "
         + " and ".join(
             f"{key} = <the project's {key} command>" for key in missing
         )
     )
+    if refusal:
+        line += f" (the toolchain file supplies none of them: {refusal})"
+    return line
 
 
 def _plan_closed(root, cycle: str) -> bool:
