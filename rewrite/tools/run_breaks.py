@@ -134,7 +134,10 @@ def main(argv) -> int:
             raise SystemExit(f"{entry['id']}: names no test")
     chosen = [e for e in table if not only or e["id"] in only]
     env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
-    scratch = Path(tempfile.mkdtemp(prefix="run-breaks-"))
+    # The copy's folder carries the unit's key (2026-12-03, ORCH-247: an agent of another unit removed every
+    # /tmp/run-breaks-* at its clean-up and a table of breaks in flight lost its copy). This tool removes its own
+    # copy at its end; a copy that is not yours is never yours to remove.
+    scratch = Path(tempfile.mkdtemp(prefix=f"run-breaks-{key}-"))
     counts = {"breaks": len(chosen), "held": 0, "not_held": 0, "control_failed": 0, "cannot_apply": 0, "not_run": 0}
     try:
         copy = make_copy(worktree, scratch)

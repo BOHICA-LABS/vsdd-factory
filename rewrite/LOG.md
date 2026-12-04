@@ -5725,3 +5725,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - fix-team-hosted reported; a fork takes the report. Written at 21:24.
 
 - widen-flags-jobs-r2 reported; a fork takes the report. Written at 21:27.
+
+- widen-flags-story-r3 reported (a fork takes it); widen-wf-maintain-r4 closed and wf-maintain synced onto the top (97f5c800); ORCH-247 entered (an agent removed other runs' breaks copies by a pattern): the breaks tool and rule 5 changed. Written at 21:30.
