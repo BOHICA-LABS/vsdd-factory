@@ -5689,3 +5689,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - fix-import-unkeyed closed (2008ffa3) and synced onto the top (291816f2); its line running before it enters STACK. Written at 19:46.
 
 - fix-method-paths closed, sealed as e1eb88d0; three path lines added; it joins after fix-import-unkeyed. Written at 19:50.
+
+- The continuation of B-R4 read: ORCH-198's repair holds; a new blocker ORCH-236 (a feature cycle on an ingested project stops at its first review for want of a brief), ORCH-237 to ORCH-239; the round fix-feature-brief ruled, being prepared. Written at 19:52.
