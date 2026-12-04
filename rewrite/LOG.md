@@ -6087,3 +6087,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 12:59 on 2026-12-04: hand-commits-1's third round launched; six forks of trial joins ahead of the reports launched (hub chain, proof line, rules and paths, closed flags units, origin-report with team-handoff and fix-run-leftovers); the landing's hosted parts running on the top. Written at 12:59.
 
 - 13:03 on 2026-12-04: co-spec-riders ended (two passes; a fork takes its report); fix-origin-riders cut from the top and launched in its place. Written at 13:03.
+
+- 13:07 on 2026-12-04: the real probe of the Skill tool's permit started (three short guarded sessions); the fallback designed by a fork. Written at 13:07.
