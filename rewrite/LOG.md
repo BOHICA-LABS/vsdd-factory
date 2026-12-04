@@ -5839,3 +5839,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 01:28 flags-jobs closed (sealed aba87090) and its real join with the whole suite runs; the chain's cut scripts are being mended for the dropped landed units. Written at 01:28.
 
 - flags-jobs stacked (third level, whole suite green: 9,961 passed, no failure); flags-plan in its stopped replay above it, round widen-flags-plan-r2 launched (wduzol0rt). Written at 01:36.
+
+- Three levels landed at 01:46 (lint-first, docs-contrib, flags-jobs; suite 9,961 passed, no failure); record written; six real story legs started on the landed top; two pre-flight forks for the off-chain cuts. Written at 01:47.
