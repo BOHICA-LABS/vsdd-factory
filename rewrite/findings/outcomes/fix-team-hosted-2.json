@@ -1,0 +1,38 @@
+[
+ {
+  "id": "ORCH-210",
+  "outcome": "fixed",
+  "what_was_done": "The differential now has its clean content merge, and every case carries its own named verdict. _one_file_commits writes real newlines (the '\\n'.join had been a literal backslash-n, one line) and its first commit puts a real base shared.txt (CLEAN_LINES) on develop, so every case grows from one committed common ancestor instead of an add/add. Case 2 changes line 1 on the story side and line 8 on the base side: a clean content merge through the double's merge-file/hash-object/update-index branch, tree-compared with the reference (it had been compared only for trivial merges). Every case asserts its expected verdict (MERGEABLE, MERGEABLE, MERGEABLE, CONFLICTING) as well as agreement with the reference and tree equality. New delete-against-modify case (story_lines=None removes the file): CONFLICTING on both sides. The floor test's 'both sides change one line' case now changes the same line (ONE against uno), which conflicts as a content merge under the real ancestor and stays red under the floor shim. New break row TH-HOSTED-MERGE-EXIT in next/tests/team/team_hosted_breaks.json: `if merged.returncode > 0:` becomes `if merged.returncode >= 0:`, held by test_trial_tree_matches_write_tree (a clean content merge then reads a conflict). Table run whole: 7/7 held. The other repaired row TH-HOSTED-HOOK-ALIVE was re-pointed at the alive body the C1-4 fix made (it could not apply against the old text); the whole team_harness_breaks.json table still holds 61/61. Shown here with the shim on git 2.43; the leg linux-git-floor (git 2.34.1) remains where test_td_delivery itself must go green.",
+  "where": "next/tests/unit/test_delivery_pr_double.py (_one_file_commits, test_trial_tree_matches_write_tree, test_floor_git_merges_without_write_tree); next/tests/team/team_hosted_breaks.json (TH-HOSTED-MERGE-EXIT, TH-HOSTED-HOOK-ALIVE re-pointed)"
+ },
+ {
+  "id": "fix-team-hosted-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "_Date.min, _Date.max, _DateTime.min and _DateTime.max are set to instances of the shim's own classes (the C base-class constants are no longer instances of the module's date once date is replaced). The head now says why isinstance holds (_DateTime has _Date among its bases, its readers build on cls, .date() is overridden to build _Date), that a date's repr names _Date, and that the class constants are rebuilt because the C types' own instances are not of the subclasses. _PROBE grew isinstance(datetime.date.min, datetime.date) and isinstance(datetime.datetime.max, datetime.date); test_tk_covered asserts both on every parameter. Break row TH-HOSTED-DATE-CONSTANTS drops the four constants and is held by test_tk_covered (hosted table whole: 7/7). Clock file measured in scratch environments, never the worktree's .venv: 8 passed under CPython 3.15 and 8 passed under CPython 3.11 (UV_PROJECT_ENVIRONMENT under a fresh mktemp, --frozen).",
+  "where": "next/tests/team/clockpath/sitecustomize.py (head; _Date, _DateTime constants); next/tests/team/test_team_harness_clock.py (_PROBE, test_tk_covered); next/tests/team/team_hosted_breaks.json (TH-HOSTED-DATE-CONSTANTS)"
+ },
+ {
+  "id": "fix-team-hosted-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "TH-TK-ISINSTANCE's why rewritten to what is true: a date class that _DateTime does not derive from makes isinstance(datetime.now(), datetime.date) false (WR-team-harness-10); the shim's own _Date is a base of _DateTime (ORCH-211). Old and new left as they are; the break still holds (the 61-row table whole: 61/61, this row's break applies and is held). The plan sentence in rewrite/plans/widen/wave-3/team-harness.md 3.4 line 182 belongs to the orchestrating session to amend: 'date.today is answered from the shifted clock by a date subclass that _DateTime derives from (ORCH-211)'.",
+  "where": "next/tests/team/team_harness_breaks.json (row TH-TK-ISINSTANCE, its why)"
+ },
+ {
+  "id": "fix-team-hosted-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The whole-day row of test_tk_covered accepts the shifted day of either end of the run's window: named in {date.fromtimestamp(before) - k days, date.fromtimestamp(after) - k days} with k = -skew // 86400, so a run that crosses local midnight between before and after still holds although the shim is right. No bound is loosened: the window is still the child's own run, and the accepted set is exactly the days the read instant can name.",
+  "where": "next/tests/team/test_team_harness_clock.py (test_tk_covered, whole-day row)"
+ },
+ {
+  "id": "fix-team-hosted-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "The hook's alive silences sed's stderr (2>/dev/null), so a pid reaped between [ -r ] and the read cannot put 'sed: can't read /proc/<pid>/stat' on the pushing client's side against the rule that every line of the hook's own begins team-harness:. An empty state after the successful probe is settled by a second kill -0 probe, so a pid that departed in between reads gone; the comment says the race itself cannot be broken on purpose, while the state read can and TH-HOSTED-HOOK-ALIVE does (that row was re-pointed at the new body and holds). Hook-dependent tests green: tests/team/test_team_hosted_zombie.py, test_team_hosted_descriptor.py, test_team_harness_run.py 12 passed, and the whole tests/team in the round's line.",
+  "where": "next/tests/team/bin/receive-hook (alive, the sed line); next/tests/team/team_hosted_breaks.json (TH-HOSTED-HOOK-ALIVE re-pointed)"
+ },
+ {
+  "id": "fix-team-hosted-C1-5",
+  "outcome": "fixed",
+  "what_was_done": "The limit is named where it lives: in _trial_tree's docstring and the module head of gh_double.py, 'no rename detection: a rename on one side with an edit on the other reads CONFLICTING where git 2.38's --write-tree reads MERGEABLE', with the remedy named (pair the paths by git diff --name-status -M if team-delivery comes to need renames) and the symlink/submodule note (they go through the same text content merge). The rename case is added to test_trial_tree_matches_write_tree as the named difference: the story side renames shared.txt to moved.txt while develop edits the old path's line 1; the double must read CONFLICTING and the reference MERGEABLE (merge-tree --write-tree exit 0), asserted exactly, so a change on either side is seen. Runs where git is 2.38 or newer; on this machine's git 2.43.0 the whole differential passes (6 passed, no skip).",
+  "where": "next/tests/doubles/gh/gh_double.py (module head, _trial_tree docstring); next/tests/unit/test_delivery_pr_double.py (test_trial_tree_matches_write_tree, rename case)"
+ }
+]

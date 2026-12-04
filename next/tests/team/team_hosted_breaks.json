@@ -1,0 +1,102 @@
+[
+ {
+  "id": "TH-HOSTED-ZOMBIE-READ",
+  "file": "next/tests/team/harness.py",
+  "old": "    return _stat_state(pid) != \"Z\"",
+  "new": "    return True  # broken: a zombie reads live (ORCH-209)",
+  "tests": [
+   "tests/team/test_team_hosted_zombie.py::test_zombie_reads_gone"
+  ],
+  "why": "ORCH-209: the state read dropped from the one liveness reader, the reader calls a zombie live - in the hosted job's container, whose PID 1 reaps no orphan, a departed process stays a zombie, so test_tr_limit and test_ts_unknown_key go red there."
+ },
+ {
+  "id": "TH-HOSTED-HOOK-ALIVE",
+  "file": "next/tests/team/bin/receive-hook",
+  "old": "  if [ -r \"/proc/$1/stat\" ]; then\n    # the pid can be reaped between the -r test above and this read; sed's\n    # stderr is silenced (every line of the hook's own begins team-harness:)\n    # and an empty state is settled by a second probe, so a pid that\n    # departed in between reads gone. A stand-in sed breaks the race on\n    # purpose, and test_alive_departed_between_reads holds both halves of\n    # the defence; the state read can be broken too, and\n    # TH-HOSTED-HOOK-ALIVE does.\n    state=$(sed -n 's/.*) \\(.\\) .*/\\1/p' \"/proc/$1/stat\" 2>/dev/null)\n    if [ -z \"$state\" ]; then\n      kill -0 \"$1\" 2>/dev/null || return 1\n    fi\n    if [ \"$state\" = Z ]; then\n      return 1\n    fi\n  fi",
+  "new": "  if [ -r \"/proc/$1/stat\" ]; then\n    :\n  fi",
+  "tests": [
+   "tests/team/test_team_hosted_zombie.py::test_zombie_reads_gone"
+  ],
+  "why": "ORCH-209: the hook's alive reads only kill -0, a zombie reads alive to the hook as it did to the harness before the reader - the zombie test's hook read must notice."
+ },
+ {
+  "id": "TH-HOSTED-FLOOR-FALLBACK",
+  "file": "next/tests/doubles/gh/gh_double.py",
+  "old": "            [\"git\", \"read-tree\", \"-m\", \"--aggressive\", merge_base, base_head, head],",
+  "new": "            [\"git\", \"merge-tree\", \"--write-tree\", base_head, head],",
+  "tests": [
+   "tests/unit/test_delivery_pr_double.py::test_floor_git_merges_without_write_tree"
+  ],
+  "why": "ORCH-210: the fallback dropped, the double asks for `merge-tree --write-tree` that git 2.34 has not; under the floor's git the double answers UNKNOWN for every pull request and a delivery waits for ever."
+ },
+ {
+  "id": "TH-HOSTED-MERGE-EXIT",
+  "file": "next/tests/doubles/gh/gh_double.py",
+  "old": "            if merged.returncode > 0:",
+  "new": "            if merged.returncode >= 0:  # broken: a clean merge reads a conflict (ORCH-210)",
+  "tests": [
+   "tests/unit/test_delivery_pr_double.py::test_trial_tree_matches_write_tree"
+  ],
+  "why": "ORCH-210: the content merge's clean exit read as a conflict, every pull request with a real content merge reads CONFLICTING where the reference's merge-tree reads MERGEABLE - the differential's clean-content-merge case (line 1 against line 8, off one committed base version) is what notices."
+ },
+ {
+  "id": "TH-HOSTED-DATE-COVER",
+  "file": "next/tests/team/clockpath/sitecustomize.py",
+  "old": "            _dt.date = _Date",
+  "new": "            pass  # broken: the date cover dropped (ORCH-211)",
+  "tests": [
+   "tests/team/test_team_harness_clock.py::test_tk_covered"
+  ],
+  "why": "ORCH-211: the date cover dropped; under Python 3.15 the two-day row of test_tk_covered then reads the real day, below 3.15 CPython itself follows the patched time.time and the behavioral row still passes - the shim's own class answer (date_today_kind) is what holds the drop on every Python."
+ },
+ {
+  "id": "TH-HOSTED-DATE-CONSTANTS",
+  "file": "next/tests/team/clockpath/sitecustomize.py",
+  "old": "            _Date.min = _Date(1, 1, 1)\n            _Date.max = _Date(9999, 12, 31)\n            _DateTime.min = _DateTime(1, 1, 1)\n            _DateTime.max = _DateTime(9999, 12, 31, 23, 59, 59, 999999)",
+  "new": "            pass  # broken: the class constants dropped (ORCH-211)",
+  "tests": [
+   "tests/team/test_team_harness_clock.py::test_tk_covered"
+  ],
+  "why": "ORCH-211: the class constants dropped, date.min and datetime.max stay instances of the C base classes and isinstance(datetime.date.min, datetime.date) is false under the replacement - test_tk_covered's constant rows notice on every Python."
+ },
+ {
+  "id": "TH-HOSTED-DESCRIPTOR-CLOSE",
+  "file": "next/tests/team/bin/receive-hook",
+  "old": "os.closerange(3, min(resource.getrlimit(resource.RLIMIT_NOFILE)[0], 4096))",
+  "new": "os.closerange(3, 3)",
+  "tests": [
+   "tests/team/test_team_hosted_descriptor.py::test_waiter_holds_no_client_pipe"
+  ],
+  "why": "ORCH-212: the close dropped, the detached waiter keeps the descriptor above 2 the client's git handed down; the read end of the pipe never reaches end-of-file while the waiter lives, the harness's not_reaped."
+ },
+ {
+  "id": "TH-HOSTED-SED-STDERR",
+  "file": "next/tests/team/bin/receive-hook",
+  "old": "    state=$(sed -n 's/.*) \\(.\\) .*/\\1/p' \"/proc/$1/stat\" 2>/dev/null)",
+  "new": "    state=$(sed -n 's/.*) \\(.\\) .*/\\1/p' \"/proc/$1/stat\")  # broken: sed's stderr not silenced (fix-team-hosted-C1-4)",
+  "tests": [
+   "tests/team/test_team_hosted_zombie.py::test_alive_departed_between_reads"
+  ],
+  "why": "fix-team-hosted-C1-4: sed's stderr not silenced, the can't-read line a stand-in sed prints for a file that vanished reaches the caller - test_alive_departed_between_reads holds the empty-stderr half of alive's defence and reads it as noise."
+ },
+ {
+  "id": "TH-HOSTED-SECOND-PROBE",
+  "file": "next/tests/team/bin/receive-hook",
+  "old": "    if [ -z \"$state\" ]; then\n      kill -0 \"$1\" 2>/dev/null || return 1\n    fi",
+  "new": "    :  # broken: the second probe dropped, an empty state reads live (fix-team-hosted-C1-4)",
+  "tests": [
+   "tests/team/test_team_hosted_zombie.py::test_alive_departed_between_reads"
+  ],
+  "why": "fix-team-hosted-C1-4: the second probe dropped, a pid that departed between the -r test and the state read leaves the state empty and alive answers live - test_alive_departed_between_reads' first case must read gone."
+ },
+ {
+  "id": "TH-HOSTED-CLOCK-DST-DAY",
+  "file": "next/tests/team/test_team_harness_clock.py",
+  "old": "    return (date.fromtimestamp(before + skew), date.fromtimestamp(after + skew))",
+  "new": "    from datetime import timedelta  # broken: the calendar arithmetic restored (fix-team-hosted-C1-3)\n    k = -skew // 86400\n    return (date.fromtimestamp(before) - timedelta(days=k),\n            date.fromtimestamp(after) - timedelta(days=k))",
+  "tests": [
+   "tests/team/test_team_harness_clock.py::test_tk_whole_day_across_dst"
+  ],
+  "why": "fix-team-hosted-C1-3: the whole-day row back on calendar arithmetic, a DST change inside the skewed span names the wrong day - at 1773028800 under America/New_York the shim correctly answers 2026-03-06 and test_tk_whole_day_across_dst reads 2026-03-07 as the only accepted day."
+ }
+]

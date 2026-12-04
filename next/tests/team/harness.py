@@ -65,6 +65,37 @@ class HarnessError(Exception):
         self.code = code
 
 
+def _stat_state(pid: int) -> "str | None":
+    """The process state of ``/proc/<pid>/stat`` — the letter after the
+    closing bracket of the command name, which may itself hold spaces and
+    brackets — or ``None`` where /proc is absent (macOS)."""
+    try:
+        text = Path(f"/proc/{pid}/stat").read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return None
+    close = text.rfind(")")
+    if close < 0:
+        return None
+    fields = text[close + 1:].split()
+    return fields[0] if fields else None
+
+
+def pid_live(pid: int) -> bool:
+    """Whether the pid runs: the signal-zero probe succeeds and, where /proc
+    tells states, the process is no zombie. The hosted job's container runs
+    PID 1 ``tail -f /dev/null``, which reaps no orphan: a process whose
+    parent died before it stays a zombie for the life of the container, and
+    ``kill(pid, 0)`` succeeds for one — the plain probe read a zombie as a
+    live process, the reader reads it as gone. One reader serves the whole
+    harness: ``Sshd.clients``, the hold's live markers, the hook's
+    ``alive``, the tests that wait a kill out."""
+    try:
+        os.kill(pid, 0)
+    except OSError:
+        return False
+    return _stat_state(pid) != "Z"
+
+
 class Result:
     """How one child ended: exited, the limit passed, or refused (3.1)."""
 

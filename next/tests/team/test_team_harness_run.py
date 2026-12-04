@@ -10,7 +10,16 @@ from pathlib import Path
 
 import pytest
 
-from tests.team.harness import ADA, B_SKEW, GRACE, PLUGIN, HarnessError, make_team, marker
+from tests.team.harness import (
+    ADA,
+    B_SKEW,
+    GRACE,
+    PLUGIN,
+    HarnessError,
+    make_team,
+    marker,
+    pid_live,
+)
 from vsdd.schema import load_registry, validate
 
 _SCHEMAS = load_registry(PLUGIN / "schemas")
@@ -252,15 +261,16 @@ def test_tr_limit(tmp_path: Path):
         assert limited.timed_out is True
         inner = int(note.read_text().strip())
         # the kill lands on both processes; under load the kernel may need a
-        # moment to finish the group kill (a bounded wait, never a sleep)
+        # moment to finish the group kill (a bounded wait, never a sleep).
+        # Gone reads by the harness's one liveness reader: in the hosted
+        # container's PID 1, which reaps no orphan, a killed process stays
+        # a zombie and the plain probe would read it as one that survived.
         import time as _time
 
         for pid in (child._proc.pid, inner):
             end = _time.monotonic() + 5.0
             while _time.monotonic() < end:
-                try:
-                    os.kill(pid, 0)
-                except OSError:
+                if not pid_live(pid):
                     break
                 _time.sleep(0.05)
             else:

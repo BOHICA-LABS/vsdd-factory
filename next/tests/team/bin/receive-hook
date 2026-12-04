@@ -23,8 +23,30 @@ if [ ! -f "$ctl/.team-harness" ]; then
   fail "no control directory at $ctl"
 fi
 
+# Alive by the same fact the harness's Python reader reads: the signal-zero
+# probe and, where /proc tells states, no zombie. The hosted job's container
+# runs PID 1 `tail -f /dev/null`, which reaps no orphan, so a departed
+# process whose parent died before it stays a zombie and `kill -0` would
+# read one as alive for the life of the container.
 alive() {
-  kill -0 "$1" 2>/dev/null
+  kill -0 "$1" 2>/dev/null || return 1
+  if [ -r "/proc/$1/stat" ]; then
+    # the pid can be reaped between the -r test above and this read; sed's
+    # stderr is silenced (every line of the hook's own begins team-harness:)
+    # and an empty state is settled by a second probe, so a pid that
+    # departed in between reads gone. A stand-in sed breaks the race on
+    # purpose, and test_alive_departed_between_reads holds both halves of
+    # the defence; the state read can be broken too, and
+    # TH-HOSTED-HOOK-ALIVE does.
+    state=$(sed -n 's/.*) \(.\) .*/\1/p' "/proc/$1/stat" 2>/dev/null)
+    if [ -z "$state" ]; then
+      kill -0 "$1" 2>/dev/null || return 1
+    fi
+    if [ "$state" = Z ]; then
+      return 1
+    fi
+  fi
+  return 0
 }
 
 live_count() {
@@ -82,7 +104,14 @@ outlast_detached() {
   if [ -n "${TEAM_HOOK_PYTHON:-}" ]; then
     TEAM_OUTLAST_CHILD=1 \
     TEAM_OUTLAST_SECONDS="$1" \
-      "$TEAM_HOOK_PYTHON" -c 'import os, sys
+      "$TEAM_HOOK_PYTHON" -c 'import os, resource, sys
+# a git may hand a hook descriptors of the pushing client above 2 (git
+# 2.56.1 hands descriptor 5, the standard error of the push): the waiter
+# outlives the killed client in a session of its own, so every inherited
+# descriptor above 2 is closed before the exec, bounded by the soft limit
+# of open files and the ceiling 4096 - else the harness waits for ever on
+# a pipe only the waiter holds
+os.closerange(3, min(resource.getrlimit(resource.RLIMIT_NOFILE)[0], 4096))
 os.setsid()
 os.execvp("sh", ["sh", sys.argv[1], sys.argv[2], sys.argv[3]])' \
       "$0" "$phase" "$ctl" </dev/null >/dev/null 2>&1 &

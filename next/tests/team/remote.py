@@ -8,13 +8,12 @@ every file has one writer and is only created.
 
 from __future__ import annotations
 
-import os
 import shutil
 import subprocess
 import time
 from pathlib import Path
 
-from .harness import HarnessError
+from .harness import HarnessError, pid_live
 
 _POLL = 0.05
 CLEAR_BOUND = 30.0
@@ -40,9 +39,9 @@ class Hold:
                 pid = int(marker.name)
             except ValueError:
                 continue
-            try:
-                os.kill(pid, 0)
-            except OSError:
+            # the hold's live markers read the harness's one liveness
+            # reader: a zombie of the container's is no live hook
+            if not pid_live(pid):
                 continue
             live += 1
         return live

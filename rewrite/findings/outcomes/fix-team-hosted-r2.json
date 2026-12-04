@@ -1,0 +1,20 @@
+[
+ {
+  "id": "ORCH-252",
+  "outcome": "fixed",
+  "what_was_done": "Adopted the ruled proposal verbatim, no departure: after proc.stdin.close() the closed pipe is taken off the object (proc.stdin = None) with the one comment line 'Python 3.11 and 3.12 flush the closed stdin in communicate', so communicate (called in _waiter_pid and _leave) flushes nothing and the ValueError 'flush of closed file' cannot arise. No assertion touched, the product untouched. Shown red first on this machine before the change (queued line of the notes: 1 failed, 2 passed under the installed cpython-3.11.17, ValueError: flush of closed file raised out of subprocess.py:2067), green after (4 passed for the two files under 3.11.17 and under 3.15.0rc3; 13 passed for the three files under 3.12.15).",
+  "where": "next/tests/team/test_team_hosted_descriptor.py::test_waiter_holds_no_client_pipe"
+ },
+ {
+  "id": "fix-team-hosted-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "Added test_alive_departed_between_reads to tests/team/test_team_hosted_zombie.py: a 'sleep 30' reaped from a thread so the stand-in's kill lands at once whatever PID 1 is; a killing stand-in sed first on PATH that takes the pid from the /proc/<pid>/stat argument, kills it, waits bounded until kill -0 fails, prints the can't-read line on stderr and exits 2; alive (read out of the shipped hook by _hook_alive_source, in sh, with that PATH) must answer exit 1 with an empty stderr; second case, a live target under a silent stand-in sed must read live with an empty stderr. Both assertions are load-bearing: the stderr half fails when the hook's 2>/dev/null on the sed line is dropped (break TH-HOSTED-SED-STDERR), the exit-code half fails when the second probe is dropped (break TH-HOSTED-SECOND-PROBE); both rows added to team_hosted_breaks.json, no row removed or loosened. The hook's comment now says a stand-in sed breaks the race on purpose and names test_alive_departed_between_reads and TH-HOSTED-HOOK-ALIVE; no line of the hook's code changed. TH-HOSTED-HOOK-ALIVE's quoted old text was updated to the rewritten comment (required: the row's old must stand in the file exactly once) and its tests list keeps exactly the test it had.",
+  "where": "next/tests/team/test_team_hosted_zombie.py::test_alive_departed_between_reads; next/tests/team/bin/receive-hook (alive's comment); next/tests/team/team_hosted_breaks.json (TH-HOSTED-SED-STDERR, TH-HOSTED-SECOND-PROBE new; TH-HOSTED-HOOK-ALIVE old text)"
+ },
+ {
+  "id": "fix-team-hosted-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The whole-day row of test_tk_covered now takes its accepted days from the new helper _days_of_shifted_ends, which answers exactly what the shim reads: the local day of date.fromtimestamp(end + skew) for each end of the window (midnight and a DST change inside the span both covered; no bound loosened - the same two days, taken at the shifted ends instead of by calendar arithmetic on the unshifted day). Added test_tk_whole_day_across_dst, which runs the shim as measured: a child under -S with time.time fixed at 1773028800 (2026-03-09 00:00 EDT) imports the clockpath shim by hand under TZ=America/New_York and TEAM_CLOCK_SKEW=-172800, and the shim's day must be in the helper's answer; skipped by name where the zone is not installed. Break TH-HOSTED-CLOCK-DST-DAY restores the calendar arithmetic inside the helper and fails that test (the shim's 2026-03-06 is then no accepted day). Also added to team_hosted_breaks.json; measured beforehand by the report-taker the shim answers 2026-03-06 where the arithmetic answers 2026-03-07.",
+  "where": "next/tests/team/test_team_harness_clock.py::_days_of_shifted_ends, ::test_tk_covered (whole-day row), ::test_tk_whole_day_across_dst (new); next/tests/team/team_hosted_breaks.json (TH-HOSTED-CLOCK-DST-DAY new)"
+ }
+]

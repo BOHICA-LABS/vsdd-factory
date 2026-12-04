@@ -1,0 +1,52 @@
+[
+ {
+  "id": "fix-team-hosted-C1-1",
+  "origin": "fix-team-hosted, confirmation",
+  "severity": "minor",
+  "where": "next/tests/team/clockpath/sitecustomize.py (the head; _Date, _DateTime)",
+  "problem": "Caused by the fix of ORCH-211. The head now says 'Every date and datetime instance stays an instance of the classes the module itself ships - isinstance holds.' That is not true of the base-class instances the C module makes, now that datetime.date is replaced. Measured with TEAM_CLOCK_SKEW=-172800 under CPython 3.11.17, 3.14.10 and 3.15.0rc3: isinstance(datetime.date.min, datetime.date) and isinstance(datetime.datetime.min, datetime.date) are False (True on the base on all three); repr(datetime.date(2020, 1, 1)) is '_Date(2020, 1, 1)' (was 'datetime.date(2020, 1, 1)'). The instance checks of test_tk_covered, tomllib dates and datetimes, now().date(), fromisoformat, strptime and date arithmetic all stay true. No product code reads date.min, date.max, datetime.min or datetime.max (searched under next/plugins/vsdd-factory/py: registers.py and imports/emit.py read isinstance(value, date) only of values tomllib or now() made), so nothing fails today. But the WR-team-harness-10 class (a replaced date makes isinstance false) is open again for these constants.",
+  "proposed_resolution": "In sitecustomize.py, after the two classes: _Date.min = _Date(1, 1, 1); _Date.max = _Date(9999, 12, 31); _DateTime.min = _DateTime(1, 1, 1); _DateTime.max = _DateTime(9999, 12, 31, 23, 59, 59, 999999). In the head, say why isinstance holds (_DateTime has _Date among its bases, the readers build on cls, date() is overridden, the constants are rebuilt) and that a date's repr names _Date. Extend _PROBE in test_tk_covered with isinstance(datetime.date.min, datetime.date) and isinstance(datetime.datetime.max, datetime.date), asserted true; break: drop the four constants (fails the new rows on every Python).",
+  "packages": ["M5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-team-hosted-C1-2",
+  "origin": "fix-team-hosted, confirmation",
+  "severity": "minor",
+  "where": "next/tests/team/team_harness_breaks.json (row TH-TK-ISINSTANCE, its why); rewrite/plans/widen/wave-3/team-harness.md (3.4, line 182)",
+  "problem": "Caused by the fix of ORCH-211: two sentences are now false. The row TH-TK-ISINSTANCE gives as its why '3.4: date is not replaced; CPython's date.today follows a patched time.time'. The shim now replaces date, and from Python 3.15 date.today does not follow time.time. Its break still holds (measured: run whole with the 61 rows, 61 held), because it defines a second _Date that _DateTime does not derive from. The plan of team-harness, 3.4 line 182, says '`date.today` follows `time.time`'.",
+  "proposed_resolution": "Rewrite TH-TK-ISINSTANCE's why as: '3.4: a date class that _DateTime does not derive from makes isinstance(datetime.now(), datetime.date) false (WR-team-harness-10); the shim's own _Date is a base of _DateTime (ORCH-211)'. Leave old and new as they are. The plan sentence belongs to the orchestrating session to amend: 'date.today is answered from the shifted clock by a date subclass that _DateTime derives from (ORCH-211)'.",
+  "packages": ["M5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-team-hosted-C1-3",
+  "origin": "fix-team-hosted, confirmation",
+  "severity": "minor",
+  "where": "next/tests/team/test_team_harness_clock.py (test_tk_covered, the whole-day row)",
+  "problem": "Caused by the fix of ORCH-211: the new row `if skew % 86400 == 0` (skews 0 and -172800) compares the child's date.today() with date.fromtimestamp(after) less the skew's days. after is read after the child has run. If the run crosses local midnight, so that the child reads its day before midnight and after falls after it, the row fails even though the shim is right. The window is the child's run of about a second, so this happens rarely, but on any machine.",
+  "proposed_resolution": "Accept the shifted day of either end of the window: named in {date.fromtimestamp(before) - k days, date.fromtimestamp(after) - k days} with k = -skew // 86400 (the window is already returned by _child). No bound is loosened: only the instant the day is read at is taken as the window.",
+  "packages": ["M5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-team-hosted-C1-4",
+  "origin": "fix-team-hosted, confirmation",
+  "severity": "minor",
+  "where": "next/tests/team/bin/receive-hook (alive, the sed line)",
+  "problem": "Caused by the fix of ORCH-209: `state=$(sed -n 's/.*) \\(.\\) .*/\\1/p' \"/proc/$1/stat\")` has no 2>/dev/null. If the pid is reaped between `[ -r /proc/$1/stat ]` and sed, sed prints \"sed: can't read /proc/<pid>/stat: No such file or directory\" on the hook's standard error, which the pushing client shows as a remote: line. That breaks the hook's rule 'Every line of its own begins team-harness:'. The answer in that instant is 'alive' (an empty state), as the old kill -0 reading gave. Needs a reap between two commands, so it is rare. The Python reader handles the same window without output (OSError gives None).",
+  "proposed_resolution": "Redirect sed's standard error: `state=$(sed -n '...' \"/proc/$1/stat\" 2>/dev/null)`, and read an empty state after a successful probe by probing again (`kill -0 \"$1\" 2>/dev/null || return 1`), so a pid that departed in between reads gone. The zombie test's hook rows stand as they are. Breaks are not practical for a race of this kind, so state the reason in the comment.",
+  "packages": ["M5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-team-hosted-C1-5",
+  "origin": "fix-team-hosted, confirmation",
+  "severity": "minor",
+  "where": "next/tests/doubles/gh/gh_double.py (_trial_tree, _resolve_unmerged; the module head)",
+  "problem": "Caused by the fix of ORCH-210: the new trial merge merges path by path, with no rename detection, so it differs from `git merge-tree --write-tree` (ort) where a pull request renames. Measured on git 2.43.0 in a scratch bare repository: a rename on one side and an edit of the old path on the other read CONFLICTING from _trial_tree and MERGEABLE from the reference. In the same probe, a clean content merge, a same-line conflict, delete against an unchanged other side, identical add/add, differing add/add and mode change against content change all agreed in verdict and tree. Symlink and submodule entries go through the text content merge (found by reading the code; not measured). No fixture or team test renames today. The module head says only that mergeable is 'a trial merge, read through _trial_tree'.",
+  "proposed_resolution": "Name the limit where it lives: in _trial_tree's docstring and the module head, 'no rename detection: a rename on one side with an edit on the other reads CONFLICTING where git 2.38's --write-tree reads MERGEABLE'. Add that rename case to test_trial_tree_matches_write_tree as the named difference (assert _trial_tree CONFLICTING and the reference MERGEABLE where --write-tree exists), so that a change on either side is seen. If team-delivery comes to need renames, build them then: in _resolve_unmerged, pair the deleted and added paths by `git diff --name-status -M <merge base> <side>`.",
+  "packages": ["M5"],
+  "on_slice_path": false
+ }
+]

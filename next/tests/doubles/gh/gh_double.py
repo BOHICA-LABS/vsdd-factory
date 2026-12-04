@@ -13,7 +13,13 @@ The double answers the JSON of ``vsdd.delivery.host``'s tables: pull states
 ``UNKNOWN`` and, for checks, ``bucket`` ``pass``/``fail``/``pending``/
 ``skipping``/``cancel``. ``pr merge`` merges for real in the bare repository
 and refuses a head other than ``--match-head-commit``; ``mergeable`` is a
-trial merge (``git merge-tree --write-tree``).
+trial merge, read through ``_trial_tree`` — the commands git 2.34 has, since
+``git merge-tree --write-tree`` came with git 2.38 and the leg
+linux-git-floor runs the floor (ORCH-210). The trial merge knows no rename
+detection: a rename on one side with an edit of the old path on the other
+reads ``CONFLICTING`` where git 2.38's ``--write-tree`` reads ``MERGEABLE``
+(it would be paired by ``git diff --name-status -M`` if team-delivery came
+to need renames).
 """
 
 from __future__ import annotations
@@ -21,8 +27,10 @@ from __future__ import annotations
 import fcntl
 import json
 import os
+import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 #: The forms of D2, each keyed by its first two words.
@@ -47,7 +55,9 @@ def _state_dir() -> Path:
     return path
 
 
-def _git(bare: Path, *args: str, check: bool = True) -> subprocess.CompletedProcess:
+def _git_env(index: "Path | None" = None) -> dict:
+    """The environment of a git call of the double: the identity, and
+    ``GIT_INDEX_FILE`` where the call is one of the trial merge's."""
     env = dict(os.environ)
     # The bare repository holds no identity of its own; a commit made by the
     # double must never fail for wanting one.
@@ -55,8 +65,14 @@ def _git(bare: Path, *args: str, check: bool = True) -> subprocess.CompletedProc
     env.setdefault("GIT_AUTHOR_EMAIL", "double@factory.test")
     env.setdefault("GIT_COMMITTER_NAME", "Factory Double")
     env.setdefault("GIT_COMMITTER_EMAIL", "double@factory.test")
+    if index is not None:
+        env["GIT_INDEX_FILE"] = str(index)
+    return env
+
+
+def _git(bare: Path, *args: str, check: bool = True) -> subprocess.CompletedProcess:
     done = subprocess.run(
-        ["git", *args], cwd=bare, capture_output=True, text=True, env=env
+        ["git", *args], cwd=bare, capture_output=True, text=True, env=_git_env()
     )
     if check and done.returncode != 0:
         _die(f"git {' '.join(args)}: {done.stderr.strip()}")
@@ -146,6 +162,114 @@ def _url(state: dict, number: int) -> str:
     return f"https://github.com/{name}/pull/{number}"
 
 
+def _trial_tree(bare: Path, base_head: str, head: str) -> "tuple[str, str]":
+    """The trial merge behind ``mergeable`` and ``pr merge``: the verdict
+    (``MERGEABLE``, ``CONFLICTING``, ``UNKNOWN``) and the merged tree.
+
+    Commands git 2.34 has, never ``git merge-tree --write-tree`` (git
+    2.38): a three-way ``read-tree`` into a temporary index under a
+    scratch folder of the double's own, every path the read left unmerged
+    content-merged by ``git merge-file``, the tree by ``git write-tree``.
+    No work tree of the bare repository is used and no file is left
+    there. Named limit (C1-5): no rename detection — a rename on one side
+    with an edit of the old path on the other reads ``CONFLICTING`` where
+    git 2.38's ``--write-tree`` reads ``MERGEABLE`` (a rename read that
+    way would pair the paths by ``git diff --name-status -M``); symlink
+    and submodule entries go through the same text content merge."""
+    state = os.environ.get("GH_DOUBLE_STATE", "")
+    scratch = tempfile.mkdtemp(
+        prefix="gh-double-",
+        dir=state if state and Path(state).is_dir() else None,
+    )
+    try:
+        env = _git_env(Path(scratch) / "index")
+        # read-tree's three-way form wants a work tree; the scratch folder
+        # stands in for one, empty and owned by the double — the bare
+        # repository itself gets no work tree
+        env["GIT_WORK_TREE"] = str(scratch)
+        base = subprocess.run(
+            ["git", "merge-base", base_head, head],
+            cwd=bare, capture_output=True, text=True, env=env,
+        )
+        if base.returncode != 0:
+            return "UNKNOWN", ""
+        merge_base = base.stdout.strip()
+        done = subprocess.run(
+            ["git", "read-tree", "-m", "--aggressive", merge_base, base_head, head],
+            cwd=bare, capture_output=True, text=True, env=env,
+        )
+        if done.returncode != 0:
+            return "UNKNOWN", ""
+        if _resolve_unmerged(bare, env, Path(scratch)):
+            return "CONFLICTING", ""
+        written = subprocess.run(
+            ["git", "write-tree"], cwd=bare, capture_output=True, text=True, env=env
+        )
+        if written.returncode != 0:
+            return "UNKNOWN", ""
+        return "MERGEABLE", written.stdout.strip()
+    finally:
+        shutil.rmtree(scratch, ignore_errors=True)
+
+
+def _resolve_unmerged(bare: Path, env: dict, scratch: Path) -> bool:
+    """Content-merge every path the three-way read left at stages; ``True``
+    when any path stays conflicted — what ``merge-tree --write-tree``
+    would answer exit 1 for."""
+    unmerged = subprocess.run(
+        ["git", "ls-files", "-u"], cwd=bare, capture_output=True, text=True, env=env
+    )
+    if unmerged.returncode != 0:
+        return False
+    stages: dict = {}
+    for line in unmerged.stdout.splitlines():
+        meta, path = line.split("\t", 1)
+        mode, sha, stage = meta.split()
+        stages.setdefault(path, {})[int(stage)] = (mode, sha)
+    for path, got in stages.items():
+        if 2 in got and 3 in got:
+            blobs = {
+                stage: subprocess.run(
+                    ["git", "cat-file", "blob", sha],
+                    cwd=bare, capture_output=True, env=env,
+                ).stdout
+                for stage, (_mode, sha) in got.items()
+            }
+            ours_path, base_path, theirs_path = (
+                scratch / "ours", scratch / "base", scratch / "theirs"
+            )
+            base_data = blobs.get(1, b"")
+            ours_path.write_bytes(blobs[2])
+            base_path.write_bytes(base_data)
+            theirs_path.write_bytes(blobs[3])
+            merged = subprocess.run(
+                ["git", "merge-file", "-L", "BASE", "-L", "BASE", "-L", "HEAD",
+                 str(ours_path), str(base_path), str(theirs_path)],
+                cwd=bare, capture_output=True, env=env,
+            )
+            # a positive exit is the number of conflicts left; a negative
+            # one an error of the merge itself
+            if merged.returncode > 0:
+                return True
+            if merged.returncode != 0:
+                continue
+            hashed = subprocess.run(
+                ["git", "hash-object", "-w", str(ours_path)],
+                cwd=bare, capture_output=True, text=True, env=env,
+            )
+            mode = got[2][0]
+            subprocess.run(
+                ["git", "update-index", "--cacheinfo",
+                 f"{mode},{hashed.stdout.strip()},{path}"],
+                cwd=bare, capture_output=True, text=True, env=env,
+            )
+        else:
+            # one side deleted where the other changed: the conflict the
+            # reference merge reads too
+            return True
+    return False
+
+
 def _trial_mergeable(state: dict, head: str, base: str) -> str:
     """``mergeable`` as a trial merge of the two heads in the bare repository."""
     bare = Path(state.get("repo", ""))
@@ -154,12 +278,8 @@ def _trial_mergeable(state: dict, head: str, base: str) -> str:
     base_head = _git(bare, "rev-parse", f"refs/heads/{base}", check=False)
     if base_head.returncode != 0:
         return "UNKNOWN"
-    done = _git(bare, "merge-tree", "--write-tree", base_head.stdout.strip(), head, check=False)
-    if done.returncode == 0:
-        return "MERGEABLE"
-    if done.returncode == 1:
-        return "CONFLICTING"
-    return "UNKNOWN"
+    verdict, _tree = _trial_tree(bare, base_head.stdout.strip(), head)
+    return verdict
 
 
 def _fresh_mergeable(state: dict, pull: dict) -> str:
@@ -289,11 +409,10 @@ def _h_merge(directory: Path, args: dict, stdout) -> int:
     base = str(pull.get("base", ""))
     head = _live_head(state, pull)
     base_head = _git(bare, "rev-parse", f"refs/heads/{base}").stdout.strip()
-    tree_done = _git(bare, "merge-tree", "--write-tree", base_head, head, check=False)
-    if tree_done.returncode != 0:
-        _die(f"the pull request's head {head[:12]} does not merge cleanly: "
-             f"{tree_done.stderr.strip()}")
-    tree = tree_done.stdout.strip().splitlines()[0].strip()
+    verdict, tree = _trial_tree(bare, base_head, head)
+    if verdict != "MERGEABLE":
+        _die(f"the pull request's head {head[:12]} does not merge cleanly "
+             f"({verdict})")
     message_args = ["-m", args.get("subject", ""), "-m", args.get("body", "")]
     # --squash builds a one-parent commit of the pull request's change;
     # --merge builds a real merge commit with both heads as parents.

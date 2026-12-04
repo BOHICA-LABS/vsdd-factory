@@ -282,12 +282,12 @@
  {
   "id": "TH-TS-CLIENTS",
   "file": "next/tests/team/sshd.py",
-  "old": "            try:\n                os.kill(pid, 0)\n            except OSError:\n                continue\n            live.append(pid)",
+  "old": "            if not pid_live(pid):\n                continue\n            live.append(pid)",
   "new": "            live.append(pid)  # broken: pids of the departed are returned too",
   "tests": [
    "tests/team/test_team_harness_sshd.py::test_ts_unknown_key"
   ],
-  "why": "3.5: clients() answers the live ones of the recorded pids; the departed must not be reported as clients."
+  "why": "3.5: clients() answers the live ones of the recorded pids, live by the harness's one reader, a zombie reading as gone (ORCH-209); the departed must not be reported as clients."
  },
  {
   "id": "TH-TS-ABSENT",
@@ -457,7 +457,7 @@
   "tests": [
    "tests/team/test_team_harness_clock.py::test_tk_covered"
   ],
-  "why": "3.4: date is not replaced; CPython's date.today follows a patched time.time, and a replaced date makes isinstance false (WR-team-harness-10)."
+  "why": "3.4: a date class that _DateTime does not derive from makes isinstance(datetime.now(), datetime.date) false (WR-team-harness-10); the shim's own _Date is a base of _DateTime (ORCH-211)."
  },
  {
   "id": "TH-TM-DETACH",

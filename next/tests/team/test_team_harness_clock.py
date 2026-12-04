@@ -4,6 +4,7 @@ shifts, a job worker, git's dates, the product's record, the refusals."""
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import time
@@ -31,9 +32,12 @@ print(json.dumps({
     "dt_today": datetime.datetime.today().timestamp(),
     "date_today": datetime.datetime.combine(
         datetime.date.today(), datetime.time.min).timestamp(),
+    "date_today_kind": type(datetime.date.today()).__name__,
     "is_dt_date": isinstance(datetime.datetime.now(), datetime.date),
     "is_date_instance": isinstance(datetime.date.today(), datetime.date),
     "is_now_date": isinstance(datetime.datetime.now().date(), datetime.date),
+    "is_date_min": isinstance(datetime.date.min, datetime.date),
+    "is_datetime_max": isinstance(datetime.datetime.max, datetime.date),
     "monotonic": time.monotonic(),
 }))
 """
@@ -80,6 +84,42 @@ def _behind(reading: float, skew: int, window, bound: float = 90.0) -> bool:
     return (before + skew - bound) <= reading <= (after + skew + bound)
 
 
+def _days_of_shifted_ends(before: float, after: float, skew: int):
+    """The days the shifted clock's own ``date.today()`` may name for a run
+    that spans the window: the local day of each end's moment carried by
+    the shift — exactly the moment the shim answers (fix-team-hosted
+    C1-3), so a DST change inside the span is covered where whole days
+    subtracted from the unshifted day are not."""
+    from datetime import date
+
+    return (date.fromtimestamp(before + skew), date.fromtimestamp(after + skew))
+
+
+_ZONE = "America/New_York"
+
+
+def _zone_installed() -> bool:
+    try:
+        from zoneinfo import ZoneInfo
+
+        ZoneInfo(_ZONE)
+    except Exception:
+        return False
+    return True
+
+
+# the shim measured as the finding measured it: time fixed at 1773028800
+# (2026-03-09 00:00 in New York; the change came the night before), then
+# the shim imported by hand over the fixed read
+_MEASURED_SHIM_DAY = """
+import time
+time.time = lambda: 1773028800.0
+import sitecustomize
+import datetime
+print(datetime.date.today().isoformat())
+"""
+
+
 @pytest.mark.parametrize("skew", [0, -10800, -172800])
 def test_tk_covered(tmp_path: Path, skew: int):
     """K16: each read of 3.4 within the run's window less the skew;
@@ -88,7 +128,7 @@ def test_tk_covered(tmp_path: Path, skew: int):
     ``strftime`` parse to the shifted moment — ``strftime`` probed without
     a time argument too (WR-team-harness-7)."""
     import calendar
-    from datetime import datetime
+    from datetime import date, datetime
 
     # a naive utcnow's timestamp reads as local time; measure the reader's
     # own delta once, here in the runner's zone — and the zone itself, for
@@ -104,16 +144,39 @@ def test_tk_covered(tmp_path: Path, skew: int):
     assert _behind(seen["dt_today"], skew, window)
     # date.today() is the midnight of the shifted day: one day of grace
     assert _behind(seen["date_today"], skew, window, bound=86400 + 90)
+    if skew:
+        # the day itself is the shim's: the cover of ORCH-211 answers
+        # date.today() from the shifted clock on every Python the roster
+        # names (up to 3.14 CPython follows the patched time.time, from
+        # 3.15 it reads the real clock — the class read shows the shim's
+        # own answer on every one of them)
+        assert seen["date_today_kind"] == "_Date", seen["date_today_kind"]
+    if skew % 86400 == 0:
+        # a whole-day skew names exactly the shifted day: the child reads
+        # its day at some instant of the run's window, and on a run that
+        # crosses local midnight the two ends of the window name different
+        # days, so the day of either end is accepted — the accepted day is
+        # the local day of the shifted end itself, the shim's own answer,
+        # a DST change inside the span included — the reading itself is
+        # not loosened
+        named = date.fromtimestamp(seen["date_today"])
+        assert named in _days_of_shifted_ends(before, after, skew), (
+            named, before, after,
+        )
     assert _behind(time.mktime(tuple(seen["localtime"])), skew, window)
     assert _behind(calendar.timegm(tuple(seen["gmtime_now"])), skew, window)
     # untouched readers
     assert list(seen["gmtime_zero"][:3]) == [1970, 1, 1]
     assert seen["monotonic"] <= time.monotonic()
     # every instance is of the classes the datetime module itself ships
-    # (WR-team-harness-10: a replaced date made isinstance false)
+    # (WR-team-harness-10: a replaced date made isinstance false), the
+    # class constants among them — the shim rebuilds date.min, date.max,
+    # datetime.min and datetime.max on its own classes (ORCH-211)
     assert seen["is_dt_date"], "datetime.now() is no datetime.date"
     assert seen["is_date_instance"], "date.today() is no datetime.date"
     assert seen["is_now_date"], "now().date() is no datetime.date"
+    assert seen["is_date_min"], "date.min is no datetime.date"
+    assert seen["is_datetime_max"], "datetime.max is no datetime.date"
     # the texts parse to the shifted moment (second truncation: 1 s of
     # grace over the window's own bound)
     parsed_ctime = calendar.timegm(time.strptime(seen["ctime"], "%a %b %d %H:%M:%S %Y"))
@@ -130,6 +193,46 @@ def test_tk_covered(tmp_path: Path, skew: int):
         time.strptime(seen["strftime_bare"], "%a %b %d %H:%M:%S %Y")
     )
     assert _behind(parsed_bare + zone, skew, window, bound=91.0), seen["strftime_bare"]
+
+
+@pytest.mark.skipif(
+    not _zone_installed(),
+    reason=f"the zone {_ZONE} is not installed on this machine",
+)
+def test_tk_whole_day_across_dst(tmp_path: Path):
+    """The whole-day row measured across a DST change (fix-team-hosted
+    C1-3): under New York, with the moment fixed at 1773028800 (2026-03-09
+    00:00 EDT; the change came the night before) and a skew of -172800, the
+    shim answers 2026-03-06, and the day is one the row's helper accepts —
+    the calendar arithmetic of the old row answered 2026-03-07 and failed
+    a correct shim."""
+    from datetime import date
+
+    saved = os.environ.get("TZ")
+    os.environ["TZ"] = _ZONE
+    time.tzset()
+    try:
+        env = {
+            **os.environ,
+            "PYTHONPATH": str(Path(__file__).resolve().parent / "clockpath"),
+            "TEAM_CLOCK_SKEW": "-172800",
+            "TZ": _ZONE,
+            "PYTHONDONTWRITEBYTECODE": "1",
+        }
+        done = subprocess.run(
+            [sys.executable, "-S", "-c", _MEASURED_SHIM_DAY],
+            env=env, capture_output=True, text=True, timeout=60,
+        )
+        assert done.returncode == 0, done.stderr
+        named = date.fromisoformat(done.stdout.strip())
+        moment = 1773028800.0
+        assert named in _days_of_shifted_ends(moment, moment, -172800), named
+    finally:
+        if saved is None:
+            os.environ.pop("TZ", None)
+        else:
+            os.environ["TZ"] = saved
+        time.tzset()
 
 
 def test_tk_zero_means_real(tmp_path: Path):

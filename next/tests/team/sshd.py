@@ -5,14 +5,13 @@ over ssh must fail at once and leave no client (scenario 16, T5)."""
 from __future__ import annotations
 
 import getpass
-import os
 import shutil
 import socket
 import subprocess
 import time
 from pathlib import Path
 
-from .harness import HarnessError
+from .harness import HarnessError, pid_live
 
 _PORTS_TRIED = 10
 _POLL = 0.05
@@ -91,7 +90,10 @@ class Sshd:
         return f"ssh://{getpass.getuser()}@127.0.0.1:{self.port}{Path(repo).resolve()}"
 
     def clients(self) -> "list[int]":
-        """The live client pids the ssh wrapper recorded."""
+        """The live client pids the ssh wrapper recorded — live by the
+        harness's one reader: in the hosted container's PID 1, which reaps
+        no orphan, a departed client stays a zombie and the plain probe
+        would read it as a client still running."""
         if not self.pids.is_dir():
             return []
         live = []
@@ -100,9 +102,7 @@ class Sshd:
                 pid = int(marker.name)
             except ValueError:
                 continue
-            try:
-                os.kill(pid, 0)
-            except OSError:
+            if not pid_live(pid):
                 continue
             live.append(pid)
         return live

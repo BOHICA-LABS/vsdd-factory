@@ -4,11 +4,20 @@ With ``TEAM_CLOCK_SKEW`` an integer at or below 0, every Python process of
 the clone starts with its wall clock shifted: ``time.time`` and
 ``time.time_ns``, the readers of the current time among ``time.gmtime``,
 ``time.localtime``, ``time.ctime``, ``time.asctime`` and
-``time.strftime`` (those called without a time), and ``datetime``'s
+``time.strftime`` (those called without a time), ``datetime``'s
 ``now``, ``utcnow`` and ``today`` by a subclass put in the ``datetime``
-module. ``date`` itself is not replaced: CPython's ``date.today`` follows
-a patched ``time.time``, so every ``date`` and ``datetime`` instance stays
-an instance of the classes the module itself ships — ``isinstance`` holds.
+module, and ``date.today`` by a subclass of the same making — the shim
+answers it from the shifted clock itself and rests on no version's way of
+reading the clock (up to Python 3.14 CPython's ``date.today`` followed the
+patched ``time.time``, from 3.15 it reads the real clock). Every ``date``
+and ``datetime`` instance stays an instance of the classes the module
+ships: ``_DateTime`` has the module's ``_Date`` among its bases, its
+readers build on ``cls``, and ``.date()`` is overridden to build ``_Date``
+— so ``isinstance`` holds for every instance the readers make (a date's
+repr names ``_Date``); the instances the C types make of themselves are
+not of the subclasses, so the class constants ``date.min``, ``date.max``,
+``datetime.min`` and ``datetime.max`` are rebuilt on the shim's own
+classes below.
 Unset or ``0``: this module does nothing. Anything else: exit 97 before
 any other import runs.
 """
@@ -73,18 +82,49 @@ if _raw not in ("", "0"):
 
             import datetime as _dt
 
-            class _DateTime(_dt.datetime):
+            class _Date(_dt.date):
+                @classmethod
+                def today(cls):
+                    # the patched localtime is the shifted clock; the day it
+                    # names is date.today's answer, built on cls so a
+                    # subclass stays one
+                    parts = _time.localtime()
+                    return cls(parts.tm_year, parts.tm_mon, parts.tm_mday)
+
+            class _DateTime(_dt.datetime, _Date):
+                # _Date among the bases: an instance stays of the module's
+                # date, whose today is answered below
                 @classmethod
                 def now(cls, tz=None):
-                    return _dt.datetime.fromtimestamp(_shifted_time(), tz)
+                    # cls.fromtimestamp, not the base call: every instance
+                    # stays of the classes the module ships
+                    return cls.fromtimestamp(_shifted_time(), tz)
 
                 @classmethod
                 def utcnow(cls):
-                    moment = _dt.datetime.fromtimestamp(_shifted_time(), _dt.timezone.utc)
+                    moment = cls.fromtimestamp(_shifted_time(), _dt.timezone.utc)
                     return moment.replace(tzinfo=None)
 
                 @classmethod
                 def today(cls):
                     return cls.now()
 
+                def date(self):
+                    # the inherited date() builds the base class, whose
+                    # today no longer answers; the instance must stay of the
+                    # module's own date
+                    return _Date(self.year, self.month, self.day)
+
             _dt.datetime = _DateTime
+
+            # the C types' own min and max are instances of the base
+            # classes, not of the shim's, so isinstance against the
+            # module's names is false for them (ORCH-211's replacement);
+            # rebuilt on the shim's own classes the constants stay
+            # instances of everything the module now ships
+            _Date.min = _Date(1, 1, 1)
+            _Date.max = _Date(9999, 12, 31)
+            _DateTime.min = _DateTime(1, 1, 1)
+            _DateTime.max = _DateTime(9999, 12, 31, 23, 59, 59, 999999)
+
+            _dt.date = _Date
