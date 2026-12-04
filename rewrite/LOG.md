@@ -6197,3 +6197,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 17:17 on 2026-12-04: the stall watcher's line moved from 28 to 45 minutes on a measure (the server writes about 16 tokens a second; long answers come back); two runs that wait on long answers are left to answer. Written at 17:17.
 
 - 17:22 on 2026-12-04: fix-hub-head launched for ORCH-207 and ORCH-208 from the top; the hub head ruled to be the integration-branch heads of the members; ORCH-458 numbered for the sync round of hub-run. Written at 17:22.
+
+- 17:24 on 2026-12-04: the brownfield ingest rehearsal started as a third real leg on the place the gauge freed. Written at 17:24.
