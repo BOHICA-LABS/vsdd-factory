@@ -1,0 +1,70 @@
+[
+ {
+  "id": "WR-flags-jobs-9",
+  "unit": "widen-flags-jobs-r2"
+ },
+ {
+  "id": "WR-flags-jobs-C2-1",
+  "unit": "widen-flags-jobs-r2"
+ },
+ {
+  "id": "WR-flags-jobs-3",
+  "unit": "widen-flags-jobs-r2"
+ },
+ {
+  "id": "WR-flags-jobs-C1-2",
+  "unit": "widen-flags-jobs-r2"
+ },
+ {
+  "id": "WR-flags-jobs-8",
+  "unit": "close-out"
+ },
+ {
+  "id": "WR-flags-jobs-C2-2",
+  "unit": "close-out"
+ },
+ {
+  "id": "WR-flags-jobs-19",
+  "unit": "co-tests-late"
+ },
+ {
+  "id": "WR-flags-jobs-F1-1",
+  "unit": "co-tests-late"
+ },
+ {
+  "id": "FC-2",
+  "unit": "close-out"
+ },
+ {
+  "id": "WB-flags-jobs-1",
+  "unit": "spec-round"
+ },
+ {
+  "id": "WB-flags-jobs-2",
+  "unit": "spec-round"
+ },
+ {
+  "id": "WB-flags-jobs-3",
+  "unit": "spec-round"
+ },
+ {
+  "id": "WB-flags-jobs-4",
+  "unit": "spec-round"
+ },
+ {
+  "id": "WB-flags-jobs-5",
+  "unit": "spec-round"
+ },
+ {
+  "id": "WB-flags-jobs-6",
+  "unit": "spec-round"
+ },
+ {
+  "id": "WB-flags-jobs-7",
+  "unit": "hub-run"
+ },
+ {
+  "id": "ORCH-233",
+  "unit": "widen-flags-jobs-sync"
+ }
+]

@@ -1,0 +1,224 @@
+[
+ {
+  "id": "WR-flags-jobs-1",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. _is_known_subject now reads vsdd.project's STORY_GRAMMAR plus the module's EPIC_GRAMMAR (E-<n>) and never a '.'; _condition_met picks story against the story grammar, else the epic reader. _epic_released takes the epic's stories from the catalogue by directory (PurePosixPath(rel).parent.name == ident), skips dropped stories, and answers not met when none is left. Tests: m::after_story (after:S through the sweep row, open then closed cycle), m::after_epic (one of two, both, one dropped, all dropped). Measured by the fork that took the report: the unit's whole line through the queue in five parts on 2026-12-03 (18:38 to 18:44): 1,606 passed, 1 failed, 11 skipped, 1 xfailed; the one failure is tests/cross/test_survey_build__team_sync.py::test_story_frame_holds_the_team_row, red on every tree cut from the preview of survey-build and repaired on the trunk; the table of breaks held 42 of 42.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (_is_known_subject, _condition_met, _epic_released); next/tests/unit/test_flags_jobs_m.py::test_after_story, ::test_after_epic"
+ },
+ {
+  "id": "WR-flags-jobs-2",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. _enable_story keeps only stories for which story_released holds (delivery merged_sha plus the cycle closed with a version); the broad handlers are gone. m::on_examples holds all four D7 cases: cycle open (False, False), closed (True, False), value still the default (False, True), another value (True, True). Measured by the fork that took the report: the unit's whole line through the queue in five parts on 2026-12-03 (18:38 to 18:44): 1,606 passed, 1 failed, 11 skipped, 1 xfailed; the one failure is tests/cross/test_survey_build__team_sync.py::test_story_frame_holds_the_team_row, red on every tree cut from the preview of survey-build and repaired on the trunk; the table of breaks held 42 of 42.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (_enable_story via story_released); next/tests/unit/test_flags_jobs_m.py::test_on_examples"
+ },
+ {
+  "id": "WR-flags-jobs-5",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. _regular_inside lstats every path component under the tree and requires directories and, at the end, a regular file; a symlink anywhere — into the tree or out of it — is refused as missing. Test: b::paths gained the link-inside and link-outside cases. Measured by the fork that took the report: the unit's whole line through the queue in five parts on 2026-12-03 (18:38 to 18:44): 1,606 passed, 1 failed, 11 skipped, 1 xfailed; the one failure is tests/cross/test_survey_build__team_sync.py::test_story_frame_holds_the_team_row, red on every tree cut from the preview of survey-build and repaired on the trunk; the table of breaks held 42 of 42.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (_regular_inside); next/tests/unit/test_flags_jobs_b.py::test_paths"
+ },
+ {
+  "id": "WR-flags-jobs-6",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. headed walks the lines with the fence-parity rule itself, tracking the armed heading (level, line) and answering at the first non-blank, non-heading line under it; the text-matching _heading_offsets, the artifacts fallback and the 'underline' mixing are gone. b::differential is a real randomised regex differential over 300 generated bodies with fence-copy traps. Measured by the fork that took the report: the unit's whole line through the queue in five parts on 2026-12-03 (18:38 to 18:44): 1,606 passed, 1 failed, 11 skipped, 1 xfailed; the one failure is tests/cross/test_survey_build__team_sync.py::test_story_frame_holds_the_team_row, red on every tree cut from the preview of survey-build and repaired on the trunk; the table of breaks held 42 of 42.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (headed); next/tests/unit/test_flags_jobs_b.py::test_differential, ::test_examples"
+ },
+ {
+  "id": "WR-flags-jobs-7",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. The REQUIRED table and _required() call PC.required_empty per form and fail with M1 per empty key, and add 'no file of class source in the tree' from gatelib.tracked_of_class when the tree holds no tracked source file. Tests: r::unmeasured per key with its remedy (including runbook), plus the no-sources case; the required-empty real-name test skips until flags-plan lands. Measured by the fork that took the report: the unit's whole line through the queue in five parts on 2026-12-03 (18:38 to 18:44): 1,606 passed, 1 failed, 11 skipped, 1 xfailed; the one failure is tests/cross/test_survey_build__team_sync.py::test_story_frame_holds_the_team_row, red on every tree cut from the preview of survey-build and repaired on the trunk; the table of breaks held 42 of 42.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (REQUIRED, _required, _Scans.source_files); next/tests/unit/test_flags_jobs_r.py::test_unmeasured"
+ },
+ {
+  "id": "WR-flags-jobs-11",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. measure() answers the promised named tuple Measured(failures, findings, fixable, evidence) (module-level, collections.namedtuple); _outcome builds the judge's TJ.Outcome from it. Interface change versus the built tree, per the finding; reported here because other units were built against 3.1: measure's return type is the tuple, TJ.Outcome only from _outcome/_judged. Test: r::paths asserts the Measured type and _outcome's derivation. Measured by the fork that took the report: the unit's whole line through the queue in five parts on 2026-12-03 (18:38 to 18:44): 1,606 passed, 1 failed, 11 skipped, 1 xfailed; the one failure is tests/cross/test_survey_build__team_sync.py::test_story_frame_holds_the_team_row, red on every tree cut from the preview of survey-build and repaired on the trunk; the table of breaks held 42 of 42.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (Measured, _outcome); next/tests/unit/test_flags_jobs_r.py::test_paths"
+ },
+ {
+  "id": "WR-flags-jobs-13",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. _removal_attempts requires UNTIL_RE.fullmatch plus a real day, compares datetime.date values, and raises CheckFault naming the key and the text otherwise (the reader boundary translates it to FlagsUnmeasured). Test: m::held_until with until tomorrow, yesterday, the compact 20261201 and the impossible 2026-13-40. Measured by the fork that took the report: the unit's whole line through the queue in five parts on 2026-12-03 (18:38 to 18:44): 1,606 passed, 1 failed, 11 skipped, 1 xfailed; the one failure is tests/cross/test_survey_build__team_sync.py::test_story_frame_holds_the_team_row, red on every tree cut from the preview of survey-build and repaired on the trunk; the table of breaks held 42 of 42.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (_removal_attempts, _remove_when); next/tests/unit/test_flags_jobs_m.py::test_held_until"
+ },
+ {
+  "id": "WR-flags-jobs-16",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. rewrite/spec/tables/flag-release-checks.toml now names the codes and sentences (missing/kill-switch/verify-rollback, F-RUNBOOK.<code>:<path>, docs/technical-writer), the sweep-alone run, the Measured tuple, the full evidence key list with unkeyed_at_n, bypasses_n, defaults_n, unknown, remove.rest, the compaction order, and F-REMOVE's at-most-20 with the rest counted; no plan ids D1/D2/D9/D10/3.4 remain in the table. Measured by the fork that took the report: the unit's whole line through the queue in five parts on 2026-12-03 (18:38 to 18:44): 1,606 passed, 1 failed, 11 skipped, 1 xfailed; the one failure is tests/cross/test_survey_build__team_sync.py::test_story_frame_holds_the_team_row, red on every tree cut from the preview of survey-build and repaired on the trunk; the table of breaks held 42 of 42.",
+  "where": "rewrite/spec/tables/flag-release-checks.toml; checked by rewrite/tools/spec_lint.py"
+ },
+ {
+  "id": "WR-flags-jobs-17",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. test_wave_checks_rows.py::test_line_fits_when_the_kept_path_alone_passes_the_cap was reverted to the landed form (literal 250 in the assert and in the monkeypatch) — the only named hunk in that file is test_rows, whose names[-3:] change stands. Measured by the fork that took the report: the unit's whole line through the queue in five parts on 2026-12-03 (18:38 to 18:44): 1,606 passed, 1 failed, 11 skipped, 1 xfailed; the one failure is tests/cross/test_survey_build__team_sync.py::test_story_frame_holds_the_team_row, red on every tree cut from the preview of survey-build and repaired on the trunk; the table of breaks held 42 of 42.",
+  "where": "next/tests/unit/test_wave_checks_rows.py::test_line_fits_when_the_kept_path_alone_passes_the_cap (reverted to the landed form)"
+ },
+ {
+  "id": "WR-flags-jobs-4",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second confirmation. Part 6's assertion now names the check segment of the key: g::release asserts ':c-1/runbook.F-RUNBOOK.missing:' in the refusal's key of the --only baseline run through the real release worker, so changing _runbook_outcome to check='flags' fails the test (the key would spell '/flags.'). The whole test now runs W2 through gate_release.work/_work_release: --only baseline refusing the missing runbook, the repaired full run passing with the flags row clean of F-RUNBOOK (whose findings all ride '/runbook.'), and the served repeat through gr.measure answering cached=True with the checks standing. Break: runbook-key-under-flags. Measured by the fork that took the report: the unit's whole line through the queue in five parts on 2026-12-03 (18:38 to 18:44): 1,606 passed, 1 failed, 11 skipped, 1 xfailed; the one failure is tests/cross/test_survey_build__team_sync.py::test_story_frame_holds_the_team_row, red on every tree cut from the preview of survey-build and repaired on the trunk; the table of breaks held 42 of 42.",
+  "where": "next/tests/unit/test_flags_jobs_g.py::test_release; next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (_runbook_outcome unchanged, now pinned)"
+ },
+ {
+  "id": "WR-flags-jobs-10",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second confirmation. m::due_examples plants a permanent record of type string (perm_string_flag) and asserts it is listed nowhere — the lifetime is judged before the type, so the reviewer's reordered form (type first) lists it as lifetime-unknown and fails the test. m::on_examples breaks the project's factory.toml in the cycle-closed world and asserts on() raises SCK.FlagsUnmeasured, never the raw ConfigError — removing the _reader_classes translation fails the test. Breaks: lifetime-after-type, on-raw-config-error. Measured by the fork that took the report: the unit's whole line through the queue in five parts on 2026-12-03 (18:38 to 18:44): 1,606 passed, 1 failed, 11 skipped, 1 xfailed; the one failure is tests/cross/test_survey_build__team_sync.py::test_story_frame_holds_the_team_row, red on every tree cut from the preview of survey-build and repaired on the trunk; the table of breaks held 42 of 42.",
+  "where": "next/tests/unit/test_flags_jobs_m.py::test_due_examples, ::test_on_examples; next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (_removal_rows, on unchanged, now pinned)"
+ },
+ {
+  "id": "WR-flags-jobs-12",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second confirmation. (a) g::release no longer touches the wave worker's _work or TC._judged: --only baseline, then the full run, then the served answer all run through the release gate (gr.work via _work_release, then gr.measure path F with cached True and the checks standing). (b) g::choice_in_spec is no longer vacuous: the world's spec gate is stood in with monkeypatch (gate_spec.measure answering a refusal whose relayed finding is the F-CHOICE flag-choice finding, valid against the finding schema), the real sweep worker relays it under the spec check, and the test asserts the finding is present and its key is outside fixable, with every fixable key a finding of the flags row. Measured by the fork that took the report: the unit's whole line through the queue in five parts on 2026-12-03 (18:38 to 18:44): 1,606 passed, 1 failed, 11 skipped, 1 xfailed; the one failure is tests/cross/test_survey_build__team_sync.py::test_story_frame_holds_the_team_row, red on every tree cut from the preview of survey-build and repaired on the trunk; the table of breaks held 42 of 42.",
+  "where": "next/tests/unit/test_flags_jobs_g.py::test_release, ::test_choice_in_spec; next/tests/unit/test_flags_jobs_v.py::test_env_record, ::test_env_cap"
+ },
+ {
+  "id": "WR-flags-jobs-14",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second confirmation. _cap_names no longer duplicates SCK._cap: it calls it, and the unused parameter total_of is gone (no caller passed it). product_record reads the flags data through this module's own _flags_data wrapper, so the private SCK._flags_data is named at exactly one statement of the product (the wrapper), not two. OWED AT THE MEETING WITH flags-story (F2), for the close to sanction as one-assignment public aliases in story_checks.py, after which this module calls them: SCK._flags_data (called at tree_checks.py's _flags_data wrapper, and once indirectly by every reader through it) and SCK._cap (called at tree_checks.py's _cap_names). Measured by the fork that took the report: the unit's whole line through the queue in five parts on 2026-12-03 (18:38 to 18:44): 1,606 passed, 1 failed, 11 skipped, 1 xfailed; the one failure is tests/cross/test_survey_build__team_sync.py::test_story_frame_holds_the_team_row, red on every tree cut from the preview of survey-build and repaired on the trunk; the table of breaks held 42 of 42.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (_cap_names, _flags_data, product_record)"
+ },
+ {
+  "id": "WR-flags-jobs-15",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second confirmation. The pc_standin fixture is registered through pytest_plugins = [\"tests.unit.flags_jobs_project\"] in each of the unit's test files and the direct module-level imports are gone (ruff F811 x37, F401 x5 cleared); the unused job_context import left flags_jobs_project.py (F401) and the placeholder-less f-prefix at the r unmeasured assertion (F541). test_flags_jobs_v.py also registers tests.unit.test_env_head_flow, whose patches/finish fixtures its new env-start tests consume. uv run --no-sync ruff check --no-cache over tests/unit/test_flags_jobs_*.py and tests/unit/flags_jobs_project.py: 'All checks passed!' (44 findings before). Measured by the fork that took the report: the unit's whole line through the queue in five parts on 2026-12-03 (18:38 to 18:44): 1,606 passed, 1 failed, 11 skipped, 1 xfailed; the one failure is tests/cross/test_survey_build__team_sync.py::test_story_frame_holds_the_team_row, red on every tree cut from the preview of survey-build and repaired on the trunk; the table of breaks held 42 of 42.",
+  "where": "next/tests/unit/test_flags_jobs_{r,b,e,g,m,v}.py; next/tests/unit/flags_jobs_project.py"
+ },
+ {
+  "id": "WR-flags-jobs-18",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second confirmation. _Scans gained records(): the flag records are read once per collect and handed to every form that read SCK.records again (F-REGISTERED, F-USED, F-DEFINITION, F-DEFAULT and _removal_rows through its scans argument; removal() without a scans keeps its own read). _form_registered judges RC.removed once per key: the seen check moved to the top of the loop, so a key whose record stands and is not removed is marked judged on its first read and no later read of the same key asks the store again; the emitted findings, their order and the refused counters are unchanged. Measured by the fork that took the report: the unit's whole line through the queue in five parts on 2026-12-03 (18:38 to 18:44): 1,606 passed, 1 failed, 11 skipped, 1 xfailed; the one failure is tests/cross/test_survey_build__team_sync.py::test_story_frame_holds_the_team_row, red on every tree cut from the preview of survey-build and repaired on the trunk; the table of breaks held 42 of 42.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (_Scans, _form_registered, _form_used, _form_definition, _form_default, _removal_rows)"
+ },
+ {
+  "id": "WR-flags-jobs-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second confirmation. _required calls PC.required_empty(scope.config, keys) once per form with the form's whole key list and formats M1 for each key of the promised list[str] answer; the stand-in _standin_required_empty and the skipping real-name test test_required_empty_real use the same promised list form. The break passes one key string, which the promise's list iteration turns into per-character nonsense the tests refuse. Break: required-single-string. Measured by the fork that took the report: the unit's whole line through the queue in five parts on 2026-12-03 (18:38 to 18:44): 1,606 passed, 1 failed, 11 skipped, 1 xfailed; the one failure is tests/cross/test_survey_build__team_sync.py::test_story_frame_holds_the_team_row, red on every tree cut from the preview of survey-build and repaired on the trunk; the table of breaks held 42 of 42.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (_required); next/tests/unit/flags_jobs_project.py (_standin_required_empty); next/tests/unit/test_flags_jobs_m.py::test_required_empty_real"
+ },
+ {
+  "id": "ORCH-74",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation (the test also passes under a temp root of 141 characters, and the two breaks of the table that name it are held). tests/unit/test_wave_checks_rows.py::test_line_keeps_its_head_when_the_room_is_five no longer derives its room from pytest's temporary root: the scope's key is a fixed 60 characters, and the cap is computed from the report path the run actually got (cap = len(str(path)) + len('; it is kept at ') + 5), so the line keeps exactly five characters of room whatever the temp root's length. No assertion is weakened: the head still begins 'mutation: the report cannot be read: ', '; it is kept at ' with the path cut to its end.",
+  "where": "next/tests/unit/test_wave_checks_rows.py::test_line_keeps_its_head_when_the_room_is_five; breaks orch74-room-negative and orch74-message-shortened in next/tests/unit/flags_jobs_breaks.json"
+ },
+ {
+  "id": "D31-9",
+  "outcome": "fixed",
+  "what_was_done": "Parts 4 and 5 of six, the part this unit holds, built by the unit's builder; the review and both confirmations left nothing open against them. Parts 4 and 5 of six, the part this unit holds: (4) the key `flags` in a product's job record — `env._launch_locked` gained the one statement `record.update(_flag_record(root, config, subject, worktree))` directly after `record = _product_record(...)`, and `_flag_record` answers `vsdd.flags.tree_checks.product_record` (`{\"flags\": {\"on\": [keys], \"on_n\": n}}`, `{}` when flags are off, never raising, the key joined before the record-size bar); (5) the `job-record` schema's product branch declares `flags` not required (`on`: at most 8 strings of at most 100 characters; `on_n`: integer), with the fixtures `valid_product-flags.json` and `invalid_product-flags-on.json` beside it.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/env.py (_flag_record, _launch_locked); next/plugins/vsdd-factory/schemas/job-record.schema.json; next/tests/unit/test_flags_jobs_v.py"
+ },
+ {
+  "id": "GS-4",
+  "outcome": "fixed",
+  "what_was_done": "Built by the unit's builder as an entry the plan handed it; nothing open against it. The `flags` row of the sweep's table: `(\"flags\", \"vsdd.flags.tree_checks:CHECK\")` above the sweep-checks marker, so `vsdd gate sweep --only flags` measures and a full sweep judges the row; the sweep's wrapper reads the outcome's `metrics[\"fixable\"]` (the bypass, default and runbook keys; a due flag's key when the lifecycle module's `cleanup_ready` says so) and `metrics.checks.flags.evidence` carries 3.4's evidence. The test `sweeps registers` expectation and the landed sweep tests were moved onto it.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_sweep.py (CHECKS); next/tests/unit/test_gate_sweep_rows.py, test_gate_sweep_cli.py, test_gate_sweep_job.py"
+ },
+ {
+  "id": "WC3-15",
+  "outcome": "fixed",
+  "what_was_done": "Kept by the unit's builder as the wave closed it; nothing open against it. F-CHOICE in the sweep stays as the wave closed it: a finding of the sweep's `spec` check is never fixable, and this unit's fixable list takes none of its keys (the wrapper filters every finding to its own key set). The table's row went into the spec with FJ-2.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (_fixable); tests/unit/test_flags_jobs_g.py (g::choice_in_spec)"
+ },
+ {
+  "id": "WR-flags-jobs-9",
+  "outcome": "left-for-builder",
+  "what_was_done": "Major, ON THE PATH OF ORDINARY USE (the second confirmation: promise 3.4, every job's evidence; it changes no verdict). `rest` and the every-gate fill are built and their breaks hold, but the new fill in _form_used computes another rule than the table's and plan 3.4's sentence ('the inherited records of unknown type or lifetime'): it skips a record only when lifetime != 'unknown' and type == 'boolean', so every inherited record whose type is not boolean is listed. The confirmer's probe: an inherited record perm_str {type string, lifetime permanent} gives evidence unknown ['perm_str'] in the wave and in the sweep, while F-REMOVE gives it no row. Resolution, word for word: one predicate (origin inherited, status not dropped, and type == 'unknown' or lifetime == 'unknown') used by _form_used's fill and by F-REMOVE's evidence line; r::paths adds an inherited permanent string record (absent from unknown in all three gates) beside one of type unknown and lifetime temporary (present); the break: type != 'boolean' in place of type == 'unknown'. LEFT TO THE LIGHT ROUND widen-flags-jobs-r2 (one pass), proposed by the fork.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py; next/tests/unit/test_flags_jobs_r.py"
+ },
+ {
+  "id": "WR-flags-jobs-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Major, caused by the fix of WR-flags-jobs-3; off the path of ordinary use (a read fault of the removal readiness), and LIVE ON THE TREE THE UNIT JOINS: flags-lifecycle, built (b6f7ab49), ships lifecycle.cleanup_ready. A cleanup_ready fault is answered through _fault_measured, which drops the whole sweep measurement: where the healthy world has 3 refusal lines and 6 findings, the fault gives one line 'flags: cannot measure: CheckFault: the removal readiness of due_flag cannot be read: ...' with no row named, 0 findings, fixable None and evidence rows []; m::cleanup_ready_fault pins findings == []. This departs from 3.2's row for 5.1 and from 5.1 ('one finding'). Resolution, word for word: the readiness fault is F-REMOVE's own cannot-measure (_unmeasured_finding(scope, 'F-REMOVE', exc, lines, ev), or the readiness asked inside _form_remove under its per-form handler); every other row's lines and findings are kept, fixable stays a list without the faulted key, rows stays filled; m::cleanup_ready_fault asserts 'flags: F-REMOVE: cannot measure:', one F-REMOVE:unmeasured finding, the other findings and a fixable list; the break: today's raise out to _fault_measured. A RIDER OF THE LIGHT ROUND widen-flags-jobs-r2.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py; next/tests/unit/test_flags_jobs_m.py"
+ },
+ {
+  "id": "WR-flags-jobs-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "Major by its label; parts 1 to 3 are fixed and their breaks hold. OPEN, its last part, off the path of ordinary use: a lifecycle module with no cleanup_ready attribute still raises AttributeError out of measure() (_fixable reads lifecycle.cleanup_ready outside its except ImportError). On the tree the unit joins the module is flags-lifecycle's and holds the name, so the line is reached only by a damaged install; it sits in the function the fix of WR-flags-jobs-C2-1 changes. A RIDER OF THE LIGHT ROUND widen-flags-jobs-r2 (one line in that function, with its test).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py"
+ },
+ {
+  "id": "WR-flags-jobs-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor, caused by the fix of WR-flags-jobs-6; not fixed: the second pass added a second copy. _heading_pairs copies state/artifacts.py::_headings line for line and only the test calls it (test_flags_jobs_b.py); headed keeps its own fence and heading loop and never calls _heading_pairs, although both docstrings say it does: the new assertion measures a function the product does not use. The confirmer's breaks: headed's fence rule widened to '~~~', and headed requiring a space after '#': b gives 4 passed, 1 skipped each. Resolution: headed walks the pairs of the one walker (state/artifacts.py's, or _heading_pairs called by headed), and the differential asserts headed against it. A RIDER OF THE LIGHT ROUND widen-flags-jobs-r2.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py; next/tests/unit/test_flags_jobs_b.py"
+ },
+ {
+  "id": "WR-flags-jobs-8",
+  "outcome": "left-for-builder",
+  "what_was_done": "Major by its label, tests only, off the path of ordinary use (the second confirmation). Parts 1 and 2 are fixed and their breaks hold. OPEN, part 3: on()'s narrowed integration_path fallback has no test that fails (the test the fixer names passes entries=..., so on() never calls integration_path: the fallback widened to `except Exception`, and the fallback removed, both leave m::on_examples green), and the measure-level except around _collect is reached by no test (removed: 49 passed, 3 skipped). on() without entries is a reader of plan 3.5 for flags-lifecycle. Resolution: one test that calls on() without entries where integration_path raises each fault of the narrowed set and one outside it, and one that makes _collect raise.",
+  "where": "next/tests/unit/test_flags_jobs_m.py"
+ },
+ {
+  "id": "WR-flags-jobs-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor, tests only, not caused by a fix. The plan's section 7 break for v::record, 'another subject', is held by no test: with product_record calling SCK.product_env with 'S-0.00' in place of its subject the whole v file passes (7 passed); v::env_record starts only W-01, a subject that is no story, and for any such subject product_env turns on every finished flag. The code passes the subject correctly. Resolution: v::env_record also starts a story subject in a world with a second finished flag and asserts flags.on is the story's key alone with on_n 1; the break: product_record hands product_env another subject.",
+  "where": "next/tests/unit/test_flags_jobs_v.py"
+ },
+ {
+  "id": "WR-flags-jobs-19",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor, not this unit's (package W9's file); one entry with WR-flags-jobs-F1-1 and with WR-release-C1-2 of the unit release: a run of tests/cross/test_survey_build__wf_ingest.py leaves step.recorded events of its session 'sess-cross-ingest' under the repository's own next/.factory/local/events/ (ignored) and not in its temp project. The unit's fixer recorded it and did not edit the file.",
+  "where": "next/tests/cross/test_survey_build__wf_ingest.py"
+ },
+ {
+  "id": "WR-flags-jobs-F1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor, the first fixer's entry of the same test: line 136 runs the survey-ingest hook with VSDD_FACTORY_ROOT pointed at the repository's own next/ tree. Resolution: the hook's root and the caller key's root are the test's temp project, and the test asserts that nothing is written under next/.factory.",
+  "where": "next/tests/cross/test_survey_build__wf_ingest.py"
+ },
+ {
+  "id": "FC-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "The readers this unit owes are built and held (TC.story_released, D6; TC.on, D7, with the measured second answer: m::released, m::on_examples). LEFT, the other part of the finding: the state-API home for 'the cycle that delivered a story has closed' is package S3's close-out, as the plan's 1.3 and section 6 say; TC.story_released is the one reader until then and the close-out must not write a second.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (story_released, on); the package close-out (S3)"
+ },
+ {
+  "id": "WB-flags-jobs-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor, package F2's table: the story table's F-INTERFACE and F-DEFAULT rows still speak of `metrics.flags.bypasses` and `metrics.flags.defaults`, and the two bypass counts are not distinguished (`gate plan` counts every match, marked lines included; the three jobs count the unmarked ones). Resolution: a sentence per row naming the check's evidence keys and the two counts.",
+  "where": "rewrite/spec/tables/flag-story-checks.toml"
+ },
+ {
+  "id": "WB-flags-jobs-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor, package F5's table: the header's sentence on the three jobs' shared row carries no pointer to the evidence, and F-CHOICE's sweep form is worded 'advisory finding for the next amendment' where the build makes a finding of the sweep's spec check, never fixable.",
+  "where": "rewrite/spec/tables/flag-checks.toml"
+ },
+ {
+  "id": "WB-flags-jobs-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor, package G1's page: the job record's page does not name the product's `flags` key the schema now declares. Resolution: one sentence in the product branch.",
+  "where": "rewrite/spec/records/job.md"
+ },
+ {
+  "id": "WB-flags-jobs-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor, package S1's page: the state layout page does not list `local/flags-checks.json` (with `flags-checks.lock`), the one file the flags check writes.",
+  "where": "rewrite/spec/topics/state-layout.md"
+ },
+ {
+  "id": "WB-flags-jobs-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor, the three gate pages: a served pass does not see a flag record changed since the measurement (the wave's cache keys on the table's names, the release's standing on the stamp of the dues and the formal set). Resolution: the limit sentence and the `--only flags` and skip sentences on the command pages; whoever owns the cache (G6a, G6b) may key it on a digest of the flag records. To be read together with WR-flags-story-C2-1 (no cached passing gate record is served while flags are on), which is in flags-story's third round.",
+  "where": "rewrite/spec/commands/gate-release.md; rewrite/spec/commands/gate-sweep.md; rewrite/spec/commands/gate-wave.md"
+ },
+ {
+  "id": "WB-flags-jobs-6",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor, package F3's topic: the lifecycle topic's prose does not name the module that holds the readers TC.last, TC.on, TC.removal and TC.story_released. Resolution: one sentence in its Removal section.",
+  "where": "rewrite/spec/topics/flag-lifecycle.md"
+ },
+ {
+  "id": "WB-flags-jobs-7",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor by the builder's label, the hub unit's row FJ-7: the per-repository form of the `flags` check at a hub is unbuilt (every SCK call must take repo=, and F-USED must expect the records whose repo names that repository and those a delivered story of it names); until then a hub with flags on passes none of the three gates, refused as `cannot measure: in a hub`. This unit's rows test getattr(scope, 'repo', '') first, so the refusal is one clause to lift.",
+  "where": "rewrite/plans/widen/wave-4/ORDER.md 6.1; next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py"
+ },
+ {
+  "id": "ORCH-233",
+  "outcome": "left-for-builder",
+  "what_was_done": "Blocker on the joined tree for a project with flags on, the fork's finding at the trial of the join (the stack's top survey-upkeep 38abc77d, flags-story's sealed second round 97fd4829 as the stand-in, fix-commit-made cd12fb44, the sealed unit: no stop but the corpus, joined by rows): _cap_names calls story_checks._cap(names, total), right on flags-story as built and a TypeError since flags-story's first fix pass dropped the second parameter; the gates answer 'check flags crashed: TypeError', 26 of the unit's own tests fail and 23 breaks lose their control. One line, right only on the joined tree (U/.orch/flags-jobs-join/at-the-join.patch); with it the unit's 21 flags files give 250 passed, 3 skipped and the table of breaks is held 42 of 42. LEFT TO A SYNC ROUND OF ONE ENTRY after the unit's sync onto flags-story's closed level, with an independent confirmation.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (_cap_names); next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py (_cap)"
+ }
+]
