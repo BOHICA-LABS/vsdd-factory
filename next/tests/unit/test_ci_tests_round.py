@@ -30,6 +30,13 @@ def test_latency_bound_follows_the_environment(monkeypatch):
     120 ms; the median of the readings is the verdict's statistic."""
     from tests.hooks import test_latency as module
 
+    # the hosted case is arranged first, so the ambient readings taken through
+    # hosted's default argument hold on every machine as they do on a hosted
+    # leg of the workflow (ci-tests-r2-C1-1; the default argument itself is
+    # the reading the earlier shape of this test took unarranged, which
+    # closes ci-tests-r3-C1-1)
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    assert module.hosted() is True
     # the hosted readings of run 46810807935, as stand-ins: each passes under
     # the hosted ceiling and fails under the local bound
     for readings in ([186.0] * 20, [268.0] * 20):
@@ -55,6 +62,10 @@ def test_latency_bound_follows_the_environment(monkeypatch):
         assert module.limit_ms({"GITHUB_ACTIONS": value}) == module.LIMIT_MS, value
     assert module.limit_ms({}) == module.LIMIT_MS
     assert module.limit_ms({"GITHUB_ACTIONS": "true"}) == module.HOSTED_LIMIT_MS
+    # the unset case, arranged before it is read: the delenv stands between
+    # the arranged hosted case and the ambient unset reading
+    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
+    assert module.hosted() is False
     # the predicate reads only dictionaries this test built: the variable
     # unset is not hosted, and of every value exactly ``true`` is
     assert module.hosted({}) is False

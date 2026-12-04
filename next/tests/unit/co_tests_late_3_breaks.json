@@ -1,0 +1,122 @@
+[
+  {
+    "id": "TP-M1-session-directory",
+    "file": "next/tests/tool_path.py",
+    "old": "    directory = os.path.join(_session_root(), \"uv-bin\")",
+    "new": "    directory = os.path.dirname(shutil.which(\"uv\"))",
+    "tests": [
+      "tests/unit/test_ci_tool_path_round.py::test_breaks_table_rows_stand_once_in_their_files"
+    ],
+    "why": "The helper's own session directory line undone: the round's row of its own table then stands no more exactly once in the file it owns, and the table's guard fails (ci-tool-path-r2-C1-1, the guard of the breaks table)."
+  },
+  {
+    "id": "TP-B8-pre-round-env",
+    "file": "next/tests/unit/test_gate_plan_route.py",
+    "old": "            env={\"HOME\": str(Path(root).parent), \"PATH\": with_uv(\"/usr/bin:/bin\")},",
+    "new": "            env={\"HOME\": str(Path(root).parent), \"PATH\": \"/usr/bin:/bin\"},",
+    "tests": [
+      "tests/unit/test_ci_tool_path_round.py::test_the_converted_arrangements_stay_converted"
+    ],
+    "why": "The pre-round PATH line of test_gate_plan_route.py put back: the converted walk counts a line at the pre-round arrangement where none may stand, and the guard fails (ci-tool-path-r2-C1-1)."
+  },
+  {
+    "id": "TP-B12-caller-shift",
+    "file": "next/tests/hooks/test_hook_core_caller.py",
+    "old": "        script = f\"{prefix} :; printf '%s\\\\n' \\\"$PATH\\\"\"",
+    "new": "        script = f\"{prefix} shift; printf '%s\\\\n' \\\"$PATH\\\"\"",
+    "tests": [
+      "tests/unit/test_ci_tool_path_round.py::test_caller_shell_line_reads_the_same_under_dash"
+    ],
+    "why": "The pre-round shift form of the caller quote test's shell line back: the line finder holds the pre-round form is not back and the dash test fails instead of skipping (ci-tool-path-r2-C1-1)."
+  },
+  {
+    "id": "B6p",
+    "file": "next/tests/unit/test_delivery_pr_cmd.py",
+    "old": "_PATH_FLOOR = with_uv(\"/usr/bin:/bin:/usr/local:/usr/local/bin:/opt/homebrew/bin\")",
+    "new": "_PATH_FLOOR = (\"/usr/bin:/bin:/usr/local:/usr/local/bin:/opt/homebrew/bin\")",
+    "tests": [
+      "tests/unit/test_ci_tool_path_round.py::test_the_converted_arrangements_stay_converted"
+    ],
+    "why": "The parenthesised pre-round line of test_delivery_pr_cmd.py put back with the import kept: the grammar of the pre-round arrangement counts it where none may stand (ci-tool-path-r2-C1-2, held by the grammar since the second confirmation of ci-tool-path-r2-C1-1)."
+  },
+  {
+    "id": "SG-draft-condition",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/imports/rules.py",
+    "old": "        if str(fm.get(\"verification_lock\", \"\")).strip().lower() in (\"true\", \"yes\") and status == \"draft\":",
+    "new": "        if str(fm.get(\"verification_lock\", \"\")).strip().lower() in (\"true\", \"yes\"):",
+    "tests": [
+      "tests/unit/test_importer_rules.py::test_r2_status_maps_both_sides"
+    ],
+    "why": "The `status == \"draft\"` condition of the import's proven mark dropped: a property imported as withdrawn or retired with verification_lock true reads proven, and the locked withdrawn and retired cases of the rules test fail (co-spec-gates-r2-C1-2)."
+  },
+  {
+    "id": "CS-dot-lookahead-member",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/local.py",
+    "old": "        ends_component = re.compile(re.escape(holder) + r\"(?![\\w\\-]|\\.[\\w\\-])\")",
+    "new": "        ends_component = re.compile(re.escape(holder) + r\"(?![\\w\\-]|\\.[\\w])\")",
+    "tests": [
+      "tests/unit/test_co_state_closeout.py::test_for_record_replaces_a_holder_before_every_terminator"
+    ],
+    "why": "The '-' member of the '.' arm of for_record's lookahead taken out: a holder followed by '.-x' is replaced where the record keeps the phrase, and the terminator test's '.-x' stranger fails (co-state-r3-C1-1)."
+  },
+  {
+    "id": "WV-pending-asked-again",
+    "file": "next/tests/unit/test_wf_verify_seam.py",
+    "old": "    for attempt in range(5):\n        out, err = io.StringIO(), io.StringIO()\n        code = dispatch.main(\n            [\"-C\", str(root), \"gate\", \"release\", \"--only\", only,\n             \"--run\", run, \"--wait\", wait, \"--json\"],\n            stdout=out, stderr=err, stdin_tty=True,\n            environ={\"HOME\": str(tmp_path / \"home\"), \"VSDD_CALLER\": caller_key(root)},\n        )\n        text = out.getvalue()\n        whole = (json.loads(text) if text.strip() else {})\n        if whole.get(\"state\") != \"pending\" or attempt == 4:\n            return code, whole, err.getvalue()",
+    "new": "    out, err = io.StringIO(), io.StringIO()\n    code = dispatch.main(\n        [\"-C\", str(root), \"gate\", \"release\", \"--only\", only,\n         \"--run\", run, \"--wait\", wait, \"--json\"],\n        stdout=out, stderr=err, stdin_tty=True,\n        environ={\"HOME\": str(tmp_path / \"home\"), \"VSDD_CALLER\": caller_key(root)},\n    )\n    text = out.getvalue()\n    whole = (json.loads(text) if text.strip() else {})\n    return code, whole, err.getvalue()",
+    "tests": [
+      "tests/unit/test_wf_verify_seam.py::test_gate_is_asked_again_while_the_answer_is_pending"
+    ],
+    "why": "The pending loop removed: a first answer pending is returned as it stands, the stubbed pending-then-whole answer is never asked again and the retry test fails (wf-verify-r3-C1-2)."
+  },
+  {
+    "id": "FS-naming-check-removed",
+    "file": "next/tests/unit/test_flags_story_scenarios.py",
+    "old": "        if not rows and \"tests_agent:\" in module.read_text(encoding=\"utf-8\") \\\n                and \"review_rules:\" in module.read_text(encoding=\"utf-8\"):\n            # WR-flags-story-r3-C1-1: the module holds a story-unit literal\n            # the extractor found nothing of — it builds its unit a way the\n            # walk does not read (a plain exported object, or a factory\n            # without the spread). Named here, not felt first in the node\n            # suite of its own workflow.\n            raise AssertionError(\n                f\"{module.name}: holds a story-unit literal, but the extractor \"\n                \"found no canned unit of it (a plain exported object, or a \"\n                \"factory without the spread?): the walk cannot vouch for it\"\n            )",
+    "new": "        if not rows:\n            continue",
+    "tests": [
+      "tests/unit/test_flags_story_scenarios.py::test_plain_exported_unit_names_the_module"
+    ],
+    "why": "The naming check's assertion removed from the extractor: with the scratch module cut short as well only the node-failed assertion can raise, whose text names the module but not the sentence of the naming check the tightened test holds (widen-flags-story-r3-C2-1)."
+  },
+  {
+    "id": "FS-module-cut-short",
+    "file": "next/tests/unit/test_flags_story_scenarios.py",
+    "old": "    (tmp_path / \"plain_scenario.mjs\").write_text(\n        \"export const unit = {\\n\"\n        \"  id: 'S-plain',\\n\"\n        \"  position: 1,\\n\"\n        \"  worktree: 'wt',\\n\"\n        \"  acs: [],\\n\"\n        \"  tests_agent: {},\\n\"\n        \"  review_rules: [],\\n\"\n        \"}\\n\",\n        encoding=\"utf-8\",\n    )",
+    "new": "    (tmp_path / \"plain_scenario.mjs\").write_text(\n        \"export const unit = {\\n\",\n        encoding=\"utf-8\",\n    )",
+    "tests": [
+      "tests/unit/test_flags_story_scenarios.py::test_plain_exported_unit_names_the_module"
+    ],
+    "why": "The scratch module cut short: node cannot import it and the node-failed assertion raises a text that names the module without the sentence of the naming check, which the untightened test accepted and the tightened one fails (widen-flags-story-r3-C2-1)."
+  },
+  {
+    "id": "TP-WALK-exactly-once",
+    "file": "next/tests/unit/test_ci_tool_path_round.py",
+    "old": "        if row[\"file\"] in OWNED and count != 1:",
+    "new": "        if count != 1:",
+    "tests": [
+      "tests/unit/test_ci_tool_path_round.py::test_the_table_walk_relaxation_over_a_tmp_repo"
+    ],
+    "why": "Exactly-once taken back for every row of the table: a row on another unit's file whose owner reshaped its line (the old standing 0 times) is a stranger where the relaxation lets it pass, and the stand-in-repository test of the walk fails (ci-tool-path-r2-C1-1, the second confirmation)."
+  },
+  {
+    "id": "TP-LINT-not-found",
+    "file": "next/tests/unit/test_ci_tool_path_round.py",
+    "old": "        return ast.literal_eval(found[0]), []\n    return None, []",
+    "new": "        return ast.literal_eval(found[0]), []\n    return None, [\"the lint command moved\"]",
+    "tests": [
+      "tests/unit/test_ci_tool_path_round.py::test_the_table_walk_relaxation_over_a_tmp_repo"
+    ],
+    "why": "The lint walk's not-found return made a stranger: a command its owner reshaped away is no stranger at all but the walk answers one, and the stand-in-repository test's reshaped-source case fails (ci-tool-path-r2-C1-1, the second confirmation)."
+  },
+  {
+    "id": "WV-root-relative",
+    "file": "next/tests/unit/test_wf_verify_seam.py",
+    "old": "    root = tmp_path / \"root\"\n    root.mkdir()",
+    "new": "    root = \"root\"",
+    "tests": [
+      "tests/unit/test_wf_verify_seam.py::test_gate_is_asked_again_while_the_answer_is_pending"
+    ],
+    "why": "The relative root given to _gate again: caller_key writes root/.factory/local/hooks/calls/<key>.json under the working directory the test chdir'd into, and the test's hold that the working directory stays empty fails (co-tests-late-3-C1-1)."
+  }
+]

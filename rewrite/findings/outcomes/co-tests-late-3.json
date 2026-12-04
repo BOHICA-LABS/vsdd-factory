@@ -1,0 +1,74 @@
+[
+  {
+    "id": "ci-tests-r2-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "The part on the path was already fixed by the third round (the test reads hosted and limit_ms only with dictionaries it built; each reload is preceded by a setenv or a delenv) and is not made twice. Taken at the last pass is the confirmer's resolution: test_latency_bound_follows_the_environment now arranges the hosted case first (monkeypatch.setenv('GITHUB_ACTIONS', 'true') is its first statement) and reads the real environment only after arranging it, through hosted's default argument (assert module.hosted() is True) — which also reaches hosted's default argument and so closes ci-tests-r3-C1-1 — and arranges the unset case with monkeypatch.delenv('GITHUB_ACTIONS', raising=False) immediately before the ambient unset reading (assert module.hosted() is False). No assertion deleted or weakened. The break CI-5-break-ambient-delenv joined next/tests/unit/ci_tests_breaks.json (the delenv before the ambient unset reading taken out: the reading then answers hosted on every machine, because the test itself arranged 'true'); run_breaks.py over the table holds it both as the machine is and with GITHUB_ACTIONS=true (8/8 held each run, the row among them).",
+    "where": "next/tests/unit/test_ci_tests_round.py::test_latency_bound_follows_the_environment; next/tests/unit/ci_tests_breaks.json row CI-5-break-ambient-delenv"
+  },
+  {
+    "id": "ci-tool-path-r2-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "One rule for every guard of the round's file: it fails only when the round's regression is back. (a) test_breaks_table_rows_stand_once_in_their_files walks the table through _table_strangers: exactly-once only for rows whose file the round owns (next/tests/tool_path.py, today the rows B14, M4, M1 and C1-1-atexit), at most once and passing at 0 elsewhere, a file its owner removed passing too. (b) The uses half of test_the_converted_arrangements_stay_converted accepts any import of the helper module ('from tests.tool_path import', 'from tests import tool_path', or 'import tests.tool_path') together with the helper call the row names. (c) The two CI-4 line tests, when the owner's line is not found, pytest.skip with the reason and hold in its place that the pre-round form is not back ('shift' after the prefix in the caller test; a '\\xff\\xfe' printf in the lint command) — the old blunt asserts 'the caller quote test's shell line moved'/'the lint command moved' replaced by the skip-plus-old-form check the entry orders. The walks take a root, and the new test_owner_reshapes_pass_and_the_pre_round_line_fails holds over a tmp tree that the three owner reshapes the confirmer measured (a converted line reworded as with_uv(_BASE), the import respelled to 'from tests import tool_path' with tool_path.with_uv(), the shell variable renamed script->line) pass while the pre-round lines put back fail. The three guards' regressions joined my own table co_tests_late_3_breaks.json (TP-M1-session-directory, TP-B8-pre-round-env, TP-B12-caller-shift); run_breaks.py: 9/9 held. Measured by hand in a scratch clone: with the three reshapes applied the three guards fail on the base texts and pass on the round's (guard-table and guard-conv failed on base, pass on tree; guard-dash failed on base, skips on tree). The module docstring's false sentence ('None of the three can fail for a line of a file another unit holds or adds' as it stood) is reworded to the rule.",
+    "where": "next/tests/unit/test_ci_tool_path_round.py; next/tests/unit/co_tests_late_3_breaks.json rows TP-M1-session-directory, TP-B8-pre-round-env, TP-B12-caller-shift"
+  },
+  {
+    "id": "ci-tool-path-r2-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "The comment above CONVERTED reworded: `gone` is the break's `new`; for unit/test_delivery_pr_cmd.py the pre-round line also stood in parentheses (_PATH_FLOOR = (\"/usr/bin:...\")), and the uses half is what holds that file's row. The confirmer's row B6p went into MY OWN table next/tests/unit/co_tests_late_3_breaks.json (not into tests/unit/ci_tool_path_breaks.json, which origin-refusals has changed in flight): old '_PATH_FLOOR = with_uv(\"/usr/bin:/bin:/usr/local:/usr/local/bin:/opt/homebrew/bin\")', new the parenthesised pre-round line, tests test_the_converted_arrangements_stay_converted. The uses half alone holds it: run_breaks.py reports B6p held, and the gone-count half does not fire on it (0 lines at the pre-round spelling, at most 0 allowed).",
+    "where": "next/tests/unit/test_ci_tool_path_round.py; next/tests/unit/co_tests_late_3_breaks.json row B6p"
+  },
+  {
+    "id": "co-check-bound-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "The unused 'import subprocess' (line 15) removed and the '# noqa: matches check.py's launch()' comment turned into a plain comment above the def launch line ('# the stand-in's launch() answers the shape check.py's launch() calls'). Measured before the fix: ruff check --no-cache on the file exited 1 with F401 at 15:8 and printed the invalid-noqa warning at line 42; after the fix the same command prints 'All checks passed!' with no warning. The break (the import put back) is ruff's own F401, exit 1 — no row in a table, as the entry gives.",
+    "where": "next/tests/unit/test_co_check_bound_1.py"
+  },
+  {
+    "id": "co-spec-gates-r2-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "Two cases beside the locked/unlocked ones of test_r2_status_maps_both_sides in test_importer_rules.py: a property imported as withdrawn with verification_lock true keeps status 'withdrawn' and is not proven, and one imported as retired keeps 'retired' and is not proven. The break SG-draft-condition in next/tests/unit/co_tests_late_3_breaks.json drops 'and status == \"draft\"' from _side_marks in next/plugins/vsdd-factory/py/vsdd/state/imports/rules.py (a product file named by the row, changed only in run_breaks.py's scratch copy): measured on the base first, 14 passed with the break (the gap, as the entry measured 86 passed over the three files), and 1 failed 13 passed on the tree — the locked withdrawn case fails; run_breaks.py reports it held. THE SPEC WORDING the entry's fix also names ('the ids of the properties imported as draft whose verification_lock was true' at rewrite/spec/topics/importer.md lines 33-34) is NOT made here: the round's ruling (3) limits this round to its named files and to tests, no spec page is on its lines, and co-spec-late runs beside me — left-for-builder, with the sentence to write given above.",
+    "where": "next/tests/unit/test_importer_rules.py (test_r2_status_maps_both_sides); next/tests/unit/co_tests_late_3_breaks.json row SG-draft-condition; spec sentence left-for-builder (rewrite/spec/topics/importer.md)"
+  },
+  {
+    "id": "co-state-r3-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "The strangers f\"error: {holder}.-x: not found\" and f\"error: {holder}_old: not found\" joined test_for_record_replaces_a_holder_before_every_terminator, each held to be stored unchanged, and the test's docstring names them. The break CS-dot-lookahead-member in next/tests/unit/co_tests_late_3_breaks.json narrows the '.' arm of for_record's lookahead in next/plugins/vsdd-factory/py/vsdd/delivery/local.py to (?![\\w\\-]|\\.[\\w]) (the product line changed only in run_breaks.py's scratch copy): measured on the base first, the five for_record tests pass with the break (5 passed, the gap the confirmer measured), and on the tree 1 failed 4 passed — the '.-x' stranger fails under it ('error: <holder>.-x: not found' would be stored with the phrase in place of the holder); run_breaks.py reports it held. No product line changes in the worktree.",
+    "where": "next/tests/unit/test_co_state_closeout.py::test_for_record_replaces_a_holder_before_every_terminator; next/tests/unit/co_tests_late_3_breaks.json row CS-dot-lookahead-member"
+  },
+  {
+    "id": "co-tests-small-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "In test_p10_the_parity_helper_measures_flags_and_passes the untrue comment and the phantom filter are gone and the tolerance replaced by the sharper assert found == [] — the replaced assertions named: old 'assert len(phantoms) <= 2, found' and 'assert rest == [], rest', new 'assert found == [], found', which holds both. The three MEASURED asserts kept and 'flags.approved.repo.x.definitions_check' added to them. The break CT-parity-member-node of next/tests/unit/co_tests_small_breaks.json (the former lookup '(node.get(\"properties\") or {}).get(part, node)' restored in _node_at — a table that is not mine, it stands unchanged) applied by hand in a scratch clone fails the cross test on my tree (1 failed by the two phantom findings) where on the base the tolerance let it pass (1 passed).",
+    "where": "next/tests/cross/test_config_set__flags_core.py::test_p10_the_parity_helper_measures_flags_and_passes"
+  },
+  {
+    "id": "wf-verify-r3-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "_gate asks the same command again while the answer's state is 'pending', a bounded five calls of --wait, as the relay tells a clerk, and returns the first answer that is not pending; no assertion on the settled answer of test_s2_real_gate_release_diff_patch changed. The new test_gate_is_asked_again_while_the_answer_is_pending monkeypatches vsdd.cli.dispatch.main to answer pending once then whole and holds that two calls happened and the settled answer is the one returned. The break WV-pending-asked-again in next/tests/unit/co_tests_late_3_breaks.json reduces _gate to the single call: the new test fails under it (run_breaks.py reports it held; 9/9 held over the table). The break wr11-s2-head-range-patch of the unit's own table wf_verify_breaks.json (a table that is not mine), applied by hand in a scratch clone, still fails test_s2_real_gate_release_diff_patch on my tree (1 failed in 3.95s), as the entry requires.",
+    "where": "next/tests/unit/test_wf_verify_seam.py::_gate and ::test_gate_is_asked_again_while_the_answer_is_pending; next/tests/unit/co_tests_late_3_breaks.json row WV-pending-asked-again"
+  },
+  {
+    "id": "widen-flags-story-r3-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "test_plain_exported_unit_names_the_module now raises with match='holds a story-unit literal' (the sentence of the naming check) beside the kept assertion that the module's name is in the raised text, so a node that cannot import the scratch module no longer passes the test. Two rows of my own table next/tests/unit/co_tests_late_3_breaks.json hold the break the entry gives, both in the round's file: FS-naming-check-removed (the naming check's raise block replaced by 'if not rows: continue') and FS-module-cut-short (the scratch module written cut short). Measured on the base first with both applied: the base test passes (1 passed — the node-failed text names the module without the sentence and was accepted), the tree test fails (1 failed). run_breaks.py holds each row applied alone as well (9/9 held).",
+    "where": "next/tests/unit/test_flags_story_scenarios.py::test_plain_exported_unit_names_the_module; next/tests/unit/co_tests_late_3_breaks.json rows FS-naming-check-removed, FS-module-cut-short"
+  },
+  {
+    "id": "widen-flags-story-r3-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "Way (a): the two tests the plan's rows name are added under the plan's names, with every existing assertion kept and the tests that hold the rows today under other names (test_verdict_extra, test_converges, test_named) unchanged. test_strict in next/tests/unit/test_flags_story_item.py: a flag item the coverage marks 'not_checkable', or one it leaves unnamed, stands in coverage_missing and the delivery's verdict row reads the unconverged refusal ('kind' == 'none', 'no converged review verdict' in the refusal's error), through the store path (steps_store.store_step, delivery_checks.review_state) the row's VD names. test_remedy in next/tests/hooks/test_flags_story_secrets.py: the refused block's text carries '${API_KEY:+set}' and '[ -n \"${API_KEY:+set}\" ] && echo set', and the probe command itself passes (exit 0). The held breaks of the two rows, vdg-not-checkable-covers and sec-fix-without-probe of tests/unit/flags_story_breaks.json (a table that is not mine, not changed), applied by hand in a scratch clone, each fail the new test of its row: test_strict 1 passed unbroken, 1 failed under vdg-not-checkable-covers; test_remedy 1 passed unbroken, 1 failed under sec-fix-without-probe.",
+    "where": "next/tests/unit/test_flags_story_item.py::test_strict; next/tests/hooks/test_flags_story_secrets.py::test_remedy"
+  },
+  {
+    "id": "WR-wf-ingest-F1-2",
+    "outcome": "fixed",
+    "what_was_done": "Recorded, nothing changed, as the entry directs. Measured on my tree (cut from ae9b6575, which holds the repair): tests/lint/test_origin_manifest_build.py::TestPipelineInCopy::test_problem_differs_then_write passes — the round's pytest line answers 206 passed, 2 skipped, 1 xfailed, this test collected and green in it. The test's expected rows are no longer a render of one shipped script: the fourth round of origin-manifest derives them from the copy's own shipped scripts through tree_rows(plugin) ('the expectation is the copy's own shipped scripts, the edited script among them, never a dictionary that names one script alone (STACK-origin-manifest-1)') and adds a copy-made second script through unshipped_name, so the pin names the files it means instead of the count; build.py --check agrees the committed manifest is current on this tree. The round's close and seal is recorded at 1793a9c76; the repair stands in this tree's cut commit ae9b6575.",
+    "where": "next/tests/lint/test_origin_manifest_build.py::TestPipelineInCopy::test_problem_differs_then_write (measured, not changed; my run's last line: 206 passed, 2 skipped, 1 xfailed in 73.59s)"
+  },
+  {
+    "id": "WB-wf-ingest-4",
+    "outcome": "fixed",
+    "what_was_done": "Recorded, nothing changed: the same test as WR-wf-ingest-F1-2, one measurement serving both. test_problem_differs_then_write no longer compares against wm.render(entries_for({'story': ...})) of one script; the regenerated manifest is compared with wm.render(tree_rows(plugin)) — the copy's own shipped scripts, today eight workflow scripts — and the companion test_a_second_shipped_script_of_its_own proves the pipeline holds a copy shipping a second script of its own. Measured on my tree: the test passes in the round's line (206 passed, 2 skipped, 1 xfailed in 73.59s); build.py --check passes.",
+    "where": "next/tests/lint/test_origin_manifest_build.py::TestPipelineInCopy::test_problem_differs_then_write (measured, not changed)"
+  }
+]

@@ -187,22 +187,65 @@ def _live_run(root, cycle: str, session: str) -> str:
 
 
 def _gate(tmp_path, root, *, only: str, run: str, wait: str = "0"):
-    """One real gate release call through the command module, with the
-    caller marker the acceptance tests write."""
+    """The real gate release call through the command module, with the
+    caller marker the acceptance tests write. While the answer's ``state``
+    is ``pending`` — the job still running, the race a loaded machine runs
+    against a single bound — the same command is asked again, a bounded
+    number of times, as the relay tells a clerk; the answer returned is the
+    first that is not pending (wf-verify-r3-C1-2)."""
     import io
 
     from vsdd.cli import dispatch
     from tests.unit.survey_plan_project import caller_key
 
-    out, err = io.StringIO(), io.StringIO()
-    code = dispatch.main(
-        ["-C", str(root), "gate", "release", "--only", only,
-         "--run", run, "--wait", wait, "--json"],
-        stdout=out, stderr=err, stdin_tty=True,
-        environ={"HOME": str(tmp_path / "home"), "VSDD_CALLER": caller_key(root)},
-    )
-    text = out.getvalue()
-    return code, (json.loads(text) if text.strip() else {}), err.getvalue()
+    for attempt in range(5):
+        out, err = io.StringIO(), io.StringIO()
+        code = dispatch.main(
+            ["-C", str(root), "gate", "release", "--only", only,
+             "--run", run, "--wait", wait, "--json"],
+            stdout=out, stderr=err, stdin_tty=True,
+            environ={"HOME": str(tmp_path / "home"), "VSDD_CALLER": caller_key(root)},
+        )
+        text = out.getvalue()
+        whole = (json.loads(text) if text.strip() else {})
+        if whole.get("state") != "pending" or attempt == 4:
+            return code, whole, err.getvalue()
+    raise AssertionError("unreachable: the pending loop is bounded by range(5)")
+
+
+def test_gate_is_asked_again_while_the_answer_is_pending(tmp_path, monkeypatch):
+    """A pending answer — the job still running under the machine's load —
+    is asked again, a bounded number of times, and the first answer that is
+    not pending is the one _gate returns; a single pending answer is no
+    verdict to assert on (wf-verify-r3-C1-2). The stubbed gate answers
+    pending once, then whole. The caller marker write_caller leaves stands
+    under the root the test gives _gate, under tmp_path, and the working
+    directory the test runs from stays empty (co-tests-late-3-C1-1)."""
+    from vsdd.cli import dispatch
+
+    answers = iter([
+        {"ok": True, "state": "pending",
+         "retry": "vsdd -C . gate release --only baseline --run r --wait 120 --json"},
+        {"ok": True, "gate": "release", "passed": True, "sha": "abc"},
+    ])
+    calls = []
+
+    def fake_main(argv, stdout=None, stderr=None, stdin_tty=False, environ=None):
+        calls.append(list(argv))
+        stdout.write(json.dumps(next(answers)))
+        return 0
+
+    monkeypatch.setattr(dispatch, "main", fake_main)
+    cwd = tmp_path / "cwd"
+    cwd.mkdir()
+    monkeypatch.chdir(cwd)
+    root = tmp_path / "root"
+    root.mkdir()
+    code, whole, err = _gate(tmp_path, root, only="baseline", run="r", wait="120")
+    assert code == 0, err
+    assert whole.get("passed") is True, whole
+    assert len(calls) == 2, calls
+    assert list(cwd.iterdir()) == [], "the test wrote into the working directory"
 
 
 # --------------------------------------------------------------- s3: the verdict rebuild

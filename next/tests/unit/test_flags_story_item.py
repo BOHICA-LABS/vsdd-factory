@@ -342,6 +342,54 @@ def test_converges(tmp_path):
     assert "no converged review verdict" in state["refusal"]["error"], state
 
 
+def test_strict(tmp_path):
+    """R2 (WR-flags-story-13): a flag item the coverage marks
+    ``not_checkable``, or one it leaves unnamed, does not converge: the item
+    stands in ``coverage_missing`` and the delivery reads the unconverged
+    refusal (plan 1.4 R2, section 7 ``item::strict``)."""
+    from pathlib import Path
+
+    from vsdd.delivery import checks as delivery_checks
+    from vsdd.state import steps as steps_store
+    from vsdd.state.verdicts import _flag_extra
+
+    root, run = _project(tmp_path)
+    tree = Path(root) / ".worktrees" / world.STORY
+    head = _git(tree, "rev-parse", "HEAD")
+
+    def records_with(mark, attempt):
+        coverage = [
+            {"item": "AC-1", "state": "checked", "note": ""},
+            {"item": "AC-2", "state": "checked", "note": ""},
+        ]
+        if mark is not None:
+            coverage.append({"item": f"flag-off:{world.KEY}", "state": mark,
+                             "note": ""})
+        base = _review(run, 1, coverage=coverage, head=head)
+        return [{
+            **base,
+            "step": {**base["step"], "subject": world.STORY, "run": run,
+                     "attempt": attempt},
+        }]
+
+    for attempt, (mark, named) in enumerate(
+            [("not_checkable", True), (None, False)], start=1):
+        records = records_with(mark, attempt)
+        built = rebuild(
+            records, subject=world.STORY, cap=3, waived=[], acs=["AC-1", "AC-2"],
+            changed=lambda since, at: [], extra=_flag_extra(root, world.STORY),
+        )
+        review = built["loops"][-1]["input"]["passes"][0]["review"]
+        assert f"flag-off:{world.KEY}" in review["coverage_missing"], (named, review)
+        # the delivery's verdict row: the records stored here leave the story
+        # without a converged verdict, and the refusal names it
+        for one in records:
+            steps_store.store_step(root, one, "vsdd-factory:adversary", head)
+        state = delivery_checks.review_state(root, world.STORY, {"head": head})
+        assert state["kind"] == "none", (named, state)
+        assert "no converged review verdict" in state["refusal"]["error"], (named, state)
+
+
 def _config_of(root):
     from vsdd.config import load
 

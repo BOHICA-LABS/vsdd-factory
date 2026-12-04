@@ -1,0 +1,42 @@
+[
+  {
+    "id": "co-tests-late-3-C1-1",
+    "origin": "co-tests-late-3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_wf_verify_seam.py::test_gate_is_asked_again_while_the_answer_is_pending",
+    "problem": "Caused by the fix of wf-verify-r3-C1-2. The new test passes the relative root \"root\" to _gate, whose caller_key(root) (tests/unit/survey_plan_project.py, through story_ready.write_caller) writes root/.factory/local/hooks/calls/<key>.json under pytest's working directory, once per call: every run leaves two caller markers in the checkout, outside tmp_path. Measured: in a clone of the mark 7d850488, the test alone from next/ (1 passed) created next/root/.factory/local/hooks/calls/ with two files (git status --ignored: '!! root/'); the worktree holds next/root/ with two such files of 03:23 (session sess-survey-plan, cwd 'root': the fixer's runs) and my pytest line of the round added two more at 04:55 (I removed those two by their names). .gitignore's `.factory/` hides them from git status and from every check; under a working directory that cannot be written the test fails.",
+    "proposed_resolution": "In test_gate_is_asked_again_while_the_answer_is_pending, monkeypatch.chdir(tmp_path / \"cwd\") (made empty first), give _gate a root under tmp_path (root = tmp_path / \"root\"; root.mkdir()), and assert after the call that the chdir folder is still empty. Break, a row of next/tests/unit/co_tests_late_3_breaks.json: the root given as the relative \"root\" again: the folder then holds root/.factory/... and the test fails. The two leftover files under next/root/ of the worktree are removed with the folder by whoever seals the round.",
+    "packages": ["W7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-tests-late-3-C1-2",
+    "origin": "co-tests-late-3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/ci_tests_breaks.json",
+    "problem": "The fix of ci-tests-r2-C1-1 says it closes ci-tests-r3-C1-1 (hosted's default argument now reached), but the break that entry's resolution names, CI-5-break-hosted-default (old 'def hosted(environ=os.environ) -> bool:', new 'def hosted(environ={}) -> bool:' in next/tests/hooks/test_latency.py, held as the machine is and with GITHUB_ACTIONS=true), is not in the table, so run_breaks.py never measures the closure. Measured by hand in a clone of the mark 7d850488: under that break test_latency_bound_follows_the_environment fails with 'AssertionError: assert False is True' with GITHUB_ACTIONS unset, 'true' and '1' (1 failed each). The closure holds today; no row keeps it.",
+    "proposed_resolution": "Add the row CI-5-break-hosted-default to next/tests/unit/ci_tests_breaks.json: file next/tests/hooks/test_latency.py, old 'def hosted(environ=os.environ) -> bool:', new 'def hosted(environ={}) -> bool:', tests ['tests/unit/test_ci_tests_round.py::test_latency_bound_follows_the_environment'], why 'the default argument made a dictionary of its own: the arranged ambient readings answer False where the test arranged true (ci-tests-r3-C1-1)'. Run run_breaks.py over the table unset and with GITHUB_ACTIONS=true: held both times. test_latency.py itself is not changed.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-tests-late-3-C1-3",
+    "origin": "co-tests-late-3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_tests_late_3_round.py::test_the_tables_rows_stand_in_their_files",
+    "problem": "Ruling (6) of the round's notes says the round's own test holds that each row of co_tests_late_3_breaks.json stands and that its `old` stands exactly once in its file. The test holds exactly once only for rows on the round's own lines (WV-pending-asked-again, FS-naming-check-removed, FS-module-cut-short) and at most once, passing at 0, for the other six (TP-M1-session-directory, TP-B8-pre-round-env, TP-B12-caller-shift, B6p, SG-draft-condition, CS-dot-lookahead-member: files of ci-tool-path and product lines). So a row whose `old` an owner rewrites becomes a dead break that run_breaks.py answers CANNOT APPLY and that this guard lets pass. The test's docstring gives the reason (the rule of ci-tool-path-r2-C1-1, ORCH-69); the fixer's return and outcome record do not report the departure from the ruling.",
+    "proposed_resolution": "Hold exactly once for every row, as ruling (6) gives it: in test_the_tables_rows_stand_in_their_files drop the OWNED split (a missing file and a count other than 1 are strangers for every row), and reword the module docstring. Measure it in a scratch clone: TP-B8-pre-round-env's old rewritten in test_gate_plan_route.py (the owner reshape with_uv(_BASE)) leaves today's test green and turns the exactly-once test red. If the orchestrating session prefers the at-most rule for rows outside the round's lines, it says so in the round's record and the docstring stays as written.",
+    "packages": ["B3", "S5", "G4a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-tests-late-3-C1-4",
+    "origin": "co-tests-late-3, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/importer.md (lines 33-34, the baseline closure's `proven`)",
+    "problem": "Not caused by this round; met on the way (the spec half of co-spec-gates-r2-C1-2). The sentence reads 'then the closure is closed with `proven`, the ids of the properties whose `verification_lock` was true', while next/plugins/vsdd-factory/py/vsdd/state/imports/rules.py _side_marks marks proven only a property imported as draft (`... in (\"true\", \"yes\") and status == \"draft\"`), which this round's test now holds (tests/unit/test_importer_rules.py::test_r2_status_maps_both_sides; the break SG-draft-condition: 86 passed over the three importer files with the base test, 1 failed with the round's). The fixer left the sentence under ruling (3) (no spec page on this round's lines), naming it left-for-builder inside an outcome `fixed`, so it would otherwise close with that entry.",
+    "proposed_resolution": "In rewrite/spec/topics/importer.md write 'the ids of the properties imported as draft whose `verification_lock` was true'; run python3 -B rewrite/tools/spec_lint.py: 0 problems. Through the spec round that holds the importer topic (co-spec-late, or the next spec pass of S5).",
+    "packages": ["S5"],
+    "on_slice_path": false
+  }
+]

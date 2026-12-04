@@ -111,6 +111,17 @@ def test_r2_status_maps_both_sides():
     assert locked.status == "draft" and locked.proven
     unlocked = vp_verdict("---\nid: VP-002\ntitle: t\n---\n")
     assert unlocked.status == "draft" and not unlocked.proven
+    # a lock proves only a property imported as draft: withdrawn and retired
+    # keep their own status, locked or not (the `status == "draft"` condition
+    # of _side_marks; co-spec-gates-r2-C1-2)
+    withdrawn_locked = vp_verdict(
+        "---\nid: VP-002\ntitle: t\nstatus: withdrawn\nverification_lock: true\n---\n"
+    )
+    assert withdrawn_locked.status == "withdrawn" and not withdrawn_locked.proven
+    retired_locked = vp_verdict(
+        "---\nid: VP-002\ntitle: t\nstatus: retired\nverification_lock: true\n---\n"
+    )
+    assert retired_locked.status == "retired" and not retired_locked.proven
 
     # an id a digit short does not fit: a contract is left out, a story renumbered
     short = rules.classify(

@@ -23,23 +23,17 @@ SCHEMA = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
 
 def test_p10_the_parity_helper_measures_flags_and_passes():
     found = problems(sections=("flags", "repo"), samples=ST.samples())
-    # The helper's walk of a sampled open-map member misplaces the wrong-type
-    # mutation on the member's parent table (WB-flags-core-2, config-set's
-    # helper): the two phantom findings are named here and the loader's own
-    # strictness is proven by test_p10_the_loader_takes_every_sample.
-    phantoms = [
-        finding
-        for finding in found
-        if finding.startswith("flags.approved.repo.x.")
-        and finding.endswith(": the loader takes a wrongly typed value")
-    ]
-    assert len(phantoms) <= 2, found
-    rest = [finding for finding in found if finding not in phantoms]
-    assert rest == [], rest
+    # Since WB-flags-core-2 was fixed, the helper's walk of a sampled
+    # open-map member misplaces nothing: the two phantom findings the
+    # tolerance below once let through are gone, and the loader's own
+    # strictness is proven by test_p10_the_loader_takes_every_sample
+    # (co-tests-small-C1-1).
+    assert found == [], found
     measured = set(MEASURED)
     assert "flags.enabled" in measured
     assert "flags.approved.decision" in measured
     assert "repo.flags.interface" in measured
+    assert "flags.approved.repo.x.definitions_check" in measured
 
 
 def test_p10_no_flags_path_stays_pending():

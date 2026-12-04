@@ -48,6 +48,22 @@
     "why": "The old arrangement (a forced push from the clone under test, by the bare repository's path) shows the CI-8 red only on git 2.56, whose push moves the clone's tracking ref for a URL push to a configured remote; on this machine's git 2.50.1 the entry's own test passes either way, so the break is measured against the round's test that holds the update-ref arrangement."
   },
   {
+    "id": "CI-5-break-ambient-delenv",
+    "file": "next/tests/unit/test_ci_tests_round.py",
+    "old": "    monkeypatch.delenv(\"GITHUB_ACTIONS\", raising=False)\n    assert module.hosted() is False",
+    "new": "    assert module.hosted() is False",
+    "tests": ["tests/unit/test_ci_tests_round.py::test_latency_bound_follows_the_environment"],
+    "why": "The delenv between the arranged hosted case and the ambient reading taken out: hosted's default argument reads the variable the test itself arranged ('true'), the reading answers hosted where the test holds the unset case, and the test fails on a machine where the variable is unset too, not only on a hosted leg (ci-tests-r2-C1-1)."
+  },
+  {
+    "id": "CI-5-break-hosted-default",
+    "file": "next/tests/hooks/test_latency.py",
+    "old": "def hosted(environ=os.environ) -> bool:",
+    "new": "def hosted(environ={}) -> bool:",
+    "tests": ["tests/unit/test_ci_tests_round.py::test_latency_bound_follows_the_environment"],
+    "why": "Hosted's default argument made a dictionary of its own: hosted() reads an empty environment whatever the test arranges, the arranged hosted case answers local, and the round's test of the stand-in readings fails with the variable unset, 'true' and '1' (the closure of ci-tests-r3-C1-1 that ci-tests-r2-C1-1's fix reached)."
+  },
+  {
     "id": "CI-9-break",
     "file": "next/tests/unit/test_gate_wave_job.py",
     "old": "    unbuilt = '\"\"\"The story\\'s source: the behaviour, not yet written.\"\"\"\\n\\n\\ndef sharpen(teeth: int) -> int:\\n    return teeth\\n'",

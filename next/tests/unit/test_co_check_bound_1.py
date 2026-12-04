@@ -12,7 +12,6 @@ from __future__ import annotations
 import importlib.util
 import inspect
 import json
-import subprocess
 import unittest
 from pathlib import Path
 
@@ -39,7 +38,8 @@ def _fake_launch(recording_leg: int = 0, touch_leg: int = 0):
 
     calls = {"n": 0}
 
-    def launch(process_args, base, stdin_text="", **env_overrides):  # noqa: matches check.py's launch()
+    # the stand-in's launch() answers the shape check.py's launch() calls
+    def launch(process_args, base, stdin_text="", **env_overrides):
         calls["n"] += 1
         if recording_leg and calls["n"] == recording_leg:
             log = env_overrides.get("VSDD_LAUNCHER_PROBE_LOG")

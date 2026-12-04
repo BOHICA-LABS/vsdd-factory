@@ -1,0 +1,8 @@
+[
+  {
+    "id": "co-tests-late-3-C1-3",
+    "outcome": "not-fixed",
+    "what_was_done": "The code part holds: test_the_tables_rows_stand_in_their_files has no OWNED split, and a missing file or a count other than 1 is a stranger for every row. Measured in a clone of the mark c6384cac: the TP-B8-pre-round-env line of next/tests/unit/test_gate_plan_route.py replaced by the ambient environment turns it red ('TP-B8-pre-round-env: the old text stands 0 times in next/tests/unit/test_gate_plan_route.py, not once'), while test_the_converted_arrangements_stay_converted passes. The docstring was only partly reworded. Lines 6-8 of the module docstring still state the rule the fix removed: 'a guard fails only when the round's regression is back ... and it passes when an owner reshapes or removes its own line'. That sentence contradicts lines 10-14 and the code, which now fail on exactly such a reshape.",
+    "where": "next/tests/unit/test_co_tests_late_3_round.py"
+  }
+]

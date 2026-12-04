@@ -57,6 +57,19 @@ def test_named(tmp_path):
     assert run_rule(root, 'echo "$room_count"')[0] == 0
 
 
+def test_remedy(tmp_path):
+    """O6 (WR-flags-story-13): the refused block carries the remedy — the
+    ``${API_KEY:+set}`` probe — and the probe itself passes: a clerk who
+    follows the refusal's text is let through (plan section 7, ``sec``)."""
+    root = make_world(tmp_path, TABLES)
+    code, out, err = run_rule(root, 'echo "$API_KEY"')
+    assert code == 10, (out, err)
+    assert "flag_key_named" in err, err
+    assert "${API_KEY:+set}" in err, err
+    assert "[ -n \"${API_KEY:+set}\" ] && echo set" in err, err
+    assert run_rule(root, '[ -n "${API_KEY:+set}" ] && echo set')[0] == 0
+
+
 def test_config(tmp_path):
     """D12: with the configuration invalid but the file TOML, the names are
     read by tomllib from `flags.key_env` as it stands; a file that is not

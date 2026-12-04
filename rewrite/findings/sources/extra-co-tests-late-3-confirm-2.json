@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-tests-late-3-C2-1",
+    "origin": "co-tests-late-3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_ci_tool_path_round.py",
+    "problem": "Caused by the fix of ci-tool-path-r2-C1-1 part (2); not on the path of ordinary use. The grammar _PRE_ROUND_PATH counts every bare /usr/bin PATH literal in the eleven converted files. The at_most counts the fixer measured again pin how many deliberate floor lines stand today in files other units own: hooks/test_hook_core_caller.py 1 (the sh subprocess env of test_tc_rewrite_quotes_plugin_root, line 160), hooks/test_launcher.py 3 (the launch(path=\"/usr/bin:/bin\", ...) calls of the missing-uv and off-path tests, lines 229, 244, 258) and unit/test_cycles_cmd.py 1. Measured in a clone of the mark c6384cac: a fourth off-path test added to tests/hooks/test_launcher.py (a copy of test_hook_entry_also_found_off_path with `path=\"/usr/bin:/bin\", home=home,`) passes, and test_the_converted_arrangements_stay_converted turns red with 'hooks/test_launcher.py: 4 lines give PATH a /usr/bin literal of the pre-round arrangement, at most 3 may'. At the mark 7d850488 the exact `gone` text did not count such a line. So the module docstring's sentence 'None of the four can fail for a line of a file another unit holds or adds' (lines 19-26) is false for an added line, although the fixer's account says it is 'now true'. The grammar itself holds: each of B1 to B11 applied alone turns the guard red, B6p is held, the `\\(?` and setenv branches carry B6p and B11, and run_breaks.py gave 18/18 over ci_tool_path_breaks.json.",
+    "proposed_resolution": "Keep the grammar and state the pin; do not add a branch. In the module docstring of next/tests/unit/test_ci_tool_path_round.py, drop 'or adds' from the 'None of the four' sentence, or qualify it. In the CONVERTED comment, say that the grammar counts every bare /usr/bin PATH literal in the eleven files and that at_most is the count of deliberate floors measured on c6384cac on 2026-12-04 (test_hook_core_caller.py 1, test_launcher.py 3, test_cycles_cmd.py 1). An owner who adds another deliberate floor to one of these files raises that row's at_most; the guard's message names the file and both counts. No break row is needed: the text changes and no behaviour does. The existing rows B1 to B11 and B6p keep holding the grammar.",
+    "packages": ["B3"],
+    "on_slice_path": false
+  }
+]

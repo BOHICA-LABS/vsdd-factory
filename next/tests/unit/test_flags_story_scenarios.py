@@ -138,6 +138,6 @@ def test_plain_exported_unit_names_the_module(tmp_path):
         "}\n",
         encoding="utf-8",
     )
-    with pytest.raises(AssertionError) as raised:
+    with pytest.raises(AssertionError, match="holds a story-unit literal") as raised:
         list(_canned_story_units(folder=tmp_path))
     assert "plain_scenario.mjs" in str(raised.value), raised.value

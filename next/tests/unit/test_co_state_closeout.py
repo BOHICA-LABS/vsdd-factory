@@ -627,8 +627,10 @@ def test_for_record_replaces_a_holder_before_every_terminator(tmp_path):
     path ('at <holder>.', 'at <holder>. Then'). A line that continues the
     spelling into a longer path is no mention of the checkout and stays as
     it was written ('<holder>-venv/bin/black: not found' at the least, a
-    '<holder>.bak' twin and a numbered '<holder>2/x' besides)
-    (co-state-C1-5, third round). Measured before the fix on the second
+    '<holder>.bak' twin, a numbered '<holder>2/x', a '<holder>.-x' error line
+    and a '<holder>_old' twin besides)
+    (co-state-C1-5, third round; the '.-x' and '_old' strangers of
+    co-state-r3-C1-1). Measured before the fix on the second
     round's terminator list: the holder's absolute path stayed in the record
     before a newline inside the text, a tab, a carriage return and a
     semicolon."""
@@ -663,6 +665,11 @@ def test_for_record_replaces_a_holder_before_every_terminator(tmp_path):
         f"error: {holder}-venv/bin/black: not found",
         f"error: {holder}.bak: not found",
         f"error: {holder}2/x: not found",
+        # the '-' member of the '.' arm of the lookahead: a holder followed
+        # by '.-' is no path of the checkout's, and a holder continued by
+        # '_old' is one longer path, not the checkout (co-state-r3-C1-1)
+        f"error: {holder}.-x: not found",
+        f"error: {holder}_old: not found",
     )
     for text in strangers:
         assert delivery_local.for_record(root, text) == text, text
