@@ -34,8 +34,10 @@ exec env -i \
 Every claude command of round 2 ran under `clean-run.sh`; every claude command of round 3 — and the
 git commands that ran inside its rooms (the assertions' `git ls-remote`, the `git config --list`
 probe, the anonymous https peel) — ran under round 3's `clean.sh`, which appends leg → room →
-HOME → TMPDIR to `rooms.txt` (23 runs). Round 3's setup git commands (clone, apply, commits, tags,
-diffs, `ls-tree`) ran in the ordinary shell and touch no credential.
+HOME → TMPDIR to `rooms.txt` (24 runs). Round 3's setup git commands (clone, apply, commits, tags,
+diffs, `ls-tree`) ran in the ordinary shell, where the user's `gh` credential helper was reachable:
+that they used no credential is an inference (no run shows that the helper went unused), not a
+measurement.
 `CHECK.md`'s reruns used its own `clean.sh` wrapper, and its P3a/P3b probes ran under `run-probe.sh`
 with no `env -i` — they run no claude or git command.
 
@@ -107,7 +109,7 @@ git-subdir object) — output in `logs/probe-Q2-derivation.out`. Leg G1 then run
 github-source edition end to end (`logs/leg-G1.out`, exit 0).
 
 Isolation probes (round 3): `claude plugin marketplace list` re-running in leg P1's room
-(`logs/30-P1-list.log`), and `find` over all 23 fake `HOME`s and `TMPDIR`s — 0 files.
+(`logs/30-P1-list.log`), and `find` over all 24 fake `HOME`s and `TMPDIR`s — 0 files.
 
 Lint and patch regeneration (round 3):
 

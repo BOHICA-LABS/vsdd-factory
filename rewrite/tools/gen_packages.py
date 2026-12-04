@@ -30,6 +30,7 @@ REG_START, REG_END = "# generated: packages start", "# generated: packages end"
 DEPENDS_DEPARTURES = {
     "E4": "W9, W12, S5",
     "D2": "A*, K*, W*, H*, T*, M5",
+    "H7": "H1, S2a, S3, S4",
 }
 
 

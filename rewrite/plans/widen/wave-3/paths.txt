@@ -2881,3 +2881,12 @@ fix-when-step-names  hunk next/plugins/vsdd-factory/methods/security-review.md
 fix-when-step-names  hunk next/plugins/vsdd-factory/methods/ui-review.md
 fix-when-step-names  hunk next/plugins/vsdd-factory/methods/holdout-eval.md
 fix-when-step-names  hunk next/tests/lint/test_agents_reviewers_files.py
+
+# The late round co-tests-late-a, by its report of 2026-12-04 (the fork that took it): ONE FILE its first fix pass
+# changed beside its lines, named by the fixer and by both confirmations (co-tests-late-a-C1-3). The hunk is the
+# arrangement of test_doctor_hooks_helper_repeats_a_runner_timeout_once (one monkeypatch of the helper's own
+# case-record reader and the docstring); its two assertions stand unchanged. It is needed while the helper of
+# tests/hooks/test_doctor_hooks.py that ORCH-89 rewires stands: without it the test sees one call. No unit and no
+# round holds a path line of the file (U/.orch/sweeps/holders_of.py, 07:12 on 2026-12-04); the round
+# fix-staging-paths holds it as a row of its lint's owed list only.
+co-tests-late-a  hunk next/tests/unit/test_co_load_tests_round.py

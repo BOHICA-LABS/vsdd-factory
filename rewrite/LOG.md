@@ -5951,3 +5951,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 07:55 on 2026-12-04: widen-docs-user-1-r2 closed, its replay ended, a third small round launched (wsuy245fl); fix-when-step-names (WW-3) cut and launched (weehd9rc1); live state read for the director. Written at 07:55.
 
 - 07:58 on 2026-12-04: the probes S5P-N12 (br38tkihg) and P9A-3d (bsjv4vpiq) started through the guard; P3COV-08 part 3 waits for the proof legs. Written at 07:58.
+
+- 08:06 on 2026-12-04: P9A-3d read (answer B); five own-tool repairs and the guard's stop handling in place (08:01), one real kill leg runs; co-tests-late-a sealed db0e7c0f and co-late-state sealed 36818d2c, both joins run; ORCH-338; team-claims-r2 reported, a fork takes it. Written at 08:06.

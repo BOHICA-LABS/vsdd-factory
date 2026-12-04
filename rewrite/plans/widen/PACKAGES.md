@@ -107,6 +107,10 @@ cold reader (`ORDER.md` section 9.1):
   of E4 that touches the changed files is run again.
 - **D2 has dependencies.** The build plan's cell reads "A, K, W, H, T packages", which names no
   package id (the brief is now generated with every such package and M5). D2 is written when those are built, and its team page after M5 has passed.
+- **H7 waits for S3.** The build plan's cell gives H1, S2a, S4 (the brief is now generated with
+  the departure). The rule `step-results` grounds a finding's location in the reviewed tree, which
+  it gets from `unit_tree` of the worktree library that S3 delivers (finding `P3BLD-24`; added on
+  2026-12-04, after the code had long followed it).
 - **A package built in parts** is started before all its dependencies are built wherever a part
   needs only some of them. Each such part is named in `ORDER.md` section 4; the needs a part has of
   a unit built at the same time are in `ORDER.md` section 6.

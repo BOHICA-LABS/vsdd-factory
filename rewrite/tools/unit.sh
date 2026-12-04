@@ -20,6 +20,20 @@ wt() { [ -d "$UNITS/$1" ] || die "no worktree for $1 at $UNITS/$1"; echo "$UNITS
 stage_all() { git add -A -- . ":(exclude)$GEN1" ":(exclude)$GEN2" ":(exclude)$GEN3"; }
 ungenerate() { git restore --source=HEAD --staged --worktree -- "$GEN1" "$GEN2" "$GEN3"; git clean -fdq -- "$GEN2"; }
 rebasing() { [ -d "$(git rev-parse --git-path rebase-merge)" ] || [ -d "$(git rev-parse --git-path rebase-apply)" ]; }
+# ORCH-334 (2026-12-04): a fixer ran `git fetch` and `git checkout --detach` in a unit's worktree and the unit was
+# sealed on a detached head: the commit stood on no branch and a join by the branch would have replayed nothing.
+# off_branch <key> [<worktree>]: the unit HAS a branch widen/<key> and the worktree's head is not on it. A tree whose
+# key has no such branch (a preview, a check tree) is detached by design and is never off its branch; a stopped
+# sync is a rebase in progress and is asked about with `rebasing` first, never with this.
+off_branch() {
+  git -C "${2:-.}" rev-parse -q --verify "refs/heads/widen/$1" >/dev/null || return 1
+  [ "$(git -C "${2:-.}" symbolic-ref -q HEAD || true)" != "refs/heads/widen/$1" ]
+}
+off_branch_says() {  # off_branch_says <key> [<worktree>]: the sentence of a refusal
+  d=${2:-.}
+  at=$(git -C "$d" symbolic-ref -q --short HEAD || echo "detached at $(git -C "$d" rev-parse --short HEAD)")
+  echo "the head of $1 is not its branch widen/$1 (the head: $at; the branch names $(git -C "$d" rev-parse --short "refs/heads/widen/$1")): a git command that writes was run in the unit's worktree. Nothing is changed by this call. If the head holds the unit's work, re-attach it with \`git -C $UNITS/$1 checkout -B widen/$1\` (it keeps the tree and what is uncommitted in it; the branch then names the head's commit), and run this again"
+}
 scope() { python3 -B "$HERE/unit_scope.py" --repo "$REPO" --worktree "$UNITS/$1" --key "$1" --plans "$PLANS" ${2:-}; }
 take_mark() {  # take_mark <key> <label>, in the worktree: a commit of its files as they are, on no branch
   idx=$(mktemp -u)
@@ -49,10 +63,15 @@ new)  # new <key> [<base>]: the base is the trunk, or widen/<key> of the stack's
   git -C "$REPO" update-ref "refs/widen/$key/onto" "$(git -C "$UNITS/$key" rev-parse HEAD)"
   echo "$key $UNITS/$key widen/$key $(git -C "$UNITS/$key" rev-parse HEAD)" ;;
 mark)  # mark <key> <label>: no branch or index is touched; also works while a sync is stopped
-  key=$1; label=$2; cd "$(wt "$key")"; take_mark "$key" "$label" ;;
+  key=$1; label=$2; cd "$(wt "$key")"
+  # a mark touches no branch, so it is taken on a detached head too; the line below goes to standard error and the
+  # commit id alone to standard output, as before
+  if ! rebasing && off_branch "$key"; then echo "unit.sh: WARNING, the mark is taken all the same: $(off_branch_says "$key" | sed 's/ Nothing is changed by this call\.//; s/, and run this again/ before the unit is sealed/')" >&2; fi
+  take_mark "$key" "$label" ;;
 seal)  # seal <key> "<subject>": commit what the unit's agents left, without the ledger's generated files
   key=$1; subject=$2; cd "$(wt "$key")"
   rebasing && die "a sync is stopped in $key: finish it with continue, not seal"
+  if off_branch "$key"; then die "$(off_branch_says "$key")"; fi
   find next/plugins -name __pycache__ -prune -exec rm -rf {} +
   stage_all
   if git diff --cached --quiet; then echo "nothing to seal"; else git $NOSIGN commit -q -m "$subject"; fi
@@ -64,6 +83,7 @@ slip)  # slip <key>: paths the unit owns that are modified or untracked in the m
   key=$1; scope "$key" --slip ;;
 sync)  # sync <key> [<onto>]: one commit, replayed on the trunk (or on another unit's branch), generators rerun
   key=$1; onto=${2:-$TRUNK}; cd "$(wt "$key")"
+  if ! rebasing && off_branch "$key"; then die "$(off_branch_says "$key")"; fi
   [ -z "$(git status --porcelain)" ] || die "$key has unsealed changes"
   old=$(git rev-parse -q --verify "refs/widen/$key/onto") || die "$key has no refs/widen/$key/onto (the commit it sits on)"
   count=$(git rev-list --count "$old..HEAD"); [ "$count" -ge 1 ] || die "$key has no sealed commit"
@@ -91,6 +111,10 @@ sync)  # sync <key> [<onto>]: one commit, replayed on the trunk (or on another u
   echo "$key synced onto $(git rev-parse --short "$onto"): $(git log --oneline -1)" ;;
 continue)  # continue <key>: after agents have edited away the real conflicts of a stopped sync
   key=$1; cd "$(wt "$key")"; rebasing || die "$key has no rebase in progress"
+  if git rev-parse -q --verify "refs/heads/widen/$key" >/dev/null; then  # a unit: its stopped sync was begun on its branch
+    began=$(cat "$(git rev-parse --git-path rebase-merge/head-name)" 2>/dev/null || cat "$(git rev-parse --git-path rebase-apply/head-name)" 2>/dev/null || true)
+    [ "$began" = "refs/heads/widen/$key" ] || die "the sync stopped in $key was begun on a head that was not its branch widen/$key (${began:-unknown}): finishing it would leave the branch behind. Nothing is changed by this call. Take a mark (unit.sh mark $key <label>) so that the edits are kept, then abort the rebase, re-attach the head (git -C $UNITS/$key checkout -B widen/$key) and sync again"
+  fi
   if grep -rIl -e '^<<<<<<< ' -e '^>>>>>>> ' -- $(git diff --name-only --diff-filter=U) 2>/dev/null | grep -q .; then die "conflict markers are still in the files of $key"; fi
   new=$(cat "$(git rev-parse --git-path rebase-merge/onto)")
   build_generated "$key"
@@ -137,6 +161,7 @@ land)  # land <key>: the trunk moves forward to the unit's commit (and the stack
   key=$1; w=$(wt "$key"); head=$(git -C "$w" rev-parse HEAD)
   [ ! -e "$HOLD" ] || die "the hold is on ($HOLD exists): nothing lands until the slice is complete"
   [ "$(git -C "$REPO" symbolic-ref --short HEAD)" = "$TRUNK" ] || die "the main checkout is not on $TRUNK"
+  if off_branch "$key" "$w"; then die "$(off_branch_says "$key" "$w")"; fi  # the trunk moves to the BRANCH: the head must be it
   [ -z "$(git -C "$w" status --porcelain)" ] || die "$key has unsealed changes"
   [ "$(git -C "$REPO" rev-parse -q --verify "refs/widen/$key/checked" || true)" = "$head" ] \
     || die "$key has no green full check of the commit that would land: run check $key full"
@@ -184,7 +209,7 @@ list)  # one line per unit worktree
     key=$(basename "$path")
     if [ ! -d "$path" ]; then echo "$key MISSING-ON-DISK"; continue; fi
     state=clean; [ -z "$(git -C "$path" status --porcelain)" ] || state="dirty:$(git -C "$path" status --porcelain | wc -l | tr -d ' ')"
-    (cd "$path" && rebasing) && state="$state,rebase-in-progress"
+    if (cd "$path" && rebasing); then state="$state,rebase-in-progress"; elif off_branch "$key" "$path"; then state="$state,HEAD-NOT-ON-ITS-BRANCH"; fi
     [ "$(git -C "$REPO" rev-parse -q --verify "refs/widen/$key/checked" || true)" = "$(git -C "$path" rev-parse HEAD)" ] && state="$state,checked"
     marks=$(git -C "$REPO" for-each-ref --format='%(refname:lstrip=3)' "refs/widen/$key" | grep -v -e '^last$' -e '^onto$' -e '^checked$' | tr '\n' ',' )
     echo "$key head=$(git -C "$path" rev-parse --short HEAD) onto=$(git -C "$REPO" rev-parse --short "refs/widen/$key/onto") ahead=$(git -C "$path" rev-list --count "$TRUNK..HEAD") behind=$(git -C "$path" rev-list --count "HEAD..$TRUNK") $state marks=${marks:-none}"

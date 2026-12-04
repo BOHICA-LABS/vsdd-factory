@@ -41,8 +41,9 @@ exec env -i \
 - **Nothing leaked in**: `claude plugin marketplace list` in leg P1's room shows only
   `anthropic-plugin-directory` (built in) and `claude-mp` (`ic-fix2/logs/30-P1-list.log`). This is
   the check the fix round never ran.
-- **Nothing leaked out**: `find` over all 23 fake `HOME`s and all 23 fake `TMPDIR`s of this pass's
-  23 runs sums to 0 files.
+- **Nothing leaked out**: `find` over all 24 fake `HOME`s and all 24 fake `TMPDIR`s of this pass's
+  24 runs sums to 0 files (24 is `rooms.txt` as the second confirmation counted it, leg G1 the last;
+  an earlier form of this sentence said 23).
 - All CLI state lands in the room (`.claude.json`, `settings.json`, `backups/`, `plugins/`).
 - Scoping of the earlier claims: the fix round's empty fake `HOME`s showed "nothing leaked out"
   only; its `TMPDIR=/tmp` was never checked, and "nothing leaked in" was not shown by it. Its "every
@@ -71,7 +72,7 @@ uncommitted plugin `plugins/demo` (`demo`, version `0.1.0`) added to the clone f
 | P1 | `cf-lw-trial` / `6d2ae47e` | 0 | both assertions pass; installed tree EQUAL to `6d2ae47e` (127 files); record sha `6d2ae47e` |
 | P2 | `cf-ann-trial` (annotated) / `6d2ae47e` | 0 | both assertions pass; tree EQUAL |
 | P3 | *(no ref)* / `486b6835` | 0 | **the sha-only leg, end to end**: record sha `486b6835`, tree EQUAL (41 files); `installed record gitCommitSha equals marketplace entry sha` |
-| P4 | https `v1.0.0-rc.25` / `51023185…`, version rc.25 (X1 shape) | 0 | both assertions over https; tree EQUAL (1278 files) |
+| P4 | https `v1.0.0-rc.25` / `51023185…`, version rc.25 (an rc.25 entry with a sha) | 0 | both assertions over https; tree EQUAL (1278 files) |
 | F1 | `cf-lw-trial` / `486b6835…` | 1 | `ref/sha disagreement … resolves to: 6d2ae47e… but the entry pins sha 486b6835…`; the room's record shows the sha won (tree `486b6835`) |
 | F2 | `cf-ann-trial` / `486b6835…` | 1 | disagreement; the resolved list shows the peeled commit and the tag object |
 | F3 | `cf-no-such-tag` / `6d2ae47e…` | 1 | `ref/sha assertion … not found in …` — a missing ref is ignored silently by the CLI; the assertion catches it |
@@ -80,7 +81,7 @@ uncommitted plugin `plugins/demo` (`demo`, version `0.1.0`) added to the clone f
 | F6 | as P1; a shim deletes `gitCommitSha` | 1 | `sha assertion for vsdd-factory: no gitCommitSha in …/installed_plugins.json … (format observed in claude 2.1.332, not documented)` |
 | G1 | github source `bohica-labs/vsdd-factory`, `v1.0.0-rc.25` / `51023185…`, version rc.25 | 0 | the github-type source installs and both assertions run against the derived url (below) |
 
-Quotes, leg C (log `logs/leg-C.out`):
+Quotes, leg C (logs `logs/leg-C.out` and `logs/leg-C.err`: two of the three lines are in `.err`):
 
 ```text
 vsdd-factory@1.0.0-rc.25: installed, validated, version matches marketplace entry
@@ -128,7 +129,9 @@ already passed. The step now reads the entry's source **once**, guarded:
 
 and, when both `ref` and `sha` are set and no url is derivable, prints
 `<p>: source has no clone url; the ref/sha ls-remote assertion is skipped` instead of running
-`git ls-remote ""` (which exits 128 with `fatal: bad repository`). Leg N1 shows the relative-path
+`git ls-remote ""` (which exits 128 with `fatal: bad repository ''`: a line no log of this pass holds;
+it was printed by the confirmation's probe, `CONFIRM.md`, and again by leg G1old of the second
+confirmation, `CONFIRM-2.md`). Leg N1 shows the relative-path
 entry passing; P1–P4 and F1–F6 show the unchanged assertions still passing and failing loudly on the
 same editions as the confirmation's legs; G1 shows the derived github url driving both assertions
 end to end. `actionlint` on the file: exit 0. `shellcheck` on the extracted step: exit 0.
@@ -175,9 +178,10 @@ nothing for the private source is in it — no `secrets.`, token, skip, `continu
   credential (leg C in the fix round, the confirmation, and here).
 - Withdrawn: "release tooling must keep writing both from the same tag; the x1 pull request does".
   Shown instead: the release rule is R1's, in `rewrite/spec/packaging/plugin-release.md`; X1 is a
-  future manual pull request and `cutover-steps.md`'s X1 changes only the `ref`. An X1-shaped entry
-  — https, ref `v1.0.0-rc.25`, sha set to the tag's commit `510231856583…`, version `1.0.0-rc.25` —
-  passes end to end (leg P4); the same entry pinning rc.24's `89f6f87c…` fails loudly (leg F4).
+  future manual pull request and `cutover-steps.md`'s X1 changes only the `ref`. An rc.25 entry with a
+  sha — https, ref `v1.0.0-rc.25`, sha set to the tag's commit `510231856583…`, version `1.0.0-rc.25` —
+  passes end to end (leg P4); the same entry pinning rc.24's `89f6f87c…` fails loudly (leg F4). X1 as
+  specified carries no sha, so it exercises neither sha assertion.
 - The version pin (INST-6) restated: what supports it is the fetched `install.sh`, which accepts a
   VERSION argument, and the 2.1.332 release manifest, which lists `linux-x64` (confirmation). The
   install step itself has never run anywhere; the `2.1.332 (Claude Code)` every leg prints is the
@@ -214,7 +218,7 @@ nothing for the private source is in it — no `secrets.`, token, skip, `continu
 | `logs/leg-{C,N1,N1old,N2,P1,P2,P3,P4,F1,F2,F3,F4,F5,F6,G1}.{out,err,exit}` | the legs; `tree-<L>.{actual,expected}` the tree comparisons |
 | `logs/probe-Q1-validate.out`, `logs/probe-Q2-derivation.out` | the github-shape probes |
 | `logs/30-P1-list.log` | `marketplace list` in P1's room |
-| `rooms.txt` | leg → room, fake `HOME`, fake `TMPDIR` for all 23 runs |
+| `rooms.txt` | leg → room, fake `HOME`, fake `TMPDIR` for all 24 runs |
 | `clean.sh`, `leg.sh`, `postleg.sh`, `shim-zero/claude`, `shim-del/claude`, `mkt/*.json` | wrapper, leg runner, post-check, the two shims, the trial editions |
 
 The scratch clone is left on `r0-install-check-fix2` with no `origin` remote; the mirror has no

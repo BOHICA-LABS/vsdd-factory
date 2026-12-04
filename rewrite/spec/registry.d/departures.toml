@@ -12,3 +12,8 @@
 # - D2 has dependencies. The build plan's cell reads "A, K, W, H, T packages", which names no
 #   package id. D2 is written when the A, K, W, H and T packages are built, and its team page after
 #   M5 has passed. Dependencies: every A, K, W, H and T package, and M5.
+# - H7 waits for S3. The build plan's cell reads "H1, S2a, S4". The rule step-results grounds a
+#   review finding's location in the reviewed tree, which it gets from `unit_tree(project, workflow,
+#   subject)` of the worktree library (`rules/step-results.md`, step 5; `topics/state-api.md`), and
+#   S3 delivers that library; the code imports it from `vsdd.state.worktrees` and the test
+#   `test_grounding_uses_the_unit_tree` holds it (finding P3BLD-24). Dependencies: H1, S2a, S3, S4.

@@ -1,0 +1,32 @@
+[
+ {
+  "id": "ORCH-334",
+  "outcome": "fixed",
+  "what_was_done": "The unit tool's part: `seal`, `sync` and `land` refuse, changing nothing, when the unit has a branch widen/<key> and the worktree's head is not on it (the sentence names the head, the branch and the command that puts the head back); `continue` refuses a stopped replay that was not begun on the unit's branch; `mark` is still taken and warns on standard error; `list` shows HEAD-NOT-ON-ITS-BRANCH; a tree whose key has no such branch (a preview, a check tree) is treated as before. Prepared on a copy by a fork of the orchestrating session and proven in a scratch clone with no remote, old and new side by side (unit_sh_proof.sh: 47 passed, 0 failed); a read-only sweep of 78 worktrees found none off its branch; put in place by the orchestrating session at 08:01 on 2026-12-04. NOT DONE HERE: the sentence for the two workflow scripts' common lines and the line for take_report.txt (a fixer works in its scratch copy, never with a writing git command in the unit's worktree).",
+  "where": "rewrite/tools/unit.sh"
+ },
+ {
+  "id": "ORCH-227",
+  "outcome": "fixed",
+  "what_was_done": "The owner finder counts a call only with exit 0 or 1, a summary line and no abort marker; otherwise the call is made again once a file, then once a test, and a test is then red, ran, `not collectable on <tree>` or NOT MEASURED. No owner and no meeting is derived from an unmeasured tree, and the tool exits 3. A file that fails at collection counts as red; a test the tree's file does not hold, or whose module skips itself whole, counts as not there. Proven on recorded outputs and on the entry's two-tree case (red_owners_proof.py: 28 passed, 0 failed: the old tool says A MEETING, the new one gives tree two the owner line); put in place at 08:01 on 2026-12-04. The file is outside the repository (U/.orch/red_owners.py); the cut scripts turn its non-zero exit into 'could not be run'.",
+  "where": "U/.orch/red_owners.py (outside the repository)"
+ },
+ {
+  "id": "ORCH-216",
+  "outcome": "fixed",
+  "what_was_done": "Part 3, the residual: the breaks tool looks at its scratch copy before and after every run; a vanished copy prints THE SCRATCH COPY IS GONE with the advice to run again, counts the unjudged breaks under `not_run`, keeps the JSON last line and exits 3, where the old tool ended in a FileNotFoundError traceback. Proven in scratch (run_breaks_proof.sh: 14 passed, 0 failed; the landed table route_row12_breaks.json gives 3 of 3 held with both tools, line for line); put in place at 08:01 on 2026-12-04.",
+  "where": "rewrite/tools/run_breaks.py"
+ },
+ {
+  "id": "P3BLD-24",
+  "outcome": "fixed",
+  "what_was_done": "Its last item: the brief of H7 names S3 among what it depends on. One row in DEPENDS_DEPARTURES of the generator (H7: H1, S2a, S3, S4), the reason in registry.d/departures.toml and one bullet in plans/widen/PACKAGES.md; the generator then changes packages/H7.md alone of 91 briefs (depends_on: [H1, S2a, S3, S4]); the spec lint reads 0 problems. Put in place at 08:01 on 2026-12-04.",
+  "where": "rewrite/tools/gen_packages.py; rewrite/spec/registry.d/departures.toml; rewrite/plans/widen/PACKAGES.md; rewrite/spec/packages/H7.md"
+ },
+ {
+  "id": "INST-C-2-1",
+  "outcome": "fixed",
+  "what_was_done": "The five text corrections: 23 becomes 24 in five places (rooms.txt as the second confirmation counted it); 'touch no credential' is marked an inference, not a measurement; the `bad repository` quote is attributed to CONFIRM.md and leg G1old; P4 is 'an rc.25 entry with a sha', with the sentence that X1 as specified exercises neither sha assertion; the leg C block names both logs (.out and .err; which two lines are in .err is not said: the logs are not on this worker). Put in place at 08:01 on 2026-12-04. INST-C-1-1 is left: it waits for the owner's answer to INST-3.",
+  "where": "rewrite/spike/install-check/RESULTS.md; rewrite/spike/install-check/COMMANDS.md"
+ }
+]

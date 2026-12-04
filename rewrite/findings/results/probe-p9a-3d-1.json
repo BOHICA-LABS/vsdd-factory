@@ -1,0 +1,27 @@
+{
+ "name": "probe-p9a-3d-1",
+ "what": "The probe of P9A-3d (minor; a leg of probe round 9 that never ran): does a plugin's UserPromptExpansion hook declared onFailure block end a typed plugin command when it passes its timeout, and when it dies before it can exit?",
+ "ran": "2026-12-04, 07:58 to 07:59 CST, by the orchestrating session through the guard (U/.orch/probe_p9a_3d.sh --claude U/.orch/claude_guarded.sh --number 1); six headless sessions, 0.07 dollars; Claude Code 2.1.336, Linux",
+ "answer": "B: a keyed hook past its timeout ends the typed command at 0 turns with a text naming the hook and the key; with a matcher on the command's name the same; a keyed hook that dies before it can exit ends it too; without the key the command runs in both cases (the control stands as item 91's k3)",
+ "never_list": "the table's hits (two files of plugins/store written at 07:58:48 and 07:58:50) are not a probe session's: inside a guarded session plugins/store is the guard's private copy (read from a running guarded session's mount table); settings.json and plugins/installed_plugins.json unchanged",
+ "follows": "the rider U/.orch/close-out-spec-pass-join/rider-p9a-3d-answer-b.txt: three sentences on topics/platform-proven-7.md (item 91), topics/hook-failure.md and topics/hook-platform-facts.md, for the next small spec round",
+ "table": [
+  "leg                | mode  | key             | matcher | event fired | hook started | hook reached its end | turns | exit | ms    | cost  | never-list | READS",
+  "control-late       | late  | none            | no      | 1           | 1            | 0                    | 1     | 0    | 35073 | 0.024 | HIT        | RAN",
+  "keyed-late         | late  | onFailure block | no      | 1           | 1            | 0                    | 0     | 0    | 3161  | 0.000 | HIT        | BLOCKED (the text names the hook and the key)",
+  "keyed-late-matcher | late  | onFailure block | yes     | 1           | 1            | 0                    | 0     | 0    | 3171  | 0.000 | HIT        | BLOCKED (the text names the hook and the key)",
+  "control-died       | died  | none            | no      | 1           | 1            | 0                    | 1     | 0    | 33035 | 0.024 | clean      | RAN",
+  "keyed-died         | died  | onFailure block | no      | 1           | 1            | 0                    | 0     | 0    | 119   | 0.000 | clean      | BLOCKED (the text names the hook and the key)",
+  "keyed-quick        | quick | onFailure block | no      | 1           | 1            | 0                    | 1     | 0    | 34718 | 0.024 | clean      | RAN",
+  "",
+  "THE CONTROL STANDS as item 91's k3: a hook past its timeout WITHOUT the key lets the typed command run, headless, on this machine and version.",
+  "THE ANSWER, the timeout: A KEYED UserPromptExpansion HOOK PAST ITS TIMEOUT ENDS THE TYPED COMMAND (no turn). The row of hook-failure.md holds for the prompt event.",
+  "With the product's wiring shape (a matcher on the command's name) the keyed hook acts the same.",
+  "THE ANSWER, a hook that dies before it can exit: with the key the typed command is ENDED; without the key it runs.",
+  "NEVER-LIST HIT after the stamp of control-late: 07:58:48 plugins/store/cc-plugin-diff_builtin-3903e77c01b1.json",
+  "NEVER-LIST HIT after the stamp of control-late: 07:58:50 plugins/store/cc-plugin-agents-md_builtin-b049b47b3618.json",
+  "NEVER-LIST HIT after the stamp of keyed-late: 07:58:48 plugins/store/cc-plugin-diff_builtin-3903e77c01b1.json",
+  "NEVER-LIST HIT after the stamp of keyed-late-matcher: 07:58:48 plugins/store/cc-plugin-diff_builtin-3903e77c01b1.json",
+  "WHOSE A NEVER-LIST HIT IS: under the guard plugins/store is a private copy, so a guarded session's write there never reaches the real file; plugins/known_marketplaces.json gets a new lastUpdated from any live session of this account (measured 2026-12-02 and three times on 2026-12-04). A hit on those two names with settings.json and plugins/installed_plugins.json unchanged is another session's write: read the time and the owner before it is called this probe's."
+ ]
+}

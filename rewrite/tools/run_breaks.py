@@ -24,7 +24,11 @@ applied, its tests run, and the file is put back.
 A break is HELD when pytest exits 1 (a test failed). Any other exit is reported as it is: 0 is NOT HELD; 2, 3 or 4
 mean the break did not let the tests be collected or run (a break that is a syntax error measures nothing).
 
-Exit status: 0 when every break is held; 1 otherwise. The last line printed is a JSON object with the counts.
+Exit status: 0 when every break is held; 1 otherwise; 3 when THE SCRATCH COPY VANISHED while the table ran (another
+process removed it: ORCH-216): the copy is looked at before and after every run of a test, and a run whose copy is
+gone when it ends is no measurement, whatever pytest answered; the line before the counts says so, and every break
+not judged by then is counted under not_run: run the table again. The last line printed is a JSON object with the
+counts, in every case.
 Standard library only. Run by the orchestrating session, and by a fixer or a confirmer of a round whose notes
 say so; it starts no session and reaches no network."""
 import json
@@ -87,6 +91,26 @@ def make_copy(worktree: Path, scratch: Path) -> Path:
     return copy
 
 
+class CopyGone(Exception):
+    """The scratch copy does not stand whole any more: nothing measured on it from here on is a measurement."""
+
+
+def stands(copy: Path, files=()) -> bool:
+    """The copy is a git work tree with its next/ and with every file named (the file a break changes, the files of
+    the tests it runs) still in it."""
+    return (copy / ".git").exists() and (copy / "next").is_dir() and all(f.is_file() for f in files)
+
+
+def test_files(entry, nxt: Path) -> list:
+    """The files of an entry's tests that stand in the copy now (a test id is `<path>::<name>`; a node test is a path)."""
+    found = []
+    for test in entry["tests"]:
+        path = nxt / test.split("::")[0]
+        if path.is_file() and path not in found:
+            found.append(path)
+    return found
+
+
 def test_command(entry, python: Path):
     tests = list(entry["tests"])
     if entry.get("runner", "pytest") == "node":
@@ -139,9 +163,26 @@ def main(argv) -> int:
     # copy at its end; a copy that is not yours is never yours to remove.
     scratch = Path(tempfile.mkdtemp(prefix=f"run-breaks-{key}-"))
     counts = {"breaks": len(chosen), "held": 0, "not_held": 0, "control_failed": 0, "cannot_apply": 0, "not_run": 0}
+    gone = False
     try:
         copy = make_copy(worktree, scratch)
         nxt = copy / "next"
+
+        def measured(cmd, where, files):
+            """run(), with the copy looked at before it and after it: CopyGone in place of a traceback or of an
+            answer taken on a copy that was being removed."""
+            if not stands(copy, files):
+                raise CopyGone(where)
+            try:
+                code, out = run(cmd, nxt, timeout, env)
+            except OSError as exc:
+                if not stands(copy, files):
+                    raise CopyGone(where) from exc
+                raise
+            if not stands(copy, files):
+                raise CopyGone(where)
+            return code, out
+
         # the control: every named test, unbroken, once a (runner, test)
         control = {}
         for entry in chosen:
@@ -149,7 +190,8 @@ def main(argv) -> int:
             for test in entry["tests"]:
                 if (runner, test) in control:
                     continue
-                code, out = run(test_command({"tests": [test], "runner": runner}, python), nxt, timeout, env)
+                one = {"tests": [test], "runner": runner}
+                code, out = measured(test_command(one, python), f"at the control of {test}", test_files(one, nxt))
                 control[(runner, test)] = (code, last_line(out))
         for entry in chosen:
             runner = entry.get("runner", "pytest")
@@ -159,6 +201,8 @@ def main(argv) -> int:
                 print(f"{entry['id']} CONTROL FAILED: unbroken, {bad[0][0]} exits {bad[0][1][0]}: {bad[0][1][1]}")
                 continue
             target = copy / entry["file"]
+            if not stands(copy):
+                raise CopyGone(f"before the break {entry['id']}")
             try:
                 text = target.read_text(encoding="utf-8")
             except OSError as exc:
@@ -170,19 +214,30 @@ def main(argv) -> int:
                 counts["cannot_apply"] += 1
                 print(f"{entry['id']} CANNOT APPLY: the old text stands {found} times in {entry['file']}, not once")
                 continue
-            target.write_text(text.replace(entry["old"], entry["new"]), encoding="utf-8")
+            where = f"at the break {entry['id']}"
+            files = [target, *test_files(entry, nxt)]
+            try:
+                target.write_text(text.replace(entry["old"], entry["new"]), encoding="utf-8")
+            except OSError as exc:
+                if not stands(copy, files):
+                    raise CopyGone(where) from exc
+                raise
             try:
                 if entry.get("build"):
-                    code, out = run([str(python), "-B", "tools/build.py"], nxt, timeout, env)
+                    code, out = measured([str(python), "-B", "tools/build.py"], where, files)
                     if code != 0:
                         counts["not_run"] += 1
                         print(f"{entry['id']} NOT RUN: tools/build.py exits {code} on the broken tree: {last_line(out)}")
                         continue
-                code, out = run(test_command(entry, python), nxt, timeout, env)
+                code, out = measured(test_command(entry, python), where, files)
             finally:
-                target.write_text(text, encoding="utf-8")
-                if entry.get("build"):
-                    run([str(python), "-B", "tools/build.py"], nxt, timeout, env)
+                try:  # the file is put back; on a copy that is gone there is nothing to put back
+                    target.write_text(text, encoding="utf-8")
+                    if entry.get("build"):
+                        run([str(python), "-B", "tools/build.py"], nxt, timeout, env)
+                except OSError:
+                    if stands(copy, files):
+                        raise
             if code == 1 or (runner == "node" and code not in (0, 124)):
                 counts["held"] += 1
                 print(f"{entry['id']} held: {last_line(out)}")
@@ -192,12 +247,20 @@ def main(argv) -> int:
             else:
                 counts["not_run"] += 1
                 print(f"{entry['id']} NOT RUN: the tests exit {code} on the break, which is no failing test: {last_line(out)}")
+    except CopyGone as exc:
+        left = counts["breaks"] - sum(counts[k] for k in ("held", "not_held", "control_failed", "cannot_apply", "not_run"))
+        counts["not_run"] += left
+        print(f"THE SCRATCH COPY IS GONE ({scratch}): something removed it while the table ran ({exc}); "
+              f"{left} of {counts['breaks']} break(s) are not measured: run again")
+        gone = True
     finally:
         if keep:
             print(f"kept: {scratch}")
         else:
             shutil.rmtree(scratch, ignore_errors=True)
     print(json.dumps(counts))
+    if gone:
+        return 3
     return 0 if counts["held"] == counts["breaks"] else 1
 
 
