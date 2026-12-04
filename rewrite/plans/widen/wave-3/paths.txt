@@ -2392,3 +2392,24 @@ co-tests-late-b  hunk next/tests/unit/test_linux_reds_round.py
 co-tests-late-b  hunk next/tests/unit/linux_reds_breaks.json
 co-tests-late-b  hunk next/tests/unit/spawn_bytecode_breaks.json
 co-tests-late-b  hunk next/tests/unit/test_spawn_bytecode_environ.py
+
+# The sweeps of the open entries (2026-12-04; U/.orch/open_sweeps.py): eight rounds that read and record only.
+# Each measures entries of the record on the landed trunk and writes one outcome for each; none changes a
+# product, test or spec file. A round's only files are its own outcome records and, where its confirmer has
+# an entry of its own, its own sources file.
+sweep-c-state  own  rewrite/findings/outcomes/sweep-c-state*.json
+sweep-c-state  own  rewrite/findings/sources/extra-sweep-c-state*.json
+sweep-c-walls  own  rewrite/findings/outcomes/sweep-c-walls*.json
+sweep-c-walls  own  rewrite/findings/sources/extra-sweep-c-walls*.json
+sweep-c-tests  own  rewrite/findings/outcomes/sweep-c-tests*.json
+sweep-c-tests  own  rewrite/findings/sources/extra-sweep-c-tests*.json
+sweep-c-flows  own  rewrite/findings/outcomes/sweep-c-flows*.json
+sweep-c-flows  own  rewrite/findings/sources/extra-sweep-c-flows*.json
+sweep-a-done  own  rewrite/findings/outcomes/sweep-a-done*.json
+sweep-a-done  own  rewrite/findings/sources/extra-sweep-a-done*.json
+sweep-a-open  own  rewrite/findings/outcomes/sweep-a-open*.json
+sweep-a-open  own  rewrite/findings/sources/extra-sweep-a-open*.json
+sweep-b-design  own  rewrite/findings/outcomes/sweep-b-design*.json
+sweep-b-design  own  rewrite/findings/sources/extra-sweep-b-design*.json
+sweep-b-spec  own  rewrite/findings/outcomes/sweep-b-spec*.json
+sweep-b-spec  own  rewrite/findings/sources/extra-sweep-b-spec*.json

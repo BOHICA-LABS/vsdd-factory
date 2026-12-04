@@ -5809,3 +5809,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 00:33 lint-first is the first level of the new stack: the whole suite of its tree green without one failure (9,833 passed); docs-contrib's suite runs beside it. Written at 00:34.
 
 - 00:35 docs-contrib is the second level of the new stack (9,898 passed; one order-dependent failure that is a landed fixture's, ORCH-263, a rider of origin-refusals). Written at 00:36.
+
+- 00:39 eight sweep rounds launched over 218 open entries that no run held: each entry measured on the landed trunk and given an outcome; no file but their records changes. Written at 00:39.
