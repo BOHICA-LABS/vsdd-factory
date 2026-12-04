@@ -1,0 +1,404 @@
+[
+ {
+  "id": "any-w-adopted",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+  "old": "    if found and _commit_ok(root, rel.A, found, config, rel.version):",
+  "new": "    if found:",
+  "tests": [
+   "tests/unit/test_release_work.py::test_branch_proofs"
+  ],
+  "why": "A found W is adopted only when it passes D3's check; any branch of the name would carry commits the release did not make (plan D3)."
+ },
+ {
+  "id": "begun-on-a-stale-target",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+  "old": "    measured, why = _target_at(root, cycle, digest)",
+  "new": "    measured, why = True, \"\"",
+  "tests": [
+   "tests/unit/test_release_work.py::test_refused_stale"
+  ],
+  "why": "The decision's digest is the target's head at the approval; a target that moved on is the verify workflow's (D2): a fresh release that ignores the target's place moves a moving target."
+ },
+ {
+  "id": "begun-reads-the-computed-status",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+  "old": "        if str(record.get(\"status\", \"\") or \"\") == \"approved\":",
+  "new": "        if decision_status(root, f\"release@{cycle}\") == \"approved\":",
+  "tests": [
+   "tests/unit/test_release_work.py::test_approval_begun_reads_the_stored_status"
+  ],
+  "why": "Begun, the release goes on from the recorded commit although its own commits make the decision read stale; the computed status would stop it (plan D2)."
+ },
+ {
+  "id": "changelog-insert-unanchored",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/release_files.py",
+  "old": "    at = next((i for i, one in enumerate(existing) if one.startswith(\"## \")),\n              len(existing))",
+  "new": "    at = len(existing)",
+  "tests": [
+   "tests/unit/test_release_files.py::test_changelog_placement"
+  ],
+  "why": "A new section goes before the first existing heading, newest first; appended at the end it lands under the oldest (plan 5.4 (2))."
+ },
+ {
+  "id": "ci-never-waited",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/release_land.py",
+  "old": "    if not checks.ci_required(rel.root, rel.config):\n        return\n",
+  "new": "    if True:\n        return\n",
+  "tests": [
+   "tests/unit/test_release_land.py::test_pr_waits_for_ci_and_reports_its_failure"
+  ],
+  "why": "When delivery.ci requires it, the landing waits for the pull request's checks and refuses on a failure (3.6): a landing that merges without them publishes red."
+ },
+ {
+  "id": "create-without-the-empty-old-value",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/release_land.py",
+  "old": "            git_run(root, \"update-ref\", f\"refs/heads/{branch}\", release_commit, \"\")",
+  "new": "            git_run(root, \"update-ref\", f\"refs/heads/{branch}\", release_commit)",
+  "tests": [
+   "tests/unit/test_release_land.py::test_created_only_from_absence"
+  ],
+  "why": "The create carries the empty old value, so a branch is created only from absence (5.3): without it the landing overwrites a branch that appeared meanwhile."
+ },
+ {
+  "id": "job-keyed-by-the-run",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/cmd_release.py",
+  "old": "        subject=cycle,",
+  "new": "        subject=run_id,",
+  "tests": [
+   "tests/unit/test_release_cmd.py::test_result_of_another_run_is_not_served"
+  ],
+  "why": "The job is keyed by the cycle, so a re-run over one cycle re-attaches; keyed by the run, every call starts a second job and the served answer is not the cycle's (plan 3.1)."
+ },
+ {
+  "id": "load-serves-another-line",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+  "old": "    if name == \"release\" and _other_line(root, cycle, named, record):",
+  "new": "    if False and name == \"release\" and _other_line(root, cycle, named, record):",
+  "tests": [
+   "tests/unit/test_release_work.py::test_hotfix_older_line_leaves_the_record"
+  ],
+  "why": "A hotfix cut from a line the standing record does not hold is strict until it closes; without load's statement the record is served and the gates run quiet (plan D8, RG4 Q2)."
+ },
+ {
+  "id": "merge-back-opens-twice",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+  "old": "    if status in (\"\", \"approved\"):",
+  "new": "    if True:",
+  "tests": [
+   "tests/unit/test_release_work.py::test_merge_back_conflict"
+  ],
+  "why": "The decision opens on a conflict with no decision or one settled approved; one already open is waited for, not replaced under the waiter's feet (plan D7)."
+ },
+ {
+  "id": "move-rb-on-older-line",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+  "old": "    if rel.hotfix and head and not is_ancestor(rel.root, head, release_commit):",
+  "new": "    if False and rel.hotfix and head and not is_ancestor(rel.root, head, release_commit):",
+  "tests": [
+   "tests/unit/test_release_work.py::test_hotfix_older_line_leaves_the_record"
+  ],
+  "why": "A hotfix of an older line leaves the release branch, with a note (D6): a part that moves it destroys the older line's head."
+ },
+ {
+  "id": "older-line-replaces-the-record",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+  "old": "    if higher:",
+  "new": "    if False:",
+  "tests": [
+   "tests/unit/test_release_work.py::test_hotfix_older_line_leaves_the_record"
+  ],
+  "why": "One standing record, of the highest release: an older line leaves it, with one note; replacing it would move a newer line's baseline under the older release (plan D8)."
+ },
+ {
+  "id": "one-wait-for-a-hotfix",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/cmd_release.py",
+  "old": "        landings = 3 if _cycle_kind(root, cycle) == \"hotfix\" else 2",
+  "new": "        landings = 2",
+  "tests": [
+   "tests/unit/test_release_cmd.py::test_limit"
+  ],
+  "why": "The job's limit counts one CI wait per landing the cycle has: a hotfix has three (3.1), and a hotfix with two waits dies before its target."
+ },
+ {
+  "id": "pr-landed-commit-empty",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/release_land.py",
+  "old": "        _record(rel, branch, str(merged_pull.merged or \"\"), pull.url)",
+  "new": "        _record(rel, branch, \"\", pull.url)",
+  "tests": [
+   "tests/unit/test_release_land.py::test_pr_lands_through_pull_requests"
+  ],
+  "why": "The landing records the commit the host merged, for T-NOTICE and the closure's readers; an empty commit leaves the closure blind (plan 3.4, D33-27 part 2)."
+ },
+ {
+  "id": "pr-pushes-the-branch",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/release_land.py",
+  "old": "            pull = host.open_pull(runner, repo, work_branch, branch, title,\n                                  _body_file(rel, title))",
+  "new": "            remote.push(rel.ctx, root, remote_name, branch, release_commit)\n            _record(rel, branch, release_commit)\n            return Landing(\"landed\", commit=release_commit)\n            pull = host.open_pull(runner, repo, work_branch, branch, title,\n                                  _body_file(rel, title))",
+  "tests": [
+   "tests/unit/test_release_land.py::test_pr_lands_through_pull_requests"
+  ],
+  "why": "In pr mode a shared branch is moved by the host's merge of a pull request, never by a push of this clone (D33-27, D11): a landing that pushes it breaks the repository's rules."
+ },
+ {
+  "id": "record-before-the-command-runs",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+  "old": "            outcome = rel.ctx.run(command, cwd=Path(tree), output=output)\n            text = _output_tail(output)",
+  "new": "            def mutate(record, _place=command, _text=\"\"):\n                release = record.setdefault(\"release\", {})\n                published = [list(one) for one in (release.get(\"published\") or ())]\n                published.append([_place, _text])\n                release[\"published\"] = published\n\n            _update(rel, mutate)\n            outcome = rel.ctx.run(command, cwd=Path(tree), output=output)\n            text = _output_tail(output)",
+  "tests": [
+   "tests/unit/test_release_work.py::test_kill_points"
+  ],
+  "why": "The publish command's record is written after the command ran (5.2, REL-4): a kill between the two leaves it unrecorded, and the next run runs it again."
+ },
+ {
+  "id": "refusal-built-without-result",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/cmd_release.py",
+  "old": "    return Reply.of(release.result(\"\", ok=False, error=message), 1)",
+  "new": "    return Reply.of({\"ok\": False, \"error\": message}, 1)",
+  "tests": [
+   "tests/unit/test_release_cmd.py::test_paths"
+  ],
+  "why": "Every refusal answers the release-result shape built by RL.result; a hand object drops the schema's keys (plan 3.3)."
+ },
+ {
+  "id": "refuse-a-cycle-that-is-no-hotfix",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+  "old": "    if record_kind != \"hotfix\":\n        return False",
+  "new": "    if record_kind != \"hotfix\":\n        return True",
+  "tests": [
+   "tests/unit/test_release_work.py::test_load_serves_the_standing_record"
+  ],
+  "why": "The standing release record serves a cycle that is no hotfix whatever its baseline names (D8, RG4 Q2's schedule 1): a load that refuses it runs every ordinary cycle strict."
+ },
+ {
+  "id": "released-lowest-first",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+  "old": "    found.sort(key=lambda one: one[0], reverse=True)",
+  "new": "    found.sort(key=lambda one: one[0], reverse=False)",
+  "tests": [
+   "tests/unit/test_release_work.py::test_version_examples"
+  ],
+  "why": "The base is the highest released version, not the lowest (nor the newest closed cycle); D4's worked examples raise from 1.3.0 (plan D4, RG4 section 5)."
+ },
+ {
+  "id": "skip-a-part-by-stored-flag",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+  "old": "    root = rel.root\n    tag_ref = f\"refs/tags/{rel.tag}\"",
+  "new": "    if str(rel.release.get(\"tag\", \"\") or \"\"):\n        return Step.ok()\n    root = rel.root\n    tag_ref = f\"refs/tags/{rel.tag}\"",
+  "tests": [
+   "tests/unit/test_release_work.py::test_measured_never_remembered"
+  ],
+  "why": "The parts are measured from git, never remembered (D1): a part that trusts the closure's stored flag leaves the tag removed, and the next call answers published without it."
+ },
+ {
+  "id": "sources-row-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+  "old": "    (lambda value: bool(value), \"release\"),\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_release_work.py::test_load_serves_the_standing_record"
+  ],
+  "why": "Every baseline no other row takes maps to the standing release record; without the row, a cycle whose baseline names a version is served nothing (plan D8, RG4 Q2)."
+ },
+ {
+  "id": "standard-raises-the-last-number",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+  "old": "    if raise_std:\n        if len(groups) == 1:\n            groups = [groups[0] + 1]\n        else:\n            groups = [groups[0], groups[1] + 1] + [0] * (len(groups) - 2)",
+  "new": "    if raise_std:\n        groups = groups[:-1] + [groups[-1] + 1]",
+  "tests": [
+   "tests/unit/test_release_work.py::test_version_examples"
+  ],
+  "why": "A standard release raises the second number and zeroes the later ones; raising the last number is the other routes' rule (plan D4)."
+ },
+ {
+  "id": "tag-elsewhere-accepted",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+  "old": "    if here and here != release_commit:",
+  "new": "    if False:",
+  "tests": [
+   "tests/unit/test_release_work.py::test_tag_elsewhere"
+  ],
+  "why": "The tag is never moved: a tag standing at another commit is refused with M-TAG, answered or not (plan D9, 5.3)."
+ },
+ {
+  "id": "top-level-version-not-the-last-parts",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+  "old": "        def mutate(record, _version=rel.version, _tag=rel.tag):\n            record[\"version\"] = _version\n            record[\"tag\"] = _tag",
+  "new": "        def mutate(record, _version=rel.version, _tag=rel.tag):\n            pass",
+  "tests": [
+   "tests/unit/test_release_cmd.py::test_launcher"
+  ],
+  "why": "The top-level version and tag are written by the last part alone, on which the release checkpoint closes the cycle; a part that skips it leaves the close versionless (plan 3.4, 5.2)."
+ },
+ {
+  "id": "version-splice-unchecked",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/release_files.py",
+  "old": "        if _documents_equal(old_parse, new_parse, key, version):",
+  "new": "        if True:",
+  "tests": [
+   "tests/unit/test_release_files.py::test_differential"
+  ],
+  "why": "The write replaces the first quoted occurrence after which the document parses equal but for the key; unchecked, it rewrites another key's value (plan 5.4 (1), F5)."
+ },
+ {
+  "id": "land-decides-once",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/release_land.py",
+  "old": "    for _attempt in range(release_mod.MOVE_ATTEMPTS):",
+  "new": "    for _attempt in range(1):",
+  "tests": [
+   "tests/unit/test_release_land.py::test_land_moves_again_when_the_branch_moves"
+  ],
+  "why": "A branch that moves between the head read and the move is decided again from its new head (WR-release-8): a single attempt refuses the landing, or answers from a stale decision, instead of keeping the commit that arrived."
+ },
+ {
+  "id": "begun-takes-the-recorded-approval-whenever-set",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+  "old": "        if self.begun_and_started:\n            return str(self.release.get(\"approved\", \"\") or \"\")",
+  "new": "        if str(self.release.get(\"approved\", \"\") or \"\"):\n            return str(self.release.get(\"approved\", \"\") or \"\")",
+  "tests": [
+   "tests/unit/test_release_work.py::test_refused_begun_but_not_started"
+  ],
+  "why": "A begun release that made nothing takes the fresh approval's digest (WR-release-4): taking the recorded approval whenever it is set proceeds from a head the person has left, and the target's new commit is not the release's parent."
+ },
+ {
+  "id": "merge-refusal-is-a-conflict",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/release_land.py",
+  "old": "    if local.unmerged(tree):",
+  "new": "    if local.unmerged(tree) or code != 0:",
+  "tests": [
+   "tests/unit/test_release_land.py::test_a_refused_merge_is_not_a_conflict"
+  ],
+  "why": "A conflict is unmerged entries alone; every other refusal of the merge is the refusal it is, carrying git's line (WR-release-6): answering a refused merge as a conflict names the wrong remedy."
+ },
+ {
+  "id": "stale-moves-from-the-head-read-again-ff",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/release_land.py",
+  "old": "                if state == \"stale\":\n                    raise _BranchMoved\n                return Landing(\"refused\", error=_with_again(value))",
+  "new": "                if state == \"stale\":\n                    git_run(root, \"update-ref\", f\"refs/heads/{branch}\", release_commit)\n                    _record(rel, branch, release_commit)\n                    return Landing(\"landed\", commit=release_commit)\n                return Landing(\"refused\", error=_with_again(value))",
+  "tests": [
+   "tests/unit/test_release_land.py::test_the_fast_forward_move_answers_stale_and_starts_again"
+  ],
+  "why": "On a stale move the landing starts again from the head that is there now (WR-release-8): moving from the head that was read drops the commit that reached the branch in between."
+ },
+ {
+  "id": "stale-moves-from-the-head-read-again-merge",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/release_land.py",
+  "old": "    if state == \"stale\":\n        raise _BranchMoved\n    return Landing(\"refused\", error=_with_again(value))",
+  "new": "    if state == \"stale\":\n        gitrun.git(root, \"update-ref\", f\"refs/heads/{branch}\", merged)\n        _record(rel, branch, merged)\n        return Landing(\"landed\", commit=merged)\n    return Landing(\"refused\", error=_with_again(value))",
+  "tests": [
+   "tests/unit/test_release_land.py::test_the_merged_move_answers_stale_and_starts_again"
+  ],
+  "why": "On a stale move after the merge the landing starts again from the head that is there now (WR-release-8): moving the branch from the head that was read clobbers the commit that reached it in between."
+ },
+ {
+  "id": "result-of-another-run-served",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/cmd_release.py",
+  "old": "    if not outcome.pending and result.get(\"run\") and result[\"run\"] != run_id:",
+  "new": "    if False:",
+  "tests": [
+   "tests/unit/test_release_cmd.py::test_attach_again_when_the_result_is_of_another_run"
+  ],
+  "why": "A result made for another run is not served: the command attaches again (plan 3.1, WR-release-11). Serving the first answer hands the caller a result of a run it did not call for."
+ },
+ {
+  "id": "pr-merge-without-the-head",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/release_land.py",
+  "old": "        merged_pull, line = host.merge(runner, repo, pull.number, release_commit,\n                                       \"merge\", title, \"\")",
+  "new": "        merged_pull, line = host.merge(runner, repo, pull.number, \"\",\n                                       \"merge\", title, \"\")",
+  "tests": [
+   "tests/unit/test_release_land.py::test_pr_lands_through_pull_requests"
+  ],
+  "why": "The pull request merges at the release commit (--match-head-commit, 5.3): a merge without the head takes whatever the branch holds when the host comes to merge."
+ },
+ {
+  "id": "no-cycle-record-check-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/cmd_release.py",
+  "old": "    if not cycle or cycle_read(root, cycle) is None:\n        return _refused_result(f\"the run's cycle {cycle!r} has no cycle record\")",
+  "new": "    if False:\n        return _refused_result(f\"the run's cycle {cycle!r} has no cycle record\")",
+  "tests": [
+   "tests/unit/test_release_cmd.py::test_refusals"
+  ],
+  "why": "A run whose cycle has no record is refused before a job is attached (5.1, WR-release-11); without the check a job is attached and runs against a cycle that does not exist."
+ },
+ {
+  "id": "schedule-1-never-served",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+  "old": "    return str(named or \"\") != str(record.release_tag or \"\")",
+  "new": "    return True",
+  "tests": [
+   "tests/unit/test_release_work.py::test_load_serves_the_standing_record",
+   "tests/unit/test_release_work.py::test_schedule_1_serves_a_hotfix_on_the_records_line"
+  ],
+  "why": "Schedule 1 of RG4 Q2 (WR-release-11): a hotfix whose baseline is the standing record's release_tag is served the record; strict for every hotfix runs every hotfix cycle without a baseline."
+ },
+ {
+  "id": "baseline-named-guard-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+  "old": "    if not closed and not baseline_named and file_version and file_version != \"0.0.0\":",
+  "new": "    if not closed and file_version and file_version != \"0.0.0\":",
+  "tests": [
+   "tests/unit/test_release_work.py::test_version_examples"
+  ],
+  "why": "RG4's row 2 (WR-release-11): the file's version stands only for a first release with no baseline named - a cycle whose baseline names ingest takes the raised version, not the file's."
+ },
+ {
+  "id": "job-timeout-caught-as-a-crash",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+  "old": "        except JobTimeout:\n            raise  # the job layer answers its own timeout (WR-release-14)\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_release_work.py::test_a_timed_out_publish_raises_the_job_timeout"
+  ],
+  "why": "A JobTimeout raised inside a part passes as it stands, the job layer answering its own line (WR-release-14): caught by the broad except, a timed-out release reads as a crash."
+ },
+ {
+  "id": "left-ignores-the-job-remaining",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+  "old": "    return max(int(rel.ctx.remaining()), 30)",
+  "new": "    return 60",
+  "tests": [
+   "tests/unit/test_release_work.py::test_left_carries_the_job_remaining"
+  ],
+  "why": "Slow git calls get the job's remaining time (WR-release-17): a constant of 60 seconds starves a long release under load, whatever limit the job was given."
+ },
+ {
+  "id": "changelog-symlink-check-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+  "old": "    if log_path:\n        _check_no_symlink_at(rel.root, rel.A, log_path)",
+  "new": "    if log_path:\n        pass",
+  "tests": [
+   "tests/unit/test_release_work.py::test_paths_through_a_symbolic_link_are_refused"
+  ],
+  "why": "The change log's path is read at the approved commit before any write (WR-release-18): without it the refusal waits for the detached tree, after release.approved is written."
+ },
+ {
+  "id": "tree-path-symlink-check-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+  "old": "        if walked.is_symlink():\n            raise _files.ReleaseFileError(\n                path, f\"reaches the release only through a symbolic link ({part})\")",
+  "new": "        if False:\n            raise _files.ReleaseFileError(\n                path, f\"reaches the release only through a symbolic link ({part})\")",
+  "tests": [
+   "tests/unit/test_release_work.py::test_tree_path_refuses_a_link_inside_the_detached_tree"
+  ],
+  "why": "Every name on the path inside the detached tree is walked (WR-release-18): without the walk a link planted in the tree carries the release's writes elsewhere."
+ },
+ {
+  "id": "integration-refusal-ignored",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/release_land.py",
+  "old": "        if refused:",
+  "new": "        if False:",
+  "tests": [
+   "tests/unit/test_release_land.py::test_cannot"
+  ],
+  "why": "The landing answers the home's refusal - the lock busy, _integration not the tool's (5.1, WR-release-C1-1); ignoring it works in a worktree the tool does not hold."
+ },
+ {
+  "id": "tag-of-returns-the-bare-version",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+  "old": "    tag = fmt.replace(\"{version}\", version)",
+  "new": "    tag = version",
+  "tests": [
+   "tests/unit/test_release_cmd.py::test_after_a_release_the_ordinary_hotfix_opens",
+   "tests/unit/test_release_cmd.py::test_launcher"
+  ],
+  "why": "The tag a release makes is release.tag_format's (D9, WR-release-2): the bare version is no ref, and the hotfix opening that reads the rule through tag_of writes a baseline that resolves to nothing. The test is xfail(strict=True) until survey-upkeep's fix lands (WR-release-F1-1); this break is judged at the replay."
+ }
+]

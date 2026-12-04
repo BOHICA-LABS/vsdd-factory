@@ -1,0 +1,22 @@
+[
+ {
+  "id": "WR-release-F1-1",
+  "origin": "widening release, fixer round 1",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py (_last_release, _hotfix_intent)",
+  "problem": "_last_release returns (version, version) - it reads the stored cycle version as the tag's name - so after a release made by vsdd release, which closes the cycle with the bare version '1.3.0' and tags 'v1.3.0', the hotfix opening writes the bare version as the cycle's baseline and the release baseline is then of a tag that does not exist: the ordinary hotfix cannot open (measured by the reviewer: exit 1, 'git rev-parse refs/tags/1.3.0^{commit} exited 128'), and BL.load serves it nothing although it is cut from the release. The opening also writes the cycle before the record's place in the release line is measured. Measured on this unit's base (survey-upkeep's builder tree): next/tests/unit/test_release_cmd.py::test_after_a_release_the_ordinary_hotfix_opens, which runs row 1 and then the real critical-request opening, is red there and is marked xfail naming this finding.",
+  "proposed_resolution": "_last_release returns the highest closed version and its tag made by release.tag_format - one reader of the rule, e.g. an RL.tag_of-shaped call or the same tag_format default 'v{version}' read once; and the opening writes the cycle only after target_of answers for it. Then the test test_after_a_release_the_ordinary_hotfix_opens holds unmarked (remove its xfail at the replay).",
+  "packages": ["S3"],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-release-F1-2",
+  "origin": "widening release, fixer round 1",
+  "severity": "minor",
+  "where": "next/tests/unit/test_baseline_green.py (the run_gate helper of the six tests)",
+  "problem": "WR-release-19's premises: six tests (test_exit_mode_note, test_takes_at_base, test_lint_no_report, test_rerun_without_report, test_stale_sarif_dropped_before_commands, test_killed_before_write_back) answered a KeyError on a pending gate answer when the gate's job was still running: the helper calls the gate once and reads the answer without calling again while it reads pending. The file is package G2's, so this unit did not edit it. On the new machine (idle, 128 threads) the six passed inside this unit's line; the fix is still owed for a loaded machine.",
+  "proposed_resolution": "run_gate calls the gate again while its answer reads pending, a bounded number of times, as this unit's command tests do (_finished in tests/unit/test_release_cmd.py).",
+  "packages": ["G2"],
+  "on_slice_path": false
+ }
+]

@@ -1,0 +1,20 @@
+[
+ {
+  "id": "WR-release-2",
+  "outcome": "not-fixed",
+  "what_was_done": "The G7 half is done and confirmed on the mark fix-2 (7f7d1565). test_after_a_release_the_ordinary_hotfix_opens now runs the reviewer's sequence: release, renewed approval, real survey release, real checkpoint release (c-1 closed at 1.3.0), an ordinary request, then the critical request. It asserts exit 0, hotfix-1.3.1, baseline v1.3.0, target hotfix/1.3.1 and BL.load serving the record, and is marked xfail(strict=True) naming WR-release-F1-1. Under --runxfail on the mark it fails for the S3 defect alone: the critical request exits 1 with 'git rev-parse refs/tags/1.3.0^{commit} exited 128'. With S3's fix simulated in a scratch clone (_last_release returning the tag through release.tag_of), it passes under --runxfail, and the strict xfail turns into a failure, so the marker flips at the replay. The S3 half is still owed and belongs to package S3: _last_release in state/surveys/feature.py returns (version, version), so the hotfix opening writes the bare version as its baseline and target_of dies, leaving hotfix-1.3.1 open. It is filed as WR-release-F1-1 (rewrite/findings/sources/extra-widen-release-fix-2.json). Nothing is left for G7 but lifting the xfail at the replay.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py"
+ },
+ {
+  "id": "WR-release-14",
+  "outcome": "not-fixed",
+  "what_was_done": "Part (1) is fixed: 'except JobTimeout: raise' stands in _work's parts loop. A probe raised JobTimeout from part_publish (release.py:1122), and the break job-timeout-caught-as-a-crash is held. Part (2) is only partly done. Every named line has a tail now, but the remedies of the three version lines (version_of's route and hotfix lines, and _check_groups) are '; run /vsdd-factory:verify', which does not mend the cause. Probe: a first release whose package.json holds '1.0.0-rc1' answers \"part commit: '1.0.0-rc1' is no version of 1 to 4 dotted numbers; run /vsdd-factory:verify\". verify leaves the version file as it is, so the release refuses again. That tail also departs from rewrite/spec/commands/release.md ('A refusal is one line ending ; then run /vsdd-factory:release again'). section_lines' line says to run the release again but names nothing to mend. Of the new remedies only the staging one is run in rl::remedies; the commit-refused, section-table and version remedies are not.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/release.py; next/plugins/vsdd-factory/py/vsdd/gates/release_files.py; next/tests/unit/test_release_work.py"
+ },
+ {
+  "id": "WR-release-15",
+  "outcome": "not-fixed",
+  "what_was_done": "Parts (1) and (2) are fixed. ruff with the default rule set and with --select F821,F822 passes over the ten files of the unit, and no 'if False' or 'or True' is left in the release tests. Part (3) is fixed at the lines it named: the defaults now come from config.SPECS through _default. One retyped default of the same class is still in the unit's code: cmd_release.py:102 'config.get(\"project\", \"layout\") or \"single\"'. The fix also added an import of another module's underscore name: cmd_release.py:46 'from .release import _default'.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/cmd_release.py"
+ }
+]

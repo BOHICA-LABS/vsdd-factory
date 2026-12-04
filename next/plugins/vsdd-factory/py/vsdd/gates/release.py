@@ -1,0 +1,1326 @@
+"""The ``vsdd release`` job (plan widen/wave-4/release.md): eight measured
+parts, each done at most once, measured from git and the closure every run
+(D1: never remembered; a later fix adds a row).
+
+``work`` is the job's one loop: the first part not done does its writes; an
+``error`` or a ``wait`` ends the call. The closure ``release`` of the cycle
+is written only through ``closure_update``; its keys (plan 3.4) are
+``approved``, ``version``, ``tag``, ``commit``, ``branch``, ``landed``,
+``published``, ``merge_back`` and ``notes``. The last part alone writes the
+closure's top-level ``version`` and ``tag``, on which the ``release``
+checkpoint closes the cycle.
+
+Kill points (5.2) go through :func:`point`, the seam the tests raise at; two
+calls are one job. The version rule of D4 lives in :func:`version_of` alone.
+"""
+
+from __future__ import annotations
+
+import os
+import re
+from dataclasses import dataclass, field
+from pathlib import Path, PurePosixPath
+
+from ..state import gitrun
+from ..state.store import root_of
+
+__all__ = ["Approval", "Rel", "Step", "work"]
+
+#: The tag a person's ``release.tag_format`` makes, validated by
+#: ``git check-ref-format``; ``W`` never carries a slash (F1: beside a
+#: branch ``release``, ``refs/heads/release/1.3.0`` fails).
+_TAG_RE = re.compile(r"^\d+(\.\d+){0,3}$")
+
+#: How often a landing re-reads a branch that keeps moving (5.1).
+MOVE_ATTEMPTS = 5
+
+#: The publish output kept beside its place (the closure's 16,000-byte cap).
+_PUBLISH_TEXT = 400
+
+
+def _default(section: str, key: str):
+    """The configuration loader's own default of one key (WR-release-15):
+    read from the one table, never retyped at the use."""
+    from ..config import SPECS
+
+    return SPECS[section][key][0]
+
+
+class _Point:
+    """The kill seam of the tests (5.2): replaced by a raiser, a release
+    dies at the named write. The public seam is :func:`point`."""
+
+    def __init__(self):
+        self._fn = lambda name: None
+
+    def __call__(self, name: str) -> None:
+        self._fn(name)
+
+    def replace(self, fn) -> None:
+        self._fn = fn
+
+
+_point = _Point()
+
+
+def point(name: str) -> None:
+    """The public seam of ``_point`` (5.2): the tests raise at a named
+    write through this one name."""
+    _point(name)
+
+
+@dataclass(frozen=True)
+class Step:
+    """One part's answer: ``done``, or a ``wait``/``error`` line that ends
+    the call."""
+
+    done: bool = False
+    wait: str = ""
+    error: str = ""
+
+    @classmethod
+    def ok(cls) -> "Step":
+        return cls(True)
+
+
+@dataclass(frozen=True)
+class Approval:
+    """The release decision's answer (D2): the approved commit, or the
+    ``error`` line M-APPROVE makes."""
+
+    ok: bool
+    commit: str
+    begun: bool
+    error: str
+
+
+@dataclass(frozen=True)
+class Rel:
+    """What every part sees: the job context, the configuration, the run
+    record and the header's names (the cycle, the run id, the session)."""
+
+    ctx: object
+    config: object
+    run: dict = field(default_factory=dict)
+    cycle: str = ""
+    run_id: str = ""
+    session: str = ""
+
+    @property
+    def root(self) -> Path:
+        return root_of(self.ctx.root)
+
+    @property
+    def kind(self) -> str:
+        return str(self.cycle_record.get("kind", "") or "")
+
+    @property
+    def hotfix(self) -> bool:
+        return self.kind == "hotfix"
+
+    @property
+    def route(self) -> str:
+        return str(self.cycle_record.get("route", "") or "")
+
+    @property
+    def mode(self) -> str:
+        """``local`` or ``pr`` (``delivery.mode``)."""
+        try:
+            value = self.config.get("delivery", "mode")
+        except (AttributeError, KeyError, TypeError):
+            value = _default("delivery", "mode")
+        return str(value or _default("delivery", "mode"))
+
+    @property
+    def branch_release(self) -> str:
+        default = _default("branches", "release")
+        return str(self.config.get("branches", "release") or default)
+
+    @property
+    def branch_integration(self) -> str:
+        default = _default("branches", "integration")
+        return str(self.config.get("branches", "integration") or default)
+
+    @property
+    def ci_minutes(self) -> int:
+        try:
+            return int(self.config.get("delivery", "ci_wait_minutes"))
+        except (AttributeError, KeyError, TypeError, ValueError):
+            return int(_default("delivery", "ci_wait_minutes"))
+
+    # -- lazily-built names, cached on the instance -----------------------
+
+    _cache: dict = field(default_factory=dict, repr=False, compare=False)
+
+    def _memo(self, key: str, make):
+        if key not in self._cache:
+            self._cache[key] = make()
+        return self._cache[key]
+
+    @property
+    def cycle_record(self) -> dict:
+        return self._memo("cycle", lambda: _cycle_read(self.root, self.cycle))
+
+    @property
+    def closure(self) -> dict:
+        """The release closure read now; never cached (parts measure)."""
+        from ..state.cycles import closure_read
+
+        return closure_read(self.root, self.cycle, "release", "") or {}
+
+    @property
+    def release(self) -> dict:
+        return dict(self.closure.get("release") or {})
+
+    @property
+    def _approval_obj(self):
+        return self._memo("approval", lambda: approval(self.root, self.cycle))
+
+    @property
+    def begun_and_started(self) -> bool:
+        """Whether the release is begun and has something of its own on
+        disk: a recorded release commit, or the branch ``W`` (a begun
+        release with neither has used no approval yet)."""
+        recorded = str(self.release.get("approved", "") or "")
+        if not recorded:
+            return False
+        return bool(str(self.release.get("commit", "") or "")
+                    or _branch_head(self.root, self.branch_work))
+
+    @property
+    def A(self) -> str:
+        """The approved commit. Begun and started, the recorded approval
+        stands (D2: the release goes on from the recorded commit); begun
+        with no commit and no ``W``, and not begun, the fresh decision's
+        digest — the fresh approval of the remedy that mended the project
+        (WR-release-4)."""
+        if self.begun_and_started:
+            return str(self.release.get("approved", "") or "")
+        return self._approval_obj.commit
+
+    @property
+    def version(self) -> str:
+        """The version (D4): the one recorded with the approval once the
+        release is begun, whatever closed since (WR-release-3); computed
+        only before the first write."""
+        recorded = str(self.release.get("version", "") or "")
+        if recorded:
+            return recorded
+        return self._memo("version", lambda: version_of(
+            self.root, self.config, self.cycle_record, self.A))
+
+    @property
+    def tag(self) -> str:
+        return self._memo("tag", lambda: tag_of(self.root, self.config, self.version))
+
+    @property
+    def branch_work(self) -> str:
+        """The tool's own branch ``release-<V>`` (D3; no slash, F1)."""
+        return f"release-{self.version}"
+
+    @property
+    def day(self) -> str:
+        """The change log's day: the date of ``release@C``'s ``settled``
+        (D11), else today's."""
+        record = self._memo("decision", lambda: _decision_read(self.root,
+                                                               f"release@{self.cycle}"))
+        settled = str(record.get("settled", "") or "")
+        return settled[:10] if settled else _today()
+
+    @property
+    def runs_pr(self) -> bool:
+        return self.mode == "pr"
+
+
+def _today() -> str:
+    from ..state.store import now as now_stamp
+
+    return now_stamp()[:10]
+
+
+# --------------------------------------------------------------- the names ---
+
+
+def _cycle_read(root, cycle: str) -> dict:
+    from ..state.cycles import cycle_read
+
+    return cycle_read(root, cycle) or {}
+
+
+def _decision_read(root, qualified: str) -> dict:
+    from ..state.decisions import decision_read
+
+    return decision_read(root, qualified) or {}
+
+
+def tag_of(root, config, version: str) -> str:
+    """The tag: ``release.tag_format`` with ``{version}`` once, valid by
+    ``git check-ref-format`` on ``refs/tags/<tag>`` (D9): a slash is a
+    legal tag character, and the format's own refusal is the check's. A
+    format without the placeholder, or one that makes no ref name, is
+    refused before any part."""
+    try:
+        fmt = str(config.get("release", "tag_format") or _default("release", "tag_format"))
+    except (AttributeError, KeyError, TypeError):
+        fmt = _default("release", "tag_format")
+    if "{version}" not in fmt:
+        raise _files.ReleaseFileError("release.tag_format",
+                                      "names no {version} to replace",
+                                      help="set release.tag_format")
+    tag = fmt.replace("{version}", version)
+    if not tag:
+        raise _files.ReleaseFileError("release.tag_format", f"gives no ref name: {tag!r}",
+                                      help="set release.tag_format")
+    from ..state.store import git
+
+    try:
+        git(root, "check-ref-format", f"refs/tags/{tag}")
+    except gitrun.GitError as exc:
+        raise _files.ReleaseFileError("release.tag_format",
+                                      f"gives no ref name: {tag!r}",
+                                      help="set release.tag_format") from exc
+    return tag
+
+
+# ---------------------------------------------------------------- results ---
+
+
+def result(state: str, *, ok: bool, error: str = "", version: str = "",
+           tag: str = "") -> dict:
+    """The release-result object (plan 3.3): the five keys, always."""
+    return {"ok": bool(ok), "error": str(error or ""), "state": str(state or ""),
+            "version": str(version or ""), "tag": str(tag or "")}
+
+
+def _approve_error(status: str, cycle: str, at_target: bool) -> str:
+    """M-APPROVE: the decide line; for ``stale``, ``revise`` and a target
+    that is not at the approved commit, the verify workflow (3.7)."""
+    if status in ("stale", "revise") or not at_target:
+        return f"release@{cycle} is {status or 'absent'}: run /vsdd-factory:verify"
+    return f"release@{cycle} is {status or 'absent'}: vsdd decide release@{cycle} approve"
+
+
+# ------------------------------------------------------------- the approval ---
+
+
+def approval(root, cycle: str) -> Approval:
+    """The release decision's answer (D2). Published: the answer at once.
+    Begun and started (``release.approved`` set, and a commit of its own on
+    disk): the decision's stored ``approved`` is enough, and the release
+    goes on from the recorded commit. Begun with nothing made from the
+    approval yet, and not begun: the decision reads ``approved`` and the
+    target's head is its digest, which becomes the approved commit — a
+    begun release that made nothing takes the fresh approval's digest
+    (WR-release-4)."""
+    from ..state.cycles import closure_read
+    from ..state.decisions import decision_status
+
+    closure = closure_read(root, cycle, "release", "") or {}
+    release = dict(closure.get("release") or {})
+    if closure.get("version") and closure.get("tag"):
+        return Approval(True, str(release.get("commit", "") or ""), True, "")
+    approved = str(release.get("approved", "") or "")
+    if approved and _release_started(root, release):
+        record = _decision_read(root, f"release@{cycle}")
+        if str(record.get("status", "") or "") == "approved":
+            return Approval(True, approved, True, "")
+        return Approval(False, "", True, _approve_error("not approved", cycle, True))
+    status = decision_status(root, f"release@{cycle}")
+    if status != "approved":
+        return Approval(False, "", False, _approve_error(status, cycle, True))
+    record = _decision_read(root, f"release@{cycle}")
+    digest = str(record.get("digest", "") or "")
+    if not digest or _target_head(root, record.get("ref", "")) != digest:
+        return Approval(False, "", False, _approve_error("stale", cycle, False))
+    # the target's head is its digest: a target that moved on is the verify
+    # workflow's, whatever the bound ref names (D2, 3.7)
+    measured, why = _target_at(root, cycle, digest)
+    if not measured:
+        return Approval(False, "", False, why or _approve_error("stale", cycle, False))
+    return Approval(True, digest, False, "")
+
+
+def _release_started(root, release: dict) -> bool:
+    """Whether a begun release has made something from its approval: a
+    recorded release commit, or the branch ``W`` — spelled
+    ``release-<the recorded version>`` (D3)."""
+    if str(release.get("commit", "") or ""):
+        return True
+    version = str(release.get("version", "") or "")
+    return bool(version) and bool(_branch_head(root, f"release-{version}"))
+
+
+def _target_at(root, cycle: str, digest: str) -> tuple[bool, str]:
+    """Whether the target branch stands at ``digest``; when it cannot be
+    measured at all, the worktree error's own text travels (WR-release-14),
+    never a plain ``stale``."""
+    from ..config import load
+    from ..state import worktrees
+
+    try:
+        _branch, head = worktrees.target_of(
+            root, load(root / ".factory" / "factory.toml"),
+            _cycle_read(root, cycle))
+    except Exception as exc:  # noqa: BLE001 - an unreadable target is the same refusal
+        text = str(getattr(exc, "message", "") or exc)
+        return False, f"the target branch cannot be measured: {text}" \
+                      "; run /vsdd-factory:verify"
+    return head == digest, ""
+
+
+def _target_head(root, ref: str) -> str:
+    try:
+        return gitrun.git(root, "rev-parse", f"{ref}^{{commit}}").strip()
+    except gitrun.GitError:
+        return ""
+
+
+# ----------------------------------------------------------------- version ---
+
+
+def version_of(root, config, cycle: dict, approved: str) -> str:
+    """The version of the release (D4). A hotfix: its id's. Else the base
+    raised by the route — ``standard`` raises the second number (or the only
+    one), later numbers 0; ``trivial``, ``bugfix``, ``hotfix`` and no route
+    raise the last; another route is refused. The base: the highest of
+    :func:`released`; with none, what the first version file holds at the
+    approved commit, else ``0.0.0``. A first release (no baseline, none
+    released) whose file holds a version above ``0.0.0`` takes it as it
+    stands. A change of this rule changes this function alone."""
+    record = cycle or {}
+    if str(record.get("kind", "") or "") == "hotfix":
+        from ..state import worktrees
+
+        try:
+            branch = worktrees.hotfix_branch(str(record.get("id", "") or ""))
+        except ValueError as exc:
+            raise _files.ReleaseError(
+                f"the hotfix cycle {record.get('id', '')!r} spells no version to "
+                "release; run /vsdd-factory:verify"
+            ) from exc
+        version = branch.partition("/")[2]
+        _check_groups(version)
+        return version
+    route = str(record.get("route", "") or "")
+    if route == "standard":
+        raise_std = True
+    elif route in ("trivial", "bugfix", "hotfix", ""):
+        raise_std = False
+    else:
+        raise _files.ReleaseError(f"the route {route!r} releases no version of its "
+                                  "own; run /vsdd-factory:verify")
+    closed = released(root)
+    file_version = _file_version(root, config, approved)
+    baseline_named = bool(str(record.get("baseline", "") or ""))
+    if not closed and not baseline_named and file_version and file_version != "0.0.0":
+        _check_groups(file_version)
+        return file_version  # a first release takes the file's version as it stands
+    base = closed[0][0] if closed else (file_version or "0.0.0")
+    base_text = str(base).strip()
+    if base_text[:1] in ("v", "V"):
+        base_text = base_text[1:]  # the stored spelling with the tag's v
+    groups = _check_groups(base_text)
+    if raise_std:
+        if len(groups) == 1:
+            groups = [groups[0] + 1]
+        else:
+            groups = [groups[0], groups[1] + 1] + [0] * (len(groups) - 2)
+    else:
+        groups = groups[:-1] + [groups[-1] + 1]
+    return ".".join(str(one) for one in groups)
+
+
+def _check_groups(version: str) -> list[int]:
+    if not _TAG_RE.fullmatch(str(version or "")):
+        raise _files.ReleaseError(f"{version!r} is no version of 1 to 4 dotted "
+                                  "numbers; run /vsdd-factory:verify")
+    return [int(one) for one in str(version).split(".")]
+
+
+def released(root) -> list[tuple[str, str]]:
+    """The version and id of each closed cycle that has one, highest first;
+    versions compare as tuples of their numbers, the stored spelling with
+    the tag's ``v`` read the same (as ``hotfix_version`` reads it)."""
+    from ..state.cycles import cycle_read, cycles_dir
+
+    found: list[tuple[tuple[int, ...], str, str]] = []
+    directory = cycles_dir(root)
+    if not directory.is_dir():
+        return []
+    for entry in sorted(directory.iterdir()):
+        if entry.name.startswith("_") or not entry.is_dir():
+            continue
+        record = cycle_read(root, entry.name) or {}
+        if not record.get("closed"):
+            continue
+        version = str(record.get("version", "") or "")
+        if not version:
+            continue
+        key = _key_of(version)
+        if not key:
+            continue
+        found.append((key, version, entry.name))
+    found.sort(key=lambda one: one[0], reverse=True)
+    return [(version, cycle_id) for _key, version, cycle_id in found]
+
+
+def _file_version(root, config, approved: str) -> str:
+    """What the first version file holds at the approved commit; ``""``
+    when none is configured or it cannot be read there."""
+    try:
+        entries = list(config.get("release", "version_files") or ())
+    except (AttributeError, KeyError, TypeError):
+        return ""
+    if not entries or not approved:
+        return ""
+    path = str(dict(entries[0]).get("path", "") or "")
+    if not path:
+        return ""
+    try:
+        text = gitrun.git(root, "show", f"{approved}:{path}")
+    except gitrun.GitError:
+        return ""
+    entry = {"path": path, "key": str(dict(entries[0]).get("key", "") or "")}
+    try:
+        return _files.read_version(text, entry)
+    except _files.ReleaseFileError:
+        return ""
+
+
+# ------------------------------------------------------------- the closure ---
+
+
+def _update(rel: Rel, mutate) -> None:
+    from ..state.cycles import closure_update
+
+    closure_update(rel.root, rel.cycle, "release", "", mutate)
+
+
+def _release_field(rel: Rel, key: str, value) -> None:
+    def mutate(record: dict) -> None:
+        release = record.setdefault("release", {})
+        release[key] = value
+
+    _update(rel, mutate)
+
+
+def _note(rel: Rel, line: str) -> None:
+    """Append one line to ``release.notes``, once."""
+    def mutate(record: dict, _line=line) -> None:
+        release = record.setdefault("release", {})
+        notes = list(release.get("notes") or ())
+        if _line not in notes:
+            notes.append(_line)
+        release["notes"] = notes
+
+    _update(rel, mutate)
+
+
+def _landed_append(rel: Rel, branch: str, commit: str, pr: str = "") -> None:
+    """Append one landing to ``release.landed``, once (5.2)."""
+    def mutate(record: dict) -> None:
+        release = record.setdefault("release", {})
+        landed = list(release.get("landed") or [])
+        if any(one.get("branch") == branch and one.get("commit") == commit
+               for one in landed):
+            return
+        landed.append({"branch": branch, "commit": commit, "pr": pr})
+        release["landed"] = landed
+
+    _update(rel, mutate)
+
+
+# ---------------------------------------------------------------- the job ---
+
+
+def work(ctx) -> dict:
+    """The job's work (``vsdd.gates.release:work``): the eight parts in
+    order; the first part not done does its writes; a wait or an error ends
+    the call. Nothing leaves here (5.1's last row) but the result object,
+    which carries the run's id beside the five keys — the command serves
+    none but its run's (3.1) and pops it; the traceback of a crashing part
+    is in the job log. The job layer's own timeout passes as it stands, and
+    the run's temporary files under ``.factory/local/tmp`` are removed."""
+    rel = Rel(
+        ctx=ctx,
+        config=ctx.config,
+        cycle=str((ctx.args or {}).get("cycle", "") or ""),
+        run_id=str((ctx.args or {}).get("run", "") or ""),
+        session=str((ctx.args or {}).get("session", "") or ""),
+        run={},
+    )
+    try:
+        answer = _work(rel)
+    except Exception as exc:  # noqa: BLE001 - the job layer's "" row
+        from .jobs import JobTimeout
+
+        if isinstance(exc, JobTimeout):
+            raise  # the job layer answers the timeout, not a crash (WR-release-14)
+        answer = result("", ok=False, error=f"the release crashed: {exc!r}")
+    finally:
+        _clean_tmp(rel)
+    answer["run"] = rel.run_id
+    return answer
+
+
+def _clean_tmp(rel: Rel) -> None:
+    """Every file this run left under ``.factory/local/tmp`` is removed when
+    the call ends (WR-release-14); nothing of the release reads them again."""
+    directory = Path(rel.ctx.root) / ".factory" / "local" / "tmp"
+    prefix = f"{rel.ctx.key}."
+    try:
+        entries = list(directory.iterdir())
+    except OSError:
+        return
+    for entry in entries:
+        if entry.name.startswith(prefix):
+            try:
+                entry.unlink()
+            except OSError:
+                pass
+
+
+def _work(rel: Rel) -> dict:
+    from ..state.runs import run_require
+    from ..state.store import StoreBusy, StoreRefused
+    from .jobs import JobTimeout
+
+    run_require(rel.root, rel.run_id)  # run_unknown, run_ended: the store's codes
+    approved = approval(rel.root, rel.cycle)
+    if not approved.ok:
+        return result("", ok=False, error=approved.error)
+    if rel.runs_pr:
+        try:
+            wants_page = bool(rel.config.get("release", "github_release"))
+        except (AttributeError, KeyError, TypeError):
+            wants_page = bool(_default("release", "github_release"))
+        if wants_page:
+            return result("", ok=False, error=(
+                "release.github_release is true and no release page can be "
+                "published yet: run vsdd config set release.github_release false, "
+                "then /vsdd-factory:release again"))
+    for name, work_str in PARTS:
+        fn = _resolve(work_str)
+        try:
+            step = fn(rel)
+        except JobTimeout:
+            raise  # the job layer answers its own timeout (WR-release-14)
+        except _files.ReleaseFileError as exc:
+            return result("", ok=False, error=_part_error(name, exc.message),
+                          version=_version_memo(rel), tag=_tag_memo(rel))
+        except _files.ReleaseError as exc:
+            return result("", ok=False, error=_part_error(name, exc.message),
+                          version=_version_memo(rel), tag=_tag_memo(rel))
+        except (StoreRefused, StoreBusy) as exc:
+            code = getattr(exc, "code", "") or "busy"
+            return result("", ok=False,
+                          error=_part_error(name, f"the store refused ({code}): {exc}"),
+                          version=_version_memo(rel), tag=_tag_memo(rel))
+        except Exception as exc:  # noqa: BLE001 - one broad except (5.1)
+            _traceback(rel, exc)
+            return result("", ok=False, error=f"part {name} crashed: {exc!r}",
+                          version=_version_memo(rel), tag=_tag_memo(rel))
+        if step.done:
+            continue
+        if step.wait:
+            return result("awaiting_merge", ok=True, error="", version=rel.version,
+                          tag=_tag_memo(rel))
+        if step.error:
+            return result("", ok=False, error=_part_error(name, step.error),
+                          version=_version_memo(rel), tag=_tag_memo(rel))
+    published = rel.closure
+    if not (published.get("version") and published.get("tag")):
+        # the loop ran out without the last part's write: measured again
+        return result("", ok=False, error="the release did not finish",
+                      version=_version_memo(rel), tag=_tag_memo(rel))
+    return result("published", ok=True, version=rel.version, tag=rel.tag)
+
+
+def _part_error(name: str, message: str) -> str:
+    """A part's failure, named for the part (WR-release-5); the remedy's
+    tail, when the message carries one, stays at the end."""
+    message = str(message or "")
+    if message.startswith(f"part {name} "):
+        return message
+    marker = "; then run /vsdd-factory:release again"
+    if message.endswith(marker):
+        return f"part {name}: {message[:-len(marker)]}{marker}"
+    return f"part {name}: {message}"
+
+
+def _traceback(rel: Rel, exc: Exception) -> None:
+    import traceback
+
+    from ..delivery.local import log_lines
+
+    try:
+        log_lines(Path(rel.ctx.log), "".join(traceback.format_exception(exc)))
+    except Exception:  # noqa: BLE001 - a log write never fails the answer
+        pass
+
+
+def _version_memo(rel: Rel) -> str:
+    try:
+        return rel.version
+    except _files.ReleaseError:
+        return ""
+
+
+def _tag_memo(rel: Rel) -> str:
+    try:
+        return rel.tag
+    except _files.ReleaseError:
+        return ""
+
+
+def _resolve(work_str: str):
+    import importlib
+
+    module_part, _, name = work_str.partition(":")
+    return getattr(importlib.import_module(module_part), name)
+
+
+# ------------------------------------------------------------------ parts ---
+# The table of the job (plan 3.2), one row a part, between the markers other
+# units read (ORDER.md 6.1 promise 11; team-delivery is second here).
+
+# >>> release parts
+PARTS: tuple[tuple[str, str], ...] = (
+    ("commit", "vsdd.gates.release:part_commit"),
+    ("release_branch", "vsdd.gates.release:part_release_branch"),
+    ("tag", "vsdd.gates.release:part_tag"),
+    ("publish", "vsdd.gates.release:part_publish"),
+    ("baseline", "vsdd.gates.release:part_baseline"),
+    ("merge_back", "vsdd.gates.release:part_merge_back"),
+    ("target", "vsdd.gates.release:part_target"),
+    ("published", "vsdd.gates.release:part_published"),
+)
+# <<< release parts
+
+
+def _commit_ok(root, approved: str, commit: str, config, version: str) -> bool:
+    """D3's check: one parent, ``approved``; the diff from the approved
+    commit is not empty and within the release files; each version file
+    reads the version."""
+    if not commit or len(commit) < 40:
+        return False
+    try:
+        parents = gitrun.git(root, "rev-list", "--parents", "-n", "1", commit).split()
+    except gitrun.GitError:
+        return False
+    if len(parents) != 2 or parents[1] != approved:
+        return False
+    try:
+        changed = [one for one in gitrun.git(
+            root, "diff", "--name-only", "-z", "--no-renames", approved, commit
+        ).split("\x00") if one.strip()]
+    except gitrun.GitError:
+        return False
+    if not changed:
+        return False
+    files = set(_files.release_files(config))
+    if not files or not set(changed) <= files:
+        return False
+    for entry in list(config.get("release", "version_files") or ()):
+        entry = dict(entry)
+        try:
+            text = gitrun.git(root, "show", f"{commit}:{entry['path']}")
+            if _files.read_version(text, entry) != version:
+                return False
+        except (gitrun.GitError, _files.ReleaseFileError):
+            return False
+    return True
+
+
+def _write_release_files(rel: Rel, tree: Path) -> list[str]:
+    """The version files and the change log, written into ``tree``; answers
+    the paths touched (D3). Every path is resolved inside the tree first: a
+    path through a symbolic link, or one that leaves the tree, is refused
+    with M-FILE (5.3, WR-release-18) — the release writes nothing outside
+    the project."""
+    config = rel.config
+    touched: list[str] = []
+    for raw in list(config.get("release", "version_files") or ()):
+        entry = dict(raw)
+        path = _tree_path(tree, str(entry.get("path", "") or ""))
+        text = path.read_text(encoding="utf-8") if path.is_file() else ""
+        new = _files.write_version(text, entry, rel.version)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(new, encoding="utf-8")
+        touched.append(str(entry.get("path")))
+    log_path = str(config.get("release", "changelog") or "")
+    if log_path:
+        path = _tree_path(tree, log_path)
+        text = path.read_text(encoding="utf-8") if path.is_file() else ""
+        lines = _files.section_lines(rel.root, rel.cycle)
+        new = _files.changelog(text, rel.version, rel.day, lines)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(new, encoding="utf-8")
+        touched.append(log_path)
+    return touched
+
+
+def _tree_path(tree: Path, path: str) -> Path:
+    """The path ``path`` inside the detached ``tree``, refused with M-FILE
+    when any name on the way is a symbolic link, or when the resolved path
+    leaves the tree (WR-release-18)."""
+    _check_relative(path)
+    walked = tree
+    for part in PurePosixPath(path).parts:
+        walked = walked / part
+        if walked.is_symlink():
+            raise _files.ReleaseFileError(
+                path, f"reaches the release only through a symbolic link ({part})")
+    real = Path(os.path.realpath(walked))
+    inside = Path(os.path.realpath(tree))
+    if real != inside and inside not in real.parents:
+        raise _files.ReleaseFileError(path, "leaves the project through a symbolic link")
+    return tree / path
+
+
+def _check_relative(path: str) -> None:
+    if not path or path.startswith("/") or ".." in Path(path).parts:
+        raise _files.ReleaseFileError(path, "is not a relative path inside the project")
+
+
+def part_commit(rel: Rel) -> Step:
+    """The release commit (D3): made in a detached worktree at the approved
+    commit, recorded on the tool's own branch ``W``, pushed in ``pr`` mode,
+    and named by ``release.commit`` last (5.2's order)."""
+    config = rel.config
+    tag = rel.tag  # refused before anything is written when the format is bad
+    closure = rel.closure
+    if closure.get("version") and closure.get("tag"):
+        return Step.ok()  # published: the commit is the closure's own record
+    root = rel.root
+    work_ref = f"refs/heads/{rel.branch_work}"
+    found = ""
+    try:
+        found = gitrun.git(root, "rev-parse", work_ref).strip()
+    except gitrun.GitError:
+        found = ""
+    if found and _commit_ok(root, rel.A, found, config, rel.version):
+        _record_commit(rel, found)
+        return Step.ok()
+    if found:
+        return Step(error=(
+            f"{rel.branch_work} holds commits this release did not make: remove it "
+            f"(git branch -D {rel.branch_work}); then run /vsdd-factory:release again"))
+    recorded = str(rel.release.get("commit", "") or "")
+    if recorded and _commit_ok(root, rel.A, recorded, config, rel.version):
+        return Step.ok()
+    if recorded:
+        # a recorded commit that no longer passes is measured again from git
+        recorded = ""
+    _preflight(rel)
+    fields = {"approved": rel.A, "version": rel.version, "tag": tag,
+              "branch": rel.branch_work}
+    for key, empty in (("landed", []), ("published", []),
+                       ("merge_back", ""), ("notes", [])):
+        if key not in rel.release:
+            fields[key] = empty  # a begun release keeps what it recorded
+    _release_fields(rel, fields)
+    point("approved")
+    commit = _make_commit(rel, root)
+    point("committed")
+    from ..state.store import git
+
+    git(root, "update-ref", work_ref, commit, "", timeout=_left(rel))
+    point("branched")
+    if rel.runs_pr:
+        from ..delivery import remote as _remote
+
+        remote_name = _remote_name(rel, rel.branch_work)
+        state, detail = _remote.push(rel.ctx, root, remote_name, rel.branch_work, commit)
+        if state != _remote.ACCEPTED:
+            return Step(error=_remote_refusal(state, detail))
+    point("pushed")
+    _release_field(rel, "commit", commit)
+    point("commit_recorded")
+    return Step.ok()
+
+
+def _left(rel: Rel) -> int:
+    """The job's remaining seconds, as the git limit of the calls that can
+    be slow under load (WR-release-17): the job context's own ``remaining``
+    — ``JobContext`` keeps the deadline privately — never the store's
+    10-second default, and never less than 30 seconds."""
+    return max(int(rel.ctx.remaining()), 30)
+
+
+def _remote_refusal(state: str, detail: str) -> str:
+    return f"the release branch could not be pushed ({state}): {detail}" \
+        "; then run /vsdd-factory:release again"
+
+
+def _preflight(rel: Rel) -> None:
+    """The files and the tag format, checked before anything is written
+    (5.1: M-FILE before any part). Each version file is read at the approved
+    commit — the faults of the content are answered here, not inside the
+    commit part after ``release.approved`` is written (WR-release-4) — and
+    no path may pass through a symbolic link or leave the tree
+    (WR-release-18)."""
+    _check_relative(str(rel.config.get("release", "changelog")
+                        or _default("release", "changelog")))
+    for raw in list(rel.config.get("release", "version_files") or ()):
+        entry = dict(raw)
+        path = str(entry.get("path", "") or "")
+        _check_relative(path)
+        _check_no_symlink_at(rel.root, rel.A, path)
+        try:
+            text = gitrun.git(rel.root, "show", f"{rel.A}:{path}")
+        except gitrun.GitError as exc:
+            raise _files.ReleaseFileError(
+                path, f"is not readable at the approved commit: {exc}") from None
+        _files.read_version(text, entry)
+    for raw in list(rel.config.get("release", "publish") or ()):
+        if not str(raw).strip():
+            raise _files.ReleaseFileError("release.publish", "holds an empty command")
+    log_path = str(rel.config.get("release", "changelog") or "")
+    if log_path:
+        _check_no_symlink_at(rel.root, rel.A, log_path)
+    rel.tag  # the format's own refusal
+
+
+def _check_no_symlink_at(root, at: str, path: str) -> None:
+    """Whether ``path`` at the commit ``at`` crosses a symbolic link or a
+    non-regular entry: every name on the way is looked up with
+    ``git ls-tree`` (WR-release-18). A path that is not there at all passes;
+    it is created in the release commit."""
+    if not path:
+        return
+    walked = ""
+    for part in PurePosixPath(path).parts:
+        walked = f"{walked}/{part}" if walked else part
+        try:
+            line = gitrun.git(root, "ls-tree", at, walked).strip()
+        except gitrun.GitError:
+            return  # nothing at this name: nothing to refuse
+        if not line:
+            return
+        mode = line.split()[0]
+        if mode == "040000":
+            continue  # a tree: walked on
+        if mode == "120000":
+            raise _files.ReleaseFileError(
+                path, f"reaches the release only through a symbolic link ({walked})")
+        if mode not in ("100644", "100755"):
+            raise _files.ReleaseFileError(
+                path, f"meets a non-regular file at {walked} ({mode})")
+        break  # a regular file before the path's end: the leaf's business
+
+
+def _release_fields(rel: Rel, fields: dict) -> None:
+    def mutate(record: dict) -> None:
+        release = record.setdefault("release", {})
+        release.update(fields)
+
+    _update(rel, mutate)
+
+
+def _make_commit(rel: Rel, root: Path) -> str:
+    from ..delivery.local import hook_git
+    from ..state import worktrees
+
+    with worktrees.detached(root, rel.A, f"release-{rel.ctx.key}") as tree:
+        touched = _write_release_files(rel, tree)
+        code, line = hook_git(rel.ctx, tree, "add", "--", *touched)
+        if code != 0:
+            raise _files.ReleaseError(f"the release files could not be staged: {line}; "
+                                      "fix the commit hook; then run "
+                                      "/vsdd-factory:release again")
+        message = tree / ".factory-release-message"
+        message.write_text(f"Release {rel.version}\n", encoding="utf-8")
+        code, line = hook_git(rel.ctx, tree, "commit", "-F", str(message))
+        if code != 0:
+            raise _files.ReleaseError(
+                "the release commit was refused: "
+                f"{line}; log: {Path(rel.ctx.log).name}; fix what the hook reports; "
+                "then run /vsdd-factory:release again"
+            )
+        commit = gitrun.git(tree, "rev-parse", "HEAD").strip()
+    if not _commit_ok(root, rel.A, commit, rel.config, rel.version):
+        # a commit hook changed another file (5.1): W is not made
+        raise _files.ReleaseError(
+            f"{rel.branch_work} holds commits this release did not make: the commit "
+            "hook changed files outside the release files"
+            "; then run /vsdd-factory:release again"
+        )
+    return commit
+
+
+def _record_commit(rel: Rel, commit: str) -> None:
+    """Adopt ``W`` (D3): the closure's commit key follows the branch."""
+    if str(rel.release.get("commit", "") or "") != commit:
+        _release_field(rel, "commit", commit)
+
+
+def part_release_branch(rel: Rel) -> Step:
+    """The release branch (D6): moved to the release commit, created when
+    absent, or left on a hotfix of an older line, with a note. When the
+    release branch IS the target branch, the part is done and the move is
+    `target`'s (D5: the target is last; WR-release-7)."""
+    branch = rel.branch_release
+    from ..state.worktrees import is_ancestor, target_of
+
+    target_branch, _head = target_of(rel.root, rel.config, rel.cycle_record)
+    head = branch_head(rel, branch)
+    release_commit = rel_R(rel)
+    if not release_commit:
+        return Step(error="the release commit is not known; run the release again")
+    if rel.hotfix and head and not is_ancestor(rel.root, head, release_commit):
+        _note(rel, f"the release branch {branch} is no ancestor of the release "
+                   f"{rel.version}: it is left")
+        return Step.ok()
+    if branch == target_branch:
+        return Step.ok()  # the shared branch is moved by part_target (D5)
+    if head and (head == release_commit or is_ancestor(rel.root, release_commit, head)):
+        return Step.ok()
+    landing = land(rel, branch, title=f"Release {rel.version} into {branch}",
+                   create=True)
+    return _landing_step(rel, branch, landing)
+
+
+def rel_R(rel: Rel) -> str:
+    """The release commit: the branch ``W`` names, else ``release.commit``."""
+    found = _branch_head(rel.root, rel.branch_work)
+    if found:
+        return found
+    return str(rel.release.get("commit", "") or "")
+
+
+def _branch_head(root, branch: str) -> str:
+    try:
+        return gitrun.git(root, "rev-parse", f"refs/heads/{branch}").strip()
+    except gitrun.GitError:
+        return ""
+
+
+def branch_head(rel: Rel, branch: str) -> str:
+    """Where a landing branch's head is measured (WR-release-1): the local
+    ref in local mode; the branch's remote head — fetched, so its commits
+    are measurable — in ``pr`` mode, where nothing of the parts judges the
+    local branch's stale position. A branch the remote does not hold
+    measures as absent."""
+    if not rel.runs_pr:
+        return _branch_head(rel.root, branch)
+    remote_name = _remote_name(rel, branch)
+    if not remote_name:
+        return ""
+    try:
+        from ..delivery import remote as _remote
+
+        return _remote.fetch(rel.ctx, remote_name, branch)
+    except Exception:  # noqa: BLE001 - a branch absent on the remote is absent
+        return ""
+
+
+def _landing_step(rel: Rel, branch: str, landing) -> Step:
+    """A landing's answer as a part's step (WR-release-6): a conflict on the
+    release branch or the target is an error of M-CONFLICT — the wait
+    belongs to ``merge_back`` alone."""
+    if landing.state == "landed":
+        return Step.ok()
+    return Step(error=landing.error)
+
+
+def part_tag(rel: Rel) -> Step:
+    """The tag (D9): annotated at the release commit; pushed in ``pr``
+    mode; never moved (5.3)."""
+    root = rel.root
+    tag_ref = f"refs/tags/{rel.tag}"
+    here = ""
+    try:
+        here = gitrun.git(root, "rev-parse", f"{tag_ref}^{{commit}}").strip()
+    except gitrun.GitError:
+        here = ""
+    release_commit = rel_R(rel)
+    if not release_commit:
+        return Step(error="the release commit is not known; run the release again")
+    if here and here != release_commit:
+        return Step(error=(
+            f"tag {rel.tag} is at {here[:12]}, not at the release commit "
+            f"{release_commit[:12]}: remove it (git tag -d {rel.tag}) if it is no "
+            "release; then run /vsdd-factory:release again"))
+    if not here:
+        from ..delivery.local import hook_git
+
+        code, line = hook_git(rel.ctx, root, "tag", "-a", "-m",
+                              f"Release {rel.version}", rel.tag, release_commit)
+        if code != 0:
+            return Step(error=f"the tag could not be made: {line}"
+                              "; then run /vsdd-factory:release again")
+        point("tagged")
+    if rel.runs_pr:
+        remote_name = _remote_name(rel, rel.branch_release)
+        at = _remote_tag(root, remote_name, rel.tag)
+        if at and at != release_commit:
+            return Step(error=(
+                f"tag {rel.tag} is at {at[:12]} on {remote_name}, not at the release "
+                f"commit {release_commit[:12]}: remove it there if it is no release"
+                "; then run /vsdd-factory:release again"))
+        if not at:
+            from ..state.store import git
+
+            git(root, "push", remote_name, f"refs/tags/{rel.tag}:refs/tags/{rel.tag}",
+                timeout=_left(rel))
+            at = _remote_tag(root, remote_name, rel.tag)
+            if at != release_commit:
+                return Step(error=f"the tag could not be pushed to {remote_name}"
+                                  "; then run /vsdd-factory:release again")
+        point("tag_pushed")
+    return Step.ok()
+
+
+def _remote_tag(root, remote_name: str, tag: str) -> str:
+    """The commit the tag peels to on the remote: the first field of the
+    peeled ``ls-remote`` line (F4), the object id — not the ref name
+    (WR-release-1). Absent: ``""``."""
+    try:
+        out = gitrun.git(root, "ls-remote", remote_name, f"refs/tags/{tag}^{{}}")
+    except gitrun.GitError:
+        return ""
+    lines = [one.split()[0] for one in out.splitlines() if one.strip()]
+    return lines[0] if lines else ""
+
+
+def _remote_head(root, remote_name: str, branch: str) -> str:
+    """The remote's head of one branch, by ``ls-remote --heads`` — a read
+    that answers ``""``, never an error, when the remote lacks the branch
+    (WR-release-1)."""
+    try:
+        out = gitrun.git(root, "ls-remote", "--heads", remote_name,
+                         f"refs/heads/{branch}")
+    except gitrun.GitError:
+        return ""
+    lines = [one.split()[0] for one in out.splitlines() if one.strip()]
+    return lines[0] if lines else ""
+
+
+def part_publish(rel: Rel) -> Step:
+    """The publish commands (D10): each in order in a detached tree at the
+    release commit, recorded after exit 0; a kill between the two runs it
+    again (REL-4)."""
+    commands = [str(one) for one in (rel.config.get("release", "publish") or ())]
+    if not commands:
+        return Step.ok()
+    recorded = {(one[0] if isinstance(one, (list, tuple)) else str(one))
+                for one in (rel.release.get("published") or ())}
+    todo = [one for one in commands if one not in recorded]
+    if not todo:
+        return Step.ok()
+    from ..state import worktrees
+
+    root = rel.root
+    with worktrees.detached(root, rel_R(rel), f"publish-{rel.ctx.key}") as tree:
+        done = set(recorded)
+        for number, command in enumerate(commands, 1):
+            if command in done:
+                continue
+            output = Path(rel.ctx.root) / ".factory" / "local" / "tmp" \
+                / f"{rel.ctx.key}.publish.{number}.out"
+            outcome = rel.ctx.run(command, cwd=Path(tree), output=output)
+            text = _output_tail(output)
+            if outcome.returncode != 0:
+                log = rel.ctx.log
+                return Step(error=(
+                    f"publish command {number} failed (exit {outcome.returncode}): "
+                    f"{text}; log: {log}; then run /vsdd-factory:release again"))
+            point("publish_ran")
+
+            def mutate(record, _place=command, _text=text):
+                release = record.setdefault("release", {})
+                published = [list(one) for one in (release.get("published") or ())]
+                published.append([_place, _text])
+                release["published"] = published
+
+            _update(rel, mutate)
+            point("publish_recorded")
+            done.add(command)
+    return Step.ok()
+
+
+def _output_tail(output: Path) -> str:
+    try:
+        text = output.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return ""
+    lines = [one for one in text.splitlines() if one.strip()]
+    return (lines[-1] if lines else "")[:_PUBLISH_TEXT]
+
+
+def part_baseline(rel: Rel) -> Step:
+    """The standing release baseline (D8): created at the release commit and
+    replaced through the specification's approval; an older line leaves the
+    record, with one note."""
+    from . import baseline as bl
+
+    record = None
+    try:
+        record = bl.read(rel.root, "release")
+    except bl.BaselineError as exc:
+        return Step(error=f"the release baseline cannot be read: {exc}"
+                          "; then run /vsdd-factory:release again")
+    release_commit = rel_R(rel)
+    if record is not None and record.head == release_commit:
+        return Step.ok()
+    higher = [(version, cid) for version, cid in released(rel.root)
+              if _key_of(version) > _key_of(rel.version)]
+    if higher:
+        tag = record.release_tag if record is not None else ""
+        _note(rel, f"the release {rel.version} is of an older line than the standing "
+                   f"baseline {tag or 'without a tag'}: the record is left")
+        return Step.ok()
+    from ..state.catalogue import entries as catalogue_entries
+    from ..state.store import StoreRefused
+
+    contracts = [entry.id for entry in catalogue_entries(rel.root, "contract")]
+    try:
+        bl.create(rel.root, "release", head=release_commit, release_tag=rel.tag,
+                  contracts=contracts, replace=True)
+    except StoreRefused as exc:
+        return Step(error=f"the baseline record was refused: {exc.code}: {exc}"
+                          "; then run /vsdd-factory:release again")
+    return Step.ok()
+
+
+def _key_of(version: str) -> tuple:
+    text = str(version or "").strip()
+    if text[:1] in ("v", "V"):
+        text = text[1:]
+    try:
+        return tuple(int(one) for one in text.split("."))
+    except ValueError:
+        return ()
+
+
+def part_merge_back(rel: Rel) -> Step:
+    """The merge back of a hotfix (D7): the integration branch lands the
+    release; a conflict opens ``merge.back@<c>`` and waits; ``reject`` ends
+    the part."""
+    if not rel.hotfix:
+        return Step.ok()
+    from ..state.decisions import decision_read
+
+    branch = rel.branch_integration
+    head = branch_head(rel, branch)
+    from ..state.worktrees import is_ancestor
+
+    if head and (head == rel_R(rel) or is_ancestor(rel.root, rel_R(rel), head)):
+        if str(rel.release.get("merge_back", "") or "") != "landed":
+            _release_field(rel, "merge_back", "landed")
+        return Step.ok()
+    qualified = f"merge.back@{rel.cycle}"
+    from ..state.store import StoreRefused
+
+    try:
+        stored = decision_read(rel.root, qualified) or {}
+    except StoreRefused:
+        stored = {}
+    status = str(stored.get("status", "") or "")
+    if status == "rejected":
+        _release_field(rel, "merge_back", "rejected")
+        return Step.ok()
+    landing = land(rel, branch, title=f"Release {rel.version} into {branch}")
+    if landing.state == "landed":
+        _release_field(rel, "merge_back", "landed")
+        return Step.ok()
+    if landing.state == "refused":
+        return Step(error=landing.error)
+    # a conflict: the decision, then the wait (D7). With no decision, or one
+    # settled ``approved`` (try again), the part opens it; one already open
+    # waits without a second opening
+    if status in ("", "approved"):
+        _open_merge_back(rel)
+    return Step(done=False, wait=(
+        f"release {rel.version} does not merge into {branch}: the decision "
+        f"{qualified} holds the question; then run /vsdd-factory:release again"))
+
+
+def _open_merge_back(rel: Rel) -> None:
+    from ..state.surveys.packet import open_unit_decision
+
+    open_unit_decision(
+        rel.root, cycle=rel.cycle, kind="merge", unit="back",
+        detail={"summary": f"release {rel.version} does not merge into "
+                           f"{rel.branch_integration}",
+                "reason": "the release commit conflicts with the integration branch"},
+        run=rel.run_id,
+    )
+
+
+def part_target(rel: Rel) -> Step:
+    """The target branch, last of the moves (D5): its move is what stales
+    the decision, so every part that can fail comes first."""
+    from ..state.worktrees import is_ancestor, target_of
+
+    branch, _head = target_of(rel.root, rel.config, rel.cycle_record)
+    head = branch_head(rel, branch)
+    release_commit = rel_R(rel)
+    if not release_commit:
+        return Step(error="the release commit is not known; run the release again")
+    if head and (head == release_commit or is_ancestor(rel.root, release_commit, head)):
+        return Step.ok()
+    landing = land(rel, branch, title=f"Release {rel.version} into {branch}")
+    return _landing_step(rel, branch, landing)
+
+
+def part_published(rel: Rel) -> Step:
+    """The close (5.3): the closure's top-level ``version`` and ``tag``,
+    then the tool's own branch is removed from the checkout, when the target
+    holds the release. The removal is measured on every call of the part
+    (5.2: a kill between the keys' write and the removal leaves ``W``, and
+    the next run removes it), so the keys do not skip it."""
+    closure = rel.closure
+    if not (closure.get("version") and closure.get("tag")):
+        def mutate(record, _version=rel.version, _tag=rel.tag):
+            record["version"] = _version
+            record["tag"] = _tag
+
+        _update(rel, mutate)
+        point("published_keys")
+    from ..state.worktrees import is_ancestor
+    branch, _head = _target_of_safe(rel)
+    target_head = branch_head(rel, branch) if branch else ""
+    release_commit = rel_R(rel)
+    if target_head and is_ancestor(rel.root, release_commit, target_head):
+        from ..state.store import StoreRefused, git
+
+        try:
+            git(rel.root, "update-ref", "-d", f"refs/heads/{rel.branch_work}",
+                release_commit, timeout=_left(rel))
+            point("work_dropped")
+        except (gitrun.GitError, StoreRefused):
+            pass  # a branch already gone is fine; the release stands
+    return Step.ok()
+
+
+def _target_of_safe(rel: Rel):
+    from ..state.worktrees import target_of
+
+    try:
+        return target_of(rel.root, rel.config, rel.cycle_record)
+    except Exception:  # noqa: BLE001 - the close does not hinge on the target
+        return "", ""
+
+
+# ---------------------------------------------------------------- landing ---
+# The local and pr landings live in release_land (RD); the parts call it
+# through the one name below, so the plan's ``land(rel, ...)`` stays the one
+# door.
+
+
+def land(rel: Rel, branch: str, *, title: str, create: bool = False):
+    from . import release_land
+
+    return release_land.land(rel, branch, title=title, create=create)
+
+
+def _remote_name(rel: Rel, branch: str) -> str:
+    from ..delivery.pr import chosen_remote_name
+
+    return chosen_remote_name(rel.root, branch)
+
+
+# the release_files module, imported late so the module's own names stand first
+from . import release_files as _files  # noqa: E402

@@ -1,0 +1,22 @@
+[
+ {
+  "id": "WR-release-C2-1",
+  "origin": "widening release, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/release_breaks.json (entry tag-of-returns-the-bare-version)",
+  "problem": "Caused by the fix of WR-release-2. The break entered this round names only tests/unit/test_release_cmd.py::test_after_a_release_the_ordinary_hotfix_opens. That test is xfail(strict=True) until survey-upkeep's fix lands, so the break turns the failure into an expected xfail and pytest exits 0. run_breaks.py release over the whole table prints 'tag-of-returns-the-bare-version NOT HELD' and {\"breaks\": 40, \"held\": 39, \"not_held\": 1} and exits 1. The notes say a test that waits for another unit is named in no break, and the build is done when the table exits 0. The line is guarded today: in a clone of the mark with 'tag = version', tests/unit/test_release_cmd.py::test_launcher fails (1 failed, 11 passed with test_release_files.py and test_version_examples).",
+  "proposed_resolution": "In next/tests/unit/release_breaks.json, add tests/unit/test_release_cmd.py::test_launcher to the tests of tag-of-returns-the-bare-version. The break is then held now, by test_launcher's tag assertion, and the xfail test can stay named for the replay. Measured on the replay form: with S3's fix simulated and the test run with --runxfail, the break fails it at the tag assertion. Then run_breaks.py release over the whole table exits 0.",
+  "packages": ["G7"],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-release-C2-2",
+  "origin": "widening release, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py (baseline_of, lines 59-68)",
+  "problem": "Not caused by this unit. This is the same class as WR-release-F1-1 in a second S3 reader. baseline_of returns the newest closed cycle's stored version as the next feature cycle's baseline. After a release made by vsdd release, that stored version is the bare version, as records/cycle.md says (version: the release version). So the ordinary request opens a feature cycle whose baseline is not a release tag. Measured on the mark, in the reviewer's sequence of WR-release-2: after release 1.3.0 (tag v1.3.0) and checkpoint release, the ordinary request opened ('feature-1', 'feature', '1.3.0'). rewrite/spec/records/cycle.md says a baseline is 'a release tag, an ingest or an import'. Nothing fails today: BL.SOURCES' release row matches any non-empty name, and only worktrees.target_of resolves a baseline as refs/tags/<name>, for a hotfix. But the record holds a name that resolves to no tag.",
+  "proposed_resolution": "In state/surveys/feature.py, put one reader of the rule 'a stored version names the tag release.tag_format makes of it' and have both baseline_of and _last_release call it. Name it beside WR-release-F1-1's fix, for example a helper that returns the tag through vsdd.gates.release.tag_of, or the tag_format read once. Test: after a vsdd release and checkpoint release, the ordinary request's feature cycle has the baseline v1.3.0. Break: baseline_of returns the stored version as it stands.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]

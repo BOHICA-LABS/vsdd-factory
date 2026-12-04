@@ -1,0 +1,62 @@
+[
+ {
+  "id": "WR-release-2",
+  "outcome": "not-fixed",
+  "what_was_done": "The G7 half is done: test_release_cmd.py::test_after_a_release_the_ordinary_hotfix_opens is rewritten to the reviewer's whole sequence - release; renewed approval; the real survey release; the real checkpoint release (the cycle closes with version 1.3.0); an ordinary request; the critical request - and asserts exit 0, hotfix-1.3.1, baseline v1.3.0, the cycle's target hotfix/1.3.1, and BL.load serving the standing record. It is marked xfail(strict=True) naming WR-release-F1-1, so it xfails on this tree (the critical request still exits 1 on refs/tags/1.3.0^{commit}) and flips at the replay. The break 'tag-of-returns-the-bare-version' is entered in release_breaks.json (release.tag_format's splice reduced to the bare version), to be judged there when survey-upkeep's fix is on the tree - on this tree it measures NOT HELD for that one reason, since the test xfails whichever way the break falls. The S3 half is owed and is filed as WR-release-F1-1 in rewrite/findings/sources/extra-widen-release-fix-2.json: state/surveys/feature.py is package S3's file and this unit may not edit it. This finding stays not-fixed as a whole until that replay.",
+  "where": "next/tests/unit/test_release_cmd.py::test_after_a_release_the_ordinary_hotfix_opens; next/tests/unit/release_breaks.json (tag-of-returns-the-bare-version); rewrite/findings/sources/extra-widen-release-fix-2.json"
+ },
+ {
+  "id": "WR-release-4",
+  "outcome": "fixed",
+  "what_was_done": "The test the second half lacked: test_release_work.py::test_refused_begun_but_not_started kills the job at point 'approved' (release.approved, version and tag written; no commit, no W), commits on the target, approves again at the new head, and asserts the run ends published with release.approved the new head and the release commit's parent the new head. Rel.A already takes the fresh approval's digest when the begun release made nothing (begun_and_started), so no product change was needed; the break 'begun-takes-the-recorded-approval-whenever-set' (taking release.approved whenever it is set) is entered in release_breaks.json and held: the release then proceeds from the old head and the parent assertion fails.",
+  "where": "next/tests/unit/test_release_work.py::test_refused_begun_but_not_started; next/tests/unit/release_breaks.json (begun-takes-the-recorded-approval-whenever-set)"
+ },
+ {
+  "id": "WR-release-6",
+  "outcome": "fixed",
+  "what_was_done": "The missing half's test: test_release_land.py::test_a_refused_merge_is_not_a_conflict - the branch diverged, a stand-in local.hook_git answers the merge with (1, 'fatal: the merge cannot be taken here') and no unmerged entries; the landing is 'refused' carrying that line, and no 'does not merge into' text. The break 'merge-refusal-is-a-conflict' ('or code != 0' added to the unmerged test) is entered in release_breaks.json and held: the landing answers conflict and both assertions fail.",
+  "where": "next/tests/unit/test_release_land.py::test_a_refused_merge_is_not_a_conflict; next/tests/unit/release_breaks.json (merge-refusal-is-a-conflict)"
+ },
+ {
+  "id": "WR-release-8",
+  "outcome": "fixed",
+  "what_was_done": "The reviewer's measured case, both forms: test_release_land.py::test_the_fast_forward_move_answers_stale_and_starts_again (branch at an ancestor of the release commit) and ::test_the_merged_move_answers_stale_and_starts_again (branch diverged) use a move_branch stand-in that first commits a competitor's commit onto the branch and then calls the real move_branch, which answers stale; each asserts the landing lands and the competitor's commit is an ancestor of the landed head. Both breaks 'stale moves from the head read again' are entered in release_breaks.json (fast-forward form and merge form, one entry each) and held: the forced move from the head that was read drops the competitor's commit and the ancestry assertion fails.",
+  "where": "next/tests/unit/test_release_land.py::test_the_fast_forward_move_answers_stale_and_starts_again, ::test_the_merged_move_answers_stale_and_starts_again; next/tests/unit/release_breaks.json (stale-moves-from-the-head-read-again-ff, stale-moves-from-the-head-read-again-merge)"
+ },
+ {
+  "id": "WR-release-11",
+  "outcome": "fixed",
+  "what_was_done": "All five. (1) attach-again: test_release_cmd.py::test_attach_again_when_the_result_is_of_another_run - a stand-in jobs.attach whose first answer carries another run's id; the command attaches again (two calls, both keyed on the cycle) and serves this run's answer; break 'result-of-another-run-served'. (2) The pr merge without the head: test_pr_lands_through_pull_requests reads the gh double's event log and asserts the merge's --match-head-commit value is R; break 'pr-merge-without-the-head' (the head dropped), also added to release_breaks.json as the plan's own for rd::pr. (3) The no-cycle-record refusal: test_refusals now asserts the text 'has no cycle record' and that no job was attached (list_jobs empty); break 'no-cycle-record-check-dropped' - with the check dropped a job is attached for the ghost cycle and the empty-list assertion fails. (4) Schedule 1: test_release_work.py::test_schedule_1_serves_a_hotfix_on_the_records_line - the really-opened hotfix cycle (hotfix-1.2.1, baseline v1.2.0) is served the standing record whose release_tag is v1.2.0; break 'schedule-1-never-served' (_other_line True for every hotfix). (5) RG4's row 2 worked rightly: test_version_examples gains the primordial case - none released, the file at the approved commit holds 2.3.1, the cycle names baseline 'ingest' - standard 2.4.0 and bugfix 2.3.2; break 'baseline-named-guard-dropped' (the baseline_named guard dropped from version_of). Every break is held.",
+  "where": "next/tests/unit/test_release_cmd.py (test_attach_again_when_the_result_is_of_another_run, test_refusals, test_pr... in test_release_land.py), next/tests/unit/test_release_work.py (test_schedule_1_serves_a_hotfix_on_the_records_line, test_version_examples); next/tests/unit/release_breaks.json (six entries)"
+ },
+ {
+  "id": "WR-release-14",
+  "outcome": "fixed",
+  "what_was_done": "(1) In _work's parts loop 'except JobTimeout: raise' now stands before the broad except, with the import at the top of _work: a JobTimeout raised inside a part passes and the job layer answers its own line. test_release_work.py::test_a_timed_out_publish_raises_the_job_timeout publishes ['sleep 30'] at a 1-second deadline and asserts the JobTimeout propagates; break 'job-timeout-caught-as-a-crash' is held (the broad except answers 'part publish crashed: JobTimeout...' and the pytest.raises fails). (2) Remedies: version_of's route line and hotfix-id line and _check_groups' line end '; run /vsdd-factory:verify'; _make_commit's staging line ends '; fix the commit hook; then run /vsdd-factory:release again' and its commit line '; fix what the hook reports; then run /vsdd-factory:release again'; section_lines' table line ends '; then run /vsdd-factory:release again'. The staging remedy is run in rl::remedies: test_remedies_run_and_publish gains the M-STAGE leg - a stand-in hook_git refuses the staging once, the refusal carries the remedy, the hook is mended and the release runs again to published.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/release.py (_work, version_of, _check_groups, _make_commit), next/plugins/vsdd-factory/py/vsdd/gates/release_files.py (section_lines); next/tests/unit/test_release_work.py (test_a_timed_out_publish_raises_the_job_timeout, test_remedies_run_and_publish, test_version_examples); next/tests/unit/release_breaks.json (job-timeout-caught-as-a-crash)"
+ },
+ {
+  "id": "WR-release-15",
+  "outcome": "fixed",
+  "what_was_done": "(1) The 8 ruff findings are gone: the unused imports at release_cmd_project.py (target_of as wt_target, config.load), test_release_cmd.py (vsdd.cli.dispatch), test_release_files.py (json), test_release_land.py (pytest), test_release_work.py (cycle_read, baseline.create) removed, and the unused 'standing' binding in test_hotfix_older_line_leaves_the_record removed; ruff over the five files answers 'Found 0 errors'. (2) The dead 'if False' at test_release_land.py:59 removed. (3) The retyped defaults now come from the configuration loader's one table: release.py gained _default(section, key) reading config.SPECS, used by Rel.mode, branch_release, branch_integration, ci_minutes, tag_of's tag_format fallback, the github_release fallback and _preflight's changelog fallback; cmd_release._limit_of reads limits.gate_minutes, delivery.mode and delivery.ci_wait_minutes' defaults through the same helper.",
+  "where": "next/tests/unit/{release_cmd_project,test_release_cmd,test_release_files,test_release_land,test_release_work}.py; next/plugins/vsdd-factory/py/vsdd/gates/{release,cmd_release}.py"
+ },
+ {
+  "id": "WR-release-17",
+  "outcome": "fixed",
+  "what_was_done": "_left returns max(int(rel.ctx.remaining()), 30) - JobContext keeps its deadline privately as _deadline and offers remaining(); the getattr(ctx, 'deadline') probe is gone, as is the now-unused time import. test_release_work.py::test_left_carries_the_job_remaining builds the JobContext as the worker builds it (deadline 5000 s away) and asserts more than 4000, and asserts the 30-second floor on a deadline already due. Break 'left-ignores-the-job-remaining' (the constant 60) is entered in release_breaks.json and held.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/release.py (_left); next/tests/unit/test_release_work.py::test_left_carries_the_job_remaining; next/tests/unit/release_breaks.json (left-ignores-the-job-remaining)"
+ },
+ {
+  "id": "WR-release-18",
+  "outcome": "fixed",
+  "what_was_done": "In the change-log leg of test_paths_through_a_symbolic_link_are_refused the release is approved again before the run, and the leg now asserts not rcp.closure(root) - the change-log leg refuses before any write, as the version-file leg does. _tree_path is reached alone by test_release_work.py::test_tree_path_refuses_a_link_inside_the_detached_tree: a link inside the tree is refused ('symbolic link'), a ../ path is refused ('relative path'), a plain path answers the tree's own member. Both breaks are entered in release_breaks.json ('changelog-symlink-check-dropped' - the preflight check of the change log, held because the refusal then waits for the detached tree and the closure-empty assertion fails; and 'tree-path-symlink-check-dropped' - _tree_path's own walk, held on the direct test).",
+  "where": "next/tests/unit/test_release_work.py (test_paths_through_a_symbolic_link_are_refused, test_tree_path_refuses_a_link_inside_the_detached_tree); next/tests/unit/release_breaks.json (two entries)"
+ },
+ {
+  "id": "WR-release-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "rd::cannot is restored as test_release_land.py::test_cannot, its 'or True' replaced by the real cases: a foreign .worktrees/_integration (a plain directory with someone else's file) is refused with 'not the tool's' in the answer and the branch head asserted unchanged; a move_branch stand-in answering dirty gives the M-DIRTY refusal with the branch head unchanged; a stand-in answering stale every time gives '<b> keeps moving' after the attempts, the branch still unmoved. The break 'integration-refusal-ignored' (the home's refusal ignored) is entered in release_breaks.json and held: the landing then works in the worktree the tool does not hold and the refusal assertions fail.",
+  "where": "next/tests/unit/test_release_land.py::test_cannot; next/tests/unit/release_breaks.json (integration-refusal-ignored)"
+ }
+]

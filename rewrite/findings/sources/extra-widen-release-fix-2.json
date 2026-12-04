@@ -1,0 +1,12 @@
+[
+ {
+  "id": "WR-release-F1-1",
+  "origin": "widening release, fixer round 2",
+  "severity": "blocker",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py (_last_release, _hotfix_intent, the hotfix opening's write 4)",
+  "problem": "Still owed from fixer round 1 (filed there as WR-release-F1-1, re-measured by the confirm as WR-release-2's S3 half): _last_release returns (version, version) - it reads the stored cycle version as the tag's name - so after a release made by vsdd release, which closes the cycle with the bare version '1.3.0' and tags 'v1.3.0' through release.tag_format, the hotfix opening writes the bare version as the cycle's baseline; the opening then calls worktrees.target_of, which rev-parses refs/tags/1.3.0^{commit} and dies (exit 128, the survey answers exit 1), leaving hotfix-1.3.1 open with a baseline that no BL.load schedule serves. The versions the upkeep test project stores carry the tag's 'v' (v1.2.0), which is why the survey-upkeep tests pass; only a release made by vsdd release stores the bare version. Measured again on this unit's tree (the fix-1 mark, replayed unchanged): next/tests/unit/test_release_cmd.py::test_after_a_release_the_ordinary_hotfix_opens, rewritten this round to the reviewer's whole sequence and marked xfail(strict=True) naming this finding, xfails here and flips when the fix lands. This unit does not own the file (package S3), so the fix is not made here.",
+  "proposed_resolution": "_last_release returns the highest closed version and its tag as release.tag_format makes it - one reader of the rule (vsdd.gates.release.tag_of-shaped, or the tag_format default read once); and the hotfix opening writes the cycle only after target_of answers for it, so a failure of the measurement leaves no cycle open. Then the test holds unmarked (lift its xfail at the replay), and the break 'tag-of-returns-the-bare-version' of next/tests/unit/release_breaks.json is judged there against it.",
+  "packages": ["S3"],
+  "on_slice_path": true
+ }
+]

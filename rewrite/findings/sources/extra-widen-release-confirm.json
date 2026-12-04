@@ -1,0 +1,22 @@
+[
+ {
+  "id": "WR-release-C1-1",
+  "origin": "widening release, confirmation",
+  "severity": "major",
+  "where": "next/tests/unit/test_release_land.py (test_cannot, removed by the fix round)",
+  "problem": "Caused by the fix of WR-release-11. That finding asked to replace the 'or True' in test_cannot's 'nothing moved' assertion. The fixer deleted test_cannot, so rd::cannot, the plan's test of the 5.1 row (local.LOCK busy, .worktrees/_integration not the tool's, the sandbox, move_branch dirty or stale five times), now has no test in the unit: no release test names \"not the tool's\", 'keeps moving' or 'dirty'. The refusal itself still works. Probe on the mark: a foreign .worktrees/_integration with a diverged branch answers Landing(state='refused', error=\".worktrees/_integration is not the tool's worktree (...); then run /vsdd-factory:release again\") and the branch is unmoved. A break of that refusal is now caught by nothing. Not on the path of ordinary use: the refusal works and only its guard is gone.",
+  "proposed_resolution": "Restore rd::cannot in next/tests/unit/test_release_land.py. A foreign _integration answers refused naming \"not the tool's worktree\", and the branch's head is asserted unchanged (no 'or True'). A move_branch stand-in answering dirty gives M-DIRTY. One answering stale MOVE_ATTEMPTS times gives '<b> keeps moving'. Enter a break in release_breaks.json: _land_local_once ignoring 'refused' from gatelib.integration_under_lock.",
+  "packages": ["G7"],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-release-C1-2",
+  "origin": "widening release, confirmation",
+  "severity": "minor",
+  "where": "next/tests/cross/test_survey_build__wf_ingest.py; next/.factory/local/events/ (ignored)",
+  "problem": "Not caused by this unit. The worktree holds an ignored state directory next/.factory/local/events/ with 2026-12-02.jsonl and 2026-12-03.jsonl. Both hold step.recorded events of session 'sess-cross-ingest', agent 'agent-cross-1', workflow ingest, written 2026-12-02 19:11Z and 20:58Z and 2026-12-03 19:48Z, before this confirmation. That session id appears only in tests/cross/test_survey_build__wf_ingest.py. A run of that cross test leaves events in the repository's next/ directory instead of its tmp project. git status --ignored shows it as '!! next/.factory/'.",
+  "proposed_resolution": "The hook payload that the cross test sends must carry the tmp project's root (cwd and CLAUDE_PROJECT_DIR), so the event log resolves under tmp_path. Assert in that test that no next/.factory appears after it runs. Break: drop the payload's cwd.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]

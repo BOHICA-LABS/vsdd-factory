@@ -61,7 +61,7 @@ SAMPLE_IDS = 5
 SAMPLE_CUT = 120
 
 #: The records' names ([[record:baseline]]); the closure's workflow key too.
-NAMES = ("ingest", "import")
+NAMES = ("ingest", "import", "release")
 
 #: The modes of a part, in rise order.
 MODES = ("none", "exit", "ids")
@@ -118,11 +118,14 @@ PARTS: tuple[PartRow, ...] = (
 #: Every part the design measures, today's rows and the ones a later unit adds.
 DESIGN_PARTS = ("tests", "lint", "format", "scan", "mutation")
 
-#: Which baseline a cycle uses: ``cycle.json``'s ``baseline`` must equal one
-#: row's name (5.4 (3)); the match is by equality.
+#: Which baseline a cycle uses: ``cycle.json``'s ``baseline`` matched by the
+#: first row that takes the value (5.4 (3)); ``release``, the standing record
+#: of the highest release, takes every value the first two rows do not — the
+#: version ``baseline_of`` writes and the tag the hotfix opening writes.
 SOURCES: tuple[tuple, ...] = (
     (lambda value: value == "ingest", "ingest"),
     (lambda value: value == "import", "import"),
+    (lambda value: bool(value), "release"),
 )
 
 
@@ -354,7 +357,8 @@ def create(project, name: str, *, head: str, release_tag: str = "", contracts=()
                     f"a baseline for {name} exists at {str(stored.get('head'))[:12]}; "
                     "pass replace to measure again",
                 )
-            _refuse_approved(root)
+            if name != "release":
+                _refuse_approved(root)
         summary = _empty_summary(name, head, release_tag, root)
         items = _contracts_items(contracts)
         # The pages and the summary are written before any old page is
@@ -592,9 +596,10 @@ def _read_contract_items(root, name: str, baseline: dict) -> list[str]:
 
 def load(project, cycle: str) -> Baseline | None:
     """The baseline the cycle names: ``cycle.json``'s ``baseline`` matched
-    against :data:`SOURCES` by equality, then :func:`read`. ``None`` when the
-    cycle names none; ``no_record`` when the name is no source's or no record
-    is there (3.2)."""
+    against :data:`SOURCES`, then :func:`read`. ``None`` when the cycle
+    names none; ``no_record`` when the name is no source's or no record is
+    there (3.2). A hotfix whose line is not the standing release record's is
+    served nothing: the gates run strict until it closes (D8, Q2)."""
     root = root_of(project)
     from ..state.cycles import cycle_read
 
@@ -607,7 +612,27 @@ def load(project, cycle: str) -> Baseline | None:
     record = read(root, name)
     if record is None:
         raise BaselineError("no_record", f"the cycle names {name}, and no record is there")
+    if name == "release" and _other_line(root, cycle, named, record):
+        raise BaselineError(
+            "no_record",
+            f"the hotfix is cut from {named!r}, and the release baseline is of "
+            f"{record.release_tag or str(record.head)[:12]}",
+        )
     return record
+
+
+def _other_line(root, cycle: str, named: str, record: Baseline) -> bool:
+    """Whether the cycle's line is not the standing release record's (D8):
+    the cycle's ``kind`` is ``hotfix`` and ``named`` — the tag the hotfix
+    opening writes — is not the record's ``release_tag``. A cycle that is no
+    hotfix is always served: every release reaches the integration branch,
+    so the record of the highest release is on its line."""
+    from ..state.cycles import cycle_read
+
+    record_kind = str((cycle_read(root, cycle) or {}).get("kind", "") or "")
+    if record_kind != "hotfix":
+        return False
+    return str(named or "") != str(record.release_tag or "")
 
 
 def _rise(old: str, new: str) -> bool:

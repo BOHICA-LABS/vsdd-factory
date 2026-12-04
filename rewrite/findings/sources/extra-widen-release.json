@@ -1,0 +1,114 @@
+[
+ {
+  "id": "REL-1",
+  "origin": "widening release, builder",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/release.py; next/plugins/vsdd-factory/py/vsdd/state/preconditions.py::_row_release_approved; next/plugins/vsdd-factory/py/vsdd/gates/release.py (approval)",
+  "problem": "release_approved and route row 18 read the computed status, which goes stale the moment the target branch moves; begun, the release goes on from the recorded commit (RL.approval(root, c).ok holds for it). Between the target's move and the close the route therefore names verify instead of release.",
+  "proposed_resolution": "Both readers hold when RL.approval(root, c).ok. S3 settles at the survey-upkeep replay.",
+  "packages": [
+   "S3"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "REL-2",
+  "origin": "widening release, builder",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py (baseline_of); rewrite/plans/widen/wave-3/survey-upkeep.md D3",
+  "problem": "baseline_of returns the newest closed cycle's version where the record says a tag, and survey-upkeep D3 takes a hotfix's version and its cycle's baseline from the newest closed cycle; both take the highest version among closed cycles (RL.released's rule) and that cycle's tag. Until then a hotfix opened after an older line closed last is cut from that line and is strict.",
+  "proposed_resolution": "Read RL.released's rule in FR/feature.py (RL is built after it, so the feature module cannot import it at the run's cold start cheaply); S3 settles at the survey-upkeep replay.",
+  "packages": [
+   "S3"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "REL-3",
+  "origin": "widening release, builder",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/delivery/local.py (move_branch, checkout_message)",
+  "problem": "move_branch's dirty text names a story ('the merge of <story> would overwrite...'), and the release's landing of a branch in a dirty checkout answers that story line; a keyword what= would let callers name their own subject.",
+  "proposed_resolution": "G4a adds keyword what= to move_branch/checkout_message with the story as the default.",
+  "packages": [
+   "G4a"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "REL-4",
+  "origin": "widening release, builder",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/release.py (part_publish); rewrite/spec/commands/release.md",
+  "problem": "A publish command that succeeded but whose record a kill lost runs again; the tool cannot know a command is not idempotent. YAML, setup.py, a workspace version and pre-release versions are refused by the version grammar.",
+  "proposed_resolution": "G7's open list; a publish command is the project's own word — the closure's published pairs are the person's check that it ran once too often.",
+  "packages": [
+   "G7"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "REL-5",
+  "origin": "widening release, builder",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/delivery/host.py; next/plugins/vsdd-factory/py/vsdd/gates/release.py (work, the M-HOST limit); rewrite/spec/commands/release.md",
+  "problem": "host.release(run, repo, tag, title, notes_file) -> str, a part after tag, is not built; until it, release.github_release true refuses every pr-mode release before anything is written (M-HOST).",
+  "proposed_resolution": "M4 (team-delivery) builds host.release, which ends M-HOST.",
+  "packages": [
+   "G4a",
+   "M4"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "REL-6",
+  "origin": "widening release, builder",
+  "severity": "minor",
+  "where": "rewrite/spec/commands/release.md (States); rewrite/spec/records/closure.md",
+  "problem": "awaiting_merge and 3.4's closure keys (release.{approved, version, tag, commit, branch, landed, published, merge_back, notes} plus the top-level version and tag) are named in SP/commands/release.md as built; records/closure.md, the page S2a owns, does not carry them yet.",
+  "proposed_resolution": "W7 and S2a fold the keys into records/closure.md at the verify script's landing.",
+  "packages": [
+   "W7",
+   "S2a"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "REL-7",
+  "origin": "widening release, builder",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/release.py (close_rule, hold_story_less_merges); next/plugins/vsdd-factory/py/vsdd/state/surveys/routes.py",
+  "problem": "An open merge.back@<c> stops neither route nor checkpoint. Measured on the base: the release frame's close already holds while a story-less merge decision is open (close_rule calls hold_story_less_merges, as survey-build's fourth round built it), so clause 2 of ORDER.md 9.3 is met and is held by survey-build's own test of the release hold; the route's order — row 19 (only open decisions remain) before row 18 (release approved) — is still S3's to settle.",
+  "proposed_resolution": "S3 reorders the route rows at the survey-build replay; the checkpoint half is met as built.",
+  "packages": [
+   "S3"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "WB-release-8",
+  "origin": "widening release, builder",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/policy/walls.toml ([callers] groups); next/tests/hooks/cases/ordinary-commands.toml",
+  "problem": "The corpus entry release-1 (the clerk's `vsdd release --run <id> --json` at the root) is blocked by the base with gate-guard/not_granted: no callers group grants an agent the release call, although the command page says `clerk` runs it. Measured: tests/hooks/test_ordinary_commands.py::test_ordinary_commands_run_unblocked fails with that block, both for a clerk caller and for the main session. The entry is therefore not added, as the plan's 1.4 provides. REJECTED (fix round): see resolution_note.",
+  "proposed_resolution": "C2 grants release in the clerk row's vsdd groups (the pipeline group already names release for another reader); the corpus entry is then added, unblocked.",
+  "packages": [
+   "C2"
+  ],
+  "on_slice_path": false,
+  "disposition": "rejected",
+  "resolution_note": "Rejected by the fix round (WR-release-13): the premise is false. gate_guard already grants vsdd-factory:clerk the call 'vsdd release --run r-1 --wait 540 --json' (entry release, group pipeline); only the main session is refused, by design. The corpus entry release-1 is added in this round, and tests/hooks/test_ordinary_commands.py passes with it."
+ },
+ {
+  "id": "WB-release-9",
+  "origin": "widening release, builder",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_baseline.py (_records)",
+  "problem": "RG4 Q2's 'the parts' paragraph has the standing release record's parts taken at the release commit by survey-upkeep's baseline_take; as built, _records serves only a cycle whose baseline is `ingest` or `import`, so a cycle whose baseline names the release version takes nothing there. Measured by tests/unit/test_release_work.py::test_release_baseline_take_defers, marked as an expected failure naming this finding. The gatelib._baseline_prepare half (the story parts at a story's base, through BL.load) is met, and rl::baseline_next's green-gate half is proven by test_load_serves_the_standing_record.",
+  "proposed_resolution": "S3 maps _records' name through BL.SOURCES (the same one line load uses) at the survey-upkeep replay; then test_release_baseline_take_defers holds unmarked.",
+  "packages": [
+   "S3"
+  ],
+  "on_slice_path": true
+ }
+]

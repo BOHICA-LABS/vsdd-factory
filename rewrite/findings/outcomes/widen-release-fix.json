@@ -1,0 +1,116 @@
+[
+ {
+  "id": "WR-release-1",
+  "outcome": "fixed",
+  "what_was_done": "_remote_tag reads the first field of the peeled ls-remote line (refs/tags/<tag>^{}), never split()[1]. _land_pr asks the remote for W by ls-remote --heads (_remote_head, a read that answers ''), and pushes W again when the remote lacks it, so a host that deleted the merged head never stops the landing. The parts measure a landing branch's remote head in pr mode (Rel-aware branch_head), so nothing judges the local branch's stale position; the fetch's RemoteError is no longer on the path. Tests: the whole job in pr mode on the gh double (test_pr_lands_through_pull_requests, with a push spy asserting no push of the target, rd::pr), rd::pr_resume (test_pr_resume_pushes_the_work_branch_again: W deleted from the bare, re-pushed, and only W), and rd::pr_hotfix (test_pr_hotfix_runs_through_the_job: the whole hotfix job in pr mode, W and the tag on the bare, the integration and hotfix branches merged by pull request, no branch but W pushed).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/release.py (_remote_tag, _remote_head, branch_head); next/plugins/vsdd-factory/py/vsdd/gates/release_land.py (_land_pr); next/tests/unit/test_release_land.py (test_pr_lands_through_pull_requests, test_pr_resume_pushes_the_work_branch_again, test_pr_hotfix_runs_through_the_job)"
+ },
+ {
+  "id": "WR-release-2",
+  "outcome": "not-fixed",
+  "what_was_done": "The G7 half is built: the test of row 1 then the real hotfix opening exists (test_after_a_release_the_ordinary_hotfix_opens, asserting the opening of hotfix-1.3.1 with baseline v1.3.0 and BL.load served) and passes wherever the S3 fix stands; it is marked xfail (non-strict) naming the owed S3 change, because the S3 half is not on this tree. The S3 half itself - _last_release returning (version, version) instead of the version and the tag made by the release's tag rule, and the opening's order - is in state/surveys/feature.py, a survey-upkeep file this unit must not edit: filed as WR-release-F1-1 in rewrite/findings/sources/extra-widen-release-fix.json for the replay.",
+  "where": "next/tests/unit/test_release_cmd.py (test_after_a_release_the_ordinary_hotfix_opens); rewrite/findings/sources/extra-widen-release-fix.json (WR-release-F1-1)"
+ },
+ {
+  "id": "WR-release-3",
+  "outcome": "fixed",
+  "what_was_done": "Rel.version returns the version recorded with the approval once the release is begun, and Rel.A the recorded approval (begun and started), so a cycle that closes mid-release changes no version and no second tag is made; version_of is called only before the first write; approval() answers the published closure at once. Test: test_again_runs_one_commit_once closes the cycle between two calls and asserts the same version, tag and no second tag (rl::again).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/release.py (Rel.A, Rel.version, approval); next/tests/unit/test_release_work.py (test_again_runs_one_commit_once)"
+ },
+ {
+  "id": "WR-release-4",
+  "outcome": "fixed",
+  "what_was_done": "_preflight reads each version file at the approved commit (git show, RF.read_version), checks the paths and the symlinks at A, and reads the tag format, before anything is written; a begun release with no W and no commit takes a fresh approval's digest (approval/Rel.A). Test: test_faults_are_answered_before_any_write runs the job with a key missing from the version file (the closure stays empty) and the remedy - the key committed and approved again at the new head - gives published (rf::faults through the job).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/release.py (_preflight, _check_no_symlink_at, approval); next/tests/unit/test_release_work.py (test_faults_are_answered_before_any_write)"
+ },
+ {
+  "id": "WR-release-5",
+  "outcome": "fixed",
+  "what_was_done": "Every ok-false answer carries state '' and names the part in the error (_part_error prefixes 'part <name>:'); the await path alone answers awaiting_merge. Test: test_paths (rc::paths) asserts the refused path's empty state and the part-naming error against the release-result schema.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/release.py (result, _part_error, _work); next/tests/unit/test_release_cmd.py (test_paths)"
+ },
+ {
+  "id": "WR-release-6",
+  "outcome": "fixed",
+  "what_was_done": "A conflict landing the release branch or the target is Step(error=M-CONFLICT) (_landing_step/_conflict_text); the wait belongs to merge_back alone. _merge_into answers conflict only when git leaves unmerged entries, else git's own line as a refusal. Tests: test_conflict_on_the_target_is_an_error (a begun release, the rival commit on the target, ok false with M-CONFLICT, the hand-merge remedy, then published), test_merge_back_conflict and test_merge_back_approved_and_still_conflicting for the wait that remains merge_back's.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/release.py (_landing_step, part_merge_back); next/plugins/vsdd-factory/py/vsdd/gates/release_land.py (_merge_into, _conflict_text); next/tests/unit/test_release_work.py"
+ },
+ {
+  "id": "WR-release-7",
+  "outcome": "fixed",
+  "what_was_done": "part_release_branch is done when the release branch is target_of's branch, leaving the move to part_target, so a failing publish leaves the target unmoved. Test: test_remedies_run_and_publish's M-PUBLISH leg asserts develop at its pre-release head while the publish command fails; test_row_1_runs_to_published_locally asserts the shared branch landed once, named once.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/release.py (part_release_branch); next/tests/unit/test_release_work.py (test_remedies_run_and_publish)"
+ },
+ {
+  "id": "WR-release-8",
+  "outcome": "fixed",
+  "what_was_done": "On a stale move, or when the head under the lock differs from the head the tree was set at, the local landing starts again from the top - the branch re-read and decided again - MOVE_ATTEMPTS times (_BranchMoved, _land_local); MOVE_ATTEMPTS is the one named constant. Test: test_land_moves_again_when_the_branch_moves holds a stand-in head reader that commits on the branch between the first read and the lock; the competitor's commit is kept in the merge form, and the create-from-absence race re-decides. Break entered: land-decides-once.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/release_land.py (_land_local, _land_local_once); next/tests/unit/test_release_land.py (test_land_moves_again_when_the_branch_moves, test_created_only_from_absence); next/tests/unit/release_breaks.json"
+ },
+ {
+  "id": "WR-release-9",
+  "outcome": "fixed",
+  "what_was_done": "section_lines reads both row forms - the promised (\"<name>\", \"<module>:<function>\") tuple and a SectionRow - and a row it cannot read is a ReleaseError naming the table, so the change log is never written short. Test: test_tuple_rows_are_read runs a monkeypatched tuple row and a defective row.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/release_files.py (section_lines); next/tests/unit/test_release_files.py (test_tuple_rows_are_read)"
+ },
+ {
+  "id": "WR-release-10",
+  "outcome": "fixed",
+  "what_was_done": "_limit_of reads the run's cycle record (its kind), never cycles_open()[0]: a hotfix beside an earlier-opened product cycle counts three CI waits in pr mode. Test: test_limit (rc::limit) reads the limit both ways; break one-wait-for-a-hotfix entered.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/cmd_release.py (_limit_of, _cycle_kind); next/tests/unit/test_release_cmd.py (test_limit); next/tests/unit/release_breaks.json"
+ },
+ {
+  "id": "WR-release-11",
+  "outcome": "fixed",
+  "what_was_done": "The missing tests were written: attach-again (test_result_of_another_run_is_not_served, one job keyed by the cycle), the pr push of the branch (the push spy in test_pr_lands_through_pull_requests), pr merge at the head and CI waited (test_pr_waits_for_ci_and_reports_its_failure), one wait for a hotfix (test_limit), the record after the command ran (test_kill_points counts the command's executions per gap), the no-cycle-record refusal, the ended run and --repo (test_refusals), schedule 1 strict (test_load_serves_the_standing_record), _preflight dropped (test_faults_are_answered_before_any_write), create's empty old value (test_created_only_from_absence), W removed only with R (test_work_branch_removed_only_when_the_target_holds_the_release), rl::publish_retry (the M-PUBLISH remedy leg) and M-HOST's remedy run as typed (the M-HOST leg, config set on a pty). test_cannot's 'nothing moved' is a real assertion. Version examples hold RG4's rows 2, 6 and 7b. D7's approved-and-still-conflicting and vsdd status listing the decision are in test_merge_back_approved_and_still_conflicting. The break table holds the plan's breaks for the launcher and paths rows, the again row (skip-a-part-by-stored-flag, record-before-the-command-runs), the hotfix rows, hotfix_line (refuse-a-cycle-that-is-no-hotfix), local_merge (create-without-the-empty-old-value, land-decides-once) and pr (pr-pushes-the-branch, ci-never-waited, one-wait-for-a-hotfix) - 24 rows, all held by run_breaks.py.",
+  "where": "next/tests/unit/test_release_work.py, next/tests/unit/test_release_land.py, next/tests/unit/test_release_cmd.py, next/tests/unit/release_breaks.json"
+ },
+ {
+  "id": "WR-release-12",
+  "outcome": "fixed",
+  "what_was_done": "In rewrite/findings/outcomes/widen-release.json: CL-R4 is left-for-builder with the W7 remainder named; D33-27 says parts 2 to 4 built, part 1 (pr moves through the job, rd::pr_hotfix) built by this fix round (WR-release-1's code and tests), part 5 the release page is M4's (REL-5).",
+  "where": "rewrite/findings/outcomes/widen-release.json (CL-R4, D33-27)"
+ },
+ {
+  "id": "WR-release-13",
+  "outcome": "fixed",
+  "what_was_done": "The corpus entry release-1 (vsdd -C {root} release --run r-1 --wait 540 --json, root, the clerk) is added to tests/hooks/cases/ordinary-commands.toml, and WB-release-8 is recorded rejected in rewrite/findings/sources/extra-widen-release.json with the measurement (gate_guard already grants the clerk the entry release through the pipeline group; only the main session is refused, by design). tests/hooks/test_ordinary_commands.py passes with the entry.",
+  "where": "next/tests/hooks/cases/ordinary-commands.toml (release-1); rewrite/findings/sources/extra-widen-release.json (WB-release-8)"
+ },
+ {
+  "id": "WR-release-14",
+  "outcome": "fixed",
+  "what_was_done": "ReleaseFileError carries a help with its remedy (set release.version_files, or set release.tag_format for the tag format's faults); the tag is validated by git check-ref-format on refs/tags/<tag>, so a slash in a tag stands as the check allows; part_publish's and part_tag's store calls take the job's remaining time; part_published catches StoreRefused beside GitError; _target_at passes the worktree error's own text; JobTimeout passes through work() as the job layer's answer; the run's files under .factory/local/tmp are removed when the call ends (_clean_tmp).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/release.py (tag_of, work, _clean_tmp, _left, _target_at); next/plugins/vsdd-factory/py/vsdd/gates/release_files.py (ReleaseFileError); next/tests/unit/test_release_work.py (test_remedies_run_and_publish)"
+ },
+ {
+  "id": "WR-release-15",
+  "outcome": "fixed",
+  "what_was_done": "Rel.approval_commit and the other dead names are gone (ctx_of removed this round; _APPROVE_ALREADY and PART_ROUTES are not in the files; MOVE_ATTEMPTS is the one spelled range, used by release_land). The hotfix version comes from WT.hotfix_branch, not a retyped regex. The ruff-style findings in the tests were cleared (the static check passes). test_local_merge's dead if-False is gone. The changelog write ends with one newline and no drifted blank lines. The oracle gained forms (literal-quote TOML, compact JSON).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/release.py, next/plugins/vsdd-factory/py/vsdd/gates/release_land.py, next/tests/unit/release_oracle.py, next/tests/unit/test_release_land.py"
+ },
+ {
+  "id": "WR-release-16",
+  "outcome": "fixed",
+  "what_was_done": "rewrite/spec/commands/release.md: 'Prepare is the first two parts (commit, release_branch); publish is the rest'; 'The seven' messages with the tag format's own remedy named; the approval paragraph carries the begun-with-nothing-made case; the release_branch row carries the shared-branch clause. rewrite/spec/records/baseline.md names WB-release-9's limit: the release record's parts read as none until the baseline_take row serves the release name.",
+  "where": "rewrite/spec/commands/release.md; rewrite/spec/records/baseline.md"
+ },
+ {
+  "id": "WR-release-17",
+  "outcome": "fixed",
+  "what_was_done": "The command calls again while pending, a bounded number of times (_finished in the tests, with the retry the pending object names), and slow git calls take the job's remaining time as their limit (_left), never the store's 10-second default. The four release test files pass in one process on this machine, twice.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/release.py (_left); next/tests/unit/test_release_cmd.py (_finished, test_pending_then_done, test_launcher)"
+ },
+ {
+  "id": "WR-release-18",
+  "outcome": "fixed",
+  "what_was_done": "Every version file and the change log are resolved inside the detached tree before the write (_tree_path: no symbolic link on the way, the resolved path inside the tree, refused with M-FILE), and at the approved commit with git ls-tree before any write (_check_no_symlink_at, part of _preflight). Test: test_paths_through_a_symbolic_link_are_refused covers a version file and the change log through a committed symlink, asserting the outside file untouched and the closure unwritten.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/release.py (_tree_path, _check_no_symlink_at, _preflight, _write_release_files); next/tests/unit/test_release_work.py (test_paths_through_a_symbolic_link_are_refused)"
+ },
+ {
+  "id": "WR-release-19",
+  "outcome": "rejected",
+  "what_was_done": "No change: next/tests/unit/test_baseline_green.py is package G2's file, not this unit's, and the fix (run_gate calls again while pending) belongs to its owner. Filed as WR-release-F1-2 in rewrite/findings/sources/extra-widen-release-fix.json so the replay routes it; the six tests named there passed when this unit's line ran on the new machine.",
+  "where": "rewrite/findings/sources/extra-widen-release-fix.json (WR-release-F1-2); next/tests/unit/test_baseline_green.py (read, not edited)"
+ }
+]

@@ -1,0 +1,56 @@
+[
+ {
+  "id": "WR-release-2",
+  "outcome": "not-fixed",
+  "what_was_done": "Reproduced on the fix-1 mark: row 1 (vsdd release, then the renewed approval, survey release and checkpoint release: c-1 closed with version 1.3.0), an ordinary request, then a critical one beside it: exit 1, 'the feature survey could not finish: git rev-parse refs/tags/1.3.0^{commit} exited 128'; hotfix-1.3.1 left open with baseline '1.3.0'; WT.target_of raises; BL.load raises 'the hotfix is cut from '1.3.0', and the release baseline is of v1.3.0'. The S3 half is filed as WR-release-F1-1 and is still owed. The G7 test built for it does not set up the case: test_release_cmd.py::test_after_a_release_the_ordinary_hotfix_opens runs neither survey release nor checkpoint release (c-1 is never closed) and opens no ordinary cycle first; with --runxfail it fails on \"assert 'hotfix-1.2.1' == 'hotfix-1.3.1'\" (the critical request opens a hotfix on the old v1.2.0 line), not on the S3 defect, and its xfail(strict=False) hides that. It would stay red after S3's fix.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py (_last_release, S3); next/tests/unit/test_release_cmd.py::test_after_a_release_the_ordinary_hotfix_opens (G7)"
+ },
+ {
+  "id": "WR-release-4",
+  "outcome": "not-fixed",
+  "what_was_done": "The read at A holds (breaks 'drop the read at A' and '_preflight dropped' both fail test_faults_are_answered_before_any_write). The second half has no test. That half: a begun release with no W and no commit takes the fresh approval's digest (Rel.A / begun_and_started). With Rel.A taking release.approved whenever it is set, the whole of test_release_work.py passes: 25 passed, 1 xfailed, NOT HELD. Because the preflight now runs before any write, the fault test never reaches a begun release that made nothing.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/release.py (Rel.A, approval); next/tests/unit/test_release_work.py"
+ },
+ {
+  "id": "WR-release-6",
+  "outcome": "not-fixed",
+  "what_was_done": "A conflict as a wait is held by test_conflict_on_the_target_is_an_error. The second part has no test: _merge_into should answer conflict only when unmerged entries exist, and git's own line otherwise. With the break 'if local.unmerged(tree) or code != 0', test_release_land.py and the two conflict tests of test_release_work.py all pass (11 passed, NOT HELD).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/release_land.py (_merge_into); next/tests/unit/test_release_land.py"
+ },
+ {
+  "id": "WR-release-8",
+  "outcome": "not-fixed",
+  "what_was_done": "Only the head-moved-under-the-lock path is tested (test_land_moves_again_when_the_branch_moves; break land-decides-once held). The reviewer's measured case has no test: move_branch answering stale. The finding asked for a move_branch stand-in that commits once, in the fast-forward and merge forms. I restored the old behaviour on stale (move again from the head read again) in each form. All of test_release_land.py passes both times: 9 passed, NOT HELD, for the fast-forward form and for the merge form.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/release_land.py (_land_local_once, _merge_into); next/tests/unit/test_release_land.py"
+ },
+ {
+  "id": "WR-release-11",
+  "outcome": "not-fixed",
+  "what_was_done": "The table is held 25/25 by run_breaks.py. Five breaks the finding named still fail no test. (1) attach-again: 'if False' in place of the second jobs.attach still passes test_result_of_another_run_is_not_served. (2) Merging without the head: host.merge(..., '', ...) still passes test_pr_lands_through_pull_requests, ::test_pr_hotfix_runs_through_the_job, ::test_pr_resume_pushes_the_work_branch_again and ::test_pr_waits_for_ci_and_reports_its_failure. This break is the plan's own for rd::pr, and it is not in release_breaks.json. (3) The refusal for a run with no cycle record: with the cycle_read check dropped, test_refusals still passes, because M-APPROVE also names 'ghost-cycle' with exit 1. (4) Schedule 1 strict: with _other_line answering True for every hotfix, test_load_serves_the_standing_record, ::test_hotfix_release and ::test_hotfix_older_line_leaves_the_record still pass. (5) RG4 row 2 is worked wrongly: the test labelled row 2 uses released=('2.3.1',), so 'none released, the file at A holds 2.3.1, baseline ingest' is untested. With the baseline_named guard dropped, test_version_examples still passes. Separately, test_cannot was deleted, not repaired (see WR-release-C1-1).",
+  "where": "next/tests/unit/test_release_cmd.py; next/tests/unit/test_release_land.py; next/tests/unit/test_release_work.py; next/tests/unit/release_breaks.json"
+ },
+ {
+  "id": "WR-release-14",
+  "outcome": "not-fixed",
+  "what_was_done": "Fixed: the tag-format remedy, check-ref-format on refs/tags/<tag>, StoreRefused caught in part_published, the worktree error's text passed through, and the tmp files removed. Still wrong: (1) a JobTimeout raised inside a part is still answered as a crash. work() re-raises only a JobTimeout from outside the parts loop; the loop's broad except catches it first. Probe: rcp.work(seconds=3) with publish ['sleep 30'] answered {ok: false, error: \"part commit crashed: JobTimeout('ran longer than 2 seconds (limits.gate_minutes)')\"}. (2) ReleaseError lines still carry no remedy, for example \"the route 'weird' releases no version of its own\", \"'1.2.0-rc1' is no version of 1 to 4 dotted numbers\", 'the release files could not be staged: ...' and the section-table line.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/release.py (_work, version_of, _check_groups, _make_commit); next/plugins/vsdd-factory/py/vsdd/gates/release_files.py (section_lines)"
+ },
+ {
+  "id": "WR-release-15",
+  "outcome": "not-fixed",
+  "what_was_done": "Fixed: approval_commit, ctx_of, PART_ROUTES and _APPROVE_ALREADY are gone, MOVE_ATTEMPTS is the one bound, WT.hotfix_branch is used, and store.registry is imported. Still there: (1) 8 default-rule ruff findings in the unit's test files (release_cmd_project.py:72 and :95 F401, test_release_cmd.py:17 F401, test_release_files.py:6 F401, test_release_land.py:11 F401, test_release_work.py:244 F401, :418 F841, :437 F401). (2) The dead 'if False' at test_release_land.py:59, though the account says it is gone. (3) Configuration defaults still retyped as fallbacks: release.py 124-140 ('pr', 'main', 'develop', 30), 254-256 ('v{version}'), 583 (True), 850 ('CHANGELOG.md'); cmd_release.py 45-60 (60, 'pr', 30).",
+  "where": "next/tests/unit/test_release_*.py; next/tests/unit/release_cmd_project.py; next/plugins/vsdd-factory/py/vsdd/gates/release.py; next/plugins/vsdd-factory/py/vsdd/gates/cmd_release.py"
+ },
+ {
+  "id": "WR-release-17",
+  "outcome": "not-fixed",
+  "what_was_done": "Calling again while pending (_finished) is in place, and the line passed. The second half is not working: _left reads getattr(ctx, 'deadline', None), but JobContext keeps _deadline and offers remaining(), so every call gets the constant 60 s and never the job's remaining time. Probe: a JobContext built with deadline = now + 5000 gave hasattr(ctx, 'deadline') False and _left 60. The docstring and the outcome say otherwise.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/release.py (_left)"
+ },
+ {
+  "id": "WR-release-18",
+  "outcome": "not-fixed",
+  "what_was_done": "For a version file the ls-tree check at A holds (break held by test_paths_through_a_symbolic_link_are_refused). For the change log, dropping its _check_no_symlink_at in _preflight still passes that test (NOT HELD). The test's change-log leg does not assert that the closure stays empty, and _tree_path refuses only after release.approved is written. _tree_path's own symlink check is reached by no test (NOT HELD for both legs). The finding asked for the check to be tested for a version file and for the change log.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/release.py (_preflight, _tree_path); next/tests/unit/test_release_work.py::test_paths_through_a_symbolic_link_are_refused"
+ }
+]

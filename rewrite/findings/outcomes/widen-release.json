@@ -1,0 +1,32 @@
+[
+ {
+  "id": "D33-27",
+  "outcome": "left-for-builder",
+  "what_was_done": "Built here: parts 2 to 4, each with its tests in RESOLUTIONS-gates.md section 4. Part 1 (pr moves through the job, rd::pr_hotfix) is built by the fix round (WR-release-1): the tag read from the peeled ls-remote line, the re-push of W when the remote lacks it, the parts' remote heads in pr mode, and rd::pr_hotfix in next/tests/unit/test_release_land.py. Part 5 (the host's release page) is M4's (REL-5).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/release_land.py; next/tests/unit/test_release_land.py; next/tests/unit/test_release_work.py"
+ },
+ {
+  "id": "CL-R4",
+  "outcome": "left-for-builder",
+  "what_was_done": "Built here: a maintenance release raises the last number - the version rule of D4 lives in RL.version_of alone (its break is held). Remainder for W7: verify's check list, which the finding's text gives - the release half alone is built, so the outcome stays left-for-builder until W7 lands it (WR-release-12).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/release.py (version_of); next/tests/unit/test_release_work.py::test_version_examples"
+ },
+ {
+  "id": "D33-18",
+  "outcome": "fixed",
+  "what_was_done": "Built here: G7's calls, all through D/host.py — serves, find, read, open_pull, checks and merge in release_land's pr mode; nothing names the vendor's tool outside the host module.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/release_land.py (test_release_land.py::test_pr_lands_through_pull_requests over the gh double)"
+ },
+ {
+  "id": "WR-gate-release-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "Built: the two sentences of RG4 Q8 are in rewrite/spec/records/baseline.md (mutation named among today's parts; a summary written before a part that no story gate takes reads that part as none).",
+  "where": "rewrite/spec/records/baseline.md"
+ },
+ {
+  "id": "governed.measure",
+  "outcome": "fixed",
+  "what_was_done": "Recorded under no ledger id, per RG4 Q6: governed.measure, handed by delivery-governed, is not called; a release is approved by its release decision and a hotfix's stories were governed on delivery. Stated in rewrite/spec/commands/release.md.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/release.py; rewrite/spec/commands/release.md"
+ }
+]

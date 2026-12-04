@@ -7,10 +7,12 @@ sources: [BLUEPRINT.md#4.13, state.md#2.8, pipeline.md#2.9.8]
 
 # Baseline
 
-The baseline is the closure record of an ingest or an import:
-`cycles/_standing/units/ingest.json` (or `import.json`), a closure record with a `baseline` object (fields
-in [[schema:baseline]]). Tracked. A cycle's `cycle.json` names its baseline; the name is `ingest` or
-`import` ([`cycle.json`'s `baseline`](#read)). Its lists are too long for one closure record, which is
+The baseline is the closure record of an ingest, an import or a release:
+`cycles/_standing/units/ingest.json` (or `import.json`, `release.json`), a closure record with a `baseline`
+object (fields in [[schema:baseline]]). Tracked. A cycle's `cycle.json` names its baseline; the name is
+`ingest` or `import`, and any value that is neither — the version [[command:release]] writes, or the tag
+the hotfix opening writes — names the standing `release` record ([`cycle.json`'s `baseline`](#read)). Its
+lists are too long for one closure record, which is
 capped at 16,000 bytes, so each list is cut into page records — closures of workflow `baseline-page`,
 subject `<name>-<part>-<NNN>`, closure state `baseline-page` — written before the summary and read only
 when the summary counts them; a page beyond the summary's count is not counted.
@@ -20,13 +22,14 @@ writes pages 1 to n again. A record at a page's path that is no baseline page re
 
 ## What it holds
 
-The summary carries: `kind: "summary"` and `v: 1`; `source` (the measurement's name: ingest or import);
+The summary carries: `kind: "summary"` and `v: 1`; `source` (the measurement's name: ingest, import or
+release);
 `head`, the integration head it was measured on (40 or 64 hex); `release_tag`, `git describe --tags
 --abbrev=0` at the head matching `release.tag_format` with `{version}` as `*`, `""` when git exits 128;
 `facts` — whether the test command ran, whether a JUnit report was read, and whether continuous
 integration is required at the write; the recovered or imported contract ids
-(`contracts: {count, pages, digest}`); and one row per measured part (today `tests`, `lint`, `format`,
-`scan`; a later release adds `mutation`): `mode`, `at` (the commit the part was measured on), `exit`
+(`contracts: {count, pages, digest}`); and one row per measured part (`tests`, `lint`, `format`,
+`scan`, `mutation`): `mode`, `at` (the commit the part was measured on), `exit`
 (int or null), `count`, `pages`, `digest`, `sample` (at most 5 identities cut to 120 characters) and
 `reason`. Every key is always there.
 
@@ -63,7 +66,23 @@ decision records it yet.)
 `vsdd gate ingest` measures it ([[command:gate-ingest]]); for an import, `BL.create` writes every part
 `none` and pages the ids the import brought ([[command:import]]), and the first survey that needs the
 measurements takes them. A `create` that replaces rewrites the record unless the specification is
-approved.
+approved — for the name `release` alone, the approval test is skipped: the release baseline is written
+by `vsdd release`, whose `baseline` part replaces the standing record, though the specification is
+approved, unless the released versions hold one above the release's (an older line): then the record is
+left and the release closure's `notes` gains one line. One standing record, of the highest release. A
+summary written before a part that no story gate takes reads that part as `none`; the next take measures
+it. The release record's parts are written `none`, and are taken at the release commit by the locked
+survey's `baseline_take` row (survey-upkeep's); while that row serves only the names `ingest` and
+`import` — WB-release-9, S3's to land — a cycle whose baseline names the release version reads the
+parts as `none`, and the gates judge them unmeasured until a take measures them.
+
+Limits (decision D8). A cycle that is no hotfix is served the record whatever its `baseline` names:
+every release reaches the integration branch, so the record of the highest release is on its line. A
+hotfix is served the record when its `baseline` — the tag the opening writes — is the record's
+`release_tag`; a hotfix cut from another line is served nothing, and the gates run strict,
+`metrics.baseline_error` naming both, until the hotfix closes. A hotfix release whose `merge.back` is
+rejected leaves the record on a release the integration branch does not hold; the lists then differ
+from the line by the hotfix's own changes, and what the hotfix fixed counts as new there, loudly.
 
 ## What it is for
 

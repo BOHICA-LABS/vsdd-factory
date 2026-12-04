@@ -11,29 +11,72 @@ One idempotent command that prepares and then publishes a release; the only rout
 
 ## Syntax
 
-`vsdd release --run <id>`. A job command ([[topic:long-commands]]).
+`vsdd release --run <id>`. A job command ([[topic:long-commands]]); the job is keyed by the cycle,
+and a result made for another run is not served: the command attaches again. Each landing the cycle
+has (two; a hotfix three) adds one `delivery.ci_wait_minutes` to the job's run-time limit in `pr`
+mode.
 
 ## What it does
 
-"One idempotent command that does the next missing part" each time it is run.
+"One idempotent command that does the next missing part" each time it is run. The parts are measured
+from git and the closure, never remembered; a part not done does its writes. In the order they run:
 
-- Prepare: "the release steps from `[release]` in project configuration, which are the version (computed
-  from the route) written to `version_files`, the change log (rendered from the delivered stories), and the
-  release branch or pull request; it ends with the check that the only changes since the approved commit are
-  release files" ([[config:release]]).
-- Publish: "the tag, the publish commands, and for a critical bug fix the merge of `hotfix/<version>` back
-  into the integration branch, which waits for the integration lock and opens a `merge` decision if it
-  conflicts. It records the new baseline that later delta runs compare against"
-  ([[topic:governed-delivery]], [[record:baseline]]).
+| Part | Done when, measured | Else it |
+|---|---|---|
+| `commit` | the tool's branch `release-<version>` (or `release.commit`) names a commit with one parent, the approved commit, whose diff is within the release files and whose version files read the version | the release commit, made in a detached worktree: the version files, the change log, one commit `Release <version>`; the branch, pushed in `pr` mode |
+| `release_branch` | the release commit is in `branches.release`; where `branches.release` is the target branch, the part is done and `target` moves it; a hotfix whose release branch is no ancestor leaves it, with a note | the branch landed: created when absent, or a fast-forward from the head read, or a merge |
+| `tag` | `refs/tags/<tag>^{commit}` is the release commit (on the remote too, in `pr` mode) | the annotated tag `Release <version>`, pushed in `pr` mode; never moved |
+| `publish` | each `release.publish` command is in the closure's `release.published` | each command in order, in a detached tree at the release commit, recorded after exit 0 |
+| `baseline` | the standing record's head is the release commit; or an older line, its note written | the standing release baseline created and replaced ([[record:baseline]]) |
+| `merge_back` | no hotfix; or the release commit is in `branches.integration`, or `merge.back` settled `rejected` | the integration branch landed; a conflict opens `merge.back@<cycle>` and waits |
+| `target` | the release commit is in the target branch | the target branch landed, last of the moves |
+| `published` | the closure's top-level `version` and `tag` | they are written; the tool's `release-<version>` branch is removed from its checkout when the target holds the release |
+
+Prepare is the first two parts (`commit`, `release_branch`); publish is the rest.
+
+The version (decision D4): a hotfix cycle takes its id's; otherwise the base — the highest released
+version, else the first version file's value at the approved commit, else `0.0.0` — raised by the
+route: `standard` raises the second number (or the only one) and zeroes the later ones; `trivial`,
+`bugfix`, `hotfix` and no route raise the last; another route is refused. A first release (no
+baseline, none released) whose file holds a version above `0.0.0` takes it as it stands. No release is
+a major, and no version is named by a person. The tag is `release.tag_format` with `{version}` once,
+valid by `git check-ref-format`.
 
 Survey precondition: "decision `release` approved for the verified commit (for the cycle named by `cycle`,
-when two are open)". In a multi-repository project "the same workflow, run at the hub after one `release`
-decision, releases the repositories in the order their stories' dependencies give".
+when two are open)". The approval (decision D2): published, the answer at once; begun and started
+(`release.approved` set, and a release commit of its own on disk), the decision's stored `approved` is
+enough and the release goes on from the recorded commit, although the target's move makes the decision
+read `stale`; begun with nothing yet made from the approval, and not begun, the decision reads
+`approved` and the target's head is its digest. A survey between the target's move and the close reads
+`stale`, and the route names `verify`; the next approval finds the release published, and the cycle closes.
 
 In local delivery mode the release branch, and the merge of a hotfix back into the integration branch,
 are moved the way local delivery moves the integration branch: the merge is made in the integration
-worktree and handed to the branch, with a fast-forward where the branch is checked out
-([[command:story-deliver]]).
+worktree under the one hold of the delivery lock, and handed to the branch, with a fast-forward where
+the branch is checked out ([[command:story-deliver]]). `governed.measure` is not called: the `release`
+decision is the person's word, and a hotfix's stories were governed when each was delivered.
+
+## States
+
+`published` when every part is done; `awaiting_merge` with `ok` true while `merge.back@<cycle>` is
+open; `""` with `ok` false when a part failed or the command could not measure; `pending` while the
+job runs. Kills between writes are safe: a second run measures, adopts the branch, pushes again,
+and records once ([[topic:long-commands]]).
+
+## Refusals
+
+A refusal is one line ending `; then run /vsdd-factory:release again` (the approval lines have their
+own remedy). The seven, by their causes: M-APPROVE `release@<c> is <status>: vsdd decide release@<c>
+approve`, and for `stale`, `revise` and a target that is not at the approved commit, `...: run
+/vsdd-factory:verify`; M-TAG, `tag <tag> is at <h>, not at the release commit <r>: remove it (git tag
+-d <tag>) if it is no release`; M-BRANCH, `<branch> holds commits this release did not make: remove it
+(git branch -D <branch>)`; M-DIRTY, `the checkout that holds <b> has changes the release would
+overwrite: commit or stash them`; M-CONFLICT, `release <V> does not merge into <b>: merge it by hand
+(git merge <W>, or the pull request <url>)`; M-PUBLISH, `publish command <n> failed (exit <k>): <text>;
+log: <log>`; M-FILE, `<path>: <why>: set release.version_files` — a version file's faults, and the
+change log's, name `set release.version_files`; the tag format's own faults name
+`set release.tag_format`. Before any part is written, the
+release files, the tag format and the change log's path are checked, and M-FILE is answered.
 
 ## Who may call it
 
@@ -52,15 +95,21 @@ when a change request is queued".
 
 ## Feature flags (decision D31; built when the build widens)
 
-The change log gets one line for each flag the release turns on or removes ([[topic:flag-lifecycle]]).
+The change log gets one line for each flag the release turns on or removes ([[topic:flag-lifecycle]]);
+`RF.SECTIONS`' rows are the change log's line-makers, and the flags row is a later one.
 
 ## Team use (decision D33; built when the build widens)
 
-Not on the thin slice path. In `pr` mode the command moves no shared branch by a push of its own. The
-merge of `hotfix/<version>` back into the integration branch, and a release commit that `[release]`
-puts on the integration or release branch, each go through a pull request that the delivery's host
-module opens and merges ([[command:story-deliver]]): a repository set up as decision D33 expects
+In `pr` mode the command moves no shared branch by a push of its own. The release branch is pushed to
+carry the release commit; the release branch's landing into a shared branch, and the merge of
+`hotfix/<version>` back into the integration branch, each go through a pull request that the delivery's
+host module opens and merges ([[command:story-deliver]]): a repository set up as decision D33 expects
 refuses a direct push to those branches. The integration lock named above is a file lock on one clone;
 what orders two clones is the host's merge. The command records in the `release` closure each commit
 and pull request it puts on a target branch, so the hand-commit check does not count them
 ([[table:team-delivery-checks]], T-NEVER, T-NOTICE).
+
+Limit: the host's release page is not built. `release.github_release` is read in `pr` mode alone, and
+under its default `true` the command refuses before anything is written: `release.github_release is
+true and no release page can be published yet: run vsdd config set release.github_release false, then
+/vsdd-factory:release again`. The page itself is `team-delivery`'s (REL-5).

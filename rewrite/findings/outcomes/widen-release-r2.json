@@ -1,0 +1,20 @@
+[
+  {
+    "id": "ORCH-229",
+    "outcome": "fixed",
+    "what_was_done": "All three parts, exactly the launch file's proposals, checked against the tree first. (1) next/tests/unit/release_cmd_project.py, make()'s loop over released: sup.released(root, version=version) became sup.released(root, version=version, tag=f\"v{version}\") with the one comment line ('its own tag: tag_format is v{version} and the default v1.2.0 stands'); each pre-released version now takes its own tag and no second annotation of v1.2.0 happens, so tag_at_head's `git tag -a` no longer exits 128. test_version_examples passes. (2) next/tests/unit/test_release_cmd.py: the @pytest.mark.xfail(strict=True, reason='WR-release-F1-1 ...') decorator of test_after_a_release_the_ordinary_hotfix_opens was removed and `import pytest` with it (the decorator was the name's only use; ruff clean). Shown first, before the change: the test alone with --runxfail passed (1 passed in 2.66s) and alone without it failed as [XPASS(strict)] (1 failed in 2.62s). Nothing of the test's body changed. The strict xfail of test_release_work.py::test_release_baseline_take_defers (WB-release-9) STAYS. (3) next/tests/hooks/cases/ordinary-commands.toml, the row release-1 alone: `vsdd -C '{root}' release --run r-1 --wait 540 --json` (placeholder whole-word single-quoted); no other row touched. RED SHOWN BEFORE THE ROUND on this tree: the whole line gave 2 failed, 126 passed, 1 xfailed in 165.83s (0:02:45) - test_version_examples on `git tag -a v1.2.0` exit 128, the hotfix test on [XPASS(strict)]. After: the whole line through the queue gives 128 passed, 1 xfailed in 167.10s.",
+    "where": "next/tests/unit/release_cmd_project.py make(); next/tests/unit/test_release_cmd.py test_after_a_release_the_ordinary_hotfix_opens (+ its import); next/tests/hooks/cases/ordinary-commands.toml row release-1; verified by next/tests/unit/test_release_work.py::test_version_examples and the round's pytest line"
+  },
+  {
+    "id": "WR-release-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "In next/tests/unit/release_breaks.json the entry tag-of-returns-the-bare-version's `tests` became [\"tests/unit/test_release_cmd.py::test_after_a_release_the_ordinary_hotfix_opens\", \"tests/unit/test_release_cmd.py::test_launcher\"] - the exact form the finding gives. Its `old`, `new` and `why` are untouched and no other entry changed. test_launcher guards the break at its tag assertion (`assert answer[\"version\"] == \"1.3.0\" and answer[\"tag\"] == \"v1.3.0\"`), so the entry no longer hangs on the formerly-xfailing test: with the break applied the launcher's tag assertion fails. Measured: run_breaks.py release over the whole table exits 0 with {\"breaks\": 40, \"held\": 40, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}; the entry reads `tag-of-returns-the-bare-version held: 1 failed`.",
+    "where": "next/tests/unit/release_breaks.json entry tag-of-returns-the-bare-version; verified by the full table run (exit 0, 40 of 40)"
+  },
+  {
+    "id": "ORCH-230",
+    "outcome": "fixed",
+    "what_was_done": "next/tests/unit/test_release_work.py::test_merge_back_conflict now counts the openings and asserts exactly one across the first two runs: a counting stand-in around vsdd.gates.release._open_merge_back installed with monkeypatch (it calls the real function - work runs the job in process, and the module resolves _open_merge_back in its own globals at each call, so the stand-in is seen), `assert len(openings) == 1, openings` set after the second run of the job. The stamp comparison stays beside it but is no longer the guard, and the docstring says so. The break entry merge-back-opens-twice stays word for word (old, new, tests). Verified: the whole-table run holds it, and the break alone was run --only merge-back-opens-twice five times of five held.",
+    "where": "next/tests/unit/test_release_work.py::test_merge_back_conflict; verified by rewrite/tools/run_breaks.py release --only merge-back-opens-twice five runs of five held and the full table 40 of 40"
+  }
+]
