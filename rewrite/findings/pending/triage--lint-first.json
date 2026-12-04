@@ -1,0 +1,54 @@
+[
+ {
+  "id": "WR-lint-first-6",
+  "unit": "lint-close"
+ },
+ {
+  "id": "WR-lint-first-10",
+  "unit": "lint-close"
+ },
+ {
+  "id": "WR-lint-first-12",
+  "unit": "lint-close"
+ },
+ {
+  "id": "WR-lint-first-C2-1",
+  "unit": "lint-close"
+ },
+ {
+  "id": "LC-3",
+  "unit": "lint-close"
+ },
+ {
+  "id": "WB-lint-first-2",
+  "unit": "lint-close"
+ },
+ {
+  "id": "LINT-F1",
+  "unit": "lint-close"
+ },
+ {
+  "id": "WB-lint-first-1",
+  "unit": "close-out"
+ },
+ {
+  "id": "WR-lint-first-F1-1",
+  "unit": "close-out"
+ },
+ {
+  "id": "WB-lint-first-3",
+  "unit": "co-tests-late"
+ },
+ {
+  "id": "WR-lint-first-F1-2",
+  "unit": "co-tests-late"
+ },
+ {
+  "id": "WR-lint-first-F2-8",
+  "unit": "co-tests-late"
+ },
+ {
+  "id": "WR-lint-first-F2-1",
+  "unit": "fix-walls-paths"
+ }
+]

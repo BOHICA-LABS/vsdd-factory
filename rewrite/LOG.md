@@ -5643,3 +5643,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - survey-upkeep closed and sealed as 4b35859a; ORCH-218 to ORCH-223 entered; the round fix-cross-scan ruled for the red cross test (ORCH-222). Written at 17:59.
 
 - rules-bash: fourth round not closed (sealed 3fd2ecbb); fifth round launched (w5j39hkc4) under the fail-closed ruling; ORCH-224 entered. Written at 18:04.
+
+- survey-upkeep joined as the 28th level (38abc77d); lint-first closed; lint-first and docs-contrib ruled to join late; their rounds widen-lint-first-r3 and docs-contrib-r4 launched (ORCH-225, ORCH-226). Written at 18:08.

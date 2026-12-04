@@ -462,3 +462,10 @@ proof-drivers  own  next/tests/unit/proof_drivers_breaks.json
 proof-drivers  hunk rewrite/spec/packaging/proof-greenfield.md
 proof-drivers  hunk rewrite/spec/packaging/proof-brownfield.md
 proof-drivers  hunk rewrite/spec/packaging/sample-project.md
+
+# lint-first's third, light round, a sync round (2026-12-03): at the unit's join onto the stack 32 rows that the
+# trunk and the stack added to the corpus of ordinary commands carry a bare {root} and the unit's placeholder test
+# goes red; the round quotes them, and the two files of wf-feature that hold five of those rows word for word
+# (the table `wanted` of test_corpus_rows; the `old` of the break row row10-corpus-rows) follow the corpus.
+lint-first  hunk next/tests/lint/test_feature_workflow.py
+lint-first  hunk next/tests/unit/wf_feature_breaks.json

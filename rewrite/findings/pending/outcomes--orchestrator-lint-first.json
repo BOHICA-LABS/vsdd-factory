@@ -1,0 +1,320 @@
+[
+ {
+  "id": "WR-lint-first-1",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. _smoke starts the runner with subprocess.Popen and, only after the child has started, sets the parent's SIGINT handler to SIG_IGN, restoring the previous handler in a finally when the child's wait ends: Ctrl-C reaches the whole foreground group, the runner's own interrupt path (stop the sessions, write the report) finishes, and the parent answers with the runner's exit 130 and the last line 'check: e2e-smoke interrupted' instead of dying of a KeyboardInterrupt that would kill the runner 0.25 s into its interrupt path.",
+  "where": "next/tools/check.py (_smoke, import signal); next/tests/lint/test_lint_close_cmd.py::SmokeInterrupt::test_ctrl_c_interrupts_through_the_group; next/tests/lint/lint_close_breaks.json fix1-sigint-ignored"
+ },
+ {
+  "id": "WR-lint-first-1-hardening",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. Fix-round hardening of the interrupt test after two full-table breaks runs measured fix1-sigint-ignored NOT HELD against a break that provably kills the parent: the race was in the stub, whose handler exited 130 immediately, so under a loaded table the parent could be past its wait and swallowing its copy of SIGINT in interpreter shutdown when the signal landed.",
+  "where": "next/tests/lint/test_lint_close_cmd.py::SmokeInterrupt (stub handler, driver preamble)"
+ },
+ {
+  "id": "WR-lint-first-2",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. test_the_runner_takes_no_argument_and_answers_an_exit_of_the_table deleted: by e2e-smoke 3.1 it ran every probe of the real runner, a paid run, against the person's cache and the real claude, and the suite's cache-folder hook fails such a run besides. test_the_list_exits_zero keeps its exit-only assertion (neither the leg names nor any other word of --list's stdout is promised here) and runs every child with HOME=tmp_path in its environment.",
+  "where": "next/tests/cross/test_e2e_smoke__lint_close.py"
+ },
+ {
+  "id": "WR-lint-first-4",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. Both live calls read the switch: TestLiveOrder's live call and the halves' live design-command call go through one _switch() helper per file (each reads that file's SL.COMPLETE, the module copy the call actually makes) via the factored _live_order_problems and _live_design_command_problems; each file gains test_the_live_call_reads_the_switch, which forces the switch on and holds that the live call's answer is the complete half's answer (a literal False at the call site leaves it empty and fails the test).",
+  "where": "next/tests/lint/test_lint_close_order.py (_switch, _live_order_problems, TestLiveOrder::test_the_live_call_reads_the_switch); next/tests/lint/test_lint_close_halves.py (_switch, _live_design_command_problems, TestDesignCommands::test_the_live_call_reads_the_switch, TestSwitch::test_the_switch_binding_reads_the_check); next/tests/lint/shipped_lint.py; next/tests/lint/lint_close_breaks.json fix4-*"
+ },
+ {
+  "id": "WR-lint-first-7",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. prefix_problems reads the workflow call in its open form -- the first string argument, further arguments permitted, the closing parenthesis no longer demanded right after the quote, which is how the tree's four workflow('vsdd-factory:story', { sites are written -- and judges the quoted prefix of an agentType's '<p>:' + form against the manifest's name, the concatenation the quoted-span readers never see (the tree holds 'vsdd-factory:' + type). A live test runs prefix_problems over SL.shipped_files with the manifest's name read from plugin.json and the roster: the tree answers [].",
+  "where": "next/tests/lint/shipped_lint.py (_WORKFLOW_RE, _AGENT_TYPE_CONCAT_RE, prefix_problems); next/tests/lint/test_lint_xref.py (TestPrefixCases::test_workflow_call_open_form, test_the_agent_type_prefix_built_by_concatenation, TestPrefixOverTheShippedTree); next/tests/lint/lint_close_breaks.json fix7-*"
+ },
+ {
+  "id": "WR-lint-first-9",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. The pinned live set is gone: test_documented_minus_emitted_is_commit_made, which pinned {'commit.made'} as equality, is replaced by test_documented_minus_emitted_is_contained, which holds silent <= {'commit.made'} -- the commit.made round may land and empty the silent set, and a new silent type beside it is the finding the containment names. test_the_launcher_writes_two_types_as_literals, which pinned the launcher's literal set, is replaced by test_the_launcher_reader_reads_a_fixture_launch_script, which holds the reader itself over a planted launch.sh; the shipped script's two literals stay held by containment in test_no_documented_type_lost_by_the_ast_reader.",
+  "where": "next/tests/lint/test_lint_close_events.py (TestLiveCounts); next/tests/lint/lint_close_breaks.json T11-launcher-dropped"
+ },
+ {
+  "id": "WR-lint-first-11",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. As the record gives each: (1) test_a_row_with_no_file_is_named, set arithmetic, deleted -- T9's row-with-no-file is held by the two-way equality and its break T9-af-phantom-row; (2) test_one_direction_dropped_fails, which asserted its own lambda, deleted -- the direction is held by the reverse-direction fixture test and the break T8-direction-dropped; (3) the vacuous as-built relay test replaced by the fixture it should have been: an empty plugin folder, switch off raises nothing, switch on names the relayed file; (4) the smoke child's cwd is asserted (captured kwargs['cwd'] == the tree root, the runner runs at the root its relative paths resolve against), with the break row fix11-cwd-droppe",
+  "where": "next/tests/lint/test_lint_close_halves.py (TestRelayHalf, TestSwitch); next/tests/lint/test_lint_close_cmd.py (_smoke_lines, test_the_codes_returned_are_smoke_exits_keys, test_an_absent_runner_refuses_with_the_remedy); next/tests/lint/test_lint_close_frame.py (TestExemption); next/tests/lint/lint_close_breaks.json fix11-cwd-dropped"
+ },
+ {
+  "id": "WR-lint-first-13",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. The three comment lines that describe the script-origin row moved whole from two rows above (above spike-bounds, where the builder's sort had left them) to directly above the script-origin row they describe.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/registry.py"
+ },
+ {
+  "id": "WR-lint-first-14",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. Ruff's findings over the new files cleaned: the unused pytest import in the events file, the unused copy import in the frame file and the unused sys import in the halves file gone; the order file's duplicated module-loading block (the _sl_spec lines typed twice, which left the module import after statements and ruff's E402) collapsed to one; the dead code of shipped_lint.py removed -- _SAFE_SH_WORD, _CONTINUATION_RE, the unused group of _QUOTE_RE (the reader only tests the line, it never reads the group) -- and the unreachable neighbour branch of rule_order_problems dissolved in the finding-3 rewrite. Ruff over the six new files and shipped_lint.py reports nothing.",
+  "where": "next/tests/lint/test_lint_close_events.py; next/tests/lint/test_lint_close_frame.py; next/tests/lint/test_lint_close_halves.py; next/tests/lint/test_lint_close_order.py; next/tests/lint/shipped_lint.py"
+ },
+ {
+  "id": "WR-lint-first-15",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. The frame tests plant only under a TemporaryDirectory the test holds and cleans (the holder is passed to _plant and plugin_tree builds inside it); the two bare tempfile.mkdtemp calls that leaked about twenty vsdd-frame-* directories per run are gone.",
+  "where": "next/tests/lint/test_lint_close_frame.py (_plant and every call site)"
+ },
+ {
+  "id": "WR-lint-first-16",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the first confirmation. The implied check dropped: 'the ## Result lacks `<field>`' never fired alone (the clause is a part of the section, so the data-clause judge covers it) and its removal left the four tests passing. schema_method_problems now carries exactly the two judges its docstring names -- the data clause and the property -- and the docstring says the implied judge is deliberately not repeated. The rename test's wording follows.",
+  "where": "next/tests/cross/test_schemas__agents_architect.py (schema_method_problems, test_a_renamed_field_is_named)"
+ },
+ {
+  "id": "WR-lint-first-3",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second confirmation (the table of breaks, 87 of 87 held, run by the fork before the seal). TestWorkedExamples gains the record's case (4) as its own test: rows ['read-walls', 'no-such', 'gate-guard'] give a problem naming 'gate-guard stands after read-walls' (test_case_4_a_row_after_an_unknown_row_now_compared; the old test put the unknown row first, where the unremodelled code named the row too). The remedy loop now runs over case (3) as well: it is factored into TestWorkedExamples._worked_remedy, and test_remedy_over_the_record_case_ends_with_no_problem works ['gate-guard', 'auto-allow', 'read-walls'] to a quiet, sorted subsequence, beside the full-table case in test_remedy_moves_the_row_and_sees_it_pass.",
+  "where": "next/tests/lint/test_lint_close_order.py (TestWorkedExamples); next/tests/lint/lint_close_breaks.json fix3b-unknown-neighbour (measured held)"
+ },
+ {
+  "id": "WR-lint-first-5",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second confirmation (the table of breaks, 87 of 87 held, run by the fork before the seal). (4) _rule_sources stores None for a rule module that will not decode or cannot be read, and verdict_reader_problems answers 'cannot measure: the source of <rule> is not UTF-8' for a None source before any reader judgement, so the check cannot pass because it could not measure. The test plants a non-UTF-8 module beside UTF-8 twins and goes through verdict_reader_problems (test_a_rule_module_that_is_not_utf8_cannot_measure), holds the UTF-8 twin named, and holds the live tree free of None sources. Break row fix5b-reader-source-none (the None arm dropped) measured held.",
+  "where": "next/tests/lint/shipped_lint.py (verdict_reader_problems, skill_frame_problems, _frame_clause_problems); next/tests/lint/test_lint_close_order.py (TestVerdictReaders); next/tests/lint/test_lint_close_frame.py (TestCannotMeasureInput); next/tests/lint/lint_close_breaks.json fix5b-reader-source-none and the three site rows"
+ },
+ {
+  "id": "WR-lint-first-8",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second confirmation (the table of breaks, 87 of 87 held, run by the fork before the seal). Part (3)'s open half: test_the_guards_of_fixed_places_have_examples gains assertEqual(_fixed_places('.factory/specs/product/supplements/a.md, b*.md'), [('product', 'supplements/a.md', '.factory/specs/product/supplements')]) -- the later alternate's star ('*' in tail) contributes no place while the first alternate still fixes its own. Break row fix8-alt-star-guard reduces the guard to 'if \"<\" in alt:' and fails the new assertion with the surplus place 'supplements/b*.md'; measured held.",
+  "where": "next/tests/lint/test_agents_product_files.py (TestCitedPaths.test_the_guards_of_fixed_places_have_examples); next/tests/lint/lint_close_breaks.json fix8-alt-star-guard, fix8-star-guard; rewrite/findings/outcomes/widen-lint-first.json"
+ },
+ {
+  "id": "WR-lint-first-17",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second confirmation (the table of breaks, 87 of 87 held, run by the fork before the seal). TestDesignHome gains the F-f half of the changed-copy hold: test_a_changed_failure_sentence_is_what_the_checker_demands plants a copy of topics/skill-file.md with 'show what it printed and stop' reworded and shows the unchanged CLEAN fixture named with the failure-section problem (F-f), then a fixture reworded alike passing the frame whole -- the checker demands the page's sentence, whatever the page says it is. Break row fix17-typed-fail-sentence makes fail_section_sentence answer a typed sentence and fails the test; measured held.",
+  "where": "next/tests/lint/test_lint_close_frame.py (TestDesignHome); next/tests/lint/lint_close_breaks.json fix17-typed-fail-sentence"
+ },
+ {
+  "id": "WR-lint-first-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second confirmation (the table of breaks, 87 of 87 held, run by the fork before the seal). TestDesignCommands.test_the_live_call_reads_the_switch plants the gap instead of reading it: SL.command_names_design is patched to the live set plus ('no-such-command',), the switch is forced on, and the live call must name 'no-such-command' -- the test holds whatever the units landing later register, no longer resting on their absence (launch note E11). The twice-defined helper is gone: _switch is deleted from both files and each live call reads SL.COMPLETE at the call site (the order file's _live_order_problems, the halves' _live_design_command_problems), the resolution's first way.",
+  "where": "next/tests/lint/test_lint_close_halves.py (TestDesignCommands, _live_design_command_problems); next/tests/lint/test_lint_close_order.py (_live_order_problems); next/tests/lint/lint_close_breaks.json fix4-literal-false-order, fix4-literal-false-design"
+ },
+ {
+  "id": "WR-spike-walled-C2-4",
+  "outcome": "fixed",
+  "what_was_done": "Built by the unit's builder as an entry the plan handed it; the review and both confirmations left nothing open against it. The six ruff findings the table tolerated are cleaned at their statements: the dataclasses `field` import dropped and the dead `registry_ = registry()` of `_item_ids` deleted in state/artifacts.py; the f dropped from the one string of `decision_open` in state/decisions.py; the f dropped from the '*.json' glob of `_evidence_records` and the dead `from .store import git` of `evidence` in state/gate_evidence.py; the dead `from .cycles import closure_read` of `failed_runs` in state/unit_outcome.py. The two stale rows of RUFF_KNOWN are gone; the table holds exactly the one row of rules/step_results.py that ruff still reports.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/{artifacts,decisions,gate_evidence,unit_outcome}.py; next/tools/check.py RUFF_KNOWN; next/tests/lint/test_lint_check_cmd.py::TestRuffExamples::test_known_table_is_current (T15, both ways)"
+ },
+ {
+  "id": "WR-lint-15",
+  "outcome": "fixed",
+  "what_was_done": "Built by the unit's builder as an entry the plan handed it; the review and both confirmations left nothing open against it. The Markdown readers rebuilt on the stated grammar of D6, one reader each for spans and links, public: tabs to 4-column stops; block quotes and list items stripped and the content read as blocks of its own to any depth by a loop (a one-shot strip per line, so nesting 10,000 deep costs one pass); an ATX heading a block; a fence open at most 3 indented closing on a run of its character at least as long; indented code 4 columns; HTML comment blocks out; inline, equal-length backtick runs, a reference definition only at a paragraph's start, link text balancing brackets, CommonMark destinations with titles and balanced parentheses.",
+  "where": "next/tests/lint/shipped_lint.py (inline_spans, link_targets, _blocks); next/tests/lint/test_lint_close_markdown.py (T5, T6); rewrite/spec/packaging/tests-lint.md, section 'What the Markdown readers read'"
+ },
+ {
+  "id": "WR-agents-product-F1-3",
+  "outcome": "fixed",
+  "what_was_done": "Built by the unit's builder as an entry the plan handed it; the review and both confirmations left nothing open against it. The span and link readers are public (`SL.inline_spans`, `SL.link_targets`); the underscore names are gone. Both callers moved: tests/lint/test_agents_product_files.py imports the public name, and tests/lint/test_lint_xref.py calls it directly.",
+  "where": "next/tests/lint/shipped_lint.py; next/tests/lint/test_agents_product_files.py; next/tests/lint/test_lint_xref.py"
+ },
+ {
+  "id": "WR-agents-product-F1-4",
+  "outcome": "fixed",
+  "what_was_done": "Built by the unit's builder as an entry the plan handed it; the review and both confirmations left nothing open against it. D15's wider double-negative clause: a Do-not bullet whose first or second word is no, not, never, nothing or none is named. Worked on both sides: the 276 Do-not bullets on disk hold none (the tree is clean, the pinned positives close ## Steps), and the break test plants a bullet of each spelling and is named. The record's own list of the base's 26 bullets was measured against the support unit's narrower check, which already caught none of them on disk; the wider clause is held by its own loudness test rather than by a break on a shipped file.",
+  "where": "next/tests/lint/test_agents_support_files.py::_do_not_problems (D15), test_d15_negations_in_each_spelling_are_named (the break), test_no_do_not_bullet_is_a_negated_sentence (the live tree); the break row fix8-d15-dropped of lint_close_breaks.json"
+ },
+ {
+  "id": "WR-agents-architect-7",
+  "outcome": "fixed",
+  "what_was_done": "Built by the unit's builder as an entry the plan handed it; the review and both confirmations left nothing open against it. The two loudness tests the record prescribes, each judging one branch of the shared predicate: (1) `ui` moved out of the data clause into a sentence past the clause's stop, still in ## Result, names 'the data clause lacks `ui`'; (2) the schema fixture widened with an optional property the method never names, naming 'the ## Result names no `extra-field`'. The module docstring is reworded to what the predicate checks: two judges, each held by a test of its own.",
+  "where": "next/tests/cross/test_schemas__agents_architect.py (test_a_required_name_outside_the_data_clause_is_named; test_an_optional_property_the_result_never_names_is_named; the docstring of schema_method_problems)"
+ },
+ {
+  "id": "WR-agents-architect-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "Built by the unit's builder as an entry the plan handed it; the review and both confirmations left nothing open against it. The fallback branch of fixed_place_problems has its loudness test: a fixture method stating `brand-new-file.md` under the architecture directory, a cited name neither the CITATIONS table nor any registry kind holds, is named with 'no registry kind holds that place'. The break (the branch made `elif False:`) is a row of the breaks table.",
+  "where": "next/tests/lint/test_agents_architect_files.py::TestCitedFilesAreTheirKinds::test_a_stated_place_no_kind_holds_is_named; next/tests/lint/lint_close_breaks.json T16-architect-fallback"
+ },
+ {
+  "id": "widen-agents-product-r3-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Built by the unit's builder as an entry the plan handed it; the review and both confirmations left nothing open against it. Confirmed built on the base and re-held: the docstring of test_fixed_name_files_sit_where_the_registry_says states the rule as built (the full relative path, comma alternates in the first alternate's directory), _fixed_places carries the two guards with their examples test, and stated_fixed_places is the one parse the predicate and the differential test share. All pass; nothing to change. Correction (fix round, WR-lint-first-8): the star half of _fixed_places' FIRST guard ('*' in parts[-1]) had no test and 45 passed with it removed; the guard's example test now plants '.factory/specs/product/supplements/*.md' and holds the empty answer, with the break row fix8-star-guard.",
+  "where": "next/tests/lint/test_agents_product_files.py (test_the_guards_of_fixed_places_have_examples; test_the_stated_places_equal_the_required_set)"
+ },
+ {
+  "id": "PR8-6",
+  "outcome": "fixed",
+  "what_was_done": "Built by the unit's builder as an entry the plan handed it; the review and both confirmations left nothing open against it. (1) Confirmed built: CK.plugin_manifest holds exactly the fields of packaging.md 2.4, the manifest's name included. (2) Built: SL.prefix_problems judges agentType, subagent_type, agent and workflow() references whose tail is a roster name, holding the manifest's name as the prefix; `vsdd:adversary` in each form is named, and the correct prefix passes. (3) Rejected as the plan rules: a reference's correctness beyond the prefix needs a real session, and probe round 8 shows it.",
+  "where": "next/tests/lint/shipped_lint.py (prefix_problems); next/tests/lint/test_lint_xref.py::TestPrefixCases (T14)"
+ },
+ {
+  "id": "OV-4",
+  "outcome": "fixed",
+  "what_was_done": "Built by the unit's builder as an entry the plan handed it; the review and both confirmations left nothing open against it. D5: the ordered pair is computed from source, not pinned. rule_order_problems keeps every row in the table's order, and verdict_reader_problems holds script-origin directly above step-results and every other reader of the verdict -- by attribute or by the getattr form, the regex SL.VERDICT_READ -- below script-origin. The live registry clause skips, naming origin-refusals and its promise, until step_results.py holds the getattr form: it never passes in silence. The sentence stands in the lint-checks table's L-HOOK.",
+  "where": "next/tests/lint/shipped_lint.py (rule_order_problems, verdict_reader_problems, VERDICT_READ); next/tests/lint/test_lint_close_order.py (T1 to T3); rewrite/spec/tables/lint-checks.toml [L-HOOK]"
+ },
+ {
+  "id": "WB-skills-control-6",
+  "outcome": "fixed",
+  "what_was_done": "Built by the unit's builder as an entry the plan handed it; the review and both confirmations left nothing open against it. The frame of topics/skill-file.md is L-SKILL's second checker, a clause a paragraph (F-a to F-h) over every skill directory: the frontmatter keys in the frame's order, the Arguments line, the three block kinds with the once-a-file sh sentence, bare registered vsdd commands (the one setup/repos-scan exception), single-quoted values, the failure section's sentence, the plugin variable only in a text line, prompt blocks of labelled lines with their two heads. FRAME_EXEMPT = {preview: K3a}; an exempt skill that passes every clause fails. The live tree of thirteen skills passes every clause.",
+  "where": "next/tests/lint/shipped_lint.py (skill_frame_problems, FRAME_EXEMPT); next/tests/lint/test_lint_close_frame.py (T10); rewrite/spec/topics/skill-file.md, the frame's paragraph amended"
+ },
+ {
+  "id": "ES-1",
+  "outcome": "fixed",
+  "what_was_done": "Built by the unit's builder as an entry the plan handed it; the review and both confirmations left nothing open against it. check.py e2e-smoke built to 3.2: SMOKE_RUNNER at tests/e2e/smoke/run.py, the child [sys.executable, -B, runner] with closed standard input, output inherited, no argument, no time limit; _smoke returns the runner's own exit, one of SMOKE_EXITS' keys {0 passed, 1 failed, 2 refused, 130 interrupted}; the runner absent refuses with the remedy; an exit outside the table or a child that cannot start cannot measure (exit 1). The usage line is unchanged, exit 2. docs-contrib's tf::check_exits reads the keys.",
+  "where": "next/tools/check.py (SMOKE_RUNNER, SMOKE_EXITS, _smoke, main's e2e-smoke branch, the docstring's exits sentence); next/tests/lint/test_lint_close_cmd.py (T12); rewrite/spec/packaging/check-command.md"
+ },
+ {
+  "id": "WV-6",
+  "outcome": "fixed",
+  "what_was_done": "Built by the unit's builder as an entry the plan handed it; the review and both confirmations left nothing open against it. D9: step names declared outside converge( are read. Inside converge(, as built, the three forms; outside it, a step( or gated( call whose name is a template literal beginning review-, fix- or arbitrate- holds one of the three forms, another name there is not read, nor is a name held in a variable. Two cases hold the outside reading, with breaks for a dropped form and for the outer reading dropped.",
+  "where": "next/tests/lint/shipped_lint.py (step_name_problems, _step_name_problems_of); next/tests/lint/test_lint_steps.py (test_a_bad_prefixed_name_outside_converge_is_named; test_setup_outside_converge_passes); next/tests/lint/lint_close_breaks.json T14-*"
+ },
+ {
+  "id": "fix-lint-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "Built by the unit's builder as an entry the plan handed it; the review and both confirmations left nothing open against it. As the record prescribes: _child_session gained an args parameter (extra pytest arguments before '.'), and test_a_child_session_with_a_given_basetemp_leaking_against_its_tmp_path_fails plants a leak mirroring the --basetemp the child is given and expects FAIL cache-folder. The break guts _temp_roots' first branch ('return [Path(basetemp)]' to 'return []') in a scratch copy and the test fails.",
+  "where": "next/tests/lint/test_lint_cache.py (_child_session, the new test); next/tests/lint/lint_close_breaks.json T16-basetemp-branch"
+ },
+ {
+  "id": "widen-agents-support-r3-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "Built by the unit's builder as an entry the plan handed it; the review and both confirmations left nothing open against it. The two boundaries of _finish_blocks each have a test that fails when it is gutted: (a) the blank-line cut, over a fixture with two content lines separated by a blank and a block-level assertion of the two blocks; (b) the numbered and star list openers, over a fixture with a numbered and a starred line. The breaks (the cut made `elif False:`; LIST_ITEM_RE reduced to the dash alone) are rows of the breaks table. Correction (fix round, WR-lint-first-8): part (3) -- the test comment that still said 'bullets and sentences' -- is reworded to the block the grammar reads.",
+  "where": "next/tests/lint/test_agents_support_files.py::TestFinishRerunRule (test_a_block_cut_at_a_blank_line_keeps_lines_apart; test_a_block_cut_at_a_numbered_or_star_opener_keeps_lines_apart); next/tests/lint/lint_close_breaks.json T16-finish-*"
+ },
+ {
+  "id": "LINT-F3",
+  "outcome": "fixed",
+  "what_was_done": "Built by the unit's builder as an entry the plan handed it; the review and both confirmations left nothing open against it. (1) and (2) are stated limits now: a command outside backticks and the words after a command's words stay unread, said in tests-lint.md's 'What the Markdown readers read' (D7). (3) is D9, built. The entry's own residue -- a step name built by a helper rather than written as one template literal -- is the stated outside reading of D9 and LC-3.",
+  "where": "rewrite/spec/packaging/tests-lint.md; next/tests/lint/test_lint_steps.py"
+ },
+ {
+  "id": "WR-spike-bounds-C1-6",
+  "outcome": "fixed",
+  "what_was_done": "Built by the unit's builder as an entry the plan handed it; the review and both confirmations left nothing open against it. D14: each of the 49 bare placeholder entries of the corpus of ordinary commands is quoted. The measured table: all 49 entries, run bare and quoted against a scratch root without a space in its name with stub executables on PATH, give identical argv word for word -- 49 of 49 identical, 0 mismatched.",
+  "where": "next/tests/hooks/cases/ordinary-commands.toml (49 command values); next/tests/lint/test_lint_xref.py::test_the_case_tables_quote_their_placeholders"
+ },
+ {
+  "id": "S5B-agents-3",
+  "outcome": "rejected",
+  "what_was_done": "Rejected by D7: one reader of command mentions, not three; a command outside backticks stays unread, and tests-lint.md says so. The extraction is no third reader -- the mention reader is the one, and the frame's F-d clause reads the skills' own sh lines beside it, where the frame's checker owns them.",
+  "where": "rewrite/spec/packaging/tests-lint.md; next/tests/lint/shipped_lint.py (mention_problems unchanged in shape; _frame_commands_problems is the frame's, not a second extraction over agents)"
+ },
+ {
+  "id": "L2-b6-1",
+  "outcome": "rejected",
+  "what_was_done": "Rejected by D7 as the plan rules: the L-KIND encodings stay as the lint's data; lifting them into a second table the lint-checks prose would hold is the very duplication the finding warns against, and no widening of an agent's methods arrives in this unit.",
+  "where": "next/tests/lint/test_roster_lint.py (unchanged)"
+ },
+ {
+  "id": "WR-lint-first-F2-2",
+  "outcome": "fixed",
+  "what_was_done": "The second fixer's record of a test of another unit's file that is red on this unit's own tree (the base 4252401a stands below the pushed trunk) and was not edited here (ORCH-176). Repaired by linux-reds, a level of the stack: MEASURED NOT RED by the fork on a trial join of this unit onto the stack's top b42edd9e (the six tests of F2-2 to F2-7 alone, through the queue: 4 passed, 2 skipped in 4.55s; the two skips are the repairs' own on a file system that does not fold case: test_differential_on_variant_spellings and test_relative_readings_by_identity).",
+  "where": "next/tests/hooks/test_walls_read_rule.py::test_differential_on_variant_spellings"
+ },
+ {
+  "id": "WR-lint-first-F2-3",
+  "outcome": "fixed",
+  "what_was_done": "The second fixer's record of a test of another unit's file that is red on this unit's own tree (the base 4252401a stands below the pushed trunk) and was not edited here (ORCH-178). Repaired by linux-reds, a level of the stack: MEASURED NOT RED by the fork on a trial join of this unit onto the stack's top b42edd9e (the six tests of F2-2 to F2-7 alone, through the queue: 4 passed, 2 skipped in 4.55s; the two skips are the repairs' own on a file system that does not fold case: test_differential_on_variant_spellings and test_relative_readings_by_identity).",
+  "where": "next/tests/hooks/test_merge_guard.py::test_unreadable_head_forms_block_at_every_placement"
+ },
+ {
+  "id": "WR-lint-first-F2-4",
+  "outcome": "fixed",
+  "what_was_done": "The second fixer's record of a test of another unit's file that is red on this unit's own tree (the base 4252401a stands below the pushed trunk) and was not edited here. Repaired by a round landed on the trunk since the base: MEASURED NOT RED by the fork on a trial join of this unit onto the stack's top b42edd9e (the six tests of F2-2 to F2-7 alone, through the queue: 4 passed, 2 skipped in 4.55s; the two skips are the repairs' own on a file system that does not fold case: test_differential_on_variant_spellings and test_relative_readings_by_identity).",
+  "where": "next/tests/hooks/test_hook_core_caller.py::test_tc_rewrite_quotes_plugin_root"
+ },
+ {
+  "id": "WR-lint-first-F2-5",
+  "outcome": "fixed",
+  "what_was_done": "The second fixer's record of a test of another unit's file that is red on this unit's own tree (the base 4252401a stands below the pushed trunk) and was not edited here. Repaired by a round landed on the trunk since the base: MEASURED NOT RED by the fork on a trial join of this unit onto the stack's top b42edd9e (the six tests of F2-2 to F2-7 alone, through the queue: 4 passed, 2 skipped in 4.55s; the two skips are the repairs' own on a file system that does not fold case: test_differential_on_variant_spellings and test_relative_readings_by_identity).",
+  "where": "next/tests/hooks/test_hook_core_prompt.py::test_tp_selftest"
+ },
+ {
+  "id": "WR-lint-first-F2-6",
+  "outcome": "fixed",
+  "what_was_done": "The second fixer's record of a test of another unit's file that is red on this unit's own tree (the base 4252401a stands below the pushed trunk) and was not edited here. Repaired by a round landed on the trunk since the base: MEASURED NOT RED by the fork on a trial join of this unit onto the stack's top b42edd9e (the six tests of F2-2 to F2-7 alone, through the queue: 4 passed, 2 skipped in 4.55s; the two skips are the repairs' own on a file system that does not fold case: test_differential_on_variant_spellings and test_relative_readings_by_identity).",
+  "where": "next/tests/hooks/test_sibling_import.py::TestSiblingImportSurvivesSafepath::test_copied_entry_imports_sibling_package"
+ },
+ {
+  "id": "WR-lint-first-F2-7",
+  "outcome": "fixed",
+  "what_was_done": "The second fixer's record of a test of another unit's file that is red on this unit's own tree (the base 4252401a stands below the pushed trunk) and was not edited here. Repaired by a round landed on the trunk since the base: MEASURED NOT RED by the fork on a trial join of this unit onto the stack's top b42edd9e (the six tests of F2-2 to F2-7 alone, through the queue: 4 passed, 2 skipped in 4.55s; the two skips are the repairs' own on a file system that does not fold case: test_differential_on_variant_spellings and test_relative_readings_by_identity).",
+  "where": "next/tests/hooks/test_spike_walled_worktree.py::test_relative_readings_by_identity"
+ },
+ {
+  "id": "WR-lint-first-6",
+  "outcome": "left-for-builder",
+  "what_was_done": "Major, tests only, off the path of ordinary use (the second confirmation; a missed finding blocks nobody). HELD: the site table, 42 rows, one per message site of the frame checker, held to the checker's source both ways by the AST test, and every site row disables its site (87 of 87 of the table). OPEN, the class for the second time: a site row holds the site's message, not the arms of the condition that guards it. Measured by the confirmer on the mark fc5c8e34, each break alone: `if name in (\"decide\", \"drive\")` made `== \"decide\"` gives 34 passed (a drive SKILL.md whose body opens with 'Arguments: $ARGUMENTS' is then unread); the `vsdd defer add` exemption of the percent clause has no case; the '[' half of the glob clause has no case. The confirmer's change of approach, word for word, is the resolution: break rows generated from the checker's AST (each operand of an and/or dropped, each member of a tuple in an `in` test dropped, each exemption comparison dropped), each arm left alive given a trigger in SITE_ROWS; at once the three triggers (drive; the passing `vsdd defer add --title ''a%27b'' --json`; `vsdd list [ab]`) and their three break rows. In lint-close, the second cut of the package (it holds shipped_lint.py and lint_close_breaks.json by its hunk lines, and takes a hunk line for next/tests/lint/test_lint_close_frame.py).",
+  "where": "next/tests/lint/test_lint_close_frame.py"
+ },
+ {
+  "id": "WR-lint-first-10",
+  "outcome": "left-for-builder",
+  "what_was_done": "Major by its label, a class of findings the frame does not make, off the path of ordinary use (it refuses nothing that is right). HELD: a grammar of the sh line is built and the seven named forms are refused (TestShLineGrammar). OPEN: L-SKILL's sentence and F-d still say more than the check does. (1) the head of the line is not read: skill_frame_problems gives [] for an sh line `rm -rf x`, `git push --force origin main`, `cat /etc/passwd`, `python3 -c x`; (2) a placeholder is any standalone <...> run, so `vsdd note <$(whoami)>`, `vsdd status <a;b>` and `vsdd status < a | tee out >` pass; (3) the placeholder regex's lookarounds have no test. On the live tree all 50 sh lines begin with vsdd and every bare placeholder fits <[a-z]+( [a-z]+)*>, so the narrower grammar keeps the tree passing. The confirmer's resolution, word for word: one fullmatch of the page's grammar (vsdd, then words: a bare word of the safe characters, a placeholder of lower-case words, or a single-quoted string), a line whose first word is not vsdd named, and a differential test against shlex over the fixture forms and every live sh line; cases (the four heads, the five placeholders, 'a<x>b') and three break rows. In lint-close, the second cut of the package (it holds shipped_lint.py and lint_close_breaks.json by its hunk lines, and takes a hunk line for next/tests/lint/test_lint_close_frame.py).",
+  "where": "next/tests/lint/shipped_lint.py"
+ },
+ {
+  "id": "WR-lint-first-12",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor, off the path. The open list of the Markdown readers for B6 (LC-3, the six measured cases (a) to (f)) stands and is pinned by TestLC3OpenList; lc3_cases_measured of WB-lint-first-2 records CommonMark's answer wrongly for (a) and (e) ('reads the same' and 'agrees', where markdown-it-py 3.0.0 with its commonmark preset gives [] for both: a nested quote interrupts the paragraph; a marker plus six spaces opens indented code). Resolution: correct the two rows. THE CHANGE OF APPROACH WAITS ON THE USER (item 25: a CommonMark parser's tree with a differential test, or CommonMark's container rules); the entry stays the open list. One entry with LC-3 and WB-lint-first-2. In lint-close, the second cut of the package (it holds shipped_lint.py and lint_close_breaks.json by its hunk lines, and takes a hunk line for next/tests/lint/test_lint_close_frame.py).",
+  "where": "rewrite/findings/sources/extra-widen-lint-first.json; next/tests/lint/shipped_lint.py"
+ },
+ {
+  "id": "WR-lint-first-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor, the second confirmer's own, off the path (an input the checker cannot read; neither case raises or passes). (1) a skill folder that can be listed but not searched (mode 0o600) is named 'skills/probe/SKILL.md: absent' where 3.1 asks 'cannot measure:' (there before the round); (2) caused by the fix of WR-lint-first-5: a rule module that cannot be read is named 'is not UTF-8'. The confirmer's repair is the resolution (the stat inside the try, FileNotFoundError keeps ': absent', any other OSError says 'cannot measure: ... cannot be read'; the reader's cause named; two tests skipped under root; two breaks). In lint-close, the second cut of the package (it holds shipped_lint.py and lint_close_breaks.json by its hunk lines, and takes a hunk line for next/tests/lint/test_lint_close_frame.py).",
+  "where": "next/tests/lint/shipped_lint.py"
+ },
+ {
+  "id": "LC-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "The plan's open list of the stated limits of the close's readers (B6, 5.4), written here as the plan's section 6 gives it and pinned by TestLC3OpenList with the six measured cases; not built in this cut: the CommonMark container rules or the parser's tree with a differential test, which wait on the user's answer (item 25). One entry with WR-lint-first-12 and WB-lint-first-2.",
+  "where": "next/tests/lint/test_lint_close_markdown.py; rewrite/spec/packaging/tests-lint.md"
+ },
+ {
+  "id": "WB-lint-first-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "The builder's LC-3 (minor): the stated limits of the close's readers: (1) Markdown: HTML blocks other than comments, setext headings, lazy continuation lines, table cells and entities pass unread, each stated in tests-lint.md; (2) a reader of the origin verdict through a helper module, or under another name than ctx, is unread by VERDICT_READ; (3) the frame reads the fence words, the labelled lines and the key order of F-a to F-h and nothing else of a SKILL.md. Each limit is the stated edge of its check: a case that arrives is added to the grammar with a test. Its lc3_cases_measured is corrected by WR-lint-first-12.",
+  "where": "rewrite/spec/packaging/tests-lint.md"
+ },
+ {
+  "id": "LINT-F1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Built here: six of ruff's seven statements cleaned, and the table of tolerated findings (tools/check.py RUFF_KNOWN) held current both ways. MEASURED BY THE FORK on a trial join onto the stack's top b42edd9e (twenty-seven levels the lint never saw): ruff over RUFF_SCOPE names only the one tolerated statement, the binding `stored =` of rules/step_results.py:114 (F841), so the clause refuses no level. LEFT: that binding, which origin-refusals drops with its own change of the call, and with it the one row of RUFF_KNOWN: the unit synced second removes the row (T15 names it); lint-close holds the table.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py; next/tools/check.py"
+ },
+ {
+  "id": "WB-lint-first-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "The builder's LC-2 (minor, A6b's file): the holdout-evaluator agent carries the reviewers' ## Severity table, but its result is a verdict, not a finding list, so the table judges nothing. Either the agent drops the table or its method names the one place a severity is recorded. For the close-out's last pass (the agent file is no unit's in flight).",
+  "where": "next/plugins/vsdd-factory/agents/holdout-evaluator.md"
+ },
+ {
+  "id": "WR-lint-first-F1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "The first fixer's record for the owners of three test files this unit has no lines for: the frame's two design sentences (F-c's once-a-file sh sentence and F-f's failure-section sentence, topics/skill-file.md) are re-typed as expected-string literals in tests/lint/test_skills_tools_files.py, tests/lint/test_skills_control_files.py and tests/unit/test_skills_authoring_support.py, against the plan's one-home rule; this unit's own copy is replaced by the design_path reader (WR-lint-first-17, held). Each file reads the sentence through design_path as shipped_lint.py::_design_quoted_sentence does, with a changed-copy test. For the close-out's last pass.",
+  "where": "next/tests/lint/test_skills_tools_files.py; next/tests/lint/test_skills_control_files.py; next/tests/unit/test_skills_authoring_support.py"
+ },
+ {
+  "id": "WB-lint-first-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "The builder's reading of tests/hooks/test_latency.py::test_gate_latency (minor, not this unit's file): a timer assertion over real child spawns against a constant of 120 ms, red on the pristine base beside this unit's tree. One entry with WR-lint-first-F1-2 and WR-lint-first-F2-8: on this worker the launch measures 140 to 170 ms on a tree at or after ci2-tests and about 500 ms on an older tree such as this base; the bound is the owner's call.",
+  "where": "next/tests/hooks/test_latency.py"
+ },
+ {
+  "id": "WR-lint-first-F1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "The first fixer's record of the same reading (the bound of 120 ms is sized to the Mac; about 500 ms on this base on the worker, the same on the pristine base). One entry with WB-lint-first-3: the bound keyed to a baseline measured in the same run, or raised for Linux; the owner's call.",
+  "where": "next/tests/hooks/test_latency.py"
+ },
+ {
+  "id": "WR-lint-first-F2-8",
+  "outcome": "left-for-builder",
+  "what_was_done": "The second fixer's record of the same reading (median 496 ms over 20 runs, alone, on this unit's tree). One entry with WB-lint-first-3 and WR-lint-first-F1-2.",
+  "where": "next/tests/hooks/test_latency.py"
+ },
+ {
+  "id": "WR-lint-first-F2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "The second fixer's record of ORCH-145 (test_walls_read_rule.py::test_device_exemption_decided_per_word_property, red on every tree of this machine: the walls class judges /dev/fd by the judging process and the descriptor files present as regular on Linux). Not this unit's file and not edited; it is the round fix-walls-paths-r4's.",
+  "where": "next/tests/hooks/test_walls_read_rule.py"
+ }
+]
