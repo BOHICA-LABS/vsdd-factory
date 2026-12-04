@@ -6029,3 +6029,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - fix-route-toolchain (ORCH-357) prepared; three rulings; E3 needs it and fix-packet-sections both Written at 10:11.
 
 - the hosted run of the trunk: 21 of 21 green; co-collect-stop closed clean, sealed and joining Written at 10:13.
+
+- co-collect-stop stacked (10,220 passed); widen-docs-user-1-r3 resumed by the gauge Written at 10:20.
