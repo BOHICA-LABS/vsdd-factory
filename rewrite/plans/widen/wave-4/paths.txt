@@ -859,6 +859,12 @@ fix-origin-riders  hunk next/tests/unit/test_release_tools_cutover.py
 # one except clause in flags-jobs' tree_checks.on and the last assertion of one test of env-head. Written by fork A.
 hub-state  hunk next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py
 hub-state  hunk next/tests/unit/test_env_head_flow.py
+# hub-state at the report of its second round widen-hub-state-r2 (2026-12-04; the report-taker read each diff): two files the round
+# changed outside the unit's lines: the alias tracked_local and one docstring of state/sync.py (widen-hub-state-r2-C1-3: the join's
+# T-LOCAL judge is the push half's own reading; the hunk the finding granted; team-claims and team-records hold other hunks of the
+# file) and the registration of the new page topics/survey-at-a-hub.md in the spec registry (ORCH-329: six lines added, one table).
+hub-state  hunk next/plugins/vsdd-factory/py/vsdd/state/sync.py
+hub-state  hunk rewrite/spec/registry.toml
 
 # origin-report, its fourth round widen-origin-report-r4 (the join above flags-plan, ORCH-415): three files outside its lines.
 # The status command of the unit status (landed; no unit in flight holds it): the command's own keys join the object before

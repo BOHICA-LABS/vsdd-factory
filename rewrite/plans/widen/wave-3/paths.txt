@@ -3202,3 +3202,34 @@ co-final-spec  hunk rewrite/spec/commands/report-debt.md
 co-final-spec  hunk rewrite/spec/tables/flag-release-checks.toml
 co-final-spec  hunk rewrite/spec/topics/platform-proven.md
 co-final-spec  hunk rewrite/spec/platform.md
+
+# The round co-final-spec-2 (2026-12-04; a last round of the close-out, cut from the stack's top): the named limits of 1.0, each one sentence on the page that owns the fact (the orchestrating session's ruling of 2026-12-04 on the reading of eight independent reviewers): what 1.0 does and does not do, said where a person looks for it; no product line and no test.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-spec-2  own  rewrite/findings/outcomes/co-final-spec-2*.json
+co-final-spec-2  hunk rewrite/spec/commands/env-stop.md
+co-final-spec-2  hunk rewrite/spec/workflows/verify.md
+co-final-spec-2  hunk rewrite/spec/topics/importer.md
+co-final-spec-2  hunk rewrite/spec/topics/walled-findings.md
+co-final-spec-2  hunk rewrite/spec/commands/sync.md
+co-final-spec-2  hunk rewrite/spec/topics/risks-hooks.md
+
+# The round co-final-product (2026-12-04; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product  own  rewrite/findings/outcomes/co-final-product*.json
+co-final-product  own  next/tests/unit/test_co_final_product_round.py
+co-final-product  own  next/tests/unit/co_final_product_breaks.json
+co-final-product  hunk next/plugins/vsdd-factory/methods/ingest-broad.md
+co-final-product  hunk next/plugins/vsdd-factory/methods/ingest-deepen.md
+co-final-product  hunk next/tests/hooks/test_launch_by_name_origin.py
+co-final-product  hunk next/tests/unit/launch_by_name_breaks.json
+co-final-product  hunk next/tests/lint/test_plugin_modules.py
+co-final-product  hunk next/tests/unit/fix_flags_jobs_plugins_breaks.json
+co-final-product  hunk next/tests/unit/test_fix_route_toolchain.py
+co-final-product  hunk next/tests/unit/fix_route_toolchain_breaks.json
+co-final-product  hunk next/tests/unit/fix_upkeep_riders_breaks.json
+co-final-product  hunk next/plugins/vsdd-factory/py/vsdd/gates/planlib.py
+co-final-product  hunk next/tests/unit/test_fix_scaffold_lack.py
+co-final-product  hunk next/tests/unit/fix_scaffold_lack_breaks.json
+co-final-product  hunk rewrite/spec/workflows/plan.md
+co-final-product  hunk next/tests/lint/test_when_step_names.py
+co-final-product  hunk next/tests/lint/fix_when_step_names_breaks.json
