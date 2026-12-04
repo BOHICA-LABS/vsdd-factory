@@ -5811,3 +5811,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 00:35 docs-contrib is the second level of the new stack (9,898 passed; one order-dependent failure that is a landed fixture's, ORCH-263, a rider of origin-refusals). Written at 00:36.
 
 - 00:39 eight sweep rounds launched over 218 open entries that no run held: each entry measured on the landed trunk and given an outcome; no file but their records changes. Written at 00:39.
+
+- 00:42 the majors no run held are placed: four still stand on the path of ordinary use and ride the next rounds of fix-review-data, fix-run-leftovers, fix-packet-sections and fix-spec-assessments; WV-3 gets a round after hub-gates. Written at 00:42.
