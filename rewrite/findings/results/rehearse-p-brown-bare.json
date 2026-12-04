@@ -173,6 +173,22 @@
     }
    ],
    "home_rule": "three never-list paths newer than the resume's stamp: plugins/known_marketplaces.json and two files of plugins/store (the guard's private copy; other live sessions of the account write there)"
+  },
+  "resume_2_to_the_end": {
+   "what": "sh U/.orch/rehearse_p_resume.sh brown-bare --name rehearse-p-brown-bare-1 --until none --total 40 --minutes 480, from 06:07 on 2026-12-04, by the orchestrating session through the guard",
+   "ended": "2026-12-04 08:58 CST: THE LEG'S ANSWER: NO (stop no_progress), AND THE NO IS THE MODEL SERVER'S: the seventh session (the drive that was to run the feature) ended with API error 502 after 1,826 s and four agent starts, the worker's local model server refusing every connection since 08:37:13",
+   "what_it_played": "after the spec decision (approve, 65 s): the phase bugfix in ONE session of 8,438 s (2 h 21 min), 30 agent starts, 3.47 dollars, one denied call, exit 0 and its expectation held; then the drive toward the feature, lost to the outage",
+   "totals": {
+    "cost_usd": 3.867,
+    "booked_usd": 4.508,
+    "agent_starts": 39,
+    "seconds": 13228.6,
+    "sessions": 7,
+    "denials": 3,
+    "refused_steps": 0
+   },
+   "checks_at_the_stop": "origin_driver ok; fix_red_reads_junit FAILED as not measurable (the cycle holds no delivered harness chore): to be read at the leg's true end, not here",
+   "resume": "when the server answers: sh U/.orch/rehearse_p_resume.sh brown-bare --name rehearse-p-brown-bare-1 --until none --total 40 --minutes 480 (the lock of the dead session must be stale or absent)"
   }
  }
 }

@@ -5983,3 +5983,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 08:56 on 2026-12-04: rules-bash-r6 read at its first confirmation: not sealable, waits for the fixer; fix-run-leftovers-r3 reported, a fork takes it; save_result.py repaired for a null pass. Written at 08:56.
 
 - 08:58 on 2026-12-04: hub-gates read at its first confirmation: not sealable at fix-1, waits for the fixer; a takeover paragraph prepared. Written at 08:58.
+
+- 08:59 on 2026-12-04: the roster-tier kill legs and the brownfield bare leg ended by the outage; the bare leg had played its bugfix phase (2 h 21 min, expectation held); both to be started again when the server answers. Written at 08:59.
