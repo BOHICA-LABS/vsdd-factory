@@ -5641,3 +5641,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - proof-drivers cut at fe7f5a51 and launched (wrvhd6pwv); ORCH-218 to ORCH-220 numbered; drive's cap ruled at 420 minutes. Written at 17:51.
 
 - survey-upkeep closed and sealed as 4b35859a; ORCH-218 to ORCH-223 entered; the round fix-cross-scan ruled for the red cross test (ORCH-222). Written at 17:59.
+
+- rules-bash: fourth round not closed (sealed 3fd2ecbb); fifth round launched (w5j39hkc4) under the fail-closed ruling; ORCH-224 entered. Written at 18:04.
