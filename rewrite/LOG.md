@@ -6037,3 +6037,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - widen-e2e-smoke-r3 reported; a fork takes it Written at 10:35.
 
 - the greenfield leg stopped again: a blocked decision on its first story; a fork reads it Written at 10:37.
+
+- the director's second ask answered; late-state-owed resumed; seven lanes held for the model server Written at 10:39.
