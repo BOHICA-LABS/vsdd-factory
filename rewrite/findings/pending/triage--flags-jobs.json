@@ -1,21 +1,5 @@
 [
  {
-  "id": "WR-flags-jobs-9",
-  "unit": "widen-flags-jobs-r2"
- },
- {
-  "id": "WR-flags-jobs-C2-1",
-  "unit": "widen-flags-jobs-r2"
- },
- {
-  "id": "WR-flags-jobs-3",
-  "unit": "widen-flags-jobs-r2"
- },
- {
-  "id": "WR-flags-jobs-C1-2",
-  "unit": "widen-flags-jobs-r2"
- },
- {
   "id": "WR-flags-jobs-8",
   "unit": "close-out"
  },
@@ -62,6 +46,10 @@
  {
   "id": "WB-flags-jobs-7",
   "unit": "hub-run"
+ },
+ {
+  "id": "widen-flags-jobs-r2-C1-1",
+  "unit": "widen-flags-jobs-sync"
  },
  {
   "id": "ORCH-233",

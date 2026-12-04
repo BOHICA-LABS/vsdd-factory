@@ -5729,3 +5729,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - widen-flags-story-r3 reported (a fork takes it); widen-wf-maintain-r4 closed and wf-maintain synced onto the top (97f5c800); ORCH-247 entered (an agent removed other runs' breaks copies by a pattern): the breaks tool and rule 5 changed. Written at 21:30.
 
 - wf-maintain joined as the 35th level (97f5c800); a whole suite of that top started in U/land-check-2. Written at 21:35.
+
+- flags-jobs closed as one signed commit (c88e8175); the unit tool's fold keeps the unit's own subject; ORCH-248 entered. Written at 21:39.

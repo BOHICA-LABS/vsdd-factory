@@ -67,8 +67,11 @@ sync)  # sync <key> [<onto>]: one commit, replayed on the trunk (or on another u
   [ -z "$(git status --porcelain)" ] || die "$key has unsealed changes"
   old=$(git rev-parse -q --verify "refs/widen/$key/onto") || die "$key has no refs/widen/$key/onto (the commit it sits on)"
   count=$(git rev-list --count "$old..HEAD"); [ "$count" -ge 1 ] || die "$key has no sealed commit"
-  if [ "$count" -gt 1 ]; then  # later seals fold into the unit's first commit
-    subject=$(git log --format=%s "$old..HEAD" | tail -1)
+  if [ "$count" -gt 1 ]; then  # later seals fold into one commit, whose subject is the unit's own and never a round's label
+    # (2026-12-03: a unit first sealed "<key>: its round, not closed" and closed by a later round kept that label as
+    # the subject of the commit that lands): the oldest subject that is no label; the newest if every one is a label.
+    subject=$(git log --reverse --format=%s "$old..HEAD" | grep -v -E '^[a-z0-9-]+: its ([a-z]+ )?round' | head -1)
+    [ -n "$subject" ] || subject=$(git log --format=%s -1 HEAD)
     git reset -q --soft "$old"; git $NOSIGN commit -q -m "$subject"
   fi
   new=$(git rev-parse "$onto")
