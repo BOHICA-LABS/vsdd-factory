@@ -5761,3 +5761,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 22:56 the director corrected the times of the owner's word on check/1: the answer "VSDD: you have my permission" was given at 22:48:47 CST. Written at 22:57.
 
 - 22:58 fix-release-seam entered the stack (38 levels) after the whole suite of its tree: 9,648 passed, the three known reds only; three reds left on the stack. Written at 22:59.
+
+- 23:03 fix-maintain-readers' report taken (closed, ORCH-251 fixed, sealed a9382542) and its real join made onto fix-release-seam; the whole suite of the joined tree runs. Written at 23:04.
