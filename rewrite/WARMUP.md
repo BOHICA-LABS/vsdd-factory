@@ -1,7 +1,7 @@
 # Warm-up prompt
 
 Paste the block below after a compaction, or as the first message of a new session, to reload what is
-needed to continue the 1.0 rewrite. Refreshed on 2026-12-04 at 11:44 on the Linux worker, for a compaction
+needed to continue the 1.0 rewrite. Refreshed on 2026-12-04 at 14:37 on the Linux worker, for a compaction
 asked by the director. Part (0.0) of the block 'RESUME HERE' in `rewrite/STATE.md` is the index of that
 moment and wins over everything older in the record; its first row under OWED BY THE ORCHESTRATING SESSION
 BEGINS WITH "THE STATE AT THE COMPACTION OF" and that hour (twelve numbered points: the trunk and the
@@ -14,24 +14,20 @@ sentence, newest last.
 
 Where things stood then: the owner's date is NOON ON SATURDAY 2026-12-05, and their five decisions of
 2026-12-03 stand in the first row of the index under WAITING ON THE USER, with their word of 06:16 on
-2026-12-04 that this project and Vestigo come first on the worker. The trunk is pushed as `4a87953b`
-(the fourth landing of the day, 09:29, fifteen levels; its hosted run 21 of 21 green). The new stack holds
-seven levels (proof-team-1, co-late-texts-owed, co-collect-stop, origin-refusals, e2e-smoke,
-fix-upkeep-riders, co-tests-sweeps-owed); the team pair (team-claims with fix-claims-adoption) goes on
-next, ahead of origin-report. THE CODE-WRITING MODEL (Sonnet) IS SERVED BY THE WORKER'S LOCAL MODEL SERVER,
-WHICH WAS DOWN TWICE TODAY (08:37 to 09:04, 11:26 to 11:32): after the second outage fifteen runs were
-resumed, the chain first, two rounds for the greenfield proof were launched (fix-route-toolchain,
-fix-scaffold-lack), and six runs wait for a fork's verdict at their first confirmation; about twenty
-code-writing runs is the measured level, kept by a gauge. THREE THINGS THE OWNER IS TOLD OF: my guard let
-real sessions write under their `~/.claude/plugins` until 11:26 (closed at 11:28: a private plugins folder
-a run; I revert nothing there); the main checkout stood on a stray branch `feature/other2` from 10:34:48
-to 11:27 (put right; the cause is being searched; read the branch's name before every commit); and the
-question whether the code-writing steps may be served by Anthropic while the local server is down or has
-a queue. THE DATE IS AT RISK: the chain has five units to build after hub-deliver, whose builder lost its
-conversation three times; no real session has played past a greenfield project's first story or a
-brownfield project's feature phase; a greenfield proof that can pass needs four repairs on one tree and a
-fresh leg started by about 04:00 on 2026-12-05. The branch `check/1` still stands on the remote: never
-retried.
+2026-12-04 that this project and Vestigo come first on the worker. The trunk is pushed as `4bc8c849`
+(the fifth landing of the day, 13:43, ten levels) AND ITS HOSTED RUN FAILED: five red legs (the team legs on
+the git floor, unit-4 on ubuntu and macOS); a fork reproduces them in containers and nothing is pushed
+until the repair is confirmed on the legs' own shape. The new stack holds four levels (flags-plan,
+co-spec-probes, fix-method-command-spelling, late-state-owed). The chain's fourth unit, team-delivery-a,
+builds since 14:16; five units follow it. Nine builds and twenty rounds are in flight and nothing is held
+for room. THREE THINGS THE OWNER IS TOLD OF TODAY: tests of the unit proof-drivers started their real
+claude, unguarded, 22 times (a net, a cover in the queue and in the breaks tool, and a rule in the runs'
+notes are in place; my guard held; row 38); the unit fix-walls-paths does not land in 1.0 (row 36); the
+push of 13:46 and its failed hosted run (row 37). The greenfield rehearsal reached the first story's
+delivery, was blocked there by demo stories in a library, and plays on since 14:33 after six person's
+lines; the fresh greenfield leg must start by about 04:00 on 2026-12-05 and needs four more repairs that
+have no round yet. THE DATE IS AT RISK. The first owed row of the index begins with the state at this
+compaction (twelve points) and wins over everything older.
 
 ```
 We are continuing the vsdd-factory 1.0 rewrite on branch rewrite/v1, on the Linux worker claude-01.

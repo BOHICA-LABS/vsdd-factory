@@ -6141,3 +6141,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 14:32 on 2026-12-04: the guard measured as holding, 22 unguarded sessions counted, the breaks tool covered; the rehearsal's NO read (ORCH-420 to ORCH-424); origin-report's fourth round and rules-bash's seventh launched; late-state-owed sealed and joining. Written at 14:32.
 
 - 14:34 on 2026-12-04: the greenfield rehearsal resumed after six person's lines (resume 7); a fork prepares the rounds for the leg's four new defects. Written at 14:34.
+
+- 14:37 on 2026-12-04: the record made whole for a compaction; late-state-owed stacked as the fourth level; co-last-tests-b closed clean; two rounds on the proofs' path ready (ORCH-425). Written at 14:37.
