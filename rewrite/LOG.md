@@ -6057,3 +6057,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - fix-upkeep-riders closed after its second pass, sealed e8b385f9, joining; fix-route-toolchain launches at its stacking Written at 11:19.
 
 - team-mint's run ended; a fork takes its report Written at 11:20.
+
+- co-tests-sweeps-owed closed, sealed and joining; three joins in a chain Written at 11:23.

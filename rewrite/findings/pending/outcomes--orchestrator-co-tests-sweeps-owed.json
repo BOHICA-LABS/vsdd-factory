@@ -1,0 +1,8 @@
+[
+ {
+  "id": "co-tests-sweeps-owed-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Written by the second confirmer of the small round co-tests-sweeps-owed (minor, tests only, off the path): the fourth case of one class on the helper _tap_not_ok of next/tests/lint/test_ingest_workflow.py: no test holds the `held` operand of its body test. The round's two passes closed ORCH-346, co-tests-sweeps-C2-1 and co-tests-sweeps-owed-C1-1 (each confirmed); by the stop rule the round is closed and this entry, which reached no fixer, goes to the close-out's last test pass with the class named: every branch of the diagnostic helpers behind test_lint_node's message held by one table-driven test.",
+  "where": "next/tests/lint/test_ingest_workflow.py"
+ }
+]
