@@ -6095,3 +6095,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 13:14 on 2026-12-04: the Skill-permit probe answered: the platform honours the hook's permit (decision accept, source hook, for a skill and for a workflow's name); the static-rule fallback is not needed. Written at 13:14.
 
 - 13:18 on 2026-12-04: the gauge said room; co-last-tests-b cut from the top and launched. Written at 13:18.
+
+- 13:26 on 2026-12-04: late-state-owed ended (two passes); the fork of its trial join takes its report. Written at 13:26.
