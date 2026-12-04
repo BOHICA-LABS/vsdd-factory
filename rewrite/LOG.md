@@ -5939,3 +5939,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - co-spec-late and co-late-tools stacked (suite 10,071 passed, 0 failed); co-spec-riders launched Written at 07:23.
 
 - co-late-hooks-gates stacked (5187481d; suite 10,077 passed, 0 failed): five levels; three forks started: the reserved rounds WW-2 and WW-3, my own tools on copies, three owed probes Written at 07:34.
+
+- co-spec-sweeps stacked (b11d1a82): six levels; ORCH-335 numbered Written at 07:37.
