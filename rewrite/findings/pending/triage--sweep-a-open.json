@@ -1,5 +1,13 @@
 [
  {
+  "id": "ORCH-87",
+  "unit": "fix-spike-increment"
+ },
+ {
+  "id": "ORCH-138",
+  "unit": "fix-run-leftovers"
+ },
+ {
   "id": "ORCH-10",
   "unit": "rules-bash"
  },
@@ -22,6 +30,10 @@
  {
   "id": "ORCH-197",
   "unit": "hub-state"
+ },
+ {
+  "id": "PR9-agents-2",
+  "unit": "close-out"
  },
  {
   "id": "ORCH-155",

@@ -2694,3 +2694,26 @@ co-spec-sweeps  hunk rewrite/spec/topics/story-life.md
 co-spec-sweeps  hunk rewrite/spec/commands/explain.md
 co-spec-sweeps  hunk rewrite/spec/conventions.md
 co-spec-sweeps  hunk rewrite/spec/topics/compaction-and-cold-start.md
+
+# The round fix-spike-increment (2026-12-04; cut from the stack's top): ORCH-87, way A by the orchestrating session's ruling:
+# a finish of a named spike's session without an increment is refused. The rule and the runner's own record,
+# its schema and page, the landed test that pinned the pass, three sentences of three pages. NOT state/spikes.py.
+# Read on 2026-12-04 by U/.orch/sweeps/holders_of.py: no run holds or has changed a file below, but
+# rewrite/spec/rules/spike-bounds.md, on which co-spec-late holds a line for other sentences and has changed nothing.
+fix-spike-increment  own  rewrite/findings/outcomes/fix-spike-increment*.json
+fix-spike-increment  own  next/tests/hooks/test_fix_spike_increment.py
+fix-spike-increment  own  next/tests/hooks/fix_spike_increment_breaks.json
+fix-spike-increment  hunk next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py
+fix-spike-increment  hunk next/tests/hooks/test_spike_bounds_finish.py
+fix-spike-increment  hunk rewrite/spec/rules/spike-bounds.md
+fix-spike-increment  hunk rewrite/spec/commands/spike-record.md
+fix-spike-increment  hunk rewrite/spec/topics/named-spikes.md
+
+# The round fix-spike-increment, THE MARK FORM (the orchestrating session's ruling of 2026-12-04, after the first
+# set of lines above was added): of next/plugins/vsdd-factory/py/vsdd/state/spikes.py the round holds ONLY the
+# increment branch of the record command, the render and the parse of a session's line and the names of its fields
+# (hub-state and team-mint hold hunks of the same file in other functions; both sides are kept); and the grammar
+# sentence of the ledger entry's page. The lines above for hooks/admissions.py, the spike-admission schema (two
+# copies), records/spike-admission.md and the fixture valid_noted.json are no longer the round's.
+fix-spike-increment  hunk next/plugins/vsdd-factory/py/vsdd/state/spikes.py
+fix-spike-increment  hunk rewrite/spec/artifacts/spike-ledger-entry.md
