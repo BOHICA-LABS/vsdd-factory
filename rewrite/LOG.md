@@ -5923,3 +5923,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - the owner's word of 06:16 on priority recorded; started: co-late-hooks-gates' report, a second rehearsal tree, the clean-up reading, four cheap story legs on the pushed trunk Written at 06:34.
 
 - co-late-plugin-texts closed and sealed (ff4bcb70); its join and suite run; ORCH-324 numbered Written at 06:38.
+
+- the hosted run of the 05:52 push read: 18 of 21 green; macOS unit-2 cancelled at the 45-minute limit (ORCH-325); a stopgap ruled Written at 06:44.
