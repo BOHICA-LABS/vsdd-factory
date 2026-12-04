@@ -16,6 +16,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -105,23 +106,39 @@ class TestReleaseToolsMeetsDocs(unittest.TestCase):
     def test_notes_out_writes_the_section(self):
         """The release workflow's path (`tools/release.py notes "$VERSION"
         --out "$RUNNER_TEMP/notes.md"`): the section goes to the named file,
-        and nothing is written into the tree — the only path the tool is
-        handed lies under this test's own temporary folder."""
+        and the tool writes nothing else into the tree it works on — the run
+        happens on a copy that holds only CHANGELOG.md and the plugin
+        manifest, and the copy's file listing afterwards is exactly the
+        copied files; the five root documents' times are watched beside."""
         version = _manifest_version()
         texts = _documents()
+        copied = ("CHANGELOG.md", "plugins/vsdd-factory/.claude-plugin/plugin.json")
         with tempfile.TemporaryDirectory(prefix="vsdd-xr-notes-out-") as holder:
             out = Path(holder) / "notes.md"
+            root = Path(holder) / "repo"
+            for relative in copied:
+                source = NEXT / relative
+                self.assertTrue(source.is_file(), relative)
+                target = root / relative
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(source, target)
             watched = {
                 name: (NEXT / name).stat().st_mtime_ns
                 for name in ("CHANGELOG.md", "CLAUDE.md", "CONTRIBUTING.md", "README.md", "RELEASING.md")
             }
-            result = _child(str(_RELEASE), "notes", version, "--out", str(out))
+            result = _child(str(_RELEASE), "notes", version, "--root", str(root), "--out", str(out), cwd=root)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             answer = json.loads(result.stdout)
             self.assertIs(answer["ok"], True, answer)
             self.assertEqual(
                 out.read_text(encoding="utf-8"),
                 DL.section(texts["CHANGELOG.md"], version).strip() + "\n",
+            )
+            listing = sorted(path.relative_to(root).as_posix() for path in root.rglob("*"))
+            self.assertEqual(
+                listing,
+                sorted((*copied, "plugins", "plugins/vsdd-factory", "plugins/vsdd-factory/.claude-plugin")),
+                "the tool wrote into the tree it worked on",
             )
             self.assertEqual(
                 {name: (NEXT / name).stat().st_mtime_ns for name in watched},
@@ -164,7 +181,6 @@ class TestReleaseToolsMeetsDocs(unittest.TestCase):
         double is release-tools' own, the executable `claude` of
         `tests/doubles/claude_plugin/`, whose `--version` prepare reads."""
         import re
-        import shutil
         import tempfile
 
         co_relative = "plugins/vsdd-factory/py/vsdd/doctor/checks_origin.py"

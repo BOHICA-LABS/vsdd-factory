@@ -1,0 +1,32 @@
+[
+  {
+    "id": "co-last-docs-lint-C1-1",
+    "origin": "co-last-docs-lint, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/docs_contrib_lint.py (_SECOND_ORDINAL_RE, _CHECK_COMMAND_RE, duration_problems)",
+    "problem": "Caused by this round's fix of docs-contrib-r3-C1-3. The ordinal exception and the choice of lines read more and less than the ruling ('a second' before a noun; lines that name check.py). Measured with python -B through duration_problems on the mark 75cde864, each case as the comment of '    uv run --no-sync python tools/check.py  # <case>', against the base af44047d: (1) the exception's condition `(?=[ \\t]+[a-zA-Z])` takes any word as the noun, so durations the base refused now pass in silence: 'takes a second or two', 'a second at most', 'about a second per test', 'under a second each', 'a second and a half' (base: refused; now: []). The module docstring says the exception is 'a second' before a noun. (2) No test holds the condition: with `_SECOND_ORDINAL_RE = re.compile(r\"\\ban? second\", re.IGNORECASE)` (the lookahead dropped) tests/lint/test_co_last_docs_lint_round.py and test_docs_contrib_files.py::TestDurations give '9 passed'. (3) Ordinals that state no duration are refused: 'the second tier' and 'every second run' (base: []; now refused). (4) `_CHECK_COMMAND_RE = check\\.py` has no left edge, so a line that names another file ending in check.py is measured: 'The bound of tests/lint/test_check.py is 500 ms.' is refused (base: []). No live document carries any of these; the live run gives [].",
+    "proposed_resolution": "In next/tests/lint/docs_contrib_lint.py make the exception a closed table of the ordinal: `_SECOND_ORDINAL_RE = re.compile(r\"\\b(?:an?|the|every|each)\\s+second(?=[ \\t]+(?:time|run|pass|tier|look|round|try|copy)\\b)\", re.IGNORECASE)`, and give the line selection a left edge: `_CHECK_COMMAND_RE = re.compile(r\"(?<![A-Za-z0-9_.-])check\\.py\")`. In next/tests/lint/test_co_last_docs_lint_round.py::TestDurationClosedTable: the five cases of (1) refused; 'run it a second time', 'a second pass of the tier', 'the second tier' and 'every second run' pass; the line of (4) passes while 'Run `check.py` (about three minutes).' is still refused. Rows in next/tests/lint/docs_contrib_breaks.json: the exception's lookahead widened back to `[a-zA-Z]` (the refused cases of (1) fail); the left edge of _CHECK_COMMAND_RE dropped (the case of (4) fails).",
+    "packages": ["D3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-last-docs-lint-C1-2",
+    "origin": "co-last-docs-lint, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/docs_contrib_lint.py (_TIME_WORDS, _GLUED_TIME_RE); next/tests/lint/test_co_last_docs_lint_round.py::TestDurationClosedTable",
+    "problem": "Class not closed: part (9) of docs-contrib-r3-C1-3 (a table of the duration grammar held by a sample) stands again on the new table. Caused by this round's fix. Measured in a scratch clone of the mark 75cde864: dropping any one of 'second', 'sec', 'secs', 'mins' or 'hours' from _TIME_WORDS leaves tests/lint/test_co_last_docs_lint_round.py and test_docs_contrib_files.py::TestDurations at '9 passed' (8 of the 13 words are held: dropping 'seconds', 'minute', 'minutes', 'min', 'hour', 'hr', 'hrs' or 'ms' fails a case). Beside it, a spelling the base read now passes in silence: 'h' spaced from its number ('1 h', '2 h', 'about 1 h' refused at af44047d, [] now). The comment on _GLUED_TIME_RE says 'spaced, 1 h is outside the table', but the module docstring's list of what the grammars cannot read (DC-OPEN-1) does not name it.",
+    "proposed_resolution": "One loop under one rule: in next/tests/lint/test_co_last_docs_lint_round.py::TestDurationClosedTable add a test that spells the ruling's thirteen words itself (second, seconds, sec, secs, minute, minutes, min, mins, hour, hours, hr, hrs, ms) and asserts duration_problems refuses '    uv run --no-sync python tools/check.py  # 2 <word>' for each; its row in next/tests/lint/docs_contrib_breaks.json: 'sec' dropped from _TIME_WORDS. Read the spaced short form again: in _GLUED_TIME_RE add the alternative `(?<=\\d)[ \\t]+h(?![A-Za-z])`, with '1 h' and 'about 2 h' refused and 'tools/check.py -h' passing as worked cases, and a row that drops the alternative.",
+    "packages": ["D3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-last-docs-lint-C1-3",
+    "origin": "co-last-docs-lint, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/docs_contrib_breaks.json (row B49)",
+    "problem": "Caused by this round's fix. Row B49's `new`, decoded, is `            if not re.search(r\"tools/check\\\\.py\", line):`: in a raw string `\\\\.` is a regular expression for a literal backslash followed by any character, so the pattern matches no line (measured: re.search(r\"tools/check\\\\.py\", \"uv run --no-sync python tools/check.py static\") gives None). The row turns the whole duration grammar off, not 'tools/ required again' as its `why` says, and would hold even if no worked case named check.py without its folder. The guard itself is real: the break written correctly (`            if \"tools/check.py\" not in line:`) makes test_refused_cases fail ('1 failed').",
+    "proposed_resolution": "In next/tests/lint/docs_contrib_breaks.json set B49's `new` to `            if \"tools/check.py\" not in line:` (JSON: \"            if \\\"tools/check.py\\\" not in line:\"), keep its test tests/lint/test_co_last_docs_lint_round.py::TestDurationClosedTable::test_refused_cases, and run the row again: it must fail on the two lines of case (6).",
+    "packages": ["D3"],
+    "on_slice_path": false
+  }
+]

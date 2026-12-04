@@ -306,8 +306,8 @@
   {
     "id": "B30",
     "file": "next/tests/lint/docs_contrib_lint.py",
-    "old": "_COUNT_GAP = r\"(?:(?!(?:%s)\\b)[a-z-]+\\s+){0,3}\" % \"|\".join(_FUNCTION_WORDS)",
-    "new": "_COUNT_GAP = r\"(?:(?!(?:%s)\\b)[a-z-]+\\s+){0,1}\" % \"|\".join(_FUNCTION_WORDS)",
+    "old": "_COUNT_GAP = r\"(?:(?!(?:%s)\\s)[a-z-]+\\s+){0,3}\" % \"|\".join(_FUNCTION_WORDS)",
+    "new": "_COUNT_GAP = r\"(?:(?!(?:%s)\\s)[a-z-]+\\s+){0,1}\" % \"|\".join(_FUNCTION_WORDS)",
     "tests": [
       "tests/lint/test_docs_contrib_files.py::TestCounts::test_count_examples"
     ],
@@ -428,7 +428,7 @@
   {
     "id": "B41",
     "file": "next/tests/lint/docs_contrib_lint.py",
-    "old": "_COUNT_GAP = r\"(?:(?!(?:%s)\\b)[a-z-]+\\s+){0,3}\" % \"|\".join(_FUNCTION_WORDS)",
+    "old": "_COUNT_GAP = r\"(?:(?!(?:%s)\\s)[a-z-]+\\s+){0,3}\" % \"|\".join(_FUNCTION_WORDS)",
     "new": "_COUNT_GAP = r\"(?:[a-z-]+\\s+){0,3}\"",
     "tests": [
       "tests/lint/test_docs_contrib_files.py::TestCounts::test_count_examples"
@@ -461,12 +461,13 @@
   {
     "id": "B44",
     "file": "next/tests/lint/docs_contrib_lint.py",
-    "old": "_DURATION_UNIT = r\"(?:seconds?|minutes?|hours?|mins?|secs?|h)\\b\"",
-    "new": "_DURATION_UNIT = r\"(?:minutes?)\\b\"",
+    "old": "_TIME_WORDS = (\n    \"second\", \"seconds\", \"sec\", \"secs\",\n    \"minute\", \"minutes\", \"min\", \"mins\",\n    \"hour\", \"hours\", \"hr\", \"hrs\", \"ms\",\n)",
+    "new": "_TIME_WORDS = (\n    \"second\", \"seconds\", \"sec\", \"secs\",\n    \"minute\", \"minutes\", \"min\", \"mins\",\n    \"hr\", \"hrs\", \"ms\",\n)",
     "tests": [
-      "tests/lint/test_docs_contrib_files.py::TestDurations::test_duration_examples"
+      "tests/lint/test_docs_contrib_files.py::TestDurations::test_duration_examples",
+      "tests/lint/test_co_last_docs_lint_round.py::TestDurationClosedTable::test_refused_cases"
     ],
-    "why": "With the unit words reduced to minute alone, an hour, 5 seconds and ~45 min pass unrefused, and the worked cases fail.",
+    "why": "The table is closed: with hour and hours out of it, an hour passes unrefused, and the worked cases fail (docs-contrib-r3-C1-3).",
     "runner": "pytest"
   },
   {
@@ -489,6 +490,116 @@
       "tests/cross/test_release_tools__docs_contrib.py::TestReleaseToolsMeetsDocs::test_notes"
     ],
     "why": "With the notes field cut short the one JSON object on stdout no longer carries the changelog's section, and test_notes must fail (ORCH-226).",
+    "runner": "pytest"
+  },
+  {
+    "id": "B47",
+    "file": "next/tests/lint/docs_contrib_lint.py",
+    "old": "_COUNT_GAP = r\"(?:(?!(?:%s)\\s)[a-z-]+\\s+){0,3}\" % \"|\".join(_FUNCTION_WORDS)",
+    "new": "_COUNT_GAP = r\"(?:(?!(?:%s)\\b)[a-z-]+\\s+){0,3}\" % \"|\".join(_FUNCTION_WORDS)",
+    "tests": [
+      "tests/lint/test_co_last_docs_lint_round.py::TestCountGapHyphenated::test_hyphenated_counts_are_refused_and_prose_passes"
+    ],
+    "why": "The word boundary also matches before a hyphen, so a hyphenated word whose first part is a function word passes in silence and the seven hyphenated cases go unread (WR-docs-contrib-C2-1).",
+    "runner": "pytest"
+  },
+  {
+    "id": "B48",
+    "file": "next/tests/lint/docs_contrib_lint.py",
+    "old": "        for path in sorted(Path(directory).glob(\"*\"))\n        if path.suffix in (\".yml\", \".yaml\")",
+    "new": "        for path in sorted(Path(directory).glob(\"*\"))\n        if path.suffix == \".yml\"",
+    "tests": [
+      "tests/lint/test_co_last_docs_lint_round.py::TestWorkflowSuffixOneHome::test_a_lone_yaml_workflow_is_measured"
+    ],
+    "why": "With .yaml dropped from the one helper, a lone ci.yaml answers the wrong cannot measure and the lone-yaml case fails (WR-docs-contrib-C2-2).",
+    "runner": "pytest"
+  },
+  {
+    "id": "B49",
+    "file": "next/tests/lint/docs_contrib_lint.py",
+    "old": "            if not _CHECK_COMMAND_RE.search(line):",
+    "new": "            if \"tools/check.py\" not in line:",
+    "tests": [
+      "tests/lint/test_co_last_docs_lint_round.py::TestDurationClosedTable::test_refused_cases"
+    ],
+    "why": "With tools/ required again, a line naming check.py without its folder is skipped and the two cases of (6), the command named without its folder, pass in silence (docs-contrib-r3-C1-3; the row's former new, a raw string \\\\., matched no line at all and switched the whole grammar off, co-last-docs-lint-C1-3).",
+    "runner": "pytest"
+  },
+  {
+    "id": "B50",
+    "file": "next/tests/lint/docs_contrib_lint.py",
+    "old": "            masked = _SECOND_ORDINAL_RE.sub(\"\", line)",
+    "new": "            masked = line",
+    "tests": [
+      "tests/lint/test_co_last_docs_lint_round.py::TestDurationClosedTable::test_the_ordinal_exception_passes"
+    ],
+    "why": "With the ordinal exception dropped, run it a second time is refused as a duration and the exception case fails (docs-contrib-r3-C1-3).",
+    "runner": "pytest"
+  },
+  {
+    "id": "B51",
+    "file": "next/tools/release.py",
+    "old": "        _atomic_write(Path(out), body + \"\\n\")",
+    "new": "        _atomic_write(Path(out), body + \"\\n\")\n        _atomic_write(root / \"notes.md\", body + \"\\n\")",
+    "tests": [
+      "tests/cross/test_release_tools__docs_contrib.py::TestReleaseToolsMeetsDocs::test_notes_out_writes_the_section"
+    ],
+    "why": "With a second write of the section beside the --out file, the tool writes into the tree it works on, and the copy's file listing is no longer exactly the copied files (docs-contrib-r4-C1-1).",
+    "runner": "pytest"
+  },
+  {
+    "id": "B52",
+    "file": "next/CLAUDE.md",
+    "old": "    uv run --no-sync python tools/check.py static # the quick tier: run it as you work",
+    "new": "    uv run --no-sync python tools/check.py static  # the quick tier: run it as you work",
+    "tests": [
+      "tests/lint/test_co_last_docs_lint_round.py::TestClaudeCommentColumn::test_the_command_comments_stand_in_one_column"
+    ],
+    "why": "With the second space back, the comment leaves the column of the line above it and the one-column case fails (docs-contrib-r3-C1-1).",
+    "runner": "pytest"
+  },
+  {
+    "id": "B53",
+    "file": "next/tests/lint/docs_contrib_lint.py",
+    "old": "_SECOND_ORDINAL_RE = re.compile(\n    r\"\\b(?:an?|the|every|each)\\s+second(?=[ \\t]+(?:time|run|pass|tier|look|round|try|copy)\\b)\",\n    re.IGNORECASE,\n)",
+    "new": "_SECOND_ORDINAL_RE = re.compile(r\"\\ban? second(?=[ \\t]+[a-zA-Z])\", re.IGNORECASE)",
+    "tests": [
+      "tests/lint/test_co_last_docs_lint_round.py::TestDurationClosedTable::test_the_ordinal_table_is_closed"
+    ],
+    "why": "With the lookahead widened back to any word, the five cases a second or two, a second at most, about a second per test, under a second each and a second and a half pass in silence, and the closed-table case fails (co-last-docs-lint-C1-1).",
+    "runner": "pytest"
+  },
+  {
+    "id": "B54",
+    "file": "next/tests/lint/docs_contrib_lint.py",
+    "old": "_CHECK_COMMAND_RE = re.compile(r\"(?<![A-Za-z0-9_.-])check\\.py\")",
+    "new": "_CHECK_COMMAND_RE = re.compile(r\"check\\.py\")",
+    "tests": [
+      "tests/lint/test_co_last_docs_lint_round.py::TestDurationClosedTable::test_the_command_line_has_a_left_edge"
+    ],
+    "why": "With the left edge dropped, the bound of tests/lint/test_check.py names the command and the 500 ms case is refused, so the left-edge case fails (co-last-docs-lint-C1-1).",
+    "runner": "pytest"
+  },
+  {
+    "id": "B55",
+    "file": "next/tests/lint/docs_contrib_lint.py",
+    "old": "_TIME_WORDS = (\n    \"second\", \"seconds\", \"sec\", \"secs\",\n    \"minute\", \"minutes\", \"min\", \"mins\",\n    \"hour\", \"hours\", \"hr\", \"hrs\", \"ms\",\n)",
+    "new": "_TIME_WORDS = (\n    \"second\", \"seconds\", \"secs\",\n    \"minute\", \"minutes\", \"min\", \"mins\",\n    \"hour\", \"hours\", \"hr\", \"hrs\", \"ms\",\n)",
+    "tests": [
+      "tests/lint/test_co_last_docs_lint_round.py::TestDurationClosedTable::test_every_ruled_time_word_is_refused"
+    ],
+    "why": "The table is closed over the ruling's thirteen words: with sec out of it, 2 sec passes in silence and the thirteen-words case fails (co-last-docs-lint-C1-2).",
+    "runner": "pytest"
+  },
+  {
+    "id": "B56",
+    "file": "next/tests/lint/docs_contrib_lint.py",
+    "old": "_GLUED_TIME_RE = re.compile(r\"(?<=\\d)(?:ms|m|h)(?![A-Za-z])|(?<=\\d)[ \\t]+h(?![A-Za-z])\")",
+    "new": "_GLUED_TIME_RE = re.compile(r\"(?<=\\d)(?:ms|m|h)(?![A-Za-z])\")",
+    "tests": [
+      "tests/lint/test_co_last_docs_lint_round.py::TestDurationClosedTable::test_the_spaced_hour_is_measured"
+    ],
+    "why": "With the spaced hour dropped, 1 h and about 2 h pass in silence and the spaced-hour case fails (co-last-docs-lint-C1-2).",
     "runner": "pytest"
   }
 ]

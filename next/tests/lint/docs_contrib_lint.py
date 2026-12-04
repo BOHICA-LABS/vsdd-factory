@@ -4,29 +4,31 @@ The five documents are the repository root ``CHANGELOG.md``, ``CLAUDE.md``,
 ``CONTRIBUTING.md``, ``README.md`` and ``RELEASING.md``: pure checks, one per
 kind of drift, so that a later change of the tree fails the static tier until
 the document follows. One of them, :func:`duration_problems`, joined for
-ORCH-139 with a measurement behind it: no line that names ``tools/check.py``
-states how long the command takes -- what was measured has its one home on
-the design's page of the check command. Each ``*_problems`` returns
-``list[str]`` and never
-raises on a document's text: ``[]`` when the document is clean, a string
-beginning ``<document>: `` for each defect, or one beginning
-``cannot measure: `` when the input cannot be measured. Nothing here raises
-of its own: the readers catch ``UnicodeDecodeError`` and ``OSError`` alone,
-each giving its ``cannot measure``.
+ORCH-139 with a measurement behind it: no line that names ``check.py``, with
+or without ``tools/``, states how long the command takes -- the lines are
+measured against a closed table of time words, and what was measured has its
+one home on the design's page of the check command. Each ``*_problems``
+returns ``list[str]`` and never raises on a document's text: ``[]`` when the
+document is clean, a string beginning ``<document>: `` for each defect, or
+one beginning ``cannot measure: `` when the input cannot be measured. Nothing
+here raises of its own: the readers catch ``UnicodeDecodeError`` and
+``OSError`` alone, each giving its ``cannot measure``.
 
 The grammars read raw text, not Markdown (D6): a ``## `` line inside a fenced
 block reads as a heading, and a path is read wherever the regular expression
 matches, a fence among the places it matches in. What the readers cannot
 measure is held by review; the docstring of :func:`path_problems` says which
 paths those are. The forms the grammars cannot read (DC-OPEN-1, held by
-review, measured at fix round 2): a root-level file name, a path outside the
-anchors of :data:`ANCHORS`, a count written in words above twenty-nine
-(``thirty agents``), a count of ``one`` a noun in the singular beside
-(``one agents``), the staging tree named without a slash (``the `next` tree``,
-``next``), a secret read by ``secrets: inherit`` or ``secrets[...]`` of a
-workflow call, a ``## `` line inside a fenced block, which reads as a
-heading, a duration of the check stated on a line that does not name the
-command, and a duration of the check written across two lines.
+review; every case the round's entries name re-measured through its
+grammar's own function on 2026-12-04 over the base af44047d, each one still
+passed in silence): a root-level file name (``LICENSE``), a path outside the
+anchors of :data:`ANCHORS` (``rewrite/STATE.md``), a count written in words
+above twenty-nine (``thirty agents``), a count of ``one`` a noun in the
+singular beside (``one agents``), the staging tree named without a slash
+(``the `next` tree``, ``next``), a secret read by ``secrets: inherit`` or
+``secrets[...]`` of a workflow call, a ``## `` line inside a fenced block,
+which reads as a heading, a duration of the check stated on a line that does
+not name the command, and a duration of the check written across two lines.
 
 A path is resolved against ``SL.NEXT``, the root after cutover step X3 --
 this module sits in the same tree, so the root is the parent of ``tests/``.
@@ -164,12 +166,15 @@ _PART_NOUNS = (
 _EMPHASIS = r"(?:\*\*|`)?"
 #: Words that mark prose rather than a count: a sentence like ``Node 24 runs
 #: the workflows`` states no count, so none of these may stand between the
-#: number and the noun (WR-docs-contrib-C1-2).
+#: number and the noun (WR-docs-contrib-C1-2). A hyphenated word counts as a
+#: function word only when its first part is one: the lookahead ends in
+#: whitespace, not a word boundary, so the whole hyphenated token is compared
+#: and ``20 in-process hooks`` is refused (WR-docs-contrib-C2-1).
 _FUNCTION_WORDS = (
     "the", "a", "an", "of", "and", "or", "to", "in", "on", "at", "by",
     "for", "from", "with", "when", "if", "than", "run", "runs", "is", "are",
 )
-_COUNT_GAP = r"(?:(?!(?:%s)\b)[a-z-]+\s+){0,3}" % "|".join(_FUNCTION_WORDS)
+_COUNT_GAP = r"(?:(?!(?:%s)\s)[a-z-]+\s+){0,3}" % "|".join(_FUNCTION_WORDS)
 _COUNT_RE = re.compile(
     r"(?<![\w.])%s(\d+|(?:%s)(?:-(?:%s))?)%s\s+%s(%s)\b"
     % (_EMPHASIS, "|".join(_NUMBERS), "|".join(_ONES), _EMPHASIS, _COUNT_GAP, "|".join(_PART_NOUNS)),
@@ -352,13 +357,15 @@ def count_problems(texts) -> list:
     """R3: no document counts the shipped parts; everything that lists them
     is generated. Worked cases: ``20 agents``, ``twelve workflows``,
     ``13 model-visible skills``, ``2 rules``, ``20 shipped Python rules``,
-    ``12 model-visible user skills``, a number in emphasis or in backticks
+    ``12 model-visible user skills``, ``20 in-process hooks``,
+    ``12 on-demand skills``, a number in emphasis or in backticks
     over ``agents``, and ``twenty-one agents`` are refused; ``1 agent``,
     ``Python 3.11`` and prose that states no count -- ``Node 24 runs the
     workflows``, ``step 2 runs the hooks``, ``exit 2 when the hooks``,
     ``line 12 of the checks``, ``Python 3 and the rules``, ``the 2 tiers and
     the checks`` -- pass: no function word of ``_FUNCTION_WORDS`` may stand
-    between the number and the noun."""
+    between the number and the noun, a hyphenated word being one only by its
+    first part (WR-docs-contrib-C2-1)."""
     problems: list = []
     for name in sorted(texts):
         for match in _COUNT_RE.finditer(texts[name]):
@@ -420,46 +427,59 @@ def check_words(texts) -> set:
     return words
 
 
-#: G-DURATION's number: digits, or a number word of the module's own tables
-#: (:data:`_NUMBERS` with :data:`_ONES`, so ``one`` to ``twenty``).
-_DURATION_NUMBER = r"(?:\d+|%s|%s)" % ("|".join(_NUMBERS), "|".join(_ONES))
-
-#: G-DURATION's unit: second, minute or hour, singular or plural, or ``min``,
-#: ``sec`` or ``h`` as a word.
-_DURATION_UNIT = r"(?:seconds?|minutes?|hours?|mins?|secs?|h)\b"
-
-#: G-DURATION's qualifier: ``about``, ``around``, ``~`` or the articles
-#: ``a``/``an``, or nothing.
-_DURATION_QUALIFIER = r"(?:\b(?:about|around)\s+|~\s*|\ban?\s+)"
-
-#: G-DURATION: a duration stated on a line that names the check command --
-#: qualifier, number and unit, or the article alone before the unit
-#: (``an hour``, ``a minute``).
-_DURATION_RE = re.compile(
-    r"(?<![A-Za-z0-9])(?:%s)?(?:%s\s+%s|an?\s+%s)"
-    % (_DURATION_QUALIFIER, _DURATION_NUMBER, _DURATION_UNIT, _DURATION_UNIT),
+#: G-DURATION's closed table of time words (docs-contrib-r3-C1-3): the words
+#: and their plurals. The table is closed: a spelling outside it is held by
+#: review, not measured here.
+_TIME_WORDS = (
+    "second", "seconds", "sec", "secs",
+    "minute", "minutes", "min", "mins",
+    "hour", "hours", "hr", "hrs", "ms",
+)
+_TIME_WORD_RE = re.compile(
+    r"(?<![A-Za-z])(?:%s)(?![A-Za-z])" % "|".join(sorted(_TIME_WORDS, key=len, reverse=True)),
     re.IGNORECASE,
 )
+#: The table's glued short forms: a word only two letters long that rides on
+#: a digit (``45min``, ``1h``, ``~45m``); the hour's ``h`` is also read where
+#: it stands spaced from its number (``1 h``, ``about 2 h``).
+_GLUED_TIME_RE = re.compile(r"(?<=\d)(?:ms|m|h)(?![A-Za-z])|(?<=\d)[ \t]+h(?![A-Za-z])")
+#: The table's one exception: the ordinal before one of its own nouns
+#: (``time``, ``run``, ``pass``, ``tier``, ``look``, ``round``, ``try``,
+#: ``copy``) is not a duration (``run it a second time``, ``the second
+#: tier``); ``a second`` before any other word is the unit (``a second at
+#: most``).
+_SECOND_ORDINAL_RE = re.compile(
+    r"\b(?:an?|the|every|each)\s+second(?=[ \t]+(?:time|run|pass|tier|look|round|try|copy)\b)",
+    re.IGNORECASE,
+)
+#: The lines measured: every line that names the command, with or without
+#: ``tools/``; the name has a left edge, so ``test_check.py`` is not the
+#: command.
+_CHECK_COMMAND_RE = re.compile(r"(?<![A-Za-z0-9_.-])check\.py")
 
 
 def duration_problems(texts) -> list:
-    """G-DURATION: no line of a document that names ``tools/check.py`` states
-    a duration of the command (ORCH-139): the number goes stale with every
-    unit that adds tests, and the one home of what was measured is the
-    design's page of the check command. The qualifier takes ``about``,
-    ``around``, ``~``, the articles ``a``/``an`` or nothing, before a number
-    in digits or a number word of the module's own tables, followed by
-    second, minute or hour, singular or plural, or ``min``, ``sec`` or ``h``
-    as a word; the article may also stand alone before the unit, which takes
-    ``an hour`` and ``a minute``. What the grammar cannot read is DC-OPEN-1's:
-    a duration on a line that does not name the command, and one written
-    across two lines."""
+    """G-DURATION: no line of a document that names ``check.py`` -- with or
+    without ``tools/`` -- states a duration of the command (ORCH-139): the
+    number goes stale with every unit that adds tests, and the one home of
+    what was measured is the design's page of the check command. The line is
+    measured against the closed table :data:`_TIME_WORDS`: it is a problem
+    when it holds a table word alone, joined to a number (``45min``) or
+    after a hyphen (``three-minute``), or a glued short form on a digit
+    (``1h``, ``~45m``); a number word of any size, or ``few``/``several``,
+    before a table word is the same refusal, the table word alone already
+    refusing it. The table's one exception is the ordinal before one of its
+    own nouns (``run it a second time``, ``the second tier``); ``a second``
+    before any other word is still the unit (``a second at most``). What the
+    grammar cannot read is DC-OPEN-1's: a duration on a line that does not
+    name the command, and one written across two lines."""
     problems: list = []
     for name in sorted(texts):
         for number, line in enumerate(texts[name].splitlines(), start=1):
-            if "tools/check.py" not in line:
+            if not _CHECK_COMMAND_RE.search(line):
                 continue
-            if _DURATION_RE.search(line):
+            masked = _SECOND_ORDINAL_RE.sub("", line)
+            if _TIME_WORD_RE.search(masked) or _GLUED_TIME_RE.search(masked):
                 problems.append(
                     f"{name}: line {number} states a duration of the check; "
                     "its home is the design's page of the check command"
@@ -495,15 +515,24 @@ def _items(text: str, heading: str, problems=None) -> list:
     return [match.group(1).strip() for match in _ITEM_RE.finditer(body)]
 
 
+def _workflow_files(directory) -> list:
+    """The sorted ``*.yml`` and ``*.yaml`` paths under ``directory``: the one
+    home of the suffix rule, shared by :func:`_workflow_texts` and
+    :func:`secret_problems` (WR-docs-contrib-C2-2)."""
+    return [
+        path
+        for path in sorted(Path(directory).glob("*"))
+        if path.suffix in (".yml", ".yaml")
+    ]
+
+
 def _workflow_texts(directory, problems) -> list:
     """``(path, text)`` pairs for every ``*.yml`` and ``*.yaml`` under
     ``directory``. The one reader of the workflow files, and it never skips
     a file in silence: a file that is not UTF-8 or cannot be read becomes one
     ``cannot measure`` problem, worded by the exception kind (5.1)."""
     items: list = []
-    for path in sorted(Path(directory).glob("*")):
-        if path.suffix not in (".yml", ".yaml"):
-            continue
+    for path in _workflow_files(directory):
         try:
             text = path.read_text(encoding="utf-8")
         except UnicodeDecodeError as exc:
@@ -573,7 +602,7 @@ def secret_problems(text: str, workflows_dir, both=False) -> list:
     directory = Path(workflows_dir)
     if not directory.is_dir():
         return ["cannot measure: .github/workflows: no workflow directory stands"]
-    workflow_files = [path for path in sorted(directory.glob("*")) if path.suffix in (".yml", ".yaml")]
+    workflow_files = _workflow_files(directory)
     if not workflow_files:
         return ["cannot measure: .github/workflows: no workflow file stands"]
     unread: list = []

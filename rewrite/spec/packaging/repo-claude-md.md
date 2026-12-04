@@ -20,7 +20,7 @@ tests, documents or releases it.
 
 ## Check your work
     uv run --no-sync python tools/check.py        # static checks, unit tests, workflow tests; long: run it in the background
-    uv run --no-sync python tools/check.py static  # the quick tier: run it as you work
+    uv run --no-sync python tools/check.py static # the quick tier: run it as you work
 Run the end-to-end tests only when asked. They start real model sessions and cost money.
 The first time, run `uv sync --frozen`.
 

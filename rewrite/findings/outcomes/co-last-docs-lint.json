@@ -1,0 +1,44 @@
+[
+  {
+    "id": "WR-docs-contrib-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "Measured on the base af44047d that count_problems gives [] for all seven hyphenated cases ('20 in-process hooks', '12 on-demand skills', '3 run-time checks', '3 for-each scripts', '20 to-do checks', '4 at-risk hooks', '2 if-then rules'). Changed DL._COUNT_GAP's lookahead to end in whitespace, not a word boundary: r\"(?:(?!(?:%s)\\s)[a-z-]+\\s+){0,3}\". After the change all seven are refused, the six prose cases still pass, the nine refused cases of test_count_examples still fail as they must, and the live documents give []. The seven refused cases and the six prose cases stand in the round's own test file (TestCountGapHyphenated). Break row B47 puts '\\b)' back and is held by that test; rows B30 and B41, whose old text was the _COUNT_GAP line, were re-pointed at the new line (their breaks and tests unchanged in kind).",
+    "where": "next/tests/lint/docs_contrib_lint.py (_COUNT_GAP and its comment, count_problems docstring); next/tests/lint/test_co_last_docs_lint_round.py::TestCountGapHyphenated; next/tests/lint/docs_contrib_breaks.json rows B30, B41, B47"
+  },
+  {
+    "id": "WR-docs-contrib-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "Added the helper _workflow_files(directory), which returns the sorted *.yml and *.yaml paths under the directory; _workflow_texts iterates over it and secret_problems uses it for its 'no workflow file stands' test, so the suffix pair stands once. TestTiesMapCannot::test_cannot_no_workflow_file and ::test_cannot_unreadable_workflow stay green unchanged. The round's case (a lone ci.yaml that reads a secret the document does not list is refused) is in the round's own test file, at both the helper and the secret_problems level. Break row B48 drops .yaml from the helper and is held by that case.",
+    "where": "next/tests/lint/docs_contrib_lint.py (_workflow_files, _workflow_texts, secret_problems); next/tests/lint/test_co_last_docs_lint_round.py::TestWorkflowSuffixOneHome; next/tests/lint/docs_contrib_breaks.json row B48"
+  },
+  {
+    "id": "docs-contrib-r3-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "Measured on the base that the entry's cases (1) to (6) all give [] (each states a duration) and case (8) 'run it a second time' is refused. Rebuilt duration_problems on the change of approach the entry gives: it now reads every line that names check.py, with or without tools/, against a closed table of time words (_TIME_WORDS: second, seconds, sec, secs, minute, minutes, min, mins, hour, hours, hr, hrs, ms) -- a problem when the line holds a table word alone, joined to a number (45min, 1h, ~45m through the glued short forms ms/m/h behind a digit) or after a hyphen (three-minute), a number word of any size or few/several before one being the same refusal. The table's one exception is 'a second' before a noun, so the ordinal passes. After the change: (1) to (6) and the ruling's five refused cases are refused, (8) passes, a loop over every word of _NUMBERS and _ONES plus few/several before 'minutes' is refused, and the live documents give [] before and after (measured). The message wording is unchanged. The round's test file holds the worked cases; break rows B49 (tools/ made required again), B50 (the ordinal exception dropped) and B44 (hour and hours dropped from the table, re-pointed from the removed _DURATION_UNIT line) are each held by a named worked case.",
+    "where": "next/tests/lint/docs_contrib_lint.py (_TIME_WORDS, _TIME_WORD_RE, _GLUED_TIME_RE, _SECOND_ORDINAL_RE, _CHECK_COMMAND_RE, duration_problems); next/tests/lint/test_co_last_docs_lint_round.py::TestDurationClosedTable; next/tests/lint/docs_contrib_breaks.json rows B44, B49, B50"
+  },
+  {
+    "id": "WR-docs-contrib-11",
+    "outcome": "fixed",
+    "what_was_done": "After the three fixes above, every input the entry names was measured again with python -B through its grammar's own function on the round's base: 'It ships 20 shipped Python rules.', 'It ships 12 model-visible user skills.', 'It ships **20** agents.', 'It ships `20` agents.' and 'It ships twenty-one agents.' are all read now (each is refused, as test_count_examples holds); 'Work under ./next/ now.' is read by G-STAGE; '`./tools/absent.py`' is read by G-PATH (flagged absent on the tree); the starred item '* `check` - x' is read by G-JOBS. What each grammar still passes in silence: a count above twenty-nine ('thirty agents') and 'one agents' for G-COUNT, the staging tree named without a slash for G-STAGE, a root-level file name ('LICENSE') and a path outside the anchors ('rewrite/STATE.md') for G-PATH, secrets read by 'secrets: inherit' or 'secrets[...]' for G-SECRET, a '## ' line inside a fenced block, and for G-DURATION a duration stated on a line that does not name the command and one written across two lines. The module docstring now carries exactly this list as measured, and nothing the grammars refuse; the comment on _COUNT_RE already carries the corrected ceiling ('above twenty-nine'), confirmed by measurement. Nothing else is built, as the entry directs.",
+    "where": "next/tests/lint/docs_contrib_lint.py (module docstring, DC-OPEN-1 paragraph)"
+  },
+  {
+    "id": "DC-OPEN-1",
+    "outcome": "fixed",
+    "what_was_done": "Recorded with WR-docs-contrib-11: the standing record of what the grammars cannot read is the module's docstring, and it is brought level there with the one re-measured list (root-level file name, path outside the anchors, count in words above twenty-nine, 'one agents', the staging tree without a slash, secrets: inherit and secrets[...], a '## ' line inside a fenced block, a duration on a line that does not name the command, a duration across two lines). The entry's outcome says the same list as the WR-docs-contrib-11 outcome.",
+    "where": "next/tests/lint/docs_contrib_lint.py (module docstring, DC-OPEN-1 paragraph)"
+  },
+  {
+    "id": "docs-contrib-r4-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Rebuilt test_notes_out_writes_the_section by the entry's second way, which reads no git: the tool runs on a COPY holding exactly CHANGELOG.md and the plugin manifest (plugins/vsdd-factory/.claude-plugin/plugin.json), invoked as notes <v> --root <copy> --out <temp file> with the copy as working directory (tools/release.py read first: --root is taken by every subcommand), and the copy's file listing afterwards (rglob, relative, sorted) is asserted to be exactly the copied files plus the directories their parents make; a write of any other file into the tree now fails the test. The mtime watch of the five root documents stays. The docstring now says what is measured. tools/release.py is untouched. Break row B51 (a second write of the section to root / 'notes.md') is held by the test.",
+    "where": "next/tests/cross/test_release_tools__docs_contrib.py::TestReleaseToolsMeetsDocs::test_notes_out_writes_the_section; next/tests/lint/docs_contrib_breaks.json row B51"
+  },
+  {
+    "id": "docs-contrib-r3-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Removed one of the two spaces between 'static' and '#' in next/CLAUDE.md's second command line and in the same line of the fenced skeleton of rewrite/spec/packaging/repo-claude-md.md; measured with the entry's awk line before ('#' at index 51 line 7, 52 line 8) and after (index 51 both), and the skeleton still equals the file (the diff of the fenced block against next/CLAUDE.md is empty, shown). The first paragraph of the docstring of next/tests/lint/docs_contrib_lint.py is reflowed (the orphan '``list[str]`` and never' line is gone). No other character of next/CLAUDE.md or of the page changed. The optional test is made in the round's own test file: the '#' of every indented command line of CLAUDE.md's '## Check your work' stands in one column; break row B52 (the second space put back) is held by it.",
+    "where": "next/CLAUDE.md; rewrite/spec/packaging/repo-claude-md.md; next/tests/lint/docs_contrib_lint.py (module docstring reflow); next/tests/lint/test_co_last_docs_lint_round.py::TestClaudeCommentColumn; next/tests/lint/docs_contrib_breaks.json row B52"
+  }
+]
