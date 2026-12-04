@@ -6003,3 +6003,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - seven rounds off the chain paused at 09:35 for the model server; the launch gauge is the chain builders' median wait from now on; the director answered Written at 09:36.
 
 - fix-run-leftovers-r3 closed and continued; ORCH-362 to ORCH-365; its fourth round waits for team-claims and origin-refusals Written at 09:37.
+
+- co-late-texts-owed closed and joining; fix-upkeep-riders' second pass resumed with ORCH-366; the gauge under 40 s after the pauses Written at 09:40.

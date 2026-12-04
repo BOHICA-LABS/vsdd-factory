@@ -22,5 +22,9 @@
  {
   "id": "fix-upkeep-riders-C1-5",
   "unit": "hub-state"
+ },
+ {
+  "id": "ORCH-366",
+  "unit": "fix-upkeep-riders"
  }
 ]
