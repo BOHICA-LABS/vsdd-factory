@@ -2111,3 +2111,83 @@ fix-validate-strict  hunk rewrite/spec/packaging/plugin-manifest.md
 # row gate ahead of both branches, the check by agent ahead of the hits branch); their `old`, `new` and `why`
 # texts follow the code, eleven changed lines, the file's formatting as landed. Read by the fork that took the report.
 co-e2e  hunk next/tests/unit/e2e_story_breaks.json
+
+# The one-pass round fix-cross-scan (ORCH-222), cut from survey-upkeep's commit on the stack: the landed
+# wf-spike-discover's cross test of the scan's close rule reads the closed stages from the scan's closure,
+# settles the decision ideas before its second scan and asserts a held close as the tool answers it. Tests
+# only: the one test file, and the round's outcome record.
+fix-cross-scan  own  rewrite/findings/outcomes/fix-cross-scan*.json
+fix-cross-scan  hunk next/tests/cross/test_survey_upkeep__wf_spike_discover.py
+
+# The round fix-run-leftovers (ORCH-182), cut from survey-upkeep's commit on the stack: a survey row sets
+# aside the unrecorded files of an earlier attempt before the opening flush (under .factory/analysis, and a
+# stage's own task path; never a person's own new file under .factory/specs), and the step-results rule
+# refuses a result whose artifact the state repository held before the run began (artifact_not_written),
+# for a caller that may only create. rules/step_results.py: origin-refusals (third round in flight) holds
+# three hunks there; this round's are one call after the gate blocks and one helper at the file's end.
+# survey.schema.json: fix-spec-assessments holds a hunk. commands/survey.md: many units.
+fix-run-leftovers  own  rewrite/findings/outcomes/fix-run-leftovers*.json
+fix-run-leftovers  own  next/plugins/vsdd-factory/py/vsdd/state/surveys/row_leftovers.py
+fix-run-leftovers  own  next/tests/unit/test_run_leftovers_*.py
+fix-run-leftovers  own  next/tests/hooks/test_run_leftovers_*.py
+fix-run-leftovers  own  next/tests/unit/run_leftovers_breaks.json
+fix-run-leftovers  hunk next/plugins/vsdd-factory/py/vsdd/rules/step_results.py
+fix-run-leftovers  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py
+fix-run-leftovers  hunk next/plugins/vsdd-factory/schemas/survey.schema.json
+fix-run-leftovers  hunk rewrite/spec/schemas/survey.schema.json
+fix-run-leftovers  hunk next/tests/unit/fixtures/schemas/survey/*
+fix-run-leftovers  hunk rewrite/spec/commands/survey.md
+fix-run-leftovers  hunk rewrite/spec/rules/step-results.md
+fix-run-leftovers  hunk rewrite/spec/rules/write-scopes.md
+fix-run-leftovers  hunk next/tests/hooks/cases/step-results.toml
+
+# The light round fix-packet-sections (ORCH-112 and its rider ORCH-166), cut from the closed commit of
+# survey-upkeep: a frame declares the sections its decision packet holds, and only those are printed, in the
+# frame's order (the ingest's: the low-confidence areas and any critical security finding, the recovered
+# contract set, the measured baseline's parts, the toolchain lines, the review line); the packet of a blocked
+# decision holds the blocked step, its kind and its whole reason, each choice with one line of what it does,
+# and the sentence that says who settles it, which the survey's refusal for a waiting decision ends with too.
+# packet.py: survey-plan's, with hunks of survey-story, survey-build and flags-lifecycle. row_ingest_packet.py:
+# survey-upkeep's own (its three rows are placed, not changed). surveys/steps.py: ONE expression of
+# survey_waits, the text of the refusal; fix-route-blocked changes the same function (the refusal lists its
+# decisions): keep both at the join. decisions.py: the choice rows of the kind blocked only. ORCH-181 parts 1
+# and 2: the ingest's packet says what the baseline measured and names the recovered lines to set, and the
+# status problem commands_unset names them too (status_checks.py: status's, landed). ORCH-185: the packet's
+# line of what an approval starts.
+fix-packet-sections  own  rewrite/findings/outcomes/fix-packet-sections*.json
+fix-packet-sections  own  next/tests/unit/test_packet_sections_*.py
+fix-packet-sections  own  next/tests/unit/packet_sections_breaks.json
+fix-packet-sections  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py
+fix-packet-sections  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py
+fix-packet-sections  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py
+fix-packet-sections  hunk next/plugins/vsdd-factory/py/vsdd/state/packets.py
+fix-packet-sections  hunk next/plugins/vsdd-factory/py/vsdd/state/decisions.py
+fix-packet-sections  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py
+fix-packet-sections  hunk next/plugins/vsdd-factory/py/vsdd/state/status_checks.py
+fix-packet-sections  hunk rewrite/spec/commands/status.md
+fix-packet-sections  hunk rewrite/spec/workflows/ingest.md
+fix-packet-sections  hunk rewrite/spec/commands/survey.md
+fix-packet-sections  hunk rewrite/spec/topics/decisions.md
+# The riders ORCH-199 (one check says whether a toolchain file can be applied: read by the apply, the write
+# rule of the kind toolchain, validate and status; the architect is told what the file may hold) and ORCH-206
+# (a retry's note is handed on as config.guidance; the blocked packet says what each choice does; skip is
+# listed only for a step that may be left out). workflows/*.js and methods/architecture.md: fix-spec-assessments
+# and fix-method-paths, in flight, hold hunks there; state/artifacts.py: fix-method-paths.
+fix-packet-sections  own  next/tests/lint/test_packet_sections_*.py
+fix-packet-sections  own  next/tests/unit/fixtures/packet_sections/*
+fix-packet-sections  hunk next/plugins/vsdd-factory/py/vsdd/state/toolchain.py
+fix-packet-sections  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/settle.py
+fix-packet-sections  hunk next/plugins/vsdd-factory/py/vsdd/state/artifacts.py
+fix-packet-sections  hunk next/plugins/vsdd-factory/py/vsdd/policy/artifacts.toml
+fix-packet-sections  hunk next/plugins/vsdd-factory/py/vsdd/state/cmd_validate.py
+fix-packet-sections  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py
+fix-packet-sections  hunk next/plugins/vsdd-factory/methods/architecture.md
+fix-packet-sections  hunk next/plugins/vsdd-factory/methods/toolchain.md
+fix-packet-sections  hunk next/plugins/vsdd-factory/templates/toolchain.toml
+fix-packet-sections  hunk next/plugins/vsdd-factory/workflows/ingest.js
+fix-packet-sections  hunk next/plugins/vsdd-factory/workflows/feature.js
+fix-packet-sections  hunk next/plugins/vsdd-factory/workflows/spec.js
+fix-packet-sections  hunk rewrite/spec/tables/artifacts.toml
+fix-packet-sections  hunk rewrite/spec/artifacts/toolchain.md
+fix-packet-sections  hunk rewrite/spec/commands/validate.md
+fix-packet-sections  hunk rewrite/spec/topics/human-stops.md
