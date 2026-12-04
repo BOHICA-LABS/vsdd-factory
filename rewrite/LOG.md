@@ -6047,3 +6047,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - origin-refusals stacked (10,289 passed); the cheap tier's kill legs: ciwait and gate11 no, by their time bound Written at 10:56.
 
 - the brownfield bare leg: no, a blocked feature decision; a fork reads the home rule's 933 paths first; co-spec-probes resumed; co-last-tests-a launched Written at 11:00.
+
+- the greenfield leg's second stop read: ORCH-373 (no scaffold chore), ORCH-374, ORCH-375; the leg plays on as a rehearsal; E3 at risk Written at 11:05.

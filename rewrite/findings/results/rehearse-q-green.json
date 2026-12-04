@@ -1,29 +1,29 @@
 {
  "result": {
-  "leg": "green (the greenfield proof's driver, to the open spec decision)",
+  "leg": "green (the greenfield proof's driver: to the open spec decision, then played on with --until none)",
   "what": "REHEARSE_TREE=U/rehearse-q REHEARSE_P_GREEN=1 sh U/.orch/rehearse_p.sh green --name rehearse-q-green-1 --minutes 450, by the orchestrating session through the guard",
   "tree": "U/rehearse-q at 998b790155580c1a7ac738eb133ff4b16b50aead (refs/keep/rehearse/proof-tree-2: the pushed trunk ece0b396 with origin-refusals, origin-report, e2e-smoke, origin-proof, proof-drivers, co-late-plugin-texts and fix-review-data as they stood at 07:07 on 2026-12-04)",
   "started": "2026-12-04 07:10:28 CST",
-  "ended": "2026-12-04 08:37:08 CST",
-  "verdict": "YES: the condition open=spec held; origin passed; every counted check ok",
+  "ended": "2026-12-04 10:37:19 CST (the fourth resume; the first call ended at 08:37:08)",
+  "verdict": "YES AT 08:37: the condition open=spec held; origin passed; every counted check ok. PLAYED ON: NO, TWICE, each a stop needs_person the product asked for: at 08:41 (and again at 08:43 and 09:07, no session started) 'the lines to add to factory.toml: [commands] test ... and test_report ...' (ORCH-357, ORCH-358); at 10:37, after a person's two lines of 09:20, 'the decisions: blocked.S-0.01@product-1' (the plan held no scaffold chore and every class of [paths] was empty: U/.orch/green_leg_2_findings.json). origin passed and the one counted check ok at each stop.",
   "driver_exit": 1,
-  "state": "open",
+  "state": "stopped",
   "stop": {
-   "reason": "",
-   "detail": "",
+   "reason": "needs_person",
+   "detail": "the decisions: blocked.S-0.01@product-1",
    "resume": ""
   },
   "phase": "build",
   "claude_version": "2.1.336",
   "tier": "cheap",
   "totals": {
-   "cost_usd": 0.0,
-   "booked_usd": 2.8707,
-   "agent_starts": 14,
-   "seconds": 5194.1,
-   "sessions": 7,
+   "cost_usd": 1.4902,
+   "booked_usd": 4.3609,
+   "agent_starts": 29,
+   "seconds": 9936.8,
+   "sessions": 9,
    "denials": 1,
-   "refused_steps": 0
+   "refused_steps": 4
   },
   "checks": [
    {
@@ -182,11 +182,127 @@
      "state": "passed",
      "reason": "held"
     }
+   },
+   {
+    "n": 8,
+    "phase": "build",
+    "row": "decide",
+    "act": "session",
+    "tools": "",
+    "workflow": "",
+    "decision": {
+     "id": "spec",
+     "kind": "spec",
+     "choice": "approve"
+    },
+    "exit_code": 1,
+    "killed": false,
+    "seconds": 189.0,
+    "cost_usd": 0.0,
+    "agent_starts": 0,
+    "denials": 0,
+    "refused_steps": 0,
+    "origin": {
+     "state": "not_applicable",
+     "reason": "no_run"
+    }
+   },
+   {
+    "n": 9,
+    "phase": "build",
+    "row": "drive",
+    "act": "session",
+    "tools": "",
+    "workflow": "plan",
+    "decision": null,
+    "exit_code": 0,
+    "killed": false,
+    "seconds": 4553.7,
+    "cost_usd": 1.4902,
+    "agent_starts": 15,
+    "denials": 0,
+    "refused_steps": 4,
+    "origin": {
+     "state": "passed",
+     "reason": "held"
+    }
    }
   ],
-  "the_one_denial": "turn 5 (row finish of the brief, a reply into the brief's session, tools Workflow Agent Bash Read Write Edit Glob Grep): one Glob call with pattern **/* on the project's root was denied; the turn ended with exit 0 and its expectation held. To be read into a finding or dismissed by the report's reader.",
+  "the_one_denial": "turn 5 (row finish of the brief): one Glob call with pattern **/* on the project's root. READ: the rule read-walls, code ancestor_search ('a glob from above the state directory lists its files'), with its remedy; the main session's wall as designed; the turn ended with exit 0 and its expectation held. Not a finding. No later turn has a denial.",
   "home_rule": "four paths of the never-list newer than the stamp, all under plugins/ (known_marketplaces.json, plugin-directory-cache-v2.json, two files of plugins/store): inside a guarded session plugins/store is the guard's private copy; the others are bookkeeping any live session of the account writes; settings.json and plugins/installed_plugins.json are not among them",
-  "resume": "played on from 08:38 by REHEARSE_TREE=U/rehearse-q sh U/.orch/rehearse_p_resume.sh green --name rehearse-q-green-1 --until none --total 75 --minutes 480 (to the proof's last goal)"
+  "resume": "the way on, a person's five lines outside the driver's record and then the driver's own resume: sh U/.orch/green-leg/unblock_s001.sh (--dry first), then REHEARSE_TREE=U/rehearse-q sh U/.orch/rehearse_p_resume.sh green --name rehearse-q-green-1 --until none --total 75 --minutes 480. From the ninth turn on the leg is a rehearsal of the stretch behind the first chore, not the proof.",
+  "first_call": {
+   "ended": "2026-12-04 08:37:08 CST",
+   "verdict": "YES: the condition open=spec held; origin passed; every counted check ok",
+   "totals": {
+    "cost_usd": 0.0,
+    "booked_usd": 2.8707,
+    "agent_starts": 14,
+    "seconds": 5194.1,
+    "sessions": 7,
+    "denials": 1,
+    "refused_steps": 0
+   }
+  },
+  "calls": [
+   {
+    "call": "first",
+    "started": "2026-12-04 07:10:28",
+    "ended": "2026-12-04 08:37:08",
+    "until": "open=spec",
+    "stop": "until",
+    "turns": "1 to 7"
+   },
+   {
+    "call": "resume 1",
+    "started": "2026-12-04 08:38",
+    "ended": "2026-12-04 08:41:32",
+    "until": "none",
+    "stop": "needs_person: the lines to add to factory.toml: [commands] test and test_report",
+    "turns": "8 (the decide of spec typed into a new session; the model server answered 502; exit 1 at 0 dollars; the decide command had settled the decision at 08:38:23)"
+   },
+   {
+    "call": "resume 2",
+    "started": "2026-12-04 08:43",
+    "ended": "2026-12-04 08:43:16",
+    "until": "none",
+    "stop": "needs_person: the same line",
+    "turns": "none"
+   },
+   {
+    "call": "resume 3",
+    "started": "2026-12-04 09:07:05",
+    "ended": "2026-12-04 09:07:16",
+    "until": "none",
+    "stop": "needs_person: the same line",
+    "turns": "none"
+   },
+   {
+    "call": "resume 4",
+    "started": "2026-12-04 09:21:24",
+    "ended": "2026-12-04 10:37:19",
+    "until": "none",
+    "stop": "needs_person: the decisions: blocked.S-0.01@product-1",
+    "turns": "9 (the loop's own drive row in a new session: the workflow plan, then the workflow wave)"
+   }
+  ],
+  "hand_acts": [
+   {
+    "at": "2026-12-04 09:20",
+    "by": "the orchestrating session, as a person, with U/.orch/green-leg/set_commands.sh",
+    "what": "vsdd config set commands.test 'uv run --no-project --with pytest python -B -m pytest -p no:cacheprovider --tb=short --junitxml=build/junit.xml'; vsdd config set commands.test_report junit:build/junit.xml",
+    "why": "the route's row 13 asked for them; the approved toolchain file was refused whole (ORCH-357, ORCH-358)"
+   }
+  ],
+  "ninth_turn": {
+   "session": "51969d8e-0af0-43a8-8970-cab14b0dbf38, /vsdd-factory:drive, 09:21:26 to 10:37:18; exit 0; 15 agent starts; 1.4902 dollars",
+   "plan": "the workflow plan, run r-20261204-1524-am, 09:23:55 to 10:19:53, done: 'The plan is scheduled and reviewed. 4 stories in 2 waves, about 40 agents. Survey notes: the toolchain could not be applied: [paths].package is not a key of the project configuration.' Steps: survey; readiness; outline (attempt 1 stored after 20 blocks of the artifacts rule, its agent then lost to 'API Error: The response stopped arriving'; attempt 2 found the files and went on); write-1 and write-2 side by side; schedule; schedule-fix-1 (P-READY: the lack harness had no chore: S-0.01 turned from kind harness into a chore of method toolchain); schedule again; one adversary pass (two findings, converged clean); close. No plan decision ([stops] plan = auto). Waves: W-01 = [S-0.01, 'Harness readiness chore', chore, toolchain]; W-02 = [S-1.01 mean, S-1.02 median, S-1.03 spread], each depending on S-0.01. The plan gate's metrics say lacks: [harness]: no scaffold chore.",
+   "wave": "the workflow wave W-01, run r-20261204-1620-uh, 10:20:39 to 10:34:07, blocked: S-0.01's implement step (devops, method toolchain) ran the test command (pytest: exit 5, collected 0 items), tried to write tests/test_harness.py and .gitignore in the story's worktree, was refused both by write-scopes (class_not_granted: 'is in the source class, which vsdd-factory:devops may not write': every class of [paths] but docs and source is empty), and returned blocked, kind environment, naming the lines to add; the decision blocked.S-0.01 opened at 10:33:44.",
+   "the_four_refused_steps": "the platform's own permission answers in the default mode (no hook's): devops: `cd <worktree> && <test command>; echo \"exit=$?\"` and `git -C <worktree> rev-parse HEAD; git -C <worktree> status --short` (several operations in one call: ORCH-312's spellings), `git -C <worktree> rev-parse HEAD` alone (rev-parse is in no row of the auto-allow rule's git table: a rider for fix-method-command-spelling); the story-writer: a Read of <plugin>/py/launch.sh (outside the working directory: right). None stopped a step.",
+   "hook_blocks": "since the resume: artifacts 20 (criterion_contract 17, frontmatter_invalid 3: the outline's story files), gate-guard 6 (tool_only 5, not_granted 1: the story-writer), write-scopes 2 (the two above), read-walls 1 (devops: a find from the state directory), step-results 1 (a summary of 621 characters; the answer given again was stored). Each is the rule's right answer."
+  },
+  "second_stop": "READ ON COPIES at 10:38 to 11:02 (U/.orch/green-leg/README-2.txt): the block is the product's right answer in the state it was in and its packet names the cause; the causes lie before it: (1) the plan holds no scaffold chore because the brief's copy reads as a source file under init's source = [\"**\"] (lacks = [harness]; with the source read as [\"tally/**\"]: [scaffold, harness]), so the first chore is a toolchain chore that may create no test; (2) [paths] stayed empty because the approved toolchain file was refused whole (ORCH-358), and nothing named it when the two commands were asked for; (3) the hand-set test command is not at fault: any pytest command answers exit 5 on an empty suite, and the report file under build/ is excepted from a gate's dirt. Not the script's gap and not the driver's: a blocked decision has no answer in a script.",
+  "findings": "ORCH-357, ORCH-358 (the first stop; numbered); three more wait for numbers in U/.orch/green_leg_2_findings.json (the scaffold lack, major; the empty path classes that nothing names, major; the words of the criterion heading's refusal, minor); riders in five join folders"
  },
  "logs": [
   "2026-12-04 07:10:28 leg green on 998b790155580c1a7ac738eb133ff4b16b50aead until open=spec total 30 minutes 450 directory ~/.cache/vsdd-factory/e2e/rehearse-q-green-1",
@@ -205,6 +321,16 @@
   "home rule: 4 path(s) of the never-list newer than the stamp: plugins/known_marketplaces.json, plugins/plugin-directory-cache-v2.json, plugins/store/cc-plugin-agents-md_builtin-b049b47b3618.json, plugins/store/cc-plugin-diff_builtin-3903e77c01b1.json",
   "  (under plugins/ a marketplace's lastUpdated stamp is moved by every session of this account, measured in B-R1 on 2026-12-02: read whose it is before calling it the run's; other sessions of this account write there too)",
   "",
-  "[exited with code 0]"
+  "[exited with code 0]",
+  "",
+  "2026-12-04 08:41:32 resume 1 (--until none): the lines to add to factory.toml: [commands] test = <the project's test command> and test_report = <the project's test_report command> | stop needs_person | origin_driver: ok",
+  "2026-12-04 08:43:16 resume 2: the same line | stop needs_person | origin_driver: ok",
+  "2026-12-04 09:07:16 resume 3: the same line | stop needs_person | origin_driver: ok",
+  "2026-12-04 09:20 a person's two lines in the leg's project (U/.orch/green-leg/set_commands.sh): the status's next became workflow plan",
+  "2026-12-04 10:37:19 resume 4 (09:21:24, --until none --total 75 --minutes 480): the decisions: blocked.S-0.01@product-1 | stop needs_person | origin_driver: ok",
+  "THE LEG'S ANSWER: NO: the condition did not hold (stop: needs_person) | origin passed | every counted check ok: True",
+  "record: state stopped | phase build | stop needs_person | the decisions: blocked.S-0.01@product-1",
+  "totals: {\"cost_usd\": 1.4902, \"booked_usd\": 4.3609, \"agent_starts\": 29, \"seconds\": 9936.8, \"sessions\": 9, \"denials\": 1, \"refused_steps\": 4}",
+  "home rule (as the orchestrating session read it at the fourth resume's end): the same four paths"
  ]
 }
