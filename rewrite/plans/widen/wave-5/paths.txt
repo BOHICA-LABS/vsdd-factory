@@ -545,3 +545,27 @@ flags-lifecycle  hunk next/tests/unit/flags_jobs_breaks.json
 # of TC.removal and the public name of the day reader (WR-flags-lifecycle-F2-1). hub-deliver comes after it in that
 # function; flags-plan's round holds a hunk line for the same file (the heading walker, ORCH-259: other functions).
 flags-lifecycle  hunk next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py
+
+# The unit team-handoff, its report of 2026-12-04: seven files its build and its two fix passes changed outside its
+# lines, each read by the report's taker. Six are hunks the unit's findings asked for: sync_push.py (team-sync's file:
+# WR-team-handoff-2, a blocker of the review: a head moved in the race window is a lost race, not a refusal; four
+# lines of push_commit), the two schemas with their spec copies (WR-team-handoff-14: closure-record gains the optional
+# `stuck`, run-record gains `rounds_given` and the clone-bearing id's description; team-delivery-a holds a hunk of the
+# closure schema and its spec copy and meets these at its sync), and gatelib.py (hub-gates' file: WR-team-handoff-13:
+# dirty_files reads its records from the one parser handoff.uncommitted_records; seven lines; hub-gates, hand-commits
+# and the landed gates meet it). The seventh is a NEW shared file, next/tests/unit/conftest.py (WR-team-handoff-15: it
+# gives two team fixtures to every module of tests/unit): the line stands so that the sealed commit can be synced; the
+# unit's sync round REMOVES the file by the report-taker's default (WR-team-handoff-C2-1), and the line then names
+# nothing. The last three lines are the sync round's: team-claims' guard test for WB-team-handoff-3 (a different-story
+# case), the table of breaks of team-claims (one row for that guard), and team-claims' survey tests, where four
+# assertions read M-HELD's sentence (the join's finding).
+team-handoff  hunk next/plugins/vsdd-factory/py/vsdd/state/sync_push.py
+team-handoff  hunk next/plugins/vsdd-factory/schemas/closure-record.schema.json
+team-handoff  hunk next/plugins/vsdd-factory/schemas/run-record.schema.json
+team-handoff  hunk rewrite/spec/schemas/closure-record.schema.json
+team-handoff  hunk rewrite/spec/schemas/run-record.schema.json
+team-handoff  hunk next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py
+team-handoff  own  next/tests/unit/conftest.py
+team-handoff  hunk next/tests/unit/test_team_claims_store.py
+team-handoff  hunk next/tests/unit/team_claims_breaks.json
+team-handoff  hunk next/tests/unit/test_team_claims_survey.py

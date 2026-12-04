@@ -1,0 +1,230 @@
+[
+ {
+  "id": "D33-10",
+  "outcome": "fixed",
+  "what_was_done": "built by the unit and confirmed with it (the builder's account, corrected by the first fix pass where the review's WR-team-handoff-11 found it partial): Built here: the run id carries the clone id's first eight characters where a clone record exists (runs._new_id(stamped, clone); r-<date>-<minute>-<clone>-<suffix>), so two clones cannot mint one id in one minute and every tracked field that names a run names the clone with it. No writer or reader changed: every comparison of run ids names the clone through the id itself. Held by tests/unit/test_team_handoff_counts.py::test_c_run_ids_name_the_clone; the three pages records/run.md, records/closure.md, topics/team-records.md say it. THE UNIT IS CLOSED BY THE STOP RULE and sealed as dd6e4e025f3036dc667bf70d735ba3d02de6bf9f on 22cc1b44 (breaks on its own tree: {\"breaks\": 53, \"held\": 53, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}).",
+  "where": "rewrite/plans/widen/wave-5/team-handoff.md"
+ },
+ {
+  "id": "D33-11",
+  "outcome": "fixed",
+  "what_was_done": "built by the unit and confirmed with it (the builder's account, corrected by the first fix pass where the review's WR-team-handoff-11 found it partial): Built here: the travelling red record cycles/<cycle>/red/<story>.json written by hand_off from the story's latest passing red or re-freeze record; the flush row red-copy in commits.record_kinds (evidence-record's schema and cap, EVIDENCE_CAP 8000); the lookup fallback in gate_evidence.evidence that reads the tracked copy when no local red record exists, under the rule a local record is read under (commit between the story's base and its head). Held by tests/unit/test_team_handoff_push.py (h:checkpoint, h:reader, h:blind, h:target). THE UNIT IS CLOSED BY THE STOP RULE and sealed as dd6e4e025f3036dc667bf70d735ba3d02de6bf9f on 22cc1b44 (breaks on its own tree: {\"breaks\": 53, \"held\": 53, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}).",
+  "where": "rewrite/plans/widen/wave-5/team-handoff.md"
+ },
+ {
+  "id": "D33-15",
+  "outcome": "fixed",
+  "what_was_done": "built by the unit and confirmed with it (the builder's account, corrected by the first fix pass where the review's WR-team-handoff-11 found it partial): Built here: the closure's stuck count, stored on a team clone by vsdd.state.stuck.next_count (one for a new run without progress, the stored count again for its own run, one again after a stage entry or a settled decision), no time compared, so the count travels with the unit (D1: a clone record is the one clock). unit_outcome.failed_runs and surveys/outcome.failed_runs read it where a clone record exists and keep the planned comparison otherwise. Held by tests/unit/test_team_handoff_counts.py::test_c_stuck_the_table and ::test_c_blind_the_corrupt_records. THE UNIT IS CLOSED BY THE STOP RULE and sealed as dd6e4e025f3036dc667bf70d735ba3d02de6bf9f on 22cc1b44 (breaks on its own tree: {\"breaks\": 53, \"held\": 53, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}).",
+  "where": "rewrite/plans/widen/wave-5/team-handoff.md"
+ },
+ {
+  "id": "S4R-verdicts-15",
+  "outcome": "fixed",
+  "what_was_done": "built by the unit and confirmed with it (the builder's account, corrected by the first fix pass where the review's WR-team-handoff-11 found it partial): Built here: the survey records on the run record, as rounds_given, the rounds_used figure it handed the script per story (the rounds row of row_team_records.py, after the survey's answer); verdicts._rebuild takes given={run: figure} and replays that run's loop 1 with it, rule 9's count only for a run without it; rounds_used is the recorded figure plus the run's own passes (_given_plus_own). The comment in _rebuild was corrected where it stood. Held by tests/unit/test_team_handoff_counts.py::test_c_rounds_the_recorded_figure_is_replayed. Fix round 2: the marking now rests on tests through the survey whole — test_c_rounds_row_through_a_whole_survey runs run_survey with team use on and a unit whose rounds_used is above 0 and reads rounds_given from the run record (the first part the confirm found held by no test through the survey), and the fault of a capped record reaches the answer's conf THE UNIT IS CLOSED BY THE STOP RULE and sealed as dd6e4e025f3036dc667bf70d735ba3d02de6bf9f on 22cc1b44 (breaks on its own tree: {\"breaks\": 53, \"held\": 53, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}).",
+  "where": "rewrite/plans/widen/wave-5/team-handoff.md"
+ },
+ {
+  "id": "D33-7",
+  "outcome": "fixed",
+  "what_was_done": "built by the unit and confirmed with it (the builder's account, corrected by the first fix pass where the review's WR-team-handoff-11 found it partial): Built here: 4; the id is whole. Part 4 only is this unit's: cycles_open orders the open cycles, where a clone record exists, by the place of the cycle's kind in the cycle-record schema's enum and then by id, never by opened; without a clone record the held sort by opened stands. The finding whole is team-records' (its parts 1 to 3: decisions' links and order). Held by tests/unit/test_team_handoff_counts.py::test_c_cycles_ordered_by_kind_where_a_clone_is. THE UNIT IS CLOSED BY THE STOP RULE and sealed as dd6e4e025f3036dc667bf70d735ba3d02de6bf9f on 22cc1b44 (breaks on its own tree: {\"breaks\": 53, \"held\": 53, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}).",
+  "where": "rewrite/plans/widen/wave-5/team-handoff.md"
+ },
+ {
+  "id": "D33-16",
+  "outcome": "fixed",
+  "what_was_done": "built by the unit and confirmed with it (the builder's account, corrected by the first fix pass where the review's WR-team-handoff-11 found it partial): Built here: 1 to 4; the five other minting sites: team-mint (through 3.3). Part 1, the function vsdd.state.minting.mint (never raises; states off, recovered, minted, refused, busy, unpushed, else a sync state or a push verdict; one loop of five rounds over sync, number, render, one-file commit, push, take-in). Part 2, the request: vsdd.state.minting.request_digest, SHA-256 of the kind and every name=value in the caller's field order, nothing the tool adds in it. Part 3, the lost answer: an unpushed mint records {commit, request} in sync.unknown and answers no id; a later run whose sync settles the commit is answered from the settled entry (its id recovered, the entry removed). Part 4, the stories of E-0: gates/fixstories._write_story calls _minted when team use is on, and _minted renders by _frontmatter and _body, argument for argument. The mint's rules for a caller as built: kind and gr THE UNIT IS CLOSED BY THE STOP RULE and sealed as dd6e4e025f3036dc667bf70d735ba3d02de6bf9f on 22cc1b44 (breaks on its own tree: {\"breaks\": 53, \"held\": 53, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}).",
+  "where": "rewrite/plans/widen/wave-5/team-handoff.md"
+ },
+ {
+  "id": "TC-1",
+  "outcome": "fixed",
+  "what_was_done": "built by the unit and confirmed with it (the builder's account, corrected by the first fix pass where the review's WR-team-handoff-11 found it partial): M-HELD gained its second way: 'ask the holder to run: vsdd claim release <scope> --cycle <cycle>' — the message in claims.m_held, and WAYS already named three. RR T3's held tests (tests/unit/test_team_claims_take.py, tests/unit/test_team_claims_survey.py) ran unedited and green; the release test asserts the remedy line. THE UNIT IS CLOSED BY THE STOP RULE and sealed as dd6e4e025f3036dc667bf70d735ba3d02de6bf9f on 22cc1b44 (breaks on its own tree: {\"breaks\": 53, \"held\": 53, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}).",
+  "where": "rewrite/plans/widen/wave-5/team-handoff.md"
+ },
+ {
+  "id": "TR-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "as the plan writes it: the two builders of one commit on a state head (claims._claim_commit, minting._file_commit) stay two; since the first fix pass both take their message from commits.state_message. One builder is the close-out's (package M2). Left-for-builder for M2's close-out. Recorded as the plan writes it: TC's builder of a claim's commit (claims._claim_commit) and MT's (minting._file_commit) are two, built to one shape (a temporary index, one commit on the head, the mount untouched), and since the fix round both take their whole message from the one flush builder commits.state_message (WR-team-handoff-7, WR-team-handoff-8). One builder is the close-out's to make. Recorded in extra-widen-team-handoff.json as WB-team-handoff-1.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/claims.py; next/plugins/vsdd-factory/py/vsdd/state/minting.py"
+ },
+ {
+  "id": "WR-team-handoff-1",
+  "outcome": "fixed",
+  "what_was_done": "fixed and confirmed (the second confirmation held 9 of 10): The GitError leg of release (the covered paths read before the unlink) is now held: test_r_refused_when_the_mount_cannot_be_read monkeypatches artifacts.changed_paths to raise GitError on the release's second read (the first is the release's own sync) and asserts state failed with the fault named and the claim file still standing, then restores and releases whole. Break wr1-git-fault-swallowed (the except leg turned into covered = []) makes it fail; run_breaks held. THE UNIT IS CLOSED BY THE STOP RULE and sealed as dd6e4e025f3036dc667bf70d735ba3d02de6bf9f on 22cc1b44 (breaks on its own tree: {\"breaks\": 53, \"held\": 53, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/handoff.py::release, ::_covered; next/tests/unit/test_team_handoff_release.py::test_r_story_releases_and_the_next_clone_takes_it"
+ },
+ {
+  "id": "WR-team-handoff-2",
+  "outcome": "fixed",
+  "what_was_done": "fixed and confirmed (the second confirmation held 9 of 10): push_commit's post-push judgment no longer compares its post-push listing with its own first listing: accepted when the remote holds the commit; rewritten when built_on is gone from the remote's head; refused only when the remote's head equals built_on; any other head that contains built_on is lost_race. m:race is now a real two-clone race with no stub — the second clone's render performs the first clone's whole real mint inside the race window — asserting distinct minted ids and both files on the remote; plus the M2 test of the rule: a head moved before the call answers lost_race, a push refused while the head stands at built_on answers refused. Break wr2-refused-reads-own-listing restores the `listed_now == listed` rule and fails both. sync_push.py is team-sync's file: this edit is a hunk named in the return. The repair is four lines of team-sync's landed sync_push.py (a path line of the unit's report). THE UNIT IS CLOSED BY THE STOP RULE and sealed as dd6e4e025f3036dc667bf70d735ba3d02de6bf9f on 22cc1b44 (breaks on its own tree: {\"breaks\": 53, \"held\": 53, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/sync_push.py::push_commit (team-sync's file, M2); next/plugins/vsdd-factory/py/vsdd/state/minting.py::mint; next/tests/unit/test_team_handoff_mint.py::test_m_race_gives_two_ids_on_two_clones"
+ },
+ {
+  "id": "WR-team-handoff-3",
+  "outcome": "fixed",
+  "what_was_done": "fixed and confirmed (the second confirmation held 9 of 10): hand_off writes or refreshes the red copy before every `nothing` short-circuit, with a worktree and without one: the branch/head reading converged, the copy step runs, and the nothing answer carries red and pushed. Test: a red record made after the push gets red 'written', state nothing, and the copy equals the record. Break wr3-nothing-skips-the-copy drops red from the nothing answer and fails it. THE UNIT IS CLOSED BY THE STOP RULE and sealed as dd6e4e025f3036dc667bf70d735ba3d02de6bf9f on 22cc1b44 (breaks on its own tree: {\"breaks\": 53, \"held\": 53, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/handoff.py::hand_off"
+ },
+ {
+  "id": "WR-team-handoff-4",
+  "outcome": "fixed",
+  "what_was_done": "fixed and confirmed (the second confirmation held 9 of 10): next_count's progress mark is now a digest that changes with any progress: stages is the SHA-256 of the closure's (stage, state, sha) entries and settled the digest of the settled decision ids of the unit; _progressed judges the inequality of the marks. A stage re-stored at a new sha counts as the progress it is, so the time rule's answer holds. c:stuck gained the row 'a stage re-stored at a new sha | no progress | 1'. Break wr4-stage-mark-ignores-the-sha reduces the mark to the names and fails it. The closure's stuck record keeps the keys {count, run, stages, settled}, stages/settled now digests; records/closure.md says so. THE UNIT IS CLOSED BY THE STOP RULE and sealed as dd6e4e025f3036dc667bf70d735ba3d02de6bf9f on 22cc1b44 (breaks on its own tree: {\"breaks\": 53, \"held\": 53, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/stuck.py::next_count, ::_stages_mark, ::_settled_of_unit"
+ },
+ {
+  "id": "WR-team-handoff-5",
+  "outcome": "fixed",
+  "what_was_done": "fixed and confirmed (the second confirmation held 9 of 10): mint catches StoreBusy around the hold (and _recover's clone_read/clone_update now catch StoreBusy beside StoreRefused and StoreCorrupt) and answers the state 'busy' with the lock named in the error and a remedy; mint raises nothing. The mint loop moved into _rounds under the hold. Test: sync.lock held by a child process (a real flock of another process), MINT_WAIT shortened, gives no exception, state busy, nothing pushed. Break wr5-mint-raises-when-busy re-raises and fails it. THE UNIT IS CLOSED BY THE STOP RULE and sealed as dd6e4e025f3036dc667bf70d735ba3d02de6bf9f on 22cc1b44 (breaks on its own tree: {\"breaks\": 53, \"held\": 53, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/minting.py::mint, ::_recover"
+ },
+ {
+  "id": "WR-team-handoff-6",
+  "outcome": "fixed",
+  "what_was_done": "fixed and confirmed (the second confirmation held 9 of 10): (1) test_r_busy_and_corrupt_through_the_command drives dispatch.main: a child process holding sync.lock answers exit 1 with state busy, no scopes hint, the found cycle in the answer and the remedy 'run vsdd claim release story.S-9.01 --cycle c-1 again when the other sync ends' — cmd_claim_release.run answers StoreBusy by _busy, which names the typed or found cycle and the act (the old _fault said 'vsdd status' and printed an empty cycle); a corrupt closure record answers exit 1 failed naming story.S-9.01.json. Breaks wr6-busy-names-no-act and wr6-fault-is-usage held. (2) The one reader _cycles_holding catches ClaimError only; break c1-walk-swallows-faults held by test_r_a_store_fault_of_the_walk_is_not_swallowed (a StoreRefused met on the walk surfaces as exit 1 failed, never the usage exit 2). (4) test_m_unrecorded_lost_answer_by_the_real_recorder keeps the real _record_unknown (only th THE UNIT IS CLOSED BY THE STOP RULE and sealed as dd6e4e025f3036dc667bf70d735ba3d02de6bf9f on 22cc1b44 (breaks on its own tree: {\"breaks\": 53, \"held\": 53, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_claim_release.py::run; next/plugins/vsdd-factory/py/vsdd/state/handoff.py::_cycle_of, ::_covered; next/plugins/vsdd-factory/py/vsdd/state/minting.py::_record_unknown; next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_records.py::survey_rounds"
+ },
+ {
+  "id": "WR-team-handoff-7",
+  "outcome": "fixed",
+  "what_was_done": "fixed and confirmed (the second confirmation held 9 of 10): The mint's commit message is built by commits.state_message(root, 'mint', run=run) — Run, Code-Head, Clone and Plugin trailers — and _file_commit takes the message as its fifth argument. Test: the mint's commit message starts 'factory: mint' and carries 'Run:' and 'Clone:', and B's sync after A's idea mint answers no outside_factory hand edit. Break wr7-mint-bare-title restores the bare title and fails it. THE UNIT IS CLOSED BY THE STOP RULE and sealed as dd6e4e025f3036dc667bf70d735ba3d02de6bf9f on 22cc1b44 (breaks on its own tree: {\"breaks\": 53, \"held\": 53, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/minting.py::_file_commit"
+ },
+ {
+  "id": "WR-team-handoff-8",
+  "outcome": "fixed",
+  "what_was_done": "fixed and confirmed (the second confirmation held 9 of 10): test_r_the_opening_claim_commit_is_not_a_hand_edit queues a change request, opens a hotfix cycle through the real cycle_open (the standing-claim opening), and asserts that every 'factory: work claims' commit on the remote carries the Run/Clone trailers and that B's next sync answers no hand edit. Break wr8-opening-bare-title (the opening's _claim_commit call back to the bare title) held. The second part — making message a required argument of _claim_commit — was NOT taken: team-claims' held test test_team_claims_publish.py::test_kill_after_the_push_leaves_a_claim_the_next_sync_brings_in calls _claim_commit with no message and that test file is not this unit's to edit, so the finding's own alternative stands ('keep the default only until TR-4's one builder'); the shipped callers both pass state_message. AT THE JOIN team-claims' own later repair of the same thing stands (its sealed commit builds the claim commit's message by keyword through commits.state_message at the take and at the opening) and the unit's copy goes: the unit's test of the opening's commit and its breaks stay. THE UNIT IS CLOSED BY THE STOP RULE and sealed as dd6e4e025f3036dc667bf70d735ba3d02de6bf9f on 22cc1b44 (breaks on its own tree: {\"breaks\": 53, \"held\": 53, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/claims.py::_claim_commit (team-claims' file)"
+ },
+ {
+  "id": "WR-team-handoff-9",
+  "outcome": "fixed",
+  "what_was_done": "fixed and confirmed (the second confirmation held 9 of 10): The mint's check calls check_text with references=root, so dangling_reference is reported and the mint is refused, nothing pushed; and a configuration that does not load is answered 'refused' (factory.toml does not load) instead of skipping the check — _config_of raises and mint turns ConfigError, OSError, ValueError and TypeError into the refusal. m:paths gained the dangling-reference case and the check_text-error case (a monkeypatched loader, the check's own branch). Break wr9-check-without-references drops references=root and fails the dangling-reference test. THE UNIT IS CLOSED BY THE STOP RULE and sealed as dd6e4e025f3036dc667bf70d735ba3d02de6bf9f on 22cc1b44 (breaks on its own tree: {\"breaks\": 53, \"held\": 53, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/minting.py::mint (step 4)"
+ },
+ {
+  "id": "WR-team-handoff-10",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR THE ROUND widen-team-handoff-r2 (a stopped replay above team-records, prepared by U/.orch/team_handoff_r2.py): parts 1 to 13 and 15 are fixed and confirmed (53 of 53 breaks held); PART 14 is open: the live_run remedy is run against a run with no lock entry, so its effect is asserted nowhere; the behaviour is right by the second confirmer's probe (tests only, off the path).",
+  "where": "next/tests/unit/test_team_handoff_{mint,release,push,counts}.py; next/tests/unit/team_handoff_breaks.json"
+ },
+ {
+  "id": "WR-team-handoff-11",
+  "outcome": "fixed",
+  "what_was_done": "fixed and confirmed (the second confirmation held 9 of 10): S4R-verdicts-15's standing 'fixed' now rests on tests through the survey: WR-10 part 13 built test_c_rounds_row_through_a_whole_survey (rounds_given on the run record through run_survey) and WR-6 part 5 built the fault's path to config.notes, both held by their breaks; the outcome entry in rewrite/findings/outcomes/widen-team-handoff.json was annotated with the two tests. THE UNIT IS CLOSED BY THE STOP RULE and sealed as dd6e4e025f3036dc667bf70d735ba3d02de6bf9f on 22cc1b44 (breaks on its own tree: {\"breaks\": 53, \"held\": 53, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}).",
+  "where": "rewrite/findings/outcomes/widen-team-handoff.json"
+ },
+ {
+  "id": "WR-team-handoff-12",
+  "outcome": "fixed",
+  "what_was_done": "fixed and confirmed (the second confirmation held 9 of 10): (2) test_r_refused_elsewhere_live_run_and_off now releases with no typed cycle and team use off: a scope that does not parse ('*') is still the usage exit 2, because parse_scope is read before the team use is; break wr12-parse-after-off (the early parse deleted) held. (3) _push_remedy names acts a person can type: 'git push <remote> story/<id>, then vsdd claim release story.<id> --cycle <cycle>' (the remote named in the answer); test_h_not_pushed_when_the_upstream_is_refused asserts the new text and test_r_remedies_run_as_typed runs the push and the release as typed; break wr12-remedy-names-no-act updated to the new anchor text and held. THE UNIT IS CLOSED BY THE STOP RULE and sealed as dd6e4e025f3036dc667bf70d735ba3d02de6bf9f on 22cc1b44 (breaks on its own tree: {\"breaks\": 53, \"held\": 53, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/handoff.py::release, ::hand_off; next/plugins/vsdd-factory/py/vsdd/state/cmd_claim_release.py::_text"
+ },
+ {
+  "id": "WR-team-handoff-13",
+  "outcome": "fixed",
+  "what_was_done": "fixed and confirmed (the second confirmation held 9 of 10): One parser of a worktree's `git status --porcelain -z -uall`: handoff.uncommitted_records (the R/C rule read on the flag's first column, the rename's pair consumed) with the thin uncommitted_paths over it, used by hand_off; gates/gatelib.py::dirty_files now delegates its records to it and keeps only its own report exclusion and sorted view — gatelib.py is not this unit's file, so that statement is a named hunk with its reason (the finding's one-parser demand, package M3). The aliases with no caller left were dropped: handoff._sync_keys and minting._remote_of (its one caller reads claims.remote_of directly). The gate_evidence._evidence_records alias STANDS because callers outside this unit remain (tests/unit/delivery_pr_fixtures.py, tests/unit/test_state_gate_evidence.py). Break wr13-rename-pair-lost held unchanged. THE UNIT IS CLOSED BY THE STOP RULE and sealed as dd6e4e025f3036dc667bf70d735ba3d02de6bf9f on 22cc1b44 (breaks on its own tree: {\"breaks\": 53, \"held\": 53, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/minting.py::_remote_of; next/plugins/vsdd-factory/py/vsdd/state/handoff.py::_sync_keys, ::_uncommitted, ::_latest_red, ::_covered"
+ },
+ {
+  "id": "WR-team-handoff-14",
+  "outcome": "fixed",
+  "what_was_done": "fixed and confirmed (the second confirmation held 9 of 10): (a) checkpoint.md's parenthetical now words ORCH-133 as the ruling owed by team-claims' round and states that the shipped schema still lists the three keys as required until it lands. (b) row_team_records.py's module docstring no longer says the keys stay absent; it points at ORCH-133 as team-claims' ruling. (c) run.md's sentence was made true together with WR-6 part 5: the fault is named on the context and in the result's config.notes. THE UNIT IS CLOSED BY THE STOP RULE and sealed as dd6e4e025f3036dc667bf70d735ba3d02de6bf9f on 22cc1b44 (breaks on its own tree: {\"breaks\": 53, \"held\": 53, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}).",
+  "where": "rewrite/spec/commands/checkpoint.md; rewrite/spec/records/closure.md; rewrite/spec/records/run.md; next/plugins/vsdd-factory/schemas/closure-record.schema.json, run-record.schema.json (their sources); next/plugins/vsdd-factory/py/vsdd/state/unit_outcome.py::assess"
+ },
+ {
+  "id": "WR-team-handoff-15",
+  "outcome": "fixed",
+  "what_was_done": "fixed and confirmed (the second confirmation held 9 of 10): The fixtures are provided by the new next/tests/unit/conftest.py (team_pair from the support module, pair re-exported), so no test module imports the fixture it is parametrized with: the 38 F811 are gone without per-line noqa. The nine F401 and the F841 were removed (unused imports of json, sync, write_record, _claim, wave_story, set_keys, clone, _review_data, row_team_records; the unused `record` in the counted fixture), and the eight print('DEBUG ...') lines are gone from test_r_story_releases_and_the_next_clone_takes_it. `uv run --no-sync ruff check --no-cache` over the unit's five test modules, conftest.py, the callers hook test and the changed product files: all checks passed. THE UNIT IS CLOSED BY THE STOP RULE and sealed as dd6e4e025f3036dc667bf70d735ba3d02de6bf9f on 22cc1b44 (breaks on its own tree: {\"breaks\": 53, \"held\": 53, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}).",
+  "where": "next/tests/unit/test_team_handoff_*.py; next/tests/hooks/test_team_handoff_callers.py"
+ },
+ {
+  "id": "WR-team-handoff-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "fixed in the second pass and confirmed: One reader, _cycles_holding(root, scope_text) -> list[str], catching ClaimError only; _cycle_of validates the named cycle and raises ClaimError when the reader answers none or several; the off answer takes the reader's first entry or ''. _holding_cycle is gone. Two deviations from the confirm's wording, both reasoned: the proposed break (removing the standing-scope skip) is inert for a story scope's walk — the skip fires only for standing scopes, whose rel() is not per-cycle — so the reader's break is c1-off-cycle-display-empty (the off answer's display leg, held by the off test whose release ",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/handoff.py::_holding_cycle, ::_cycle_of"
+ },
+ {
+  "id": "WR-team-handoff-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "NOT THIS UNIT'S (three breaks of team-claims' own table that did not hold on team-claims AS BUILT, the unit's base); MEASURED AT THE UNIT'S REPORT ON team-claims AS SEALED (88a0c9b3, in scratch on the stack's top): tc-star-crosses held, tc-drop-lost-one-path held, and tc-claim-after-admission held where fix-claims-adoption stands above it (on team-claims alone its control fails by ORCH-132, which that round repairs): team-claims' own passes built the three guards; U/.check/team-handoff-join-team-claims-three-breaks.txt.",
+  "where": "next/tests/unit/team_claims_breaks.json"
+ },
+ {
+  "id": "WR-team-handoff-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR THE ROUND widen-team-handoff-r2 (a stopped replay above team-records, prepared by U/.orch/team_handoff_r2.py): two files outside the unit's lines: the gatelib hunk stays (its path line is in the report's lines) and the shared conftest of tests/unit goes by the report-taker's default; a minor.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py; next/tests/unit/conftest.py"
+ },
+ {
+  "id": "WR-team-handoff-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR THE ROUND widen-team-handoff-r2 (a stopped replay above team-records, prepared by U/.orch/team_handoff_r2.py): the push remedy hard-codes story/<id> where the story branch's pattern is configurable; a minor.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/handoff.py"
+ },
+ {
+  "id": "WR-team-handoff-C2-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR THE ROUND widen-team-handoff-r2 (a stopped replay above team-records, prepared by U/.orch/team_handoff_r2.py): two broad excepts that return a default, reached by no test; a minor.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/handoff.py; next/plugins/vsdd-factory/py/vsdd/state/cmd_claim_release.py"
+ },
+ {
+  "id": "WR-team-handoff-C2-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR THE ROUND widen-team-handoff-r2 (a stopped replay above team-records, prepared by U/.orch/team_handoff_r2.py): the fault answer of the command names only the typed cycle; a minor.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_claim_release.py"
+ },
+ {
+  "id": "WR-team-handoff-C2-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR THE ROUND widen-team-handoff-r2 (a stopped replay above team-records, prepared by U/.orch/team_handoff_r2.py): two tests bounded by a fixed six seconds; a minor.",
+  "where": "next/tests/unit/test_team_handoff_release.py"
+ },
+ {
+  "id": "WB-team-handoff-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "the same matter as TR-4 (two builders of one commit on a state head): the close-out's, package M2.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/minting.py; next/plugins/vsdd-factory/py/vsdd/state/claims.py (TR-4, M2)"
+ },
+ {
+  "id": "WB-team-handoff-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "a departure the review found right: `not_pushed` is judged by the delivery push's verdict, where the plan's table words it by ancestry (D4 forbids the lease that wording implies). The code and commands/checkpoint.md hold the built behaviour; what is left is the plan's sentence, which no unit edits: the close-out's spec pass reads the page once more against it.",
+  "where": "rewrite/plans/widen/wave-5/team-handoff.md 3.1"
+ },
+ {
+  "id": "WB-team-handoff-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR THE ROUND widen-team-handoff-r2 (a stopped replay above team-records, prepared by U/.orch/team_handoff_r2.py): team-claims' guard reads no story out of a units path (`story_of(_story_path(relative))` is always empty), so on a team clone a bound story run's write to ANOTHER story's unit, every minted fix story among them, is refused with claim_not_held; it stands on team-claims as sealed (measured at the report); a major on the path of a team's ordinary use, in team-claims' file, where this unit holds a hunk line and the strict expected-failure test that shows it.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/claims.py::_guard_free/_story_path (team-claims' file; this unit's hunk there is the M-HELD way only)"
+ },
+ {
+  "id": "WB-team-handoff-4",
+  "outcome": "fixed",
+  "what_was_done": "the same three breaks as WR-team-handoff-C1-2: held on team-claims as sealed (measured at the report).",
+  "where": "next/tests/unit/team_claims_breaks.json"
+ },
+ {
+  "id": "ORCH-295",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR THE ROUND widen-team-handoff-r2 (a stopped replay above team-records, prepared by U/.orch/team_handoff_r2.py): the join: the trial of the join of 2026-12-04 (in scratch, the unit tool: the stack's top 8bce6914, team-claims 88a0c9b3, fix-claims-adoption f59d55ca and team-records 29ea7aab as sealed, then the unit): THREE FILES STOP (state/claims.py five regions, state/verdicts.py two, spec/records/closure.md one); behind them the unit's line: 60 passed, 1 skipped, 1 xfailed in 240.61s (0:04:00); the consumers: 4 failed, 932 passed, 5 skipped in 992.64s (0:16:32) (the same files below the unit: 1 failed, 938 passed, 5 skipped in 994.00s (0:16:34)); tests/cross: 3 failed, 192 passed, 20 skipped in 134.51s (0:02:14); the unit's table of breaks on the joined tree: {\"breaks\": 53, \"held\": 51, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 2, \"not_run\": 0}. THE JOIN OF team-handoff ABOVE team-records STOPS IN THREE FILES AND LEAVES SIX TESTS AND TWO BREAK ROWS TO BRING LEVEL. Measured in scratch with the real unit tool on the stack's top fix-retire-physical 8bce6914 with team-claims 88a0c9b3, fix-claims-adoption f59d55ca and team-records 29ea7aab stood in as sealed, then the unit as sealed, dd6e4e02. THE STOPS: (1) state/claims.py, five regions. Region one is the sentence of M-HELD: team-claims' closing passes wrote the second way as 'or ask the holder to run vsdd claim release', this unit (TC-1) as 'ask the holder to run: vsdd claim release <scope> --cycle <cycle>'. Regions two to five are the claim commit's message: team-claims' own later rep",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/claims.py (five regions); next/plugins/vsdd-factory/py/vsdd/state/verdicts.py (two regions); rewrite/spec/records/closure.md (one region); next/tests/unit/test_team_claims_survey.py (four assertions); next/tests/hooks/test_team_handoff_callers.py lines 32 and 80; next/tests/unit/team_handoff_breaks.json (rows cb-rebuild-ignores-given, wr8-opening-bare-title)"
+ },
+ {
+  "id": "ORCH-296",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR THE ROUND widen-team-handoff-r2 (a stopped replay above team-records, prepared by U/.orch/team_handoff_r2.py): the report-taker's reading of the unit's change: TWO THINGS THE UNIT'S CHANGE DID BESIDE ITS FINDINGS. (1) The spec copy of the closure schema was rewritten whole: 144 lines added and 29 removed for ONE new optional property, `stuck` (the plugin's copy of the same schema gained 11 lines): the second fix pass re-serialised the file, so every one-line property became four lines. team-delivery-a holds a hunk line of that file (wave-6/paths.txt 206) and will meet a conflict over the whole of it, and a reader of the diff cannot see what changed. (2) An assertion of team-claims' caller test was deleted with the test that held it: tests/hooks/test_team_claims_callers.py::test_callers_spec_table_holds_the_two_rows asserted `\"claim take\" in spec[\"H",
+  "where": "rewrite/spec/schemas/closure-record.schema.json; next/tests/hooks/test_team_claims_callers.py; next/tests/hooks/test_team_handoff_callers.py"
+ },
+ {
+  "id": "ORCH-297",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT THIS UNIT'S: for the round widen-team-records-r2: AT team-records' JOIN THE SPEC LINT GOES RED: `tables/work-claim-checks.toml: 16 KB is over the 16 KB limit; split it` (1 problem). Measured in scratch on the stack's top 8bce6914: the table is 16,341 bytes on the top, 16,381 with team-claims as sealed (3 bytes under the limit of 16,384) and 16,421 with team-records as sealed above it and above fix-claims-adoption: each unit alone is under the limit and the two together are 37 bytes over. The spec lint answers 0 problems on team-claims' and on fix-claims-adoption's joined trees and 1 on team-records' and on every tree above it (team-handoff's among them, which does not change the table). A level does not enter the stack with the spec lint re",
+  "where": "rewrite/spec/tables/work-claim-checks.toml (team-claims' and team-records' rows); rewrite/tools/spec_lint.py's size rule"
+ },
+ {
+  "id": "ORCH-298",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT THIS UNIT'S: for the orchestrating session at the close of widen-team-claims-r2: team-claims' REPLAY ONTO A TOP THAT HOLDS fix-spec-assessments STOPS IN SIX MORE FILES THAN ITS ROUND KNOWS. fix-spec-assessments entered the stack at 04:17 on 2026-12-04; widen-team-claims-r2 runs in a replay stopped on docs-contrib, where the one stop is state/surveys/units.py. Measured in scratch at 04:32: team-claims as sealed (88a0c9b3) replayed onto the stack's top 8bce6914 stops in SEVEN files: units.py (the known region) and six by the meeting with fix-spec-assessments, which made the survey's `config` require seven members where team-claims' sealed commit re-serialised the same lines: the plugin's survey.schema.json (one region: the `required` lists), its spec copy (one region: the ",
+  "where": "next/plugins/vsdd-factory/schemas/survey.schema.json; rewrite/spec/schemas/survey.schema.json; next/tests/unit/fixtures/schemas/survey/valid_minimal.json; next/tests/unit/fixtures/schemas/survey/valid_tier-object.json; next/tests/workflows/spec.test.mjs; next/tests/workflows/spec_scenario.mjs (two regions); the known region of next/plugins/vsdd-factory/py/vsdd/state/surveys/units.py"
+ }
+]

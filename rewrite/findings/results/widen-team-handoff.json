@@ -1,0 +1,318 @@
+{
+ "logs": [
+  "Review of team-handoff: Not done: 2 blockers, 9 majors, 4 minors. Everything was judged on the mark 1561f469; the worktree equals it. All 32 changed paths are inside the unit's lines of wave-5/paths.txt. Nothing shows a read or write under the main checkout beyond the sanctioned files.\n\nChecks agree with the builder's numbers. The 3 failures and 7 errors of the surrounding line are all in the launch notes' red lists. Ruff finds nothing in the product files and 27 problems in the new test files.\n\nRows of 1.4, each run myself:\n- Row 1 holds through the real `vsdd checkpoint story`: the branch is on the remote at the head, the red copy and the closure are published, and the `sync` key is set.\n- Row 2 FAILS through P/bin/vsdd (WR-1). `vsdd claim release` exits 0 'released', but the remote holds nothing under cycles/, A's status reports '?? cycles/', and B's red evidence is None. `_covered` never matches, so only the claim's removal is published. The tests hide this by flushing and pushing by hand.\n- Row 3 FAILS under a real two-clone race (WR-2). B's mints answer `refused` with git's lease error, because push_commit calls a lost race 'refused' (M2's file). m:race stubs the verdict, so it cannot see this.\n- Row 4 holds: test_story_ready and the held tests are green.\n- Row 5 holds for every refusal, but a busy lock or a corrupt record exits 2 as a usage error (WR-6).\n\nDepartures that are right:\n- WB-team-handoff-2: not_pushed is judged by the delivery push's verdict.\n- m:same_text's offline leg is served in a solo project, because of WB-team-handoff-3.\n\nPromises other units build on that differ: MT.mint raises StoreBusy (WR-5), its commit lacks the flush trailers (WR-7), and its check runs without references (WR-9).\n\nBreaks: the builder's 18 all hold (rerun). Of my 18 further breaks, 16 fail no test (WR-10).. 15 findings, 11 blocker or major.",
+  "Round 1 for team-handoff: 6 of 15 fixes confirmed, 10 still open.",
+  "Round 2 for team-handoff: 9 of 10 fixes confirmed, 6 still open."
+ ],
+ "result": {
+  "unit": "widen-team-handoff",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/team-handoff",
+  "base": "22cc1b4418eda974ad62b795d0ff3e6f9de72878",
+  "marks": {
+   "built": "1561f4696d0cec9cabedb51a4e93066b7770ea28",
+   "fix-1": "9cb07b68df5a757a56717790ba1aef9e8d54b64d",
+   "fix-2": "068400d7b1ec0bd0f216c3415664adb45ce35a60"
+  },
+  "record_files": {
+   "outcomes": [
+    "widen-team-handoff.json",
+    "widen-team-handoff-fix.json",
+    "widen-team-handoff-confirm.json",
+    "widen-team-handoff-fix-2.json",
+    "widen-team-handoff-confirm-2.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-widen-team-handoff.json",
+    "rewrite/findings/sources/extra-widen-team-handoff-review.json",
+    "rewrite/findings/sources/extra-widen-team-handoff-confirm.json",
+    "rewrite/findings/sources/extra-widen-team-handoff-confirm-2.json"
+   ]
+  },
+  "build": {
+   "summary": "Built the hand-off of a story in flight (red copy, plain branch push, delivery.pushed, T1 no-worktree), vsdd claim release with all its states, the mint inside a sync with request digest, lost-answer recovery and lock-order guard plus fixstories._minted, the travelling stuck count, clone-bearing run ids, recorded rounds figures replayed by verdicts, kind-ordered cycles_open, the three survey/checkpoint rows, marker-battery and corpus entries, and the M-HELD second way. Six ledger findings closed with tests. 18/18 own breaks held; lower units' tables hold (3 team-claims not-held pre-date my base). Checks: build --check clean, static passed, node 285/0, spec_lint 0 problems. Mark recorded. ORCH-133's five brief failures and seven battery errors are red at my base and untouched.",
+   "mark": "1561f4696d0cec9cabedb51a4e93066b7770ea28",
+   "files_changed": 24,
+   "tests": [
+    {
+     "test": "tests/unit/test_team_handoff_push.py (h:checkpoint, order, target, reader, not_taken, paths, blind, off)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_team_handoff_release.py (r:story, refused, remediation, paths, proofs)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_team_handoff_mint.py (m:race, lost, kill, digest, paths, kinds, render_refuses+lock_order, same_text)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_team_handoff_mint.py::test_m_same_text_the_tie_with_write_story repo leg",
+     "state": "absent"
+    },
+    {
+     "test": "tests/unit/test_team_handoff_mint.py::test_m_bound_run_writes_a_different_story (WB-team-handoff-3)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_team_handoff_counts.py (c:stuck, rounds, run_ids, cycles, blind, off)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/hooks/test_team_handoff_callers.py (g:release: status twin, main, implementers, spec tie)",
+     "state": "passed"
+    },
+    {
+     "test": "held: tests/unit/test_state_runs.py, tests/unit/test_verdicts.py, tests/unit/test_team_claims_*.py (take/survey/release/batch/hold/report/store/publish), tests/unit/test_team_records_*.py",
+     "state": "passed"
+    },
+    {
+     "test": "walkers: test_index_wall_markers.py, test_no_abbrev_cli.py, test_cmd_env.py, test_count_pins_standin.py, test_export_engine.py, gate_{release,sweep,wave}_cli.py",
+     "state": "passed"
+    },
+    {
+     "test": "red at base, not mine: test_survey_plan_brief.py::test_t15_* (4), test_survey_plan_frame.py::test_t23_m4_and_m5_remedies, marker battery TestMarkerDifferential (7 setup errors)",
+     "state": "failed"
+    }
+   ],
+   "breaks": [
+    {
+     "applied": "hb-copy-inverted",
+     "test_that_failed": "test_team_handoff_push.py::test_h_checkpoint_hands_the_story_on"
+    },
+    {
+     "applied": "hb-sync-row-unconditional",
+     "test_that_failed": "test_team_handoff_push.py::test_h_off_the_rows_are_absent_and_the_mint_says_off"
+    },
+    {
+     "applied": "hb-nothing-for-any-missing-worktree",
+     "test_that_failed": "test_team_handoff_push.py::test_h_paths_the_t1_case_and_typed_scopes"
+    },
+    {
+     "applied": "hb-target-moved",
+     "test_that_failed": "test_team_handoff_push.py::test_h_target_pushes_the_story_branch_alone"
+    },
+    {
+     "applied": "hb-fallback-inverted",
+     "test_that_failed": "test_team_handoff_push.py::test_h_reader_reads_the_copy_without_local_records"
+    },
+    {
+     "applied": "rb-handoff-skipped",
+     "test_that_failed": "test_team_handoff_release.py::test_r_story_releases_and_the_next_clone_takes_it"
+    },
+    {
+     "applied": "rb-live-run-untested",
+     "test_that_failed": "test_team_handoff_release.py::test_r_refused_elsewhere_live_run_and_off"
+    },
+    {
+     "applied": "rb-m-held-loses-the-release-way",
+     "test_that_failed": "test_team_handoff_release.py::test_r_refused_elsewhere_live_run_and_off"
+    },
+    {
+     "applied": "mb-written-in-the-mount-first",
+     "test_that_failed": "test_team_handoff_mint.py::test_m_paths_the_refusals"
+    },
+    {
+     "applied": "mb-id-after-unknown",
+     "test_that_failed": "test_team_handoff_mint.py::test_m_lost_the_same_request_is_answered_once"
+    },
+    {
+     "applied": "mb-render-drops-an-argument",
+     "test_that_failed": "test_team_handoff_mint.py::test_m_same_text_the_tie_with_write_story"
+    },
+    {
+     "applied": "mb-sync-under-flush-lock",
+     "test_that_failed": "test_team_handoff_mint.py::test_m_render_refuses_and_lock_order"
+    },
+    {
+     "applied": "cb-count-from-run-times",
+     "test_that_failed": "test_team_handoff_counts.py::test_c_stuck_the_table"
+    },
+    {
+     "applied": "cb-no-clone-part",
+     "test_that_failed": "test_team_handoff_counts.py::test_c_run_ids_name_the_clone"
+    },
+    {
+     "applied": "cb-sort-by-opened",
+     "test_that_failed": "test_team_handoff_counts.py::test_c_cycles_ordered_by_kind_where_a_clone_is"
+    },
+    {
+     "applied": "cb-rounds-given-unrecorded",
+     "test_that_failed": "test_team_handoff_counts.py::test_c_rounds_the_recorded_figure_is_replayed"
+    },
+    {
+     "applied": "cb-rebuild-ignores-given",
+     "test_that_failed": "test_team_handoff_counts.py::test_c_rounds_the_recorded_figure_is_replayed"
+    },
+    {
+     "applied": "gb-out-of-author",
+     "test_that_failed": "tests/hooks/test_team_handoff_callers.py::test_claim_release_passes_main"
+    }
+   ],
+   "spec_readback": "commands/claim-release.md: full states, exit codes, the off state per RR T2, M-HELD's second way as remedy, pending's vsdd sync. topics/team-records.md: Ids passage rewritten (mint one function, digest, recovery, lock order, run id with the clone's eight characters, rounds_given figure) plus the count-that-travels passage. records/run.md: team use paragraph with the id form and rounds_given. records/closure.md: stuck entry {count, run, stages, settled} (D33-15). records/evidence.md: the tracked copy read under the local rule. commands/checkpoint.md: the three keys sync/not_pushed/uncommitted, their rows and absence with team use off. Tables T-HANDOFF and T-MINT already carried the built behavior; not edited. spec_lint: 0 problems.",
+   "check_output": "build --check: 'all generated copies are current'. check.py static: '30/30 checks passed; check: static passed'. node --test: 'pass 285, fail 0'. spec_lint: '0 problem(s)'. pytest line: '5 failed, 1357 passed, 9 skipped, 2 xfailed, 7 errors in 402.27s'. breaks (mine): '{\"breaks\": 18, \"held\": 18, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}'. team-records breaks: 14/14. team-claims breaks: 19/16/3 (pre-existing). team-sync breaks: 103/102/1 control (the control test is red at base).",
+   "tests_passed": 1357,
+   "tests_failed": 5,
+   "findings_fixed": 6,
+   "findings_left": [],
+   "new_findings": 4,
+   "departures_from_plan": [
+    "hand_off judges the push by delivery/remote.py's verdict, so the not_pushed row's 'delivery.pushed is no ancestor' wording is realized as the push verdict (D4 forbids the lease the ancestry wording implies); recorded as WB-team-handoff-2",
+    "The m:same_text offline leg is served in a solo project rather than on clone B, because team-claims' guard defect (WB-team-handoff-3) refuses a minted story's write on any clone that carries a clone record; the defect itself is filed, not worked around in product code"
+   ],
+   "spec_files_changed": [
+    "rewrite/spec/commands/claim-release.md",
+    "rewrite/spec/commands/checkpoint.md",
+    "rewrite/spec/topics/team-records.md",
+    "rewrite/spec/records/closure.md",
+    "rewrite/spec/records/run.md",
+    "rewrite/spec/records/evidence.md"
+   ],
+   "deferred": [
+    "T-MINT at the five other minting sites: team-mint, through MT's rules as built (3.3)",
+    "T-BRANCH (the next holder taking the pushed head, what arrived, hand_commits; merged_by): team-delivery and hand-committs (6)",
+    "The cleanup story's id: flags-approve, calling MT.mint",
+    "The m:same_text leg with repo=**: hub-run's keyword, at the meeting, by the unit synced second"
+   ],
+   "needs": [
+    {
+     "from_unit": "hub-run",
+     "what": "fixstories.fix_units gains the repo keyword (RESOLUTIONS-hub.md P8); at the meeting the _minted call, _minted's signature and its _frontmatter call gain repo (the three lines of ORDER.md 9.2), held by m:same_text",
+     "blocking": false
+    }
+   ],
+   "foreign_defects": [
+    {
+     "id": "WB-team-handoff-3",
+     "file": "next/plugins/vsdd-factory/py/vsdd/state/claims.py::_guard_free/_story_path",
+     "package": "M2",
+     "blocking": false
+    },
+    {
+     "id": "WB-team-handoff-4",
+     "file": "next/tests/unit/team_claims_breaks.json",
+     "package": "M2",
+     "blocking": false
+    },
+    {
+     "id": "WB-team-handoff-1",
+     "file": "next/plugins/vsdd-factory/py/vsdd/state/minting.py (TR-4: two commit builders)",
+     "package": "M2",
+     "blocking": false
+    }
+   ],
+   "cross_tests": [],
+   "blocked": false
+  },
+  "review": {
+   "verdict": "Not done: 2 blockers, 9 majors, 4 minors. Everything was judged on the mark 1561f469; the worktree equals it. All 32 changed paths are inside the unit's lines of wave-5/paths.txt. Nothing shows a read or write under the main checkout beyond the sanctioned files.\n\nChecks agree with the builder's numbers. The 3 failures and 7 errors of the surrounding line are all in the launch notes' red lists. Ruff finds nothing in the product files and 27 problems in the new test files.\n\nRows of 1.4, each run myself:\n- Row 1 holds through the real `vsdd checkpoint story`: the branch is on the remote at the head, the red copy and the closure are published, and the `sync` key is set.\n- Row 2 FAILS through P/bin/vsdd (WR-1). `vsdd claim release` exits 0 'released', but the remote holds nothing under cycles/, A's status reports '?? cycles/', and B's red evidence is None. `_covered` never matches, so only the claim's removal is published. The tests hide this by flushing and pushing by hand.\n- Row 3 FAILS under a real two-clone race (WR-2). B's mints answer `refused` with git's lease error, because push_commit calls a lost race 'refused' (M2's file). m:race stubs the verdict, so it cannot see this.\n- Row 4 holds: test_story_ready and the held tests are green.\n- Row 5 holds for every refusal, but a busy lock or a corrupt record exits 2 as a usage error (WR-6).\n\nDepartures that are right:\n- WB-team-handoff-2: not_pushed is judged by the delivery push's verdict.\n- m:same_text's offline leg is served in a solo project, because of WB-team-handoff-3.\n\nPromises other units build on that differ: MT.mint raises StoreBusy (WR-5), its commit lacks the flush trailers (WR-7), and its check runs without references (WR-9).\n\nBreaks: the builder's 18 all hold (rerun). Of my 18 further breaks, 16 fail no test (WR-10).",
+   "tests_rerun": "- build --check: 'all generated copies are current'.\n- check.py static: '30/30 checks passed; check: static passed'.\n- Own tests (unit and hooks): 31 passed, 1 skipped (the repo leg of m:same_text, owed to hub-run), 1 xfailed (WB-team-handoff-3) in 95 s.\n- The same tests with GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8, stdin closed and TMPDIR a symlink to a folder with a space: 31 passed, 1 skipped, 1 xfailed.\n- node --test: pass 285, fail 0.\n- spec_lint: 0 problems.\n- Surrounding line through the queue: held tests, team-claims, team-records and team-sync tests, the command walkers, the corpus, test_story_ready and tests/lint. Result: 3 failed, 507 passed, 1 skipped, 7 errors. The failures are test_cycles_close::test_t7_standing_prune_d8 (notes list d), test_cycles_cmd::test_t15_person_only and test_delivery_governed_newfix::test_a_corrupt_step_record_answers_ok_false (notes list b). The 7 errors are the marker battery's setup (ORCH-133). None is this unit's.\n- Ruff F821/F822 is clean. The default rule set finds nothing in the product files or in the edited files beyond their base, and 27 problems in the new test files.\n- Breaks: the builder's 18 hold. Of my 18 further breaks, 16 were not held.\n- Probes in clones of the mark: row 2 through bin/vsdd, row 1 through the real checkpoint, a real two-clone mint race, mint's never-raises promise, release exit codes, the stuck mark, the red copy after a push, mint commit trailers, the mint's reference check, and the -z rename parse.\n\nEvery scratch folder made with mktemp -d was removed by its exact path.",
+   "interfaces_checked": 42,
+   "interfaces_as_promised": 36,
+   "outcomes_checked": 8,
+   "outcomes_confirmed": 2,
+   "findings": 15,
+   "blockers": 2,
+   "majors": 9
+  },
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "All 15 review findings fixed in /Users/jmagady/dev2/vsdd-factory-units/team-handoff (branch widen/team-handoff). HEADLINE CHANGES: (1) WR-1: handoff._covered now reads claims.covering on the state-relative rest of artifacts.changed_paths and a git fault refuses the release before the unlink; r:story publishes the red copy and delivery.pushed with the claim's removal in the release's own sync (no hand flush). (2) WR-2 (hunk in team-sync's sync_push.py, owner M1): the refused verdict is measured against built_on, not the push's own first listing \u2014 a head moved in the race window is lost_race; m:race is a real two-clone race. (3) WR-3: the red copy is written before hand_off's nothing short-circuit, worktree or not. (4) WR-4: the stuck marks are digests of the (stage,state,sha) entries and the settled decision ids, so a re-stored stage counts as progress. (5) WR-5: mint catches StoreBusy around the hold and answers busy, never raises. (6) WR-6: exit 2 is ClaimError only; StoreBusy/StoreCorrupt/StoreRefused answer exit 1 named; _record_unknown's failure flips unpushed to failed; survey_rounds names the cap fault on ctx.errors; the dead not-taken branch of _recover is removed (the sync writes settled entries only for accepted commits \u2014 verified at the one writer). (7) WR-7/WR-8 (hunk in team-claims' claims.py, owner M2): both commit builders take their message from commits.state_message \u2014 the claim's subject stays \"factory: work claims\" (the reason string is the subject), _claim_commit keeps a defaulted message for its direct callees. (8) WR-9: check_text with references=root; an unloadable configuration is refused, not passed unchecked. (9) WR-10: 15 tests, one per part, plus 23 new break entries; the whole table runs 41/41 held. (10) WR-11: the builder's outcomes file corrected (D33-7, D33-16 as \"Built here\" with owners; TR-4 left-for-builder). (11) WR-12: the off answer carries error, remedy and cycle; the scope parses before the team-use reading; not_pushed's remedy names the deliver and the release. (12) WR-13: one public reader each (evidence_records, remote_of, matched_story, sync_keys); the rename rule reads the flag's first column, so RM records parse. (13) WR-14: checkpoint.md states the null/empty form per ORCH-133; both schema source pairs gained optional rounds_given/stuck and the clone-bearing id description; run.md states the cap's effect; assess's docstring corrected. (14) WR-15: caller tests de-duplicated and parametrized, design_path used, m:kill now calls fix_units and asserts the arrived id is served. HUNKS OUTSIDE THE UNIT'S OWN FILES (sanctioned): sync_push.py (M1), claims.py (M2), the schema sources for WR-14, tests/hooks/test_team_claims_callers.py (paths.txt hunk), plus the builder's original hunks (row_team_records.py, gate_evidence.py, unit_outcome.py, commits.py, cycles.py, runs.py, verdicts.py, store.py, surveys/outcome.py, fixstories.py, test_index_wall_markers.py, ordinary-commands.toml). OTHER UNITS' BREAK TABLES ON MY TREE: team_records 14/14 held; team_sync 102/103 with one CONTROL red that is the launch notes' own red-at-base (test_team_core_config::TestPushTeam, T-SWITCH, team-claims' owner); team_claims 16/19 with three NOT HELD whose anchors my diff does not touch (claims._compile, claims._judge, surveys/units.py) \u2014 pre-existing on this base, for team-claims' round. OWED AT THE MEETING: m:same_text's repo=\"api\" leg (waits for hub-run's _write_story repo keyword); the marker battery's seven erroring tests wait for ORCH-133 in team-claims' round. PLUGIN SIZE: 5,367,557 bytes now (about 5.12 MiB, cap 10 MiB), about 65 KB over its base; no single shipped file near 256 KB. FAILURES IN THE MEASURED LINE accounted for: 6 failed and 7 errors, of which test_survey_plan_brief x4, test_survey_plan_frame x1 and the battery's 7 errors are the launch notes' red-at-base (ORCH-133), and test_team_claims_publish::test_kill_after_the_push_leaves_a_claim_the_next_sync_brings_in failed in the full line because it started before my signature-compatibility fix landed and passes alone since (rerun: 10 passed) \u2014 it is team-claims' test, briefly reddened by my WR-8 hunk, now green. SCRATCH: every directory and process I made is removed/stopped.",
+     "mark": "9cb07b68df5a757a56717790ba1aef9e8d54b64d",
+     "tests_passed": 443,
+     "tests_failed": 6,
+     "checks": "tools/build.py: 'build --check: all generated copies are current'. tools/check.py static: '30/30 checks passed; check: static passed'. Prescribed pytest line (one process, through the queue; the task's globs expanded \u2014 every target exists, none dropped): 6 failed, 443 passed, 2 skipped, 1 xfailed, 7 errors in 429.49s; the 6 failed are test_survey_plan_brief x4 and test_survey_plan_frame x1 (red at base, ORCH-133, team-claims') and test_team_claims_publish::test_kill_after_the_push_leaves_a_claim_the_next_sync_brings_in (reddened by my WR-8 signature, fixed to the compatible default; passes alone, 10 passed, after the fix); the 7 errors are the marker battery's ORCH-133 setup errors (OWED AT THE MEETING). tests/lint: 832 passed, 7 skipped, 1 xfailed. node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: pass 285, fail 0. rewrite/tools/spec_lint.py: '0 problem(s)'. run_breaks team-handoff: {breaks: 41, held: 41, not_held: 0}. Hunks of units below verified: team_records table 14/14; team_sync 102/103 (control test_team_core_config::TestPushTeam red at base per the launch notes); team_claims 16/19 (three NOT HELD whose anchors my diff does not touch, pre-existing on this base).",
+     "foreign_defects": [],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "Tree judged: the worktree equals the mark refs/widen/team-handoff/last (9cb07b68, fix-1), compared file by file. The only differences are the two files this step wrote.\n\nChecks, each run once:\n- build.py --check: \"all generated copies are current\".\n- check.py static: 30/30 passed, gen_reference skipped (D2 not built).\n- pytest line, run through the queue: 53 passed, 1 skipped (m:same_text's repo leg, waiting for hub-run), 1 xfailed (WB-team-handoff-3), exit 0. No target was dropped.\n- node --test: 285 pass, 0 fail.\n- spec_lint.py: 0 problems.\n- ruff --select F821,F822 over the unit's files: clean.\n- Default ruff rule set: the four product modules are clean, but the unit's test modules have 48 problems (WR-15). The edited files of other units (claims.py, sync_push.py, row_team_records.py, unit_outcome.py) are clean. gate_evidence.py's F541 and F401 are already at the base 22cc1b44.\n\nTests around the changed files, through the queue: 183 passed, 1 skipped. Files: test_team_sync_{flush,job,record,report,outcomes}, test_team_claims_{publish,survey,take}, hooks/test_team_claims_callers, test_team_records_{decisions,publish,report}, hooks/test_team_records_callers, test_state_gate_evidence, test_unit_outcome.\n\nBreaks:\n- This unit's table (run_breaks.py): 41 breaks, 41 held.\n- My own breaks, made in a clone of the mark:\n  - Held: MB5 (no-cycle usage).\n  - Not held: MB1 (rounds row unregistered), MB2/MB2b/MB3/MB3b (the command's busy and corrupt mapped back to exit 2), MB4 (claims._opening's bare title), MB6 (five lost rounds answer minted), MB7 (_record_unknown's except answers True), MB9 (team use read before the scope parse), MB10 (a git fault in _covered ignored).\n  - MB8 confirmed that `except Exception: continue` still stands in _cycle_of (handoff.py:531).\n- The lower tables, because this round edited files of units below:\n  - team_sync: 102 of 103 held. The one CONTROL FAILED is tests/unit/test_team_core_config.py::TestPushTeam::test_team_enabled_pushes_nothing_and_answers_team, which the launch notes list as red at the base (team-claims' T-SWITCH). Not this unit's.\n  - team_records: 14 of 14 held.\n  - team_claims: 16 of 19 held. tc-star-crosses, tc-drop-lost-one-path and tc-claim-after-admission are not held, and are not held on a clone of the base 22cc1b44 either. They are team-claims' own, written to rewrite/findings/sources/extra-widen-team-handoff-confirm.json as WR-team-handoff-C1-2 for M2.\n\nProbes, in a clone of the mark with HOME set to scratch:\n- Row 2 through P/bin/vsdd: release exits 0 \"released\". The remote then lists cycles/c-1/red/S-9.01.json and no claim, delivery.pushed is the head, A's mount is clean, and B's evidence('red') answers from the copy. Row 5's off leg through the launcher exits 1 \"off\".\n- A busy sync.lock (held by a child process) answers exit 1 busy; a corrupt closure answers exit 1 failed, naming the file.\n- A real two-process race (3 mints on each clone, no stub): 6 minted, 6 distinct ids, 6 files on the remote.\n- The not_pushed remedy as typed: `vsdd story deliver story.S-9.01` exits 2 (\"the following arguments are required: --story, --run\").\n\nHunks outside the unit's lines of paths.txt. The account reports each, and the review asked for them; the orchestrating session decides each one:\n- sync_push.py (team-sync's push_commit, WR-2). The new rule matches topics/team-git-facts.md fact 1.\n- schemas/closure-record and run-record, plus their spec copies (WR-14). The plan said no schema is edited.\n- claims.py beyond WAYS: take's and _opening's message, remote_of, matched_story.\n- gate_evidence.py: the public evidence_records.\n- tests/hooks/test_team_claims_callers.py: the whole g:release and its spec tie removed, not only the exit-2 leg. The HUMAN_ONLY tie stays held by test_gate_guard_subcommands::test_s4_tables_tie.\n\nFiles written: rewrite/findings/outcomes/widen-team-handoff-confirm.json and rewrite/findings/sources/extra-widen-team-handoff-confirm.json. Both parse as arrays. All scratch directories were removed by their own paths.",
+     "checked": 15,
+     "confirmed": 6,
+     "still_open": 10
+    }
+   },
+   {
+    "round": 2,
+    "fix": {
+     "summary": "Fix round 2 of unit team-handoff in worktree /Users/jmagady/dev2/vsdd-factory-units/team-handoff: all ten findings fixed (WR-1, 6, 8, 10, 11, 12, 13, 14, 15, C1-1), none rejected, no foreign defects. Key work: (1) test_r_refused_when_the_mount_cannot_be_read holds the GitError leg of release (WR-1). (2) WR-6: dispatch-level tests for busy (with the found cycle and the repeat-again remedy via the new _busy in cmd_claim_release.py) and for a corrupt closure; _cycle_of's bare except is gone under the one reader _cycles_holding which catches ClaimError only, with test_r_a_store_fault_of_the_walk_is_not_swallowed; the real _record_unknown is exercised (only the push stubbed, clone_update refuses); the rounds fault now reaches the answer's config.notes, held through run_survey by test_c_rounds_row_through_a_whole_survey. (3) WR-8: the opening's standing-claim commit is held by test_r_the_opening_claim_commit_is_not_a_hand_edit (real cycle_open, trailers on the remote, B answers no hand edit); _claim_commit's default message KEPT deliberately because team-claims' held test (not editable here) calls it without one \u2014 the finding's own alternative. (4) WR-10: the five-lost-rounds busy test, the rounds row through a whole run_survey (shipped ROWS registration, break removes the row), and every remedy run as typed through dispatch.main incl. not_pushed's git push. (5) WR-12: parse-before-team-use held by a no-typed-cycle off release; the remedy names acts. (6) WR-13: one -z parser, handoff.uncommitted_records; dirty_files (gatelib.py, a named hunk with its reason) delegates to it; dead aliases _sync_keys and minting._remote_of dropped; gate_evidence._evidence_records kept (external callers remain). (7) WR-14: checkpoint.md words ORCH-133 as team-claims' owed ruling; the docstring corrected; run.md's sentence made true. (8) WR-15: ruff fully clean over the unit's test modules via the new tests/unit/conftest.py (fixtures provided, not re-imported) and removal of unused imports/DEBUG prints. (9) C1-1: _holding_cycle deleted; the off answer takes _cycles_holding's first entry, its display leg wrapped best-effort. Outcome file rewrite/findings/outcomes/widen-team-handoff-fix-2.json written and parsed as an array; the S4R-verdicts-15 entry of widen-team-handoff.json annotated (WR-11). Extra-defects file written as an empty array. Interfaces promised by plan section 3 are unchanged.",
+     "mark": "068400d7b1ec0bd0f216c3415664adb45ce35a60",
+     "tests_passed": 1287,
+     "tests_failed": 12,
+     "checks": "Run in one tree, serially, after tools/build.py (0 files regenerated): (1) uv run --no-sync python tools/build.py --check: all generated copies are current. (2) uv run --no-sync python tools/check.py static: PASS, 30/30 checks passed (one SKIP, gen_reference not built, pre-existing). (3) The unit's measured pytest line through the queue, one process: 1287 passed, 5 failed, 7 errors, 8 skipped, 2 xfailed \u2014 every one of the 12 non-passes is a pre-named red at the base, owned by ORCH-133 (4x tests/unit/test_survey_plan_brief.py, tests/unit/test_survey_plan_frame.py::test_t23_m4_and_m5_remedies, and the seven TestMarkerDifferential errors in tests/unit/test_index_wall_markers.py); none is this unit's. (4) node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 285 pass, 0 fail. (5) python3 -B rewrite/tools/spec_lint.py: 0 problems. (6) The whole breaks table next/tests/unit/team_handoff_breaks.json via run_breaks.py: 53 breaks, 53 held, exit 0 (including the eleven new break entries). (7) ruff check --no-cache over the unit's test modules and changed product files: all checks passed. (8) The outcome and extra-defects JSON files parse as arrays. Mark recorded: 068400d7b1ec0bd0f216c3415664adb45ce35a60. The task's pytest line names only files that exist in this worktree; no target was dropped. Scratch directories removed; no processes left running.",
+     "foreign_defects": [],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "Tree judged: the working tree equals the unit's last mark, refs/widen/team-handoff/last = fix-2 = 068400d7. I compared every tracked and untracked file with the mark and none differs. Fixer's round read whole: git diff 9cb07b68..068400d7.\n\nChecks, each run once:\n- tools/build.py --check: \"all generated copies are current\", exit 0.\n- tools/check.py static: 30/30 passed (gen_reference SKIP, package D2), \"check: static passed\", exit 0.\n- The pytest line tests/unit/test_team_handoff_*.py tests/hooks/test_team_handoff_*.py: 60 passed, 1 skipped, 1 xfailed in 594.82s, exit 0. I ran it through the notes' queue (rewrite/tools/test_slot.py), as launch notes [E8] require, which hold over the task's plain command. The skip is m:same_text's repo leg (hub-run, owed at the meeting). The xfail is test_m_bound_run_writes_a_different_story (strict, WB-team-handoff-3, pre-existing). No target of the line was dropped.\n- node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 285 tests, 285 pass, 0 fail.\n- rewrite/tools/spec_lint.py: 0 problems.\n- ruff check --no-cache (default rules) over handoff.py, minting.py, stuck.py, cmd_claim_release.py, the five test_team_handoff_* modules, tests/hooks/test_team_handoff_callers.py and tests/unit/conftest.py: all checks passed. Default ruff over the two edited shared files (gatelib.py, row_team_records.py): clean. --select F821,F822 over every file of the unit's lines, plus gatelib.py and conftest.py: clean.\n\nBreaks:\n- I ran run_breaks.py team-handoff over a clone of refs/widen/team-handoff/last, made as ORCHESTRATION.md section 3 gives it (git clone --local --no-checkout, fetch refs/widen/team-handoff/last, checkout --detach FETCH_HEAD). The clone has no .venv, so I linked the worktree's next/.venv into it.\n- Result: {\"breaks\": 53, \"held\": 53, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0}. Every break of this round is held: wr1-git-fault-swallowed, wr6-busy-names-no-act, wr6-fault-is-usage, wr6-real-recorder-lied, wr6-rounds-notes-missing, wr8-opening-bare-title, wr10-mint-five-rounds-minted, wr10-rounds-row-gone, wr10-remedy-take-untyped, wr12-parse-after-off, c1-off-cycle-display-empty and c1-walk-swallows-faults. The re-anchored wr12-remedy-names-no-act and wr10-rounds-row-errors and the older wr13-rename-pair-lost are held too.\n- My own break, in the clone: cmd_lock._release's lock_release call turned into `released = []`. test_r_remedies_run_as_typed still passes (1 passed), so the live_run remedy's effect is held by no test (WR-10 part 14).\n- The tables of the units below (team_records, team_claims, team_sync) have no entry in a file this round changed beyond claims.py, which this round did not touch. No table anchors on the dirty_files lines that were removed. So I did not run them again.\n\nProbes, in the clone only:\n- (a) The live_run remedy against a run begun by locks.run_begin (session s-probe) that holds the claim. The release answers live_run. `vsdd lock release` typed by a person answers exit 1 and names `vsdd lock release --force`. `--force` answers exit 0 and releases the entry, and the next release is `released`.\n- (b) branch_name({'branches': {'story': 'feat/{id}'}}, 'S-9.01') gives feat/S-9.01, but _push_remedy gives 'git push <remote> story/S-9.01, ...' (C2-2).\n- (c) pytest --collect-only tests/unit with the new conftest: 4654 collected, exit 0.\n- (d) The consumers of dirty_files, through the queue (tests/unit/test_gate_green.py, test_baseline_green.py, test_gate_sweep_rows.py, test_doctor_project.py): 70 passed, exit 0. I first started this probe directly, outside the queue, by mistake. I stopped it by its own PID within seconds and ran it again through the queue.\n\nRows of 1.4: their tests (h:checkpoint, h:target, r:story, h:reader, m:race, m:lost, c:off, r:refused, g:release) pass in the line. Row 5's live-run remedy works, as probe (a) measured.\n\nFindings checked against the code:\n- WR-1: the GitError leg's test and break.\n- WR-6: part 1 busy and corrupt through dispatch, part 2 `except ClaimError` in the one reader, part 4 the real recorder, part 5 the fault in config.notes through run_survey.\n- WR-8: the opening's commit carries the trailers. _claim_commit's default stays under the finding's alternative, recorded as TR-4 left-for-builder.\n- WR-11: S4R-verdicts-15 now rests on held tests.\n- WR-12: part 2 parse before off; part 3 a typed remedy, run in r:remedies.\n- WR-13: one -z parser. The aliases _sync_keys and minting._remote_of are gone and no caller is left. gate_evidence._evidence_records stays because tests import it.\n- WR-14: checkpoint.md, the row_team_records docstring and run.md are now true: the schema still requires the three keys (ORCH-133).\n- WR-15: ruff clean, the debug prints gone.\n- C1-1: one reader, _cycles_holding. The confirm's proposed break is inert because rel is string replacement and the file test uses the scope text, so the substitute break is a sound choice.\n\nMachine load ran from 280 to 400 on 128 threads. No test failed. I met no red of another unit, so nothing was written for another package. I removed my scratch directories /tmp/30So1r and /tmp/iaefZl by their exact paths, and none of my processes is still running.\n\nFiles written:\n- rewrite/findings/outcomes/widen-team-handoff-confirm-2.json (WR-team-handoff-10 not-fixed)\n- rewrite/findings/sources/extra-widen-team-handoff-confirm-2.json (C2-1 to C2-5)\n\nBoth parse as arrays.",
+     "checked": 10,
+     "confirmed": 9,
+     "still_open": 6
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "WR-team-handoff-10",
+    "severity": "major",
+    "file": "next/tests/unit/test_team_handoff_release.py",
+    "problem": "Parts 3 and 13 are confirmed (their breaks hold). Part 14 is still open on its live_run leg. test_r_remedies_run_as_typed runs `vsdd lock release` against a fixture run that has no lock entry, so the command exits 0 and releases nothing. The test then ends the run itself with runs.run_end, so the remedy's effect on the next release is asserted nowhere. Measured break: cmd_lock._release's lock_release call turned into `released = []`. The test still passes. The behaviour is right (probe: with a run begun by locks.run_begin holding the claim, `vsdd lock release` names --force, --force releases the entry, and the next release is `released`). So this is not on the path of ordinary use.",
+    "proposed_fix": "In r:remedies, begin the live run with locks.run_begin so it has a lock entry, under a session that is not the caller's, and take the claim with it. Run the remedy text as typed (shlex.split(answer['remedy'])[1:] through dispatch.main), then the --force its answer names. Assert the next release is `released`, with no run_end. Add a break in team_handoff_breaks.json that changes the live_run remedy to `vsdd lock status`.",
+    "packages": [
+     "M3"
+    ]
+   },
+   {
+    "id": "WR-team-handoff-C2-1",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "problem": "Caused by the WR-13 and WR-15 fixes: two files outside the unit's lines in paths.txt (the account names both). (1) gates/gatelib.py::dirty_files now delegates to vsdd.state.handoff.uncommitted_records. gatelib.py is hub-gates' file in this wave (paths.txt line 77), and the gates' measure path now imports the hand-off module. The behaviour holds: the consumers give 70 passed. (2) The new next/tests/unit/conftest.py applies to every module of tests/unit and imports team test-support modules (and test_team_claims_take) at each collection. The collection holds: 4654 collected.",
+    "proposed_fix": "The orchestrating session rules on each hunk. If accepted, add both lines to team-handoff's paths and tell hub-gates of the gatelib hunk at its join. If refused, dirty_files keeps its own loop with the R/C first-column rule, and the conftest is replaced by `# noqa: F811` on the parametrized test lines.",
+    "packages": [
+     "M3"
+    ]
+   },
+   {
+    "id": "WR-team-handoff-C2-2",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/handoff.py",
+    "problem": "Caused by the WR-12 fix. _push_remedy hard-codes `git push <remote> story/<id>`, but hand_off pushes the branch [branches].story names, and that pattern is configurable. With story = 'feat/{id}', the push goes to feat/S-9.01 while the remedy names story/S-9.01, which does not exist.",
+    "proposed_fix": "_push_remedy takes the branch and remote hand_off already holds and names `git push <remote> <branch>`. Test h:not_pushed with branches.story = 'feat/{id}'. Break: the remedy back to story/{story}.",
+    "packages": [
+     "M3"
+    ]
+   },
+   {
+    "id": "WR-team-handoff-C2-3",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_claim_release.py",
+    "problem": "Caused by the WR-6 and C1-1 fixes: two new `except Exception` handlers that return a default, both reached by no test. They are handoff.release's off leg (`holding = []`) and cmd_claim_release._busy (`found = \"\"`). After parse_scope, _cycles_holding can only raise OSError there, because claims.rel is a string replacement.",
+    "proposed_fix": "Narrow both to `except OSError`. Test: monkeypatch _cycles_holding to raise OSError under team use off and under a held sync.lock. Break: each except removed.",
+    "packages": [
+     "M3"
+    ]
+   },
+   {
+    "id": "WR-team-handoff-C2-4",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_claim_release.py",
+    "problem": "Class not closed after WR-6 part 1, which covered the busy example. _fault, the answer for StoreCorrupt and StoreRefused, still carries only the typed cycle. Run without --cycle on a corrupt closure, it prints 'story.S-9.01 of : failed', although _cycle_of found c-1 before hand_off raised. The corrupt leg of the test asserts no cycle.",
+    "proposed_fix": "One builder of the command's fault answers that names the typed or found cycle, as _busy does. Assert f'of {CYCLE}' in the corrupt leg. Break: _fault's cycle back to the typed one.",
+    "packages": [
+     "M3"
+    ]
+   },
+   {
+    "id": "WR-team-handoff-C2-5",
+    "severity": "minor",
+    "file": "next/tests/unit/test_team_handoff_release.py",
+    "problem": "A test bounded by a fixed time. In the new test_r_busy_and_corrupt_through_the_command, as in the older test_m_busy_when_a_child_holds_the_sync_lock (mint.py:474), the child holds sync.lock for time.sleep(6). The parent must reach the lock and finish its 1 s wait inside those six seconds, or the test fails on a slow machine. It passed here.",
+    "proposed_fix": "The child holds the lock until the parent closes its stdin (sys.stdin.read() after printing 'held'), and the parent closes it, then waits, in the finally. Do this in both tests.",
+    "packages": [
+     "M3"
+    ]
+   }
+  ]
+ }
+}
