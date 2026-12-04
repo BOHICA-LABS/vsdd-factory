@@ -2973,3 +2973,24 @@ co-last-tests-a  hunk next/tests/unit/fix_flags_core_breaks.json
 co-last-tests-a  hunk next/tests/hooks/test_latency.py
 co-last-tests-a  hunk next/tests/unit/test_ci_tests_round.py
 co-last-tests-a  hunk next/tests/unit/ci_tests_breaks.json
+
+# The round fix-route-toolchain (2026-12-04; cut from a commit that holds fix-upkeep-riders): ORCH-357: the route's row 13 asks a
+# person only for the [commands] keys the approved, pending toolchain plan does not supply, and only while the
+# plan row answers next; a refused toolchain file is named in the line; the maintain survey reads alike; the
+# route table's row says it; tests through the real commands and a table of breaks of its own.
+fix-route-toolchain  own  rewrite/findings/outcomes/fix-route-toolchain*.json
+fix-route-toolchain  own  next/tests/unit/test_fix_route_toolchain.py
+fix-route-toolchain  own  next/tests/unit/fix_route_toolchain_breaks.json
+fix-route-toolchain  hunk next/plugins/vsdd-factory/py/vsdd/state/route.py
+fix-route-toolchain  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/maintain.py
+fix-route-toolchain  hunk rewrite/spec/tables/routes.toml
+
+# The round fix-scaffold-lack (2026-12-04; cut from the stack's top): ORCH-373: the readiness lack `scaffold` asks for a
+# source file of the product at the integration head (a file of the class source that is no document), so a
+# repository that holds only the brief's copy, a README or a licence gets its scaffold chore; one sentence of
+# the plan workflow's page; tests through the real commands and a table of breaks of its own.
+fix-scaffold-lack  own  rewrite/findings/outcomes/fix-scaffold-lack*.json
+fix-scaffold-lack  own  next/tests/unit/test_fix_scaffold_lack.py
+fix-scaffold-lack  own  next/tests/unit/fix_scaffold_lack_breaks.json
+fix-scaffold-lack  hunk next/plugins/vsdd-factory/py/vsdd/gates/planlib.py
+fix-scaffold-lack  hunk rewrite/spec/workflows/plan.md

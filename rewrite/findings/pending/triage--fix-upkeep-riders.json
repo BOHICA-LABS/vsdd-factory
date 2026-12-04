@@ -8,14 +8,6 @@
   "unit": "hub-state"
  },
  {
-  "id": "fix-upkeep-riders-C1-2",
-  "unit": "fix-upkeep-riders"
- },
- {
-  "id": "fix-upkeep-riders-C1-3",
-  "unit": "fix-upkeep-riders"
- },
- {
   "id": "fix-upkeep-riders-C1-4",
   "unit": "fix-run-leftovers"
  },
@@ -24,7 +16,7 @@
   "unit": "hub-state"
  },
  {
-  "id": "ORCH-366",
-  "unit": "fix-upkeep-riders"
+  "id": "fix-upkeep-riders-C2-1",
+  "unit": "close-out"
  }
 ]
