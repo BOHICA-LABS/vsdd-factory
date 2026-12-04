@@ -5655,3 +5655,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - widen-release-r2 launched (won9abwme): the join repairs of release, one pass. Written at 18:25.
 
 - fix-feature-baseline reported; a fork takes the report and prepares the continuation of B-R4. Written at 18:28.
+
+- The unit flags-jobs reported; a fork takes the report. Written at 18:37.
