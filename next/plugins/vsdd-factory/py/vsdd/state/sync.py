@@ -1148,9 +1148,11 @@ def _write_newer_plugin(root, version: str) -> None:
 
 
 def _travelled_paths(root: Path, head: str) -> str:
-    """T-LOCAL's other half at the push (finding WR-team-sync-16): a path
-    under ``.factory/local/`` the pushed commit tracks never leaves the
-    clone. Answers the message, ``""`` when the tree is clean of them."""
+    """T-LOCAL's one judge, the push half's reading (finding WR-team-sync-16):
+    a path under ``.factory/local/`` the pushed commit tracks never leaves
+    the clone. Answers the message, ``""`` when the tree is clean of them.
+    The push, the arrival and ``cmd_init``'s join read it through its
+    public name :func:`tracked_local` (widen-hub-state-r2-C1-3)."""
     try:
         raw = git(root, "ls-tree", "-r", "--name-only", head)
     except GitError:
@@ -1160,6 +1162,12 @@ def _travelled_paths(root: Path, head: str) -> str:
         if name == "local" or name.startswith("local/"):
             return f"{name} is tracked under .factory/local/, which never leaves the clone"
     return ""
+
+
+#: T-LOCAL's reading under its public name: one home, shared by the push,
+#: the arrival and init's join; the historical name stays for team-sync's
+#: landed rows and tests.
+tracked_local = _travelled_paths
 
 
 def _both_listings(root, head: str, listed: str, base: str):

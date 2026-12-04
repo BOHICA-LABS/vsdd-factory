@@ -1063,8 +1063,10 @@ def _same_calls(rest: tuple[Call, ...], parsed: tuple[Call, ...] | None) -> bool
 
 
 def _configured_commands(project) -> list[tuple[str, object]]:
-    """The commands of ``[commands]`` and of each ``[[component]]``. No
-    handler: a configuration reader that raises is check's own handling."""
+    """The commands of ``[commands]``, of each ``[[component]]`` and — at a
+    hub — of each ``[[repo]]`` entry's override (plan
+    widen/wave-4/hub-state.md 3.9). No handler: a configuration reader that
+    raises is check's own handling."""
     commands = project.config.get("commands")
     found: list[tuple[str, object]] = []
     if isinstance(commands, dict):
@@ -1074,6 +1076,13 @@ def _configured_commands(project) -> list[tuple[str, object]]:
         for component in components:
             if isinstance(component, dict):
                 own = component.get("commands")
+                if isinstance(own, dict):
+                    found.extend(own.items())
+    entries = project.config.get("repo")
+    if isinstance(entries, list):
+        for entry in entries:
+            if isinstance(entry, dict):
+                own = entry.get("commands")
                 if isinstance(own, dict):
                     found.extend(own.items())
     return found

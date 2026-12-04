@@ -28,8 +28,10 @@ validation; no command writes the record file itself.
   the stored map with the fresh layering after dropping the empty waves of both ([[command:gate-plan]]).
 - A wave's record holds its gate rounds, `stages.gate-r<k>`, each with its stories (ids), its failed
   checks, `needs` and the cut findings of a failed round. In a hub there is one wave closure record per
-  repository with stories in the wave (`wave.<W-NN>.<repo>.json`), and the wave is closed when every one of
-  them is.
+  repository with stories in the wave, under the subject `W-NN.<repo>` (D4, typed once in the hub's
+  subject grammar, `unit_subject`; a member's standing `ingest` closure — the member's baseline —
+  carries the member's name as its subject), and the wave is closed when every member with a story in
+  the wave has its part closed.
 - `verify.json` holds the checks per round and the properties proven.
 - `release.json` holds under `release` what `vsdd release` did, and at its top level `version` and
   `tag`, written by the command's last part alone: on them the `release` checkpoint closes the cycle.

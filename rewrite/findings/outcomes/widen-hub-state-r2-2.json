@@ -1,0 +1,50 @@
+[
+ {
+  "id": "widen-hub-state-r2-TRIAL-1",
+  "outcome": "fixed",
+  "what_was_done": "Showed the two reds first (test_on_examples raising the raw WorktreeError; test_config_none_skips_branch_check expecting 'commands.run is empty' and getting 'the configuration does not load: ...'). (a) Added beside `except OSError` around worktrees.integration_path in flags/tree_checks.py::on: `except worktrees.WorktreeError as exc: raise SCK.FlagsUnmeasured(f\"the entries of {key} cannot be read: {exc}\") from exc` — no other line of the file changed. (b) test_env_head_flow.py::test_config_none_skips_branch_check keeps its point and its code==1 and record-not-written asserts; its last assertion now reads the error as startswith('the configuration does not load: ') with 'factory.toml' named, and the docstring says so. (c) Added the break row hs-flags-tree-checks-guard (the guard taken out; test_on_examples red). Both files joined the pytest line; through the queue the two files with test_hub_state_frames.py are green.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (on); next/tests/unit/test_env_head_flow.py (test_config_none_skips_branch_check); next/tests/unit/hub_state_breaks.json (hs-flags-tree-checks-guard)"
+ },
+ {
+  "id": "WR-hub-state-13",
+  "outcome": "fixed",
+  "what_was_done": "Part 2 as ruled (the second way): test_hub_state_trees.py::test_t_deliver_refused parses the --json answer and asserts ok is False and state == 'refused', keeps the four ref asserts, pins no refusal text, and its docstring already says the wording is hub-deliver's. Part 4 (h::classes' runner leg) was held by the confirmation and stands. Added the break row hs-deliver-work-internal: deliver.py::work raises RuntimeError instead of running _guarded, and the test fails (measured: 5 failed with the breaks applied, then green again after restore).",
+  "where": "next/tests/unit/test_hub_state_trees.py (test_t_deliver_refused); next/tests/unit/hub_state_breaks.json (hs-deliver-work-internal)"
+ },
+ {
+  "id": "WR-hub-state-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "In test_s_remedy_states: the bad leg (web's path '..') now asserts SH.site(hub, 'web') raises a HubError whose message equals 'the member path .. is not a relative path inside the project: ' + remedy('bad', '..'), and that `survey maintain --repo web --json` answers exit 1 with exactly that error. The not_a_repository leg now asserts doctor's delivery.hub.web fix equals remedy('not_a_repository', str(web)) (the doctor helper moved above the leg; `missing` already asserted). Added the break row hs-C1-3-site-bad: the bad_path handler in SH.site re-raises without the remedy, and the test fails (measured: breaks applied 5 failed, restored green).",
+  "where": "next/tests/unit/test_hub_state_status.py (test_s_remedy_states); next/tests/unit/hub_state_breaks.json (hs-C1-3-site-bad)"
+ },
+ {
+  "id": "widen-hub-state-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "World takes the base make() made only when make() made it (make passes base=made, None when the caller brought a path) and __exit__ removes it with shutil.rmtree; the docstring of make says whose base is removed. wf_wave's test_survey_wave_at_a_hub_requires_and_accepts_repo takes pytest's tmp_path and calls make(tmp_path) (the leak it left is gone). New test test_k_make_removes_its_own_base in test_hub_state_misc.py: `with make() as world:` — hub and single exist inside, the base is gone after the block. Break row hs-world-base-kept: __exit__ back to `return None`, the test fails (measured). Verified in real use: a cross run leaves no hub-state-make-* folder under the temp root.",
+  "where": "next/tests/unit/hub_project.py (World.__init__/__exit__, make); next/tests/cross/test_hub_state__wf_wave.py (test_survey_wave_at_a_hub_requires_and_accepts_repo); next/tests/unit/test_hub_state_misc.py (test_k_make_removes_its_own_base); next/tests/unit/hub_state_breaks.json (hs-world-base-kept)"
+ },
+ {
+  "id": "widen-hub-state-r2-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Deleted the dead fallback in state/surveys/row_maintain.py::_member_integration: it reads ctx.site.git and ctx.site.config directly now (plan 3.6's promise: ctx.site is a Site in every frame after hub_usage; the repo branch of frame_row implies the site), and its docstring says so. f::paths and the wf_maintain seam stay green (both in the line and the cross seam run separately).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_maintain.py (_member_integration)"
+ },
+ {
+  "id": "widen-hub-state-r2-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "Gave the push half's reading its public name in state/sync.py: `tracked_local = _travelled_paths` after the function, with the reading's docstring naming its three users (push, arrival, init's join). The historical name stays, because the landed test tests/unit/test_team_sync_combine.py::test_travelled_paths_names_a_tracked_local_path imports it and team-sync's landed break rows pin its caller lines — renaming it would break those. Deleted _local_paths from cmd_init.py; the join calls sync's tracked_local(root, tip) and its refusal carries the arrival's clause ('... is tracked under .factory/local/, which never leaves the clone'). i::join_refuses_local_paths asserts the clause. NOTE: the hunk of sync.py is granted by this finding's own text; it is not yet on hub-state's lines of paths.txt — the line `hub-state hunk next/plugins/vsdd-factory/py/vsdd/state/sync.py` is wanted before the seal. Break row hs-join-local-copy: the join's own copy with another wording, the clause assert fails (measured).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py (tracked_local); next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py (the join in _run); next/tests/unit/test_hub_state_init.py (test_i_join_refuses_local_paths_on_the_state_branch); next/tests/unit/hub_state_breaks.json (hs-join-local-copy)"
+ },
+ {
+  "id": "widen-hub-state-r2-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "Added one sentence to rewrite/spec/topics/survey-at-a-hub.md: at a member, the maintain survey makes the member's integration worktree at the member's integration head when it is absent, before its frame row reads it (wave-4 ORDER.md 9.2; linked [[topic:worktrees]]). Named the same fact in the list in 'The integration worktree' of rewrite/spec/topics/worktrees.md, linked [[topic:survey-at-a-hub]]. commands/survey.md untouched. spec_lint: 0 problems.",
+  "where": "rewrite/spec/topics/survey-at-a-hub.md; rewrite/spec/topics/worktrees.md"
+ },
+ {
+  "id": "widen-hub-state-r2-C1-5",
+  "outcome": "fixed",
+  "what_was_done": "Deleted both conditional skips ('waits for fix-claims-adoption: a first admission on a project with a remote') in test_hub_state_frames.py::test_f_story and ::test_f_multi; the asserts after them stand unconditionally (the third occurrence, test_o's `assert code == 0 or (...)`, is not a skip and stays). fix-claims-adoption's condition stands on the trunk (ORCH-132), so the tests run and pass: the whole frames file is green through the queue in the pytest line and ran green standalone.",
+  "where": "next/tests/unit/test_hub_state_frames.py (test_f_story, test_f_multi)"
+ }
+]

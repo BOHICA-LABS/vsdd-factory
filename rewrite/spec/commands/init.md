@@ -12,7 +12,7 @@ state.
 
 ## Syntax
 
-`vsdd init [--fresh] [--auto-allow <scope>] [--remote <name>] [--label <text>] [--hub]`
+`vsdd init [--fresh] [--auto-allow <scope>] [--remote <name>] [--label <text>] [--hub [--member [<name>=]<path>]...]`
 
 ## What it does
 
@@ -104,3 +104,15 @@ more than one does, mounts nothing until `--remote <name>` says which is the rep
 shares. On a clone that did not create the state it joins the team when team use is on there, giving
 the clone its record and the label of `--label`; otherwise it mounts as it does today and returns a
 notice that another clone wrote this state ([[table:team-checks]], T-JOIN; [[record:clone]]).
+
+`--hub` lays the project out as a hub (D1, built by `hub-state`): `--member [<name>=]<path>`, repeated,
+adds one member — a directory at or under the root with a `.git` directory; the name defaults to the
+base name and fits `[a-z0-9][a-z0-9-]{0,39}`, no name twice; the url is the remote the member's branch
+tracks, else its one remote; a member with no remote is refused with the `git remote add` remedy (M7).
+No member gives a hub with no entry. A fresh project gets the layout line and the `[[repo]]` tables in
+the written `factory.toml`; a project whose state file is already there is rewritten never — the reply's
+`hub` key carries `written: false` and the text to paste in `block`. Team use on in the clone is refused
+(M10), the remedy `vsdd config set team.enabled false` in the person's own terminal. Every reply of the
+command carries `hub`: `{}` without `--hub`, else `{members: [{name, path, url, detected}], written,
+block}`, `detected` holding what detection found of `branches`, `commands`, `paths` and `delivery` at
+the member.

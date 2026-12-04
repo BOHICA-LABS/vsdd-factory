@@ -136,6 +136,11 @@ next = "human: the list of decisions"
 [[row]]
 condition = "A cycle is open: a wave is open, or a later wave has runnable stories"
 next = "wave"
+# At a hub the wave answer names the member: `args.repo` is the first member, in file order, whose
+# part of the open wave is not closed (each part's subject is `W-NN.<repo>`, [[record:closure]];
+# plan widen/wave-4/hub-state.md 3.7). With no cycle open and the walk answered done or the brief
+# line, a member without its baseline (its standing `ingest` closure) answers `ingest`, with
+# `args.repo` once another member's baseline stands.
 
 [[row]]
 condition = "A cycle is open: all waves closed (or, in a cycle with no plan, which is one whose route is trivial, bugfix or hotfix or whose kind is maintenance, a story admitted and every admitted one delivered or descoped), the release decision is absent, stale or revise, and verify has not converged on the current commit"

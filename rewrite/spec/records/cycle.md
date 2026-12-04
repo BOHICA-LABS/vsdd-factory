@@ -32,7 +32,7 @@ so there is no separate summary file).
 ## Written by
 
 Whichever command opens the cycle: `vsdd checkpoint brief`, the `discover` assess checkpoint,
-`vsdd survey feature`, `vsdd story new-fix --maintain`. `vsdd feature route` writes `route`. The `release`
+`vsdd survey feature`, `vsdd story new-fix --maintain`. `vsdd feature route` writes `route` only in the run that opened the cycle; an amendment run leaves it. The `release`
 checkpoint adds the close fields.
 
 ## Cap and lifetime

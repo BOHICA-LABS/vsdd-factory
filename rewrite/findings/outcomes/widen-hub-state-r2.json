@@ -1,0 +1,74 @@
+[
+ {
+  "id": "ORCH-328",
+  "outcome": "fixed",
+  "what_was_done": "The four stopped files settled by the rulings, both sides kept: (1) project.py, four regions — the trunk's code (the os.path questions on the path objects, ci-longname-C1-1) with the unit's docstring sentences added (TestFinderOnUnreadableStateDir green on it); (2) admission.py — the unit's site.git in the worktrees.target_of call AND the trunk's `if closure is None or not closure.get(\"admitted_by\"):`; (3) route.py — the trunk's @_decisions_first above the unit's `def next_step(root, _hub: bool = True) -> dict:`; at a hub the decorator reads the store's decision state (waiting_decision) for the kind-workflow answer's unit and cycle through the same root, StoreError as a human row; one hub row through next_step held by test_r_row3 and the route tests; (4) status_report.py — the unit's Section(\"hub\", ...) alone, after the trunk's last row. Behind the stops: (a) the hotfix survey's scope on the trunk's text — steps._cycle_hotfix_branch takes a reserved hotfix-<v> id with no cycle record, so a hotfix `survey feature` opens beside a live product run in a single project and at a hub's member (both tests green; break row hs-scope-integration-back puts the integration scope back); (b) mount.detect counts any refs/remotes/<name>/<branch> tracking ref as branch_present (the ruling: unmounted is the safe answer), test_conditions_unmounted green, break row hs-unmounted-tracking; (c) the seam — tests/unit/hub_project.py gains make/hub/single (thin, over make_hub; the World carries .single/.hub/.root, fspath-able) and the five cross tests call them; each measures its docstring (M1, M3, M9, wave --repo at a hub, maintain at a hub), none weakened; (d) worktrees._at_hub answers False when no factory.toml is there (quiet half: test_t_at_hub_no_project_quiet; loud half held by f::worktree_corrupt_config_loud), test_ties green; (e) row_maintain.frame_row catches unit_tree's `missing` and the member frame makes the integration worktree at the member's integration head before reading it, so `survey maintain --repo <member>` answers the member's tree (f::paths green with the answer asserted, hs-hub-answer-member-dir control green). hs-finder-probe's old brought level with the line that stands; hs-at-hub-silent likewise. Functions whose answer changed since `since`: worktrees._at_hub (False with no factory.toml), mount.detect (tracking refs count), worktrees.integration_path (dead handler gone), surveys.ingest._member_dir_of (handler gone, returns member_dir), steps._cycle_hotfix_branch (reserved-id arm), steps.survey_answer (frame read before notes copy), row_maintain._unit_tree/_member_integration (makes the member's integration worktree), state/hub.site (bad_path gains the remedy; missing worded by remedy). No signature changed.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/project.py; state/admission.py; state/route.py; state/status_report.py; state/surveys/steps.py; state/mount.py; state/worktrees.py; state/surveys/row_maintain.py; next/tests/unit/hub_project.py; next/tests/unit/test_hub_state_trees.py; next/tests/unit/test_hub_state_frames.py; next/tests/cross/test_hub_state__wf_*.py; next/tests/unit/hub_state_breaks.json"
+ },
+ {
+  "id": "ORCH-329",
+  "outcome": "fixed",
+  "what_was_done": "The section `## At a hub` moved whole from rewrite/spec/commands/survey.md to the new page rewrite/spec/topics/survey-at-a-hub.md (frontmatter kind/id/package S3, sources BLUEPRINT.md#4.9, state.md#2.16), registered in rewrite/spec/registry.toml (the lint requires it; the registry owns no fact); survey.md keeps the heading and one sentence naming the page by its link. No anchored link pointed at the section, so none needed bringing level. Page size afterwards: survey.md 15,390 bytes (about 1.0 KB of room), survey-at-a-hub.md 1,728 bytes. spec_lint: 0 problems.",
+  "where": "rewrite/spec/commands/survey.md; rewrite/spec/topics/survey-at-a-hub.md (new); rewrite/spec/registry.toml"
+ },
+ {
+  "id": "WR-hub-state-13",
+  "outcome": "fixed",
+  "what_was_done": "Part 2 as ruled (the second way): no M8 check added to the deliver chain; t::deliver_refused asserts exit nonzero, the hub's HEAD and both members' HEADs and the story ref unmoved, and pins no refusal text; its docstring says the wording is hub-deliver's; hs-deliver-m8-text stays with t::hub_refused. Part 4 as proposed: h::classes runs an Edit of the member's docs file through the hook runner (rule write-scopes, implementer, cwd the member's story worktree) and asserts exit 10 blocked naming docs, with the source twin passing; the break these hold is the member view dropped in path_class (foo.md falls to the top level's source).",
+  "where": "next/tests/unit/test_hub_state_trees.py (t::deliver_refused); next/tests/hooks/test_hub_state_rules.py (h::classes runner legs)"
+ },
+ {
+  "id": "WR-hub-state-16",
+  "outcome": "fixed",
+  "what_was_done": "_delivered's fault leg is now held: f::delivered_fault_notes makes a delivered story whose file cannot be read and asserts the multi answer's notes name `story S-1.01:` (break: the append dropped, the note vanishes); steps.survey_answer reads the frame before the notes copy so a note the frame appends reaches config.notes. The unreachable handlers are removed: ingest._member_dir_of calls member_dir plainly (SH.site refuses a bad entry first) and worktrees.integration_path's try/except (AttributeError, KeyError, TypeError) around member_entry is gone. f::member_missing_stops now also asserts lock_entries(hub) == [] and that no run record was written. multi.py itself: NO line touched (its _delivered handler stands as built; hub-run's join touches nothing of ours).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py; state/surveys/ingest.py; state/worktrees.py; next/tests/unit/test_hub_state_frames.py"
+ },
+ {
+  "id": "WR-hub-state-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "SH.site's three states go through status_hub.remedy: `missing` worded by remedy('missing', ...) (one wording), `not_a_repository` already through it, and the bad_path HubError now gains the remedy at site (`<message>: correct the entry's path in factory.toml`). s_remedy_states asserts SH.site's not_a_repository and missing messages equal to the full text with remedy(state, path), the multi leg's error EQUAL to the full text with remedy('not_a_repository', path), doctor's delivery.hub.<name> fix equal to remedy(state, path) for missing and bad (and the status problems' fix for each), and runs the bad remedy as typed (the path corrected in factory.toml leaves no hub problem). Break rows: a second wording in _member_problem (hs-C1-3-member-problem), in checks_hub (hs-C1-3-checks-hub) and in SH.site's missing message (hs-C1-3-site-missing); hs-site-remedy-wording and hs-remedy-states stood already.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/hub.py (site); next/tests/unit/test_hub_state_status.py (s_remedy_states); next/tests/unit/hub_state_breaks.json"
+ },
+ {
+  "id": "WR-hub-state-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "mount_state's docstring names the local branch only ('Mount the existing local state branch ...'); the GitError reads 'no factory-artifacts branch exists locally: run vsdd init (it makes the branch from a remote that holds it)'. Behaviour unchanged; test_mount.py green.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/mount.py (mount_state)"
+ },
+ {
+  "id": "WR-hub-state-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "tables/preconditions.toml's reference_present comment gains: 'At a hub, a subject naming a [[repo]] entry is that member's project run and the row holds'. The survey.md sentence about project_dir is made on the new page per ORCH-329: '`project_dir` and `head` are the member's directory and its target head for story, wave and maintain; every other frame, `--repo` or not, answers the root and `SH.head` (D7)'. spec_lint: 0 problems.",
+  "where": "rewrite/spec/tables/preconditions.toml; rewrite/spec/topics/survey-at-a-hub.md"
+ },
+ {
+  "id": "WR-hub-state-23",
+  "outcome": "fixed",
+  "what_was_done": "mount.ensure_excludes reads `if vh.is_hub(config):` in place of the spelled data.get('project')/layout == 'hub' read, and the entries through vh.entries(config). The exclude-line tests (i::init) stand; behaviour unchanged.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/mount.py (ensure_excludes)"
+ },
+ {
+  "id": "WB-team-core-3",
+  "outcome": "fixed",
+  "what_was_done": "The origin arm of cmd_init._branch_tip is deleted (the show-ref of refs/remotes/origin/factory-artifacts); the docstring names the local branch only ('Where the state branch lives: the local branch's name.'). Ran test_init_detect_*.py, test_init.py, test_mount.py, test_team_core_*.py and test_hub_state_*.py: no new failure. (The named tail-cap test's own failure is the machine's, listed in the notes' red list.)",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py (_branch_tip)"
+ },
+ {
+  "id": "WB-verdicts-rest-3",
+  "outcome": "fixed",
+  "what_was_done": "The spec_locked sentence rewritten as ruled: 'One reader outside a hook gives the row by the same key: `spike open`'s asker deny (vsdd.state.spikes._asker_deny), which drops `holdout` from the main row's `read_deny` classes while the key reads `false`. Inside the hook core, the walled-worktree read (hooks.model._HookProject._compute_walled_worktrees) takes the same relaxed row through `_relaxed_row` and `_wall_stands`.' Verified against the code: _compute_walled_worktrees (model.py, the only caller of the walled read) takes the relaxed row through _relaxed_row and _wall_stands. spec_lint: 0 problems.",
+  "where": "rewrite/spec/topics/state-api.md (spec_locked's paragraph)"
+ },
+ {
+  "id": "ORCH-330",
+  "outcome": "fixed",
+  "what_was_done": "(1) the cross test asserts \"repo\" in fingerprint.SECTIONS and \"repo\" not in fingerprint.NOT_FINGERPRINTED, keeps the disjointness assert, and pins no length; (2) test_repairs_table_order_mount_first keeps only the mount-first order check and asserts \"hub_members\" in the repairs' ids; (3) test_refusals_name_the_built_workflows parses the refusal's built list and asserts \"multi\" in it, twice, pinning no whole sentence. Each name dropped fails its test; no assertion deleted without a successor.",
+  "where": "next/tests/cross/test_config_set__hook_core.py; next/tests/unit/test_status_fix.py; next/tests/unit/test_survey_plan_frame.py"
+ },
+ {
+  "id": "fix-sync-local-arrive-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "In cmd_init's join, beside _join_read and before the mount: the tree of the state branch about to be mounted is judged by the push half's own test (_local_paths over the `ls-tree -r --name-only` of the tip, any name `local` or under `local/`); where it tracks such a path the join refuses with the T-LOCAL text — the path named, nothing mounted, the remedy a commit on the remote that removes it — never an internal error. New test i::join_refuses_local_paths_on_the_state_branch in the unit's own file: a team built and pushed, a hand commit (forced; the state branch's .gitignore reads local/) of local/clone.json and local/x, a fresh clone's `vsdd init` exits 2 naming T-LOCAL and local/clone.json with no .factory mount, and after the remote is repaired (a commit removing local/, fetched) init joins (record how=joined) and `vsdd sync` answers synced. Break row hs-join-local-check removes the check. mount.py needed no change.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py (_local_paths, the join's judge); next/tests/unit/test_hub_state_init.py; next/tests/unit/hub_state_breaks.json"
+ }
+]

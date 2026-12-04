@@ -19,6 +19,8 @@ changed frozen tests.
 "The red gate passes when the stubs build, the new tests fail on assertions and not on build errors, and at
 least half of the non-exempt new tests are red. The exemptions carry over: tests that are green by design
 and wiring tests. The gate reads per-test results from the JUnit report named by `commands.test_report`.
+Record `file="<path>"` for every case in the test report — `vsdd init` warns when the configured, readable
+report names no file, because the gate's red record cannot then say which file a failed case is in.
 New tests are the test identities missing from the report of the base commit. The gate records the identity
 and file hash of every new test; those are the frozen tests. Which file is a test file follows the class
 precedence: a path that matches a tests glob is in `tests` even when a source glob also matches, so the

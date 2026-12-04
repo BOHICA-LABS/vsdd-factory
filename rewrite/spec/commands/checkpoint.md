@@ -108,6 +108,13 @@ superseded research, the state push, releasing the lock ([[record:lock]]).
 `next` is the workflow result's next object). With `--outcome failed` the run closes as failed, which the
 next run retries.
 
+## At a hub (built by the widening; plan widen/wave-4/hub-state.md 3.6)
+
+`checkpoint multi` answers `status: partial` and `next`, closes no unit and opens no decision: the close is
+the hub's due stage's, and `done` answers only when the route's `multi` stage has closed the cycle. The `feature` checkpoint's close is held while a repository of the cycle's
+`feature` closure `delta.cross_repo` list has no admitted story — the hold names the member whose story
+is owed (row 11 of the plan's ordinary use).
+
 ## The frame's close (built by the widening; plan wave-2 survey-plan.md)
 
 Every workflow but `story` closes through the frame: the steps run, stages, assess, decide, closure,

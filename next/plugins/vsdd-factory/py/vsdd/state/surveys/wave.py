@@ -43,17 +43,26 @@ def survey_request(ctx) -> None:
 
 
 def frame_config(ctx) -> dict:
-    return {"wave": ctx.subject}
+    """The wave id and the run's member (D4; WR-hub-state-1, WR-hub-state-10):
+    at a member the subject is the part ``W-NN.<repo>`` and ``wave`` is the
+    wave it belongs to."""
+    from ...hub import split_subject
+
+    wave_id, repo = split_subject(str(ctx.subject or ""))
+    return {"wave": wave_id, "repo": repo}
 
 
 def units(ctx) -> list:
     """The wave's open units, admitted into this run; the survey-upkeep
-    adoption call will stand before ``admit`` in ``admit_units``."""
+    adoption call will stand before ``admit`` in ``admit_units``. At a hub
+    the run's member's stories only (hub-state 3.6)."""
     from ...gates.jobs import clamp_wait
     from .units import admit_units, cycle_units
 
+    repo = str(getattr(getattr(ctx, "site", None), "name", "") or "")
     answer = admit_units(
-        ctx.root, ctx.cycle, cycle_units(ctx.root, ctx.cycle, "wave", ctx.subject),
+        ctx.root, ctx.cycle,
+        cycle_units(ctx.root, ctx.cycle, "wave", ctx.subject, repo=repo),
         ctx.run_id, wait=clamp_wait(ctx.inv.wait),
         retry=ctx.inv.retry_command(),
     )
@@ -73,7 +82,8 @@ def scope(ctx) -> str:
 
 def close_rule(ctx) -> bool:
     """Every listed story delivered or descoped; the last round passed at
-    the integration head; the verdict converged there (3.2)."""
+    the integration head; the verdict converged there (3.2). At a hub the
+    run's member's stories only (hub-state 3.6)."""
     from .. import verdicts
     from ...gates.gate_wave import review_rounds
     from .units import cycle_units
@@ -81,7 +91,8 @@ def close_rule(ctx) -> bool:
 
     if held(ctx):
         return False
-    if cycle_units(ctx.root, ctx.cycle, "wave", ctx.subject):
+    repo = str(getattr(getattr(ctx, "site", None), "name", "") or "")
+    if cycle_units(ctx.root, ctx.cycle, "wave", ctx.subject, repo=repo):
         return False
     rounds = review_rounds(ctx.root, ctx.subject)
     if not rounds or not rounds[-1].get("passed"):

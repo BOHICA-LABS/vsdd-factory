@@ -18,7 +18,10 @@ _SUMMARY = "first step of every workflow: check preconditions, open a run, take 
 def _configure(parser) -> None:
     parser.add_argument("workflow", help="the workflow to start")
     parser.add_argument("--subject", default="", help="the unit id (a story id; a change-request id for feature)")
-    parser.add_argument("--repo", default=None, help="not built yet")
+    parser.add_argument("--repo", default=None,
+                        help="the member of a hub the survey runs at (hub-state)")
+    parser.add_argument("--stage", default="",
+                        help="a due stage of the hub (survey multi)")
     parser.add_argument("--cycle", default=None, help="the cycle to run in; must be the one open cycle")
     parser.add_argument("--request-uri", dest="request_uri", default=None,
                         help="percent-encoded free text: the feature request to take (feature)")

@@ -101,8 +101,9 @@ def test_a_pointer_git_follows_is_inside_the_project(tmp_path):
     outside the project, on the guarded branch, every pointer git follows —
     git's own, a carriage return, no final newline, a doubled final newline,
     two carriage returns, git's own relative form and its carriage return —
-    is inside the project, answered by ``find_project_root`` as exactly the
-    project root the launcher is handed, and the hook answers 10 for a commit
+    is inside the project, answered by ``find_project_root`` as exactly
+    p.root, the root the test hands the hook, and the hook answers 10 for a
+    commit
     there, as at the base 600b9ae3, never 0, 'in no factory project' (the
     findings fix-git-forms-r2-C2-1, fix-git-forms-C2-4). Breaks:
     ``_worktree_main`` routed through the strict pointer half again (the

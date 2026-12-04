@@ -2154,3 +2154,21 @@ name = "flags-plan-1"
 command = "vsdd gate spec --only flags"
 where = "root"
 caller = "vsdd-factory:architect"
+
+[[entry]]
+name = "hub-state-1"
+command = "vsdd init --hub --member api=repos/api --member 'web=repos/web é'"
+where = "root"
+caller = ""
+
+[[entry]]
+name = "hub-state-2"
+command = "vsdd survey wave --repo api"
+where = "root"
+caller = "vsdd-factory:clerk"
+
+[[entry]]
+name = "hub-state-3"
+command = "git -C repos/api status --short"
+where = "root"
+caller = ""

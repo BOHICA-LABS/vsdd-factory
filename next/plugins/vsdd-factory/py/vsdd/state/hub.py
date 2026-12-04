@@ -1,0 +1,424 @@
+"""The hub's site of a unit (config/repo.md; plan widen/wave-4/hub-state.md
+3.2, 3.7, decisions D4, D5, D7).
+
+Everything at a hub that needs git or the records stands here: :class:`Site`
+— one member's directory, configuration view and integration branch, or the
+hub level — and the builders over the member list. Only :class:`HubError`
+and the stores' own errors leave these functions.
+
+``route`` (3.7) wraps the single-project walk of :mod:`vsdd.state.route`:
+the due stages first, then the walk, then the hub's own answers — the wave
+part's ``--repo`` and the ingest row for a member without a baseline.
+"""
+
+from __future__ import annotations
+
+import hashlib
+from dataclasses import dataclass
+from pathlib import Path
+
+from ..hub import HubError  # re-exports: the site's refusal codes
+from .store import root_of
+
+__all__: list[str] = []  # the facade lists only state-api names
+
+
+@dataclass(frozen=True)
+class Site:
+    """One unit's place: ``name`` the member's (``""`` at the hub level and
+    in a single project), ``root`` the hub's root, ``git`` the directory the
+    git calls run at, ``config`` the configuration that governs the unit —
+    the member's view at a member — and ``branch`` its integration branch."""
+
+    name: str
+    root: Path
+    git: Path
+    config: object
+    branch: str
+
+
+def _config_or_none(root):
+    from ..config import ConfigError, load
+
+    try:
+        return load(Path(root) / ".factory" / "factory.toml")
+    except (ConfigError, OSError) as exc:  # the caller's row speaks (5.1)
+        raise _config_error(exc) from exc
+
+
+def _config_error(exc) -> Exception:
+    from ..config import ConfigError
+
+    return exc if isinstance(exc, ConfigError) else ConfigError(str(exc))
+
+
+def site(root, repo: str = "", *, config=None) -> Site:
+    """The site of ``repo``: the hub level with no name, the member's with.
+
+    In a single project every ``repo`` is ``not_hub`` (M1). At a hub the
+    name is validated (``bad_name``, M5), must name an entry
+    (``unknown_repo``, M6) and its directory must exist (``member_missing``,
+    M4) as a checkout (``not_a_repository``).
+    """
+    root = root_of(root)
+    if config is None:
+        config = _config_or_none(root)
+    from .. import hub as vh
+
+    if not repo:
+        return Site("", Path(root), Path(root), config, _integration(config))
+    if not vh.is_hub(config):
+        raise HubError("not_hub", f"--repo {repo}: this project is not a hub")
+    vh.check_name(repo)
+    entry = vh.member_entry(config, repo)
+    if entry is None:
+        raise HubError(
+            "unknown_repo",
+            f"--repo {repo} is no [[repo]] entry: name one of {', '.join(vh.names(config)) or '(no members)'}",
+        )
+    from .status_hub import remedy
+
+    try:
+        directory = vh.member_dir(root, entry)
+    except vh.HubError as exc:
+        if exc.code != "bad_path":
+            raise
+        # a bad entry is one of the site's states (WR-hub-state-C1-3): the
+        # one remedy function words it, wherever the fault is raised
+        raise vh.HubError(
+            exc.code,
+            f"{exc.message}: {remedy('bad', str(entry.get('path', '') or ''))}",
+        ) from exc
+    if not directory.is_dir():
+        raise HubError(
+            "member_missing",
+            f"member {repo} is not cloned at {directory}: "
+            f"{remedy('missing', str(directory))}",
+        )
+    if not (directory / ".git").exists():
+        raise HubError(
+            "not_a_repository",
+            f"member {repo} at {directory} is not a git checkout: "
+            f"{remedy('not_a_repository', str(directory))}",
+        )
+    member_view = vh.view(config, repo)
+    return Site(repo, Path(root), directory, member_view, _integration(member_view))
+
+
+def _integration(config) -> str:
+    data = getattr(config, "data", config)
+    branches = data.get("branches", {}) if isinstance(data, dict) else {}
+    return str(branches.get("integration", "develop") or "develop") if isinstance(
+        branches, dict
+    ) else "develop"
+
+
+def unit_site(root, workflow: str, subject: str) -> Site:
+    """The site of one unit: a story subject reads its ``repo`` frontmatter
+    (``story_repo``, M2, when it names no entry); a ``W-NN.<repo>`` subject
+    names the member; everything else is the hub level. ``ArtifactError``
+    from an unreadable story file; ``HubError`` from the story's member."""
+    root = root_of(root)
+    del workflow  # the subject's grammar decides; the frames pass it for wording
+    name = _subject_repo(root, str(subject or ""))
+    if not name:
+        return site(root, "")
+    return site(root, name)
+
+
+def _subject_repo(root, subject: str) -> str:
+    """The member a subject names: ``""`` for none — the hub level. In a
+    single project every subject is the hub level. A story id reads the
+    story file; ``W-NN.<repo>`` splits; anything else is the hub level."""
+    import re
+
+    from ..hub import split_subject
+
+    if not _is_hub_config(_config_or_none(root)):
+        return ""
+    if re.fullmatch(r"S-[0-9]+\.[0-9]{2,}", subject or ""):
+        return _story_repo(root, subject)
+    wave, repo = split_subject(subject)
+    return repo if wave else ""
+
+
+def subject_config(root, subject: str):
+    """The configuration of the unit ``subject`` runs in: the member's view
+    at a member, the project's own at the hub level."""
+    return unit_site(root, "", subject).config
+
+
+# ------------------------------------------------------------------ scopes ---
+
+
+def scopes(root, site: Site, *, branch: str = "") -> tuple:
+    """D5's scopes of one run: a member's run takes that member's scope; a
+    hub-level run takes the hub's own and every member's. ``branch`` names
+    the hotfix branch for the frames a hotfix cycle locks (the base's
+    ``_lock_scope`` answer, widened to the hub)."""
+    from ..hub import entries as _entries, view as _view
+    from .locks import lock_scope
+
+    root = root_of(root)
+    if site.name:
+        return (lock_scope(root, repository=site.name,
+                           branch=branch or _integration(site.config)),)
+    if not _is_hub_config(site.config):
+        return (lock_scope(root, branch=branch),)
+    all_scopes = [lock_scope(root, branch=branch)]
+    for entry in _entries(site.config):
+        name = str(entry.get("name", ""))
+        member_branch = branch or _integration(_view(site.config, name))
+        all_scopes.append(lock_scope(root, repository=name, branch=member_branch))
+    return tuple(all_scopes)
+
+
+def _is_hub_config(config) -> bool:
+    from ..hub import is_hub
+
+    return is_hub(config)
+
+
+# ------------------------------------------------------------------- heads ---
+
+
+def head(sites) -> str:
+    """D7's head of a set of sites: SHA-1 of the sorted ``<name> <head>``
+    lines. A hub-level unit's commit changes when any member's head does."""
+    lines = []
+    for one in sites:
+        from . import worktrees
+
+        lines.append(f"{one.name} {worktrees.head(one.git)}")
+    return hashlib.sha1("\n".join(sorted(lines)).encode("utf-8")).hexdigest()
+
+
+# -------------------------------------------------------------- wave parts ---
+
+
+def wave_parts(root, cycle: str, wave: str) -> list:
+    """``[(repo, closure | None)]`` in file order: each member's part of the
+    wave — D4's subject ``W-NN.<repo>``. No members, no parts; in a single
+    project, none. A configuration that does not load is the caller's row
+    (5.1): ``ConfigError`` leaves this function."""
+    from .cycles import closure_read
+    from ..hub import names as _names
+
+    root = root_of(root)
+    config = _config_or_none(root)
+    if not _is_hub_config(config):
+        return []
+    wave = str(wave or "")
+    parts = []
+    for name in _names(config):
+        subject = _unit_subject(wave, name)
+        parts.append((name, closure_read(root, cycle, "wave", subject)))
+    return parts
+
+
+def owes_part(root, cycle: str, wave: str, name: str) -> bool:
+    """Whether member ``name`` still owes its part of ``wave`` (3.7): the
+    wave's plan gives the member a story, and the member's part closure
+    (D4's ``W-NN.<repo>``) is not ``closed``. The one predicate
+    ``wave_closed`` and the route's ``wave`` answer read (WR-hub-state-5)."""
+    from .cycles import closure_read
+
+    plan = closure_read(root, cycle, "plan", "") or {}
+    waves = plan.get("waves") or {}
+    stories = waves.get(str(wave), []) if isinstance(waves, dict) else []
+    if not isinstance(stories, list):
+        return False
+    owed = False
+    for story in stories:
+        if _story_repo(root, str(story)) == name:  # unreadable story: loud
+            owed = True
+            break
+    if not owed:
+        return False
+    part = closure_read(root, cycle, "wave", _unit_subject(wave, name))
+    return part is None or part.get("state", "") != "closed"
+
+
+def wave_closed(root, cycle: str, wave: str) -> bool:
+    """Whether the wave is closed: at a hub, every member with a story in
+    the wave has its part closed (none: closed); in a single project, the
+    wave closure's own ``state``, as at the base."""
+    from .cycles import closure_read
+
+    root = root_of(root)
+    config = _config_or_none(root)
+    if not _is_hub_config(config):
+        closure = closure_read(root, cycle, "wave", str(wave))
+        return closure is not None and closure.get("state") == "closed"
+    from ..hub import names as _names
+
+    return not any(owes_part(root, cycle, wave, name) for name in _names(config))
+
+
+def baselined(root, name: str) -> bool:
+    """Whether the member ``name`` holds its baseline: the standing closure
+    of workflow ``ingest``, subject ``<name>`` (D4), closed. Until
+    ``hub-gates`` no writer makes one but the survey itself."""
+    from .cycles import STANDING, closure_read
+
+    closure = closure_read(root_of(root), STANDING, "ingest", str(name))
+    return closure is not None and closure.get("state", "") == "closed"
+
+
+# ----------------------------------------------------------------- members ---
+
+
+def members(root, config) -> list:
+    """Every entry as ``{name, path, url, state}`` in file order, ``state``
+    ``present``, ``missing``, ``not_a_repository`` or ``bad``."""
+    from ..hub import entries as _entries, member_dir as _member_dir
+
+    root = root_of(root)
+    rows = []
+    for entry in _entries(config):
+        name = str(entry.get("name", ""))
+        raw = str(entry.get("path", ""))
+        try:
+            directory = _member_dir(root, entry)
+            state = "missing"
+            if directory.is_dir():
+                state = "present" if (directory / ".git").exists() else "not_a_repository"
+            path = str(directory)
+        except HubError:
+            state, path = "bad", raw
+        rows.append(
+            {"name": name, "path": path, "url": str(entry.get("url", "")), "state": state}
+        )
+    return rows
+
+
+# ------------------------------------------------------------------- route ---
+
+
+#: The due stages of a hub (3.7's first row). ``hub-run`` fills the table;
+#: until then no stage is due and the row never answers (r::row3).
+DUE: tuple = ()
+
+
+def route(root, config, single):
+    """The route at a hub: the walk as in a single project first — its
+    story-less merge decision passes unchanged (ORCH-43) — then a due stage
+    answers ``multi``, and last the walk's answer is widened: a ``wave``
+    answer names the first member whose part of the open wave is not closed;
+    with no cycle open, a member without its baseline answers ``ingest``
+    where the walk answered ``done`` or the brief line."""
+    from ..hub import names as _names
+
+    root = root_of(root)
+    answer = single()
+    if not isinstance(answer, dict):
+        return answer
+    kind, command = str(answer.get("kind", "")), str(answer.get("command", ""))
+    args = answer.get("args") or {}
+    if kind == "human" and isinstance(args, dict) and args.get("decisions"):
+        return answer  # the walk's story-less merge decision: ORCH-43, WR-26
+    for stage in DUE:
+        if _due(stage)(root):
+            return {"kind": "workflow", "command": "multi", "args": {"stage": stage}}
+    if command == "wave" and kind == "workflow":
+        _answer_wave_repo(root, answer)
+        return answer
+    brief_line = kind == "human" and command == "/vsdd-factory:brief"
+    if _no_cycle_open(root) and (brief_line or (kind == "done" and not command)):
+        unbaselined = [name for name in _names(config) if not baselined(root, name)]
+        if unbaselined:
+            answer = {"kind": "workflow", "command": "ingest", "args": {}}
+            if any(baselined(root, name) for name in _names(config)):
+                answer["args"]["repo"] = unbaselined[0]
+            return answer
+    return answer
+
+
+def _due(stage: str):
+    del stage  # DUE is empty until hub-run fills it; a filled row judges here
+    return lambda root: False
+
+
+def _answer_wave_repo(root, answer: dict) -> None:
+    """The ``wave`` answer's ``args.repo``: the first member in file order
+    that owes its part of the open wave (:func:`owes_part`)."""
+    from .admission import open_wave
+    from .cycles import cycles_open
+    from .store import StoreError
+    from ..config import ConfigError
+    from ..hub import names as _names
+
+    cycle = str((answer.get("args") or {}).get("cycle", "") or "")
+    try:
+        if not cycle:
+            open_cycles = cycles_open(root)
+            if len(open_cycles) != 1:
+                return
+            cycle = str(open_cycles[0].get("id", ""))
+        wave = open_wave(root, cycle)
+        if wave:
+            for name in _names(_config_or_none(root)):
+                if owes_part(root, cycle, wave, name):
+                    answer["args"]["repo"] = name
+                    return
+    except (HubError, ConfigError, StoreError, OSError):
+        return  # a store the route cannot read: the walk answered already
+
+
+def _no_cycle_open(root) -> bool:
+    from .cycles import cycles_open
+    from ..config import ConfigError
+
+    try:
+        return not cycles_open(root)
+    except (ConfigError, OSError):
+        return False
+
+
+def _unit_subject(wave: str, name: str) -> str:
+    from ..hub import unit_subject
+
+    return unit_subject(wave, name)
+
+
+def _story_repo(root, story: str) -> str:
+    """The story's ``repo`` frontmatter, validated: the one read of D4's
+    member key. Unreadable file ``ArtifactError``; no entry ``HubError``."""
+    from ..hub import HubError, names as _names
+    from .artifacts import ArtifactError, load_artifact
+
+    try:
+        meta = load_artifact(root, story).frontmatter
+    except ArtifactError:
+        raise
+    raw = meta.get("repo", "")
+    members_text = " | ".join(_names(_config_or_none(root))) or "(no members)"
+    if raw is None or raw == "":
+        raise HubError(
+            "story_repo",
+            f"story {story} names no member: set repo = {members_text} in its frontmatter",
+        )
+    if not isinstance(raw, str):
+        raise HubError(
+            "story_repo",
+            f"story {story}'s repo is {type(raw).__name__}, not a string: "
+            f"set repo = {members_text} in its frontmatter",
+        )
+    return _story_member_checked(root, raw, members_text)
+
+
+def _story_member_checked(root, raw: str, members_text: str) -> str:
+    from ..hub import HubError, member_entry
+
+    config = _config_or_none(root)
+    if member_entry(config, raw) is None:
+        from ..hub import is_hub
+
+        if not is_hub(config):
+            return raw  # a single project judges the story's own member key
+        raise HubError(
+            "story_repo",
+            f"the story's repo {raw} is no [[repo]] entry: "
+            f"set repo = {members_text} in its frontmatter",
+        )
+    return raw

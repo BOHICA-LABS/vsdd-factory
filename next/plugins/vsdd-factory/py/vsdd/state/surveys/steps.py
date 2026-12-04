@@ -51,6 +51,11 @@ def survey_usage(ctx) -> None:
     if amend and "amend" not in frame.options:
         raise Refuse(f"--amend is not an option of survey {frame.workflow}")
     ctx.texts["amend"] = amend
+    stage = str(getattr(args, "stage", "") or "")
+    if stage and "stage" not in frame.options:
+        # the parsed option is refused when the frame's options lack it
+        # (WR-hub-state-21: `survey wave --stage x` is no silent ignore)
+        raise Refuse(f"--stage is not an option of survey {frame.workflow}")
     intent = str(getattr(args, "intent", "") or "")
     severity = str(getattr(args, "severity", "") or "")
     if intent:
@@ -68,15 +73,8 @@ def survey_usage(ctx) -> None:
     subject = str(getattr(args, "subject", "") or "")
     if subject and "subject" not in frame.options:
         raise Refuse(f"--subject is not an option of survey {frame.workflow}")
-    repo = str(getattr(args, "repo", "") or "")
-    if repo:  # 1.3: a hub, --repo and multi are not built (fr::refused)
-        raise Refuse("'--repo' is not built yet; the slice is one repository")
     if FRAMES.get(frame.workflow) is None:  # pragma: no cover - defensive
         raise Refuse(f"no frame for {frame.workflow!r}")
-    config = config_of(ctx.root)
-    project = (config.data.get("project") or {}) if config else {}
-    if str(project.get("layout", "single") or "single") == "hub":
-        raise Refuse("a hub layout is not built yet; the slice is one repository")
 
 
 def _intents() -> tuple[str, ...]:
@@ -196,19 +194,27 @@ def survey_flush(ctx) -> None:
 def survey_begin(ctx) -> None:
     """``run_begin`` for a locking frame (D7); the lock-free rule of D11
     for the others. A hotfix cycle's lock scope names the hotfix branch
-    (3.1, WR-survey-build-16)."""
+    (3.1, WR-survey-build-16) — the scopes are taken from the cycle the run
+    picked, not from the standing one (WR-hub-state-6). At a hub the run
+    takes the site's scopes (D5: one member's, the hub's own and every
+    member's at the hub level) and the run names its ``repository``
+    (hub-state 3.6). An ingest run at a hub holds the amendment when the
+    specification is approved (WR-hub-state-4)."""
     from ..surveys import Stop
     from ..locks import lock_scope, run_begin
 
     session = (ctx.marker or {}).get("session_id", "")
+    repository = str(getattr(getattr(ctx, "site", None), "name", "") or "")
     if ctx.frame.lock:
+        _pick_scopes(ctx)
         begun = run_begin(
             ctx.root,
-            scope=_lock_scope(ctx, lock_scope),
+            scope=ctx.scopes[0] if ctx.scopes else _lock_scope(ctx, lock_scope),
             workflow=ctx.frame.workflow,
             subject=ctx.subject,
             session=session,
             cycle=ctx.cycle,
+            repository=repository,
         )
         if not begun.get("ok"):
             holder = begun.get("holder") or {}
@@ -218,6 +224,7 @@ def survey_begin(ctx) -> None:
                 + f" (stale at {begun.get('stale_at', '')})"
             )
         ctx.run_id = (begun.get("run") or {}).get("id", "")
+        _stamp_amendment(ctx)
         request_id = str(getattr(ctx, "request_id", "") or "")
         if request_id:
             try:
@@ -237,9 +244,61 @@ def survey_begin(ctx) -> None:
             cycle=ctx.cycle,
             session=session,
             subject=ctx.subject,
+            repository=repository,
             request=_run_request(ctx),
         )
     ctx.run_id = run.get("id", "")
+    _stamp_amendment(ctx)
+
+
+def _pick_scopes(ctx) -> None:
+    """The scopes of the run, from the site the hub rows built and the
+    cycle the run picked (WR-hub-state-6): a hotfix cycle's branch, else
+    the site's own. Written back onto ``ctx.scopes``, which ``hub_join``
+    reads."""
+    site = getattr(ctx, "site", None)
+    if site is None:
+        return  # a corrupt configuration: the base's _lock_scope fallback
+    from .. import hub as sh
+
+    ctx.scopes = sh.scopes(ctx.root, site, branch=_cycle_hotfix_branch(ctx))
+
+
+def _cycle_hotfix_branch(ctx) -> str:
+    """The hotfix branch of the run's cycle, ``""`` when it is no hotfix
+    cycle (the base's ``_lock_scope`` read, on the picked cycle). A reserved
+    ``hotfix-<v>`` id with no record of it yet is the hotfix's scope too
+    (WR-survey-upkeep-2: the opening's run and lock come before the cycle
+    record exists), as the base's ``_lock_scope`` arm reads it."""
+    from ..cycles import cycle_read
+    from ..worktrees import WorktreeError, hotfix_branch
+
+    record = cycle_read(ctx.root, ctx.cycle) or {}
+    if str(record.get("kind", "")) == "hotfix":
+        try:
+            return hotfix_branch(str(record.get("id", "")))
+        except ValueError as exc:
+            raise WorktreeError("hotfix_id", str(exc)) from exc
+    if not str(record.get("kind", "") or "") and str(ctx.cycle or "").startswith(
+        "hotfix-"
+    ):
+        try:
+            return hotfix_branch(str(ctx.cycle))
+        except ValueError as exc:
+            raise WorktreeError("hotfix_id", str(exc)) from exc
+    return ""
+
+
+def _stamp_amendment(ctx) -> None:
+    """The run record carries the amendment the rows set (WR-hub-state-4)."""
+    if not getattr(ctx, "amendment", False) or not ctx.run_id:
+        return
+    try:
+        from ..runs import run_set
+
+        run_set(ctx.root, ctx.run_id, amendment=True)
+    except StoreError as exc:
+        ctx.errors.append(f"the run's amendment could not be stored: {exc}")
 
 
 def _lock_scope(ctx, lock_scope) -> object:
@@ -292,7 +351,9 @@ def resumable(ctx, session: str) -> dict | None:
 def survey_done(ctx) -> None:
     """The stages (D1, D2): a pending gate answers the gates' own pending
     object and keeps the run and the lock (path D); a gate that cannot be
-    measured is path H."""
+    measured is path H. A frame that reports a refusal of its own gate as a
+    note (``gate_hold_note``) answers with the stage not done instead of
+    ending the survey (WR-hub-state-4)."""
     from ...gates.jobs import clamp_wait
     from ..surveys import Stop
     from . import done as done_mod
@@ -306,6 +367,13 @@ def survey_done(ctx) -> None:
         wait=clamp_wait(ctx.inv.wait),
         retry=ctx.inv.retry_command(),
     )
+    if measured.get("state") == "failed":
+        note_fn = getattr(ctx.module, "gate_hold_note", None)
+        held = note_fn(ctx, measured) if note_fn is not None else ""
+        if held:
+            measured["state"] = "ok"
+            measured["error"] = ""
+            ctx.errors.append(held)
     ctx.measured = measured
     if measured["state"] == "pending":
         ctx.output = {"ok": True, "state": "pending", "retry": ctx.inv.retry_command()}
@@ -336,6 +404,11 @@ def survey_answer(ctx) -> None:
     spikes = getattr(ctx.module, "spikes_used", None)
     output["spikes_used"] = spikes(ctx) if spikes else 0
     frame_config = getattr(ctx.module, "frame_config", None)
+    # The frame's own rows run before the notes are copied, so a note the
+    # frame's work appends — a member's count that cannot be read, a
+    # delivered story whose file cannot be read — reaches config.notes too
+    # (WR-hub-state-16).
+    frame = dict(frame_config(ctx)) if frame_config else {}
     output["config"] = {
         "tier_override": _tier_override(ctx.inv),
         "review_rules": _review_rules(ctx.root),
@@ -343,7 +416,7 @@ def survey_answer(ctx) -> None:
         "notes": list(ctx.errors),
         "revise": _revise(ctx),
         "guidance": ctx.texts.get("guidance", ""),
-        "frame": dict(frame_config(ctx)) if frame_config else {},
+        "frame": frame,
     }
     config = config_of(ctx.root)
     output["limits"] = config.prelude_limits() if config else {}

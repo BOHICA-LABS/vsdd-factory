@@ -27,10 +27,14 @@ Branches. `story/<id>`, `spike/<name>`, and `hotfix/<version>` for a critical fi
 the integration and release branch names come from `[branches]` in the project configuration.
 
 Creation. Story worktrees have one creator, `worktrees.create_story`; the named spike's worktree has
-one too: `spike open --name` makes it through `worktrees.create_spike(root, name, branch, base)` —
+one too: `spike open --name` makes it through `worktrees.create_spike(root, name, branch, base, repo="")` —
 the branch at the commit the ledger stored, idempotent as `create_story`, with its `WorktreeError`
 codes `occupied`, `branch_mismatch`, `git` and `not_permitted` (no descent is checked: the base is
-the stored ref).
+the stored ref). Every creator, the integration setter and the removal take `repo=""`: at a hub the
+git runs in the member's checkout and the worktree stands under the hub's `.worktrees` (a member's
+story branch checked out of the member's git, its path excluded on the hub), and a call that names
+no member at a hub is `WorktreeError("hub")` — the `CODES` gained `hub` for it. A quick spike's
+worktree stays the hub repository's: no member code, and it reads the members by path.
 
 Removal. Story worktrees are removed by [[command:story-deliver]] at the merge. `status --fix` "removes
 spike worktrees past retention and worktrees of delivered stories" ([[command:status]]). The retention
@@ -60,7 +64,8 @@ a branch name, so stories delivered meanwhile do not change what a story is meas
 `.worktrees/_integration/` is always on a detached head, because the integration branch is normally checked
 out in the person's own checkout and git checks a branch out in one worktree only. Each command that uses it
 (the wave and release gates, and local delivery in [[command:story-deliver]]) first sets it to the commit it
-needs. Nothing but local delivery ever moves a branch from it.
+needs; the maintain survey at a member makes it, at the member's integration head, when it is absent
+([[topic:survey-at-a-hub]]). Nothing but local delivery ever moves a branch from it.
 
 ## Team use (decision D33; built when the build widens)
 

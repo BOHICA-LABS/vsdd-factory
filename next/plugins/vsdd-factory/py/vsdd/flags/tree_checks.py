@@ -1604,6 +1604,9 @@ def on(project, key: str, *, entries=None) -> tuple[bool, bool]:
             tree = worktrees.integration_path(root)
         except OSError:
             tree = root  # only its own documented class, never any fault
+        except worktrees.WorktreeError as exc:
+            raise SCK.FlagsUnmeasured(
+                f"the entries of {key} cannot be read: {exc}") from exc
         try:
             parsed = SCK.entries(tree, load(root / ".factory" / "factory.toml"))
         except _reader_classes() as exc:

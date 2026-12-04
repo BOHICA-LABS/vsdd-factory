@@ -763,6 +763,12 @@ package = "S3"
 group = "commands"
 sources = ["BLUEPRINT.md#4.9", "state.md#2.16", "pipeline.md#2.5"]
 
+[topic.survey-at-a-hub]
+summary = "The survey at a hub: --repo and the member frames' refusals, the members' lock scopes, project_dir and head, and the multi frame."
+package = "S3"
+group = "commands"
+sources = ["BLUEPRINT.md#4.9", "state.md#2.16"]
+
 [command.checkpoint]
 summary = "Last step of every workflow: closes what the evidence supports, opens decisions, commits and pushes state, releases the lock and returns next."
 package = "S3"

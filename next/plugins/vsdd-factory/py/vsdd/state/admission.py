@@ -62,7 +62,11 @@ def _wave_closed(root, cycle: str, name: str) -> bool:
     from .cycles import closure_read
 
     closure = closure_read(root, cycle, "wave", str(name))
-    return closure is not None and closure.get("state") == "closed"
+    if closure is not None and closure.get("state") == "closed":
+        return True
+    from . import hub as SH
+
+    return SH.wave_closed(root, cycle, str(name))
 
 
 def open_wave(root, cycle: str) -> str:
@@ -111,6 +115,13 @@ def admit(root, *, cycle: str, story: str, run: str, admitted_by: str) -> dict:
             "not_holder", f"run {run!r} holds no lock; run the survey again"
         )
 
+    # The site of the story (hub-state 3.6, below team-claims' claim): the
+    # member's at a hub, the project's own otherwise. The configuration,
+    # branch checks and target read all run there.
+    from . import hub as SH
+
+    site = SH.unit_site(root, "story", story)
+
     from .story_unit import build
 
     closure = closure_read(root, cycle, "story", story)
@@ -118,14 +129,14 @@ def admit(root, *, cycle: str, story: str, run: str, admitted_by: str) -> dict:
         run_admit(root, run, story)  # the story joins the new run; nothing else
         return build(root, cycle, story)
 
-    config = _config(root)
+    config = site.config
     story_branch = worktrees.branch_name(config, story)
     delivery = (closure or {}).get("delivery") or {}
     base = str(delivery.get("base", ""))
-    branch_missing = not worktrees.branch_exists(root, story_branch)
+    branch_missing = not worktrees.branch_exists(site.git, story_branch)
     if closure is None or not base or branch_missing or not delivery.get("branch"):
         target_branch, base = worktrees.target_of(
-            root, config, _cycle_record(root, cycle))
+            site.git, config, _cycle_record(root, cycle))
         if closure is None or not closure.get("admitted_by"):
             stamp = now_stamp()
 
@@ -137,7 +148,7 @@ def admit(root, *, cycle: str, story: str, run: str, admitted_by: str) -> dict:
 
             closure_update(root, cycle, "story", story, fresh)
         record_base(root, cycle, story, target_branch, base)
-    worktrees.create_story(root, story, story_branch, base)
+    worktrees.create_story(root, story, story_branch, base, repo=site.name)
     run_admit(root, run, story)
     return build(root, cycle, story)
 
@@ -232,8 +243,10 @@ def require_story(root, run: str, story: str) -> dict:
     base = str(delivery.get("base", ""))
     if not base:
         raise AdmissionError("no_base", f"story {story} has no recorded base")
-    config = _config(root)
-    branch = worktrees.branch_name(config, story)
+    from . import hub as SH
+
+    site = SH.unit_site(root, "story", story)
+    branch = worktrees.branch_name(site.config, story)
     tree = worktrees.story_path(root, story)
     head = worktrees.verify_story(root, story, branch, base)
     return {

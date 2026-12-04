@@ -373,23 +373,15 @@ def _literal(verb: str) -> bool:
 
 def _unreadable_place(ctx, verb, placement):
     """The verdict a place the rule cannot read gives a judged call (decision
-    D6): a hub's repositories' guarded names are not read by this build, and
-    under an invalid ``factory.toml`` the names the fallback would give are
-    not known either."""
+    D6): under an invalid ``factory.toml`` the names the fallback would give
+    are not known. A hub's names are read as every entry's union
+    (hub-state), so no hub branch stands here any more."""
     _names, _at, given, _key = placement
     if given:
         return None  # the unresolvable place blocks as where_unknown in _git
     project = ctx.project_at(placement[1])
     if project is None:
         return None
-    data = getattr(project.config, "data", project.config)
-    if isinstance(data, dict) and isinstance(data.get("project"), dict) \
-            and data["project"].get("layout") == "hub":
-        return _block(
-            ctx, "hub_not_built",
-            f"git {verb} is judged, and this project is a hub, and this build "
-            "does not read its repositories' guarded branches.",
-        )
     error = getattr(project, "config_error", None)
     if error is not None:
         return _block(
@@ -1259,14 +1251,27 @@ def _guarded(ctx, seg):
 
 
 def _branch_names(project):
-    """The guarded branch names of one project, or ``None`` without one."""
+    """The guarded branch names of one project, or ``None`` without one. At
+    a hub the union of the top level's and every entry's (decision D6: a
+    superset, never a miss)."""
     if project is None:
         return None
     data = getattr(project.config, "data", project.config)
     branches = data.get("branches", {}) if isinstance(data, dict) else {}
     integration = branches.get("integration", "develop")
     release = branches.get("release", "main")
-    return (integration, release)
+    names = [integration, release]
+    entries = data.get("repo", []) if isinstance(data, dict) else []
+    for entry in entries if isinstance(entries, list) else []:
+        if not isinstance(entry, dict):
+            continue
+        own = entry.get("branches", {})
+        if not isinstance(own, dict):
+            continue
+        for value in (own.get("integration", ""), own.get("release", "")):
+            if value and value not in names:
+                names.append(str(value))
+    return tuple(names)
 
 
 def _refspec_destination(value: str) -> str | None:

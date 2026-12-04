@@ -35,7 +35,6 @@ _CHECK_IDS = (
     "unclassed",
     "counts",
     "commands",
-    "hub",
 )
 
 
@@ -386,27 +385,6 @@ def _missing_commands(root) -> list[str]:
         return []
     missing = [key for key in ("test", "test_report") if not section.get(key)]
     return [key for key in missing if key in ("test", "test_report")]
-
-
-def _check_hub(root, obj, inv) -> list[dict]:  # noqa: ARG001
-    from ..config import load
-
-    try:
-        config = load(root / ".factory" / "factory.toml")
-        data = getattr(config, "data", config)
-        layout = (data.get("project") or {}).get("layout", "single")
-    except Exception:
-        return []
-    if layout != "hub":
-        return []
-    return [
-        _problem(
-            "hub_unchecked",
-            "this project uses the hub layout; the member repositories are not "
-            "checked yet",
-            "vsdd status lists each repository beside the cycle once hub-state lands",
-        )
-    ]
 
 
 # ------------------------------------------------------------- the briefing ---

@@ -607,6 +607,53 @@ def _finish(repair_id: str, removed: int, kept: int, details: list[str]) -> dict
     return _answer(repair_id, "done", "; ".join(details[:3]), removed)
 
 
+def repair_hub_members(root, obj: dict) -> dict:  # noqa: ARG001
+    """Clone each member of the hub whose state is ``missing`` from its
+    entry's url (plan widen/wave-4/hub-state.md 3.9; 5.2: the clone, then
+    the exclude lines). A clone that fails is kept, its cause named, and
+    nothing is deleted — a partial directory is the person's to remove
+    (5.1). Nothing with no hub, and nothing when every member is there."""
+    base = root_of(root)
+    from .status_hub import _in_service
+
+    if not _in_service(base):
+        return _nothing("hub_members")
+    from .gitrun import GitError, git
+    from . import hub as SH
+    from .mount import ensure_excludes
+    from .surveys.steps import config_of
+
+    cloned = 0
+    kept = 0
+    details: list[str] = []
+    for row in SH.members(base, config_of(base)):
+        if row["state"] != "missing":
+            continue
+        if not row["url"]:
+            kept += 1
+            details.append(f"member {row['name']} names no url to clone from")
+            continue
+        try:
+            # the url is one argv word after `--` (5.4, WR-hub-state-15): a
+            # url that reads as an option is still a url
+            git(base, "clone", "--", row["url"], row["path"], timeout=300)
+        except GitError as exc:
+            kept += 1
+            detail = exc.stderr.strip() or str(exc)
+            details.append(
+                f"member {row['name']}: the clone of {row['url']} failed: {detail}"
+            )
+            continue
+        cloned += 1
+        details.append(f"cloned {row['name']} into {row['path']}")
+    if cloned:
+        try:
+            ensure_excludes(base)
+        except Exception as exc:  # a loud note, never silence (5.1)
+            details.append(f"the exclude lines could not be written: {exc}")
+    return _finish("hub_members", cloned, kept, details)
+
+
 #: The ``--fix`` table, mount first; a mount that cannot be repaired leaves
 #: the rest skipped (plan 5.2).
 REPAIRS: tuple[Repair, ...] = (
@@ -619,4 +666,5 @@ REPAIRS: tuple[Repair, ...] = (
     Repair("evidence", repair_evidence),
     Repair("tmp", repair_tmp),
     Repair("catalogue", repair_catalogue),
+    Repair("hub_members", repair_hub_members),
 )

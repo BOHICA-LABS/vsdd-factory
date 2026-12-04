@@ -1,0 +1,28 @@
+---
+kind: topic
+id: survey-at-a-hub
+package: S3
+sources: [BLUEPRINT.md#4.9, state.md#2.16]
+---
+
+# Survey at a hub (built by the widening; plan widen/wave-4/hub-state.md 3.6)
+
+`--repo <name>` names the member the survey runs in, judged by the hub rows before anything is read:
+required by `survey wave` and `survey maintain` at a hub (M3, the members listed), refused in a single
+project (M1), refused for the once frames (`verify`, `release`, `spec`, `plan`, `feature`, `discover`;
+M9), taken for `multi` at the member's site and scope, and for `ingest` accepted only for a member whose
+baseline does not stand yet — the run
+is then that member's baseline and its inventory rows are the member's, prefixed with its path. A story
+survey runs in the member its story file names (`repo: <name>` in the front matter, M2 when it names
+none); a `--repo` given must equal it. A refused survey is the dispatcher's usage error, exit 2, with the
+M-text in `error`; a member not cloned or a story unreadable stops after the marker, exit 1 (M2, M4). A
+hub-level survey whose member is not cloned stops after the marker too. The option `--stage` is refused
+for a frame whose options lack it.
+The run's lock scope is the member's (`<name>:<branch>`); a hub-level run takes the hub's own scope and
+every member's, joined under the run ([[topic:state-api]]). At a member, the maintain survey makes the
+member's integration worktree at the member's integration head when it is absent, before its frame row
+reads it (wave-4 ORDER.md 9.2; [[topic:worktrees]]). `project_dir` and `head` are the member's
+directory and its target head for story, wave and maintain; every other frame, `--repo` or not, answers
+the root and `SH.head` (D7). `survey multi` is the hub's own
+frame: its precondition is `layout_hub`, its answer's `config.frame` holds `{repos: [{name, state,
+stories, delivered, part}], order, due}`, and its checkpoint closes no unit.

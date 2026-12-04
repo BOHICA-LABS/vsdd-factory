@@ -1,0 +1,12 @@
+[
+ {
+  "id": "WR-hub-state-F2-1",
+  "origin": "widening hub-state, fixer round 2",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/cli/dispatch.py (run_gate, origin-refusals') beside next/tests/unit/test_registers_spikes_open.py::test_no_caller",
+  "problem": "The no-marker spike-open tests answer the run gate's origin/unjudged refusal (exit 2) instead of the spike row's own no_caller (exit 1): `sup.spike(..., environ={})` and the main-session variant of test_no_caller (tests/unit/test_registers_spikes_open.py:312) reach the dispatcher's run_gate (cli/dispatch.py:578, origin-refusals' P2) before the spike refusal is built, and the in-process dispatch.main call carries no verdict, so it is judged unjudged. Measured on the fix-2 tree: the reply is {\"ok\": false, \"error\": \"[origin/unjudged] This call carried no verdict ...\"} with exit 2 where the test asserts code 1 and reason no_caller. The row gate sits in a file this unit does not own and the test file only edits the hub case of, so the round does not reconcile them. Not caused by this unit's changes: the gate is base-fixed code and the refusal fires before any hub row runs.",
+  "proposed_resolution": "In origin-refusals' round: either the run gate exempts the spike-open no-caller path (the call it refuses is itself the under-test refusal), or test_no_caller migrates onto the marker helper's judged-shipped form for a second, gate-passing leg while keeping the in-process no-callers leg's expectation reconciled with the gate's answer. Both variants of the test should then assert the gate's answer for a call without a caller marker.",
+  "packages": ["P2"],
+  "on_slice_path": false
+ }
+]

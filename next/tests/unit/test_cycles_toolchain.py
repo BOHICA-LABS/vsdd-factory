@@ -93,8 +93,11 @@ def test_t12_states_and_d9(tmp_path):
     from ._repo import set_keys
 
     set_keys(root, "project", layout="hub")
+    # the built answer (hub-state's 3.9): the top-level keys fill the hub's
+    # own configuration; a [[repo]] table of the toolchain file would fill
+    # that entry's
     plan = toolchain.toolchain_plan(root)
-    assert plan["state"] == "refused" and "hub" in plan["error"]
+    assert plan["state"] == "pending" and not plan.get("error")
     set_keys(root, "project", layout="single")
 
     # The lock busy: apply refuses instead of raising, bytes unchanged. The

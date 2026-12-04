@@ -1,0 +1,38 @@
+[
+ {
+  "id": "WR-hub-state-13",
+  "outcome": "not-fixed",
+  "what_was_done": "Parts 1, 3 and 5 hold: f::paths, f::corrupt and f::wave assert their answers, s::proofs asserts web's clone, test_r_row3 is a test again, and the 42 breaks of hub_state_breaks.json are held. Two parts are still open. (2) t::deliver_refused does not assert M8. It now pins 'target branch main does not exist', the deliver chain's own refusal at the hub root, which sits on develop in the fixture (delivery/checks.py:76, reached from deliver.py's _target_head before integration_path). A probe gave the hub root a main branch: `story deliver` then answered 'the files S-1.01 changes against main cannot be listed: fatal: bad object <sha>', again not M8 (refused, no ref moved). So `story deliver` at a hub never reaches the M8 that plan 3.4 and section 7 promise, and the test pins a misleading message as the expected answer. The fixer's outcome file says t::deliver_refused asserts 'not built in this release' with the break hs-deliver-m8-text, and that is false: that break is held by t_hub_refused (gate red). (4) h::classes and h::fingerprint still call path_class and digests directly. Only h::guard and h::command gained runner legs; both hold the unions (measured with the private asserts removed and the union broken). Not on the path of ordinary use: gate red at a hub refuses with M8 before a story can be delivered.",
+  "where": "next/tests/unit/test_hub_state_trees.py"
+ },
+ {
+  "id": "WR-hub-state-16",
+  "outcome": "not-fixed",
+  "what_was_done": "Held: _member_directory narrowed (break: silent, f_worktree_corrupt_config_loud fails); hub_site's hub-level M4 (break: raise Stop -> pass, f_member_missing_stops fails); _at_hub loud (hs-at-hub-silent held). Still open: (1) multi._delivered's handler made silent (ctx.errors.append dropped) passes every test of test_hub_state_frames/misc/status (measured, NOT HELD); (2) ingest._member_dir_of's Refuse replaced by `return root` passes every test of frames/misc (NOT HELD), and the handler is unreachable from the survey (SH.site refuses a bad entry first); (3) integration_path's narrowed handler catches (AttributeError, KeyError, TypeError), which member_entry(_config(root) or {}, repo) cannot raise: a dead branch; (4) f_member_missing_stops asserts run_id == '' but neither lock_entries(hub) == [] nor that nothing was written. Not on the path of ordinary use.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/multi.py"
+ },
+ {
+  "id": "WR-hub-state-23",
+  "outcome": "not-fixed",
+  "what_was_done": "Four of the five retyped layout tests now call VH.is_hub (worktrees._at_hub, preconditions._row_layout_hub, project.path_class, toolchain._evaluate). mount.ensure_excludes still spells it (state/mount.py:155-158: data.get('project') ... project.get('layout') == 'hub'), though the outcome lists it among those replaced. The REPO_OVERRIDES alias stays with the close-out as the entry rules.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/mount.py"
+ },
+ {
+  "id": "WB-team-core-3",
+  "outcome": "not-fixed",
+  "what_was_done": "The deletions of mount_state's origin arm and detect's origin operand are right: measured, and no test fails because of them. _branch_tip's second arm (cmd_init.py:103-104) was kept on a false measurement. The named test, test_init_detect_trials.py::test_tail_capped_and_replacement_decoded, fails unbroken on this tree, at the mark and at the base 9782648c, at line 212 ('\\\\xff' in the tail: dash's printf has no \\\\x escape). It never calls _branch_tip, and it is on the notes' list of reds of trees not cut from c1ee8375. With the arm deleted in a clone of the mark, test_init_detect_*.py, test_init.py, test_mount.py, test_team_core_*.py and test_hub_state_init/misc/status give the same three failures as the control (3 failed, 249 passed; control 3 failed, 233 passed without the hub files). No test calls the arm directly, so under the ruling it is deleted.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py"
+ },
+ {
+  "id": "WB-verdicts-rest-3",
+  "outcome": "not-fixed",
+  "what_was_done": "spec_locked's sentence is whole again, and _wall_stands, _relaxed_row and _asker_deny are stated as the code reads them (spec_lint 0 problems). One clause is still false. The page calls 'the hook core's walled-worktree reads' one of 'Two readers outside a hook'. That read is hooks/model.py::_HookProject._compute_walled_worktrees, inside the hook core and consumed by hooks/paths.py: it takes the relaxed row through _relaxed_row and _wall_stands, and is no reader outside a hook. The only caller of spikes.walled_worktrees is model.py:864. The retention half stays with the close-out as ruled.",
+  "where": "rewrite/spec/topics/state-api.md"
+ },
+ {
+  "id": "WR-hub-state-C1-3",
+  "outcome": "not-fixed",
+  "what_was_done": "status_hub.remedy is called by status, doctor, row_hub._member_problem and SH.site's not_a_repository message, and that message is held exactly (hs-site-remedy-wording held). Still open: (1) SH.site's member_missing message types 'run vsdd status --fix' itself (state/hub.py:83), not through remedy(). (2) SH.site gives a bad entry no remedy. Measured: with web's path '..', `survey maintain --repo web` exits 1 with 'the member path .. is not a relative path inside the project' and names no remedy, while `survey multi` names 'correct the entry's path in factory.toml'. (3) No test holds the wording of _member_problem or doctor. A second wording planted in row_hub._member_problem (not_a_repository: 'move the directory aside, then run vsdd status --fix') passes every test of test_hub_state_status.py and test_hub_state_frames.py: s_remedy_states checks substrings that the old wording also meets. One planted in doctor/checks_hub.py's fix passes test_hub_state_status.py and test_hub_state_misc.py. Both breaks measured NOT HELD.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/hub.py"
+ }
+]

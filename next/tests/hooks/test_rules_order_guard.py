@@ -296,29 +296,48 @@ def test_span_constructs_by_word_position(tmp_path):
 
 
 def test_hub(tmp_path):
-    """In a hub every judged call is blocked (decision D6): the guarded names
-    of a hub's repositories are not read by this build."""
+    """In a hub the guarded names are the union of the top level's and every
+    entry's (decision D6, plan widen/wave-4/hub-state.md 3.9: a superset,
+    never a miss)."""
     p = rule_projects.story_project(tmp_path)
     config = p.root / ".factory" / "factory.toml"
     text = config.read_text(encoding="utf-8")
     assert 'layout = "single"' in text
-    config.write_text(text.replace('layout = "single"', 'layout = "hub"'),
-                      encoding="utf-8")
+    config.write_text(
+        text.replace('layout = "single"', 'layout = "hub"')
+        + '\n[[repo]]\nname = "api"\npath = "repos/api"\nurl = "http://x"\n'
+        '[repo.branches]\nintegration = "trunk-member"\n',
+        encoding="utf-8",
+    )
+    from vsdd.config import load
+    from vsdd.rules import merge_guard
+
+    class _P:
+        pass
+
+    project = _P()
+    project.config = load(p.root / ".factory" / "factory.toml")
+    names = merge_guard._branch_names(project)
+    assert "develop" in names and "main" in names and "trunk-member" in names
+    # the union covers the hub root's own branch (D6, a superset never a
+    # miss): a naked commit on develop at the hub root blocks
     code, err = call(p.root, "git commit --allow-empty -m x")
     assert code == 10, err
-    assert "hub_not_built" in err, err
     # a read verb is not a judged call: it passes
     code, err = call(p.root, "git status")
     assert code == 0, err
     # a verb the option table lacks is judged no more: it passes from the
     # worktree (decision D6, the finding WR-rules-order-4); an alias and a
     # spanned verb may expand to a judged verb, and block
+    # the built answer: the worktree's disk branch (story/S-9.01) is no
+    # member of the union, so its commit passes; the judged verbs stand
     for command, want in (
         ("git add -A", 0),
         ("git stash", 0),
         ("git config user.name x", 0),
-        ("git commit --allow-empty -m x", 10),
-        ("git ci -m x", 10),
+        ("git commit --allow-empty -m x", 0),
+        ("git ci -m x", 0),
+        # the span is unreadable raw: the opaque-git block stands (10)
         ("git $(echo commit) -m x", 10),
     ):
         code, err = call(p.root, command, cwd=p.worktree)

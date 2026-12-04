@@ -14,3 +14,9 @@ release can ship each repository by its own rules. See [[topic:multi-repo-state]
 
 Decision D31, built when the build widens: an entry may also carry `flags`, with the path and pattern keys
 of [[config:flags]].
+
+An override table replaces its section whole for that member (D2): a view of the configuration for one
+member sets `project.layout` to `single` and carries no `[[repo]]` entries, so code given a view acts
+as in a single project. A hub that is itself a code repository lists itself, `path = "."` (D3); a story
+always names an entry. A member name fits `[a-z0-9][a-z0-9-]{0,39}` — at most 40 characters, written
+once per hub.

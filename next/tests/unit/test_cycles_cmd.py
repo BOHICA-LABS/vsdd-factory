@@ -209,13 +209,13 @@ def test_t14_command_rows(tmp_path):
     assert code == 2, err
     assert "not a cycle id" in err
 
-    # A hub exits 2 where a single layout closes.
+    # A hub closes as in a single project (hub-state's 3.9): the same
+    # candidates, the same answers.
     from ._repo import set_keys
 
     set_keys(root, "project", layout="hub")
     code, _out, err = _run(root, "cycle", "close", "--cycle", drop["id"])
-    assert code == 2
-    assert "hub" in err
+    assert code == 0, (err, _out)  # the built answer: no hub refusal
 
 
 def test_t15_person_only(tmp_path):

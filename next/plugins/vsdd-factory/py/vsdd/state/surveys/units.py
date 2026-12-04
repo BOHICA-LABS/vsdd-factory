@@ -18,7 +18,7 @@ from ..store import root_of
 __all__: list[str] = []
 
 
-def cycle_units(root, cycle: str, workflow: str, subject: str) -> list[str]:
+def cycle_units(root, cycle: str, workflow: str, subject: str, repo: str = "") -> list[str]:
     """The cycle's open story units (3.3). For ``wave``: the stories the
     plan lists under ``subject`` that are neither delivered nor descoped —
     the closure absent, a planned story never run, counts as open — and of
@@ -26,18 +26,40 @@ def cycle_units(root, cycle: str, workflow: str, subject: str) -> list[str]:
     ``plan``: a fix story a run admitted joins the wave that runs again
     (3.3, row 3; WR-survey-build-3). A plan-admitted story listed under
     another wave stays out. For the other frames: the story closures with
-    ``admitted_by``, no ``delivery.merged_sha`` and no descope."""
+    ``admitted_by``, no ``delivery.merged_sha`` and no descope. At a hub,
+    ``repo`` names the run's member: the units are those whose story names
+    it (plan widen/wave-4/hub-state.md 3.6); without it every story counts."""
     root = root_of(root)
     from ..cycles import closures_list, closure_read
 
+    def of_repo(story: str) -> bool:
+        if not repo:
+            return True
+        from .. import hub as sh
+        from ...config import ConfigError
+        from ...hub import HubError
+        from ..artifacts import ArtifactError
+
+        try:
+            return sh.unit_site(root, "story", story).name == repo
+        except (HubError, ConfigError, ArtifactError, OSError):
+            # an unreadable story is a unit fault, not a filter hit
+            return False
+
     units: list[str] = []
     if workflow == "wave":
+        from ...hub import split_subject
+
         plan = closure_read(root, cycle, "plan", "") or {}
-        listed = (plan.get("waves") or {}).get(subject) or []
+        # the plan lists its waves by their own ids; a part's subject
+        # ``W-NN.<repo>`` (D4) reads the wave it is a part of (WR-hub-state-1)
+        listed = (plan.get("waves") or {}).get(split_subject(str(subject))[0]) or []
         if not isinstance(listed, list):
             listed = []
         for story in listed:
             story = str(story)
+            if not of_repo(story):
+                continue
             if _wave_unit(closure_read(root, cycle, "story", story)):
                 units.append(story)
         admitted: list[str] = []
@@ -48,6 +70,8 @@ def cycle_units(root, cycle: str, workflow: str, subject: str) -> list[str]:
             by = str(closure.get("admitted_by", "") or "")
             if not by or by == "plan" or story in units or story in admitted:
                 continue
+            if not of_repo(story):
+                continue
             if _wave_unit(closure):
                 admitted.append(story)
         return units + sorted(admitted)
@@ -55,7 +79,9 @@ def cycle_units(root, cycle: str, workflow: str, subject: str) -> list[str]:
         if str(closure.get("workflow", "")) != "story":
             continue
         if _open_unit(closure):
-            units.append(str(closure.get("subject", "")))
+            story = str(closure.get("subject", ""))
+            if of_repo(story):
+                units.append(story)
     return sorted(units)
 
 

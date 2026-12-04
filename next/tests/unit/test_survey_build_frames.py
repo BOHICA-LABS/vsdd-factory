@@ -48,7 +48,7 @@ def test_wave_surveys_and_reports_units(tmp_path, monkeypatch):
     assert code == 0, err
     assert data["workflow"] == "wave"
     assert data["subject"] == WAVE
-    assert data["config"]["frame"] == {"wave": WAVE}
+    assert data["config"]["frame"] == {"wave": WAVE, "repo": ""}
     assert [unit["id"] for unit in data["units"]] == [STORY]
 
     code, _out, err = _survey(root, "wave", "--subject", "w-99")
@@ -449,15 +449,17 @@ def test_remedy_lines_m6_and_m10(tmp_path):
 
 
 def test_survey_refuses_repo_and_takes_no_lock(tmp_path):
-    """FR::refused's ``--repo`` case (WR-survey-build-25, 1.3): a hub, a
-    repository option, is not built — exit 2 naming the slice, no lock."""
+    """FR::refused's ``--repo`` case, the built answer (hub-state's M1): in
+    a single project a `--repo` is a usage error naming the project, and no
+    lock is taken. At a hub the option is judged by the hub rows
+    (test_hub_state_frames.py)."""
     from vsdd.state.locks import lock_entries
 
     root = _prepare(tmp_path)
     for workflow, extra in (("story", ("--subject", STORY)), ("wave", ())):
         code, _out, err = _survey(root, workflow, "--repo", "other", *extra)
         assert code == 2, (workflow, err)
-        assert "not built yet" in err, err
+        assert "--repo other: this project is not a hub" in err, err
     assert lock_entries(root) == []
 
 

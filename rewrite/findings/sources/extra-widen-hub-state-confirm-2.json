@@ -1,0 +1,32 @@
+[
+ {
+  "id": "WR-hub-state-C2-1",
+  "origin": "widening hub-state, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/mount.py",
+  "problem": "Caused by WB-team-core-3's fix. mount_state's origin arm (refs/remotes/origin/<F>, worktree add --track) was deleted, but its docstring still says 'Mount the existing state branch (local, else ``origin``'s)', and the GitError it raises still says 'no factory-artifacts branch exists locally or on origin' (state/mount.py:225-244). Origin is no longer read, so the message is false whenever origin holds the branch. Its callers, cmd_init (after track_remote) and status_fix.repair_mount (which swallows it), give the text no remedy. Not on the path of ordinary use.",
+  "proposed_resolution": "In state/mount.py::mount_state, the docstring names only the local branch. The GitError says 'no factory-artifacts branch exists locally: run vsdd init (it makes the branch from a remote that holds it)'. No behaviour changes, and test_mount.py stands. If a test pins the text, its break is the old wording put back.",
+  "packages": ["S1"],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-hub-state-C2-2",
+  "origin": "widening hub-state, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/tables/preconditions.toml; rewrite/spec/commands/survey.md",
+  "problem": "Spec sentences made stale by the fixes. (1) Caused by WR-hub-state-C1-2's fix (this round). preconditions._row_reference_present now holds at a hub for a subject that names a [[repo]] entry, because a member's ingest run is keyed by the member's name. The table still says only 'reference_present (`.reference/<ref>` is a git work tree; with no reference the run reads the project)' (tables/preconditions.toml:65-66). (2) Caused by WR-hub-state-10's code change (round 1), now held by this round's f::paths. commands/survey.md 'At a hub' says 'The answer's `project_dir` is the member's directory and, at the hub level, `head` is the hash of every site's head'. Per plan 3.6's table and row_hub.hub_answer, only story, wave and maintain answer the member's directory; ingest, multi and spike with --repo answer the root and SH.head. Measured: `survey multi --repo api` and `survey ingest --repo web` answer project_dir = the hub root. Not on the path of ordinary use.",
+  "proposed_resolution": "tables/preconditions.toml: reference_present adds 'at a hub, a subject naming a [[repo]] entry is that member's project run and the row holds'. commands/survey.md: 'The answer's project_dir and head are the member's directory and its target head for story, wave and maintain; every other frame, --repo or not, answers the root and the hash of every site's head (D7).' spec_lint passes. No code changes.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-hub-state-C2-3",
+  "origin": "widening hub-state, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_team_core_config.py",
+  "problem": "Not this unit's, and not caused by it. TestPushTeam::test_team_enabled_pushes_nothing_and_answers_team and TestPushTeam::test_team_beats_state_push_off fail alone at the base 9782648c (the preview-hub join) and at the mark daa7fc16 alike. They fail at test_team_core_config.py:117 and :140 with `assert record is not None`: the sync answers state refused with 'team use cannot be turned on while delivery.ci is not required ... vsdd config set delivery.ci required'. That is team-claims' M-SWITCH row (state/claims_sync.py::switch_refusal, claims.m_switch) refusing the team-core fixture, which turns team use on without delivery.ci required, so no sync record is written. Neither the launch notes' lists of reds nor any earlier record names these two tests as red on this base.",
+  "proposed_resolution": "For team-claims (M2), in its own round or at the join's sync: the TestPushTeam fixture (tests/unit/test_team_core_config.py) sets delivery.ci = required (and delivery.mode = pr) before team use is turned on, so the sync runs and writes its record. Alternatively, the switch row's order is ruled so that the push test reaches its push. Run both tests alone on the joined tree. The break is the fixture's delivery.ci line dropped: the M-SWITCH refusal returns.",
+  "packages": ["M2"],
+  "on_slice_path": false
+ }
+]

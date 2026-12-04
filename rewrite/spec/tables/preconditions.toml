@@ -1,7 +1,8 @@
 # The named preconditions of each workflow, checked by the survey before it takes the lock.
 # Sources: pipeline.md#2.5, BLUEPRINT.md#5.1, BLUEPRINT.md#4.14.
 # Every row below is what the workflow needs beyond the common precondition, which is that "the
-# project is ready and the hooks are alive for this call". Evaluated by the survey before the lock is
+# project is ready and the hooks are alive for this call, and the call is a step of a run of a
+# shipped script" (finding D36-8, OR-2; the shipped-script row is [[topic:script-origin-routes]]'s). Evaluated by the survey before the lock is
 # taken and by the route's "could run" test, in one implementation with a fixture per predicate.
 # "The specification is approved" has one meaning everywhere: the latest spec decision, whether it
 # came from spec, feature, ingest or an import, is approved and its digest matches the specification
@@ -65,7 +66,8 @@ beyond_common = "None beyond the common one, and it takes no lock"
 # above), `own_spec` (the cycle's request is not `brief`, or the cycle's own `spec` decision reads
 # approved: finding CL-R2), `baseline_exists` (a release, an ingest whose spec decision is approved,
 # or an import), `gap_amended` (an `active` amendment request), `reference_present`
-# (`.reference/<ref>` is a git work tree; with no reference the run reads the project). A frame names
+# (`.reference/<ref>` is a git work tree; with no reference the run reads the project. At a hub, a
+# subject naming a [[repo]] entry is that member's project run and the row holds). A frame names
 # its rows beyond the common ones; `feature` with `--amend` — or with an active amendment in the open
 # cycle — names `cycle_open` and `gap_amended` in place of `baseline_exists`, and so does a survey of
 # the frame's own open feature cycle, `cycle_open` alone: the baseline was judged when the cycle
@@ -77,4 +79,9 @@ beyond_common = "None beyond the common one, and it takes no lock"
 # key of `waves` sorting before the subject's wave is closed), `verify_ready` (row 17's first clause,
 # with the release decision absent, stale or revise) and `release_approved` (decision `release` reads
 # `approved`; M10's remedy). The active-amendment rows read `requests.amendments_active` over the
-# frame's cycle.
+# frame's cycle. `layout_hub` is the `multi` survey's own row: the project's `project.layout` reads `hub`. At a hub,
+# `commands_configured` reads the run's member's view of the configuration — the `[[repo]]` override
+# replaces the section whole (D2) — and every run command takes `--repo`, refused or required per frame
+# by the hub's rows (plan widen/wave-4/hub-state.md 3.6; finding D36-8's sentence: a survey's run
+# command is refused unless the caller's marker shows a run judged shipped, the row `shipped_script` of
+# [[topic:script-origin-routes]]).

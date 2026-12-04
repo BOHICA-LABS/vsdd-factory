@@ -1144,7 +1144,7 @@ def _worktree_remedy(root: Path, branch: str, name: str, commit: str) -> str:
 
 
 def _named_worktree(project, root: Path, config, name: str, commit: str, create: bool,
-                    remedy: str | None = None) -> Path:
+                    remedy: str | None = None, repo: str = "") -> Path:
     """The worktree of a named spike, adopted or created (decision D12).
 
     Present, it is adopted only when its branch is the spike's; a plain
@@ -1185,7 +1185,7 @@ def _named_worktree(project, root: Path, config, name: str, commit: str, create:
     from .worktrees import WorktreeError
 
     try:
-        return creator(root, name, branch, commit)
+        return creator(root, name, branch, commit, repo=repo)
     except WorktreeError as exc:
         code = str(getattr(exc, "code", ""))
         raise SpikeRefused(
@@ -1195,6 +1195,23 @@ def _named_worktree(project, root: Path, config, name: str, commit: str, create:
 
 
 # ------------------------------------------------------------------ open ----
+
+def _run_member(root, run_id: str) -> str:
+    """The member of the asking run: its ``repository`` field (3.9). A run
+    of no member refuses ``repo_needed`` — the hub's spike names the member
+    its worktree is cut in."""
+    from .runs import run_read
+
+    record = run_read(root, run_id) or {}
+    member = str(record.get("repository", "") or "")
+    if not member:
+        raise SpikeRefused(
+            "repo_needed",
+            "spike open at a hub cuts its worktree in the asking run's member; "
+            f"run {run_id!r} names no repository",
+        )
+    return member
+
 
 def spike_open(
     project,
@@ -1219,12 +1236,17 @@ def spike_open(
         _check_name(name)
     if ref and not REF_RE.fullmatch(ref):
         raise SpikeRefused("bad_ref", f"{ref!r} is not a valid ref")
-    if config.get("project", "layout") == "hub":
-        raise SpikeRefused("hub_not_built", "spikes in a hub are not built yet")
+    repo = ""
     if marker is None or not marker.get("agent_id"):
         raise SpikeRefused(
             "no_caller", "the calling agent is not established; no caller marker with an agent id"
         )
+    if name and config.get("project", "layout") == "hub":
+        # 3.9: a named spike's worktree is cut in the member the asking run
+        # names with its ``repository``; a run of no member is refused
+        # repo_needed. A quick spike takes none: it is the hub repository's
+        # own (HS-4), and the caller is established first (WR-hub-state-19).
+        repo = _run_member(root, run_id)
 
     if question_file is not None:
         question = str((question_file or {}).get("question", "") or "")
@@ -1270,7 +1292,8 @@ def spike_open(
         current = preview[-1] if preview else None
         if current is not None and not current["verdict"]:
             worktree_path = _named_worktree(
-                project, root, config, name, current["ref"], create=True, remedy=remedy
+                project, root, config, name, current["ref"], create=True, remedy=remedy,
+                repo=repo,
             )
             _ensure_spike_files(worktree_path, current["question"])
     else:
@@ -1345,7 +1368,7 @@ def spike_open(
     if name:
         # The entry is on disk; now the branch's worktree and the two files.
         worktree_path = _named_worktree(project, root, config, name, commit,
-                                        create=True, remedy=remedy)
+                                        create=True, remedy=remedy, repo=repo)
         _ensure_spike_files(worktree_path, question)
     return _success("opened", entry, entry["id"], None)
 

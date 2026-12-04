@@ -111,9 +111,9 @@ def detect(root) -> str:
                 return "ready" if _mount_head_ok(root) else "partial"
             if legacy_file.is_file():
                 return "legacy"
-        branch_present = _ref_exists(root, f"refs/heads/{STATE_BRANCH}") or _ref_exists(
-            root, f"refs/remotes/origin/{STATE_BRANCH}"
-        ) or bool(remote_holders(root))
+        branch_present = _ref_exists(root, f"refs/heads/{STATE_BRANCH}") or bool(
+            remote_holders(root)
+        ) or _tracking_ref_exists(root)
         return "unmounted" if branch_present else "none"
     except Exception:  # a broken installation never makes detect raise
         return "none"
@@ -122,6 +122,32 @@ def detect(root) -> str:
 def mounted(root) -> bool:
     """True when the state worktree is mounted and on the state branch."""
     return _mount_head_ok(Path(root))
+
+
+def _tracking_ref_exists(root: Path) -> bool:
+    """A remote-tracking ref of the state branch — any
+    ``refs/remotes/<name>/<STATE_BRANCH>``, loose or in ``packed-refs`` —
+    names the branch present whether or not its remote is still configured
+    (the ruling on ORCH-328 b: ``unmounted`` is the safe answer, it tells a
+    person to mount, never to set up anew over state that exists). File
+    reads only, never raising."""
+    for gitdir in _git_dirs(root):
+        remotes = gitdir / "refs" / "remotes"
+        if remotes.is_dir():
+            for path in remotes.rglob(STATE_BRANCH):
+                if path.is_file():
+                    return True
+        packed = _read(gitdir / "packed-refs")
+        if packed is not None:
+            for line in packed.splitlines():
+                line = line.strip()
+                if not line or line.startswith("#") or line.startswith("^"):
+                    continue
+                parts = line.split()
+                if len(parts) == 2 and parts[1].startswith("refs/remotes/") \
+                        and parts[1].rsplit("/", 1)[-1] == STATE_BRANCH:
+                    return True
+    return False
 
 
 def ensure_excludes(root) -> None:
@@ -144,8 +170,25 @@ def ensure_excludes(root) -> None:
     except FileNotFoundError:
         current = b""  # no exclude file yet: start one
     lines = current.splitlines()
+    directories = [b".factory", b".worktrees", b".claude/worktrees"]
+    # At a hub each member's path is excluded beside them (plan
+    # widen/wave-4/hub-state.md 3.3: a member is excluded from the hub, so
+    # its checkouts never show in the hub's git status). Added, never
+    # removed, like every line this function writes.
+    try:
+        from ..config import ConfigError, load as _load
+        from .. import hub as vh
+
+        config = _load(root / ".factory" / "factory.toml")
+        if vh.is_hub(config):
+            for entry in vh.entries(config):
+                member_path = entry.get("path", "") if isinstance(entry, dict) else ""
+                if member_path:
+                    directories.append(member_path.rstrip("/").encode("utf-8"))
+    except (ConfigError, OSError):
+        pass  # an unreadable configuration: the three base lines stand (WR-16)
     wanted = []
-    for directory in (b".factory", b".worktrees", b".claude/worktrees"):
+    for directory in directories:
         line = directory + b"/"
         if line not in lines:
             wanted.append(line)
@@ -205,8 +248,8 @@ def _is_interrupted_mount(state: Path) -> bool:
 
 
 def mount_state(root) -> None:
-    """Mount the existing state branch (local, else ``origin``'s) at
-    ``<root>/.factory``; raises ``GitError``.
+    """Mount the existing local state branch at ``<root>/.factory``; raises
+    ``GitError``.
 
     A ``worktree add`` killed halfway leaves a registered worktree whose
     directory is missing or holds only the ``.git`` pointer; ``prune`` and the
@@ -223,45 +266,44 @@ def mount_state(root) -> None:
     if _ref_exists(root, f"refs/heads/{STATE_BRANCH}"):
         git(root, "worktree", "add", target, STATE_BRANCH)
         return
-    if _ref_exists(root, f"refs/remotes/origin/{STATE_BRANCH}"):
-        git(
-            root,
-            "worktree",
-            "add",
-            "--track",
-            "-b",
-            STATE_BRANCH,
-            target,
-            f"origin/{STATE_BRANCH}",
-        )
-        return
-    raise GitError(f"no {STATE_BRANCH} branch exists locally or on origin", 1, "")
+    raise GitError(
+        f"no {STATE_BRANCH} branch exists locally: run vsdd init"
+        " (it makes the branch from a remote that holds it)", 1, "")
 
 
 def state_remotes(root) -> list[str]:
     """The remotes that hold the state branch, sorted (init-detect plan 3.3).
 
     The names are those ``git remote`` prints; a remote counts when its
-    ``refs/remotes/<name>/`` + ``STATE_BRANCH`` ref exists. Says who holds
-    the branch, never where to push — that is ``commits.push_remote``. A
-    branch name like ``x/factory-artifacts`` never masquerades as a remote:
-    the names come from ``git remote``, not from ref names. Raises
-    ``GitError`` when git fails.
+    ``refs/remotes/<name>/`` + ``STATE_BRANCH`` ref resolves to a commit,
+    read from ``rev-parse --verify --quiet <ref>^{commit}``'s exit: 0 held,
+    1 absent (a ref whose object is gone included), anything else a
+    ``GitError`` with git's line (finding fix-team-core-C1-3 as
+    WR-hub-state-11 measures it). Says who
+    holds the branch, never where to push — that is
+    ``commits.push_remote``. A branch name like ``x/factory-artifacts``
+    never masquerades as a remote: the names come from ``git remote``, not
+    from ref names.
     """
+    from .gitrun import GitError, git as run_git
     from .remotes import remote_names  # lazy: a facade lookup loads mount alone
 
     names = remote_names(root, run_git=git)
     held = []
     for name in names:
-        out = git(
-            root,
-            "show-ref",
-            "--verify",
-            f"refs/remotes/{name}/{STATE_BRANCH}",
-            check=False,
-        )
-        if out.strip():
-            held.append(name)
+        try:
+            run_git(
+                root,
+                "rev-parse",
+                "--verify",
+                "--quiet",
+                f"refs/remotes/{name}/{STATE_BRANCH}^{{commit}}",
+            )
+        except GitError as exc:
+            if exc.returncode == 1:
+                continue  # absent, or a ref whose object is gone: no fault
+            raise  # anything else is git's own line (F5: 128), init's exit 2
+        held.append(name)
     return sorted(held)
 
 

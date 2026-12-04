@@ -80,6 +80,7 @@ SECTIONS: tuple[Section, ...] = (
     Section("survey_build", "vsdd.state.status_survey_build"),
     Section("flags", "vsdd.state.status_flags"),
     Section("origin", "vsdd.state.status_origin"),
+    Section("hub", "vsdd.state.status_hub"),
     # <<< sections
 )
 
@@ -319,7 +320,10 @@ def _cycle_part(obj: dict, root: Path, problems: list[dict], *, now) -> None:
 def _waves(root: Path, cycle_id: str, units: dict) -> dict[str, str]:
     """Each wave of the plan closure: passed when its wave closure is closed,
     gating while the closure stands open, open with none yet (the spec's
-    topic says so of this computation)."""
+    topic says so of this computation). At a hub the parts are the
+    members' closures (hub-state 3.9, D4); a closed part of every member
+    reads passed through ``SH.wave_closed``."""
+    from . import hub as SH
     from .cycles import closure_read
 
     plan = closure_read(root, cycle_id, "plan", "") or {}
@@ -328,7 +332,12 @@ def _waves(root: Path, cycle_id: str, units: dict) -> dict[str, str]:
     for name in sorted(names):
         closure = closure_read(root, cycle_id, "wave", str(name))
         if closure is None:
-            waves[str(name)] = "open"
+            if SH.wave_closed(root, cycle_id, str(name)):
+                # A hub whose members' parts are all closed: the wave is
+                # done, its own closure standing or not (D4).
+                waves[str(name)] = "passed"
+            else:
+                waves[str(name)] = "open"
         elif closure.get("state") == "closed":
             waves[str(name)] = "passed"
         else:

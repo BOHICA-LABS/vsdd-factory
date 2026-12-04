@@ -367,6 +367,8 @@ create or mount the state branch and write factory.toml by detection
 - `--fresh`: rename the old state branch and start a clean one; person only
 - `--remote <REMOTE>`: the remote whose state branch this clone mounts, when several hold one
 - `--label <LABEL>`: the name this clone carries in its claims, 1 to 40 characters
+- `--hub`: lay the project out as a hub over member repositories
+- `--member <[<name>=]<path>>`: one member repository of the hub (with --hub, repeatable)
 
 ## vsdd list
 
@@ -604,7 +606,8 @@ first step of every workflow: check preconditions, open a run, take the lock
 - output: survey
 - `workflow` (required): the workflow to start
 - `--subject <SUBJECT>`: the unit id (a story id; a change-request id for feature)
-- `--repo <REPO>`: not built yet
+- `--repo <REPO>`: the member of a hub the survey runs at (hub-state)
+- `--stage <STAGE>`: a due stage of the hub (survey multi)
 - `--cycle <CYCLE>`: the cycle to run in; must be the one open cycle
 - `--request-uri <REQUEST_URI>`: percent-encoded free text: the feature request to take (feature)
 - `--guidance-uri <GUIDANCE_URI>`: percent-encoded guidance text (spec, plan, ingest)

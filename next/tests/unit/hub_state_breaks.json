@@ -1,0 +1,532 @@
+[
+ {
+  "id": "hs-view-override-whole",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hub.py",
+  "old": "    for key in OVERRIDES:\n        if key in entry:\n            data[key] = entry[key]",
+  "new": "    for key in OVERRIDES:\n        if key in entry:\n            data.setdefault(key, entry[key])",
+  "tests": [
+   "tests/unit/test_hub_state_view.py::test_v_view"
+  ],
+  "why": "D2: an override table replaces its section whole for that member; a merged table is the defect the view test notices."
+ },
+ {
+  "id": "hs-name-grammar",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hub.py",
+  "old": "NAME_RE = re.compile(r\"[a-z0-9][a-z0-9-]{0,39}\")",
+  "new": "NAME_RE = re.compile(r\"[a-z0-9][a-z0-9-]{0,40}\")",
+  "tests": [
+   "tests/unit/test_hub_state_view.py::test_v_examples"
+  ],
+  "why": "A member name is at most 40 characters (41 refused); one more accepted is the break the names test notices."
+ },
+ {
+  "id": "hs-init-layout-single",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py",
+  "old": "        kept.insert(1, 'layout = \"hub\"')",
+  "new": "        kept.insert(1, 'layout = \"single\"')",
+  "tests": [
+   "tests/unit/test_hub_state_init.py::test_i_init"
+  ],
+  "why": "Row 1: `init --hub` writes the layout `hub`; a single layout written is the break init's test notices."
+ },
+ {
+  "id": "hs-ready-block",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py",
+  "old": "        return _fields(\n            root, condition, False, condition == \"ready\", {}, [], [],\n            report=_measure(root),\n            hub={\"members\": _hub_member_rows(specs), \"written\": False, \"block\": block},\n        )",
+  "new": "        from .store import write_via_tmp\n\n        write_via_tmp(root / \".factory\" / \"factory.toml\", _hub_block(specs).encode(\"utf-8\"))\n        return _fields(\n            root, condition, False, condition == \"ready\", {}, [], [],\n            report=_measure(root),\n            hub={\"members\": _hub_member_rows(specs), \"written\": True, \"block\": \"\"},\n        )",
+  "tests": [
+   "tests/unit/test_hub_state_init.py::test_i_keys"
+  ],
+  "why": "Row 2: on a ready project nothing is written; a rewrite of the person's file is the break the ready test notices."
+ },
+ {
+  "id": "hs-git-root-member",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/worktrees.py",
+  "old": "    if repo:\n        return _member_directory(root, repo)\n    if _at_hub(root):",
+  "new": "    if repo:\n        return root_of(root)\n    if _at_hub(root):",
+  "tests": [
+   "tests/unit/test_hub_state_trees.py::test_t_story"
+  ],
+  "why": "Row 4: a member's branch and worktree are cut in the member's git; git run at the hub root instead is the break the story tree test notices."
+ },
+ {
+  "id": "hs-lock-scope-one",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/hub.py",
+  "old": "    all_scopes = [lock_scope(root, branch=branch)]\n    for entry in _entries(site.config):",
+  "new": "    all_scopes = []\n    for entry in _entries(site.config):",
+  "tests": [
+   "tests/unit/test_hub_state_locks.py::test_l_scopes"
+  ],
+  "why": "D5: a hub-level run holds the hub's own scope beside every member's; dropping it lets a member's build run beside a hub-level run."
+ },
+ {
+  "id": "hs-join-live-holder",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/locks.py",
+  "old": "            holder_run = runs_store.run_read(project, holder.get(\"run\", \"\"))\n            if holder_run is not None and holder_run.get(\"ended\", \"\"):",
+  "new": "            holder_run = runs_store.run_read(project, holder.get(\"run\", \"\"))\n            if False:",
+  "tests": [
+   "tests/unit/test_hub_state_locks.py::test_l_join_judged_before_written"
+  ],
+  "why": "3.5: an ended holder's lingering entry is taken over; skipping the read lets a dead run hold a member's scope."
+ },
+ {
+  "id": "hs-frame-repo-required",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hub.py",
+  "old": "    if not repo:\n        if ctx.frame.workflow in _MEMBER_FRAMES:",
+  "new": "    if not repo and False:\n        if ctx.frame.workflow in _MEMBER_FRAMES:",
+  "tests": [
+   "tests/unit/test_hub_state_frames.py::test_f_refused"
+  ],
+  "why": "M3: `survey wave` at a hub needs --repo; accepting it without one is the break the refusals test notices."
+ },
+ {
+  "id": "hs-multi-members",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/multi.py",
+  "old": "    return {\"repos\": repos, \"order\": [row[\"name\"] for row in repos], \"due\": list(SH.DUE)}",
+  "new": "    return {\"repos\": [], \"order\": [], \"due\": list(SH.DUE)}",
+  "tests": [
+   "tests/unit/test_hub_state_frames.py::test_f_multi"
+  ],
+  "why": "Row 8: the multi frame answers every member; an empty repos row is the break the multi test notices."
+ },
+ {
+  "id": "hs-wave-repo-answer",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/hub.py",
+  "old": "    if command == \"wave\" and kind == \"workflow\":\n        _answer_wave_repo(root, answer)\n        return answer",
+  "new": "    if command == \"wave\" and kind == \"workflow\":\n        return answer",
+  "tests": [
+   "tests/unit/test_hub_state_route.py::test_r_rows"
+  ],
+  "why": "3.7: a wave answer at a hub names the first member whose part is open; the bare answer is the break the route test notices."
+ },
+ {
+  "id": "hs-status-section",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_hub.py",
+  "old": "    members = _members(base, config)\n    key: dict = {\"members\": members}",
+  "new": "    members = _members(base, config)\n    members = [row for row in members if row[\"state\"] == \"present\"]\n    key: dict = {\"members\": members}",
+  "tests": [
+   "tests/unit/test_hub_state_status.py::test_s_missing"
+  ],
+  "why": "Row 3: `status` lists a member not cloned; hiding it is the break the status test notices."
+ },
+ {
+  "id": "hs-repair-clone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_fix.py",
+  "old": "            git(base, \"clone\", \"--\", row[\"url\"], row[\"path\"], timeout=300)",
+  "new": "            git(base, \"clone\", row[\"url\"], row[\"path\"], timeout=300)",
+  "tests": [
+   "tests/unit/test_hub_state_status.py::test_s_proofs"
+  ],
+  "why": "Row 3: `status --fix` clones the missing member; a fix that clones nothing is the break the fix test notices."
+ },
+ {
+  "id": "hs-show-ref-exit",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/mount.py",
+  "old": "        except GitError as exc:\n            if exc.returncode == 1:\n                continue  # absent, or a ref whose object is gone: no fault\n            raise  # anything else is git's own line (F5: 128), init's exit 2",
+  "new": "        except GitError as exc:\n            if exc.returncode in (1, 128):\n                continue  # reads every fault as absent\n            raise",
+  "tests": [
+   "tests/unit/test_hub_state_misc.py::test_k_state_remotes"
+  ],
+  "why": "fix-team-core-C1-3: git exiting other than 0 or 1 is a GitError; swallowing 128 is the break the state_remotes test notices."
+ },
+ {
+  "id": "hs-toolchain-entry",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+  "old": "    hub_groups = _entry_groups(data, given)",
+  "new": "    hub_groups = []",
+  "tests": [
+   "tests/unit/test_hub_state_misc.py::test_k_toolchain"
+  ],
+  "why": "3.9: a [[repo]] table of toolchain.toml fills that entry's unset keys; ignoring the entries is the break the toolchain test notices."
+ },
+ {
+  "id": "hs-wave-part-subject",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hub.py",
+  "old": "    ctx.subject = vh.unit_subject(str(ctx.subject), site.name)\n    ctx.output[\"subject\"] = ctx.subject",
+  "new": "    pass",
+  "tests": [
+   "tests/unit/test_hub_state_frames.py::test_f_wave"
+  ],
+  "why": "WR-hub-state-1 row 5: at a member the wave run's subject is the part W-NN.<repo>; without the rewrite both members share one wave closure."
+ },
+ {
+  "id": "hs-git-root-stranger",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/worktrees.py",
+  "old": "            if main != root and not _is_member_directory(root, main):\n                raise WorktreeError(\n                    \"occupied\",\n                    f\"{Path(path)} is a worktree of {main}, not of this project; \"\n                    \"nothing here moves another checkout's worktree\",\n                )",
+  "new": "            if False:\n                raise WorktreeError(\"occupied\", \"x\")",
+  "tests": [
+   "tests/unit/test_hub_state_trees.py::test_t_proof_stranger_linked"
+  ],
+  "why": "WR-hub-state-2 (5.3): a stranger's linked worktree is occupied whatever repo is; the dropped check lets remove_story run git in a stranger's repository."
+ },
+ {
+  "id": "hs-init-member-validate",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py",
+  "old": "        try:\n            # the path's shape first (3.3, 5.4, WR-hub-state-7): ``..``,\n            # an absolute path, a symlink out — nothing is written\n            directory = vh.member_dir(root, entry)\n        except vh.HubError as exc:\n            raise Refuse(\n                f\"--member {name}: {exc.message}: give a relative path at or \"\n                \"under the project root, then run init again\"\n            ) from exc",
+  "new": "        directory = root / path",
+  "tests": [
+   "tests/unit/test_hub_state_init.py::test_i_refused"
+  ],
+  "why": "WR-hub-state-7 (3.3, 5.4): a member path outside the root is refused before anything is written; without member_dir the state branch is mounted and the reply dies later."
+ },
+ {
+  "id": "hs-join-judge-first",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/locks.py",
+  "old": "        # every scope is judged ok: now the take-overs run, then one write\n        for holder in take_overs:\n            ended.append(_take_over(project, holder, stamped))",
+  "new": "        pass",
+  "tests": [
+   "tests/unit/test_hub_state_locks.py::test_l_join_judged_before_written"
+  ],
+  "why": "WR-hub-state-8 (3.5): every scope is judged before one is written and before a stale holder is taken over."
+ },
+ {
+  "id": "hs-unit-tree-hub-root",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/worktrees.py",
+  "old": "        if not member and workflow in (\"verify\", \"release\") and _at_hub(root):",
+  "new": "        if False:",
+  "tests": [
+   "tests/unit/test_hub_state_trees.py::test_t_trees_hub_level_roots"
+  ],
+  "why": "WR-hub-state-9 (plan section 2): unit_tree of a hub-level verify or release is the root; calling integration_path raises WorktreeError('hub')."
+ },
+ {
+  "id": "hs-state-remotes-exit",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/mount.py",
+  "old": "        except GitError as exc:\n            if exc.returncode == 1:\n                continue  # absent, or a ref whose object is gone: no fault\n            raise  # anything else is git's own line (F5: 128), init's exit 2",
+  "new": "        except GitError as exc:\n            if exc.returncode in (1, 128):\n                continue  # reads every fault as absent\n            raise",
+  "tests": [
+   "tests/unit/test_hub_state_misc.py::test_k_state_remotes"
+  ],
+  "why": "WR-hub-state-11 (fix-team-core-C1-3): git exits other than 0 or 1 are a GitError with git's line, and init exits 2 with it; a fault read as absent silences a broken checkout."
+ },
+ {
+  "id": "hs-remedy-states",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_hub.py",
+  "old": "    if state == \"not_a_repository\":\n        return f\"move {path} aside, then run vsdd status --fix\"",
+  "new": "    if state == \"not_a_repository\":\n        return \"run vsdd status --fix\"",
+  "tests": [
+   "tests/unit/test_hub_state_status.py::test_s_proofs"
+  ],
+  "why": "WR-hub-state-14 (5.2 row 3): a member that is not a repository names the directory to move aside first, or the repair cannot finish the state a killed clone left."
+ },
+ {
+  "id": "hs-clone-separator",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_fix.py",
+  "old": "            git(base, \"clone\", \"--\", row[\"url\"], row[\"path\"], timeout=300)",
+  "new": "            git(base, \"clone\", row[\"url\"], row[\"path\"], timeout=300)",
+  "tests": [
+   "tests/unit/test_hub_state_status.py::test_s_proofs"
+  ],
+  "why": "WR-hub-state-15 (5.4): the url is one argv word after `--`; without it a url that reads as an option is an option."
+ },
+ {
+  "id": "hs-spike-quick-ok",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+  "old": "    if name and config.get(\"project\", \"layout\") == \"hub\":",
+  "new": "    if config.get(\"project\", \"layout\") == \"hub\":",
+  "tests": [
+   "tests/unit/test_hub_state_misc.py::test_k_spike"
+  ],
+  "why": "WR-hub-state-19 (3.9, HS-4): a quick spike under a hub-level run is the hub repository's own, and the caller is established first; refusing it reverses the limit."
+ },
+ {
+  "id": "hs-stage-option",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py",
+  "old": "    if stage and \"stage\" not in frame.options:",
+  "new": "    if False:",
+  "tests": [
+   "tests/unit/test_hub_state_misc.py::test_stage_refused_outside_multi"
+  ],
+  "why": "WR-hub-state-21: an option the frame's options lack is refused, never ignored."
+ },
+ {
+  "id": "hs-route-due-last",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/hub.py",
+  "old": "    if kind == \"human\" and isinstance(args, dict) and args.get(\"decisions\"):\n        return answer  # the walk's story-less merge decision: ORCH-43, WR-26",
+  "new": "    pass",
+  "tests": [
+   "tests/unit/test_hub_state_route.py::test_r_row3_merge_first"
+  ],
+  "why": "WR-hub-state-26 (ORCH-43): the walk's story-less merge decision passes unchanged before any due stage."
+ },
+ {
+  "id": "hs-toolchain-region",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+  "old": "        if stripped.startswith(\"[repo.\"):\n            continue  # a sub-table of the entry: inside its region",
+  "new": "        pass",
+  "tests": [
+   "tests/unit/test_hub_state_misc.py::test_k_toolchain"
+  ],
+  "why": "WR-hub-state-18: an entry's region extends over its [repo.<section>] sub-tables; ending it at the first `[` makes the sub-table placements unreachable."
+ },
+ {
+  "id": "hs-ingest-inventory-prefix",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py",
+  "old": "            for row in _inventory(_member_dir_of(ctx.root, member, name)):\n                row[\"dir\"] = f\"{prefix}/{row['dir']}\"\n                rows.append(row)",
+  "new": "            for row in _inventory(_member_dir_of(ctx.root, member, name)):\n                rows.append(row)",
+  "tests": [
+   "tests/unit/test_hub_state_frames.py::test_f_ingest"
+  ],
+  "why": "WR-hub-state-4 (3.6): the inventory rows are <member path>/<dir>; an unprefixed list reads as the hub's own directories."
+ },
+ {
+  "id": "hs-ingest-subject-repo",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hub.py",
+  "old": "        _try_site(ctx, sh, lambda: sh.site(ctx.root, repo))\n        _member_subject(ctx)\n        _set_amendment(ctx)\n        return",
+  "new": "        _try_site(ctx, sh, lambda: sh.site(ctx.root, repo))\n        _set_amendment(ctx)\n        return",
+  "tests": [
+   "tests/unit/test_hub_state_frames.py::test_f_ingest"
+  ],
+  "why": "WR-hub-state-C1-2: a member's ingest run and its standing closure are keyed by the member's name (D4: a baseline is ingest.<repo>); the keying dropped, every member's run shares the subject-less closure."
+ },
+ {
+  "id": "hs-scope-cycle",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py",
+  "old": "    ctx.scopes = sh.scopes(ctx.root, site, branch=_cycle_hotfix_branch(ctx))",
+  "new": "    ctx.scopes = ()",
+  "tests": [
+   "tests/unit/test_hub_state_locks.py::test_l_pick_scopes_hotfix"
+  ],
+  "why": "WR-hub-state-6: the scopes are taken from the cycle the run picked, so a hotfix cycle's scopes name the hotfix branch; the standing cycle's estimate is not the run's."
+ },
+ {
+  "id": "hs-gate-red-warning",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py",
+  "old": "    next_steps = list(next_steps)\n    warned = _test_report_warn(root)\n    if warned:\n        next_steps.append(warned)",
+  "new": "    next_steps = list(next_steps)",
+  "tests": [
+   "tests/unit/test_init_detect_cli.py::test_init_warns_when_the_report_names_no_file"
+  ],
+  "why": "WR-doctor-F1-4: init tells the person to record file attributes when the configured, readable test report names no file; the dropped warning leaves the gate's red record without the file."
+ },
+ {
+  "id": "hs-wave-split-read",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+  "old": "    from .admission import _wave_closed\n    from .cycles import closure_read\n    from ..hub import split_subject\n\n    try:\n        plan = closure_read(root, cycle, \"plan\", \"\") or {}\n    except Exception as exc:\n        return False, f\"the plan closure cannot be read: {exc}\"\n    waves = plan.get(\"waves\") or {}\n    subject = split_subject(str(subject or \"\"))[0]",
+  "new": "    from .admission import _wave_closed\n    from .cycles import closure_read\n\n    try:\n        plan = closure_read(root, cycle, \"plan\", \"\") or {}\n    except Exception as exc:\n        return False, f\"the plan closure cannot be read: {exc}\"\n    waves = plan.get(\"waves\") or {}\n    subject = str(subject or \"\")",
+  "tests": [
+   "tests/unit/test_hub_state_frames.py::test_f_wave"
+  ],
+  "why": "WR-hub-state-1: the wave precondition row reads the part subject W-NN.<repo> as its wave; the unsplit lookup is the regression the row 5 test notices."
+ },
+ {
+  "id": "hs-lockfree-join",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hub.py",
+  "old": "    ctx.site = site\n    ctx.site_fault = None\n    if not ctx.frame.lock:\n        ctx.scopes = ()\n        return\n    ctx.scopes = sh.scopes(ctx.root, site, branch=_hotfix_branch(ctx))",
+  "new": "    ctx.site = site\n    ctx.site_fault = None\n    ctx.scopes = sh.scopes(ctx.root, site, branch=_hotfix_branch(ctx))",
+  "tests": [
+   "tests/unit/test_hub_state_frames.py::test_f_lock_free_at_hub"
+  ],
+  "why": "WR-hub-state-3: _built's lock-free scopes=() is the one defense; removed, hub_join joins scopes a lock-free run never took and lock_join refuses 'holds no lock entry' at a hub."
+ },
+ {
+  "id": "hs-owes-part-skip",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/hub.py",
+  "old": "    if not owed:\n        return False\n    part = closure_read(root, cycle, \"wave\", _unit_subject(wave, name))",
+  "new": "    part = closure_read(root, cycle, \"wave\", _unit_subject(wave, name))",
+  "tests": [
+   "tests/unit/test_hub_state_route.py::test_r_rows"
+  ],
+  "why": "WR-hub-state-5: a member with no story in the wave owes no part; the guard dropped, the route names the member that owes nothing."
+ },
+ {
+  "id": "hs-repo-tree-skip",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hub.py",
+  "old": "        try:\n            directory = member_dir(root, entry)\n        except HubError:\n            continue",
+  "new": "        directory = member_dir(root, entry)",
+  "tests": [
+   "tests/unit/test_hub_state_view.py::test_v_tree"
+  ],
+  "why": "WR-hub-state-7: an entry whose path is not usable is skipped, so project.path_class and the hooks' paths rule keep working beside it; the skip dropped, the read raises."
+ },
+ {
+  "id": "hs-hub-answer-member-dir",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hub.py",
+  "old": "    if site.name and ctx.frame.workflow in _SITE_FRAMES:",
+  "new": "    if site.name:",
+  "tests": [
+   "tests/unit/test_hub_state_frames.py::test_f_paths"
+  ],
+  "why": "WR-hub-state-10: a hub-level frame answers the root and SH.head even with --repo; the member frame branch widened, spike --repo answers the member's directory."
+ },
+ {
+  "id": "hs-deliver-m8-text",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/worktrees.py",
+  "old": "        raise WorktreeError(\n            \"hub\",\n            \"delivery at a hub is not built in this release\",\n        )",
+  "new": "        raise WorktreeError(\n            \"hub\",\n            \"the hub refusal\",\n        )",
+  "tests": [
+   "tests/unit/test_hub_state_trees.py::test_t_hub_refused"
+  ],
+  "why": "WR-hub-state-13: t::hub_refused pins the M8 text whole through bin/vsdd gate red; a generic message fails it."
+ },
+ {
+  "id": "hs-guard-union",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+  "old": "    entries = data.get(\"repo\", []) if isinstance(data, dict) else []\n    for entry in entries if isinstance(entries, list) else []:",
+  "new": "    entries = []\n    for entry in entries if isinstance(entries, list) else []:",
+  "tests": [
+   "tests/hooks/test_hub_state_rules.py::test_h_guard"
+  ],
+  "why": "D6 through the runner: the guarded names are the union of the top level's and every entry's; the union dropped, the member's commit on its own guarded branch is no longer blocked."
+ },
+ {
+  "id": "hs-at-hub-silent",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/worktrees.py",
+  "old": "    except ConfigError as exc:\n        if not path.is_file():\n            return False  # no project is no hub (the verify lint's tie)\n        # a configuration that is there and does not load is loud (5.1):\n        # git never runs at the hub root because the layout could not be\n        # read (WR-hub-state-16)\n        raise WorktreeError(\"git\", f\"the configuration does not load: {exc}\") from exc",
+  "new": "    except ConfigError:\n        return False",
+  "tests": [
+   "tests/unit/test_hub_state_frames.py::test_f_worktree_corrupt_config_loud"
+  ],
+  "why": "WR-hub-state-16: a corrupt configuration at a hub is loud (WorktreeError('git')); made silent, the git calls run and the runner leg notices."
+ },
+ {
+  "id": "hs-by-hand-bare",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+  "old": "    return f\"{_BY_HAND} {keys}\" if keys else _BY_HAND",
+  "new": "    return _BY_HAND",
+  "tests": [
+   "tests/unit/test_hub_state_misc.py::test_k_toolchain"
+  ],
+  "why": "WR-hub-state-18: the by-hand refusal names the entry's planned keys ([[repo]] api: [commands] lint); the bare clause is the defect."
+ },
+ {
+  "id": "hs-mismatch-remedy",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hub.py",
+  "old": "            f\"--repo {given}: story {ctx.subject} runs in {owned.name or 'the hub'}: \"\n            f\"run survey story --subject {ctx.subject} without --repo\"",
+  "new": "            f\"--repo {given}: story {ctx.subject} runs in {owned.name or 'the hub'}\"",
+  "tests": [
+   "tests/unit/test_hub_state_frames.py::test_f_remedies"
+  ],
+  "why": "WR-hub-state-20: the mismatch refusal carries the remedy the person types; dropped, f::remedies' remedy leg fails."
+ },
+ {
+  "id": "hs-site-remedy-wording",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/hub.py",
+  "old": "            f\"member {repo} at {directory} is not a git checkout: \"\n            f\"{remedy('not_a_repository', str(directory))}\",",
+  "new": "            f\"member {repo} at {directory} is not a git checkout: \"\n            \"move the directory aside, then run vsdd status --fix\",",
+  "tests": [
+   "tests/unit/test_hub_state_status.py::test_s_remedy_states"
+  ],
+  "why": "WR-hub-state-C1-3: one remedy function, one wording per state; the second wording in SH.site is the defect the exact-message assert notices."
+ },
+ {
+  "id": "hs-finder-probe",
+  "file": "next/plugins/vsdd-factory/py/vsdd/project.py",
+  "old": "    return os.path.isfile(state_dir / CONFIG_NAME)",
+  "new": "    return (state_dir / CONFIG_NAME).is_file()",
+  "tests": [
+   "tests/unit/test_project.py::TestFinderOnUnreadableStateDir"
+  ],
+  "why": "widen-importer-r4-C1-1: the probes of a candidate root never raise; the Path.is_file probe put back fails the floor half on 3.11 to 3.13."
+ },
+ {
+  "id": "hs-scope-integration-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py",
+  "old": "    if not str(record.get(\"kind\", \"\") or \"\") and str(ctx.cycle or \"\").startswith(\n        \"hotfix-\"\n    ):",
+  "new": "    if False and not str(record.get(\"kind\", \"\") or \"\") and str(ctx.cycle or \"\").startswith(\n        \"hotfix-\"\n    ):",
+  "tests": [
+   "tests/unit/test_survey_upkeep_hotfix.py::test_open_beside_a_live_product_run"
+  ],
+  "why": "ORCH-328 (a): a hotfix survey's reserved ``hotfix-<v>`` id takes the hotfix scope before the cycle record exists; the arm dropped, the integration scope is taken again and the opening beside a live product run is refused."
+ },
+ {
+  "id": "hs-unmounted-tracking",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/mount.py",
+  "old": "        branch_present = _ref_exists(root, f\"refs/heads/{STATE_BRANCH}\") or bool(\n            remote_holders(root)\n        ) or _tracking_ref_exists(root)",
+  "new": "        branch_present = _ref_exists(root, f\"refs/heads/{STATE_BRANCH}\") or bool(\n            remote_holders(root)\n        )",
+  "tests": [
+   "tests/unit/test_status_cmd.py::test_conditions_unmounted"
+  ],
+  "why": "ORCH-328 (b): a remote-tracking ref of the state branch names the branch present whether or not its remote is configured; the reading dropped, the condition answers `none` where `unmounted` is the safe answer."
+ },
+ {
+  "id": "hs-join-local-check",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py",
+  "old": "        tracked_local = _local_paths(names)\n        if tracked_local:",
+  "new": "        tracked_local = _local_paths(names)\n        if False and tracked_local:",
+  "tests": [
+   "tests/unit/test_hub_state_init.py::test_i_join_refuses_local_paths_on_the_state_branch"
+  ],
+  "why": "fix-sync-local-arrive-C1-4: the join judges the tree of the state branch about to be mounted with T-LOCAL before the mount takes the remote's head whole; the judge dropped, a hand commit of local/ paths is mounted and the store refuses later."
+ },
+ {
+  "id": "hs-C1-3-member-problem",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hub.py",
+  "old": "    return f\"member {name} is not cloned at {path}: {remedy(state, path)}\"",
+  "new": "    return f\"member {name} is not cloned at {path}: see vsdd status\"",
+  "tests": [
+   "tests/unit/test_hub_state_frames.py::test_f_member_missing_stops"
+  ],
+  "why": "WR-hub-state-C1-3: one remedy function, one wording per state; a second wording in the surveys' member fault is the defect the stopped run's answer notices."
+ },
+ {
+  "id": "hs-C1-3-checks-hub",
+  "file": "next/plugins/vsdd-factory/py/vsdd/doctor/checks_hub.py",
+  "old": "                f\"member {name} is {row['state']} at {row['path']}\",\n                fix=remedy(str(row[\"state\"]), str(row[\"path\"])),",
+  "new": "                f\"member {name} is {row['state']} at {row['path']}\",\n                fix=\"see vsdd status\",",
+  "tests": [
+   "tests/unit/test_hub_state_status.py::test_s_remedy_states"
+  ],
+  "why": "WR-hub-state-C1-3: doctor's delivery.hub.<name> fix is remedy(state, path) for every state, `bad` among them; a second wording is the defect the exact-fix assert notices."
+ },
+ {
+  "id": "hs-C1-3-site-missing",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/hub.py",
+  "old": "            f\"member {repo} is not cloned at {directory}: \"\n            f\"{remedy('missing', str(directory))}\",",
+  "new": "            f\"member {repo} is not cloned at {directory}: \"\n            \"go to the member and run vsdd status\",",
+  "tests": [
+   "tests/unit/test_hub_state_status.py::test_s_remedy_states"
+  ],
+  "why": "WR-hub-state-C1-3: SH.site's three states are worded by status_hub.remedy alone; a second wording of `missing` at the site is the defect the exact-message assert notices."
+ },
+ {
+  "id": "hs-C1-3-site-bad",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/hub.py",
+  "old": "        raise vh.HubError(\n            exc.code,\n            f\"{exc.message}: {remedy('bad', str(entry.get('path', '') or ''))}\",\n        ) from exc",
+  "new": "        raise",
+  "tests": [
+   "tests/unit/test_hub_state_status.py::test_s_remedy_states"
+  ],
+  "why": "WR-hub-state-C1-3: the bad_path HubError gains the remedy at the site; a re-raise without it is the defect the exact-message asserts on SH.site and on `survey maintain --repo web` notice."
+ },
+ {
+  "id": "hs-flags-tree-checks-guard",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py",
+  "old": "        except OSError:\n            tree = root  # only its own documented class, never any fault\n        except worktrees.WorktreeError as exc:\n            raise SCK.FlagsUnmeasured(\n                f\"the entries of {key} cannot be read: {exc}\") from exc",
+  "new": "        except OSError:\n            tree = root  # only its own documented class, never any fault",
+  "tests": [
+   "tests/unit/test_flags_jobs_m.py::test_on_examples"
+  ],
+  "why": "widen-hub-state-r2-TRIAL-1: tree_checks.on answers FlagsUnmeasured when the integration worktree's read meets the loud configuration fault (WR-hub-state-16); the guard taken out lets the raw WorktreeError leave, and test_on_examples goes red."
+ },
+ {
+  "id": "hs-deliver-work-internal",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py",
+  "old": "    result = _guarded(ctx, story, retrying=False)",
+  "new": "    raise RuntimeError(\"boom at the hub\")",
+  "tests": [
+   "tests/unit/test_hub_state_trees.py::test_t_deliver_refused"
+  ],
+  "why": "WR-hub-state-13 part 2: t::deliver_refused asserts the --json answer's ok false and state refused; an internal crash in deliver's work instead of the refusal is the defect the test notices."
+ },
+ {
+  "id": "hs-world-base-kept",
+  "file": "next/tests/unit/hub_project.py",
+  "old": "    def __exit__(self, *_exc) -> None:\n        if self._base is not None:\n            shutil.rmtree(self._base)\n        return None",
+  "new": "    def __exit__(self, *_exc) -> None:\n        return None",
+  "tests": [
+   "tests/unit/test_hub_state_misc.py::test_k_make_removes_its_own_base"
+  ],
+  "why": "widen-hub-state-r2-C1-1: World removes the base make() made for the caller; an __exit__ that keeps it leaves the mkdtemp folder behind, which the misc test notices."
+ },
+ {
+  "id": "hs-join-local-copy",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py",
+  "old": "        tracked = tracked_local(root, tip)\n        if tracked:\n            # T-LOCAL at the join, before the mount takes the remote's head\n            # whole (fix-sync-local-arrive-C1-4): the arrival's clause names\n            # the path, nothing is mounted, the remedy a commit on the\n            # remote that removes it.\n            raise Refuse(\n                f\"T-LOCAL: on the state branch {tip}, {tracked}; nothing \"\n                \"was mounted. Remove the path there with a commit, then \"\n                \"run vsdd init again\"\n            )",
+  "new": "        _names = git(root, \"ls-tree\", \"-r\", \"--name-only\", tip,\n                     check=False).splitlines()\n        _mine = [n for n in _names\n                 if n == \"local\" or n.startswith(\"local/\")]\n        if _mine:\n            raise Refuse(\n                f\"T-LOCAL: on the state branch {tip}, {_mine[0]}; nothing \"\n                \"was mounted. Remove the path and run vsdd init again\"\n            )",
+  "tests": [
+   "tests/unit/test_hub_state_init.py::test_i_join_refuses_local_paths_on_the_state_branch"
+  ],
+  "why": "widen-hub-state-r2-C1-3: the join reads T-LOCAL's one judge, sync.tracked_local, and carries the arrival's clause; the join's own copy with another wording is the defect the clause assert notices."
+ }
+]

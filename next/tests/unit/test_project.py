@@ -315,3 +315,82 @@ class TestMainCheckout:
     def test_a_main_checkout_is_not_a_linked_worktree(self, tmp_path):
         repo = write_checkout(tmp_path / "repo", "ref: refs/heads/main\n")
         assert main_checkout(repo) is None
+
+
+class TestFinderOnUnreadableStateDir:
+    def test_find_project_root_never_raises_on_unreadable_state_dir(self, tmp_path):
+        """widen-importer-r4-C1-1: the project-root finder answers on a state
+        directory it may not search — never a PermissionError, which the
+        interpreter raises for a ``Path.is_file`` probe on 3.11 to 3.13 (the
+        break: such a probe put back). The default interpreter runs the
+        probe; the machine's own ``python3`` runs the same probes too while
+        the directory is still mode 000, when it is of the floor (3.11 to
+        3.13), else that half skips with that reason."""
+        import json
+        import shutil
+        import subprocess
+
+        import pytest
+        import vsdd
+
+        root = tmp_path / "proj"
+        state = root / ".factory"
+        state.mkdir(parents=True)
+        (state / "factory.toml").write_text("schema = 1\n", encoding="utf-8")
+        state_dir = Path(state)
+        package = Path(vsdd.__file__).parent.parent
+        script = (
+            "import json, sys;"
+            "sys.path.insert(0, {pkg!r});"
+            "from pathlib import Path;"
+            "from vsdd.project import find_project_root, is_initialised;"
+            "root = Path({root!r});"
+            "print(json.dumps([str(find_project_root(root)),"
+            " is_initialised(root / '.factory')]))"
+        ).format(pkg=str(package), root=str(root))
+        try:
+            os.chmod(state_dir, 0o000)
+            # not initialised, never raised: the command's own refusal speaks
+            assert find_project_root(root) is None
+            assert find_state_dir(root) == state_dir
+            assert is_initialised(state_dir) is False
+            assert has_legacy_state(root) is False
+            # the floor half: the same probes under the machine's
+            # interpreter, while the directory is still mode 000. The venv's
+            # interpreter is not of the floor here, so the floor interpreter
+            # is asked of uv first (`uv python find --no-python-downloads`),
+            # the machine's python3 second.
+            python3 = None
+            for candidate in ("/usr/bin/python3", shutil.which("python3")):
+                if candidate and Path(candidate).exists():
+                    out = subprocess.run(
+                        [candidate, "-c", "import sys; "
+                         "print('.'.join(map(str, sys.version_info[:2])))"],
+                        capture_output=True, text=True, timeout=60,
+                    )
+                    if out.stdout.strip().startswith(("3.11", "3.12", "3.13")):
+                        python3 = candidate
+                        break
+            if python3 is None:
+                for minor in ("3.13", "3.12", "3.11"):
+                    found = subprocess.run(
+                        ["uv", "python", "find", "--no-python-downloads", minor],
+                        capture_output=True, text=True, timeout=120,
+                    )
+                    if found.returncode == 0:
+                        python3 = found.stdout.strip()
+                        break
+            if python3 is None:
+                pytest.skip("no interpreter of the floor 3.11-3.13 on the machine")
+            again = subprocess.run(
+                [python3, "-B", "-c", script],
+                capture_output=True, text=True, timeout=60, env={**os.environ},
+            )
+            assert again.returncode == 0, again.stderr
+            answered = json.loads(again.stdout)
+            assert answered[0] == "None", answered  # the finder answers None
+            assert answered[1] is False, answered  # the probe never raises
+        finally:
+            os.chmod(state_dir, 0o755)
+        # readable again: the root is found
+        assert find_project_root(root) == root

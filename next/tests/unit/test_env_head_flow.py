@@ -415,8 +415,9 @@ def test_head_refusals(tmp_path, patches, finish, seen, home_calls):
 def test_config_none_skips_branch_check(tmp_path, patches, finish):
     """R10 is asked only of a configuration the clone can read: with
     ``factory.toml`` unparseable a start with ``--head`` on a side branch's
-    commit is not refused R10 - it goes on and refuses on the empty run
-    command instead."""
+    commit is not refused R10 - it is refused exit 1 with an error that
+    begins ``the configuration does not load:`` and names the
+    ``factory.toml`` (the worktree reader's loud answer)."""
     root, h1, h2 = repository(tmp_path)
     finish.append(root)
     _git(root, "checkout", "-q", "-b", "side")
@@ -425,7 +426,8 @@ def test_config_none_skips_branch_check(tmp_path, patches, finish):
     (root / ".factory" / "factory.toml").write_text("= not toml [[", encoding="utf-8")
     code, payload = _start(root, "W-01", side, tmp_path)
     assert code == 1, payload
-    assert payload["error"] == "commands.run is empty: set it in factory.toml"
+    assert payload["error"].startswith("the configuration does not load: ")
+    assert "factory.toml" in payload["error"]
     assert not (root_of(root) / ".factory" / "local" / "jobs" / "W-01.json").exists()
 
 

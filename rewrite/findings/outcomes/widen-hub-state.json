@@ -1,0 +1,32 @@
+[
+ {
+  "id": "P3REQ-05",
+  "outcome": "left-for-builder",
+  "what_was_done": "Built here: parts 3 (a [[repo]] table of toolchain.toml fills that entry's unset keys, measured as the top level is: tests/unit/test_hub_state_misc.py::test_k_toolchain), 6 (status carries the hub key and the route answers from it: tests/unit/test_hub_state_status.py, tests/unit/test_hub_state_route.py), the survey halves of 1, 4, 5 and 7 (--repo in every survey, one ingest over every member and by --repo for a member without its baseline, one verify run at the hub level with --repo refused, routes.toml's rows: tests/unit/test_hub_state_frames.py), the checkpoint halves of the multi and feature-hold rows (tests/unit/test_hub_state_frames.py::test_f_multi and row_hub's cross hold). Remainder for hub-gates (wave 5): part 2 (the baseline a member) and the gate halves of 1, 5 and 7, HS-1, HS-2; for hub-run (wave 5): WV-7 (verify.js ends blocked on a joined answer); W12: HS-3; E4: part 9.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/{hub.py,state/hub.py,state/surveys/row_hub.py,state/surveys/multi.py,state/toolchain.py,state/status_hub.py,doctor/checks_hub.py}; tests/unit/test_hub_state_{frames,misc,status,route}.py"
+ },
+ {
+  "id": "fix-team-core-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "state/mount.py::state_remotes reads the exit of `show-ref --verify --quiet`: 0 held, 1 absent (no fault), anything else a GitError with git's line; `vsdd init` at such a repository exits 2 with git's line. F5 measured.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/mount.py; tests/unit/test_hub_state_misc.py::test_k_state_remotes"
+ },
+ {
+  "id": "CL-R1",
+  "outcome": "fixed",
+  "what_was_done": "The sentence this unit holds of the finding: `vsdd feature route` writes `route` only in the run that opened the cycle; an amendment run leaves it.",
+  "where": "rewrite/spec/records/cycle.md (Written by); no code change was needed — cmd_decide/route rows at the base already write `route` at the opening run alone"
+ },
+ {
+  "id": "D36-8",
+  "outcome": "fixed",
+  "what_was_done": "OR-2's spec sentence, this unit's half: the common precondition of tables/preconditions.toml reads 'the project is ready and the hooks are alive for this call, and the call is a step of a run of a shipped script', citing the origin-routes topic; commands/survey.md names the marker's judgement among its checks as origin-refusals' D2 gave it.",
+  "where": "rewrite/spec/tables/preconditions.toml (header), rewrite/spec/commands/survey.md"
+ },
+ {
+  "id": "D36-10",
+  "outcome": "fixed",
+  "what_was_done": "OR-3's signature sentence in the state API topic: store_step(project, result, agent_type, head, *, agent_id='', origin=None), refusing not_shipped_run — word for word as origin-refusals' plan OR-3 spells it.",
+  "where": "rewrite/spec/topics/state-api.md"
+ }
+]

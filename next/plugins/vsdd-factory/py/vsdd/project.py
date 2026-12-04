@@ -103,7 +103,10 @@ def find_state_dir(start: Path | str) -> Path | None:
     The questions are ``os.path`` ones, not pathlib predicates: a word of a
     tool call can carry a component past the file-name limit, and on Python
     3.11 to 3.13 pathlib's predicates raise ``OSError`` ``ENAMETOOLONG``
-    where ``os.path`` answers ``False`` (finding ci-longname-C1-1)."""
+    where ``os.path`` answers ``False`` (finding ci-longname-C1-1). Every
+    probe of a candidate answers ``False`` on an ``OSError``: a state
+    directory the process may not search reads as absent
+    (widen-importer-r4-C1-1), so the finder never raises on one."""
     current = Path(os.path.abspath(start))
     if os.path.isfile(current):
         current = current.parent
@@ -122,7 +125,9 @@ def is_initialised(state_dir: Path) -> bool:
     Asked through ``os.path``: the state directory can carry a word of a
     tool call past the file-name limit, which pathlib's ``is_file`` raises
     on under Python 3.11 to 3.13 where ``os.path`` answers ``False``
-    (finding ci-longname-C1-1)."""
+    (finding ci-longname-C1-1). A state directory the process may not
+    search reads as not initialised: the probe never raises
+    (widen-importer-r4-C1-1, ``os.path.isfile``'s contract)."""
     return os.path.isfile(state_dir / CONFIG_NAME)
 
 
@@ -132,7 +137,10 @@ def _worktree_main(path: Path) -> Path | None:
     pointer's first line — a final newline is not required — carries the
     exact prefix ``gitdir: `` and holds ``.git/worktrees/``; the main
     checkout is the path before its first ``/.git/worktrees/``, joined to
-    ``path`` when the line's path is relative, then normalised. Everything
+    ``path`` when the line's path is relative, then normalised. The shell
+    twin joins a relative path the same way but leaves the ``..`` standing,
+    so the two name the same directory in different spellings
+    (fix-git-forms-r3-C2-1). Everything
     behind ``/.git/worktrees/`` — a trailing carriage return among it — is
     the worktree's own name and is not read. The reading takes every pointer
     git itself follows — the carriage return, the missing and the doubled
@@ -172,8 +180,10 @@ def find_project_root(start: Path | str, home: Path | str | None = None) -> Path
     ``home`` (``$HOME``, default) and the filesystem root, so a stray
     ``~/.factory`` adopts nothing; at every directory whose ``.git`` is a
     linked-worktree pointer, the main checkout is tested too; and no symlink is
-    resolved, so the returned root compares equal to the string path the
-    launcher hands over in ``VSDD_FACTORY_ROOT``.
+    resolved, so for a pointer whose path is absolute the returned root
+    compares equal to the string path the launcher hands over in
+    ``VSDD_FACTORY_ROOT`` (a relative pointer is handed over unnormalised by
+    the shell twin, fix-git-forms-r3-C2-1).
 
     ``None`` outside a factory project: the hooks stay silent there
     (decision D24). A ``home`` of ``None`` means ``$HOME`` (finding SL1-48):
@@ -201,7 +211,7 @@ def find_project_root(start: Path | str, home: Path | str | None = None) -> Path
         main = _worktree_main(current)
         if main is not None:
             candidate = main / FACTORY_DIR
-            if candidate.is_dir() and is_initialised(candidate):
+            if os.path.isdir(candidate) and is_initialised(candidate):
                 return main
         parent = current.parent
         if parent == current:
@@ -212,7 +222,11 @@ def find_project_root(start: Path | str, home: Path | str | None = None) -> Path
 def has_legacy_state(root: Path | str) -> bool:
     """Pre-1.0 state: a ``.factory/`` with ``STATE.md`` and no ``factory.toml``."""
     state_dir = Path(root) / FACTORY_DIR
-    return state_dir.is_dir() and (state_dir / "STATE.md").is_file() and not is_initialised(state_dir)
+    return (
+        os.path.isdir(state_dir)
+        and os.path.isfile(os.path.join(state_dir, "STATE.md"))
+        and not is_initialised(state_dir)
+    )
 
 
 @dataclass(frozen=True)
@@ -500,6 +514,37 @@ def path_class(path, *, root=None, config=None) -> str | None:
     if config is None:
         config = load_config(state_dir / CONFIG_NAME)
     data = getattr(config, "data", config)
+
+    # At a hub the classes' globs are the member's view's (plan
+    # widen/wave-4/hub-state.md: the member's [paths] govern its tree), the
+    # member read from the tree the path sits in; a story worktree of a
+    # member — under the hub's .worktrees — names its member through the
+    # worktree's own main checkout. The member is read against the project
+    # root, which a caller's ``root`` hint need not be (a worker judges the
+    # paths of a story worktree through ``root=<the worktree>``).
+    from .hub import is_hub as _layout_is_hub
+
+    if _layout_is_hub(config):
+        from .hub import repo_of_tree, view
+
+        hub_root = root
+        try:
+            configured = (hub_root / FACTORY_DIR / CONFIG_NAME).is_file()
+        except OSError:
+            configured = False
+        if not configured:
+            hub_root = find_project_root(path, home=os.environ.get("HOME"))
+            if hub_root is None:
+                hub_root = root
+        repo = repo_of_tree(hub_root, config, path)
+        if not repo:
+            holder = _holding_worktree_root(path)
+            if holder is not None:
+                main = main_checkout(holder)
+                if main is not None:
+                    repo = repo_of_tree(hub_root, config, main)
+        if repo:
+            data = getattr(view(config, repo), "data", None) or data
 
     worktree_root = _holding_worktree_root(path) or root
     try:

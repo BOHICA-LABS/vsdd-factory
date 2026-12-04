@@ -78,8 +78,11 @@ def test_survey_wave_refuses_repo_in_a_single_project(tmp_path) -> None:
     from tests.unit.survey_plan_project import caller_key
 
     root = sbp.make(tmp_path)
+    # HOME above the root: the walk that finds the project stops below home,
+    # so HOME=root would adopt nothing and the shim would refuse the project,
+    # not the --repo (the feature seam's _survey_refusal reads the same).
     proc = launcher(root, "survey", "wave", "--repo", "api", "--json",
-                    env={"VSDD_CALLER": caller_key(root)})
+                    env={"VSDD_CALLER": caller_key(root), "HOME": str(tmp_path)})
     assert proc.returncode == 2, (proc.stdout, proc.stderr)
     data = json.loads(proc.stdout) if proc.stdout.strip() else {}
     assert data.get("ok") is False
@@ -88,7 +91,7 @@ def test_survey_wave_refuses_repo_in_a_single_project(tmp_path) -> None:
     _run_script_with_refusal(data)
 
 
-def test_survey_wave_at_a_hub_requires_and_accepts_repo() -> None:
+def test_survey_wave_at_a_hub_requires_and_accepts_repo(tmp_path) -> None:
     """At a hub: no --repo is refused with M3, the answer relayed; --repo api is accepted, the
     subject ``W-NN.api`` and the ``project_dir`` the member's directory."""
     if not HUB_PROJECT.exists():
@@ -97,8 +100,9 @@ def test_survey_wave_at_a_hub_requires_and_accepts_repo() -> None:
     from tests.unit import hub_project
     from tests.unit.survey_plan_project import caller_key
 
-    root = hub_project.make()
-    env = {"VSDD_CALLER": caller_key(root)}
+    root = hub_project.make(tmp_path)
+    # HOME above the hub: see the single-project leg.
+    env = {"VSDD_CALLER": caller_key(root), "HOME": str(Path(root).parent)}
     refused = launcher(root, "survey", "wave", "--json", env=env)
     assert refused.returncode == 2, (refused.stdout, refused.stderr)
     data = json.loads(refused.stdout) if refused.stdout.strip() else {}
@@ -106,6 +110,22 @@ def test_survey_wave_at_a_hub_requires_and_accepts_repo() -> None:
     assert "needs --repo" in data.get("error", ""), data
     # The hub's M3 answer, relayed by the script like the single project's M1.
     _run_script_with_refusal(data)
+
+    # The wave runs in an open cycle whose plan lists the wave, with one
+    # member story naming api and the commands configured (the frames test's
+    # arrangement, unclosed).
+    from tests.e2e.fixtures.load import make_ready
+    from tests.unit.hub_project import vsdd
+    from tests.unit.test_hub_state_frames import _member_story
+
+    make_ready(Path(root), cycle="c-1", title="Hub cycle",
+               waves={"W-01": ["S-1.01"]}, session="sess-hub-wave", flush=False)
+    _member_story(Path(root))
+    for key_, value in (("commands.test", "true"),
+                        ("commands.test_report", "junit:report.xml")):
+        cfg = vsdd(Path(root), "config", "set", key_, value,
+                   tmp=Path(root).parent)
+        assert cfg[0] == 0, (cfg[1], cfg[2])
 
     accepted_proc = launcher(root, "survey", "wave", "--repo", "api", "--json", env=env)
     assert accepted_proc.returncode == 0, (accepted_proc.stdout, accepted_proc.stderr)

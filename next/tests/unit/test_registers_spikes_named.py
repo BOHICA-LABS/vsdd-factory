@@ -292,7 +292,7 @@ def test_creator_stand_in(tmp_path, monkeypatch):
 
     calls = {}
 
-    def create_spike(r, name, branch, base):
+    def create_spike(r, name, branch, base, repo=""):
         calls["args"] = (r, name, branch, base)
         return _worktree(r, name, branch)
 
@@ -310,7 +310,7 @@ def test_creator_stand_in(tmp_path, monkeypatch):
     # list), not the exit-2 internal error:
     from vsdd.state.worktrees import WorktreeError
 
-    def refusing_spike(r, name, branch, base):
+    def refusing_spike(r, name, branch, base, repo=""):
         raise WorktreeError("not_permitted", "the Bash sandbox refused it")
 
     monkeypatch.setattr(worktrees, "create_spike", refusing_spike, raising=False)
@@ -320,7 +320,7 @@ def test_creator_stand_in(tmp_path, monkeypatch):
     assert code2 == 1 and reply2["reason"] == "not_permitted", reply2
     assert reply2["state"] == "refused"
 
-    def odd_failure(r, name, branch, base):
+    def odd_failure(r, name, branch, base, repo=""):
         raise WorktreeError("missing", "the worktree vanished mid-make")
 
     monkeypatch.setattr(worktrees, "create_spike", odd_failure, raising=False)

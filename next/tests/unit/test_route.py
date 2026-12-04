@@ -165,10 +165,11 @@ def test_unbuilt_state_is_loud(tmp_path):
     assert "corrupt" in answer["args"]["reason"]
     assert "CR-001.md" in answer["args"]["reason"]
 
-    # A hub layout.
+    # A hub layout, the built answer: the walk's row stands — the wave is
+    # closed and the cycle open, so no ingest widening (hub-state's 3.7).
     root = make_story_project(tmp_path / "hub")
     set_keys(root, "project", layout="hub")
-    assert next_step(root)["args"]["reason"] == NOT_BUILT
+    assert next_step(root) == {"kind": "workflow", "command": "verify", "args": {}}
 
     # Every wave closed: row 17, the verify survey.
     root = make_story_project(tmp_path / "closed")

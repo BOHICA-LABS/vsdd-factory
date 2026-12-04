@@ -520,23 +520,25 @@ def test_t23_m4_and_m5_remedies(tmp_path):
 
 
 def test_refusals_name_the_built_workflows(tmp_path):
-    """The refusal names what is built (WR-survey-plan-26); the frames'
-    set grew when survey-build landed — `wave` among them — and the pin
-    stays literal: a pin of another unit never reads the code under test
-    (STACK-survey-build-1)."""
+    """The refusal names what is built (WR-survey-plan-26); `multi` — the
+    frame this unit's round added — is in the listing, and the whole
+    sentence is not pinned: a later frame lands, and a whole listing would
+    go red again under it (ORCH-69; ORCH-330)."""
     root = spp.make(tmp_path)
     code, out, _err = spp.vsdd(root, "survey", "hub", "--json", tmp=tmp_path)
     data = _data(out)
     assert code == 2
-    assert ("built: discover, feature, ingest, maintain, plan, release, "
-            "spec, spike, story, verify, wave") in data["error"]
+    built = [one.strip() for one in
+             data["error"].rpartition("built: ")[2].split(",")]
+    assert "multi" in built, data["error"]
     assert "only 'story' is" not in data["error"]
     code, out, _err = spp.vsdd(root, "checkpoint", "hub", "--run", "r-none",
                                "--json", key=spp.caller_key(root), tmp=tmp_path)
     data = _data(out)
     assert code == 2
-    assert ("built: discover, feature, ingest, maintain, plan, release, "
-            "spec, spike, story, verify, wave") in data["error"]
+    built = [one.strip() for one in
+             data["error"].rpartition("built: ")[2].split(",")]
+    assert "multi" in built, data["error"]
 
 
 def test_t23_the_story_ready_project_is_unchanged(tmp_path):

@@ -31,8 +31,8 @@ __all__ = ["SECTIONS", "NOT_FINGERPRINTED", "RECORD", "LOCK", "CAP", "Check", "c
            "digests"]
 
 #: The fingerprinted sections (D4): the spec's fourteen, ``[team]`` (D33),
-#: ``[flags]`` (FC-1) and ``[coverage]``, ``[perf]`` (CS-F2). A later unit
-#: adds its section here.
+#: ``[flags]`` (FC-1), ``[coverage]``, ``[perf]`` (CS-F2) and ``[repo]``
+#: (hub-state: a member's override changes the configuration the rules read).
 SECTIONS: tuple[str, ...] = (
     "hooks",
     "commands",
@@ -52,6 +52,7 @@ SECTIONS: tuple[str, ...] = (
     "flags",
     "coverage",
     "perf",
+    "repo",
 )
 
 #: The top-level sections no digest is taken of, in this order and SECTIONS'
@@ -61,7 +62,6 @@ NOT_FINGERPRINTED: tuple[str, ...] = (
     "project",
     "evidence",
     "notify",
-    "repo",
     "discover",
     "maintain",
     "reference",

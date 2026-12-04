@@ -22,11 +22,12 @@ NAMES = set(fingerprint.SECTIONS) | set(fingerprint.NOT_FINGERPRINTED)
 
 
 def test_tuples_partition_the_configuration():
-    """The two tuples share no name, count 27, and cover every top-level key
-    the loader's defaults know — the four later sections excepted."""
+    """The two tuples share no name, `repo` is fingerprinted, and no length
+    is pinned: a later unit adds a section, and a count of the table would
+    go red again under it (ORCH-69; ORCH-330)."""
     assert not set(fingerprint.SECTIONS) & set(fingerprint.NOT_FINGERPRINTED)
-    assert len(fingerprint.SECTIONS) == 18
-    assert len(fingerprint.NOT_FINGERPRINTED) == 9
+    assert "repo" in fingerprint.SECTIONS
+    assert "repo" not in fingerprint.NOT_FINGERPRINTED
     data = config.loads("schema = 1\n").data
     for name in data:
         assert name in NAMES, name

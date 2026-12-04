@@ -41,6 +41,7 @@ from .mount import (
 from .detection import check_fields, detect_and_render
 from .preflight import run as run_preflight
 from .store import StoreRefused
+from .sync import tracked_local
 
 
 def _configure(parser) -> None:
@@ -65,6 +66,18 @@ def _configure(parser) -> None:
         default="",
         help="the name this clone carries in its claims, 1 to 40 characters",
     )
+    parser.add_argument(
+        "--hub",
+        action="store_true",
+        help="lay the project out as a hub over member repositories",
+    )
+    parser.add_argument(
+        "--member",
+        action="append",
+        default=[],
+        metavar="[<name>=]<path>",
+        help="one member repository of the hub (with --hub, repeatable)",
+    )
 
 
 def _identity_ok(root: Path) -> bool:
@@ -85,11 +98,9 @@ def _local_branch_exists(root: Path, branch: str = STATE_BRANCH) -> bool:
 
 
 def _branch_tip(root: Path) -> str | None:
-    """Where the state branch lives: the local name, else ``origin``'s."""
+    """Where the state branch lives: the local branch's name."""
     if _local_branch_exists(root):
         return STATE_BRANCH
-    if git(root, "show-ref", "--verify", f"refs/remotes/origin/{STATE_BRANCH}", check=False).strip():
-        return f"origin/{STATE_BRANCH}"
     return None
 
 
@@ -143,6 +154,40 @@ def _create_branch(root: Path, config_text: str) -> bool:
     return True
 
 
+def _test_report_warn(root: Path) -> str:
+    """The warning of WR-doctor-F1-4: a configured, readable test report
+    that names no file — the gate's red record cannot say which file a
+    failed case is in. The doctor's own reading, so the two cannot drift;
+    anything unmeasurable here is no warning."""
+    from ..config import load
+    from ..doctor import proc
+    from ..gates import junit
+    from ..gates.gatelib import report_relative, tracked_of_class
+
+    try:
+        config = load(root / ".factory" / "factory.toml")
+        relative = report_relative(config)
+        if not relative:
+            return ""
+        path = root / relative
+        if not path.is_file():
+            return ""
+        try:
+            cases = junit.read_report(path)
+        except junit.JUnitError:
+            return ""
+        if not cases:
+            return ""
+        if proc.report_names_files(cases.values(), tracked_of_class(root, config, "tests")):
+            return ""
+        return (
+            f"the test report at {relative} does not say which file a failed "
+            'case is in: record file="<path>" in the test report'
+        )
+    except (ConfigError, OSError, GitError):
+        return ""
+
+
 def _fields(
     root: Path,
     state: str,
@@ -153,6 +198,7 @@ def _fields(
     next_steps,
     *,
     report=None,
+    hub=None,
 ) -> Reply:
     """The reply of every ``init`` path that prints an object (plan 3.1).
 
@@ -160,9 +206,15 @@ def _fields(
     returns them, plus ``trials``, and — on the ``--fresh`` create path —
     ``renamed`` and ``remote_branches``. ``None`` (the legacy path) leaves the
     eight keys empty, the checks ``unmeasured`` with the path's own message.
+    ``hub`` is the reply's ``hub`` key: ``{}`` unless ``--hub`` built or
+    prepared a layout (plan widen/wave-4/hub-state.md 3.3).
     """
     if report is None:
         report = check_fields(root, problem=f"{state}: nothing was measured")
+    next_steps = list(next_steps)
+    warned = _test_report_warn(root)
+    if warned:
+        next_steps.append(warned)
     return Reply(
         ok=state == "ready",
         code=0 if state == "ready" else 1,
@@ -183,6 +235,7 @@ def _fields(
             "leftovers": report.get("leftovers", []),
             "unclassed_count": report.get("unclassed_count", 0),
             "leftovers_count": report.get("leftovers_count", 0),
+            "hub": hub or {},
         },
     )
 
@@ -519,6 +572,10 @@ def _run(inv, args) -> Reply:
     if git_path.is_file():
         raise Refuse(f"{root} is a linked worktree; run vsdd init in the main checkout")
     _check_options(root, args)  # t3: M1 to M3, before anything is measured
+    if getattr(args, "member", None) and not getattr(args, "hub", False):
+        raise Refuse("--member needs --hub: the members of a hub are its own layout")
+    if getattr(args, "hub", False):
+        return _run_hub(inv, args, root)
     if args.fresh:
         return _run_fresh(inv, args, root)
 
@@ -610,6 +667,17 @@ def _run(inv, args) -> Reply:
                 f"the state branch {tip} holds neither factory.toml nor STATE.md; "
                 "delete it and run vsdd init again"
             )
+        tracked = tracked_local(root, tip)
+        if tracked:
+            # T-LOCAL at the join, before the mount takes the remote's head
+            # whole (fix-sync-local-arrive-C1-4): the arrival's clause names
+            # the path, nothing is mounted, the remedy a commit on the
+            # remote that removes it.
+            raise Refuse(
+                f"T-LOCAL: on the state branch {tip}, {tracked}; nothing "
+                "was mounted. Remove the path there with a commit, then "
+                "run vsdd init again"
+            )
         if remote is not None:  # t6: the join, read from the remote's file
             _join_read(inv, root, remote, args)
     ensure_excludes(root)
@@ -638,6 +706,214 @@ def _run(inv, args) -> Reply:
     return _fields(
         root, state, created, True, detection.detected, detection.undetected, [], report=report
     )
+
+
+def _run_hub(inv, args, root: Path) -> Reply:
+    """``init --hub`` (plan widen/wave-4/hub-state.md 3.3, decision D1): the
+    members are validated, the project is laid out ``hub`` with a ``[[repo]]``
+    entry each — written into the new state branch, or given as the text to
+    paste when a configuration file is already there. Nothing of a mounted
+    file is ever rewritten."""
+    specs = _hub_member_specs(args, root)
+    condition = detect(root)
+    if condition in ("ready", "partial", "legacy"):
+        _check_team_off(root)
+        block = _hub_block(specs)
+        return _fields(
+            root, condition, False, condition == "ready", {}, [], [],
+            report=_measure(root),
+            hub={"members": _hub_member_rows(specs), "written": False, "block": block},
+        )
+    # Fresh: the same guards as _run's create path, then the hub's config.
+    state_dir = root / ".factory"
+    if state_dir.exists() or state_dir.is_symlink():
+        empty_dir = state_dir.is_dir() and not any(state_dir.iterdir())
+        if not empty_dir and not _is_interrupted_mount(state_dir):
+            raise Refuse(
+                f"{root}/.factory exists and is not empty, but holds no state; "
+                "move it aside and run vsdd init again"
+            )
+    if not _identity_ok(root):
+        raise Refuse(_IDENTITY_REFUSAL)
+    detection = detect_and_render(root, args.auto_allow)
+    text = _hub_text(detection.text, specs)
+    created = _create_branch(root, text)
+    mount_state(root)
+    ensure_excludes(root)
+    state = detect(root)
+    report = dict(_measure(root, detection=detection))
+    report["trials"] = detection.trials
+    return _fields(
+        root, state, created, True, detection.detected, detection.undetected, [],
+        report=report,
+        hub={"members": _hub_member_rows(specs), "written": True, "block": ""},
+    )
+
+
+def _check_team_off(root: Path) -> None:
+    """M10: a mounted file with team use on is refused; the person turns it
+    off in their own terminal (plan widen/wave-4/hub-state.md 3.3)."""
+    from ..config import ConfigError, load
+
+    try:
+        config = load(root / ".factory" / "factory.toml")
+    except (ConfigError, OSError):
+        return  # an unreadable file is the base paths' refusal to name
+    team = getattr(config, "data", {}).get("team") or {}
+    if isinstance(team, dict) and team.get("enabled"):
+        raise Refuse(
+            "--hub: team use is on in this clone: vsdd config set team.enabled false "
+            "in your own terminal, then run init again"
+        )
+
+
+def _hub_member_specs(args, root: Path) -> list[dict]:
+    """The validated ``--member`` values (D1): ``[<name>=]<path>``, a
+    directory at or under the root with a ``.git`` directory, a name of
+    ``NAME_RE``, no name twice, a remote to take the url from."""
+    from .. import hub as vh
+
+    specs: list[dict] = []
+    seen: set[str] = set()
+    for raw in getattr(args, "member", None) or []:
+        text = str(raw)
+        if "=" in text:
+            name, _, path = text.partition("=")
+            name, path = name.strip(), path.strip()
+        else:
+            path = text.strip()
+            name = Path(path).name
+        try:
+            vh.check_name(name)
+        except vh.HubError as exc:
+            raise Refuse(str(exc)) from exc
+        if name in seen:
+            raise Refuse(f"--member {name}: the name is given twice")
+        seen.add(name)
+        entry = {"name": name, "path": path}
+        try:
+            # the path's shape first (3.3, 5.4, WR-hub-state-7): ``..``,
+            # an absolute path, a symlink out — nothing is written
+            directory = vh.member_dir(root, entry)
+        except vh.HubError as exc:
+            raise Refuse(
+                f"--member {name}: {exc.message}: give a relative path at or "
+                "under the project root, then run init again"
+            ) from exc
+        if not directory.is_dir() or not (directory / ".git").is_dir():
+            raise Refuse(
+                f"--member {name}: {path} is not a member repository "
+                "(a directory with a .git directory at or under the project root)"
+            )
+        specs.append({"name": name, "path": path, "directory": directory})
+    for spec in specs:
+        spec["url"] = _member_url(spec["directory"], spec["name"])
+    for spec in specs:
+        spec["detected"] = _member_detected(spec["directory"])
+    return specs
+
+
+def _member_url(directory: Path, name: str) -> str:
+    """The url of the remote the member's branch tracks, else of its one
+    remote (D1); M7 when git names none."""
+    from .gitrun import git
+
+    def ask(*argv: str) -> str:
+        return git(directory, *argv, check=False).strip()
+
+    upstream = ask("rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{upstream}")
+    candidates = [upstream.split("/", 1)[0]] if upstream and not upstream.startswith("@") else []
+    names = ask("remote").split()
+    if len(names) == 1:
+        candidates.append(names[0])
+    for remote in candidates:
+        url = ask("remote", "get-url", remote)
+        if url:
+            return url
+    raise Refuse(
+        f"member {name} has no remote: git -C {directory} remote add origin <url>, "
+        "then run init again"
+    )
+
+
+def _member_detected(directory: Path) -> dict:
+    """What detection found of the four override sections at the member."""
+    from .detection import detect_and_render
+
+    wanted = ("branches", "commands", "paths", "delivery")
+    try:
+        detection = detect_and_render(directory)
+    except OSError:
+        return {}  # a file the member cannot be read at (WR-hub-state-16)
+    rows: dict = {}
+    for dotted, value in detection.detected.items():
+        section, _, key = dotted.partition(".")
+        if section not in wanted or not key:
+            continue
+        rows.setdefault(section, {})[key] = value
+    return rows
+
+
+def _hub_member_rows(specs: list[dict]) -> list[dict]:
+    return [
+        {
+            "name": spec["name"],
+            "path": spec["path"],
+            "url": spec["url"],
+            "detected": spec["detected"],
+        }
+        for spec in specs
+    ]
+
+
+def _hub_repo_text(specs: list[dict]) -> str:
+    """The ``[[repo]]`` tables of the members, overrides as inline tables."""
+    from .detection import _toml_value
+
+    lines: list[str] = []
+    for spec in specs:
+        lines.append("[[repo]]")
+        lines.append(f"name = {_toml_value(spec['name'])}")
+        lines.append(f"path = {_toml_value(spec['path'])}")
+        lines.append(f"url = {_toml_value(spec['url'])}")
+        for section, keys in sorted(spec["detected"].items()):
+            inner = ", ".join(
+                f"{key} = {_toml_value(value)}" for key, value in sorted(keys.items())
+            )
+            if inner:
+                lines.append(f"{section} = {{{inner}}}")
+        lines.append("")
+    return "\n".join(lines)
+
+
+def _hub_text(rendered: str, specs: list[dict]) -> str:
+    """The fresh configuration: the rendered file with the ``[project]``
+    layout turned to ``hub`` and the members appended at the end."""
+    import re as _re
+
+    lines = rendered.split("\n")
+    at = next((i for i, line in enumerate(lines) if line.strip() == "[project]"), None)
+    if at is None:
+        lines.extend(["[project]", 'layout = "hub"'])
+    else:
+        end = at + 1
+        while end < len(lines) and not lines[end].strip().startswith("["):
+            end += 1
+        kept = [
+            line for line in lines[at:end] if not _re.match(r"\s*layout\s*=", line)
+        ]
+        kept.insert(1, 'layout = "hub"')
+        lines[at:end] = kept
+    text = "\n".join(lines).rstrip("\n")
+    return text + "\n\n" + _hub_repo_text(specs)
+
+
+def _hub_block(specs: list[dict]) -> str:
+    """The text to paste into a configuration that is already there (3.3):
+    the layout line and the members."""
+    if not specs:
+        return "[project]\nlayout = \"hub\"\n"
+    return "[project]\nlayout = \"hub\"\n\n" + _hub_repo_text(specs)
 
 
 def _run_team(inv, args) -> Reply:

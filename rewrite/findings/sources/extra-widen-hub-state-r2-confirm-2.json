@@ -1,0 +1,32 @@
+[
+ {
+  "id": "widen-hub-state-r2-C2-1",
+  "origin": "widen-hub-state-r2, confirmation",
+  "severity": "major",
+  "where": "next/tests/unit/hub_state_breaks.json (row hs-join-local-check)",
+  "problem": "Caused by this pass's fix of widen-hub-state-r2-C1-3. The fixer deleted cmd_init._local_paths and rewrote the join's T-LOCAL lines, but did not update the existing break row hs-join-local-check, whose old text is still `        tracked_local = _local_paths(names)\\n        if tracked_local:`. The breaks tool, run whole on the worktree (python3 -B <main checkout>/rewrite/tools/run_breaks.py hub-state <worktree>/next/tests/unit/hub_state_breaks.json --timeout 1800), prints `hs-join-local-check CANNOT APPLY: the old text stands 0 times in next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py, not once` and ends {\"breaks\": 53, \"held\": 52, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 1, \"not_run\": 0}, so the table exits 1. An earlier pass confirmed this row held, and this round was asked to keep the break rows green on the joined tree. The guard itself is still covered: in a clone of the mark, `if tracked:` changed to `if False and tracked:` makes test_i_join_refuses_local_paths_on_the_state_branch fail (StoreRefused internal error in place of T-LOCAL). Only the row is stale. Not on the path of ordinary use.",
+  "proposed_resolution": "In next/tests/unit/hub_state_breaks.json, row hs-join-local-check: set old to \"        tracked = tracked_local(root, tip)\\n        if tracked:\" and new to \"        tracked = tracked_local(root, tip)\\n        if False and tracked:\". Keep its tests and its why. Then run the table whole. It must end with 53 held and cannot_apply 0.",
+  "packages": ["S1"],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-hub-state-r2-C2-2",
+  "origin": "widen-hub-state-r2, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py (_travelled_paths docstring, the tracked_local alias)",
+  "problem": "Caused by this pass's fix of widen-hub-state-r2-C1-3. (1) sync.py is outside hub-state's lines of rewrite/plans/widen/wave-4/paths.txt. The finding's text asked for a hunk to be granted, and the fixer says the line still has to be added, but no `hub-state hunk next/plugins/vsdd-factory/py/vsdd/state/sync.py` line exists. (2) The new docstring says 'The push, the arrival and cmd_init's join read it through its public name tracked_local', and the comment on the alias says much the same. This is not true: the push (sync.py line 749, `travel = _travelled_paths(root, head)`) and the arrival (line 928, `_travelled_paths(root, listed)`) still call the private name. Only cmd_init reads `tracked_local`. Behaviour is right, and there is one home: in a clone of the mark, changing the wording inside _travelled_paths turns the join's test red.",
+  "proposed_resolution": "(1) The orchestrating session adds `hub-state hunk next/plugins/vsdd-factory/py/vsdd/state/sync.py` to wave-4/paths.txt, which is the hunk the finding granted. (2) Reword the docstring of _travelled_paths and the comment above `tracked_local = _travelled_paths` so they say what is true: the push and the arrival call it as _travelled_paths, and cmd_init's join through tracked_local. Do not change the two call lines, because team-sync's landed tests and break rows name them. Docstring only: no test and no break.",
+  "packages": ["S1"],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-hub-state-r2-C2-3",
+  "origin": "widen-hub-state-r2, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_hub_state_frames.py (test_f_remedies, lines 425-427)",
+  "problem": "Class not closed for widen-hub-state-r2-C1-5. It was not caused by this pass's fix, but the fixer saw the case and left it. The two conditional skips are gone, but a third tolerance of the same refusal stands: `assert code == 0 or (code == 2 and \"schema\" in data.get(\"error\", \"\")), data  # the admission waits for fix-claims-adoption at most`. The notes rule that fix-claims-adoption's condition stands on the trunk (ORCH-132), so this branch can no longer be reached. If the refusal came back, the test would pass where it should go red, which is the same defect C1-5 named for the skips. Measured in a clone of the mark: with the assert pinned to `assert code == 0, data`, test_f_remedies and test_f_story pass (2 passed).",
+  "proposed_resolution": "In test_f_remedies, replace the assert-or with `assert code == 0, data` and drop the comment. Then search the unit's tests for any other tolerance of the fix-claims-adoption refusal (`\"schema\" in` an error beside `code == 2`) and pin each one the same way. test_hub_state_frames.py stays green through the queue.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]

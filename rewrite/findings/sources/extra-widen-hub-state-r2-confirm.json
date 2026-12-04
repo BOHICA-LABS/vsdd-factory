@@ -1,0 +1,62 @@
+[
+ {
+  "id": "widen-hub-state-r2-TRIAL-1",
+  "origin": "widen-hub-state-r2, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (function on); next/tests/unit/test_env_head_flow.py (test_config_none_skips_branch_check); next/tests/unit/hub_state_breaks.json",
+  "problem": "Measured ahead by the orchestrating session (notes of the launch file, 13:46) and again by this confirmer in the worktree through the queue: tests/unit/test_flags_jobs_m.py tests/unit/test_env_head_flow.py give 2 failed, 25 passed, 2 skipped. test_flags_jobs_m.py::test_on_examples: a raw vsdd.state.worktrees.WorktreeError leaves flags.tree_checks.on, which guards only OSError around worktrees.integration_path. test_env_head_flow.py::test_config_none_skips_branch_check: expected 'commands.run is empty: set it in factory.toml', got 'the configuration does not load: <tmp>/proj/.factory/factory.toml: invalid TOML: Invalid statement (at line 1, column 1)'. One cause, the unit's own since its second fix pass: worktrees._at_hub answers a factory.toml that is there and does not load with WorktreeError('git', 'the configuration does not load: ...') (WR-hub-state-16), and integration_path asks _at_hub in a single project too. Neither file is in the unit's pytest line.",
+  "proposed_resolution": "As ruled by the orchestrating session in the notes: WR-hub-state-16 stands and the two callers follow. (a) In next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py, function on, beside `except OSError` around worktrees.integration_path: `except worktrees.WorktreeError as exc: raise SCK.FlagsUnmeasured(f\"the entries of {key} cannot be read: {exc}\") from exc`; change no other line of that file. (b) tests/unit/test_env_head_flow.py::test_config_none_skips_branch_check keeps its point (R10 is asked only of a configuration the clone can read: the start is not refused R10); its LAST assertion alone is pinned to exit 1 with an error that begins 'the configuration does not load: ' and names the factory.toml, and its docstring says so; no other assertion of the file changes. (c) One row of next/tests/unit/hub_state_breaks.json for (a): the new guard taken out, test_on_examples red. Show the two reds first; both files join the unit's pytest line; the two files and tests/unit/test_hub_state_frames.py pass through the queue.",
+  "packages": ["S1"],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-hub-state-r2-C1-1",
+  "origin": "widen-hub-state-r2, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/hub_project.py (World, single, hub, make); next/tests/cross/test_hub_state__wf_wave.py; next/tests/cross/test_hub_state__wf_maintain.py",
+  "problem": "Caused by this round's fix (ORCH-328 c). make(), hub() and single() called with no path make a tempfile.mkdtemp directory that nothing removes, and World.__exit__ does nothing although wf_maintain uses it as `with make() as root:`. Measured: after one run of tests/cross through the queue, the confirmer's TMPDIR held hub-state-make-3csqifxa and hub-state-make-kij3kdrh (a whole hub with two member clones and a single project each), left by test_hub_state__wf_maintain.py and test_hub_state__wf_wave.py; without a TMPDIR every cross run leaves two such folders under /tmp.",
+  "proposed_resolution": "World keeps the base it made (only when make() made it) and __exit__ removes it with shutil.rmtree; wf_wave's test_survey_wave_at_a_hub_requires_and_accepts_repo takes pytest's tmp_path and calls make(tmp_path) (or uses `with make() as root:`). Test in tests/unit/test_hub_state_misc.py: `with make() as w: base = Path(w).parent` then assert not base.exists(); break: __exit__ back to `return None`, the test fails.",
+  "packages": ["S1", "S2a", "S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-hub-state-r2-C1-2",
+  "origin": "widen-hub-state-r2, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_maintain.py (_member_integration)",
+  "problem": "Caused by this round's fix (ORCH-328 e). _member_integration's fallback `if config is None or git_at is None: mine = sh.site(ctx.root, repo); ...` is reached by no test: in a clone of the mark the fallback body replaced by `raise RuntimeError('fallback reached')` leaves tests/unit/test_hub_state_frames.py, tests/cross/test_hub_state__wf_maintain.py and the four tests/unit/test_wf_maintain_*.py green (45 passed). By plan 3.6 (the wf-maintain frame_row promise) ctx.site is a Site in every frame after hub_usage, so the branch is dead.",
+  "proposed_resolution": "Read ctx.site.config and ctx.site.git directly in _member_integration and delete the fallback (a missing site is then an AttributeError the frame's own handler reports, as elsewhere), or reach the fallback from a test with its break. f::paths stays green.",
+  "packages": ["S1", "S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-hub-state-r2-C1-3",
+  "origin": "widen-hub-state-r2, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py (_local_paths, the join's T-LOCAL refusal in _run)",
+  "problem": "Caused by this round's fix (fix-sync-local-arrive-C1-4). The ruling asked for the push half's own test; _local_paths is a second definition of it (state/sync.py::_travelled_paths reads the same `name == \"local\" or name.startswith(\"local/\")` over ls-tree -r --name-only), though its docstring calls it 'the push half's own test' (one home, [K8]). The join's refusal also words T-LOCAL apart from the arrival's: the arrival names '<path> is tracked under .factory/local/, which never leaves the clone'; the join's text is 'T-LOCAL: on the state branch origin/factory-artifacts, local/clone.json; nothing was mounted. Remove the path there with a commit, then run vsdd init again', without the reason. Behaviour is right today (the new test and hs-join-local-check hold).",
+  "proposed_resolution": "One judge: give the push half's reading a public name in state/sync.py (for instance tracked_local(root, head) -> str, the message or '') used by the push, the arrival and cmd_init's join (a hunk of sync.py granted for it), and delete _local_paths; the join's refusal carries the same clause as the arrival's. Test: i::join_refuses_local_paths asserts the clause; break: the join's own copy put back with another clause, the assert fails.",
+  "packages": ["S1"],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-hub-state-r2-C1-4",
+  "origin": "widen-hub-state-r2, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/topics/survey-at-a-hub.md; rewrite/spec/topics/worktrees.md (The integration worktree)",
+  "problem": "Caused by this round's fix (ORCH-328 e): `survey maintain --repo <member>` now makes the member's integration worktree .worktrees/_integration/<repo> at the member's integration head when it is absent (row_maintain._unit_tree, _member_integration). No spec sentence says so, and topics/worktrees.md 'The integration worktree' names only the wave and release gates and local delivery as the commands that set it. Measured through bin/vsdd at a fresh hub: `survey maintain --repo api --json` exit 0, project_dir <hub>/repos/api, config.frame.tree <hub>/.worktrees/_integration/api, and the directory _integration/api exists afterwards where it did not before.",
+  "proposed_resolution": "One sentence on rewrite/spec/topics/survey-at-a-hub.md: at a member, the maintain survey makes the member's integration worktree at the member's integration head when it is absent, before its frame row reads it (wave-4 ORDER.md 9.2); and the list in topics/worktrees.md names it. python3 -B rewrite/tools/spec_lint.py: 0 problems, survey.md untouched.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-hub-state-r2-C1-5",
+  "origin": "widen-hub-state-r2, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_hub_state_frames.py (test_f_story lines 81-82; test_f_multi lines 389-390)",
+  "problem": "Not caused by this round's fix. The notes rule that fix-claims-adoption's condition stands on the trunk (ORCH-132) and that a test which skips for it runs now and must pass. The two tests still carry `if code == 2 and \"schema\" in data.get(\"error\", \"\"): pytest.skip(\"waits for fix-claims-adoption: ...\")`. On this tree they ran and passed (the pytest line's only two skips are tests/hooks/test_merge_guard.py's environmental ones), so the guards can no longer fire, and a return of that refusal would read as a skip instead of a red.",
+  "proposed_resolution": "Delete both conditional skips so the asserts that follow stand unconditionally; the test then fails on a schema refusal of the first admission. tests/unit/test_hub_state_frames.py stays green through the queue.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]

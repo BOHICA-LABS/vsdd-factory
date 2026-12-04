@@ -75,6 +75,90 @@ def lock_scope(project, repository: str = "", *, branch: str = "") -> str:
 # ------------------------------------------------------------------ store ---
 
 
+def _mine_entry(mine: dict, holder: dict, run: str, stamped: str) -> dict:
+    """The rewritten entry of a taken-over scope: this run's, freshly seen."""
+    return dict(
+        holder,
+        run=run,
+        workflow=mine.get("workflow", ""),
+        subject=mine.get("subject", ""),
+        session=mine.get("session", ""),
+        taken=stamped,
+        seen=stamped,
+    )
+
+
+def lock_join(project, run: str, scopes, *, now: str | None = None) -> dict:
+    """Take every scope of ``scopes`` for the run that holds one already
+    (D5's hub-level run, whose ``run_begin`` took the first scope): under the
+    file lock, each scope is free or its run ended (taken), this run's
+    (kept), or stale (taken over, its run ended); a live holder of another
+    run refuses, and nothing is written. Every scope is judged before one is
+    written and before a stale holder is taken over (3.5,
+    WR-hub-state-8). ``StoreRefused("not_holder")`` when ``run`` holds no
+    entry at all. Returns ``{ok: True, taken, ended}`` or
+    ``{ok: False, holder, stale_at}`` with nothing written."""
+    from . import runs as runs_store
+
+    if not scopes:
+        return {"ok": True, "taken": [], "ended": []}
+    stamped = now or now_stamp()
+    with locked(project, "lock.flock", wait=LOCK_WAIT_DEFAULT):
+        entries = lock_entries(project)
+        mine = next((entry for entry in entries if entry.get("run", "") == run), None)
+        if mine is None:
+            raise StoreRefused("not_holder", f"run {run!r} holds no lock entry")
+        taken, ended = [], []
+        plans: list[tuple[dict | None, str]] = []
+        take_overs: list[dict] = []
+        for scope in scopes:
+            holder = next(
+                (entry for entry in entries if entry.get("scope") == scope), None)
+            if holder is None:
+                plans.append((None, scope))
+                continue
+            if holder.get("run", "") == run:
+                continue  # this run's already: kept, no write, no second entry
+            if lock_is_stale(project, holder, now=stamped):
+                take_overs.append(holder)
+                plans.append((_mine_entry(mine, holder, run, stamped), scope))
+                continue
+            holder_run = runs_store.run_read(project, holder.get("run", ""))
+            if holder_run is not None and holder_run.get("ended", ""):
+                # The holder's run is over; the entry lingers: its scope is taken.
+                ended.append(holder.get("run", ""))
+                plans.append((_mine_entry(mine, holder, run, stamped), scope))
+                continue
+            return {
+                "ok": False,
+                "holder": dict(holder),
+                "stale_at": _stale_at(project, holder),
+            }
+        # every scope is judged ok: now the take-overs run, then one write
+        for holder in take_overs:
+            ended.append(_take_over(project, holder, stamped))
+        for replacement, scope in plans:
+            if replacement is not None:
+                entry = next(e for e in entries if e.get("scope") == scope)
+                entry.update(replacement)
+                taken.append(scope)
+                continue
+            entries.append(
+                {
+                    "scope": scope,
+                    "run": run,
+                    "workflow": mine.get("workflow", ""),
+                    "subject": mine.get("subject", ""),
+                    "session": mine.get("session", ""),
+                    "taken": stamped,
+                    "seen": stamped,
+                }
+            )
+            taken.append(scope)
+        _write_entries(project, entries)
+    return {"ok": True, "taken": taken, "ended": ended}
+
+
 def _lock_path(project) -> Path:
     return root_of(project) / ".factory" / "local" / "lock.json"
 

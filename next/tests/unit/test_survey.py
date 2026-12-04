@@ -177,7 +177,7 @@ def test_survey_releases_lock_when_admission_fails(tmp_path, monkeypatch):
     root = make_story_project(tmp_path)
     from vsdd.state import worktrees
 
-    def refused(root, story, branch, base):
+    def refused(root, story, branch, base, repo=""):
         raise worktrees.WorktreeError("git", "the branch refuses")
 
     monkeypatch.setattr(worktrees, "create_story", refused)
@@ -255,8 +255,10 @@ def test_survey_unbuilt_is_exit_2_with_whole_object(tmp_path):
     code, out, err = story_ready.run_vsdd(
         hub, "survey", "story", "--subject", STORY, "--json", environ={"HOME": str(tmp_path)}
     )
-    assert code == 2
-    assert "hub" in err
+    # the built answer (hub-state's 3.6): the story's member is read, and
+    # this story names no member — M2, exit 1, after the marker
+    assert code == 1, (out, err)
+    assert "names no member" in json.loads(out).get("error", "")
 
     # A hotfix cycle is not built yet: its stories are cut from
     # hotfix/<version>, not from the integration head.

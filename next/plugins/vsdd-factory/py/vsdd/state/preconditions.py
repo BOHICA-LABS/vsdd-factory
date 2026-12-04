@@ -142,9 +142,20 @@ def _row_gap_amended(root, cycle: str, subject: str) -> tuple[bool, str]:
 
 def _row_reference_present(root, cycle: str, subject: str) -> tuple[bool, str]:
     """``.reference/<ref>`` is a git work tree; with no reference the run
-    reads the project itself and the row holds."""
+    reads the project itself and the row holds. A subject naming a hub's
+    member is that member's project run (WR-hub-state-C1-2): its inventory
+    is the member's directory, no reference of it is read."""
     del cycle
     if not subject:
+        return True, ""
+    from ..config import ConfigError, load as load_config
+    from ..hub import is_hub, member_entry
+
+    try:
+        config = load_config(root / ".factory" / "factory.toml")
+    except (ConfigError, OSError):
+        config = None
+    if config is not None and is_hub(config) and member_entry(config, str(subject)):
         return True, ""
     tree = root / ".reference" / subject
     if not tree.is_dir():
@@ -170,9 +181,25 @@ def _row_dependencies_delivered(root, cycle: str, subject: str) -> tuple[bool, s
 
 
 def _row_commands_configured(root, cycle: str, subject: str) -> tuple[bool, str]:
-    """``[commands]`` names ``test`` and ``test_report``."""
+    """``[commands]`` names ``test`` and ``test_report`` — at a hub, the
+    run's member's view (hub-state 3.6)."""
+    del cycle
+    return _commands(root, subject)
+
+
+def _row_layout_hub(root, cycle: str, subject: str) -> tuple[bool, str]:
+    """The project's layout is ``hub`` (plan widen/wave-4/hub-state.md 3.6:
+    the ``multi`` survey's own row) — the one layout test, ``VH.is_hub``
+    (WR-hub-state-23)."""
     del cycle, subject
-    return _commands(root)
+    from .. import hub as vh
+    from ..config import ConfigError, load
+
+    try:
+        met = vh.is_hub(load(root / ".factory" / "factory.toml"))
+    except (ConfigError, OSError) as exc:
+        return False, f"the configuration does not load: {exc}"
+    return met, "" if met else "the project's layout is not hub: run vsdd init --hub"
 
 
 def _row_plan_ready(root, cycle: str, subject: str) -> tuple[bool, str]:
@@ -206,15 +233,19 @@ def _row_baseline_check(root, cycle: str, subject: str) -> tuple[bool, str]:
 
 def _row_earlier_waves_closed(root, cycle: str, subject: str) -> tuple[bool, str]:
     """The subject is a key of ``waves``, not closed, and each key sorting
-    before it is closed (3.1)."""
+    before it is closed (3.1). A member's part subject ``W-NN.<repo>`` reads
+    as its wave — the part's run is judged by the wave it belongs to
+    (WR-hub-state-1)."""
     from .admission import _wave_closed
     from .cycles import closure_read
+    from ..hub import split_subject
 
     try:
         plan = closure_read(root, cycle, "plan", "") or {}
     except Exception as exc:
         return False, f"the plan closure cannot be read: {exc}"
     waves = plan.get("waves") or {}
+    subject = split_subject(str(subject or ""))[0]
     if not subject:
         return True, ""
     if subject not in waves:
@@ -339,6 +370,7 @@ ROWS.update(
         "earlier_waves_closed": _row_earlier_waves_closed,
         "verify_ready": _row_verify_ready,
         "release_approved": _row_release_approved,
+        "layout_hub": _row_layout_hub,
     }
 )
 
@@ -377,7 +409,7 @@ def check(root, workflow: str, *, subject: str = "", cycle: str = "", hooks_aliv
         rows.append({"name": "story_admitted", "met": ok, "detail": detail})
         ok, detail = _dependencies(root, cycle, subject)
         rows.append({"name": "dependencies_delivered", "met": ok, "detail": detail})
-        ok, detail = _commands(root)
+        ok, detail = _commands(root, subject)
         rows.append({"name": "commands_configured", "met": ok, "detail": detail})
     elif _framed(workflow):
         # WR-survey-build-1: the framed branch is kept — a caller that names
@@ -456,11 +488,15 @@ def _dependencies(root, cycle: str, story: str) -> tuple[bool, str]:
     return True, ""
 
 
-def _commands(root) -> tuple[bool, str]:
-    from ..config import ConfigError, load
+def _commands(root, subject: str = "") -> tuple[bool, str]:
+    """``[commands]`` of the configuration the unit runs under: the member's
+    view at a hub (hub-state 3.6), the project's own otherwise."""
+    from ..config import ConfigError
 
     try:
-        config = load(root / ".factory" / "factory.toml")
+        from . import hub as SH
+
+        config = SH.subject_config(root, subject)
         commands = config.data["commands"]
     except ConfigError as exc:
         return False, f"the configuration does not load: {exc}"

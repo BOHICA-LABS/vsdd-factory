@@ -426,8 +426,11 @@ def test_hub_project_answers_one_line(tmp_path, home, monkeypatch):
                              environ=denv(ns, home), tty=True)
     built = json.loads(out)
     hub = sup.find_line(built, "delivery.branches")
+    # the built answer (hub-state's 3.9): the top-level row is skipped,
+    # naming delivery.hub, whose per-member lines stand beside it
     assert hub["id"] == "delivery.branches.hub"
-    assert hub["status"] == "unmeasured"
+    assert hub["status"] == "skipped"
+    assert "delivery.hub" in hub["summary"]
 
 
 def test_team_placeholder_lines(tmp_path, home, monkeypatch):

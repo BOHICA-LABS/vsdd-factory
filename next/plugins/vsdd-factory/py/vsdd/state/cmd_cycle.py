@@ -44,7 +44,6 @@ _FIELDS = (
 
 def _run(inv, args: argparse.Namespace) -> Reply:
     inv.require_person("cycle close")
-    _refuse_hub(inv)
     from .cycles import (
         _check_cycle_id, cycle_close, cycle_dropped, cycle_read, cycles_open,
         cycles_unfinished,
@@ -116,18 +115,6 @@ def _refused(state: str, cycle: str, error: str) -> Reply:
     data["kept"] = []
     data["error"] = error
     return Reply(ok=False, data=data)
-
-
-def _refuse_hub(inv) -> None:
-    from ..config import ConfigError, load as load_config
-
-    try:
-        config = load_config(inv.root / ".factory" / "factory.toml")
-        data = getattr(config, "data", config)
-    except (ConfigError, OSError) as exc:
-        raise Refuse(f"factory.toml does not load: {exc}") from exc
-    if (data.get("project") or {}).get("layout", "single") == "hub":
-        raise Refuse("a hub layout is not built yet; close the cycle in each member repository")
 
 
 def _closable(inv, cycle: str, record: dict) -> bool:

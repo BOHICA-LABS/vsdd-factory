@@ -28,12 +28,71 @@ FRAME = Frame(
 
 
 def frame_config(ctx) -> dict:
-    ref = ctx.subject
+    ref = _is_reference(ctx)
     return {
         "mode": "reference" if ref else "project",
-        "source": _source(ctx),
-        "inventory": [] if ref else _inventory(ctx.root),
+        "source": _source(ctx) if ref else "",
+        "inventory": [] if ref else _hub_inventory(ctx),
     }
+
+
+def _is_reference(ctx) -> bool:
+    """The mode is reference only for a subject that is no member
+    (WR-hub-state-4): at a hub the run's member is ``ctx.site``'s name, and
+    a subject naming an entry is that member's project run."""
+    subject = str(ctx.subject or "")
+    if not subject:
+        return False
+    from ... import hub as vh
+    from .steps import config_of
+
+    config = config_of(ctx.root)
+    if config is not None and vh.is_hub(config):
+        return vh.member_entry(config, subject) is None
+    return True
+
+
+def _hub_inventory(ctx) -> list[dict]:
+    """The inventory rows: at a hub, every member's, the bucket prefixed
+    with the member's path (plan widen/wave-4/hub-state.md 3.6); a run with
+    ``--repo`` lists that member's rows alone. A single project's rows are
+    the root's, as built."""
+    from ... import hub as vh
+    from .steps import config_of
+
+    config = config_of(ctx.root)
+    if config is None or not vh.is_hub(config):
+        return _inventory(ctx.root)
+    repo = str(getattr(getattr(ctx, "site", None), "name", "") or "")
+    rows: list[dict] = []
+    if not repo:
+        for member in vh.entries(config):
+            name = str(member.get("name", ""))
+            prefix = _member_prefix(member)
+            for row in _inventory(_member_dir_of(ctx.root, member, name)):
+                row["dir"] = f"{prefix}/{row['dir']}"
+                rows.append(row)
+        return rows
+    entry = vh.member_entry(config, repo) or {}
+    prefix = _member_prefix(entry)
+    for row in _inventory(_member_dir_of(ctx.root, entry, repo)):
+        row["dir"] = f"{prefix}/{row['dir']}"
+        rows.append(row)
+    return rows
+
+
+def _member_prefix(entry: dict) -> str:
+    """The member's path as the entry spells it (3.6: the rows are
+    ``<member path>/<dir>``)."""
+    return str(entry.get("path", "") or "").rstrip("/") or "."
+
+
+def _member_dir_of(root, entry: dict, name: str):
+    from ...hub import member_dir
+
+    # No handler for a bad entry: the survey's site row refuses a bad entry
+    # first (SH.site), so this lookup cannot meet one (WR-hub-state-16).
+    return member_dir(root, entry)
 
 
 def _source(ctx) -> str:
@@ -51,6 +110,30 @@ def _source(ctx) -> str:
 def decision_kind(ctx) -> str:
     """A reference ingest closes with no decision (D8)."""
     return "" if ctx.subject else "spec"
+
+
+def gate_hold_note(ctx, measured) -> str:
+    """At a hub the ingest gate cannot measure until ``hub-gates`` builds
+    the gate's hub half: its refusal is reported with the gated coverage
+    stage not done, the reason as a note, instead of ending the survey
+    (WR-hub-state-4). The gate's answer is reshaped to measured-not-passed
+    (D2), which the staged rows reuse. A failure the gate measured is no
+    note."""
+    if measured.get("state") != "failed":
+        return ""
+    from ... import hub as vh
+    from .steps import config_of
+
+    config = config_of(ctx.root)
+    if config is None or not vh.is_hub(config):
+        return ""
+    answer = (measured.get("gates") or {}).get("ingest") or {}
+    error = str(answer.get("error", "") or "")
+    if "the project is a hub" in error or "the specification is approved" in error:
+        answer["ok"] = True
+        answer["passed"] = False
+        return error
+    return ""
 
 
 def close_rule(ctx) -> bool:

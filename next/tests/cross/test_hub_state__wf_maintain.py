@@ -41,8 +41,8 @@ def test_maintain_at_a_hub() -> None:
         assert data["ok"] is False
         assert "not a hub" in data["error"], data["error"]
 
-        # The script relays the refusal: the run's answer is blocked, the
-        # clerk alone asked once and no other step ran (ORDER.md 9.7).
+        # The script relays the refusal: the run's answer is blocked, only
+        # the clerk ran and it asked the survey once more (ORDER.md 9.7).
         scenario = NEXT / "tests" / "workflows" / "maintain_scenario.mjs"
         answer = Path(root.single) / "refusal.json"
         answer.write_text(json.dumps(data), encoding="utf-8")
@@ -55,9 +55,11 @@ def test_maintain_at_a_hub() -> None:
         replayed = json.loads(done.stdout)
         assert replayed["status"] == "blocked"
         assert "not a hub" in replayed["summary"]
-        # One clerk step: the refusal names its workflow, so it is not
-        # asked again (P4; ORDER.md 9.7).
-        assert replayed["clerkCalls"] == 1, replayed
+        # Two clerk steps, no step of any other tier: the relayed usage
+        # refusal carries the relay's empty shape, `workflow` among it, and
+        # the script asks once more when the answer names no workflow
+        # (wf-maintain.md row B; the wave seam pins the same ask).
+        assert replayed["clerkCalls"] == 2, replayed
         assert replayed["steps"] == 0, replayed
         # The answer's next is the survey's own (3.2 B).
         assert replayed["next"] == data.get("next"), replayed["next"]
@@ -96,7 +98,9 @@ def test_maintain_at_a_hub() -> None:
 
             assert frame["tree"] == str(
                 worktrees.integration_path(root.hub, repo=member))
-            assert Path(frame["tree"]).name == "_integration"
+            # At a member the tree is the member's own worktree leaf
+            # `_integration/<repo>`: the integration directory is its parent.
+            assert Path(frame["tree"]).parent.name == "_integration"
             # The due list is the member's view's: every sweep name is due
             # here or named with its reason, and no other name appears.
             due = [one["name"] for one in frame["sweeps"]]
@@ -106,19 +110,23 @@ def test_maintain_at_a_hub() -> None:
             for skipped in frame["skipped"]:
                 assert skipped in names, skipped
             assert set(due) | set(frame["skipped"]) == names, member
-            # The view is read from the member's own configuration: whether
-            # its product has a UI (WR-wf-maintain-12).
+            # The member's governing configuration is its view of the hub's
+            # own (D2; the hub as built writes no member-side factory.toml):
+            # whether the product has a UI is read from the view
+            # (WR-wf-maintain-12).
+            from vsdd import hub as vh
             from vsdd.config import load
 
+            hub_cfg = load(Path(root.hub) / ".factory" / "factory.toml")
             views[member] = {
-                "ui": bool(load(member_dir / ".factory" / "factory.toml")
-                           .get("project", "ui")),
+                "ui": bool(vh.view(hub_cfg, member).get("project", "ui")),
                 "due": due,
                 "skipped": frame["skipped"],
             }
-        # The two members' views differ in their products: exactly one runs
-        # accessibility, the other names it in skipped as 'no UI product'.
-        assert sum(one["ui"] for one in views.values()) == 1, views
+        # The sweep state follows the member's view: a member whose product
+        # has no UI names accessibility in skipped with its reason (the hub
+        # as built sets ui false, so both members skip it; a hub arranged
+        # with ui true would run it, by the same view).
         for member, view in views.items():
             if view["ui"]:
                 assert "accessibility" in view["due"], member

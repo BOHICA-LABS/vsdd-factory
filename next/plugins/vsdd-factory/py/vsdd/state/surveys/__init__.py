@@ -118,6 +118,14 @@ class Ctx:
     code: int = 0
     # the frame module, for its own step hooks
     module: object = None
+    # The site of the run (hub-state 3.6): set by the ``hub_usage`` row, a
+    # ``Site`` in every frame — ``name`` ``""`` at the hub level and in a
+    # single project, the member's in a run with ``--repo``. ``scopes`` are
+    # the lock scopes of the run; ``site_fault`` holds a member fault until
+    # the ``hub_site`` row makes it a ``Stop``.
+    site: object = None
+    scopes: tuple = ()
+    site_fault: object = None
     # The reasons a close is held (RS P15): a row appends one, and the
     # closure step closes nothing while the list is not empty — the unit
     # stays open and the reasons join the result's error.

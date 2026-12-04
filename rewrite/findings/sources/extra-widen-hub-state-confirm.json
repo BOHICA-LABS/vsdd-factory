@@ -1,0 +1,42 @@
+[
+  {
+    "id": "WR-hub-state-C1-1",
+    "origin": "widening hub-state, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_hub_state_route.py",
+    "problem": "Caused by the fix. The rewrite of test_hub_state_route.py deleted the line `def test_r_row3(tmp_path):`. The builder's row-3 test ('Row 3 never answers while SH.DUE is empty') is no longer collected; its docstring and body are dead statements at the end of _close_all, a helper nothing calls. ruff F821 reports undefined name tmp_path at line 147, and a call of _close_all would raise NameError. ruff's default set also reports problems the fix added in the unit's test files: F811 closure_update redefined (route:23), F841 local `key` unused (frames:169), and F401 at locks:42, 85 and 134, status:6 and 85, frames:161 and test_project.py:331 (`sys`).",
+    "proposed_resolution": "Put `def test_r_row3(tmp_path):` back above its docstring, or delete the dead lines and _close_all. Remove the unused imports and locals. Then `uv run --no-sync ruff check --no-cache` over the unit's test files must report nothing the built mark did not. The test is collected again (52 in the unit's line), and its break is hs-route-due-last's form with SH.DUE left empty.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hub-state-C1-2",
+    "origin": "widening hub-state, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hub.py",
+    "problem": "Caused by WR-hub-state-4's fix. hub_usage no longer gives a member's ingest run a subject, so the member's baseline is no longer the standing ingest closure with the member's name as subject. That closure is the one D4 names and SH.baselined reads, and closure.md now says so in this round's words ('carries the member's name as its subject'). Measured at a hub in a scratch clone of the mark: `survey ingest --repo api` gives the run record subject '' with repository 'api'; `checkpoint ingest --run <id>` writes the standing closure (ingest, '') and answers next ingest with args {}; SH.baselined(hub, 'api') stays False. Every member's ingest run and the hub-level run share one closure. No run of the tool can make SH.baselined(name) true, so the route's per-member ingest row and the refusal '--repo <name>: its baseline stands' are reached only through a closure made by hand (test_f_remedies uses closure_update).",
+    "proposed_resolution": "Keep the mode from ingest._is_reference (project for a member), and key the run and its closure by the member's name: at a member, ctx.subject = ctx.site.name once _is_reference has judged the mode, or an ingest frame hook that names the closure's subject. Test through bin/vsdd: `survey ingest --repo api`, then `checkpoint ingest`; the closure (_standing, ingest, 'api') exists, and no closure with subject '' does; a second member's run writes its own. Break: subject ''.",
+    "packages": ["S3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-hub-state-C1-3",
+    "origin": "widening hub-state, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_hub.py",
+    "problem": "Caused by the fix of WR-hub-state-14, WR-16 and WR-20. The remedy of a member's state is now written three times, in three wordings: status_hub.remedy (status and doctor: 'move <path> aside, then run vsdd status --fix'), row_hub._member_problem (the survey's hub-level M4: 'move the directory aside, then run vsdd status --fix'; the bad state: 'correct it in factory.toml'), and SH.site's not_a_repository message. The remedy of the bad state is not tested anywhere.",
+    "proposed_resolution": "One function, status_hub.remedy(state, path) or one in SH, gives the remedy text and is called by status_hub.problems, checks_hub.members, row_hub._member_problem and SH.site. Test each state's remedy, bad included, through status and through a hub-level survey. Break: a second wording in one caller.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hub-state-C1-4",
+    "origin": "widening hub-state, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_doctor_delivery.py",
+    "problem": "Not caused by this unit. It adds a measurement to WR-hub-state-F1-4. tests/unit/test_doctor_delivery.py::test_branches_keys_and_exit fails alone on this machine, at the base 9782648c, at the built mark e40a9ae5 and at the mark 06108189, with doctor exiting 1. The one check that fails on the deliverable-pr fixture is hooks.selftest: 'the selftest failed: step-results:run_not_live (wrong_block)'. That points at the step-results refusal of origin-refusals (not_shipped_run), not at doctor's exit policy.",
+    "proposed_resolution": "origin-refusals (P2), in its own round: run `vsdd hooks selftest` on the deliverable-pr fixture. Then either the step-results selftest case run_not_live expects the block that origin-refusals' not_shipped_run gives, or the fixture's run is made live. The test passes with exit 0 again. This unit's tests change nothing of it.",
+    "packages": ["P2"],
+    "on_slice_path": false
+  }
+]

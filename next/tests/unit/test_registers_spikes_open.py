@@ -403,13 +403,17 @@ def test_holdout_reader_walled(tmp_path):
 
 
 def test_hub_refused(tmp_path):
-    """1.3: spikes in a hub are not built."""
+    """1.3 as built (plan widen/wave-4/hub-state.md 3.9, WR-hub-state-19): a
+    step-asked spike of no name is the quick spike — it opens in the hub's
+    own repository (HS-4); a NAMED spike's worktree is cut in the asking
+    run's member, and a run of no member refuses ``repo_needed``
+    (test_hub_state_misc.py::test_k_spike holds that leg)."""
     root = _repo.make_project(tmp_path)
     from tests.unit._repo import set_keys
 
     set_keys(root, "project", layout="hub")
     code, reply, _ = sup.open_step(root)
-    assert code == 1 and reply["reason"] == "hub_not_built"
+    assert code == 0 and reply["state"] == "opened", reply
 
 
 def test_reopen_same_agent(tmp_path):

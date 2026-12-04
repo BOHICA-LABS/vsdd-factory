@@ -44,9 +44,12 @@ def _decisions_first(walk):
 
 
 @_decisions_first
-def next_step(root) -> dict:
+def next_step(root, _hub: bool = True) -> dict:
     """The first matching row, as ``{kind, command, args}``; of kind ``human``
-    the ``args.reason`` is the line for the person (decision D10)."""
+    the ``args.reason`` is the line for the person (decision D10). At a hub
+    the walk is widened by :func:`vsdd.state.hub.route` (hub-state 3.7);
+    ``_hub=False`` walks it as a single project — the hub route's own
+    recursion, not a caller's keyword."""
     root = root_of(root)
     if not _initialised(root):
         return _human("the project is not initialised; run /vsdd-factory:setup",
@@ -68,8 +71,10 @@ def next_step(root) -> dict:
         layout = config.data["project"]["layout"]
     except (KeyError, TypeError):
         layout = "single"
-    if layout == "hub":
-        return _guard()
+    if layout == "hub" and _hub:
+        from . import hub as SH
+
+        return SH.route(root, config, lambda: next_step(root, _hub=False))
     from .surveys.routes import before_rows
 
     answer = before_rows(root, config)

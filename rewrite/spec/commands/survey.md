@@ -43,7 +43,8 @@ the run as holding an amendment only when the latest `spec` decision is stored `
 with a brief, and the cycle has no `spec` decision of its own — the cycle's own decision is the one in
 `cycles/<cycle>/decisions/`. For `spike` it stores the question in the run record and takes no lock." Free
 text arrives percent-encoded in the `-uri` options, "because a script cannot write a file and a clerk's
-command takes no standard input".
+command takes no standard input". The spec survey's mark is not "opening an amendment" for the state
+page's clearing rule (state.md 2.8): the marked run opens and clears no amendment request.
 
 Order of the checks: "The command first checks that the hook runner is alive for
 this very call (the caller marker the hook wrote for it) and that every precondition is met.
@@ -86,17 +87,14 @@ the open pull request"; otherwise the unit is reported blocked with kind `confli
 ## Applying the toolchain
 
 When a `spec` decision is approved, the toolchain file it approves
-(`.factory/specs/architecture/toolchain.toml`) may fill the `factory.toml` keys that are still unset.
-Read from the toolchain file are `[commands]` — the keys of the project configuration's `[commands]`, and
-`env`, a table of strings — and `[paths]`, the keys of the configuration's `[paths]`; `[flags]` belongs to
-flags-core and is skipped; any other key is refused. Unset in `factory.toml` means: absent or `""` for a
-command, absent or `[]` for a path class, and for an `env` key absent — an env value the person set to
-`""` is a set value and is never overwritten, and a `[paths]` value detection filled is set, never
-overridden. The placement follows the file's grammar: the value replaces an unset line's value; a key
-with no line goes after the region's last non-blank line; a missing table is appended. The result is
-measured before it is written: the new text parses, equals the old parse with exactly the planned keys
-set, passes the project loader and keeps every other old line in order; a measurement that fails writes
-nothing and names the keys to set by hand.
+(`.factory/specs/architecture/toolchain.toml`) fills the `factory.toml` keys that are still unset — the
+facts of the applying: the tables it may carry, what counts as unset, the placement grammar and the
+measurement, are stated in [[artifact:toolchain]], the one home.
+
+## At a hub (built by the widening; plan widen/wave-4/hub-state.md 3.6)
+
+`--repo <name>`, the members' refusals and locks, `project_dir` and `head`, and the `multi` frame are
+their own page, [[topic:survey-at-a-hub]].
 
 ## Who may call it
 

@@ -127,13 +127,26 @@ def _evaluate(project) -> dict:
     except ConfigError as exc:
         raise _Refused(str(exc)) from exc
     data = getattr(config, "data", config)
-    if (data.get("project") or {}).get("layout", "single") == "hub":
-        raise _Refused("a hub layout is not built yet; set the keys of each member by hand")
-
     pending = _unset_lines(data, given)
+    hub_groups = _entry_groups(data, given)
+    from .. import hub as vh
+
+    if not vh.is_hub(config) and hub_groups:
+        raise _Refused("the toolchain file names [[repo]] entries; this project is not a hub")
+    for group in hub_groups:
+        for item in group["items"]:
+            pending.append(dict(item, repo=group["name"]))
     if not pending:
         return _result("current", [], "", "")
-    return _result("pending", pending, _candidate(text, pending), "")
+    candidate = _candidate(text, _top_pending(pending))
+    if hub_groups:
+        candidate = _entry_candidate(candidate, hub_groups)
+    return _result("pending", pending, candidate, "")
+
+
+def _top_pending(pending: list[dict]) -> list[dict]:
+    """The rows aimed at the top level, in their order."""
+    return [item for item in pending if not item.get("repo")]
 
 
 def _validate(given: dict, SPECS: dict) -> None:
@@ -143,30 +156,42 @@ def _validate(given: dict, SPECS: dict) -> None:
     planned lines are :func:`_unset_lines`'s, over the keys that survive this
     check, so it gathers nothing itself."""
     for table in ("commands", "paths"):
-        section = given.get(table)
-        if section is None:
-            continue
-        if not isinstance(section, dict):
-            raise _Refused(f"[{table}] must be a table")
-        known = SPECS[table]
-        for key, value in section.items():
-            if table == "commands" and key == "env":
-                if not isinstance(value, dict) or not all(
-                    isinstance(item, str) for item in value.values()
-                ):
-                    raise _Refused("[commands.env] must be a table of strings")
-                continue
-            if key not in known:
-                raise _Refused(f"[{table}].{key} is not a key of the project configuration")
-            if table == "commands" and not isinstance(value, str):
-                raise _Refused(f"[commands].{key} must be a string, got {value!r}")
-            if table == "paths" and (
-                not isinstance(value, list) or not all(isinstance(item, str) for item in value)
-            ):
-                raise _Refused(f"[paths].{key} must be a list of strings, got {value!r}")
+        _check_table(table, given.get(table), SPECS)
+    for planned in given.get("repo") or []:
+        if not isinstance(planned, dict):
+            raise _Refused("[[repo]] of the toolchain file must be a table")
+        name = planned.get("name")
+        if not isinstance(name, str) or not name:
+            raise _Refused("[[repo]] of the toolchain file needs a name")
+        for table in ("commands", "paths"):
+            _check_table(table, planned.get(table), SPECS)
     for key in given:
-        if key not in ("commands", "paths", "flags"):
+        if key not in ("commands", "paths", "flags", "repo"):
             raise _Refused(f"the toolchain file carries the top-level key {key!r}")
+
+
+def _check_table(table: str, section, SPECS: dict) -> None:
+    """D9's shapes of one planned table, top level or ``[[repo]]`` entry."""
+    if section is None:
+        return
+    if not isinstance(section, dict):
+        raise _Refused(f"[{table}] must be a table")
+    known = SPECS[table]
+    for key, value in section.items():
+        if table == "commands" and key == "env":
+            if not isinstance(value, dict) or not all(
+                isinstance(item, str) for item in value.values()
+            ):
+                raise _Refused("[commands.env] must be a table of strings")
+            continue
+        if key not in known:
+            raise _Refused(f"[{table}].{key} is not a key of the project configuration")
+        if table == "commands" and not isinstance(value, str):
+            raise _Refused(f"[commands].{key} must be a string, got {value!r}")
+        if table == "paths" and (
+            not isinstance(value, list) or not all(isinstance(item, str) for item in value)
+        ):
+            raise _Refused(f"[paths].{key} must be a list of strings, got {value!r}")
 
 
 def _unset_lines(data: dict, given: dict) -> list[dict]:
@@ -196,6 +221,46 @@ def _unset_lines(data: dict, given: dict) -> list[dict]:
         if isinstance(value, list) and value and not list(paths.get(key) or []):
             pending.append({"table": "paths", "key": key, "value": value})
     return pending
+
+
+def _entry_groups(data: dict, given: dict) -> list[dict]:
+    """The hub's planned entries (3.9): each ``[[repo]]`` table of the
+    toolchain file against its entry of the configuration, the unset keys
+    measured as the top level's. ``[{"name", "items"}]``, one group an
+    entry with plans; an entry named by no ``[[repo]]`` table of the
+    configuration is a refusal."""
+    planned_entries = given.get("repo") or []
+    if not planned_entries:
+        return []
+    entries = [row for row in (data.get("repo") or []) if isinstance(row, dict)]
+    groups = []
+    for planned in planned_entries:
+        name = planned.get("name", "")
+        entry = next((row for row in entries if str(row.get("name", "")) == name), None)
+        if entry is None:
+            raise _Refused(f"[[repo]] of the toolchain file names no entry {name!r}")
+        items: list[dict] = []
+        commands = entry.get("commands") or {}
+        paths = entry.get("paths") or {}
+        given_commands = planned.get("commands") or {}
+        given_env = (
+            given_commands.get("env") if isinstance(given_commands.get("env"), dict) else {}
+        )
+        for key, value in given_commands.items():
+            if key == "env":
+                continue
+            if isinstance(value, str) and value and str(commands.get(key, "")) == "":
+                items.append({"table": "commands", "key": key, "value": value})
+        for key, value in given_env.items():
+            env = commands.get("env") if isinstance(commands.get("env"), dict) else {}
+            if isinstance(value, str) and value and key not in env:
+                items.append({"table": "commands.env", "key": key, "value": value})
+        for key, value in (planned.get("paths") or {}).items():
+            if isinstance(value, list) and value and not list(paths.get(key) or []):
+                items.append({"table": "paths", "key": key, "value": value})
+        if items:
+            groups.append({"name": name, "items": items})
+    return groups
 
 
 # -------------------------------------------------------------- placement ---
@@ -264,7 +329,243 @@ def _place_one(rows: list[str], start: int, item: dict) -> list[str]:
     return rows
 
 
+# --------------------------------------------------- placement in an entry ---
+
+_HEADS = ("[commands]", "[paths]", "[flags]", "[repo]")
+
+
+def _entry_region(rows: list[str], name: str) -> tuple[int, int] | None:
+    """The ``(start, end)`` rows of the ``[[repo]]`` entry whose ``name``
+    line matches; ``end`` is the next ``[[repo]]`` or top-level table head,
+    past the entry's own ``[repo.<section>]`` sub-tables (WR-hub-state-18)."""
+    start = None
+    for index, row in enumerate(rows):
+        stripped = row.strip()
+        if stripped == "[[repo]]":
+            if start is not None and _region_name(rows[start:index]) == name:
+                return start, index
+            start = index
+            continue
+        if start is None or not stripped.startswith("["):
+            continue
+        if stripped.startswith("[repo."):
+            continue  # a sub-table of the entry: inside its region
+        if _region_name(rows[start:index]) == name:
+            return start, index
+        start = None  # the entry's region ended unmatched at this head
+    if start is not None and _region_name(rows[start:]) == name:
+        return start, len(rows)
+    return None
+
+
+def _region_name(rows: list[str]) -> str:
+    import json as _json
+
+    for row in rows:
+        matched = re.match(r'\s*name\s*=\s*("(?:[^"\\]|\\.)*")', row)
+        if matched:
+            try:
+                return str(_json.loads(matched.group(1)))
+            except Exception:
+                continue
+    return ""
+
+
+def _split_inline(inner: str) -> list[str]:
+    """The top-level ``k = v`` parts of an inline table's interior."""
+    parts: list[str] = []
+    depth = 0
+    quote = ""
+    buf: list[str] = []
+    for ch in inner:
+        if quote:
+            buf.append(ch)
+            if ch == quote:
+                quote = ""
+            continue
+        if ch in "\"'":
+            quote = ch
+            buf.append(ch)
+            continue
+        if ch in "{[(":
+            depth += 1
+            buf.append(ch)
+            continue
+        if ch in "}]":
+            depth -= 1
+            buf.append(ch)
+            continue
+        if ch == "(":
+            depth += 1
+            buf.append(ch)
+            continue
+        if ch == ")" and depth:
+            depth -= 1
+            buf.append(ch)
+            continue
+        if ch == "," and depth == 0:
+            parts.append("".join(buf))
+            buf = []
+            continue
+        buf.append(ch)
+    if "".join(buf).strip():
+        parts.append("".join(buf))
+    return parts
+
+
+def _inline_set(line: str, key: str, value) -> str:
+    """The inline table of ``line`` with ``key`` set to ``value``."""
+    head, _, tail = line.partition("{")
+    inner, _, _sep = tail.rpartition("}")
+    parts = [part for part in (one.strip() for one in _split_inline(inner)) if part]
+    kept = []
+    for part in parts:
+        part_key = part.split("=", 1)[0].strip()
+        if part_key != key:
+            kept.append(part)
+    kept.append(f"{key} = {_render_value(value)}")
+    indent = line[: len(line) - len(line.lstrip())]
+    glue = ", ".join(kept)
+    name = head.strip()
+    return f"{indent}{name} {{ {glue} }}"
+
+
+def _entry_place(rows: list[str], start: int, end: int, item: dict) -> list[str]:
+    """One key into the entry's block: an unset inline key's value replaced,
+    a new key into the section's inline table, or a new inline table line
+    after the block's last non-blank line (5.4's rule, inside the entry)."""
+    section, _, sub = item["table"].partition(".")
+    if sub == "env":
+        return _entry_place_env(rows, start, end, item)
+    key = item["key"]
+    pattern = _unset_line_re(item)
+    inline_last = None
+    header_last = None
+    last_non_blank = start
+    for index in range(start + 1, end):
+        row = rows[index]
+        stripped = row.strip()
+        if stripped:
+            last_non_blank = index
+        if stripped == f"[repo.{section}]" and header_last is None:
+            header_last = index
+        if stripped.startswith("[") and index > start:
+            continue
+        if re.match(rf"\s*{re.escape(section)}\s*=\s*\{{", row):
+            inline_last = index
+        if pattern.match(row):
+            indent = pattern.match(row).group("indent")
+            rows[index] = f"{indent}{key} = {_render_value(item['value'])}"
+            return rows
+    if header_last is not None:
+        after = header_last + 1
+        while after < end and not rows[after].strip():
+            after += 1
+        rows.insert(after, f"{key} = {_render_value(item['value'])}")
+        return rows
+    if inline_last is not None:
+        rows[inline_last] = _inline_set(rows[inline_last], key, item["value"])
+        return rows
+    line = rows[last_non_blank]
+    indent = line[: len(line) - len(line.lstrip())]
+    rows.insert(
+        last_non_blank + 1,
+        f"{indent}{section} = {{ {key} = {_render_value(item['value'])} }}",
+    )
+    return rows
+
+
+def _entry_place_env(rows: list[str], start: int, end: int, item: dict) -> list[str]:
+    """One ``commands.env`` key inside the entry: the unset key replaced
+    under ``[repo.commands.env]``, a key into the env inline of
+    ``[repo.commands]`` or of the entry's inline ``commands`` table."""
+    key = item["key"]
+    for index in range(start + 1, end):
+        if rows[index].strip() == "[repo.commands.env]":
+            matched = _unset_line_re(item).match(rows[index + 1]) if index + 1 < end else None
+            if matched:
+                indent = matched.group("indent")
+                rows[index + 1] = f"{indent}{key} = {_render_value(item['value'])}"
+                return rows
+            rows.insert(index + 1, f"{key} = {_render_value(item['value'])}")
+            return rows
+    for index in range(start + 1, end):
+        if rows[index].strip() == "[repo.commands]":
+            rows.insert(index + 1, f"env = {{ {key} = {_render_value(item['value'])} }}")
+            return rows
+    for index in range(start + 1, end):
+        if re.match(r"\s*commands\s*=\s*\{", rows[index]):
+            rows[index] = _inline_env_set(rows[index], key, item["value"])
+            return rows
+    raise _Refused(
+        f"the entry holds no [commands] to place {key!r} in; write the table by hand"
+    )
+
+
+def _inline_env_set(line: str, key: str, value) -> str:
+    """The inline ``commands = { ... }`` line with ``key`` set in its
+    ``env`` inline table."""
+    head, _, tail = line.partition("{")
+    inner, _, _sep = tail.rpartition("}")
+    env_key = ""
+    env_part = ""
+    parts = []
+    for one in _split_inline(inner):
+        stripped = one.strip()
+        if not stripped:
+            continue
+        name = stripped.split("=", 1)[0].strip()
+        parts.append((name, stripped))
+        if name == "env":
+            env_key, env_part = name, stripped
+    if env_key:
+        inner_env = env_part.partition("{")[2].rpartition("}")[0]
+        env_parts = [one.strip() for one in _split_inline(inner_env) if one.strip()]
+        env_parts = [
+            one for one in env_parts if one.split("=", 1)[0].strip() != key
+        ]
+        env_parts.append(f"{key} = {_render_value(value)}")
+        new_env = "env = { " + ", ".join(env_parts) + " }"
+        new_parts = [stripped for name, stripped in parts if name != "env"]
+        new_parts.append(new_env)
+    else:
+        new_parts = [stripped for _name, stripped in parts]
+        new_parts.append(f"env = {{ {key} = {_render_value(value)} }}")
+    indent = line[: len(line) - len(line.lstrip())]
+    glue = ", ".join(new_parts)
+    return f"{indent}{head.strip()}{{ {glue} }}}}"
+
+
+
+
+def _entry_candidate(text: str, groups: list[dict]) -> str:
+    """The new text with every planned entry key placed in its entry's
+    block: the inline table's unset key replaced, a key added to it, or the
+    section's inline table added (5.4's grammar, inside ``[[repo]]``)."""
+    rows = text.split("\n")
+    for group in groups:
+        for item in group["items"]:
+            region = _entry_region(rows, group["name"])
+            if region is None:
+                raise _Refused(
+                    f"[[repo]] of factory.toml names no entry {group['name']!r} to place"
+                )
+            start, end = region
+            rows = _entry_place(rows, start, end, item)
+    return "\n".join(rows)
+
+
 # ------------------------------------------------------------ measurement ---
+
+
+def _by_hand(pending: list[dict]) -> str:
+    """The by-hand clause with the planned keys named (WR-hub-state-18)."""
+    keys = ", ".join(
+        (f"[[repo]] {p.get('repo')}: " if p.get("repo") else "")
+        + f"[{p.get('table', '')}] {p.get('key', '')}"
+        for p in pending
+    )
+    return f"{_BY_HAND} {keys}" if keys else _BY_HAND
 
 
 def _measure(old_text: str, old_data: dict, new_text: str, pending: list[dict]) -> None:
@@ -276,18 +577,18 @@ def _measure(old_text: str, old_data: dict, new_text: str, pending: list[dict]) 
     try:
         new_data = tomllib.loads(new_text)
     except tomllib.TOMLDecodeError as exc:
-        raise _Refused(f"the placed text does not parse: {exc};{_BY_HAND}", pending, new_text)
+        raise _Refused(f"the placed text does not parse: {exc};{_by_hand(pending)}", pending, new_text)
     if new_data != _expected(old_data, pending):
         raise _Refused(
             "the placed text does not equal the old parse with exactly the planned keys set;"
-            + _BY_HAND,
+            + _by_hand(pending),
             pending,
             new_text,
         )
     try:
         load_config(new_text)
     except ConfigError as exc:
-        raise _Refused(f"the placed text does not load: {exc};{_BY_HAND}", pending, new_text)
+        raise _Refused(f"the placed text does not load: {exc};{_by_hand(pending)}", pending, new_text)
     _lines_kept(old_text, new_text, pending, new_text)
 
 
@@ -296,22 +597,53 @@ def _expected(old_data: dict, pending: list[dict]) -> dict:
 
     expected = copy.deepcopy(old_data)
     for item in pending:
-        parts = item["table"].split(".")
-        target = expected
-        for part in parts:
+        repo = item.get("repo", "")
+        if repo:
+            entry = next(
+                one for one in expected.get("repo", []) if one.get("name") == repo
+            )
+            target = entry
+        else:
+            target = expected
+        for part in item["table"].split("."):
             target = target.setdefault(part, {})
         target[item["key"]] = item["value"]
     return expected
 
 
+def _inline_rows(old_text: str, pending: list[dict], sections: list[str]) -> set[int]:
+    """The old rows an entry's inline rewrite replaced: the section's inline
+    line inside a group's entry, whose keys the placement sets (5.4's keep
+    holds of every other line)."""
+    rows = old_text.split("\n")
+    exempt: set[int] = set()
+    for name in sorted({item["repo"] for item in pending if item.get("repo")}):
+        region = _entry_region(rows, name)
+        if region is None:
+            continue
+        start, end = region
+        for index in range(start + 1, end):
+            if any(
+                re.match(rf"\s*{re.escape(section)}\s*=\s*\{{", rows[index])
+                for section in sections
+            ):
+                exempt.add(index)
+    return exempt
+
+
 def _lines_kept(old_text: str, new_text: str, pending: list[dict], candidate: str) -> None:
     """Every old line other than the replaced unset lines — blank ones
     aside — appears in the new text, in order."""
-    patterns = [_unset_line_re(item) for item in pending]
+    patterns = [_unset_line_re(item) for item in pending if not item.get("repo")]
+    inline_sections = sorted(
+        {item["table"].split(".")[0] for item in pending if item.get("repo")}
+    )
+    exempt = _inline_rows(old_text, pending, inline_sections)
     kept = [
         line
-        for line in old_text.split("\n")
-        if line.strip() and not any(pattern.match(line) for pattern in patterns)
+        for index, line in enumerate(old_text.split("\n"))
+        if line.strip() and index not in exempt
+        and not any(pattern.match(line) for pattern in patterns)
     ]
     position = 0
     rows = new_text.split("\n")

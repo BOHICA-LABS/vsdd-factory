@@ -1,0 +1,98 @@
+[
+ {
+  "id": "WR-hub-state-1",
+  "outcome": "fixed",
+  "what_was_done": "_row_earlier_waves_closed reads the part subject through vh.split_subject(subject)[0], so a member's wave run (subject W-NN.<repo> after hub_wave_subject) is judged by the wave it belongs to; the empty-part case keeps its 'no subject' hold. With the fix the wave frame's own subject grammar was exposed: the unit's tests had spelled the plan's wave ids 'w1', which the D4 grammar (W-NN, the spelling of 1.4 row 5 and of the spec's examples wave.W-02.json) does not read; the tests now use the design's W-01 spelling across the unit's test files (f_wave, r_rows, l_scopes, trees, status, _hub_story_ready's make_ready) and split_subject stays strict. f::wave asserts exit 0 and config.frame {wave, repo} unconditionally for --repo api and --repo web, runs `checkpoint wave` per run and holds that each checkpoint keys only its part's closure (the close itself stays the close rule's, whose wave gate's hub half is hub-gates'), and SH.wave_closed is true only after both parts are closed. Breaks: hs-wave-split-read (new), hs-wave-part-subject (kept).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py (_row_earlier_waves_closed); next/tests/unit/test_hub_state_frames.py::test_f_wave"
+ },
+ {
+  "id": "WR-hub-state-3",
+  "outcome": "fixed",
+  "what_was_done": "New test f_lock_free_at_hub: `survey spike` and `survey discover` at a hub, with and without --repo (discover's --repo refusal is M9), each exit 0 through the real frame machine, lock_entries empty after every call. The break hs-lockfree-join removes hub_join's lock-free guard; the test fails with the run dying at the lock.",
+  "where": "next/tests/unit/test_hub_state_frames.py::test_f_lock_free_at_hub; next/tests/unit/hub_state_breaks.json (hs-lockfree-join)"
+ },
+ {
+  "id": "WR-hub-state-5",
+  "outcome": "fixed",
+  "what_was_done": "r::rows is driven through next_step (the real walk, the cycle's rows met with make_ready and [commands] set) with the plan's wave W-01 = [S-1.02 (web)]: the answer is `wave --repo web` and api, which has no story in the wave, is never named; with every part closed the wave answer widens nothing (SH.route with the forced wave answer); the no-baseline legs (ingest, then args.repo = web once api's baseline stands) are kept from the builder's test. Break hs-owes-part-skip removes owes_part's `if not owed: return False`; the first leg then answers api and the test fails.",
+  "where": "next/tests/unit/test_hub_state_route.py::test_r_rows; next/tests/unit/hub_state_breaks.json (hs-owes-part-skip)"
+ },
+ {
+  "id": "WR-hub-state-7",
+  "outcome": "fixed",
+  "what_was_done": "v::tree gained the leg: a configuration whose [[repo]] list carries a bad entry (path = '..') beside the good api entry; repo_of_tree classes a hub file as '' and the member file as api with the bad entry present, and project.path_class answers for the hub's own file through the top-level view and for the member's file through the member's view. Break hs-repo-tree-skip drops the skip (the try/except around member_dir in repo_of_tree) and the test fails on the bad entry's raise.",
+  "where": "next/tests/unit/test_hub_state_view.py::test_v_tree; next/tests/unit/hub_state_breaks.json (hs-repo-tree-skip)"
+ },
+ {
+  "id": "WR-hub-state-10",
+  "outcome": "fixed",
+  "what_was_done": "f::paths is one case per row of 3.6's table, exit, project_dir, head and config.frame asserted unconditionally: spike --repo api (root, SH.head over all sites, frame.repo api and repos), multi --repo api (the member's lock scope held by the run: entry scope api:main, released by its checkpoint), ingest at the hub level (root, repo '' and repos), verify at the hub level (verify_ready met by arrangement: the plan closed with the wave, its part closed; root, repo '' and repos), maintain --repo api (the member's directory), and the single-project control (no repo/repos keys in the frame). Break hs-hub-answer-member-dir widens the member-frame branch to every frame with a --repo; the spike case then answers the member's directory and the test fails.",
+  "where": "next/tests/unit/test_hub_state_frames.py::test_f_paths; next/tests/unit/hub_state_breaks.json (hs-hub-answer-member-dir)"
+ },
+ {
+  "id": "WR-hub-state-13",
+  "outcome": "fixed",
+  "what_was_done": "(1) f::paths and f::corrupt assert their rows unconditionally (corrupt: exit 1 and the survey's 'could not finish' fault; paths: every case of 3.6's table, WR-hub-state-10) and f::wave asserts exit 0 (WR-hub-state-1). (2) t::deliver_refused asserts the M8 text 'not built in this release' (break hs-deliver-m8-text), not 'hub' in text. (3) s::proofs asserts the WEB member's clone after the not_a_repository remedy runs as typed (the web problem row selected by name; the stale api directory moved aside the same way). (4) The h tests go through the hook runner: h::guard with the real merge-guard row (blocked twin: git commit at the hub root and in the member, exit 10 'vsdd-factory blocked'; allowed twin: git status), h::command with the real auto-allow row (the entry's configured command approved by name, decision names auto-allow; twin: scope off, no grant); break hs-guard-union drops the entries' union and h::guard fails. (5) test_r_row3 is restored as a test (its def line had been deleted; the body sat dead inside _close_all) and _close_all is gone.",
+  "where": "next/tests/unit/test_hub_state_frames.py (f_corrupt, f_paths, f_wave), next/tests/unit/test_hub_state_trees.py::test_t_deliver_refused, next/tests/unit/test_hub_state_status.py::test_s_proofs, next/tests/hooks/test_hub_state_rules.py (h_guard, h_command), next/tests/unit/test_hub_state_route.py::test_r_row3; hub_state_breaks.json (hs-deliver-m8-text, hs-guard-union)"
+ },
+ {
+  "id": "WR-hub-state-16",
+  "outcome": "fixed",
+  "what_was_done": "The four broad handlers narrowed to the errors each body can raise: worktrees._member_directory (ConfigError, OSError), worktrees.integration_path (AttributeError, KeyError, TypeError of the entry read), surveys/multi.py::_delivered (HubError, ConfigError, ArtifactError, OSError, the same tuple as _stories beside it) and surveys/ingest.py::_member_dir_of (HubError). Two behaviours hold with tests: f_member_missing_stops (a hub-level survey multi with a member not cloned exits 1 with M4's wording, no run, no lock entry; break: hub_site's hub-level Stop replaced by pass) and f_worktree_corrupt_config_loud (WT.integration_path and WT.remove_story at a hub with a corrupt factory.toml raise WorktreeError('git') and run no git, gitrun.git monkeypatched with a counter; break hs-at-hub-silent silences _at_hub's ConfigError).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/worktrees.py, next/plugins/vsdd-factory/py/vsdd/state/surveys/multi.py, next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py; next/tests/unit/test_hub_state_frames.py (test_f_member_missing_stops, test_f_worktree_corrupt_config_loud); hub_state_breaks.json (hs-at-hub-silent)"
+ },
+ {
+  "id": "WR-hub-state-18",
+  "outcome": "fixed",
+  "what_was_done": "k::toolchain carries the two legs: (1) the measurement failing for an entry — _measure with an entry-keyed pending and a new text that does not equal the expected parse — refuses with the planned keys named, `[[repo]] api: [commands] lint`, never the bare clause (break hs-by-hand-bare: _by_hand returns _BY_HAND and the leg fails); (2) the inline-table form of an entry — the placement lands the planned key in the entry's own inline commands table. The inline leg exposed a real defect of _inline_set: the rebuilt line carried a doubled closing brace (`commands = { ... }}`, unparsable TOML); the template is corrected to one brace with the name's spacing kept, and the leg asserts the single inline table with the unset line replaced.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py (_inline_set); next/tests/unit/test_hub_state_misc.py::test_k_toolchain; hub_state_breaks.json (hs-by-hand-bare)"
+ },
+ {
+  "id": "WR-hub-state-20",
+  "outcome": "fixed",
+  "what_was_done": "f::remedies runs the mismatch remedy as typed: `survey story --subject S-1.01 --repo web` is refused exit 2 with the M-text naming the remedy, then the same survey without --repo answers the story (project_dir the member's). The non-string repo refusal (repo: 3) is refused with 'is int, not a string: set repo = api | web in its frontmatter', and the remedy runs as typed as an edit: the frontmatter corrected, the story's survey runs. Both legs' stories carry their own ids so the arrangements flush; break hs-mismatch-remedy drops the remedy sentence and the leg fails.",
+  "where": "next/tests/unit/test_hub_state_frames.py::test_f_remedies; hub_state_breaks.json (hs-mismatch-remedy)"
+ },
+ {
+  "id": "WR-hub-state-23",
+  "outcome": "fixed",
+  "what_was_done": "One VH.is_hub(config) now replaces every retyped layout test on the unit's lines: worktrees._at_hub, preconditions._row_layout_hub, mount.ensure_excludes, project.path_class and toolchain._evaluate each call it instead of spelling the project.layout read. The public REPO_OVERRIDES alias in config.py stays with the close-out as the entry itself rules (config.py is off this unit's lines); VH.OVERRIDES keeps reading the loader's tuple and v::overrides_tie stands.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/worktrees.py, next/plugins/vsdd-factory/py/vsdd/state/preconditions.py, next/plugins/vsdd-factory/py/vsdd/state/mount.py, next/plugins/vsdd-factory/py/vsdd/project.py, next/plugins/vsdd-factory/py/vsdd/state/toolchain.py"
+ },
+ {
+  "id": "widen-importer-r4-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "TestFinderOnUnreadableStateDir is repaired and red-worthy: the root is created (mkdir parents, the missing-root FileNotFoundError of the red test gone); the in-process probes run at mode 000; and the floor half now runs while the directory is still mode 000, in a subprocess under /usr/bin/python3 (3.12.3 on this machine) or, failing that, `uv python find --no-python-downloads` of 3.13/3.12/3.11, asserting find_project_root answers None and is_initialised False with exit 0; the mode is restored in a finally and the readable root is found afterwards. Break hs-finder-probe puts the Path.is_file probe of is_initialised back; the floor half fails it (PermissionError on 3.12).",
+  "where": "next/tests/unit/test_project.py::TestFinderOnUnreadableStateDir; hub_state_breaks.json (hs-finder-probe)"
+ },
+ {
+  "id": "WB-verdicts-rest-3",
+  "outcome": "fixed",
+  "what_was_done": "spec_locked's sentence is restored whole ('... no live run record holds an amendment; it takes no path, because the lock covers the whole specification set. A run holds an amendment for this only while its lock entry, or its parent's, is not stale.') and the relaxation's sentences follow it, word for word what the code reads: the wall stands when no project governs the call, when its configuration does not load and when the read of the key fails (hooks.model._wall_stands); only a row whose relaxed_by names [hooks] main_session_wall — the main row — is served with holdout dropped from read_deny and spec-product, spec-arch and spec-ux added to write (hooks.model._relaxed_row); and the false claim is replaced by the two readers outside a hook that give the row by the same key, named: state/spikes.py::_asker_deny, which drops holdout from the main row's read_deny while the key reads false, and the hook core's walled-worktree reads on the same predicate. The second half of the entry (a retention for local/evidence/on-demand/) stays with the close-out as ruled. spec_lint passes.",
+  "where": "rewrite/spec/topics/state-api.md (the spec_locked paragraph)"
+ },
+ {
+  "id": "WB-team-core-3",
+  "outcome": "fixed",
+  "what_was_done": "Measured with breaks, as the entry demands. (1) mount_state's refs/remotes/origin/<F> arm deleted (unreachable from init — track_remote makes the local branch first — and from detect; no test outside the unit reaches it). (2) detect's origin operand deleted: remote_holders covers a configured origin, and the twin state_remotes reads remotes with git. (3) _branch_tip's second arm measured by deletion: test_init_detect_trials.py::test_tail_capped_and_replacement_decoded fails without it, so the arm STAYS — the test that calls it, with its file, is named here as the ruling requires. No command's behaviour changes; test_mount.py, the init/detect tests, test_hub_state_* and the holders tie test all pass on the tree with the two deletions.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/mount.py (detect, mount_state); the kept arm: next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py::_branch_tip, held by next/tests/unit/test_init_detect_trials.py::test_tail_capped_and_replacement_decoded"
+ },
+ {
+  "id": "WR-hub-state-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "test_r_row3 is back as a test (the def line restored, the body's dead block removed from the never-called _close_all, which is deleted) and ruff's default set reports nothing over the unit's test files: the F811 in test_hub_state_route.py, the unused locals and the nine F401 unused imports (route, frames, locks, status, trees, init, hub_project, test_project) are cleared.",
+  "where": "next/tests/unit/test_hub_state_route.py::test_r_row3, and the unit's test files (imports)"
+ },
+ {
+  "id": "WR-hub-state-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "hub_usage's ingest branch keys a member's run and closure by the member's name: after the site is built, _member_subject sets ctx.subject = ctx.site.name (never over a given --subject), and the frame's _is_reference keeps the mode — a subject naming an [[repo]] entry is that member's project run, never a reference. The reference_present row recognises a subject naming a hub member, so the member's project run needs no .reference clone. Measured through bin/vsdd in f_ingest: `survey ingest --repo web` answers subject web; its checkpoint writes the standing closure (ingest, web) and no closure with subject '' is written by a member's run; the hub-level run keeps subject '' and releases its lock before the member legs (D5: one run at a time). Break hs-ingest-subject-repo (direction corrected: the old break set the subject the way the fix now does) removes _member_subject and the test fails on the subject '' answer.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hub.py (_member_subject, hub_usage), next/plugins/vsdd-factory/py/vsdd/state/preconditions.py (_row_reference_present); next/tests/unit/test_hub_state_frames.py::test_f_ingest; hub_state_breaks.json (hs-ingest-subject-repo)"
+ },
+ {
+  "id": "WR-hub-state-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "One remedy function, status_hub.remedy(state, path), is called by status_hub.problems, doctor's checks_hub.members (as it already was), row_hub._member_problem and SH.site's not_a_repository HubError — the three wordings are one. New test s_remedy_states: each state's remedy, bad included (`correct the entry's path in factory.toml`), through the status problems, the exact SH.site message through a HubError raised by hand, and the survey's site fault through `survey multi` exit 1 whose wording is the remedy's, with the remedy run as typed letting --finish clone the member. Break hs-site-remedy-wording puts a second wording in SH.site and the exact-message assert fails.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_hub.py (remedy, the one home), next/plugins/vsdd-factory/py/vsdd/state/hub.py (site), next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hub.py (_member_problem); next/tests/unit/test_hub_state_status.py::test_s_remedy_states; hub_state_breaks.json (hs-site-remedy-wording)"
+ }
+]

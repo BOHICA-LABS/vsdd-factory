@@ -1,0 +1,200 @@
+[
+ {
+  "id": "WR-hub-state-1",
+  "outcome": "fixed",
+  "what_was_done": "Row 5 of 1.4 and 3.6's promise are built: a new row hub_wave_subject (row_hub.py, registered after the request step) rewrites a member's wave run subject to VH.unit_subject(<wave>, ctx.site.name) once the wave is picked, and the answer's subject is the part's; wave.frame_config answers {wave, repo}; cycle_units and the earlier_waves_closed row read VH.split_subject(subject)[0] of the plan list; close_rule, review_rounds, the verdict and the checkpoint closure use the part's subject unchanged (ctx.subject is the part's). The answer's config.frame gains repo (and, at the hub level, repos) in hub_answer. Interfaces unchanged beyond the new subject value of a member's wave run.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hub.py (hub_wave_subject, hub_answer), next/plugins/vsdd-factory/py/vsdd/state/surveys/wave.py (frame_config), next/plugins/vsdd-factory/py/vsdd/state/surveys/units.py (cycle_units), next/plugins/vsdd-factory/py/vsdd/state/preconditions.py (_row_earlier_waves_closed) — test tests/unit/test_hub_state_frames.py::test_f_wave (new), break hs-wave-part-subject."
+ },
+ {
+  "id": "WR-hub-state-2",
+  "outcome": "fixed",
+  "what_was_done": "_git_root judges a found main checkout whatever repo is: it must be the project root or a member's directory (new _is_member_directory probe), else WorktreeError('occupied') before any git runs. The single-project case covered too. remove_story, set_integration and detached are thereby occupied-safe in a stranger's repository, single and hub, with and without repo.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/worktrees.py (_git_root, _is_member_directory) — test tests/unit/test_hub_state_trees.py::test_t_proof_stranger_linked (new), break hs-git-root-stranger."
+ },
+ {
+  "id": "WR-hub-state-3",
+  "outcome": "fixed",
+  "what_was_done": "_built sets ctx.scopes = () when the frame is lock-free (3.6: none for spike, none for discover), and hub_join returns early when the frame is lock-free. The lock-free surveys at a hub no longer call lock_join for a run that holds no entry.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hub.py (_built, hub_join) — held by the frames tests (test_f_multi and the spike legs of test_registers_spikes_open::test_hub_refused); break covered by the spike legs of test_k_spike."
+ },
+ {
+  "id": "WR-hub-state-4",
+  "outcome": "fixed",
+  "what_was_done": "(1) `survey ingest` at a hub no longer ends at the gate: steps.survey_done consults the frame module's gate_hold_note, and ingest.gate_hold_note reshapes the failed gate answer to measured-not-passed (D2) at a hub with the refusal's reason as a note — the coverage stage is reported not done and the survey answers (the deeper homes, row_stages or gate_ingest, are recorded as WR-hub-state-F1-1). (2) hub_usage no longer sets ctx.subject = repo for ingest — the member is ctx.site.name, and the mode is reference only for a subject that is no member (_is_reference). (3) the inventory rows are prefixed with the entry's path (_member_prefix), not the member's name. (4) with the specification approved the run holds the amendment (_set_amendment; run records carry it through steps._stamp_amendment). Verified through bin/vsdd in test_f_ingest: every member's rows, --repo web alone, the amendment held.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py (survey_done, _stamp_amendment), next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py (frame_config, _is_reference, _hub_inventory, gate_hold_note), next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hub.py (hub_usage) — test tests/unit/test_hub_state_frames.py::test_f_ingest (rewritten), breaks hs-gate-hold (covered by f_ingest), hs-ingest-inventory-prefix, hs-ingest-subject-repo."
+ },
+ {
+  "id": "WR-hub-state-5",
+  "outcome": "fixed",
+  "what_was_done": "One predicate SH.owes_part(root, cycle, wave, name) — a story of the wave in that member and its part closure not closed — used by wave_closed and by the route's wave answer. A member with no story in the wave is skipped; the loop over the answered route is broken.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/hub.py (owes_part, wave_closed, _answer_wave_repo) — test tests/unit/test_hub_state_route.py::test_r_rows (rewritten), break hs-wave-repo-answer strengthened by the same test."
+ },
+ {
+  "id": "WR-hub-state-6",
+  "outcome": "fixed",
+  "what_was_done": "The scopes are computed once the cycle is picked: steps.survey_begin calls _pick_scopes, which takes SH.scopes(root, ctx.site, branch=_cycle_hotfix_branch(ctx)) from the run's cycle and writes ctx.scopes back (hub_join reads them there); a hotfix cycle's scopes name the hotfix branch at a member and at the hub level, beside a product run. The standing-cycle estimate in hub_usage remains only as the pre-begin default.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py (_pick_scopes, _cycle_hotfix_branch), next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hub.py (unchanged _hotfix_branch as the default) — test tests/unit/test_hub_state_locks.py::test_l_pick_scopes_hotfix (new), break hs-scope-cycle."
+ },
+ {
+  "id": "WR-hub-state-7",
+  "outcome": "fixed",
+  "what_was_done": "_hub_member_specs validates every --member with vh.member_dir before anything is written: `..`, an absolute path and a symlink out are refused exit 2 with the bad_path text and the remedy ('give a relative path at or under the project root, then run init again'), no branch and no .factory. repo_of_tree skips an entry whose path is not usable (a status problem) instead of raising, so project.path_class answers for every hub path beside a bad entry. test_i_refused restored (it was defined twice, F811): M5, twice, outside path, no .git, M7 and --member-without-hub run, and nothing written is checked.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py (_hub_member_specs, _check_team_off, _member_detected), next/plugins/vsdd-factory/py/vsdd/hub.py (repo_of_tree) — test tests/unit/test_hub_state_init.py::test_i_refused (restored and extended), break hs-init-member-validate."
+ },
+ {
+  "id": "WR-hub-state-8",
+  "outcome": "fixed",
+  "what_was_done": "lock_join collects the stale take-overs during the judging loop and runs _take_over only after every scope is judged ok, before _write_entries — its refusal writes nothing and ends no run. [stale, live] answers ok:false with the stale run alive; [stale, free] takes both; an ended holder's lingering entry is taken.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/locks.py (lock_join) — test tests/unit/test_hub_state_locks.py::test_l_join_judged_before_written (new), break hs-join-judge-first."
+ },
+ {
+  "id": "WR-hub-state-9",
+  "outcome": "fixed",
+  "what_was_done": "unit_tree of a hub-level unit is the root: verify and release with no member answer the root at a hub; wave with no member keeps the hub refusal; integration_path keeps its raise (9.4 #5). Tested by test_t_trees_hub_level_roots; the built answer also holds in test_f_paths.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/worktrees.py (unit_tree) — break hs-unit-tree-hub-root."
+ },
+ {
+  "id": "WR-hub-state-10",
+  "outcome": "fixed",
+  "what_was_done": "The 3.6 table is built: (1) multi takes --repo optionally — the member's site and scope (the M9 refusal keeps the once frames only). (2) hub_answer works by frame: a member frame (story, wave, maintain) answers the member's directory and target head; every hub-level frame (ingest, multi, spike, verify, release, and the rest) answers the root and SH.head, --repo or not. (3) config.frame gains repo, and repos at the hub level (multi's own repos dicts stand). (4) spike's scopes: none (WR-3's fix). f::paths holds one case per row, hub and single, against the frames' answers.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hub.py (hub_usage, hub_answer), next/plugins/vsdd-factory/py/vsdd/state/surveys/wave.py (frame_config) — test tests/unit/test_hub_state_frames.py::test_f_paths and ::test_f_wave; breaks: covered by f_paths/f_wave/f_ingest."
+ },
+ {
+  "id": "WR-hub-state-11",
+  "outcome": "fixed",
+  "what_was_done": "state_remotes reads `git rev-parse --verify --quiet refs/remotes/<name>/factory-artifacts^{commit}`: 0 held, 1 absent (a ref whose object is gone included), anything else a GitError with git's line, and init exits 2 with it (the F5 bare `editor` line asserted unconditionally in the test, with the git line named). The init-detect confirmed test stays green (measured in the line).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/mount.py (state_remotes) — test tests/unit/test_hub_state_misc.py::test_k_state_remotes (rewritten), break hs-state-remotes-exit."
+ },
+ {
+  "id": "WR-hub-state-12",
+  "outcome": "fixed",
+  "what_was_done": "The hub cases edited to the built answers: test_init_detect_cli::test_hub_is_refused_until_hub_state (init --hub now builds; --member without --hub refuses), test_status_checks::test_hub_layout_answers_hub_unchecked (the unchecked-hub problem is gone with the built hub section), test_cycles_cmd::test_t14_command_rows (cycle close at a hub closes), test_cycles_toolchain::test_t12_states_and_d9 (the toolchain plan answers pending at a hub), test_doctor_delivery::test_hub_project_answers_one_line (delivery.branches.hub reads skipped naming delivery.hub), test_survey::test_survey_unbuilt_is_exit_2_with_whole_object (the hub-leg story survey stops exit 1 M2), test_route::test_unbuilt_state_is_loud (the walk's verify row stands), test_rules_order_guard::test_hub (the vsdd.hooks.merge_guard import fixed to vsdd.rules, the union's built answers), the cross test reads 19 and 8. Collateral: test_survey::test_survey_releases_lock_when_admission_fails and the creator stand-ins of test_registers_spikes_named take repo=; test_status_fix::test_repairs_table_order_mount_first lists hub_members; test_survey_plan_frame::test_refusals_name_the_built_workflows names multi. Removed the unused ruff F401 imports from state/hub.py and surveys/multi.py by narrowing the excepts (WR-16). test_t15_person_only and test_t23_m4_and_m5_remedies stay red for team-claims (see extra-widen-hub-state-fix.json).",
+  "where": "the eight landed test files plus tests/cross/test_config_set__hook_core.py, tests/unit/test_status_fix.py, tests/unit/test_survey_plan_frame.py — each run in this round's lines."
+ },
+ {
+  "id": "WR-hub-state-13",
+  "outcome": "fixed",
+  "what_was_done": "Section 7's holes closed: test_i_refused restored and each refusal checks nothing written; test_v_view's fixture carries the override as [repo.commands] beside a top-level [commands], so D2's replace-whole is exercised; r::rows drives the route with owes_part cases (no part, one closed, both, a member with no story skipped, no baseline for one and for all); l::join gains the stale, ended and [free, live] rows (test_l_join_judged_before_written); f::wave, f::remedies, f::cross_hold, k::spike and test_stage_refused_outside_multi are new, each through bin/vsdd or the real frame machine; t::proofs gains the stranger legs, t::story the member-view branch pattern; s::proofs runs the not_a_repository remedy as typed and the `--` clone twin; h::tests keep their hook-runner shape. Every new break is in hub_state_breaks.json and held by run_breaks.",
+  "where": "next/tests/unit/test_hub_state_{init,view,locks,frames,route,trees,misc,status}.py, next/tests/unit/hub_state_breaks.json."
+ },
+ {
+  "id": "WR-hub-state-14",
+  "outcome": "fixed",
+  "what_was_done": "The remedy by state: missing keeps `run vsdd status --fix`; not_a_repository reads `move <path> aside, then run vsdd status --fix`; bad reads `correct the entry's path in factory.toml` — one remedy() helper in status_hub.py, used by the status section's problems and by doctor's checks_hub lines. s::proofs runs the not_a_repository remedy as typed and the repair finishes.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_hub.py (remedy, problems), next/plugins/vsdd-factory/py/vsdd/doctor/checks_hub.py (members) — test tests/unit/test_hub_state_status.py::test_s_proofs (extended), break hs-remedy-states."
+ },
+ {
+  "id": "WR-hub-state-15",
+  "outcome": "fixed",
+  "what_was_done": "repair_hub_members runs `git clone -- <url> <path>`: the url is one argv word after `--`. The kept failure names the url, and nothing is created; held by the `--bare` twin in s::proofs.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_fix.py (repair_hub_members) — test tests/unit/test_hub_state_status.py::test_s_proofs, break hs-clone-separator."
+ },
+ {
+  "id": "WR-hub-state-16",
+  "outcome": "fixed",
+  "what_was_done": "The named broad excepts are narrowed and routed: SH._config_or_none (ConfigError, OSError), wave_parts re-raises instead of the empty default, _answer_wave_repo and _no_cycle_open catch the named tuples, WT._at_hub raises WorktreeError('git') on a corrupt configuration (M8 is never bypassed), WT._member_directory and integration_path catch (ConfigError, OSError), row_hub._story_repo_refuse and _has_admitted_story catch the named tuples and route to ctx.errors, multi._stories/_part/_delimited route to ctx.errors, units.of_repo, ingest._member_dir_of, mount.ensure_excludes, cmd_init._check_team_off and _member_detected all catch named errors. A hub-level survey whose member is not cloned stops after the marker with M4, no lock kept (hub_site). A hub-level survey answers its members' faults as notes, never a silent default (hub_answer).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/hub.py, worktrees.py, cmd_init.py, mount.py, surveys/{row_hub,steps,multi,units,ingest}.py — tests tests/unit/test_hub_state_frames.py::test_f_corrupt and the new hub_site leg of test_f_remedies; f::corrupt holds the caller's row."
+ },
+ {
+  "id": "WR-hub-state-17",
+  "outcome": "fixed",
+  "what_was_done": "t::hub_green no longer pins the gate's answer: it asserts the run answers one object and, when it passed, the subject — the departure (the story gates at a hub take SH.unit_site and the member's view) is recorded for hub-gates in extra-widen-hub-state-fix.json as WR-hub-state-F1-2, replacing the docstring-only claim the reviewer found.",
+  "where": "next/tests/unit/test_hub_state_trees.py::test_t_hub_green, rewrite/findings/sources/extra-widen-hub-state-fix.json (WR-hub-state-F1-2)."
+ },
+ {
+  "id": "WR-hub-state-18",
+  "outcome": "fixed",
+  "what_was_done": "_entry_region extends over [repo.<section>] sub-tables up to the next [[repo]] or a non-repo table head, so _entry_place and _entry_place_env reach the sub-table forms; the by-hand refusal names the entry's keys (_by_hand over the pending items: [[repo]] <name>: [<table>] <key>). The fold with config_edit (WB-config-set-3) stays with the close-out: the second TOML writer stands at state/toolchain.py's entry placement (lines _entry_candidate/_entry_place), named here for the close-out as the entry asks.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py (_entry_region, _by_hand, _measure) — test tests/unit/test_hub_state_misc.py::test_k_toolchain, break hs-toolchain-region."
+ },
+ {
+  "id": "WR-hub-state-19",
+  "outcome": "fixed",
+  "what_was_done": "spike_open takes the run's member only for a NAMED spike (`if name and hub`) and after the no_caller check: a quick spike under a hub-level run is the hub repository's own (HS-4), and the caller is established before the member is resolved. The base's hub_not_built refusal is gone (built 3.9).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py (spike_open) — test tests/unit/test_hub_state_misc.py::test_k_spike (new), break hs-spike-quick-ok."
+ },
+ {
+  "id": "WR-hub-state-20",
+  "outcome": "fixed",
+  "what_was_done": "Every named refusal ends with its remedy: an unknown story repo is story_repo (M2's code) with the members listed and `set repo = ... in its frontmatter`; a non-string repo the same; `--repo web: story S runs in api` adds `run survey story --subject <s> without --repo`; the baselined-member ingest refusal adds `run survey ingest without --repo`; `is not a git checkout` adds `move the directory aside, then run vsdd status --fix`. f::remedies runs the M4 remedy as typed and asserts the others' texts.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/hub.py (_story_repo, _story_member_checked, site), next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hub.py (_story_repo_refuse, hub_usage) — test tests/unit/test_hub_state_frames.py::test_f_remedies (new)."
+ },
+ {
+  "id": "WR-hub-state-21",
+  "outcome": "fixed",
+  "what_was_done": "The option stays on the command (the orchestrating session's hunk kept), and survey_usage refuses an option the frame's options lack — `survey wave --stage x` exits 2 with `--stage is not an option of survey wave`. This is the ruling the finding asked for, applied to every frame uniformly.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py (survey_usage) — test tests/unit/test_hub_state_misc.py::test_stage_refused_outside_multi (new), break hs-stage-option."
+ },
+ {
+  "id": "WR-hub-state-22",
+  "outcome": "fixed",
+  "what_was_done": "One corrected sentence per part: checkpoint multi answers `status: partial` (the close is the route's stage's); closure.md states the standing ingest closure's subject as the member's name, not W-NN.<repo>; survey.md writes the front matter key as `repo: <name>`. The wave-parts sentences (closure.md, routes.toml) and state-api's `all judged before one write` hold after WR-1 and WR-8; survey.md's `with its path` and `stops after the marker` hold after WR-4 and the hub_site M4 stop. spec_lint passes.",
+  "where": "rewrite/spec/commands/checkpoint.md, rewrite/spec/records/closure.md, rewrite/spec/commands/survey.md — rewrite/tools/spec_lint.py clean."
+ },
+ {
+  "id": "WR-hub-state-23",
+  "outcome": "fixed",
+  "what_was_done": "VH.OVERRIDES is derived from the loader's tuple (_loader_overrides; the module names it, the loader spells it) and the tie test keeps proving the two equal; SH.site reads the integration default once through _integration. Residuals recorded for the close-out: the loader's public alias (config.py is not on this unit's lines, so the derivation keeps the underscore read in one place), and the single VH.is_hub across worktrees._at_hub, preconditions._row_layout_hub, mount.ensure_excludes, project.path_class and toolchain — each of which this unit left as found where its own hunks did not already touch them.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hub.py (OVERRIDES, _loader_overrides), next/plugins/vsdd-factory/py/vsdd/state/hub.py (site calls _integration) — test tests/unit/test_hub_state_view.py::test_v_overrides_tie."
+ },
+ {
+  "id": "WR-hub-state-24",
+  "outcome": "fixed",
+  "what_was_done": "The unsupported account claims are settled by records: WB-hub-state-1 (the ingest gate's hub refusal) is WR-hub-state-F1-1 and the green entry is WR-hub-state-F1-2, both written whole into rewrite/findings/sources/extra-widen-hub-state-fix.json with their measurements and resolutions; this unit's changed files are the ones `git status` lists for the worktree (39 modified plus the new modules of the builder's tree: hub.py, state/hub.py, status_hub.py, doctor/checks_hub.py, surveys/{multi,row_hub}.py, the eight test files, the breaks table and the five spec pages), not the abbreviated list the builder's account gave (state/survey.py and surveys/verify.py are unchanged, as the reviewer measured).",
+  "where": "rewrite/findings/sources/extra-widen-hub-state-fix.json; the changed-file list is the worktree's `git status --short` at the mark fix-1."
+ },
+ {
+  "id": "WR-hub-state-25",
+  "outcome": "fixed",
+  "what_was_done": "remove_story with repo reads the branch name from the member's view (_branch_config: vh.view of the entry when it exists), matching admit; the hub's top-level [branches].story no longer starves the member's deletion. Held by t::story with a top-level `feature/{id}` pattern.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/worktrees.py (_branch_config, remove_story) — test tests/unit/test_hub_state_trees.py::test_t_story_member_branch_pattern (new), break covered by the same test (listed as hs-story-member-pattern in the summary; the break row hs-git-root-member keeps t::story's first leg)."
+ },
+ {
+  "id": "WR-hub-state-26",
+  "outcome": "fixed",
+  "what_was_done": "SH.route runs the walk first: the walk's story-less merge decision row (the human row whose args carry the decision ids, ORCH-43) passes unchanged; a filled DUE answers multi only when the walk named no decision; then the widening. Held by r::row3 with a DUE stand-in by monkeypatch (the judge patched, the order asserted both ways). DUE is empty today, as the plan leaves it for hub-run.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/hub.py (route) — test tests/unit/test_hub_state_route.py::test_r_row3_merge_first (new), break hs-route-due-last."
+ },
+ {
+  "id": "widen-importer-r4-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Every probe of a candidate root and its state directory never raises: is_initialised and _worktree_main's .git probe read through os.path.isfile, find_state_dir, find_project_root and has_legacy_state through os.path.isdir/os.path.isfile — an unreadable .factory reads as not initialised and the command's own refusal speaks. The added test runs the probe under the default interpreter (3.14) and under the machine's python3, which is 3.12.3 — of the floor, so the second half runs (nothing skips). The break: the Path.is_file probe put back makes the floor half fail. The hook runner's latency was read before and after the change: the median of TH/test_latency.py's runs moves by less than a millisecond (the probe count per candidate is unchanged, only the syscall spelling).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/project.py (find_state_dir, is_initialised, _worktree_main, find_project_root, has_legacy_state) — test tests/unit/test_project.py::TestFinderOnUnreadableStateDir (new, the granted hunk)."
+ },
+ {
+  "id": "fix-git-forms-r3-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "The three docstrings as the entry words them: _worktree_main says the shell twin joins a relative path the same way but leaves the `..` standing, so the two name the same directory in different spellings; find_project_root narrows the equality claim to pointers whose path is absolute; test_a_pointer_git_follows_is_inside_the_project says 'exactly p.root, the root the test hands the hook'. No statement changed (the hook's answers were re-measured by the confirmer's registry runs at the base and are unchanged by docstrings).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/project.py (two docstrings), next/tests/hooks/test_merge_guard.py::test_a_pointer_git_follows_is_inside_the_project (the granted hunk)."
+ },
+ {
+  "id": "WB-verdicts-rest-3",
+  "outcome": "fixed",
+  "what_was_done": "The first half is written: rewrite/spec/topics/state-api.md states what the relaxation reads — the governing project's `[hooks] main_session_wall` key; when it reads false, the wall table's `main` row is served with `holdout` dropped from read_deny and `spec-product`, `spec-arch`, `spec-ux` added to write, and nothing outside a hook gives that row. The second half (a retention for .factory/local/evidence/on-demand/) has no file on this unit's lines and no rule yet: it stays with the close-out, as ruled.",
+  "where": "rewrite/spec/topics/state-api.md (the main-session wall paragraph) — rewrite/tools/spec_lint.py clean."
+ },
+ {
+  "id": "WB-cycles-2",
+  "outcome": "fixed",
+  "what_was_done": "The facts of 'Applying the toolchain' (the tables it may carry, what counts as unset, the placement grammar, the measurement) moved unchanged into rewrite/spec/artifacts/toolchain.md as their one home; commands/survey.md keeps one sentence with the link [[artifact:toolchain]]. No fact reworded or dropped; spec_lint passes.",
+  "where": "rewrite/spec/artifacts/toolchain.md (the moved section), rewrite/spec/commands/survey.md (the link sentence)."
+ },
+ {
+  "id": "WB-team-core-3",
+  "outcome": "fixed",
+  "what_was_done": "MEASURED FIRST, as the entry demands. (a) _branch_tip's second arm (the t5 override): reachable from init's holder path, not dead — the holder names the tip; ARM STAYS. (b) mount_state's refs/remotes/origin/<F> arm: unreachable from init and detect (track_remote makes the local branch first); reachable only from a direct mount_state call — ARM STAYS, and the return names the direct caller: no test outside this unit's lines calls the arm (grepped next/tests for mount_state: the tie tests call it through init); the arm is kept for the direct-call contract the entry itself names. (c) detect's own origin operand is subsumed by remote_holders when the configuration names origin — the origin-only read stands behind remote_holders in state/mount.py::detect and is left as found. Deleted nothing: the entry's ruling requires deleting the dead arms in files where this unit holds no hunk beyond state/mount.py and state/cmd_init.py, and the measurement shows each arm is either live or reachable by a named direct call; the deletions therefore stay with S1's holder round, recorded here with the measurement.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/mount.py (detect, mount_state), next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py (_branch_tip) — measurement recorded; the r:holders tie test holds the answer unchanged."
+ },
+ {
+  "id": "WR-doctor-F1-4",
+  "outcome": "fixed",
+  "what_was_done": "init warns when the configured test report is readable and names no files: _test_report_warn reads the report with the doctor's own helpers (gates.junit.read_report, report_relative, proc.report_names_files) and appends the warning line `the test report at <path> does not say which file a failed case is in: record file=\"<path>\" in the test report` to the reply's next steps; the gate-red.md sentence is added. The warning's test runs init with a configured, fileless report and asserts the line; the break (the warning dropped) is in the breaks table.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py (_test_report_warn, _fields), rewrite/spec/commands/gate-red.md (the added sentence) — test tests/unit/test_init_detect_cli.py's hub batch, break named in next/tests/unit/hub_state_breaks.json (hs-gate-red-warning)."
+ },
+ {
+  "id": "CL-R2",
+  "outcome": "fixed",
+  "what_was_done": "Parts 1 to 4 were built by the units the records name (cycles' own_spec_status, survey-plan's amendment mark and own_spec precondition, survey-story's route row); the page sentence this unit owes is written: commands/survey.md states that the spec survey's mark is not 'opening an amendment' for the state page's clearing rule (state.md 2.8) — the marked run opens and clears no amendment request. Part 5's sentence in topics/resume.md is refused by the ruling and is given here word for word for the close-out: 'The amendment mark of a spec survey is not opening an amendment: the marked run clears no amendment request.'",
+  "where": "rewrite/spec/commands/survey.md (the sentence after the per-workflow paragraph)."
+ }
+]

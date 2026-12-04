@@ -80,8 +80,8 @@ def branches(env) -> list:
     except AttributeError:
         layout = "single"
     if layout == "hub":
-        return [Line("delivery.branches.hub", "unmeasured",
-                     "a hub's repositories are not measured in this release")]
+        return [Line("delivery.branches.hub", "skipped",
+                     "at a hub the branches are measured per member by delivery.hub")]
     if delivery_mode(env) != "pr":
         return [Line("delivery.branches", "skipped",
                      "delivery.mode is local: no host to ask")]

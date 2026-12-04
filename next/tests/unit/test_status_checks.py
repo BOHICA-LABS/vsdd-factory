@@ -123,7 +123,9 @@ def test_hub_layout_answers_hub_unchecked(tmp_path):
     assert 'layout = "single"' in text_toml
     config.write_text(text_toml.replace('layout = "single"', 'layout = "hub"'), encoding="utf-8")
     problems = status_checks.checks(root, _obj(), None)
-    assert [p["code"] for p in problems if p["code"] == "hub_unchecked"] != []
+    # the built answer (hub-state built the hub section): no unchecked hub
+    # is named here, the hub's own section carries its members
+    assert [p["code"] for p in problems if p["code"] == "hub_unchecked"] == []
 
 
 # ---------------------------------------------------------- tc::rows (caps) --

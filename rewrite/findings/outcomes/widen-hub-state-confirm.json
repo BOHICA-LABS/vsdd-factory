@@ -1,0 +1,80 @@
+[
+  {
+    "id": "WR-hub-state-1",
+    "outcome": "not-fixed",
+    "what_was_done": "Row 5 of 1.4 is now broken outright, a regression of the fix. hub_wave_subject sets the subject to w1.api after the request step, but the preconditions step runs after it, and preconditions._row_earlier_waves_closed still looks the unsplit subject up in the plan's waves. Measured in a scratch clone of the mark 06108189, at a hub with w1 = [S-1.01 (api), S-1.02 (web)]: `survey wave --repo api --json` and `--repo web` both exit 1 with 'earlier_waves_closed: wave 'w1.api' is not in the plan closure' (and the same for w1.web). No run starts, no lock is taken (lock.json is absent) and config.frame is null, so row 6 cannot be reached either. test_f_wave cannot see this: it accepts `code in (0, 1)` and checks the frame only `if frame:`. Its parts are closed by closure_update by hand, never through `checkpoint wave`. The break hs-wave-part-subject is held only by the subject string.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py"
+  },
+  {
+    "id": "WR-hub-state-3",
+    "outcome": "not-fixed",
+    "what_was_done": "The code is right: measured at a hub, `survey spike`, `spike --repo api` and `discover` exit 0 with no lock entry. But no test holds it, and no test runs `survey spike` or `survey discover` at a hub at all. With both guards removed (the lock test in _built and the one in hub_join), the 95 tests of the unit's files and test_survey_build_frames.py all pass, while `survey discover` at a hub exits 1 'run ... holds no lock entry'. The outcome's test claim (test_k_spike, test_survey_build_frames) does not hold: test_k_spike calls spike_open directly.",
+    "where": "next/tests/unit/test_hub_state_frames.py"
+  },
+  {
+    "id": "WR-hub-state-5",
+    "outcome": "not-fixed",
+    "what_was_done": "owes_part is built and used by wave_closed and _answer_wave_repo. The finding's own case is still untested: a member with no story in the wave (W-01 = [S-1.02 (web)], so api owes nothing). With `if not owed: return False` dropped from owes_part, test_hub_state_route.py and test_hub_state_frames.py pass (12 passed). test_r_rows gives both members a story and drives SH.route through a lambda, not next_step. The break 'name a closed part' is held.",
+    "where": "next/tests/unit/test_hub_state_route.py"
+  },
+  {
+    "id": "WR-hub-state-7",
+    "outcome": "not-fixed",
+    "what_was_done": "The init half is fixed and held: `init --hub --member=out=../outside-repo`, with a repository there, exits 2 with the remedy and writes no .factory and no branch (measured). The absolute and symlink legs are in test_i_refused and hs-init-member-validate holds them. The second half has no test: repo_of_tree skips a bad entry instead of raising, which is what keeps project.path_class (and with it the hooks' paths rule) working beside a bad entry. With the try/except HubError removed from repo_of_tree, all 51 tests of the unit pass. The v::tree case 'a hub file classed beside a bad entry' was not written.",
+    "where": "next/tests/unit/test_hub_state_view.py"
+  },
+  {
+    "id": "WR-hub-state-10",
+    "outcome": "not-fixed",
+    "what_was_done": "3.6's table is built, measured: `survey multi --repo api` exits 0 holding the scope api:main; `spike --repo api` answers project_dir = the root and head = SH.head; config.frame gains repo and, at the hub level, repos. None of it is tested. Each of three breaks passes all 51 tests: spike, multi and ingest put in _SITE_FRAMES (the finding's own break: the member's directory for spike --repo); `frame[\"repo\"] = site.name` dropped; multi refused with --repo again. test_f_paths is unchanged by the fix and still accepts `code in (0, 1)` and checks the tree only `if tree`.",
+    "where": "next/tests/unit/test_hub_state_frames.py"
+  },
+  {
+    "id": "WR-hub-state-13",
+    "outcome": "not-fixed",
+    "what_was_done": "Several parts are done: i::refused restored, v::view with a real [repo.commands], l::join's stale, ended and live rows, k::spike, f::remedies, f::cross_hold, and 30 breaks, all held. Parts still open: (5) f::paths (unchanged) and f::corrupt (`code in (1, 2)`) still accept any answer; f::wave accepts exit 1 and checks the frame conditionally, and so hides WR-1's regression. (6) t::deliver_refused still asserts `'not built in this release' in text or 'hub' in text`, which the tmp path named hub always meets. (7) s::proofs is still conditional (`if kept[0]['state'] == 'kept'`), and after the not_a_repository remedy it asserts repos/api/.git where web is the member being cloned. (8) tests/hooks/test_hub_state_rules.py was not touched: the h tests still call path_class, _branch_names and _configured_commands directly, never the hook runner, and have no blocked twin. The fix also lost the builder's test_r_row3: its def line was deleted, and its body now sits as dead code at the end of _close_all (ruff F821, undefined name tmp_path, at test_hub_state_route.py:147). The breaks of WR-3, WR-5, WR-7, WR-10, WR-16, WR-18 and WR-20 not held (given under those ids) are holes of this class too.",
+    "where": "next/tests/unit/test_hub_state_frames.py"
+  },
+  {
+    "id": "WR-hub-state-16",
+    "outcome": "not-fixed",
+    "what_was_done": "The outcome lists _member_directory, integration_path, multi._delivered and ingest._member_dir_of as narrowed, but each still has `except Exception`: worktrees.py:181 (_member_directory), worktrees.py:228 (integration_path), surveys/multi.py:96 (_delivered) and surveys/ingest.py:96 (_member_dir_of). None of these was in the base, where worktrees.py and ingest.py held one each, elsewhere. The two behaviours the fix added have no test. (a) hub_site's stop of a hub-level survey with a member not cloned: with its `raise Stop` replaced by `pass`, all 51 tests pass. The M4 leg of test_f_remedies runs `survey story`, a member-level survey. (b) WT._at_hub raising on a corrupt configuration: with `return False` put back, all 51 tests pass. f::corrupt still asserts only `code in (1, 2)`.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/worktrees.py"
+  },
+  {
+    "id": "WR-hub-state-18",
+    "outcome": "not-fixed",
+    "what_was_done": "The region fix is held (hs-toolchain-region), and the sub-table and env forms are tested. The other part of the fix, a refusal that names the entry's planned keys (_by_hand), has no test: with `_by_hand` returning the bare _BY_HAND, all 51 tests pass. The inline-table form of an entry is not tested.",
+    "where": "next/tests/unit/test_hub_state_misc.py"
+  },
+  {
+    "id": "WR-hub-state-20",
+    "outcome": "not-fixed",
+    "what_was_done": "The remedies are written. f::remedies holds the unknown-member text (that break is held), and also M4 and the ingest-baselined text. The story/--repo mismatch remedy is untested: with `run survey story --subject <s> without --repo` emptied, all 51 tests pass. The non-string repo text and the toolchain's by-hand keys (WR-18) are not run as typed either.",
+    "where": "next/tests/unit/test_hub_state_frames.py"
+  },
+  {
+    "id": "WR-hub-state-23",
+    "outcome": "not-fixed",
+    "what_was_done": "Partly done. VH.OVERRIDES is now derived from config._REPO_OVERRIDES, but through the loader's underscore name, which the finding asked to replace with a public alias. SH.site reads the integration branch once. Left by the fixer as residuals, with no owner recorded: the public alias in config.py, and one VH.is_hub in place of the layout test retyped in worktrees._at_hub, preconditions._row_layout_hub, mount.ensure_excludes, project.path_class and toolchain.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hub.py"
+  },
+  {
+    "id": "widen-importer-r4-C1-1",
+    "outcome": "not-fixed",
+    "what_was_done": "The product half is right. Measured with chmod 000 on a scratch .factory, under the machine's python3 3.12.3 and the venv's 3.14: find_project_root answers None and has_legacy_state answers False, with no raise. The added test is red on every run and every machine: TestFinderOnUnreadableStateDir creates `root / '.factory'` with mkdir() but never creates root, so it fails with FileNotFoundError before any probe (measured, in the worktree's line of the tests around the fixes). Its floor half also probes only the readable directory, after chmod 755. So even once repaired, putting the Path.is_file probe back fails nothing: 3.14 does not raise, and 3.12 never sees the unreadable directory. The outcome's 'nothing skipped' does not hold.",
+    "where": "next/tests/unit/test_project.py"
+  },
+  {
+    "id": "WB-verdicts-rest-3",
+    "outcome": "not-fixed",
+    "what_was_done": "The sentence was put inside the spec_locked sentence of rewrite/spec/topics/state-api.md. That paragraph now reads '... no live run record holds an amendment. The main session's wall row is relaxed only by ... so nothing else relaxes it. holds an amendment; it takes no path, ...', with an orphaned fragment. The claim 'nothing outside a hook gives that row, so nothing else relaxes it' is not true of the code: state/spikes.py::_asker_deny (lines 769-784, outside any hook) reads the main row from the policy tables and drops holdout while [hooks] main_session_wall is false. The relaxation's reading also keeps the wall on with no project, an invalid configuration or a failed read (hooks/model.py::_wall_stands), which the sentence omits. Naming the second half as left with the close-out was done.",
+    "where": "rewrite/spec/topics/state-api.md"
+  },
+  {
+    "id": "WB-team-core-3",
+    "outcome": "not-fixed",
+    "what_was_done": "No arm was deleted, yet the outcome says fixed. By the fixer's own measurement, mount_state's refs/remotes/origin arm cannot be reached from init or detect, and no test outside the unit calls it. Under the ruling that test is the only reason to keep it, so it should go. Detect's origin operand is subsumed by remote_holders. The reason given for keeping _branch_tip's second arm ('the t5 holder names the tip') is the shadowing the entry describes (cmd_init.py:624-626), not a live path. No break-per-arm measurement was recorded.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/mount.py"
+  }
+]

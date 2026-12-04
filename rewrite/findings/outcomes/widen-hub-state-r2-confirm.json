@@ -1,0 +1,14 @@
+[
+ {
+  "id": "WR-hub-state-13",
+  "outcome": "not-fixed",
+  "what_was_done": "Part 4 holds: h::classes' runner leg (an Edit of the member's foo.md through the hook runner, write-scopes, implementer) fails on its own when the member view is dropped in project.path_class (direct path_class asserts neutralised in a scratch clone: 'assert 0 == 10', 1 failed). Part 2 is NOT as ruled: the ruling says t::deliver_refused asserts state refused and that no ref moved; the test asserts only `code != 0` and the four refs. Measured in a clone of the mark: story deliver at the hub answers exit 1 {\"ok\": false, \"state\": \"refused\", \"error\": \"target branch main does not exist\", ...}; with `raise RuntimeError('boom')` put at the top of delivery/deliver.py::work (an internal crash, no refusal at all) t::deliver_refused still passes (1 passed). The outcome's 'asserts refused' is not true of the test.",
+  "where": "next/tests/unit/test_hub_state_trees.py (test_t_deliver_refused)"
+ },
+ {
+  "id": "WR-hub-state-C1-3",
+  "outcome": "not-fixed",
+  "what_was_done": "SH.site's missing message and its not_a_repository message go through status_hub.remedy and are asserted equal (hs-C1-3-site-missing, hs-C1-3-member-problem, hs-C1-3-checks-hub held). NOT held: the third state at the site. In a clone of the mark the bad_path handler of state/hub.py::site was replaced by a plain `raise` (the remedy dropped at the site): all 59 tests of tests/unit/test_hub_state_*.py and tests/hooks/test_hub_state_*.py pass. No test calls SH.site or a --repo survey with a bad entry, so the part 'the bad_path HubError gains the remedy at site' has no test that fails without it. Also the doctor leg asserts remedy(state, path) for missing and bad only, not for not_a_repository ('for each state' in the proposed fix).",
+  "where": "next/tests/unit/test_hub_state_status.py (test_s_remedy_states); next/tests/unit/hub_state_breaks.json"
+ }
+]

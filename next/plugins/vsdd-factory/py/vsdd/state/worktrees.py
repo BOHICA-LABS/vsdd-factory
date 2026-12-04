@@ -28,7 +28,8 @@ from .store import root_of, safe_segment
 
 __all__ = ["unit_tree"]  # the facade lists only state-api names
 
-CODES = ("git", "occupied", "branch_mismatch", "not_descendant", "missing", "not_permitted")
+CODES = ("git", "occupied", "branch_mismatch", "not_descendant", "missing", "not_permitted",
+         "hub")
 
 
 class WorktreeError(Exception):
@@ -86,6 +87,113 @@ def _base(root) -> Path:
     return root_of(root) / ".worktrees"
 
 
+def _git_root(root, repo: str = "", path=None, *, hub_ok: bool = False) -> Path:
+    """The repository the git of one ``repo=""`` call runs at: the main
+    checkout of an existing linked worktree at ``path`` — which must be the
+    project root or a member's directory (else ``occupied``), whatever
+    ``repo`` is (5.3, WR-hub-state-2) — else the member's directory, else
+    the root in a single project. At a hub a call that names no member is
+    ``WorktreeError("hub")`` (M8) — unless ``hub_ok`` (the quick spike's
+    limit, HS-4: its worktree is the hub repository's own, reading the
+    members by path)."""
+    root = root_of(root)
+    if path is not None:
+        main = _main_checkout_of(path)
+        if main is not None:
+            if repo:
+                directory = _member_directory(root, repo)
+                if main != directory:
+                    raise WorktreeError(
+                        "occupied",
+                        f"{Path(path)} is a worktree of {main}, not of the member "
+                        f"{repo}; nothing here moves another checkout's worktree",
+                    )
+                return main
+            if main != root and not _is_member_directory(root, main):
+                raise WorktreeError(
+                    "occupied",
+                    f"{Path(path)} is a worktree of {main}, not of this project; "
+                    "nothing here moves another checkout's worktree",
+                )
+            return main
+    if repo:
+        return _member_directory(root, repo)
+    if _at_hub(root):
+        if hub_ok:
+            return root
+        raise WorktreeError(
+            "hub",
+            "delivery at a hub is not built in this release",
+        )
+    return root
+
+
+def _is_member_directory(root, main) -> bool:
+    """Whether ``main`` is a member's directory of the project at ``root``
+    (5.3). A configuration that does not load names no member."""
+    from ..hub import entries as hub_entries, member_dir as member_directory
+    from ..hub import HubError
+
+    config = _config(root)
+    if config is None:
+        return False
+    for entry in hub_entries(config):
+        try:
+            if member_directory(root, entry) == main:
+                return True
+        except HubError:
+            continue  # a bad entry is no member's directory
+    return False
+
+
+def _at_hub(root) -> bool:
+    from .. import hub as vh
+    from ..config import ConfigError, load as load_config
+
+    path = root_of(root) / ".factory" / "factory.toml"
+    try:
+        config = load_config(path)
+        return vh.is_hub(config)
+    except ConfigError as exc:
+        if not path.is_file():
+            return False  # no project is no hub (the verify lint's tie)
+        # a configuration that is there and does not load is loud (5.1):
+        # git never runs at the hub root because the layout could not be
+        # read (WR-hub-state-16)
+        raise WorktreeError("git", f"the configuration does not load: {exc}") from exc
+    except OSError:
+        return False
+
+
+def _main_checkout_of(path) -> Path | None:
+    from ..project import main_checkout
+
+    try:
+        found = main_checkout(path)
+    except OSError:
+        return None
+    return Path(found) if found else None
+
+
+def _member_directory(root, repo: str) -> Path:
+    from ..config import ConfigError, load as load_config
+    from ..hub import HubError, member_entry, member_dir as member_directory
+
+    try:
+        config = load_config(root / ".factory" / "factory.toml")
+    except (ConfigError, OSError) as exc:
+        raise WorktreeError("git", f"the configuration does not load: {exc}") from exc
+    entry = member_entry(config, repo)
+    if entry is None:
+        raise WorktreeError("git", f"--repo {repo} is no [[repo]] entry")
+    try:
+        return member_directory(root, entry)
+    except HubError as exc:
+        raise WorktreeError("git", str(exc)) from exc
+
+
+
+
 def story_path(root, story: str) -> Path:
     """``<root>/.worktrees/<story>`` — the path ``classify_worktree`` gives
     for the id, so the layout and this library cannot disagree. No git, so
@@ -99,13 +207,32 @@ def story_path(root, story: str) -> Path:
     return root_of(root) / classified.path
 
 
-def integration_path(root) -> Path:
+def integration_path(root, repo: str = "") -> Path:
     """``<root>/.worktrees/_integration`` — the path ``classify_worktree``
-    gives the integration entry."""
+    gives the integration entry; with ``repo``, the member's own at
+    ``_integration/<repo>/``. At a hub the hub level names no integration
+    worktree of its own: ``WorktreeError("hub")`` (wave-4 ORDER.md 9.4)."""
+    from ..hub import member_entry
+
+    root = root_of(root)
+    if not repo:
+        if _at_hub(root):
+            raise WorktreeError(
+                "hub",
+                "the integration worktree of a hub names a member: integration_path"
+                " takes the member's repo",
+            )
+        from ..project import classify_worktree
+
+        classified = classify_worktree("_integration")
+        return root / classified.path
+    entry = member_entry(_config(root) or {}, repo)
+    if entry is None and _at_hub(root):
+        raise WorktreeError("git", f"--repo {repo} is no [[repo]] entry")
     from ..project import classify_worktree
 
     classified = classify_worktree("_integration")
-    return root_of(root) / classified.path
+    return root / classified.path / repo
 
 
 def branch_name(config, story: str) -> str:
@@ -268,19 +395,22 @@ def _not_descendant(story: str, branch: str, base: str, *, with_worktree: bool) 
     )
 
 
-def create_story(root, story: str, branch: str, base: str) -> Path:
+def create_story(root, story: str, branch: str, base: str, repo: str = "") -> Path:
     """Create the story's branch at exactly ``base`` and its worktree, each
     when absent and by its own git command (D20). Idempotent.
 
-    Raises ``occupied`` (the path exists and is no worktree),
+    At a hub the git is the member's (``repo``), and the worktree stands
+    under the hub's ``.worktrees`` (fact F1 of the plan). Raises
+    ``occupied`` (the path exists and is no worktree),
     ``branch_mismatch`` (the worktree is on another branch), ``not_descendant``
-    (the branch does not descend from ``base``), ``git`` and
-    ``not_permitted``. Undoes nothing: what a refused call left, the next one
-    completes. The branch is made with ``git branch <name> <commit>``, which
-    gives it no upstream (decision D33-25).
+    (the branch does not descend from ``base``), ``git``, ``hub``
+    (a hub call that names no member) and ``not_permitted``. Undoes nothing:
+    what a refused call left, the next one completes. The branch is made with
+    ``git branch <name> <commit>``, which gives it no upstream (D33-25).
     """
     root = root_of(root)
     path = story_path(root, story)
+    git_at = _git_root(root, repo, path)
     if path.exists():
         if not (path / ".git").exists():
             raise WorktreeError(
@@ -290,18 +420,18 @@ def create_story(root, story: str, branch: str, base: str) -> Path:
         state, checked = _checked_branch(path)
         if state != "branch" or checked != branch:
             raise _branch_mismatch(f".worktrees/{story}", state, checked, branch)
-        if not is_ancestor(root, base, f"refs/heads/{branch}"):
+        if not is_ancestor(git_at, base, f"refs/heads/{branch}"):
             raise _not_descendant(story, branch, base, with_worktree=True)
         return path
-    if _ref_exists(root, branch) and not is_ancestor(root, base, f"refs/heads/{branch}"):
+    if _ref_exists(git_at, branch) and not is_ancestor(git_at, base, f"refs/heads/{branch}"):
         raise _not_descendant(story, branch, base, with_worktree=False)
-    if not _ref_exists(root, branch):
-        _git(root, "branch", branch, base)  # a commit id: no upstream is set
-    _worktree_add(root, str(path), branch)
+    if not _ref_exists(git_at, branch):
+        _git(git_at, "branch", branch, base)  # a commit id: no upstream is set
+    _worktree_add(git_at, str(path), branch)
     return path
 
 
-def create_spike(root, name: str, branch: str, base: str) -> Path:
+def create_spike(root, name: str, branch: str, base: str, repo: str = "") -> Path:
     """Create the named spike's branch at exactly ``base`` and its worktree,
     each when absent and by its own git command (plan
     widen/wave-3/survey-upkeep.md 3.5; wf-spike-discover A8). Idempotent, as
@@ -310,13 +440,16 @@ def create_spike(root, name: str, branch: str, base: str) -> Path:
     no descent is checked. The path is ``spikes.worktree_rel``'s (the one
     ``.worktrees`` spelling), so the name is validated there and by
     :func:`vsdd.state.store.safe_segment`; a name that is no safe segment
-    refuses ``unsafe_id`` before any git runs."""
+    refuses ``unsafe_id`` before any git runs. A quick spike takes no
+    ``repo``: a hub's quick spike is the hub repository's own, reading the
+    members by path (plan hub-state.md 1.3, HS-4)."""
     from .spikes import worktree_rel
     from .store import safe_segment
 
     safe_segment(str(name))  # StoreRefused("unsafe_id") for a name with a slash
     root = root_of(root)
     path = root / worktree_rel(str(name))
+    git_at = _git_root(root, repo, path, hub_ok=True)
     if path.exists():
         if not (path / ".git").exists():
             raise WorktreeError(
@@ -328,9 +461,9 @@ def create_spike(root, name: str, branch: str, base: str) -> Path:
         if state != "branch" or checked != branch:
             raise _branch_mismatch(f"{path.relative_to(root)}", state, checked, branch)
         return path
-    if not _ref_exists(root, branch):
-        _git(root, "branch", branch, base)  # a commit id: no upstream is set
-    _worktree_add(root, str(path), branch)
+    if not _ref_exists(git_at, branch):
+        _git(git_at, "branch", branch, base)  # a commit id: no upstream is set
+    _worktree_add(git_at, str(path), branch)
     return path
 
 
@@ -360,7 +493,7 @@ def verify_story(root, story: str, branch: str, base: str) -> str:
 
 
 def remove_story(root, story: str, *, delete_branch: bool = False,
-                 force: bool = True) -> bool:
+                 force: bool = True, repo: str = "") -> bool:
     """Remove the story's worktree — and its branch with ``delete_branch`` —
     idempotently; ``True`` when something was removed. Forced, as at the
     base: a merged story's worktree may hold modified or untracked files,
@@ -369,35 +502,56 @@ def remove_story(root, story: str, *, delete_branch: bool = False,
     killed call left standing (plan widen/wave-3/survey-build.md 5.3, 5.2).
     The branch is deleted by its configured name, so a call killed
     between the removal and the deletion still deletes it on the retry, when
-    no worktree is left to read the branch from."""
+    no worktree is left to read the branch from. The name is read from the
+    configuration at the hub's root first; the git is the member's."""
     root = root_of(root)
     path = story_path(root, story)
+    git_at = _git_root(root, repo, path)
     removed = False
     if path.is_dir():
         removal = ["worktree", "remove"]
         if force:
             removal.append("--force")
-        _git(root, *removal, str(path))
+        _git(git_at, *removal, str(path))
         removed = True
     if delete_branch:
-        branch = branch_name(_config(root), story)
-        _git(root, "worktree", "prune")  # a stale registration still holds the branch
-        if _ref_exists(root, branch):
-            _git(root, "branch", "-D", branch)
+        branch = branch_name(_branch_config(root, repo), story)
+        _git(git_at, "worktree", "prune")  # a stale registration still holds the branch
+        if _ref_exists(git_at, branch):
+            _git(git_at, "branch", "-D", branch)
             removed = True
     return removed
+
+
+def _branch_config(root, repo: str):
+    """The configuration the branch names are read from: the member's view
+    when ``repo`` is given (WR-hub-state-25 — the top-level ``[branches]``
+    is not the member's), the project's own otherwise."""
+    config = _config(root)
+    if not repo or config is None:
+        return config
+    from ..hub import HubError, member_entry, view as member_view
+
+    if member_entry(config, repo) is None:
+        return config
+    try:
+        return member_view(config, repo)
+    except HubError:
+        return config
 
 
 # ------------------------------------------------------------ integration ---
 
 
-def set_integration(root, commit: str) -> Path:
+def set_integration(root, commit: str, repo: str = "") -> Path:
     """Create the integration worktree at ``commit``, or force it there,
-    detached, and clean it (D17). Moves no branch."""
+    detached, and clean it (D17). Moves no branch. At a member the worktree
+    is the member's ``_integration/<repo>`` and the git is the member's."""
     root = root_of(root)
-    path = integration_path(root)
+    path = integration_path(root, repo)
+    git_at = _git_root(root, repo, path)
     if not (path / ".git").exists():
-        _worktree_add(root, "--detach", str(path), commit)
+        _worktree_add(git_at, "--detach", str(path), commit)
         return path
     _git(path, "checkout", "--force", "--detach", commit)
     _git(path, "clean", "-fd")
@@ -405,22 +559,23 @@ def set_integration(root, commit: str) -> Path:
 
 
 @contextmanager
-def detached(root, commit: str, name: str):
+def detached(root, commit: str, name: str, repo: str = ""):
     """A temporary detached worktree at ``.worktrees/_tmp-<name>/``, removed
-    on exit and on error (D17)."""
+    on exit and on error (D17). The git is the member's at a hub."""
     root = root_of(root)
     path = _base(root) / f"_tmp-{safe_segment(name)}"
+    git_at = _git_root(root, repo, path)
     if path.is_dir():
-        _git(root, "worktree", "remove", "--force", str(path))
-    _worktree_add(root, "--detach", str(path), commit)
+        _git(git_at, "worktree", "remove", "--force", str(path))
+    _worktree_add(git_at, "--detach", str(path), commit)
     try:
         yield path
     finally:
         try:
-            _git(root, "worktree", "remove", "--force", str(path))
+            _git(git_at, "worktree", "remove", "--force", str(path))
         except WorktreeError:
             pass
-        _git(root, "worktree", "prune", check=False)
+        _git(git_at, "worktree", "prune", check=False)
 
 
 # -------------------------------------------------------------- unit tree ---
@@ -476,13 +631,15 @@ def _hotfix_branch_of(root, cycle: dict) -> str:
         raise WorktreeError("hotfix_id", str(exc)) from exc
 
 
-def unit_tree(root, workflow: str, subject: str) -> Path:
+def unit_tree(root, workflow: str, subject: str, repo: str = "") -> Path:
     """The tree a unit's finding paths are relative to (3.5): for ``story``
     the story's worktree; for ``wave``, ``verify`` and ``release`` the
     integration worktree -- the wave's finding paths are grounded there
     (WB-gate-wave-4) -- which is ``missing`` while the worktree itself is
     absent (WR-survey-build-32); any other frame the project root; a
-    workflow of no frame is ``missing``."""
+    workflow of no frame is ``missing``. At a hub, or with a ``W-NN.<repo>``
+    subject, the integration tree is the member's ``_integration/<repo>/``."""
+    from ..hub import split_subject
     from .surveys import FRAMES
 
     if workflow == "story":
@@ -492,8 +649,24 @@ def unit_tree(root, workflow: str, subject: str) -> Path:
                 "the story's tree is the story worktree: no subject names one",
             )
         return story_path(root, subject)
+    if workflow == "maintain" and repo:
+        # 9.2: a maintain run at a member measures the member's integration
+        # worktree; without a member the tree is the project root, as built.
+        tree = integration_path(root, repo)
+        if not (tree / ".git").exists():
+            raise WorktreeError(
+                "missing",
+                f"the integration worktree is not there: {tree}",
+            )
+        return tree
     if workflow in ("wave", "verify", "release"):
-        tree = integration_path(root)
+        member = repo or split_subject(subject)[1]
+        if not member and workflow in ("verify", "release") and _at_hub(root):
+            # plan section 2: a hub-level unit's tree is the root — verify
+            # and release run once at the hub (WR-hub-state-9). ``wave``
+            # names no member: the hub refusal stands (integration_path's).
+            return root_of(root)
+        tree = integration_path(root, member)
         if not (tree / ".git").exists():
             raise WorktreeError(
                 "missing",

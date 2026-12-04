@@ -275,10 +275,31 @@ def _unit_tree(ctx, repo: str):
         if repo:
             return worktrees.unit_tree(ctx.root, WORKFLOW, "", repo=repo)
         return worktrees.unit_tree(ctx.root, WORKFLOW, "")
+    except worktrees.WorktreeError as exc:
+        if getattr(exc, "code", "") != "missing" or not repo:
+            raise
+        # 9.2: a maintain run at a member measures the member's integration
+        # worktree, and nothing else makes it for a maintain run, so the
+        # member frame makes it before frame_row reads it — at the member's
+        # integration head, the commit a delivery merges to (the ruling on
+        # ORCH-328 e).
+        _member_integration(ctx, repo, worktrees)
+        return worktrees.unit_tree(ctx.root, WORKFLOW, "", repo=repo)
     except Stop:
         raise
     except (StoreRefused, StoreCorrupt, ArtifactError, ConfigError) as exc:
         raise Stop(f"the maintain worktree could not be read: {exc}") from exc
+
+
+def _member_integration(ctx, repo: str, worktrees) -> None:
+    """The member's integration worktree, made at the member's integration
+    head when it is absent (ORCH-328 e); a frame that cannot make it keeps
+    the worktree error's own word. The head is read at the member's
+    directory — the branch's upstream is the member's, never the hub's.
+    Reached only under a repo frame, where plan 3.6's promise holds:
+    ``ctx.site`` is a ``Site``."""
+    head = worktrees.target_head(ctx.site.git, ctx.site.config)[1]
+    worktrees.set_integration(ctx.root, head, repo)
 
 
 # --------------------------------------------------------- the merge batch --

@@ -153,15 +153,40 @@ def test_launcher_writes_detected_commands_the_loader_reads(tmp_path, tenv):
 
 
 def test_hub_is_refused_until_hub_state(tmp_path):
-    """l:hub (1.3): `init --hub` exits 2 and writes nothing; taking the
-    option would be `hub-state`'s doing, not this unit's."""
+    """l:hub, the built answer (hub-state built `init --hub`): a fresh
+    project takes `--hub` and answers a hub with no members; `--member`
+    without `--hub` stays the usage error (hub-state's i::refused holds the
+    rest)."""
     root = repo(tmp_path, "hub0")
     code, data, err = cli(root, "init", "--hub")
+    assert code == 0, (data, err)
+    assert 'layout = "hub"' in (root / ".factory" / "factory.toml").read_text(
+        encoding="utf-8"
+    )
+    code, data, err = cli(root, "init", "--member", "x=repos/x")
     assert code == 2
-    assert "unrecognized" in err
-    assert data == {}  # nothing printed
-    assert not (root / ".factory").exists()
-    refs = subprocess.run(
-        ["git", "for-each-ref", "refs/heads"], cwd=root, capture_output=True, text=True
-    ).stdout
-    assert "factory-artifacts" not in refs
+    assert "--member needs --hub" in err
+
+
+def test_init_warns_when_the_report_names_no_file(tmp_path):
+    """WR-doctor-F1-4: a configured, readable test report that names no
+    file is named in the reply's next steps — `record file="<path>" in the
+    test report` — because the gate's red record cannot say which file a
+    failed case is in. The break: the warning dropped."""
+    root = repo(tmp_path, "warn-report")
+    code, data, err = cli(root, "init")
+    assert code == 0, (data, err)
+    from tests.unit._repo import set_keys
+
+    set_keys(root, "commands", test="true", test_report="junit:report.xml")
+    (root / "report.xml").write_text(
+        '<?xml version="1.0"?>\n<testsuite name="s">\n'
+        '<testcase name="t1" classname="tests.mod" />\n</testsuite>\n',
+        encoding="utf-8",
+    )
+    code, data, err = cli(root, "init")
+    assert code == 0, (data, err)
+    assert any(
+        'record file="<path>" in the test report' in line
+        for line in data.get("next", [])
+    ), data.get("next")

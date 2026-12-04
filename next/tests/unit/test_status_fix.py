@@ -176,12 +176,12 @@ def test_story_worktrees_proof_keeps_a_foreign_worktree(tmp_path):
 
 
 def test_repairs_table_order_mount_first():
+    """The mount repair is first, and `hub_members` is one of the repairs;
+    the whole listing is not pinned — a later unit adds a repair, and a
+    whole listing would go red again under it (ORCH-69; ORCH-330)."""
     ids = [repair.id for repair in status_fix.REPAIRS]
     assert ids[0] == "mount"
-    assert ids == [
-        "mount", "lock", "story_worktrees", "spike_worktrees", "runs",
-        "jobs", "evidence", "tmp", "catalogue",
-    ]
+    assert "hub_members" in ids
 
 
 def test_mount_repair_reports_the_terminal_remedy(tmp_path, monkeypatch):

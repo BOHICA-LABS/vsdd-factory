@@ -1,0 +1,387 @@
+"""The hub's rows of the frame machine (plan widen/wave-4/hub-state.md 3.6;
+RS P3). Loaded with the package like every row module: ``ROWS`` registers
+
+- ``hub_usage`` after ``usage``: only the arguments are refused here, exit 2
+  (M1, M3, M5, M6, M9), and ``ctx.site`` and ``ctx.scopes`` are set — or the
+  site's fault kept as ``ctx.site_fault`` for the next row;
+- ``hub_wave_subject`` after ``request``: at a member the ``wave`` run's
+  subject is the member's part ``W-NN.<repo>`` (D4, WR-hub-state-1);
+- ``hub_site`` after ``marker``, so behind ``shipped_script``: the kept fault
+  becomes a ``Stop``, exit 1 (M2, M4), and a hub-level survey with a member
+  not cloned stops with M4;
+- ``hub_join`` after ``begin``: the rest of a hub-level run's scopes join
+  under the run (D5), with the release on a refusal (5.2);
+- ``hub_answer`` after ``answer``: the member's ``project_dir`` and head;
+- ``hub_cross_hold`` after the checkpoint's ``assess``: the ``feature`` close
+  is held while a repository of the closure's ``cross_repo`` list has no
+  admitted story.
+
+Of the rows after ``usage`` this one runs before ``judge`` (modules by name).
+"""
+
+from __future__ import annotations
+
+from . import Row
+from ...cli.dispatch import Refuse
+
+__all__: list[str] = []
+
+#: The frames one member runs alone; at a hub each needs ``--repo`` (M3).
+_MEMBER_FRAMES = ("wave", "maintain")
+
+#: The frames that run once, at the hub level; at a hub ``--repo`` is M9.
+_ONCE_FRAMES = ("verify", "release", "spec", "plan", "feature", "discover")
+
+
+def hub_usage(ctx) -> None:
+    """The hub's arguments, before anything is read. A refusal is the
+    dispatcher's ``Refuse``, exit 2: with ``--json`` the failure object,
+    ``ok`` false, the M-text in ``error`` (plan P8; the wave seam's
+    ``test_survey_wave_refuses_repo_in_a_single_project`` reads it so)."""
+    from ... import hub as vh
+    from .. import hub as sh
+    from .steps import config_of
+
+    repo = str(getattr(ctx.args, "repo", "") or "")
+    config = config_of(ctx.root)
+    if config is None:  # a corrupt factory.toml: the base's own rows speak
+        ctx.site = None
+        ctx.site_fault = None
+        ctx.scopes = ()
+        return
+    if not vh.is_hub(config):
+        if repo:
+            raise Refuse(f"--repo {repo}: this project is not a hub")
+        _built(ctx, sh.site(ctx.root, ""))
+        return
+    if ctx.frame.workflow == "story":
+        # the story's own repo governs; a given --repo must equal it
+        story_repo = _story_repo_refuse(ctx, repo)
+        if story_repo is None:
+            return  # the story's fault waits for hub_site
+        _try_site(ctx, sh, lambda: sh.site(ctx.root, story_repo))
+        return
+    if not repo:
+        if ctx.frame.workflow in _MEMBER_FRAMES:
+            member_list = ", ".join(vh.names(config))
+            raise Refuse(
+                f"survey {ctx.frame.workflow} at a hub needs --repo <name> "
+                f"(members: {member_list})"
+            )
+        _try_site(ctx, sh, lambda: sh.site(ctx.root, ""))
+        return
+    if ctx.frame.workflow in _ONCE_FRAMES:
+        raise Refuse(
+            f"survey {ctx.frame.workflow} runs once at the hub: run it without --repo"
+        )
+    if ctx.frame.workflow == "ingest":
+        if sh.baselined(ctx.root, repo):
+            raise Refuse(
+                f"--repo {repo}: its baseline stands; ingest runs once at a member: "
+                "run survey ingest without --repo"
+            )
+        _try_site(ctx, sh, lambda: sh.site(ctx.root, repo))
+        _member_subject(ctx)
+        _set_amendment(ctx)
+        return
+    _try_site(ctx, sh, lambda: sh.site(ctx.root, repo))
+
+
+def _member_subject(ctx) -> None:
+    """A member's ingest run and closure are keyed by the member's name
+    (D4: a baseline is ``ingest.<repo>``; WR-hub-state-C1-2). The frame's
+    ``_is_reference`` keeps the mode: a subject naming an entry is that
+    member's project run, never a reference."""
+    site = getattr(ctx, "site", None)
+    if site is None or not site.name or ctx.subject:
+        return
+    ctx.subject = site.name
+    ctx.output["subject"] = ctx.subject
+
+
+def _set_amendment(ctx) -> None:
+    """3.6: with the specification approved, the ingest run holds the
+    amendment — the member's baseline amends the approved specification's
+    one (WR-hub-state-4). The run record carries it; the artifact lock's
+    relaxation reads it."""
+    from ..decisions import spec_approved
+    from ..store import StoreError
+
+    try:
+        approved, _detail = spec_approved(ctx.root)
+    except StoreError:
+        approved = False
+    ctx.amendment = bool(approved)
+
+
+def _built(ctx, site) -> None:
+    """The site built without a fault; the scopes follow it — none for a
+    lock-free frame (D11; 3.6: none for ``spike``), the site's for a
+    locking one (WR-hub-state-3)."""
+    from .. import hub as sh
+
+    ctx.site = site
+    ctx.site_fault = None
+    if not ctx.frame.lock:
+        ctx.scopes = ()
+        return
+    ctx.scopes = sh.scopes(ctx.root, site, branch=_hotfix_branch(ctx))
+
+
+def _story_repo_refuse(ctx, given: str) -> str | None:
+    """The story's own ``repo``: the one a given ``--repo`` must equal."""
+    from ...cli.dispatch import Refuse
+    from ...config import ConfigError
+    from ...hub import HubError
+    from .. import hub as sh
+    from ..artifacts import ArtifactError
+
+    try:
+        owned = sh.unit_site(ctx.root, "story", ctx.subject)
+    except (HubError, ConfigError, ArtifactError, OSError) as exc:
+        ctx.site = None
+        ctx.site_fault = exc
+        ctx.scopes = ()
+        return None  # the fault surfaces at hub_site, exit 1
+    if given and owned.name != given:
+        raise Refuse(
+            f"--repo {given}: story {ctx.subject} runs in {owned.name or 'the hub'}: "
+            f"run survey story --subject {ctx.subject} without --repo"
+        )
+    return owned.name
+
+
+def _try_site(ctx, sh, build) -> None:
+    """Build the site, or keep its fault for ``hub_site``. Argument faults
+    (M5, M6) are the dispatcher's; the rest wait for the marker (M2, M4)."""
+    from ... import hub as vh
+    from ...cli.dispatch import Refuse
+
+    try:
+        _built(ctx, build())
+    except vh.HubError as exc:
+        if exc.code in ("bad_name", "unknown_repo", "not_hub"):
+            raise Refuse(exc.message) from exc
+        ctx.site = None
+        ctx.site_fault = exc
+        ctx.scopes = ()
+
+
+def _hotfix_branch(ctx) -> str:
+    """The branch of a hotfix cycle's scopes, as the base's ``_lock_scope``
+    read it; the frames of the standing cycle only."""
+    if ctx.frame.workflow in ("spec", "plan", "feature"):
+        return ""
+    from ..cycles import STANDING, cycle_read
+    from ..worktrees import WorktreeError, hotfix_branch
+
+    record = cycle_read(ctx.root, STANDING) or {}
+    if str(record.get("kind", "")) != "hotfix":
+        return ""
+    try:
+        return hotfix_branch(str(record.get("id", "")))
+    except ValueError as exc:
+        raise WorktreeError("hotfix_id", str(exc)) from exc
+
+
+def hub_site(ctx) -> None:
+    """The site's fault, behind ``shipped_script``: exit 1, nothing written.
+    A hub-level survey with a member not cloned stops here too (5.1's M4
+    row, WR-hub-state-16): the answer would measure a member that is not
+    there."""
+    from . import Stop
+    from .steps import config_of
+
+    fault = getattr(ctx, "site_fault", None)
+    if fault is not None:
+        raise Stop(str(getattr(fault, "message", fault)))
+    site = getattr(ctx, "site", None)
+    if site is None or site.name:
+        return
+    from ... import hub as vh
+    from .. import hub as sh
+
+    config = config_of(ctx.root)
+    if config is None or not vh.is_hub(config):
+        return
+    for row in sh.members(ctx.root, config):
+        state = row.get("state", "")
+        if state == "present":
+            continue
+        raise Stop(_member_problem(row, state))
+
+
+def _member_problem(row: dict, state: str) -> str:
+    """One wording per state, the remedy the one home's
+    (:func:`vsdd.state.status_hub.remedy`, WR-hub-state-C1-3)."""
+    name, path = str(row.get("name", "")), str(row.get("path", ""))
+    from ..status_hub import remedy
+
+    if state == "bad":
+        return f"member {name}'s entry is not usable at {path}: {remedy(state, path)}"
+    if state == "not_a_repository":
+        return f"member {name} at {path} is not a git checkout: {remedy(state, path)}"
+    return f"member {name} is not cloned at {path}: {remedy(state, path)}"
+
+
+def hub_join(ctx) -> None:
+    """The rest of a hub-level run's scopes join under the run (D5). A holder
+    met there refuses the survey, and the run is released (5.2). A lock-free
+    frame holds no scopes to join: ``_built`` gave it none (WR-hub-state-3),
+    so the empty-scopes return below is the whole guard."""
+    from . import Stop
+    from .steps import release_quietly
+
+    scopes = tuple(getattr(ctx, "scopes", ()) or ())[1:]
+    if not scopes or not ctx.run_id:
+        return
+    from ..locks import lock_join
+
+    joined = lock_join(ctx.root, ctx.run_id, scopes)
+    if not joined.get("ok"):
+        holder = joined.get("holder") or {}
+        fault = release_quietly(ctx)
+        line = _holder_line(holder)
+        if fault:
+            line += f"; the release left a fault: {fault}"
+        raise Stop(line)
+
+
+def _holder_line(holder: dict) -> str:
+    return (
+        "the scope is held by a live run: "
+        f"workflow {holder.get('workflow', '')!r}, subject {holder.get('subject', '')!r}, "
+        f"run {holder.get('run', '')!r}, session {holder.get('session', '')!r}"
+    )
+
+
+#: The frames one member runs alone: their answer's ``project_dir`` and head
+#: are the member's; every hub-level frame answers the root and D7's
+#: ``SH.head`` (3.6's table; WR-hub-state-10).
+_SITE_FRAMES = ("story", "wave", "maintain")
+
+
+def hub_answer(ctx) -> None:
+    """The answer's ``project_dir`` and ``head`` by frame (3.6's table): the
+    member's directory and target head for a member frame; the root and
+    D7's ``SH.head`` for a hub-level frame, ``--repo`` or not. The answer's
+    ``config.frame`` gains ``repo``, and at the hub level ``repos``. A
+    single project's answer stands."""
+    from ... import hub as vh
+    from .steps import config_of
+
+    site = getattr(ctx, "site", None)
+    if site is None:
+        return
+    config = config_of(ctx.root)
+    if config is None or not vh.is_hub(config):
+        return
+    frame = ctx.output.setdefault("config", {}).setdefault("frame", {})
+    frame["repo"] = site.name
+    if site.name and ctx.frame.workflow in _SITE_FRAMES:
+        ctx.output["project_dir"] = str(site.git)
+        ctx.output["head"] = _target_head(site)
+    else:
+        from .. import hub as sh
+
+        ctx.output["project_dir"] = str(ctx.root)
+        repos = vh.names(config)
+        frame.setdefault("repos", list(repos))
+        try:
+            sites = [sh.site(ctx.root, "")]
+            for name in repos:
+                sites.append(sh.site(ctx.root, name))
+            ctx.output["head"] = sh.head(sites)
+        except (vh.HubError, OSError) as exc:
+            ctx.errors.append(str(exc))  # a member's fault is the answer's note
+
+
+def hub_wave_subject(ctx) -> None:
+    """Row 5 of 1.4 (WR-hub-state-1): at a member, the ``wave`` run's
+    subject is the member's part ``W-NN.<repo>`` (D4) — its closure, lock
+    scope of one, verdict and review rounds are the part's. The wave is
+    picked (``wave.survey_request``); a subject already carrying a part
+    stands."""
+    from ... import hub as vh
+
+    if ctx.frame.workflow != "wave":
+        return
+    site = getattr(ctx, "site", None)
+    if site is None or not site.name:
+        return
+    if not ctx.subject or "." in str(ctx.subject):
+        return
+    ctx.subject = vh.unit_subject(str(ctx.subject), site.name)
+    ctx.output["subject"] = ctx.subject
+
+
+def _target_head(site) -> str:
+    from .. import worktrees
+    from ..gitrun import GitError
+
+    try:
+        return worktrees.target_head(site.git, site.config)[1]
+    except (worktrees.WorktreeError, GitError, OSError):
+        return ""
+
+
+def hub_cross_hold(ctx) -> None:
+    """The ``feature`` close is held while a repository of the cycle's
+    ``feature`` closure ``delta.cross_repo`` list has no admitted story
+    (3.6, row 11)."""
+    from ..store import StoreError
+    from ..cycles import closure_read
+
+    try:
+        closure = closure_read(ctx.root, ctx.cycle, "feature", "") or {}
+    except StoreError as exc:
+        ctx.errors.append(f"the feature closure cannot be read: {exc}")
+        return
+    delta = closure.get("delta") or {}
+    repos = delta.get("cross_repo") if isinstance(delta, dict) else None
+    if not isinstance(repos, list):
+        return
+    waiting = [str(name) for name in repos if not _has_admitted_story(ctx, str(name))]
+    for name in waiting:
+        ctx.hold.append(
+            f"the cross-repo story of {name} is not admitted: admit a story of "
+            "that member before the feature closes"
+        )
+
+
+def _has_admitted_story(ctx, name: str) -> bool:
+    from .. import hub as sh
+    from ..store import StoreError
+    from ..cycles import closures_list
+    from ...config import ConfigError
+    from ...hub import HubError
+    from ..artifacts import ArtifactError
+
+    try:
+        closures = closures_list(ctx.root, ctx.cycle)
+    except StoreError as exc:
+        ctx.errors.append(f"the story closures cannot be read: {exc}")
+        return False
+    for closure in closures:
+        if str(closure.get("workflow", "")) != "story":
+            continue
+        if not closure.get("admitted_by") or closure.get("descoped"):
+            continue
+        story = str(closure.get("subject", ""))
+        try:
+            if sh.unit_site(ctx.root, "story", story).name == name:
+                return True
+        except (HubError, ConfigError, ArtifactError, OSError) as exc:
+            ctx.errors.append(f"story {story}: {exc}")
+            continue
+    return False
+
+
+ROWS = (
+    Row("survey", "usage", "hub_usage", hub_usage),
+    Row("survey", "request", "hub_wave_subject", hub_wave_subject),
+    Row("survey", "marker", "hub_site", hub_site),
+    Row("survey", "begin", "hub_join", hub_join),
+    Row("survey", "answer", "hub_answer", hub_answer),
+    Row("checkpoint", "assess", "hub_cross_hold", hub_cross_hold),
+)

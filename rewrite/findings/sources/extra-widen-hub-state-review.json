@@ -1,0 +1,262 @@
+[
+ {
+  "id": "WR-hub-state-1",
+  "origin": "widening hub-state, review",
+  "severity": "blocker",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hub.py",
+  "problem": "Row 5 of 1.4 and the promise of 3.6 (ORDER.md 6.1 row 6, 9.7: `for wave the subject is W-NN.api`) are not built: nothing gives a member's wave run the subject `W-NN.<repo>`. `VH.unit_subject` is called only by readers (SH.wave_parts, multi._part); no survey writes a part's subject. Measured through bin/vsdd at a hub with W-01 = [S-1.01 (repo api), S-1.02 (repo web)]: `survey wave --repo api --json` answers `subject: W-01`, `config.frame: {wave: W-01}` (no `repo` key, which 3.6 also promises); `survey wave --repo web` the same `W-01`. So both members share one wave closure `wave/W-01`, one `review_rounds(root, 'W-01')` and one verdict: (1) the first member whose stories are delivered closes `wave/W-01` for the whole hub (close_rule filters only the units by repo), `admission._wave_closed` then reads the closure closed and the next wave opens while the other member's stories are open; (2) one member's gate rounds count for the other's close; (3) SH.wave_closed and status `_waves`, which read `W-NN.<repo>` parts, never see what the survey writes. The spec says it is built: records/closure.md and tables/routes.toml state that each part's subject is `W-NN.<repo>`. f::wave, the plan's test of row 5, does not exist; its break `no suffix` has no test.",
+  "proposed_resolution": "In row_hub.hub_usage or, since the wave is picked later, in wave.survey_request right after `ctx.subject` is set: at a member (`ctx.site.name`), `ctx.subject = VH.unit_subject(<wave>, ctx.site.name)` and `ctx.output['subject']` the same; every reader of the wave's plan list takes `VH.split_subject(ctx.subject)[0]` (wave.survey_request's `not a wave of the plan closure` check, units.cycle_units' `waves.get(subject)`, earlier_waves_closed); `frame_config` returns `{wave: <W-NN>, repo: <name>}`; close_rule and review_rounds read the part's subject. Test f::wave through bin/vsdd: `survey wave --repo api` answers `W-01.api`, `--repo web` `W-01.web`, each checkpoint closes only its part, `SH.wave_closed` is false after one and true after both (parts closed by hand). Breaks: drop the suffix (f::wave fails); close the shared closure (f::wave fails).",
+  "packages": ["S3"],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-hub-state-2",
+  "origin": "widening hub-state, review",
+  "severity": "blocker",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/worktrees.py",
+  "problem": "WT._git_root checks that a linked worktree's main checkout is the root or a member's directory only when `repo` is given (3.4 and 5.3 say always: `which must be the root or a member's directory (else occupied)`). With no `repo` it returns any main checkout, so remove_story, set_integration and detached run `git worktree remove --force` in a stranger repository. This is a regression in a single project: delivery calls remove_story with no repo. Measured with probe /tmp scratch: a single project, a stranger repository's linked worktree at `.worktrees/S-1.01` on branch story/S-1.01 holding an uncommitted file; `WT.remove_story(root, 'S-1.01', delete_branch=True)` returns True, the worktree with the uncommitted file is gone and the stranger's branch story/S-1.01 is deleted. At the base the same call refuses (`WorktreeError git ... is not a working tree`) and nothing is touched. t::proofs arranges a stranger main repository (not a linked worktree) and calls only create_story with repo=api; the break that drops the check entirely (R-git-root-no-stranger-check) passes it.",
+  "proposed_resolution": "In _git_root, when `_main_checkout_of(path)` finds a main checkout, compare it (resolved) with the root and with every entry's `member_dir` at a hub, whatever `repo` is: anything else raises `WorktreeError('occupied', ...)` before git runs; with `repo` given it must be that member's directory. Test t::proofs: a stranger repository's linked worktree at the story path, with an uncommitted file, for remove_story, set_integration and detached, in a single project and at a hub, with and without repo: each `occupied`, the file and the stranger's branch kept. Break: drop the check (the test fails).",
+  "packages": ["S1"],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-hub-state-3",
+  "origin": "widening hub-state, review",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hub.py",
+  "problem": "The lock-free surveys fail at every hub. hub_usage gives every hub-level frame all the scopes (`_built` calls SH.scopes for any frame), and hub_join, after `begin`, calls `lock_join` with scopes[1:] for any run id, also for a frame with `lock=False`, whose run holds no lock entry. Measured at a fresh hub (make_hub, nothing missing): `vsdd survey spike --json` exits 1 `the spike survey could not finish: run 'r-...' holds no lock entry`; `vsdd survey discover --json` the same. 3.6's table gives `spike` no scopes (`none for spike`). The shipped spike and discover workflows dictate these surveys, so neither can start at a hub; no test runs a lock-free survey at a hub.",
+  "proposed_resolution": "In row_hub._built: `ctx.scopes = ()` when `not ctx.frame.lock`; in hub_join: return when `not ctx.frame.lock` or fewer than two scopes. Test (f::paths or a new f row): `survey spike` and `survey discover` at a hub, with and without `--repo`, exit 0 with a run and no lock entry. Break: hub_join without the lock test (the test fails with not_holder).",
+  "packages": ["S3"],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-hub-state-4",
+  "origin": "widening hub-state, review",
+  "severity": "blocker",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hub.py",
+  "problem": "Row 7 of 1.4 does not hold, in three parts. (1) `vsdd survey ingest --json` at a hub exits 1 `the project is a hub: gate ingest measures one repository ...`: the stages row (row_stages._gated_stages) measures the ingest gate at the survey and gates/gate_ingest.py::_refuse_hub refuses a hub, so the survey never answers its inventory. The builder names this as foreign defect WB-hub-state-1 but no findings file records it. (2) `--repo <r>`: hub_usage sets `ctx.subject = repo` for ingest, which makes the run a reference ingest of `.reference/<r>`: measured `survey ingest --repo web --json` exits 1 `reference_present: .reference/web is not there`. 3.6 keeps the subject `as built`. (3) The inventory rows are prefixed with the member's name (`api/src`), not with `<member path>/<dir>` as 3.6 and commands/survey.md say. f::ingest asserts the exit-1 refusal, clones `.reference/<name>` to get past the precondition (input written to get round the defect), and checks the rows only by calling the private `_hub_inventory`. The amendment a later `--repo` run holds once the specification is approved has no test, so the plan's own requirement for f::ingest (9.1: the code held through the survey and the checkpoint alone) is not met.",
+  "proposed_resolution": "row_hub.hub_usage: do not set ctx.subject for ingest. The member is `ctx.site.name`, and frame_config's `mode` reads `reference` only for a subject that is no member. ingest._hub_inventory: prefix with the entry's `path` (`repos/api/src`). The survey's stages row at a hub: until hub-gates builds the ingest gate per member, the gated stage `coverage` at a hub is reported not done with its reason instead of ending the survey (a statement in row_stages for S3 survey-build, or a hub answer of gate_ingest for S2c). Test f::ingest through bin/vsdd: `survey ingest` at a hub answers every member's rows under their paths; `--repo web` for a member that is not baselined answers web's rows alone; with the spec approved the run holds the amendment. Breaks: list the hub's own directories; drop the prefix; set ctx.subject = repo (each fails f::ingest).",
+  "packages": ["S3", "S2c"],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-hub-state-5",
+  "origin": "widening hub-state, review",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/hub.py",
+  "problem": "3.7: the route's `wave` answer names a member that has no story in the open wave. `_answer_wave_repo` walks `wave_parts` over every member and takes the first part that is not closed, while `wave_closed` counts only members with a story in the wave. Measured at a hub with W-01 = [S-1.02 (repo web)] only: `vsdd status --json` answers next `wave` with `args.repo: api`; `survey wave --repo api` answers `units: []` and next again `wave --repo api`. The route loops on a member with nothing to do and never names web. r::rows asserts `answer['kind'] in (done, human, workflow)` and checks the repo only `if` the answer is a wave, so no test can fail (the breaks hs-wave-repo-answer and R-name-a-closed-part pass it).",
+  "proposed_resolution": "One predicate in state/hub.py, `owes_part(root, cycle, wave, name)`: the member has a story of the wave (by `_story_repo`) and its `W-NN.<name>` part is not closed. wave_closed and _answer_wave_repo both call it. Test r::rows through `next_step` with a cycle open: no part (api named); api closed (web named); both closed; a member with no story is skipped; no baseline for one and for all (ingest, then ingest with args.repo); a stand-in stage in SH.DUE by monkeypatch answers multi. Breaks: name a closed part; name a member with no story (each fails).",
+  "packages": ["S3"],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-hub-state-6",
+  "origin": "widening hub-state, review",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hub.py",
+  "problem": "A hotfix survey takes the integration scope, in a single project too, which reverses WR-survey-build-16. survey_begin now locks `ctx.scopes[0]` whenever hub_usage set scopes, and it always does unless factory.toml fails to load. hub_usage computes them through `_hotfix_branch`, which reads the STANDING cycle's record, never the run's cycle, which `_cycle_for` has not even picked at `usage`. Measured in a single project with the hotfix cycle hotfix-1.2.1 open, for the frames story, verify and maintain: hub_usage's scopes are `('proj:develop',)`, while the base's `_lock_scope` answers `proj:hotfix/1.2.1`. So a hotfix run is refused while a product run holds `proj:develop`, which is what the hotfix scope exists to avoid. test_a_hotfix_cycles_lock_scope_names_the_hotfix_branch calls `_lock_scope` directly, so it still passes, and no test runs a hotfix survey and reads lock.json.",
+  "proposed_resolution": "Compute the scopes where the cycle is known. In survey_begin, `scopes = SH.scopes(root, ctx.site, branch=<the picked cycle's hotfix branch or ''>)`, using the base's `_lock_scope` rule for the branch, and hub_join reads them from ctx. Or hub_usage keeps only the site and a later row after the cycle pick sets ctx.scopes. Test: through bin/vsdd, a hotfix cycle's survey (single project and at a member) holds `<name>:hotfix/<v>` in lock.json, and a product run on `<name>:develop` beside it does not refuse it. Break: read the STANDING cycle (the test fails).",
+  "packages": ["S3"],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-hub-state-7",
+  "origin": "widening hub-state, review",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py",
+  "problem": "`init --hub --member` accepts a path outside the root when a repository is there, in breach of 3.3 (`a path outside the root ... 2, Refuse, nothing written`) and 5.4 (`a relative path with no .. that stays in the root`). _hub_member_specs checks only `(root / path).is_dir()` and `.git` is a directory, never VH.member_dir. The parts: `..` (measured: `vsdd init --hub --member=out=../outside-repo --json` writes the state branch with `path = \"../outside-repo\"`, mounts it, then exits 2 `internal error: HubError: the member path ../outside-repo is not a relative path inside the project`), an absolute path (`root / '/abs'` is `/abs`), and a symlink inside the root that points out. Afterwards `vsdd status` reports the member `bad`. `project.path_class` raises HubError for every path of the hub, the hub's own README included (measured), because repo_of_tree calls member_dir over every entry, and the hook rule of hooks/paths.py calls path_class. The test that would hold these refusals is dead (WR-hub-state-13 part 1).",
+  "proposed_resolution": "In _hub_member_specs, validate with `vh.member_dir(root, {'path': path})` (HubError bad_path mapped to Refuse with the plan's text and remedy) before detection, the branch or the mount run. In VH.repo_of_tree, a bad entry is skipped (it is the status problem `hub_member` `bad`) instead of raising, so one hand-edited entry does not break the classes of every path. Test i::refused (restored): `..`, absolute, symlink out, each exit 2, no factory-artifacts branch, no `.factory`. Test v::tree: a bad entry beside a good one classes the hub's own file. Break: drop the member_dir call (the test fails).",
+  "packages": ["S1"],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-hub-state-8",
+  "origin": "widening hub-state, review",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/locks.py",
+  "problem": "3.5 promises that lock_join judges every scope before it writes one, and that a refusal writes nothing. The stale branch calls `_take_over`, which ends the stale holder's run and its live children (run records written), inside the judging loop, so a later scope held live refuses after that write. Measured with a hub-level run, top[1] held by a stale run and top[2] by a live one: `lock_join(...)` answers `ok: false`, and the stale run's `ended` went from '' to a stamp. Nothing tests the stale or ended-holder states, or the order of judging and writing: the builder's break hs-join-live-holder and the plan's break `Write before judging all` (R-join-write-before-judging) both pass l::join. The page topics/state-api.md says `all judged before one write`.",
+  "proposed_resolution": "In lock_join, collect a take-over as a plan entry `(holder, scope)`, and call `_take_over` only after the loop has judged every scope and found no live holder of another run, just before `_write_entries`. Test l::join: [free, live] refuses, and no entry for the free scope exists; [stale, live] refuses, and the stale run's `ended` is still empty; [stale, free] takes both and ends the stale run; a holder whose run ended is taken. Breaks: write before judging all; take over inside the loop (each fails).",
+  "packages": ["S2a"],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-hub-state-9",
+  "origin": "widening hub-state, review",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/worktrees.py",
+  "problem": "The plan's section 2 table says unit_tree `of a hub-level unit` is the root. At a hub, `WT.unit_tree(hub, 'verify', '')`, `('release', '')` and `('wave', '')` raise `WorktreeError('hub')` (measured), because unit_tree calls `integration_path(root, '')`, which raises at a hub (9.4 item 5 wants that of integration_path, not of unit_tree). The departure is not reported, and hub-gates builds the gates' trees against 3.4. t::trees covers only the member forms.",
+  "proposed_resolution": "In unit_tree: for `verify` and `release` at a hub with no member (no `repo`, no `.<repo>` subject), return the root as planned. A hub-level `wave` subject with no member stays the `hub` refusal (a wave part always names a member). integration_path keeps its raise. Test t::trees: verify and release at the hub level give the root; wave with no member raises `hub`. Break: call integration_path for them (the test fails). Or record the departure and pass it to hub-gates.",
+  "packages": ["S1"],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-hub-state-10",
+  "origin": "widening hub-state, review",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hub.py",
+  "problem": "Several rows of 3.6's table depart from the code, and the builder reports none of them. (1) `multi` takes `--repo` as optional (the member's scope), but `survey multi --repo api --json` exits 2 with M9 (measured); commands/survey.md was written to the code and lists multi among the once frames. (2) For `ingest`, `multi` and `spike`, project_dir is the root and head is SH.head, but hub_answer sets project_dir to the member's directory and head to the member's target head for every run with --repo (measured: `survey spike --repo api` answers `.../repos/api` and that member's head). For the other frames head stays as built except verify and release, yet the code gives SH.head to every hub-level frame. (3) `config.frame gains repo and, at the hub level, repos`: no frame but multi has either key (measured for wave --repo api: `{wave: W-01}`). (4) `none for spike` scopes: WR-hub-state-3. f::multi, f::paths and f::story assert none of these keys.",
+  "proposed_resolution": "Build the table as planned, or record each departure for the units built on 3.6 (wf-maintain, wf-wave, hub-run). hub_usage: multi with --repo takes the member's site and scope. hub_answer: by frame, the member's directory and target head for story, wave and maintain; the root and SH.head for ingest, multi and spike; SH.head for verify and release; head as built for the others. A row after `answer` adds `config.frame.repo` (the site's name) and, at the hub level, `config.frame.repos` (the member names). Test f::paths: one case per row of the table, at a hub and in a single project, against the survey schema. Break: give the member's directory for spike --repo (the test fails).",
+  "packages": ["S3"],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-hub-state-11",
+  "origin": "widening hub-state, review",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/mount.py",
+  "problem": "fix-team-core-C1-3 is marked fixed, and is not, in two parts. (a) Its test cannot fail. k::state_remotes writes `editor = true`, a valid setting, under which show-ref exits 1 (measured), and asserts the GitError only `if done.returncode not in (0, 1)`. The ledger's break, reading show-ref's output again, passes it (R-show-ref-output, and the builder's own hs-show-ref-exit: both not held). `init exits 2 with git's line` is not tested. (b) The new reading breaks init-detect's confirmed fix-team-core-C2-2. `git show-ref --verify --quiet` exits 128 also for a tracking ref whose object is gone, so `vsdd init` now exits 2 with `cannot list the remotes: fatal: git show-ref: bad ref refs/remotes/lost/factory-artifacts (1111...)`. tests/unit/test_init_detect_checks.py::test_files_and_git_disagree_init_goes_on fails here and passes at the base.",
+  "proposed_resolution": "In state_remotes, read `git rev-parse --verify --quiet refs/remotes/<name>/factory-artifacts^{commit}` and check its exit. Measured with git 2.43: 0 when the ref is held, 1 when it is absent and 1 when its object is gone, 128 for `[core]\\n\\teditor\\n`. Exit 0 is held, exit 1 is not held, anything else is a GitError with git's line. Test k::state_remotes with the bare `editor` line of F5 (exit 128 asserted unconditionally): state_remotes raises, and `vsdd init` exits 2 with git's line; test_files_and_git_disagree_init_goes_on stays green. Break: read stdout again (k::state_remotes fails).",
+  "packages": ["S1"],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-hub-state-12",
+  "origin": "widening hub-state, review",
+  "severity": "major",
+  "where": "next/tests/unit/test_survey.py",
+  "problem": "The unit's tree fails checks that pass at its base. I ran each failing test on a clone of 9782648c and, of the tests below, all pass there. Parts: (1) tools/check.py static fails: ruff F401 in state/hub.py (CODES, member_dir) and state/surveys/multi.py (Stop, config_of), outside RUFF_KNOWN; tests/lint/test_lint_check_cmd.py::TestRuffExamples::test_known_table_is_current fails. (2) Hub cases the plan's section 2 names to edit, left unedited and now red: test_init_detect_cli::test_hub_is_refused_until_hub_state, test_status_checks::test_hub_layout_answers_hub_unchecked, test_cycles_cmd::test_t14_command_rows, test_cycles_toolchain::test_t12_states_and_d9, test_doctor_delivery::test_hub_project_answers_one_line, test_survey::test_survey_unbuilt_is_exit_2_with_whole_object, test_route::test_unbuilt_state_is_loud (HubError from SH.wave_closed for a hub with no members), test_survey_build_frames::test_survey_refuses_repo_and_takes_no_lock. The cross test tests/cross/test_config_set__hook_core.py::test_tuples_partition_the_configuration still pins 18 and 9; the tuples now count 19 and 8. (3) The one landed hub case the builder did edit is broken: test_rules_order_guard::test_hub raises `ImportError: cannot import name 'merge_guard' from 'vsdd.hooks'` (the module is vsdd.rules.merge_guard). (4) Collateral, not named in the account: test_survey::test_survey_releases_lock_when_admission_fails and test_registers_spikes_named::test_creator_stand_in. Their stand-ins get the new keyword (`got an unexpected keyword argument 'repo'`), because admit and spikes pass `repo=` in a single project too. test_status_fix::test_repairs_table_order_mount_first pins the REPAIRS order. test_survey_plan_frame::test_refusals_name_the_built_workflows pins the built list without multi. test_init_detect_checks::test_files_and_git_disagree_init_goes_on: see WR-hub-state-11.",
+  "proposed_resolution": "Edit each hub case of part 2 to the built answer, one case per file as the plan's section 2 says, and the cross test to read `len()` of the two tuples. Fix test_hub's import. For part 4, change the product: pass `repo=` to create_story and create_spike only when it is not empty, so the base's call shape stands in a single project and the stand-ins keep working. The two pinned listings are hunks the orchestrating session grants (the REPAIRS row and the built-frames line are this unit's additive rows). Remove the four unused imports. Run the unit's line with these files and tools/check.py static.",
+  "packages": ["S1", "S3"],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-hub-state-13",
+  "origin": "widening hub-state, review",
+  "severity": "major",
+  "where": "next/tests/unit/test_hub_state_init.py",
+  "problem": "Many of the unit's tests cannot fail, and many guarded statements have no test. Of 43 breaks I applied in a clone of the mark, 25 passed every named test. Of the builder's own table of 14, four are not held (hs-view-override-whole, hs-join-live-holder, hs-wave-repo-answer, hs-show-ref-exit), so run_breaks.py cannot exit 0. Parts: (1) test_hub_state_init.py defines test_i_refused twice (ruff F811). The second, at line 127, only builds a hub, so the M5, twice, outside-path, no-.git, no-remote (M7) and `--member needs --hub` assertions never run (R-init-no-path-check and R-init-no-twice pass); no case asserts that nothing is written. (2) v::view's TOML puts `[commands]` after `[[repo]]` at the top level, so no entry carries an override and D2 is never exercised (hs-view-override-whole and R-view-merge-key-by-key pass). (3) r::rows, r::row3 and r::single assert only the answer's kind (WR-hub-state-5). (4) l::join has no stale, ended or [free, live] case (WR-hub-state-8). (5) f::refused ends with `code in (0, 1)`; f::paths checks the tree only `if tree:` (R-maintain-hub-site passes); f::corrupt asserts `code in (1, 2)`; f::story checks only project_dir, not the scope `api:<branch>` or the member's commands_configured (R-commands-root-config passes). (6) t::proofs: WR-hub-state-2. t::deliver_refused asserts `'hub' in text`, which the temp directory named hub always satisfies, and no exit code. (7) s::proofs and k::state_remotes assert conditionally (R-clone-over-directory passes; WR-hub-state-11). (8) The h tests call private functions and none goes through the hook runner (1.4: every row through bin/vsdd or the hook runner); h::command has no twin that a non-command string of an entry is not granted (R-auto-allow-any-entry-key passes). (9) The plan's tests f::wave, f::remedies, f::cross_hold and k::spike are absent; i::ready is i::keys. Statements no test reaches: hub_cross_hold (R-cross-hold-dropped), survey_begin's scope (R-begin-scope-not-site), cycle_units' member filter (R-units-other-member), hub_join (R-hub-join-skipped), status `_waves` (R-waves-hub-parts), spike_open's run member (R-spike-run-member), doctor's member branches (R-doctor-member-branches), the exclude lines kept (R-exclude-drop-person-line), M2 and M4 stopping behind the marker (R-stop-in-hub-usage), the ingest route row (R-ingest-row-dropped).",
+  "proposed_resolution": "Write section 7's tests as the plan names them, through bin/vsdd or the hook runner and asserting the plan's values: rename the second test_i_refused (or delete it) so the first runs, and add the nothing-written checks; give v::view an entry whose inline `commands = {...}` override replaces the section whole; and add f::wave, f::remedies (each remedy run as typed), f::cross_hold (delta.cross_repo written by closure_update, checkpoint feature held while web has no admitted story), k::spike (spike open --name under a run whose repository is api cuts the worktree in api; a run with none refuses repo_needed), and h::* through the hook runner with a blocked twin each. Every break named above goes into hub_state_breaks.json and is held.",
+  "packages": ["S1", "S2a", "S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-hub-state-14",
+  "origin": "widening hub-state, review",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_hub.py",
+  "problem": "5.2 row 3 says a clone killed after `git clone` leaves a partial directory, and the next run reports `not_a_repository` with a problem that names the directory to remove. status_hub.problems gives every state that is not present (`missing`, `not_a_repository`, `bad`) the remedy `run vsdd status --fix`, but repair_hub_members clones only `missing` members. So after a killed clone the named remedy does nothing and the problem stands: a state after a kill that the next run cannot finish. The same holds for `bad` (a hand-written entry outside the root): --fix cannot repair it. doctor's checks_hub prints the same remedy.",
+  "proposed_resolution": "In status_hub.problems and checks_hub.members, give the remedy by state. `missing`: `run vsdd status --fix`. `not_a_repository`: `move <path> aside, then run vsdd status --fix` (never deleted, 5.3). `bad`: `correct path = ... of [[repo]] <name> in factory.toml`. Test s::proofs: a partial directory at the member's path gets the move-aside remedy; the remedy is run as typed, then --fix clones and the problem is gone.",
+  "packages": ["S1"],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-hub-state-15",
+  "origin": "widening hub-state, review",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_fix.py",
+  "problem": "5.4 says a member's remote url is `copied, later one argv word after --`. repair_hub_members runs `git(base, 'clone', row['url'], row['path'], timeout=300)` with no `--`, so a url that begins with `-` is read as an option of git clone. Measured: with an entry's `url = \"--bare\"` and the member missing, `vsdd status --fix --json` reports `member api: the clone failed: fatal: repository '<hub>/repos/api' does not exist`: git took the url as `--bare` and the path as the repository. The url comes from factory.toml, a file on the shared state branch.",
+  "proposed_resolution": "`git(base, 'clone', '--', row['url'], row['path'], timeout=300)`. Test s::fix twin: an entry with `url = \"--bare\"` is a kept clone failure that names the url as the repository, and nothing is created at the path. Break: drop the `--` (the test fails).",
+  "packages": ["S1"],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-hub-state-16",
+  "origin": "widening hub-state, review",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/hub.py",
+  "problem": "5.1 says `No broad except is added`, and 3.2 says only HubError and ConfigError leave SH's functions. The unit adds `except Exception` handlers, several of which return a default silently. Parts: state/hub.py `_config_or_none` (any exception becomes a ConfigError, a programming error included); wave_parts (a corrupt configuration returns [] instead of raising ConfigError); `_answer_wave_repo` (any error leaves the wave answer with no repo); `_no_cycle_open` (any error reads as a cycle open). state/worktrees.py `_at_hub`: a corrupt configuration reads as a single project, so the M8 refusal is bypassed and git runs at the hub root; also `_member_directory` and integration_path. row_hub `_story_repo_refuse` and `_has_admitted_story`, and `hub_answer`, which passes silently. Measured: `survey multi` at a hub with api not cloned answers ok with the root's head, not D7's `SH.head`, and no M4, though 5.1 row 3 says a member missing in a survey is M4, exit 1. multi `_stories`, `_part` and `_delivered` count 0 on any error. units.cycle_units' `of_repo` drops a story it cannot read from the member's units (its comment calls this a unit fault, yet nothing reports it). ingest `_member_dir_of`; mount.ensure_excludes; cmd_init `_check_team_off` and `_member_detected`.",
+  "proposed_resolution": "Catch the named errors only (ConfigError, OSError, StoreError, StoreCorrupt, HubError, ArtifactError, GitError, WorktreeError), and route each to a row of 5.1 or into ctx.errors, never into a default. `_at_hub` raises ConfigError, and the caller's row speaks. At a hub-level survey, a member that is not present stops with M4 behind the marker (hub_site), and SH.head is computed or the survey stops. of_repo's unreadable story is a note in ctx.errors. Test: f::corrupt asserts the caller's row and status's problem; a hub-level survey with a member missing exits 1 with M4 and keeps no lock.",
+  "packages": ["S1", "S3"],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-hub-state-17",
+  "origin": "widening hub-state, review",
+  "severity": "major",
+  "where": "next/tests/unit/test_hub_state_trees.py",
+  "problem": "1.3's meanwhile row says `gate red, gate green: not attempted, M8 (t::hub_refused)`. As built, `gate green` at a hub measures the member's story worktree and passes. t::hub_green pins `ok: true, passed: true` with records arranged by hand, so this test of this unit holds a gate's hub answer that is hub-gates'. The account says the difference is `recorded as a finding`, but rewrite/findings/sources/extra-widen-hub-state.json is []. The gate reads the hub's top-level configuration, not the member's view, so at a hub it can pass a member's story without that member's commands (a check that passes where it cannot measure the member).",
+  "proposed_resolution": "For hub-gates (G2): the story gates at a hub take SH.unit_site for the story, and the member's view and git. Until then, in this unit, either make green end not attempted with M8 at a hub (through WT with no repo, as red does) and keep t::hub_refused for both gates, or record the departure in the outcome file and replace t::hub_green with a test that skips and names hub-gates. Do not pin the gate's passing answer here.",
+  "packages": ["G2"],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-hub-state-18",
+  "origin": "widening hub-state, review",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/toolchain.py",
+  "problem": "Row 12 of 1.4 (an approved toolchain at a hub) fails for an entry whose override is the standard `[repo.commands]` sub-table. `_entry_region` ends an entry's region at the first line that begins with `[`, so a `[repo.<section>]` sub-table is never inside the region: the `header_last` branch of `_entry_place` and the `[repo.commands]` and `[repo.commands.env]` branches of `_entry_place_env` are unreachable, and the placement appends a second inline `commands = {...}` line. Measured: an api entry with `[repo.commands]` and `lint = \"\"`, and toolchain.toml planning `lint = \"make lint\"`: toolchain_plan answers pending, and toolchain_apply refuses `the placed text does not parse: Cannot declare ('repo', 'commands') twice (at line 143, column 15); set them by hand:`. The refusal's key list is empty. k::toolchain covers only an entry with no commands table. Beside it, the entry placement is a second TOML writer (_split_inline, _inline_set, _entry_place) next to vsdd.config_edit: a place where the fold of WB-config-set-3 would have helped.",
+  "proposed_resolution": "`_entry_region` extends an entry over its `[repo.*]` sub-tables, up to the next `[[repo]]` or the next table head that is not `[repo.` (the TOML array-of-tables rule). The measurement's refusal names the entry's keys (`[[repo]] api: commands.lint`). Test k::toolchain: an inline entry, a `[repo.commands]` entry with the unset key replaced, and a `[repo.commands.env]` entry, each applied and measured. Break: end the region at `[` (the sub-table case fails). Name the fold place for the close-out batch of WB-config-set-3.",
+  "packages": ["S1"],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-hub-state-19",
+  "origin": "widening hub-state, review",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py",
+  "problem": "3.9 says `spike open --name` takes the member of the asking run's repository, and that none is repo_needed. 1.3 and HS-4 say a quick spike is the hub repository's own. spike_open calls `_run_member` for every call at a hub, named or not, so a quick spike under a hub-level run is refused `repo_needed`. The call also stands before the `no_caller` check, which changes the order of the refusals at a hub. k::spike, the plan's test of row 12's spike, does not exist. The only test is the edited landed case, which asserts repo_needed for the quick form.",
+  "proposed_resolution": "In spike_open: `if name and layout == 'hub': repo = _run_member(root, run_id)`, placed after the `no_caller` check. Test k::spike through the real `spike open`: --name under a run whose repository is api cuts `spike/<name>` in api's git; --name under a run with no repository is repo_needed; a quick spike at the hub level opens in the hub's own repository. Break: refuse the quick spike (the test fails).",
+  "packages": ["S1"],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-hub-state-20",
+  "origin": "widening hub-state, review",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/hub.py",
+  "problem": "Refusals that name no remedy (E9: every refusal names a remedy, and a test runs it). (1) A story whose repo names no entry raises code `unknown_repo` with `the story's repo nosuch is no [[repo]] entry`, though unit_site's docstring and the plan (row 15, 5.1) give it story_repo with M2 (measured through `vsdd status` and `survey story`). (2) A repo that is not a string: `story S's repo is int, not a string`, with no remedy. (3) `--repo web: story S runs in api`. (4) `--repo r: its baseline stands; ingest runs once at a member`. (5) `member r at <dir> is not a git checkout`. (6) The toolchain's `set them by hand:` with an empty list (WR-hub-state-18). (7) The `--repo` of the corpus' M-texts is right, but f::remedies, which should run each, does not exist.",
+  "proposed_resolution": "`_story_repo` raises HubError('story_repo', M2) for an empty, unknown or non-string repo, the cause appended. Each message above ends with its remedy: `run it without --repo`, `run it with --repo <name>`, `move <dir> aside, then run vsdd status --fix`. Test f::remedies runs each remedy as typed.",
+  "packages": ["S1", "S3"],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-hub-state-21",
+  "origin": "widening hub-state, review",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_survey.py",
+  "problem": "The unit changed state/cmd_survey.py, which is not on its lines in wave-4/paths.txt (state/survey.py is). The account lists the file but names no hunk with a reason. The change adds `--stage` to every survey. survey_usage refuses `--subject` for a frame without it, but nothing refuses `--stage`, so `survey wave --stage x` ignores the option silently.",
+  "proposed_resolution": "The orchestrating session rules the hunk (the dispatcher's options are each command's own, plan section 2). survey_usage refuses any option given that the frame's `options` lack, `--stage` included (`--stage is not an option of survey <wf>`). Test: `survey wave --stage x` exits 2 with that text.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-hub-state-22",
+  "origin": "widening hub-state, review",
+  "severity": "minor",
+  "where": "rewrite/spec/commands/checkpoint.md",
+  "problem": "Spec sentences the code does not do. (1) checkpoint.md: `checkpoint multi answers status: done`, but the code and f::multi give `partial`. (2) records/closure.md: `W-NN.<repo> is also the subject of a member's standing ingest closure`, but SH.baselined reads subject `<name>`. (3) closure.md and tables/routes.toml say each wave part's subject is `W-NN.<repo>` (not built: WR-hub-state-1). (4) topics/state-api.md: `all judged before one write` (WR-hub-state-8). (5) commands/survey.md: the inventory rows `prefixed with its path` (the code prefixes the name), and `a member not cloned ... stops after the marker` (not at the hub level: WR-hub-state-16). It also lists multi among the once frames, against the plan's 3.6 (WR-hub-state-10). (6) survey.md and M2 write the story key as `repo = \"<name>\"`, a TOML form, in a YAML front matter whose form is `repo: <name>`.",
+  "proposed_resolution": "After the fixes, make each sentence say what the code does (one sentence per part), and write the story key as `repo: <name>` in survey.md and in M2's text. spec_lint passes.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-hub-state-23",
+  "origin": "widening hub-state, review",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hub.py",
+  "problem": "Facts stated in two places (one home). (1) VH.OVERRIDES retypes config._REPO_OVERRIDES as a literal while its comment says `read from the configuration loader`, and v::overrides_tie imports the loader's underscore name. (2) The `layout is hub` test is typed again in worktrees._at_hub, preconditions._row_layout_hub, mount.ensure_excludes, project.path_class and toolchain._evaluate, beside VH.is_hub. (3) The integration-branch default is read twice in state/hub.py (site and _integration). (4) The toolchain's entry placement is a second TOML writer (WR-hub-state-18).",
+  "proposed_resolution": "`OVERRIDES = config.REPO_OVERRIDES` (a public alias in the loader, one assignment) and the test compares the two names. Every hub test calls VH.is_hub. site() calls _integration. Grep `layout\") == \"hub\"` and `layout == \"hub\"` under next/plugins: one reader remains.",
+  "packages": ["S1"],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-hub-state-24",
+  "origin": "widening hub-state, review",
+  "severity": "minor",
+  "where": "rewrite/findings/sources/extra-widen-hub-state.json",
+  "problem": "Claims of the account that the tree does not support. files_changed names state/survey.py and state/surveys/verify.py, which are unchanged against 9782648c. It reports 38 tests passed; the line passes 41. new_findings is 1 and foreign_defects names WB-hub-state-1 (gate_ingest at a hub, S2c), but extra-widen-hub-state.json is [] and no other file records it. The green-at-hub difference is `recorded as a finding` in t::hub_green's docstring and nowhere else.",
+  "proposed_resolution": "The fixer writes WB-hub-state-1 (the ingest gate's hub refusal reached from the survey: WR-hub-state-4 part 1) and the green-at-hub entry (WR-hub-state-17) into extra-widen-hub-state.json, and its return lists the files it changed as git lists them.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-hub-state-25",
+  "origin": "widening hub-state, review",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/worktrees.py",
+  "problem": "remove_story with `repo` deletes the story branch by `branch_name(_config(root), story)`, the hub's top-level `[branches].story`, while admit creates it by `branch_name(site.config, story)`, the member's view. init --hub writes every member a `branches` override from detection, which replaces the section whole (D2), so the view has no `story` key and answers `story/{id}`. A hub whose top level sets another story pattern makes the delete look for a branch that does not exist and leave the member's branch standing. Reached only by hub-run's deliver.",
+  "proposed_resolution": "With `repo`, remove_story reads the branch name from `SH.site(root, repo).config`, the view admit used; without it, as built. Test t::story: a top-level `story = \"feature/{id}\"` and a member override without it; remove_story(delete_branch=True, repo='api') deletes `story/S-1.01` in api.",
+  "packages": ["S1"],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-hub-state-26",
+  "origin": "widening hub-state, review",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/hub.py",
+  "problem": "ORCH-43 (launch notes): a hub row of SH.route that would come before an open story-less merge decision is a finding. SH.route tries the rows of DUE before it calls the single-project walk, so once hub-run fills DUE, a due stage answers `multi` before the walk's decision rows, an open `merge.maintain` included. Today DUE is empty and nothing changes.",
+  "proposed_resolution": "For hub-run, when it fills DUE: SH.route calls the walk first, and returns its answer unchanged when it is a decision row (human, with the list of decisions); only then does it try DUE. Test r::row3 with a stand-in stage by monkeypatch and an open merge.maintain: the route names the decision.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]

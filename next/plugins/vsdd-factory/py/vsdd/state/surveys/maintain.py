@@ -122,12 +122,14 @@ def _begin(ctx) -> None:
 
 
 def units(ctx) -> list:
-    """3.3's units: the cycle's open story units (WR-survey-build-13)."""
+    """3.3's units: the cycle's open story units (WR-survey-build-13). At a
+    hub with ``--repo`` the run's member's stories only (hub-state 3.6)."""
     from ..story_unit import build
     from .units import cycle_units
 
+    repo = str(getattr(getattr(ctx, "site", None), "name", "") or "")
     return [build(ctx.root, ctx.cycle, story)
-            for story in cycle_units(ctx.root, ctx.cycle, "maintain", "")]
+            for story in cycle_units(ctx.root, ctx.cycle, "maintain", "", repo=repo)]
 
 
 def _sweep_records(ctx) -> list:
