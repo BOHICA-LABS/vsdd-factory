@@ -1,0 +1,42 @@
+[
+  {
+    "id": "fix-skill-row-C1-1",
+    "origin": "fix-skill-row, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/fix_skill_row_breaks.json (row SKILLROW-8-atom-out-of-the-registry-row)",
+    "problem": "CAUSED BY THE FIX. The table of breaks says of its row 8 what the break does not do. Measured in a clone of refs/widen/fix-skill-row/last: with \"Skill\" taken out of the row `auto-allow` of registry.py alone, tools/build.py prints 'build: 0 file(s) regenerated' (hooks.json keeps `|Skill`: the row spike-bounds names no atoms, so the PreToolUse matcher is every atom of TOOL_ATOMS), and tests/lint/test_hooks_wiring.py gives 9 passed; the break is held only by tests/hooks/test_fix_skill_row.py (26 failed: every approval, because registry.select('PreToolUse', 'Skill') then gives ['spike-bounds'] without auto-allow), and test_matcher_names_the_tool_once is not among them. So the row's `why` ('The wiring test's pinned matcher and the round's matcher test both fail, and the generated hooks.json loses `|Skill`') and its `build: true` are false, and the registry's row is not 'the one declaration of the matcher'. The entry's own (5) ('the atom dropped from the registry's row (the wiring test and the launcher row fail)') carried the same error.",
+    "proposed_resolution": "In next/tests/hooks/fix_skill_row_breaks.json: row 8 names tests/hooks/test_fix_skill_row.py alone, drops `build`, and its `why` says the selection loses auto-allow and the approvals fail while hooks.json is unchanged (spike-bounds names every tool); a ninth row takes \"Skill\" out of TOOL_ATOMS and out of the row auto-allow together (two old/new pairs, or two rows), `build` true, naming tests/lint/test_hooks_wiring.py and tests/hooks/test_fix_skill_row.py. Measured here for that break: build regenerates hooks.json, and test_hooks_wiring.py::test_shape, ::test_wiring_generated_from_a_fixture_table and test_fix_skill_row.py::test_matcher_names_the_tool_once fail (29 failed in the two files). Run the breaks tool over the table: every row held, each by the tests its `why` names.",
+    "packages": ["H6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-skill-row-C1-2",
+    "origin": "fix-skill-row, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/cases/auto-allow.toml (row `skill`), next/tests/hooks/test_auto_allow_rows.py (LAUNCHER_ROWS)",
+    "problem": "CAUSED BY THE FIX (as the entry spelled it). The case row `skill` carries `launcher = true`, which the table's header defines as 'also run through py/launch.sh under sh, bash and dash', but test_auto_allow_rows.py runs only its hard-coded LAUNCHER_ROWS = (\"read-method\", \"test\", \"workflow\"): `pytest --collect-only tests/hooks/test_auto_allow_rows.py` lists nine test_launcher_row cases and none for `skill`. No automated test sends a Skill call through the real launcher (test_fix_skill_row.py calls hook_main.run in process). By hand through the launcher the call works (allow at core, nothing at off), so the gap is the table's claim and a missing launcher test, not a wrong answer.",
+    "proposed_resolution": "In next/tests/hooks/test_auto_allow_rows.py, LAUNCHER_ROWS gains \"skill\" (one line; or LAUNCHER_ROWS is read from the table's `launcher` key, holding by name that \"workflow\" and \"skill\" are in the walk). The place is one line apart from rules-bash's hunks of the file: check the three-way merge with rules-bash's worktree file. Break: take \"Skill\" out of the row auto-allow of registry.py; test_launcher_row[skill-sh/bash/dash] must fail.",
+    "packages": ["H6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-skill-row-C1-3",
+    "origin": "fix-skill-row, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py::_skill; next/tests/hooks/test_fix_skill_row.py",
+    "problem": "Three conditions of the reader the ruling spells are not held, measured in a clone of the last mark and through the real launcher. (1) The stem matches `[a-z][a-z0-9-]*` WHOLE: the break re.fullmatch -> re.match leaves tests/hooks/test_fix_skill_row.py at 43 passed and tests/hooks/test_auto_allow_rows.py at 125 passed, because the path-part input `vsdd-factory:../skills/status` and the capital `vsdd-factory:Status` are refused by their first character; under the break `vsdd-factory:status/../status` gets a permit (skills/status/../status/SKILL.md is a file). (2) The workflow half is for the main session only, 'no agent_type and no agent_id': the break `not (ctx.agent_type or ctx.agent_id)` -> `not ctx.agent_type` leaves both files green; through the launcher a call with agent_id and no agent_type naming `vsdd-factory:story` gets no permit on the code, and would get one under the break. (3) `args`, when present, is a string: `{\"skill\": \"vsdd-factory:status\", \"args\": null}` gets a permit through the launcher ('auto-allow (core): skill'), because the reader tests tool_input.get(\"args\") and so reads a null as absent.",
+    "proposed_resolution": "In _skill: `if \"args\" in tool_input and not isinstance(tool_input[\"args\"], str): return False`. In test_fix_skill_row.py: NO_PERMIT_INPUTS gains {\"skill\": \"vsdd-factory:status/../status\"} and {\"skill\": \"vsdd-factory:status\", \"args\": None}; _call takes an agent_id without agent_type, and CALLERS gains that caller with `story` (no permit). The table of breaks gains three rows: fullmatch -> match (the new path-part input fails), the agent_id dropped from the workflow half (the new caller fails), `in` -> `.get` for args (the null input fails).",
+    "packages": ["H6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-skill-row-C1-4",
+    "origin": "fix-skill-row, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/rules/auto-allow.md (the `Skill` item under core), rewrite/spec/tables/events.toml (the PreToolUse comment), rewrite/findings/outcomes/fix-skill-row.json",
+    "problem": "The spec places the fix wrote differ from the code and from the measured fact in four small ways. (1) The page item says a shipped skill is permitted 'for the main session and this plugin's own agents', but the code (_shell_caller) gives no permit to a tool-only row of this plugin (the clerk, the planners: case row skill-clerk, test_callers[vsdd-factory:clerk-status-False]). (2) The launch notes of 13:14 on 2026-12-04 record a measurement for the page: the platform honours the hook's permit for Skill (decision accept, source hook, for status and for story), and status, the one shipped skill without disable-model-invocation, is accepted by the platform's own configuration with no hook, so the prompt the row closes is a workflow command's and a disable-model-invocation skill's; 'No static allow rule is needed'. The page does not say this, and the outcome record fix-skill-row.json still calls the permit unproven, with a static-rule fallback. (3) The item cites ORCH-312, where the observation stands as 'ALSO SEEN', rather than ORCH-396, the finding of this round. (4) events.toml's new sentence 'No gate rule applies to Skill.' is not exact: spike-bounds, a gate that names no atoms, is selected for every Skill call now that the matcher names the tool (registry.select('PreToolUse', 'Skill') == ['spike-bounds', 'auto-allow']). It returns None for the main session and for an agent outside a spike row, and it would judge a spike runner's Skill call as a step of the spike; no shipped agent lists the tool. The existing sentence for Workflow has the same looseness.",
+    "proposed_resolution": "rewrite/spec/rules/auto-allow.md, the Skill item: 'for the main session and this plugin's own agents but a tool-only row'; one sentence with the measured fact (the platform honours the permit for Skill; status is accepted by the platform's configuration without it, so the row closes the prompt for a workflow's command and for a skill with disable-model-invocation); name ORCH-396, with ORCH-312 as the record. Keep the page under the cap: it is 13,188 bytes. rewrite/spec/tables/events.toml: 'No gate rule names Skill; spike-bounds judges it only for a spike runner, as it does every guarded call.' The outcome record's paragraph headed OPEN is replaced with the measured fact. spec_lint 0 problems afterwards.",
+    "packages": ["H6"],
+    "on_slice_path": false
+  }
+]

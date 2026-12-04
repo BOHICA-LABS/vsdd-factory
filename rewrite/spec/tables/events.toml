@@ -34,8 +34,11 @@ rules = ["decisions"]
 # spellings (the plugin's server and the user's own), WebFetch, WebSearch, and the research tools. It
 # also names Workflow, for one purpose: auto-allow may approve a start of one of this plugin's
 # workflows by the main session, so the driver is not stopped by a prompt. No gate rule applies to
-# Workflow, so hooks still never decide when work starts.
-matcher = "Bash|Edit|Write|MultiEdit|NotebookEdit|Read|Grep|Glob|Agent|Task|StructuredOutput|Workflow|WebFetch|WebSearch|mcp__(plugin_vsdd-factory_)?playwright__browser_(navigate|navigate_back|tabs|file_upload)|mcp__(plugin_vsdd-factory_)?(perplexity|tavily|context7)__.*"
+# Workflow, so hooks still never decide when work starts. And it names Skill, for the same one
+# purpose: auto-allow may approve a call that names one of this plugin's own skills, or the command
+# of one of its workflows, which the platform runs through the same tool. No gate rule names Skill;
+# spike-bounds judges it only for a spike runner, as it does every guarded call.
+matcher = "Bash|Edit|Write|MultiEdit|NotebookEdit|Read|Grep|Glob|Agent|Task|StructuredOutput|Workflow|Skill|WebFetch|WebSearch|mcp__(plugin_vsdd-factory_)?playwright__browser_(navigate|navigate_back|tabs|file_upload)|mcp__(plugin_vsdd-factory_)?(perplexity|tavily|context7)__.*"
 mode = "gate"
 timeout_seconds = 30
 other = { onFailure = "block" }

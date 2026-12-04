@@ -20,7 +20,7 @@ NEXT = helpers.NEXT
 HOOKS_JSON = NEXT / "plugins" / "vsdd-factory" / "hooks" / "hooks.json"
 DESIGN_MATCHER = (
     "Bash|Edit|Write|MultiEdit|NotebookEdit|Read|Grep|Glob|Agent|Task|"
-    "StructuredOutput|Workflow|WebFetch|WebSearch|"
+    "StructuredOutput|Workflow|Skill|WebFetch|WebSearch|"
     "mcp__(plugin_vsdd-factory_)?playwright__browser_(navigate|navigate_back|tabs|file_upload)|"
     "mcp__(plugin_vsdd-factory_)?(perplexity|tavily|context7)__.*"
 )
@@ -179,17 +179,17 @@ def test_shape():
     session_end = next(e for e in registry.EVENTS if e.name == "SessionEnd")
     assert session_end.timeout is None
 
-    # The atoms are declared, not split out of the joined matcher: sixteen of
-    # them, each compiling, the MCP ones selecting their tools.
-    assert len(registry.TOOL_ATOMS) == 16
+    # The atoms are declared, not split out of the joined matcher: seventeen
+    # of them, each compiling, the MCP ones selecting their tools.
+    assert len(registry.TOOL_ATOMS) == 17
     for atom in registry.TOOL_ATOMS:
         re.compile(atom)  # a broken atom would raise here
     assert "|".join(registry.TOOL_ATOMS) == DESIGN_MATCHER
-    assert registry.matches(registry.TOOL_ATOMS[15], "mcp__tavily__search")
-    assert registry.matches(registry.TOOL_ATOMS[15], "mcp__context7__resolve-library-id")
-    assert registry.matches(registry.TOOL_ATOMS[14], "mcp__playwright__browser_navigate")
-    assert registry.matches(registry.TOOL_ATOMS[14], "mcp__plugin_vsdd-factory_playwright__browser_tabs")
-    assert not registry.matches(registry.TOOL_ATOMS[15], "mcp__otherserver__tool")
+    assert registry.matches(registry.TOOL_ATOMS[16], "mcp__tavily__search")
+    assert registry.matches(registry.TOOL_ATOMS[16], "mcp__context7__resolve-library-id")
+    assert registry.matches(registry.TOOL_ATOMS[15], "mcp__playwright__browser_navigate")
+    assert registry.matches(registry.TOOL_ATOMS[15], "mcp__plugin_vsdd-factory_playwright__browser_tabs")
+    assert not registry.matches(registry.TOOL_ATOMS[16], "mcp__otherserver__tool")
 
 
 def test_wiring_generated_from_a_fixture_table():

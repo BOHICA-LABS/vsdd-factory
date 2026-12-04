@@ -527,6 +527,9 @@ def check(ctx, cfg):
     elif tool == "Workflow":
         if level >= _CORE:
             rows.append("workflow")
+    elif tool == "Skill":
+        if level >= _CORE:
+            rows.append("skill")
     elif tool in ("WebFetch", "WebSearch") or _registry.matches(_RESEARCH_ATOM, tool):
         if level >= _EXTENDED:
             rows.append("web")
@@ -553,6 +556,8 @@ def check(ctx, cfg):
             return None
         if tool == "Workflow" and _workflow(ctx):
             return _permit(scope, ["workflow"])
+        if tool == "Skill" and _skill(ctx):
+            return _permit(scope, ["skill"])
         if "web" in rows and _web(ctx):
             return _permit(scope, ["web"])
         if "loopback-browser" in rows and _loopback_browser(ctx):
@@ -805,6 +810,44 @@ def _workflow(ctx) -> bool:
         return False
     root = Path(getattr(plugin, "PLUGIN_ROOT"))
     return (root / "workflows" / f"{stem}.js").is_file()
+
+
+def _skill(ctx) -> bool:
+    """The ``skill`` row (``core``): a ``Skill`` call that names one thing
+    this plugin ships and nothing else. The input holds ``skill`` and, at
+    most, ``args``; the name is ``<plugin>:<stem>``; and the stem is a shipped
+    skill (``skills/<stem>/SKILL.md``), for the main session and this
+    plugin's own agents, or a shipped workflow (``workflows/<stem>.js``, whose
+    command the platform runs through the same tool), for the main session
+    only, as the ``workflow`` row. The shipped-file check is the row's guard:
+    a name that is no file of this plugin gets no permit. The permit starts
+    nothing: a workflow is still started by the tool ``Workflow``, which the
+    ``workflow`` row approves and script-origin judges."""
+    tool_input = ctx.tool_input
+    if set(tool_input) - {"skill", "args"}:
+        return False
+    name = tool_input.get("skill")
+    if not isinstance(name, str) or not name:
+        return False
+    # the key's presence, not the value's absence: a JSON null is a carried
+    # `args` that is no string, not an absent one (fix-skill-row-C1-3)
+    if "args" in tool_input and not isinstance(tool_input["args"], str):
+        return False
+    plugin = _plugin()
+    if plugin is None:
+        return False
+    prefix = f"{getattr(plugin, 'PLUGIN_NAME')}:"
+    if not name.startswith(prefix):
+        return False
+    stem = name[len(prefix):]
+    if not re.fullmatch(r"[a-z][a-z0-9-]*", stem):
+        return False
+    root = Path(getattr(plugin, "PLUGIN_ROOT"))
+    if (root / "skills" / stem / "SKILL.md").is_file():
+        return _shell_caller(ctx)
+    if (root / "workflows" / f"{stem}.js").is_file():
+        return not (ctx.agent_type or ctx.agent_id)  # the main session only
+    return False
 
 
 # --- the Bash forms ---------------------------------------------------------

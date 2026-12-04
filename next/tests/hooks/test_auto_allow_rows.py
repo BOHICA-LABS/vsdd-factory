@@ -115,6 +115,7 @@ STANDIN_FILES = (
     "templates/note.md",
     "assets/style.css",
     "workflows/story.js",
+    "skills/status/SKILL.md",
     "agents/x.md",
 )
 
@@ -204,6 +205,7 @@ def _payload(row: dict, paths: dict) -> dict:
         "Edit": "PreToolUse/auto-allow-edit.json",
         "Write": "PreToolUse/auto-allow-edit.json",
         "Workflow": "PreToolUse/auto-allow-workflow.json",
+        "Skill": "PreToolUse/auto-allow-skill.json",
     }[tool]
     payload = helpers.payload(name)
     if row["caller"]:
@@ -479,6 +481,9 @@ def test_closed():
         "edit-link-out", "edit-link-in", "edit-no-write-scopes",
         "edit-no-gate-guard", "edit-advised", "edit-blocked", "wf-scriptpath",
         "wf-script", "wf-resume", "wf-other", "wf-absent", "wf-agent",
+        "skill", "skill-agent", "skill-workflow", "skill-other", "skill-absent",
+        "skill-bare", "skill-extra-key", "skill-clerk", "skill-unlisted",
+        "skill-workflow-agent",
         "vsdd-survey-main", "vsdd-note-at-off", "vsdd-decide", "vsdd-piped",
         "read-py", "read-agents", "read-link", "ro-etc", "ro-updown",
         "ro-delete", "ro-pre", "ro-newer", "ro-no-secrets", "ro-deny-grep",
@@ -538,7 +543,7 @@ def _launcher_world(tmp_path):
     return launch, plugin
 
 
-LAUNCHER_ROWS = ("read-method", "test", "workflow")
+LAUNCHER_ROWS = ("read-method", "test", "workflow", "skill")
 SHELLS = (
     ("sh", ["/bin/sh"]),
     ("bash", ["bash"]),

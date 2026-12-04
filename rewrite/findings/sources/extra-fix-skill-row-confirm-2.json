@@ -1,0 +1,22 @@
+[
+  {
+    "id": "fix-skill-row-C2-1",
+    "origin": "fix-skill-row, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/fix_skill_row_breaks.json (row SKILLROW-9-atom-out-of-tool-atoms-and-the-row)",
+    "problem": "CAUSED BY THE FIX OF fix-skill-row-C1-1. The `old` of row SKILLROW-9 is 16,414 characters long. It runs from the \"Workflow\" line of TOOL_ATOMS through every rule row to the atom list of the row `auto-allow`, so it covers registry.py regions that other units change. rules-bash adds two rows above `auto-allow` there. Measured in a clone of refs/widen/fix-skill-row/last (885c7c05): registry.py merges three-way with no conflict against refs/widen/rules-bash/last (0f108418) (git merge-file, base 6a60fe08). In the merged file the `old` of SKILLROW-9 appears 0 times. The `old` of every other row appears once in that merge, and once in the merge of auto_allow.py with refs/widen/hub-state/last (aef269f3). So once the unit is joined with rules-bash, rewrite/tools/run_breaks.py prints 'SKILLROW-9 CANNOT APPLY' and exits 1. Any later change to any row of the rule table does the same. On the unit's own tree the row holds: the three tests it names each fail alone, and the two files together give 29 failed. The fixer's outcome says the row must be regenerated after the join.",
+    "proposed_resolution": "In next/tests/hooks/fix_skill_row_breaks.json, give SKILLROW-9 a one-line break of the generator's every-atom matcher in registry.py::_wire_entry. old: `            wire[\"matcher\"] = \"|\".join(TOOL_ATOMS)\\n`. new: `            wire[\"matcher\"] = \"|\".join(a for a in TOOL_ATOMS if a != \"Skill\")\\n`. Keep build true and the same three tests. Its why says that the generated PreToolUse matcher loses `|Skill`, so the runner never starts for a Skill call. Measured in the clone: this old appears once in the unit's registry.py and once in the merge with rules-bash's registry.py; tools/build.py regenerates hooks.json; tests/lint/test_hooks_wiring.py::test_shape, ::test_wiring_generated_from_a_fixture_table and tests/hooks/test_fix_skill_row.py::test_matcher_names_the_tool_once each fail alone. Then run run_breaks.py over the whole table: 12 breaks, 12 held, also on the tree joined with rules-bash.",
+    "packages": ["H6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-skill-row-C2-2",
+    "origin": "fix-skill-row, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_fix_skill_row.py (the module docstring)",
+    "problem": "CAUSED BY THE FIX OF fix-skill-row-C1-3. The fix added two inputs to NO_PERMIT_INPUTS ('vsdd-factory:status/../status' and args null), so it now holds twelve (counted with ast at 885c7c05). The module docstring still says 'ten malformed or foreign inputs get no permit and no word from any other rule'.",
+    "proposed_resolution": "In the module docstring of next/tests/hooks/test_fix_skill_row.py, drop the count: 'every malformed or foreign input of NO_PERMIT_INPUTS gets no permit and no word from any other rule'. A count of a table that later rows extend is not pinned. No assertion changes.",
+    "packages": ["H6"],
+    "on_slice_path": false
+  }
+]

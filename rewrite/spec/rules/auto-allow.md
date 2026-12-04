@@ -15,7 +15,7 @@ cannot be scoped by agent role.
 | Registration | |
 |---|---|
 | Kind | advisor: the rule returns `Permit` and never speaks otherwise |
-| Runs on | `PreToolUse` for `Read`, `Bash`, `Edit`, `Write` and `Workflow`. The web and research tools of the `extended` scope come with `rules-secrets` (wave 2), which extends the matcher. |
+| Runs on | `PreToolUse` for `Read`, `Bash`, `Edit`, `Write`, `Workflow` and `Skill`. The web and research tools of the `extended` scope come with `rules-secrets` (wave 2), which extends the matcher. |
 | Result | `Permit` (`permissionDecision: "allow"`). The runner honours a Permit only when no rule returned `Block` or `Advise`. A row that rests on another rule's judgement permits only while that rule judges the call at full strength (`ctx.judges`). |
 | Fails | open — no permit means the normal permission prompt |
 | Relax | a scope, not a strength: `off`, `core` or `extended`, written by `vsdd init --auto-allow` from the answer `setup` collected (decision D4). See [[topic:tool-call-approval]]. |
@@ -139,6 +139,19 @@ What decision D4 lists, made to work unattended.
   `Workflow` call, a resume included, is left to the ordinary permission prompt. This is so the driver
   is not stopped at each workflow boundary; whether a run counts is [[rule:script-origin]]'s to
   decide, not this rule's.
+- A `Skill` call that names one thing this plugin ships and nothing else: its `skill` is
+  `vsdd-factory:<name>`, it carries at most `args`, and `<name>` is a shipped skill
+  (`skills/<name>/SKILL.md`), for the main session and this plugin's own agents but a tool-only row,
+  or a shipped workflow (`workflows/<name>.js`), for the main session only. The platform runs a
+  workflow's command through the same tool: a session that typed `/vsdd-factory:story` called `Skill`
+  with that name before it called `Workflow`, and met the prompt (ORCH-396; ORCH-312 records the
+  observation as also seen). The permit starts nothing: a workflow is still started by `Workflow`,
+  which the row above approves and [[rule:script-origin]] judges. Another plugin's skill, a name that
+  is no file of this plugin and a call with any other field get no permit. A real probe of
+  2026-12-04 measured the platform honouring the hook's permit for the tool `Skill` (the call decided
+  `accept`, source the hook) and accepting the shipped skill `status` by its own configuration
+  without the hook, so the prompt the row closes is the one for a workflow's command and for a
+  `disable-model-invocation` skill.
 
 ### `extended`
 

@@ -490,8 +490,8 @@ def test_unexpected_provider_errors(project, monkeypatch):
 
 def test_ties():
     """The typed views are tied to their sources: ``FAMILY`` to the
-    command-families table, the row's ``on`` to the first nine tools of the
-    rules table with each an atom of ``TOOL_ATOMS`` (five of the built-in
+    command-families table, the row's ``on`` to the first ten tools of the
+    rules table with each an atom of ``TOOL_ATOMS`` (six of the built-in
     part, four of the web and research rows rules-secrets added), the
     argument grammar to ORCH-2's, on texts without ``"``, ``&``, ``|``,
     ``>`` (F3), and the scope list to the configuration's and to
@@ -508,9 +508,9 @@ def test_ties():
     rules = tomllib.loads(
         design_path("tables/rules.toml").read_text(encoding="utf-8")
     )["rules"]["auto-allow"]
-    first_nine = rules["tools"][:9]
+    first_ten = rules["tools"][:10]
     my_atoms = {atom for pair in ROW.on for atom in pair[1]}
-    assert set(first_nine) == my_atoms, (first_nine, my_atoms)
+    assert set(first_ten) == my_atoms, (first_ten, my_atoms)
     assert all(atom in TOOL_ATOMS for atom in my_atoms)
     for pair in ROW.on:
         assert pair[0] == "PreToolUse"

@@ -35,7 +35,7 @@ corrects.
 The self-guarding command, as generated into `hooks.json`:
 
 ```json
-{ "matcher": "Bash|Edit|Write|MultiEdit|NotebookEdit|Read|Grep|Glob|Agent|Task|StructuredOutput|Workflow|WebFetch|WebSearch|mcp__(plugin_vsdd-factory_)?playwright__browser_(navigate|navigate_back|tabs|file_upload)|mcp__(plugin_vsdd-factory_)?(perplexity|tavily|context7)__.*",
+{ "matcher": "Bash|Edit|Write|MultiEdit|NotebookEdit|Read|Grep|Glob|Agent|Task|StructuredOutput|Workflow|Skill|WebFetch|WebSearch|mcp__(plugin_vsdd-factory_)?playwright__browser_(navigate|navigate_back|tabs|file_upload)|mcp__(plugin_vsdd-factory_)?(perplexity|tavily|context7)__.*",
   "hooks": [ { "type": "command",
     "command":
     "sh -c 'f=\"${CLAUDE_PLUGIN_ROOT}/py/launch.sh\"; [ -r \"$f\" ] && exec sh \"$f\" hook gate; d=\"${CLAUDE_PROJECT_DIR:-$PWD}\"; while [ -n \"$d\" ] && [ \"$d\" != \"$HOME\" ] && [ \"$d\" != / ]; do [ -f \"$d/.factory/factory.toml\" ] && { echo \"vsdd-factory: plugin files are missing, so the factory gates cannot run. Reinstall the plugin.\" >&2; exit 2; }; d=\"${d%/*}\"; done; exit 0'",

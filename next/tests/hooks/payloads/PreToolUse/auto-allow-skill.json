@@ -1,0 +1,8 @@
+{
+  "hook_event_name": "PreToolUse",
+  "tool_name": "Skill",
+  "session_id": "sess_auto_allow",
+  "cwd": "{root}",
+  "permission_mode": "default",
+  "tool_input": {"skill": "vsdd-factory:status"}
+}

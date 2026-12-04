@@ -6,9 +6,9 @@
 #   id       unique
 #   scope    the configured scope of the case's project: off, core, extended
 #   caller   an agent_type; "" is the main session (no agent_type, no agent_id)
-#   tool     Bash, Read, Edit or Workflow
+#   tool     Bash, Read, Edit, Workflow or Skill
 #   call     the Bash command text, or the file path of Read/Edit
-#   input    the Workflow tool_input (inline table)
+#   input    the Workflow or Skill tool_input (inline table)
 #   judging  ids of the rules the row needs judging (fixture stand-ins)
 #   force    "" | "advise" | "block": one judging fixture forced to speak
 #   pair     the approved row this refusal differs from in one thing
@@ -200,6 +200,34 @@ tool = "Workflow"
 call = ""
 input = { name = "vsdd-factory:story", args = "S-1.02" }
 launcher = true
+expect = "allow"
+
+[[row]]
+id = "skill"
+scope = "core"
+caller = ""
+tool = "Skill"
+call = ""
+input = { skill = "vsdd-factory:status" }
+launcher = true
+expect = "allow"
+
+[[row]]
+id = "skill-agent"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Skill"
+call = ""
+input = { skill = "vsdd-factory:status", args = "--json" }
+expect = "allow"
+
+[[row]]
+id = "skill-workflow"
+scope = "core"
+caller = ""
+tool = "Skill"
+call = ""
+input = { skill = "vsdd-factory:story", args = "S-1.02" }
 expect = "allow"
 
 [[row]]
@@ -701,6 +729,78 @@ tool = "Workflow"
 call = ""
 input = { name = "vsdd-factory:story", args = "S-1.02" }
 pair = "workflow"
+expect = "none"
+
+# --- no permit: skill-forms ------------------------------------------------------
+
+[[row]]
+id = "skill-other"
+scope = "core"
+caller = ""
+tool = "Skill"
+call = ""
+input = { skill = "other:status" }
+pair = "skill"
+expect = "none"
+
+[[row]]
+id = "skill-absent"
+scope = "core"
+caller = ""
+tool = "Skill"
+call = ""
+input = { skill = "vsdd-factory:absent" }
+pair = "skill"
+expect = "none"
+
+[[row]]
+id = "skill-bare"
+scope = "core"
+caller = ""
+tool = "Skill"
+call = ""
+input = { skill = "status" }
+pair = "skill"
+expect = "none"
+
+[[row]]
+id = "skill-extra-key"
+scope = "core"
+caller = ""
+tool = "Skill"
+call = ""
+input = { skill = "vsdd-factory:status", script = "return 1" }
+pair = "skill"
+expect = "none"
+
+[[row]]
+id = "skill-clerk"
+scope = "core"
+caller = "vsdd-factory:clerk"
+tool = "Skill"
+call = ""
+input = { skill = "vsdd-factory:status" }
+pair = "skill"
+expect = "none"
+
+[[row]]
+id = "skill-unlisted"
+scope = "core"
+caller = "other"
+tool = "Skill"
+call = ""
+input = { skill = "vsdd-factory:status" }
+pair = "skill"
+expect = "none"
+
+[[row]]
+id = "skill-workflow-agent"
+scope = "core"
+caller = "vsdd-factory:implementer"
+tool = "Skill"
+call = ""
+input = { skill = "vsdd-factory:story", args = "S-1.02" }
+pair = "skill-workflow"
 expect = "none"
 
 # --- no permit: vsdd-forms -----------------------------------------------------
