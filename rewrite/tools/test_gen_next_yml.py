@@ -601,6 +601,26 @@ def _colliding_job_ids_appended() -> str:
     return _real_text() + "\n".join(extra) + "\n"
 
 
+def _upload_job_appended(path_line: str = "          path: ~/smoke/report.json") -> str:
+    """Today's ci.yml with one more job below the marker: a step that uploads
+    one file with actions/upload-artifact (the unit e2e-smoke brings the first
+    use: its job uploads ~/smoke/report.json, a file under the runner's home)."""
+    extra = (
+        "  upload:",
+        "    name: upload",
+        "    runs-on: ubuntu-latest",
+        "    steps:",
+        "      - run: echo hi",
+        "      - name: Upload the report",
+        "        if: always()",
+        "        uses: actions/upload-artifact@v4",
+        "        with:",
+        "          name: a-report",
+        path_line,
+    )
+    return _real_text() + "\n".join(extra) + "\n"
+
+
 def _defaults_run_flow() -> str:
     """defaults.run in flow style: the rules' edit lands over-indented and
     the generated text does not parse -- the proof's other half must refuse
@@ -1026,6 +1046,22 @@ class TestRefusals(Scratch):
             "        with: {node-version-file: .nvmrc, frobnicate: 1}", 1)
         self.assert_refusal(text_flow, "with.frobnicate", "frobnicate: 1")
 
+    def test_upload_artifact_path_that_may_be_a_workspace_path(self):
+        # The table's kind `outside`: one path under the runner's home is
+        # carried; every other spelling may be a workspace path, which the
+        # generated step would have to read under next/, and is refused.
+        for value in ("report.json", "next/report.json", "/tmp/report.json",
+                      "~/../report.json", "${{ runner.temp }}/report.json"):
+            text = _upload_job_appended(f"          path: {value}")
+            stderr = self.assert_refusal(text, "with.path", f"path: {value}")
+            self.assertIn("under the runner's home", stderr, value)
+        block = _upload_job_appended("          path: |\n            ~/a.json\n            ~/b.json")
+        self.assert_refusal(block, "with.path", "path: |")
+
+    def test_upload_artifact_unknown_key(self):
+        text = _upload_job_appended() + "          frobnicate: 1\n"
+        self.assert_refusal(text, "with.frobnicate", "frobnicate: 1")
+
     def test_checkout_path_and_repository_refused(self):
         text = _real_text().replace(
             "      - uses: actions/checkout@v6",
@@ -1434,6 +1470,20 @@ class TestCarriedShapes(Scratch):
         out = self.generate_into(text, name=f"carried-{label}.yml")
         self.assertEqual(parse(out.read_text(encoding="utf-8")), expected_doc(parse(text)),
                          f"{label}: the proof must pass")
+
+    def test_upload_artifact_of_a_file_under_the_home(self):
+        text = _upload_job_appended()
+        self._carried(text, "upload-home")
+        out = self.generate_text(text)
+        self.assertIn("        uses: actions/upload-artifact@v4\n        with:\n          name: a-report\n"
+                      "          path: ~/smoke/report.json\n", out,
+                      "the step is carried word for word: no next/ before a path under the home")
+        seven = dict(GEN.ACTIONS["actions/upload-artifact"])
+        self.assertEqual(sorted(seven), ["compression-level", "if-no-files-found", "include-hidden-files",
+                                         "name", "overwrite", "path", "retention-days"],
+                         "the seven inputs of upload-artifact v4's action.yml")
+        self.assertEqual(seven.pop("path"), "outside")
+        self.assertEqual(set(seven.values()), {"plain"})
 
     def test_matrix_of_quoted_strings(self):
         text = _real_text().replace(

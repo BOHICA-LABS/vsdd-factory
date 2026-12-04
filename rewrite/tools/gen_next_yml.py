@@ -242,6 +242,11 @@ _GIT_WORD = re.compile(r"(?<![\w.])git(?!\w)")
 #   "plain"   not a workspace path; carried unchanged.
 #   "refuse"  a key a person must decide about (checkout's path, repository
 #             and sparse-checkout; setup-uv's own working-directory).
+#   "outside" a path the step reads outside the workspace: carried unchanged
+#             when the value starts with `~/` (the runner's home, which the
+#             action expands itself), refused in every other spelling (a
+#             relative value would be a workspace path, which the generated
+#             step would have to read under next/; a person must decide).
 ACTIONS: dict[str, dict[str, str]] = {
     "actions/checkout": {
         "allow-unsafe-pr-checkout": "plain",
@@ -295,6 +300,18 @@ ACTIONS: dict[str, dict[str, str]] = {
         "version": "plain",
         "version-file": "wd",
         "working-directory": "refuse",
+    },
+    # v4 of upload-artifact (its action.yml at the tag, read on 2026-12-04: seven
+    # inputs). The unit e2e-smoke brings the first use: the job e2e-smoke uploads
+    # ~/smoke/report.json, a file under the runner's home and not the workspace.
+    "actions/upload-artifact": {
+        "compression-level": "plain",
+        "if-no-files-found": "plain",
+        "include-hidden-files": "plain",
+        "name": "plain",
+        "overwrite": "plain",
+        "path": "outside",
+        "retention-days": "plain",
     },
     "actions/setup-node": {
         "architecture": "plain",
@@ -530,6 +547,10 @@ def _scan_with(with_node, action: str, path: str, ref: Refusals) -> None:
             ref.add(where, k.start_mark.line + 1, f"`{key}` is not a documented with: key of `{action}`; read the action's action.yml and add it to the table")
         elif kind == "refuse":
             ref.add(where, k.start_mark.line + 1, f"`{key}` of `{action}` needs a person's decision (the generator cannot relocate it); a person must decide")
+        elif kind == "outside":
+            s = _text(v)
+            if s is None or not s.startswith("~/") or "\n" in s or ".." in s.split("/") or "${{" in s:
+                ref.add(where, k.start_mark.line + 1, f"`{key}` of `{action}` is carried only as one path under the runner's home (`~/...`, no `..` segment, no expression); any other value may be a workspace path, which the generated step would read under `{WORKING_DIRECTORY}/`; a person must decide")
         elif kind == "prefix":
             s = _text(v)
             if (s is None or s.startswith("/")

@@ -1,0 +1,8 @@
+[
+ {
+  "id": "WR-e2e-smoke-F1-1",
+  "outcome": "fixed",
+  "what_was_done": "The generator of the root workflow knows the action upload-artifact: the table ACTIONS of rewrite/tools/gen_next_yml.py gains the seven inputs of actions/upload-artifact v4 (read from its action.yml at the tag on 2026-12-04: compression-level, if-no-files-found, include-hidden-files, name, overwrite, path, retention-days), `path` with a new kind `outside`: one path under the runner's home (`~/...`, no `..` segment, no expression, one line) is carried unchanged, every other value is refused for a person's decision, because a relative value would be a workspace path that the generated step would have to read under next/. Three tests in rewrite/tools/test_gen_next_yml.py (the step carried word for word with the table's seven keys; five spellings of a path that may be a workspace path and a block of two paths refused; an unknown key refused): 83 tests became 86. Measured by the fork that took the report of widen-e2e-smoke-r3, in scratch: on the trunk's tree the changed generator writes .github/workflows/next.yml byte for byte as it stands and `--check` exits 0; on the tree that holds e2e-smoke after its third round (where the generator as it stood refused, exit 2, and its own tests gave 19 failures and 38 errors) it writes 289 lines, the job `unit` with six parts and the job e2e-smoke carried word for word, and the 86 tests pass; three breaks of the rule (the kind made plain; the home test dropped; one key taken out of the table) each fail a test. Put in place by the orchestrating session with U/.orch/own-tools/put_in_place_gen_next_yml.sh before the landing that holds the unit.",
+  "where": "rewrite/tools/gen_next_yml.py; rewrite/tools/test_gen_next_yml.py"
+ }
+]
