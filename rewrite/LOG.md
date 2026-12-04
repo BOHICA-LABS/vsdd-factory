@@ -6091,3 +6091,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 13:07 on 2026-12-04: the real probe of the Skill tool's permit started (three short guarded sessions); the fallback designed by a fork. Written at 13:07.
 
 - 13:11 on 2026-12-04: docs-user-1's third round ended (a fork takes its report); the chain builders' waits measured at 41 to 48 s with 24 code-writing runs: no further lane until the gauge says room. Written at 13:11.
+
+- 13:14 on 2026-12-04: the Skill-permit probe answered: the platform honours the hook's permit (decision accept, source hook, for a skill and for a workflow's name); the static-rule fallback is not needed. Written at 13:14.

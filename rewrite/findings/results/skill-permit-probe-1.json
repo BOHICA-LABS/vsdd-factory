@@ -1,0 +1,63 @@
+{
+ "name": "skill-permit-probe-1",
+ "date": "2026-12-04",
+ "started": "13:07:52",
+ "ended": "13:13:20",
+ "what": "one real probe of the question the round fix-skill-row (ORCH-396) left unproven: does the platform honour a PreToolUse hook's permit for the tool Skill, and what does the tool do with a workflow's name once permitted; three short real sessions through the guard, started by the tree's own tests/e2e/probe.py::run_attempt (permission mode default, no allowed tools, setting sources project and local, the plugin by --plugin-dir, the auto-allow scope extended)",
+ "tool": "U/.orch/probe_skill_permit.sh --claude U/.orch/claude_guarded.sh (written by a fork, run by the orchestrating session)",
+ "base": "6a60fe088881a7196bf0c9f5f41a0ed2fba1a348",
+ "changed": "the base with U/.orch/fix-skill-row-join/as-tried.diff (twelve files)",
+ "legs": [
+  {
+   "leg": "control",
+   "plugin": "base",
+   "call": "Skill {\"skill\": \"vsdd-factory:status\"}",
+   "hook_asked": false,
+   "platform_decision": {
+    "decision": "accept",
+    "source": "config"
+   },
+   "seconds": 132.9,
+   "cost_usd": 0.0621,
+   "reading": "the control did not refuse: status is the one shipped skill the model may call by its frontmatter, and the platform accepts that call by its own configuration without a prompt; a control for the prompt must name a workflow's command or a skill with disable-model-invocation"
+  },
+  {
+   "leg": "skill",
+   "plugin": "changed",
+   "call": "Skill {\"skill\": \"vsdd-factory:status\"}",
+   "hook_asked": true,
+   "hook_answer": "allow (vsdd-factory hook: auto-allow (extended): skill)",
+   "platform_decision": {
+    "decision": "accept",
+    "source": "hook",
+    "reasonType": "hook"
+   },
+   "seconds": 96.9,
+   "cost_usd": 0.0585
+  },
+  {
+   "leg": "workflow",
+   "plugin": "changed",
+   "call": "Skill {\"skill\": \"vsdd-factory:story\", \"args\": \"S-9.99\"}",
+   "hook_asked": true,
+   "hook_answer": "allow (vsdd-factory hook: auto-allow (extended): skill)",
+   "platform_decision": {
+    "decision": "accept",
+    "source": "hook",
+    "reasonType": "hook"
+   },
+   "seconds": 90.9,
+   "cost_usd": 0.0602,
+   "tool_answered": "Launching skill: vsdd-factory:story, with instructions that begin: Run the \"vsdd-factory:story\" workflow",
+   "calls_after": "none"
+  }
+ ],
+ "answer": "THE PERMIT IS HONOURED: on the changed plugin the platform's own record gives decision accept with source hook for both calls, the workflow's name among them. The control for that name is the record of smoke-real-1, probe 10, where the same call on an unchanged plugin was refused by config. The probe's own closing line reads NOT MEASURED WHOLE because its control used the skill status, which the platform accepts by config on any plugin.",
+ "cost_usd_total": 0.18,
+ "evidence": "U/.check/skill-permit-1307/ (summary.txt first; names, decisions and the first 300 characters of a tool's answer; no transcript copied)",
+ "not_measured": [
+  "the same call story on the unchanged plugin in this run (the earlier record stands in)",
+  "an agent of the plugin calling a skill",
+  "the round's own marked commit (--from-mark): the change as tried stood in"
+ ]
+}
