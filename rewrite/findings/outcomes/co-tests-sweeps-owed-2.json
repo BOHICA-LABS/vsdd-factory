@@ -1,0 +1,20 @@
+[
+  {
+    "id": "ORCH-346",
+    "outcome": "fixed",
+    "what_was_done": "Carried on the pass-1 change in the worktree and re-verified it end to end; no new edit was needed. next/tests/unit/test_co_tests_sweeps_round.py names the tree's own root (NEXT = Path(__file__).resolve().parents[2], under the comment that says it is next/ while the tree is staged and the repository's root once it is promoted), holds every row's file to begin with next/ by an assertion that names the row's id, and reads each row as NEXT / <the rest of the row, cut by the prefix's length>; the module docstring says a row's file is named from the repository and read from the tree's own root; the table keeps its rows and gained the row ORCH-346 (the root put one level up again, parents[2] made parents[3]). No path of the guard climbs above the tree's root and none is joined with a part named next. Measured again this pass with the tree's content laid one level up as the promotion lays it (git archive HEAD next | tar, next renamed to tree, under /tmp/co-tests-sweeps-owed.Jjxjcd): staged 1 passed; laid one level up with the base's guard 1 failed (FileNotFoundError .../co-tests-sweeps-owed.Jjxjcd/before/next/tests/lint/test_ingest_workflow.py), with the changed guard and table copied over 1 passed; and run_breaks over the whole table holds ORCH-346 (1 failed under the break, 0.27s).",
+    "where": "next/tests/unit/test_co_tests_sweeps_round.py::test_every_breaks_old_stands_exactly_once (row ORCH-346 of next/tests/unit/co_tests_sweeps_breaks.json)"
+  },
+  {
+    "id": "co-tests-sweeps-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "Carried on the pass-1 change and re-verified it; no new edit was needed. The table-driven test next/tests/lint/test_ingest_workflow.py::test_the_message_helpers_hold_their_branches, beside test_the_failure_message_names_its_subtest, holds one case per ruled branch of _tap_not_ok and _signal_name: two back-to-back `not ok` blocks with no line between them give two blocks, each whole; a block closed by a top-level line; a block that ends the stream; _signal_name(0) and _signal_name(1) give ''; _signal_name(-9) gives 'SIGKILL'; _signal_name(-35) gives '35', with the hold in the test that signal.Signals(35) raises ValueError on the machine that runs it. Both branches stay; no helper's behaviour changes, no existing assertion changes, and test_lint_node's verdict stays proc.returncode == 0. Rows co-tests-sweeps-C2-1-a (the three lines if held: / blocks.append(\"\\n\".join(held)) / held = [line] made the one line held = [line]) and co-tests-sweeps-C2-1-b (the fallback return str(-returncode) made return \"\") are held by run_breaks this pass over the whole table: 9 of 9 held, 0 control failures.",
+    "where": "next/tests/lint/test_ingest_workflow.py::test_the_message_helpers_hold_their_branches (rows co-tests-sweeps-C2-1-a and co-tests-sweeps-C2-1-b of next/tests/unit/co_tests_sweeps_breaks.json)"
+  },
+  {
+    "id": "co-tests-sweeps-owed-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "The tab alternative of _tap_not_ok's body test is now held. In test_the_message_helpers_hold_their_branches a fourth stream case was added: \"not ok 1 - a tab body\\n\\tmessage: the tab refusal\\n\" gives [\"not ok 1 - a tab body\\n\\tmessage: the tab refusal\"] (the tab-indented YAML body rides in the block). Row co-tests-sweeps-owed-C1-1 was added to next/tests/unit/co_tests_sweeps_breaks.json, naming that test, with old `elif held and line.startswith((\" \", \"\\t\")):` (stands exactly once in the file) and new `elif held and line.startswith(\" \"):`; under the break the tab line closes and drops the block, so the new case fails. run_breaks over the whole table, run this pass: 9 of 9 held, 0 control failures, co-tests-sweeps-owed-C1-1 held at 1 failed in 0.28s. The predicate stays as it is (the tab is wanted, as the finding proposes by default); no product change.",
+    "where": "next/tests/lint/test_ingest_workflow.py::test_the_message_helpers_hold_their_branches (row co-tests-sweeps-owed-C1-1 of next/tests/unit/co_tests_sweeps_breaks.json)"
+  }
+]

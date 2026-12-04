@@ -150,6 +150,59 @@ def test_the_failure_message_names_its_subtest() -> None:
     assert _tap_not_ok("TAP version 13\n1..2\nok 1 - one\nok 2 - two\n") == []
 
 
+def test_the_message_helpers_hold_their_branches() -> None:
+    """One case per branch of ``_tap_not_ok`` and ``_signal_name``, the two
+    helpers behind test_lint_node's message (finding co-tests-sweeps-C2-1):
+    where a TAP stream is cut into blocks, and when a dying signal is
+    named."""
+    streams = [
+        # Two `not ok` blocks back to back, no line between them:
+        # two blocks, each whole.
+        (
+            "not ok 1 - the first block\n    ---\n    message: the first refusal\n"
+            "not ok 2 - the second block\n    ---\n    message: the second refusal\n",
+            [
+                "not ok 1 - the first block\n    ---\n    message: the first refusal",
+                "not ok 2 - the second block\n    ---\n    message: the second refusal",
+            ],
+        ),
+        # A block closed by a top-level line: closed whole before that line.
+        (
+            "not ok 1 - the first block\n    ---\n    message: the first refusal\n"
+            "ok 2 - a passing top-level test\nnot ok 3 - the second block\n",
+            [
+                "not ok 1 - the first block\n    ---\n    message: the first refusal",
+                "not ok 3 - the second block",
+            ],
+        ),
+        # A block that ends the stream: closed whole at the end.
+        (
+            "ok 1 - a passing top-level test\nnot ok 2 - the last block\n"
+            "    ---\n    message: the last refusal\n",
+            ["not ok 2 - the last block\n    ---\n    message: the last refusal"],
+        ),
+        # A body indented with a tab: the tab holds the block open as a
+        # space does (finding co-tests-sweeps-owed-C1-1).
+        (
+            "not ok 1 - a tab body\n\tmessage: the tab refusal\n",
+            ["not ok 1 - a tab body\n\tmessage: the tab refusal"],
+        ),
+    ]
+    for stream, want in streams:
+        assert _tap_not_ok(stream) == want
+    # A clean exit (0) and a plain failure (1) name no signal; a death by
+    # SIGKILL (9) names it; a signal that has no name on this machine is
+    # given as its number.
+    for returncode, want in [(0, ""), (1, ""), (-9, "SIGKILL"), (-35, "35")]:
+        assert _signal_name(returncode) == want
+    # 35 names no member of signal.Signals on the machines this runs on
+    # (Linux: 34 is SIGRTMIN and 64 SIGRTMAX, and the members between are
+    # not named; macOS: the signals end at 31) - hold it here, else the
+    # -35 case above measures nothing.
+    with pytest.raises(ValueError):
+        signal.Signals(35)
+
+
 def _constant(name: str) -> str:
     match = re.search(rf"^const {name} = (?:(\d+)|'([^']+)')", HAND_WRITTEN, re.M)
     assert match, f"the script names no constant {name}"

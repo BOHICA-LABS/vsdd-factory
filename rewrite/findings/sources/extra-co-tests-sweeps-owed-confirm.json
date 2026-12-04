@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-tests-sweeps-owed-C1-1",
+    "origin": "co-tests-sweeps-owed, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_ingest_workflow.py",
+    "problem": "No test holds the tab alternative of _tap_not_ok's body test. The confirmer's own break was made in a clone of refs/widen/co-tests-sweeps-owed/last (8669d808) and run from the clone's next/: the line `elif held and line.startswith((\" \", \"\\t\")):` changed to `elif held and line.startswith(\" \"):` gives '1 passed' for tests/lint/test_ingest_workflow.py::test_the_message_helpers_hold_their_branches and '6 passed in 1.51s' for the whole file. So a TAP stream whose YAML body is indented with tabs would lose the body from the failure message without any test failing. This is the class of co-tests-sweeps-C1-1 and co-tests-sweeps-C2-1 (a behaviour of the diagnostic helpers behind test_lint_node's message that no test holds), but it is not one of C2-1's ruled cases: the table-driven test has one case for each control-flow branch, and a tab is one operand of a condition. The fix did not cause it: the helper is round 1's. It affects diagnostics only: node v24's TAP reporter indents with spaces, and test_lint_node's verdict (proc.returncode == 0) is unchanged. Four other breaks of the helpers made beside it were all held: the close by a top-level line, the end-of-stream flush, the named-signal return, and the next/ check of the guard with a stranger row.",
+    "proposed_resolution": "Tests only, in next/tests/lint/test_ingest_workflow.py::test_the_message_helpers_hold_their_branches: add a stream case whose body line starts with a tab, `\"not ok 1 - a tab body\\n\\tmessage: the tab refusal\\n\"`, which gives `[\"not ok 1 - a tab body\\n\\tmessage: the tab refusal\"]`. Add a row to next/tests/unit/co_tests_sweeps_breaks.json that names that test, with old `elif held and line.startswith((\" \", \"\\t\")):` and new `elif held and line.startswith(\" \"):`, then run run_breaks: every row must be held. If the owner rules the tab unwanted (node's reporter prints spaces), narrow the predicate to `line.startswith(\" \")` instead and keep a case showing that a tab-indented line closes the block.",
+    "packages": ["W9"],
+    "on_slice_path": false
+  }
+]

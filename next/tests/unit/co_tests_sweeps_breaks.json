@@ -38,5 +38,37 @@
     "new": "    return \"\"",
     "tests": ["tests/lint/test_ingest_workflow.py::test_the_failure_message_names_its_subtest"],
     "why": "no signal is ever named: a node run that dies by a signal is reported without the signal's name (finding co-tests-sweeps-C1-1)"
+  },
+  {
+    "id": "ORCH-346",
+    "file": "next/tests/unit/test_co_tests_sweeps_round.py",
+    "old": "NEXT = Path(__file__).resolve().parents[2]",
+    "new": "NEXT = Path(__file__).resolve().parents[3]  # co-tests-sweeps-owed break: the root one level up again",
+    "tests": ["tests/unit/test_co_tests_sweeps_round.py::test_every_breaks_old_stands_exactly_once"],
+    "why": "the guard's root climbs above the tree: every row's file reads as gone and the guard fails with FileNotFoundError (finding ORCH-346)"
+  },
+  {
+    "id": "co-tests-sweeps-C2-1-a",
+    "file": "next/tests/lint/test_ingest_workflow.py",
+    "old": "            if held:\n                blocks.append(\"\\n\".join(held))\n            held = [line]",
+    "new": "            held = [line]  # co-tests-sweeps-owed break: the held block is dropped",
+    "tests": ["tests/lint/test_ingest_workflow.py::test_the_message_helpers_hold_their_branches"],
+    "why": "a `not ok` line that directly follows a held block drops it, so two back-to-back blocks give one (finding co-tests-sweeps-C2-1)"
+  },
+  {
+    "id": "co-tests-sweeps-C2-1-b",
+    "file": "next/tests/lint/test_ingest_workflow.py",
+    "old": "        return str(-returncode)",
+    "new": "        return \"\"  # co-tests-sweeps-owed break: a signal with no name names none",
+    "tests": ["tests/lint/test_ingest_workflow.py::test_the_message_helpers_hold_their_branches"],
+    "why": "the ValueError fallback gives no number, so _signal_name(-35) gives \"\" and not \"35\" (finding co-tests-sweeps-C2-1)"
+  },
+  {
+    "id": "co-tests-sweeps-owed-C1-1",
+    "file": "next/tests/lint/test_ingest_workflow.py",
+    "old": "elif held and line.startswith((\" \", \"\\t\")):",
+    "new": "elif held and line.startswith(\" \"):",
+    "tests": ["tests/lint/test_ingest_workflow.py::test_the_message_helpers_hold_their_branches"],
+    "why": "a body indented with a tab no longer holds the block open, so a TAP stream whose YAML body uses tabs loses its diagnostics from the message (finding co-tests-sweeps-owed-C1-1)"
   }
 ]
