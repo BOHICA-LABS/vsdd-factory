@@ -1,0 +1,56 @@
+[
+ {
+  "id": "FA-closure-none-only",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/admission.py",
+  "old": "        if closure is None or not closure.get(\"admitted_by\"):",
+  "new": "        if closure is None:",
+  "tests": [
+   "tests/unit/test_fix_admission_first.py::test_first_admission_writes_the_keys_over_the_adoptions_write",
+   "tests/unit/test_fix_admission_first.py::test_a_conflict_record_is_no_dead_end",
+   "tests/unit/test_fix_admission_first.py::test_the_real_survey_and_the_plan_gate_see_the_admission"
+  ],
+  "why": "ORCH-132 itself: a record the adoption's write made holds no admitted_by, so the first admission writes none of the four keys"
+ },
+ {
+  "id": "FA-four-keys-every-time",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/admission.py",
+  "old": "    if closure is None or not base or branch_missing or not delivery.get(\"branch\"):\n        target_branch, base = worktrees.target_of(\n            root, config, _cycle_record(root, cycle))\n        if closure is None or not closure.get(\"admitted_by\"):",
+  "new": "    if True:\n        target_branch, base = worktrees.target_of(\n            root, config, _cycle_record(root, cycle))\n        if True:",
+  "tests": [
+   "tests/unit/test_fix_admission_first.py::test_second_admission_changes_none_of_the_four"
+  ],
+  "why": "the four keys written again on every admission: a second admission under a new run overwrites the run and the stamp of the first"
+ },
+ {
+  "id": "FA-adoption-key-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/admission.py",
+  "old": "            def fresh(record: dict) -> None:\n                record[\"position\"] = \"ready\"",
+  "new": "            def fresh(record: dict) -> None:\n                record.pop(\"adoption\", None)\n                record[\"position\"] = \"ready\"",
+  "tests": [
+   "tests/unit/test_fix_admission_first.py::test_first_admission_writes_the_keys_over_the_adoptions_write"
+  ],
+  "why": "the first admission dropping what the adoption's write put into the record: the key adoption vanishes where it must stand empty"
+ },
+ {
+  "id": "FA-empty-by-over-the-adoption",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/admission.py",
+  "old": "                record[\"admitted_by\"] = admitted_by",
+  "new": "                record[\"admitted_by\"] = admitted_by if closure is None else \"\"",
+  "tests": [
+   "tests/unit/test_fix_admission_first.py::test_first_admission_writes_the_keys_over_the_adoptions_write",
+   "tests/unit/test_fix_admission_first.py::test_a_conflict_record_is_no_dead_end",
+   "tests/unit/test_fix_admission_first.py::test_the_plan_gate_counts_the_wave_admitted_chore"
+  ],
+  "why": "the first admission answering the adoption's record with an empty admitted_by: the plan gate's missing metric counts the chore's readiness need although the chore stands admitted (the round's ruling 4b)"
+ },
+ {
+  "id": "FA-admitted-record-rewritten",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/admission.py",
+  "old": "        if closure is None or not closure.get(\"admitted_by\"):",
+  "new": "        if True:",
+  "tests": [
+   "tests/unit/test_fix_admission_first.py::test_readmission_with_the_branch_gone_changes_none_of_the_four"
+  ],
+  "why": "the half of the condition that keeps an admitted record (ORCH-132 part (c), P3REQ-07/P3OPS-07): a re-admission whose worktree and branch were gone rewrites delivery.run and the stamp of the first admission"
+ }
+]

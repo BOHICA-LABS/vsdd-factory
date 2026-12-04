@@ -86,7 +86,11 @@ def admit(root, *, cycle: str, story: str, run: str, admitted_by: str) -> dict:
     branch and worktree, record it in the run. Returns the story unit.
 
     Run again it changes nothing, except that it adds the story to a new run
-    (findings P3REQ-07, P3OPS-07). For a delivered story it creates nothing.
+    (findings P3REQ-07, P3OPS-07). A first admission is a closure absent, or
+    one standing without ``admitted_by`` because an adoption's write made the
+    record (ORCH-132): the branch below writes ``position``, ``admitted_by``
+    and the delivery stamp, and what that record already holds — the key
+    ``adoption``, a conflict — stays. For a delivered story it creates nothing.
     Raises :class:`AdmissionError` or :class:`WorktreeError`; whatever a
     failed call left is completed by the next call.
     """
@@ -122,7 +126,7 @@ def admit(root, *, cycle: str, story: str, run: str, admitted_by: str) -> dict:
     if closure is None or not base or branch_missing or not delivery.get("branch"):
         target_branch, base = worktrees.target_of(
             root, config, _cycle_record(root, cycle))
-        if closure is None:
+        if closure is None or not closure.get("admitted_by"):
             stamp = now_stamp()
 
             def fresh(record: dict) -> None:
