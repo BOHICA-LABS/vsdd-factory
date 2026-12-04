@@ -236,7 +236,7 @@ D5 is part 2's.
 | `BaselineError` but `no_record`; story bases with none under all others; `waves` no mapping; a closure of any cycle that does not load; `landed` no list; an id not of `RT` P1 | `unmeasured`, naming the file and the key | `hl::faults` |
 | No remote; no cycle; no story yet | `off`; `listed`, empty | `hl::paths`, `::start` |
 | More than `LISTED` commits. An author or a subject with `é`, a path with a space, a 300-character subject | 50 listed, the rest `more`. Whole; cut at 120 | `hl::many`, `::odd` |
-| `RH`: anything raises; in `pr` mode the survey's `head` is `""` or another branch's; the record cannot be written | the survey's answer as the base's, the key absent; the record says why | `hr::faults`, `::survey` |
+| `RH`: anything raises; in `pr` mode the survey's `head` is `""` or another branch's; the record cannot be written | the survey's answer as the base's: the base's own answer for the key (a seed stays the seed, an absent key stays absent); the record says why | `hr::faults`, `::survey`, `hr::notice_keeps_the_base_s_answer` |
 | `noticed.json` absent; not JSON. `packet`, `changelog` cannot list | `None`; `problems` `hand_unmeasured`, fix "run a survey". The `error` as their one line | `hr::status`, `::packet` |
 | `refused.json` absent, not JSON, or another run's | No decision | `hr::history` |
 
