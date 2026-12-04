@@ -36,19 +36,11 @@
   "unit": "survey-build"
  },
  {
-  "id": "widen-wf-maintain-r3-C1-1",
-  "unit": "widen-wf-maintain-r4"
- },
- {
   "id": "widen-wf-maintain-r3-C1-3",
   "unit": "spec-round"
  },
  {
   "id": "widen-wf-maintain-r3-C1-4",
   "unit": "close-out"
- },
- {
-  "id": "ORCH-235",
-  "unit": "widen-wf-maintain-r4"
  }
 ]
