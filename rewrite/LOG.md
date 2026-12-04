@@ -6173,3 +6173,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - fix-skill-row stacked as the eleventh level (whole suite green). Written at 16:00.
 
 - origin-report stacked as the twelfth level (whole suite green); hub-state's replay continued and its join running; the owner asked whether the toolchain application may replace init's catch-all source class (ORCH-440). Written at 16:01.
+
+- proof-green's report taken: sealed, not closed; the judge run on a copy of the real rehearsal answered rightly; ORCH-445 and ORCH-446 numbered; its second round launched. Written at 16:14.
