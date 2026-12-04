@@ -5817,3 +5817,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 00:45 four late rounds launched (plugin texts, tools, hooks and gates, fix-flags-core: 21 minors); a smoke-tier real run is owed after the plugin texts. Written at 00:45.
 
 - 00:51 four more late rounds launched (two of tests, one of state, one of spec pages: 55 entries); fix-run-leftovers reported and its report is being taken. Written at 00:51.
+
+- 00:54 the disk: 23.7 GiB more removed (two ended suites' temp roots, forty pytest temp folders of dead processes); a task now removes dead pytest folders every twenty minutes; 874 GiB used. Written at 00:55.
