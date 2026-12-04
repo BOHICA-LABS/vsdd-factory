@@ -1,0 +1,105 @@
+[
+ {
+  "id": "B1",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/registers.py",
+  "old": "            if not _class_contains(root, physical, klass):\n",
+  "new": "            if False and not _class_contains(root, physical, klass):\n",
+  "tests": [
+   "tests/unit/test_fix_retire_physical.py::test_the_command_refuses_it",
+   "tests/unit/test_fix_retire_physical.py::test_the_checkpoint_refuses_it_and_the_close_stands"
+  ],
+  "why": "the physical-form refusal of the judgement gone: the answer turns into the walk's lesser refusal ('no longer meets the disk'), the command and the checkpoint no longer carry the refusal's own words ('resolves through a link to'), and the word assertions fail (C1-1 d)"
+ },
+ {
+  "id": "B2",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/registers.py",
+  "old": "                    os.path.realpath(os.path.join(os.getcwd(), os.fspath(literal.parent)))\n",
+  "new": "                    os.path.abspath(os.path.join(os.getcwd(), os.fspath(literal.parent)))\n",
+  "tests": [
+   "tests/unit/test_fix_retire_physical.py::test_a_relative_path_through_a_directory_link_is_refused",
+   "tests/unit/test_fix_retire_physical.py::test_an_absolute_path_through_a_directory_link_is_refused",
+   "tests/unit/test_fix_retire_physical.py::test_two_levels_deep_through_the_link_is_refused"
+  ],
+  "why": "the judged form read from the spelling again (`..` removed before the links are followed): the physical form is purified to the lexical place and the retire answers not_found there instead of refusing the path that leaves the class"
+ },
+ {
+  "id": "B3",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/registers.py",
+  "old": "            os.unlink(parts[-1], dir_fd=handle)\n",
+  "new": "            os.unlink(physical)\n",
+  "tests": [
+   "tests/unit/test_fix_retire_physical.py::test_a_swap_at_the_last_reading_leaves_the_outside_file"
+  ],
+  "why": "the leaf unlinked by its path and not through the handle: a name swapped for a link at the unlink takes the deletion outside the project, to the twin"
+ },
+ {
+  "id": "B4",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/registers.py",
+  "old": "                deeper = os.open(part, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=handle)\n",
+  "new": "                deeper = os.open(part, os.O_RDONLY | os.O_DIRECTORY, dir_fd=handle)\n",
+  "tests": [
+   "tests/unit/test_fix_retire_physical.py::test_a_swap_before_the_walk_refuses_and_the_twin_stands"
+  ],
+  "why": "a component followed where it is a link: the walk of handles lands in the linked directory and the twin outside the project is unlinked instead of refused"
+ },
+ {
+  "id": "B5",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/registers.py",
+  "old": "    base = Path(os.path.realpath(root)) / \".factory\" / klass\n",
+  "new": "    base = Path(os.path.realpath(root)) / \".factory\"\n",
+  "tests": [
+   "tests/unit/test_fix_retire_physical.py::test_a_link_into_another_class_is_refused"
+  ],
+  "why": "the containment judged against .factory instead of .factory/<klass>: the spec file and the research-inputs file reached through a directory link of the class stand contained, and the cross-class test finds them deleted (C1-1 a)"
+ },
+ {
+  "id": "B6",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/registers.py",
+  "old": "        if _matched_below(physical, base / \"inputs\") is not None:\n",
+  "new": "        if False:\n",
+  "tests": [
+   "tests/unit/test_fix_retire_physical.py::test_a_link_into_another_class_is_refused"
+  ],
+  "why": "the research inputs exclusion gone: the research-inputs file reached through a directory link of the class stands contained, and the cross-class test finds it deleted (C1-1 a)"
+ },
+ {
+  "id": "B7",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/registers.py",
+  "old": "            if not stat.S_ISREG(stamped.st_mode):\n",
+  "new": "            if False:\n",
+  "tests": [
+   "tests/unit/test_fix_retire_physical.py::test_a_leaf_swapped_after_the_leaf_check_is_not_a_file"
+  ],
+  "why": "the leaf read through the last handle no longer checked: a leaf swapped for a link after the leaf check is unlinked through the handle instead of answered not_a_file (C1-1 b)"
+ },
+ {
+  "id": "B8",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/registers.py",
+  "old": "    except FileNotFoundError:\n        return \"not_found\", f\"{physical.name} does not exist\"\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_fix_retire_physical.py::test_a_component_gone_before_the_walk_is_not_found"
+  ],
+  "why": "the FileNotFoundError arm removed: a component renamed away before the walk lets the exception rise out of the retire instead of answering not_found (C1-1 c)"
+ },
+ {
+  "id": "B9",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/registers.py",
+  "old": "                physical = Path(\n                    os.path.realpath(os.path.join(os.getcwd(), os.fspath(literal.parent)))\n                ) / tail\n",
+  "new": "                physical = Path(os.path.realpath(literal))\n",
+  "tests": [
+   "tests/unit/test_fix_retire_physical.py::test_the_leaf_swapped_under_the_realpath_leaves_the_other_report"
+  ],
+  "why": "the physical form follows the leaf again: a leaf that is a link when the realpath is taken sends the walk to the link's former target, which is unlinked while the named file stands (C1-2)"
+ },
+ {
+  "id": "B10",
+  "file": "next/plugins/vsdd-factory/py/vsdd/policy/classes.toml",
+  "old": "globs = [\".factory/research/**\"]               # except inputs/, which is the research-inputs class below",
+  "new": "globs = [\".factory/studies/**\"]                # except inputs/, which is the research-inputs class below",
+  "tests": [
+   "tests/unit/test_fix_retire_physical.py::test_the_containment_stands_on_the_shipped_globs"
+  ],
+  "why": "the research row's glob carried away from the prefix the containment stands for: the tie between the shipped classes.toml and the containment fails (C1-3)"
+ }
+]

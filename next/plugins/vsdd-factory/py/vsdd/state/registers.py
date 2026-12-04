@@ -383,16 +383,118 @@ def _retire_result(*, path="", code="", classes="", error="") -> dict:
 
 def _deletable_leaf(literal: Path) -> bool:
     """The leaf half of the second checker: the given leaf is a regular file
-    and no link. The class decision is ``classes_of``'s — this module tests
-    no path prefix (section 4 of the plan); the prefix half of the checker
-    lives in the differential test."""
+    and no link. The class decision is ``classes_of``'s, and the prefix half
+    of the checker is the physical-form containment ``_class_contains``
+    judges beside it (fix-release-seam-C1-2)."""
     return not os.path.islink(literal) and literal.is_file()
+
+
+def _matched_below(physical: Path, base: Path) -> Path | None:
+    """The ancestor of ``physical`` -- the form itself included -- that is
+    ``os.path.samefile`` ``base``, or ``None`` when none is. Containment by
+    identity, not by the spelling: ``realpath`` keeps the case the path was
+    typed with, and where the filesystem folds case the class directory is
+    reached by spellings the globs of ``classes.toml`` do not carry
+    (fix-retire-physical-C1-3). A candidate that does not exist answers no
+    on its own, so a leaf that is merely absent is no exclusion."""
+    for candidate in (physical, *physical.parents):
+        try:
+            if os.path.samefile(candidate, base):
+                return candidate
+        except OSError:
+            continue
+    return None
+
+
+def _matched_ancestor(root, physical: Path, klass: str) -> Path | None:
+    """The class directory ``<root>/.factory/<klass>`` matched by identity
+    among the ancestors of the physical form (fix-retire-physical-C1-3)."""
+    return _matched_below(physical, Path(os.path.realpath(root)) / ".factory" / klass)
+
+
+def _class_contains(root, physical: Path, klass: str) -> bool:
+    """Whether the physical form of a path -- every link followed, ``..``
+    applied after the links -- stands in ``<root>/.factory/<klass>``, under
+    ``research`` never under its ``inputs`` (commands/retire.md's sentence
+    on the resolved path). Decided by identity: one of the form's ancestors
+    is the class directory itself, and, for research, none is its
+    ``inputs`` (fix-retire-physical-C1-3)."""
+    base = Path(os.path.realpath(root)) / ".factory" / klass
+    if _matched_below(physical, base) is None:
+        return False
+    if klass == "research":
+        if _matched_below(physical, base / "inputs") is not None:
+            return False
+    return True
+
+
+def _unlink_pinned(root, physical: Path, matched: Path | None) -> tuple[str, str]:
+    """Unlink the leaf of the judged physical path through directory handles:
+    the chain from the project's real root is opened one component at a time,
+    none following a link, the leaf read through the last handle (a regular
+    file and no link) and unlinked through the same handle, so the object
+    unlinked is the object judged however the names move meanwhile
+    (fix-release-seam-C1-2). The walked components are the class directory
+    matched by identity in the judgement, spelled below the real root, and
+    the form's own names below it (fix-retire-physical-C1-3); ``("", "")``
+    when the leaf was unlinked, else the refusal code and its reason."""
+    import errno
+    import stat
+
+    if matched is None:
+        # the containment was bypassed and the judged form left the class:
+        # nothing is unlinked un-pinned
+        return (
+            "not_deletable",
+            f"{physical} no longer meets the disk as the path that was judged; "
+            "vsdd retire deletes only in deferred and research",
+        )
+    root_real = Path(os.path.realpath(root))
+    try:
+        parts = (*matched.relative_to(root_real).parts, *physical.relative_to(matched).parts)
+    except ValueError:
+        return (
+            "not_deletable",
+            f"{physical} no longer meets the disk as the path that was judged; "
+            "vsdd retire deletes only in deferred and research",
+        )
+    try:
+        handle = os.open(os.path.realpath(root), os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+        try:
+            for part in parts[:-1]:
+                deeper = os.open(part, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=handle)
+                os.close(handle)
+                handle = deeper
+            stamped = os.lstat(parts[-1], dir_fd=handle)
+            if not stat.S_ISREG(stamped.st_mode):
+                return "not_a_file", f"{physical.name} is not a regular file"
+            os.unlink(parts[-1], dir_fd=handle)
+        finally:
+            os.close(handle)
+    except FileNotFoundError:
+        return "not_found", f"{physical.name} does not exist"
+    except OSError as exc:
+        if exc.errno in (errno.ELOOP, errno.ENOTDIR):
+            # a link stands where a directory of the judged chain was, or the
+            # component is no directory: the disk no longer matches the form
+            # that was judged (Linux answers ENOTDIR for a link met with
+            # O_NOFOLLOW | O_DIRECTORY, macOS ELOOP)
+            return (
+                "not_deletable",
+                f"{physical} no longer meets the disk as the path that was judged; "
+                "vsdd retire deletes only in deferred and research",
+            )
+        raise
+    return "", ""
 
 
 def retire(project, path, *, config, wait: float = 3.0) -> dict:
     """Delete one file in a class that allows deletion (``vsdd retire``).
     The read and the decision run under ``flush.lock`` with the unlink
-    (section 5.2 of the plan)."""
+    (section 5.2 of the plan). The path is judged in its physical form --
+    every link followed, ``..`` applied after the links -- and the unlink
+    acts on the file that form judged, reached through directory handles
+    that follow no link (fix-release-seam-C1-2)."""
     root = root_of(project)
     literal = Path(path)
     holder = SimpleNamespace(root=root, config=config)
@@ -407,6 +509,30 @@ def retire(project, path, *, config, wait: float = 3.0) -> dict:
                     classes=shown,
                     error=f"{path} is in {shown}; vsdd retire deletes only in deferred and research",
                 )
+            klass = classes[0]
+            tail = os.path.basename(os.fspath(literal))
+            if tail in ("", ".", ".."):
+                # no leaf of its own: the physical form is the whole path,
+                # which ends as a directory
+                physical = Path(os.path.realpath(literal))
+            else:
+                # the physical form of the parent -- every link followed,
+                # ``..`` applied after the links -- joined to the leaf as
+                # named, so the leaf check and the unlink act on the file
+                # the path names and never on a link's former target
+                # (fix-retire-physical-C1-2)
+                physical = Path(
+                    os.path.realpath(os.path.join(os.getcwd(), os.fspath(literal.parent)))
+                ) / tail
+            matched = _matched_ancestor(root, physical, klass)
+            if not _class_contains(root, physical, klass):
+                return _retire_result(
+                    path=str(path),
+                    code="not_deletable",
+                    classes=shown,
+                    error=f"{path} resolves through a link to {physical}, not the {klass} file "
+                    "it was judged as; vsdd retire deletes only in deferred and research",
+                )
             if not os.path.lexists(literal):
                 return _retire_result(
                     path=str(path), code="not_found", classes=shown, error=f"{path} does not exist"
@@ -416,10 +542,12 @@ def retire(project, path, *, config, wait: float = 3.0) -> dict:
                     path=str(path),
                     code="not_a_file",
                     classes=shown,
-                    error=f"{path} is not a regular file of the class {classes[0]}",
+                    error=f"{path} is not a regular file of the class {klass}",
                 )
-            os.unlink(literal)
-            return _retire_result(path=str(path), classes=classes[0])
+            code, reason = _unlink_pinned(root, physical, matched)
+            if code:
+                return _retire_result(path=str(path), code=code, classes=shown, error=reason)
+            return _retire_result(path=str(path), classes=klass)
     except StoreBusy:
         return _retire_result(path=str(path), code="busy", error=_BUSY_ERROR)
 

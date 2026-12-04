@@ -1,0 +1,32 @@
+[
+ {
+  "id": "fix-retire-physical-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The four missing guards were written and each measured against its break. (a) test_a_link_into_another_class_is_refused, parametrized over the three layouts of the finding (spec file .factory/specs/product/2026-11-30-prd-x.md through .factory/research/to-spec -> .factory/specs/product/d; research-inputs file .factory/research/inputs/2026-11-30-x.txt through .factory/research/to-inputs -> .factory/research/inputs/feed; research report .factory/research/2026-11-30-r.md through .factory/deferred/to-research -> .factory/research/d), each through registers.retire and through the in-process `vsdd retire`: not_deletable, exit 1, the file standing byte for byte. (b) test_a_leaf_swapped_after_the_leaf_check_is_not_a_file wraps registers._deletable_leaf and replaces the leaf by a link to a twin outside the project; the walk's lstat through the handle answers not_a_file and the twin and the link stand. (c) test_a_component_gone_before_the_walk_is_not_found renames the leaf's directory away in the wrap; the walk answers not_found and the moved report stands. (d) test_the_command_refuses_it and test_the_checkpoint_refuses_it_and_the_close_stands now assert the refusal's own words 'resolves through a link to'. Break rows B5 (the class base judged against .factory), B6 (the inputs exclusion -> if False), B7 (the S_ISREG check -> if False) and B8 (the FileNotFoundError arm removed) were added and B1 narrowed to the two word-asserting tests; the table whole with run_breaks.py gives {\"breaks\": 10, \"held\": 10, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}.",
+  "where": "next/tests/unit/test_fix_retire_physical.py (test_a_link_into_another_class_is_refused, test_a_leaf_swapped_after_the_leaf_check_is_not_a_file, test_a_component_gone_before_the_walk_is_not_found, test_the_command_refuses_it, test_the_checkpoint_refuses_it_and_the_close_stands); next/tests/unit/fix_retire_physical_breaks.json (B1, B5, B6, B7, B8)"
+ },
+ {
+  "id": "fix-retire-physical-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "In registers.retire the physical form is now the parent resolved physically joined to the leaf as named: for a leaf of its own, `physical = Path(os.path.realpath(os.path.join(os.getcwd(), os.fspath(literal.parent)))) / tail`; for a leaf `..` (no leaf of its own) the realpath of the whole path stands, which ends as a directory. The containment, the leaf lstat through the handle (a link answers not_a_file) and the unlink act on the leaf the path names. test_the_leaf_swapped_under_the_realpath_leaves_the_other_report replays the measured swap (a leaf link to another research report turned into a regular file inside a wrapped os.path.lexists): ok, the named file gone, the other report standing. Break row B9 (`physical = Path(os.path.realpath(literal))` again) deletes the other report and is held.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/registers.py::retire; next/tests/unit/test_fix_retire_physical.py::test_the_leaf_swapped_under_the_realpath_leaves_the_other_report; next/tests/unit/fix_retire_physical_breaks.json (B9)"
+ },
+ {
+  "id": "fix-retire-physical-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "Containment decided by identity, not spelling: _matched_ancestor/_matched_below walk the physical form's ancestors (the form itself included) and match `os.path.samefile` against `realpath(root)/.factory/<klass>` (for research, none against `.factory/research/inputs`), so a class directory typed with another case on a folding disk is judged in the class as classes_of already does; a leaf that is merely absent is no exclusion. _unlink_pinned no longer takes components from `relative_to(realpath(root))`: retire finds the matched ancestor before the leaf check and passes it, and the walk spells the matched directory below the real root with the form's own names below it. The one classes_of call is untouched. Two tests: test_the_containment_stands_on_the_shipped_globs ties the deferred, research and research-inputs rows of the shipped classes.toml (read with tomllib through vsdd.policy.load, matched with vsdd.globs.glob_regex) to the containment's answers, positively, for the inputs exclusion and negatively for a path under none of the rows; test_a_case_variant_of_the_class_directory_still_retires retires `vsdd`-style through `.factory/Research/<report>.md` and skips where the disk does not fold case, as tests/hooks/test_classes.py does. Break row B10 changes the research row's glob in the shipped classes.toml and is held.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/registers.py (_matched_below, _matched_ancestor, _class_contains, _unlink_pinned); next/tests/unit/test_fix_retire_physical.py (test_the_containment_stands_on_the_shipped_globs, test_a_case_variant_of_the_class_directory_still_retires); next/tests/unit/fix_retire_physical_breaks.json (B10)"
+ },
+ {
+  "id": "fix-retire-physical-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "The sentence the previous round added to 'Output and failure cases' is replaced, in the same place and still one sentence, with what the code does: the physical form is judged beside the spelling, containment decided by identity on the disk (for research, not in its inputs), and the refusal spelled exactly as the code prints it -- '<path> resolves through a link to <physical path>, not the <class> file it was judged as; vsdd retire deletes only in deferred and research' -- with the unlink acting through directory handles that follow no link. test_the_page_carries_the_refusal_words reads the page through tests.design.design_path(\"commands/retire.md\") (never by path arithmetic, ORCH-251) and holds the fixed words. spec_lint stays at 0 problems.",
+  "where": "rewrite/spec/commands/retire.md; next/tests/unit/test_fix_retire_physical.py::test_the_page_carries_the_refusal_words"
+ },
+ {
+  "id": "fix-retire-physical-C1-5",
+  "outcome": "fixed",
+  "what_was_done": "The two imports moved into _unlink_pinned as its first lines. `git diff e8c30c2a -- next/plugins/vsdd-factory/py/vsdd/state/registers.py` shows hunks only inside the block from _deletable_leaf to the end of retire (@@ -383,16 +383,107 @@, @@ -407,6 +498,29 @@ and @@ -416,10 +530,12 @@, all in that block); the module import block is back to its base state. ruff --no-cache over the file stays clean.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/registers.py (_unlink_pinned import block)"
+ }
+]

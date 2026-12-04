@@ -1,0 +1,12 @@
+[
+ {
+  "id": "fix-retire-physical-C2-1",
+  "origin": "fix-retire-physical, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/registers.py::_unlink_pinned (`if matched is None:`) and ::retire (`if tail in (\"\", \".\", \"..\"):`)",
+  "problem": "Caused by this pass (9c294762): two branches it added are reached by no test, and neither changes an answer here. Measured in a clone of the unit's last mark, each break applied alone, running test_fix_retire_physical.py with test_registers_ideas_retire.py. (1) `_unlink_pinned`'s `if matched is None:` arm replaced by `if False:`: 31 passed, 1 skipped. `matched` and `_class_contains` each read `_matched_below(physical, base)` from the disk in turn. On the tree, whenever `matched` is None `_class_contains` has already refused, so the arm is reached only by a race between those two adjacent readings. (It is reached under break B5, where `_class_contains` is weakened, and it is what keeps B5's [spec] and [deferred] layouts refused.) (2) `retire`'s `if tail in (\"\", \".\", \"..\"):` branch replaced by `if False:`: 31 passed, 1 skipped. A leaf of `..`, `.` or nothing names a directory, so the answer is not_deletable (classes_of, or the containment) or not_a_file (`_deletable_leaf`) either way. Only the physical path printed in the error differs (`<real dir>` against `<real parent>/..`). The `except ValueError` arm of `_unlink_pinned` is the third untested branch. It belongs to fix-retire-physical-C1-3's open part and its fix removes it.",
+  "proposed_resolution": "(1) Make the containment one reading. `_class_contains(root, physical, klass, matched)` judges the `matched` that `retire` computed (contained when it is not None and, for research, `_matched_below(physical, base / \"inputs\")` is None). `_unlink_pinned` then receives a `matched` that is never None, and its `if matched is None:` arm is removed. B5's [spec] and [deferred] layouts must still fail on B5's break: check it with run_breaks.py. (2) Remove the tail branch and take the parent-joined form for every path. Or keep it and add a test that pins its answer: `.factory/research/x/y/..` with `y` a directory link to `<tmp>/outdir/deep` answers not_deletable with '<path> resolves through a link to <tmp>/outdir, ...' (measured on the tree; without the branch it prints `<tmp>/outdir/deep/..`), with the break row `if tail in (\"\", \".\", \"..\"):` -> `if False:`. Run the table whole afterwards: every row held.",
+  "packages": ["S6"],
+  "on_slice_path": false
+ }
+]
