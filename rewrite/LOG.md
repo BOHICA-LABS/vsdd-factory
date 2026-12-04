@@ -6149,3 +6149,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - The report of co-last-tests-a taken: closed by the stop rule; its hunk of rule-testing.md put back, two path lines added; co-spec-more joined above co-last-tests-b and co-last-tests-a sealed and joining above it with the whole suite. Written at 14:55.
 
 - co-spec-more and co-last-tests-a stacked (seven levels; whole suite green); P3COV-08 part 3 measured: every runner paired in both orders; the greenfield rehearsal spent at the second wave's gate: ORCH-426 and ORCH-427 numbered and ruled. Written at 15:05.
+
+- fix-route-toolchain stacked as the eighth level (whole suite green); fix-scaffold-lack's report taken and the unit joined again above it; ORCH-428 to ORCH-430 numbered. Written at 15:08.
