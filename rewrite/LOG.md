@@ -5895,3 +5895,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - fix-admission-first stacked (490f6955; one test flaky under load, passed alone); fix-spike-increment launched in the mark form Written at 05:10.
 
 - both brownfield driver legs ended at the 150-minute bound in ingest (answer NO); a fork reads them Written at 05:19.
+
+- hub-deliver cut early (base a570a42a) and launched; the third link of the chain builds Written at 05:26.
