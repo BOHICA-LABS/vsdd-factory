@@ -6043,3 +6043,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - origin-refusals' small round closed clean; the unit and origin-report joined, suites running Written at 10:48.
 
 - team-claims' round closed clean; the unit joined; fix-claims-adoption-r2 launched; the team line ahead of origin-report Written at 10:53.
+
+- origin-refusals stacked (10,289 passed); the cheap tier's kill legs: ciwait and gate11 no, by their time bound Written at 10:56.

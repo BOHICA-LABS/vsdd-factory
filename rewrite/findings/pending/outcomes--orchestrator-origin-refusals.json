@@ -337,8 +337,26 @@
  },
  {
   "id": "ORCH-342",
-  "outcome": "left-for-builder",
-  "what_was_done": "THE UNIT'S TO REPAIR AFTER ITS SYNC ONTO THE STACK, in the small round widen-origin-refusals-r5 (U/.orch/origin_refusals_r5.py): the row origin-judge-call of next/tests/unit/co_tests_late_2_breaks.json names text the unit changed and stands 0 times on the joined tree (measured on trial syncs of the sealed unit onto 76a51003 and onto 28cb0959: exactly two tests are red by the rows origin-judge-call and TP-B8-pre-round-env, tests/unit/test_co_tests_late_2_round.py::test_my_breaks_table_rows_stand_exactly_once and tests/unit/test_co_tests_late_3_round.py::test_the_tables_rows_stand_in_their_files; the row T15-stale-row-planted turns no test red and cannot be applied). The proposed repair is U/.orch/origin-refusals-join/r5-proposed-repair.patch, measured in scratch.",
+  "outcome": "fixed",
+  "what_was_done": "Repaired in the unit's own worktree after its sync onto the stack, in the small round widen-origin-refusals-r5 (one fix pass, one confirmation): the row origin-judge-call of next/tests/unit/co_tests_late_2_breaks.json names the text as origin-refusals left it, so the row stands once in its file again and the breaks tool applies it. Before the round a report-taker measured the proposal (U/.orch/origin-refusals-join/r5-proposed-repair.patch) in scratch on the unit synced onto 28cb0959: the guard tests of co-tests-late-2's and co-tests-late-3's tables pass, the unit's table 55 of 55 held, co-tests-late-3's 12 of 12, the rows origin-judge-call and T15-stale-row-planted each held.",
   "where": "next/tests/unit/co_tests_late_2_breaks.json"
+ },
+ {
+  "id": "ORCH-367",
+  "outcome": "fixed",
+  "what_was_done": "Repaired in the unit's own worktree after its sync onto the stack, in the small round widen-origin-refusals-r5 (one fix pass, one confirmation): the row TP-B8-pre-round-env of next/tests/unit/co_tests_late_3_breaks.json names the text as origin-refusals left it, so the row stands once in its file again and the breaks tool applies it. Before the round a report-taker measured the proposal (U/.orch/origin-refusals-join/r5-proposed-repair.patch) in scratch on the unit synced onto 28cb0959: the guard tests of co-tests-late-2's and co-tests-late-3's tables pass, the unit's table 55 of 55 held, co-tests-late-3's 12 of 12, the rows origin-judge-call and T15-stale-row-planted each held.",
+  "where": "next/tests/unit/co_tests_late_3_breaks.json"
+ },
+ {
+  "id": "ORCH-368",
+  "outcome": "fixed",
+  "what_was_done": "Repaired in the unit's own worktree after its sync onto the stack, in the small round widen-origin-refusals-r5 (one fix pass, one confirmation): the row T15-stale-row-planted of next/tests/lint/lint_close_breaks.json names the text as origin-refusals left it, so the row stands once in its file again and the breaks tool applies it. Before the round a report-taker measured the proposal (U/.orch/origin-refusals-join/r5-proposed-repair.patch) in scratch on the unit synced onto 28cb0959: the guard tests of co-tests-late-2's and co-tests-late-3's tables pass, the unit's table 55 of 55 held, co-tests-late-3's 12 of 12, the rows origin-judge-call and T15-stale-row-planted each held.",
+  "where": "next/tests/lint/lint_close_breaks.json"
+ },
+ {
+  "id": "widen-origin-refusals-r5-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Written by the confirmer of the small round widen-origin-refusals-r5 for the owner of next/tests/unit/survey_build_breaks.json (minor, tests only, not caused by origin-refusals): the rows wr-11-first-release and wr-16c-lock-scope name text that stands 0 times on the trunk since ORCH-198's repair, so the breaks tool cannot apply them; it reached no fixer and goes to the close-out's last test pass.",
+  "where": "next/tests/unit/survey_build_breaks.json"
  }
 ]
