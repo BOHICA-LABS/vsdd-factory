@@ -5699,3 +5699,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - fix-feature-brief cut from the top and launched (wghi56m07): the blocker ORCH-236 and ORCH-237. Written at 20:00.
 
 - fix-method-paths joined as the 33rd level (56e604eb). Written at 20:00.
+
+- The seam tests of wf-release read: ORCH-240 (five guessed names), ORCH-241 (the retire's directory: the product yields, in this round), ORCH-242 (a blocked retrospective beside an unpublished release: the tool stands); fix-release-seam being cut. Written at 20:17.
