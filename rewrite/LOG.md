@@ -5757,3 +5757,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 22:51 the owner's word on check/1 arrived through the director ("VSDD: you have my permission"); my one call of the deletion was denied by the permission system again; not retried; the branch stands. Written at 22:53.
 
 - 22:51 the cut of team-delivery is ready and ruled (flags-duties-a joined before hand-commits-1; the ten tests red by ORCH-250 are the builder's first hunks). Written at 22:53.
+
+- 22:56 the director corrected the times of the owner's word on check/1: the answer "VSDD: you have my permission" was given at 22:48:47 CST. Written at 22:57.
