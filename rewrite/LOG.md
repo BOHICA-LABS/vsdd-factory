@@ -5921,3 +5921,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - ORCH-310 to ORCH-323 numbered (the smoke run, the cutover rehearsal); the guard repaired against session listing (ORCH-314); rulings on ORCH-311, 312, 318, 319; two forks prepare rounds; the owner told Written at 06:29.
 
 - the owner's word of 06:16 on priority recorded; started: co-late-hooks-gates' report, a second rehearsal tree, the clean-up reading, four cheap story legs on the pushed trunk Written at 06:34.
+
+- co-late-plugin-texts closed and sealed (ff4bcb70); its join and suite run; ORCH-324 numbered Written at 06:38.
