@@ -1,0 +1,38 @@
+[
+ {
+  "id": "co-spec-riders-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Fixed by the round's second pass and confirmed at its second confirmation: the two reason clauses of the section 'Not built, and why' of rewrite/spec/topics/command-conventions.md give no count and cite the page that owns the fact (`vsdd flush`: [[topic:state-commits]]; `vsdd step record`: [[rule:step-results]]); the spec lint reads 0 problems on the round joined onto the stack's top 6a60fe08 (the report-taker's own run). THE TEST FILE THE FIXER'S OUTCOME NAMES BESIDE IT, next/tests/lint/test_command_conventions_not_built.py, IS NOT PART OF THE SEALED ROUND (co-spec-riders-C2-1): by the round's ruling (3) a sentence of the spec is held by the code it is read from and by the spec lint. The round is joined as 6a1429f9e7e5bbdbc530312d3253fbe77c478233.",
+  "where": "rewrite/spec/topics/command-conventions.md"
+ },
+ {
+  "id": "co-spec-riders-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT FIXED IN TWO PARTS, as the second confirmer found and the report-taker read again on the round joined onto the stack's top 6a60fe08. What the second pass did holds: the design's copy rewrite/spec/schemas/evidence-record.schema.json is the shipped copy whole (json.loads of the two is equal), which closes parts (1) to (3) of the entry (seq declared and required, schema.enum [1], string items for tests). (a) The fixer dropped the top-level `run` from the design's copy on the claim that no builder writes one; the sweep gate's record carries it (next/plugins/vsdd-factory/py/vsdd/gates/gate_sweep.py: `\"run\": run` in the record handed to evidence_write). (b) `route`, which the release records carry (gates/gate_release.py) and the description of `checks` names, is declared in neither copy. The shipped schema has no additionalProperties rule, so no record is refused: off the path of ordinary use, no further round by the stop rule. WHAT IS LEFT IS A PRODUCT FILE'S, which this spec round may not change: add `run` (sweep records) and `route` (release records) to the properties of next/plugins/vsdd-factory/schemas/evidence-record.schema.json, not required, with a valid fixture that carries both and a test that every top-level key a gate's record builder writes is a declared property; copy the shipped file over the design's copy again; and hold the two copies equal by a test that reads the design's copy through check.design_path and compares whole values (the fixer's own test of it was refused with co-spec-riders-C2-1 and is kept under U/.orch/co-spec-riders-join/refused-tests/). The rider: U/.orch/close-out-product-batch-join/rider-co-spec-riders-c1-2-evidence-record-run-route.txt. The round is joined as 6a1429f9e7e5bbdbc530312d3253fbe77c478233.",
+  "where": "next/plugins/vsdd-factory/schemas/evidence-record.schema.json; rewrite/spec/schemas/evidence-record.schema.json"
+ },
+ {
+  "id": "co-spec-riders-C1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "Written by the first confirmer for the owners of two pages that are not this round's, and given to no fixer by design. Read again by the report-taker on the round joined onto 6a60fe08: rewrite/spec/rules/step-results.md line 107 and rewrite/spec/topics/risks-pipeline.md line 16 say 'nine of the twenty agents have no shell'; five of the twenty agent files lack Bash in `tools` (adversary, code-reviewer, researcher, scenario-reviewer, security-reviewer). rules/step-results.md is changed by fix-review-data (in flight) and by fix-run-leftovers (closed, its fourth round prepared); nobody holds topics/risks-pipeline.md. It goes to the close-out's spec pass, which takes step-results.md once those two are stacked: the rider U/.orch/close-out-spec-pass-join/rider-co-spec-riders-c1-3-c1-4-counts.txt. The round is joined as 6a1429f9e7e5bbdbc530312d3253fbe77c478233.",
+  "where": "rewrite/spec/rules/step-results.md; rewrite/spec/topics/risks-pipeline.md"
+ },
+ {
+  "id": "co-spec-riders-C1-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "Written by the first confirmer for the owner of a page that is not this round's, and given to no fixer by design. Read again by the report-taker on the round joined onto 6a60fe08: rewrite/spec/topics/state-commits.md line 19 says 'Flush runs at these five points only', while `vsdd cycle close` flushes twice (next/plugins/vsdd-factory/py/vsdd/state/cycles.py, the two _flush calls of the close). No unit in flight changes the page. It goes to the close-out's spec pass: the rider U/.orch/close-out-spec-pass-join/rider-co-spec-riders-c1-3-c1-4-counts.txt. The round is joined as 6a1429f9e7e5bbdbc530312d3253fbe77c478233.",
+  "where": "rewrite/spec/topics/state-commits.md"
+ },
+ {
+  "id": "co-spec-riders-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "CLOSED BEFORE THE SEAL BY THE ORCHESTRATING SESSION'S RULING, as the second confirmer asked: the two test files the second fix pass added outside the unit's lines (next/tests/lint/test_command_conventions_not_built.py and next/tests/lint/test_design_evidence_record_copy.py; the round's ruling (3) says `no test`) were taken out of the worktree with U/.orch/co-spec-riders-join/drop_refused_tests.sh and are not part of the sealed round, which changes nothing under next/ (this tool reads that on the sealed commit before it writes). The report-taker measured the entry's part (2) again on the round, with the two files, joined onto the stack's top 6a60fe08 and laid out as after cutover step X3 by tests/unit/release_tools_layout.py: 5 failed with FileNotFoundError, 12 passed (in the staging tree: 17 passed); without the two files the lint tier of the joined tree reads 1,306 passed, 13 skipped. The files are kept as the last mark held them under U/.orch/co-spec-riders-join/refused-tests/; the guard that the two schema copies load equal goes with co-spec-riders-C1-2, read through check.design_path. The round is joined as 6a1429f9e7e5bbdbc530312d3253fbe77c478233.",
+  "where": "next/tests/lint/test_command_conventions_not_built.py; next/tests/lint/test_design_evidence_record_copy.py"
+ },
+ {
+  "id": "co-spec-riders-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Written by the second confirmer; not caused by this round and not in its files. Measured again by the report-taker on the round joined onto the stack's top 6a60fe08: tests/lint/test_lint_close_frame.py gives 34 passed in the staging tree and 2 failed, 32 passed in the tree laid out as after cutover step X3 (TestDesignHome::test_a_changed_page_is_what_the_checker_demands and ::test_a_changed_failure_sentence_is_what_the_checker_demands: its PAGE is NEXT.parent / \"rewrite\" / ...), and release_tools_layout.readers gives 84 ids, none of that file: the proof of X3 passes over a reader that fails there. No other test file of the joined tree has that form and fails (tests/lint/test_lint_check_cmd.py builds such a path, is counted by the walker and passes in the layout). fix-staging-paths, in flight, holds both files by hunk lines, and its worktree already reads the page through design_path (read between 13:09 and 13:13 on 2026-12-04); the walker's own rule (a name bound at module or class level to a path that holds the constant `rewrite`, with a planted case and its break) is not in its change: the rider U/.orch/fix-staging-paths-join/rider-co-spec-riders-c2-2-x3-walker.txt for its report-taker. The round is joined as 6a1429f9e7e5bbdbc530312d3253fbe77c478233.",
+  "where": "next/tests/unit/release_tools_layout.py; next/tests/lint/test_lint_close_frame.py"
+ }
+]
