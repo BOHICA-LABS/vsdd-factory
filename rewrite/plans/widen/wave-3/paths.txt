@@ -3099,3 +3099,31 @@ fix-hosted-5  own  next/tests/lint/test_fix_hosted_5.py
 fix-hosted-5  own  next/tests/unit/fix_hosted_5_breaks.json
 fix-hosted-5  hunk next/tests/unit/test_origin_refusals_run.py
 fix-hosted-5  hunk next/tests/team/test_proof_team_run.py
+
+# The round co-tests-a-owed (prepared 2026-12-04; cut from a commit that holds co-tests-late-a),
+# TESTS ONLY: what the confirmations of co-tests-late-a left open that a tests round can close (co-tests-late-a-C2-1, the
+# docstring remainder of ORCH-200, co-tests-late-a-C1-4, the break co1-tf-when that co-late-plugin-texts' sentences
+# left unheld: ORCH-338).
+# The files are co-tests-late-a's own or landed tests that no unit or round in flight has changed (holders_of.py at the cut).
+co-tests-a-owed  own  rewrite/findings/outcomes/co-tests-a-owed*.json
+co-tests-a-owed  hunk next/tests/lint/test_fix_method_paths_sentences.py
+co-tests-a-owed  hunk next/tests/unit/fix_method_paths_breaks.json
+co-tests-a-owed  hunk next/tests/unit/test_co_tests_late_a_round.py
+co-tests-a-owed  hunk next/tests/cross/test_gate_plan__gate_wave.py
+co-tests-a-owed  hunk next/tests/unit/co_load_tests_breaks.json
+co-tests-a-owed  hunk next/tests/unit/test_co_methods_texts.py
+co-tests-a-owed  hunk next/tests/unit/co_methods_breaks.json
+
+# The round co-tests-a-owed (prepared 2026-12-04; cut from a commit that holds co-tests-late-a),
+# TESTS ONLY: what the confirmations of co-tests-late-a left open that a tests round can close (co-tests-late-a-C2-1, the
+# docstring remainder of ORCH-200, co-tests-late-a-C1-4, the break co1-tf-when that co-late-plugin-texts' sentences
+# left unheld: ORCH-338).
+# The files are co-tests-late-a's own or landed tests that no unit or round in flight has changed (holders_of.py at the cut).
+co-tests-a-owed  own  rewrite/findings/outcomes/co-tests-a-owed*.json
+co-tests-a-owed  hunk next/tests/lint/test_fix_method_paths_sentences.py
+co-tests-a-owed  hunk next/tests/unit/fix_method_paths_breaks.json
+co-tests-a-owed  hunk next/tests/unit/test_co_tests_late_a_round.py
+co-tests-a-owed  hunk next/tests/cross/test_gate_plan__gate_wave.py
+co-tests-a-owed  hunk next/tests/unit/co_load_tests_breaks.json
+co-tests-a-owed  hunk next/tests/unit/test_co_methods_texts.py
+co-tests-a-owed  hunk next/tests/unit/co_methods_breaks.json
