@@ -6023,3 +6023,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - the brownfield ingest leg reached its spec decision; origin_driver failed; a fork reads it Written at 10:05.
 
 - ORCH-352 and ORCH-360 placed; ORCH-369 Written at 10:09.
+
+- the hosted parts of the landed top: only the worker's own reds; the hosted run twenty green, macOS unit-2 running Written at 10:11.
