@@ -5723,3 +5723,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - The cut of team-delivery-a ready and rehearsed end to end; cut_hub_deliver.sh repaired (it would have stopped at its third step). Written at 21:13.
 
 - fix-team-hosted reported; a fork takes the report. Written at 21:24.
+
+- widen-flags-jobs-r2 reported; a fork takes the report. Written at 21:27.
