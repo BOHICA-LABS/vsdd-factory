@@ -1,0 +1,570 @@
+[
+  {
+    "id": "B1-write-skips-the-last-page",
+    "file": "next/tools/gen_reference.py",
+    "old": "    written: list[str] = []\n    for page in PAGES:\n        target = reference / f\"{page}.md\"",
+    "new": "    written: list[str] = []\n    for page in PAGES[:-1]:\n        target = reference / f\"{page}.md\"",
+    "tests": [
+      "tests/unit/test_gen_reference_cmd.py::TestTheCommand::test_write_reports_the_six_pages_once_and_is_silent_when_current"
+    ],
+    "why": "W1: a write that leaves the last page out is noticed by the child's report"
+  },
+  {
+    "id": "B2-step-ignores-the-child",
+    "file": "next/tools/check.py",
+    "old": "    if result.returncode == 1:\n        print((result.stdout + result.stderr).strip())\n        print(\"FAIL gen_reference: the generated reference pages have drifted\")\n        return False",
+    "new": "    if False and result.returncode == 1:\n        print((result.stdout + result.stderr).strip())\n        print(\"FAIL gen_reference: the generated reference pages have drifted\")\n        return False",
+    "tests": [
+      "tests/lint/test_docs_user_reference.py::TestTheStepDrift::test_a_drifted_tree_fails_with_the_drift_line"
+    ],
+    "why": "W2: the step that nods through a drifted tree fails the drift test"
+  },
+  {
+    "id": "B3-check-compares-stripped-text",
+    "file": "next/tools/gen_reference.py",
+    "old": "        if pages[page] != actual:",
+    "new": "        if \"\\n\".join(line.rstrip() for line in pages[page].splitlines()) != \"\\n\".join(\n            line.rstrip() for line in actual.splitlines()):",
+    "tests": [
+      "tests/unit/test_gen_reference_cmd.py::TestDrift::test_an_agent_a_skill_a_script_and_a_key_in_turn",
+      "tests/unit/test_gen_reference_cmd.py::TestRefusals::test_bytes_trailing_space_crlf_and_final_newline_are_drift"
+    ],
+    "why": "W3: a drift that is whitespace alone must be told, not smoothed away; the stored page's trailing space, CRLF and missing newline are such drifts"
+  },
+  {
+    "id": "B4-splitlines-equality",
+    "file": "next/tools/gen_reference.py",
+    "old": "        if pages[page] != actual:",
+    "new": "        if pages[page].splitlines() == actual.splitlines():",
+    "tests": [
+      "tests/unit/test_gen_reference_cmd.py::TestRefusals::test_bytes_trailing_space_crlf_and_final_newline_are_drift"
+    ],
+    "why": "R1: the pages are current to the byte; a line-list comparison misses CRLF and the final newline"
+  },
+  {
+    "id": "B5-usage-accepted",
+    "file": "next/tools/gen_reference.py",
+    "old": "    if rest:\n        print(\"usage: gen_reference.py [--check]\", file=sys.stderr)\n        return 2",
+    "new": "    if False:\n        print(\"usage: gen_reference.py [--check]\", file=sys.stderr)\n        return 2",
+    "tests": [
+      "tests/unit/test_gen_reference_cmd.py::TestRefusals::test_usage"
+    ],
+    "why": "R1: an unknown argument is refused with the usage line, not read as a write"
+  },
+  {
+    "id": "B6-write-in-place",
+    "file": "next/tools/gen_reference.py",
+    "old": "        os.replace(tmp, target)",
+    "new": "        target.write_text(pages[page], encoding=\"utf-8\")",
+    "tests": [
+      "tests/unit/test_gen_reference_cmd.py::TestKillPoint::test_a_kill_between_pages"
+    ],
+    "why": "5.2: the temporary name and os.replace are what a kill point leaves whole"
+  },
+  {
+    "id": "B7-target-guard-dropped",
+    "file": "next/tools/gen_reference.py",
+    "old": "        elif target.exists() and not target.is_file():",
+    "new": "        elif False:",
+    "tests": [
+      "tests/unit/test_gen_reference_cmd.py::TestRefusals::test_a_target_that_is_no_regular_file",
+      "tests/unit/test_gen_reference_cmd.py::TestCheckAgreesWithWrite::test_a_directory_named_like_a_page_is_stray"
+    ],
+    "why": "5.3: a target that is no regular file is refused before any page is written"
+  },
+  {
+    "id": "B8-meta-required-fields-dropped",
+    "file": "next/tools/gen_reference.py",
+    "old": "    for field in (\"name\", \"description\"):\n        if field not in fields:",
+    "new": "    for field in ():\n        if field not in fields:",
+    "tests": [
+      "tests/unit/test_gen_reference_pages.py::TestMetaCases::test_other_forms_are_refused_with_their_line"
+    ],
+    "why": "5.4: a meta without its name or description is refused with its line"
+  },
+  {
+    "id": "B9-schema-bounds-dropped",
+    "file": "next/tools/gen_reference.py",
+    "old": "    low, high = sub.get(\"minimum\"), sub.get(\"maximum\")",
+    "new": "    low, high = None, sub.get(\"maximum\")",
+    "tests": [
+      "tests/unit/test_gen_reference_pages.py::TestSchemaWalk::test_each_keywords_type_text"
+    ],
+    "why": "D7: each keyword's type text is held; the bounds dropped escape it"
+  },
+  {
+    "id": "B10-walk-from-the-root",
+    "file": "next/tools/gen_reference.py",
+    "old": "    walk_props(schema.get(\"properties\", {}), \"schemas/config.schema.json\")",
+    "new": "    walk_props(schema, \"schemas/config.schema.json\")",
+    "tests": [
+      "tests/unit/test_gen_reference_pages.py::TestSchemaWalk::test_defaults_come_from_the_loader_data"
+    ],
+    "why": "5.1: the walk starts at the root's properties; a root key outside both tuples is refused"
+  },
+  {
+    "id": "B11-option-rows-vanish",
+    "file": "next/tools/gen_reference.py",
+    "old": "    for action in parser._actions:",
+    "new": "    for action in list(parser._actions) and []:",
+    "tests": [
+      "tests/unit/test_gen_reference_pages.py::TestOptionRows::test_a_positional_a_flag_a_value_choices_required_nargs_append_no_help"
+    ],
+    "why": "D1: the rows come from the actions' fields; a reading of formatted help leaves none"
+  },
+  {
+    "id": "B12-empty-source-passes",
+    "file": "next/tools/gen_reference.py",
+    "old": "    if not entries:\n        raise SourceError(str(plugin / \"agents\"), \"no agent file\",",
+    "new": "    if False:\n        raise SourceError(str(plugin / \"agents\"), \"no agent file\",",
+    "tests": [
+      "tests/unit/test_gen_reference_pages.py::TestRefusals::test_empty"
+    ],
+    "why": "5.1: a source with no entry is a refusal, not an empty page"
+  },
+  {
+    "id": "B13-withheld-filter-removed",
+    "file": "next/tools/gen_reference.py",
+    "old": "        if key in WITHHELD:\n            continue",
+    "new": "        if False:\n            continue",
+    "tests": [
+      "tests/unit/test_gen_reference_pages.py::TestRefusals::test_withheld"
+    ],
+    "why": "D4: the withheld section is left out whole while the team proof has not passed"
+  },
+  {
+    "id": "B14-reader-drops-a-name",
+    "file": "next/tools/gen_reference.py",
+    "old": "    entries.sort(key=lambda entry: entry[\"name\"])\n    return entries\n\n\ndef _string_literal",
+    "new": "    entries.sort(key=lambda entry: entry[\"name\"])\n    return entries[:-1]\n\n\ndef _string_literal",
+    "tests": [
+      "tests/lint/test_docs_user_pages.py::TestMentions::test_every_reference_resolves"
+    ],
+    "why": "W4: the names the gate reads are the tree's, and one missing from a reader is a failure"
+  },
+  {
+    "id": "B15-raw-commands-skipped",
+    "file": "next/docs/reference/cli.md",
+    "old": "## vsdd decide\n",
+    "new": "## vsdd decid\n",
+    "tests": [
+      "tests/lint/test_docs_user_reference.py::TestListed::test_a_heading_for_every_name"
+    ],
+    "why": "W4: a heading stands for every registered command; the raw ones with the rest"
+  },
+  {
+    "id": "B16-count-and-version-in-a-page",
+    "file": "next/docs/concepts.md",
+    "old": "## Spikes",
+    "new": "## Spikes\n\nTwenty agents ship, and Claude Code 2.0.0 or later is the floor.",
+    "tests": [
+      "tests/lint/test_docs_user_pages.py::TestCountsAndVersions::test_no_hand_written_count",
+      "tests/lint/test_docs_user_pages.py::TestCountsAndVersions::test_the_floor_is_the_rosters_and_no_other_version_stands"
+    ],
+    "why": "R2: a hand-written count is caught by dp::counts once docs-contrib lands; the version that is not the roster's floor is caught now"
+  },
+  {
+    "id": "B17-heading-removed",
+    "file": "next/docs/concepts.md",
+    "old": "## Glossary",
+    "new": "## Glosary",
+    "tests": [
+      "tests/lint/test_docs_user_pages.py::TestSkeleton::test_the_skeleton_holds"
+    ],
+    "why": "3.5: the page's headings hold in order; a renamed heading is a broken page"
+  },
+  {
+    "id": "B18-d38-sentence-reworded",
+    "file": "next/docs/configuration.md",
+    "old": "No setting relaxes this rule, and the two emergency switches stop the\nfactory and do not open it.",
+    "new": "No setting here relaxes the rule, and the two emergency switches stop\nthe factory and do not open it.",
+    "tests": [
+      "tests/lint/test_docs_user_pages.py::TestFixedSentences::test_origin_limit_whole"
+    ],
+    "why": "3.5: OD's sentence stands word for word"
+  },
+  {
+    "id": "B19-missing-generator-message",
+    "file": "next/tools/check.py",
+    "old": "        print(\"FAIL gen_reference: cannot measure: tools/gen_reference.py is missing\")",
+    "new": "        print(\"FAIL gen_reference: tools/gen_reference.py is not built\")",
+    "tests": [
+      "tests/lint/test_lint_check_cmd.py::TestCommandShape::test_gen_reference_absent_cannot_measure"
+    ],
+    "why": "3.4: the missing generator is a cannot-measure failure with the promised line"
+  },
+  {
+    "id": "B20-exit-2-told-as-drift",
+    "file": "next/tools/check.py",
+    "old": "        print(f\"FAIL gen_reference: cannot measure: tools/gen_reference.py exited {result.returncode}\")",
+    "new": "        print(\"FAIL gen_reference: the generated reference pages have drifted\")",
+    "tests": [
+      "tests/lint/test_docs_user_reference.py::TestTheStepDrift::test_a_generator_that_goes_wrong_cannot_measure"
+    ],
+    "why": "3.4: an exit beyond 0 and 1 cannot measure; telling it as drift hides a broken generator"
+  },
+  {
+    "id": "B21-required-copied-raw",
+    "file": "next/tools/gen_reference.py",
+    "old": "            \"required\": _action_required(action),",
+    "new": "            \"required\": bool(action.required),",
+    "tests": [
+      "tests/unit/test_gen_reference_pages.py::TestOptionRows::test_a_star_positional_is_never_required"
+    ],
+    "why": "WR-docs-user-1-1: requiredness of a positional read from action.required changes with the Python version"
+  },
+  {
+    "id": "B22-migration-page-exclusion-dropped",
+    "file": "next/tests/lint/test_docs_user_pages.py",
+    "old": "             if path.name not in _EXCLUDED}",
+    "new": "             }",
+    "tests": [
+      "tests/lint/test_docs_user_pages.py::TestCountsAndVersions::test_a_made_migration_page_is_outside_the_r2_rules"
+    ],
+    "why": "WR-docs-user-1-2: with _pages's own exclusion dropped, the made migration page enters the R2 rules and fails them"
+  },
+  {
+    "id": "B23-non-utf8-escapes",
+    "file": "next/tools/gen_reference.py",
+    "old": "    except (OSError, UnicodeDecodeError) as exc:\n        raise SourceError(str(path), str(exc), f\"cannot read {path}: {exc}\") from exc\n    except FrontmatterError as exc:",
+    "new": "    except OSError as exc:\n        raise SourceError(str(path), str(exc), f\"cannot read {path}: {exc}\") from exc\n    except FrontmatterError as exc:",
+    "tests": [
+      "tests/unit/test_gen_reference_cmd.py::TestErrorPaths::test_a_source_that_is_not_utf8"
+    ],
+    "why": "WR-docs-user-1-3 (1): a source that is not UTF-8 is a cannot read, not a traceback"
+  },
+  {
+    "id": "B24-mkdir-refusal-dropped",
+    "file": "next/tools/gen_reference.py",
+    "old": "        try:\n            reference.mkdir(parents=True)\n        except OSError as exc:",
+    "new": "        try:\n            reference.mkdir(parents=True)\n        except ValueError as exc:",
+    "tests": [
+      "tests/unit/test_gen_reference_cmd.py::TestErrorPaths::test_a_reference_that_cannot_be_made"
+    ],
+    "why": "WR-docs-user-1-3 (2): a reference directory that cannot be made is a will not write, exit 2, not a traceback"
+  },
+  {
+    "id": "B25-write-oserror-raw",
+    "file": "next/tools/gen_reference.py",
+    "old": "    try:\n        tmp.write_text(text, encoding=\"utf-8\")\n    except OSError as exc:",
+    "new": "    try:\n        tmp.write_text(text, encoding=\"utf-8\")\n    except ValueError as exc:",
+    "tests": [
+      "tests/unit/test_gen_reference_cmd.py::TestErrorPaths::test_a_read_only_reference_directory"
+    ],
+    "why": "WR-docs-user-1-3 (3): a write that cannot happen is told as will not write, exit 2"
+  },
+  {
+    "id": "B26-replace-oserror-raw",
+    "file": "next/tools/gen_reference.py",
+    "old": "    try:\n        os.replace(tmp, target)\n    except OSError as exc:",
+    "new": "    try:\n        os.replace(tmp, target)\n    except ValueError as exc:",
+    "tests": [
+      "tests/unit/test_gen_reference_cmd.py::TestErrorPaths::test_a_tmp_lost_to_a_second_writer"
+    ],
+    "why": "WR-docs-user-1-3 (4): a temporary lost to a second writer is a will not write, not an exit 1 traceback"
+  },
+  {
+    "id": "B27-format-specifier-allowed",
+    "file": "next/tools/gen_reference.py",
+    "old": "        help_text = action.help or \"\"\n        if \"%(\" in help_text:",
+    "new": "        help_text = action.help or \"\"\n        if False:",
+    "tests": [
+      "tests/unit/test_gen_reference_pages.py::TestOptionRows::test_a_help_with_format_specifiers_is_refused"
+    ],
+    "why": "WR-docs-user-1-4 (1): a help text with %( is refused, not carried into the page"
+  },
+  {
+    "id": "B28-schema-keyword-check-dead",
+    "file": "next/tools/gen_reference.py",
+    "old": "        for key in sub:\n            if key not in SCHEMA_KEYWORDS:",
+    "new": "        for key in sub:\n            if False:",
+    "tests": [
+      "tests/unit/test_gen_reference_pages.py::TestSchemaRefusals::test_a_keyword_outside_the_nine_below_the_root_is_refused"
+    ],
+    "why": "WR-docs-user-1-4 (2): a keyword outside the nine below the root's properties is a read failure"
+  },
+  {
+    "id": "B29-bad-json-fallback",
+    "file": "next/tools/gen_reference.py",
+    "old": "        except ValueError as exc:\n            raise SourceError(str(schema_path), f\"not JSON: {exc}\",\n                              f\"cannot read {schema_path}: not JSON: {exc}\") from exc",
+    "new": "        except ValueError:\n            schema = {\"$schema\": \"x\", \"properties\": {}}",
+    "tests": [
+      "tests/unit/test_gen_reference_pages.py::TestSchemaRefusals::test_a_schema_that_is_not_json"
+    ],
+    "why": "WR-docs-user-1-4 (3): a schema that is not JSON is a refusal, not a silent fallback"
+  },
+  {
+    "id": "B30-importerror-reraised",
+    "file": "next/tools/gen_reference.py",
+    "old": "    except ImportError as exc:\n        raise SourceError(\"vsdd.hooks.registry\", f\"cannot import: {exc}\",\n                          f\"cannot read the rule registry: {exc}\") from exc",
+    "new": "    except ValueError as exc:\n        raise SourceError(\"vsdd.hooks.registry\", f\"cannot import: {exc}\",\n                          f\"cannot read the rule registry: {exc}\") from exc",
+    "tests": [
+      "tests/unit/test_gen_reference_pages.py::TestSchemaRefusals::test_a_registry_that_does_not_import"
+    ],
+    "why": "WR-docs-user-1-4 (5): a registry that does not import is a read failure"
+  },
+  {
+    "id": "B31-recursion-stops-at-an-array",
+    "file": "next/tools/gen_reference.py",
+    "old": "    if _is_array_of_objects(sub):\n        descended = True",
+    "new": "    if False:\n        descended = True",
+    "tests": [
+      "tests/unit/test_gen_reference_pages.py::TestConfigurationKeysCompleteness::test_a_row_for_every_leaf"
+    ],
+    "why": "WR-docs-user-1-5: the walk goes into the items of arrays of objects at any depth"
+  },
+  {
+    "id": "B32-open-clause-restored",
+    "file": "next/tests/lint/checks.toml",
+    "old": "open = \"clause (c) waits for COMPLETE (lint-close)\"",
+    "new": "open = \"clause (c) waits for COMPLETE (lint-close); gen_reference --check once the generator stands\"",
+    "tests": [
+      "tests/lint/test_docs_user_reference.py::TestTheOpenCell::test_no_gen_reference_clause_in_the_open_cell"
+    ],
+    "why": "WR-docs-user-1-7 (a): no gen_reference clause stands in [L-DOC].open"
+  },
+  {
+    "id": "B33-heading-doubled",
+    "file": "next/docs/concepts.md",
+    "old": "## Spikes",
+    "new": "## Spikes\n\n## Spikes",
+    "tests": [
+      "tests/lint/test_docs_user_pages.py::TestSkeleton::test_no_skeleton_heading_appears_twice_in_a_page"
+    ],
+    "why": "WR-docs-user-1-7 (b): a skeleton heading said twice in a page is noticed"
+  },
+  {
+    "id": "B34-WITHHELD-turned",
+    "file": "next/tools/gen_reference.py",
+    "old": "WITHHELD = (\"team\",)",
+    "new": "WITHHELD = ()",
+    "tests": [
+      "tests/lint/test_docs_user_pages.py::TestTeamWithheld::test_the_tree"
+    ],
+    "why": "WR-docs-user-1-7 (d): with the section turned before the team proof the tree is halfway, and the lint says so"
+  },
+  {
+    "id": "B35-check-calls-it-missing",
+    "file": "next/tools/gen_reference.py",
+    "old": "        if target.is_symlink():\n            out.append((f\"docs/reference/{page}.md\", \"a symlink\"))",
+    "new": "        if False:\n            out.append((f\"docs/reference/{page}.md\", \"a symlink\"))",
+    "tests": [
+      "tests/unit/test_gen_reference_cmd.py::TestCheckAgreesWithWrite::test_a_symlinked_page_with_right_bytes_is_stray"
+    ],
+    "why": "WR-docs-user-1-9: a symlinked page is stray, naming why, and the write refuses it with the check"
+  },
+  {
+    "id": "B36-tmp-symlink-followed",
+    "file": "next/tools/gen_reference.py",
+    "old": "        if leftover.is_symlink():\n            out.append((f\"docs/reference/.{page}.tmp\", \"a symlink\"))",
+    "new": "        if False:\n            out.append((f\"docs/reference/.{page}.tmp\", \"a symlink\"))",
+    "tests": [
+      "tests/unit/test_gen_reference_cmd.py::TestCheckAgreesWithWrite::test_a_symlinked_leftover_tmp_is_not_followed",
+      "tests/unit/test_gen_reference_cmd.py::TestCheckAgreesWithWrite::test_check_and_write_agree_over_the_made_states"
+    ],
+    "why": "WR-docs-user-1-C1-3: a symlinked leftover temporary is refused, never followed; the check names it and offers no remedy"
+  },
+  {
+    "id": "B37-empty-registry-allowed",
+    "file": "next/tools/gen_reference.py",
+    "old": "    if not rules:\n        raise SourceError(\"the rule registry\", \"no rule row\",",
+    "new": "    if False:\n        raise SourceError(\"the rule registry\", \"no rule row\",",
+    "tests": [
+      "tests/unit/test_gen_reference_pages.py::TestRefusals::test_empty"
+    ],
+    "why": "WR-docs-user-1-4 (6): an empty registry or command table is a refusal, not an empty page"
+  },
+  {
+    "id": "B38-workflow-not-utf8-traceback",
+    "file": "next/tools/gen_reference.py",
+    "old": "        try:\n            text = path.read_text(encoding=\"utf-8\")\n        except (OSError, UnicodeDecodeError) as exc:",
+    "new": "        try:\n            text = path.read_text(encoding=\"utf-8\")\n        except OSError as exc:",
+    "tests": [
+      "tests/unit/test_gen_reference_cmd.py::TestErrorPaths::test_a_workflow_that_is_not_utf8"
+    ],
+    "why": "WR-docs-user-1-3: a workflow script that is not UTF-8 is a cannot read, not a traceback"
+  },
+  {
+    "id": "B39-schema-not-utf8-traceback",
+    "file": "next/tools/gen_reference.py",
+    "old": "        try:\n            schema = json.loads(schema_path.read_text(encoding=\"utf-8\"))\n        except (OSError, UnicodeDecodeError) as exc:",
+    "new": "        try:\n            schema = json.loads(schema_path.read_text(encoding=\"utf-8\"))\n        except OSError as exc:",
+    "tests": [
+      "tests/unit/test_gen_reference_cmd.py::TestErrorPaths::test_a_schema_that_is_not_utf8"
+    ],
+    "why": "WR-docs-user-1-3: a schema file that is not UTF-8 is a cannot read, not a traceback"
+  },
+  {
+    "id": "B40-cli-renders-one-entry-less",
+    "file": "next/tools/gen_reference.py",
+    "old": "    for words, command in sorted(table.items()):",
+    "new": "    for words, command in sorted(table.items())[1:]:",
+    "tests": [
+      "tests/unit/test_gen_reference_cmd.py::TestDrift::test_a_rule_a_command_and_an_option_by_the_keyword_route"
+    ],
+    "why": "WR-docs-user-1-7: a command added to the table is drift one line past the page on disk; a render that skips an entry moves the drift"
+  },
+  {
+    "id": "B41-trailing-space-back",
+    "file": "next/tools/gen_reference.py",
+    "old": "    return \"\\n\".join(line.rstrip() for line in text.splitlines()) + \"\\n\"",
+    "new": "    return text",
+    "tests": [
+      "tests/unit/test_gen_reference_pages.py::TestRenderedRows::test_a_made_tree_with_free_text_ending_in_a_space"
+    ],
+    "why": "WR-docs-user-1-8: free text ending in a space leaves no trailing space on the line"
+  },
+  {
+    "id": "B42-span-field-escaped",
+    "file": "next/tools/gen_reference.py",
+    "old": "            out.append(f\"- argument hint: {_span(entry['argument_hint'])}\")",
+    "new": "            out.append(f\"- argument hint: `{md(entry['argument_hint'])}`\")",
+    "tests": [
+      "tests/unit/test_gen_reference_pages.py::TestRenderedRows::test_the_escaper_holds_for_the_code_span_fields"
+    ],
+    "why": "WR-docs-user-1-8: a field carried in a code span holds its text literally, no &lt; inside the span"
+  },
+  {
+    "id": "B43-option-head-bare",
+    "file": "next/tools/gen_reference.py",
+    "old": "    parts = [_span(head)]",
+    "new": "    parts = [head]",
+    "tests": [
+      "tests/unit/test_gen_reference_pages.py::TestRenderedRows::test_a_value_option_without_a_metavar_shows_its_destination",
+      "tests/unit/test_gen_reference_pages.py::TestRenderedRows::test_a_metavar_stands_and_choices_always_show"
+    ],
+    "why": "WR-docs-user-1-8: the option head and its value's placeholder stand in one code span, so <RUN> is never a raw HTML tag"
+  },
+  {
+    "id": "B44-array-marker-dropped",
+    "file": "next/tools/gen_reference.py",
+    "old": "        rows.append((dotted, _leaf_type(sub)))\n        rows.extend(_node_rows(sub[\"items\"], dotted))",
+    "new": "        rows.extend(_node_rows(sub[\"items\"], dotted))",
+    "tests": [
+      "tests/unit/test_gen_reference_pages.py::TestConfigurationKeysCompleteness::test_an_array_of_objects_gains_a_marker_row",
+      "tests/unit/test_gen_reference_pages.py::TestConfigurationKeysCompleteness::test_a_row_for_every_leaf"
+    ],
+    "why": "WR-docs-user-1-C1-2: the array itself has a row before its members, so the array is not mistaken for a section"
+  },
+  {
+    "id": "B45-directory-symlink-accepted",
+    "file": "next/tools/gen_reference.py",
+    "old": "    if reference.is_symlink():\n        return [(\"docs/reference\", \"a symlink\")]",
+    "new": "    if False:\n        return [(\"docs/reference\", \"a symlink\")]",
+    "tests": [
+      "tests/unit/test_gen_reference_cmd.py::TestRefusals::test_a_symlinked_reference_directory_is_refused",
+      "tests/unit/test_gen_reference_cmd.py::TestCheckAgreesWithWrite::test_check_and_write_agree_over_the_made_states"
+    ],
+    "why": "WR-docs-user-1-9: the directory's own misplacement is refused by the write and told by the check, whatever it holds"
+  },
+  {
+    "id": "B46-dispatcher-importerror-caught",
+    "file": "next/tools/gen_reference.py",
+    "old": "    except ImportError as exc:\n        raise SourceError(\"vsdd.cli.dispatch\", f\"cannot import: {exc}\",",
+    "new": "    except ValueError as exc:\n        raise SourceError(\"vsdd.cli.dispatch\", f\"cannot import: {exc}\",",
+    "tests": [
+      "tests/unit/test_gen_reference_pages.py::TestSchemaRefusals::test_a_dispatcher_that_does_not_import"
+    ],
+    "why": "WR-docs-user-1-C1-1: a dispatcher that does not import is a read failure, not a traceback"
+  },
+  {
+    "id": "B47-skeleton-call-skips-the-reader",
+    "file": "next/tests/lint/test_docs_user_pages.py",
+    "old": "                return dl.heading_problems({name: page_text}, {name: wanted})",
+    "new": "                return dl.heading_problems({name: page_text}, wanted)",
+    "tests": [
+      "tests/lint/test_docs_user_pages.py::TestSkeleton::test_the_skeleton_holds"
+    ],
+    "why": "ORCH-265: the call hands the reader the mapping form docs-contrib built; the list form dies with a TypeError and the reader's verdict is never reached"
+  },
+  {
+    "id": "B48-setup-sandbox-offer-back",
+    "file": "next/docs/getting-started.md",
+    "old": "own rules and the session's approvals in its place. The setup writes no",
+    "new": "own rules and the session's approvals in its place. The setup shows you\n  the settings it means and asks before it writes them. The setup writes no",
+    "tests": [
+      "tests/lint/test_docs_user_pages.py::TestFixedSentences::test_setup_sandbox_words_come_from_the_doctor"
+    ],
+    "why": "ORCH-283: the setup offers no sandbox write; the sentence that said it asks, back in the page, fails the doctor's-words test"
+  },
+  {
+    "id": "B49-scope-question-taken-out",
+    "file": "next/docs/getting-started.md",
+    "old": "- The one question the setup asks is the scope of the calls the factory may\n  approve by itself: `off` approves none of them, so every such call asks;\n  `core` approves the build and test commands of the configured commands and\n  components; `extended` approves the other configured commands too, never\n  `test_report`, and the read-only commands inside the caller's own worktree,\n  and is recommended for unattended runs. The setup passes your answer to",
+    "new": "- The setup passes your answer to",
+    "tests": [
+      "tests/lint/test_docs_user_pages.py::TestFixedSentences::test_setup_asks_the_scope_question_alone"
+    ],
+    "why": "ORCH-287: the one question the setup asks is the scope; a page without the scope's sentence fails the scopes test"
+  },
+  {
+    "id": "B50-loader-answers-none",
+    "file": "next/tests/lint/test_docs_user_pages.py",
+    "old": "    return _load_module(\"vsdd_dl_dp\", \"tests/lint/docs_contrib_lint.py\")",
+    "new": "    if True:\n        return None\n    return _load_module(\"vsdd_dl_dp\", \"tests/lint/docs_contrib_lint.py\")",
+    "tests": [
+      "tests/lint/test_docs_user_pages.py::TestSkeleton::test_the_skeleton_holds",
+      "tests/lint/test_docs_user_pages.py::TestCountsAndVersions::test_no_hand_written_count"
+    ],
+    "why": "ORCH-265: the reader is required, so a loader that answers None fails both tests that call it; no guard skips them"
+  },
+  {
+    "id": "B51-read-only-clause-taken-out",
+    "file": "next/docs/getting-started.md",
+    "old": "components; `extended` approves the other configured commands too, never\n  `test_report`, and the read-only commands inside the caller's own worktree,\n  and is recommended for unattended runs.",
+    "new": "components; `extended` approves the other configured commands too, never\n  `test_report`, and is recommended for unattended runs.",
+    "tests": [
+      "tests/lint/test_docs_user_pages.py::TestFixedSentences::test_setup_asks_the_scope_question_alone"
+    ],
+    "why": "ORCH-287: the extended sentence follows the skill's step 3 whole; a page that drops the read-only clause fails the scopes test"
+  },
+  {
+    "id": "B52-init-sentence-shows-form",
+    "file": "next/docs/getting-started.md",
+    "old": "The setup passes your answer to\n  `vsdd init --auto-allow <scope>`, which writes it into\n  `.factory/factory.toml` as `[hooks.rules.auto-allow]` and, under it,\n  `scope = \"<scope>\"`; on a project that is already set up, the setup shows\n  those two lines and you change the second.",
+    "new": "The setup shows, as text, the two lines of `.factory/factory.toml` that hold\n  the scope: `[hooks.rules.auto-allow]` and, under it, `scope = \"<scope>\"`.",
+    "tests": [
+      "tests/lint/test_docs_user_pages.py::TestFixedSentences::test_setup_asks_the_scope_question_alone"
+    ],
+    "why": "ORCH-287: a new project's answer goes to vsdd init --auto-allow (step 4); the shows-two-lines sentence alone is step 7's and fails the scopes test"
+  },
+  {
+    "id": "B53-real-page-call-hands-no-headings",
+    "file": "next/tests/lint/test_docs_user_pages.py",
+    "old": "                return dl.heading_problems({name: page_text}, {name: wanted})",
+    "new": "                return dl.heading_problems({name: page_text}, {})",
+    "tests": [
+      "tests/lint/test_docs_user_pages.py::TestSkeleton::test_the_skeleton_holds"
+    ],
+    "why": "ORCH-265: the real page and its trimmed copy pass through one call expression; a call that hands the reader nothing ({}) judges nothing and the control fails"
+  },
+  {
+    "id": "B54-commands-paragraph-taken-out",
+    "file": "next/docs/getting-started.md",
+    "old": "`vsdd init`, which the setup runs, writes into `[commands]` only what it\ndetects in the project's build files (a Makefile or justfile, Cargo,\nPython, Node or Go) and saw start in one trial run: the build, lint and\nformat-check commands, and the test command together with its report;\nevery other key stays empty, `lint_report` always among them, and while\n`commands.test` is empty a story's gate refuses with \"commands.test is not\nconfigured; the gate cannot measure\". On an existing codebase, a person\nsets the keys still empty, or corrects a detected one, with\n`vsdd config set` (a person-only command, as `docs/configuration.md`\nsays of it): `vsdd config set commands.test '<command>'`,\n`vsdd config set commands.test_report junit:<path>`,\n`vsdd config set commands.lint '<command>'`,\n`vsdd config set commands.lint_report sarif:<path>`. On a\nnew product, the approved specification's toolchain supplies them: the\nfirst survey after the specification is approved writes the values that\nare still unset.",
+    "new": "",
+    "tests": [
+      "tests/lint/test_docs_user_pages.py::TestFixedSentences::test_setup_says_what_init_writes_and_names_who_sets_them"
+    ],
+    "why": "ORCH-308: the paragraph that says what vsdd init writes by detection and who sets the keys still empty is owed; a page without it fails the commands test"
+  },
+  {
+    "id": "B55-command-key-misspelled",
+    "file": "next/docs/getting-started.md",
+    "old": "`vsdd config set commands.test_report",
+    "new": "`vsdd config set commands.test_reprot",
+    "tests": [
+      "tests/lint/test_docs_user_pages.py::TestFixedSentences::test_setup_says_what_init_writes_and_names_who_sets_them"
+    ],
+    "why": "ORCH-308: the key names are read from vsdd.config's table, so a misspelled key in the paragraph fails the commands test"
+  },
+  {
+    "id": "B56-init-detection-claim-reverted",
+    "file": "next/docs/getting-started.md",
+    "old": "`vsdd init`, which the setup runs, writes into `[commands]` only what it\ndetects in the project's build files (a Makefile or justfile, Cargo,\nPython, Node or Go) and saw start in one trial run: the build, lint and\nformat-check commands, and the test command together with its report;\nevery other key stays empty, `lint_report` always among them, and while\n`commands.test` is empty a story's gate refuses with \"commands.test is not\nconfigured; the gate cannot measure\". On an existing codebase, a person\nsets the keys still empty, or corrects a detected one, with\n`vsdd config set` (a person-only command, as `docs/configuration.md`\nsays of it): `vsdd config set commands.test '<command>'`,\n`vsdd config set commands.test_report junit:<path>`,\n`vsdd config set commands.lint '<command>'`,\n`vsdd config set commands.lint_report sarif:<path>`. On a\nnew product, the approved specification's toolchain supplies them: the\nfirst survey after the specification is approved writes the values that\nare still unset.",
+    "new": "Neither the setup nor `vsdd init` writes a key of `[commands]`",
+    "tests": [
+      "tests/lint/test_docs_user_pages.py::TestFixedSentences::test_setup_says_what_init_writes_and_names_who_sets_them"
+    ],
+    "why": "ORCH-308 r3-2: the page's first sentence says what vsdd init writes by detection; the old false clause (the setup writes no key of [commands]) back in its place fails the commands test"
+  }
+]

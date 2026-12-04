@@ -1,0 +1,42 @@
+[
+  {
+    "id": "WR-docs-user-1-C2-1",
+    "origin": "widening docs-user-1, confirmation",
+    "severity": "minor",
+    "where": "next/tools/gen_reference.py",
+    "problem": "Caused in part by the fix of WR-docs-user-1-9. That fix wrote into rewrite/spec/packaging/reference-pages.md and into check()'s docstring that --check 'offers the remedy only when a write would clear every complaint'. Measured on made copies of the mark's tree, the sentence is false. (1) A stray regular file: with docs/reference/notes.txt present, --check exits 1 with 'stray: docs/reference/notes.txt' and the remedy line. The remedy exits 0 and writes nothing, and --check then prints the same two lines. Section 5.3 deletes nothing, so no write can clear this complaint. (2) A regular leftover temporary beside a current page: with .rules.tmp present and rules.md current, --check prints 'stray: docs/reference/.rules.tmp' and the remedy. The write skips the current page, the leftover stays, and --check repeats. D5 ('the next run overwrites a leftover') and 5.2 ('the next write finishes it') hold only when the page also differs. test_a_leftover_tmp_is_a_stray_the_write_clears deletes rules.md first, so it covers only that case. (3) The new misplacement lines ('stray: docs/reference (a symlink)') carry no remedy at all, and neither does the write's 'will not write docs/reference: a symlink'. Launch-note line E12 says every refusal names a remedy and a test runs it. (4) With a read-only docs/reference and a missing page, --check prints the remedy, which then exits 2 with 'Permission denied'. The module docstring still says that exit 1 always comes 'with the remedy'.",
+    "proposed_resolution": "In tools/gen_reference.py, write() sends a page through _replace_page whenever a regular leftover .<page>.tmp stands, even when the page is current. The os.replace consumes the leftover and nothing is deleted, so D5 holds. check() offers 'run: uv run --no-sync python tools/gen_reference.py' only when every complaint is a drift, a missing page or a regular leftover temporary. A stray that no write clears, and each misplacement, get a remedy line of their own that names the path to remove or move by hand, and the write's misplacement refusal names the same remedy. Restate the sentence in reference-pages.md and the docstrings of the module and of check(): say which complaints a write clears, and that the remedy assumes a writable directory. Add tests in test_gen_reference_cmd.py: a stray regular file and a stale leftover beside a current page, each running the printed remedy as a person types it and then --check, which must exit 0. Add break rows: the leftover skipped when its page is current; the bare run: line printed for a stray.",
+    "packages": ["D2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-docs-user-1-C2-2",
+    "origin": "widening docs-user-1, confirmation",
+    "severity": "minor",
+    "where": "next/tools/gen_reference.py",
+    "problem": "Not caused by this round: found in this unit's own file while measuring WR-docs-user-1-9. With docs/reference at mode 000 and a user who is not root, the result depends on the Python version. On Python 3.14, --check prints a PermissionError traceback from reference.iterdir() in check() and exits 1, which tools/check.py's _run_gen_reference reads as drift. On Python 3.11, the floor, Path.is_symlink, exists and is_file raise PermissionError for a child of an unreadable directory, so _misplaced raises: both --check and the write end in a traceback with exit 1 (measured with /opt/homebrew/anaconda3/bin/python3.11 on a copy of the mark). Section 5.1 asks for exit 2 with 'cannot read <source>: <why>' and no traceback.",
+    "proposed_resolution": "In tools/gen_reference.py, read docs/reference through one helper used by _misplaced and check(). The helper turns an OSError from lstat or iterdir under the directory into SourceError('cannot read docs/reference: <why>'), exit 2, on every Python. Add a TestErrorPaths case in test_gen_reference_cmd.py with docs/reference at mode 000, skipped when os.geteuid() == 0, that asserts exit 2, empty stdout, and 'gen_reference: cannot read' on stderr for both --check and the write. Add a break row that removes the catch.",
+    "packages": ["D2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-docs-user-1-C2-3",
+    "origin": "widening docs-user-1, confirmation",
+    "severity": "minor",
+    "where": "next/tools/gen_reference.py",
+    "problem": "Caused by the fixes of WR-docs-user-1-9 and WR-docs-user-1-C1-3 together. _replace_page refuses a symlinked .<page>.tmp, but write() calls _misplaced first, which refuses the same state, so no test reaches the _replace_page branch. Measured in a clone of the mark: with that branch's 'if tmp.is_symlink():' made 'if False:', test_gen_reference_cmd.py plus test_gen_reference_pages.py give 66 passed. The fixer's account says that under break B36 'the write follows the link'. Measured, the write still refuses under B36, through this branch, and test_a_symlinked_leftover_tmp_is_not_followed fails only on its --check half ('stray: docs/reference/.rules.tmp (a symlink)' not found).",
+    "proposed_resolution": "Keep the branch, which guards against a link planted between _misplaced and the write, and give it a test. In TestCheckAgreesWithWrite, call GR._replace_page(reference, 'rules', text) directly on a reference whose .rules.tmp is a symlink to a file, and assert SourceError with 'will not write' and 'a symlink', the link kept, and its target's bytes unchanged. Add a break row in docs_user_1_breaks.json that turns the branch's condition to False, and correct B36's why.",
+    "packages": ["D2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-docs-user-1-C2-4",
+    "origin": "widening docs-user-1, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_gen_reference_cmd.py",
+    "problem": "Caused in part by this round. test_a_reference_that_cannot_be_made, added in this round for break B24, sets next/docs to mode 0555 and asserts exit 2 with 'will not write'. test_a_read_only_reference_directory, from an earlier round, sets docs/reference to mode 0555 and asserts the same. Neither test skips for root. Root's mkdir and file write in a mode-0555 directory succeed, so under a root run the write exits 0 and both tests fail. This was not measured here because this machine has no root run. The trunk's commit edae8b47b, not in this unit's base, made 'a part that needs a refused write runs only for a user who is not root' the rule for the suite's tests after such failures under root.",
+    "proposed_resolution": "Give each of the two tests unittest.skipIf(os.geteuid() == 0, 'root writes a mode-0555 directory'), as tests/unit/test_config_set_cmd.py does with pytest.mark.skipif. The mode-000 case of WR-docs-user-1-C2-2 gets the same guard.",
+    "packages": ["D2"],
+    "on_slice_path": false
+  }
+]

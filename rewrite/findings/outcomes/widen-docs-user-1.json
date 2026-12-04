@@ -1,0 +1,20 @@
+[
+  {
+    "id": "ORCH-7",
+    "outcome": "fixed",
+    "what_was_done": "Part 4 of the finding (the part the plan's section 6 gives this unit): docs/configuration.md's 'Delivery mode' carries the words checks_delivery.mode answers in local mode ('the integration and release branches are guarded by the rule merge-guard only, which cannot see git run by a script, make or an interpreter'), and the pr-mode answers protected, not protected and unmeasured with what each asks of the person. Held by dp::d38 (tests/lint/test_docs_user_pages.py::TestFixedSentences::test_d38_local_words_come_from_the_call), which takes the local words from the call itself; the pr answers are asserted named. Parts 2 and 3 of ORCH-7 were built by doctor and skills-control (their pending outcomes name them); part 1 is backlog item 4 and part 5 a stance, nothing to build.",
+    "where": "next/docs/configuration.md (## Delivery mode); next/tests/lint/test_docs_user_pages.py::TestFixedSentences::test_d38_local_words_come_from_the_call"
+  },
+  {
+    "id": "DU-1",
+    "outcome": "fixed",
+    "what_was_done": "The spec sentence of check-command.md now reads 'with the file missing the step fails, as it cannot measure' instead of promising the SKIP line: the SKIP branch of _run_gen_reference is gone (the step handed to this unit with no ledger entry, wave-7 ORDER.md 3), and the step prints 'FAIL gen_reference: cannot measure: tools/gen_reference.py is missing' when the generator is no file, tells the child's drift on exit 1, and fails 'cannot measure: tools/gen_reference.py exited <n>' on any other code. Held by tests/lint/test_lint_check_cmd.py::TestCommandShape::test_gen_reference_absent_cannot_measure, tests/lint/test_docs_user_reference.py (dr::step, dr::exit_2, dr::current) and the breaks B2, B19, B20 of next/tests/unit/docs_user_1_breaks.json.",
+    "where": "rewrite/spec/packaging/check-command.md; next/tools/check.py::_run_gen_reference; next/tests/lint/test_docs_user_reference.py"
+  },
+  {
+    "id": "DU-2",
+    "outcome": "fixed",
+    "what_was_done": "tests-lint.md's sentence about what waits now says that nothing waits for the generated reference pages, which tools/gen_reference.py --check holds current. Departure from the plan's wording, recorded: the plan quotes 'nothing waits but the generated reference pages', a sentence that stands nowhere in tests-lint.md (only 'Where each check lives, and what of it waits' is there); the correction was made as an addition to that sentence instead of a rewrite of an absent one.",
+    "where": "rewrite/spec/packaging/tests-lint.md; next/tests/lint/checks.toml [L-DOC].open (the gen_reference clause removed); rewrite/spec/tables/lint-checks.toml [L-DOC].what"
+  }
+]

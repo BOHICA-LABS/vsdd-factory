@@ -69,7 +69,7 @@ open = ""
 
 [L-DOC]
 home = "tests/lint/shipped_lint.py"
-open = "clause (c) waits for COMPLETE (lint-close); the generated reference pages wait for docs-user's gen_reference --check (D2's SKIP line)"
+open = "clause (c) waits for COMPLETE (lint-close)"
 
 [L-OBS]
 home = "tests/unit/test_observe_stack_files.py"

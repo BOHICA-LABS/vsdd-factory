@@ -133,7 +133,7 @@ the icon. The sizes are st_size.
 
 [L-DOC]
 what = """
-Generated reference pages are current (gen_reference --check, once the file exists). CHANGELOG.md headings are
+Generated reference pages are current (gen_reference --check). CHANGELOG.md headings are
 ## [Unreleased], first only, or ## <x.y.z> with an optional ' — <text>', and the versions strictly descend as
 integer triples. If plugin.json's version has no tag yet, the changelog has a heading for it -- with COMPLETE.
 """

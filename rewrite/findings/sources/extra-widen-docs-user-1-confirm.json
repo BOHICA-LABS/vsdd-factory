@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WR-docs-user-1-C1-1",
+    "origin": "widening docs-user-1, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_gen_reference_pages.py",
+    "problem": "Caused by the fix of WR-docs-user-1-4. TestSchemaRefusals::test_a_registry_that_does_not_import and ::test_a_dispatcher_that_does_not_import raise the ImportError with mock.patch.dict(sys.modules, {'vsdd.hooks.registry': None}) and {'vsdd.cli.dispatch': None}. That replaces a whole module in sys.modules, which line E12 of the wave's launch notes forbids. patch.dict also clears sys.modules and restores it on exit, so a module imported inside the block would vanish and later be loaded twice. Today render() raises before importing anything else, so nothing leaks.",
+    "proposed_resolution": "Raise the ImportError by removing the name the import reads: monkeypatch.delattr(registry_module, 'RULES') and monkeypatch.delattr(dispatch_module, 'commands'). Each makes the from-import inside render() raise ImportError, and monkeypatch puts it back. The two cases become pytest functions, or use an equivalent restoring patch of the attribute. B30, and a new row for the dispatcher's except clause, stay held.",
+    "packages": ["D2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-docs-user-1-C1-2",
+    "origin": "widening docs-user-1, confirmation",
+    "severity": "minor",
+    "where": "next/tools/gen_reference.py (_node_rows); next/docs/reference/configuration-keys.md; rewrite/spec/packaging/reference-pages.md",
+    "problem": "Caused by the fix of WR-docs-user-1-5, the row form it chose. The members of an array of objects below the root stand at the array's own prefix, and nothing on the page says the key is an array. The three such arrays are release.version_files, repo.release.version_files and discover.source. 'release.version_files.path: string; shortest 1' reads as a key of the table [release], where the file needs [[release.version_files]] tables. Root arrays are marked by '## [[component]]'; nested ones are not marked at all.",
+    "proposed_resolution": "In _node_rows, an array of objects gains a row of its own before its members, e.g. '- `release.version_files`: array of tables ([[release.version_files]])'. Alternatively the members' keys carry a marker such as release.version_files[].path. State the form in reference-pages.md and regenerate. gp test on a made schema with a nested array of objects: the marker row stands. Break: the marker row dropped.",
+    "packages": ["D2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-docs-user-1-C1-3",
+    "origin": "widening docs-user-1, confirmation",
+    "severity": "minor",
+    "where": "next/tools/gen_reference.py (_replace_page)",
+    "problem": "Caused by the fix of WR-docs-user-1-9. _replace_page now calls tmp.unlink() when docs/reference/.<page>.tmp is a symlink. That is a delete the plan's 5.3 does not list: its words are 'The one overwrite is of REF/<page> ... Nothing is deleted.' reference-pages.md says nothing of it either. The link's target is left untouched, so nothing is lost, but checklist step [K7] bars a destructive action that 5.3 does not list.",
+    "proposed_resolution": "Refuse instead, as 5.3 does for a target: a symlinked .<page>.tmp is SourceError 'will not write <tmp>: a symlink', exit 2, nothing written; --check already reports it as stray. test_a_symlinked_leftover_tmp_is_not_followed then asserts exit 2, the victim unchanged and the link kept; B36 becomes the break that drops the refusal. Alternatively, the plan's 5.3 and reference-pages.md are amended to list the unlink.",
+    "packages": ["D2"],
+    "on_slice_path": false
+  }
+]

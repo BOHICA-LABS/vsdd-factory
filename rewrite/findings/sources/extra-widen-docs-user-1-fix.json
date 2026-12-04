@@ -1,0 +1,12 @@
+[
+  {
+    "id": "WR-docs-user-1-F1-1",
+    "origin": "widening docs-user-1, fixer round 1",
+    "severity": "minor",
+    "where": "rewrite/plans/widen/wave-7/paths.txt",
+    "problem": "Two spec files the builder of docs-user-1 changed, plan 6's DU-1 and DU-2, have no lines of wave-7/paths.txt: rewrite/spec/packaging/check-command.md (DU-1's sentence) and rewrite/spec/packaging/tests-lint.md (DU-2's sentence). Both changes are this unit's by the plan, but a path outside the lines is a finding, so the lines are owed before the seal. The fixer has also dropped the 'once that file exists' remnant from check-command.md's DU-1 sentence, which the reviewer's finding asked for.",
+    "proposed_resolution": "The orchestrating session adds two hunk lines to wave-7/paths.txt before the seal: 'docs-user-1  hunk  rewrite/spec/packaging/check-command.md' and 'docs-user-1  hunk  rewrite/spec/packaging/tests-lint.md'.",
+    "packages": ["D2"],
+    "on_slice_path": false
+  }
+]

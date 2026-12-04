@@ -1,0 +1,112 @@
+[
+  {
+    "id": "WR-docs-user-1-1",
+    "origin": "widening docs-user-1, review",
+    "severity": "blocker",
+    "where": "next/tools/gen_reference.py",
+    "problem": "The generated cli.md depends on the Python version, so W2 fails on the floor Python. options() copies action.required as argparse sets it. Python 3.11 marks a positional with nargs='*' as required; 3.12.13, 3.13, 3.14 and 3.15 do not. The committed page was written on 3.14 and reads '- paths (takes * values): state files to check, ...' under '## vsdd validate'. Measured: `python3 -B tools/gen_reference.py --check` on 3.11.7 exits 1 with 'drift: docs/reference/cli.md line 621'; render() on 3.11 adds '(required)' to that line, and no other line differs. On 3.12.13, 3.13.14 and 3.15.2 it exits 0. In the break clone under 3.11 three tests fail: gc's test_check_clean_on_the_copy_and_on_the_real_tree, gc's test_a_rule_a_command_and_an_option_by_the_keyword_route (cli.md drifts beside rules.md) and dr's test_current_on_the_real_tree. ci.yml's unit job runs `pytest -q --ignore-glob='tests/lint/*'` on Python 3.11 (ubuntu and macOS legs), so those legs go red from this commit on. `check.py static` in a 3.11 environment fails as well. Plan section 7 requires the real tree to be current on every Python of the unit job.",
+    "proposed_resolution": "In gen_reference.options(), take `required` only from fields that do not change with the version: for an option (option_strings not empty), action.required; for a positional, `action.nargs not in ('?', '*', argparse.REMAINDER)`. Then regenerate the pages. Test in gp::option_cases: build a positional action by hand with nargs='*' and required=True (the 3.11 form), and assert that its row is not required and renders without '(required)'. Break: copying action.required raw makes that test fail. The CI leg on 3.11 then runs gc::check_clean as the plan intends.",
+    "packages": ["D2"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-docs-user-1-2",
+    "origin": "widening docs-user-1, review",
+    "severity": "major",
+    "where": "next/tests/lint/test_docs_user_pages.py",
+    "problem": "_pages() globs every docs/*.md, so the page tests read docs/migrating-from-rc.md once release-tools (CO1) writes it. Plan 7, RESOLUTIONS-docs R3, ORDER.md 10.4 and the module's own docstring ('never the migration page') all exclude that page. Measured in the break clone with a made migration page that names '1.0.0-rc' and the old '[team]' table: tests/lint/test_docs_user_pages.py gives 2 failed, 15 passed, 2 skipped. The failures are dp::versions (test_the_floor_is_the_rosters_and_no_other_version_stands) and dp::team_withheld (TestTeamWithheld::test_the_tree). dp::mentions, the dead-word check of test_the_readme_stays_small_and_clean, and dp::links (once it runs) read that page too. Row R2 of 1.4 then fails on a page that is not this unit's, and the lint suite of `check.py static` goes red at the sync with release-tools.",
+    "proposed_resolution": "In _pages() and test_links_resolve_when_the_reader_stands, leave out the one name 'migrating-from-rc.md' (a module constant beside _PAGES_DUE), as the docstring says. Test: a case that writes a made migration page into a copy of the page set, holding a version and a team token, and asserts the R2 rules pass. Break: dropping the exclusion makes that case fail.",
+    "packages": ["D2"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-docs-user-1-3",
+    "origin": "widening docs-user-1, review",
+    "severity": "major",
+    "where": "next/tools/gen_reference.py",
+    "problem": "SourceError is supposed to be the only exception that leaves the readers and write (3.2), but others do. Each one ends main() in a traceback with exit 1, the code 3.1 keeps for drift, and check.py's step then reports it as drift. Parts: (1) An agent, skill or workflow file that is not UTF-8. _frontmatter_fields and workflows() catch OSError only, so a UnicodeDecodeError escapes. Measured in the clone with agents/zz-bad.md holding byte 0xe9: `--check` exits 1 with a traceback. CK._run_gen_reference prints that traceback and 'FAIL gen_reference: the generated reference pages have drifted', and the printed remedy crashes the same way. 3.1 says exit 2, 'cannot read <source>'. (2) docs/reference as a dangling symlink. write() calls exists() (False), then mkdir raises FileExistsError: exit 1, where 5.3 says exit 2 'will not write'. (3) An OSError while writing the temporary file or replacing the page. Measured with a read-only docs/reference: PermissionError on .cli.tmp, exit 1. (4) From the code: two writers at once can lose a .tmp to each other, and os.replace's FileNotFoundError would be exit 1, where 5.2 says one may exit 2. Part 4 was not reproduced: three paired runs both exited 0.",
+    "proposed_resolution": "Name each error, with no broad except. In _frontmatter_fields and workflows() catch (OSError, UnicodeDecodeError) as SourceError 'cannot read <path>: <why>'. In write(), test reference.is_symlink() before exists() and refuse it; wrap mkdir, the temporary file's write_text and os.replace in `except OSError` as SourceError 'will not write <path>: <why>'. Tests in gc, one for each: a non-UTF-8 agent file (exit 2 under both modes, stdout empty), a dangling docs/reference symlink and a read-only docs/reference (exit 2, nothing written). Each with its break: the narrowed except removed.",
+    "packages": ["D2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-docs-user-1-4",
+    "origin": "widening docs-user-1, review",
+    "severity": "major",
+    "where": "next/tools/gen_reference.py; next/tests/unit/test_gen_reference_pages.py",
+    "problem": "Some refusals of 5.1 are not built, and several that are built have no test. Parts: (1) A help text holding '%(' is not refused. 5.1 says exit 2 (gp::option_cases). Probe: options() on a command with help='default %(default)s' returns the row with the raw text, and render would print it on the page. (2) A keyword outside SCHEMA_KEYWORDS below the root's properties is refused, but no test covers it. Break `if key not in SCHEMA_KEYWORDS:` -> `if False:`: every test of gp, gc and dr still passes. (3) A schema that is not JSON: break `except ValueError` -> `schema = {}`, and no test fails (same run). (4) A missing schema: no test removes it. (5) The registry or the dispatcher failing to import (ImportError): no test. (6) An empty source: only agents and skills are tested, and B12 breaks agents alone. Empty workflows, empty rules and an empty command table are untested. (7) gp::meta_cases' 'no phases' case: no test reads a meta without a phases key (the probe shows it is accepted with phases []). Of my three breaks in this area only the kinds refusal (`if kind not in _COMMAND_KINDS` -> `if False`) was held, by test_an_action_outside_the_three_kinds_is_refused.",
+    "proposed_resolution": "options(): refuse an action whose help contains '%(' with SourceError 'cannot read vsdd <words>: option <flags> holds %( in its help'. gp: a case for each of parts 1 to 7 (a schema with 'pattern' under a section; a schema that is not JSON, and a missing schema, through render(plugin=<made tree>); an ImportError stood in with monkeypatch on the module's import; empty workflows, rules=() and commands={}; a meta with no phases line). Each fails on the break that removes its refusal.",
+    "packages": ["D2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-docs-user-1-5",
+    "origin": "widening docs-user-1, review",
+    "severity": "major",
+    "where": "next/tools/gen_reference.py (_leaves, _render_schema); next/docs/reference/configuration-keys.md",
+    "problem": "configuration-keys.md leaves out keys the schema defines, against 3.3 ('a row a leaf'). Walking the schema in my own probe found 231 leaves; the page has 151 rows, and 80 leaves outside [team] have none. Parts: (1) An object with both properties and an additionalProperties schema becomes one row, so hooks.rules reads 'object; whose keys are free, each an object'. That row hides hooks.rules.auto-allow.scope (where the auto-allow scope is set), hooks.rules.bash-git.attribution, hooks.rules.bash-destructive.allow_pr_close, hooks.rules.secrets.secret_globs, hooks.rules.purity-advice.pure_paths and side_effect_patterns, and every strength. (2) Objects nested in the items of an array of objects are one row: component.commands.* (20 keys) and repo.branches.*, repo.commands.*, repo.paths.*, repo.release.*, repo.delivery.*, repo.flags.*. (3) An array of objects inside a section is one row: release.version_files.path and .key, discover.source.name and .command. configuration.md then claims 'The full list of keys, with their types and their defaults, is generated ... in docs/reference/configuration-keys.md', which the page does not hold. Also, 'object; whose keys are free, each an string' is ungrammatical.",
+    "proposed_resolution": "Use one recursive walk for every section kind. Recurse into every properties map. For an additionalProperties schema, add one row for the free keys, as `hooks.rules.<id>`, with the schema's own properties beneath it. Walk the items of an array of objects at any depth (rows `release.version_files.path` or `release.version_files[].path`, one form chosen and stated in reference-pages.md). Use 'each a string'. Test in gp::schema_cases: the test walks the real schema itself and asserts a row for every leaf path not under WITHHELD. Break: stop the recursion at an array, and the test fails.",
+    "packages": ["D2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-docs-user-1-6",
+    "origin": "widening docs-user-1, review",
+    "severity": "major",
+    "where": "next/tests/lint/test_docs_user_reference.py (TestListed)",
+    "problem": "dr::listed reads the names of agents, skills and workflows through GR.agents(), GR.skills() and GR.workflows(), the same readers that write the pages. Plan 7 asks for 'the test's own listing of the disk'. A reader that drops an entry therefore drops it from the page and from the test's list alike. Measured in the clone: skills() changed to leave out 'preview' and the pages regenerated, then tests/lint/test_docs_user_reference.py, tests/lint/test_docs_user_pages.py and gc's TestTheCommand give 24 passed, 2 skipped. dp::references cannot catch it either, because no hand-written page names /vsdd-factory:preview. B14 is held only because the skill it drops (status) happens to be named in a hand-written page. The commands half of dr::listed does use dispatch's own table.",
+    "proposed_resolution": "In TestListed, list the disk with the test's own glob: agents/*.md and skills/*/SKILL.md, reading the frontmatter's name line with vsdd.frontmatter.parse, and workflows/*.js by stem. Assert a heading for each. Break: a reader that filters one name, with the pages regenerated (run_breaks' build flag or a second break row on the page), and the test fails.",
+    "packages": ["D2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-docs-user-1-7",
+    "origin": "widening docs-user-1, review",
+    "severity": "major",
+    "where": "next/tests/lint/test_docs_user_pages.py; next/tests/lint/test_docs_user_reference.py; next/tests/unit/test_gen_reference_cmd.py; next/tests/unit/docs_user_1_breaks.json",
+    "problem": "Rows of section 7 are missing or cannot fail. Parts: (a) 'no gen_reference in [L-DOC].open' (dr's row, and a place DU-2's outcome names) has no test. Break: the gen_reference clause put back into tests/lint/checks.toml; tests/lint/test_docs_user_reference.py, test_lint_homes.py and test_lint_check_cmd.py give 51 passed. (b) test_no_page_has_a_lonely_hash_heading_out_of_place cannot fail: its filter `heading not in wanted and heading in wanted` is always false. (c) dp::origin_limit checks four sentences of OD's limit, not the whole paragraph: 'The factory needs Claude Code's Bash sandbox off, so a session that set out to forge the records this check reads could do it.' can be reworded with no test failing (read from the test's kernel list). (d) The breaks table has no row `WITHHELD = ()` against dp::team_withheld, which ORDER.md 1.3 and paths.txt give docs-user-3 to turn. I applied that break: TestTeamWithheld::test_the_tree fails, so the row only needs adding. (e) gc::paths: not every row of 3.1 asserts both streams. The write rows do not check stderr, and test_usage does not check that stdout is empty. (f) gc::drift_each_source says 'a rule, command, option by render's keywords', but only an option added to doctor is tested; no command is added. (g) dp::d38 makes tempfile.mkdtemp(prefix='dp-d38-') and never removes it. Measured: a dp-d38-* directory stays in TMPDIR after every run.",
+    "proposed_resolution": "(a) dr: read tests/lint/checks.toml with tomllib and assert that 'gen_reference' is not in [L-DOC].open. Break: the clause put back. (b) Delete the test, or make it assert that each skeleton heading appears once. (c) Assert OD's quoted limit paragraph whole, flattened, read through design_path. (d) Add the row {file: next/tools/gen_reference.py, old: 'WITHHELD = (\"team\",)', new: 'WITHHELD = ()', tests: [TestTeamWithheld::test_the_tree]}. (e) Assert stdout and stderr on every row of 3.1. (f) Add a command to the table passed to render(commands=...) and assert that only cli.md drifts. (g) Use a TemporaryDirectory with addCleanup.",
+    "packages": ["D2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-docs-user-1-8",
+    "origin": "widening docs-user-1, review",
+    "severity": "minor",
+    "where": "next/tools/gen_reference.py (_render_cli, _render_agents, _render_skills); rewrite/spec/packaging/reference-pages.md",
+    "problem": "The generated text loses facts or breaks 3.3's form rules. Parts: (1) A value option with no metavar renders exactly like a flag: '- --run (required): the run to close' and '- --cycle: the cycle to close' read the same way as '- --include-walled: ...', so a reader cannot tell which options take a value. (2) nargs is printed raw: '(takes ? values)', '(takes + values)', '(takes * values)' (cli.md lines 100, 165, 397, 429, 456, 517, 621). (3) The choices are dropped when a metavar stands, and the nargs when choices stand. (4) An empty model or effort leaves a trailing space: probe '- model: sonnet, effort: '. So does free text that ends in a space (probe: skills line 9 'ends with a space '). 3.3 says no trailing space, and no test checks the generated text for one. (5) argument-hint and the JSON default are put into backticks without md(), so a newline or a backtick in them breaks the line. reference-pages.md now says 'free text passes through one escaper', which those two fields do not.",
+    "proposed_resolution": "Render each option row from its kind: a store_true action is a switch; a store action with nargs None shows '<METAVAR or DEST>'; '?', '*' and '+' are worded as 'an optional value', 'any number of values' and 'one or more values'; choices are always shown. Strip trailing space from every rendered line and omit an empty model or effort. Escape the code-span fields by replacing a newline with a space and refusing a backtick. Test in gp::option_cases on the rendered rows of a hand-built parser, and assert that no line of render()'s pages ends in a space, made sources included.",
+    "packages": ["D2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-docs-user-1-9",
+    "origin": "widening docs-user-1, review",
+    "severity": "minor",
+    "where": "next/tools/gen_reference.py (check, write)",
+    "problem": "check and write judge what stands at a page's place differently. Parts: (1) A directory named cli.md: `--check` reports 'missing: docs/reference/cli.md' with the remedy, and the remedy then exits 2 with 'will not write ... not a regular file'. So the printed remedy does not clear the state (measured). (2) cli.md as a symlink to a file with the right bytes: `--check` exits 0, and the write exits 2 (measured). (3) From the code: a `.<page>.tmp` that is a symlink is followed by write_text, which writes through the link; os.replace then moves the link onto the page.",
+    "proposed_resolution": "check(): report a page that is a symlink or not a regular file as 'stray: docs/reference/<name> (not a regular file)', so --check fails where write refuses. write(): unlink a leftover `.<page>.tmp` that is a symlink, or refuse it, before writing. Test each in gc with a break.",
+    "packages": ["D2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-docs-user-1-10",
+    "origin": "widening docs-user-1, review",
+    "severity": "minor",
+    "where": "next/docs/getting-started.md; next/docs/configuration.md; next/docs/troubleshooting.md; next/docs/architecture.md; next/docs/running-the-pipeline.md",
+    "problem": "Hand-written sentences state what the tree does not do (DS: 'nothing documents a mechanism that does not exist'; plan 3.5). Parts: (1) getting-started 'Requirements': 'Claude Code 2.1.331 or later, the version this release was tested through'. 2.1.331 is the roster's floor; TESTED_THROUGH in doctor/checks_origin.py is '' at the base, and D7 says the tested-through version is what vsdd doctor prints. (2) getting-started 'Install': 'the marketplace, whose repository and documentation live at https://github.com/bohica-labs/vsdd-factory'. The marketplace is bohica-labs/claude-mp. (3) getting-started 'Check the install' and observability.md send a person to `vsdd doctor` and `vsdd events ...` 'in a terminal'. A terminal has no vsdd without the shim that setup offers (`vsdd doctor --install-shim`, packaging/terminal-shim.md, setup step 11(a)), and the pages never name it. (4) configuration.md 'Delivery mode', `unmeasured`: the page says 'a login the doctor does not know' and that the line 'asks you to check the branch's protection on the host yourself'. commands/doctor.md and checks_delivery._cause_sentence give the causes as gh missing or not logged in, no answer in time, rules or answer unreadable, ambiguous or missing remote, unserved host, and the line names what would let doctor measure. `not protected` leaves out that the rule must not cover the state branch. (5) troubleshooting 'A tool call was blocked': a refusal 'names a code in [origin/<code>]'. No code on the tree prints that form: grep -rn '\\[origin/' over the plugin finds nothing, origin-refusals is not on the base, and P2 adds 'Refused runs'. (6) troubleshooting 'uv is missing': 'reports that quietly' and '`vsdd doctor` checks all of this'. launch.sh prints a loud refusal with its remedy, and vsdd doctor itself cannot start without uv. (7) architecture 'The parts': names `commands/` under py/vsdd, which does not exist (the commands are cli/ and state/cmd_*.py). It also says 'the repository's rewrite/ directory holds the design', which cutover step X8 deletes. (8) running-the-pipeline 'Driving': /vsdd-factory:drive 'launches the workflow's sessions'. The skill calls the Workflow tool in the same session. (9) configuration.md 'Three keys are optional' counts plugin.json's userConfig (DS: no count). And running-the-pipeline states OD's resume sentence twice, under 'Resuming' and under 'Your own workflows'.",
+    "proposed_resolution": "Reword each sentence to what the named file does: (1) 'Claude Code 2.1.331 or later; vsdd doctor prints the version this release was tested through'. (2) The plugin's repository is named, and the marketplace is claude-mp. (3) The in-session form first; the terminal form after the shim that setup offers. (4) doctor.md's causes, and 'the line names what would let doctor measure it', plus the state-branch clause. (5) Drop the [origin/<code>] clause until docs-user-2's 'Refused runs'. (6) The launcher's refusal and its remedy; doctor after uv is installed. (7) cli/ and state/; the design as the repository's spec for contributors, without naming rewrite/. (8) 'calls each workflow in this session'. (9) 'The API keys are optional:' followed by the three names; keep the resume sentence in one place. Passages that rest on runs (R5) stay for the comparison.",
+    "packages": ["D2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-docs-user-1-11",
+    "origin": "widening docs-user-1, review",
+    "severity": "minor",
+    "where": "rewrite/spec/packaging/check-command.md; rewrite/spec/packaging/tests-lint.md",
+    "problem": "Two changed files are outside the unit's lines of wave-7/paths.txt. The builder reports them as hunks: plan section 6 (DU-1, DU-2) asks for both sentences, and paths.txt has no line for them. DU-1's sentence also keeps the words 'once that file exists' ('then tools/gen_reference.py --check once that file exists; with the file missing the step fails'). The plan's DU-1 replaces that phrase whole, so the sentence still reads as if the step waits for the file.",
+    "proposed_resolution": "The orchestrating session adds `docs-user-1  hunk  rewrite/spec/packaging/check-command.md` and `docs-user-1  hunk  rewrite/spec/packaging/tests-lint.md` to wave-7/paths.txt before the seal. In check-command.md drop 'once that file exists': '... then `tools/gen_reference.py --check`; with the file missing the step fails, as it cannot measure.'",
+    "packages": ["D2"],
+    "on_slice_path": false
+  }
+]

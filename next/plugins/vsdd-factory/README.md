@@ -23,4 +23,5 @@ never touches the network. Privacy: the plugin ships no telemetry; hook events a
 to the project's own `.factory/local/events/` directory.
 
 After installing, run `/vsdd-factory:setup` inside the project you want the pipeline to work
-on. `/vsdd-factory:status` shows where things stand at any time.
+on. `/vsdd-factory:status` shows where things stand at any time. The guides and the generated
+reference live at https://github.com/bohica-labs/vsdd-factory/tree/main/docs.

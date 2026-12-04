@@ -14,7 +14,8 @@ The checks, by id and what each verifies, are the lint-checks table [[table:lint
 L-AGENT, L-METHOD, L-TEMPLATE, L-KIND, L-POLICY, L-SKILL, L-ROSTER, L-BUDGET, L-XREF, L-DEAD, L-PY, L-SH, L-SIZE,
 L-DOC and L-OBS. Where each check lives, and what of it waits, is `tests/lint/checks.toml`; `tools/check.py`'s
 `COMPLETE` is the one switch that turns a waiting half on, and `shipped_lint.COMPLETE` is that same object
-re-exported, not a second switch.
+re-exported, not a second switch; nothing waits for the generated reference pages, which
+`tools/gen_reference.py --check` holds current ([[packaging:reference-pages]]).
 
 ## What the Markdown readers read
 

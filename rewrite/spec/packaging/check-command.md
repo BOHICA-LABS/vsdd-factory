@@ -26,8 +26,8 @@ the test files it touches.
 
 The static tier runs the check registry, then ruff over the shipped Python (`plugins/vsdd-factory/py`) and the two
 tools, then the lint suite (`pytest -q -p no:cacheprovider tests/lint`, without the registry test that runs the
-registry again), then `tools/gen_reference.py --check` once that file exists — until then the step prints
-`SKIP gen_reference: tools/gen_reference.py is not built (package D2)`. The first sync needs the package index:
+registry again), then `tools/gen_reference.py --check`; with the file missing the
+step fails, as it cannot measure. The first sync needs the package index:
 `uv sync --frozen`, with `UV_SYSTEM_CERTS=1` where uv does not trust the shell's certificates. A step that cannot
 measure fails. `e2e-smoke` runs `tests/e2e/smoke/run.py` as a child -- `-B`, closed standard input, the output
 inherited, no argument and no time limit -- and answers with the runner's own exit: 0 `check: e2e-smoke passed`,

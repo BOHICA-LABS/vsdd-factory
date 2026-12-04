@@ -8,7 +8,8 @@ sources: [packaging.md#2.11, BLUEPRINT.md#5.5]
 # The documentation set
 
 Principles: hand-written pages never state a count of agents, skills, hooks or anything else; everything that lists
-shipped parts is generated from those parts; nothing documents a mechanism that does not exist.
+shipped parts is generated from those parts; nothing documents a mechanism that does not exist; and a page names a
+command, skill or workflow only when it is on the tree.
 
 - `README.md` — for everyone. What it is, prerequisites, install, the first command, a map of the docs. Under 150
   lines.

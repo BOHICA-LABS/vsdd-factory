@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WR-docs-user-1-2",
+    "outcome": "not-fixed",
+    "what_was_done": "The code holds: with a made docs/migrating-from-rc.md (a version 1.0.0-rc and [team]) in a clone of the mark, test_docs_user_pages.py gives 18 passed, 2 skipped; with the exclusion removed from _pages() it gives 2 failed (test_the_floor_is_the_rosters_and_no_other_version_stands, TestTeamWithheld::test_the_tree). But no test fails when the guard is removed: with `if path.name not in _EXCLUDED` dropped from _pages() on the mark's tree, test_a_made_migration_page_is_outside_the_r2_rules gives 1 passed. That test never goes through _pages()' filter: it builds `kept` with its own copy of the filter, and B22 breaks that line of the test, not the guarded code, which is why B22 holds. Remaining: make the test put a made migration page into a copy of the docs directory (patch the module's DOC to a temporary copy of the real pages plus the made page), call _pages() and run the R2 assertions over what it returns; repoint B22 at _pages()' `if path.name not in _EXCLUDED`.",
+    "where": "next/tests/lint/test_docs_user_pages.py"
+  },
+  {
+    "id": "WR-docs-user-1-3",
+    "outcome": "not-fixed",
+    "what_was_done": "The code holds on every part. Measured in the clone: a workflow with bytes 0xff 0xfe exits 2 with 'gen_reference: cannot read .../workflows/spec.js: utf-8 codec cannot decode'. The dangling symlink, the read-only directory and the lost tmp each exit 2 (B24 to B26 held). But two catches the fix added have no test. Break X1: workflows()' `except (OSError, UnicodeDecodeError)` cut back to `except OSError`. Break X2: the same cut in render()'s schema read. Under each, test_gen_reference_pages.py plus test_gen_reference_cmd.py gives 59 passed. TestErrorPaths::test_a_source_that_is_not_utf8 covers only an agent, which goes through _frontmatter_fields (B23). Remaining: add a non-UTF-8 workflow script and a non-UTF-8 config.schema.json to TestErrorPaths (exit 2, stdout empty, 'cannot read' and the file on stderr), with X1 and X2 as rows of the breaks table.",
+    "where": "next/tests/unit/test_gen_reference_cmd.py"
+  },
+  {
+    "id": "WR-docs-user-1-7",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts (a), (b), (c), (d), (e) and (g) hold. B32, B33 and B34 are held. Removing the 'Bash sandbox off' sentence from configuration.md fails TestFixedSentences::test_origin_limit_whole. TestThePathsTable asserts both streams on every row. dp::d38 uses TemporaryDirectory with addCleanup. Part (f) was not done, although the account says it was: TestDrift::test_a_rule_a_command_and_an_option_by_the_keyword_route is byte-identical to the build mark d0043778. The 'doctor configure altered' case it holds adds the option --spur, which is the option case; no test adds a command through check(commands=...) or render(commands=...). The code is right: a probe adding ('zz', 'added') to the table gives ['drift: docs/reference/cli.md line 622', 'run: ...']. Remaining: add that command case to the test (expect exactly one drift, on cli.md), with a break that skips one entry of the table in _render_cli.",
+    "where": "next/tests/unit/test_gen_reference_cmd.py"
+  },
+  {
+    "id": "WR-docs-user-1-8",
+    "outcome": "not-fixed",
+    "what_was_done": "The listed parts are fixed: no '(takes' on cli.md, no trailing space on any page, choices shown beside a metavar, nargs in words. Three parts are still wrong. (4) Free text that ends in a space still ends a line in a space: render() on a made tree gives agents line 9 'ends in a space ', skills line 9 'also ends ', workflows line 9 'd ' and line 11 '- when to use: w '. Only _option_line strips, and test_no_line_ends_in_a_space reads only the real tree. (1) As rendered, a value option still reads like a flag. The new placeholder <RUN> stands outside any code span, so CommonMark takes it for a raw HTML tag: pandoc -f gfm renders cli.md line 16 as '- --run (required): the run to close' and line 17 as '- --subject : ...', and markdown-it passes <RUN> through as a tag. 91 lines of cli.md carry such a placeholder. Option rows that had a metavar rendered correctly before this fix. (5) The code-span fields are now escaped, and code spans are literal in CommonMark. skills.md shows `&lt;artifact type> &lt;what>` (8 argument-hint lines); markdown-it renders it as <code>&amp;lt;artifact type&gt;...</code>. test_the_escaper_holds_for_the_code_span_fields asserts this wrong output. Remaining: escape by context. Outside a code span, every generated piece passes md(): the placeholder becomes &lt;RUN>, or the option head goes into a code span. Inside a code span, nothing is escaped; only a longer backtick fence is used when the text holds a backtick. page_text strips trailing whitespace from every line. gp cases for each context and a made tree whose description ends in a space, with breaks.",
+    "where": "next/tools/gen_reference.py"
+  },
+  {
+    "id": "WR-docs-user-1-9",
+    "outcome": "not-fixed",
+    "what_was_done": "This is the same class a second time. The page cases are fixed (B35 and B36 held), but check and write still disagree about the reference directory itself. Measured in the clone: (i) docs/reference as a symlink to a directory of current pages: --check exits 0, write exits 2 'will not write .../docs/reference: not a directory (or a symlink)'. (ii) A dangling symlink: --check prints six 'missing:' lines and the remedy; the remedy exits 2 '[Errno 17] File exists'. (iii) A regular file at docs/reference: six 'missing:' lines and the remedy; the remedy exits 2. Change of approach: one predicate for what may stand at the directory and at each page, called by both check() and write(); check() reports each refusal as a stray line that names why. A differential test over made states (page symlink, page directory, directory symlink, dangling symlink, regular file, tmp symlink): --check exits 0 exactly when write exits 0, and a printed remedy either succeeds or is not printed.",
+    "where": "next/tools/gen_reference.py"
+  }
+]

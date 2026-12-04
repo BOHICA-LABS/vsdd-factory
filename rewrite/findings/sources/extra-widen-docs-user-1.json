@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WB-docs-user-1-1",
+    "origin": "widening docs-user-1, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/packaging/tests-lint.md",
+    "problem": "Finding DU-2 quotes the sentence 'nothing waits but the generated reference pages' from tests-lint.md, but no such sentence stands there; the file's only wording about waiting is 'Where each check lives, and what of it waits, is tests/lint/checks.toml; shipped_lint.COMPLETE turns the waiting half on.' The correction the finding asks for cannot be made as a rewrite of an absent text.",
+    "proposed_resolution": "Carry the finding's intent as an addition to the sentence that exists: 'nothing waits for the generated reference pages, which tools/gen_reference.py --check holds current ([[packaging:reference-pages]])'. Made by this unit; the outcome file records the departure.",
+    "packages": ["D2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-docs-user-1-2",
+    "origin": "widening docs-user-1, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/frontmatter.py",
+    "problem": "The frontmatter reader refuses a single-quoted scalar that holds a backtick ('frontmatter line 3: unterminated or badly escaped '-quoted string'), which no shipped agent or skill trips but a documented page could. A description or argument-hint that wants a backtick cannot be written without double-quoting the whole value; nothing in the design says the reader is narrower than YAML here.",
+    "proposed_resolution": "Either widen the frontmatter reader's single-quote reading to accept a backtick inside a quoted scalar, or record the restriction in the design file that owns the reader, so a documentation author knows.",
+    "packages": ["B6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-docs-user-1-3",
+    "origin": "widening docs-user-1, builder",
+    "severity": "minor",
+    "where": "rewrite/plans/widen/wave-7/docs-user-1.md",
+    "problem": "The plan's section 7 gives the break '\"20 agents\" in a page' against dp::counts, but dp::counts skips while docs-contrib's docs_contrib_lint.py is absent, and a break whose named tests all skip is held by nothing (rewrite/tools/run_breaks.py needs a failing test). The count line has no running guard on this unit's tree.",
+    "proposed_resolution": "The break of the table (B16) plants a page sentence that holds both the hand-written count and a Claude Code version that is not the roster's floor, so dp::versions fails today and dp::counts takes the count half when it lands. Recorded here so the pairing is not lost.",
+    "packages": ["D2"],
+    "on_slice_path": false
+  }
+]

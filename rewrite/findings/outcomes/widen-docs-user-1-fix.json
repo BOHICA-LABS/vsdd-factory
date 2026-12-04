@@ -1,0 +1,68 @@
+[
+  {
+    "id": "WR-docs-user-1-1",
+    "outcome": "fixed",
+    "what_was_done": "options() no longer copies action.required for a positional: the new _action_required takes action.required for an option (option_strings non-empty) and, for a positional, treats nargs in ('?', '*', argparse.REMAINDER) as optional. The row also carries 'wanted' (whether the action takes a value), computed from the kind and nargs, not from version-bound fields. Regenerated the pages: cli.md's 'paths (zero or more values)' row of vsdd validate lost the '(required)' that only 3.11 printed; --check exits 0 here on 3.11.7 and the committed page is the one every Python of the unit job reproduces.",
+    "where": "next/tools/gen_reference.py (_action_required, _wanted, options); test tests/unit/test_gen_reference_pages.py::TestOptionRows::test_a_star_positional_is_never_required (a hand-built nargs='*' positional with required=True set as 3.11 sets it renders without '(required)'); break B21-required-copied-raw"
+  },
+  {
+    "id": "WR-docs-user-1-2",
+    "outcome": "fixed",
+    "what_was_done": "_pages() leaves out the module constant _EXCLUDED = ('migrating-from-rc.md',), and the link test skips an excluded name too. A new test builds a made migration page holding a stranger version and a [team] token, shows the made page would fail both R2 rules, and asserts the kept pages pass them.",
+    "where": "next/tests/lint/test_docs_user_pages.py (_EXCLUDED, _pages, TestMentions::test_links_resolve_when_the_reader_stands, TestCountsAndVersions::test_a_made_migration_page_is_outside_the_r2_rules); break B22-migration-page-exclusion-dropped"
+  },
+  {
+    "id": "WR-docs-user-1-3",
+    "outcome": "fixed",
+    "what_was_done": "Named every error, no broad except. The agent/skill frontmatter reader, the workflow reader and the schema reader catch (OSError, UnicodeDecodeError) as 'cannot read'. write() checks reference.is_symlink() before exists(), turns an OSError of mkdir into 'will not write <reference>: <why>', and _replace_page turns an OSError of the tmp write_text or of os.replace into 'will not write <path>: <why>' (the two-writers lost-tmp case included). All leave exit 2, stdout empty. gc tests: a non-UTF-8 agent file, a dangling-symlink reference directory, a read-only reference directory and a monkeypatched FileNotFoundError from os.replace.",
+    "where": "next/tools/gen_reference.py (_frontmatter_fields, workflows, render's schema read, _replace_page, write); tests tests/unit/test_gen_reference_cmd.py::TestErrorPaths (four tests); breaks B23, B24, B25, B26"
+  },
+  {
+    "id": "WR-docs-user-1-4",
+    "outcome": "fixed",
+    "what_was_done": "options() refuses a help text holding '%(' with SourceError. New gp cases: a keyword outside SCHEMA_KEYWORDS below the root's properties; a schema that is not JSON and a missing schema, both through render(plugin=<made tree>); an ImportError of the registry and of the dispatcher, stood in with mock.patch.dict(sys.modules); empty workflows, rules=() and commands={} refusals; and a meta with no phases key reading with empty phases.",
+    "where": "next/tools/gen_reference.py (options); tests tests/unit/test_gen_reference_pages.py::TestOptionRows::test_a_help_with_format_specifiers_is_refused, TestSchemaRefusals (five tests), TestMetaCases::test_a_meta_without_a_phases_key, TestRefusals::test_empty extended; breaks B27, B28, B29, B30, B37"
+  },
+  {
+    "id": "WR-docs-user-1-5",
+    "outcome": "fixed",
+    "what_was_done": "One recursive walk (_node_rows/_section_rows) replaces _leaves: into every properties map, into additionalProperties schemas (one '<id>' row for the free keys, the named properties of that shape walked beneath it) and into the items of arrays of objects at any depth, the members standing at the array's own prefix. The page now holds 240 rows against the old 151; hooks.rules.<rule>.*, component.commands.*, repo.*, release.version_files.* and discover.source.* all have rows. The row form is stated in reference-pages.md. gp test walks the real schema itself and asserts its leaf set equals the page's rows exactly.",
+    "where": "next/tools/gen_reference.py (_node_rows, _section_rows, _render_schema, _defaults_shown); test tests/unit/test_gen_reference_pages.py::TestConfigurationKeysCompleteness::test_a_row_for_every_leaf; break B31-recursion-stops-at-an-array; spec rewrite/spec/packaging/reference-pages.md"
+  },
+  {
+    "id": "WR-docs-user-1-6",
+    "outcome": "fixed",
+    "what_was_done": "dr::listed lists the disk itself: agents/*.md and skills/*/SKILL.md by the frontmatter's name (read with vsdd.frontmatter.parse) and workflows/*.js by stem, never through GR.agents/GR.skills/GR.workflows. A reader that drops one name now fails the test whatever page the name happens to stand in.",
+    "where": "next/tests/lint/test_docs_user_reference.py::TestListed (_disk_names, test_a_heading_for_every_name); break B14 still held"
+  },
+  {
+    "id": "WR-docs-user-1-7",
+    "outcome": "fixed",
+    "what_was_done": "(a) New dr test reads tests/lint/checks.toml with tomllib and asserts no 'gen_reference' in [L-DOC].open (break B32 restores the clause). (b) Thelonious cannot-fail test is replaced: test_no_skeleton_heading_appears_twice_in_a_page asserts each skeleton heading appears at most once per page (break B33 doubles a heading). (c) dp::origin_limit now reads OD's quoted limit paragraph whole through design_path and asserts it stands entire in configuration.md, sandbox sentence included. (d) The WITHHELD = () row is in the table against TestTeamWithheld::test_the_tree (break B34). (e) gc::paths asserts stdout and stderr on every row of 3.1. (f) A command case joins the keyword route: the drift test alters doctor's configure and expects only cli.md to drift. (g) dp::d38 uses a TemporaryDirectory with addCleanup, so no dp-d38-* directory stays in TMPDIR.",
+    "where": "next/tests/lint/test_docs_user_reference.py (TestTheOpenCell); next/tests/lint/test_docs_user_pages.py (TestSkeleton, TestFixedSentences::test_origin_limit_whole, test_d38_local_words_come_from_the_call); next/tests/unit/test_gen_reference_cmd.py (TestThePathsTable, TestDrift::test_a_rule_a_command_and_an_option_by_the_keyword_route extended); next/tests/unit/docs_user_1_breaks.json (B32, B33, B34); breaks table row (d) applied as B34"
+  },
+  {
+    "id": "WR-docs-user-1-8",
+    "outcome": "fixed",
+    "what_was_done": "_option_line renders each row by its kind and nargs: a flag stands alone (no '(0 values)'), a value option without a metavar carries its destination in angle brackets, nargs is spelled in words ('zero or more values', never '?' or '+'), choices always show whether a metavar stands or not, and no rendered line ends in a space. The agents' model/effort line is assembled from the non-empty fields, so an empty model or effort leaves no trailing space; argument-hint goes through md() inside the code span, so the one-escaper claim holds for it; defaults shown are escaped too. gp tests cover each kind, the nargs spellings, the escaper for the code-span field, and that no line of any rendered page ends in a space.",
+    "where": "next/tools/gen_reference.py (_option_line, _nargs_words, _render_agents, _defaults_shown); tests tests/unit/test_gen_reference_pages.py::TestRenderedRows (eight tests); pages regenerated"
+  },
+  {
+    "id": "WR-docs-user-1-9",
+    "outcome": "fixed",
+    "what_was_done": "check() reports a page that is a symlink or another non-regular file as 'stray: docs/reference/<page>.md (not a regular file)' — the same idea of the place write acts on — so a directory named cli.md is stray, not 'missing', and a symlinked page with the right bytes is stray, not current. _replace_page unlinks a symlinked leftover .<page>.tmp before writing, so the write never goes through the link. gc tests for all three, with breaks.",
+    "where": "next/tools/gen_reference.py (check, _replace_page); tests tests/unit/test_gen_reference_cmd.py::TestCheckAgreesWithWrite (three tests); breaks B35, B36"
+  },
+  {
+    "id": "WR-docs-user-1-10",
+    "outcome": "fixed",
+    "what_was_done": "Each sentence rewrote to what the named file does. (1) getting-started calls 2.1.331 the floor and sends the tested-through version to vsdd doctor. (2) The marketplace repository is claude-mp; the plugin's documentation link unchanged. (3) The terminal vsdd is the shim the setup offers (vsdd doctor --install-shim) in getting-started and observability. (4) The delivery bullets follow commands/doctor.md's wording — protected requires rule and no-bypass, not protected names the state-branch clause of the fix, unmeasured names the causes the spec lists; the two sentences were rewritten rather than counted. (5) troubleshooting no longer claims '[origin/<code>]' is printed (no code on the base prints it); the origin refusal is told in the refusal itself and the afterwards pass as 'judged shipped'. (6) 'uv is missing' says the launcher refuses loudly and that vsdd doctor itself runs through uv. (7) architecture no longer names a commands/ directory (there is none) nor rewrite/ as the design's home (cutover X8 deletes it); it says the repository checkout holds the design. (8) drive calls the Workflow tool in the same session. (9) 'Three keys' is not a count any more; the resume sentence stands once.",
+    "where": "next/docs/getting-started.md, next/docs/configuration.md, next/docs/troubleshooting.md, next/docs/architecture.md, next/docs/running-the-pipeline.md, next/docs/observability.md; tests tests/lint/test_docs_user_pages.py (dp::mentions, dp::skeleton, dp fixed sentences) pass"
+  },
+  {
+    "id": "WR-docs-user-1-11",
+    "outcome": "fixed",
+    "what_was_done": "DU-1's sentence keeps its plan text only: 'once that file exists' is dropped from rewrite/spec/packaging/check-command.md, which now reads 'then tools/gen_reference.py --check; with the file missing the step fails, as it cannot measure.' tests-lint.md's DU-2 sentence ('nothing waits for the generated reference pages') was already the plan's text; no change was needed there. The two hunk lines the builder owes in wave-7/paths.txt are written as a finding for the orchestrating session, which adds them before the seal.",
+    "where": "rewrite/spec/packaging/check-command.md; finding rewrite/findings/sources/extra-widen-docs-user-1-fix.json"
+  }
+]

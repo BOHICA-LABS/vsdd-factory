@@ -1,0 +1,50 @@
+[
+  {
+    "id": "WR-docs-user-1-2",
+    "outcome": "fixed",
+    "what_was_done": "The migration-page test no longer filters a dict it builds: it copies the real hand-written pages into a temporary docs/, adds a made migrating-from-rc.md holding 1.0.0-rc and [team]/team.enabled, points the module's DOC and REFERENCE at that tree (mock.patch.object on the test module's own globals, no sys.modules replacement), calls _pages() and runs the R2 assertions over what it returns, asserting first that _pages() itself excludes the made page. B22 repointed at _pages's `if path.name not in _EXCLUDED`, so dropping the guard now fails the test twice over.",
+    "where": "next/tests/lint/test_docs_user_pages.py::TestCountsAndVersions::test_a_made_migration_page_is_outside_the_r2_rules; break B22 in next/tests/unit/docs_user_1_breaks.json"
+  },
+  {
+    "id": "WR-docs-user-1-3",
+    "outcome": "fixed",
+    "what_was_done": "Added TestErrorPaths::test_a_workflow_that_is_not_utf8 (a workflows/zz-bad.js written with invalid UTF-8 bytes) and TestErrorPaths::test_a_schema_that_is_not_utf8 (config.schema.json replaced with invalid UTF-8 bytes): each runs the child as a write and as --check, asserting exit 2, empty stdout, and 'gen_reference: cannot read' naming the file on stderr; the schema case also asserts the decode failure is never told as 'not JSON', which is what makes cut-back-to-except-OSError measurable (UnicodeDecodeError is a ValueError). Break rows B38 and B39 added.",
+    "where": "next/tests/unit/test_gen_reference_cmd.py::TestErrorPaths; breaks B38, B39 in next/tests/unit/docs_user_1_breaks.json"
+  },
+  {
+    "id": "WR-docs-user-1-7",
+    "outcome": "fixed",
+    "what_was_done": "Part (f) done for real: test_a_rule_a_command_and_an_option_by_the_keyword_route gained the command case - a copy of the dispatcher's table grown by ('zz','added') bound to the unaltered doctor - asserted to give exactly one drift line on cli.md at len(disk lines)+1, the line read from the tree, not a pinned constant. Break row B40 renders one entry of the table away in _render_cli; the moved drift line fails the assertion.",
+    "where": "next/tests/unit/test_gen_reference_cmd.py::TestDrift::test_a_rule_a_command_and_an_option_by_the_keyword_route; break B40 in next/tests/unit/docs_user_1_breaks.json"
+  },
+  {
+    "id": "WR-docs-user-1-8",
+    "outcome": "fixed",
+    "what_was_done": "Escape by context: page_text now strips trailing whitespace from every line; a new _span carries code-span text literally, the fence grown past any backtick the text holds; the option head and its value's placeholder stand in one code span (no raw <RUN> HTML tag), and argument hints, the usage line and JSON defaults are carried raw in spans instead of md()-escaped inside them. The six pages regenerated. gp cases: a made tree whose agent/skill/workflow free text ends in a space (no line ends in whitespace), the escaper test now pins raw span text including a backtick-bearing hint, and the option-row expectations name the spanned heads. Breaks B41 (strip dropped), B42 (hint md-escaped into the span), B43 (head unspanned).",
+    "where": "next/tools/gen_reference.py (page_text, _span, _option_line, _render_skills, _render_cli, _defaults_shown); next/docs/reference/* regenerated; next/tests/unit/test_gen_reference_pages.py; breaks B41-B43"
+  },
+  {
+    "id": "WR-docs-user-1-9",
+    "outcome": "fixed",
+    "what_was_done": "One predicate, _misplaced, now decides what may stand at the reference directory, at a page and at a page's temporary, and check() and write() both call it: check reports each misplacement as a stray line naming why (a symlink, not a regular file) and prints the remedy only when a write would clear every complaint; write refuses with will not write. The disagreements are gone: a symlinked directory, a dangling symlink and a regular file at docs/reference make --check refuse exactly where the write refuses. TestCheckAgreesWithWrite gained a differential over seven made states (baseline, page symlink, page directory, directory symlink, dangling symlink, regular file, tmp symlink) asserting --check exits 0 exactly when the write exits 0 and the remedy is offered exactly when a write would run; test_a_leftover_tmp_is_a_stray_the_write_clears holds the regular-leftover path. Breaks B35 and B7 retargeted at the predicate, new B45 for the directory branch.",
+    "where": "next/tools/gen_reference.py (_misplaced, check, write); next/tests/unit/test_gen_reference_cmd.py::TestCheckAgreesWithWrite; breaks B7, B35, B45"
+  },
+  {
+    "id": "WR-docs-user-1-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "The two ImportError tests no longer replace modules in sys.modules: test_a_registry_that_does_not_import delattrs RULES from the registry module and test_a_dispatcher_that_does_not_import delattrs commands from the dispatch module (try/finally restore), so the from-imports in render() raise ImportError. B30 kept; new break row B46 flips the dispatcher's except clause to ValueError.",
+    "where": "next/tests/unit/test_gen_reference_pages.py::TestSchemaRefusals; breaks B30, B46 in next/tests/unit/docs_user_1_breaks.json"
+  },
+  {
+    "id": "WR-docs-user-1-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "_node_rows emits a marker row naming the array itself (release.version_files: array of objects) before the member rows of an array of objects, at every depth; the form is stated in rewrite/spec/packaging/reference-pages.md and the pages regenerated. gp case test_an_array_of_objects_gains_a_marker_row asserts the marker precedes the members on a made schema, and the completeness test's own walk yields the array's dotted key too, so the page's rows and the walk agree exactly. Break row B44 drops the marker.",
+    "where": "next/tools/gen_reference.py (_node_rows); rewrite/spec/packaging/reference-pages.md; next/docs/reference/configuration-keys.md regenerated; next/tests/unit/test_gen_reference_pages.py::TestConfigurationKeysCompleteness; break B44"
+  },
+  {
+    "id": "WR-docs-user-1-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "_replace_page no longer unlinks a symlinked leftover temporary: it refuses with SourceError 'will not write <tmp>: a symlink', exit 2 - nothing is deleted that 5.3 does not list. test_a_symlinked_leftover_tmp_is_not_followed asserts the refusal, that the link is kept and the link's target untouched, and that --check answers with 'stray: docs/reference/.rules.tmp (a symlink)' and no remedy. Break B36 drops the placement refusal in _misplaced, whereupon the write follows the link and the test fails.",
+    "where": "next/tools/gen_reference.py (_replace_page, _misplaced); next/tests/unit/test_gen_reference_cmd.py::TestCheckAgreesWithWrite::test_a_symlinked_leftover_tmp_is_not_followed; break B36"
+  }
+]

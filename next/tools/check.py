@@ -1797,20 +1797,24 @@ def _run_node_suite() -> bool:
 
 
 def _run_gen_reference() -> bool:
-    """The reference pages are checked by their generator once docs-user builds
-    it; until then the step is skipped, loudly."""
+    """The reference pages are held current by their generator (package D2):
+    ``--check`` exits 0, drift is named and fails, and with the generator
+    missing, or measuring anything but drift, the step cannot measure."""
     script = NEXT / "tools" / "gen_reference.py"
     if not script.is_file():
-        print("SKIP gen_reference: tools/gen_reference.py is not built (package D2)")
-        return True
+        print("FAIL gen_reference: cannot measure: tools/gen_reference.py is missing")
+        return False
     result = subprocess.run(
         [sys.executable, "-B", str(script), "--check"],
         capture_output=True, text=True, check=False, cwd=str(NEXT),
         stdin=subprocess.DEVNULL,
     )
-    if result.returncode != 0:
+    if result.returncode == 1:
         print((result.stdout + result.stderr).strip())
         print("FAIL gen_reference: the generated reference pages have drifted")
+        return False
+    if result.returncode != 0:
+        print(f"FAIL gen_reference: cannot measure: tools/gen_reference.py exited {result.returncode}")
         return False
     return True
 

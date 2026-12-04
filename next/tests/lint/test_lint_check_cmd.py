@@ -43,7 +43,7 @@ def _finding(path: str, code: str, row: int, message: str = "boom") -> dict:
 
 class TestCommandShape(unittest.TestCase):
     """T1: the refusals as a child process; the tier rows with a stub
-    ``tiers``; all tiers run after a failure; the SKIP line. The e2e-smoke
+    ``tiers``; all tiers run after a failure. The e2e-smoke
     refusals are the smoke branch's: its table is
     ``test_lint_close_cmd.py``'s, and an unknown word still prints
     ``usage: check.py [static | e2e-smoke]`` with exit 2."""
@@ -226,21 +226,29 @@ class TestCommandShape(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("check: static failed, unit passed, workflows passed", buffer.getvalue())
 
-    def test_the_skip_line_when_gen_reference_is_absent(self):
-        assert not (NEXT / "tools" / "gen_reference.py").is_file(), (
-            "the SKIP line's premise holds: docs-user has not built gen_reference yet"
-        )
+    def test_gen_reference_absent_cannot_measure(self):
+        # docs-user 3.4: with the generator missing the step cannot measure
+        # and fails, loudly, rather than skipping. NEXT is monkeypatched to
+        # an empty directory, so the real generator is not the one measured.
         from io import StringIO
 
+        holder = tempfile.TemporaryDirectory(prefix="vsdd-gen-ref-absent-")
+        self.addCleanup(holder.cleanup)
+        original = CK.NEXT
+        CK.NEXT = Path(holder.name)
         buffer = StringIO()
         stdout = sys.stdout
         sys.stdout = buffer
         try:
-            self.assertTrue(CK._run_gen_reference(), "a skipped step is no failure")
+            ok = CK._run_gen_reference()
         finally:
             sys.stdout = stdout
-        # WR-lint-9: the SKIP line is the promise; a silent skip fails no test.
-        self.assertIn("SKIP gen_reference: tools/gen_reference.py is not built (package D2)", buffer.getvalue())
+            CK.NEXT = original
+        self.assertFalse(ok, "a step that cannot measure is a failure")
+        self.assertIn(
+            "FAIL gen_reference: cannot measure: tools/gen_reference.py is missing",
+            buffer.getvalue(),
+        )
 
 
 class TestRuffExamples(unittest.TestCase):
