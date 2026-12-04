@@ -6067,3 +6067,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - the model server back at 11:31:56: fifteen runs resumed, the chain first; fix-route-toolchain and fix-scaffold-lack launched; co-tests-sweeps-owed stacked; six runs wait for forks' verdicts Written at 11:36.
 
 - the record made whole for a compaction; co-spec-more launched Written at 11:44.
+
+- 11:53 on 2026-12-04: the stray branch's cause found in hub-run's first fixer's transcript (a hidden failed cd, then git switch -c in the main checkout; ORCH-381, ORCH-382); the notes paragraph, the workflow sentence, the common-notes sentence and a reference-transaction hook put in place, a tripwire started, the evidence branch deleted; e2e-smoke-owed cut from the stack's top and launched at the gauge's ROOM. Written at 11:53.

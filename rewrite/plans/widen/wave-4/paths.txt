@@ -806,3 +806,23 @@ origin-refusals  hunk next/tests/hooks/test_origin_verdict_runner.py
 origin-refusals  hunk next/tests/lint/lint_close_breaks.json
 origin-refusals  hunk next/tests/unit/co_tests_late_2_breaks.json
 origin-refusals  hunk next/tests/unit/co_tests_late_3_breaks.json
+
+# The round e2e-smoke-owed (2026-12-04; cut from a commit that holds e2e-smoke as its third round left it): the entries the
+# orchestrating session ruled into the unit's next round from the smoke tier's first real run (ORCH-314 part 1,
+# ORCH-310, ORCH-313, ORCH-315, ORCH-316) and one entry of the page packaging/ci.md (widen-e2e-smoke-r3-C2-1 with
+# ORCH-377 and AU-S2-11's remainder). origin-proof holds hunks of probe.py and runner.py on other lines.
+e2e-smoke-owed  own  rewrite/findings/outcomes/e2e-smoke-owed*.json
+e2e-smoke-owed  hunk next/tests/e2e/probe.py
+e2e-smoke-owed  hunk next/tests/e2e/smoke/leg.py
+e2e-smoke-owed  hunk next/tests/e2e/smoke/runner.py
+e2e-smoke-owed  hunk next/tests/e2e/smoke/run.py
+e2e-smoke-owed  hunk next/tests/e2e/smoke/probes/p10_identity.py
+e2e-smoke-owed  hunk next/tests/unit/e2e_smoke_world.py
+e2e-smoke-owed  hunk next/tests/unit/test_e2e_smoke_runner.py
+e2e-smoke-owed  hunk next/tests/unit/test_e2e_smoke_probes.py
+e2e-smoke-owed  hunk next/tests/unit/test_e2e_smoke_scripted.py
+e2e-smoke-owed  hunk next/tests/unit/test_e2e_probe.py
+e2e-smoke-owed  hunk next/tests/unit/e2e_smoke_breaks.json
+e2e-smoke-owed  hunk rewrite/spec/packaging/ci.md
+e2e-smoke-owed  hunk rewrite/spec/packaging/tests-e2e.md
+e2e-smoke-owed  hunk rewrite/spec/topics/platform-proven-3.md
