@@ -6199,3 +6199,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 17:22 on 2026-12-04: fix-hub-head launched for ORCH-207 and ORCH-208 from the top; the hub head ruled to be the integration-branch heads of the members; ORCH-458 numbered for the sync round of hub-run. Written at 17:22.
 
 - 17:24 on 2026-12-04: the brownfield ingest rehearsal started as a third real leg on the place the gauge freed. Written at 17:24.
+
+- 17:28 on 2026-12-04: the hosted-legs trial ended with three new reds beyond the two known (a fork measures their causes); fix-review-data-r3 taken: closed, joined, one landed test red by the unit's own rule (ORCH-459): the fourth round launched. Written at 17:28.

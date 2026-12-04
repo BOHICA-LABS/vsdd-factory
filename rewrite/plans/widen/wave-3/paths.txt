@@ -3279,3 +3279,9 @@ fix-hub-head  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hub.py
 fix-hub-head  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py
 fix-hub-head  hunk next/tests/unit/test_hub_state_frames.py
 fix-hub-head  hunk rewrite/spec/topics/survey-at-a-hub.md
+
+# fix-review-data, one landed test outside its lines that its own rule turns red (the whole suite of its joined tree, 2026-12-04,
+# the report of fix-review-data-r3: U/.orch/fix-review-data-join/README-r3-report.txt; the finding is the first entry of
+# U/.orch/fix_review_data_r3_report_findings.json): verdicts-rest's test of the evaluation's cap stores a review record the store now refuses.
+# For `python3 -B U/.orch/add_paths.py 3 U/.orch/fix-review-data-r4-paths.txt`, ONCE, before the round fix-review-data-r4 is generated.
+fix-review-data  hunk next/tests/unit/test_verdicts_rest_eval.py
