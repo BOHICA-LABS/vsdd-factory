@@ -6021,3 +6021,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - the model server's limit measured as a level of about twenty code-writing runs; the gauge started a third time Written at 10:04.
 
 - the brownfield ingest leg reached its spec decision; origin_driver failed; a fork reads it Written at 10:05.
+
+- ORCH-352 and ORCH-360 placed; ORCH-369 Written at 10:09.
