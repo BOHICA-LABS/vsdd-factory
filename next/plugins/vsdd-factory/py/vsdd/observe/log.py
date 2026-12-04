@@ -8,8 +8,12 @@ fine) and its ``ts`` parses to a positive epoch: D2. Anything else is counted
 in ``skipped`` — except a line that is not JSON at all, which the reader
 drops uncounted, and a file that cannot be read as UTF-8, which raises.
 
-The day list a file's stem spells is private to the writer (OBS-2); the
-public day list is :func:`days`.
+The writer's day list is public — :meth:`EventLog.days` of
+``vsdd/events.py`` — and never raises: it skips an entry that is not a
+regular file. This reader keeps its own walk (OBS-2) so that it refuses
+what it cannot read: a directory that cannot be listed raises
+:class:`LogUnreadable` here, where the writer's list would answer an
+empty log.
 """
 
 from __future__ import annotations
@@ -49,7 +53,11 @@ class Log:
 
 def days(directory: Path | str) -> list[date]:
     """Every ISO-date day the ``*.jsonl`` files of ``directory`` spell,
-    ascending. Empty when the directory is absent."""
+    ascending. Empty when the directory is absent. The walk is this
+    reader's own (OBS-2), not the writer's public :meth:`EventLog.days`:
+    that one never raises and skips an entry that is not a regular file,
+    while this reader raises :class:`LogUnreadable` for a directory it
+    cannot list, and :func:`read` refuses a daily entry it cannot read."""
     directory = Path(directory)
     try:
         names = sorted(p.stem for p in directory.iterdir() if p.suffix == ".jsonl")

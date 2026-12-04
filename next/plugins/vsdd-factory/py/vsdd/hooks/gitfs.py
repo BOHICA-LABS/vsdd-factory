@@ -408,7 +408,8 @@ def git_dir(root: Path) -> Path | None:
     widen-rules-order-r4-C2-1) — and ``None`` otherwise. The same answer
     carries a candidate whose test raises — the ``ValueError`` of a path with
     an embedded NUL among them, which git reads cut at the NUL and refuses
-    ('not a git repository'): the exception names no git directory, and the
+    (a fatal error at exit 128; the wording varies with git's version): the
+    exception names no git directory, and the
     place is judged guarded rather than riding the exception out to the
     runner (the finding fix-git-forms-C2-1)."""
     dot_git = root / ".git"

@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-late-hooks-gates-C2-1",
+    "origin": "co-late-hooks-gates, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_late_hooks_gates_1.py (test_day_walk_refuses_what_it_cannot_read, lines 129-159; the module docstring, lines 4-5)",
+    "problem": "Caused by this round's fix of WB-observe-2. (1) test_day_walk_refuses_what_it_cannot_read calls pytest.skip when os.geteuid() == 0 at lines 145-146, before both cases. Case two, the sub-directory 2026-11-25.jsonl at lines 155-159, needs no permission and also stops running under root. The docstring says 'Case one is skipped for root'. Under root, nothing holds read()'s refusal of a non-regular daily entry. Under uid 1000 both cases run. A break that filters the walk to regular files (p.is_file() added to the iterdir filter of observe/log.py::days) held as confirm2-observe-regular-only, failing at case two, but it would pass under root. (2) The test module's docstring, lines 4-5, still says 'WB-observe-2 (the readers of the event log read the writer's public names)'. After this round's fix, only explain reads a public name. The observe reader keeps its own day walk on purpose, as its own docstring and test_readers_call_the_public_names now say.",
+    "proposed_resolution": "In next/tests/unit/test_co_late_hooks_gates_1.py::test_day_walk_refuses_what_it_cannot_read, run case two (the sub-directory beside the real daily file) before the root check, or guard case one alone with 'if os.geteuid() != 0:' and no pytest.skip. Then root skips only the mode-000 case, as the docstring says. Rewrite the module docstring's WB-observe-2 clause to say that explain reads vsdd.events.events_dir_of, and that the observe reader keeps its own day walk, which refuses what it cannot read. Break: add p.is_file() to the iterdir filter of observe/log.py::days, the row confirm2-observe-regular-only: old '        names = sorted(p.stem for p in directory.iterdir() if p.suffix == \".jsonl\")\\n', new the same with ' and p.is_file()' before the closing parenthesis. The test fails on it as any user, root included. No product change.",
+    "packages": ["H1"],
+    "on_slice_path": false
+  }
+]

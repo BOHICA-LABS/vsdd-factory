@@ -53,9 +53,9 @@ def _run(inv, args: argparse.Namespace) -> Reply:
     if not args.last and not args.block_id:
         raise Refuse("give a block id, or --last for the most recent block")
 
-    from ..hooks import main as runner
+    from ..events import events_dir_of
 
-    directory = runner.events_dir_of(dict(inv.environ), inv.root)
+    directory = events_dir_of(dict(inv.environ), inv.root)
     if directory is None:
         return _negative("")
     wanted = None if args.last else args.block_id

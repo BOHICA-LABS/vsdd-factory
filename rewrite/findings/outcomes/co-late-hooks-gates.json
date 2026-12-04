@@ -1,0 +1,33 @@
+[
+  {
+    "id": "WB-observe-2",
+    "outcome": "fixed",
+    "what_was_done": "Part 4, as WHAT IS LEFT gives it: the module days() of observe/log.py reads through the writer's public EventLog.days (vsdd/events.py, the one home of the walk over the daily files; name and signature kept, the local walk retired), and cli/cmd_explain.py asks vsdd.events.events_dir_of directly instead of the hooks.main indirection (whose wrapper only delegated to it). Place read first on the tree: parts 1 to 3 stood (events.py EventLog.days/read/events_dir_of), the two readers still local. No behaviour change: the whole round's pytest line ran green without an edit of any observe or explain test (389 passed). The read of observe/log.py is left its own, and this is the behaviour that differs: it raises LogUnreadable with the path for a daily file that is not UTF-8 where the public read replaces and never raises, and it filters by EVENT_SCHEMA and a positive ts with a skipped count where the public read keeps every JSON object; serving it would need a change of vsdd/events.py, which the entry leaves. delivery/deliver.py (events_dir_for) left as the entry orders: hub-deliver, team-delivery-a and team-delivery hold it. Tie test test_readers_call_the_public_names (spies EventLog.days and vsdd.events.events_dir_of while poisoning hooks.main.events_dir_of); breaks wb-observe-days-public-back and wb-observe-explain-public-back held.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/observe/log.py; next/plugins/vsdd-factory/py/vsdd/cli/cmd_explain.py; test next/tests/unit/test_co_late_hooks_gates_1.py::test_readers_call_the_public_names"
+  },
+  {
+    "id": "ci2-tests-C1-3",
+    "objective_note": "docstring only, as the entry's resolution gives it",
+    "outcome": "fixed",
+    "what_was_done": "Place read first: the docstring of gitfs.git_dir still quoted 'not a git repository'. Changed to describe the refusal without one version's wording: '(a fatal error at exit 128; the wording varies with git's version)'. Nothing else changed; no product behaviour touched. build.py --check and the gitfs tests stayed green. Though the entry needs no test, the notes ask a break for every shipped sentence changed: guard test test_gitfs_docstring_names_no_version_sentence and break ci2-tests-c1-3-quote-back (the quoted wording put back), held.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/gitfs.py; test next/tests/unit/test_co_late_hooks_gates_1.py::test_gitfs_docstring_names_no_version_sentence"
+  },
+  {
+    "id": "co-gate-release-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Place read first: measured the reproduction on the tree before touching anything, and it printed 'False False' for the baseline_part-first order exactly as the finding gives it. Then __getattr__ changed to take _baseline() first and return the ROW the re-entrant import has stored, building the PartRow only otherwise; the noqa comment's word 'above' became 'below'. Measured after: both import orders print True (baseline.PARTS[-1] is bp.ROW), and a fresh process importing checks.baseline_part first still exits 0. Test test_row_is_one_object_in_both_import_orders, a subprocess run with python -B and the plugin on PYTHONPATH, parametrized over both orders; break co-gate-release-c1-1-recheck-back (the re-check removed, today's build-and-overwrite put back) held.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/checks/baseline_part.py; test next/tests/unit/test_co_late_hooks_gates_1.py::test_row_is_one_object_in_both_import_orders"
+  },
+  {
+    "id": "fix-no-abbrev-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "Place read first: the product line is made and held on this tree (hooks/liveness.py::_run_argument keeps the last repeated --run in both spellings and skips a leading -C pair; test_run_argument_keeps_the_last_repeated_run and test_run_argument_skips_a_leading_minus_c_pair stand). What was left is the differential's reach, in tests/hooks/test_liveness.py: RUN_FORMS gained a form with no --run of its own ('none'), and the test now asserts that one accepted call has a -C value that looks like a flag; measured with the new form: 15 accepted, 15 refused, 0 disagreements. hooks/liveness.py itself was not changed in this worktree; the break that names the differential alone was applied by the tool in its copy: fix-no-abbrev-diff-skip-gone (skip removed; it fails on ('-C', '--run=r-other-1', 'status')) and the confirmer's own fix-no-abbrev-diff-skip-only-flag (args[1:]) both held. The confirmer's other break, the capture stamp spelled +00:00, joined the table as fix-no-abbrev-stamp-plus-zulu; measured honestly, no test of test_liveness.py notices that spelling (the whole file passes with it), so the row is held by the round's own test_age_seen_stamp_spells_z, which reads the stamp _age_seen writes into lock.json and holds that it ends Z.",
+    "where": "next/tests/hooks/test_liveness.py (RUN_FORMS and the differential's flag-valued assertion); tests next/tests/unit/test_co_late_hooks_gates_1.py::test_age_seen_stamp_spells_z and the differential test"
+  },
+  {
+    "id": "ORCH-127",
+    "outcome": "fixed",
+    "what_was_done": "Tests only, as the entry orders. test_driver_launch_with_args_object_reads_the_saved_copy runs the recorder through each of the two measured payloads of the driver's shape: tool_input {\"name\": \"vsdd-factory:spec\", \"args\": {}} and the same with args {\"subject\": \"S-1\"}, no script, the eight response keys with made-up ids, the copy the shipped spec.js named spec-<runId>.js inside the session's own workflows/scripts folder. Both legs: one entry, manifest read, workflow 'spec' (the manifest's name), keys ['args', 'name'], name 'vsdd-factory:spec', resume false, the event workflow.launched and no workflow.launch_unread. The product held the shape unchanged (the reader never reads args), as the fork measured. A break for each payload in the round's table, orch-127-keys-carry-args and orch-127-manifest-name-lost, both held; both live in next/plugins/vsdd-factory/py/vsdd/hooks/origin.py, which the tool breaks in a copy and which is not this round's file to change. skills/drive/SKILL.md read, not edited; the design row's sentence rides the spec round.",
+    "where": "next/tests/hooks/test_launch_by_name_origin.py::test_driver_launch_with_args_object_reads_the_saved_copy"
+  }
+]

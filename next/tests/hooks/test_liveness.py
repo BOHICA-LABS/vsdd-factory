@@ -296,12 +296,15 @@ MINUS_C_FORMS = (
 )
 
 #: The ``--run`` spellings the differential draws: plain, ``=``, repeated
-#: and mixed, the last occurrence deciding.
+#: and mixed, the last occurrence deciding — and none at all, so the
+#: ``-C`` pair whose value looks like a flag is judged on an accepted call
+#: that carries no ``--run`` of its own (fix-no-abbrev-C1-3).
 RUN_FORMS = (
     ("plain", ("--run", "r-a")),
     ("eq", ("--run=r-a",)),
     ("repeat", ("--run", "r-a", "--run", "r-b")),
     ("mixed", ("--run=r-a", "--run", "r-b")),
+    ("none", ()),
 )
 
 
@@ -330,14 +333,16 @@ def _parsers_as_dispatch_builds_them():
 def test_run_argument_equals_the_parsers_on_accepted_spellings():
     """The reader of ``--run`` equals the commands' real parsers on every
     call the parser accepts (finding fix-no-abbrev-C1-3): ``--run`` in the
-    plain, ``=``, repeated and mixed forms, each with and without a leading
-    ``-C`` pair — a plain directory and one that looks like a flag. Where
-    the parser refuses the call (a usage error), the reader's answer is
-    free."""
+    plain, ``=``, repeated and mixed forms and no ``--run`` at all, each
+    with and without a leading ``-C`` pair — a plain directory and one that
+    looks like a flag, judged on a call with no ``--run`` of its own too.
+    Where the parser refuses the call (a usage error), the reader's answer
+    is free."""
     from vsdd.cli.dispatch import Refuse
     from vsdd.hooks.liveness import _run_argument
 
     accepted = refused = 0
+    flag_val_accepted = 0
     rows = []
     for words, parser in _parsers_as_dispatch_builds_them():
         for cname, cpair in MINUS_C_FORMS:
@@ -350,12 +355,22 @@ def test_run_argument_equals_the_parsers_on_accepted_spellings():
                     refused += 1  # a usage error: the tool runs nothing
                     continue
                 accepted += 1
+                if cname == "flagval" and sname == "none":
+                    # the axis the count holds: a flag-like -C value judged
+                    # on an accepted call that carries no --run of its own
+                    # (RUN_FORMS' none form) — with any --run of its own the
+                    # call cannot measure the -C skip
+                    flag_val_accepted += 1
                 mine = _run_argument(args)
                 theirs = getattr(namespace, "run", "") or ""
                 if mine != theirs:
                     rows.append(f"{args!r}: parser {theirs!r} != reader {mine!r}")
     assert accepted > 0, "the matrix drew no call a parser accepts"
     assert refused > 0, "the matrix drew no call a parser refuses"
+    assert flag_val_accepted > 0, (
+        "no accepted call whose -C value looks like a flag and that "
+        "carries no --run of its own"
+    )
     assert not rows, (
         f"the reader disagrees with the parsers on {len(rows)} of "
         f"{accepted} accepted spellings:\n" + "\n".join(rows[:10])

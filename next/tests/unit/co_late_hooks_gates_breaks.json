@@ -1,0 +1,122 @@
+[
+  {
+    "id": "wb-observe-days-delegated",
+    "file": "next/plugins/vsdd-factory/py/vsdd/observe/log.py",
+    "old": "def days(directory: Path | str) -> list[date]:\n    \"\"\"Every ISO-date day the ``*.jsonl`` files of ``directory`` spell,\n    ascending. Empty when the directory is absent. The walk is this\n    reader's own (OBS-2), not the writer's public :meth:`EventLog.days`:\n    that one never raises and skips an entry that is not a regular file,\n    while this reader raises :class:`LogUnreadable` for a directory it\n    cannot list, and :func:`read` refuses a daily entry it cannot read.\"\"\"\n    directory = Path(directory)\n    try:\n        names = sorted(p.stem for p in directory.iterdir() if p.suffix == \".jsonl\")\n    except FileNotFoundError:\n        return []\n    except OSError as exc:\n        raise LogUnreadable(directory, exc) from exc\n    found: list[date] = []\n    for name in names:\n        try:\n            day = date.fromisoformat(name)\n        except ValueError:\n            continue  # a *.jsonl file that is not a daily file is not a day\n        # date.fromisoformat also reads basic (20261125) and ISO-week\n        # (2026W481) forms; a daily file spells the extended form and only\n        # it (otherwise a day doubles)\n        if day.isoformat() != name:\n            continue\n        found.append(day)\n    return found\n",
+    "new": "def days(directory: Path | str) -> list[date]:\n    \"\"\"Every ISO-date day the ``*.jsonl`` files of ``directory`` spell,\n    ascending. Empty when the directory is absent. The walk is the writer's\n    public day reader (OBS-2 part 4): :meth:`EventLog.days` of\n    ``vsdd/events.py``, the one home of the walk over the daily files.\"\"\"\n    from ..events import EventLog\n\n    return EventLog(Path(directory), session_id=\"\").days()\n",
+    "tests": [
+      "tests/unit/test_co_late_hooks_gates_1.py::test_day_walk_refuses_what_it_cannot_read"
+    ],
+    "why": "the delegated walk never raises and skips a non-regular entry: the unreadable directory answers an empty log and the sub-directory daily entry is skipped"
+  },
+  {
+    "id": "wb-observe-explain-public-back",
+    "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_explain.py",
+    "old": "    from ..events import events_dir_of\n\n    directory = events_dir_of(dict(inv.environ), inv.root)\n",
+    "new": "    from ..hooks import main as runner\n\n    directory = runner.events_dir_of(dict(inv.environ), inv.root)\n",
+    "tests": [
+      "tests/unit/test_co_late_hooks_gates_1.py::test_readers_call_the_public_names"
+    ],
+    "why": "the tie test poisons hooks.main.events_dir_of: the runner indirection put back dies on it"
+  },
+  {
+    "id": "ci2-tests-c1-3-quote-back",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/gitfs.py",
+    "old": "    an embedded NUL among them, which git reads cut at the NUL and refuses\n    (a fatal error at exit 128; the wording varies with git's version): the\n    exception names no git directory, and the\n    place is judged guarded rather than riding the exception out to the\n",
+    "new": "    an embedded NUL among them, which git reads cut at the NUL and refuses\n    ('not a git repository'): the exception names no git directory, and the\n    place is judged guarded rather than riding the exception out to the\n",
+    "tests": [
+      "tests/unit/test_co_late_hooks_gates_1.py::test_gitfs_docstring_names_no_version_sentence"
+    ],
+    "why": "the guard test holds the docstring names no version's sentence: one quoted again fails it"
+  },
+  {
+    "id": "co-gate-release-c1-1-recheck-back",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/checks/baseline_part.py",
+    "old": "__all__ = [\"ROW\", \"measure\"]  # noqa: F822 - ROW is built on the first read, below (fix-gate-release-C1-4)\n\n_TMP = \".factory/local/tmp\"\n\n\ndef _baseline():\n    \"\"\"``gates.baseline``, imported on call, not at module level\n    (fix-gate-release-C1-4): the module runs ``_parts_with_mutation`` at its\n    own import, and that reads this module's ``ROW`` — a top-level import\n    here makes the two import each other, and a fresh process importing this\n    module first died on the partly initialised module.\"\"\"\n    from .. import baseline\n\n    return baseline\n\n\ndef __getattr__(name: str):\n    \"\"\"PEP 562: ``ROW`` is built on the first ask (fix-gate-release-C1-4).\n    Building it needs ``PartRow`` of ``gates.baseline``, whose import runs\n    ``_parts_with_mutation`` — the asker itself when the cycle's other end\n    imports this module — so the row is deferred to the first attribute read\n    instead of the module body. The import is taken first, and when that\n    re-entrant ask has already built the row and stored it, the stored one\n    is the answer (co-gate-release-C1-1): the outer ask builds a second\n    ``PartRow`` no more, and ``baseline.PARTS[-1]`` and this module's\n    ``ROW`` are one object in every import order.\"\"\"\n    if name == \"ROW\":\n        bl = _baseline()\n        stored = globals().get(\"ROW\")  # the re-entrant import may have built it\n        if stored is not None:\n            return stored\n        row = bl.PartRow(\"mutation\", \"mutation\", \"\", \"mutation\",\n                         story_gate=False)\n        globals()[\"ROW\"] = row\n        return row\n    raise AttributeError(f\"module {__name__!r} has no attribute {name!r}\")\n",
+    "new": "__all__ = [\"ROW\", \"measure\"]  # noqa: F822 - ROW is built on the first read, above (fix-gate-release-C1-4)\n\n_TMP = \".factory/local/tmp\"\n\n\ndef _baseline():\n    \"\"\"``gates.baseline``, imported on call, not at module level\n    (fix-gate-release-C1-4): the module runs ``_parts_with_mutation`` at its\n    own import, and that reads this module's ``ROW`` — a top-level import\n    here makes the two import each other, and a fresh process importing this\n    module first died on the partly initialised module.\"\"\"\n    from .. import baseline\n\n    return baseline\n\n\ndef __getattr__(name: str):\n    \"\"\"PEP 562: ``ROW`` is built on the first ask (fix-gate-release-C1-4).\n    Building it needs ``PartRow`` of ``gates.baseline``, whose import runs\n    ``_parts_with_mutation`` — the asker itself when the cycle's other end\n    imports this module — so the row is deferred to the first attribute read\n    instead of the module body.\"\"\"\n    if name == \"ROW\":\n        row = _baseline().PartRow(\"mutation\", \"mutation\", \"\", \"mutation\",\n                                  story_gate=False)\n        globals()[\"ROW\"] = row\n        return row\n    raise AttributeError(f\"module {__name__!r} has no attribute {name!r}\")\n",
+    "tests": [
+      "tests/unit/test_co_late_hooks_gates_1.py::test_row_is_one_object_in_both_import_orders"
+    ],
+    "why": "the re-check removed puts back the build-and-overwrite: the baseline_part-first order has two PartRow objects"
+  },
+  {
+    "id": "fix-no-abbrev-diff-skip-gone",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/liveness.py",
+    "old": "    if len(args) >= 2 and args[0] == \"-C\":\n        args = args[2:]\n",
+    "new": "    # broken: the leading -C pair is read as the command's own option\n",
+    "tests": [
+      "tests/hooks/test_liveness.py::test_run_argument_equals_the_parsers_on_accepted_spellings"
+    ],
+    "why": "with no skip the flag-like -C value of an accepted call with no --run of its own is read as the command's run"
+  },
+  {
+    "id": "fix-no-abbrev-diff-skip-only-flag",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/liveness.py",
+    "old": "    if len(args) >= 2 and args[0] == \"-C\":\n        args = args[2:]\n",
+    "new": "    if len(args) >= 2 and args[0] == \"-C\":\n        args = args[1:]\n",
+    "tests": [
+      "tests/hooks/test_liveness.py::test_run_argument_equals_the_parsers_on_accepted_spellings"
+    ],
+    "why": "a skip that drops only the flag leaves its value in the command's words, and the reader reads it as --run"
+  },
+  {
+    "id": "fix-no-abbrev-stamp-plus-zulu",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/main.py",
+    "old": "    return _events.stamp()\n",
+    "new": "    return _events.stamp().replace(\"Z\", \"+00:00\")\n",
+    "tests": [
+      "tests/hooks/test_co_hook_core_closeout.py::test_ov5_one_home_of_the_event_stamp"
+    ],
+    "why": "the capture stamp is the hook runner's: spelled +00:00 there, the capture record carries a stamp that is not the one home's form, and the one-home test fails"
+  },
+  {
+    "id": "orch-127-keys-carry-args",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/origin.py",
+    "old": "    keys = sorted(key for key in tool_input if key != \"script\" and isinstance(key, str) and key)\n",
+    "new": "    keys = sorted(\n        key for key in tool_input\n        if key != \"script\" and isinstance(key, str) and key\n        and isinstance(tool_input[key], str)\n    )\n",
+    "tests": [
+      "tests/hooks/test_launch_by_name_origin.py::test_driver_launch_with_args_object_reads_the_saved_copy"
+    ],
+    "why": "dropping the keys of non-string values loses args of the object launches, and the driver shape's keys are [args, name]"
+  },
+  {
+    "id": "orch-127-manifest-name-lost",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/origin.py",
+    "old": "        held, name = \"read\", manifest.name_of(digest)\n",
+    "new": "        held, name = \"read\", \"\"\n",
+    "tests": [
+      "tests/hooks/test_launch_by_name_origin.py::test_driver_launch_with_args_object_reads_the_saved_copy"
+    ],
+    "why": "the driver shape test holds the manifest's name in the entry read from the saved copy; an empty name fails it"
+  },
+  {
+    "id": "confirm-orch-127-args-object-unread",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/origin.py",
+    "old": "        return \"\"  # the payload carries its text; nothing is read beside it\n",
+    "new": "        return \"\"  # the payload carries its text; nothing is read beside it\n    if isinstance(tool_input.get(\"args\"), dict):\n        return \"\"\n",
+    "tests": [
+      "tests/hooks/test_launch_by_name_origin.py::test_driver_launch_with_args_object_reads_the_saved_copy"
+    ],
+    "why": "an args object — the driver's own launch shape, keys [args, name], no script — would leave the saved copy unread, and the recorder answers launch_unread"
+  },
+  {
+    "id": "confirm-no-abbrev-flaglike-c-value-read",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/liveness.py",
+    "old": "    if len(args) >= 2 and args[0] == \"-C\":\n        args = args[2:]\n",
+    "new": "    if len(args) >= 2 and args[0] == \"-C\" and not args[1].startswith(\"-\"):\n        args = args[2:]\n",
+    "tests": [
+      "tests/hooks/test_liveness.py::test_run_argument_equals_the_parsers_on_accepted_spellings"
+    ],
+    "why": "a skip gated on a plain value reads the flag-like -C value as the command's run, and the differential's flagval-with-no-run rows disagree"
+  },
+  {
+    "id": "confirm-baseline-part-check-before-import",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/checks/baseline_part.py",
+    "old": "        bl = _baseline()\n        stored = globals().get(\"ROW\")  # the re-entrant import may have built it\n        if stored is not None:\n            return stored\n",
+    "new": "        stored = globals().get(\"ROW\")  # the re-entrant import may have built it\n        if stored is not None:\n            return stored\n        bl = _baseline()\n",
+    "tests": [
+      "tests/unit/test_co_late_hooks_gates_1.py::test_row_is_one_object_in_both_import_orders"
+    ],
+    "why": "the re-check after the import is too late: the re-entrant import built the row and the outer ask builds a second and overwrites, so the two orders hold two objects"
+  }
+]

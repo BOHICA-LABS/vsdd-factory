@@ -407,3 +407,49 @@ def test_judge_two_ends(tmp_path):
     verdict = OR.judge(fx2.step_payload(0), str(fx2.project), wait=0.05)
     assert verdict["state"] == "platform_unrecognised", verdict
     assert verdict["run"] == LEG_A_RUN and verdict["workflow"] == ""
+
+
+def test_driver_launch_with_args_object_reads_the_saved_copy(tmp_path):
+    """(i) The driver's own launch shape (ORCH-127): the drive skill's
+    payload carries ``name`` and ``args`` — the object, empty when the
+    workflow takes no argument — and no ``script``; the saved copy, a
+    shipped script, is read as for a launch by name alone: one entry with
+    the manifest's name for its workflow and the payload's keys
+    ``[args, name]``, the event workflow.launched and no unread line. Both
+    launches of rehearsal G-R2 carried ``args`` as an object (one empty);
+    the round's own test payloads did not."""
+    text = (helpers.PLUGIN / "workflows" / "spec.js").read_text(encoding="utf-8")
+    digest, size = WM.text_digest(text)
+    project, folder = _layout(tmp_path)
+    copy = folder / "workflows" / "scripts" / f"spec-{RUN}.js"
+    copy.write_text(text, encoding="utf-8")
+    for args in ({}, {"subject": "S-1"}):
+        LN.path(project, SESSION_ID).unlink(missing_ok=True)
+        payload = _launch_payload(
+            folder,
+            project,
+            copy,
+            tool_input={"name": "vsdd-factory:spec", "args": args},
+        )
+        payload["tool_response"]["workflowName"] = "spec"
+        code, out, err = helpers.run_hook(
+            payload, "notify", entries=_entries(), env=_env(project)
+        )
+        assert code == 0, (args, err)
+        assert out == "" and err == "", (args, out, err)
+        lines = LN.read(project, SESSION_ID)
+        assert len(lines) == 1, (args, lines)
+        line = lines[0]
+        assert line["run"] == RUN and line["resume"] is False, (args, line)
+        assert line["digest"] == digest and line["bytes"] == size, (args, line)
+        assert line["manifest"] == "read" and line["workflow"] == "spec", (args, line)
+        assert line["keys"] == ["args", "name"], (args, line)
+        assert line["name"] == "vsdd-factory:spec", (args, line)
+        events = _event_lines(project)
+        assert any(
+            event.get("type") == "workflow.launched" and event.get("run") == RUN
+            for event in events
+        ), (args, events)
+        assert not any(
+            event.get("type") == "workflow.launch_unread" for event in events
+        ), (args, events)

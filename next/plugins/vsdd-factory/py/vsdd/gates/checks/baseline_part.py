@@ -20,7 +20,7 @@ from pathlib import Path
 from .. import treejob
 from . import mutation
 
-__all__ = ["ROW", "measure"]  # noqa: F822 - ROW is built on the first read, above (fix-gate-release-C1-4)
+__all__ = ["ROW", "measure"]  # noqa: F822 - ROW is built on the first read, below (fix-gate-release-C1-4)
 
 _TMP = ".factory/local/tmp"
 
@@ -41,10 +41,18 @@ def __getattr__(name: str):
     Building it needs ``PartRow`` of ``gates.baseline``, whose import runs
     ``_parts_with_mutation`` — the asker itself when the cycle's other end
     imports this module — so the row is deferred to the first attribute read
-    instead of the module body."""
+    instead of the module body. The import is taken first, and when that
+    re-entrant ask has already built the row and stored it, the stored one
+    is the answer (co-gate-release-C1-1): the outer ask builds a second
+    ``PartRow`` no more, and ``baseline.PARTS[-1]`` and this module's
+    ``ROW`` are one object in every import order."""
     if name == "ROW":
-        row = _baseline().PartRow("mutation", "mutation", "", "mutation",
-                                  story_gate=False)
+        bl = _baseline()
+        stored = globals().get("ROW")  # the re-entrant import may have built it
+        if stored is not None:
+            return stored
+        row = bl.PartRow("mutation", "mutation", "", "mutation",
+                         story_gate=False)
         globals()["ROW"] = row
         return row
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
