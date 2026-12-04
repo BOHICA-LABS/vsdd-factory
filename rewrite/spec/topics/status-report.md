@@ -71,8 +71,12 @@ The lists are shortened so that the rendered object stays under 8,192 bytes.
 Two problems come from the section rows' file reads, each with its `code`, `text` and `fix`.
 
 - `spec_stale`: the latest `spec` decision is stored `approved` and reads `stale` — the specification
-  changed after the approval. "the specification changed after decision <id> approved it; the next
-  survey opens that decision again, or undo the change", fix `vsdd survey spec`.
+  changed after the approval. The decision read is the one the next survey opens: with one cycle open,
+  that cycle's own latest `spec` decision (the standing decision the cycle's own evolve left stale is
+  the cycle's work, which the cycle's own decision approves — ORCH-198); with none open, the
+  project's latest. "the specification changed after decision <id> approved it; the next survey opens
+  that decision again, or undo the change", fix `vsdd survey feature` for a feature cycle, `vsdd
+  survey spec` otherwise.
 - `rule_errors`: a rule with `RULE_ERROR_REPEATS = 3` or more `rule.error` events in the two newest
   daily event files — one failure is the block's own message, three are a pattern. Each rule's events
   are ordered by `ts`: "the rule <id> failed <n> times since <the oldest counted day>: its last error

@@ -13,7 +13,7 @@ beyond_common = "A cycle is open; decision brief is approved"
 
 [[precondition]]
 workflow = "feature"
-beyond_common = "A baseline exists (a release, an ingest whose spec decision is approved, or an import). With amend: a cycle is open and a spec-gap decision was settled amend"
+beyond_common = "A baseline exists (a release, an ingest whose spec decision is approved, or an import). A survey of the frame's own open feature cycle asks a cycle is open instead, the baseline the cycle stored at its opening (ORCH-198). With amend: a cycle is open and a spec-gap decision was settled amend"
 
 [[precondition]]
 workflow = "plan"
@@ -67,7 +67,9 @@ beyond_common = "None beyond the common one, and it takes no lock"
 # or an import), `gap_amended` (an `active` amendment request), `reference_present`
 # (`.reference/<ref>` is a git work tree; with no reference the run reads the project). A frame names
 # its rows beyond the common ones; `feature` with `--amend` — or with an active amendment in the open
-# cycle — names `cycle_open` and `gap_amended` in place of `baseline_exists`. The survey-build frames
+# cycle — names `cycle_open` and `gap_amended` in place of `baseline_exists`, and so does a survey of
+# the frame's own open feature cycle, `cycle_open` alone: the baseline was judged when the cycle
+# opened and the cycle stored it (ORCH-198). The survey-build frames
 # add: `story_admitted` (the story is in the open wave, or its closure carries `admitted_by`),
 # `dependencies_delivered` (every `depends_on` story holds `delivery.merged_sha`), `commands_configured`
 # (`[commands]` names `test` and `test_report`), `plan_ready` (the plan unit is closed and no `plan`

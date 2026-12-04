@@ -20,7 +20,8 @@ sources: [BLUEPRINT.md#4.7, state.md#2.8, state.md#2.4]
 - `opened`
 - `baseline` (a release tag, an ingest or an import; empty for a first release). It is what delta runs
   compare against, not the commit story branches are cut from: each story records its own base
-  ([[topic:worktrees]]).
+  ([[topic:worktrees]]). Every later survey of the open cycle reads it — its frame's `baseline` key,
+  and its precondition `cycle_open` in place of `baseline_exists` (ORCH-198).
 - `request` (`brief`, or the id of the one request file, `CR-<NNN>`)
 - once closed: `closed`, `version`, `archive_commit`
 

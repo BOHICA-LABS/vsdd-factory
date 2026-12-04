@@ -115,9 +115,10 @@ def _standing(root, cycle: str, head: str) -> dict:
 
 def survey_request(ctx) -> None:
     """The release frame's facts the survey carries in ``config.frame``:
-    the route, whether it is a first release — the project's baseline is
-    empty (3.7; WR-survey-build-11: no cycle record carries the key) — and
-    the required checks."""
+    the route, whether it is a first release — no earlier release, no
+    ingest and no import: the picked cycle's stored baseline when it holds
+    one, else the project's standing reading (3.7; WR-survey-build-11: no
+    cycle record carries the key; ORCH-198) — and the required checks."""
     from ..cycles import cycle_read
     from . import pick_cycle
 
@@ -129,18 +130,33 @@ def survey_request(ctx) -> None:
         record = cycle_read(ctx.root, ctx.cycle) or {}
     ctx.texts["route"] = str(record.get("route", "standard") or "standard")
     ctx.texts["kind"] = str(record.get("kind", "") or "")
+    ctx.texts["first_release"] = not _cycle_baseline(ctx.root, ctx.cycle)
+
+
+def _cycle_baseline(root, cycle: str) -> str:
+    """The cycle's stored baseline when it holds one, else the project's
+    standing reading — with no cycle picked, the standing reading too.
+    Empty then is a first release: no earlier release, no ingest and no
+    import. A standing decision the cycle's own evolve left stale is no
+    first release (ORCH-198), and a maintenance cycle or one a brief
+    opened stores no baseline of its own."""
     from .feature import baseline_of
 
-    ctx.texts["first_release"] = not baseline_of(ctx.root)
+    if not cycle:
+        return baseline_of(root)
+    from ..cycles import cycle_read
+
+    record = cycle_read(root, cycle) or {}
+    return str(record.get("baseline", "") or "") or baseline_of(root)
 
 
 def scope(ctx) -> str:
     """Delta when the project has a baseline, full when it has none — the
-    verify survey measures the difference against it (3.1's path A)."""
-    from .feature import baseline_of
-
+    verify survey measures the difference against it (3.1's path A); in
+    the picked open cycle the cycle's stored baseline decides, and the
+    standing reading when the cycle stored none."""
     try:
-        return "delta" if baseline_of(ctx.root) else "full"
+        return "delta" if _cycle_baseline(ctx.root, ctx.cycle) else "full"
     except StoreError as exc:
         raise Stop(f"the baseline cannot be judged: {exc}") from exc
 
@@ -165,9 +181,7 @@ def _facts(ctx) -> None:
     record = cycle_read(ctx.root, ctx.cycle) or {}
     ctx.texts["route"] = str(record.get("route", "standard") or "standard")
     ctx.texts["kind"] = str(record.get("kind", "") or "")
-    from .feature import baseline_of
-
-    ctx.texts["first_release"] = not baseline_of(ctx.root)
+    ctx.texts["first_release"] = not _cycle_baseline(ctx.root, ctx.cycle)
 
 
 def close_rule(ctx) -> bool:

@@ -29,10 +29,38 @@ def precondition_rows(ctx) -> tuple[str, ...]:
     """With ``amend`` — or an active amendment request in the open cycle,
     the resumed standard-route run — the cycle and its amendment replace
     the baseline ([[table:preconditions]], the feature row's second
-    sentence)."""
+    sentence). A survey of the frame's own open feature cycle asks
+    ``cycle_open`` in place of ``baseline_exists``: the baseline was judged
+    when the cycle opened and the cycle stored it, so ``spec@_standing``
+    reading stale because of the cycle's own evolve is no refusal
+    (ORCH-198)."""
     if ctx.texts.get("amend") or _active_amendment(ctx):
         return ("cycle_open", "gap_amended")
+    if _own_open_cycle(ctx):
+        return ("cycle_open",)
     return ("baseline_exists",)
+
+
+def _own_open_cycle(ctx) -> bool:
+    """The one open cycle is a feature cycle, and the survey's own: the
+    request step queues every new request beside an open cycle and stops,
+    so a survey that reaches the rows with an open feature cycle is that
+    cycle's own — ``survey_request`` has set the cycle's id from the
+    cycle's active request."""
+    from ..cycles import cycles_open
+    from ..store import StoreError
+
+    try:
+        open_cycles = cycles_open(ctx.root)
+    except StoreError:
+        return False
+    if len(open_cycles) != 1:
+        return False
+    record = open_cycles[0]
+    if str(record.get("kind", "")) != "feature":
+        return False
+    mine = str(getattr(ctx, "feature_cycle", "") or "")
+    return mine == str(record.get("id", ""))
 
 
 def _active_amendment(ctx) -> bool:
@@ -516,8 +544,16 @@ def frame_config(ctx) -> dict:
         ),
         "intent": ctx.texts.get("intent", ""),
         "severity": ctx.texts.get("severity", ""),
-        "baseline": baseline_of(ctx.root),
+        "baseline": _frame_baseline(ctx, cycle),
     }
+
+
+def _frame_baseline(ctx, cycle: dict) -> str:
+    """The baseline the survey measures against: the cycle's stored one
+    when the survey's cycle is open — what the cycle's delta runs compare
+    against — else the standing reading (ORCH-198)."""
+    stored = str(cycle.get("baseline", "") or "")
+    return stored if stored else baseline_of(ctx.root)
 
 
 def close_rule(ctx) -> bool:

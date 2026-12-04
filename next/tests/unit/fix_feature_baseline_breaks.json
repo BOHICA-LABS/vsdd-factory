@@ -1,0 +1,94 @@
+[
+  {
+    "id": "ORCH-198-precond-open-cycle-asks-baseline-again",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+    "old": "    if _own_open_cycle(ctx):\n        return (\"cycle_open\",)",
+    "new": "    if False and _own_open_cycle(ctx):\n        return (\"cycle_open\",)",
+    "tests": [
+      "tests/unit/test_fix_feature_baseline_resurvey.py::test_a_resumed_survey_after_a_kill_asks_cycle_open",
+      "tests/unit/test_fix_feature_baseline_resurvey.py::test_survey_after_the_cycle_spec_decision_is_approved"
+    ],
+    "why": "precondition_rows answering baseline_exists for the frame's own open cycle makes every survey after the evolve walk into `baseline_exists: no baseline exists` again — ORCH-198's refusal; both the after-a-kill survey and the after-the-approval survey stop at it and answer exit 1"
+  },
+  {
+    "id": "ORCH-198-frame-baseline-rereads-standing",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+    "old": "        \"baseline\": _frame_baseline(ctx, cycle),",
+    "new": "        \"baseline\": baseline_of(ctx.root),",
+    "tests": [
+      "tests/unit/test_fix_feature_baseline_resurvey.py::test_a_resumed_survey_after_a_kill_asks_cycle_open"
+    ],
+    "why": "frame_config reading the standing decision again instead of the baseline the cycle stored answers config.frame.baseline empty exactly when the cycle's own evolve made the standing decision stale — the resumed run would measure its delta against nothing"
+  },
+  {
+    "id": "ORCH-198-first-survey-drops-baseline-exists",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+    "old": "    return (\"baseline_exists\",)",
+    "new": "    return (\"cycle_open\",)",
+    "tests": [
+      "tests/unit/test_fix_feature_baseline_resurvey.py::test_no_cycle_open_still_asks_baseline_exists",
+      "tests/unit/test_fix_feature_baseline_resurvey.py::test_released_baseline_keeps_baseline_exists_for_the_first_survey"
+    ],
+    "why": "the design's case with no cycle open must keep its row: the first survey of a request asks baseline_exists (and a released baseline meets it by the version); dropped, a project with no baseline at all reports cycle_open unmet and the measured refusal sentence is gone"
+  },
+  {
+    "id": "ORCH-198-status-row-reads-every-cycle",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_spec_stale.py",
+    "old": "    if len(open_cycles) == 1:\n        return str(open_cycles[0].get(\"id\", \"\"))",
+    "new": "    if False and len(open_cycles) == 1:\n        return str(open_cycles[0].get(\"id\", \"\"))",
+    "tests": [
+      "tests/unit/test_fix_feature_baseline_resurvey.py::test_status_inside_open_feature_cycle"
+    ],
+    "why": "the status row reading every cycle's decisions names the standing decision stale under the open feature cycle and sends the person to `vsdd survey spec`, a survey whose frame that change-request cycle cannot enter, instead of staying silent or telling the cycle's own decision with its own survey"
+  },
+  {
+    "id": "ORCH-198-verify-rereads-standing",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+    "old": "    if not cycle:\n        return baseline_of(root)",
+    "new": "    if True:\n        return baseline_of(root)",
+    "tests": [
+      "tests/unit/test_fix_feature_baseline_resurvey.py::test_verify_inside_open_feature_cycle_after_the_evolve"
+    ],
+    "why": "verify reading baseline_of inside the picked open cycle calls a feature cycle on an ingest baseline a first release after its own evolve: first_release turns true and scope turns full, so the verify frame walks the wrong required checks"
+  },
+  {
+    "id": "ORCH-198-verify-stored-baseline-alone",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
+    "old": "    return str(record.get(\"baseline\", \"\") or \"\") or baseline_of(root)",
+    "new": "    return str(record.get(\"baseline\", \"\") or \"\")",
+    "tests": [
+      "tests/unit/test_fix_feature_baseline_resurvey.py::test_verify_of_a_maintenance_cycle_after_a_release"
+    ],
+    "why": "verify taking the stored value alone calls a maintenance cycle or a cycle a brief opened — kinds that store no baseline — a first release on a project whose release v1.2.0 decides: scope turns full and first_release turns true against workflows/verify.md's 'no earlier release, no ingest and no import'"
+  },
+  {
+    "id": "ORCH-198-own-open-cycle-names-no-cycle",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+    "old": "    return mine == str(record.get(\"id\", \"\"))",
+    "new": "    return not mine or mine == str(record.get(\"id\", \"\"))",
+    "tests": [
+      "tests/unit/test_fix_feature_baseline_resurvey.py::test_a_survey_that_names_no_cycle_asks_baseline_exists"
+    ],
+    "why": "the `not mine` arm answers that the open feature cycle is the survey's own for a survey that named no cycle — reached when survey_request returned before it set feature_cycle — so the refusal lists cycle_open instead of baseline_exists"
+  },
+  {
+    "id": "ORCH-198-own-open-cycle-drops-kind",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+    "old": "    if str(record.get(\"kind\", \"\")) != \"feature\":\n        return False",
+    "new": "    if False and str(record.get(\"kind\", \"\")) != \"feature\":\n        return False",
+    "tests": [
+      "tests/unit/test_fix_feature_baseline_resurvey.py::test_an_open_product_cycle_is_not_the_surveys_own"
+    ],
+    "why": "without the kind arm any lone open cycle whose id the context names counts as the survey's own, and a survey of a product cycle is told cycle_open and loses its baseline_exists row"
+  },
+  {
+    "id": "ORCH-198-status-narrows-to-any-cycle",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_spec_stale.py",
+    "old": "    if len(open_cycles) == 1:\n        return str(open_cycles[0].get(\"id\", \"\"))",
+    "new": "    if len(open_cycles) >= 1:\n        return str(open_cycles[0].get(\"id\", \"\"))",
+    "tests": [
+      "tests/unit/test_fix_feature_baseline_resurvey.py::test_status_with_two_open_cycles_reads_project_wide"
+    ],
+    "why": "narrowing to the first of several open cycles reads the hotfix — which holds no spec decision — instead of the project's latest, and the stale decision of the product cycle is not told at all"
+  }
+]
