@@ -267,7 +267,9 @@ def tree_problems(project, rels=None, *, condition) -> list[A.Problem]:
     the content check's ``id_mismatch`` being its answer, and its guidance
     and set locks are weighed still (WR-artifacts-rule-C2-2); anything
     unmeasurable — no mount, a corrupt record, a git fault — is one
-    ``lock_unreadable`` error."""
+    ``lock_unreadable`` error naming the artifact whose lock was being
+    measured, the state directory when no artifact was (mount, the state
+    walk; WR-flags-core-F1-1)."""
     try:
         return _tree_problems(project, rels, condition)
     except (LockUnmeasured, StoreError, GitError, OSError) as exc:
@@ -275,6 +277,21 @@ def tree_problems(project, rels=None, *, condition) -> list[A.Problem]:
 
 
 def _unreadable(exc: Exception) -> list[A.Problem]:
+    """The fold of a fault on the lock's road: the artifact whose lock was
+    being measured carries the problem, its message keeping the store
+    fault's own naming of the record behind it (a story file's, say); a
+    fault with no artifact of its own — no mount, the state walk — names
+    the state directory (WR-flags-core-F1-1)."""
+    rel = getattr(exc, "rel", "")
+    if rel:
+        return [
+            A.Problem(
+                rel,
+                "lock_unreadable",
+                f"the lock of {rel} cannot be read: {exc}",
+                "error",
+            )
+        ]
     return [
         A.Problem(
             ".factory",
@@ -303,14 +320,12 @@ def _tree_problems(project, rels, condition) -> list[A.Problem]:
     set_counts: bool | None = None
     for rel in sorted(selected):
         try:
-            lock = write_lock(project, rel)
-        except LockUnmeasured as exc:
-            if exc.cause != "unplaced_stem":
-                raise
-            # An unplaced stem is no frozen row here — the content check's
-            # id_mismatch already names the file — but the path's guidance
-            # and set locks are weighed still (WR-artifacts-rule-C2-2).
-            lock = _unfrozen(project, rel, A.kind_of(Path(rel).as_posix()))
+            lock = _measured(project, rel)
+        except Exception as exc:
+            # One path's store fault is that path's lock_unreadable, not
+            # the state directory's (WR-flags-core-F1-1).
+            exc.rel = rel
+            raise
         if lock is None:
             continue
         if lock.kind == "set":
@@ -335,20 +350,59 @@ def _tree_problems(project, rels, condition) -> list[A.Problem]:
     return problems
 
 
+def _measured(project, rel):
+    """One path's lock: ``write_lock``, and the unplaced stem's second
+    weighing of the guidance and set locks. Raised out of the tree walk,
+    the exception reaches ``tree_problems``, which names ``rel`` on it —
+    the artifact whose lock was being measured (WR-flags-core-F1-1)."""
+    try:
+        return write_lock(project, rel)
+    except LockUnmeasured as exc:
+        if exc.cause != "unplaced_stem":
+            raise
+        # An unplaced stem is no frozen row here — the content check's
+        # id_mismatch already names the file — but the path's guidance
+        # and set locks are weighed still (WR-artifacts-rule-C2-2).
+        return _unfrozen(project, rel, A.kind_of(Path(rel).as_posix()))
+
+
+def _one_open_cycle(project) -> str:
+    """The id of the one open cycle; with none, or more than one, ``""`` —
+    the reach the status ``spec-stale`` row reads with since ORCH-198
+    (:mod:`vsdd.state.status_spec_stale`, whose copy of this judgement the
+    tie test holds equal)."""
+    from .cycles import cycles_open
+
+    try:
+        open_cycles = cycles_open(project)
+    except Exception:
+        return ""
+    if len(open_cycles) == 1:
+        return str(open_cycles[0].get("id", ""))
+    return ""
+
+
 def _set_stale_uncommitted(project, selected: set[str]):
     """The whole-tree row: the set locked, its decision stale — the digest
     no longer matches — and no file of the set among the changed paths, so
     the change is already committed (the plan's D5 row three). The guard
     answers on the paths' classes and not on what is still on disk, so a
-    deleted set file counts too (fix-artifacts-rule-C1-1)."""
+    deleted set file counts too (fix-artifacts-rule-C1-1). The stale read
+    is the status row's judgement over the status row's reach since
+    ORCH-198: with one cycle open, that cycle's own latest ``spec``
+    decision — its own committed evolve leaving the standing decision
+    stale is the cycle's work, which the cycle's own decision approves at
+    the checkpoint, so the standing stale decision is no error
+    (ORCH-238); with none, or more than one, the project's latest, whose
+    ``spec_locked`` approval the row's guard reads."""
     if not DEC.spec_locked(project):
         return None
-    latest = DEC.latest_decision(project, "spec")
-    if latest is None:
+    from .surveys.settle import stale_approved_spec
+
+    found = stale_approved_spec(root_of(project), _one_open_cycle(project))
+    if found is None:
         return None
-    qualified, _record = latest
-    if DEC.decision_status(project, qualified) != "stale":
-        return None
+    qualified, _record = found
     if any(governs(rel) == "set" for rel in selected):
         return None
     return A.Problem(

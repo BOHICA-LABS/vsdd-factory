@@ -1,0 +1,12 @@
+[
+  {
+    "id": "fix-flags-core-C2-1",
+    "origin": "fix-flags-core, confirmation",
+    "severity": "minor",
+    "where": "rewrite/findings/outcomes/fix-flags-core-2.json",
+    "problem": "The fixer's record overstates what the new break changes (checklist confirmer step 2 and reviewer step 8: what an outcome says must be true of the tree). The outcome of fix-flags-core-C1-4 says it added 'the break fix-flags-core-fallback-names-the-state-directory (the fallback's path and message)'. In next/tests/unit/fix_flags_core_breaks.json that break's `new` changes only the path ('.factory' -> '.factory/specs'). Its message line stays 'the lock of the state directory cannot be read: {exc}', so no break of the table covers the message line. The test does guard the message. Measured: the break {file: artifact_lock.py, old: '            f\"the lock of the state directory cannot be read: {exc}\",', new: '            f\"the lock cannot be read: {exc}\",', tests: [test_fix_flags_core_closeout.py::test_a_fault_with_no_artifact_names_the_state_directory]}, run in a copy of the table, printed 'held: 1 failed in 0.88s'. So the code and its tests are right, and only the record is wrong. Off the path of ordinary use.",
+    "proposed_resolution": "Pick one. (a) Add the measured break above to next/tests/unit/fix_flags_core_breaks.json as fix-flags-core-fallback-message: its `old` stands once in artifact_lock.py, and test_the_table_of_breaks_names_its_texts_once checks that. Then run python3 -B /Users/jmagady/dev2/vsdd-factory/rewrite/tools/run_breaks.py fix-flags-core <the table> --timeout 1800 and confirm 'held'. (b) Change the C1-4 sentence in rewrite/findings/outcomes/fix-flags-core-2.json to '(the fallback's path)'.",
+    "packages": ["H4"],
+    "on_slice_path": false
+  }
+]

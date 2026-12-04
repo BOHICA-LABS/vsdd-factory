@@ -1,0 +1,20 @@
+[
+  {
+    "id": "ORCH-238",
+    "outcome": "fixed",
+    "what_was_done": "Place as given on the tree: _set_stale_uncommitted still read DEC.latest_decision(project, 'spec'), the project's latest, and measured exit 1 with the .factory/specs artifact_frozen row on the base at ae9b6575 while the status spec-stale row stayed silent. Fixed by reading the row with the reach the status row has since ORCH-198: stale_approved_spec(root, _one_open_cycle(project)), the judgement copied from status_spec_stale (whose _one_open_cycle is no public name) into artifact_lock._one_open_cycle and held equal by the tie test over one-open-cycle and no-cycle states. With one cycle open and no spec decision of its own yet, the standing decision made stale by the cycle's own committed evolve is no error; the hand-edit control with no cycle open stays the error, measured and kept green. Test through the real vsdd validate on the resurvey project builder, imported not edited.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/artifact_lock.py (_set_stale_uncommitted, _one_open_cycle); tests next/tests/unit/test_fix_flags_core_closeout.py::test_in_flight_feature_cycle_is_no_committed_change, ::test_hand_edited_spec_with_no_cycle_open_stays_an_error, ::test_the_open_cycle_reach_ties_the_status_row"
+  },
+  {
+    "id": "WR-flags-core-F1-1",
+    "outcome": "fixed",
+    "what_was_done": "Place as given on the tree: _unreadable folded every fault to one lock_unreadable at '.factory' ('the lock of the state directory cannot be read: ...'); measured on the base with a flag record measured while a story file is unreadable. Fixed by naming the artifact under measurement: the per-rel weighing moved into _measured (write_lock, then the unplaced stem's second weighing, unchanged in law), the tree walk tags the risen exception with the rel, and _unreadable answers the problem on the rel - 'the lock of <rel> cannot be read: <cause>' - keeping the store fault's own naming of the story file; faults with no artifact of their own (no mount, the state walk, a decision read outside one path) keep the state directory. Existing test corrected to the ruling (the unanswered-cell fold now names the probe path and the cell), no assertion weakened.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/artifact_lock.py (_measured, _unreadable, the tagged walk); test next/tests/unit/test_fix_flags_core_closeout.py::test_lock_unreadable_names_the_record_measured; correction next/tests/unit/test_artifacts_rule_validate.py::test_v_unanswered_cell_keeps_the_one_lock_unreadable"
+  },
+  {
+    "id": "WB-flags-core-4",
+    "outcome": "fixed",
+    "what_was_done": "Place as given: SECTIONS carried 'flags' but no test tied it to the flags loader beyond the top-level partition helper, which never loads a [flags] table. Tests only, in the round's own test file: one assertion - the loader's section sits in fingerprint SECTIONS alone (not in NOT_FINGERPRINTED, the two tuples disjoint), every key of flags/settings.py ST.KEYS validates by the loader's own check (person's keys in the person role, the rest in the approved role) and is seen by the fingerprint's digest of the [flags] section, and a flags key added to the configuration moves the digest through the real config load. flags/settings.py read, not changed. Two breaks guard the assertion: 'flags' dropped from SECTIONS, 'flags' added to NOT_FINGERPRINTED - both held.",
+    "where": "test next/tests/unit/test_fix_flags_core_closeout.py::test_fingerprints_flags_section_tracks_the_loader; breaks next/tests/unit/fix_flags_core_breaks.json (fix-flags-core-fingerprint-drops-flags, fix-flags-core-not-fingerprinted-gains-flags)"
+  }
+]

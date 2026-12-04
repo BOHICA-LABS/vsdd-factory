@@ -1,0 +1,8 @@
+[
+  {
+    "id": "fix-flags-core-C1-5",
+    "outcome": "not-fixed",
+    "what_was_done": "Checked on the tree at the mark 6d7cffe1: rewrite/spec/commands/validate.md is unchanged against the base ae9b6575 (git diff --stat ae9b6575 -- rewrite/spec/ prints nothing) and both parts are still stale. (1) Section 'The lock' still says the whole-tree row adds 'the set locked, its decision read stale, and no file of the set among the changed paths' with no reach, while artifact_lock._set_stale_uncommitted now reads stale_approved_spec(root, _one_open_cycle(project)): with one cycle open that cycle's own latest spec decision, with none or more than one the project's latest (ORCH-238). (2) The lock_unreadable paragraph still says a record that does not parse and a git fault carry 'the same answer' as no mount, while artifact_lock._unreadable now puts the error at the path whose lock was being measured ('the lock of <rel> cannot be read: <cause>') and at .factory ('the lock of the state directory cannot be read: <cause>') only when no path's lock was being measured (WR-flags-core-F1-1). I agree with the fixer that the page is outside this round's lines: wave-3/paths.txt gives fix-flags-core no spec page, and the round's notes say no page is on its lines. Minor, off the path of ordinary use: left for the spec round of S1 with the text of the finding's proposed fix; it holds no further round of this unit.",
+    "where": "rewrite/spec/commands/validate.md"
+  }
+]

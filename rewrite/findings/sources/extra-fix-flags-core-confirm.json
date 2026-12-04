@@ -1,0 +1,52 @@
+[
+  {
+    "id": "fix-flags-core-C1-1",
+    "origin": "fix-flags-core, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_fix_flags_core_closeout.py",
+    "problem": "Caused by the fix: the default ruff rule set (reviewer step 3, a unit of wave 3) reports three findings in the round's new test file. `uv run --no-sync ruff check --no-cache next/tests/unit/test_fix_flags_core_closeout.py` printed: F401 `pytest` imported but unused (line 13); F811 Redefinition of unused `plan_review_ok_local` from line 22 (line 29, the parameter of test_in_flight_feature_cycle_is_no_committed_change); the same F811 at line 47 (test_hand_edited_spec_with_no_cycle_open_stays_an_error). Found 3 errors. The two edited files, artifact_lock.py and test_artifacts_rule_validate.py, pass the default set, and F821/F822 pass on all three.",
+    "proposed_resolution": "In next/tests/unit/test_fix_flags_core_closeout.py: either remove `import pytest` and put `# noqa: F811` on the two test definitions that take the fixture `plan_review_ok_local` as a parameter, or keep `import pytest`, remove the parameter from both definitions, and decorate them with `@pytest.mark.usefixtures(\"plan_review_ok_local\")`. Run the ruff default set over the file again: it must print `All checks passed!`. Then run the round's pytest line again (the two tests still pass, and still fail on the breaks fix-flags-core-stale-row-reads-project-wide and fix-flags-core-stale-row-never-speaks).",
+    "packages": ["H4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-flags-core-C1-2",
+    "origin": "fix-flags-core, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/artifact_lock.py",
+    "problem": "Caused by the fix: dead code in artifact_lock._tree_problems. When the per-rel weighing moved into _measured, a second `if lock is None:\\n            continue` was added directly above the one that was already there, so lines 329-332 hold the same two-line test twice. The second test can never be reached when lock is None.",
+    "proposed_resolution": "In artifact_lock._tree_problems, delete one of the two identical `if lock is None: continue` pairs right after the try/except that calls _measured. No test changes. No break's `old` in fix_flags_core_breaks.json covers these lines (the table test test_the_table_of_breaks_names_its_texts_once keeps passing).",
+    "packages": ["H4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-flags-core-C1-3",
+    "origin": "fix-flags-core, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_fix_flags_core_closeout.py",
+    "problem": "Caused by the fix: no test covers the copy's more-than-one-cycle branch. ORCH-238's fix copies status_spec_stale._one_open_cycle into artifact_lock._one_open_cycle: with one cycle open it answers that cycle's id, and with none or more than one it answers \"\", so the row reads the project's latest decision. The tie test test_the_open_cycle_reach_ties_the_status_row only checks one open cycle and none. Two open cycles is a state the store allows: cycles.cycle_open lets one hotfix and one cycle of another kind be open together, and status_report reads `len(cycles_open(root)) > 1`. Measured with run_breaks.py over a copy of the table plus one confirmer break, `if len(open_cycles) == 1:` -> `if len(open_cycles) >= 1:` in artifact_lock.py: NOT HELD. Every named test passed (the tie test, test_in_flight_feature_cycle_is_no_committed_change, test_hand_edited_spec_with_no_cycle_open_stays_an_error). The round's whole confirm set on that break in a clone of the mark: 1 failed, 47 passed. The one failure was test_the_table_of_breaks_names_its_texts_once, and only because the break rewrote another break's `old` text. The code is correct today; the copy is not tied to its source on that branch.",
+    "proposed_resolution": "In test_fix_flags_core_closeout.py::test_the_open_cycle_reach_ties_the_status_row (or a sibling test), build a second project with fx.make_project and write a hotfix cycle beside product-1 with vsdd.state.cycles.cycle_write(root, {\"id\": \"hotfix-1\", \"kind\": \"hotfix\", \"title\": \"A hotfix\", \"route\": \"\", \"opened\": \"2026-11-24T09:00:00Z\", \"baseline\": \"v1.0.0\", \"request\": \"CR-099\"}). That is the record test_survey_plan_routes.py::test_t14_the_guard_and_the_corrupt_line writes. Assert that artifact_lock._one_open_cycle(root) == status_spec_stale._one_open_cycle(root) == \"\". Add the break {old: \"    if len(open_cycles) == 1:\", new: \"    if len(open_cycles) >= 1:\", file: artifact_lock.py} to fix_flags_core_breaks.json and check that run_breaks.py reports it held.",
+    "packages": ["H4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-flags-core-C1-4",
+    "origin": "fix-flags-core, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/artifact_lock.py",
+    "problem": "Caused by the fix: no test checks the state-directory branch of _unreadable since WR-flags-core-F1-1. The fix ruled that a fault with no artifact of its own (no mount, the state walk, the whole-tree row's decision read) still names the state directory. But the one assertion of that answer, `found[0].rel == \".factory\"` in test_artifacts_rule_validate.py::test_v_unanswered_cell_keeps_the_one_lock_unreadable, was moved to the probe path, and no test anywhere under next/tests asserts the fallback's path or its message: grep finds no 'lock of the state directory' and no 'state directory cannot'. test_v_store_busy reaches the branch (spec_locked raising from _set_stale_uncommitted) but asserts only the code and the count. Measured in a clone of the mark: changing the fallback in _unreadable from `\".factory\"` / `the lock of the state directory cannot be read: {exc}` to `\".factory/specs\"` / `the lock cannot be read: {exc}` left the round's whole confirm set at 48 passed.",
+    "proposed_resolution": "In next/tests/unit/test_fix_flags_core_closeout.py, add a test whose fault has no artifact of its own. Take locked_project from test_artifacts_rule_validate, edit the story file as test_v_store_busy does, monkeypatch decisions.artifact_locked to answer False and decisions.spec_locked to raise StoreBusy, then call artifact_lock.tree_problems(root, None, condition=\"ready\"). Assert one lock_unreadable with rel == \".factory\" and \"the lock of the state directory cannot be read\" in its message. Optionally do the same with A.changed_paths raising GitError. Add a break of that fallback (for example its path \".factory\" -> \".factory/specs\") to fix_flags_core_breaks.json and check that run_breaks.py reports it held.",
+    "packages": ["H4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-flags-core-C1-5",
+    "origin": "fix-flags-core, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/validate.md",
+    "problem": "Caused by the fix: the validate page no longer says what the code does. (1) Section 'The lock', lines 41-44, says the whole-tree row adds 'the set locked, its decision read stale, and no file of the set among the changed paths'. Since ORCH-238 the decision read stale has the status row's reach: with one cycle open, that cycle's own latest spec decision, so a standing decision made stale by the cycle's own committed evolve is no row; with none or more than one open, the project's latest. The page does not say this, while rewrite/spec/topics/status-report.md says it for the status row. (2) Lines 50-52 say a record the lock must read that does not parse, and a git fault, carry 'the same answer' as no mount, which is one lock_unreadable. Since WR-flags-core-F1-1 that error stands at the path whose lock was being measured, with the message 'the lock of <rel> cannot be read: <cause>', and at .factory only when no path's lock was being measured. Neither the fixer's account nor its outcome record names the page. The round's notes say no page is on its lines and a sentence a page owes is to be named.",
+    "proposed_resolution": "In rewrite/spec/commands/validate.md (package S1): (1) after 'its decision read stale' add the reach: with one cycle open, that cycle's own latest spec decision, so the standing decision the cycle's own committed evolve left stale is the cycle's work and adds no row (ORCH-238, as the status row's spec_stale since ORCH-198); with none or more than one open, the project's latest. (2) In the lock_unreadable paragraph, say that the error stands at the path whose lock was being measured, 'the lock of <path> cannot be read: <cause>', keeping the cause's own naming of the record, and at .factory, 'the lock of the state directory cannot be read', when no path's lock was being measured (WR-flags-core-F1-1). Then run python3 -B rewrite/tools/spec_lint.py. If the round's lines keep the page out, record this as left-for-builder for the spec round of S1 with this text.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  }
+]

@@ -1,0 +1,105 @@
+[
+  {
+    "id": "fix-flags-core-fold-tags-the-rel",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/artifact_lock.py",
+    "old": "        except Exception as exc:\n            # One path's store fault is that path's lock_unreadable, not\n            # the state directory's (WR-flags-core-F1-1).\n            exc.rel = rel\n            raise",
+    "new": "        except Exception as exc:\n            # One path's store fault is that path's lock_unreadable, not\n            # the state directory's (WR-flags-core-F1-1).\n            raise",
+    "tests": [
+      "tests/unit/test_fix_flags_core_closeout.py::test_lock_unreadable_names_the_record_measured",
+      "tests/unit/test_artifacts_rule_validate.py::test_v_unanswered_cell_keeps_the_one_lock_unreadable"
+    ],
+    "why": "without the rel tag on the walked exception the fold names the state directory again and the record under measurement stays unnamed \u2014 WR-flags-core-F1-1's complaint"
+  },
+  {
+    "id": "fix-flags-core-unreadable-ignores-the-rel",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/artifact_lock.py",
+    "old": "    rel = getattr(exc, \"rel\", \"\")",
+    "new": "    rel = \"\"",
+    "tests": [
+      "tests/unit/test_fix_flags_core_closeout.py::test_lock_unreadable_names_the_record_measured",
+      "tests/unit/test_artifacts_rule_validate.py::test_v_unanswered_cell_keeps_the_one_lock_unreadable"
+    ],
+    "why": "the unreadable fold reading no rel puts every store fault back at .factory, so the validate run points at the state directory instead of the record"
+  },
+  {
+    "id": "fix-flags-core-unplaced-stem-loses-second-weighing",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/artifact_lock.py",
+    "old": "        return _unfrozen(project, rel, A.kind_of(Path(rel).as_posix()))",
+    "new": "        return None",
+    "tests": [
+      "tests/unit/test_artifacts_rule_validate.py::test_v_unplaced_stem_keeps_the_other_rows"
+    ],
+    "why": "dropping the unplaced stem's second weighing silences its guidance and set locks, the behaviour WR-artifacts-rule-C2-2 ruled in and the move into _measured carries"
+  },
+  {
+    "id": "fix-flags-core-stale-row-reads-project-wide",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/artifact_lock.py",
+    "old": "    found = stale_approved_spec(root_of(project), _one_open_cycle(project))",
+    "new": "    found = stale_approved_spec(root_of(project), \"\")",
+    "tests": [
+      "tests/unit/test_fix_flags_core_closeout.py::test_in_flight_feature_cycle_is_no_committed_change"
+    ],
+    "why": "reading the row over the project's latest decision instead of the open cycle's reach fires artifact_frozen at .factory/specs for the cycle's own committed evolve \u2014 ORCH-238"
+  },
+  {
+    "id": "fix-flags-core-one-open-cycle-answer-none",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/artifact_lock.py",
+    "old": "    if len(open_cycles) == 1:",
+    "new": "    if False and len(open_cycles) == 1:",
+    "tests": [
+      "tests/unit/test_fix_flags_core_closeout.py::test_the_open_cycle_reach_ties_the_status_row",
+      "tests/unit/test_fix_flags_core_closeout.py::test_in_flight_feature_cycle_is_no_committed_change"
+    ],
+    "why": "a copied reach that answers nothing breaks the tie with the status row's judgement and widens the silence past the one-open-cycle case it is ruled for"
+  },
+  {
+    "id": "fix-flags-core-stale-row-never-speaks",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/artifact_lock.py",
+    "old": "    if not DEC.spec_locked(project):",
+    "new": "    if True or not DEC.spec_locked(project):",
+    "tests": [
+      "tests/unit/test_fix_flags_core_closeout.py::test_hand_edited_spec_with_no_cycle_open_stays_an_error"
+    ],
+    "why": "silencing the whole-tree row outright takes the hand-edit control with it: no cycle open and a committed change must stay the error the finding keeps"
+  },
+  {
+    "id": "fix-flags-core-fingerprint-drops-flags",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/fingerprint.py",
+    "old": "    \"caps\",\n    \"team\",\n    \"flags\",\n",
+    "new": "    \"caps\",\n    \"team\",\n",
+    "tests": [
+      "tests/unit/test_fix_flags_core_closeout.py::test_fingerprints_flags_section_tracks_the_loader"
+    ],
+    "why": "a fingerprinted section list without the flags loader's section leaves [flags] undigested and the loader's keys unseen \u2014 the tie FC-1 asks for"
+  },
+  {
+    "id": "fix-flags-core-not-fingerprinted-gains-flags",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/fingerprint.py",
+    "old": "NOT_FINGERPRINTED: tuple[str, ...] = (\n    \"schema\",",
+    "new": "NOT_FINGERPRINTED: tuple[str, ...] = (\n    \"flags\",\n    \"schema\",",
+    "tests": [
+      "tests/unit/test_fix_flags_core_closeout.py::test_fingerprints_flags_section_tracks_the_loader"
+    ],
+    "why": "the loader's section riding both tuples of the partition means a [flags] digest is taken and disowned at once; the test holds the section in SECTIONS alone"
+  },
+  {
+    "id": "fix-flags-core-two-cycles-answer-none",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/artifact_lock.py",
+    "old": "    if len(open_cycles) == 1:",
+    "new": "    if len(open_cycles) >= 1:",
+    "tests": [
+      "tests/unit/test_fix_flags_core_closeout.py::test_the_open_cycle_reach_ties_the_status_row"
+    ],
+    "why": "the copy answering on more than one open cycle widens the cycle's reach past the one-open-cycle case ORCH-238 rules: a hotfix open beside the product cycle would silence the row with a cycle's own decision that does not exist"
+  },
+  {
+    "id": "fix-flags-core-fallback-names-the-state-directory",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/artifact_lock.py",
+    "old": "    return [\n        A.Problem(\n            \".factory\",\n            \"lock_unreadable\",\n            f\"the lock of the state directory cannot be read: {exc}\",\n            \"error\",\n        )\n    ]",
+    "new": "    return [\n        A.Problem(\n            \".factory/specs\",\n            \"lock_unreadable\",\n            f\"the lock of the state directory cannot be read: {exc}\",\n            \"error\",\n        )\n    ]",
+    "tests": [
+      "tests/unit/test_fix_flags_core_closeout.py::test_a_fault_with_no_artifact_names_the_state_directory"
+    ],
+    "why": "the fallback moved off the state directory points a fault with no artifact of its own at .factory/specs, which reads as the spec set's fault (WR-flags-core-F1-1's ruling)"
+  }
+]

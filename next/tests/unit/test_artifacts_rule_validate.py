@@ -197,12 +197,13 @@ def test_v_unplaced_stem_keeps_the_other_rows(tmp_path):
 
 def test_v_unanswered_cell_keeps_the_one_lock_unreadable(tmp_path):
     """WR-artifacts-rule-C2-2: a lock cell nothing answers for keeps the
-    whole-tree refusal — one lock_unreadable at .factory, naming the cell —
-    where weighing the path as unlocked would silence it. The stand-in is a
-    fixture row of its own, itself removed in the end: the real [flag] row
-    ships its own answered cell now (the widening's flags-core), so a row
-    named flag would answer and silence the refusal, and no real row is
-    ever deleted from the cached registry (widen-flags-core-r3-C1-1)."""
+    whole-tree refusal — one lock_unreadable, naming the path whose lock
+    was being measured and the cell (WR-flags-core-F1-1) — where weighing
+    the path as unlocked would silence it. The stand-in is a fixture row of
+    its own, itself removed in the end: the real [flag] row ships its own
+    answered cell now (the widening's flags-core), so a row named flag
+    would answer and silence the refusal, and no real row is ever deleted
+    from the cached registry (widen-flags-core-r3-C1-1)."""
     from vsdd.globs import glob_regex
     from vsdd.state import artifact_lock
     from vsdd.state import artifacts as A
@@ -224,7 +225,8 @@ def test_v_unanswered_cell_keeps_the_one_lock_unreadable(tmp_path):
         del registry_.kinds["probe-unanswered"]
     assert len(found) == 1, found
     assert found[0].code == "lock_unreadable", found
-    assert found[0].rel == ".factory", found
+    assert found[0].rel == ".factory/probes/P-1.md", found
+    assert "the lock of .factory/probes/P-1.md cannot be read" in found[0].message, found
     assert "retired" in found[0].message, found
 
 
