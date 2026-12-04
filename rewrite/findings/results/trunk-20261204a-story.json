@@ -1,0 +1,63 @@
+{
+ "what": "the real story legs plain and pr on the landed top, under the guard, cheap tier; the tier was started with six legs and ended by the orchestrating session after its second leg (the model server was saturated: the four other legs are played by the smoke tier later)",
+ "commit": "0cace77439041d0df4269fd272a0dee9956594d2",
+ "tree": "U/rehearse-c",
+ "started": "2026-12-04 01:44:44",
+ "ended": "2026-12-04 03:10:30",
+ "legs_asked": [
+  "plain",
+  "pr",
+  "boundary",
+  "midstep",
+  "ciwait",
+  "gate11"
+ ],
+ "legs_dropped": [
+  "boundary",
+  "midstep",
+  "ciwait",
+  "gate11"
+ ],
+ "note": "each leg took about 2,570 s where the same legs took 448 to 501 s on 2026-12-02 and 2026-12-03, for the same money: the model server served 32 requests with 37 to 43 waiting",
+ "tier": {
+  "ok": true,
+  "tier": "cheap",
+  "legs": [
+   {
+    "leg": "plain",
+    "ok": true,
+    "tries": [
+     {
+      "dir": "~/.cache/vsdd-factory/e2e/stack-20261204a-story/tier/plain-1",
+      "exit": 0,
+      "failed": [],
+      "cause": "unknown",
+      "cost_usd": 0.5313,
+      "agent_starts": 6,
+      "seconds": 2571.5
+     }
+    ]
+   },
+   {
+    "leg": "pr",
+    "ok": true,
+    "tries": [
+     {
+      "dir": "~/.cache/vsdd-factory/e2e/stack-20261204a-story/tier/pr-1",
+      "exit": 0,
+      "failed": [],
+      "cause": "unknown",
+      "cost_usd": 0.4174,
+      "agent_starts": 6,
+      "seconds": 2567.7
+     }
+    ]
+   }
+  ],
+  "totals": {
+   "cost_usd": 0.9487,
+   "agent_starts": 12,
+   "seconds": 5139.2
+  }
+ }
+}

@@ -5865,3 +5865,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - sweep-b-spec closed and stacked (2420a587); the spec round co-spec-sweeps launched (wpvx1e32a); four rulings on its returned entries. Written at 02:57.
 
 - The model server measured as the limit of parallel work (32 served, 43 waiting; the chain's builder at half its evening pace): six rounds and one fork paused, four story legs dropped, nine close-out rounds to be paused at their next step. The hosted run of the 01:48 push: 17 of 21 green, three new red unit-2 legs being read. Written at 03:08.
+
+- The real story legs plain and pr passed on the landed top (2,571 s and 2,568 s; slow by the model server's queue). The director's measure: this session takes about half the model server's places; the queue fell to 29 to 35 after the pauses. Written at 03:11.
