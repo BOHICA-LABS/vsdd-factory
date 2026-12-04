@@ -6143,3 +6143,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 14:34 on 2026-12-04: the greenfield rehearsal resumed after six person's lines (resume 7); a fork prepares the rounds for the leg's four new defects. Written at 14:34.
 
 - 14:37 on 2026-12-04: the record made whole for a compaction; late-state-owed stacked as the fourth level; co-last-tests-b closed clean; two rounds on the proofs' path ready (ORCH-425). Written at 14:37.
+
+- co-last-tests-b (four owed test repairs, clean in one pass) stacked as the fifth level; the whole suite green. Written at 14:50.
