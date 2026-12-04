@@ -5913,3 +5913,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - the smoke tier's first real run: 6 of 11 probes passed, 4 failed, 1 not run; a fork reads it; the install-variable probe's six sessions started Written at 06:07.
 
 - hub-state reported (review: 3 blockers, 16 majors); a fork takes its report and prepares its next round Written at 06:09.
+
+- the install-variable probe read: '' and 2 as unset, ' 1' and true as 1; a rider for origin-proof's next round Written at 06:11.
