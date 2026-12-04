@@ -5937,3 +5937,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - the clean-up after the landing: about 40 GiB of temp roots removed, thirteen landed worktrees dropped; the disk at 44 per cent Written at 07:18.
 
 - co-spec-late and co-late-tools stacked (suite 10,071 passed, 0 failed); co-spec-riders launched Written at 07:23.
+
+- co-late-hooks-gates stacked (5187481d; suite 10,077 passed, 0 failed): five levels; three forks started: the reserved rounds WW-2 and WW-3, my own tools on copies, three owed probes Written at 07:34.
