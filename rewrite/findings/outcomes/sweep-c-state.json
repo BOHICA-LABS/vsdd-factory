@@ -1,0 +1,176 @@
+[
+  {
+    "id": "WR-survey-build-F1-1",
+    "outcome": "fixed",
+    "what_was_done": "Built, by the keyword becoming the default rather than by the call gaining it: state/worktrees.py line 362 reads `def remove_story(root, story: str, *, delete_branch: bool = False, force: bool = True)` and its docstring says 'Forced, as at the base: a merged story's worktree may hold modified or untracked files, and the delivery's cleanup removes it (WR-survey-build-15). A descope passes force=False'. The merge cleanup delivery/deliver.py::_cleanup calls `remove_story(root, story)` (line 680) and so forces: a merged story worktree holding modified or untracked files is removed, and the descope's call stays unforced (5.3). The detail 'contains modified or untracked files, use --force' is no longer in the tree.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py::_cleanup (line 680); next/plugins/vsdd-factory/py/vsdd/state/worktrees.py::remove_story (line 362); test tests/unit/test_worktrees.py::test_remove_story_keeps_branch, run by me: in the 52-test batch '52 passed in 52.66s'"
+  },
+  {
+    "id": "WB-wf-spike-discover-5",
+    "outcome": "fixed",
+    "what_was_done": "survey-upkeep landed and built the scan's and the spike's stage rows: worktrees.create_spike exists ('plan widen/wave-3/survey-upkeep.md 3.5; wf-spike-discover A8', state/worktrees.py line 304). The cross test no longer skips: tests/cross/test_survey_upkeep__wf_spike_discover.py::test_scan_closes_on_ideas_and_spike_checkpoint_is_ok ran and passed on my tree (in the 52-test batch, no skip reported). The promise holds: the scan closes on decision ideas and the spike checkpoint is ok.",
+    "where": "next/tests/cross/test_survey_upkeep__wf_spike_discover.py::test_scan_closes_on_ideas_and_spike_checkpoint_is_ok; next/plugins/vsdd-factory/py/vsdd/state/worktrees.py::create_spike; run by me: in the 52-test batch '52 passed in 52.66s'"
+  },
+  {
+    "id": "WR-wf-ingest-C1-F1",
+    "outcome": "fixed",
+    "what_was_done": "Promise 7 is built: state/surveys/done.py::stages measures every gate now — its comment reads 'Every gated stage is measured now, with or without a step record (promise 7 of wave-3 ORDER.md 6.1, WR-wf-ingest-C2-3): the stage is done when its gate, measured now, passes' — and adds the stage when the answer passes; the 'if stage not in done: continue' skip is gone. A relay stage with no record (ingest's coverage) becomes done when its gate passes, so a finished project ingest closes at the spec decision. Held by the cross test both of whose nodes ran and passed on my tree, no skip.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py::stages; test next/tests/cross/test_survey_build__wf_ingest.py (test_located_finding_of_the_review_is_stored, test_finished_run_closes_needs_human_over_the_review_verdict), run by me: in the 52-test batch '52 passed in 52.66s'"
+  },
+  {
+    "id": "WR-wf-ingest-F2-1",
+    "outcome": "fixed",
+    "what_was_done": "close_rule closes a reference ingest only with both stages: state/surveys/ingest.py line 64 reads `return \"port-analysis\" in done and \"disposition\" in done`, under the docstring 'since the WR-5 reorder a run whose disposition blocks or fails closes done without the disposition owed and routes to spec, so port-analysis alone [is not enough]'. The seam test that xfails named the finding: tests/unit/test_wf_ingest_seam.py ran whole and passed on my tree, none xfailed.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py::close_rule (line 64); test next/tests/unit/test_wf_ingest_seam.py, run by me: in the 52-test batch '52 passed in 52.66s'"
+  },
+  {
+    "id": "fix-route-row12-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Way (a) of the proposal is built (ORCH-156). state/route.py, ahead of row 12: `if kind == \"feature\" and standard and _own_spec(root, cycle) in (\"\", \"revise\"): return _workflow(\"feature\", cycle_arg)` — a change-request cycle whose own spec decision asked for revision answers the workflow feature, whose checkpoint opened that decision, and spec is for a cycle that began with a brief. The measured state (feature closure closed, spec decision settled revise) answers feature, and `survey feature` answers ok. The product cycle's revise leg keeps its answer. Held by the round's tests.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/route.py::next_step (the ORCH-156 leg above row 12); test next/tests/unit/test_route_revise_std.py::test_state4_revise_answers_feature and ::test_state4_through_the_real_commands, run by me: in the 52-test batch '52 passed in 52.66s'"
+  },
+  {
+    "id": "fix-route-waits-r2-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "The one word is built: row 12 tests the `standard` the walk computes — state/route.py line 92 reads `standard = kind in (\"product\", \"feature\") and route_name == \"standard\"` and row 12 reads `if (standard and _brief_approved(root) and _own_spec(root, cycle) in (\"\", \"revise\")): return _workflow(\"spec\", cycle_arg)` under the comment 'a fast route's cycle (bugfix, trivial or hotfix) owes no specification either (ORCH-140)'. A fast route's closed change-request cycle answers the verify row; the route standard still answers spec; the unset route still ends at the guard.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/route.py::next_step (row 12, lines 92 and 123-128); test next/tests/unit/test_route_row12_fast.py::test_fast_route_cycle_closed_answers_verify (+ test_standard_route_cycle_no_own_decision_answers_feature, test_unset_route_still_ends_at_the_guard), run by me: in the 52-test batch '52 passed in 52.66s'"
+  },
+  {
+    "id": "WB-registers-ideas-1",
+    "outcome": "fixed",
+    "what_was_done": "survey-plan built the settle step: state/surveys/settle.py::_apply_selection calls the write — line 160 `result = apply_selection(...)` inside the checkpoint's assess step (module docstring: 'the idea selection applied at the settle step (RI-2)') — so a registered idea no longer stays proposed after a person settles the ideas decision.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/settle.py::_apply_selection (line 160); test next/tests/unit/test_survey_plan_settle.py::test_t21_ri2_the_selection_moves_the_ideas, run by me: in the 52-test batch '52 passed in 52.66s'"
+  },
+  {
+    "id": "WR-survey-build-F2-2",
+    "outcome": "fixed",
+    "what_was_done": "Renamed out of the flat namespace, the second way of the proposal: state/status_rule_errors.py line 32 reads `__all__: list[str] = []  # the facade lists only state-api names`, so the module constant RULE_ERROR_REPEATS is not exported as a flat name of the state package and the facade's api-name walk finds nothing undeclared. The named test passes on my tree as it stands.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_rule_errors.py::__all__ (line 32); test next/tests/unit/test_state_facade.py::test_flat_names_are_state_api_names, run by me: in the 52-test batch '52 passed in 52.66s'"
+  },
+  {
+    "id": "WR-survey-upkeep-F1-1",
+    "outcome": "fixed",
+    "what_was_done": "Settled in survey-build's fifth round, as its record said, and green on my tree where both units stand: tests/cross/test_survey_build__team_sync.py::test_story_frame_holds_the_team_row types the story frame's call with a --subject, reaches the opening sync with the moved origin, and asserts the Stop 'no run starts: the opening sync ended'. Ran it: passed.",
+    "where": "next/tests/cross/test_survey_build__team_sync.py::test_story_frame_holds_the_team_row; run by me: in the 52-test batch '52 passed in 52.66s'"
+  },
+  {
+    "id": "WV-4",
+    "outcome": "left-for-builder",
+    "what_was_done": "LEFT FOR close-out: the problem stands. Measured: `grep -rn subsystems` under next/plugins/vsdd-factory/py answers only policy/artifacts.toml (the artifact frontmatter field) and state/imports/rules.toml (the import move) — nothing answers config.frame.subsystems, and no pass in state/verdicts.py counts each record of a method; verify.js runs one system review a round, which its page states with the subsystem limit. The finding needs config.frame.subsystems in the frame config and a per-subsystem pass with a per-record count. In flight, hub-state holds hunks in state/surveys/verify.py and team-handoff in state/verdicts.py (paths.txt) — but neither is cut for this, so the close-out batch takes it unless the orchestrating session names a round. Severity unchanged (the page documents the one-system limit, so no hidden promise is broken).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py and next/plugins/vsdd-factory/py/vsdd/state/verdicts.py; command: grep -rn subsystems next/plugins/vsdd-factory/py (two data hits, no frame config)"
+  },
+  {
+    "id": "WR-rules-secrets-F2-1",
+    "outcome": "fixed",
+    "what_was_done": "The second way of the proposal is built: events.secret_values(env, names=()) folds the planted names into the one mask list — next/plugins/vsdd-factory/py/vsdd/events.py line 273, docstring: '`names` plants further variable names beside them (the flag key variables of flags.key_env, WR-rules-secrets-F2-1); each planted name's value rides the same two forms'. rules/secrets.py keeps no encoder call of its own: no private events._percent_encode import crosses the packages, and the encoder stays tied to urllib.parse.quote by test.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/events.py::secret_values (line 273); tests next/tests/hooks/test_rules_secrets_web.py and next/tests/unit/test_hook_core_events.py::test_te_percent_encode_ties_to_urllib, run by me: in the 52-test batch '52 passed in 52.66s'"
+  },
+  {
+    "id": "WR-gate-guard-F2-2",
+    "outcome": "fixed",
+    "what_was_done": "The closing note was corrected by walls-read's wave: next/plugins/vsdd-factory/py/vsdd/policy/walls.toml, '# Notes:' section, now reads 'The person-only (HUMAN_ONLY) and governed (GOVERNED) command lists are constants of the tool's code ... Their one home is HUMAN_ONLY in vsdd/rules/gate_guard.py and GOVERNED in vsdd/rules/merge_guard.py (GG-2); the design's tables/callers.toml carries the same lists as their design copy, and a test holds the two equal.' No 'hooks/model.py' remains in the note.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/policy/walls.toml (# Notes:, closing bullet); test next/tests/hooks/test_gate_guard_subcommands.py::test_s4_note_names_the_code_homes, run by me: in the 52-test batch '52 passed in 52.66s'"
+  },
+  {
+    "id": "WB-wf-wave-2",
+    "outcome": "fixed",
+    "what_was_done": "Settled in survey-build's third round under ORCH-40, standing on my tree: the frame's survey answers the member — state/surveys/steps.py line 343, in the survey's config answer, `'revise': _revise(ctx)`, with _revise 'The newest settled revise or hold of the unit, as {stage, note}, or {} when none stands (D3)' — and row_stages clamps rounds_used while a person's direct on finding.<W> stands, so a run opened at the cap makes no pass and gl::spent's interim guard is not the answer.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py (config 'revise' member, line 343); test next/tests/unit/test_survey_build_frames.py::test_a_standing_direct_clamps_the_wave_counter and ::test_a_standing_direct_clamps_the_verify_counter, run by me: in the 52-test batch '52 passed in 52.66s'"
+  },
+  {
+    "id": "WR-wf-ingest-F1-1",
+    "outcome": "fixed",
+    "what_was_done": "The same matter as WR-wf-ingest-F2-1, and it no longer stands either: the reference close rule is satisfied only when done holds both 'port-analysis' and 'disposition' (state/surveys/ingest.py line 64), so a run killed between the reordered stages cannot close the unit without its disposition even on a resumed close that skips the script. Measured with the same run as that entry's.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py::close_rule; test next/tests/unit/test_wf_ingest_seam.py, run by me: in the 52-test batch '52 passed in 52.66s' (same matter as WR-wf-ingest-F2-1, fixed)"
+  },
+  {
+    "id": "GR-6",
+    "outcome": "fixed",
+    "what_was_done": "The description is extended as proposed. schemas/evidence-record.schema.json, the 'checks' property's description (line 67), reads: 'Wave and release records: what the judge wrote per check. A wave record's checks hold passed, seconds and exit, with the check's own counts beside them; a release record's checks hold passed, stamp, run and rows. The record carries base, route, patch_id and flaky.' — the release record is named.",
+    "where": "next/plugins/vsdd-factory/schemas/evidence-record.schema.json (checks.description); command: python3 -c json.load of the schema printing the checks description (quoted above)"
+  },
+  {
+    "id": "WR-survey-build-C2-5",
+    "outcome": "left-for-builder",
+    "what_was_done": "LEFT FOR close-out: the consumer half is still missing. Measured: `grep -rn open_findings` over next/ answers exactly one file, the producer py/vsdd/state/surveys/story.py (the survey's units[0].open_findings, WB-prelude-7); no shipped script reads the key — workflow-lib/prelude.js and plugins/vsdd-factory/workflows/story.js hold no occurrence — and schemas/story-unit.schema.json does not declare it. As proposed: story-rest's converge direct (its S4) is to seed the first fix with the unit's open_findings and the schema to declare it, regenerated. story-rest is not cut and holds no in-flight line, while story.js hunks ride with team-delivery-a and team-delivery (still to be cut); the close-out batch takes it unless the orchestrating session prefers to hand it to story-rest when cut.",
+    "where": "next/plugins/vsdd-factory/workflows/story.js and next/workflow-lib/prelude.js (no reader), next/plugins/vsdd-factory/schemas/story-unit.schema.json (undeclared); command: grep -rn open_findings over next/ (one hit, the producer)"
+  },
+  {
+    "id": "SP-F1",
+    "outcome": "fixed",
+    "what_was_done": "The unit status landed and built the repair row: state/status_fix.py::repair_lock 'Release the stale entries of the run lock; a live entry stays (the store's rule)', calling `lock_release(root, stale=True)` — locks.py::lock_is_stale holds the rule (an entry whose stamp is older than state.lock_stale_minutes, default 20, is stale) — and status_checks.py line 200 names the remedy in the answer: '/vsdd-factory:status --fix releases it; vsdd lock release is the terminal form'. A lock entry a flush left behind is released by the fix row. Recorded in that unit's files as WR-status-9.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_fix.py::repair_lock (line 89); test next/tests/unit/test_status_fix.py::test_lock_repair_releases_a_dead_holders_entry, run by me: in the 52-test batch '52 passed in 52.66s'"
+  },
+  {
+    "id": "SP-F4",
+    "outcome": "fixed",
+    "what_was_done": "Built, one entry in place of the two the fix round split: the story survey and checkpoint run through the frame's tables — state/survey.py is 134 lines and holds neither hunk any more (grep for _decision_refusal/stale/reopen answers nothing there); the stale-spec reopening is the frame's preconditions step (state/surveys/__init__.py::preconditions_step: 'for the story frame only, D1's reopening when the one unmet row is the approved specification that reads stale (SP-F4: the hunk survey-story left in S/survey.py, moved into the frame)'), the settlement hold is the frame's row, and the story checkpoint pushes once through steps.py::checkpoint_push. Rows registered on the survey or checkpoint tables run for story. Remainder of the record (feature.py's two amendment queries) tracked under WR-survey-story-C1-4, which keeps its own outcome.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/__init__.py::preconditions_step; next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py::checkpoint_push; tests next/tests/unit/test_survey_build_story.py and next/tests/unit/test_survey_story_close.py, run by me: in the 130-test batch '130 passed in 94.51s'"
+  },
+  {
+    "id": "WB-spike-walled-1",
+    "outcome": "fixed",
+    "what_was_done": "Answered by ORCH-47, built by the round fix-index-wall: the index cache .factory/local/index.json has a walls class of its own that every row denies — py/vsdd/policy/walls.toml line 28: '# ... denies \"cache\", the tool's own index cache, the main session and other included (ORCH-47)'. A walled entry's sealed frontmatter and a hidden scenario's title no longer reach the rows that do not deny local, beyond the cache class. Held by the index-wall table tests, green on my tree.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/policy/walls.toml (the cache class, line 28); test next/tests/unit/test_index_wall_tables.py, run by me: in the 130-test batch '130 passed in 94.51s'"
+  },
+  {
+    "id": "WB-survey-build-2",
+    "outcome": "left-for-builder",
+    "what_was_done": "LEFT FOR spec-round: the behaviour stands as built (state/decisions.py::decision_read raises StoreRefused('unknown') for an absent decision, and the merge-state machine catches the typed error), but the proposed documentation is missing: rewrite/spec/records/decision.md, read whole (59 lines), documents the record's fields, its protection, settling, cap and team use, and nowhere the raised 'unknown' — no sentence tells a reader that reading an absent decision is a StoreRefused('unknown') to catch. A page of rewrite/spec alone: the spec-round batch.",
+    "where": "rewrite/spec/records/decision.md; command: sed -n 1,59p rewrite/spec/records/decision.md and grep -n 'unknown' on it (no hit)"
+  },
+  {
+    "id": "WB-survey-plan-1",
+    "outcome": "fixed",
+    "what_was_done": "The worry did not materialise: the importer's P5 path still passes route row 4. The 'could run' test reads the feature frame's baseline predicate (state/surveys/routes.py::_feature_could_run -> preconditions.ROWS['baseline_exists']), and feature.baseline_of keeps the stand-in of record — the newest closed cycle with a version, else 'import', else 'ingest' — so a project imported by the importer's own path passes row 4 before its measurement story, with no absent page refused. Held by the cross tests of baseline against the importer and the plan, green on my tree.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/routes.py::_feature_could_run (line 252); next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py::baseline_of; tests next/tests/cross/test_baseline__importer.py and next/tests/cross/test_baseline__survey_plan.py, run by me: in the 52-test batch '52 passed in 52.66s'"
+  },
+  {
+    "id": "WB-survey-story-2",
+    "outcome": "fixed",
+    "what_was_done": "The end state the entry planned came to pass with SP-F4 (whose outcome is fixed): the two hunks are out of state/survey.py — the settlement hold is a frame row and the stale reopening the frame's preconditions step ('the hunk survey-story left in S/survey.py, moved into the frame') — and the story checkpoint's push goes once through the frame's push step (steps.py::checkpoint_push), the double push rows dropped (WR-survey-build-7). The story-path tests hold them: tests/unit/test_survey_build_story.py and tests/unit/test_survey_story_close.py, green on my tree.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/survey.py (134 lines, no hunks); next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py::checkpoint_push; tests next/tests/unit/test_survey_build_story.py, next/tests/unit/test_survey_story_close.py, run by me: in the 130-test batch '130 passed in 94.51s' (same movement as SP-F4, fixed)"
+  },
+  {
+    "id": "WB-team-core-1",
+    "outcome": "fixed",
+    "what_was_done": "The session wrapper of topics/team-sync.md 'Credentials' is built once, in gitrun as the network form of the one git runner, citing the finding: state/gitrun.py — 'A text call whose subcommand is in NETWORK_COMMANDS takes the network form (plan team-sync 3.1): the two -c settings first, the askpass environment, standard input from /dev/null, a session of its own, and at the limit the whole process group killed' (line 28 names 'finding WB-team-core-1, one home here') — and the preflight's listing runs through it (commits.remote_head with timeout=LISTING_SECONDS, state/preflight.py line 214).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/gitrun.py::_run_network; next/plugins/vsdd-factory/py/vsdd/state/preflight.py::_listing; tests next/tests/unit/test_team_sync_net.py::test_network_form_settings and ::test_asks_waiting_transport_is_killed, run by me: in the 130-test batch '130 passed in 94.51s'"
+  },
+  {
+    "id": "WB-team-core-2",
+    "outcome": "fixed",
+    "what_was_done": "Both readers are rebuilt on the one home of T-REMOTE's choice: state/commits.py::push_remote — 'Where the state branch is pushed: the answer of vsdd.state.remotes.branch_remote, the one home of T-REMOTE's choice (WB-team-core-2, with the remainder of WR-records-locks-F1-5)', mapping every other answer onto a StoreRefused that carries the remedy — and state/worktrees.py::_remote_head — 'The choice of remote is vsdd.state.remotes.branch_remote's ... its single answer is the one remote, so the fresh join with no upstream and no tracking ref is served where git branch --set-upstream-to failed outright'. The readings cannot disagree any more. The statuses of branch_remote are pinned by the remotes tests, green on my tree.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py::push_remote (line 1127); next/plugins/vsdd-factory/py/vsdd/state/worktrees.py::_remote_head (line 155); test next/tests/unit/test_team_core_remotes.py, run by me: in the 130-test batch '130 passed in 94.51s'"
+  },
+  {
+    "id": "WI-2",
+    "outcome": "fixed",
+    "what_was_done": "survey-build's promises for the ingest frame stand on my tree: surveys/ingest.py registers FRAME(workflow=\"ingest\", gates=((\"coverage\", \"ingest\"),)), so worktrees.unit_tree answers the project root for it ('if workflow in FRAMES: return root_of(root)') instead of refusing missing; done.stages measures the coverage gate with or without a record (the relay stage becomes done); and the review stage is done by the tool's verdict at the spec perimeter. The cross test written for it holds both parts and no longer skips.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py::FRAME; next/plugins/vsdd-factory/py/vsdd/state/worktrees.py::unit_tree (line 479); test next/tests/cross/test_survey_build__wf_ingest.py, run by me: in the 52-test batch '52 passed in 52.66s'"
+  },
+  {
+    "id": "WR-registers-spikes-14",
+    "outcome": "fixed",
+    "what_was_done": "The changed approach from the proposal is built: the asking step is established by the hook's records, not by the runner's word. state/spikes.py::_step_asker (line 829) reads 'the stored needs_spike record the hook wrote. The runner's word establishes nothing' — it refuses no_asker unless the step's record exists, asks for a spike, carries a question and an agent type — and _admission_types pairs the dispatch admission from vsdd.hooks.admissions (citing WR-registers-spikes-11); _run_asker is the run-level fallback. The four measured runner-word cases decide nothing any more: a runner naming another step or run meets the no_asker refusals, and the asker is the record the hook wrote. Held by the open and seam tests of registers-spikes, green on my tree.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py::_step_asker (line 829), _admission_types (line 787); tests next/tests/unit/test_registers_spikes_open.py (test_step_entrance, test_run_entrance, test_asker_type_agrees, test_no_asker) and next/tests/unit/test_registers_spikes_seam.py, run by me: in the 130-test batch '130 passed in 94.51s'"
+  },
+  {
+    "id": "WR-survey-story-C1-4",
+    "outcome": "left-for-builder",
+    "what_was_done": "LEFT FOR close-out: part 2 half stands. Part 1 is built: the docstring of state/requests.py::amendments_active (lines 313-319) names its two readers, 'the route's _amendment_phase (rows 10 and 14) and the plan checkpoint's D10 read through (WR-survey-story-10, WR-survey-story-C1-4)'. Of part 2's three typed queries, the precondition one moved: state/preconditions.py::_row_gap_amended reads `amendments_active(root, cycle)` under the comment 'WR-survey-story-C1-4 part 2'. Still standing: the feature frame's two queries type requests_list(kind=\"amendment\", status=\"active\") themselves (state/surveys/feature.py lines 82 and 450, cycle-filtered by hand, not through the query), and the promised test is nowhere — no test in the tree runs two open cycles with an active amendment of the other cycle against the feature run and its precondition. The docstring's own sentence 'The feature frame and the unmet-precondition check still type their own requests_list' is now half wrong: the unmet-precondition check moved. CLOSE-OUT: move the two feature.py queries onto amendments_active, cycle-scoped, correct that docstring sentence, and add the two-cycle test; break, the all-cycles query.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py (lines 82 and 450); next/plugins/vsdd-factory/py/vsdd/state/requests.py::amendments_active docstring; command: grep -rn 'amendments_active' next/plugins/vsdd-factory/py/vsdd/state (no feature.py hit) and grep -rln amendments_active next/tests (no hit)"
+  },
+  {
+    "id": "WR-survey-story-F1-1",
+    "outcome": "fixed",
+    "what_was_done": "Reworded as proposed. state/surveys/steps.py::checkpoint_push docstring (lines 561-564) now begins 'The push answer (WR-records-locks-F1-4): commits.push is the step's answer, which the rows after the step store; off, no_remote and team are ok answers.' — the first sentence names the step itself, and no mention of _push_gap remains in the file (grep answers nothing).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py::checkpoint_push (line 561); command: grep -rn '_push_gap' next/plugins/vsdd-factory/py/vsdd (no hit) beside the quoted docstring"
+  },
+  {
+    "id": "widen-rules-order-r7-C1-4",
+    "outcome": "fixed",
+    "what_was_done": "Built to the ruling the entry asked for. state/worktrees.py::_checked_branch (lines 182-198) keeps detached and unreadable apart through three answers — '(\"branch\", name), (\"detached\", commit) ... or (\"unreadable\", \"\") for a HEAD that is not in a form git writes (a link, another spacing). The detached state and the unreadable one are kept apart: the branch_mismatch refusals name them differently' (docstring: 'the ruling on widen-rules-order-r7-C1-4') — and _branch_mismatch states each. Held by the named test, green on my tree.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/worktrees.py::_checked_branch (line 182); test next/tests/unit/test_worktrees.py::test_branch_mismatch_names_an_unreadable_head, run by me: in the 52-test batch '52 passed in 52.66s'"
+  }
+]

@@ -1,0 +1,116 @@
+[
+  {
+    "id": "WR-survey-build-F1-1",
+    "outcome": "fixed",
+    "what_was_done": "The outcome fixed is right; the test the first agent cites does not hold it. Read: state/worktrees.py lines 362-363 `def remove_story(root, story: str, *, delete_branch: bool = False, force: bool = True)`; delivery/deliver.py::_cleanup line 680 `remove_story(root, story)` (so forced); the descope calls pass force=False (state/surveys/units.py line 233, state/status_survey_build.py line 226). Run on my tree (test_slot, one line of 18 ids): tests/unit/test_survey_build_units.py::test_remove_story_forces_by_default passed (in '84 passed in 57.85s'). Break in a scratch clone of refs/widen/sweep-c-state/last: the default `force: bool = False` -> '1 failed, 1 passed': FAILED tests/unit/test_survey_build_units.py::test_remove_story_forces_by_default, while the cited tests/unit/test_worktrees.py::test_remove_story_keeps_branch PASSED under the break (its worktree is clean). The record's test is to be test_remove_story_forces_by_default, not test_remove_story_keeps_branch.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/worktrees.py::remove_story; next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py::_cleanup; test next/tests/unit/test_survey_build_units.py::test_remove_story_forces_by_default"
+  },
+  {
+    "id": "WB-wf-spike-discover-5",
+    "outcome": "fixed",
+    "what_was_done": "worktrees.create_spike exists, so the cross test's HAVE_PROVIDER holds and it does not skip. Run: tests/cross/test_survey_upkeep__wf_spike_discover.py::test_scan_closes_on_ideas_and_spike_checkpoint_is_ok passed, no skip in the -rfs summary ('84 passed in 57.85s'). Break in the clone: state/surveys/row_scan.py::_scan_stage `if done:` -> `if False:` (register never counted from the registry) -> '1 failed': FAILED tests/cross/test_survey_upkeep__wf_spike_discover.py::test_scan_closes_on_ideas_and_spike_checkpoint_is_ok.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_scan.py::_scan_stage; next/tests/cross/test_survey_upkeep__wf_spike_discover.py"
+  },
+  {
+    "id": "WR-wf-ingest-C1-F1",
+    "outcome": "fixed",
+    "what_was_done": "The outcome fixed is right; the cross test the first agent names as its holder does not hold it. Read: state/surveys/done.py::stages lines 71-80, the comment 'Every gated stage is measured now, with or without a step record (promise 7 ...)', no 'if stage not in done: continue'. Run: tests/unit/test_survey_build_frames.py::test_stages_measures_the_gated_stage_without_a_record and both nodes of tests/cross/test_survey_build__wf_ingest.py passed ('84 passed'). Break in the clone, the proposal's own and the breaks table's wf-ingest-c2-3-record-gate (the skip put back before _measure): '1 failed, 2 passed': FAILED test_survey_build_frames.py::test_stages_measures_the_gated_stage_without_a_record; both cross nodes PASSED under the break, against the proposal's 'both fail'. The record's test is to be the unit test; the cross test does not hold the stage-done part.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py::stages; test next/tests/unit/test_survey_build_frames.py::test_stages_measures_the_gated_stage_without_a_record"
+  },
+  {
+    "id": "WR-wf-ingest-F2-1",
+    "outcome": "fixed",
+    "what_was_done": "Read: state/surveys/ingest.py::close_rule line 64 `return \"port-analysis\" in done and \"disposition\" in done`; tests/unit/test_wf_ingest_seam.py holds no xfail mark (grep xfail: no hit). Run: tests/unit/test_wf_ingest_seam.py whole and test_survey_build_frames.py::test_reference_close_needs_the_disposition_too passed ('84 passed'). Break in the clone (the proposal's: the rule on port-analysis alone) -> '2 failed': FAILED tests/unit/test_survey_build_frames.py::test_reference_close_needs_the_disposition_too, FAILED tests/unit/test_wf_ingest_seam.py::test_reference_close_with_disposition_owed.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py::close_rule; tests next/tests/unit/test_wf_ingest_seam.py::test_reference_close_with_disposition_owed, next/tests/unit/test_survey_build_frames.py::test_reference_close_needs_the_disposition_too"
+  },
+  {
+    "id": "fix-route-row12-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Way (a) is built: state/route.py::next_step, ahead of row 12, `if kind == \"feature\" and standard and _own_spec(root, cycle) in (\"\", \"revise\"): return _workflow(\"feature\", cycle_arg)` under the comment naming ORCH-156; the table says which way holds: rewrite/spec/tables/routes.toml line 113 'it is a standard feature cycle (a change request's) whose own latest spec decision asked for revision, or that has no spec decision of its own (finding ORCH-156 ...)'. Run: tests/unit/test_route_revise_std.py whole passed ('84 passed'), its state-4 test through the real commands asserts status names feature and `survey feature --json` exits 0, ok true, with no brief_approved sentence. Break in the clone (the ORCH-156 leg removed, row 12 as it was) -> '4 failed': test_state4_revise_answers_feature, test_state4_through_the_real_commands, test_state4_brownfield_names_feature, test_states_that_hold_their_answers. The class-wide differential the proposal offered is built only for 'waits on decision' (tests/unit/test_route_blocked_waiting.py (g)); the measured case and its break stand.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/route.py::next_step (the ORCH-156 leg); rewrite/spec/tables/routes.toml line 113; test next/tests/unit/test_route_revise_std.py"
+  },
+  {
+    "id": "fix-route-waits-r2-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Read: state/route.py `standard = kind in (\"product\", \"feature\") and route_name == \"standard\"` and row 12 `if (standard and _brief_approved(root) and _own_spec(root, cycle) in (\"\", \"revise\")): return _workflow(\"spec\", cycle_arg)` under the comment 'a fast route's cycle (bugfix, trivial or hotfix) owes no specification either (ORCH-140)'; routes.toml line 117 says the row is a standard product cycle's. Run: tests/unit/test_route_row12_fast.py whole passed ('84 passed'). Break in the clone (the proposal's: the kind alone again in row 12) -> '2 failed, 4 passed': FAILED test_fast_route_cycle_closed_answers_verify, FAILED test_the_commands_answer_through_the_dispatcher.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/route.py::next_step (row 12); test next/tests/unit/test_route_row12_fast.py::test_fast_route_cycle_closed_answers_verify"
+  },
+  {
+    "id": "WB-registers-ideas-1",
+    "outcome": "fixed",
+    "what_was_done": "Read: state/surveys/settle.py::_settle calls _apply_selection(ctx), which calls registers.apply_selection(ctx.root, values, decided, config=..., wait=3.0) with the newest approved ideas decision's values and settled date; the rows run after the survey's settle step and the checkpoint's assess step (module docstring). The spec says the same: rewrite/spec/commands/idea-register.md lines 27-30 'the write is the state function registers.apply_selection, called with the settled values and date'. Run: tests/unit/test_survey_plan_settle.py::test_t21_ri2_the_selection_moves_the_ideas passed ('84 passed'). Break in the clone (_apply_selection returns at once) -> '1 failed': FAILED test_t21_ri2_the_selection_moves_the_ideas.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/settle.py::_apply_selection; test next/tests/unit/test_survey_plan_settle.py::test_t21_ri2_the_selection_moves_the_ideas"
+  },
+  {
+    "id": "WR-survey-build-F2-2",
+    "outcome": "fixed",
+    "what_was_done": "The problem does not stand: state/status_rule_errors.py line 32 `__all__: list[str] = []  # the facade lists only state-api names`, so RULE_ERROR_REPEATS is no flat name. Run: tests/unit/test_state_facade.py whole passed ('84 passed'). Break in the clone (`__all__ = [\"RULE_ERROR_REPEATS\"]`) -> '1 failed': FAILED tests/unit/test_state_facade.py::test_flat_names_are_state_api_names. One correction of the account: nothing was renamed and the line was not added after the finding; git log -S'__all__: list[str] = []' over the file answers its first commit only, bf71a1105 (2026-11-30), and no ref holds a version that exported the constant (git log --all -S'\"RULE_ERROR_REPEATS\"': nothing).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_rule_errors.py (__all__, line 32); test next/tests/unit/test_state_facade.py::test_flat_names_are_state_api_names"
+  },
+  {
+    "id": "WR-survey-upkeep-F1-1",
+    "outcome": "fixed",
+    "what_was_done": "An entry on a test. The assertion that stands, in tests/cross/test_survey_build__team_sync.py::test_story_frame_holds_the_team_row: the argv `[\"-C\", str(ns.origin), \"survey\", \"story\", \"--subject\", \"S-1.01\", \"--json\"]` and `assert \"no run starts: the opening sync ended\" in text, text`. Run: passed ('84 passed'). Break in the clone (the --subject pair taken out of the argv) -> '1 failed': FAILED test_story_frame_holds_the_team_row.",
+    "where": "next/tests/cross/test_survey_build__team_sync.py::test_story_frame_holds_the_team_row"
+  },
+  {
+    "id": "WV-4",
+    "outcome": "left-for-builder",
+    "what_was_done": "LEFT FOR close-out: it stands. grep -rn subsystems next/plugins/vsdd-factory/py answers two data lines only (policy/artifacts.toml line 204, the ADR frontmatter field; state/imports/rules.toml lines 76-77, the import move); state/verdicts.py holds no subsystem count; workflows/verify.js line 4651 pushes one review-system step a round; the page states the limit: rewrite/spec/workflows/verify.md, 'adversarial': 'One review a round: of the whole tree in full scope, of the delta otherwise ... One a subsystem waits for the survey to name them.' The first agent's destination holds: the work spans state/surveys/verify.py (hub-state, in flight, holds a hunk), state/verdicts.py (team-handoff, in flight, holds a hunk) and workflows/verify.js (team-delivery, still to be cut, holds a hunk), none cut for it.",
+    "where": "rewrite/spec/workflows/verify.md ('adversarial'); next/plugins/vsdd-factory/py/vsdd/state/verdicts.py; next/plugins/vsdd-factory/workflows/verify.js"
+  },
+  {
+    "id": "WR-rules-secrets-F2-1",
+    "outcome": "left-for-builder",
+    "what_was_done": "LEFT FOR co-tests-late: the private import is gone, but no test holds the fold that replaced it. Read: rules/secrets.py::_secret_values line 433 `return _events.secret_values(ctx.env or {}, names=sorted(named))`; grep -rn _percent_encode over next/plugins/vsdd-factory/py outside events.py: no hit. events.py::secret_values lines 293-298 fold the planted names into the mask list. Break in the clone: the planted names loop dropped (`for name in names:` -> `for name in ():`), then the whole of tests/hooks/test_rules_secrets_*.py (six files), tests/hooks/test_flags_story_secrets.py, tests/hooks/test_auto_allow_inputs.py and tests/unit/test_hook_core_events.py -> '93 passed in 183.91s': no test fails. The tests the first agent cites (test_rules_secrets_web.py, test_te_percent_encode_ties_to_urllib) hold the encoder, not the planted name: every planted name the tests use (API_KEY, TALLY_SOURCE_KEY) also matches SECRET_NAME_RE, so the fold is never needed there. To build: in tests/unit/test_hook_core_events.py, secret_values({'LD_SDK_VALUE': 'abc def/ghi'}, names=['LD_SDK_VALUE']) holds 'abc def/ghi' and 'abc%20def%2Fghi' (a name SECRET_NAME_RE does not match), and in tests/hooks/test_flags_story_secrets.py a WebFetch whose URL carries that percent-encoded value is blocked with key_env = ['LD_SDK_VALUE']; break: the names loop dropped.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/events.py::secret_values (the names loop); tests to add in next/tests/unit/test_hook_core_events.py and next/tests/hooks/test_flags_story_secrets.py"
+  },
+  {
+    "id": "WR-gate-guard-F2-2",
+    "outcome": "fixed",
+    "what_was_done": "Read: policy/walls.toml lines 302-306, '# Notes:': 'Their one home is HUMAN_ONLY in vsdd/rules/gate_guard.py and GOVERNED in vsdd/rules/merge_guard.py (GG-2); the design's tables/callers.toml carries the same lists as their design copy, and a test holds the two equal.' The watching test is no longer an expected failure (grep xfail in tests/hooks/test_gate_guard_subcommands.py: no hit). Run: test_s4_note_names_the_code_homes passed ('84 passed'). Break in the clone (the note names vsdd/hooks/model.py beside HUMAN_ONLY again) -> '1 failed': FAILED tests/hooks/test_gate_guard_subcommands.py::test_s4_note_names_the_code_homes.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/policy/walls.toml (# Notes:); test next/tests/hooks/test_gate_guard_subcommands.py::test_s4_note_names_the_code_homes"
+  },
+  {
+    "id": "WR-wf-ingest-F1-1",
+    "outcome": "fixed",
+    "what_was_done": "The same matter as WR-wf-ingest-F2-1, measured with it: close_rule line 64 needs both 'port-analysis' and 'disposition'; the break (port-analysis alone) fails tests/unit/test_wf_ingest_seam.py::test_reference_close_with_disposition_owed and tests/unit/test_survey_build_frames.py::test_reference_close_needs_the_disposition_too ('2 failed'); both pass on my tree ('84 passed').",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py::close_rule; test next/tests/unit/test_wf_ingest_seam.py::test_reference_close_with_disposition_owed"
+  },
+  {
+    "id": "GR-6",
+    "outcome": "left-for-builder",
+    "what_was_done": "LEFT FOR spec-round: the shipped copy is fixed, the design's copy is not. Printed with python3 json.load: next/plugins/vsdd-factory/schemas/evidence-record.schema.json properties.checks.description = 'Wave and release records: what the judge wrote per check. A wave record's checks hold passed, seconds and exit, with the check's own counts beside them; a release record's checks hold passed, stamp, run and rows. The record carries base, route, patch_id and flaky.' But rewrite/spec/schemas/evidence-record.schema.json properties.checks.description = 'Wave only: what the judge wrote per check — passed, seconds, exit, with the check's own counts beside them.', and its base reads 'Wave only: the base the wave measured from ...' (the shipped copy: 'Wave records: ...'). The design copy still says what the entry found wrong, now in the affirmative. Who holds that file in paths.txt: fix-schemas and flags-story, neither in flight; so a spec-round line: the design copy's checks and base descriptions name the release record as the shipped copy does.",
+    "where": "rewrite/spec/schemas/evidence-record.schema.json (properties.checks.description, properties.base.description); next/plugins/vsdd-factory/schemas/evidence-record.schema.json (fixed)"
+  },
+  {
+    "id": "WR-survey-build-C2-5",
+    "outcome": "left-for-builder",
+    "what_was_done": "LEFT FOR close-out: it stands. grep -rln open_findings over next/ and rewrite/spec answers next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py (line 171, the producer) and two unit tests of it; workflow-lib/prelude.js, workflows/story.js and both copies of story-unit.schema.json hold no occurrence. One correction of the account: story-rest is not 'not cut'; it landed (rewrite/findings/outcomes/orchestrator-widen-story-rest.json); the destination close-out still holds, since no unit in flight is cut for the converge direct.",
+    "where": "next/workflow-lib/prelude.js (converge's direct); next/plugins/vsdd-factory/workflows/story.js; next/plugins/vsdd-factory/schemas/story-unit.schema.json"
+  },
+  {
+    "id": "WB-survey-build-2",
+    "outcome": "left-for-builder",
+    "what_was_done": "LEFT FOR spec-round: it stands. state/decisions.py::decision_read lines 257-264 raise StoreRefused('unknown', f\"no decision {id!r}\") for an absent record; grep -n unknown rewrite/spec/records/decision.md (59 lines): no hit; grep -rn 'decision_read|decision_status' rewrite/spec: no hit. No page tells a reader the raised 'unknown'.",
+    "where": "rewrite/spec/records/decision.md"
+  },
+  {
+    "id": "WB-team-core-2",
+    "outcome": "left-for-builder",
+    "what_was_done": "LEFT FOR co-tests-late: the two readers are rebuilt, but the tie test the proposal asks for is missing. Read: state/commits.py::push_remote lines 1127-1149 call remotes.branch_remote and refuse every answer but upstream, single and none; state/worktrees.py::_remote_head lines 155-170 take the Choice and raise its message. Break in the clone: push_remote's last line `raise StoreRefused(choice.status, choice.message)` -> `return choice.remote or \".\"` (the old reading that pushes to '.' or an unlisted name), then tests/unit/test_team_core_remotes.py, the six test_records_locks_*.py, the ten test_team_sync_*.py other than the breaks file, test_status_report.py, test_survey_story_close.py and test_doctor_sandbox.py -> '312 passed in 280.25s': no test fails. test_team_core_remotes.py, which the first agent cites, pins branch_remote's own answers, not push_remote's. To build, in tests/unit/test_team_core_remotes.py: for each status of branch_remote (upstream, single, none, ambiguous, no_remote by '.' and by an unlisted name, other_ref) commits.push_remote answers the remote, '', or StoreRefused with that status; break: the line above.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py::push_remote; test to add in next/tests/unit/test_team_core_remotes.py"
+  },
+  {
+    "id": "WR-survey-story-C1-4",
+    "outcome": "left-for-builder",
+    "what_was_done": "LEFT FOR close-out: the one-home half stands. Part 1 holds (requests.py lines 313-320 name the route's _amendment_phase and the plan checkpoint's D10). preconditions.py lines 120-125 read amendments_active(root, cycle). state/surveys/feature.py lines 82 and 450 still type requests_list(ctx.root, kind=\"amendment\", status=\"active\"), each filtered by hand to the one open cycle (line 76 returns False unless exactly one cycle is open; line 451 `if r.get(\"cycle\") == open_id`), so the all-cycles behaviour the entry feared does not occur today and the entry is not on the path. The docstring's sentence 'The feature frame and the unmet-precondition check still type their own requests_list over every cycle' is now half wrong. grep -rln amendments_active next/tests: no hit.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py (lines 82, 450); next/plugins/vsdd-factory/py/vsdd/state/requests.py::amendments_active (docstring)"
+  },
+  {
+    "id": "widen-rules-order-r7-C1-4",
+    "outcome": "fixed",
+    "what_was_done": "Read: state/worktrees.py::_checked_branch lines 182-198 return ('branch', name), ('detached', commit) or ('unreadable', ''), and _branch_mismatch gives the unreadable one 'is on a HEAD that is not in a form git writes; set it again with git switch <branch>'. Run: tests/unit/test_worktrees.py::test_branch_mismatch_names_an_unreadable_head passed ('84 passed'). Break in the clone (the proposal's: the two answers merged, `return \"detached\", \"\"`) -> '1 failed': FAILED test_branch_mismatch_names_an_unreadable_head.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/worktrees.py::_checked_branch; test next/tests/unit/test_worktrees.py::test_branch_mismatch_names_an_unreadable_head"
+  }
+]
