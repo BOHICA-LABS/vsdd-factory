@@ -6001,3 +6001,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - the fourth landing of the day: fifteen levels on the trunk at 09:29; the record written; own tools batch two in place; rulings on the latency bound and SB-5; origin-refusals sealed and folded Written at 09:30.
 
 - seven rounds off the chain paused at 09:35 for the model server; the launch gauge is the chain builders' median wait from now on; the director answered Written at 09:36.
+
+- fix-run-leftovers-r3 closed and continued; ORCH-362 to ORCH-365; its fourth round waits for team-claims and origin-refusals Written at 09:37.
