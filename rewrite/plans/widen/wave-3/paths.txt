@@ -3005,3 +3005,11 @@ co-spec-more  hunk rewrite/spec/records/spike-admission.md
 co-spec-more  hunk rewrite/spec/rules/spike-bounds.md
 co-spec-more  hunk rewrite/spec/topics/rule-testing.md
 co-spec-more  hunk rewrite/spec/topics/spikes.md
+
+# The round fix-packet-sections-r3 (2026-12-04; the sync round of fix-packet-sections on the joined tree, after the first pass of its second
+# round): ORCH-391 (the unit's node test in::notes, red on the joined tree), the rest of ORCH-358 (the toolchain file's pair and report form; the spec packet names a refused file),
+# part 4 of ORCH-374 (what an empty repository's file must hold), ORCH-369 and ORCH-352 (three tables, and [flags]
+# after every ingest), P3SEAM-01's third fact, fix-packet-sections-r2-C1-1, fix-packet-sections-C2-2, and ORCH-390.
+fix-packet-sections  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py
+fix-packet-sections  hunk rewrite/spec/workflows/spec.md
+fix-packet-sections  hunk rewrite/spec/commands/gate-spec.md

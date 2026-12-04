@@ -6075,3 +6075,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 12:06 on 2026-12-04: proof-drivers resumed for its second pass with a takeover paragraph (ORCH-370's part, ORCH-301); fix-walls-paths ruled not to land in 1.0 (four named limits of the read walls; ORCH-388, ORCH-389 numbered; the owner told); a fork prepares the round fix-skill-row for the Skill tool's row of the auto-allow rule. Written at 12:06.
 
 - 12:08 on 2026-12-04: fix-job-limits-owed joined and stacked as the eighth level (10,361 passed, 0 failed). Written at 12:08.
+
+- 12:28 on 2026-12-04: fix-packet-sections sealed, folded and joined (not stacked: ORCH-391, its node test red on the joined tree); its sync round r3 launched with nine entries (ORCH-390 numbered: the stuck packet). Written at 12:28.
