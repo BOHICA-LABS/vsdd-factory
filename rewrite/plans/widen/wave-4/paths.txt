@@ -615,3 +615,7 @@ origin-refusals  hunk next/tests/hooks/cases/script-origin.toml
 origin-refusals  hunk rewrite/spec/rules/script-origin.md
 origin-refusals  hunk rewrite/spec/rules/step-results.md
 origin-refusals  hunk rewrite/spec/commands/checkpoint.md
+
+# release (its report, 2026-12-03): the marker battery's SKIPPED map gains the row of the command `release`
+# (the battery walks the command registry; a registered command needs a marker or a reason): one added line.
+release  hunk next/tests/unit/test_index_wall_markers.py

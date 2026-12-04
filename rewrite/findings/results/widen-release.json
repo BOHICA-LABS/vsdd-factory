@@ -1,0 +1,488 @@
+{
+ "logs": [
+  "Review of release: Not done. Two blockers and many majors on the path of ordinary use are open, so another round is needed.\n\nBlockers:\n- WR-release-1: pr mode can never reach published. `_remote_tag` takes the ref name from the ls-remote line, not the commit. Measured on the gh double after M-HOST's remedy: the answer was \"the tag could not be pushed\" while the tag was on the remote. Also, the re-push of W cannot be reached (measured), and no test runs the job in pr mode.\n- WR-release-2 (S3, with a G7 test): after a real `vsdd release` and checkpoint, the ordinary hotfix opening fails (\"git rev-parse refs/tags/1.3.0^{commit} exited 128\"). It leaves a hotfix cycle half opened, and BL.load makes it strict. survey-upkeep reads the stored bare version as the tag's name. The unit's tests hide this by writing the released cycle as \"v1.2.0\".\n\nMajors, each measured in a scratch clone unless the finding says \"by reading\":\n- WR-release-3: a repeat call after publishing recomputes the version. It answered 1.2.0 and made a second tag v1.2.0 on the 1.1.0 commit.\n- WR-release-4: M-FILE comes after `release.approved` is written. Fixing the file and approving again never clears it.\n- WR-release-5: when a part fails, `state` is the last part's name. Promise 11 and the spec say \"\".\n- WR-release-6: a conflict on RB or T answers awaiting_merge, ok true, with no decision and no text.\n- WR-release-7: when RB is T, T moves before a part that can fail (D5).\n- WR-release-8: retrying a stale move dropped a person's commit from the branch.\n- WR-release-9: RF.SECTIONS rows are not the promised tuples.\n- WR-release-10: the job limit is read from the first open cycle, not the run's.\n- WR-release-11: many plan breaks are not held, and the account claims tests that do not exist (rl::publish_retry, rl::remedies, \"no target-branch push\").\n- WR-release-12: two outcome statuses claim too much (CL-R4 \"fixed\" with a W7 remainder; D33-27 part 1).\n- WR-release-17: the command tests fail under this load because they expect a job to end within one `--wait 120`.\n- WR-release-18: through a committed symlink, the version write goes to a file outside the project.\n\nMinors:\n- WR-release-13: WB-release-8 is wrong. The clerk is granted, and the corpus entry release-1 passes.\n- WR-release-14: messages and remedies.\n- WR-release-15: dead code, second definitions, nine ruff findings.\n- WR-release-16: spec wording.\n- WR-release-19 (G2): six test_baseline_green tests fail under load and pass alone.\n\nRows of 1.4:\n- Row 1 holds. In the sample RB is T, so T moves early (WR-release-7).\n- Row 2: fails for a repeat call on a first release whose cycle names a baseline; the publish-retry clause is untested.\n- Row 3: holds only in the hand-written test world, not after a real release.\n- Row 4: holds in local mode.\n- Row 5: fails.\n- Row 6: half; the real baseline_take is xfail (WB-release-9).\n- Row 7: the strict half holds; schedule 1 (a hotfix cut from the record's release is served) fails.\n- Refusal row: holds, except that M-FILE leaves a write.\n\nDepartures the builder reported that are right:\n- The SKIPPED entry in test_index_wall_markers.py (E13).\n- The target-head check added to approval().\n- The run id stored in the job's result.\n- The busy-lock refusal left to gatelib's home.\n- REL-3, M-DIRTY's text, given to G4a.\n\nNot right: the corpus entry release-1 left out (WR-release-13).\n\nD4's version rule is correct on all seven of RG4's worked rows and on two cases of the reviewer's, worked by hand.\n\nHow the work was done:\n- Breaks were made in scratch clones of refs/widen/release/last, as ORCHESTRATION.md section 3 gives it.\n- Nothing was read or written under /Users/jmagady/dev2/vsdd-factory except the launch file, paths.txt, and running test_slot.py and run_breaks.py. One `ls` of the main checkout's rewrite/plans/widen/ was also run by mistake: no write, no search.\n- All scratch directories were removed by their exact paths. No process of mine is left running.\n- The only file written is rewrite/findings/sources/extra-widen-release-review.json; it parses as an array.. 19 findings, 14 blocker or major.",
+  "Resume: 2 of the journal's 2 saved results served from cache. Call 4 and every call after it run fresh, not from cache: it has no saved result (it or a call before it changed through a script edit, a reorder or different args, an earlier resume re-ran it without finishing, or the earlier run never started it).",
+  "Round 1 for release: 10 of 19 fixes confirmed, 10 still open.",
+  "Round 2 for release: 7 of 10 fixes confirmed, 4 still open."
+ ],
+ "result": {
+  "unit": "widen-release",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/release",
+  "base": "91126184e1df43997d4e7c6e801cf67a514673ad",
+  "marks": {
+   "built": "e0d5b40f9248baec527cff80ab854ae914e0cdca",
+   "fix-1": "8acafd3e5b15aaf9f7baed96d2f0830ebd10dacb",
+   "fix-2": "7f7d1565ae315d9d9d1b403ce1b51d58eedac466"
+  },
+  "record_files": {
+   "outcomes": [
+    "widen-release.json",
+    "widen-release-fix.json",
+    "widen-release-confirm.json",
+    "widen-release-fix-2.json",
+    "widen-release-confirm-2.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-widen-release.json",
+    "rewrite/findings/sources/extra-widen-release-review.json",
+    "rewrite/findings/sources/extra-widen-release-fix.json",
+    "rewrite/findings/sources/extra-widen-release-confirm.json",
+    "rewrite/findings/sources/extra-widen-release-fix-2.json",
+    "rewrite/findings/sources/extra-widen-release-confirm-2.json"
+   ]
+  },
+  "build": {
+   "summary": "Built `vsdd release --run <id>`: G/release.py (Rel, approval D2, version_of D4, eight measured parts, work), release_files.py (RF: version files by suffix with parse-equal splice, changelog, SECTIONS), release_land.py (RD: local landing through gatelib's integration_under_lock, pr mode through D/host.py), cmd_release.py, and BL's four story-path statements (NAMES, SOURCES third row, create's approval skip, load's _other_line). 4 test files + project builder + oracle; 16-entry break table, all held. Spec files rewritten; record files written. Final line 4 failed (1 known base-red, 3 cross tests first-live-at-stacking), 1420 passed. Mark e0d5b40f.",
+   "mark": "e0d5b40f9248baec527cff80ab854ae914e0cdca",
+   "files_changed": 17,
+   "tests": [
+    {
+     "test": "rc::launcher (test_release_cmd.py::test_launcher, through the real survey release and checkpoint release)",
+     "state": "passed"
+    },
+    {
+     "test": "rc::pending (test_pending_then_done)",
+     "state": "passed"
+    },
+    {
+     "test": "rc::refusals",
+     "state": "passed"
+    },
+    {
+     "test": "rc::paths",
+     "state": "passed"
+    },
+    {
+     "test": "result-of-another-run (3.1 attach-again)",
+     "state": "passed"
+    },
+    {
+     "test": "rl::again (test_again_runs_one_commit_once)",
+     "state": "passed"
+    },
+    {
+     "test": "rl::publish_retry",
+     "state": "passed"
+    },
+    {
+     "test": "rl::kill_points",
+     "state": "passed"
+    },
+    {
+     "test": "rl::version_examples",
+     "state": "passed"
+    },
+    {
+     "test": "rl::refused / ::renewed (test_refused_stale; renewal inside test_launcher and test_the_real_checkpoint_closes)",
+     "state": "passed"
+    },
+    {
+     "test": "rl::corrupt (test_corrupt_baseline)",
+     "state": "passed"
+    },
+    {
+     "test": "rl::crash (test_crash_is_loud)",
+     "state": "passed"
+    },
+    {
+     "test": "rl::remedies (M-HOST and the M-texts' remedies asserted in test_host_release_limit, test_tag_elsewhere, test_branch_proofs, test_merge_back_conflict; the config-set/decide remedies exercised via the real settle_decision)",
+     "state": "passed"
+    },
+    {
+     "test": "rl::hotfix (test_hotfix_release, local; the base's survey release still refuses a hotfix cycle so no survey leg is walked)",
+     "state": "passed"
+    },
+    {
+     "test": "rl::merge_back (test_merge_back_conflict, ::test_merge_back_approve_merges_again; open-decision ordering is survey-build's, held by its own test of the release hold per the notes)",
+     "state": "passed"
+    },
+    {
+     "test": "rl::baseline_next (green/serve half: test_load_serves_the_standing_record; the real baseline_take half is xfail(strict) naming WB-release-9)",
+     "state": "passed"
+    },
+    {
+     "test": "rl::hotfix_line (test_hotfix_older_line_leaves_the_record, RG4 Q2 schedules 2 and 3)",
+     "state": "passed"
+    },
+    {
+     "test": "rl::tag_elsewhere",
+     "state": "passed"
+    },
+    {
+     "test": "rl::branch_proofs",
+     "state": "passed"
+    },
+    {
+     "test": "rl::proofs (fast-forward-from-head-read and nothing-untouched inside test_local_merge/::test_tag_elsewhere)",
+     "state": "passed"
+    },
+    {
+     "test": "rl::host_release",
+     "state": "passed"
+    },
+    {
+     "test": "rl::store_faults",
+     "state": "passed"
+    },
+    {
+     "test": "rf::grammar (test_read_grammar, test_write_grammar_and_first_working_occurrence, test_write_without_key_is_version_and_newline)",
+     "state": "passed"
+    },
+    {
+     "test": "rf::differential (600 seeded documents over both forms, vs the oracle)",
+     "state": "passed"
+    },
+    {
+     "test": "rf::faults",
+     "state": "passed"
+    },
+    {
+     "test": "rf::odd (test_odd_titles_and_paths)",
+     "state": "passed"
+    },
+    {
+     "test": "rf::changelog",
+     "state": "passed"
+    },
+    {
+     "test": "rd::local_merge",
+     "state": "passed"
+    },
+    {
+     "test": "rd::cannot (not-our-worktree half; the busy-lock refusal is the home's own, held by gatelib's tests)",
+     "state": "passed"
+    },
+    {
+     "test": "rd::proofs",
+     "state": "passed"
+    },
+    {
+     "test": "rd::pr (test_pr_lands_through_pull_requests, no target-branch push, CI none)",
+     "state": "passed"
+    },
+    {
+     "test": "rd::pr_hotfix (pr-mode hotfix landing)",
+     "state": "absent"
+    },
+    {
+     "test": "rd::pr_conflict / ::pr_faults",
+     "state": "passed"
+    },
+    {
+     "test": "rd::landed (closure landed entry with commit and pr)",
+     "state": "passed"
+    },
+    {
+     "test": "rd::pr_resume (W re-pushed after the remote deletes it; CI pending at the limit then merged)",
+     "state": "absent"
+    }
+   ],
+   "breaks": [
+    {
+     "applied": "top-level-version-not-the-last-parts (last part writes nothing)",
+     "test_that_failed": "tests/unit/test_release_cmd.py::test_launcher"
+    },
+    {
+     "applied": "job-keyed-by-the-run",
+     "test_that_failed": "tests/unit/test_release_cmd.py::test_result_of_another_run_is_not_served"
+    },
+    {
+     "applied": "refusal-built-without-result",
+     "test_that_failed": "tests/unit/test_release_cmd.py::test_paths"
+    },
+    {
+     "applied": "released-lowest-first",
+     "test_that_failed": "tests/unit/test_release_work.py::test_version_examples"
+    },
+    {
+     "applied": "standard-raises-the-last-number",
+     "test_that_failed": "tests/unit/test_release_work.py::test_version_examples"
+    },
+    {
+     "applied": "begun-on-a-stale-target (target-head check dropped)",
+     "test_that_failed": "tests/unit/test_release_work.py::test_refused_stale"
+    },
+    {
+     "applied": "begun-reads-the-computed-status",
+     "test_that_failed": "tests/unit/test_release_work.py::test_approval_begun_reads_the_stored_status"
+    },
+    {
+     "applied": "sources-row-dropped",
+     "test_that_failed": "tests/unit/test_release_work.py::test_load_serves_the_standing_record"
+    },
+    {
+     "applied": "load-serves-another-line",
+     "test_that_failed": "tests/unit/test_release_work.py::test_hotfix_older_line_leaves_the_record"
+    },
+    {
+     "applied": "older-line-replaces-the-record",
+     "test_that_failed": "tests/unit/test_release_work.py::test_hotfix_older_line_leaves_the_record"
+    },
+    {
+     "applied": "merge-back-opens-twice",
+     "test_that_failed": "tests/unit/test_release_work.py::test_merge_back_conflict"
+    },
+    {
+     "applied": "tag-elsewhere-accepted",
+     "test_that_failed": "tests/unit/test_release_work.py::test_tag_elsewhere"
+    },
+    {
+     "applied": "any-w-adopted",
+     "test_that_failed": "tests/unit/test_release_work.py::test_branch_proofs"
+    },
+    {
+     "applied": "version-splice-unchecked",
+     "test_that_failed": "tests/unit/test_release_files.py::test_differential"
+    },
+    {
+     "applied": "pr-landed-commit-empty",
+     "test_that_failed": "tests/unit/test_release_land.py::test_pr_lands_through_pull_requests"
+    },
+    {
+     "applied": "changelog-insert-unanchored",
+     "test_that_failed": "tests/unit/test_release_files.py::test_changelog_placement"
+    }
+   ],
+   "spec_readback": "rewrite/spec/commands/release.md now says: the syntax line with the job keyed by the cycle and the limit's CI additions; 3.2's eight-part table in run order with each part's done-when and else-it (prepare is commit and release_branch, publish the rest); the version rule of D4 and the tag rule of D9; the approval of D2 with its three readings and the stale limit; local landing through the integration worktree under the one lock hold; governed.measure not called and why; 3.3's states (published, awaiting_merge, \"\", pending); the refusal line's shape and the seven M-texts with their remedies and the pre-part M-FILE preflight; who may call it (clerk); writes; the checkpoint close; the flags RF.SECTIONS sentence; and under Team use the pr-mode behaviour as built with the M-HOST limit (`release.github_release true ... then /vsdd-factory:release again`), REL-5 noted for team-delivery. rewrite/spec/records/baseline.md now says: the name `release` beside ingest and import, with every `baseline` value that is neither of the two naming the standing record; source's three values; the mutation sentence of RG4 Q8 part 1 ('today's parts' lists `tests`, `lint`, `format`, `scan`, `mutation`); under Written by, the release create with the approval test skipped, one standing record of the highest release, the older-line note, the two Q8 sentences (a summary written before a part that no story gate takes reads that part as none; the next take measures it), the parts written none and taken at the release commit, and D8's three limits (non-hotfix served whatever the name; hotfix by release_tag, another line strict with metrics.baseline_error; merge.back rejected leaves the record, loudly). spec_lint: 0 problems.",
+   "check_output": "build --check: 'build --check: all generated copies are current'. check.py static: 'PASS event_schema_is_the_shipped_file', '30/30 checks passed', 'SKIP gen_reference: tools/gen_reference.py is not built (package D2)', 'check: static passed'. node: 'tests 284, pass 284, fail 0'. spec_lint.py: 'registry: 20 agent, 32 artifact, 65 command, 26 config, 6 doc, 91 package, 36 packaging, 18 record, 18 rule, 51 schema, 13 skill, 36 table, 109 topic, 12 workflow', '0 problem(s)'. pytest line: '4 failed, 1420 passed, 7 skipped, 2 xfailed in 4126.17s (1:08:46)'. run_breaks.py: '{\"breaks\": 16, \"held\": 16, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}'. Record-file check: 'record files parse; all named paths exist'. Mark: 'e0d5b40f9248baec527cff80ab854ae914e0cdca'. First act: survey-upkeep's own tests '39 passed in 135.61s'. E13 walkers after the SKIPPED entry: '7 passed'. Plugin size: 6,312 KB on the tree; the unit adds 70,664 bytes of shipped product (release.py 42,306; release_files.py 10,833; release_land.py 12,108; cmd_release.py 5,417) plus its test support; no shipped file over 256 KB.",
+   "tests_passed": 1420,
+   "tests_failed": 4,
+   "findings_fixed": 5,
+   "findings_left": [
+    "REL-5's host.release page (M4, team-delivery) ends the M-HOST refusal",
+    "REL-1/REL-2/REL-7 settle at S3's survey-upkeep/survey-build replay",
+    "WB-release-9's row_baseline mapping lets the real baseline_take serve the standing record",
+    "WB-release-8's callers grant in walls.toml unblocks the corpus entry release-1"
+   ],
+   "new_findings": 9,
+   "departures_from_plan": [
+    "test_index_wall_markers.py: SKIPPED gains the release entry (note E13 names the file as a hunk); the marker battery asked the registering unit for a decision",
+    "corpus entry release-1 not added: the base blocks it with gate-guard/not_granted (no callers group grants release), measured; reported per plan 1.4 as finding WB-release-8",
+    "approval() gained the target-head check of D2 in addition to the decision's own ref/digest \u2014 the break control exposed that the ref-bound check alone let a moved target release; caught and fixed before the mark",
+    "rd::cannot's busy-delivery-lock half is answered by gatelib.integration_under_lock itself (the home the plan names); the unit's test holds the not-our-worktree refusal",
+    "rd::pr_hotfix and rd::pr_resume absent: the hotfix pr leg waits for the survey-build replay (the base's survey release refuses a hotfix cycle), the resume rows wait for the doubles' next round; both named under deferred",
+    "release.py:work stores the run id beside the five keys so the command can serve none but its run's result and pop it (plan 3.1's attach-again needs the run in the result)"
+   ],
+   "spec_files_changed": [
+    "rewrite/spec/commands/release.md",
+    "rewrite/spec/records/baseline.md"
+   ],
+   "deferred": [
+    "rd::pr_hotfix (pr-mode hotfix landing) \u2014 the rows are written whole for the new hotfix answer and the local rows prove the hotfix paths; the pr leg waits for the survey-build replay (skip reason names widen-survey-build-r4-C1-2)",
+    "rd::pr_resume \u2014 W re-pushed after a remote delete and CI pending at the limit, then the next call merges: the doubles exist, the row is the replay's",
+    "OWED AT THE REPLAY ONTO survey-build: the hotfix rows' survey-and-checkpoint leg (test_hotfix_release's checkpoint half), rl::baseline_next's real baseline_take take (xfail WB-release-9), and the route order of REL-7 \u2014 each named test or row runs through the real survey once both stand on one tree"
+   ],
+   "needs": [
+    {
+     "from_unit": "survey-build (S3) replay",
+     "what": "the hotfix rows and the checkpoint leg run through the real `survey release`/`checkpoint release` once the new cycle_open row is on the tree (widen-survey-build-r4-C1-2); tests named under OWED AT THE REPLAY",
+     "blocking": false
+    },
+    {
+     "from_unit": "survey-upkeep (S3)",
+     "what": "WB-release-9: row_baseline._records maps the cycle's name through BL.SOURCES so the real baseline_take takes the standing release record's none parts; the xfail in test_release_work.py then holds unmarked",
+     "blocking": false
+    },
+    {
+     "from_unit": "C2 (walls.toml owners)",
+     "what": "WB-release-8: a [callers] grant for `vsdd release` (the command page's clerk); then the corpus entry release-1 is added unblocked",
+     "blocking": false
+    },
+    {
+     "from_unit": "M4 (team-delivery)",
+     "what": "REL-5: host.release in D/host.py, which ends M-HOST and lets pr mode keep the default release.github_release",
+     "blocking": false
+    }
+   ],
+   "foreign_defects": [
+    {
+     "id": "REL-1",
+     "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+     "package": "S3",
+     "blocking": false
+    },
+    {
+     "id": "REL-2",
+     "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+     "package": "S3",
+     "blocking": false
+    },
+    {
+     "id": "REL-3",
+     "file": "next/plugins/vsdd-factory/py/vsdd/delivery/local.py",
+     "package": "G4a",
+     "blocking": false
+    },
+    {
+     "id": "REL-4",
+     "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py",
+     "package": "G7",
+     "blocking": false
+    },
+    {
+     "id": "REL-5",
+     "file": "next/plugins/vsdd-factory/py/vsdd/delivery/host.py",
+     "package": "M4",
+     "blocking": false
+    },
+    {
+     "id": "REL-6",
+     "file": "rewrite/spec/records/closure.md",
+     "package": "W7",
+     "blocking": false
+    },
+    {
+     "id": "REL-7",
+     "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/routes.py",
+     "package": "S3",
+     "blocking": false
+    },
+    {
+     "id": "WB-release-8",
+     "file": "next/plugins/vsdd-factory/py/vsdd/policy/walls.toml",
+     "package": "C2",
+     "blocking": false
+    },
+    {
+     "id": "WB-release-9",
+     "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_baseline.py",
+     "package": "S3",
+     "blocking": false
+    }
+   ],
+   "cross_tests": [],
+   "blocked": false
+  },
+  "review": {
+   "verdict": "Not done. Two blockers and many majors on the path of ordinary use are open, so another round is needed.\n\nBlockers:\n- WR-release-1: pr mode can never reach published. `_remote_tag` takes the ref name from the ls-remote line, not the commit. Measured on the gh double after M-HOST's remedy: the answer was \"the tag could not be pushed\" while the tag was on the remote. Also, the re-push of W cannot be reached (measured), and no test runs the job in pr mode.\n- WR-release-2 (S3, with a G7 test): after a real `vsdd release` and checkpoint, the ordinary hotfix opening fails (\"git rev-parse refs/tags/1.3.0^{commit} exited 128\"). It leaves a hotfix cycle half opened, and BL.load makes it strict. survey-upkeep reads the stored bare version as the tag's name. The unit's tests hide this by writing the released cycle as \"v1.2.0\".\n\nMajors, each measured in a scratch clone unless the finding says \"by reading\":\n- WR-release-3: a repeat call after publishing recomputes the version. It answered 1.2.0 and made a second tag v1.2.0 on the 1.1.0 commit.\n- WR-release-4: M-FILE comes after `release.approved` is written. Fixing the file and approving again never clears it.\n- WR-release-5: when a part fails, `state` is the last part's name. Promise 11 and the spec say \"\".\n- WR-release-6: a conflict on RB or T answers awaiting_merge, ok true, with no decision and no text.\n- WR-release-7: when RB is T, T moves before a part that can fail (D5).\n- WR-release-8: retrying a stale move dropped a person's commit from the branch.\n- WR-release-9: RF.SECTIONS rows are not the promised tuples.\n- WR-release-10: the job limit is read from the first open cycle, not the run's.\n- WR-release-11: many plan breaks are not held, and the account claims tests that do not exist (rl::publish_retry, rl::remedies, \"no target-branch push\").\n- WR-release-12: two outcome statuses claim too much (CL-R4 \"fixed\" with a W7 remainder; D33-27 part 1).\n- WR-release-17: the command tests fail under this load because they expect a job to end within one `--wait 120`.\n- WR-release-18: through a committed symlink, the version write goes to a file outside the project.\n\nMinors:\n- WR-release-13: WB-release-8 is wrong. The clerk is granted, and the corpus entry release-1 passes.\n- WR-release-14: messages and remedies.\n- WR-release-15: dead code, second definitions, nine ruff findings.\n- WR-release-16: spec wording.\n- WR-release-19 (G2): six test_baseline_green tests fail under load and pass alone.\n\nRows of 1.4:\n- Row 1 holds. In the sample RB is T, so T moves early (WR-release-7).\n- Row 2: fails for a repeat call on a first release whose cycle names a baseline; the publish-retry clause is untested.\n- Row 3: holds only in the hand-written test world, not after a real release.\n- Row 4: holds in local mode.\n- Row 5: fails.\n- Row 6: half; the real baseline_take is xfail (WB-release-9).\n- Row 7: the strict half holds; schedule 1 (a hotfix cut from the record's release is served) fails.\n- Refusal row: holds, except that M-FILE leaves a write.\n\nDepartures the builder reported that are right:\n- The SKIPPED entry in test_index_wall_markers.py (E13).\n- The target-head check added to approval().\n- The run id stored in the job's result.\n- The busy-lock refusal left to gatelib's home.\n- REL-3, M-DIRTY's text, given to G4a.\n\nNot right: the corpus entry release-1 left out (WR-release-13).\n\nD4's version rule is correct on all seven of RG4's worked rows and on two cases of the reviewer's, worked by hand.\n\nHow the work was done:\n- Breaks were made in scratch clones of refs/widen/release/last, as ORCHESTRATION.md section 3 gives it.\n- Nothing was read or written under /Users/jmagady/dev2/vsdd-factory except the launch file, paths.txt, and running test_slot.py and run_breaks.py. One `ls` of the main checkout's rewrite/plans/widen/ was also run by mistake: no write, no search.\n- All scratch directories were removed by their exact paths. No process of mine is left running.\n- The only file written is rewrite/findings/sources/extra-widen-release-review.json; it parses as an array.",
+   "tests_rerun": "The four checks named by the task, as one call each:\n- `build.py --check`: \"build --check: all generated copies are current\".\n- `check.py static`: \"30/30 checks passed\", \"SKIP gen_reference: tools/gen_reference.py is not built (package D2)\", \"check: static passed\".\n- node: \"tests 284, pass 284, fail 0\".\n- spec_lint: \"registry: 20 agent, 32 artifact, 65 command, 26 config, 6 doc, 91 package, 36 packaging, 18 record, 18 rule, 51 schema, 13 skill, 36 table, 109 topic, 12 workflow\", \"0 problem(s)\".\n\nThe task's pytest line was run through the queue (test_slot.py): test_release_work.py, test_release_files.py, test_release_land.py, test_release_cmd.py gave \"37 passed, 1 xfailed in 402.89s\". No target was dropped.\n\nruff:\n- `--select F821,F822` over the unit's 12 files: \"All checks passed!\".\n- Default rules: 9 findings, all in new test files (8 F401, 1 F841). None in product files.\n\nThe unit's break table, `run_breaks.py release next/tests/unit/release_breaks.json` through the queue: {\"breaks\": 16, \"held\": 16, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}.\n\nThe reviewer's own 17 breaks, in scratch clones:\n- Held: CL-R4's, D33-18's, skip-target, move-RB-on-an-older-line, non-hotfix-refused, version-in-the-first-part.\n- Not held: attach-again, pr push of the branch, pr merge without the head, record-before-run, no-cycle-record refusal, CI never waited, schedule 1 strict, preflight dropped, create without the empty old value.\n- Not held in substance: one wait for a hotfix (no test reads the count), W removed without its value. The one failing run of each was a load or time-bound failure: the control without the break passed, and the preflight-dropped break also passed when run again.\n\nStep 12, the environment run of the four files (GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8, stdin closed, TMPDIR a symlink to a directory with a space): \"1 failed, 36 passed, 1 xfailed\". The failure, test_pending_then_done, failed again alone: its job finished just after the 120 s wait (WR-release-17).\n\nThe tests that hold this unit's four baseline.py statements (test_baseline_record.py, test_baseline_green.py, test_story_ready.py, test_index_wall_markers.py), through the queue: \"6 failed, 60 passed\". The six test_baseline_green failures passed alone (\"6 passed in 1925.03s\"), so they failed under load (WR-release-19).\n\nCorpus probe: the plan's release-1 entry for the clerk added in a clone; tests/hooks/test_ordinary_commands.py gave \"4 passed\".\n\nProbes P1 to P10 in the clones: the measurements are in the findings. The whole suite was not run, as the task says.",
+   "interfaces_checked": 29,
+   "interfaces_as_promised": 21,
+   "outcomes_checked": 5,
+   "outcomes_confirmed": 3,
+   "findings": 19,
+   "blockers": 2,
+   "majors": 12
+  },
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "Fixer round 1 of the `release` unit (G7), in /Users/jmagady/dev2/vsdd-factory-units/release on widen/release. The worktree already held the interrupted predecessor fixer's work (code carrying WR-release-N notes, no outcomes file, five failing tests); per the launch notes I continued it instead of restarting. Of the 19 findings: 17 fixed, WR-release-2 not-fixed (its S3 half is in a survey-upkeep file this unit may not edit; filed as WR-release-F1-1, and the G7 test stands as a non-strict xfail naming it), WR-release-19 rejected (G2's test file, not mine; filed as WR-release-F1-2). Product changes this round: part_published no longer lets the written keys skip the W-removal (a kill between the keys and the removal is healed by the next run); the create landing catches the store's git refusal and refuses cleanly, so the empty old value (5.3) is provable. Tests added or repaired: the five failing tests fixed (cycle-close date as a string, conflict-on-target rebuilt on a begun release with the hand-merge remedy, ancestor fast-forward leg, test_limit's pr mode, test_cannot's `or True`); new tests rd::pr_resume, rd::pr_hotfix (whole hotfix job in pr mode on the gh double), CI waited and reported (the CI-never-waited guard), push-spy no-target-push in rd::pr, land re-decides when the branch moves (WR-release-8), created only from absence, measured-never-remembered, tuple-section rows, M-HOST remedy leg with config set on a pty, kill-points counting each publish execution, and the older-line test tightened to D6's release-branch note (its break was not-held before). release_breaks.json grew to 25 rows - every plan-named break entered, all 25 held by run_breaks.py. The corpus gains release-1 (clerk, root) and WB-release-8 is recorded rejected with the measurement; the ledger outcomes CL-R4 (left-for-builder, W7 remainder) and D33-27 (part 1 built here by this round, part 5 to M4) are amended; both spec pages corrected (prepare/publish split, the seven messages, the begun-with-nothing-made approval, WB-release-9's limit named in baseline.md). Plugin size 6.39 MiB of the 10 MiB cap (L-SIZE holds); the unit's own files add about 200 KiB. No target of the line was dropped; no hunk was written outside paths.txt beyond the four sanctioned ones (baseline.py hunks from the builder; this round touched only owned files). Owed at the replay onto survey-build/survey-upkeep: the xfail test test_after_a_release_the_ordinary_hotfix_opens and the two rows whose run the project builder opens through the state's own call - listed in the outcomes file. Red in the full line and not mine, each given with its message: test_delivery_governed_cmd.py::test_launcher_delivers_a_wait_and_a_merge and ::test_launcher_new_fix_relays_the_survey, test_delivery_governed_need.py::test_hotfix_local_merges_onto_the_hotfix_branch_only, test_delivery_governed_newfix.py::test_a_corrupt_step_record_answers_ok_false, tests/cross/test_survey_build__team_sync.py::test_story_frame_holds_the_team_row (all five on the notes' red-at-base list for a tree cut from the preview), plus tests/cross/test_delivery_governed__survey_upkeep.py::test_hotfix_delivery_puts_the_branch_on_the_remote and tests/cross/test_survey_upkeep__wf_ingest.py::test_ingest_close_packet_holds_the_report_lines (red alone too: the cross fixture's story-run lock reads live - 'the lock is held by a live run: workflow story, subject S-9.01 ... seen 2026-12-03T19:51:38Z' - so the real survey refuses and run_id is absent; a survey-upkeep/delivery-governed arrangement matter, none of my files). The ten registered-command walker tests ran alone: 141 passed. tests/cross stayed in the line per the task's command; the machine is the Linux worker (128 threads, idle). Scratch directories removed; no __pycache__ under next/plugins.",
+     "mark": "8acafd3e5b15aaf9f7baed96d2f0830ebd10dacb",
+     "tests_passed": 1430,
+     "tests_failed": 7,
+     "checks": "build.py then build.py --check: 0 files regenerated, all generated copies current. Full pytest line through the queue in one process (tests/unit/test_release_work.py test_release_files.py test_release_land.py test_release_cmd.py test_story_ready.py test_e2e_fixture.py tests/hooks/test_step_results.py tests/hooks/test_ordinary_commands.py tests/unit/test_baseline_record.py test_baseline_green.py test_delivery_local.py test_delivery_governed_*.py test_survey_upkeep_*.py test_survey_build_*.py test_dispatch.py tests/cross tests/lint): 1430 passed, 7 failed, 7 skipped, 3 xfailed in 541s - the seven are five red-at-base names from the launch notes plus the two cross tests whose live-run-lock fixture refuses the real survey (messages in the summary; none in this unit's files). Walker tests of the registered commands run alone (E13, ten files incl. test_index_wall_markers.py and test_no_abbrev_cli.py): 141 passed. run_breaks.py release next/tests/unit/release_breaks.json: {\"breaks\": 25, \"held\": 25, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}. node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 284 pass, 0 fail. tools/check.py static: 30/30 checks passed (SKIP gen_reference, unbuilt). rewrite/tools/spec_lint.py: 0 problems. Both findings JSONs parse as arrays (the prescribed python3 -B check). test_release_work.py re-run alone after its last edit: 25 passed, 1 xfailed. Mark recorded: sh rewrite/tools/unit.sh mark release fix-1 printed 8acafd3e5b15aaf9f7baed96d2f0830ebd10dacb.",
+     "foreign_defects": [
+      {
+       "id": "WR-release-F1-1",
+       "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+       "package": "S3",
+       "blocking": true
+      },
+      {
+       "id": "WR-release-F1-2",
+       "file": "next/tests/unit/test_baseline_green.py",
+       "package": "G2",
+       "blocking": false
+      }
+     ],
+     "rejected": [
+      {
+       "id": "WR-release-2",
+       "outcome": "not-fixed",
+       "what_was_done": "The G7 test is built (row 1 then the real critical-request opening, xfail non-strict naming the owed S3 change); the S3 half - _last_release's (version, version) and the opening's order - is in state/surveys/feature.py, a file this unit may not edit: filed as WR-release-F1-1 for the replay.",
+       "test": "next/tests/unit/test_release_cmd.py::test_after_a_release_the_ordinary_hotfix_opens (xfail); rewrite/findings/sources/extra-widen-release-fix.json (WR-release-F1-1)"
+      },
+      {
+       "id": "WR-release-19",
+       "outcome": "rejected",
+       "what_was_done": "No change belongs to this unit: next/tests/unit/test_baseline_green.py and its run_gate helper are package G2's, so the pending-await fix is filed as WR-release-F1-2 for the replay; the six named tests passed inside this unit's line on the new machine.",
+       "test": "rewrite/findings/sources/extra-widen-release-fix.json (WR-release-F1-2); next/tests/unit/test_baseline_green.py read, not edited"
+      }
+     ]
+    },
+    "confirm": {
+     "tests_rerun": "The tree I judged is the mark refs/widen/release/last (8acafd3e), and the worktree matches it: I compared every changed and untracked file with the mark's blob and none differ, so nothing changed after the mark. Breaks were made only in a clone of that mark, as ORCHESTRATION.md section 3 gives it.\n\nThe five checks:\n- build.py --check: \"all generated copies are current\", exit 0.\n- tools/check.py static: 30/30 checks passed (gen_reference skipped, package D2), exit 0.\n- pytest line (test_release_work, test_release_files, test_release_land, test_release_cmd), run through test_slot: 50 passed, 2 xfailed in 835 s, exit 0. No line target was dropped. The two xfails:\n  - test_release_work.py::test_release_baseline_take_defers, strict, for WB-release-9.\n  - test_release_cmd.py::test_after_a_release_the_ordinary_hotfix_opens, non-strict. Run with --runxfail it fails on 'hotfix-1.2.1' == 'hotfix-1.3.1', not on the S3 defect it names (see WR-release-2).\n- node --test over workflows and conformance: 284 pass, 0 fail.\n- spec_lint: 0 problems.\n\nRuff over the unit's ten files:\n- F821/F822: all checks passed.\n- Default rules: 8 findings in the new test files (WR-release-15).\n\nBreaks:\n- run_breaks.py over release_breaks.json: {\"breaks\": 25, \"held\": 25, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}, exit 0.\n- My own 24 breaks on the clone, each from its next/ with the worktree's .venv python -B:\n  - Held (13): _remote_tag split()[1]; the fetch's RemoteError answered refused; pr mode reading local heads; the version recomputed; no read at A; _preflight dropped; state named for the part; a conflict answered as a wait; RB==T moved early; tuple rows; the first open cycle's kind; W removed without R; no ls-tree check for a version file.\n  - Not held (11): the fresh approval not taken; any failed merge read as a conflict; attach-again; merge without the head; the no-cycle-record refusal; schedule 1 strict; _tree_path's symlink check; the change log's check at A; move_branch stale in the fast-forward form and in the merge form; RG4 row 2 (baseline named, file version taken).\n\nProbes:\n- JobTimeout raised inside a part is answered \"part commit crashed: JobTimeout(...)\".\n- _left is 60 s whatever the deadline (JobContext has no `deadline` attribute).\n- A foreign _integration is still refused.\n- pr mode's branch_head reads the remote's head.\n- WR-release-2 reproduced exactly as the reviewer measured it.\n\nThe corpus file tests/hooks/test_ordinary_commands.py: 4 passed.\n\nNot this unit's, recorded as WR-release-C1-2 for S3: an ignored next/.factory/local/events/ in the worktree holds events of session sess-cross-ingest, from tests/cross/test_survey_build__wf_ingest.py, written 2026-12-02 and 2026-12-03 before this step.\n\nHousekeeping: early on I wrote two scratch list files straight into /tmp/claude-1000 by mistake and removed them at once by exact path. The scratch directory /tmp/dKz0Mm (clone, logs) is removed, and no process of mine is still running.\n\nWritten by me:\n- rewrite/findings/outcomes/widen-release-confirm.json\n- rewrite/findings/sources/extra-widen-release-confirm.json\nBoth parse as arrays.",
+     "checked": 19,
+     "confirmed": 10,
+     "still_open": 10
+    }
+   },
+   {
+    "round": 2,
+    "fix": {
+     "summary": "Fixer round 2 of the widen/release unit, on the worktree /Users/jmagady/dev2/vsdd-factory-units/release (base 91126184 = the fix-1 mark, working tree byte-identical to it when I started; no half-done fix-2 work existed). Machine facts corrected per ~/MOVED-TO-WORKER.md (Linux worker, 128 threads, idle; tests through the queue; no load excuses).\n\nNine findings fixed (WR-release-4, 6, 8, 11, 14, 15, 17, 18, C1-1), each with the test that fails without the fix and a held break in next/tests/unit/release_breaks.json (16 new entries). WR-release-2 is not-fixed as a whole: its G7 half is done (test_after_a_release_the_ordinary_hotfix_opens rewritten to the reviewer's sequence \u2014 release, renewed approval, real survey release, real checkpoint release, ordinary request, critical request \u2014 asserting hotfix-1.3.1, baseline v1.3.0, target hotfix/1.3.1, BL.load served; marked xfail(strict=True) naming the finding) and its S3 half is owed: _last_release in next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py still returns the stored version as the tag name, the file is package S3's, so the defect is filed as WR-release-F1-1 in rewrite/findings/sources/extra-widen-release-fix-2.json with the break tag-of-returns-the-bare-version to be judged at the replay.\n\nProduct changes (all in files this unit owns): release.py \u2014 'except JobTimeout: raise' before the broad except in the parts loop, _left = max(int(ctx.remaining()), 30) reading JobContext.remaining() (getattr probe gone), remedy tails on version_of/_check_groups/_make_commit/section_lines lines, and a _default(section, key) helper reading config.SPECS used everywhere the code previously retyped a default (Rel.mode/branch_release/branch_integration/ci_minutes, tag_of, github_release, changelog fallback); cmd_release._limit_of reads its defaults through the same helper. Interface changes: none of the plan's section 3 promises changed shape; _left's semantics (remaining() instead of a constant 60) is the finding's own subject. Round-1 foreign defect F1-2 (test_baseline_green pending-answer helper) still owes to package G2, unchanged.\n\nChecks, all run: build.py (0 regenerated) and build.py --check (clean); check.py static 30/30 PASS; the measured pytest line in one process \u2014 7 failed, 1440 passed, 7 skipped, 3 xfailed; node --test workflows+conformance 284 passed / 0 failed; spec_lint.py 0 problems; ruff clean over every touched file; run_breaks.py over the 15 new breaks (final tally held 15/15 after amending two tests and one break text; tag-of-returns-the-bare-version is judged at the replay against the strict xfail). No target of the line was dropped \u2014 every named path exists in the worktree.\n\nLine failures classified: five are on the launch notes' known-red list for a tree cut from the preview (test_launcher_delivers_a_wait_and_a_merge, test_launcher_new_fix_relays_the_survey, test_hotfix_local_merges_onto_the_hotfix_branch_only, test_a_corrupt_step_record_answers_ok_false, test_story_frame_holds_the_team_row). Two cross tests are red at the base in files this unit did not change (verified unmodified from the base commit), each red alone too: tests/cross/test_delivery_governed__survey_upkeep.py::test_hotfix_delivery_puts_the_branch_on_the_remote \u2014 the fixture's own project answers \"the lock is held by a live run: workflow 'story', subject 'S-9.01'\"; tests/cross/test_survey_upkeep__wf_ingest.py::test_ingest_close_packet_holds_the_report_lines \u2014 the real survey answers exit 0 but its JSON has no 'run_id' (KeyError). Named per the rule, not repaired, not filed as defects of another unit beyond what the notes already hold.\n\nScratch directories removed (only my own); no __pycache__ under next/plugins; no git write except the mark. Mark: 7f7d1565ae315d9d9d1b403ce1b51d58eedac466. Plugin size on the tree 5,291,429 bytes (cap 10 MB); this round adds ~1.4 KB shipped and ~25 KB of tests. Nothing blocked; the S3 fix is owed at the replay.",
+     "mark": "7f7d1565ae315d9d9d1b403ce1b51d58eedac466",
+     "tests_passed": 1440,
+     "tests_failed": 7,
+     "checks": "build.py: 0 regenerated; build.py --check: all generated copies current; check.py static: 30/30 PASS; pytest line (test_release_{work,files,land,cmd}.py, test_story_ready.py, test_e2e_fixture.py, hooks/test_step_results.py, hooks/test_ordinary_commands.py, test_baseline_{record,green}.py, test_delivery_local.py, test_delivery_governed_*.py, test_survey_upkeep_*.py, test_survey_build_*.py, test_dispatch.py, tests/cross, tests/lint, one process): 7 failed, 1440 passed, 7 skipped, 3 xfailed \u2014 five failures are on the launch notes' known-red list for a tree cut from the preview; two cross tests are red at the base in files this unit did not change and red alone (test_hotfix_delivery_puts_the_branch_on_the_remote: \"the lock is held by a live run: workflow 'story', subject 'S-9.01'\"; test_ingest_close_packet_holds_the_report_lines: exit 0 but KeyError 'run_id'); node --test workflows+conformance: 284 pass, 0 fail; spec_lint.py: 0 problems; run_breaks.py over the 15 new breaks: {\"breaks\": 15, \"held\": 15, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0} after amendments (tag-of-returns-the-bare-version judged at the replay by design); ruff: All checks passed over the eight touched files. Outcome and sources JSON parse as arrays. No target of the line was dropped. Mark: 7f7d1565ae315d9d9d1b403ce1b51d58eedac466.",
+     "foreign_defects": [
+      {
+       "id": "WR-release-F1-1",
+       "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py (_last_release, _hotfix_intent, the hotfix opening's write 4)",
+       "package": "S3",
+       "blocking": true
+      }
+     ],
+     "rejected": [
+      {
+       "id": "WR-release-2",
+       "outcome": "not-fixed",
+       "what_was_done": "G7 half done: test_after_a_release_the_ordinary_hotfix_opens rewritten to the reviewer's sequence (release; renewed approval; real survey release; real checkpoint release closing c-1 at 1.3.0; ordinary request; critical request), asserting exit 0, hotfix-1.3.1, baseline v1.3.0, target hotfix/1.3.1, BL.load serving the standing record; xfail(strict=True) naming WR-release-F1-1. Break tag-of-returns-the-bare-version entered (release.tag_format splice reduced to the bare version), judged at the replay. S3 half owed, filed as WR-release-F1-1: this unit may not edit state/surveys/feature.py.",
+       "test": "next/tests/unit/test_release_cmd.py::test_after_a_release_the_ordinary_hotfix_opens (xfail strict on this tree, flips at the replay)"
+      }
+     ]
+    },
+    "confirm": {
+     "tests_rerun": "I judged the tree on the mark fix-2 (7f7d1565). The working tree's next/ and rewrite/spec have the same tree hash as that mark. To compare them I ran `git read-tree` and `git add -A` against a private temporary index (GIT_INDEX_FILE in my own mktemp dir). That wrote loose objects into the object store and changed no ref and not the worktree's index. Everything after that was read-only git.\n\nThe five checks:\n(1) tools/build.py --check: \"all generated copies are current\", exit 0.\n(2) tools/check.py static: 30/30 passed, \"SKIP gen_reference: tools/gen_reference.py is not built (package D2)\", \"check: static passed\". It ran alone.\n(3) The pytest line, through test_slot.py (slot 2 at once): 60 passed, 2 xfailed in 102.73s, exit 0. Its four targets all exist, so none was dropped. The two xfails are strict: test_release_cmd.py::test_after_a_release_the_ordinary_hotfix_opens (WR-release-F1-1) and test_release_work.py:623 (WB-release-9, row 6, owed at the replay).\n(4) node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 284 tests, 284 pass, 0 fail.\n(5) spec_lint.py: \"0 problem(s)\", exit 0.\n\nRuff (checklist step 3): --select F821,F822 and the default rule set over the ten release files both print \"All checks passed!\"; the same for gates/baseline.py and tests/unit/test_index_wall_markers.py.\n\nBreaks: run_breaks.py release over the whole table (40 entries) printed {\"breaks\": 40, \"held\": 39, \"not_held\": 1, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0} and exited 1. The one line that is not held: \"tag-of-returns-the-bare-version NOT HELD: every named test passes on the break (tests/unit/test_release_cmd.py::test_after_a_release_the_ordinary_hotfix_opens)\". That is new finding WR-release-C2-1.\n\nMy own breaks and probes, in a clone of refs/widen/release/last made as ORCHESTRATION section 3 gives it:\n- WR-release-2: the test run with --runxfail fails at the critical request with \"git rev-parse refs/tags/1.3.0^{commit} exited 128\", the S3 defect. With S3's fix simulated (_last_release returning the tag through release.tag_of), it passes under --runxfail, and the strict xfail turns into a failure, so it flips at the replay. On top of that simulated fix, the break 'tag = version' fails it at the tag assertion. test_launcher also fails on that break today.\n- WR-release-4: I also broke the second reader, approval()'s 'if approved and _release_started(...)' made 'if approved:'. test_refused_begun_but_not_started fails, with release.approved left at the old head. The fixer's break of Rel.A also fails it.\n- WR-release-14: a probe with publish ['sleep 30'] and a 1 s deadline raises JobTimeout from part_publish (release.py:1122). A probe of a first release whose package.json holds '1.0.0-rc1' answers \"part commit: '1.0.0-rc1' is no version of 1 to 4 dotted numbers; run /vsdd-factory:verify\".\n- Next to WR-release-2: after the release, the ordinary request's feature cycle opens with baseline '1.3.0'. I measured it as ('feature-1', 'feature', '1.3.0').\n\nRow tests of plan 1.4: rows 1 to 5, row 7 and the refusals row are green in the line; row 6 is the strict xfail WB-release-9.\n\nProblem met in another unit's file and not caused by this unit: WR-release-C2-2, package S3. state/surveys/feature.py baseline_of (lines 59-68) returns the bare stored version as the next feature cycle's baseline, where rewrite/spec/records/cycle.md says a baseline is a release tag. It is the same class as WR-release-F1-1. Nothing fails today, because BL.SOURCES' release row matches any non-empty name. I wrote it to rewrite/findings/sources/extra-widen-release-confirm-2.json with package S3.\n\nThe ignored next/.factory/ (WR-release-C1-2) and next/.ruff_cache/ both predate this session. No __pycache__ is under next/plugins. I did not run tools/build.py, because I changed no source.\n\nFiles written: rewrite/findings/outcomes/widen-release-confirm-2.json (WR-release-2, WR-release-14, WR-release-15) and rewrite/findings/sources/extra-widen-release-confirm-2.json (WR-release-C2-1 for G7, WR-release-C2-2 for S3). Both parse as arrays. I removed my scratch dirs /tmp/DFs0mK, /tmp/wpKhCr and /tmp/1eHAUO.",
+     "checked": 10,
+     "confirmed": 7,
+     "still_open": 4
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "WR-release-2",
+    "severity": "blocker",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+    "problem": "On the path of ordinary use; only the S3 half is left. The G7 half is done and confirmed. The test runs the reviewer's whole sequence with its five assertions, is marked xfail(strict=True) naming WR-release-F1-1, fails under --runxfail for the S3 defect alone, and passes, flipping its strict xfail, when S3's fix is simulated. Still owed by S3: _last_release returns (version, version). After a vsdd release the critical request writes baseline '1.3.0', and target_of dies on refs/tags/1.3.0^{commit} (exit 1), leaving hotfix-1.3.1 open.",
+    "proposed_fix": "Nothing remains for G7, so this needs no round of this unit. S3 settles WR-release-F1-1 (rewrite/findings/sources/extra-widen-release-fix-2.json): _last_release returns the highest closed version and its tag as release.tag_format makes it (one reader of the rule, shared with baseline_of, see WR-release-C2-2), and the opening writes the cycle only after target_of answers. At the replay onto survey-upkeep's fixed level, lift the xfail of test_after_a_release_the_ordinary_hotfix_opens.",
+    "packages": [
+     "S3"
+    ]
+   },
+   {
+    "id": "WR-release-14",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/release.py; next/plugins/vsdd-factory/py/vsdd/gates/release_files.py; next/tests/unit/test_release_work.py",
+    "problem": "Part (1) is fixed: JobTimeout raised in part_publish passes through, and its break is held. Part (2) is partly done. The version lines (version_of's route and hotfix lines, and _check_groups) end '; run /vsdd-factory:verify', which does not mend the cause. Probe: a first release whose package.json holds '1.0.0-rc1' answers \"part commit: '1.0.0-rc1' is no version of 1 to 4 dotted numbers; run /vsdd-factory:verify\", and verify leaves the file as it is. That tail also departs from commands/release.md, which says a refusal ends '; then run /vsdd-factory:release again'. section_lines' line says to run the release again but names nothing to mend. Only the staging remedy is run in rl::remedies. Not on the path of ordinary use.",
+    "proposed_fix": "Give each version line the mend of its cause, then the spec's tail. For the file's version: \"<path> holds '<v>', no version of 1 to 4 dotted numbers: set it to one, commit it on the target, or set release.version_files; then run /vsdd-factory:release again\". The route and hotfix-id lines name the record to correct. The section-table line names the table row or package to mend. Run the version-file remedy and the commit-refused remedy in test_remedies_run_and_publish until the run is published.",
+    "packages": [
+     "G7"
+    ]
+   },
+   {
+    "id": "WR-release-15",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/cmd_release.py",
+    "problem": "Parts (1) and (2) are fixed: ruff is clean and the if-False is gone. Part (3) is fixed at the named lines, but one retyped configuration default of the same class is still there: cmd_release.py:102 'config.get(\"project\", \"layout\") or \"single\"'. The fix also added an import of another module's underscore name: cmd_release.py:46 'from .release import _default'. Not on the path of ordinary use.",
+    "proposed_fix": "Make release._default public (for example release.config_default) or read config.SPECS in cmd_release directly, and use it, or 'or \"\"', at cmd_release.py:102 in place of the literal 'single'.",
+    "packages": [
+     "G7"
+    ]
+   },
+   {
+    "id": "WR-release-C2-1",
+    "severity": "minor",
+    "file": "next/tests/unit/release_breaks.json",
+    "problem": "New, caused by the fix of WR-release-2. The break tag-of-returns-the-bare-version names only the strict-xfail test, so run_breaks.py over the whole table reports it NOT HELD and exits 1 (39 of 40 held). The notes say a test that waits for another unit is named in no break. test_launcher already fails on the break. Not on the path of ordinary use.",
+    "proposed_fix": "Add tests/unit/test_release_cmd.py::test_launcher to that entry's tests. Measured in a clone: test_launcher fails on 'tag = version', so the break is held now and the table exits 0. The xfail test can stay named for the replay.",
+    "packages": [
+     "G7"
+    ]
+   }
+  ]
+ }
+}
