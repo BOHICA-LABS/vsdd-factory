@@ -5971,3 +5971,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 08:27 on 2026-12-04: co-tests-late-2 stacked at 76a51003 (suite 10,121 passed, 0 failed): eleven levels. Written at 08:27.
 
 - 08:30 on 2026-12-04: fix-spike-increment reported, a fork takes it; a fork prepares the next small spec round; the hosted parts run on the top 76a51003 (b81ue0xl6); ci_parts_at.sh takes CI_PARTS_OUT. Written at 08:30.
+
+- 08:33 on 2026-12-04: origin-report sealed 1e44c15e after its third round; closed; it waits for origin-refusals on the stack. Written at 08:33.
