@@ -45,8 +45,11 @@ code between equal runs of backticks on one line, closed only by a run of exactl
 `[text](target)`, a link when the target begins `http://`, `https://`, `mailto:` or `#`, else the text and the
 target in parentheses; (I4) `![alt](src)`, an image when `src` has no scheme or begins `data:image/` with
 `png`, `jpeg`, `gif` or `svg+xml`, then `;base64,`, else the alt text and a warning; (I5) a backslash before
-ASCII punctuation. Everything else is literal text, escaped: HTML tags, underscore emphasis, setext headings,
-reference links, footnotes, autolinks, indented code. Tags written: `h1`-`h6 p br hr pre code blockquote ul ol
+ASCII punctuation. Everything else is literal text, escaped — a stated limit of 1.0: inline HTML, underscore
+emphasis, setext headings, reference links, footnotes, autolinks, indented code, an asterisk with a space on
+each side, and a quoted line without its `>` print as typed, so a person reads the text of the form instead
+of what it spells (`<` and `&` among the characters escaped; a `*` pair still emphasizes only when the inner
+sides of both are non-space). Tags written: `h1`-`h6 p br hr pre code blockquote ul ol
 li table thead tbody tr th td strong em del a img`, with only `class="language-<word>"` on `code`, `align` on
 `th` and `td`, `start` on `ol`, `href` on `a`, `src` and `alt` on `img`. Front matter is cut by the shared
 reader; when it is outside the subset, the whole text is rendered and a warning says so.

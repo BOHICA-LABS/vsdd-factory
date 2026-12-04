@@ -36,7 +36,7 @@ use.
 ## Cost context for tier choices
 
 At current list prices the planner model costs twice the reviewer model and four times the builder model per
-token. Three roles are judgment calls under the user's policy and are raised as open question 1 of the design:
+token. Three roles are judgment calls under the user's policy and are the person's to settle:
 `codebase-analyzer` and `spike-runner` (planner) and `verifier` (builder). Seven agents run on the planner
 tier; the tier is one line in each file, so it can be tuned after the end-to-end proof measures it.
 

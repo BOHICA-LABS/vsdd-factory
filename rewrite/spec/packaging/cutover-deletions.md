@@ -7,8 +7,8 @@ sources: [packaging.md#deleted-at-cutover-and-kept, BLUEPRINT.md#2.3]
 
 # Deleted at cutover, and kept
 
-Executed by the promotion commit at cutover step X3 ([[packaging:cutover-steps]]). Decision D30 in
-`BLUEPRINT.md#2.3` settles the two largest deletions: `docs/demo-evidence` (110 MB) and the 364 KB changelog are
+Executed by the promotion commit at cutover step X3 ([[packaging:cutover-steps]]). Decision D30
+([[doc:decisions]]) settles the two largest deletions: `docs/demo-evidence` (110 MB) and the 364 KB changelog are
 deleted from the tree; both remain in history and under the tag `archive/rc-line`.
 
 | Item | Size | Action |

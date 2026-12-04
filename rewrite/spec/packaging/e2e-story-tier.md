@@ -18,7 +18,7 @@ The kill is SIGTERM to the session's process group and nothing else: the detache
 driver releases no lock — a lock that stays held is the product failing to restart. The driver records the kill in
 the run directory's `kill.json` — trigger, session id, the steps recorded before the kill, the story verdict, the
 lock entries left, and the labels started and not ended in the journal — and starts the second attempt by the same
-command. A session the tier killed may leave no record at all (item 68): the second process reads the journal and
+command. A session the tier killed may leave no record at all (item 68 of [[topic:platform-proven-5]]): the second process reads the journal and
 the absence of a record, never a record's status.
 
 The second process must not review a converged story again: `converged_not_reviewed_again` fails a leg whose

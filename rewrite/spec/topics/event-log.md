@@ -6,10 +6,9 @@ sources: [hooks.md#2.12, BLUEPRINT.md#4.1]
 
 # The event log
 
-Where it is: daily files, one JSON object per line, in the directory the project configuration names
-(working name `.factory/local/events/<UTC date>.jsonl`; `VSDD_EVENTS_DIR` overrides it for tests).
-BLUEPRINT.md#4.1: `.factory/local/events/<UTC date>.jsonl`, and only the hook runner and the tool
-write it.
+Where it is: daily files, one JSON object per line, in the directory the project configuration names —
+`.factory/local/events/<UTC date>.jsonl` (working name; `VSDD_EVENTS_DIR` overrides it for tests) — and
+only the hook runner and the tool write it.
 
 `vsdd/events.py` is the one writer in Python, used by the runner and by the tool, in process. The launcher
 writes two event types itself, in shell, because Python has not started when they happen:

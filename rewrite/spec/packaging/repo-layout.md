@@ -55,6 +55,10 @@ vsdd-factory/
 └── README.md  CLAUDE.md  CONTRIBUTING.md  RELEASING.md  CHANGELOG.md  LICENSE  .gitignore  .semgrep.yml
 ```
 
+The design's first home is `next/tests/design/`: the manifest, the fill tool (`tests/design/fill.py`) and,
+from cutover step X8, the copies of the design's directories; `design_path` in `tools/check.py` reads a copy
+there first, and `rewrite/spec/` when no copy holds the file.
+
 Rules for the plugin directory, each enforced by a lint test ([[table:lint-checks]]):
 
 - No `package.json` at the plugin root. Claude Code runs a package install at plugin install time when it finds one

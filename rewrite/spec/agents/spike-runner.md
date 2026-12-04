@@ -12,7 +12,7 @@ Planner. Runs one spike in an isolated worktree and records the finding. New in 
 ## Tier and effort
 
 planner — `model: fable`, `effort: xhigh` ([[topic:model-tiers]], [[table:roster]]). One of the three roles
-raised as a cost judgment call under the user's policy (open question 1 of the design). Its file alone sets
+raised as a cost judgment call under the user's policy ([[topic:model-tiers]]). Its file alone sets
 `isolation: worktree` in its frontmatter ([[topic:agent-file]]), and one agent omits the first bullet of the
 second section of the shared block, because a spike cannot start a spike: `spike-runner`
 ([[topic:agent-shared-block]]).

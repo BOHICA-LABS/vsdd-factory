@@ -7,8 +7,8 @@ sources: [state.md#2.13, BLUEPRINT.md#4.1]
 
 # Plugin assets
 
-`<plugin>/assets/` holds the files that methods copy into a project, in three directories (part of the plugin layout
-in `BLUEPRINT.md#4.1`):
+`<plugin>/assets/` holds the files that methods copy into a project, in three directories (part of the plugin
+layout, [[packaging:repo-layout]]):
 
 - `assets/design-system/`
 - `assets/demo/`

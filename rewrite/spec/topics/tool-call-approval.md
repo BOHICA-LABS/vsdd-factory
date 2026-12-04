@@ -13,12 +13,12 @@ every other hook rule passes.
 
 ## The question and the answer
 
-- The question (BLUEPRINT.md#2.1, D4): "May the plugin approve its own routine tool calls, so that
+- The question (decision D4, [[doc:decisions]]): "May the plugin approve its own routine tool calls, so that
   unattended runs do not stop on permission prompts?"
 - The answer, scoped: edits inside story and spike worktrees and the state directory by the agent
   whose role may write them; the project's configured build and test commands; `git add`, `commit`,
   `status`, `diff` and `log` inside those worktrees; and `vsdd` commands the caller's role allows.
-- Where the answer is built (BLUEPRINT.md#2.4): `auto-allow` (build package H6); the storage of the
+- Where the answer is built: `auto-allow` (build package H6); the storage of the
   answer is part of `vsdd init`.
 
 ## The mechanism

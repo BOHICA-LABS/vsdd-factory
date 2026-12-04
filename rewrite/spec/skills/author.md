@@ -35,10 +35,13 @@ Artifact types and the agent and method each dispatches:
 | `requirements`; `domain` | `product-owner` | `requirements`; `domain-spec` |
 | `holdout` | `product-owner` | `holdout-scenarios` |
 | `story` | `story-writer` | `story` |
+| `flag` | `story-writer` | `story` |
 | `ux`; `design-system` | `ux-designer` | `ux-spec`; `design-system` |
 | `doc <story id>` | `technical-writer` | `docs` |
-| `flag` | — | refused in this version: the type has no row until the flags package builds it |
 | `conform <path>` | the owner of the path's class | the owner's method, to fix what the lint tool reported |
+
+For `flag` the task names the flag's key and what changes in its record. Turning a flag on, or removing one,
+is a change request: `/vsdd-factory:feature <the change>`.
 
 `conventions` and `review-rules` deserve the why: this is how a retrospective's proposal is adopted, and how
 `setup` moves build conventions out of a project's `CLAUDE.md` — the edit lands in the file every builder

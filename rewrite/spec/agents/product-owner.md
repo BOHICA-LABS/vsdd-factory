@@ -50,7 +50,11 @@ Limit: the `Scenarios:` answer of spec-delta is a labelled line of `summary` in 
 
 Result schema: the common fields of [[schema:step-result]]; `resolutions` is the step data of
 [[schema:fix-data]], `covers` of [[schema:intake-data]] and, for scoring, `scores` of
-[[schema:score-data]]. An agent that finishes with a gate puts the
+[[schema:score-data]]. The stages `covers` may name, as methods/intake.md step 4 pins them and
+[[workflow:spec]] accepts them (any other name is logged and ignored): `domain`,
+`contracts` and `scenarios` as the product-owner, `architecture` and `assessments` as the architect —
+the stages of `spec` whose whole output now exists and validates; a partly filled stage is left out,
+and `summary` says what it lacks. An agent that finishes with a gate puts the
 gate's JSON in `gates`; it does not report whether it passed.
 
 ## Walls

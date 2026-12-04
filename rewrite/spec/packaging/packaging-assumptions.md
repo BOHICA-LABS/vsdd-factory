@@ -7,12 +7,12 @@ sources: [packaging.md#2.13]
 # Not yet proven
 
 Each item is documented by the platform or assumed in the packaging design, and was not exercised by the first spike.
-B8 or R0 settles each. Section 10 of the blueprint is the full list across all five designs; it adds, among others,
+B8 or R0 settles each. [[doc:platform]] is the full list across all five designs; it adds, among others,
 the Bash timeout and detached jobs, hook approval of permission prompts inside agents, the prompt-expansion event for
 `decide`, a skill starting a workflow, hooks on MCP tools, compaction inside a step, and `! vsdd` in a session.
 
-A second round of probes ran on 2026-11-23, and blueprint section 10 records its results: N1 is proven in the main
-session, a dispatched agent and a workflow step, headless, while the session's shell snapshot is made in time (item 99 of [[topic:platform-proven-7]]; `! vsdd` typed by a person is not, and the shim covers the person); the others below are still open. Package B8 is limited to the items a toy probe can settle; the rest belong
+A second round of probes ran on 2026-11-23, and [[topic:platform-proven-7]] records its results: N1 is proven in the main
+session, a dispatched agent and a workflow step, headless, while the session's shell snapshot is made in time (item 99 there; `! vsdd` typed by a person is not, and the shim covers the person); the others below are still open. Package B8 is limited to the items a toy probe can settle; the rest belong
 to R0, the end-to-end packages and T5 ([[package:B8]], [[package:R0]]).
 
 - **N1** — A file in `<plugin>/bin/` is on `PATH` for Bash calls in the main session, in an Agent-tool subagent, in a

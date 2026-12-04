@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-spec-late-C2-1",
+    "origin": "co-spec-late, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/research-and-browser-tools.md",
+    "problem": "Caused by this unit: round 1 wrote the sentence for WB-agents-product-6, and the fix of co-spec-late-C1-3 now cites a record that does not hold all of it. Under 'Why the names are pinned at all', lines 68-71 say that probe round 9, row 5, answered that an agent with an explicit, quoted `tools` list gets an MCP tool in both spellings: 'the plugin spelling for the plugin's server, the bare spelling when the project or the user registers the same server (item 88 of [[topic:platform-proven-7]])'. Item 88 shows only the project's case. topics/platform-proven-7.md line 115 ('The project declares it too' (`k5-mcd`, `9h`): only `mcp__<server>__<tool>` exists) and line 119 ('Not shown: an installed plugin; a server the user's own settings declare'). rewrite/spike/probes-round-9/CHECK.md lines 85-89 and 132-135 likewise show only the plugin-only, project-declared and `--strict-mcp-config` legs. So the page cites item 88 for a user-settings case that item 88 lists as not shown.",
+    "proposed_resolution": "In rewrite/spec/topics/research-and-browser-tools.md write: '... the plugin spelling for the plugin's server, the bare spelling when the project registers the same server (item 88 of [[topic:platform-proven-7]]; a server the user's own settings declare was not shown)'. That is about 60 bytes, and the page stands at 4,546. Spec text only. Read it back against item 88. python3 -B rewrite/tools/spec_lint.py must report 0 problems.",
+    "packages": ["B8"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-spec-late-C2-2",
+    "origin": "co-spec-late, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/artifacts.py (_cap_problem); the page that states the rule: rewrite/spec/topics/importer.md, 'Files over their cap'",
+    "problem": "Not caused by this unit. The sentence stands at the base ae9b6575 and comes from rewrite/history/design-v1/state.md line 1351. It was met beside the fix of WB-importer-3. topics/importer.md line 178 says 'A waived file can be made smaller but not larger', but the check exempts a waived path whatever its size. In state/artifacts.py _cap_problem, a path that matches an entry of caps.waived returns [] before the old_size test (`size <= cap or (old_size is not None and size <= old_size)`), so a write that makes a waived file larger passes. rules/artifacts.py line 141 passes old_size=_old_size(ctx.target), so the hook has the old size and does not use it for a waived path. Measured on this tree through check_text: the 'large' layout's converted .factory/specs/product/contracts/1.02/BC-1.02.003.md (9,239 bytes), grown by 3,000 bytes with caps.waived naming it and old_size=9239, gives [] (passes); the same write with caps.waived empty gives ['size_cap']; the unchanged text with caps.waived empty gives []. This is a computed rule that gives another answer than the spec's sentence. Not on the path of ordinary use: it needs a brownfield import with a file over its cap, then an edit that enlarges that file.",
+    "proposed_resolution": "S1, in state/artifacts.py _cap_problem: a path waived in caps.waived passes only when old_size is None (a new file, and the import's own planner check through _WaivingConfig) or size <= old_size. Otherwise it is size_cap with the cap message. Test (tests/unit, beside the artifact-check tests): a waived over-cap file written one byte larger with old_size given is refused size_cap; written smaller, or at its old size, it passes; with old_size None it passes. Break: return [] for a waived path before the old_size test. If 1.0 ships without this, write it as a limit on topics/importer.md in place of 'A waived file can be made smaller but not larger': 'the cap check does not test a waived file at all: it may be made larger, and `vsdd status` counts it'.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  }
+]

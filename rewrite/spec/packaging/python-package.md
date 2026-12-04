@@ -10,8 +10,12 @@ sources: [BLUEPRINT.md#4.1, hooks.md#2.4, packaging.md#after-cutover]
 All shipped Python is one standard-library package, `py/vsdd/`, shared by the hook entry and the `vsdd` command
 (decision D5 in [[packaging:packaging-decisions]]). The blueprint's module list is authoritative:
 
-- Shared core: `project.py`, `config.py`, `frontmatter.py`, `events.py`, `schema.py` (a small JSON Schema checker).
-- Sub-packages: `hooks/`, `rules/`, `policy/`, `state/`, `gates/`, `delivery/`, `observe/`, `export/`, `cli/`.
+- Shared core: `project.py`, `config.py`, `frontmatter.py`, `events.py`, `schema.py` (a small JSON Schema checker);
+  beside them `config_edit.py` (one `factory.toml` key set in the file's text), `globs.py` (the tool's one glob
+  semantics, `*` and `?` under `/`), `grounding.py` (grounds a review finding in the tree it reviews, H7's) and
+  `scenario_text.py` (the scenario-text check behind decision D10's early read-wall block).
+- Sub-packages: `hooks/`, `rules/`, `policy/`, `state/`, `gates/`, `delivery/`, `observe/`, `export/`, `doctor/`,
+  `flags/`, `cli/`.
 
 Who owns what:
 
@@ -26,6 +30,11 @@ Who owns what:
 - `py/vsdd/observe/` and `py/vsdd/export/` — the operator tools behind [[command:events]] and [[command:obs]]
   (`log.py`, `queries.py`, `stack.py`) and behind [[command:export-pdf]] and [[command:render-diagram]]
   (`engine.py`, `markdown.py`).
+- `py/vsdd/doctor/` — the checks of [[command:doctor]]: the check table (`table.py`), the report builder
+  (`report.py`), the child-process helpers (`proc.py`), the check modules and the terminal shim (`shim.py`).
+- `py/vsdd/flags/` — the feature-flag machinery of [[topic:feature-flags]] (package F1): the `[flags]` keys and
+  their checks (`settings.py`), the flag record's computed state (`records.py`), the pattern scanner
+  (`scanner.py`) and the story checks (`story_checks.py`, F2's).
 - `py/vsdd/cli/` — one module per operator subcommand, owned by this design
   ([[command:doctor]], [[command:events]], [[command:obs]], [[command:repos-scan]], [[command:export-pdf]],
   [[command:render-diagram]], [[command:version]]).

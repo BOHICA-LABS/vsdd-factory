@@ -113,8 +113,9 @@ date and only those run again; a round whose head did not move after the fix rou
 `partial`.
 
 Required checks by the cycle's route ([[table:routes]]): standard and first release, all that apply; a
-maintenance cycle (no route), all that apply, in delta scope; `trivial`, baseline only (no review is
-launched, so the close is the release gate's standing at the commit); `bugfix`, baseline, one
+maintenance cycle (no route), all that apply, in delta scope; `trivial`, the suite and traceability
+(decision D40, answer 3) with no review launched, so the close is the release gate's standing at the
+commit; `bugfix`, baseline, one
 adversarial pass over the delta, scenarios for the regression subset, security when the module is
 critical or high, formal for affected properties; `hotfix`, baseline and one adversarial pass. This
 paragraph is the home of which of the workflow's steps each route asks; the gate's own required

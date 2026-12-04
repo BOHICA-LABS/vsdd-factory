@@ -78,12 +78,13 @@ what makes a request from the `code-reviewer`, the `holdout-evaluator` or the `s
 safe. Desk research is a valid spike method: `spike-runner` (which has web and lookup tools) chooses
 between an experiment, research, or both.
 
-A walled spike (decision D40, answer 11, [[doc:decisions-later-2]]: built in wave 3 of the widening;
-until then such an asker is refused, [[command:spike-open]]). A spike is walled when any type of its
+A walled spike (decision D40, answer 11, [[doc:decisions-later-2]]: built in wave 3 of the widening). A
+spike is walled when any type of its
 asker may read `holdout`; it is walled from its opening and never moved. A walled entry's finding is
 returned only when every type of the asker may read `holdout`, and under the rule of step 2 besides.
 What a reader outside the holdout wall is given of a walled spike is in [[topic:walled-findings]]; its
-kept worktree is denied to callers denied `holdout` ([[rule:spike-bounds]]).
+kept worktree is read as the class `holdout` by the one reading, so a caller denied `holdout` neither
+reads nor writes it, within the limit for Bash that [[rule:spike-bounds]] states.
 
 ## The shared wrapper
 

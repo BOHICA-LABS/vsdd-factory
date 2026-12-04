@@ -29,7 +29,9 @@ it closed after, and a done story whose closure carries no readable `closed` sta
 P-CITE (a criterion cites a contract no contract of the project defines; both scopes, so the
 fast-route `--story` measure refuses it too), P-GRAPH (no ring in `depends_on`, no dependency
 neither in the cycle nor done), P-SIZE
-(`points` present and at most 13, D8), P-TEXT (no placeholder text: a body line equal to a
+(`points` present and at most 13, the gate's constant `STORY_POINTS_MAX` of `gates.planlib` — the size
+the `story` method's step 3 calls the plan gate's size; no configuration key holds it, D8), P-TEXT
+(no placeholder text: a body line equal to a
 non-heading line of the story skeleton, an `### AC-N` with nothing under it, an empty title, D7),
 P-READY (a readiness lack with no chore story in E-0 meeting it, D9), P-ROUTE and P-ORDER (one
 story on a fast route: a `fix` or `chore` kind on `bugfix` and `hotfix`, the story's cycle the

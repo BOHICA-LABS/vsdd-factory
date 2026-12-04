@@ -34,9 +34,13 @@ too ([[table:story-kinds]]).
 Every agent-written artifact starts with one `---` block of `key: value` lines. A value is a string, an
 integer, `true` or `false`, a date, or a flow list such as `[BC-2.03.007, BC-2.03.008]`. There are no nested
 maps and no multi-line values, and a line is at most 200 characters. This is inside the subset the hook
-design's reader accepts. Only the keys the registry lists for the kind are allowed. A refusal of a list
-wrongly written, of a list on lines of its own under its key, or of a bare value with an underscore names
-the flat form to write instead (`<key> is a list: write <key>: [A, B] on one line, [] for none`).
+design's reader accepts. Only the keys the registry lists for the kind are allowed. Each refusal carries its
+own words: a list-typed key whose value is no list is refused with `<key> is a list: write <key>: [A, B] on
+one line, [] for none`; a line of the block that begins with `-` keeps the flat-line refusal, `is not a flat
+key: value line (no nested maps, no multi-line values)`, and adds `A list is written on its key's line:
+<key>: [A, B].`, the key being that of the nearest `key:` line above with an empty value, or `key` where
+there is none; a bare value with an underscore that is no number spelling is refused with
+`'<value>' a bare value with an underscore is outside the subset: put it in quotes`.
 
 For a kind with a `template`, a line of the frontmatter block over 200 characters, or starting with a space
 or `-`, is `frontmatter_invalid`.

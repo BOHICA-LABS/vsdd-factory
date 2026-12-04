@@ -89,19 +89,25 @@ Hosts and what reaches them:
 | Host | Reached by | When |
 |---|---|---|
 | `api.perplexity.ai`, `mcp.tavily.com`, `mcp.context7.com` | the three research servers in `.mcp.json` | when an agent researches |
-| `registry.npmjs.org` | `npx`, which starts the Perplexity and Playwright servers | first start of each |
+| `registry.npmjs.org` | `npx`, which starts the Perplexity and Playwright servers and fetches the set-up packages of `vsdd export-pdf` and `vsdd render-diagram` | first start of each |
 | `github.com`, `api.github.com` | `git` and `gh` commands that agents run for pull requests | story delivery |
 | `*.githubusercontent.com`, and `github.com` again | `uv python install 3.12`, the command the launcher's floor message gives a person when no Python at the floor is installed (`msg_py_floor` in `py/launch.sh`); the launcher itself downloads nothing (`--offline --no-python-downloads`) | at most once per machine |
 | `*.docker.io`, `*.docker.com` | `vsdd obs up` pulling images | only if the observability stack is started |
 
 The shipped Python reaches no host. A lint test forbids it from importing `socket`, `ssl`, `http`, `urllib.request`,
 `ftplib` and `smtplib`, so this is true by construction. Browser tools reach whatever site the project under test
-names; that cannot be declared. One further download the table leaves out: the browser the Playwright server
-drives. With no option, @playwright/mcp@0.0.86 drives the installed Google Chrome (channel chrome). When none
-is installed, its error tells a person to run `npx playwright install chrome`, which downloads Chrome from
-`dl.google.com` through Playwright's install script. Playwright's own CDN (`cdn.playwright.dev`) serves only
-the browsers it builds (`--browser chromium`, `firefox`, `webkit`), which the plugin's entry does not select.
-Either is a once-per-machine download a person runs, not traffic of the plugin's own scripts.
+names; that cannot be declared. Three person-run downloads the table leaves out, each run once per machine.
+One: the browser the Playwright server drives. With no option, @playwright/mcp@0.0.86 drives the installed
+Google Chrome (channel chrome). When none is installed, its error tells a person to run
+`npx playwright install chrome`, which downloads Chrome from `dl.google.com` through Playwright's install
+script. Playwright's own CDN (`cdn.playwright.dev`) serves the browsers it builds (`--browser chromium`,
+`firefox`, `webkit`), which the plugin's entry does not select. Two: the set-up of `vsdd export-pdf`, whose
+exit 2 names it — `npx -y playwright@1.65.1 install --no-remove --only-shell chromium`, about 220 MB
+([[command:export-pdf]]) — and which downloads Playwright's headless shell from `cdn.playwright.dev` or its
+mirror. Three: the set-up of `vsdd render-diagram`, whose exit 2 names it —
+`npx -y @mermaid-js/mermaid-cli@12.2.0 --version`, about 1.3 GB ([[command:render-diagram]]) — which brings
+its peer Puppeteer and the browser Puppeteer installs. Whether a download a person runs belongs in
+`network.hosts` is the user's question.
 
 ## `.mcp.json`
 

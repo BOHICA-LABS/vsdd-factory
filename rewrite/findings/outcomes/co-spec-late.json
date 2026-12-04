@@ -1,0 +1,158 @@
+[
+  {
+    "id": "GR-1",
+    "outcome": "fixed",
+    "what_was_done": "As left. The clause of 'Required checks by the cycle's route' that said '`trivial`, baseline only' now says '`trivial`, the suite and traceability (decision D40, answer 3) with no review launched, so the close is the release gate's standing at the commit'. Read before writing: gates/gate_release.py ROUTES, line 101: \"trivial\": {\"rows\": (\"suite\", \"traceability\"), \"reviews\": ()} — the sentence says what the gate does, whole.",
+    "where": "rewrite/spec/workflows/verify.md, section Fix rounds and required checks"
+  },
+  {
+    "id": "WB-agents-architect-2",
+    "outcome": "fixed",
+    "what_was_done": "The page already stated the number as built (P-SIZE '`points` present and at most 13, D8'); what lacked was the key the record wanted, and the built truth is that none exists: the limit is the gate's own constant. Added to the P-SIZE row: 'the gate's constant STORY_POINTS_MAX of gates.planlib — the \"story size limit\" the story method's step 3 names; no configuration key holds it'. Read before writing: gates/gate_plan.py _p_size (STORY_POINTS_MAX in the findings' text) and gates/planlib.py line 29 (STORY_POINTS_MAX = 13); tables/config-keys.toml has no key for it (checked), so no key is named.",
+    "where": "rewrite/spec/commands/gate-plan.md, What it does (the P-SIZE row)"
+  },
+  {
+    "id": "WB-agents-product-3",
+    "outcome": "fixed",
+    "what_was_done": "As left. The stage list of `covers` is written once on the page where the Returns paragraph reads: 'The stages `covers` names are pinned where the checkpoint reads them: `domain`, `contracts` and `scenarios` as the product-owner, `architecture` and `assessments` as the architect — the stages of `spec` whose whole output now exists and validates; a partly filled stage is left out, and `summary` says what it lacks.' Read before writing: methods/intake.md step 4 (the list verbatim) and the checkpoint's reader state/surveys/row_stages.py _intake_covers (adds what data.covers names to the done set). commands/checkpoint.md, where the record would rather have had it, was left alone as the record says.",
+    "where": "rewrite/spec/agents/product-owner.md, Is given / writes / returns"
+  },
+  {
+    "id": "WB-agents-product-5",
+    "outcome": "fixed",
+    "what_was_done": "Already made on this tree; nothing written. The page holds the form in four places: 'or one part of it with `--only`' (line 10), the syntax 'vsdd gate spec [--full] [--only <part>] [--cycle <id>]' (line 14), 'each fix step ends with `vsdd gate spec --only <part>`' (line 25) and the caller row '`clerk` for the cross-set check; the owning planner for `--only <part>` after its own fix' (line 40). Verified as built: gates/cmd_gate_spec.py registers --only ('one part: product, architecture, ux, scenarios') and gates/gate_spec.py answers it.",
+    "where": "rewrite/spec/commands/gate-spec.md (evidence: lines 10, 14, 25, 40; gates/cmd_gate_spec.py)"
+  },
+  {
+    "id": "WB-agents-product-6",
+    "outcome": "fixed",
+    "what_was_done": "As left. The 'Why the names are pinned at all' section's sentence 'Probe V3 tests it; if it fails, the fallback is that the agents with MCP sets, and only those, drop their tools list' is replaced by the probe's answer: 'Probe round 9, row 5, answered the question the pin rests on: an agent with an explicit, quoted `tools` list gets an MCP tool named in both spellings — the plugin spelling for the plugin's server, the bare spelling when the project or the user registers the same server' (link to [[topic:risks-agents]] kept). The fallback wording a 'no' would have needed is gone; rule 3 of the page's three facts stands unchanged and true.",
+    "where": "rewrite/spec/topics/research-and-browser-tools.md, Why the names are pinned at all"
+  },
+  {
+    "id": "WB-baseline-SP-2",
+    "outcome": "fixed",
+    "what_was_done": "Already made on this tree; nothing written. tables/config-keys.toml carries the three rows: commands.lint_report, commands.format_report and commands.scan_report, each typed 'string (sarif:<path>)' with default 'empty', and the lint row's meaning says the value is the SARIF report the green gate reads and that without one the check compares exit statuses (the empty string means the part is not measured). Verified as built: gates/baseline.py line 113 wires (\"lint\", \"lint\", \"lint_report\", \"sarif\") and gates/gate_wave.py:1739 and gates/baseline.py:1218 read bl.sarif_relative(config, key). The tying test is tests/unit/test_config_keys.py, which is on this round's pytest line.",
+    "where": "rewrite/spec/tables/config-keys.toml, the three [[config_key]] rows (evidence: gates/baseline.py, gates/gate_wave.py, tests/unit/test_config_keys.py)"
+  },
+  {
+    "id": "WB-flags-duties-a-2",
+    "outcome": "fixed",
+    "what_was_done": "As left. The type table's stale row '| `flag` | — | refused in this version: ... |' is replaced by the shipped row '| `flag` | `story-writer` | `story` |' beside the `story` row, in the shipped table's order; and step 4's sentence is added after the table, word for word as the shipped skill has it: 'For `flag` the task names the flag's key and what changes in its record. Turning a flag on, or removing one, is a change request: `/vsdd-factory:feature <the change>`.' Read before writing: next/plugins/vsdd-factory/skills/author/SKILL.md rows 40-42 and step 4 (line 81) and M3 of tests/unit/test_skills_authoring_support.py (the same sentence, on this round's pytest line).",
+    "where": "rewrite/spec/skills/author.md, the type table and the paragraph after it"
+  },
+  {
+    "id": "WB-importer-3",
+    "outcome": "fixed",
+    "what_was_done": "As left. Beside 'A file over its cap is imported as it is and listed under `[caps] waived` by path', the page now says: 'The import never enlarges a file that is already waived: the converter measures the size itself — its own size measure is what the check tests, the file's own path being waived for the check — and writes the file as it stands.' Read before writing: state/imports/plan.py — the module docstring's 'the planner measures the size itself and lists an over-cap file under `waived` instead' (D4 waives the checked file's own path, lines 27-29 and the _WaivedView class) and the two cap measures `len(raw) > cap` at lines 280 and 307 that append to out.waived without altering the file.",
+    "where": "rewrite/spec/topics/importer.md, Files over their cap"
+  },
+  {
+    "id": "WB-prelude-8",
+    "outcome": "fixed",
+    "what_was_done": "Already made on this tree; nothing written. The page states the label's form once, as the rule parses it and the prelude ships it: 'in the shipped step form `spike <n> <run>: <step key or the question's first 48 characters>` ([[topic:prelude-run-spike]] states the form once); read by `^spike (\\d+) (\\S+): (.+)$`'. The three agree on this tree: rules/spike_bounds.py line 49 _STEP_LABEL = re.compile(r\"^spike (\\d+) (\\S+): (.+)$\") and the event comment's step form; the shipped prelude's runSpike in workflows/story.js builds label = `spike ${RUN.spikes} ${RUN.id}: ${stepKey ? stepKey : String(req.question || '').slice(0, 48)}` and puts RUN.id in the First run line's --run; the acceptance test tests/hooks/test_spike_label_acceptance.py names the shipped form in its head.",
+    "where": "rewrite/spec/rules/spike-bounds.md (evidence: rules/spike_bounds.py:49, workflows/story.js runSpike, tests/hooks/test_spike_label_acceptance.py)"
+  },
+  {
+    "id": "WB-release-tools-1",
+    "outcome": "fixed",
+    "what_was_done": "As left. Step X8 now reads: 'When the last project is done and `rewrite/STATE.md` says so, first `uv run --no-sync python -B tests/design/fill.py --write`, then delete `rewrite/`, in one commit: the copy must be made and committed before the deletion, or a test between the two measures neither home.' Read before writing: next/tests/design/fill.py — it takes --write ('make the copy') and --check ('hold the copy to its source'), and its docstring names the two homes (rewrite/spec before the promotion, tests/design/ after cutover step X8).",
+    "where": "rewrite/spec/packaging/cutover-steps.md, step X8"
+  },
+  {
+    "id": "WB-release-tools-7",
+    "outcome": "fixed",
+    "what_was_done": "As left. Step X3 no longer says `git mv next/* .`: it reads 'move every entry of `next/` to the root, the dot-entries too (`.github/` with `release.yml`, `e2e.yml` and `ci.yml`; `.nvmrc`; `.gitignore`; `.gitattributes`; `.semgrep.yml` — the glob `git mv next/* .` would leave them, so `release.yml` would not be the root's at X4 and X5)'. And the X4/X5 sentence of RESOLUTIONS-proof.md RT-F9 goes onto the page after the table: 'The merge of X4 is a push to the integration branch: `release.yml` runs there, in full when the version of `plugin.json` has no tag. A release waits on `verify`, the six story legs and the ten `origin` jobs ([[packaging:plugin-release]]). The first run of `e2e.yml` on GitHub's runners comes before the first release where a dispatch from the branch is possible; otherwise the first release is expected to stop at `e2e`, and is started again when the probe's screens are known.' Read before writing: rewrite/plans/widen/wave-5/RESOLUTIONS-proof.md RT-F9 and WG5-proof-15 (the replacement wording) and the layout builder's docstring (next/tests/unit/release_tools_layout.py's step is modelled by next/tests/design/fill.py's family; the builder copies every entry).",
+    "where": "rewrite/spec/packaging/cutover-steps.md, step X3 and the paragraph after the table"
+  },
+  {
+    "id": "WB-release-tools-3",
+    "outcome": "fixed",
+    "what_was_done": "As left. One sentence after the layout tree: 'The design's first home is `next/tests/design/`: the manifest, the fill tool (`tests/design/fill.py`) and, from cutover step X8, the copies of the design's directories; `design_path` in `tools/check.py` reads a copy there first, and `rewrite/spec/` when no copy holds the file.' Read before writing: tools/check.py DESIGN_DIRS = (NEXT / 'tests' / 'design', SPEC_DIR) and design_path, which tries the copy first and the spec second, and the directory itself (MANIFEST.toml, fill.py, design_path.mjs).",
+    "where": "rewrite/spec/packaging/repo-layout.md, after the tree"
+  },
+  {
+    "id": "WB-spike-walled-2",
+    "outcome": "fixed",
+    "what_was_done": "The three topic pages, as the record scopes this round. None of the three said 'unbuilt' or 'not built' (each says 'built in wave 3 of the widening'); what lacked on the pages was the amendment's read-side sentence, now written twice, once on each page that speaks of the worktree: spikes.md — 'its kept worktree is read as the class `holdout` by the one reading, so a caller denied `holdout` neither reads nor writes it ([[rule:spike-bounds]])'; information-walls.md — 'its kept worktree is read as the class `holdout` by the one reading, denied to callers denied `holdout`'. Read before writing: rules/read_walls.py ('is in the kept worktree of ..., read as the holdout class'), rules/spike_bounds.py's containment ('The walled worktree', walled_worktree) and rules/spike-bounds.md and rules/read-walls.md, which carry the amendment's sentences and are linked. walled-findings.md needed nothing: its section links [[topic:spikes]] for the worktree and ledger place, and the ledger's second place (.factory/holdout/evaluations/_spikes/) stands on spikes.md. THE TABLE PART IS LEFT: the walled-worktree row of [rules.spike-bounds] in rewrite/spec/tables/rules.toml is not on this round's lines and the table is held by origin-refusals in flight — its owner takes the row (the entry's second place of registration), as the record's reading directs.",
+    "where": "rewrite/spec/topics/spikes.md and rewrite/spec/topics/information-walls.md (left part: tables/rules.toml [rules.spike-bounds], holder origin-refusals)"
+  },
+  {
+    "id": "WR-doctor-F1-3",
+    "outcome": "fixed",
+    "what_was_done": "As left. py/vsdd/doctor/ is now listed among the shipped sub-packages ('Sub-packages: hooks/, rules/, policy/, state/, gates/, delivery/, observe/, export/, doctor/, cli/') and an ownership bullet names it: 'the checks of [[command:doctor]]: the check table (table.py), the report builder (report.py), the child-process helpers (proc.py), the check modules and the terminal shim (shim.py)'. Read before writing: py/vsdd/doctor/ (the eight checks_*.py, proc.py, report.py, table.py, shim.py, shim.sh) and its __init__ docstring; the page's former single `doctor` mention was the cli row's [[command:doctor]], not the listing.",
+    "where": "rewrite/spec/packaging/python-package.md, the module list and the ownership bullets"
+  },
+  {
+    "id": "co-spec-gates-r2-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "As left. The gloss of the import branch now states the whole condition: '(a property imported as `draft` with its verification lock, of any method; one imported as `withdrawn` or `retired` is not listed; [[topic:importer]])'. Read before writing: state/imports/rules.py _side_marks — 'if row.side == \"prove\": verification_lock in (true, yes) AND status == \"draft\" marks proven' — so the rule the sentence states (proven when the closure's `proven` key lists it) is unchanged and the gloss says what the code does. spec_lint run after: 0 problems.",
+    "where": "rewrite/spec/artifacts/verification-property.md, the proven sentence"
+  },
+  {
+    "id": "co-spec-packaging-r2-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "As left. The paragraph after the hosts table now opens 'Three person-run downloads the table leaves out, each run once per machine.' One: the Playwright server's browser, kept as written (Chrome from dl.google.com through the install script; the CDN serves the browsers it builds, which the plugin's entry does not select). Two: 'the set-up of `vsdd export-pdf`, whose exit 2 names it — `npx -y playwright@1.65.1 install --no-remove --only-shell chromium`, about 220 MB ([[command:export-pdf]]) — and which downloads Playwright's headless shell from `cdn.playwright.dev` or its mirror.' Three: 'the set-up of `vsdd render-diagram`, whose exit 2 names it — `npx -y @mermaid-js/mermaid-cli@12.2.0 --version`, about 1.3 GB ([[command:render-diagram]]) — which brings its peer Puppeteer and the browser Puppeteer installs.' The registry.npmjs.org row's 'Reached by' cell is extended to the two set-up packages, and the user's question of SL1-42 stands on the page: 'Whether a download a person runs belongs in `network.hosts` is the user's question.' Read before writing: export/engine.py ENGINE_PINS, SETUP_COMMANDS, SETUP_LABELS and _setup_message (the exit-2 text: 'the PDF engine is not set up ... Run this once (it downloads about 220 MB), then the same command again: npx -y playwright@1.65.1 install --no-remove --only-shell chromium'), and the pinned package read back from the registry: @mermaid-js/mermaid-cli@12.2.0 (engines.node >=22.13.0, matching NODE_FLOOR) carries puppeteer as a peer dependency, so the peer wording, and no host is named for the third beyond that.",
+    "where": "rewrite/spec/packaging/plugin-manifest.md, the hosts table row and the paragraph after it"
+  },
+  {
+    "id": "fix-close-refusal-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "As left. Item 3 (Checkpoint) now says what end() does in the four scripts, per the fix's clauses a to f: a close that answers `ok` false with no status is asked once more; a retry that ends `done` adds nothing; otherwise the run's result keeps the script's own summary and carries the close's word after it, kept whole, the summary cut to fit the 600 characters, when that word is an answer and not the relay's own sentence nor the missing tool's; after a failed close the word comes as 'The checkpoint did not close run <id>; the run lock may still be held: <error>'; 'The checkpoint did not answer' is said only when neither ask brought anything back; a missing tool keeps its own remedy. The old words 'whole after it' are gone. Read before writing: end() of workflows/ingest.js (relay 'close'/'close-2', saidIn with RELAY_LOST and notOnPath, fitSummary cutting the summary to make the word room, the 'done' exception in 'if ((!c.ok && saidIn(c)) || (spoken && c.status !== \"done\"))'), and the same shape verified in story.js (4417), spec.js (4536) and plan.js (4406); the ruled done exception is held by tests/workflows/close_refusal.test.mjs ('a refusal, then done, ends with the clean close's own summary'). plan.md '### close' was already accurate and is untouched.",
+    "where": "rewrite/spec/topics/workflow-shape.md, item 3 Checkpoint"
+  },
+  {
+    "id": "fix-list-forms-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "As left. The sentence under 'Flat frontmatter' now gives each of the three refusals its own words as the code prints them: a list-typed key whose value is no list — '`<key> is a list: write <key>: [A, B] on one line, [] for none`'; a line of the block that begins with `-` — the flat-line refusal 'is not a flat key: value line (no nested maps, no multi-line values)' plus 'A list is written on its key's line: `<key>: [A, B].`', the key being that of the nearest `key:` line above with an empty value, or `key` where there is none; a bare value with an underscore that is no number spelling — `'`<value>`' a bare value with an underscore is outside the subset: put it in quotes`. Read before writing: state/artifacts.py line 826 (the list refusal), lines 1214-1223 with _flat_block_list_key (the dash-line refusal and its key rule) and frontmatter.py lines 129-134 (the underscore refusal, with the number-spelling escape before it).",
+    "where": "rewrite/spec/topics/artifact-rules.md, Flat frontmatter"
+  },
+  {
+    "id": "widen-importer-r6-C2-3",
+    "outcome": "fixed",
+    "what_was_done": "Part (1) alone, the page, as the record scopes this round. Row (iii) of the mount paragraph now reads 'the list holding, beside the main worktree and whatever records lie neither at nor under `.factory` nor on the state branch, none of them prunable, exactly one prunable, unlocked registration' (the rest of the row — the one at the path holding the branch, nothing standing there, the branch local, no second prunable record, and the printed command — kept; each clause true of the code). Read before writing: state/imports/apply.py _mount_refusal — row (iii)'s conditions (nothing, local, one at-factory record that is the one holder, clean_aside, not nested, len(prunable) == 1 and it is the at-factory one) admit any beside-record that is not prunable, and the pinned combination ('nothing', 'prunable-at-factory-plus-locked-gone-other') answers the prune command. PARTS (2) AND (3) ARE LEFT FOR BUILDER: the docstring of test_c4_generated_combinations_hold_the_property and the name _FIRST_FOUR in next/tests/unit/test_importer_cmd.py are a test file's, not pages; the close-out's pass over the importer takes them (the entry gives their wording).",
+    "where": "rewrite/spec/topics/importer.md, the mount rows (left parts: tests/unit/test_importer_cmd.py docstring and _FIRST_FOUR, for the close-out's importer pass)"
+  },
+  {
+    "id": "widen-spec-round-4-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Already made by the fifth spec round on this tree; nothing written. Item 109 stands on one page only — topics/platform-proven-9.md, titled 'Round-10 platform probes: item 109, the built plugin's typed fork' — in the state 'As corrected', which the page-8 States bullet defines ('*As corrected*: in part, or not as ...' at line 29); platform-proven-8.md line 13 points to it ('a tenth, P10-2, run on 2026-11-29, is item 109 of [[topic:platform-proven-9]]'), and page 9 records the independent check ('An independent check the same day read their records; it started no session and reran no leg'). Nothing on either page claims a state the defining page does not define, and CHECK.md's 'Not run, rightly' no longer differs from the pages.",
+    "where": "rewrite/spec/topics/platform-proven-8.md and -9.md (evidence: page 8 line 13 and the States bullet, page 9 whole)"
+  },
+  {
+    "id": "widen-spec-round-4-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "Already made by the fifth spec round on this tree; nothing written. Item 109's 'Not shown' line on page 9 names what the MCP half of the leg left out: 'the servers as the plugin's own `.mcp.json` starts them (`r4` copies their names only); a tool list the platform defers (...); an interactive session; the hooks' view of web and MCP calls (...); a fork in a workflow step; an installed plugin; a run without `--strict-mcp-config`; what the `CLAUDECODE` left set did; Linux.' The item speaks at the leg's width elsewhere too: the second bullet says 'it called both MCP tools as its agent file names them (mcp__perplexity__<tool>)' and the table's result says 'two MCP tools offered whole and called, web tools; `ToolSearch` not offered'; the fourth bullet carries the plugin's-own-servers leg (r4) the record's reading describes.",
+    "where": "rewrite/spec/topics/platform-proven-9.md, item 109 (the Not shown line and bullets)"
+  },
+  {
+    "id": "widen-spec-round-4-C1-4",
+    "outcome": "fixed",
+    "what_was_done": "Already made on this tree; nothing written. The probe index is level with the pages: platform.md line 16 reads '[[topic:platform-proven-8]] (100-108) and [[topic:platform-proven-9]] (109)' — page 8's head is 'items 100 to 108' since item 109 moved — and the index table's row '| 73-109 rounds 8-10 | Checked | Indexed at the heads of [[topic:platform-proven-6]] to [[topic:platform-proven-9]] |' covers item 109 (whose state, 'As corrected', is a checked state: an independent check read the leg's records). The registry's summaries say which items each holds: topic.platform-proven-8 'as their independent check left them (items 100 to 108)' and topic.platform-proven-9 'Item 109, leg P10-2 ... as its independent check left it'. platform.md stands 23 bytes under the cap; no word needed moving.",
+    "where": "rewrite/spec/platform.md (lines 16, 52) and rewrite/spec/registry.d/probes.toml ([topic.platform-proven-8] and -9)"
+  },
+  {
+    "id": "WB-verdicts-rest-4",
+    "outcome": "fixed",
+    "what_was_done": "As left. The record's lifecycle states the limit as built: 'The evaluation file holds at most 24,000 bytes (`EVALUATION_CAP` of `vsdd.state.evaluations`): a unit whose walled findings push the evaluation over the cap is refused `over_cap`. The checkpoint's row raises nothing then: the refusal is the code in the answer's error and the close stands, the step records keep the findings' full form, and the tool's verdict stays whole.' Read before writing: state/evaluations.py EVALUATION_CAP = 24_000 and the StoreRefused('over_cap', ...) of evaluation_write; the checkpoint's row state/surveys/row_units.py evaluation() catches StoreError, appends the answer's error and continues ('the row raises nothing, so notify, flush, push and the count still run'), and the full forms of walled findings live in the run's step records, which the evaluation collects.",
+    "where": "rewrite/spec/records/holdout-evaluation.md, between the lifecycle and the writer paragraphs"
+  },
+  {
+    "id": "AU-S2-11",
+    "outcome": "fixed",
+    "what_was_done": "Pages of this round only; pointers into the original documents replaced by a standing registry row's link or by the text itself (the frontmatter `sources:` keys and the tables' first `# sources:` comment lines stay, as the record directs). Sixteen sites written: commands/config.md — 'the one list the keys' table carries ([[table:config-keys]])'; rules/artifacts.md — 'there is one copy, and this rule reads it' (the ownership pointer dropped); agents/verifier.md, codebase-analyzer.md, spike-runner.md — '(open question 1 of the design)' gives way to the standing row ([[topic:model-tiers]]) that owns the question; topics/model-tiers.md — 'are the person's to settle'; packaging/cutover-steps.md twice and cutover-deletions.md once — 'decision D25/D27/D30 ([[doc:decisions]])'; packaging/plugin-assets.md — 'part of the plugin layout, [[packaging:repo-layout]]'; topics/event-log.md — the pointer's repetition of the path is folded into the sentence; topics/information-walls.md — 'The rulings, authoritative for the roster's walls:'; topics/tool-call-approval.md — '(decision D4, [[doc:decisions]])' and the build-place pointer dropped (package H6 named); packaging/packaging-assumptions.md — '[[topic:platform-proven-7]] records its results (item 99 there)' and 'The design's full list across all five designs is wider'; packaging/cli-entry.md — 'the pipeline-facing commands' (the ownership pointer dropped, [[topic:command-conventions]] already carries the fixing); packaging/e2e-story-tier.md — '(item 68 of [[topic:platform-proven-5]])'. Already made by later units on this tree, left as they stand: plugin-manifest.md's decision pointers (D29 of [[doc:decisions]] at lines 62, 85), topics/risks-state.md (the named pointer is gone; the paragraph carries decision links), tables/limits.toml (the truncated '2.7 and 2.' is repaired; its remaining match is the exempt `# sources:` line). LEFT FOR BUILDER, the five pages the record holds from this round, with their holders: packaging/ci.md (e2e-smoke), packaging/proof-greenfield.md (proof-drivers, proof-green), packaging/proof-brownfield.md (proof-drivers, proof-brown), rules/decisions.md (team-records), tables/artifacts.toml (fix-packet-sections). Count of the pointer forms outside `sources:` on the eighteen pages: 16 before, 0 after.",
+    "where": "eighteen pages under rewrite/spec (list in the entry); left parts held by e2e-smoke, proof-drivers/proof-green, proof-drivers/proof-brown, team-records, fix-packet-sections"
+  },
+  {
+    "id": "WR-export-16",
+    "outcome": "fixed",
+    "what_was_done": "As left: a stated limit of 1.0, one plain sentence on the command's page, its list the shipped skill's list. The page's 'Everything else is literal text, escaped' now reads: '— a stated limit of 1.0: inline HTML, underscore emphasis, setext headings, reference links, footnotes, autolinks, indented code, an asterisk with a space on each side, and a quoted line without its `>` print as typed, so a person reads the text of the form instead of what it spells (`<` and `&` among the characters escaped; a `*` pair still emphasizes only when the inner sides of both are non-space).' The list is step 6 of next/plugins/vsdd-factory/skills/export-pdf/SKILL.md word for word (that file and the skill's page are not changed); the flanking clause is the built behaviour, read before writing from export/markdown.py's docstring and code ('A `*` pair emphasizes only when the inner sides of both are non-space (2 * 3 * 4 is literal)'), which supersedes the dated finding clause 'I2 has no flanking rule'. The skill's page and its step 6 were left as the record says; the remainder of the finding (the class fix) stays the package's stated limit, measured again at the next confirmation.",
+    "where": "rewrite/spec/commands/export-pdf.md, What it reads (the printed-as-typed list)"
+  },
+  {
+    "id": "WB-importer-5",
+    "outcome": "fixed",
+    "what_was_done": "As left, with the sentence where the subset's writers are named: the shared reader's page, rules/artifacts.md, which is on this round's lines (the entry's own file topics/seams-state.md speaks of the subset once, by link, and names no writers). Added after the reader's subset paragraph: 'The subset has a second writer, the import's frontmatter writer `state/imports/emit.py`: its `render` produces only what this reader accepts, and what it renders reads back to the values it is given ([[topic:importer]]).' Read before writing: state/imports/emit.py's docstring ('render produces exactly the strict YAML subset the shared reader (vsdd.frontmatter) accepts: strings double-quoted with only the two escapes the reader knows, ... empty values left bare') and the shared reader vsdd/frontmatter.py's subset.",
+    "where": "rewrite/spec/rules/artifacts.md, the frontmatter-reader paragraph"
+  }
+]

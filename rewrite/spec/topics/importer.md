@@ -30,8 +30,8 @@ each turn, every step one killable unit, so a killed import resumes and finishes
      `--auto-allow`, the answer `setup` collected), plus `[caps] waived`: the paths imported over their cap.
    - `cycles/_standing/units/import.json`, a baseline closure record ([[record:baseline]]) whose
      `baseline.create(contracts=...)` alone writes the closure's `baseline` and pages the contract ids
-     imported as draft; then the closure is closed with `proven`, the ids of the properties whose
-     `verification_lock` was true.
+     imported as draft; then the closure is closed with `proven`, the ids of the properties imported as
+     `draft` whose `verification_lock` was true.
    - One `story` closure record per merged story in `cycles/_standing/`, state `closed`,
      `admitted_by: import`, delivery `merged` at the integration head: that is what makes the story done.
    - One `spec` decision record in `cycles/_standing/decisions/`, status `approved`, `settled_by: import`,
@@ -103,7 +103,8 @@ the list whose records beside the main worktree, whatever they name, lie neither
 branch local, or
 absent and held by exactly one configured remote with no other tracking ref naming it — `git worktree
 add .factory factory-artifacts`, which prunes and moves nothing; the list holding, beside the main
-worktree and whatever live records stand there, exactly one prunable, unlocked registration — the one
+worktree and whatever records lie neither at nor under `.factory` nor on the state branch, none of
+them prunable, exactly one prunable, unlocked registration — the one
 at the path, and it holds the branch — with nothing standing there, the branch local, and no second
 prunable record anywhere — `git worktree prune && git worktree add .factory factory-artifacts`, for
 the same prune would forget a second prunable record; a stray holding no `.git` entry — a directory,
@@ -135,8 +136,8 @@ one fast-route `feature`.
   reduced to the registry's keys, each value cast to the registry's type. Old statuses mapped to the
   statuses a file may hold: active contracts and properties become `draft` files covered by the imported
   `spec` decision, which is what makes them approved; deprecated, retired and removed become `retired`;
-  accepted decision records are listed in the imported decision's `accepted`; properties verified with a
-  lock are listed as proven in the import closure. Reverse-link sections and changelogs removed; the
+  accepted decision records are listed in the imported decision's `accepted`; properties imported as draft
+  and verified with a lock are listed as proven in the import closure. Reverse-link sections and changelogs removed; the
   headings the registry requires are renamed (Description to Behavior, Edge Cases to Edge cases, Canonical
   Test Vectors to Test vectors, Acceptance Criteria to Acceptance criteria). Every planned file goes
   through the registry's own write check at its new path, its own path waived and references off: no error
@@ -168,7 +169,9 @@ as NUL-separated records; a record of another form stops the run.
 
 ## Files over their cap
 
-A file over its cap is imported as it is and listed under `[caps] waived` ([[config:caps]]) by path. A
+A file over its cap is imported as it is and listed under `[caps] waived` ([[config:caps]]) by path. The
+planner measures the converted text, which may be larger or smaller than the old file, and lists that
+size; the check, with the file's own path waived, does not test the cap. A
 waived path holding `*` or `?` waives what its glob spells: both readers of `caps.waived` compile each
 entry as a glob. That is a limit of 1.0 until they match a waived entry as the path it is, through
 `globs.literal_glob`, which is built and has no caller yet (WR-importer-F2-1). A

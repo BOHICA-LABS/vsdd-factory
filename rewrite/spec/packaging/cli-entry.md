@@ -44,7 +44,7 @@ to the hooks design ([[topic:hook-launcher]]).
 
 Conventions shared by every subcommand — `--json`, the exit codes 0, 1 and 2, the global option `-C <dir>`, and the
 detached long commands — are the command conventions ([[topic:command-conventions]], [[topic:long-commands]]).
-Which subcommands exist is fixed by [[topic:command-conventions]]: the pipeline-facing commands owned by the state design, plus the
+Which subcommands exist is fixed by [[topic:command-conventions]]: the pipeline-facing commands, plus the
 operator tools this design owns ([[command:doctor]], [[command:events]], [[command:obs]], [[command:repos-scan]],
 [[command:export-pdf]], [[command:render-diagram]], [[command:version]]). Calling the Python package directly
 instead of `bin/vsdd` is blocked.

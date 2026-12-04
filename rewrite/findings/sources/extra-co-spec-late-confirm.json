@@ -1,0 +1,92 @@
+[
+  {
+    "id": "co-spec-late-C1-1",
+    "origin": "co-spec-late, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/gate-plan.md",
+    "problem": "Caused by the fix of WB-agents-architect-2. The P-SIZE row now reads 'the gate's constant STORY_POINTS_MAX of gates.planlib — the \"story size limit\" the `story` method's step 3 names'. The constant (planlib.py line 29, 13) and the absence of a configuration key are true, but the quoted words are not the method's: next/plugins/vsdd-factory/methods/story.md step 3 says 'over the plan gate's size, split, or name it in `summary`'. The page attributes to the method words it does not use.",
+    "proposed_resolution": "Write 'the size the `story` method's step 3 calls the plan gate's size' (or drop the quotation marks and the attribution). Read back against methods/story.md line 14; spec_lint 0 problems.",
+    "packages": ["G5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-spec-late-C1-2",
+    "origin": "co-spec-late, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/agents/product-owner.md",
+    "problem": "Caused by the fix of WB-agents-product-3. The new sentence opens 'The stages `covers` names are pinned where the checkpoint reads them'. The list that follows is true (methods/intake.md step 4), but the checkpoint's reader pins nothing: state/surveys/row_stages.py _intake_covers appends every string of a done intake step's data.covers to the done list with no scope test. The pin is the method's and the workflow's (workflows/spec.js readCovers, CLAIMABLE: product-owner domain, contracts, scenarios; architect architecture, assessments; any other name logged and ignored), and rewrite/spec/workflows/spec.md lines 36-38 already state it.",
+    "proposed_resolution": "Replace the lead-in with one naming the real pin, e.g. 'The stages `covers` may name, as methods/intake.md step 4 pins them and [[workflow:spec]] accepts them (any other name is logged and ignored):'. The checkpoint's missing scope test is a code finding of its own for S3 (co-spec-late-C1-8).",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-spec-late-C1-3",
+    "origin": "co-spec-late, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/research-and-browser-tools.md",
+    "problem": "Caused by the fix of WB-agents-product-6. The sentence 'Probe round 9, row 5, answered the question the pin rests on: ... ([[topic:risks-agents]])' cites the answer to topics/risks-agents.md, whose row V3 still lists the MCP-tool assumption as not verified with the fallback 'those agents, and only those, drop their tools list and inherit'. The answer's record in the spec is item 88 of topics/platform-proven-7.md ('As corrected | The plugin spelling, unless the project declares the server too'), from rewrite/spike/probes-round-9/CHECK.md row P9-5.",
+    "proposed_resolution": "Cite the answer where it is recorded: '(item 88 of [[topic:platform-proven-7]])' in place of, or beside, [[topic:risks-agents]]. spec_lint 0 problems.",
+    "packages": ["B8"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-spec-late-C1-4",
+    "origin": "co-spec-late, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/spikes.md",
+    "problem": "Caused by the fix of WB-spike-walled-2. The new sentence says the kept worktree of a walled spike 'is read as the class `holdout` by the one reading, so a caller denied `holdout` neither reads nor writes it'. The absolute is wider than what is built: rules/spike-bounds.md (The walled worktree) says the read walls' limit for Bash holds there too, and next/tests/hooks/test_spike_walled_worktree.py::test_limit_branch pins that the implementer's `git show kept/walled:secret.md` passes and prints the walled text.",
+    "proposed_resolution": "Keep the reading and name the limit: '... so a caller denied `holdout` neither reads nor writes it, within the limit for Bash that [[rule:spike-bounds]] states'.",
+    "packages": ["close-out"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-spec-late-C1-5",
+    "origin": "co-spec-late, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/packaging/packaging-assumptions.md",
+    "problem": "Caused by the fix of AU-S2-11. 'Section 10 of the blueprint is the full list across all five designs' became 'The design's full list across all five designs is wider', which drops the pointer without the link: the reader no longer learns where the list is. A page holds it: doc platform (rewrite/spec/platform.md, sources [BLUEPRINT.md#10], 'Platform facts: proven and not yet proven'). The round's direction was the [[kind:id]] link of the thing, or the text where no page holds it.",
+    "proposed_resolution": "Write '[[doc:platform]] is the full list across all five designs; it adds, among others, ...'. spec_lint 0 problems.",
+    "packages": ["B8"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-spec-late-C1-6",
+    "origin": "co-spec-late, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/packaging/python-package.md",
+    "problem": "Not caused by the fix; met while confirming WR-doctor-F1-3 (same sentence, same class). The module list still leaves out what the shipped package carries: the sub-package py/vsdd/flags/ (package F1: settings.py, records.py, scanner.py, story_checks.py) is not in 'Sub-packages', and the shared core omits config_edit.py, globs.py, grounding.py and scenario_text.py, all at the top of py/vsdd/.",
+    "proposed_resolution": "Add `flags/` to the sub-packages with an ownership bullet ([[topic:feature-flags]], F1) and the four modules to the shared core (or say which design owns each), read back against ls next/plugins/vsdd-factory/py/vsdd/.",
+    "packages": ["B3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-spec-late-C1-7",
+    "origin": "co-spec-late, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/importer.md",
+    "problem": "Not caused by the fix; the corrected gloss of co-spec-gates-r2-C1-1 now contradicts two sentences of the importer's page, which the entry's owner record asked to correct together. artifacts/verification-property.md says only a property imported as draft with its lock is listed proven (true: state/imports/rules.py _side_marks, verification_lock true AND status == 'draft'); topics/importer.md lines 33-34 say the import closure's proven holds 'the ids of the properties whose verification_lock was true' and line 140 'properties verified with a lock are listed as proven in the import closure', which take in a property imported as withdrawn or retired with its lock.",
+    "proposed_resolution": "Lines 33-34: 'the ids of the properties imported as `draft` whose `verification_lock` was true'; line 140: 'properties imported as draft and verified with a lock are listed as proven'. About 40 bytes; the page has 172 of room. spec_lint 0 problems.",
+    "packages": ["S5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-spec-late-C1-8",
+    "origin": "co-spec-late, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+    "problem": "Met on the way, another unit's code: _intake_covers (line 167) appends every string of a done intake step's data.covers to the survey's and the checkpoint's done list, with no test of the claiming agent's scope. workflows/spec.js readCovers keeps only CLAIMABLE names (product-owner: domain, contracts, scenarios; architect: architecture, assessments) and logs the rest, and workflows/spec.md says any other name is ignored; but spec.js's todo() also skips a stage when surveyDone (the survey's done list) holds it, so on a resumed run a product-owner's out-of-scope claim (for example 'architecture') read back by the checkpoint would skip that stage.",
+    "proposed_resolution": "In _intake_covers keep a name only within the step's agent scope (the step name intake for the product-owner's three stages, intake-retry1 for the architect's two), the table in one home shared with spec.js's CLAIMABLE or tied to it by a test; test: a done intake record whose covers holds 'architecture' under the product-owner's step leaves 'architecture' out of the done list; break: drop the scope test.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-spec-late-C1-9",
+    "origin": "co-spec-late, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/emit.py",
+    "problem": "Met on the way, another unit's code: render's docstring says it produces exactly the strict subset the shared reader accepts and round-trips through vsdd.frontmatter.split, and rules/artifacts.md now says the same; but _scalar quotes a string holding a line break as it is, and the reader refuses the block. Measured: render({'k': 'a\\nb'}, ['k']) followed by frontmatter.split raises FrontmatterError 'frontmatter line 2: unterminated or badly escaped \"-quoted string'. The values the import passes come from line-based readers, so no reachable input was found.",
+    "proposed_resolution": "_scalar raises ValueError for a string holding '\\n' or '\\r', as it does for a value it cannot render; test: render({'k': 'a\\nb'}, ['k']) raises ValueError; break: drop the check.",
+    "packages": ["S5"],
+    "on_slice_path": false
+  }
+]

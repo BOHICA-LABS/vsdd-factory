@@ -17,8 +17,8 @@ Prints the project configuration as data.
 
 "The configuration as data." "A workflow script cannot read this file. The survey returns the values a run
 needs in its `config` and `limits` fields. `vsdd config --json` prints the whole file as data"
-([[topic:project-configuration]]). The key list it prints is the one list in state design section 2.12;
-"an unknown key is an error and two lists would reject each other's keys".
+([[topic:project-configuration]]). The key list it prints is the one list the keys' table carries
+([[table:config-keys]]); "an unknown key is an error and two lists would reject each other's keys".
 
 ## Who may call it
 

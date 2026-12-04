@@ -32,7 +32,7 @@ none of whose paths carries a `.factory` component — compared case-insensitive
 filesystem spells the directory in any case — is left alone entirely, no state module imported.
 
 The rows of `artifacts.toml`, including the worked rows and the `[_unknown]` policy, are
-[[table:artifacts]]; there is one copy, which the state design owns and this rule reads.
+[[table:artifacts]]; there is one copy, and this rule reads it.
 
 ## Checks and reason codes
 
@@ -118,4 +118,6 @@ scalars (string, integer, boolean, null, a bare ISO date included), flow lists (
 lists of scalars, and one level of nested mapping. Anything else raises an error with a line number,
 which this rule reports as a block (the reader is the one described in [[topic:hook-runner]]). An
 artifact's own frontmatter is narrower: flat lines of at most 200 characters
-([[topic:artifact-rules]]), which the registry check holds.
+([[topic:artifact-rules]]), which the registry check holds. The subset has a second writer, the import's
+frontmatter writer `state/imports/emit.py`: its `render` produces only what this reader accepts, and what it
+renders reads back to the values it is given ([[topic:importer]]).

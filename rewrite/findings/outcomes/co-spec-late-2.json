@@ -1,0 +1,68 @@
+[
+  {
+    "id": "WB-importer-3",
+    "outcome": "left-for-builder",
+    "what_was_done": "The false sentence under 'Files over their cap' is replaced by what is built: 'The planner measures the converted text, which may be larger or smaller than the old file, and lists that size; the check, with the file's own path waived, does not test the cap.' Read before writing: state/imports/plan.py _emit_one writes render(front, order) plus _rewrite_body(body) — the frontmatter is written anew and the body's sections are dropped or renamed; _accept lists len(new_text) under waived (lines 306-308) and never compares it with the old file's size; only the raw design-system kind rides unchanged (_accept_raw). Measured here on the 'large' layout of tests/unit/importer_layouts.py through build_plan: old specs/behavioral-contracts/big/BC-1.02.003.md is 9228 bytes, the written .factory/specs/product/contracts/1.02/BC-1.02.003.md 9239 bytes, waived {bytes: 9239, cap: 8000}. REMAINDER, for S5 (package of the importer): the 'never enlarges' behaviour of the owner record — state/imports/plan.py _accept compares an over-cap file's converted size with the old file's size — with the test 'the large layout's BC-1.02.003 is written no larger than its old 9228 bytes' (it fails today: 9239), broken by dropping the comparison. This round changes spec pages only, so the behaviour and its test are not built here.",
+    "where": "rewrite/spec/topics/importer.md, Files over their cap (remainder: state/imports/plan.py _accept and its test, for S5)"
+  },
+  {
+    "id": "AU-S2-11",
+    "outcome": "left-for-builder",
+    "what_was_done": "Correction of the round's record, applied after co-spec-late.json so the ledger's last word on this entry reads left-for-builder, as the notes asked. Built here (measured by the independent check: 15 sites of the named forms at HEAD plus cli-entry's ownership pointer, 0 after): the sixteen sites on the round's pages, each pointer replaced by its standing registry link or by the text itself. REMAINDER, the five pages co-spec-late.json leaves to their holders, each with its holder and the resolution (each pointer replaced by its standing registry link, or by the text): packaging/ci.md (e2e-smoke), packaging/proof-greenfield.md (proof-drivers, proof-green), packaging/proof-brownfield.md (proof-drivers, proof-brown), rules/decisions.md (team-records), tables/artifacts.toml (fix-packet-sections). rewrite/tools/findings.py counts only open, not-fixed and left-for-builder as active (ACTIVE, line 30), so 'fixed' had closed those parts with no owner.",
+    "where": "rewrite/findings/outcomes/co-spec-late.json's AU-S2-11 stands corrected by this entry (remainder pages held by e2e-smoke, proof-drivers/proof-green, proof-drivers/proof-brown, team-records, fix-packet-sections)"
+  },
+  {
+    "id": "widen-importer-r6-C2-3",
+    "outcome": "left-for-builder",
+    "what_was_done": "Correction of the round's record, applied after co-spec-late.json. Built here: part (1), the page — row (iii) of the mount paragraph reads 'the list holding, beside the main worktree and whatever records lie neither at nor under `.factory` nor on the state branch, none of them prunable, exactly one prunable, unlocked registration', true of state/imports/apply.py _mount_refusal's (iii) condition and the pinned row prunable-at-factory-plus-locked-gone-other (verified on this tree, importer.md lines 105-107). REMAINDER: parts (2) and (3) — the docstring of test_c4_generated_combinations_hold_the_property and the name _FIRST_FOUR in next/tests/unit/test_importer_cmd.py — are left for close-out's pass over the importer, with the entry's wording; this round changes spec pages only and that file is not on the round's lines.",
+    "where": "rewrite/spec/topics/importer.md, the mount rows (remainder: tests/unit/test_importer_cmd.py docstring and _FIRST_FOUR, for the close-out's importer pass)"
+  },
+  {
+    "id": "WB-spike-walled-2",
+    "outcome": "left-for-builder",
+    "what_was_done": "Part (2) built: the pre-landing condition is dropped from spikes.md — the parenthetical now ends 'built in wave 3 of the widening' and no longer says 'until then such an asker is refused, [[command:spike-open]]'. The walled spike is built: commands/spike-open.md opens one ('it is walled from its opening and never moved'), no asker is refused for walling, and state/spikes.py WALLED_DIR, read_walls._walled_spike and spike_bounds._walled_write carry it. REMAINDER, part (1), recorded: the [rules.spike-bounds] row of rewrite/spec/tables/rules.toml still registers no walled-worktree check (verified on this tree), and the table is origin-refusals', in flight — its holder takes the walled-worktree row of registration.",
+    "where": "rewrite/spec/topics/spikes.md, the walled-spike paragraph (remainder: rewrite/spec/tables/rules.toml [rules.spike-bounds], holder origin-refusals)"
+  },
+  {
+    "id": "co-spec-late-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "The P-SIZE row's false quotation is gone: 'the \"story size limit\" the `story` method's step 3 names' becomes 'the size the `story` method's step 3 calls the plan gate's size'. Read before writing: the shipped next/plugins/vsdd-factory/methods/story.md step 3 says 'over the plan gate's size, split, or name it in `summary`' (line 14) — it uses no words 'story size limit'; the constants stand as the row says them: gates/planlib.py line 29 STORY_POINTS_MAX = 13, read by gates/gate_plan.py, and no configuration key holds it. spec_lint after: 0 problems.",
+    "where": "rewrite/spec/commands/gate-plan.md, the P-SIZE row"
+  },
+  {
+    "id": "co-spec-late-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "The lead-in 'The stages `covers` names are pinned where the checkpoint reads them' is replaced by 'The stages `covers` may name, as methods/intake.md step 4 pins them and [[workflow:spec]] accepts them (any other name is logged and ignored):'. Read before writing: state/surveys/row_stages.py _intake_covers extends the done set with every string of a done intake step's covers, no scope test — the checkpoint does not pin; the pin is methods/intake.md step 4 (the list verbatim) and the workflow's acceptance workflows/spec.js readCovers with CLAIMABLE {'product-owner': ['domain','contracts','scenarios'], architect: ['architecture','assessments']}, logging and ignoring any other name; workflows/spec.md lines 36-38 already state the same. spec_lint after: 0 problems.",
+    "where": "rewrite/spec/agents/product-owner.md, Is given / writes / returns"
+  },
+  {
+    "id": "co-spec-late-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "The probe-answer sentence now cites where the answer is recorded: '(item 88 of [[topic:platform-proven-7]])' in place of [[topic:risks-agents]], whose row V3 still lists the assumption as unverified. Read before writing: topics/platform-proven-7.md item 88 ('a plugin's MCP tool names', state 'As corrected', result 'The plugin spelling, unless the project declares the server too'), head table line 36 and the section '## Item 88' at line 106. The earlier sentence at line 60 keeps [[topic:risks-agents]]: it cites the recorded risk, not the probe's answer. spec_lint after: 0 problems.",
+    "where": "rewrite/spec/topics/research-and-browser-tools.md, Why the names are pinned at all"
+  },
+  {
+    "id": "co-spec-late-C1-4",
+    "outcome": "fixed",
+    "what_was_done": "The clause now names the built limit: 'so a caller denied `holdout` neither reads nor writes it, within the limit for Bash that [[rule:spike-bounds]] states.' Read before writing: rules/spike-bounds.md 'The walled worktree' — '[[rule:read-walls]] answers a path at, below or above it as it answers `.factory/holdout` ... What that page states as its limit for `Bash` holds here too' — and tests/hooks/test_spike_walled_worktree.py::test_limit_branch, which pins that `git show kept/walled:secret.md` by a denied caller passes and prints the walled text, so an unconditional 'neither reads' was wider than built. spec_lint after: 0 problems.",
+    "where": "rewrite/spec/topics/spikes.md, the walled-spike paragraph"
+  },
+  {
+    "id": "co-spec-late-C1-5",
+    "outcome": "fixed",
+    "what_was_done": "The lost pointer is restored as a standing link: '[[doc:platform]] is the full list across all five designs; it adds, among others, ...'. Read before writing: rewrite/spec/platform.md, id platform, sources [BLUEPRINT.md#10], holds the full proven/unproven list the sentence names; spec_lint after: 0 problems (the link resolves).",
+    "where": "rewrite/spec/packaging/packaging-assumptions.md, after the assumption list"
+  },
+  {
+    "id": "co-spec-late-C1-6",
+    "outcome": "fixed",
+    "what_was_done": "The module list now matches the shipped package, read back against next/plugins/vsdd-factory/py/vsdd/. flags/ is added to the sub-packages (between doctor/ and cli/) and an ownership bullet names it: 'py/vsdd/flags/ — the feature-flag machinery of [[topic:feature-flags]] (package F1): the `[flags]` keys and their checks (settings.py), the flag record's computed state (records.py), the pattern scanner (scanner.py) and the story checks (story_checks.py, F2's)'. The shared core gains the four missing top-level modules with one-line roles: config_edit.py (one factory.toml key set in the file's text), globs.py (the tool's one glob semantics), grounding.py (grounds a review finding in the tree it reviews, H7's), scenario_text.py (the scenario-text check behind decision D10's early read-wall block); each docstring read, including grounding.py's own 'this module is H7's' and story_checks.py's 'package F2'. The shipped tree holds exactly these ten top-level modules and these sub-packages besides __init__.py.",
+    "where": "rewrite/spec/packaging/python-package.md, the module list and the ownership bullets"
+  },
+  {
+    "id": "co-spec-late-C1-7",
+    "outcome": "fixed",
+    "what_was_done": "Both places on the importer page now say the condition the code decides. Lines 33-34 (the standing closure's proven): 'the ids of the properties imported as `draft` whose `verification_lock` was true'. Line 140 (the conversion paragraph): 'properties imported as draft and verified with a lock are listed as proven in the import closure'. Read before writing: state/imports/rules.py _side_marks — marks proven only when verification_lock is true AND the mapped status is draft — and topics/verification-property.md's gloss (co-spec-gates-r2-C1-1), which the two sentences now agree with. spec_lint after: 0 problems.",
+    "where": "rewrite/spec/topics/importer.md, the standing-closure list and the conversion paragraph"
+  }
+]

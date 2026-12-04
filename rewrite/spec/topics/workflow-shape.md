@@ -39,11 +39,14 @@ Every workflow is the same three parts.
    units the evidence supports, opens a decision packet for each blocked unit, saves state, releases
    the lock, removes expired spike worktrees and returns `status`, `progress`, the decisions it
    opened and `next`. That object is the workflow's return value, so the main session receives a few
-   hundred bytes per run. It decides from disk and takes no status from the script. When the close
-   answers `ok` false with no status, the run's result keeps the script's own summary and, whole
-   after it, the close's error, cut only to fit the summary's 600 characters; `The checkpoint did
-   not answer` is said only when neither ask brought anything back, and a missing tool keeps its
-   own remedy.
+   hundred bytes per run. It decides from disk and takes no status from the script. What `end()` of
+   ingest.js, story.js, spec.js and plan.js does: a close that answers `ok` false with no status is
+   asked once more; a retry that ends `done` adds nothing; otherwise the run's result keeps the
+   script's own summary and carries the close's word after it, kept whole, the summary cut to fit the
+   600 characters, when that word is an answer and not the relay's own sentence nor the missing
+   tool's; after a failed close the word comes as `The checkpoint did not close run <id>; the run
+   lock may still be held: <error>`; `The checkpoint did not answer` is said only when neither ask
+   brought anything back, and a missing tool keeps its own remedy.
 
 ## How a workflow knows what is already done
 

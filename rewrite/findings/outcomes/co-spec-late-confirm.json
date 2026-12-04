@@ -1,0 +1,26 @@
+[
+  {
+    "id": "WB-importer-3",
+    "outcome": "not-fixed",
+    "what_was_done": "The sentence written under 'Files over their cap' is false of the code. It says 'The import never enlarges a file that is already waived: the converter measures the size itself ... and writes the file as it stands.' state/imports/plan.py does not write a converted file as it stands: _convert builds new_text = render(front, order) + '\\n' + _rewrite_body(body, kind), with the frontmatter written anew by emit.render (every string double-quoted, id, title, status and mapped keys added) and the body's sections dropped or renamed; _accept writes that text and lists len(new_text) under waived. Nothing compares it with the old file's size. Measured on the 'large' layout of tests/unit/importer_layouts.py through build_plan: specs/behavioral-contracts/big/BC-1.02.003.md, 9228 bytes in the old tree, is written as .factory/specs/product/contracts/1.02/BC-1.02.003.md at 9239 bytes and listed waived {bytes: 9239, cap: 8000}: the import enlarged a file over its cap by 11 bytes. Only the raw design-system kind (_accept_raw) rides as it stands. The round's rule 3 says a sentence that would change what the code must do is not written. To do: replace the sentence with what is built (the planner measures the converted text, which may be larger or smaller than the old file, and lists that size; the check, the file's own path waived, does not test the cap), within the page's 172 bytes of room; record the 'never enlarges' promise as left-for-builder to S5 (state/imports/plan.py _accept: compare the converted size of an over-cap file with the old file's and keep or refuse; test: the 'large' layout's BC-1.02.003 written no larger than its old 9228 bytes; break: drop the comparison) if the design keeps it.",
+    "where": "rewrite/spec/topics/importer.md"
+  },
+  {
+    "id": "AU-S2-11",
+    "outcome": "not-fixed",
+    "what_was_done": "The pages are made (pointer forms on the eighteen pages outside sources:, measured by the confirmer: 15 sites of the named forms at HEAD, and cli-entry.md's 'owned by the state design', 0 after; the links resolve, spec_lint 0 problems), but the outcome record is wrong: rewrite/findings/outcomes/co-spec-late.json records AU-S2-11 as 'fixed' while its what_was_done leaves five pages for their holders (packaging/ci.md e2e-smoke; packaging/proof-greenfield.md proof-drivers, proof-green; packaging/proof-brownfield.md proof-drivers, proof-brown; rules/decisions.md team-records; tables/artifacts.toml fix-packet-sections). rewrite/tools/findings.py counts only open, not-fixed and left-for-builder as active (ACTIVE, line 30), so 'fixed' closes those five parts in the ledger with no owner; the round's notes said to record that part as left-for-builder with the holders. To do: the entry's outcome becomes left-for-builder, its what_was_done 'Built here: <the thirteen pages and sixteen sites>; remainder: <the five pages>, each with its holder and the resolution (replace each pointer with the standing registry link or the text)'. The fix-introduced wording of packaging-assumptions.md is co-spec-late-C1-5.",
+    "where": "rewrite/findings/outcomes/co-spec-late.json"
+  },
+  {
+    "id": "widen-importer-r6-C2-3",
+    "outcome": "not-fixed",
+    "what_was_done": "Part (1) is made and true: row (iii) of topics/importer.md reads 'beside the main worktree and whatever records lie neither at nor under .factory nor on the state branch, none of them prunable, exactly one prunable, unlocked registration', which state/imports/apply.py _mount_refusal's (iii) condition is (one at-factory record that is the one holder, clean_aside, not nested, len(prunable) == 1 and it the at-factory one). But the outcome record says 'fixed' for the whole entry while parts (2) and (3) (the docstring of test_c4_generated_combinations_hold_the_property and the name _FIRST_FOUR in next/tests/unit/test_importer_cmd.py) are left for the close-out's importer pass; with 'fixed' the ledger (rewrite/tools/findings.py ACTIVE) holds no owner for them. To do: outcome left-for-builder, 'Built here: part (1), the page; remainder: parts (2) and (3) for close-out's pass over the importer, with the entry's wording'.",
+    "where": "rewrite/findings/outcomes/co-spec-late.json"
+  },
+  {
+    "id": "WB-spike-walled-2",
+    "outcome": "not-fixed",
+    "what_was_done": "Two parts. (1) The outcome record says 'fixed' while the row [rules.spike-bounds] of rewrite/spec/tables/rules.toml is left for its holder (origin-refusals): with 'fixed' the ledger holds no owner for it; it becomes left-for-builder, 'Built here: the three topic pages; remainder: the rules.toml row, origin-refusals'. (2) topics/spikes.md lines 81-82 still say what was true before the walled spike landed: 'built in wave 3 of the widening; until then such an asker is refused, [[command:spike-open]]'. The walled spike is built (state/spikes.py WALLED_DIR, rules/read_walls.py _walled_spike, rules/spike_bounds.py _walled_write; commands/spike-open.md line 31 opens it), and spike-open refuses no such asker. To do: drop 'until then such an asker is refused, [[command:spike-open]]' (spikes.md stands at 9,444 bytes).",
+    "where": "rewrite/spec/topics/spikes.md; rewrite/findings/outcomes/co-spec-late.json"
+  }
+]

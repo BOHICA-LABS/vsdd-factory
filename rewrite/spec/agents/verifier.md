@@ -13,7 +13,7 @@ clone fidelity) for the configured commands the checks of the gates run; the mea
 ## Tier and effort
 
 builder — `model: sonnet`, `effort: xhigh` ([[topic:model-tiers]], [[table:roster]]). Raised as a cost judgment
-call: its tools, not its judgment, give the verdict (open question 1 of the design).
+call: its tools, not its judgment, give the verdict ([[topic:model-tiers]]).
 
 ## Tools
 

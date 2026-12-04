@@ -12,7 +12,7 @@ Planner. Reads an existing codebase and extracts its behaviour, architecture and
 ## Tier and effort
 
 planner — `model: fable`, `effort: xhigh` ([[topic:model-tiers]], [[table:roster]]). One of the three roles
-raised as a cost judgment call under the user's policy (open question 1 of the design).
+raised as a cost judgment call under the user's policy ([[topic:model-tiers]]).
 
 ## Tools
 
