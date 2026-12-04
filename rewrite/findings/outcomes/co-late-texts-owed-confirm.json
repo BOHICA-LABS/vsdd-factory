@@ -1,0 +1,8 @@
+[
+  {
+    "id": "co-late-plugin-texts-C2-1",
+    "outcome": "not-fixed",
+    "what_was_done": "Built, but the guard reaches less than part (1) says and than its docstring claims ('a test added without a row fails here'). Measured in a clone of the mark c0c66e6c. (1) Part (1) asks the guard to fail 'naming each node id that no row's tests holds'. It skips its own node id instead (`missing = [node for node in ids if node not in named and node != own]`). The table names that id in row orch130-breaks-table-test-id-replaced, so the skip is not needed. With that row dropped, the guard still passes (1 passed). With the skip taken out, the same drop fails the guard, naming its own id. With the skip taken out and the table as it stands, the whole file passes (29 passed). (2) The guard lists only unittest.TestCase subclasses (TestLoader.getTestCaseNames). pytest also collects module-level `test_*` functions and plain `Test*` classes. A module-level `def test_module_level_without_a_row(): assert True` added with no row is collected and passes, and the guard passes too (2 passed). What does hold: the row for test_owed_rows_name_methods_with_a_closing_command; the guard on the base table failing with exactly that id; a method added to a TestCase class or a new TestCase class with no row failing the guard; both new rows held. pytest --collect-only gives 29 ids and the table names all of them. Off the path of ordinary use (tests only).",
+    "where": "next/tests/unit/test_co_late_plugin_texts_methods.py (TestBreaksTable.test_every_test_of_this_file_has_a_break)"
+  }
+]

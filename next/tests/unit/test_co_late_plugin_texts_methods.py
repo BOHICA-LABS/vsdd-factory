@@ -11,8 +11,10 @@ hand-kept tuple: a Finish that gains a closing command anywhere is met by it,
 whether or not the method was named by an entry. The last test reads the
 round's break table and holds that every entry's ``old`` text stands exactly
 once in its file -- the same precondition tools/run_breaks.py applies a break
-under. Counts are not pinned anywhere: each walk names the rows it means, and
-a measured count stands in a docstring, with its commit and date.
+under. Another holds that every test of this module is named by a row's
+``tests`` (the differential guard of co-late-plugin-texts-C2-1: a test added
+without a row fails). Counts are not pinned anywhere: each walk names the rows
+it means, and a measured count stands in a docstring, with its commit and date.
 """
 
 from __future__ import annotations
@@ -44,17 +46,14 @@ CLOSING_OPENERS = (
 # break row alongside it.
 Owed = namedtuple("Owed", "holder break_row")
 
-# The four methods of the eighteen that still owe the two rider sentences,
-# each held by a round in flight: it writes them, empties this list.
+# The one method of the eighteen that still owes the two rider sentences,
+# held by a round in flight: it writes them, empties this list. Measured at
+# base 7adbeb59 on 2026-12-04: seventeen of the eighteen carry both riders,
+# verification-assessment held elsewhere, this one owed.
 CLOSING_OWED = {
-    # architecture.md: the rounds fix-spec-assessments and fix-packet-sections
-    "architecture": Owed("fix-spec-assessments, fix-packet-sections", "orch130-architecture-owed-gained"),
-    # clone-assessment.md: the round fix-spec-assessments
-    "clone-assessment": Owed("fix-spec-assessments", None),
-    # port-assessment.md: the round fix-spec-assessments
-    "port-assessment": Owed("fix-spec-assessments", None),
-    # verification-properties.md: the batch co-tests-late
-    "verification-properties": Owed("co-tests-late", None),
+    # architecture.md: the round fix-packet-sections (fix-spec-assessments
+    # landed on 2026-12-04 and wrote no rider)
+    "architecture": Owed("fix-packet-sections", "orch130-architecture-owed-gained"),
 }
 
 # ORCH-190: step 7 of the brief skill holds the sentence on a dispatch whose
@@ -133,9 +132,9 @@ class TestFinishClosingCommandRiders(unittest.TestCase):
 
     The walk reads every method file of the plugin and takes each whose
     `## Finish` holds one of CLOSING_OPENERS, so a closing command gained in
-    any method is met here. Measured on this tree at base ae9b6575 on
-    2026-12-04: eighteen methods carry a closing command -- thirteen carry
-    both riders, four are still owed (CLOSING_OWED), and
+    any method is met here. Measured on this tree at base 7adbeb59 on
+    2026-12-04: eighteen methods carry a closing command -- seventeen carry
+    both riders, one is still owed (CLOSING_OWED), and
     verification-assessment is held by tests/unit/test_ingest_verify_place.py.
     """
 
@@ -347,6 +346,34 @@ class TestBreaksTable(unittest.TestCase):
                 path = NEXT.parent / row["file"]
                 text = path.read_text(encoding="utf-8")
                 self.assertEqual(text.count(row["old"]), 1, f"{row['id']}: old must stand once")
+
+    def test_every_test_of_this_file_has_a_break(self):
+        """Every test of this module is named by a row's ``tests`` of the table.
+
+        The differential guard of co-late-plugin-texts-C2-1: a test added
+        without a row fails here, naming the node ids no row holds, so the
+        class "a test and no row" stays closed without a hand-kept list. It
+        asserts no count. Its own node id is excluded -- the row
+        orch130-breaks-table-test-id-replaced holds this test by name.
+        """
+        prefix = "tests/unit/test_co_late_plugin_texts_methods.py"
+        own = f"{prefix}::{type(self).__name__}::{self._testMethodName}"
+        loader = unittest.TestLoader()
+        ids = []
+        for name, obj in sorted(globals().items()):
+            if not (isinstance(obj, type) and issubclass(obj, unittest.TestCase)):
+                continue
+            if obj.__module__ != __name__:
+                continue
+            ids.extend(f"{prefix}::{name}::{test}" for test in loader.getTestCaseNames(obj))
+        named = set()
+        for row in json.loads(BREAKS_TABLE.read_text(encoding="utf-8")):
+            named.update(row["tests"])
+        missing = [node for node in ids if node not in named and node != own]
+        self.assertFalse(
+            missing,
+            f"a test of this file that no row of co_late_plugin_texts_breaks.json names: {missing}",
+        )
 
 
 if __name__ == "__main__":
