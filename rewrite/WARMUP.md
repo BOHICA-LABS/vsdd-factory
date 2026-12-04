@@ -1,37 +1,34 @@
 # Warm-up prompt
 
 Paste the block below after a compaction, or as the first message of a new session, to reload what is
-needed to continue the 1.0 rewrite. Refreshed on 2026-12-04 at 01:26 on the Linux worker, for a compaction
-after the landing of 00:18. Part (0.0) of the block 'RESUME HERE' in `rewrite/STATE.md` is the index of that
+needed to continue the 1.0 rewrite. Refreshed on 2026-12-04 at 04:45 on the Linux worker, for a compaction
+asked by the director. Part (0.0) of the block 'RESUME HERE' in `rewrite/STATE.md` is the index of that
 moment and wins over everything older in the record; its first row under OWED BY THE ORCHESTRATING SESSION
-BEGINS WITH "THE STATE AFTER THE LANDING OF 01:46 ON 2026-12-04" (a second landing, of three levels, pushed at
-01:48 as `9fc196b8`; the stack is empty again; the forks and background tasks in flight, what to do at each
-return, the date at risk on the longest chain and the question put to the owner), followed by the state at the
-compaction of 01:26 and "THE STATE AFTER THE LANDING OF 00:18"; part (0.10) holds every step as one dated
-sentence, newest last. The paragraph below was written at 01:26 and is older than that row.
+BEGINS WITH "THE STATE AT THE COMPACTION OF 04:45 ON 2026-12-04" (ten numbered points: the trunk, the stack
+and the next landing with its steps, the units in their sync rounds, the forks, the background tasks, the
+model server's rule, the greenfield leg, the next finding id, what waits on the owner, my errors of the
+stretch); its LAST owed row begins "THE MODEL SERVER IS THE MEASURED LIMIT" and rules what may be started;
+part (0.10) holds every step as one dated sentence, newest last.
 
 Where things stood then: the owner's date is NOON ON SATURDAY 2026-12-05, and their five decisions of
-2026-12-03 stand in the first row of the index under WAITING ON THE USER (early cuts on the longest chain;
-leave to push `rewrite/v1` at green landings and to push `check/<n>` branches until that noon, the owner told
-after every push; the four run lines of the CI job `team` confirmed; the last user docs and the final lint
-pass may slip, the team proofs may not; effort unchanged). THE LANDING OF 00:18 put forty-two levels on the
-trunk after a whole suite without one failure; it was pushed at 00:24 (`ae9b6575`) and its hosted run ended
-with 20 of 21 jobs green: every hosted repair holds; the one red macOS leg is three release-tools tests that
-need shellcheck, which that runner lacks (ORCH-274: the round fix-x3-shell-lint runs; its last word is the
-next hosted macOS leg). A new stack has begun (lint-first, docs-contrib). Forty-four workflow runs are in
-flight: the units of the longest
-chain and of the flags and team lines, the rounds the rehearsals asked for (fix-review-data for the new
-blocker ORCH-256; fix-spec-assessments-r2), three rounds that run in stopped replays on the stack's top
-(team-claims, fix-spec-assessments, fix-run-leftovers), eight read-and-record sweeps over the open entries
-no run held, and ten late rounds of the close-out. ORCH-132 stands on the pushed trunk (the wave survey's
-first admission of a story in pull-request mode stores no admission fields and the plan gate counts none
-admitted; the story is still found and run) and its narrow round fix-admission-first runs. The cut scripts
-of chain links five to nine are ready and ruled; one of them, cut_team_delivery.sh, must be given a
-fallback for a dropped branch before its signal (the index's first row says how).
-The owner's words of 2026-12-03, relayed by the director session, changed two practices: this session
-cleans up after its finished work (the owed row that begins CLEANING UP) and runs as much in parallel as
-the project and the worker support. The branch `check/1` still stands on the remote: the owner permitted
-its deletion in words, the permission system denied the call twice, and it is not retried.
+2026-12-03 stand in the first row of the index under WAITING ON THE USER. Two landings were made on
+2026-12-04: forty-two levels at 00:18 (pushed 00:24) and three at 01:46 (pushed 01:48 as `9fc196b8`); the
+hosted run of the second ended 17 of 21 green: the known macOS leg (ORCH-274, repaired by fix-x3-shell-lint,
+which is on the stack) and three legs red by one test file of flags-jobs (ORCH-290, the round
+fix-flags-jobs-plugins runs). The stack for the next landing holds ten levels: four product repairs
+(fix-sync-local-arrive, fix-spec-assessments, fix-retire-physical, fix-x3-shell-lint) and six record-only
+sweeps. THE DATE IS AT RISK and the owner is told: the longest chain's builders need five hours and more a
+link (hub-run's builder is at its last file after eight hours), and the proofs' real runs on the one final
+commit need most of a day by the measured steps; three questions wait for the owner (an earlier cut of the
+chain's links; a long proof starting on the first landed commit that holds what it plays; lint-close and
+docs-user-2 cut from the stack's top). THE MODEL SERVER, NOT THE WORKER, IS THE LIMIT OF PARALLEL WORK: it
+serves 32 requests at a time for every session on this machine, and each lane of mine beyond its share
+slows the chain's builder: lanes off the chain are paused at step boundaries and resumed a few at a time
+while that builder waits under 40 seconds an answer (`U/.orch/model_wait.py`, `U/.orch/pause_round.py`).
+A level's admission and every landing also run the hosted job's parts as the workflow writes them
+(`U/.orch/ci_parts_at.sh`, ORCH-291). The first real runs of the proof driver are in flight on the rehearsal
+tree `U/rehearse-p`. The branch `check/1` still stands on the remote: the owner permitted its deletion in
+words, the permission system denied the call twice, and it is not retried.
 
 ```
 We are continuing the vsdd-factory 1.0 rewrite on branch rewrite/v1, on the Linux worker claude-01.
@@ -68,6 +65,12 @@ Warm up before doing anything else. R is /Users/jmagady/dev2/vsdd-factory, U is
      join_and_check.sh (ONE join and the whole suite of the joined tree: <key> <sealed id> <top key | TRUNK>
      [<check tree>], CHECK_VF=<letter> for a second suite side by side; never edit it while a run of it is in
      flight) and clean_pytest_dead.py (the temp folders of dead pytest processes); for the longest chain:
+     model_wait.py (the wait of a run's agents for each model answer: the measure that rules what starts),
+     pause_round.py (marks a paused round and its resume call), ci_parts_at.sh with
+     ci_parts_known_reds.txt (the hosted job's parts, each as one process), sweeps/sweep_owner.py and
+     sweeps/holders_of.py (the sweeps' owner records; who holds or has changed a file), rehearse_p.sh and
+     rehearse_p_tree.sh (the proof driver's legs on the rehearsal tree), cut_proof_checks.sh,
+     cut_lint_close.sh, cut_docs_user_2.sh (the cuts off the chain); for the longest chain:
      early_signal.py, watch_early.sh, early_mark.sh and the cut
      scripts cut_<unit>.sh (cut_hub_run.sh --early <mark> is the model), with cut_lib.sh, cut_reds.py and
      cut_known_reds.json; cut_hub_deliver.sh and cut_team_delivery_a.sh (the third and fourth links, rehearsed;
@@ -120,7 +123,13 @@ units that name the unit's modules, checks that every confirmer's entry reached 
 repair runs the new tests under Python 3.11 and 3.15; a join repair goes through a light round, never a
 script's amend; a check branch is the stack's top with the root
 workflow generated on it, pushed as check/<n>, read leg by leg and deleted; a time written into the record is read from
-`date` or from a file's time, and a commit id is copied from git; findings are numbered by you alone.
+`date` or from a file's time, and a commit id is copied from git; findings are numbered by you alone. Since 2026-12-04:
+the model server is the limit of parallel work: the chain's builder, the blockers of the real runs and the
+proofs' units are never paused, everything else runs in the places they leave (the last owed row of the
+index); a sweep's level changes no product file and joins without a suite of its own; a clean one-pass round
+may be taken from its journal without a fork; one whole suite at a time in a check tree that no parts run
+uses; a loop is written for `sh -c`, never for the interactive shell; a tool is tried on a copy, never on
+live launch files; a watcher must be able to end.
 
 Rules that always apply: Fable at extra-high effort plans, Sonnet at extra-high effort writes code, Opus at
 extra-high effort reviews; use a workflow whenever one applies; commit locally at each step boundary and
