@@ -1,0 +1,12 @@
+[
+ {
+  "id": "sweep-b-spec-C1-1",
+  "origin": "sweep-b-spec, confirmation",
+  "severity": "minor",
+  "where": "next/tests/cross/test_hook_core__team_core.py (test_a_team_change_is_announced_once, lines 68-75)",
+  "problem": "The cross test that holds D33-2's announcement skips instead of failing when its guard is broken. Its first lines still skip ('the configuration fingerprint lands with hook-core (D33-2)') when vsdd.hooks.fingerprint is missing or 'team' is not in SECTIONS, which was a guard for the stack before hook-core landed. Measured in a clone of refs/widen/sweep-b-spec/last with 'team' struck from fingerprint.py SECTIONS: the test reported 1 skipped, and tests/cross/test_config_set__hook_core.py::test_team_added_between_two_starts_is_announced FAILED. The regression is still caught by the other test, but this test hides the very break it exists for.",
+  "proposed_resolution": "Remove the importlib/SECTIONS skip at lines 72-75 of test_a_team_change_is_announced_once, or turn it into an assertion ('team' in fingerprint.SECTIONS), so that the break 'team' struck from SECTIONS fails this test too. No product change.",
+  "packages": ["M6"],
+  "on_slice_path": false
+ }
+]

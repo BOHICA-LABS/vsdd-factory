@@ -1,0 +1,134 @@
+[
+ {
+  "id": "AU-S2-09",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR spec-round: the first agent's `fixed` is not shown in four parts. Held on the tree: the spike limits table (rewrite/spec/topics/spikes.md 'Limits' links [[table:limits]] and states no number); event types (grep -rn x-documented-types over rewrite/spec/schemas, next/plugins and next/tests prints only conflicts/ and a test docstring; next/tests/unit/test_observe_event_types.py passed in my batch, 68 passed in 28.88s; my break in a clone of refs/widen/sweep-b-spec/last, the row job.lost taken from rewrite/spec/tables/event-types.toml: test_emitted_known and test_all_documented FAILED, 2 failed, 8 passed); tiers (conventions.md 'Model tiers' gives only 'Tier | Used for', values in the roster; B6-R8 recorded fixed); GOVERNED (tables/callers.toml keeps the design's copy tied by test: tests/hooks/test_gate_guard_subcommands.py::test_s4_tables_tie and ::test_s4_governed_tie, 2 passed); holdout thresholds (topics/convergence.md 108-109 link [[table:config-keys]]). STILL STANDING, a copy with no link in its place: (a) exempt kinds - rewrite/spec/workflows/story.md line 58 'No tests stage for `facade`, `docs`, `chore`, `harness`.' restates the red_gate = false rows of py/vsdd/policy/artifacts.toml; (b) stale minutes - rewrite/spec/commands/status.md line 71 'or the lock lapses after 20 minutes.' and rewrite/spec/topics/compaction-and-cold-start.md line 46 'or the lock lapses after 20 minutes ([[topic:run-lock]])' give the default of the configurable state.lock_stale_minutes as a fixed fact; (c) the spike reuse rule - topics/spikes.md lines 27-30 and rules/spike-bounds.md lines 158-159 restate the covers rule that artifacts/spike-ledger-entry.md 'Returning an earlier finding' (lines 43-48) owns; (d) the spike time box - rules/spike-bounds.md line 49 'Time box (default 20 minutes, from project configuration)' beside spikes.minutes in the key table. The first agent's account names none of (a), (c), (d). Each copy becomes a link ([[table:story-kinds]], [[config:state]], [[artifact:spike-ledger-entry]], [[config:spikes]]). Holders: workflows/story.md has hunks of team-delivery-a (still to be cut); commands/status.md of fix-packet-sections (in flight). Severity for the remainder: minor (second definitions that agree, off the path); the record's `fixed` would be major.",
+  "where": "rewrite/spec/workflows/story.md 58; rewrite/spec/commands/status.md 71; rewrite/spec/topics/compaction-and-cold-start.md 46; rewrite/spec/topics/spikes.md 27-30; rewrite/spec/rules/spike-bounds.md 49, 158-159"
+ },
+ {
+  "id": "AU-P2-03",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR spec-round: parts 6 and 7 stand. Held: part 1 (workflows/story.md 66 [[command:gate-red]], 83 [[command:gate-green]], 140-151 [[command:story-deliver]]); part 4 (spikes.md 'Limits'); part 5 (convergence.md 108-109 link the key table). Parts 2 and 3 are the same matter as AU-S2-04, recorded fixed by co-spec-state (orchestrator-co-spec-state.json: topics/human-stops.md 'Each kind's choices are held once, in that table; where the wording here differs from the table's, the table's is the one', hotfix-cycle.md links the rule) - accepted on that outcome, which the first agent did not cite. STANDING: (6) the override paragraph twice, rewrite/spec/conventions.md lines 126-129 ('The build generates an `OVERRIDE` table from it, `step()` consults that table by workflow and stage, lint rejects any override the roster does not list, and a harness test asserts the tier those two stages use') and topics/model-tiers.md lines 31-34 (the same four facts), the record's own remainder 'a link in place of each copy'; (7) the explain example twice and now different: topics/event-log.md lines 71-72 'at 2026-11-24 21:40:03 UTC' against commands/explain.md lines 20-21 'at 21:40:03'. The code prints the date and UTC (py/vsdd/cli/cmd_explain.py lines 172-193, `at = f\"{record['at']} UTC\"`, whose docstring says 'as the example of [[command:explain]] shows'), and tests/unit/test_session_rules_explain.py line 95 asserts ' by vsdd-factory:implementer at 2026-11-25 21:40:03 UTC'; my run: test_session_rules_explain.py::test_paths 1 passed in 2.44s. So the command page's copy is stale and the first agent's 'one worked case read two ways, not two definitions' does not hold. Fix: commands/explain.md's example takes the printed form and topics/event-log.md links [[command:explain]]; one of the two override paragraphs becomes a link. Neither page is held by a unit in flight or to come (commands/explain.md: session-rules, landed).",
+  "where": "rewrite/spec/commands/explain.md 20-21; rewrite/spec/topics/event-log.md 70-77; rewrite/spec/conventions.md 126-129; rewrite/spec/topics/model-tiers.md 31-34; test next/tests/unit/test_session_rules_explain.py::test_paths"
+ },
+ {
+  "id": "P3COV-06",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed fixed, with a corrected reason for the residual. The command channel is built (py/vsdd/state/surveys/notify.py CHANNELS = {\"command\"}, notify_worker.py, checkpoint._notify_channel); next/tests/unit/test_survey_plan_notify.py passed in my batch (68 passed in 28.88s); my break in the clone, CHANNELS = set(): test_t22_command_gets_the_variables_not_the_text, test_t22_the_story_checkpoint_names_the_packet, test_t22_an_unresolvable_events_directory_is_loud FAILED (3 failed, 4 passed). The `github-issue` residual is not 'waiting on D33-18 (G4a)', as the first agent wrote: D33-18 is itself recorded fixed and its host module (py/vsdd/delivery/host.py) has no issue operation. It is settled by decision D40, answer 1, which the user adopted on 2026-11-26: rewrite/spec/decisions-later-2.md line 64 '| 1 | A notification as a GitHub issue | Not built: the channel `github-issue` answers `notify.failed` |', and the limit is written where the fact lives, rewrite/spec/config/notify.md '`github-issue`: not built yet.' (a backlog candidate in rewrite/STATE.md item 16).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/notify.py; rewrite/spec/config/notify.md; rewrite/spec/decisions-later-2.md (D40, row 1); test next/tests/unit/test_survey_plan_notify.py"
+ },
+ {
+  "id": "D31-3",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed. Real command in a scratch project under my temp root: git init, vsdd init, then [flags] require = \"high-risk\" in .factory/factory.toml: `vsdd config --json` exit 0, ok True, flags {\"state\": \"off\", \"person\": {\"require\": \"high-risk\"}, ...}. next/tests/unit/test_flags_core_settings.py passed in my batch; my break in the clone, 'flags' struck from config._FREEFORM_SECTIONS: 17 failed, 8 passed. Spec: rewrite/spec/topics/project-configuration.md lines 261-262 'Decision D31 adds one section, `[flags]` ([[config:flags]]), and the loader reads it'; the example carries [flags] (lines 233-236); tables/config-keys.toml header names [[table:flag-config-keys]] as part of the one key list; both copies of config.schema.json carry a flags node.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/config.py; rewrite/spec/topics/project-configuration.md; test next/tests/unit/test_flags_core_settings.py"
+ },
+ {
+  "id": "D33-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR spec-round: one stale sentence of the finding's own problem stands. Held: the loader row (config.py line 254); real command in my scratch project, [team] enabled = true: `vsdd config --json` exit 0, ok True, team {\"enabled\": true, \"min_plugin\": \"\"}; my break in the clone, the team row struck from SPECS: 10 failed, 3 passed in tests/unit/test_team_core_config.py; the rows in tables/team-config-keys.toml; the example's [team] (project-configuration.md 198-200); state.push reworded (config-keys.toml line 561 'With team use off, state is pushed by vsdd checkpoint; with it on, by the sync.'; grep 'pushed only by' over rewrite/spec prints nothing but conflicts/). STANDING: rewrite/spec/topics/project-configuration.md lines 269-270 'Until package M6 adds the loader's row ([[table:team-config-keys]]), the loader rejects the section as an unknown key.' - false on the tree, as the real command shows; the same sentence for [flags] kept D31-3 open as WR-flags-core-F1-2 until co-spec-state struck it. Fix: strike the sentence or say that the loader reads the section. The page's holders (config-set, co-spec-state) have landed.",
+  "where": "rewrite/spec/topics/project-configuration.md 269-270; next/plugins/vsdd-factory/py/vsdd/config.py (SPECS team); test next/tests/unit/test_team_core_config.py"
+ },
+ {
+  "id": "WB-export-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "The standing is right, the destination is not. Measured: checks_machine.py lines 194-212 call vsdd.export.engine.node_status and name the three consumers; tests/unit/test_doctor_machine.py::test_node_fix_carries_the_engine_floor passed in my batch; packaging/repo-layout.md lines 53-54 amended; packaging/sandbox-needs.md lines 42-45 say the cache rows wait for a later leg. But `LEFT FOR B8` names a package whose unit (probes) has landed, not a destination of ruling 3, so the entry would be counted open again for want of a unit. Also grep -n -E 'PR8-4|PR7-4|P8-8' rewrite/STATE.md prints nothing: no question Q1 stands under 'Waiting on the user'. Should read: LEFT FOR THE ORCHESTRATING SESSION'S RULING: either a probe round with the sandbox legs of PR7-4 is cut, after which sandbox-needs.md gains the npm, Playwright and Puppeteer cache rows, or the limit the page states ships and joins the list of limits the user sees before cutover.",
+  "where": "rewrite/spec/packaging/sandbox-needs.md 42-45; next/plugins/vsdd-factory/py/vsdd/doctor/checks_machine.py 194-212"
+ },
+ {
+  "id": "WB-preview-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Confirmed as written: LEFT FOR THE ORCHESTRATING SESSION'S RULING. rewrite/STATE.md, 'Waiting on the user', item 18 'A probe that writes under your Claude Code configuration (`WB-preview-1`, the platform half of `PR8-3`...)'; rewrite/spec/skills/preview.md line 24 'installs its dependencies into the plugin's data directory' and line 42 '`start` installs them with `npm ci` into `<data directory>/preview/`'. No agent may run the probe.",
+  "where": "rewrite/STATE.md (Waiting on the user, item 18); rewrite/spec/skills/preview.md 24, 42"
+ },
+ {
+  "id": "WB-agents-reviewers-1",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed: rewrite/spec/workflows/maintain.md line 20 'A sweep returns sweep data, except `holdout-eval`, which returns holdout data, and the two'; grep -n 'each returns sweep data' over the page prints nothing.",
+  "where": "rewrite/spec/workflows/maintain.md 20"
+ },
+ {
+  "id": "D36-6",
+  "outcome": "fixed",
+  "what_was_done": "The first agent's left-for-builder does not hold: the specification work the remainder named is on the tree, in the configuration's own record. rewrite/spec/config/hooks.md (package S1) lines 21-23: 'The retention `log_retention_days` sets covers a session's launch records beside its event files, and a launch record is kept whole across its floor of one day, whatever the key says (decision D36-6; [[record:workflow-launch]], \"Its life\").' The key table's header delegates meaning there ('The settings' meaning is in [[config:hooks]]'), and the key cannot be 0 (config.py line 247 INT1; config.schema.json minimum 1). The first agent read only the row's meaning in tables/hooks-config-keys.toml and missed config/hooks.md. Code: next/tests/unit/test_origin_verdict_launches.py passed in my batch; my break in the clone, the ending session's own file no longer kept by launches._prune: test_prune_proofs and test_life FAILED (2 failed, 6 passed). A nit for any later spec round: the row's meaning could say 'event files and launch records'.",
+  "where": "rewrite/spec/config/hooks.md 21-23; next/plugins/vsdd-factory/py/vsdd/hooks/launches.py; test next/tests/unit/test_origin_verdict_launches.py"
+ },
+ {
+  "id": "D33-2",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed. fingerprint.py SECTIONS holds 'team'; records/config-fingerprint.md lists it. My break in the clone, 'team' struck from SECTIONS: tests/cross/test_config_set__hook_core.py::test_team_added_between_two_starts_is_announced FAILED with \"assert 'gate-bearing configuration changed: [team]' in ''\". Under the same break tests/cross/test_hook_core__team_core.py::test_a_team_change_is_announced_once is SKIPPED ('the configuration fingerprint lands with hook-core (D33-2)'), not failed: its guard from before hook-core landed hides the break. Recorded as sweep-b-spec-C1-1.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/fingerprint.py; tests next/tests/cross/test_config_set__hook_core.py, next/tests/cross/test_hook_core__team_core.py"
+ },
+ {
+  "id": "E2S-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "Confirmed as written, LEFT FOR spec-round: rewrite/spec/platform.md item 22, line 143 'A realistic story costs 8 to 12 agent starts and a six-story wave 70 to 90', line 146 'Needs the delivery the budgets price', against rewrite/spec/packaging/e2e-story-tier.md line 79 'Measured on 43 runs: 6 agent starts (41 of 42 cheap runs, and the roster run), 8 with one fix loop'.",
+  "where": "rewrite/spec/platform.md 141-146"
+ },
+ {
+  "id": "G4B-7",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed. The table: rewrite/spec/tables/decision-kinds.toml, the merge kind's note 'In `maintain`, one decision names every waiting story: an approval approves each story's own `merge.<s>`, a reject rejects each'. The workflow opens it, and the test the first agent did not run holds it: next/tests/unit/test_wf_maintain_batch.py, my run, 12 passed in 55.30s.",
+  "where": "rewrite/spec/tables/decision-kinds.toml (merge); test next/tests/unit/test_wf_maintain_batch.py"
+ },
+ {
+  "id": "H5-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR close-out: the `fixed` holds only for the one sentence. merge-guard.md line 149 reads 'the host tool's merge command (`host.MERGE_ARGV`)', but (1) line 188 of the same page still names the vendor's tool: 'A `gh` or `git` process the tool starts is not a tool call and is unseen by hooks.'; (2) the premise 'the rule reads host.MERGE_ARGV' does not hold in code: grep -rn MERGE_ARGV next/ prints only its definition, py/vsdd/delivery/host.py:28 'MERGE_ARGV = ((\"gh\", \"pr\", \"merge\"),)'; py/vsdd/rules/merge_guard.py line 207 'if program == \"gh\":' with 'pr' and 'merge', and _is_gh_pr_merge (lines 1210-1214), spell it. My probe in the clone, MERGE_ARGV = (): tests/hooks/test_merge_guard.py -k 'gh or merge' 65 passed, 2 skipped, the direct_merge case 'gh pr merge 12 --squash' still blocked, so the rule never reads the module. merge-guard.md 149 and commands/story-deliver.md 84 ('What a rule guards is the module's `MERGE_ARGV`') state a tie the code lacks, against D33-18 (recorded fixed: 'nothing names the vendor's tool outside the host module'). Fix: merge_guard.py judges the argv forms of host.MERGE_ARGV, with a test whose break is a second MERGE_ARGV entry the rule does not block; line 188 says 'a host tool or git process'. hub-state (in flight) holds a hunk of merge_guard.py. Off the path today, since one host is built; minor in effect.",
+  "where": "rewrite/spec/rules/merge-guard.md 149, 188; next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py 207-213, 1210-1214; next/plugins/vsdd-factory/py/vsdd/delivery/host.py 28"
+ },
+ {
+  "id": "WB-ci-4",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed: git ls-files .github/workflows/next.yml lists it; its trigger 'on: push: branches: [rewrite/v1, 'check/**']' and 'working-directory: next'; python3 -B rewrite/tools/gen_next_yml.py --check printed '... .github/workflows/next.yml is up to date'; rewrite/spec/packaging/rewrite-layout.md lines 42-44 say so.",
+  "where": ".github/workflows/next.yml; rewrite/spec/packaging/rewrite-layout.md 42-44"
+ },
+ {
+  "id": "WB-export-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "Confirmed as standing, LEFT FOR close-out: plugin-manifest.md line 92 names only `npx`, and the hosts are nine in the page (27-33) and in the shipped plugin.json (python3 printed the same nine). One fact of the first agent's text is wrong: MANIFEST_HOSTS exists, in next/tools/check.py line 179, and the static check holds it equal to plugin.json's network.hosts (line 312), so the repair changes it with plugin.json and the page's row. lint-close (still to be cut) holds a hunk of next/tools/check.py.",
+  "where": "rewrite/spec/packaging/plugin-manifest.md 27-33, 92; next/plugins/vsdd-factory/.claude-plugin/plugin.json; next/tools/check.py 179, 312"
+ },
+ {
+  "id": "WB-gate-guard-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "The standing is right, the destination is not. rewrite/spec/rules/gate-guard.md lines 151-155 and topics/platform-proven-6.md item 78, lines 144-145 ('Documented, not probed: the user-level, `CLAUDE_CONFIG_DIR` and managed settings files; the project's `settings.json`; `env` from a settings file; `enabledPlugins`'). `LEFT FOR B8` names a package whose unit has landed. Should read: LEFT FOR THE ORCHESTRATING SESSION'S RULING: either a probe round with a CLAUDE_CONFIG_DIR of its own is cut, after which only the D6 function changes where an answer differs, or the limit gate-guard.md states ships and joins the list of limits the user sees before cutover.",
+  "where": "rewrite/spec/rules/gate-guard.md 151-155; rewrite/spec/topics/platform-proven-6.md item 78"
+ },
+ {
+  "id": "WB-observe-1",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed: rewrite/spec/tables/event-types.toml lines 37-43 hold the seven rows with their extras; grep shows no xfail mark and KNOWN_UNDOCUMENTED only in the docstring of next/tests/unit/test_observe_event_types.py. The file passed in my batch; my break in the clone, the job.lost row taken away: test_emitted_known and test_all_documented FAILED (2 failed, 8 passed).",
+  "where": "rewrite/spec/tables/event-types.toml 37-43; test next/tests/unit/test_observe_event_types.py"
+ },
+ {
+  "id": "WB-observe-3",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed: rewrite/spec/tables/environment.toml lines 47-66, the five [environment.VSDD_OBS_*_PORT] rows, each 'who = \"The shell that starts Claude Code; no tool call.\"'; the names match those the plugin reads (grep over next/plugins).",
+  "where": "rewrite/spec/tables/environment.toml 47-66"
+ },
+ {
+  "id": "WB-origin-manifest-1",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed: rewrite/spec/packaging/build-step.md line 11 'generates seven things'; the table's 'The workflow manifest' row (line 18); line 26 'From the workflows the build generates the workflow manifest for the hook runner ([[packaging:workflow-manifest]]), and no step names:'. The table has eight rows, one of them hand-written ([reveals]), so seven are generated.",
+  "where": "rewrite/spec/packaging/build-step.md 11, 18, 26"
+ },
+ {
+  "id": "WB-origin-manifest-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "The standing is right, the destination is not. rewrite/spec/tables/script-origin-proof-checks.toml lines 65-66 'Unset or 0 prints none; any other value prints a line that says `unmeasured` (item 97 ...)'; topics/platform-proven-7.md item 97 (lines 213-222) shows only unset, =0 and =1, and says 'Not shown: another value'. `LEFT FOR B8` names a package whose unit has landed. Should read: LEFT FOR THE ORCHESTRATING SESSION'S RULING: either the real-session probe leg ('', ' 1', '2', 'true') is run, after which the row narrows, or the row's 'unmeasured' line ships as the known limit.",
+  "where": "rewrite/spec/tables/script-origin-proof-checks.toml 65-66; rewrite/spec/topics/platform-proven-7.md item 97"
+ },
+ {
+  "id": "WR-survey-build-F1-6",
+  "outcome": "left-for-builder",
+  "what_was_done": "Confirmed as written, LEFT FOR spec-round: grep -c 'record:baseline' rewrite/spec/topics/story-life.md printed 0. The baseline's late parts are taken by every survey after settle (py/vsdd/state/surveys/row_baseline.py, baseline_take), so step 1 of the page (line 32, the survey's preconditions 'a baseline exists') is the right place for the link.",
+  "where": "rewrite/spec/topics/story-life.md 32"
+ },
+ {
+  "id": "widen-spec-round-2-C1-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "Confirmed as written, LEFT FOR team-delivery-a: grep 'its stories and its gate rounds' prints only rewrite/spec/schemas/closure-record.schema.json:91; topics/waves.md line 29 reads 'What a wave's closure record holds is [[record:closure]].'; the shipped copy has no x-notes (grep -c x-notes printed 0). team-delivery-a holds both copies at wave-6/paths.txt lines 204 and 206, not '206-207' as the first agent wrote.",
+  "where": "rewrite/spec/schemas/closure-record.schema.json 91; rewrite/spec/topics/waves.md 29"
+ }
+]
