@@ -6133,3 +6133,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 14:11 on 2026-12-04: co-spec-probes stacked as the second level; the guard's own test passes and the owner's plugins folder was written after every guarded run had ended (the fork's verdict still owed). Written at 14:11.
 
 - 14:13 on 2026-12-04: fix-method-command-spelling closed and sealed, joining above co-spec-probes with the whole suite. Written at 14:13.
+
+- 14:16 on 2026-12-04: team-delivery-a cut from hub-deliver's early mark and its build launched; its early signal watched. Written at 14:16.
