@@ -860,32 +860,29 @@ def _denied_of(reader, classes: tuple[str, ...]) -> list[str]:
 
 
 def _withheld_object(root: Path, object_: dict, reader, *, dry_run: bool = False) -> dict:
-    """The printed object of a call that carries a caller
-    (fix-import-titles-C1-1, the ruling of the close-out): an entry whose
-    old path is of a class the caller's row is denied prints the class and
-    the digest in place of the path -- a converted entry keeps kind, id
-    and the two digests, its old name and the new place withheld together,
-    for the new place keeps the old basename where a kind names by it
-    (co-importer-r2-C1-1); a left-out or not-imported entry prints
-    ``path_digest`` and ``path_classes``. ``next`` says once how many
-    names were withheld and where they show: for a dry run the state
-    branch's tip -- the tag stands only after the import -- and after it
-    the archive tag's tree. A person's run prints every name."""
+    """The printed object of a call that is not a person's own
+    (fix-import-titles-C1-1, co-importer-r2-C1-1, ORCH-195): one walk
+    under one rule over every printed list, each entry judged by
+    :func:`_withheld_entry` -- so a list or key added later is covered by
+    construction. ``next`` says once how many path names were withheld --
+    old names and NEW names together, for the walk withholds both -- and
+    where they show: for a dry run the state branch's tip, whose tree
+    holds the old names alone -- a NEW name shows before the import in
+    the person's terminal alone -- and after it the archive tag's tree.
+    The keyed sentence names the caller's row; the fail-closed sentence
+    names the call that is not a person's terminal (ORCH-195). A person's
+    run prints every name."""
     if reader is None:
         return object_
     fail_closed = reader is _WITHHOLD_ALL
     withheld = 0
     out = dict(object_)
-    for name in ("converted", "left_out", "not_imported", "uncommitted"):
-        entries = out.get(name)
+    for name, entries in out.items():
         if not isinstance(entries, list) or not entries:
             continue
         revised = []
         for entry in entries:
-            if fail_closed:
-                entry, count = _entry_name_withheld(root, name, entry)
-            else:
-                entry, count = _withheld_entry(root, reader, name, entry)
+            entry, count = _withheld_entry(root, reader, fail_closed, entry)
             withheld += count
             revised.append(entry)
         out[name] = revised
@@ -893,77 +890,80 @@ def _withheld_object(root: Path, object_: dict, reader, *, dry_run: bool = False
         place = (
             f"the state branch's tip "
             f"(git -C .factory ls-tree -r --name-only {object_.get('tip', '')})"
-            if dry_run else f"the archive tag {TAG}'s tree"
+            if dry_run else
+            f"the archive tag {TAG}'s tree (a NEW name's digest hashes "
+            "'.factory/' before the path "
+            "git -C .factory ls-tree -r --name-only HEAD lists)"
         )
-        sentence = (
-            f"{withheld} old path name(s) are withheld from this object for the "
-            f"caller's row; the person's terminal or {place} shows them"
+        # a NEW path's name stands in no tree before the import: the tip's
+        # tree holds the old layout alone, so the person's terminal is the
+        # one place a NEW name shows before the import (ORCH-195)
+        fresh = (
+            "; before the import a NEW name shows in the person's terminal "
+            "(vsdd import --dry-run) alone" if dry_run else ""
         )
+        if fail_closed:
+            sentence = (
+                f"{withheld} path name(s) are withheld from this object: the "
+                "call is not a person's own terminal (vsdd import --dry-run); "
+                f"the person's terminal or {place} shows them{fresh}"
+            )
+        else:
+            sentence = (
+                f"{withheld} path name(s) are withheld from this object for the "
+                f"caller's row; the person's terminal or {place} shows them{fresh}"
+            )
         out["next"] = f"{out['next']} {sentence}" if out.get("next") else sentence
     return out
 
 
-def _entry_name_withheld(root: Path, name: str, entry):
-    """One printed entry's withheld form for the fail-closed reader
-    (fix-import-titles-C1-1): the name is withheld whatever its class,
-    with the digest in its place and no claimed classes."""
-    if name == "converted" and isinstance(entry, dict) and "from" in entry:
-        return (
-            {key: value for key, value in entry.items() if key not in ("from", "to")}
-            | {
-                "from_digest": report_module.path_digest(entry["from"]),
-                "to_digest": report_module.path_digest(entry.get("to", "")),
-                "withheld_classes": [],
-            },
-            1,
-        )
-    if name == "left_out" and isinstance(entry, dict) and "path" in entry:
-        return (
-            {key: value for key, value in entry.items() if key != "path"}
-            | {
-                "path_digest": report_module.path_digest(entry["path"]),
-                "path_classes": [],
-            },
-            1,
-        )
-    if name in ("not_imported", "uncommitted") and isinstance(entry, str) \
-            and not entry.startswith(".worktrees/"):
+def _withheld_entry(root: Path, reader, fail_closed: bool, entry):
+    """One printed entry's withheld form and a count of the withholding,
+    under the one rule of the close-out (co-importer-r2-C1-1, ORCH-195):
+    the entry unchanged and 0 when the caller may be shown the old name.
+    A converted entry -- a dict carrying ``from`` -- is judged by its
+    ``to`` path, the place the old name travels to: withheld when the
+    caller's row denies a class of that place, the old and the new name
+    going together -- a kind that names by the basename keeps the old
+    name in the new path. A string entry, and a dict carrying ``path``,
+    is an old file of the mount or a NEW path: a story worktree's
+    prefixed path is no old file of the mount; a NEW path
+    (``.factory/...``) is judged by the classes its place reads as; an
+    old-layout path's class the old layout alone knows, so the name is
+    withheld whenever the caller is not a person, with the classes of its
+    old place beside the digest for what they are worth. The fail-closed
+    reader (fix-import-titles-C1-1; ORCH-195: a call that carries no key
+    and is no person's terminal) withholds every old name and claims no
+    classes. Entries that carry no path -- ``renamed`` the old and new
+    story ids, ``requests`` the minted rows -- stand as they are."""
+    from ...hooks.policy import PolicyInvalid
+
+    if isinstance(entry, str):
+        if entry.startswith(".worktrees/"):
+            return entry, 0  # a story worktree's prefixed path is no old file
+        try:
+            classes = () if fail_closed else _path_classes(root, f".factory/{entry}")
+        except PolicyInvalid:
+            classes = ()  # the name is withheld whatever it reads as
         return (
             {
                 "path_digest": report_module.path_digest(entry),
-                "path_classes": [],
+                "path_classes": list(classes),
             },
             1,
         )
-    return entry, 0
-
-
-def _withheld_entry(root: Path, reader, name: str, entry):
-    """One printed entry's withheld form and a count of the withholding:
-    the entry unchanged and 0 when the caller may be shown the old name.
-    ``converted`` is judged by its ``to`` path, the place the old name
-    travels to: withheld when the caller's row denies a class of that
-    place, the old and the new name going together -- a kind that names by
-    the basename keeps the old name in the new path
-    (co-importer-r2-C1-1). The entries with no new place -- ``left_out``,
-    ``not_imported`` and the ``uncommitted`` rows of the mount -- are
-    files of the OLD layout, and the shipped table classes the NEW tree:
-    what a path of the old layout reads as by place says nothing of the
-    file's own class, so the name is withheld whenever the caller is not
-    a person, with the classes of its old place beside the digest for
-    what they are worth. A story worktree's prefixed path is no old file
-    of the mount."""
-    if name == "converted":
-        if not isinstance(entry, dict) or "from" not in entry:
-            return entry, 0
-        from ...hooks.policy import PolicyInvalid
-
-        try:
-            denied = _denied_of(reader, _path_classes(root, entry.get("to", "")))
-        except PolicyInvalid:
-            denied = ["unreadable"]  # fail closed: the entry is withheld
-        if not denied:
-            return entry, 0
+    if not isinstance(entry, dict):
+        return entry, 0
+    if "from" in entry:
+        if not fail_closed:
+            try:
+                denied = _denied_of(reader, _path_classes(root, entry.get("to", "")))
+            except PolicyInvalid:
+                denied = ["unreadable"]  # a fault of the reading withholds the pair
+            if not denied:
+                return entry, 0
+        else:
+            denied = []
         return (
             {key: value for key, value in entry.items()
              if key not in ("from", "to")}
@@ -974,36 +974,41 @@ def _withheld_entry(root: Path, reader, name: str, entry):
             },
             1,
         )
-    if name == "left_out":
-        if not isinstance(entry, dict) or "path" not in entry:
-            return entry, 0
-        try:
-            classes = _path_classes(root, f".factory/{entry['path']}")
-        except PolicyInvalid:
-            classes = ()  # the name is withheld whatever it reads as
+    rel = entry.get("path")
+    if not isinstance(rel, str) or ".worktrees/" in f"/{rel}":
+        return entry, 0
+    if rel.startswith(".factory/"):
+        # a NEW path: judged by the classes its own place reads as
+        if not fail_closed:
+            try:
+                denied = _denied_of(reader, _path_classes(root, rel))
+            except PolicyInvalid:
+                denied = ["unreadable"]  # a fault of the reading withholds the name
+            if not denied:
+                return entry, 0
+            classes = tuple(denied)
+        else:
+            classes = ()
         return (
             {key: value for key, value in entry.items() if key != "path"}
             | {
-                "path_digest": report_module.path_digest(entry["path"]),
+                "path_digest": report_module.path_digest(rel),
                 "path_classes": list(classes),
             },
             1,
         )
-    if name in ("not_imported", "uncommitted"):
-        if not isinstance(entry, str) or entry.startswith(".worktrees/"):
-            return entry, 0
-        try:
-            classes = _path_classes(root, f".factory/{entry}")
-        except PolicyInvalid:
-            classes = ()
-        return (
-            {
-                "path_digest": report_module.path_digest(entry),
-                "path_classes": list(classes),
-            },
-            1,
-        )
-    return entry, 0
+    try:
+        classes = () if fail_closed else _path_classes(root, f".factory/{rel}")
+    except PolicyInvalid:
+        classes = ()  # the name is withheld whatever it reads as
+    return (
+        {key: value for key, value in entry.items() if key != "path"}
+        | {
+            "path_digest": report_module.path_digest(rel),
+            "path_classes": list(classes),
+        },
+        1,
+    )
 
 
 # --------------------------------------------------------- moved-on (already) --

@@ -40,10 +40,14 @@ which writes nothing: a joining clone and a ready project need no scope question
    `vsdd init --remote <remote>`, with the label if given. Show `notice` word for word, `team`, and from
    `vsdd config --json` the scope, the delivery mode, the branches and the commands: the shared settings.
    The skill writes none of them and asks no scope question.
-6. On pre-1.0 state `init` converts nothing: run `vsdd import --dry-run`, show the report (`counts`,
-   `left_out`, `nonconforming`, `not_imported`, `worktrees`, `report`), ask step 3, and give the person the
-   `vsdd import --auto-allow <scope>` command as text: only a person may run it, in their own terminal, in
-   this directory. With no `vsdd` on their path there, the launcher line is given as text instead
+6. On pre-1.0 state `init` converts nothing: run `vsdd import --dry-run`. The session's call carries no
+   caller key (no factory.toml stands, so the hooks write no marker, D24) and is no terminal, so the
+   answer withholds every old name for it (ORCH-195). On `blocked`: show the count of uncommitted files
+   that `next` gives and stop, telling the person that `vsdd import --dry-run` in their own terminal names
+   the files. Else show `counts`, `worktrees`, `report` and the withheld sentence of `next`, tell the
+   person the same, ask step 3, and give the person the `vsdd import --auto-allow <scope>` command as
+   text: only a person may run it, in their own terminal, in this directory. With no `vsdd` on their path
+   there, the launcher line is given as text instead
    (`sh "${CLAUDE_PLUGIN_ROOT}/bin/vsdd" import --auto-allow <scope>`). They type `/vsdd-factory:setup`
    again afterwards.
 7. On a ready project: say it is initialised, show the scope and, as text, the two lines that set it in

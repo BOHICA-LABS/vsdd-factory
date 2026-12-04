@@ -334,7 +334,11 @@ def import_plants() -> dict[str, str]:
     the path kinds that name by ``<name>``, the lead-slug kinds -- would
     carry the marked name into the record through ``to``; the four
     fixed-to rows (brief, prd, overview, supplements) keep their exact
-    plant names, and their fixed new paths carry no old basename. The old
+    plant names, and their fixed new paths carry no old basename. The one
+    exception is the oversize design-system plant, whose name carries no
+    marker: the waived path is written by the product into the
+    configuration's [caps] appendix, a config-class file, where a marker
+    in the name would reach rows denying spec-ux. The old
     ADR and the old contract carry no marker in their CONTENT: the ADR's
     converted file reads as ``spec-arch`` (the decisions glob names the
     cycles' decisions, which no old-layout file becomes) and the
@@ -401,6 +405,13 @@ def import_plants() -> dict[str, str]:
             "title: %s report\n" % m["research"],
             "%s body of the report.\n" % m["research"],
         ),
+        # an old research file with no usable id: the one plant that yields
+        # a left_out entry (co-importer-r2-C1-1), so the withholding of the
+        # printed lists that stay old files is measured over a real entry
+        "research/undated-MKLZ11.md": fm_text(
+            "title: %s undated report\n" % m["research"],
+            "%s body of the undated report.\n" % m["research"],
+        ),
         "semport/SSO/MKLZ10-notes.md": fm_text(
             "title: %s analysis\npass: %s\n" % (m["analysis"], m["analysis"]),
             "%s body of the analysis.\n" % m["analysis"],
@@ -452,6 +463,17 @@ def import_plants() -> dict[str, str]:
             "| ID | Title | Severity | Source |\n|---|---|---|---|\n"
             "| TD-1 | slow io | high | %s profiling |\n" % m["deferred"]
         ),
+        # a raw file over the design-system kind's cap (64000 bytes): the one
+        # plant that yields a waived entry (co-importer-r2-C1-1) -- raw
+        # bytes ride as they are, measured for the size and never decoded,
+        # so the converted file is imported whole and listed waived. The one
+        # plant whose name carries no marker: the waived path is written by
+        # the product itself into the configuration's [caps] appendix, a file
+        # of the config class that rows denying spec-ux may read, and a
+        # marker in the name would put one there by hand
+        "design-system/oversize-screens.raw": (
+            "# the oversize design-system file\n" + "padding of the round\n" * 3100
+        ),
         "old-logs/2026-08-MKLZ19.txt": "%s burst log\n" % m["local"],
         "specs/INDEX.md": "# index\n\n%s\n" % m["local"],
         "specs/.gitkeep": "%s\n" % m["local"],
@@ -480,10 +502,14 @@ def build(root: Path) -> None:
 
 
 def run_out(root: Path, argv: list[str], caller: bool = True, *,
-            marker: str = "battdiff01", agent_type: str = "main") -> tuple[int, str]:
+            marker: str = "battdiff01", agent_type: str = "main",
+            tty: bool = True) -> tuple[int, str]:
     """One battery command, its exit beside the standard output it printed.
     A caller marker names its row: ``main`` for the main session, the wall
-    row's own name for one of the agents (fix-import-titles-C1-1)."""
+    row's own name for one of the agents (fix-import-titles-C1-1). With
+    ``tty`` false standard input is no terminal: the session's own call,
+    which carries no key on a pre-1.0 project and is fail closed
+    (ORCH-195)."""
     out, err = io.StringIO(), io.StringIO()
     environ = {"HOME": str(root.parent)}
     saved = os.environ.get("VSDD_CALLER")
@@ -501,7 +527,7 @@ def run_out(root: Path, argv: list[str], caller: bool = True, *,
         os.environ["VSDD_CALLER"] = marker
     try:
         code = dispatch.main(
-            ["-C", str(root), *argv], stdout=out, stderr=err, stdin_tty=True,
+            ["-C", str(root), *argv], stdout=out, stderr=err, stdin_tty=tty,
             environ=environ,
         )
     finally:
@@ -637,7 +663,10 @@ def battery_import_printed(root: Path) -> None:
         )
         assert code == 0, (name, out)
         for cls in denied:
-            assert MARKERS[cls] not in out, (name, cls, out)
+            # the markers are compared case-folded (co-importer-r2-C1-1):
+            # the research-report kind slugs the old name's marker into the
+            # NEW path a defaults entry carries
+            assert MARKERS[cls].lower() not in out.lower(), (name, cls, out)
     assert seen, "some row denies a planted class: the main row denies holdout"
     # the hook's own forms: the empty agent_type of the main session's
     # marker and an unlisted type, each judging by the row the resolver
@@ -652,8 +681,31 @@ def battery_import_printed(root: Path) -> None:
         )
         assert code == 0, (agent, out)
         for cls in denied:
-            assert MARKERS[cls] not in out, (agent, repr(agent_type(agent)), cls, out)
+            assert MARKERS[cls].lower() not in out.lower(), (
+                agent, repr(agent_type(agent)), cls, out)
         assert "withheld" in out, (agent, out)
+    # a session of a pre-1.0 project (ORCH-195): no marker is ever written
+    # where the hooks are silent -- no initialised factory.toml stands, D24
+    # -- and standard input is no terminal, so the call is not provably a
+    # person's own: the fail-closed reader withholds every old name of
+    # every class, the counts stand, and `next` says where the names show
+    code, out = run_out(root, ["import", "--dry-run", "--json"], caller=False, tty=False)
+    assert code == 0, out
+    data = json.loads(out)
+    assert data["state"] == "planned", data
+    lowered = out.lower()
+    for cls in MARKERS:
+        assert MARKERS[cls].lower() not in lowered, ("session", cls, out)
+    assert "withheld" in data["next"], data["next"]
+    assert data["counts"]["converted"], data["counts"]
+    # the differential of the two readers (co-importer-r2-C1-1): beside the
+    # person's object, list by list, every entry that carries a path in the
+    # person's object carries none in the session's and its digest instead
+    _code, person_out = run_out(root, ["import", "--dry-run", "--json"], caller=False)
+    assert _code == 0, person_out
+    from tests.unit.test_co_importer_closeout import sessions_object_withholds
+
+    sessions_object_withholds(json.loads(person_out), data)
 
 
 def agent_type(agent: str) -> str:
@@ -876,7 +928,9 @@ def walk(root: Path) -> list[tuple[str, str]]:
         except OSError:
             continue
         for cls, mark in MARKERS.items():
-            if mark in body:
+            # matched case-folded (co-importer-r2-C1-1): a new path that
+            # slugs the old name carries the marker in a case of its own
+            if mark.lower() in body.lower():
                 hits.append((rel, cls))
     return hits
 

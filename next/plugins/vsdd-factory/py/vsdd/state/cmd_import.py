@@ -32,13 +32,19 @@ def _caller_of(invocation: Invocation) -> tuple[dict | None, bool]:
     ``os.environ``. The project is the root the dispatcher found, or --
     the import may run before any project root of its own is found, on the
     legacy layout -- the invocation's start directory, where the state's
-    mount stands. The boolean says the call carried a key at all: a key
-    set whose marker cannot be read is fail closed -- the import withholds
-    every old path name (fix-import-titles-C1-1), never a person's run it
+    mount stands. The boolean is true when the call is not provably a
+    person's own (ORCH-195, the ruling: the person's route is the tool's
+    own check, ``Invocation.require_person`` -- no caller key AND a
+    terminal on standard input), so it is keyed whether it carries a key
+    or standard input is no terminal: a key whose marker cannot be read
+    is fail closed -- the import withholds every old path name
+    (fix-import-titles-C1-1) -- and a call with no key and no terminal
+    (a session of a pre-1.0 project, where no marker is ever written, a
+    pipe, a script) gets the fail-closed reader, never a person's run it
     cannot prove."""
     key = invocation.caller_key
     if not key:
-        return None, False
+        return None, not invocation.stdin_tty
     project = invocation.root if invocation.root is not None else invocation.start
     try:
         return read_caller(key, project=project), True

@@ -57,13 +57,22 @@ each turn, every step one killable unit, so a killed import resumes and finishes
    old file's name can carry words of a walled class, and a NEW path that keeps the old basename carries
    them too, while the record is a file of the `local` class that rows denying that class may read
    (co-importer-r2-C1-1). The printed object keeps the old
-   paths (cut to fifty) for a person's own call; a call that carries a caller marker — read the
-   dispatcher's way, and a key set whose marker cannot be read withholds every name — has a converted
-   entry whose new place the row is denied withhold the old and the new name together, and every entry
-   that stays an old file, whose class the old layout alone knows, printed as the class and the digest,
-   with a count of the withheld names and where they show (`next`): a person's terminal, or, for a dry
-   run the state branch's tip and after the import the archive tag's tree, whose paths
-   (`git -C .factory ls-tree -r --name-only factory-pre-1.0`) hash to the record's digests.
+   paths (cut to fifty) for a person's own call — the person's route is the tool's own check
+   (`Invocation.require_person`: no caller key and a terminal on standard input, ORCH-195). A call that
+   carries a caller key — read the dispatcher's way; a key whose marker cannot be read is fail closed — is
+   judged by its row, every printed entry that carries a path walked by one rule (co-importer-r2-C1-1): a
+   converted entry whose new place the row is denied withholds the old and the new name together, and
+   every entry that stays an old file, whose class the old layout alone knows, printed as the class and
+   the digest, the printed lists `defaults`, `nonconforming` and `waived` beside the four, so a list
+   added later is covered by construction. A call with no key and no terminal — a session of a pre-1.0
+   project, where the hooks write no marker without an initialised factory.toml (D24), a pipe, a script —
+   gets the fail-closed reader: every old name withheld, whatever its class, the counts whole. The
+   withheld-names note (`next`) counts the withheld path names, old and new together, and says where they
+   show: a person's terminal, or, for a dry run the state branch's tip and after the import the archive
+   tag's tree, whose paths (`git -C .factory ls-tree -r --name-only factory-pre-1.0`) hash to the record's
+   digests — a NEW path's digest hashes `.factory/` before a path of the 1.0 tree
+   (`git -C .factory ls-tree -r --name-only HEAD` after the import; the person's terminal before it), for
+   a NEW name shows before the import in the person's terminal alone (co-importer-r2-C1-1).
 
 `vsdd init` never runs the importer ([[command:init]]). On pre-1.0 state it reports `legacy` and prints the
 dry-run command and the import command. The importer is exercised against synthetic fixtures in the shapes

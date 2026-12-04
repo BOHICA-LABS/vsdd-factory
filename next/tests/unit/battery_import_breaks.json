@@ -118,5 +118,25 @@
       "tests/unit/test_index_wall_markers.py::TestMarkerDifferential::test_no_row_may_read_a_marker_of_a_denied_class"
     ],
     "why": "The printed object withholds an old name from a caller whose row cannot be shown the class (fix-import-titles-C1-1, the ruling that closed the printed object's part of the leak): the branch off, a dry run made as a row's caller prints the marked old names whole, and the battery's per-row reading of the dry run names the denied markers it saw."
+  },
+  {
+    "id": "co-importer-r2-C1-1-new-paths-printed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py",
+    "old": "        return (\n            {key: value for key, value in entry.items() if key != \"path\"}\n            | {\n                \"path_digest\": report_module.path_digest(rel),\n                \"path_classes\": list(classes),\n            },\n            1,\n        )",
+    "new": "        return entry, 0",
+    "tests": [
+      "tests/unit/test_index_wall_markers.py::TestMarkerDifferential::test_no_row_may_read_a_marker_of_a_denied_class"
+    ],
+    "why": "The one walk judges every printed entry that carries a path (co-importer-r2-C1-1): a NEW path -- the path of a defaults, nonconforming or waived entry -- is judged by the classes its own place reads as, withheld with its digest when the row denies it. The NEW-path branch printing the entry whole, the dry run as a row denied research prints the old report's name in defaults, its marker lower-cased by the research-report kind's slug, and the battery's case-folded per-row reading names the marker it saw, as does the battery's leg for a session of a pre-1.0 project."
+  },
+  {
+    "id": "co-importer-r2-C1-1-printed-left-out-kept",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py",
+    "old": "    try:\n        classes = () if fail_closed else _path_classes(root, f\".factory/{rel}\")\n    except PolicyInvalid:\n        classes = ()  # the name is withheld whatever it reads as\n    return (\n        {key: value for key, value in entry.items() if key != \"path\"}\n        | {\n            \"path_digest\": report_module.path_digest(rel),\n            \"path_classes\": list(classes),\n        },\n        1,\n    )",
+    "new": "    return (\n        entry,\n        0,\n    )",
+    "tests": [
+      "tests/unit/test_index_wall_markers.py::TestMarkerDifferential::test_no_row_may_read_a_marker_of_a_denied_class"
+    ],
+    "why": "An old-layout path carried by a printed entry -- the left_out plant among them -- is withheld whenever the caller is not a person, its class the old layout alone knowing (co-importer-r2-C1-1). The withholding off, the dry run as a row denied research prints the left_out plant's marked name whole, and the battery's case-folded per-row reading names the marker it saw, as does the battery's leg for a session of a pre-1.0 project. No battery plant yielded a left_out entry before this round's undated research plant, which is why the break stands measurable only now."
   }
 ]

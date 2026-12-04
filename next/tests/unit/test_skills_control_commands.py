@@ -398,10 +398,12 @@ def test_setup_keys_are_the_replies(ready, tmp_path):
     """Tc::setup, the keys, closed: every backticked snake-case word of steps
     2, 5, 6 and 8 is a key of that step's measured reply or a word of
     VALUE_WORDS; `condition` is asserted for legacy and ready as for none and
-    unmounted; a blocked import --dry-run names `uncommitted` and the step
-    names it (the plan's breaks, renaming `unclassed_count`, `condition` or
-    `uncommitted` in setup, each fail a leg); step 5 is judged against its
-    own two init replies, so renaming `team` in step 5 fails a leg too."""
+    unmounted; the session's blocked import --dry-run is fail closed
+    (ORCH-195: no key, no terminal), its reply names the withheld count in
+    `next` and the step names it (the plan's breaks, renaming
+    `unclassed_count`, `condition` or `next` in setup, each fail a leg); step
+    5 is judged against its own two init replies, so renaming `team` in step
+    5 fails a leg too."""
     # none: exit 2 with no condition (step 2 counts it as none)
     none_root = tmp_path / "none é"
     none_root.mkdir()
@@ -429,16 +431,24 @@ def test_setup_keys_are_the_replies(ready, tmp_path):
     assert code == 0 and "config" in config, config
 
     # legacy: the condition of status --json, then the keys step 6 names are
-    # keys of import --dry-run's planned reply
+    # keys of import --dry-run's planned reply. The session's call carries
+    # no key (no factory.toml, no marker: D24) and is no terminal, so it is
+    # fail closed (ORCH-195): the step names the lists that still carry
+    # something to show -- counts, worktrees, report -- and the withheld
+    # sentence of `next`, and tells the person their own terminal names the
+    # files. left_out, nonconforming and not_imported are no longer named:
+    # every entry of theirs a session is shown carries a digest where a
+    # path stood, and a list shown as digests alone is nothing to show.
     legacy = importer_layouts.legacy_project(tmp_path / "legacy é")
     code, legacy_status = _vsdd(legacy, "status", "--json")
     assert code == 1 and legacy_status.get("condition") == "legacy", legacy_status
     code, planned = _vsdd(legacy, "import", "--dry-run")
     assert code == 0 and planned.get("state") == "planned", planned
+    assert "withheld" in planned["next"], planned["next"]
     step6 = _step_text("setup", 6)
-    for key in ("counts", "left_out", "nonconforming", "not_imported", "worktrees", "report"):
+    for key in ("counts", "worktrees", "report"):
         assert f"`{key}`" in step6, key
-    assert "`uncommitted`" in step6 and "`blocked`" in step6, step6
+    assert "`blocked`" in step6 and "`next`" in step6, step6
 
     # a blocked import --dry-run: an uncommitted file in the legacy project's
     # mounted state; the reply names it and step 6 names the key

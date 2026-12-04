@@ -1204,8 +1204,12 @@ _MOUNT_SHAPES = (
         "make": _make_unreadable,
         "error": lambda root: _general_at("what stands at .factory cannot be read"),
         "stands": lambda root: (
+            # os.path.exists, not pathlib's: a path below a directory
+            # without search permission answers False here on every
+            # supported Python, where pathlib's exists() raises
+            # PermissionError from 3.11 to 3.13 (ORCH-102)
             (os.stat(root / ".factory").st_mode & 0o222) == 0
-            and not (root / ".factory" / "local").exists()
+            and not os.path.exists(root / ".factory" / "local")
         ),
         "moved": lambda root, target: os.path.isdir(root / ".factory"),
         "cleanup": lambda root: os.chmod(root / ".factory", 0o755),
