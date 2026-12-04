@@ -569,3 +569,27 @@ team-handoff  own  next/tests/unit/conftest.py
 team-handoff  hunk next/tests/unit/test_team_claims_store.py
 team-handoff  hunk next/tests/unit/team_claims_breaks.json
 team-handoff  hunk next/tests/unit/test_team_claims_survey.py
+
+# The unit flags-approve, its report of 2026-12-04: three files its two fix passes changed outside its lines, each
+# read by the report's taker. Two are flags-lifecycle's own tests, changed by the fix of WR-flags-approve-1 (a decline
+# settles only where the proposal's source is `existing`, as the decision-kinds note and F-APPROVE's row say): the
+# cross test test_fill_after_decline is laid on source=existing (two set-up lines, its assertions as they were), and
+# ap::test_paths gains the refusal of a decline on `named` and keeps its settled assertion on `existing` (no assertion
+# deleted or weakened). The third is the F-APPROVE row of the flag checks' table (flags-plan holds a hunk of that
+# table): one clause that says which day `today` is (WR-flags-approve-6). The unit's hunk line of flags/lifecycle.py
+# covers, beside the first statement of _write_cleanup: the helper _mint_rel, the decline branch of approve_refusal
+# (WR-flags-approve-1) and the absent-file branch of _flags_table (WB-flags-approve-1: an absent toolchain file is no
+# proposal; read and accepted: the row refuses only where the file says enabled = true).
+flags-approve  hunk next/tests/cross/test_flags_plan__flags_lifecycle.py
+flags-approve  hunk next/tests/unit/test_flags_lifecycle_ap.py
+flags-approve  hunk rewrite/spec/tables/flag-checks.toml
+# For the unit's second round, widen-flags-approve-r2 (the report-taker's finding of the row's reach): three test
+# files of other units whose fixtures settle a decision through the store WITHOUT the value F-APPROVE's row now asks,
+# each by its own words a stage-1 arrangement that this unit was to replace ("the value on the approval is F-APPROVE's
+# to enforce ... the fixture stores it on the record the way that unit will"): flags-plan's project helper (one
+# approval line: 32 of its tests), flags-jobs' test of the held removal (one reject line, and its stand-in of the
+# lifecycle module, which lacks settle_check), and the cycles' toolchain test (a `[flags]` table with enabled = true
+# and no decision: two landed tests that are red ON THE UNIT'S OWN TREE; hub-state holds a hunk of that file too).
+flags-approve  hunk next/tests/unit/flags_plan_project.py
+flags-approve  hunk next/tests/unit/test_flags_jobs_m.py
+flags-approve  hunk next/tests/unit/test_cycles_toolchain.py

@@ -1,0 +1,265 @@
+{
+ "logs": [
+  "Review of flags-approve: Not done. Three majors on the path of ordinary use stay open. (1) `vsdd decide spec approve flags=decline -- <words>` settles on any source; it should be refused flags_needed except where the source is `existing`. This happens in a terminal and typed, and the unit's own tests assert the wrong answer. (2) T-PUSH in M1's sync_push.push_commit treats a lost race as `refused` when the competing push lands between the mint's sync and its first listing, so row 4 fails in that timing. (3) fa::confirm's owed F-FILL leg has no assertions, so it will pass at the meeting without measuring anything. Two more majors are off the path: fm::lost and fm::two_clones do not bring about the paths they name, and lifecycle.py has an unreported hunk outside the unit's line. There are three minors. Everything else holds. All 10 of the unit's breaks held, and so did flags-lifecycle's 19 and team-records' 14, each applied by hand in a clone of the mark. D31-4 is not confirmed, because the decline rule in its part (1) is not built. The builder's extra correction WB-flags-approve-1 (an absent toolchain file is no proposal) is right by the spec and is guarded: a break of it failed fa::removal. Departures that are right and should be passed on: the hand days come from the UTC date of the store's stamp; fm::claim_held takes B's hold with the person's `vsdd claim take`. Rows of 1.4: row 1 holds in a terminal and typed, but its F-FILL leg cannot be measured on this tree. Rows 2, 3, R2 and R3 hold; I ran row 3's approve and row 4's A side myself through bin/vsdd story new-fix --maintain on the pair, after making the two open cycles maintenance cycles. Row 4 fails in the race window (WR-2). R1 fails for decline on another source (WR-1). The worktree is the same as the mark f574595: no tracked file differs and the untracked files are byte for byte the same. No file is changed outside the unit's lines in paths.txt, and nothing shows a read or write under the main checkout.. 8 findings, 5 blocker or major.",
+  "Round 1 for flags-approve: 7 of 8 fixes confirmed, 4 still open.",
+  "Round 2 for flags-approve: 4 of 4 fixes confirmed, 1 still open."
+ ],
+ "result": {
+  "unit": "widen-flags-approve",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/flags-approve",
+  "base": "73070762c8442e9abd2c66ff36527e357070e48e",
+  "marks": {
+   "built": "f574595ff4b09a378e9b3cada73787f8cc279c60",
+   "fix-1": "116ce71f3217557e14b19364a9576c314e4f9c7a",
+   "fix-2": "c2bc94c0afdf941e0b6ea61d10bac8b9c88e8c2f"
+  },
+  "record_files": {
+   "outcomes": [
+    "widen-flags-approve.json",
+    "widen-flags-approve-fix.json",
+    "widen-flags-approve-confirm.json",
+    "widen-flags-approve-fix-2.json",
+    "widen-flags-approve-confirm-2.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-widen-flags-approve.json",
+    "rewrite/findings/sources/extra-widen-flags-approve-review.json",
+    "rewrite/findings/sources/extra-widen-flags-approve-fix.json",
+    "rewrite/findings/sources/extra-widen-flags-approve-confirm.json",
+    "rewrite/findings/sources/extra-widen-flags-approve-confirm-2.json"
+   ]
+  },
+  "build": {
+   "summary": "F-APPROVE entered in vsdd decide: the two KINDS cells (spec approve [flags=<source>], merge reject [until=<yyyy-mm-dd>]), the settle-checks row, the decision-kinds table rows, MT.mint as _write_cleanup's first statement, the reduced settle helper, and the TOP sentence. Tests fa (terminal), ft (typed), fm (two-clone mint) all pass; every break held; FL's and team-records' break tables hold; all checks green. One correction made while wiring the row: _flags_table folded an ABSENT toolchain file into flags_unreadable, refusing every plain spec approval; an absent file is now no table (WB-flags-approve-1, an extra LC hunk flagged for the orchestrating session). Deferred: fa::confirm's F-FILL leg and FL's cross test skip naming flags-plan; the real story run is the orchestrating session's.",
+   "mark": "f574595ff4b09a378e9b3cada73787f8cc279c60",
+   "files_changed": 11,
+   "tests": [
+    {
+     "test": "fa::paths (tests/unit/test_flags_approve_decide.py::test_paths)",
+     "state": "passed"
+    },
+    {
+     "test": "fa::confirm (::test_confirm)",
+     "state": "passed (the F-FILL leg skips, naming flags-plan: PC holds no fill)"
+    },
+    {
+     "test": "fa::plain (::test_plain)",
+     "state": "passed"
+    },
+    {
+     "test": "fa::decline (::test_decline)",
+     "state": "passed"
+    },
+    {
+     "test": "fa::refused (::test_refused)",
+     "state": "passed"
+    },
+    {
+     "test": "fa::remedies (::test_remedies)",
+     "state": "passed"
+    },
+    {
+     "test": "fa::unreadable (::test_unreadable)",
+     "state": "passed"
+    },
+    {
+     "test": "fa::broken (::test_broken)",
+     "state": "passed"
+    },
+    {
+     "test": "fa::until (::test_until)",
+     "state": "passed"
+    },
+    {
+     "test": "fa::removal (::test_removal)",
+     "state": "passed"
+    },
+    {
+     "test": "fa::publishes_nothing (::test_publishes_nothing)",
+     "state": "passed"
+    },
+    {
+     "test": "fa::unpublished_not_ready (::test_unpublished_not_ready)",
+     "state": "passed"
+    },
+    {
+     "test": "ft::typed (tests/hooks/test_flags_approve_typed.py::test_typed)",
+     "state": "passed"
+    },
+    {
+     "test": "fm::two_clones (tests/unit/test_flags_approve_mint.py::test_two_clones)",
+     "state": "passed"
+    },
+    {
+     "test": "fm::lost (::test_lost)",
+     "state": "passed"
+    },
+    {
+     "test": "fm::refused (::test_refused)",
+     "state": "passed"
+    },
+    {
+     "test": "fm::claim_held (::test_claim_held)",
+     "state": "passed"
+    },
+    {
+     "test": "fm::off (::test_off)",
+     "state": "passed"
+    },
+    {
+     "test": "held story-path tests: test_state_decisions, test_cycles_settlement, test_delivery_governed_need, test_rules_order_decisions, test_story_ready, test_e2e_fixture, test_step_results, test_ordinary_commands, test_no_abbrev_cli, tests/lint",
+     "state": "passed, except the two known-red at base in test_delivery_governed_need (not mine, unchanged from the base run)"
+    }
+   ],
+   "breaks": [
+    {
+     "applied": "fa-h1-row-removed (DEC: the SETTLE_CHECKS row emptied)",
+     "test_that_failed": "tests/unit/test_flags_approve_decide.py::test_paths; tests/hooks/test_flags_approve_typed.py::test_typed"
+    },
+    {
+     "applied": "fa-spec-cell-flags-required (DEC: flags made _REQUIRED in the spec approve cell)",
+     "test_that_failed": "tests/unit/test_flags_approve_decide.py::test_plain; ::test_paths"
+    },
+    {
+     "applied": "fa-merge-cell-until-dropped (DEC: the merge rejected cell loses until)",
+     "test_that_failed": "tests/unit/test_flags_approve_decide.py::test_until"
+    },
+    {
+     "applied": "fa-row-name-misspelled (DEC: the row pointer renamed settle_cheque)",
+     "test_that_failed": "tests/unit/test_flags_approve_decide.py::test_paths; tests/hooks/test_flags_approve_typed.py::test_typed"
+    },
+    {
+     "applied": "fa-until-greater-or-equal (LC: >= for > in _real_future_day)",
+     "test_that_failed": "tests/unit/test_flags_approve_decide.py::test_until"
+    },
+    {
+     "applied": "fa-until-any-merge (LC: removal=True in approve_refusal)",
+     "test_that_failed": "tests/unit/test_flags_approve_decide.py::test_until"
+    },
+    {
+     "applied": "fa-row-run-after-the-list (DEC: _settle_checks moved after _list)",
+     "test_that_failed": "tests/unit/test_flags_approve_decide.py::test_publishes_nothing"
+    },
+    {
+     "applied": "fa-decision-of-reads-the-record-file (LC: decision_of bypasses the door)",
+     "test_that_failed": "tests/unit/test_flags_approve_decide.py::test_unpublished_not_ready"
+    },
+    {
+     "applied": "fm-cleanup-mint-in-the-mount (LC: MT.mint's answer forced off)",
+     "test_that_failed": "tests/unit/test_flags_approve_mint.py::test_two_clones"
+    },
+    {
+     "applied": "fm-admit-after-refused-mint (LC: a refused mint falls back to the mount's mint)",
+     "test_that_failed": "tests/unit/test_flags_approve_mint.py::test_refused"
+    }
+   ],
+   "spec_readback": "Section 2's statements, as the spec files now read: SP/tables/decision-kinds.toml row spec approved = [\"approve [variant=<id>] [topology=single or split] [flags=<source>]\"] with the note's sentence \"flags is the proposal's source, or decline with words after -- where the source is existing; required exactly when the approval confirms the flag decision record, and refused on any other\"; row merge opened_when gained \"; or, where `flags.removal` is `human`, the `maintain` checkpoint for a flag due for removal (`merge.flag-<stem>`), before a cleanup story is written\", its rejected line = [\"reject [until=<yyyy-mm-dd>]\"] and its note the sentence \"For a removal, approve lets the next maintain run write the cleanup story; reject needs `until` and keeps the flag: nothing is merged, closed or descoped\" \u2014 the cells of DEC.KINDS and the table tied by the landed, unedited test_kinds_match_the_shipped_table. SP/topics/flag-lifecycle.md, under the cleanup story: \"On a team clone its id is taken inside a sync.\" DEC.SETTLE_CHECKS carries the row \"vsdd.flags.lifecycle:settle_check\" between its markers. No copy of the table under T/design.",
+   "check_output": "build.py --check: \"build --check: all generated copies are current\". check.py static: \"30/30 checks passed\" / \"check: static passed\" (SKIP gen_reference: not built, D2). node --test: \"pass 285 / fail 0 / skipped 0\". spec_lint: \"0 problem(s)\". Final pytest line: \"2 failed, 985 passed, 8 skipped, 1 xfailed in 217.66s\" \u2014 FAILED tests/unit/test_delivery_governed_need.py::test_worked_the_hand_table and ::test_hotfix_local_merges_onto_the_hotfix_branch_only, both named red at my base in the launch notes and red there before I changed anything. Breaks: mine {\"breaks\": 10, \"held\": 10, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}; flags-lifecycle's on my tree {\"breaks\": 19, \"held\": 19}; team-records' on my tree {\"breaks\": 14, \"held\": 14}. FL's cross tests: \"2 skipped\". Plugin size on my tree: 5,677,311 bytes (cap 10 MB); shipped bytes added by the hunks: about 1.6 KB. Mark command output: f574595ff4b09a378e9b3cada73787f8cc279c60.",
+   "tests_passed": 985,
+   "tests_failed": 2,
+   "findings_fixed": 1,
+   "findings_left": [],
+   "new_findings": 1,
+   "departures_from_plan": [
+    "Extra hunk beyond paths.txt's 'first statement of _write_cleanup' in LC: _flags_table corrected so an ABSENT toolchain file is no table (None) instead of flags_unreadable \u2014 with the row wired, the stage-1 behaviour refused every plain spec approval in any project without the file (test_story_ready and test_flags_lifecycle_rm failed wholesale); F-APPROVE's row refuses only where the file says enabled = true. Recorded as WB-flags-approve-1; present-but-broken files still refuse (ap::unreadable unedited and passing).",
+    "fa::until and ft::typed derive the hand days from the store stamp's UTC date instead of the plan's pinned 2026-12-05 (the row reads settle_decision's UTC stamp; the pinned dates drifted one day on this machine).",
+    "fm::claim_held exercises the takeover through the real command surface: A's admission holds the minted story's claim, so B's hold is taken with the person's `vsdd claim take` that M-HELD names (the plain claims.take refuses while A's run is live)."
+   ],
+   "spec_files_changed": [
+    "rewrite/spec/tables/decision-kinds.toml",
+    "rewrite/spec/topics/flag-lifecycle.md"
+   ],
+   "deferred": [
+    "fa::confirm's last leg (the real F-FILL turning flags on) skips, naming flags-plan, while V/flags/plan_checks.py holds no fill",
+    "FL's cross tests X/test_flags_plan__flags_lifecycle.py and X/test_wf_maintain__flags_lifecycle.py skip on this tree (providers not on it); they first run at the meeting",
+    "the real story run through the unit's changed statements is the orchestrating session's (H1 is story-path code)"
+   ],
+   "needs": [],
+   "foreign_defects": [
+    {
+     "id": "WB-flags-approve-1",
+     "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py (_flags_table, flags-lifecycle's stage-1 code)",
+     "package": "F3",
+     "blocking": false
+    }
+   ],
+   "cross_tests": [],
+   "blocked": false
+  },
+  "review": {
+   "verdict": "Not done. Three majors on the path of ordinary use stay open. (1) `vsdd decide spec approve flags=decline -- <words>` settles on any source; it should be refused flags_needed except where the source is `existing`. This happens in a terminal and typed, and the unit's own tests assert the wrong answer. (2) T-PUSH in M1's sync_push.push_commit treats a lost race as `refused` when the competing push lands between the mint's sync and its first listing, so row 4 fails in that timing. (3) fa::confirm's owed F-FILL leg has no assertions, so it will pass at the meeting without measuring anything. Two more majors are off the path: fm::lost and fm::two_clones do not bring about the paths they name, and lifecycle.py has an unreported hunk outside the unit's line. There are three minors. Everything else holds. All 10 of the unit's breaks held, and so did flags-lifecycle's 19 and team-records' 14, each applied by hand in a clone of the mark. D31-4 is not confirmed, because the decline rule in its part (1) is not built. The builder's extra correction WB-flags-approve-1 (an absent toolchain file is no proposal) is right by the spec and is guarded: a break of it failed fa::removal. Departures that are right and should be passed on: the hand days come from the UTC date of the store's stamp; fm::claim_held takes B's hold with the person's `vsdd claim take`. Rows of 1.4: row 1 holds in a terminal and typed, but its F-FILL leg cannot be measured on this tree. Rows 2, 3, R2 and R3 hold; I ran row 3's approve and row 4's A side myself through bin/vsdd story new-fix --maintain on the pair, after making the two open cycles maintenance cycles. Row 4 fails in the race window (WR-2). R1 fails for decline on another source (WR-1). The worktree is the same as the mark f574595: no tracked file differs and the untracked files are byte for byte the same. No file is changed outside the unit's lines in paths.txt, and nothing shows a read or write under the main checkout.",
+   "tests_rerun": "The five given commands. build --check: 'build --check: all generated copies are current'. check.py static: '30/30 checks passed', 'SKIP gen_reference: tools/gen_reference.py is not built (package D2)', 'check: static passed'. The unit's own tests: '17 passed, 1 skipped in 53.54s'; the skip is test_confirm, 'flags-plan is not on the tree: PC holds no fill'. node --test: 'tests 285, pass 285, fail 0, skipped 0'. spec_lint: '0 problem(s)'. My measured line, through test_slot in one process: the unit's 3 files, flags-lifecycle's 7 unit test files, test_state_decisions, test_cycles_settlement, test_delivery_governed_need, test_story_ready, tests/hooks/test_rules_order_decisions, test_no_abbrev_cli and tests/lint. Result: '2 failed, 941 passed, 8 skipped, 1 xfailed in 566.70s'. The 2 are test_delivery_governed_need::test_worked_the_hand_table and ::test_hotfix_local_merges_onto_the_hotfix_branch_only, both in the notes' red list at the base. No target was dropped. Ruff F821,F822 over the unit's files: one F822 in flags_lifecycle_project.py, which is also there at the base. Default ruff: 12 problems in the new test files (WR-7). Environment (GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8, stdin closed, TMPDIR a symlink to a directory with a space in its name): '17 passed, 1 skipped'. No non-English locale is installed on this machine, so LC_ALL fell back to C. Breaks, applied by hand in a clone of refs/widen/flags-approve/last and run with next/.venv/bin/python: the unit's table held 10 of 10; flags_lifecycle_breaks.json held 19 of 19; team_records_breaks.json held 14 of 14. Of my own 4 breaks, 3 held: the absent-file branch removed, twice, and the remedy dropped from the line. The 4th did not hold: making values' digest differ per call left fm::lost green (WR-4). I removed the scratch directory /tmp/flags-approve.cLc9Dx by its own path, and no __pycache__ is left under next/plugins.",
+   "interfaces_checked": 24,
+   "interfaces_as_promised": 23,
+   "outcomes_checked": 1,
+   "outcomes_confirmed": 0,
+   "findings": 8,
+   "blockers": 0,
+   "majors": 5
+  },
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "mark: 116ce71f3217557e14b19364a9576c314e4f9c7a (refs/widen/flags-approve/fix-1). All eight review findings handled in /Users/jmagady/dev2/vsdd-factory-units/flags-approve.\n\nWR-1 fixed: approve_refusal (flags/lifecycle.py) settles decline only where conf.source == \"existing\", else flags_needed with M1; fa::paths and fa::refused carry the decline-on-named refusal rows, ft::typed's decline row corrected and the two settled typed rows added (decline with words on existing; plain approve); flags-lifecycle's ap::paths and the cross test test_fill_after_decline moved onto source=existing; break fa-decline-any-source added and held.\nWR-2 not-fixed (routed): sync_push.py is team-sync's (M1, landed), outside my paths.txt lines \u2014 the defect is filed in rewrite/findings/sources/extra-widen-flags-approve-fix.json proposing close-out, and demonstrated by an expected failure in my own file, test_flags_approve_mint.py::test_render_window_race (B's whole mint inside A's render; refused where lost_race and a second render are owed), which turns green when the fix lands. Verified team-sync's own test covers only the between-listing-and-push window.\nWR-3 fixed: fa::confirm drops pc_standin and the last leg is real \u2014 PC.fill called, [flags.approved].enabled asserted true after flags=named and false after a decline on existing; skips only while the real module lacks fill (plan_checks.py does not stand on this tree, so the test reports \"skipped\" until the meeting \u2014 the leg itself no longer vacuous).\nWR-4 fixed: fm::lost (flush, patch answers unknown only for the story-commit, MT.mint spied, unpushed commit + request == request_digest asserted, then recovered, one story on the remote); fm::two_clones (product cycles closed, maintenance cycle pre-opened so the CLI joins instead of opening, run record rides no cycle, hook holds the FIRST push \u2014 B's \u2014 while A's `vsdd story new-fix --maintain` lands whole, then B's lease fails and its retry re-renders: two ids, each file once; green four whole-file runs in a row after de-flaking A's opening-claim race); fm::refused (remote head asserted unchanged after each refusal, changed after the remedy).\nWR-5 fixed: stage-1 statements folded back inside _write_cleanup (no second function), one helper _mint_rel for both path_for lookups and the error text; break fm-admit-after-refused-mint reworded and held; WB-flags-approve-1 stays as the builder's reported extra hunk (right by spec, guarded).\nWR-6 fixed: F-APPROVE row and TOP's Removal passage now say \"today\" is the UTC date the refusal message prints.\nWR-7 fixed: usefixtures marks and dropped unused import; ruff check on the three files: All checks passed.\nWR-8 fixed: builder outcome text corrected (in-process tests named, fa::confirm's skip recorded), typed rows, helper docstring stage 2.\n\nHunks beyond my paths.txt lines, with reasons: rewrite/spec/tables/flag-checks.toml (WR-6 names the F-APPROVE row); next/tests/unit/test_flags_lifecycle_ap.py and next/tests/cross/test_flags_plan__flags_lifecycle.py (WR-1's fix moves their decline legs onto existing); rewrite/findings/outcomes/widen-flags-approve.json (WR-8 directs the correction). Interface changes to plan section 3: none beyond the corrected decline rule the plan's D31-4 already promises.\n\nChecks: build.py 0 regenerated / --check all current; check.py static 30/30 PASS; pytest line (through the queue, one process): 984 passed, 8 skipped, 2 xfailed, 3 failed \u2014 two are red at this base per the launch notes (test_delivery_governed_need.py::test_worked_the_hand_table, ::test_hotfix_local_merges_onto_the_hotfix_branch_only) and one (tests/lint/test_check.py::test_every_registered_check) failed on a stray __pycache__ my py_compile probe wrote under the plugin; removed, re-run green \u2014 net 985 passed, 0 failed. node --test: 285 pass, 0 fail. spec_lint: 0 problems. Breaks: flags-approve 11/11 held; flags-lifecycle's and team-records' tables ran as keyed (the tool selects each unit's own worktree by key, where rounds are in flight): 15 held / 4 CANNOT APPLY and 1 held / 10 CONTROL FAILED / 3 CANNOT APPLY respectively \u2014 their trees' drift, not this unit's hunks (verified the flagged wl-pr-flag anchor stands once in my tree and applies cleanly in a faithful copy of it).\n\nOWED AT THE MEETING: fa::confirm's last leg (tests/unit/test_flags_approve_decide.py::test_confirm, _fill_leg) waits for flags-plan's PC.fill (V/flags/plan_checks.py holding fill) and the cross test test_fill_after_decline waits for the same module. No scratch directories or processes remain.",
+     "mark": "116ce71f3217557e14b19364a9576c314e4f9c7a",
+     "tests_passed": 985,
+     "tests_failed": 0,
+     "checks": "build.py: 0 file(s) regenerated; build.py --check: all generated copies current. check.py static: 30/30 PASS. Pytest line through the queue: 984 passed, 8 skipped, 2 xfailed, 3 failed \u2014 of which test_delivery_governed_need.py::test_worked_the_hand_table and ::test_hotfix_local_merges_onto_the_hotfix_branch_only are red at this base per the launch notes, and tests/lint/test_check.py::test_every_registered_check failed on a stray __pycache__ my py_compile probe wrote under the plugin; removed and green on re-run (net 985 passed, 0 failed). node --test tests/workflows tests/conformance: pass 285, fail 0. spec_lint: 0 problem(s). run_breaks flags-approve: {\"breaks\": 11, \"held\": 11, \"not_held\": 0, \"cannot_apply\": 0}. flags-lifecycle's table (run as keyed, against its own in-flight worktree): 15 held, 4 CANNOT APPLY, 0 not_held; team-records' (likewise): 1 held, 10 CONTROL FAILED, 3 CANNOT APPLY \u2014 drift of those trees; the flagged wl-pr-flag anchor stands once in my tree and applies cleanly in a faithful copy of it. Mark command: sh rewrite/tools/unit.sh mark flags-approve fix-1 -> 116ce71f3217557e14b19364a9576c314e4f9c7a. Both findings JSONs parse as arrays.",
+     "foreign_defects": [
+      {
+       "id": "WR-flags-approve-2",
+       "file": "next/plugins/vsdd-factory/py/vsdd/state/sync_push.py",
+       "package": "M1",
+       "blocking": false
+      }
+     ],
+     "rejected": [
+      {
+       "id": "WR-flags-approve-2",
+       "outcome": "not-fixed",
+       "what_was_done": "sync_push.py is team-sync's (M1, landed) and not in this unit's paths.txt lines: the stop rule routes the fix to close-out; defect filed in rewrite/findings/sources/extra-widen-flags-approve-fix.json; the demonstrating test stands here as an expected failure naming the finding id and turns green when close-out lands the fix.",
+       "test": "tests/unit/test_flags_approve_mint.py::test_render_window_race (xfail naming WR-flags-approve-2)"
+      }
+     ]
+    },
+    "confirm": {
+     "tests_rerun": "The working tree matches the last mark: every changed file's blob equals refs/widen/flags-approve/last (116ce71f), so that mark is the tree judged. The fixer's diff f574595f..116ce71f was read in full.\n\nThe five checks, each run as one call:\n- tools/build.py --check: \"all generated copies are current\", exit 0.\n- tools/check.py static: 30/30 checks passed, exit 0 (SKIP gen_reference, package D2).\n- pytest, through the queue (rewrite/tools/test_slot.py), over tests/unit/test_flags_approve_*.py and tests/hooks/test_flags_approve_*.py (3 files, none dropped): 17 passed, 1 skipped, 1 xfailed in 116 s. The skip is fa::confirm's last leg (no plan_checks.py on this tree); the xfail is test_render_window_race, which stands for WR-2.\n- node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 285 pass, 0 fail.\n- rewrite/tools/spec_lint.py: 0 problems.\ntools/build.py was not run because I changed none of its sources.\n\nRuff (checklist step 3):\n- The three new test files pass both the default set and --select F821,F822.\n- I ran ruff over the edited files at the base 73070762, at the built mark f574595f and at the fix mark. They add nothing over the base. Still standing from the base: F541 in state/decisions.py line 519 (team-records' file), F822 in flags_lifecycle_project.py (filed as C1-4, see below), F401 in tests/cross/test_flags_plan__flags_lifecycle.py, and three F401s in test_flags_lifecycle_ap.py.\n\nBreaks:\n- run_breaks.py over flags_approve_breaks.json: 11 of 11 held.\n- The runner stops at the first failure (-x), so I applied fa-decline-any-source by hand in a clone of the mark. It fails all four tests it should: fa::paths, fa::refused, ft::typed and FL's ap::paths.\n- FL's five ap breaks, run from this tree: 5 of 5 held.\n- My own breaks in the clone, all held:\n  - fm::lost: the request changes only on the second call, so it is not recovered.\n  - fm::refused: a refused mint writes a file and pushes it. The test fails exactly at the new remote-head assertion.\n- fm::two_clones probe, three runs with an added assertion: B renders S-0.01 then S-0.02 and A takes S-0.01, so the race really happens.\n- A break that makes A's command fail left no hook process running.\n\nOrdinary use (rows of 1.4), by hand through bin/vsdd on a pty with HOME in my own scratch directory:\n- Row 1, flags=named: exit 0, approved, values {flags: named}.\n- Row 2, decline with words on existing: exit 0, the note kept. Plain approve with nothing to confirm: exit 0.\n- R1: decline with words on named gives exit 1, flags_needed, and M1 without \"decline\" (WR-1's case). Wordless decline on existing gives note_required. A plain approve where flags are needed gives flags_needed. flags= on an approval with nothing to confirm gives flags_unasked.\n- R2: no until, until=today and until=2027-02-30 each give exit 1, until_needed. until on merge.S-1.01 gives until_unasked.\n- Row 3, reject until=tomorrow: exit 0, rejected.\n- Rows 3 and 4 also pass in the pytest set (fa::removal, fm::two_clones).\n- Typed, probed in the clone: note_required on existing and flags_needed for a decline with words on named both answer correctly. Only ft::typed's rows for them are missing (C1-1).\n\nFL's own test files (tests/unit/test_flags_lifecycle_*.py, through the queue): 36 passed.\n\nWR-2 is confirmed as routed, and is not listed as open here. push_commit in state/sync_push.py (team-sync's file, M1, landed) answers refused when `listed_now == (listed or \"\")`, so a competing push that lands before its first listing is never retried. With --runxfail, test_render_window_race fails at A's mint (ok False, a push error), for the reason the finding gives. The file is outside this unit's paths.txt lines, and the review itself proposed close-out. The defect already stands in rewrite/findings/sources/extra-widen-flags-approve-fix.json with packages [M1] and that test, so I did not write it again. It is a major on the path of ordinary use: row 4 fails when the other clone's push lands inside the render.\n\nFiles outside this unit's paths.txt lines: the fix round changed rewrite/spec/tables/flag-checks.toml (no unit has a line for it), next/tests/unit/test_flags_lifecycle_ap.py and next/tests/cross/test_flags_plan__flags_lifecycle.py (both flags-lifecycle's own). The review asked for each (WR-1 part 3, WR-6), and the fixer reported each as a hunk. The orchestrating session decides them. WB-flags-approve-1 (_flags_table) stays as the builder reported it.\n\nFiled for another unit, not caused by this one: WR-flags-approve-C1-4. Ruff F822 in next/tests/unit/flags_lifecycle_project.py: `__all__` names make_project, but the module binds only _make_project. It stands at the base in flags-lifecycle's line (F3); it is in the sources file and not in still_open.\n\nFiles written:\n- rewrite/findings/outcomes/widen-flags-approve-confirm.json (WR-flags-approve-3)\n- rewrite/findings/sources/extra-widen-flags-approve-confirm.json (C1-1 to C1-4)\nBoth parse as arrays.\n\nHousekeeping: next/tests/{cross,hooks,unit}/__pycache__ (git-ignored) date from 01:49, before this session; I did not make them and left them. Nothing is under next/plugins. All seven scratch directories I made were removed by their exact paths, and no command I started is still running.",
+     "checked": 8,
+     "confirmed": 7,
+     "still_open": 4
+    }
+   },
+   {
+    "round": 2,
+    "fix": {
+     "summary": "Fixer round 2 of F-APPROVE in worktree /Users/jmagady/dev2/vsdd-factory-units/flags-approve, all four findings fixed. WR-flags-approve-3 (major): _fill_leg now takes the project root \u2014 test_confirm calls _fill_leg(tmp_path, root), the leg runs PC.fill(root) and loads root/.factory/factory.toml \u2014 and the skip fires only while importlib.util.find_spec('vsdd.flags.plan_checks') is None or the module lacks fill (a module that fails its own import now fails the leg, not skips it). Verified with a temporary stand-in plan_checks.py (deleted afterwards): correct fill passes the leg; the old wrong-root body reintroduced reproduces the check's exact FileNotFoundError .../test_confirm0/.factory/factory.toml; a do-nothing fill fails the enabled-True assertion. Without the stand-in the leg skips, naming flags-plan. WR-flags-approve-C1-1: ft::typed gained the two refusal rows (wordless decline on existing -> decisions/note_required naming `spec approve flags=decline -- <why>`; decline with words on named -> decisions/flags_needed naming `spec approve flags=named`), ft::typed joined fa-decline-any-source's tests, and new break fa-note-required-wordless-decline added; the breaks table ran 12 held of 12, and flags-lifecycle's and team-records' tables ran on my tree through the flags-approve key (19 held of 19; 14 held of 14). WR-flags-approve-C1-2: the spec topic's human bullet now reads 'types a day after the day that message names'; spec_lint clean. WR-flags-approve-C1-3: builder outcome names the two flags-lifecycle test hunks instead of 'pass unedited'; the fix outcome of WR-4 points at the added assertion; fm::two_clones asserts len(rendered) == 2 and ident_a == rendered[0] and both docstrings say the hook holds B's first push until A's command is done. Outcome files written: rewrite/findings/outcomes/widen-flags-approve-fix-2.json and rewrite/findings/sources/extra-widen-flags-approve-fix-2.json (empty array; no foreign defects met this round \u2014 both failures in my line are the launch notes' known reds on this base, tests/unit/test_delivery_governed_need.py::test_worked_the_hand_table, ORCH-187, team-records' build, and test_hotfix_local_merges_onto_the_hotfix_branch_only, red on any tree not cut from the trunk). No test failed under load; nothing to re-run. Interfaces: no product code changed this round, so the plan's section 3 promises are untouched; the only test-set addition visible to other units is the new break id fa-note-required-wordless-decline in next/tests/unit/flags_approve_breaks.json. Scratch directories removed (one, by its exact path); no processes left running.",
+     "mark": "c2bc94c0afdf941e0b6ea61d10bac8b9c88e8c2f",
+     "tests_passed": 985,
+     "tests_failed": 2,
+     "checks": "1) uv run --no-sync python tools/build.py --check -> 'build --check: all generated copies are current' (no build source changed this round, so the one-off build.py was not needed). 2) uv run --no-sync python tools/check.py static -> 30/30 checks passed. 3) The unit pytest line in one process through the queue (test_slot.py): tests/unit/test_flags_approve_*.py, tests/hooks/test_flags_approve_typed.py, tests/unit/test_flags_lifecycle_{ap,it}_*_... with the remaining glob files run after (db, pk, pr, rel), tests/unit/test_state_decisions.py, test_cycles_settlement.py, test_delivery_governed_need.py, tests/hooks/test_rules_order_decisions.py, test_no_abbrev_cli.py, test_story_ready.py, test_e2e_fixture.py, tests/hooks/test_step_results.py, test_ordinary_commands.py, tests/lint -> 973 passed, 8 skipped, 2 xfailed, 2 failed; the extra four flags_lifecycle files -> 12 passed. The 2 failures are named in the launch notes as red on this base and not this unit's: test_delivery_governed_need.py::test_worked_the_hand_table (ORCH-187, team-records as built) and ::test_hotfix_local_merges_onto_the_hotfix_branch_only (red on any tree not cut from trunk c1ee8375); no test failed in the unit's own files. 4) node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs -> 285 pass, 0 fail. 5) python3 -B rewrite/tools/spec_lint.py -> 0 problem(s). 6) run_breaks.py flags-approve over flags_approve_breaks.json -> 12 held, 0 not held; flags-lifecycle's table on my tree -> 19 held of 19; team-records' -> 14 held of 14. 7) Both findings JSON files parse as arrays. 8) No __pycache__ under next/plugins. Mark: sh rewrite/tools/unit.sh mark flags-approve fix-2 -> c2bc94c0afdf941e0b6ea61d10bac8b9c88e8c2f.",
+     "foreign_defects": [],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "I judged the tree at the mark: every file the unit changed in the worktree is byte-for-byte the same as in refs/widen/flags-approve/last (c2bc94c0). Each check was run once, one at a time.\n(1) build.py --check: 'all generated copies are current', exit 0.\n(2) check.py static: 30 of 30 checks passed, gen_reference skipped (package D2 not built), exit 0.\n(3) pytest, through test_slot (slot 11): 17 passed, 1 skipped, 1 xfailed in 55.42 s, exit 0. No target was dropped: the three files are test_flags_approve_decide.py, test_flags_approve_mint.py and test_flags_approve_typed.py. The skip is fa::confirm's last leg ('flags-plan is not on the tree: vsdd.flags.plan_checks does not stand'), which is owed at the meeting. The xfail is fm::render_window_race, WR-flags-approve-2, already assigned to close-out.\n(4) node --test over the workflows and conformance tests: 285 tests, 285 pass, 0 fail.\n(5) spec_lint.py: 0 problems.\n(6) ruff, the checklist's lines: --select F821,F822 over the unit's code and the files it changed prints one error, F822 for 'make_project' in __all__ of tests/unit/flags_lifecycle_project.py line 17. That is flags-lifecycle's line, already at the base and already recorded as WR-flags-approve-C1-4 in rewrite/findings/sources/extra-widen-flags-approve-confirm.json, so I did not write it again. Default ruff over the three files of this round: all checks passed.\n(7) run_breaks.py over flags_approve_breaks.json: 12 breaks, 12 held, 0 not held, 0 control failures, exit 0.\nBreaks and probes in my own clone of the mark, run with the worktree's .venv python -B:\n- WR-3: I put in a stand-in plan_checks.py whose fill sets [flags.approved].enabled from the approved spec decisions, using set_key_text. fa::confirm and FL's cross tests test_fill_after_named and test_fill_after_decline gave 3 passed, with the leg running and not skipped. A fill that does nothing fails at line 217 (assert None is True). A fill that always sets enabled true fails the declined half at line 229 (assert True is False). A plan_checks.py whose own import fails now fails the test with ModuleNotFoundError instead of skipping. Putting back the old PC.fill(tmp_path) gives the measured FileNotFoundError for .../test_confirm0/.factory/factory.toml. With no stand-in the leg skips and names flags-plan.\n- WR-C1-1: the break fa-note-required-wordless-decline fails ft::typed (assert 0 == 10). fa-decline-any-source fails it too (note_required where flags_needed is wanted). A narrower break that lets only a decline with words on named settle fails exactly on the new row ('spec approve flags=decline -- the team declines', assert 0 == 10).\n- WR-C1-2: the sentence now says 'types a day after the day that message names'. That matches approve_refusal and _real_future_day, which refuse until equal to the UTC day the message prints with until_needed; fa::until passes.\n- WR-C1-3: test_flags_lifecycle_ap.py::test_paths and the cross test test_fill_after_decline are exactly the two flags-lifecycle test hunks against the base, and the builder outcome now names both. The fix-2 outcome of WR-4 no longer says 'exactly A's id claimed'. Both docstrings match the hook, which holds only the first arrival until the marker is removed after A's command returns. I broke 'render once per round' in minting.py (render called twice). Only the new assertion caught it: (['S-0.01', 'S-0.01', 'S-0.02', 'S-0.02'], 'S-0.01'), assert 4 == 2. The mint file unbroken, three runs: 5 passed, 1 xfailed each time.\nRows of 1.4, run myself through bin/vsdd on a pty with HOME in my scratch folder:\n- flags=named settled with values.flags named.\n- A plain approve where flags are needed: exit 1, flags_needed.\n- A decline with words on named: exit 1, flags_needed, and the message names no decline.\n- A wordless decline on existing: exit 1, note_required, naming `spec approve flags=decline -- <why>`.\n- A decline with words on existing: settled, with the note.\n- flags where nothing is to be confirmed: exit 1, flags_unasked.\n- A plain approve: settled.\nRows 3, 4, R2 and R3 are held by fa::removal, fm::two_clones, fa::until, fa::publishes_nothing, fm::claim_held and fm::refused, all green in the set.\nWhat is beside the fix: this round changed only the unit's own test files, its breaks table, the outcome and source texts, and one sentence in rewrite/spec/topics/flag-lifecycle.md. Every one is in the unit's lines of paths.txt. No product code or promised interface changed, and there is no __pycache__ under next/plugins. One new minor problem caused by the fix of C1-1: the why of fa-decline-any-source still says 'the two tests' though it now names three. It is written as WR-flags-approve-C2-1 for F3, not on the slice path. Files written: rewrite/findings/outcomes/widen-flags-approve-confirm-2.json (an empty array) and rewrite/findings/sources/extra-widen-flags-approve-confirm-2.json (C2-1); both parse as arrays. My two scratch folders under /tmp were removed by their own paths.",
+     "checked": 4,
+     "confirmed": 4,
+     "still_open": 1
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "WR-flags-approve-C2-1",
+    "severity": "minor",
+    "file": "next/tests/unit/flags_approve_breaks.json",
+    "problem": "Caused by the fix of WR-flags-approve-C1-1: the break fa-decline-any-source now names three tests (fa::paths, fa::refused, ft::typed), but its why still says 'the decline-on-named refusal rows of the two tests pass where they must be refused'. The break itself holds (12 of 12 held).",
+    "proposed_fix": "In that entry's why, replace 'of the two tests' with 'of the three tests' (or name fa::paths, fa::refused and ft::typed), then run run_breaks.py over the table again: 12 held. No product change. Left for the builder; not on the slice path.",
+    "packages": [
+     "F3"
+    ]
+   }
+  ]
+ }
+}

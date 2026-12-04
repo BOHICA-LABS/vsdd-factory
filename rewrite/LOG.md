@@ -5931,3 +5931,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - co-late-plugin-texts stacked (7adbeb59; suite 10,059 passed, 0 failed); three rounds launched: fix-method-command-spelling, co-late-texts-owed, widen-hand-commits-1-r2; hand-commits-1 sealed (fc5f1c5c); ORCH-326, ORCH-327 Written at 06:54.
 
 - hub-state closed and sealed (a7b1621f); its second round and fix-upkeep-riders launched; ORCH-328 to ORCH-330; the clean-up read Written at 06:58.
+
+- the second rehearsal tree; the greenfield leg and a fresh brown-ingest started; fix-staging-paths and fix-job-limits launched; co-spec-late joined; co-late-tools' suite runs; flags-approve sealed, not stackable yet; ORCH-331 to ORCH-334; three more reports with forks Written at 07:12.
