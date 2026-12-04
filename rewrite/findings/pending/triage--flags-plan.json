@@ -1,9 +1,5 @@
 [
  {
-  "id": "WR-flags-plan-8",
-  "unit": "close-out"
- },
- {
   "id": "FP-2",
   "unit": "spec-round"
  },
@@ -26,5 +22,20 @@
  {
   "id": "WR-config-set-C2-2",
   "unit": "close-out"
+ },
+ {
+  "id": "FLAGS-CHECKPOINT-PARTIAL-1",
+  "unit": "close-out",
+  "files": [
+   "commands/checkpoint.md"
+  ],
+  "packages": [
+   "S3"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "ORCH-394",
+  "unit": "flags-plan"
  }
 ]

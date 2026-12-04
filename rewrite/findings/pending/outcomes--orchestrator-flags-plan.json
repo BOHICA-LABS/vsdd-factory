@@ -43,8 +43,8 @@
  },
  {
   "id": "WR-flags-plan-8",
-  "outcome": "left-for-builder",
-  "what_was_done": "Still open after the sync round widen-flags-plan-r2 (minor; not on the path of ordinary use): The test part is fixed: c5 has the '## Interface\\n ## x\\nText under.\\n' case, and the walker break the finding names fails it, measured in a clone of the mark at test_flags_plan_choice.py:648 (flags-jobs' test_differential fails as well). The table part is not done. The break ` if fenced or not stripped.startswith(\"#\"):` -> ` if fenced or not line.startswith(\"#\"):` in state/artifacts.py::heading_lines (an indented line is no heading) is in neither table: grep -c 'line.startswith' gives 0 in flags_plan_breaks.json and in flags_jobs_breaks.json. The account says the walker row 'carries the precise break from r2-C1-2 rather than this finding's own suggested text, which the check had measured to break 14 tests'. That mixes up two breaks. The 14-test break was C1-2's `not stripped.startswith(\"# \")`. This finding's indented-line break fails exactly the two walker tests. Not on the path of ordi THE REPORT-TAKER MEASURED THE OWED ROW ON THE TRIAL JOIN: held (U/.orch/flags-plan-join/rider-wr-flags-plan-8-walker-row.txt gives it whole). To close-out.",
+  "outcome": "fixed",
+  "what_was_done": "Left by the sync round widen-flags-plan-r2 (its table part); fixed and confirmed in the unit's third, small round widen-flags-plan-r3, whose own outcome file is the account.",
   "where": "next/tests/unit/flags_plan_breaks.json"
  },
  {
@@ -304,5 +304,35 @@
   "outcome": "fixed",
   "what_was_done": "Written by the first confirmation of the sync round widen-flags-plan-r2 (minor; caused by that round's own first fix pass), fixed in its second fix pass and confirmed by its second confirmation: status_report.py gives the form a public name (`unreadable = _unreadable`, directly under the function, with a note naming rule K8 and this finding) and status_flags._departures_problem imports and calls `unreadable`; its docstring names status_report.unreadable. A search of next/ for `import _unreadable` finds nothing. test_s2_departures_fault_is_the_unreadable_problem stands unchanged and passes.",
   "where": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py; next/plugins/vsdd-factory/py/vsdd/state/status_flags.py"
+ },
+ {
+  "id": "ORCH-351",
+  "outcome": "fixed",
+  "what_was_done": "Fixed and confirmed in the unit's third, small round widen-flags-plan-r3; the round's own outcome file is the account. Before it: on every tree that holds flags-plan the landed test tests/unit/test_fix_feature_baseline_resurvey.py::test_survey_after_the_cycle_spec_decision_is_approved was red by the meeting: its hand-made ingested project held no toolchain file, and the unit's row F-CHOICE of the spec gate asks every ingested project for `[flags]` with `detected` (D2), so the feature checkpoint opened no spec decision; found by the report of the sync round on a trial of the join (the hosted part unit-2), not by any run of the unit, whose line does not hold the file.",
+  "where": "next/tests/unit/test_fix_feature_baseline_resurvey.py (_standing_ingest)"
+ },
+ {
+  "id": "widen-flags-plan-r3-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Written by the first confirmation of the third round widen-flags-plan-r3 (records only: the fixer's account misstated the probe ORCH-351 asked for, and its finding FLAGS-CHECKPOINT-PARTIAL-1 claimed that every real ingest writes the [flags] table). The measured answer of the checkpoint, the claim, the severity and the path flag were corrected in the round's second pass and confirmed by its second confirmation, which measured both arrangements again. What that confirmation held open: the second pass set the finding's packages to state-core, which is no package id (rewrite/spec/registry.toml gives [command.checkpoint] package = \"S3\"). CORRECTED BY THE ORCHESTRATING SESSION BEFORE THE SEAL, as that confirmation proposed (U/.orch/flags-plan-join/correct_r3_records.py: packages [\"S3\"] and both places of the resolution; the two files hold the wrong name 0 times and parse).",
+  "where": "rewrite/findings/sources/extra-widen-flags-plan-r3.json (FLAGS-CHECKPOINT-PARTIAL-1) and rewrite/findings/outcomes/widen-flags-plan-r3.json (ORCH-351)"
+ },
+ {
+  "id": "widen-flags-plan-r3-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "Written by the second confirmation of the third round widen-flags-plan-r3 (minor, records only, caused by the round's second pass): that pass dated its own correction 2026-12-05 in ORCH-351's account and in FLAGS-CHECKPOINT-PARTIAL-1 (its mark is of 2026-12-04 11:47:11 -0600), and one parenthesis is closed twice. CORRECTED BY THE ORCHESTRATING SESSION BEFORE THE SEAL, as that confirmation proposed (U/.orch/flags-plan-join/correct_r3_records.py: five dates and the parenthesis; both files hold the wrong date 0 times and parse).",
+  "where": "rewrite/findings/sources/extra-widen-flags-plan-r3.json (FLAGS-CHECKPOINT-PARTIAL-1) and rewrite/findings/outcomes/widen-flags-plan-r3.json (ORCH-351)"
+ },
+ {
+  "id": "FLAGS-CHECKPOINT-PARTIAL-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Met on the way by the fixer of the third round widen-flags-plan-r3 (the probe ORCH-351 asked for) and written in its sources file; major, on the path of ordinary use as the round's second pass re-set it: When the spec gate refuses because F-CHOICE finds no_detected, the feature checkpoint answers status partial with decisions [] and its error carries no word of the gate's refusal (measured 2026-12-04 by widen-flags-plan-r3-C1-1 in both arrangements of the resurvey test: with the review leg settled converged the reply's error is empty, as in the launch finding's own probe; with the review verdict failed it reads 'the review verdict is failed (no_result)'; in neither case a word of the gate's refusal). The reason reaches a driver or a person only sideways: through the spec gate's own answer (vsdd gate spec, or the gate result and its evidence record the run holds - measured: measure() returns  PRODUCT CODE OF THE PACKAGE S3 (state/checkpoint.py, the feature checkpoint's reply): no file of this unit and not that tests-only round's. To close-out, with the rider U/.orch/flags-plan-join/rider-flags-checkpoint-partial-1.txt. On the ordinary path it is met only by an ingested project whose architect wrote no [flags] table, which is ORCH-352's (the words of the ingest's architecture task: fix-packet-sections' next round).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/checkpoint.py (the feature checkpoint's reply) and next/plugins/vsdd-factory/py/vsdd/state/convergence.py (lines 205 to 210: a review without ok gives outcome failed, reason no_result); the refusal itself is raised in next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py (_f_choice) and recorded with the spec gate's own answer"
+ },
+ {
+  "id": "ORCH-394",
+  "outcome": "left-for-builder",
+  "what_was_done": "OPEN: THE UNIT DOES NOT ENTER THE STACK WITH IT; its fourth, small round widen-flags-plan-r4 is owed (tests only). on every tree that holds origin-refusals below the unit two of the unit's own tests were red: tests/unit/test_flags_plan_require.py::test_q4_off_case_through_bin_vsdd and tests/unit/test_flags_plan_choice.py::test_c7_and_c2_ingested_through_bin_vsdd run `vsdd gate` through the dispatcher with no caller's key and are refused [origin/unjudged] (exit 2 where the tests ask 1); four rows of the unit's table of breaks lose their control with them. Found by the report of the third round on a trial of the join; no run of the unit stood on a tree with origin-refusals.",
+  "where": "next/tests/unit/test_flags_plan_require.py; next/tests/unit/test_flags_plan_choice.py"
  }
 ]

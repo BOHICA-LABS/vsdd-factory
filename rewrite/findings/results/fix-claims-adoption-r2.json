@@ -1,0 +1,41 @@
+{
+ "logs": [
+  "fix-claims-adoption-r2, round 1: 2 of 2 fixes confirmed, 0 still open."
+ ],
+ "result": {
+  "name": "fix-claims-adoption-r2",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/fix-claims-adoption",
+  "base": "a39e4e97418b31980b841938d2356a3472d5ba3e",
+  "given": 2,
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "The sync round fix-claims-adoption-r2 (two findings: fix-claims-adoption-join-1, ORCH-159) is done in the stopped-replay worktree /Users/jmagady/dev2/vsdd-factory-units/fix-claims-adoption; both findings fixed, all checks green, mark d0dde60c998cdaf031a7310df56d26e0b7b1c40b taken. Join: the two conflicted regions were resolved keeping both sides - RULES holds the round's shape (\"none\"/\"here\" the same tuple object, \"elsewhere\" its one row) with survey-upkeep's _conflict_reason as _NONE_ROWS' else rule, and admit_units keeps team-claims' claims import before the round's _adopt(story, state) signature, body and call; state/admission.py untouched. Rider: _take of test_claims_adoption_states.py goes through the suite helper take (budget reset, whole answer on assert), with break row B9-take-budget-spent proving the red (9/9 breaks held). No assertion deleted or weakened; team-claims' and survey-upkeep's files unchanged; no conflict marker, no git command beyond read-only ones plus the sanctioned mark.",
+     "mark": "d0dde60c998cdaf031a7310df56d26e0b7b1c40b",
+     "tests_passed": 2199,
+     "tests_failed": 0,
+     "checks": "From /Users/jmagady/dev2/vsdd-factory-units/fix-claims-adoption: (1) uv run --no-sync python tools/build.py --check: \"all generated copies are current\" (build.py itself ran once before the checks, 0 files regenerated). (2) uv run --no-sync python tools/check.py static: 30/30 checks passed. (3) Round's pytest line through test_slot.py, whole, one process: 1646 passed, 14 skipped, 0 failed, 7:11 (no load-flaky failures; not in the know-red lists). (4) node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 553 pass, 0 fail. (5) run_breaks.py fix-claims-adoption next/tests/unit/claims_adoption_breaks.json --timeout 1800: breaks 9, held 9, not_held 0, control_failed 0 (8 trial rows + the new B9-take-budget-spent). (6) run_breaks.py fix-claims-adoption next/tests/unit/fix_admission_first_breaks.json --timeout 1800: breaks 5, held 5. (7) python3 -B rewrite/tools/spec_lint.py: 0 problems. (8) ruff check over the changed Python files: all checks passed. (9) git diff --stat vs since 39bcdb61: exactly the two product files, test_claims_adoption_states.py, claims_adoption_breaks.json (+ the new outcome file) - nothing else. (10) no __pycache__ under next/plugins after the last test line. Outcome file rewrite/findings/outcomes/fix-claims-adoption-r2.json parses as a JSON array (PARSE_OK). Temp root /tmp/fix-claims-adoption.7KZdij removed by its own path. Mark taken: sh rewrite/tools/unit.sh mark fix-claims-adoption fix-claims-adoption-r2-1 printed d0dde60c998cdaf031a7310df56d26e0b7b1c40b (parent 39bcdb61, the since-mark; the replay is left stopped as found, nothing staged).",
+     "not_fixed": []
+    },
+    "confirm": {
+     "checks_rerun": "All checks were run by me in /Users/jmagady/dev2/vsdd-factory-units/fix-claims-adoption, with a short temp root of my own (/tmp/fix-claims-adoption.54dWC6, removed at the end along with the scratch clone /tmp/fix-claims-adoption.fq4LfM).\n\n(1) `tools/build.py --check` printed \"build --check: all generated copies are current\", exit 0. I changed no source, so I did not run build.py itself.\n(2) `tools/check.py static`: \"30/30 checks passed\", \"check: static passed\", exit 0. There was one SKIP: gen_reference is not built yet (package D2).\n(3) The round's pytest line, run whole in one process with -rfX: \"1646 passed, 14 skipped in 377.81s\", no failure. I also ran these with -v: tests/unit/test_team_claims_survey.py::test_sv_adopt_rules_skip_until_survey_upkeep and ::test_sv_adopt_whole_against_survey_upkeep PASSED (they now pass rather than skip), and all 7 tests of tests/unit/test_fix_admission_first.py PASSED.\n(4) `node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs`: tests 553, pass 553, fail 0.\n(5) `rewrite/tools/spec_lint.py`: \"0 problem(s)\", exit 0.\n(6) Ruff (reviewer step 3), run with --no-cache over adoption.py, surveys/units.py, test_claims_adoption_states.py and test_survey_upkeep_adopt.py. `--select F821,F822` gave \"All checks passed!\" and the default rule set gave \"All checks passed!\".\n(7) Tables of breaks. I ran the worktree's own copy of rewrite/tools/run_breaks.py, with GIT_OPTIONAL_LOCKS=0 so that its `git diff` in the worktree writes nothing. claims_adoption_breaks.json gave {\"breaks\": 9, \"held\": 9, \"not_held\": 0, \"control_failed\": 0}, and B9-take-budget-spent is among the held rows. fix_admission_first_breaks.json gave {\"breaks\": 5, \"held\": 5, \"not_held\": 0, \"control_failed\": 0}.\n(8) `git diff --stat 39bcdb61` lists only the two product files, the round's test file and its table. The fixer's outcome file is untracked. Nothing else changed.\n(9) No __pycache__ under next/plugins after my last test line.\n\nBreaks I made by hand in a scratch clone of refs/widen/fix-claims-adoption/last (d0dde60c). That clone matched the worktree byte for byte in all seven files concerned, and a probe test showed it imports its own copy of vsdd.\n(a) With `_m7` put back in the else rule of `_NONE_ROWS`, tests/unit/test_survey_upkeep_adopt.py::test_ls_remote_failure_names_what_failed fails (1 failed, 16 passed). The assert was \"'could not be read' in \\\"story S-9.01: up/story/S-9.01 at  is not this clone's ...\\\"\".\n(b) With `\"here\": tuple(list(_NONE_ROWS))`, test_the_rows_are_tied_and_elsewhere_answers_none fails at `assert adoption.RULES[\"here\"] is adoption.RULES[\"none\"]` (1 failed, 9 passed).\n(c) With row B9 applied, 6 failed and 4 passed. The printed answer was \"AssertionError: {'commit': '', 'error': 'the take budget of 30 s is spent', ...}\", the busy-by-budget answer. Pytest cuts the repr of the dict short.\n(d) As a cross-check of (c), I kept the helper and set `claims._budget_until = 1.0` before each of its calls: 10 passed. So the helper's reset is what keeps the file green.\n\nRead beside the fix. `git diff a39e4e97` of adoption.py and surveys/units.py shows only the round's own lines, the same as its commit f59d55caa except that the else rule now takes `_conflict_reason`. Nothing of team-claims or survey-upkeep was taken away: `_m7`, `_conflict_reason`, decide's `_conflict_reason` fallback, `from .. import claims as _claims` and the elsewhere/free guards all stand. No conflict marker is left in either file. state/admission.py equals HEAD and carries fix-admission-first's single copy of the ORCH-132 hunk (`closure is None or not closure.get(\"admitted_by\")`). `_decide(state, facts)` is the only caller of adoption.decide in the plugin. claims.state_of answers none, free, elsewhere or here: free and elsewhere are kept out before `_adopt`, and none and here reach the tied rows.\n\nNo plan file matches wave-*/fix-claims-adoption.md, so there are no rows of 1.4. In their place I reran each finding's own reproduction, through the breaks above and the pytest line. Nothing outside this unit went red, so there are no cross-unit sources entries.\n\nFiles I wrote: rewrite/findings/outcomes/fix-claims-adoption-r2-confirm.json (an empty array; it parses as a list). I took the mark with the worktree's rewrite/tools/unit.sh: refs/widen/fix-claims-adoption/fix-claims-adoption-r2-confirm = last = 94c6fe9ac7bf6f4fb347c50418da3e1df017e749. Its only difference from d0dde60c is that outcome file. I ran no git command that continues, ends or aborts the replay, and staged nothing.",
+     "checked": 2,
+     "confirmed": 2,
+     "still_open": 0
+    }
+   }
+  ],
+  "still_open": [],
+  "marks": {
+   "fix-claims-adoption-r2-1": "d0dde60c998cdaf031a7310df56d26e0b7b1c40b"
+  },
+  "record_files": {
+   "outcomes": [
+    "fix-claims-adoption-r2.json",
+    "fix-claims-adoption-r2-confirm.json"
+   ],
+   "sources": []
+  }
+ }
+}

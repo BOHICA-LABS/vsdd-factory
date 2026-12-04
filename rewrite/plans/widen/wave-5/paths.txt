@@ -623,3 +623,11 @@ team-mint  hunk next/plugins/vsdd-factory/methods/security-review.md
 team-mint  hunk next/plugins/vsdd-factory/methods/ui-review.md
 team-mint  hunk next/plugins/vsdd-factory/skills/review/SKILL.md
 team-mint  hunk next/tests/unit/test_skills_authoring_support.py
+
+# team-records, its second round widen-team-records-r2 (2026-12-04): the files outside the unit's lines that its added entries name:
+# the cross test of team-claims with origin-refusals, red where both stand.
+# two test files of team-claims whose read of the design the promoted layout does not hold (release-tools' proof red).
+# Written by U/.orch/team_records_r2.py.
+team-records  hunk next/tests/cross/test_origin_refusals__team_claims.py
+team-records  hunk next/tests/unit/test_team_claims_store.py
+team-records  hunk next/tests/hooks/test_team_claims_callers.py

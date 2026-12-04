@@ -6079,3 +6079,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 12:28 on 2026-12-04: fix-packet-sections sealed, folded and joined (not stacked: ORCH-391, its node test red on the joined tree); its sync round r3 launched with nine entries (ORCH-390 numbered: the stuck packet). Written at 12:28.
 
 - 12:30 on 2026-12-04: hand-commits-1's second round closed, the unit joined above team-claims (not stacked: ORCH-392, ORCH-393, two seams); its third round generated, held for the gauge. Written at 12:30.
+
+- 12:43 on 2026-12-04: flags-plan sealed and joined (not stacked: ORCH-394), its fourth round launched; fix-claims-adoption-r2 closed clean, team-records joined above it (the known stop) and its second round launched in the lean form; take_report.txt repaired (ORCH-395) and given the caller's-key sentence. Written at 12:43.
