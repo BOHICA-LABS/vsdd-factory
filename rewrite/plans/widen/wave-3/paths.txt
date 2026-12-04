@@ -2639,3 +2639,13 @@ fix-run-leftovers  hunk next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py
 # flush (paths=None) leaves the leftovers row's candidates out of its commit, for every caller. state/commits.py is
 # team-sync's; team-claims and team-handoff hold lines on it and meet this hunk at their syncs (keep both).
 fix-run-leftovers  hunk next/plugins/vsdd-factory/py/vsdd/state/commits.py
+
+# The narrow round fix-x3-shell-lint (one entry of the reading of the hosted run 47281099738, tests only):
+# release-tools' proof on a laid-out tree runs every registered check, and shell_lint (L-SH) fails by design
+# where shellcheck is absent, as on the hosted macOS runner: the three tests of the registry say what a machine
+# without shellcheck owes and nothing more, with two tests beside them and a table of breaks of the round's
+# own. tools/check.py, the layout builder and release-tools' own table of breaks get no line: the round does
+# not touch them (lint-close keeps its reserved hunk line on the same test file for RT-F7).
+fix-x3-shell-lint  own  rewrite/findings/outcomes/fix-x3-shell-lint*.json
+fix-x3-shell-lint  own  next/tests/unit/fix_x3_shell_lint_breaks.json
+fix-x3-shell-lint  hunk next/tests/unit/test_release_tools_x3.py

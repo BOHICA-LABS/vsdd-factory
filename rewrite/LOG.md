@@ -5829,3 +5829,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 01:14 fix-run-leftovers: not closed after two passes (four majors), sealed ab753c54; its third round runs in the stopped replay with ORCH-68 as a rider; ORCH-273 appended. Written at 01:14.
 
 - 01:16 the forty-two landed worktrees dropped; the disk at 827 GiB (42 per cent); the warm-up file refreshed. Written at 01:16.
+
+- 01:21 the red macOS leg read: three release-tools tests need shellcheck, which that runner lacks (the tests' fault, ORCH-274): the round fix-x3-shell-lint launched; ORCH-275: two macOS legs run at 82 per cent of their limit. Written at 01:21.
