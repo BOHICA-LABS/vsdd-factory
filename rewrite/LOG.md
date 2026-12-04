@@ -6011,3 +6011,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - forks started for ORCH-357's round and the two flags defects; the hosted run twelve green so far Written at 09:44.
 
 - co-late-texts-owed stacked as the second level (10,219 passed) Written at 09:47.
+
+- the clean-up after the landing: ten landed worktrees dropped, five kept for readers in flight Written at 09:50.
