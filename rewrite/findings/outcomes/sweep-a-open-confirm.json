@@ -1,0 +1,146 @@
+[
+  {
+    "id": "ORCH-87",
+    "outcome": "left-for-builder",
+    "what_was_done": "LEFT FOR THE ORCHESTRATING SESSION'S RULING: the first agent's outcome holds. Measured in a scratch clone of the last mark, through the real `vsdd spike open` and the real hook (a probe test built on tests/hooks/test_spike_bounds_support.py): agent a-one opened the named entry (rc 0, state 'opened'); a-second ran the same open (rc 0, state 'attached', sessions [{agent a-one}, {agent a-second}]); a-second's result call (PreToolUse StructuredOutput) exit 0, stderr empty, no finish_unrecorded, with no increment recorded. Code read: rules/spike_bounds.py `_recorded` (lines 291-302) passes a named entry on any `sessions` line of the agent; state/spikes.py `_attach` (1366-1383) writes one. The landed test tests/hooks/test_spike_bounds_finish.py::test_named_increment (green in the same run: '3 passed in 1.93s') pins exactly this pass ('the open wrote this agent's sessions line: the finish is recorded'), so way A must change that test too. Correction of the account: rewrite/spec/commands/spike-record.md does not only quote the runner task; its 'Increment.' paragraph also states the limit in the words of rules/spike-bounds.md ('a named runner's first finish passes without an increment'); only rewrite/spec/topics/named-spikes.md lines 18-20 still says the runner 'ends with vsdd spike record --increment', which the stop check 'accepts'. So way B is already written on two of its three pages.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py:291-302; next/plugins/vsdd-factory/py/vsdd/state/spikes.py:1366-1383; next/tests/hooks/test_spike_bounds_finish.py::test_named_increment; rewrite/spec/commands/spike-record.md ('Increment.'); rewrite/spec/topics/named-spikes.md:18-20"
+  },
+  {
+    "id": "ORCH-138",
+    "outcome": "left-for-builder",
+    "what_was_done": "LEFT FOR THE ORCHESTRATING SESSION'S RULING: the outcome's kind is right, but its answer on ORCH-242 and its list of holders are wrong. MEASURED through the seven scripts' own node scenario harnesses (tests/workflows/<name>_scenario.mjs, run from a scratch clone): a close answering {ok false, status 'partial', error} ends status partial after ONE ask in all seven (ingest, story, spec, plan, release, wave, feature: 'status=partial closeAsks=1'); a status-less refusal followed by an answer partial ends partial after two asks in the four and failed after one ask in the three; two status-less refusals end failed with the lock words in the four ('closeAsks=2 lockWords=true') and failed without them in the three ('closeAsks=1 lockWords=false'). Code: release.js closeKind `if (!r || r.ok || r.status) return 'answered'`, wave.js closeClass `if (c.status || c.ok) return 'answered'`, feature.js closeClass `if (c.status) return 'answered'`: an answer that carries a status is taken whole by the three. So the three are NOT wrong by ORCH-242's ruling (a held close answers exit 1, ok false, status partial): on that shape the seven already agree. They differ only on the status-less refusal, which the ruling does not speak of and which the tool still prints: state/surveys/__init__.py run_checkpoint leaves status '' when a Stop carries an error and no status field (e.g. state/surveys/steps.py:103 'no caller marker: the hooks are not active for this session'). The holders (paths lines of the main checkout): fix-review-data holds hunks on workflows/feature.js and spec.js (the account says it holds no workflow script); fix-packet-sections holds ingest.js, feature.js and spec.js (feature.js is of the three, not of the four); fix-spec-assessments holds workflows/*.js and tests/workflows/*.mjs. Way (a) changes the end() of release.js, wave.js and feature.js (feature.js held by all three rounds); way (b) changes the end() of ingest.js, story.js, spec.js and plan.js (spec.js held by all three; ingest.js by fix-spec-assessments and fix-packet-sections; story.js and plan.js by fix-spec-assessments).",
+    "where": "next/plugins/vsdd-factory/workflows/{release,wave,feature}.js (closeKind/closeClass) and {ingest,story,spec,plan}.js (end()); next/plugins/vsdd-factory/py/vsdd/state/surveys/__init__.py run_checkpoint; node probe over tests/workflows/*_scenario.mjs"
+  },
+  {
+    "id": "ORCH-10",
+    "outcome": "left-for-builder",
+    "what_was_done": "NOT fixed in one part: the product is right, two of its skips are held by no test. Unbroken, a probe file in a scratch clone with the H5 resolution's own texts through the real hook passes (merge-guard: `echo $(( \"1\" << 2 ))` then `git push origin develop`, `cat <<EOF > n.md $(( \"1\" << 2 ))`/body/EOF then the push, the here-string and `((1<<3))` forms, `(( \"1\" << 2 ))` then the push: each code 10 push_to_guarded; tests-first: `echo $(( \"1\" << 2 ))` then `echo x > tests/test_sample.py` after red: code 10 red_test_frozen), with the five landed ORCH-10 tests: '14 passed in 10.14s'. BREAKS in the clone, hooks/shell.py: the `<<<` branch off: 2 landed tests fail; the `((` branch of _cut_heredocs off: 4 landed tests fail; the `((` skip of _line_openers off: 1 landed test fails. But the `$((` branch of _cut_heredocs off (`if False and char == \"$\" and text.startswith(\"$((\", index):`) and the `$((` skip of _line_openers off: only the confirmer's quoted-span probes fail, and the whole of tests/hooks/test_shell.py, test_merge_guard.py, test_tests_first.py, test_rules_order_inner.py, test_rules_order_guard.py, test_rules_order_gitcmd.py, test_caller.py and test_ordinary_commands.py (197 collected) passes under each: '195 passed, 2 skipped in 99.64s' and '195 passed, 2 skipped in 96.73s'. The H5 resolution named exactly these texts as the ones that need those skips and asked that each row fail with its own skip removed; no landed test holds a quoted `$((` span (grep for `\"1\" << 2` over next/tests: nothing). LEFT FOR widen-rules-bash-r5 (in flight; holds hunks on hooks/shell.py and tests/hooks/test_merge_guard.py; fix-walls-paths-r4 holds tests/hooks/test_shell.py as well), or co-tests-late once both have landed: the rows and the two breaks above.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/shell.py (_cut_heredocs `$((` branch; _line_openers `$((` skip); next/tests/hooks/test_shell.py, test_merge_guard.py, test_tests_first.py"
+  },
+  {
+    "id": "ORCH-68",
+    "outcome": "left-for-builder",
+    "what_was_done": "LEFT FOR fix-run-leftovers: the first agent's outcome holds. Read: state/steps.py:157-165 refuses run_not_live with runs.ended_message for an ended run; state/runs.py:118-128 ended_message is the bare 'run <id> ended <time>' for every end but a clear; rules/step_results.py:116-124 answers every StoreRefused, run_not_live of an ended run included, with the fix 'Answer again with a result the store takes: the run must be live and the identity the prompt gave.' (the account does not quote this line, and names a `_part_error` that the file does not hold); gates/gatelib.py:260 prints 'admission refused: <message>'. Neither text says the run has ended and nothing can be stored. fix-run-leftovers (in flight) holds a hunk on rules/step_results.py; the shared words are in state/runs.py, which no in-flight unit holds, so the gate side may need close-out.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py:116-124; next/plugins/vsdd-factory/py/vsdd/state/runs.py:118-128; next/plugins/vsdd-factory/py/vsdd/state/steps.py:157-165; next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py:260"
+  },
+  {
+    "id": "S5P-N12",
+    "outcome": "left-for-builder",
+    "what_was_done": "LEFT FOR the orchestrating session's probes (E1): the first agent's outcome holds. Read: rewrite/spec/platform.md:70 '| 44 Glob and Read on `.factory` | Proven | From a project-root working directory; from a story worktree unprobed |'; `grep -c -i demo rewrite/spec/platform.md` prints 0, so the screenshot-into-demo leg has no record.",
+    "where": "rewrite/spec/platform.md:70 (item 44)"
+  },
+  {
+    "id": "ORCH-188",
+    "outcome": "left-for-builder",
+    "what_was_done": "LEFT FOR proof-drivers and proof-green, with RP 4.1 corrected: the first agent's outcome holds. Read: rewrite/plans/widen/wave-7/RESOLUTIONS-proofs.md:184 still '**a** `/vsdd-factory:brief notes.md` (0.5 dollars a turn)'; grep for '1.5 dollar|brief-cap|1\\.5' over wave-6/proof-drivers.md and wave-7/proof-green.md finds no brief cap (one unrelated line, proof-green.md:308); rewrite/spec/conventions.md:135 and packaging/tests-e2e.md:36 carry the tier sentence with no caveat for a skill's own dispatch (grep for a skill-dispatch caveat over rewrite/spec: nothing); agents/product-owner.md:4-5 'model: fable', 'effort: xhigh'.",
+    "where": "rewrite/plans/widen/wave-7/RESOLUTIONS-proofs.md:184; rewrite/spec/conventions.md:135; rewrite/spec/packaging/tests-e2e.md:36"
+  },
+  {
+    "id": "STACK-hook-core-2",
+    "outcome": "fixed",
+    "what_was_done": "Confirmed fixed, both the entry and the remainder its last outcome left. rules/auto_allow.py:83 `ARGUMENT_PATTERN = _caller.ARGUMENT_PATTERN`, :87 `_ARGUMENT_RE = re.compile(ARGUMENT_PATTERN)`; tests/cross/test_auto_allow__hook_core.py holds the identity assertion and the differential, whose body_pool now holds the blank (`safe + \" \\x01\\x7fé~$&|>\"`) and which asserts a='x y' and 'a b.c/d'. BREAKS in a scratch clone: line 83 made `(_caller.ARGUMENT_PATTERN + \" \")[:-1]`: test_argument_pattern_is_the_core_s FAILED ('1 failed, 1 passed in 0.35s'); ' ' added to _SINGLE_FORBIDDEN (the remainder's break): test_reader_takes_what_the_pattern_takes FAILED ('1 failed, 1 passed in 0.28s'). The proof that nothing moved, run by me on the worktree through the queue: the cross file, test_auto_allow_inputs, test_auto_allow_grammar, test_auto_allow_rows and test_ordinary_commands in one batch with the other entries' tests: '177 passed in 88.87s'.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py:83,87,93; next/tests/cross/test_auto_allow__hook_core.py"
+  },
+  {
+    "id": "ORCH-77",
+    "outcome": "fixed",
+    "what_was_done": "Confirmed fixed. tests/conftest.py pytest_configure (lines 143-159) writes the session gitconfig ('[user] name = vsdd tests, email = tests@example.invalid'), sets GIT_CONFIG_GLOBAL to it and GIT_CONFIG_NOSYSTEM=1, and no GIT_AUTHOR_*/GIT_COMMITTER_*. Run by me through the queue: the problem's own command (env -u GIT_AUTHOR_NAME ... GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_COUNT=1 user.useConfigOnly=true) over tests/unit/test_mount.py::test_is_state_mount, tests/unit/test_delivery_pr_double.py, tests/hooks/test_gitfs.py::test_head_sha_on_an_attached_branch_in_a_worktree and tests/unit/test_ci_git_identity_1.py: '15 passed in 5.88s'; the tests that arrange no identity (-k identity over test_team_core_join, test_team_sync_flush, test_init, test_state_commits, gitfloor/test_git_facts, test_importer_cmd): '11 passed, 578 deselected in 4.17s' as the suite is and '11 passed, 578 deselected in 5.00s' under the problem's command; the round's table, `python3 -B rewrite/tools/run_breaks.py sweep-a-open next/tests/unit/ci_git_identity_breaks.json`: '{\"breaks\": 14, \"held\": 14, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}'.",
+    "where": "next/tests/conftest.py:143-159; next/tests/unit/test_ci_git_identity_1.py; next/tests/unit/ci_git_identity_breaks.json"
+  },
+  {
+    "id": "INST-3",
+    "outcome": "left-for-builder",
+    "what_was_done": "LEFT FOR THE ORCHESTRATING SESSION'S RULING: the first agent's outcome holds. Read: rewrite/spike/install-check/.github/workflows/install-check.yml exists; N3 unchanged at rewrite/spec/packaging/install-check.md:46 and packaging-assumptions.md:25 ('... run in CI with no credentials'), nothing on private sources.",
+    "where": "rewrite/spec/packaging/install-check.md:46; rewrite/spec/packaging/packaging-assumptions.md:25"
+  },
+  {
+    "id": "ORCH-50",
+    "outcome": "left-for-builder",
+    "what_was_done": "LEFT FOR fix-review-data: the entry stands, but the account's destination rests on a wrong fact. Read: methods/holdout-eval.md:11 and methods/ui-review.md:12 still give '`vsdd -C <project dir> env start --subject <subject> --json`, as the whole command of its own Bash call' with no 'or the start command the task gives' (grep over methods/: nothing). The account says 'no in-flight unit holds them'; the paths lines say `fix-review-data  hunk next/plugins/vsdd-factory/methods/ui-review.md` and `fix-review-data  hunk next/tests/lint/test_agents_reviewers_files.py` (R10's pin file); holdout-eval.md is held only by agents-reviewers (own, landed). The change belongs to fix-review-data for ui-review.md and the pin, with holdout-eval.md's sentence in the same change, or to co-late-plugin-texts only after fix-review-data has landed.",
+    "where": "next/plugins/vsdd-factory/methods/ui-review.md:12; next/plugins/vsdd-factory/methods/holdout-eval.md:11; next/tests/lint/test_agents_reviewers_files.py"
+  },
+  {
+    "id": "ORCH-51",
+    "outcome": "fixed",
+    "what_was_done": "Confirmed: the proposal was the statement alone, and it stands: rewrite/spec/commands/env-start.md:36, in the passage on where the product runs: 'A named spike's product runs there too, at such a commit, never in the spike's own worktree.'",
+    "where": "rewrite/spec/commands/env-start.md:36"
+  },
+  {
+    "id": "ORCH-49",
+    "outcome": "left-for-builder",
+    "what_was_done": "LEFT FOR co-late-hooks-rules-gates: the outcome holds. Read: rules/decisions.py:127-139 grows the not_open reason ('It was settled <choice> at <time>') and leaves fix None, so _refuse (224-231) takes _fix_line's last line (243) 'Type the command again with the line above in mind.' Note for the record: team-records (closed, not landed) holds a hunk on rules/decisions.py, so the file is free only after that landing.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/decisions.py:127-139,224-243"
+  },
+  {
+    "id": "ORCH-197",
+    "outcome": "left-for-builder",
+    "what_was_done": "LEFT FOR close-out after hub-state has landed (or a rider of hub-state): the entry stands, but the account's ground for its destination is wrong. Read: state/route.py:54-59 'a run lock is held by a live run: wait, or inspect the run; ... and vsdd lock release frees its lock' (no stale_at, no --force); no stale_at in state/status_report.py (grep: only state/locks.py:141,241,317); state/status_checks.py:133 'vsdd validate names each one; fix or waive the files, then flush'. The account says 'the in-flight hub-state holds only a hunk on route.py'; the paths lines say hub-state holds hunks on state/route.py, state/status_report.py AND state/status_checks.py (with tests/unit/test_route.py and test_status_checks.py); hand-commits-1 (in flight) and flags-plan (closed) hold status_report.py, fix-packet-sections (in flight) holds status_checks.py, team-records (closed) holds route.py.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/route.py:54-59; next/plugins/vsdd-factory/py/vsdd/state/status_report.py; next/plugins/vsdd-factory/py/vsdd/state/status_checks.py:133"
+  },
+  {
+    "id": "PR9-agents-2",
+    "outcome": "left-for-builder",
+    "what_was_done": "LEFT FOR THE ORCHESTRATING SESSION'S RULING: the outcome holds. Read: tests/e2e/probe.py:1317-1318 `if not opts[\"user_settings\"]: command += [\"--setting-sources\", \"project,local\", \"--strict-mcp-config\"]`.",
+    "where": "next/tests/e2e/probe.py:1317-1318"
+  },
+  {
+    "id": "ORCH-155",
+    "outcome": "left-for-builder",
+    "what_was_done": "LEFT FOR co-tests-late: the outcome holds, measured by a break. In a scratch clone the refusal branch of gates/gate_release.py _review_patch (`except (GitError, StoreError, WorktreeError): return \"\"`) was made `raise SystemExit(\"ORCH-155 branch reached\")`; tests/unit/test_gate_release_*.py and tests/unit/test_wf_verify_seam.py all still pass: '91 passed, 1 xfailed in 259.12s'. No test reaches the branch; no test file names _review_patch (grep over next/tests/unit: nothing).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py:597-613"
+  },
+  {
+    "id": "ORCH-230",
+    "outcome": "fixed",
+    "what_was_done": "Confirmed fixed. tests/unit/test_release_work.py::test_merge_back_conflict counts the openings at _open_merge_back (monkeypatch, lines 507-514) and asserts `assert len(openings) == 1, openings` (524). BREAK in a scratch clone (gates/release.py:1233 `if status in (\"\", \"approved\"):` made `if True:`), five runs: '1 failed' five times of five, the failure 'AssertionError: [1, 1] / assert 2 == 1' at test_release_work.py:524; unbroken '1 passed in 3.40s'. The proposal's second condition, the whole table: `python3 -B rewrite/tools/run_breaks.py sweep-a-open next/tests/unit/release_breaks.json`: '{\"breaks\": 40, \"held\": 40, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}'.",
+    "where": "next/tests/unit/test_release_work.py:496-536; next/tests/unit/release_breaks.json"
+  },
+  {
+    "id": "ORCH-13",
+    "outcome": "fixed",
+    "what_was_done": "Confirmed fixed. rules/auto_allow.py:595 `for name in (\"methods\", \"templates\", \"assets\", \"skills\"):` with the realpath containment; tests/hooks/cases/auto-allow.toml row read-skills ({plugin}/skills/preview/guide.md, expect allow); rewrite/spec/rules/auto-allow.md:36 names the four directories; skills/preview/SKILL.md:28 reads that file. BREAK in a scratch clone (skills dropped): tests/hooks/test_auto_allow_rows.py 'FAILED test_row[read-skills]', '1 failed, 114 passed in 55.14s'. The two cases of the proposal the table does not carry as rows, run by me as probes on the clone's rows harness: read-skills at scopes off, core and extended each allow, and a link under skills/ to /etc/hosts gets no permit: '6 passed in 0.48s' (with test_row[read-skills] and test_row[read-link]).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py:586-598; next/tests/hooks/cases/auto-allow.toml (read-skills); rewrite/spec/rules/auto-allow.md:36"
+  },
+  {
+    "id": "ORCH-175",
+    "outcome": "left-for-builder",
+    "what_was_done": "LEFT FOR co-tests-late after fix-spec-assessments has landed (or a rider of it): the entry stands, but the account's ground 'no in-flight unit holds them' is wrong. Read: state/surveys/verify.py:326 `preconditions=(\"picked_cycle_open\", \"verify_ready\")`; tests/workflows/verify_scenario.mjs:506 `error: 'unmet: cycle_open'`; tests/workflows/verify.test.mjs:191 `assert.equal(refused.result.summary, 'unmet: cycle_open')`. The paths lines: `fix-spec-assessments  hunk next/tests/workflows/*.mjs` (in flight) takes both files; team-delivery (still to be cut) holds a hunk on verify_scenario.mjs.",
+    "where": "next/tests/workflows/verify_scenario.mjs:506; next/tests/workflows/verify.test.mjs:191; next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py:326"
+  },
+  {
+    "id": "P9A-3d",
+    "outcome": "left-for-builder",
+    "what_was_done": "LEFT FOR the orchestrating session's probes (E1): the outcome holds. Read: rewrite/spec/topics/hook-failure.md:26 rests on 'probe round 8, items 74 and 83'; platform-proven-7.md:39 item 91 'Not fired by a Skill call; exit 2 ends the prompt; a late hook does not'; grep for UserPromptExpansion beside timeout or onFailure over topics/platform-proven-*.md finds only platform-proven-5.md:164, which points at item 74 (PreToolUse) and item 91 (no key): no keyed UserPromptExpansion timeout leg.",
+    "where": "rewrite/spec/topics/hook-failure.md:26; rewrite/spec/topics/platform-proven-7.md:39"
+  },
+  {
+    "id": "PR3-4",
+    "outcome": "left-for-builder",
+    "what_was_done": "LEFT FOR the orchestrating session's probes (E1): the measurement holds, the record's form does not. Read: rewrite/spec/topics/research-and-browser-tools.md:46-48 '`WebFetch` refuses a host without a dot and upgrades `http://127.0.0.1` to HTTPS: an agent with a shell reaches a local server with `curl`, an agent without one cannot'; platform.md:31 item 9's row 'WebFetch upgrades http to https: a plain-http loopback fixture is unreachable (PR3-4)'. But the account's what_was_done begins 'PARTS BUILT AND STANDING, THE WALL PROBE REMAINS.' and names its destination only in its last sentence, where ruling 3 of the notes makes 'LEFT FOR <destination>: ' its first words.",
+    "where": "rewrite/findings/outcomes/sweep-a-open.json (PR3-4); rewrite/spec/topics/research-and-browser-tools.md:42-48; rewrite/spec/platform.md:31"
+  },
+  {
+    "id": "PR7-4",
+    "outcome": "fixed",
+    "what_was_done": "Confirmed: the proposal was three statements and each stands. rewrite/spec/packaging/sandbox-needs.md:24-31 'What lifts that wall and what does not is the table of item 72 of [[topic:platform-proven-5]] ... So the requirement stands in 1.0: a factory run needs the Bash sandbox off ... The route a later probe tries ([[package:B8]], ledger entry PR7-4) is one helper through which the factory makes every git write, excluded as a whole command'; rewrite/spec/topics/platform-proven-5.md:167 '## Item 72 — what lifts the sandbox's wall around `.git/worktrees/`, and what does not', whose table has the rows L0 to L6 and L5 and the bullets the entry gives (allowWrite and Edit rules do not lift it; filesystem.disabled does; an exclusion lifts it for a whole-command match; dangerouslyDisableSandbox with an explicit allow rule); platform.md 'Headless runs' bullet '**The Bash sandbox off** (item 41) in 1.0'.",
+    "where": "rewrite/spec/packaging/sandbox-needs.md:24-31; rewrite/spec/topics/platform-proven-5.md:167; rewrite/spec/platform.md ('Headless runs')"
+  },
+  {
+    "id": "ORCH-192",
+    "outcome": "left-for-builder",
+    "what_was_done": "LEFT FOR close-out: the outcome holds, and the leak is measured. A probe test in a scratch clone, run inside the suite's session (GIT_CONFIG_GLOBAL at the session's gitconfig), made a scratch repository with .claude/settings.local.json: `git status --porcelain --ignored` printed '!! .claude/' and `git check-ignore -v` printed '~/.config/git/ignore:1:**/.claude/settings.local.json'. tests/conftest.py:147-149 writes '[user]' only; grep for excludesFile|attributesFile over next/tests finds only test_importer_apply.py's own arrangement; test_release_tools_cutover.py:67-73 still adds the file forced. Note for the record: the change is to test files alone (conftest.py, a new test, the cutover test), which is co-tests-late's kind; origin-refusals' round in flight (widen-origin-refusals-r3) holds a hunk on tests/conftest.py.",
+    "where": "next/tests/conftest.py:143-159; next/tests/unit/test_release_tools_cutover.py:67-73"
+  },
+  {
+    "id": "ORCH-78",
+    "outcome": "fixed",
+    "what_was_done": "Confirmed fixed. tests/hooks/test_hook_core_caller.py:157 `script = f\"{prefix} :; printf '%s\\\\n' \\\"$PATH\\\"\"`; tests/unit/test_init_detect_trials.py:208 the lint command `printf '\\\\377\\\\376 binary\\\\n'`, its assertions unchanged. On this machine /bin/sh -> dash. Both tests green in my batch on the worktree ('177 passed in 88.87s'). Breaks, `python3 -B rewrite/tools/run_breaks.py sweep-a-open next/tests/unit/ci_tool_path_breaks.json --only B11 B12 B13`: 'B12 held: 1 failed in 0.43s', 'B13 held: 1 failed in 0.41s', '{\"breaks\": 3, \"held\": 3, ...}'.",
+    "where": "next/tests/hooks/test_hook_core_caller.py:157; next/tests/unit/test_init_detect_trials.py:208; next/tests/unit/ci_tool_path_breaks.json (B12, B13)"
+  },
+  {
+    "id": "ORCH-80",
+    "outcome": "fixed",
+    "what_was_done": "Confirmed fixed. tests/unit/test_delivery_pr_flow.py:1054 `monkeypatch.setenv(\"PATH\", with_tools([\"git\", \"sh\"]))` (tests/tool_path.py:75 with_tools: links to the named tools only); the assertion 'gh is not on PATH' unchanged; the second half unchanged. /usr/bin/gh exists on this machine (ls -l: 41373856 bytes) and the test is green in my batch ('177 passed in 88.87s'). Break B11 of ci_tool_path_breaks.json held in the same run_breaks call ('{\"breaks\": 3, \"held\": 3, ...}').",
+    "where": "next/tests/unit/test_delivery_pr_flow.py:1044-1066; next/tests/tool_path.py:75"
+  }
+]
