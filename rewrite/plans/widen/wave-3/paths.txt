@@ -2280,3 +2280,15 @@ fix-sync-local-arrive  own  next/tests/unit/test_fix_sync_local_arrive*.py
 fix-sync-local-arrive  own  next/tests/unit/fix_sync_local_arrive_breaks.json
 fix-sync-local-arrive  hunk next/plugins/vsdd-factory/py/vsdd/state/sync.py
 fix-sync-local-arrive  hunk rewrite/spec/commands/sync.md
+
+# The narrow round fix-retire-physical (fix-release-seam-C1-2 alone, package S6), cut from the stack's top: the
+# retire unlinks only a path that, resolved physically (every link followed, `..` applied after the links),
+# stands inside the project and inside a class that allows deletion: one function of state/registers.py, a test
+# file and a table of breaks of the round's own, and one sentence of the retire command's page where the page
+# lacks what the code does. hooks/paths.py, state/cmd_retire.py, state/surveys/row_units.py and the landed
+# retire tests get no line: the round does not touch them.
+fix-retire-physical  own  rewrite/findings/outcomes/fix-retire-physical*.json
+fix-retire-physical  own  next/tests/unit/test_fix_retire_physical*.py
+fix-retire-physical  own  next/tests/unit/fix_retire_physical_breaks.json
+fix-retire-physical  hunk next/plugins/vsdd-factory/py/vsdd/state/registers.py
+fix-retire-physical  hunk rewrite/spec/commands/retire.md

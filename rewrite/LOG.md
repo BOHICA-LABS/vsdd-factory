@@ -5767,3 +5767,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 23:13 fix-maintain-readers entered the stack (39 levels): 9,650 passed, one red left on the stack (ORCH-145, the round fix-dev-fd in its second pass). Written at 23:13.
 
 - 23:14 fix-dev-fd and widen-flags-jobs-r3 stopped and started again by their run ids after 21 and 20 minutes on one model answer (three runs fell silent in the same two minutes). Written at 23:14.
+
+- 23:18 the narrow product round fix-retire-physical launched: the retire of a register row can delete a file outside the project through a directory link (reproduced four ways on the stack's top). Written at 23:18.
