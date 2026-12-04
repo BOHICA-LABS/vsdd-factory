@@ -50,3 +50,13 @@ argument, and the spike commands take files the runner writes."
 Not on the thin slice path. The dispatcher refuses a run command, before the command's own code runs,
 unless the caller marker carries the verdict `shipped`. What a run command is, and why no caller is
 exempt, is O-RUN in [[table:script-origin-checks]], and is defined there only.
+
+## Not built, and why
+
+Commands of the first design that are not built, and why: `vsdd flush` (a function, not a command:
+nothing needs one, [[topic:state-commits]]); `vsdd stale`
+(staleness is not tracked per stage: an approval is bound to the digest that was approved, so a changed
+specification makes the decision stale, and there is no stale report); `vsdd review verdict` (a
+function, not a command); `vsdd review diff` and `review path` (one `review prepare`); `vsdd job wait`
+and `job status` (a long command re-attaches, [[topic:long-commands]]); `vsdd step record` (the platform
+probe it was a fallback for passed, [[rule:step-results]]).

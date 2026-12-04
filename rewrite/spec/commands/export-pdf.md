@@ -9,7 +9,8 @@ sources: [BLUEPRINT.md#4.9, packaging.md#2.10, BLUEPRINT.md#2.1]
 
 Operator tool. `vsdd export pdf <file.md> [--css <path>]` converts a Markdown report to PDF: Markdown to HTML,
 then headless Chromium through the pinned Playwright package. Needs Node; `vsdd doctor` reports whether it is
-available. Package T5 proves the engine first.
+available. It is built for sessions with the Bash sandbox off ([[doc:platform]], item 41). Package T5 proves
+the engine first.
 
 ## Syntax
 

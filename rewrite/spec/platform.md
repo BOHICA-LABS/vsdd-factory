@@ -140,10 +140,10 @@ What a `claude -p` run needs before it can deliver a story. The planner of [[pac
 
 ### 22
 
-- **The design relies on.** A realistic story costs 8 to 12 agent starts and a six-story wave 70 to 90
+- **The design relies on.** Measured on 43 runs, 6 agent starts a story ([[packaging:e2e-story-tier]])
 - **How to test.** Measure in E2 and E3
 - **If it fails.** Set the budgets from the measured numbers; cut clerk steps further
-- **Why still open.** Needs the delivery the budgets price
+- **Why still open.** A six-story wave is not measured yet
 
 ### 23
 

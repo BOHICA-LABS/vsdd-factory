@@ -56,3 +56,9 @@ bullets hold what `r1` to `r3` show. Extends item 89 of [[topic:platform-proven-
   deferred); an interactive session; the hooks' view of web and MCP calls (the plugin's
   `PreToolUse` matcher names none of those called); a fork in a workflow step; an installed
   plugin; a run without `--strict-mcp-config`; what the `CLAUDECODE` left set did; Linux.
+
+The flag `--strict-mcp-config`, which the canonical command of the probe rounds has carried since
+round 5, suppresses the project's and the plugin's own MCP servers: only servers given with
+`--mcp-config` survive it (probe round 9, session `9c`, on Claude Code 2.1.332: with the flag set,
+no `mcp__` tool exists in the session at any spelling). An agent whose tools are MCP tools cannot
+be probed with the canonical command.

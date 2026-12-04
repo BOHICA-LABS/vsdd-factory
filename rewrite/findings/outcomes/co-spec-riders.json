@@ -1,0 +1,50 @@
+[
+  {
+    "id": "co-spec-late-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "Under 'Why the names are pinned at all', the sentence now reads: 'the plugin spelling for the plugin's server, the bare spelling when the project registers the same server (item 88 of [[topic:platform-proven-7]]; a server the user's own settings declare was not shown)'. The user-settings case is no longer cited as answered. Read back against item 88 on the tree: rewrite/spec/topics/platform-proven-7.md, item 88's bullet 'The project declares it too' (k5-mcd, 9h: only mcp__<server>__<tool> exists) and its 'Not shown' line ('an installed plugin; a server the user's own settings declare'). Spec text only.",
+    "where": "rewrite/spec/topics/research-and-browser-tools.md (4590 bytes, cap 16384); judged by the spec lint (0 problems) and tests/lint/test_roster_lint.py, which cites this page, in the round's pytest line"
+  },
+  {
+    "id": "E2S-4",
+    "outcome": "fixed",
+    "what_was_done": "Item 22 of rewrite/spec/platform.md now reads 'Measured on 43 runs, 6 agent starts a story ([[packaging:e2e-story-tier]])' with 'Why still open: A six-story wave is not measured yet'; the old planning-figure sentence ('8 to 12 agent starts ... 70 to 90') and 'Needs the delivery the budgets price' were replaced word for word, so the page stood still at 16361 bytes of 16384. The measure is owned by rewrite/spec/packaging/e2e-story-tier.md line 79 ('Measured on 43 runs: 6 agent starts ...'); that page holds no wave measure (its line 82 cites the planning figure), so the item stays open for the wave. The budget the product sets was grepped as ordered: rewrite/spec/tables/config-keys.toml lines 326-337 (limits.agents_per_run default 900, limits.agents_per_story default 40), enforced in next/plugins/vsdd-factory/workflows/wave.js lines 4102-4103 (blocked, kind agent_budget, against RUN.limits.agents).",
+    "where": "rewrite/spec/platform.md item 22 (16361 bytes, cap 16384); judged by the spec lint (0 problems) and the tests/lint suite in the round's pytest line"
+  },
+  {
+    "id": "AU-P2-03",
+    "outcome": "fixed",
+    "what_was_done": "Only the part that waits: the fenced '$ vsdd explain b-7f3a2c' example block was removed from rewrite/spec/topics/event-log.md and the sentence before it now carries the link: 'an example of vsdd explain's output is at [[command:explain]]'. The paragraph after it ('vsdd explain --last ...') is untouched. The example's owner is rewrite/spec/commands/explain.md (its example block begins at line 21), which the round co-spec-sweeps brings to the form the code prints.",
+    "where": "rewrite/spec/topics/event-log.md (4508 bytes, down from 4894, cap 16384); judged by the spec lint (0 problems, which checks the link against the registry) and the tests/lint suite in the round's pytest line"
+  },
+  {
+    "id": "PR8-4",
+    "outcome": "fixed",
+    "what_was_done": "One sentence on each export page, in the words preview's page uses (rewrite/spec/skills/preview.md line 29: 'built for sessions with the Bash sandbox off ([[doc:platform]], item 41)'): commands/export-pdf.md and skills/export-pdf.md now say 'It is built for sessions with the Bash sandbox off ([[doc:platform]], item 41).' Read first, as ordered, that the limit is true of the export: next/plugins/vsdd-factory/py/vsdd/export/engine.py lines 14-15 (every npx call is 'npx --no -- <pin>'), lines 99-100 (SETUP: 'npx -y <pin> install ... chromium'), line 528 subprocess.Popen(..., start_new_session=True) launching the pinned-Playwright render as a detached child — the export starts npx and a browser, the call the finding saw refused under the sandbox. The cache rows stay with WB-export-2; nothing written to packaging/sandbox-needs.md (not on the round's lines).",
+    "where": "rewrite/spec/commands/export-pdf.md (6889 bytes) and rewrite/spec/skills/export-pdf.md (1006 bytes), cap 16384; judged by the spec lint (0 problems) and the commands-heading lint over commands/*.md in the round's pytest line"
+  },
+  {
+    "id": "GR-6",
+    "outcome": "fixed",
+    "what_was_done": "Both copies loaded as JSON and every differing key path listed before the change. Every difference that is a description became the shipped copy's text word for word (18 of them, including properties.checks.description 'Wave and release records: ...', properties.base.description and properties.table.description 'Wave records: ...', and the gained descriptions of schema, subject, metrics, flaky, refreeze, frozen, tests, criteria, diff_patch, failed, skipped). Re-walked after: no description path differs any more. The remaining differences are all non-description and were left untouched, as ordered: ONLY_SHIPPED properties.seq, properties.schema.enum, properties.sha.minLength, properties.gate.minLength, properties.metrics.properties, properties.frozen.items.properties.sha; ONLY_DESIGN properties.gate.enum, properties.run, properties.frozen.items.properties.sha256, properties.tests.items.properties, properties.tests.items.required; DIFF properties.frozen.items.required.1, properties.tests.items.type, required.2 to required.5 (length). The shipped copy was not changed.",
+    "where": "rewrite/spec/schemas/evidence-record.schema.json (5612 bytes, cap 16384); judged by tests/lint/test_seam_2_schema_names.py, which holds the design's schema table, in the round's pytest line"
+  },
+  {
+    "id": "PR9-agents-2",
+    "outcome": "fixed",
+    "what_was_done": "One paragraph on rewrite/spec/topics/platform-proven-9.md: the flag --strict-mcp-config, which the canonical command of the probe rounds has carried since round 5, suppresses the project's and the plugin's own MCP servers (only servers given with --mcp-config survive it), so an agent whose tools are MCP tools cannot be probed with the canonical command; measured on Claude Code 2.1.332, probe round 9 session 9c, no mcp__ tool exists in the session at any spelling. The flag stays in the tests' and proofs' command (the orchestrating session's ruling); no test, driver or other page changed. Read: rewrite/spike/probes-round-9/agents/RESULTS.md lines 34 ('With --strict-mcp-config on (9c), no MCP tool existed at any spelling') and 88-93 ('--strict-mcp-config suppressed project- and plugin-scope servers alike'); COMMANDS.md lines 32 and 52-54 (the canonical launcher's flag; 9c-mcp-plugin with it on); RESULTS.md line 3 (2.1.332); the flag's --mcp-config carve-out is item 88's bullet on rewrite/spec/topics/platform-proven-7.md ('A server carried by --mcp-config stays').",
+    "where": "rewrite/spec/topics/platform-proven-9.md (4542 bytes, cap 16384); judged by the spec lint (0 problems) and the tests/lint suite in the round's pytest line"
+  },
+  {
+    "id": "AU-P2-17",
+    "outcome": "fixed",
+    "what_was_done": "rewrite/spec/topics/command-conventions.md gains a 'Not built, and why' section listing the eight commands of the first design, one clause each: vsdd flush (a function called at the five points where the state design commits); vsdd stale (staleness not tracked per stage; an approval is bound to the digest that was approved); vsdd review verdict (a function, not a command); review diff and review path (one review prepare); vsdd job wait and job status (a long command re-attaches, [[topic:long-commands]]); vsdd step record (the platform probe it was a fallback for passed; nine of the twenty agents have no shell, [[rule:step-results]]). Each was first checked against the dispatcher's registry on the tree (grep of every words=(...) tuple under next/plugins/vsdd-factory/py/vsdd/): no flush, no stale, review only prepare and show, no job family, only spike record exists - all eight unbuilt, none left out. Reasons read from rewrite/history/design-v1/state.md section 2.16 (the 'Not built, and why' list; staleness at line 644) and hooks.md section 2.11.7 (the step-record fallback paragraphs), with rules/step-results.md the later page for step record.",
+    "where": "rewrite/spec/topics/command-conventions.md (3776 bytes, up from 2948, cap 16384); judged by the spec lint (0 problems, which checks both new links against the registry) and the tests/lint suite in the round's pytest line"
+  },
+  {
+    "id": "ORCH-320",
+    "outcome": "fixed",
+    "what_was_done": "The page's sentences only, as ruled. X3's row ends 'A second commit prepares 1.0.0 (below).' and stays one line; the paragraph under the table now states the two preparations: (1) the promotion pull request holds a second commit, 'uv run python tools/release.py prepare 1.0.0' (the one TESTED_THROUGH line, from the Claude Code of the machine that ran the proofs), made after origin-proof has landed, because the landed test of the doctor's origin row replaces the empty line literally and a prepared tree no longer holds it; (2) before X4 the owner sets ANTHROPIC_API_KEY and a working CLAUDE_MP_PAT as repository secrets in their own terminal, or decides the first release is started by hand with skip_e2e after the merge's own run has stopped; and the page says the merge of X4 IS the first release run in full when the version of plugin.json has no tag. Read on the tree: next/.github/workflows/release.yml lines 10-12 (on push to main, develop), 15-16 (input skip_e2e), 79 (ANTHROPIC_API_KEY in the e2e job), 185 and 201 and 233 (CLAUDE_MP_PAT in the pin job); next/tools/release.py (USAGE line 48, prepare line 257, status line 355); next/plugins/vsdd-factory/py/vsdd/doctor/checks_origin.py line 27 (TESTED_THROUGH = \"\"); next/tests/unit/test_origin_manifest_install.py lines 470-471 (origin_check.read_text().replace('TESTED_THROUGH = \"\"', ...)). The root CLAUDE.md was not touched (the owner's own text).",
+    "where": "rewrite/spec/packaging/cutover-steps.md (4539 bytes, cap 16384); judged by the spec lint (0 problems) and the tests/lint suite in the round's pytest line"
+  }
+]

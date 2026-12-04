@@ -64,16 +64,8 @@ older than `log_retention_days` (default 30) are deleted at session end. If a da
 
 ## Explaining a block
 
-Every block has an id that appears in the message the model sees and in the log.
-
-```
-$ vsdd explain b-7f3a2c
-Blocked: Edit of .worktrees/S-1.02/src/lib.rs by vsdd-factory:implementer at 2026-11-24 21:40:03 UTC
-Rule:    tests-first (gate, can be relaxed in [hooks.rules.tests-first])
-Why:     no failing test run is recorded for story S-1.02
-Fix:     write the failing test, then run the red gate: vsdd gate red --story S-1.02
-Looked at: evidence store, gate "red", subject S-1.02 (no passing record); paths.source = ["src/**"]
-```
+Every block has an id that appears in the message the model sees and in the log; an example of
+`vsdd explain`'s output is at [[command:explain]].
 
 `vsdd explain --last` shows the most recent block of the current project (D6: `explain` prints UTC;
 the `Looked at:` line needs a fact the log line carries in `looked`). `vsdd events schema` prints

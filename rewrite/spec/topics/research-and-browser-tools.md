@@ -67,8 +67,8 @@ agent with no `tools` list inherits every tool in the session, including the use
 is the fixed cost and the exposure that rule 3 exists to remove. And listing both spellings is exactly what
 makes an unstable name harmless. Probe round 9, row 5, answered the question the pin rests on: an agent with
 an explicit, quoted `tools` list gets an MCP tool named in both spellings — the plugin spelling for the
-plugin's server, the bare spelling when the project or the user registers the same server
-(item 88 of [[topic:platform-proven-7]]).
+plugin's server, the bare spelling when the project registers the same server
+(item 88 of [[topic:platform-proven-7]]; a server the user's own settings declare was not shown).
 
 The bundled Playwright server refuses `file:` addresses by default and is shipped without the option that
 loosens that ([[packaging:plugin-manifest]]), so it cannot be used to read a file around an information wall;

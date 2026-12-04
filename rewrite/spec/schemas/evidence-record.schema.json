@@ -2,181 +2,90 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "evidence-record.schema.json",
   "type": "object",
-  "description": "Fields of an evidence record (state.md#2.8): one record per gate and commit, at local/evidence/<subject>/<gate>.<sha12>.json. Beside it sit the raw output (.log, cut to 256 KB), the JUnit report, or the diff (diff.<sha12>.patch).",
+  "description": "One gate's evidence for one commit: .factory/local/evidence/<subject>/<gate>.<sha12>.json, with the raw output (.log, cut to 256 KB), the JUnit report or the diff patch beside it (record evidence). Not tracked. Written by vsdd gate, vsdd survey and vsdd story deliver through evidence_write; read by the per-gate lookup of topic evidence-lookup. Cap 8,000 bytes.",
   "properties": {
-    "schema": {
+    "schema": { "type": "integer", "enum": [1], "description": "Stamped by evidence_write." },
+    "gate": { "type": "string", "minLength": 1, "description": "A name of gate_evidence.GATES: red, green, demo, spec, plan, wave, release, ingest, contracts, integration, sweep, review or route." },
+    "subject": { "type": "string", "description": "The unit the evidence belongs to; the directory carries it too." },
+    "sha": { "type": "string", "minLength": 12, "description": "The commit the record measured." },
+    "at": { "type": "string", "description": "ISO 8601 UTC, whole seconds, ending Z; for people — the lookup orders by seq." },
+    "seq": {
       "type": "integer",
-      "description": "Format version; 1."
+      "minimum": 1,
+      "description": "Stamped by evidence_write under the store's lock: one more than the highest in the subject's directory. The lookup orders the records of a gate by it, so same-second writes keep their write order (S3B-records-1)."
     },
-    "gate": {
-      "type": "string",
-      "description": "A name of gate_evidence.GATES: red, green, demo, spec, plan, wave, release, ingest, contracts, integration, sweep, review or route.",
-      "enum": [
-        "red",
-        "green",
-        "demo",
-        "spec",
-        "plan",
-        "wave",
-        "release",
-        "ingest",
-        "contracts",
-        "integration",
-        "sweep",
-        "review",
-        "route"
-      ]
-    },
-    "subject": {
-      "type": "string"
-    },
-    "sha": {
-      "type": "string",
-      "description": "The full id of the commit the gate measured."
-    },
-    "patch_id": {
-      "type": "string",
-      "description": "git patch-id of the subject's diff from its base to sha; empty for a subject with no diff."
-    },
-    "passed": {
-      "type": "boolean"
-    },
-    "at": {
-      "type": "string",
-      "description": "ISO 8601, UTC."
-    },
-    "run": {
-      "type": "string",
-      "description": "The run the gate was given."
-    },
-    "metrics": {
-      "type": "object"
-    },
-    "flaky": {
-      "type": "array",
-      "items": {
-        "type": "string"
-      },
-      "description": "Identities of inherited tests that failed and then passed on the second run."
-    },
-    "refreeze": {
-      "type": "boolean",
-      "description": "Red only: true for a re-freeze record."
-    },
+    "passed": { "type": "boolean" },
+    "refreeze": { "type": "boolean", "description": "True on a re-freeze: a red record written after a frozen test changed." },
+    "patch_id": { "type": "string", "description": "The git patch-id --stable of the subject's diff from its base to sha; empty when there is no diff." },
     "frozen": {
       "type": "array",
-      "description": "Red only: the frozen test files.",
+      "description": "Red records only: one entry per frozen file with its SHA-256. A passing red record, and every re-freeze, carries the complete frozen set (finding P3SEAM-15).",
       "items": {
         "type": "object",
-        "properties": {
-          "file": {
-            "type": "string"
-          },
-          "sha256": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "file",
-          "sha256"
-        ]
+        "properties": { "file": { "type": "string" }, "sha": { "type": "string" } },
+        "required": ["file", "sha"]
       }
     },
     "tests": {
       "type": "array",
-      "description": "Red only: the new tests.",
-      "items": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "description": "<classname>::<name>."
-          },
-          "file": {
-            "type": "string",
-            "description": "Empty when the report names none and none was found."
-          },
-          "red": {
-            "type": "boolean"
-          },
-          "exempt": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "id",
-          "file",
-          "red",
-          "exempt"
-        ]
-      }
+      "items": { "type": "string" },
+      "description": "Red records only: the frozen test identities."
     },
     "criteria": {
       "type": "object",
-      "description": "Red only: acceptance criterion (AC-<N>) to the identities of the tests that cover it.",
-      "additionalProperties": {
-        "type": "array",
-        "items": {
-          "type": "string"
-        }
-      }
+      "additionalProperties": { "type": "array", "items": { "type": "string" } },
+      "description": "Red records only: the map from acceptance criterion to test identities."
+    },
+    "flaky": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Green records: the flaky test identities; copied into the unit's closure record, because evidence is not kept."
     },
     "diff_patch": {
       "type": "string",
-      "description": "Green and wave: path of the patch the gate wrote."
+      "description": "Green records: the absolute path of the patch file the gate wrote — the whole base-to-head patch, also after --since (a range patch lives beside it)."
     },
     "base": {
       "type": "string",
-      "description": "Wave only: the base the wave measured from — the stories' delivery base that is an ancestor of all the others, else the head."
+      "description": "Wave records: the base the wave measured from — the stories' delivery base that is an ancestor of all the others, else the head."
     },
     "table": {
       "type": "array",
-      "items": {
-        "type": "string"
-      },
-      "description": "Wave only: the names of the wave's check table, in table order."
+      "items": { "type": "string" },
+      "description": "Wave records: the names of the wave's check table, in table order."
     },
     "checks": {
       "type": "object",
       "additionalProperties": {
         "type": "object",
         "properties": {
-          "passed": {
-            "type": "boolean"
-          },
-          "seconds": {
-            "type": "number"
-          },
-          "exit": {
-            "type": "integer"
-          }
+          "passed": { "type": "boolean" },
+          "seconds": { "type": "number" },
+          "exit": { "type": "integer" }
         }
       },
-      "description": "Wave only: what the judge wrote per check — passed, seconds, exit, with the check's own counts beside them."
+      "description": "Wave and release records: what the judge wrote per check. A wave record's checks hold passed, seconds and exit, with the check's own counts beside them; a release record's checks hold passed, stamp, run and rows. The record carries base, route, patch_id and flaky."
+    },
+    "metrics": {
+      "type": "object",
+      "properties": {
+        "flags": {
+          "type": "object",
+          "description": "The flag checks' evidence: spec and plan always, red and green while flags are on."
+        }
+      },
+      "description": "The gate's own measures beside the pass or fail: metrics.flags is the flag checks' evidence ([[table:flag-checks]]), cut to fit the record."
     },
     "failed": {
       "type": "array",
-      "items": {
-        "type": "string"
-      },
-      "description": "Wave only: the wave's failure lines, cut the way gatelib.capped_failures cuts them."
+      "items": { "type": "string" },
+      "description": "Wave records: the wave's failure lines, cut the way gatelib.capped_failures cuts them."
     },
     "skipped": {
       "type": "object",
-      "additionalProperties": {
-        "type": "string"
-      },
-      "description": "Wave only: the checks of the table that did not run, each with the reason due() gave."
+      "additionalProperties": { "type": "string" },
+      "description": "Wave records: the checks of the table that did not run, each with the reason due() gave."
     }
   },
-  "required": [
-    "schema",
-    "gate",
-    "subject",
-    "sha",
-    "patch_id",
-    "passed",
-    "at",
-    "run"
-  ]
+  "required": ["schema", "gate", "sha", "at", "passed", "seq"]
 }

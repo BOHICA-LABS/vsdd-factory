@@ -24,5 +24,6 @@ Instructs the main session to run `vsdd export pdf` ([[command:export-pdf]]), wh
 provides: Markdown to HTML, then headless Chromium through the pinned Playwright package. `--out` and
 `--replace` are passed on when typed. The skill runs the set-up command a first use names, and adds
 `--replace` after a refusal, only on the person's word. It needs Node;
-`vsdd doctor` reports whether it is available. It was one of the two tools missing from the old plugin (with
+`vsdd doctor` reports whether it is available. It is built for sessions with the Bash sandbox off
+([[doc:platform]], item 41). It was one of the two tools missing from the old plugin (with
 the diagram renderer), and this skill is its face.

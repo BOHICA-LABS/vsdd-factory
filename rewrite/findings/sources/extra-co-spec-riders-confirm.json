@@ -1,0 +1,42 @@
+[
+  {
+    "id": "co-spec-riders-C1-1",
+    "origin": "co-spec-riders, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/command-conventions.md",
+    "problem": "Caused by the fix of AU-P2-17. Two reason clauses of the new section 'Not built, and why' (lines 56-63) give counts that the tree does not have. (1) `vsdd flush` is 'a function called at the five points where the state design commits'. On the tree, flush (next/plugins/vsdd-factory/py/vsdd/state/commits.py line 107) is also called by `vsdd cycle close` (state/cycles.py lines 382 and 401; the command is registered at state/cmd_cycle.py line 184), and rewrite/spec/topics/cycles.md lines 64-67 describe that flush too. The five that state-commits.md lists are survey (state/surveys/steps.py 184), checkpoint (steps.py 556, surveys/brief.py 160), story deliver (delivery/deliver.py 712), status --fix (state/cmd_status.py 175) and PreCompact (rules/compaction.py 86). (2) `vsdd step record`: 'nine of the twenty agents have no shell, every pipeline reviewer among them'. Of the 20 agent files under next/plugins/vsdd-factory/agents/, 5 have no Bash in their `tools` line: adversary, code-reviewer, researcher, scenario-reviewer, security-reviewer. The spec's own agent pages name the same five as having no shell. Both clauses copy counts from the original design and from rules/step-results.md line 107. Round ruling (3) asks each sentence to say what is built.",
+    "proposed_resolution": "In rewrite/spec/topics/command-conventions.md, write each of the two reasons without a count and with a link to the page that owns the fact. For example: `vsdd flush` (a function, not a command: nothing needs one, [[topic:state-commits]]), and `vsdd step record` (the platform probe it was a fallback for passed, [[rule:step-results]]). Read both clauses back against the call sites and the agent files named above. python3 -B rewrite/tools/spec_lint.py must report 0 problems. Spec text only, on the round's lines. The same counts on pages that are not this unit's are recorded separately as co-spec-riders-C1-3.",
+    "packages": ["S1", "H7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-spec-riders-C1-2",
+    "origin": "co-spec-riders, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/schemas/evidence-record.schema.json",
+    "problem": "Partly caused by the fix of GR-6. All 18 descriptions were copied from the shipped copy word for word, as ruled. The design copy's descriptions now name things its own structure does not hold. (1) properties.at.description says 'the lookup orders by seq', but the design copy declares no `seq` property and does not require it. (2) properties.schema.description is now 'Stamped by evidence_write.', which drops the version value 1 ('Format version; 1.'). The design copy states that value nowhere else; the shipped copy holds it as enum [1]. (3) properties.tests.description reads 'Red records only: the frozen test identities.', but the design copy types each item as an object {id, file, red, exempt}; the shipped copy types them as strings. (4) properties.checks.description says 'The record carries base, route, ...', but neither copy declares `route`. The 14 differences that are not descriptions remain, and no ledger entry owns them. A walk of both files as JSON lists them: only in the shipped copy: seq, schema.enum, sha.minLength, gate.minLength, metrics.properties, frozen.items.properties.sha. Only in the design copy: gate.enum, run, frozen.items.properties.sha256, tests.items.properties, tests.items.required. Different: frozen.items.required, tests.items.type, the top-level required list. The fixer's outcome lists these as 'left untouched, as ordered' and names no owner.",
+    "proposed_resolution": "This round's pass does not make this change: its ruling keeps a schema's meaning out of the round. Record it as left-for-builder for C1. Bring the structure of rewrite/spec/schemas/evidence-record.schema.json to the shipped copy, next/plugins/vsdd-factory/schemas/evidence-record.schema.json, which evidence_write validates against (spec README rule 7: a built package's schemas become the truth). That means: seq, with its place in required; schema.enum [1]; sha.minLength 12; gate.minLength 1 in place of the enum; metrics.properties.flags; the key sha for frozen items; string items for tests; the shipped copy's required list. The run property is either dropped from the design copy or added to the shipped copy, whichever the code writes. Check: load both files as JSON and walk them; 0 differing key paths. python3 -B rewrite/tools/spec_lint.py must report 0 problems, and tests/lint/test_seam_2_schema_names.py must stay green.",
+    "packages": ["C1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-spec-riders-C1-3",
+    "origin": "co-spec-riders, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/rules/step-results.md; rewrite/spec/topics/risks-pipeline.md",
+    "problem": "Not caused by this unit, and not this unit's files. It was found while reading the sentence of AU-P2-17 back against the tree. rules/step-results.md line 107 and topics/risks-pipeline.md line 16 say 'nine of the twenty agents have no shell'. On the tree, 5 of the 20 agent files under next/plugins/vsdd-factory/agents/ lack Bash in `tools`: adversary, code-reviewer, researcher, scenario-reviewer, security-reviewer. The spec's agent pages say the same of those five.",
+    "proposed_resolution": "Replace 'nine of the twenty agents have no shell, every pipeline reviewer among them' with the count the agent files give (five of the twenty: adversary, code-reviewer, researcher, scenario-reviewer and security-reviewer). Better, drop the count and keep the reason: the agents that review have no shell, so no fallback that needs a tool in the agent can stand in. Read it back against next/plugins/vsdd-factory/agents/*.md. python3 -B rewrite/tools/spec_lint.py must report 0 problems.",
+    "packages": ["H7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-spec-riders-C1-4",
+    "origin": "co-spec-riders, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/state-commits.md",
+    "problem": "Not caused by this unit, and not this unit's file. It was found while reading the sentence of AU-P2-17 back against the tree. topics/state-commits.md line 19 says 'Flush runs at these five points only' (survey, checkpoint, story deliver, status --fix, PreCompact). On the tree, `vsdd cycle close` also flushes, twice (next/plugins/vsdd-factory/py/vsdd/state/cycles.py lines 382 and 401; registered at state/cmd_cycle.py line 184), and rewrite/spec/topics/cycles.md lines 64-67 describe those flushes.",
+    "proposed_resolution": "In rewrite/spec/topics/state-commits.md, add the row for `vsdd cycle close` (the opening flush and the last flush of decision D5, linking [[topic:cycles]]). Then fix the count, or drop the word 'five', and read the table back against every call of vsdd.state.commits.flush under next/plugins/vsdd-factory/py/vsdd/. python3 -B rewrite/tools/spec_lint.py must report 0 problems.",
+    "packages": ["S2b"],
+    "on_slice_path": false
+  }
+]
