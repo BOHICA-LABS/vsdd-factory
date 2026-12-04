@@ -5947,3 +5947,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - the record made whole for a compaction at 07:47 Written at 07:48.
 
 - 07:52 on 2026-12-04: co-tests-late-b stacked at 4f899fc5 (suite 10,091 passed, 0 failed): seven levels; WW-2 ruled a named limit of 1.0; WW-3 to be cut with --now. Written at 07:52.
+
+- 07:55 on 2026-12-04: widen-docs-user-1-r2 closed, its replay ended, a third small round launched (wsuy245fl); fix-when-step-names (WW-3) cut and launched (weehd9rc1); live state read for the director. Written at 07:55.

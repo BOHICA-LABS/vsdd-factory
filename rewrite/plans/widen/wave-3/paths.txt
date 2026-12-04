@@ -2864,3 +2864,20 @@ co-spec-riders  hunk rewrite/spec/topics/command-conventions.md
 co-spec-riders  hunk rewrite/spec/topics/event-log.md
 co-spec-riders  hunk rewrite/spec/topics/platform-proven-9.md
 co-spec-riders  hunk rewrite/spec/topics/research-and-browser-tools.md
+
+# The round fix-when-step-names (2026-12-04; the reserved round WW-3 of wave 4, ORDER.md section 8; cut from the stack's top):
+# the section ## When of the reviewer methods brought level with the step names the shipped scripts build
+# (WB-wf-wave-3), held by a new lint that reads the scripts, with an owed list for a method a run in flight holds;
+# and the start sentence of ui-review.md and holdout-eval.md with the lint's pin R10 (ORCH-50; the method half of
+# WB-gate-wave-5, measured first).
+# A hunk here is BOUND to the section ## When (and the start sentence): review-system.md is also hand-commits-1, team-mint's, on other lines; review-wave.md is also hand-commits-1's, on other lines; security-review.md is also team-mint's, on other lines; ui-review.md is also fix-review-data, team-mint's, on other lines; test_agents_reviewers_files.py is also fix-review-data's, on other lines.
+fix-when-step-names  own  rewrite/findings/outcomes/fix-when-step-names*.json
+fix-when-step-names  own  next/tests/lint/test_when_step_names.py
+fix-when-step-names  own  next/tests/lint/when_step_names_owed.json
+fix-when-step-names  own  next/tests/lint/fix_when_step_names_breaks.json
+fix-when-step-names  hunk next/plugins/vsdd-factory/methods/review-wave.md
+fix-when-step-names  hunk next/plugins/vsdd-factory/methods/review-system.md
+fix-when-step-names  hunk next/plugins/vsdd-factory/methods/security-review.md
+fix-when-step-names  hunk next/plugins/vsdd-factory/methods/ui-review.md
+fix-when-step-names  hunk next/plugins/vsdd-factory/methods/holdout-eval.md
+fix-when-step-names  hunk next/tests/lint/test_agents_reviewers_files.py

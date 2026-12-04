@@ -16,10 +16,6 @@
   "unit": "close-out"
  },
  {
-  "id": "WR-docs-user-1-C2-4",
-  "unit": "close-out"
- },
- {
   "id": "WB-docs-user-1-2",
   "unit": "close-out"
  },
@@ -30,5 +26,13 @@
  {
   "id": "ORCH-152",
   "unit": "docs-user-2"
+ },
+ {
+  "id": "ORCH-265",
+  "unit": "close-out"
+ },
+ {
+  "id": "ORCH-308",
+  "unit": "docs-user-3"
  }
 ]
