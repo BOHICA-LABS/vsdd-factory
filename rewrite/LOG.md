@@ -5769,3 +5769,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 23:14 fix-dev-fd and widen-flags-jobs-r3 stopped and started again by their run ids after 21 and 20 minutes on one model answer (three runs fell silent in the same two minutes). Written at 23:14.
 
 - 23:18 the narrow product round fix-retire-physical launched: the retire of a register row can delete a file outside the project through a directory link (reproduced four ways on the stack's top). Written at 23:18.
+
+- 23:24 the cut of hand-commits (chain link 6) is ready and ruled; the cut of team-delivery ran word for word in scratch to its launch script. Written at 23:24.
