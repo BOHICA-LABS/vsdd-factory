@@ -6177,3 +6177,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - proof-green's report taken: sealed, not closed; the judge run on a copy of the real rehearsal answered rightly; ORCH-445 and ORCH-446 numbered; its second round launched. Written at 16:14.
 
 - hub-state stacked as the thirteenth level (whole suite green): the base of the chain stands on the stack; the kill legs passed at the cheap tier on this worker; the fresh leg's tree script repaired. Written at 16:18.
+
+- fix-packet-sections' join read ahead: three conflicts with hub-state resolved by a resolver; two seams numbered (ORCH-449, ORCH-450) and ruled into the running round's notes. Written at 16:42.
