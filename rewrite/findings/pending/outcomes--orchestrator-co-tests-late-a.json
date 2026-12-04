@@ -1,0 +1,86 @@
+[
+ {
+  "id": "ORCH-131",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed (the first confirmation; its own breaks held: a product-side folder named, a folder where no kind lives). Tests only: in test_every_method_places_a_kind_without_an_identifier_by_its_sentence every file span of a placement sentence is judged by the registry's own classifier (artifacts.kind_of of `.factory/specs/<word>/<span>` over the product, architecture and ux directories must answer a kind with no id cell; a span ending in `/` is judged by its homes); the words-only case stands in the module docstring's open list; the helpers _classified and _kinds_under; break rows B7, B8, B9 (green on the base, held after). The star directory word of a glob, which the first pass never found as a home, is co-tests-late-a-C1-1 below. The round's line as the report's taker ran it whole on the last mark: 116 passed in 356.67s (0:05:56). The five tables of breaks the round changed, each run whole by the report's taker: fix_method_paths 14 of 14; fix_validate_strict 7 of 7; co_methods 11 of 11; ci2_tests 7 of 7; co_load_tests 19 of 20 (the one row not held is co-load-tests-C1-1, another package's, which holds by timing: co-tests-late-a-C1-4). THE TRIAL JOIN, by the report's taker: onto co-late-tools as joined, 34498aaf (above co-spec-late 7f7a861b, co-late-plugin-texts 7adbeb59, sweep-b-design d40e5e20 and the pushed trunk ece0b396), in a scratch clone with no remote, by the real unit tool, on 2026-12-04 between 07:22 and 07:34: NO STOP (no level since the round's base 6b39ed74 changed one of its files); on the joined tree, through the queue: the round's line 116 passed; tests/lint whole 1258 passed, 14 skipped; tests/cross 191 passed, 20 skipped; the eight test files outside the line that name the round's files or belong to the same units 80 passed; static 30 of 30; build --check current; node 552 of 552; the spec lint 0 problems; the tables of breaks: fix_method_paths 14 of 14, fix_validate_strict 7 of 7, ci2_tests 7 of 7, ci-tests' own table 7 of 7, co_load_tests 19 of 20 (the row that holds by timing, co-tests-late-a-C1-4), co_methods 10 of 11: the row co1-tf-when is not held on any tree that holds co-late-plugin-texts (held on d40e5e20, not held on 34498aaf without this round): the finding of the trial join, not this round's; the latency test read alone twice fails at its median bound (195 ms against 120 under a load average near 200), past the round's new assertion; the round's two lints of the methods give 15 passed with the changed methods of fix-packet-sections, fix-review-data and hand-commits-1 laid over the joined tree; and replayed once more at 07:55 onto the stack's top of that minute, co-tests-late-b 4f899fc5 (co-late-hooks-gates, co-spec-sweeps and co-tests-late-b had come above; none changes a file of the round): no stop, nine test files of the two rounds 60 passed (the round's lints and round test, co-tests-late-b's new lint and round test, the doctor tests), build --check current, the spec lint 0 problems. THE HOSTED PARTS AS THE WORKFLOW WRITES THEM, on the trial join, one process a part and a Python: the parts hooks, unit-1 and unit-2 (they hold the round's files outside tests/lint) under Python 3.11.17 and 3.15.0rc3, 07:23 to 07:54 on 2026-12-04, the same under both: hooks 1 failed, 3349 passed, 37 skipped (the one failure is tests/hooks/test_latency.py::test_gate_latency at its median bound, the worker's known red); unit-1 1 failed, 1047 passed, 2 skipped (tests/unit/test_co_tests_small_1.py::test_gate_evidence_test_file_is_ruff_clean, the worker's known ruff red); unit-2 1 failed, 1996 passed, 10 skipped, 2 errors (tests/unit/test_env_head_cli.py::test_ruff_clean, the worker's known ruff red, and ORCH-290's two errors of test_flags_jobs_v.py); nothing new; the round's two lint files and its own round test, which no part holds, give 19 passed under each of the two Pythons (outputs: U/.check/co-tests-late-a-ci-parts/). THE ROUND IS CLOSED by the stop rule. Joined on the stack as 4188f52c23a1e5f722855e98514dfe4ff8a7ca54.",
+  "where": "next/tests/lint/test_fix_method_paths_sentences.py; next/tests/unit/fix_method_paths_breaks.json; next/tests/unit/test_co_tests_late_a_round.py"
+ },
+ {
+  "id": "ORCH-200",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR close-out, the last pass of the methods (major by label; not on the path of ordinary use: the shipped clauses are canonical today). MADE AND HELD in this round, tests only: _word_problems judges every match of the key by its sentence AND by the base's window (the match and the 140 characters after it), each with the whole-word count; B10, B11 and B13 held (B13: the cross-sentence backticked shape, red on the base, green after the first pass, red again after the second). STILL OPEN, measured by the second confirmer and again by the report's taker: (a) A WEAKENING AGAINST THE BASE: with verification-properties.md's clause made `Each property names its `method` in the frontmatter.` the base refuses (`is a closed set the method names no word of`) and the sealed tree passes: the bare noun `property` is read as a fixed value; (b) a choice whose words lie more than 140 characters past the key passes on base and seal alike; (c) the module docstring at its lines 26 to 29 still says the fallback reads a sentence only. THE REPAIR is the change of approach the confirmers name, not another patch: each of the nine rider rows that reach the fallback (measured on the sealed tree: clone-assessment, data-model, port-assessment and verification-assessment for assessment.kind; recover-contracts, requirements and spec-delta for contract.origin; retrospective and risk-sweep for research-report.kind) names its word in a form the lint reads without prose: the canonical clause `<key>` is one word of: <words> where the method offers a choice, a `<key>: <word>` span where it fixes one; the fallback then leaves _word_problems (a row with neither form fails); break rows: one word taken out of each new clause or span. That is method text, and several of the nine are held by rounds in flight. Its tests-only remainder (both measured shapes entered in the docstring's open list; lines 26 to 29 brought level) rides co-tests-a-owed.",
+  "where": "next/tests/lint/test_fix_method_paths_sentences.py; next/plugins/vsdd-factory/methods/ (the nine methods of the rider rows that reach the fallback)"
+ },
+ {
+  "id": "fix-method-paths-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed: test_an_identifiers_own_answer_stands gains the CAP-001 leg on a project with no capabilities file (the --json answer keeps the item shape; the plain answer exits 1 with `no capability CAP-001 is a heading of a domain-spec file`); break row B12 in cmd_path.py, green on the base and held after.",
+  "where": "next/tests/unit/test_fix_method_paths_path_cmd.py; next/tests/unit/fix_method_paths_breaks.json"
+ },
+ {
+  "id": "fix-validate-strict-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed: _containers of tests/lint/test_ci_validate.py walks the members of an errors or warnings list like any node, so a known warning that carries lists of its own is judged; both shapes are rows of test_judge_verdicts and exit 1 through the script (0 on the base); the stored answer of 2.1.336 still exits 0; two rows added to fix_validate_strict_breaks.json.",
+  "where": "next/tests/lint/test_ci_validate.py; next/tests/lint/fix_validate_strict_breaks.json"
+ },
+ {
+  "id": "co-methods-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed: in TestTechnicalWriterSeverity the unused local is used (the stamp must open the line after the heading) and the order test asserts the heading's presence before it compares line indexes (the old text.find comparison passed with -1); the break co1-tw-heading is split into -a and -b; ruff's default set over the file is clean. Both assertions were REPLACED BY SHARPER ONES, old and new text in the fixer's outcome.",
+  "where": "next/tests/unit/test_co_methods_texts.py; next/tests/unit/co_methods_breaks.json"
+ },
+ {
+  "id": "ci2-tests-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed, with the layout measured by the confirmer (a clean launch leaves 116 cache files, a launch that never reaches the runner 73, with hooks/main but no rules/__init__): the cache assertion of test_latency_launches_leave_the_bytecode_cache_written asks for the bytecode of the runner's rules package (REPLACED BY A SHARPER ONE: the old one asked for any file); the composite break is held.",
+  "where": "next/tests/unit/test_ci2_tests_round.py; next/tests/unit/ci2_tests_breaks.json"
+ },
+ {
+  "id": "ci2-tests-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed: the pre-walk assertion of test_gate_latency holds that the launcher stands UNDER the walked tree (REPLACED BY A SHARPER ONE: the old one checked existence); with the hand break of the walked tree the test fails at the new assertion (at the median bound on the base). The unused import base_env left the file with it (ruff's default set; the entry's list of touched lines does not forbid it; no assertion changes). The test's own bound stays the worker's known red under load.",
+  "where": "next/tests/hooks/test_latency.py; next/tests/unit/co_load_tests_breaks.json"
+ },
+ {
+  "id": "ORCH-89",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR close-out, the product batch (minor). MADE AND HELD in this round, the remainder of part 3, tests only: doctor_selftest_line repeats once only when every case not blocked is a wrong_block whose detail begins `blocked as <its own rule>/runner_timeout`; the unit test goes through doctor's real selftest_row; ORCH-89-repeat fails each of its two tests; the `only when` half is held since the second pass (co-tests-late-a-C1-2). STILL OPEN, as the entry's ruling leaves them: (a) the helper judges a SECOND selftest run, not the first answer, because checks_hooks.selftest_row drops each case's detail (the docstrings of selftest_case_records and doctor_selftest_line say so now); (b) part 1: selftest_row carries each not-blocked case's detail in its summary or a data key, after which the helper reads the first answer's own line and selftest_case_records goes; part 2: a spec sentence first on the selftest's statuses (a block by the case's own rule with its runner_timeout code), then its build with a test and a break. vsdd/doctor/checks_hooks.py is held by nobody (2026-12-04).",
+  "where": "next/tests/hooks/test_doctor_hooks.py; next/plugins/vsdd-factory/py/vsdd/doctor/checks_hooks.py; next/tests/unit/test_co_load_tests_round.py"
+ },
+ {
+  "id": "co-tests-late-a-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second pass: _kinds_under reads a glob's star directory word as the word tried (_glob_head), so `assets/` answers the asset kind and `design-system/` the design-system kind; test_kinds_under_reads_a_star_directory_word; break row B14 held; the first confirmer's reproduction (conventions.md naming `assets/`) is green.",
+  "where": "next/tests/lint/test_fix_method_paths_sentences.py; next/tests/unit/fix_method_paths_breaks.json"
+ },
+ {
+  "id": "co-tests-late-a-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second pass (major by label, a test gap; a test helper, not on the path): test_selftest_repeat_wanted_judges_only_the_load_shape answers True for the measured shape and False for every case blocked, a not_blocked case, another rule's timeout and the measured shape beside a real wrong_block; the rows C1-2-return-true-first and C1-2-rule-name-dropped are held, and two breaks of the confirmer's own.",
+  "where": "next/tests/hooks/test_doctor_hooks.py; next/tests/unit/co_load_tests_breaks.json; next/tests/unit/test_co_tests_late_a_round.py"
+ },
+ {
+  "id": "co-tests-late-a-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "One file was changed beside the round's lines, named by the fixer and by both confirmations: the arrangement of test_doctor_hooks_helper_repeats_a_runner_timeout_once (one monkeypatch of the helper's own case-record reader and the docstring; its two assertions unchanged), needed while the helper ORCH-89 rewires stands. No unit or round holds a path line of the file; fix-staging-paths holds it as a row of its lint's owed list only. THE PATH LINE, read and accepted by the report's taker: `co-tests-late-a  hunk next/tests/unit/test_co_load_tests_round.py` (U/.orch/co-tests-late-a-paths-report.txt, for add_paths.py 3); it stands in wave 3.",
+  "where": "next/tests/unit/test_co_load_tests_round.py; rewrite/plans/widen/wave-3/paths.txt"
+ },
+ {
+  "id": "co-tests-late-a-C1-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR co-tests-a-owed (minor, tests only, not this round's: package G6a; it reached no fixer: the first confirmation wrote it to its sources file alone). The row co-load-tests-C1-1 of next/tests/unit/co_load_tests_breaks.json (`neither call waits out the job`) holds by timing: on an idle machine the job can end inside the break's one-second wait, so a call witnesses its end and the movers assertion holds under the break (not held for both confirmers and the second fixer; not held in the report's taker's run under load). THE CHANGE, in tests/cross/test_gate_plan__gate_wave.py::test_move_stories_and_the_measurement_continue: the test's job outlasts the break's wait, so that with neither call waiting out the job no call witnesses its end; shown held in five of five runs of the row. The cross test is held by nobody (2026-12-04).",
+  "where": "next/tests/cross/test_gate_plan__gate_wave.py; next/tests/unit/co_load_tests_breaks.json"
+ },
+ {
+  "id": "co-tests-late-a-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR co-tests-a-owed (major by label, a test gap caused by the second pass; not on the path; no fixer met it: it is the second confirmation's). Nothing holds the SENTENCE half of the fallback's union: with the loop made `for zone in (text[match.start():match.end() + 140],):` the lint's file passes and B3, B6, B10, B11 and B13 stay held through the window alone; only the sentence half catches a choice listed before the key. THE CHANGE: in test_the_fallback_joins_the_sentence_and_the_base_window the before-key shape `Of unit, fuzz, proof and manual, the frontmatter's `method` is `property`.` gives exactly one problem, naming model-check; break row B15 (the sentence taken out of the loop) in fix_method_paths_breaks.json, named in the round's test and shown held. If ORCH-200's change of approach removes the fallback first, the half, the probe and the row go with it.",
+  "where": "next/tests/lint/test_fix_method_paths_sentences.py; next/tests/unit/fix_method_paths_breaks.json"
+ },
+ {
+  "id": "ORCH-338",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR co-tests-a-owed (minor; found by the report's taker at the trial join). ON A TREE THAT HOLDS co-late-plugin-texts THE BREAK co1-tf-when IS NO LONGER HELD: THE TEST OF THE METHOD's OPENING ROW PASSES WITH THAT ROW's CLAUSE GONE. The landed test asserts that the text `test-defects-r<n>` stands ANYWHERE in methods/test-fixes.md, with the message 'the When row names the delivery round's step'. On the pushed trunk with sweep-b-design (d40e5e20) the method names the step in one line, its opening paragraph, and the break (the clause 'or, in a delivery round, `test-defects-r<n>` (a repairing builder's report of a frozen test a merge changed)' taken out) fails the test: held. The round co-late-plugin-texts (stacked as 7adbeb59 on 2026-12-04; its entry co-methods-C1-2) rightly added the step's name to step 6 and to the Result section, so the method names it in three lines, and the same break leaves two: measured with rewrite/tools/run_breaks.py --only co1-tf-when on t",
+  "where": "next/tests/unit/test_co_methods_texts.py::TestTestFixesPendingGreen::test_when_row_names_the_delivery_round_step; the row co1-tf-when of next/tests/unit/co_methods_breaks.json; next/plugins/vsdd-factory/methods/test-fixes.md (its opening paragraph, its step 6 and its Result section)"
+ }
+]

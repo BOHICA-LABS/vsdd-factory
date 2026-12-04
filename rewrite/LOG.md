@@ -5955,3 +5955,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 08:06 on 2026-12-04: P9A-3d read (answer B); five own-tool repairs and the guard's stop handling in place (08:01), one real kill leg runs; co-tests-late-a sealed db0e7c0f and co-late-state sealed 36818d2c, both joins run; ORCH-338; team-claims-r2 reported, a fork takes it. Written at 08:06.
 
 - 08:08 on 2026-12-04: co-tests-late-3 sealed a3637c48; ORCH-339 to ORCH-341 appended; its join waits for a free check tree. Written at 08:08.
+
+- 08:09 on 2026-12-04: co-tests-late-a stacked at 4188f52c (suite 10,096 passed, 0 failed): eight levels; S5P-N12 read (A1 and B1); co-tests-late-3's join runs. Written at 08:09.
