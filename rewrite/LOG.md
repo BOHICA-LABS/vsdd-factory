@@ -5861,3 +5861,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - origin-report closed and sealed (2fad56a7), synced onto origin-refusals with no stop; a light one-pass round widen-origin-report-r3 launched (w70otevr7). Written at 02:47.
 
 - The rehearsal tree for the proof driver stands (1fbb75c4); the import leg passed; brown-ingest and brown-bare started 02:47. ORCH-288 appended. sweep-c-tests closed and stacked (32086147). Written at 02:48.
+
+- sweep-b-spec closed and stacked (2420a587); the spec round co-spec-sweeps launched (wpvx1e32a); four rulings on its returned entries. Written at 02:57.

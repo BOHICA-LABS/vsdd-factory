@@ -2683,3 +2683,14 @@ fix-packet-sections  hunk rewrite/spec/tables/decision-kinds.toml
 # (fix-packet-sections-C1-3) and ONE new node test file of its own for the relay of config.notes (ORCH-199, part 3).
 fix-packet-sections  hunk next/tests/unit/test_status_checks.py
 fix-packet-sections  own  next/tests/workflows/packet_sections_*.test.mjs
+
+# The late round co-spec-sweeps (2026-12-04; cut from the stack's top): PAGES OF rewrite/spec ONLY. Four entries the
+# confirmation of the sweep sweep-b-spec left standing, each on a landed page that no unit or round in flight
+# holds a path line for AND that none has changed in its worktree (read on 2026-12-04 by
+# U/.orch/sweeps/holders_of.py; the table is U/.orch/sweeps/co_spec_sweeps.py).
+co-spec-sweeps  own  rewrite/findings/outcomes/co-spec-sweeps*.json
+co-spec-sweeps  hunk rewrite/spec/topics/project-configuration.md
+co-spec-sweeps  hunk rewrite/spec/topics/story-life.md
+co-spec-sweeps  hunk rewrite/spec/commands/explain.md
+co-spec-sweeps  hunk rewrite/spec/conventions.md
+co-spec-sweeps  hunk rewrite/spec/topics/compaction-and-cold-start.md

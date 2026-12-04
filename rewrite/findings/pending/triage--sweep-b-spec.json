@@ -1,0 +1,54 @@
+[
+ {
+  "id": "AU-S2-09",
+  "unit": "co-spec-sweeps"
+ },
+ {
+  "id": "AU-P2-03",
+  "unit": "co-spec-sweeps"
+ },
+ {
+  "id": "D33-1",
+  "unit": "co-spec-sweeps"
+ },
+ {
+  "id": "WB-export-2",
+  "unit": "close-out"
+ },
+ {
+  "id": "WB-preview-1",
+  "unit": "close-out"
+ },
+ {
+  "id": "E2S-4",
+  "unit": "co-spec-late"
+ },
+ {
+  "id": "H5-1",
+  "unit": "rules-bash"
+ },
+ {
+  "id": "WB-export-5",
+  "unit": "close-out"
+ },
+ {
+  "id": "WB-gate-guard-5",
+  "unit": "close-out"
+ },
+ {
+  "id": "WB-origin-manifest-3",
+  "unit": "origin-proof"
+ },
+ {
+  "id": "WR-survey-build-F1-6",
+  "unit": "co-spec-sweeps"
+ },
+ {
+  "id": "widen-spec-round-2-C1-5",
+  "unit": "team-delivery-a"
+ },
+ {
+  "id": "sweep-b-spec-C1-1",
+  "unit": "close-out"
+ }
+]

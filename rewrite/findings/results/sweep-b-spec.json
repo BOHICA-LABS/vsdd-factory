@@ -1,0 +1,198 @@
+{
+ "logs": [
+  "sweep-b-spec, round 1: 14 of 22 fixes confirmed, 9 still open."
+ ],
+ "result": {
+  "name": "sweep-b-spec",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/sweep-b-spec",
+  "base": "ae9b6575057b9ecc58a568c52a78e640824c5184",
+  "given": 22,
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "SWEEP-B-SPEC (read-and-record only, per the orchestrating session's rulings): all 22 entries measured on the worktree at ae9b6575 and given one outcome in rewrite/findings/outcomes/sweep-b-spec.json (12 fixed, 10 left-for-builder, 0 rejected). NO product, test or spec file was changed; the only file the round writes is its own outcome file. FIRST AMONG MAJORS STILL STANDING: WB-preview-1 \u2014 whether a Bash child of the typed preview skill may create and write the plugin's real data folder under default permissions is a probe that writes under the user's Claude Code configuration; it is on record as the user's item 18 in rewrite/STATE.md with default 'no such probe; the first real use shows it', and a no moves the data root to the project's ignored local state (a plan change for preview and export's cache alike). Outcomes: fixed (measured on the tree, each with a quoted sentence or a run test): AU-S2-09, AU-P2-03, P3COV-06 (notification built: surveys/notify.py, checkpoint._notify_channel; test_survey_plan_notify passed), D31-3 (loader parses [flags]; satellite tables solve the size limit; the old reject sentence is gone), D33-1 (team row in config.SPECS line 254; team-config-keys.toml; example [team]; neutral state.push), WB-agents-reviewers-1 (maintain.md line 20 'except `holdout-eval`, which returns holdout data'), D33-2 ([team] in fingerprint SECTIONS; break shown in a scratch clone: with 'team' struck, test_team_added_between_two_starts_is_announced failed \"assert 'gate-bearing configuration changed: [team]' in ''\"), G4B-7 (decision-kinds.toml 42-43; maintain.py batch), H5-1 (merge-guard.md 149 'host.MERGE_ARGV', no vendor name), WB-ci-4 (root .github/workflows/next.yml exists, push trigger rewrite/v1; rewrite-layout.md states it), WB-observe-1 (seven event-type rows at event-types.toml 37-43; KNOWN_UNDOCUMENTED and xfail gone; test passes with no skip/xfail), WB-observe-3 (five VSDD_OBS_*_PORT rows at environment.toml 47-66), WB-origin-manifest-1 (build-step.md 'seven things', manifest row present). left-for-builder: WB-export-2 LEFT FOR B8 (T1's half built: doctor node row calls node_status, test run; sandbox-needs.md 43-45 keeps npm/Playwright/Puppeteer cache rows for the PR7-4/B8 sandbox leg), WB-preview-1 (above), D36-6 LEFT FOR spec-round (prune built and tested in launches.py; the key's row in hooks-config-keys.toml 15-19 still omits that it covers the launch records and the never-under-one-day floor), E2S-4 LEFT FOR spec-round (platform.md item 22 still '8 to 12 agent starts' while e2e-story-tier.md 79 has 'Measured on 43 runs: 6 agent starts ... 8 with one fix loop'), WB-export-5 LEFT FOR close-out (B1: npmjs row and nine-entry host list unchanged in design copy and shipped plugin.json; no MANIFEST_HOSTS in tests to copy from), WB-gate-guard-5 LEFT FOR B8 (gate-guard.md 151-155: proved in project settings.local.json only), WB-origin-manifest-3 LEFT FOR B8/P3 (O-INSTALL row keeps 'any other value unmeasured' knowingly; the real-session legs of '', ' 1', '2', 'true' have not run), WR-survey-build-F1-6 LEFT FOR spec-round (no [[record:baseline]] in story-life.md; grep prints nothing), widen-spec-round-2-C1-5 LEFT FOR team-delivery-a (waves.md line 29 made; schema x-note line 91 still 'its stories and its gate rounds'; wave-6/paths.txt 206-207 gives team-delivery-a both copies). Measurements: 66 tests passed in 29.49s through the queue (test_slot.py) across test_survey_plan_notify, test_observe_event_types, test_doctor_machine::test_node_fix_carries_the_engine_floor, test_config_set__hook_core::test_team_added_between_two_starts_is_announced, test_hook_core__team_core, test_flags_core_settings, test_team_core_config, test_origin_verdict_launches; one scratch clone of ae9b6575 for the D33-2 break, removed afterwards. Checks, each run: (a) git status --short in the worktree lists the round's record file only (now committed by the mark); (b) the outcome file parses, 22 outcomes, ids exactly as given each once; (c) spec_lint: 0 problem(s); (d) build --check: all generated copies are current. The pytest --collect-only and node/static checks of the task were ruled out by note 7 (nothing they judge changes; green at the landing); no uv without --no-sync; no bytecode left under next/plugins (0 dirs). Machine is the Linux worker; every command run is accounted in the resolution tests. Mark: 1d7df35eeca1dae65785b54ab628867a00f1714e (refs/widen/sweep-b-spec/sweep-b-spec-1). Temp root /tmp/sweep-b-spec.KxriC3 and clone /tmp/sweep-b-spec.PfL7RG removed by their own paths.",
+     "mark": "1d7df35eeca1dae65785b54ab628867a00f1714e",
+     "tests_passed": 67,
+     "tests_failed": 1,
+     "checks": "(a) git -C /Users/jmagady/dev2/vsdd-factory-units/sweep-b-spec --no-optional-locks status --short: before the mark, '?? rewrite/findings/outcomes/sweep-b-spec.json' only; after the mark, clean. (b) outcome file: '22 outcomes; the ids are the ones given, each once: True; [fixed, left-for-builder]'. (c) python3 -B rewrite/tools/spec_lint.py: '0 problem(s)' (registry line printed: 20 agent ... 12 workflow). (d) cd next && uv run --no-sync python tools/build.py --check: 'build --check: all generated copies are current'. Bytecode look: find next/plugins -name __pycache__ -type d | wc -l printed 0. Measurement run through rewrite/tools/test_slot.py: '66 passed in 29.49s'; plus the intentional break run in the scratch clone: '1 failed, 1 skipped in 0.63s' (the expected failure). Mark: sh rewrite/tools/unit.sh mark sweep-b-spec sweep-b-spec-1 printed 1d7df35eeca1dae65785b54ab628867a00f1714e (refs/widen/sweep-b-spec/sweep-b-spec-1, one file changed: the outcome file, 134 insertions). Temp root /tmp/sweep-b-spec.KxriC3 and clone /tmp/sweep-b-spec.PfL7RG removed by their own exact paths.",
+     "not_fixed": [
+      {
+       "id": "WB-export-2",
+       "outcome": "not-fixed",
+       "what_was_done": "LEFT FOR B8 (sandbox legs of PR7-4, question Q1): T1's part built \u2014 doctor checks_machine.py 196-212 calls vsdd.export.engine.node_status and names the three consumers, and repo-layout.md 53-54 is amended ('at run time the `npx` servers, the export engines and the preview server use Node too'); test_node_fix_carries_the_engine_floor run by me. Standing: sandbox-needs.md 43-45 says in so many words the npm/Playwright/Puppeteer cache rows wait for the B8 sandbox leg; a row before it runs would be invented.",
+       "test": "next/tests/unit/test_doctor_machine.py::test_node_fix_carries_the_engine_floor in the queued batch: 66 passed in 29.49s; standing half shown by quoted sandbox-needs.md 43-45"
+      },
+      {
+       "id": "WB-preview-1",
+       "outcome": "not-fixed",
+       "what_was_done": "LEFT FOR THE ORCHESTRATING SESSION'S RULING (the user's word): the probe writes under the user's real Claude Code configuration, which no agent runs without the user; rewrite/STATE.md item 18 holds it with default 'no such probe; the first real use of /vsdd-factory:preview shows it'. preview.md keeps the limit as built (lines 24, 42: npm ci into the data directory). A yes closes PR8-3's remainder; a no moves the data root to the project's ignored local state, a plan change for preview and export's cache alike. Major stays: it decides where preview writes on every real run.",
+       "test": "quoted STATE.md item 18 and preview.md 24/42"
+      },
+      {
+       "id": "D36-6",
+       "outcome": "not-fixed",
+       "what_was_done": "LEFT FOR spec-round (the recorded remainder, S1's specification work): prune built \u2014 hooks/launches.py three conditions plus refresh, pruning in lifecycle-log's session end, lifecycle-log.md 54 points at [[record:workflow]]; test_origin_verdict_launches passed in the batch. Standing: the key's row in tables/hooks-config-keys.toml 15-19 reads only 'Files older than log_retention_days (default 30) are deleted at session end.' \u2014 it neither says the key covers the launch records nor states the never-under-one-day floor (MIN_KEEP_DAYS). Minor stands: met only in long unattended use.",
+       "test": "next/tests/unit/test_origin_verdict_launches.py in the queued batch: 66 passed in 29.49s; standing half shown by quoted hooks-config-keys.toml 15-19"
+      },
+      {
+       "id": "E2S-4",
+       "outcome": "not-fixed",
+       "what_was_done": "LEFT FOR spec-round: platform.md item 22 (lines 141-146) still carries 'A realistic story costs 8 to 12 agent starts ... Why still open. Needs the delivery the budgets price' while the measured figure sits in packaging/e2e-story-tier.md line 79 'Measured on 43 runs: 6 agent starts (41 of 42 cheap runs, and the roster run), 8 with one fix loop'. One sentence in the page's item 22 is the whole remainder.",
+       "test": "quotations of platform.md 141-146 and e2e-story-tier.md 79"
+      },
+      {
+       "id": "WB-export-5",
+       "outcome": "not-fixed",
+       "what_was_done": "LEFT FOR close-out (B1; widen-lint's recorded SL1-42 remainder 'B1 (close-out) owns the remainder'): plugin-manifest.md line 92 still names only npx starting the Perplexity and Playwright servers \u2014 not the export engines' set-up commands nor the preview's npm ci \u2014 and the host list stands at nine entries in both the design copy (27-33) and shipped .claude-plugin/plugin.json; the prose (99-104) names dl.google.com and cdn.playwright.dev as person-run downloads but the row and the list are unchanged. No MANIFEST_HOSTS exists under next/tests to copy from.",
+       "test": "grep and quotation of plugin-manifest.md 27-33, 92, 99-104 and shipped plugin.json network.hosts"
+      },
+      {
+       "id": "WB-gate-guard-5",
+       "outcome": "not-fixed",
+       "what_was_done": "LEFT FOR B8 (the next probe round): gate-guard.md 151-155 says it itself \u2014 probe round 8 proved the keys in the project's settings.local.json only; 'The user-level, `CLAUDE_CONFIG_DIR` and managed settings files, the project `settings.json` and `enabledPlugins` are documented behaviour, not probed; the file list and keys are built as stated.' platform-proven-6.md item 78 records the same scope; no later probe record covers the rest; D6's function unchanged.",
+       "test": "quotations of gate-guard.md 151-155 and platform-proven-6.md item 78"
+      },
+      {
+       "id": "WB-origin-manifest-3",
+       "outcome": "not-fixed",
+       "what_was_done": "LEFT FOR B8 with P3 (real-session probe, which no agent may run for the user): O-INSTALL's row keeps the unmeasured line knowingly \u2014 script-origin-proof-checks.toml 68-70 'Unset or 0 prints none; any other value prints a line that says `unmeasured` (item 97 of [[topic:platform-proven-7]])' \u2014 and item 97 records only =1 refused, =0 read as unset. The legs ('', ' 1', '2', 'true' on a real session) have not run, so the row's honesty is the measured state.",
+       "test": "quotations of script-origin-proof-checks.toml 68-70 and platform-proven-7.md item 97"
+      },
+      {
+       "id": "WR-survey-build-F1-6",
+       "outcome": "not-fixed",
+       "what_was_done": "LEFT FOR spec-round (S4's page): grep 'record:baseline' over rewrite/spec/topics/story-life.md prints nothing; the baseline-taking stage (around line 32, 'opens a run record and the cycle, takes the run') names the baseline without the link. The half about recording the sentence in the survey-story outcome entry is moot \u2014 no outcome under this id was ever written and that round is gone.",
+       "test": "grep -n 'record:baseline' story-life.md printing nothing; quotation of the stage at line 32"
+      },
+      {
+       "id": "widen-spec-round-2-C1-5",
+       "outcome": "not-fixed",
+       "what_was_done": "LEFT FOR team-delivery-a (still to be cut; wave-6/paths.txt 206-207 gives it hunks on both closure-record schema copies, package C1): the made half holds \u2014 waves.md line 29 'What a wave's closure record holds is [[record:closure]].'; the left half stands \u2014 the design schema's third x-note (line 91) still reads 'a wave's record holds its stories and its gate rounds', and the shipped copy carries no x-notes, so a spec-only round cannot close it (a design copy changes only together with its shipped copy). Recorded fix: reword the x-note to 'holds its gate rounds, stages.gate-r<k>, each with its stories' or shrink the design copy to a pointer as route-data.schema.json is.",
+       "test": "quotations of waves.md line 29 and closure-record.schema.json line 91; destination shown by wave-6/paths.txt lines 206-207"
+      }
+     ]
+    },
+    "confirm": {
+     "checks_rerun": "Run by me on the worktree, cut at ae9b6575; the fixer's mark refs/widen/sweep-b-spec/last is 1d7df35e. I followed the round's notes, which override the task text where they differ: rulings 7 and 8.\n(a) `git status --short` lists only the round's record files: `?? rewrite/findings/outcomes/sweep-b-spec.json`, `?? rewrite/findings/outcomes/sweep-b-spec-confirm.json` and `?? rewrite/findings/sources/extra-sweep-b-spec-confirm.json`. `git diff HEAD 1d7df35e --stat` shows that the fixer changed one file, `rewrite/findings/outcomes/sweep-b-spec.json` (134 insertions), and the working copy is identical to the mark.\n(b) The outcome file holds 22 outcomes, and its ids are the ones given, each once (True). Outcomes used: fixed and left-for-builder.\n(c) `python3 -B rewrite/tools/spec_lint.py`: 0 problem(s). Registry: 20 agent, 32 artifact, 65 command, 26 config, 6 doc, 91 package, 36 packaging, 18 record, 18 rule, 51 schema, 13 skill, 36 table, 109 topic, 12 workflow.\n(d) `uv run --no-sync python tools/build.py --check`: all generated copies are current. I ran it before and after writing my files.\nThe pytest line `--collect-only tests/lint` collected 1066 tests in 3.36s.\nNot run, by ruling 7 (nothing they judge changes in this round): `tools/check.py static` and the node suites. I did not run `tools/build.py` without `--check`.\nRuff lines, rows of 1.4 and the look beside the fix: nothing to judge, because this round changes only an outcome file (ruling 8). No plan file exists for sweep-b-spec.\nNo mark taken: the mark command is the builder's and fixer's.\nMeasurements, through the queue with my own temp root:\n- One batch of the tests the fixer named (test_survey_plan_notify, test_flags_core_settings, test_team_core_config, test_observe_event_types, the two cross files, test_doctor_machine::test_node_fix_carries_the_engine_floor, test_origin_verdict_launches): 68 passed in 28.88s.\n- test_wf_maintain_batch.py: 12 passed.\n- test_session_rules_explain.py::test_paths: 1 passed.\n- test_gate_guard_subcommands.py::test_s4_tables_tie and ::test_s4_governed_tie: 2 passed.\n- The real command in a scratch project: `vsdd init`, then `vsdd config --json` with `[team] enabled = true` and `[flags] require = \"high-risk\"`: exit 0, ok true, both sections loaded.\n- `gen_next_yml.py --check`: up to date.\nBreaks, in a clone of refs/widen/sweep-b-spec/last, run with the worktree's interpreter:\n- 'team' struck from fingerprint SECTIONS: test_team_added_between_two_starts_is_announced FAILED, but test_a_team_change_is_announced_once SKIPPED (new entry sweep-b-spec-C1-1).\n- team row struck from SPECS: 10 failed, 3 passed.\n- 'flags' struck from _FREEFORM_SECTIONS: 17 failed, 8 passed.\n- notify CHANNELS = set(): 3 failed, 4 passed.\n- job.lost row removed from event-types.toml: 2 failed, 8 passed.\n- Ending session's own launch file no longer kept: 2 failed, 6 passed.\n- host.MERGE_ARGV emptied: test_merge_guard -k 'gh or merge' 65 passed, 2 skipped, which shows the rule never reads MERGE_ARGV.\nNo test red on this tree, and no load-flaky test seen. No `__pycache__` under next/plugins after my last run. Both scratch directories I made (/tmp/sweep-b-spec.JijA1j, /tmp/sweep-b-spec.PapKIc) were removed by their exact paths. I started no background process.\nNo blocker, and no major on the path of ordinary use, still stands. The two majors still standing, WB-export-2 and WB-preview-1, are off that path and both wait on a ruling or the user's word.\nCorrections recorded in sweep-b-spec-confirm.json for outcomes that are right:\n- P3COV-06's github-issue residual is settled by decision D40 answer 1, which the user adopted (decisions-later-2.md line 64; config/notify.md 'not built yet'). It is not waiting on D33-18, which is itself fixed.\n- WB-export-5: MANIFEST_HOSTS does exist, in next/tools/check.py line 179, and check.py holds it equal to plugin.json at line 312.\n- widen-spec-round-2-C1-5: team-delivery-a holds the two schema copies at wave-6/paths.txt lines 204 and 206.\n- G4B-7: test_wf_maintain_batch.py holds it; the fixer ran no test.\nFiles written: rewrite/findings/outcomes/sweep-b-spec-confirm.json (22 entries) and rewrite/findings/sources/extra-sweep-b-spec-confirm.json (1 entry); both parse as arrays.",
+     "checked": 22,
+     "confirmed": 14,
+     "still_open": 9
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "AU-S2-09",
+    "severity": "major",
+    "file": "rewrite/spec/workflows/story.md",
+    "problem": "The outcome `fixed` is not true in four parts. Second definitions with no link in their place still stand. (a) Exempt kinds: workflows/story.md line 58 'No tests stage for `facade`, `docs`, `chore`, `harness`.' restates the red_gate = false rows of py/vsdd/policy/artifacts.toml. (b) Stale minutes: commands/status.md line 71 and topics/compaction-and-cold-start.md line 46 say 'the lock lapses after 20 minutes', which is the default of the configurable key state.lock_stale_minutes. (c) The spike reuse rule: topics/spikes.md lines 27-30 and rules/spike-bounds.md lines 158-159 restate the covers rule, which artifacts/spike-ledger-entry.md 'Returning an earlier finding' owns. (d) The spike time box: rules/spike-bounds.md line 49 'Time box (default 20 minutes, from project configuration)'. The first agent's account names none of (a), (c), (d). Held: spike limits, event types (break fails 2 tests), tiers, GOVERNED (tie tests pass), holdout thresholds. Not on the path of ordinary use: spec text only.",
+    "proposed_fix": "Record as left-for-builder, 'LEFT FOR spec-round:', with parts (a) to (d) as what stands. Each copy becomes a link: [[table:story-kinds]] in story.md 58, [[config:state]] in place of '20 minutes' in status.md 71 and compaction-and-cold-start.md 46, [[artifact:spike-ledger-entry]] in spikes.md 27-30 and spike-bounds.md 158-159, [[config:spikes]] in spike-bounds.md 49. Holders: story.md has hunks of team-delivery-a (still to be cut), status.md of fix-packet-sections (in flight). The remainder's severity is minor.",
+    "packages": [
+     "C2",
+     "H1",
+     "S1"
+    ]
+   },
+   {
+    "id": "AU-P2-03",
+    "severity": "major",
+    "file": "rewrite/spec/commands/explain.md",
+    "problem": "The outcome `fixed` is not true in parts 6 and 7. Part 7: the vsdd explain example is in two files and the copies now differ. topics/event-log.md lines 71-72 say 'at 2026-11-24 21:40:03 UTC'; commands/explain.md lines 20-21 say 'at 21:40:03'. The code prints the date and UTC (py/vsdd/cli/cmd_explain.py lines 172-193, whose docstring says 'as the example of [[command:explain]] shows'), and tests/unit/test_session_rules_explain.py line 95 asserts 'at 2026-11-25 21:40:03 UTC' (test_paths: 1 passed). So the command page's copy is stale, and the claim 'one worked case read two ways, not two definitions' is false. Part 6: the override paragraph stands twice, in conventions.md lines 126-129 and topics/model-tiers.md lines 31-34, which the record's own remainder says gets 'a link in place of each copy'. Parts 2 and 3 are accepted as the same matter as AU-S2-04, recorded fixed by co-spec-state. Parts 1, 4 and 5 hold. Not on the path: spec text only.",
+    "proposed_fix": "Record as left-for-builder, 'LEFT FOR spec-round:'. commands/explain.md's example takes the form the code prints ('... at 2026-11-24 21:40:03 UTC'), and topics/event-log.md links [[command:explain]] in place of its copy. One of the two override paragraphs (conventions.md 126-129 or model-tiers.md 31-34) becomes a link to the other.",
+    "packages": [
+     "H9",
+     "B4a",
+     "S4"
+    ]
+   },
+   {
+    "id": "D33-1",
+    "severity": "major",
+    "file": "rewrite/spec/topics/project-configuration.md",
+    "problem": "The outcome `fixed` is not true on the spec page. project-configuration.md lines 269-270 still say 'Until package M6 adds the loader's row ([[table:team-config-keys]]), the loader rejects the section as an unknown key.' That is false on the tree. In a scratch project, `vsdd config --json` with `[team] enabled = true` exits 0 with ok true and team {\"enabled\": true, \"min_plugin\": \"\"}. Striking the team row from SPECS makes 10 tests of test_team_core_config.py fail. The same sentence for [flags] kept D31-3 open (WR-flags-core-F1-2) until co-spec-state struck it. Parts 1, 2 and 4 hold. Not on the path: spec text only.",
+    "proposed_fix": "Record as left-for-builder, 'LEFT FOR spec-round:'. Strike the 'Until package M6 adds ... unknown key.' sentence of project-configuration.md lines 269-270, or say that the loader reads the section, as was done for [flags] at lines 261-262.",
+    "packages": [
+     "M6",
+     "S1"
+    ]
+   },
+   {
+    "id": "H5-1",
+    "severity": "major",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/merge_guard.py",
+    "problem": "The outcome `fixed` holds only for line 149 of merge-guard.md. (1) Line 188 of the same page still names the vendor's tool: 'A `gh` or `git` process the tool starts is not a tool call and is unseen by hooks.' (2) The finding's premise, that the rule reads host.MERGE_ARGV, is false in code. `grep -rn MERGE_ARGV next/` prints only its definition (delivery/host.py:28). merge_guard.py spells the tool itself: line 207 `if program == \"gh\"` with 'pr' and 'merge', and _is_gh_pr_merge at lines 1210-1214. With MERGE_ARGV emptied in a clone, test_merge_guard (-k 'gh or merge') gave 65 passed, 2 skipped, and 'gh pr merge 12 --squash' was still blocked. So merge-guard.md 149 and story-deliver.md 84 ('What a rule guards is the module's MERGE_ARGV') state a tie the code lacks, against D33-18 ('nothing names the vendor's tool outside the host module'). The behaviour is the same today, since only one host is built: off the path, minor in effect.",
+    "proposed_fix": "Record as left-for-builder, 'LEFT FOR close-out:'. merge_guard.py judges the argv forms of host.MERGE_ARGV in place of the literal gh/pr/merge (line 207 and _is_gh_pr_merge), with a test whose break is a second MERGE_ARGV entry the rule then fails to block. merge-guard.md line 188 says 'a host tool or git process'. hub-state (in flight) holds a hunk of merge_guard.py.",
+    "packages": [
+     "H5",
+     "G4a"
+    ]
+   },
+   {
+    "id": "D36-6",
+    "severity": "minor",
+    "file": "rewrite/spec/config/hooks.md",
+    "problem": "The outcome `left-for-builder` is wrong: the specification work its remainder names is already on the tree. config/hooks.md (package S1) lines 21-23 say 'The retention `log_retention_days` sets covers a session's launch records beside its event files, and a launch record is kept whole across its floor of one day, whatever the key says (decision D36-6; [[record:workflow-launch]], \"Its life\").' The key table's header delegates meaning to [[config:hooks]], and the key cannot be 0 (config.py INT1; schema minimum 1). The prune is built and tested: breaking the own-session condition fails test_prune_proofs and test_life. The first agent read only the row in hooks-config-keys.toml.",
+    "proposed_fix": "Record D36-6 as `fixed`: quote config/hooks.md lines 21-23 and record:workflow-launch 'Its life', and cite tests/unit/test_origin_verdict_launches.py (passes; fails on the own-session break). Optional nit: the row's meaning in tables/hooks-config-keys.toml could say 'event files and launch records'.",
+    "packages": [
+     "S1",
+     "P4"
+    ]
+   },
+   {
+    "id": "WB-export-2",
+    "severity": "minor",
+    "file": "rewrite/spec/packaging/sandbox-needs.md",
+    "problem": "The standing is right (sandbox-needs.md lines 42-45: the cache rows wait for a sandbox leg), but the destination 'LEFT FOR B8' is not one of ruling 3's forms. B8 is a package whose unit (probes) has landed, so the entry would be counted open again for want of a unit. Also, `grep -n -E 'PR8-4|PR7-4|P8-8' rewrite/STATE.md` prints nothing, so no question Q1 stands under 'Waiting on the user' for the 'major only while Q1 is unanswered' sentence to point at.",
+    "proposed_fix": "Begin what_was_done with 'LEFT FOR THE ORCHESTRATING SESSION'S RULING:'. Either a probe round with the sandbox legs of PR7-4 is cut, after which sandbox-needs.md gains the npm, Playwright and Puppeteer cache rows, or the limit the page states ships and goes on the list of limits the user sees before cutover.",
+    "packages": [
+     "B8",
+     "B0"
+    ]
+   },
+   {
+    "id": "WB-gate-guard-5",
+    "severity": "minor",
+    "file": "rewrite/spec/rules/gate-guard.md",
+    "problem": "The standing is right (gate-guard.md lines 151-155; platform-proven-6.md item 78, 'Documented, not probed: the user-level, CLAUDE_CONFIG_DIR and managed settings files; the project's settings.json; ... enabledPlugins'), but the destination 'LEFT FOR B8 (the next probe round)' names a package with no unit to come in ruling 3's lists.",
+    "proposed_fix": "Begin what_was_done with 'LEFT FOR THE ORCHESTRATING SESSION'S RULING:'. Either a probe round with a CLAUDE_CONFIG_DIR of its own is cut, after which only the D6 function changes where an answer differs, or the limit gate-guard.md 151-155 states ships and goes on the cutover list of limits.",
+    "packages": [
+     "B8"
+    ]
+   },
+   {
+    "id": "WB-origin-manifest-3",
+    "severity": "minor",
+    "file": "rewrite/spec/tables/script-origin-proof-checks.toml",
+    "problem": "The standing is right (script-origin-proof-checks.toml lines 65-66: 'any other value prints a line that says `unmeasured`'; platform-proven-7.md item 97: 'Not shown: another value'), but the destination 'LEFT FOR B8 (the next probe round, with P3...)' names a package whose unit has landed, not one of ruling 3's destinations.",
+    "proposed_fix": "Begin what_was_done with 'LEFT FOR THE ORCHESTRATING SESSION'S RULING:'. Either the real-session probe leg ('', ' 1', '2', 'true' for CLAUDE_CODE_SKIP_PROMPT_HISTORY) is run, after which the O-INSTALL row narrows, or the row's 'unmeasured' line ships as a known limit on the cutover list.",
+    "packages": [
+     "B8",
+     "P3"
+    ]
+   },
+   {
+    "id": "sweep-b-spec-C1-1",
+    "severity": "minor",
+    "file": "next/tests/cross/test_hook_core__team_core.py",
+    "problem": "New, not caused by this round. test_a_team_change_is_announced_once still begins with a skip from before hook-core landed (lines 72-75: it skips when 'team' is not in fingerprint.SECTIONS). With 'team' struck from SECTIONS in a clone, this test reported '1 skipped' ('the configuration fingerprint lands with hook-core (D33-2)') while test_config_set__hook_core.py::test_team_added_between_two_starts_is_announced FAILED. The test hides the very break it exists for; the regression is still caught by the other test. Off the path.",
+    "proposed_fix": "LEFT FOR co-tests-late (a change of a landed test file alone): remove the importlib/SECTIONS skip at lines 72-75, or turn it into an assertion that 'team' is in fingerprint.SECTIONS, so that the break of striking 'team' from SECTIONS fails this test too.",
+    "packages": [
+     "M6"
+    ]
+   }
+  ],
+  "marks": {
+   "sweep-b-spec-1": "1d7df35eeca1dae65785b54ab628867a00f1714e"
+  },
+  "record_files": {
+   "outcomes": [
+    "sweep-b-spec.json",
+    "sweep-b-spec-confirm.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-sweep-b-spec-confirm.json"
+   ]
+  }
+ }
+}
