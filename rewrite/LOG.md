@@ -5827,3 +5827,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 01:06 the hosted run of the pushed trunk: 20 of 21 jobs green, every hosted repair holds, one macOS leg red and being read; fix-spec-assessments sealed fce53dfe, its sync stopped as foreseen and its round runs in the stopped replay (ORCH-269 to ORCH-272). Written at 01:08.
 
 - 01:14 fix-run-leftovers: not closed after two passes (four majors), sealed ab753c54; its third round runs in the stopped replay with ORCH-68 as a rider; ORCH-273 appended. Written at 01:14.
+
+- 01:16 the forty-two landed worktrees dropped; the disk at 827 GiB (42 per cent); the warm-up file refreshed. Written at 01:16.
