@@ -3076,6 +3076,11 @@ co-last-product  hunk next/tools/cutover.py
 co-last-product  hunk next/plugins/vsdd-factory/py/vsdd/state/imports/emit.py
 co-last-product  hunk next/plugins/vsdd-factory/py/find-root.sh
 co-last-product  hunk next/plugins/vsdd-factory/py/vsdd/hooks/main.py
+# co-last-product at its report (2026-12-04): one file its second fix pass changed outside the lines the round was cut with, read by
+# the report-taker: the sentence of rewrite/spec/rules/artifacts.md on the import's frontmatter writer (co-spec-late-C1-9: emit's render
+# now refuses a string that holds any line break of str.splitlines; the page that owns the fact; nobody else holds or changes the page:
+# U/.orch/sweeps/holders_of.py at the report).
+co-last-product  hunk rewrite/spec/rules/artifacts.md
 
 # late-state-owed, at its report (2026-12-04): ONE line, owed only if the orchestrating session runs
 # U/.orch/late-state-owed-join/correct_co_late_state_2_record.py (late-state-owed-C1-2: the words (and dicts) struck from the
@@ -3233,3 +3238,24 @@ co-final-product  hunk next/tests/unit/fix_scaffold_lack_breaks.json
 co-final-product  hunk rewrite/spec/workflows/plan.md
 co-final-product  hunk next/tests/lint/test_when_step_names.py
 co-final-product  hunk next/tests/lint/fix_when_step_names_breaks.json
+
+# The sync round fix-staging-paths-r2 of the unit fix-staging-paths (2026-12-04; the cutover's own reds: ORCH-398, ORCH-418, WB-release-tools-4):
+# test files that nobody holds are brought level with next/tests/tree.py; read with U/.orch/sweeps/holders_of.py when the round was made.
+fix-staging-paths  hunk next/tests/cross/test_e2e_smoke__origin_refusals.py
+fix-staging-paths  hunk next/tests/hooks/test_fix_spike_increment.py
+fix-staging-paths  hunk next/tests/lint/test_ci_legs_split.py
+fix-staging-paths  hunk next/tests/lint/test_method_command_spelling.py
+fix-staging-paths  hunk next/tests/unit/test_battery_import_table.py
+fix-staging-paths  hunk next/tests/unit/test_ci_tool_path_round.py
+fix-staging-paths  hunk next/tests/unit/test_co_check_bound_1.py
+fix-staging-paths  hunk next/tests/unit/test_co_late_hooks_gates_1.py
+fix-staging-paths  hunk next/tests/unit/test_co_late_plugin_texts_methods.py
+fix-staging-paths  hunk next/tests/unit/test_co_late_state_round.py
+fix-staging-paths  hunk next/tests/unit/test_co_late_tools_plugin.py
+fix-staging-paths  hunk next/tests/unit/test_co_load_tests_round.py
+fix-staging-paths  hunk next/tests/unit/test_co_state_closeout.py
+fix-staging-paths  hunk next/tests/unit/test_co_tests_late_2_round.py
+fix-staging-paths  hunk next/tests/unit/test_co_tests_late_b_round.py
+fix-staging-paths  hunk next/tests/unit/test_env_head_cli.py
+fix-staging-paths  hunk next/tests/unit/test_origin_refusals_message.py
+fix-staging-paths  hunk next/tests/lint/test_fix_job_limits.py
