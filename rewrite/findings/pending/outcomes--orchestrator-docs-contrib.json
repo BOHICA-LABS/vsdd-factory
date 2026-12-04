@@ -157,8 +157,8 @@
  },
  {
   "id": "docs-contrib-r4-C1-2",
-  "outcome": "left-for-builder",
-  "what_was_done": "NOT THIS UNIT'S AND A DUPLICATE OF ORCH-225: on the tree docs-contrib stands on (lint-first as joined on co-e2e) the level lint-first's placeholder test is red by 32 rows of the corpus of ordinary commands that carry a bare {root}, and tools/check.py static exits 1 by it; the round d69ab0d1..its seal touches neither the corpus nor that test. It is repaired by lint-first's own round widen-lint-first-r3 (ORCH-225) and closes as a duplicate when that round lands; nothing is owed in docs-contrib, which is then synced onto lint-first's new commit.",
+  "outcome": "fixed",
+  "what_was_done": "NOT THIS UNIT'S, A DUPLICATE OF ORCH-225, AND CLOSED WITH IT: the level lint-first's placeholder test was red on the tree docs-contrib stood on (32 rows of the corpus of ordinary commands with a bare {root}) and tools/check.py static exited 1 by it. lint-first's own round widen-lint-first-r3 quoted the rows (ORCH-225, fixed and confirmed), and docs-contrib was synced onto lint-first's new sealed commit: it stands as 13d90eb225dd3b3e203cc458ea46a8e1f44753ec. MEASURED THERE by the fork that took that round's report: the unit's line 191 passed, 2 skipped in 3.75s; its table of breaks 46 of 46 held; tools/check.py static exits 0 (30/30 checks passed): the placeholder test and test_notes both pass (U/.check/docs-contrib-synced-line.txt, -breaks.txt, -static.txt). Nothing was changed in docs-contrib for it.",
   "where": "next/tests/lint/test_lint_xref.py::test_the_case_tables_quote_their_placeholders; next/tests/hooks/cases/ordinary-commands.toml (lint-first, widen-lint-first-r3)"
  }
 ]

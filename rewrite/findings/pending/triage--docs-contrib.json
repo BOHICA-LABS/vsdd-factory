@@ -42,9 +42,5 @@
  {
   "id": "docs-contrib-r4-C1-1",
   "unit": "co-tests-late"
- },
- {
-  "id": "docs-contrib-r4-C1-2",
-  "unit": "lint-first"
  }
 ]
