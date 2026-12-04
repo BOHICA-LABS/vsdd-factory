@@ -5967,3 +5967,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 08:20 on 2026-12-04: co-tests-late-3 stacked at 8cbad641 (suite 10,109 passed, 0 failed): ten levels; co-collect-stop cut and launched (wy1tmj144). Written at 08:20.
 
 - 08:25 on 2026-12-04: the real kill leg passed through the repaired guard (trunk-20261204e-story saved); the other legs run at both tiers (brnk8vu20, b3nf0uikv); flags-plan-r2 and fix-flags-jobs-plugins reported, forks take them. Written at 08:25.
+
+- 08:27 on 2026-12-04: co-tests-late-2 stacked at 76a51003 (suite 10,121 passed, 0 failed): eleven levels. Written at 08:27.
