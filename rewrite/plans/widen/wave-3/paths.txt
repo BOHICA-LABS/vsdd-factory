@@ -3189,3 +3189,16 @@ fix-builder-sentence  hunk next/plugins/vsdd-factory/methods/tdd.md
 fix-builder-sentence  hunk next/plugins/vsdd-factory/methods/test-fixes.md
 fix-builder-sentence  hunk next/plugins/vsdd-factory/methods/ui-implementation.md
 fix-builder-sentence  hunk next/plugins/vsdd-factory/methods/ui-tests.md
+
+# The round co-final-spec (2026-12-04; a last round of the close-out, cut from the stack's top): sentences of rewrite/spec that say what 1.0 is: the read walls' named limits, the latency bound said once, and what the riders of this hour give; no product line and no test.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-spec  own  rewrite/findings/outcomes/co-final-spec*.json
+co-final-spec  hunk rewrite/spec/topics/information-walls.md
+co-final-spec  hunk rewrite/spec/topics/hook-runner.md
+co-final-spec  hunk rewrite/spec/topics/state-layout.md
+co-final-spec  hunk rewrite/spec/tables/event-types.toml
+co-final-spec  hunk rewrite/spec/topics/state-commits.md
+co-final-spec  hunk rewrite/spec/commands/report-debt.md
+co-final-spec  hunk rewrite/spec/tables/flag-release-checks.toml
+co-final-spec  hunk rewrite/spec/topics/platform-proven.md
+co-final-spec  hunk rewrite/spec/platform.md
