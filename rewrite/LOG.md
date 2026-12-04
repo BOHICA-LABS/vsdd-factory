@@ -6131,3 +6131,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 14:09 on 2026-12-04: the greenfield rehearsal ended NO at the first story's delivery (blocked.S-1.01); its home-rule line on the owner's plugins folder is being measured by a fork; no real session until then. Written at 14:09.
 
 - 14:11 on 2026-12-04: co-spec-probes stacked as the second level; the guard's own test passes and the owner's plugins folder was written after every guarded run had ended (the fork's verdict still owed). Written at 14:11.
+
+- 14:13 on 2026-12-04: fix-method-command-spelling closed and sealed, joining above co-spec-probes with the whole suite. Written at 14:13.
