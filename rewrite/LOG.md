@@ -5855,3 +5855,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - D-R1 (the schedule recipe's real run) started 02:34. fix-packet-sections sealed not closed (30004a03), synced, second round launched (wwso7jfjp). ORCH-282 to ORCH-285 appended. Written at 02:35.
 
 - docs-user-1 synced onto origin-refusals (stopped in two files, as measured) and its sync round widen-docs-user-1-r2 launched (wwhrfqu6a); ORCH-286, ORCH-287 appended. Written at 02:41.
+
+- sweep-c-flows closed and stacked (record-only level c5e6f3e9); four entries placed as riders. Written at 02:43.

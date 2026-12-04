@@ -1,0 +1,102 @@
+{
+ "logs": [
+  "sweep-c-flows, round 1: 28 of 30 fixes confirmed, 3 still open."
+ ],
+ "result": {
+  "name": "sweep-c-flows",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/sweep-c-flows",
+  "base": "ae9b6575057b9ecc58a568c52a78e640824c5184",
+  "given": 30,
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "The standing major first: fix-measured-verdicts-C2-1 (major) still stands \u2014 next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py::record_round (lines 1180-1237) replaces the round entry of the same run and sha whole, so a passing --only call at the same head after a failed round rewrites the failed round's findings; LEFT FOR close-out. This was a sweep: 30 entries measured on the trunk ae9b6575 and given one outcome each in rewrite/findings/outcomes/sweep-c-flows.json \u2014 26 fixed, 3 left-for-builder (fix-measured-verdicts-C2-1; WB-gate-wave-5 LEFT FOR co-late-plugin-texts, no restart step for products displaced by wave rounds in methods/ or env.py or env-start.md; WB-wf-wave-3 LEFT FOR WW-3, method Start lines still lack --head against wave.js line 4532), 1 rejected (WR-release-tools-25: the Mac-load file-level flake does not reproduce \u2014 story_rest 25/25 alone, 549/549 in the whole node line). Seven entries closed with survey-build's fifth round (the team-sync cross test types --subject S-1.01 and passes: 8 passed through the queue); WR-story-rest-F1-1 closed by prelude r5's shellWord (assertion at story_rest.test.mjs:184); BL-2 by survey-upkeep's baseline_contracts row (16 passed incl. test_contracts_renew_the_record); the four conformance/red entries by the landed driver and fixtures (conformance 45/45; whole node line 549/549); WR-gate-release-F2-1/F2-2 by fix-gate-release's public names (4 passed); WB-gate-wave-7 by jobs.py::_sweep_job_temps; WB-gate-sweep-4 by maintain.js's defaults (24/24); widen-prelude-r4-C2-1 and WB-agents-product-4 by the built words and the spec sentences W10/W1 wrote. No blocker remains. Residue named for its owner: the stale xfail probe tests/unit/test_wf_verify_seam.py::test_ingest_cross_test_scopes_its_event_stream (line 463) still awaits a VSDD_EVENTS_DIR pin superseded by the landed root-scoping repair (co-tests-late candidate). No product, test or spec file was changed by this round: the only file written is the outcome file. Mark: a6406055134865fa0574968fe10ca7cb8d25b999. Tests added up across my measurement runs: pytest 8+4+16+3 = 31, node 45+25+26+24+549 = 669; 700 passed, 0 failed.",
+     "mark": "a6406055134865fa0574968fe10ca7cb8d25b999",
+     "tests_passed": 700,
+     "tests_failed": 0,
+     "checks": "(a) git -C /Users/jmagady/dev2/vsdd-factory-units/sweep-c-flows --no-optional-locks status --short lists exactly one file: '?? rewrite/findings/outcomes/sweep-c-flows.json'. (b) the parse/id check printed: '30 outcomes; the ids are the ones given, each once: True ; ['fixed', 'left-for-builder', 'rejected']'. (c) python3 -B rewrite/tools/spec_lint.py: '0 problem(s)' (registry line as on the base). (d) cd next && uv run --no-sync python tools/build.py --check: 'build --check: all generated copies are current'. No __pycache__ under next/plugins after the last test line (find returned nothing). Measurement runs behind the counts: pytest 8 (cross queue: team_sync, wf_ingest, delivery_governed, wf_plan) + 4 (test_fix_gate_release_publics) + 16 (survey_upkeep_baseline, test_tmp_swept, publics) + 3 (wf_plan -rv) = 31; node conformance 45, story_rest 25, spike 26, maintain 24, whole line 549 = 669; 700 passed, 0 failed. No check run failed. Temp root /tmp/sweep-c-flows.nFLWh8k removed by its own path; no other scratch touched.",
+     "not_fixed": [
+      {
+       "id": "fix-measured-verdicts-C2-1",
+       "outcome": "not-fixed",
+       "what_was_done": "LEFT FOR close-out: it still stands, word for word. On the trunk, gate_release.record_round (next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py:1180) still REPLACES the entry of the same run and sha whole: lines 1213-1233 build stages[f\"gate-r{number}\"] from the answering call's findings only \u2014 no stored finding of the same run/sha is read back \u2014 and _finish (line 594) passes findings=list(output.get(\"findings\") or []) of this call alone. So a passing --only <other check> call at the same head after a failed round still rewrites the failed round with its own findings while keeping state failed. The landed fix-gate-release round took the sibling fix-measured-verdicts-C2-2 (gate_wave.default_findings) but nothing merges in record_round. The reproduction (tests/unit/test_gate_release_rounds.py: --only baseline fails, then --only formal passes at the same head; review_rounds must keep the suite finding, verdicts.rebuilt not converged, newfix._sources serving the key) is the test to add; the merge (keep stored findings whose check is still failed and unmeasured, add the call's, dedupe by key, _cut_findings, carrying the result's check_of) is the repair. Major, but not on the path of ordinary use.",
+       "test": "none: measured from the code read (gate_release.py:1180-1237, 594); the reproduction test in test_gate_release_rounds.py is the one to add"
+      },
+      {
+       "id": "WB-gate-wave-5",
+       "outcome": "not-fixed",
+       "what_was_done": "LEFT FOR co-late-plugin-texts: the remainder still stands. On the trunk no shipped method carries the step that restarts a product the wave gate's rounds displaced (no restart step beside env start anywhere in next/plugins/vsdd-factory/methods/*.md), and nothing pins the product's cwd away from the integration worktree: gates/env.py still starts the product with the gate-shared worktree as its directory (lines 402 and 536), and rewrite/spec/commands/env-start.md (99 lines) carries no sentence on displacement or restart at a wave. Both halves of the proposal (pin the cwd, or document displacement and the restart step) are unbuilt; the G1 call the entry waits for is still open. Severity right as recorded (minor).",
+       "test": "none: measured from absence \u2014 no restart step in the methods, no pin in env.py (lines 402, 536), no sentence in env-start.md"
+      },
+      {
+       "id": "WB-wf-wave-3",
+       "outcome": "not-fixed",
+       "what_was_done": "LEFT FOR WW-3 (the round wave-4/ORDER.md section 8 reserves, once wf-wave and wf-verify are both closed \u2014 both have since landed, so the round is free to cut): the Start lines still contradict the dictated tasks on the trunk. methods/ui-review.md line 12 and methods/holdout-eval.md line 11 read 'vsdd -C <project dir> env start --subject <subject> --json' \u2014 no --head \u2014 while the task wave.js dictates carries the commit: wave.js line 4532 'env start --subject ${W} --head ${sha} --json'. Nothing of WW-3 has run (LOG.md names it only as reserved). Severity right as recorded (minor).",
+       "test": "none: measured from the file texts (methods lines 12/11 without --head; wave.js line 4532 with it)"
+      },
+      {
+       "id": "WR-release-tools-25",
+       "outcome": "rejected",
+       "what_was_done": "It no longer applies: the phenomenon it files \u2014 the file failing as a whole, no subtest failing, under the Mac's load of hundreds \u2014 belonged to a machine and load regime that ended on 2026-12-03 (the orchestrating session's ruling: runs moved to the idle 128-thread Linux worker; a load-flaky failure is a red to be read, not a load). Measured on the trunk ae9b6575: story_rest.test.mjs alone 25/25 (the same pass-alone result as when filed, now under the queue's regime too), and the whole node line as the reviewer ran it \u2014 549/549, fail 0, cancelled 0 \u2014 story_rest among them, no file-level failure. The unit it was left to (co-load-tests) landed without taking it, and the file's waits are unchanged, so there is nothing built to call fixed and nothing demonstrably failing to hand a builder; if the hardening (every wait event-bound) is still wanted, it is new work, not this entry. Severity (minor) was right for what was measured.",
+       "test": "node --test tests/workflows/story_rest.test.mjs (25/25 alone); node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs (549/549, fail 0, cancelled 0)"
+      }
+     ]
+    },
+    "confirm": {
+     "checks_rerun": "Every check was run by me on the worktree, which is the trunk ae9b6575 plus the fixer's outcome file. All passed.\n- `tools/build.py --check`: \"build --check: all generated copies are current\", exit 0. Run again after my files were written: same result.\n- `tools/check.py static`: \"30/30 checks passed\", \"SKIP gen_reference: tools/gen_reference.py is not built (package D2)\", \"check: static passed\", exit 0.\n- `pytest --collect-only tests/lint`: \"1066 tests collected in 2.67s\" (2.83s on the second run).\n- `node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs`: tests 549, pass 549, fail 0, cancelled 0.\n- `rewrite/tools/spec_lint.py`: \"0 problem(s)\", both runs.\n- Ruling 7(a), `git status --short`: lists only the round's records (outcomes/sweep-c-flows.json, outcomes/sweep-c-flows-confirm.json, sources/extra-sweep-c-flows-confirm.json).\n- Ruling 7(b): the fixer's file and mine each hold 30 outcomes, the ids exactly as given, each once.\n- Both files I wrote parse as JSON arrays.\n\n**Steps of the checklist with nothing to judge:**\n- There is no plan file, so there are no rows of 1.4.\n- The ruff line and the look beside the fix have nothing to judge: the round's only change is JSON records. Instead I reran each finding's own reproduction.\n\n**Measuring set.** One call through the queue, using the worktree's copy of rewrite/tools/test_slot.py, which is the same tool as the main checkout's and uses the same slots. TMPDIR was under my own temp root. Set:\n- the four cross files: team_sync, wf_ingest, delivery_governed, wf_plan\n- test_survey_upkeep_baseline.py\n- test_jobs_rest_loop.py::test_tmp_swept\n- test_fix_gate_release_publics.py\n- test_wf_verify_seam.py::test_ingest_cross_test_scopes_its_event_stream\n- test_gate_release_rounds.py\n- test_wf_spike_discover_replay.py\n\nResult: \"38 passed, 1 xfailed in 62.94s\". Nothing was skipped. The one xfail is the stale probe filed as sweep-c-flows-C1-1. Sixteen runs of story_rest.test.mjs at the same time: all sixteen gave pass 25, fail 0. Nothing failed under load.\n\n**Breaks.** Each made in one clone of refs/widen/sweep-c-flows/last, then undone. Each fails its test:\n- the team row silenced, and separately `--subject` dropped: the team-sync test fails (the second gives back the original usage refusal)\n- shellWord made the identity, then rebuilt: story_rest and universal fail\n- baseline_contracts returning at once: 3 tests fail\n- the delivery's survey re-run removed: 'refused' == 'merged'\n- the per-case catch rethrown, with h03 missing must_pass_min: 45 of 45 conformance tests fail; without the rethrow only h03 fails\n- VSDD_FACTORY_ROOT set back to next/: the guard fails with \"wrote under next/\"\n- one word of M6 changed in the prelude: sp::close_unopened fails\n- the temp sweep removed from prune: test_tmp_swept fails\n\nfix-measured-verdicts-C2-1 was reproduced with a scratch test in the clone. After `--only baseline` the stored round holds `[(False, [suite key])]`; after `--only formal` it holds `[(False, [])]`.\n\n**Account slips that do not change an outcome** (my confirm file gives the correct account):\n- WR-survey-build-F1-4: the l-cases do not carry thresholds; only h01-h12, r26, r27, r31-r34 and r36 do. Loop cases never call holdoutFindings; they pass because of the per-case catch.\n- WB-gate-wave-7: the `_sweep_job_temps` call is at jobs.py:1300; 1348 is where the helper is defined.\n- WR-wf-feature-15: the proposed session-wide check in conftest is not built. The last outcome ruled that wf-wave's per-test guard is the measure, and that guard holds.\n\n**Housekeeping:**\n- No `__pycache__` under next/plugins, and no next/.factory, after my runs.\n- I did not run build.py without --check in the worktree; I ran it only in the clone, after each prelude break.\n- The mark was taken: `rewrite/tools/unit.sh mark sweep-c-flows sweep-c-flows-confirm` gave a3e8c16e, holding my two files.\n- I removed my clone and temp root by their exact paths. None of my background processes is still running.\n\nNothing red belonging to another unit was met.",
+     "checked": 30,
+     "confirmed": 28,
+     "still_open": 3
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "WB-gate-wave-5",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/methods/holdout-eval.md; next/plugins/vsdd-factory/methods/ui-review.md; rewrite/spec/commands/env-start.md",
+    "problem": "The outcome left-for-builder is right, but its evidence is wrong in one part and its destination does not hold the files. (1) The fixer says rewrite/spec/commands/env-start.md 'carries no sentence on displacement or restart' and that 'both halves are unbuilt'. Lines 61-64 do carry it: 'A limit of the integration worktree: once the start has returned, a gate's job, a local delivery or a start with `--head` for another subject re-sets the tree beneath the running product, which is not told; the step that started it starts it again (WB-gate-wave-5).' (2) What still stands is the method half only. methods/holdout-eval.md step 2 and methods/ui-review.md step 1 start the product once and stop it at the end. Neither has a step that starts it again after a gate round re-sets the tree. (3) The named destination, co-late-plugin-texts, lists neither method file in U/.orch/open-survey/startable.json. ui-review.md is held by a hunk of fix-review-data, which is in flight.",
+    "proposed_fix": "Correct the record: 'LEFT FOR close-out: the method half only (the spec sentence stands at env-start.md 61-64)'. Do it as one change with WB-wf-wave-3, since both touch the same two Start steps. Add to the Start step of holdout-eval.md and ui-review.md that a product displaced by a gate round, a local delivery or another subject's `--head` start is started again with the same `env start` line. The ui-review.md hunk waits for fix-review-data to land. Test: a lint over the methods that start a product, holding that each one's Start names the restart.",
+    "packages": [
+     "A6a",
+     "A6b",
+     "G1"
+    ]
+   },
+   {
+    "id": "WB-wf-wave-3",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/methods/ui-review.md; next/plugins/vsdd-factory/methods/holdout-eval.md",
+    "problem": "The outcome left-for-builder is right, as measured: ui-review.md line 12 and holdout-eval.md line 11 dictate `env start --subject <subject> --json` with no --head, while wave.js line 4532 dictates `--head ${sha}`. The destination 'WW-3' is not a destination under ruling 3. It is a round reserved in rewrite/plans/widen/wave-4/ORDER.md section 8 (line 448) that was never cut. The survey reads it as 'a name no run and no worktree has', and it is in none of the lists of units in flight, closed or still to be cut, nor among the batches. Recording it there leaves the entry exactly where it was.",
+    "proposed_fix": "Correct the destination: 'LEFT FOR close-out'. The methods are landed product files. Make it one change with WB-gate-wave-5's method half, adding --head <the commit the task names> to both Start lines, and the `## When` names of WW-3's text where they are still old. The ui-review.md hunk waits for fix-review-data to land. Test: the methods' Start line read beside the line wave.js dictates; the break is dropping --head from one method.",
+    "packages": [
+     "A6a",
+     "A6b"
+    ]
+   },
+   {
+    "id": "sweep-c-flows-C1-1",
+    "severity": "minor",
+    "file": "next/tests/unit/test_wf_verify_seam.py::test_ingest_cross_test_scopes_its_event_stream",
+    "problem": "New, not caused by this round. It is the residue of WR-wf-verify-F1-1, which the fixer named without giving it an owner. The probe is still marked xfail(strict=False) and asserts '\"VSDD_EVENTS_DIR\" in text' of the ingest cross test. Its reason still says the worktree holds sess-cross-ingest events. The repair scoped the events by VSDD_FACTORY_ROOT=str(root) instead, so the probe can never pass; it XFAILed in my run on ae9b6575. WR-wf-verify-F1-1's last outcome owed its removal at the unit's sync, and the removal was never made.",
+    "proposed_fix": "Give it to co-tests-late-3, whose path lines in wave-3/paths.txt hold the file; the survey proposed it as co-tests-late-2. Remove the probe, or replace it with a plain test asserting the run_hook env is the scratch project. Break: set the env back to str(NEXT) and the test fails. Written to rewrite/findings/sources/extra-sweep-c-flows-confirm.json.",
+    "packages": [
+     "W7"
+    ]
+   }
+  ],
+  "marks": {
+   "sweep-c-flows-1": "a6406055134865fa0574968fe10ca7cb8d25b999"
+  },
+  "record_files": {
+   "outcomes": [
+    "sweep-c-flows.json",
+    "sweep-c-flows-confirm.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-sweep-c-flows-confirm.json"
+   ]
+  }
+ }
+}
