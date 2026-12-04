@@ -83,9 +83,14 @@ def test_standing_decision_listed_with_no_cycle_open(tmp_path):
     assert row["blocked"] is False
 
 
-def test_no_decision_no_change(tmp_path):
+def test_no_decision_no_change(tmp_path, monkeypatch):
     """(c) with no cycle open and no open decision, the object is what the
-    base computes: the decisions part adds no row, no problem and no key."""
+    base computes: the decisions part adds no row, no problem and no key.
+    The base's behaviour is computed on the same project with the decisions
+    part made a no-op, and the two objects are held equal key for key with
+    ``now`` fixed — not by pinning the object's whole ``problems`` list,
+    which every SECTIONS row's ``collect`` and ``problems`` verbs feed (the
+    class of ORCH-69; finding fix-status-standing-C1-1)."""
     from vsdd.schema import load_registry, validate
 
     root = _mounted(tmp_path)
@@ -95,13 +100,67 @@ def test_no_decision_no_change(tmp_path):
     assert obj["cycle"] is None
     assert obj["others"] == []
     assert obj["stories"] == []
-    assert obj["problems"] == []
     # every key the shipped status schema requires is carried, and the
     # object validates against it — no key lost or added on this path
     registry = load_registry(Path(__file__).resolve().parents[2] / "plugins" / "vsdd-factory" / "schemas")
     assert validate(obj, registry["status.schema.json"], registry) == []
     again = status_report.status(root, now="2026-12-02T00:00:00Z")
     assert again == obj
+
+    # the base: the same project, its decisions part a no-op
+    def silent(_obj, _root, _cycle_id, _problems):
+        return None
+
+    monkeypatch.setattr(status_report, "_decisions_part", silent)
+    base = status_report.status(root, now="2026-12-02T00:00:00Z")
+    assert base == obj
+
+
+def test_the_decisions_part_runs_once(monkeypatch, tmp_path):
+    """(fix-status-standing-C1-1) the decisions part runs exactly once, with
+    no cycle open and with one open: the round's break M1 — the call moved
+    above the ``if not open_cycles`` branch — runs it a second time with a
+    cycle open and is caught here."""
+    from .state_fixtures import open_cycle
+
+    calls = []
+    real = status_report._decisions_part
+
+    def counting(obj, root, cycle_id, problems):
+        calls.append(cycle_id)
+        real(obj, root, cycle_id, problems)
+
+    monkeypatch.setattr(status_report, "_decisions_part", counting)
+    root = _mounted(tmp_path)
+    status_report.status(root)
+    assert calls == ["_standing"], calls
+    calls.clear()
+    open_cycle(root, "auth-sso")
+    status_report.status(root)
+    assert calls == ["auth-sso"], calls
+
+
+def test_unreadable_standing_record_one_failure_with_a_cycle_open(tmp_path):
+    """(f) with a cycle open too, an unreadable standing record is exactly
+    one decisions ``section_failed`` — the round's break M1 (the call moved
+    above the branch) answers two, once for ``_standing`` and once for the
+    open cycle (finding fix-status-standing-C1-1)."""
+    from .state_fixtures import open_cycle
+
+    root = _mounted(tmp_path)
+    open_cycle(root, "auth-sso")
+    directory = root / ".factory" / "cycles" / "_standing" / "decisions"
+    directory.mkdir(parents=True, exist_ok=True)
+    (directory / "oops.json").write_text("{not json", encoding="utf-8")
+    obj = status_report.status(root)
+    named = [
+        problem
+        for problem in obj["problems"]
+        if problem.get("code") == "section_failed"
+        and problem.get("text", "").startswith("the decisions could not be listed")
+    ]
+    assert len(named) == 1, obj["problems"]
+    assert obj["condition"] == "ready"
 
 
 def test_settled_standing_decision_not_listed(tmp_path):

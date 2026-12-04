@@ -148,7 +148,12 @@ def test_late_line_shipped(tmp_path, monkeypatch):
     monkeypatch.setattr(OR, "judge", judging)
 
     def late_line():
-        entered.wait()
+        # The wait is bounded (co-load-tests-r2-C1-1): when the judge is
+        # never entered — a regression on the rule's path — the writer
+        # returns instead of blocking the pytest process forever at the
+        # interpreter's shutdown join.
+        if not entered.wait(timeout=OR.WAIT_SECONDS * 12):
+            return
         # A fixed fifth of a second past the judge's entry: the windowed run
         # lands the line deep inside the twelve product waits, and the broken
         # run (wait 0) reads before the line stands, whoever the scheduler

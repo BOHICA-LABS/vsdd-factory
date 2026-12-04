@@ -5,6 +5,7 @@ project path carries a space and a non-ASCII letter (the plan's environment)."""
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 from datetime import date, timedelta
@@ -221,31 +222,37 @@ def test_unreadable(tmp_path):
     assert "cannot read the event log at" in result.stderr
 
     # A daily file that cannot be opened: exit 2 with the plan's message,
-    # never an internal error of the command (WR-session-rules-C1-1).
-    sealed = project / ".factory" / "local" / "sealed-events"
-    sealed.mkdir(parents=True)
-    day_file = sealed / f"{today}.jsonl"
-    day_file.write_text(_raw({**BLOCK, "id": "b-sealed"}), encoding="utf-8")
-    day_file.chmod(0o000)
-    try:
-        result = vsdd("explain", "--last", cwd=project, env={"VSDD_EVENTS_DIR": str(sealed)})
-        assert result.returncode == 2, result.stdout
-        assert "cannot read the event log at" in result.stderr
-    finally:
-        day_file.chmod(0o644)
+    # never an internal error of the command (WR-session-rules-C1-1). The
+    # fault is a chmod-000, which denies nothing to root, so both this and
+    # the listing half below are guarded for it (finding
+    # co-support-cmds-C1-4): under a user both halves run and assert; as
+    # root the command is right and they would not.
+    if os.geteuid() != 0:
+        sealed = project / ".factory" / "local" / "sealed-events"
+        sealed.mkdir(parents=True)
+        day_file = sealed / f"{today}.jsonl"
+        day_file.write_text(_raw({**BLOCK, "id": "b-sealed"}), encoding="utf-8")
+        day_file.chmod(0o000)
+        try:
+            result = vsdd("explain", "--last", cwd=project, env={"VSDD_EVENTS_DIR": str(sealed)})
+            assert result.returncode == 2, result.stdout
+            assert "cannot read the event log at" in result.stderr
+        finally:
+            day_file.chmod(0o644)
 
     # A directory whose listing fails: answered as "no block" while the scan
     # swallowed the fault (WR-session-rules-C1-1); it is a refusal instead.
-    hidden = project / ".factory" / "local" / "hidden-events"
-    hidden.mkdir(parents=True)
-    (hidden / f"{today}.jsonl").write_text(_raw({**BLOCK, "id": "b-hidden"}), encoding="utf-8")
-    hidden.chmod(0o000)
-    try:
-        result = vsdd("explain", "--last", cwd=project, env={"VSDD_EVENTS_DIR": str(hidden)})
-        assert result.returncode == 2, result.stdout
-        assert "cannot read the event log at" in result.stderr
-    finally:
-        hidden.chmod(0o755)
+    if os.geteuid() != 0:
+        hidden = project / ".factory" / "local" / "hidden-events"
+        hidden.mkdir(parents=True)
+        (hidden / f"{today}.jsonl").write_text(_raw({**BLOCK, "id": "b-hidden"}), encoding="utf-8")
+        hidden.chmod(0o000)
+        try:
+            result = vsdd("explain", "--last", cwd=project, env={"VSDD_EVENTS_DIR": str(hidden)})
+            assert result.returncode == 2, result.stdout
+            assert "cannot read the event log at" in result.stderr
+        finally:
+            hidden.chmod(0o755)
 
     # A missing directory is simply no block (exit 1):
     result = vsdd("explain", "--last", cwd=project, env={

@@ -281,6 +281,40 @@ def test_a_reader_fault_is_the_sections_corrupt_state(tmp_path, monkeypatch,
         assert repairs["descoped_worktrees"]["state"] == "failed", repairs
 
 
+def test_a_real_corrupt_lock_through_the_command(tmp_path):
+    """Beside the parametrized fault test (ORCH-221): a real unparseable
+    ``.factory/local/lock.json`` beside an old live run, through the real
+    dispatcher — ``vsdd status --json`` lists ``survey_build_corrupt``, and
+    ``vsdd status --fix --json`` keeps the ``dead_runs`` row (state ``kept``,
+    nothing removed, the detail naming the unreadable lock) and ends no
+    run. Measured at the round co-tests-late-2 (2026-12-04): ``--fix``
+    answers exit 1, the ``lock`` row having failed on the same corrupt
+    file; the test holds the observed answer."""
+
+    def cli(root, *args):
+        from ._fresh_repo import cli as dispatch_cli
+
+        return dispatch_cli(root, *args)
+
+    root = sup.make(tmp_path)
+    _write_run(root, "r-live-01", start=_old_stamp())
+    (root / ".factory" / "local" / "lock.json").write_text("{ not json", encoding="utf-8")
+    code, data, err = cli(root, "status", "--json")
+    assert code == 0, err
+    assert any(problem["code"] == "survey_build_corrupt"
+               for problem in data["problems"]), data["problems"]
+    code, data, err = cli(root, "status", "--fix", "--json")
+    assert code == 1, err
+    assert any(problem["code"] == "survey_build_corrupt"
+               for problem in data["problems"]), data["problems"]
+    repairs = {row["id"]: row for row in data["repairs"]}
+    row = repairs["dead_runs"]
+    assert row["state"] == "kept", row
+    assert row["removed"] == 0, row
+    assert "the run lock cannot be read" in row["detail"], row
+    assert not (run_read(root, "r-live-01") or {}).get("ended", "")
+
+
 def test_spike_retain_days_reads_the_tables_default(tmp_path):
     """5.1: a configuration that cannot serve reads the window from the
     key's default in the configuration's own table, never a retyped literal

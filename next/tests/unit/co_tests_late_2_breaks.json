@@ -1,0 +1,106 @@
+[
+ {
+  "id": "M1-standing-decisions-call",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py",
+  "old": "        open_cycles = cycles_open(root)\n        if not open_cycles:",
+  "new": "        open_cycles = cycles_open(root)\n        _decisions_part(obj, root, \"_standing\", problems)\n        if not open_cycles:",
+  "tests": [
+   "tests/unit/test_status_standing_decisions.py::test_the_decisions_part_runs_once",
+   "tests/unit/test_status_standing_decisions.py::test_unreadable_standing_record_one_failure_with_a_cycle_open"
+  ],
+  "why": "fix-status-standing-C1-1, the confirmer's break M1: the decisions part moved above the no-cycle branch runs twice (once with _standing), so with a cycle open an unreadable standing record answers two section_failed entries against one."
+ },
+ {
+  "id": "B28",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_fix.py",
+  "old": "    try:\n        git(root, \"worktree\", \"repair\", \".factory\")\n    except Exception:\n        pass  # the detect after each step is the judge (plan 4)",
+  "new": "    try:\n        git(root, \"worktree\", \"repair\", \".factory\")\n        return _answer(\"mount\", \"done\", \"git worktree repair restored the mount\")  # BREAK B28: exit 0 trusted\n    except Exception:\n        pass  # the detect after each step is the judge (plan 4)",
+  "tests": [
+   "tests/unit/test_co_tests_late_2_round.py::test_interrupted_mount_is_mounted_again",
+   "tests/unit/test_co_tests_late_2_round.py::test_mount_on_another_branch_fails_with_the_printed_remedy"
+  ],
+  "why": "WR-status-10 B28: trusting git worktree repair's exit code answers done while the mount stays broken — repair exits 0 there with nothing repaired (the interrupted mount; the mount parked on another branch), and the mount is judged by detect."
+ },
+ {
+  "id": "mount-remedy-sandbox-sentence",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_fix.py",
+  "old": "        \"machine's run records; if the Bash sandbox refused the write, run vsdd \"\n        \"status --fix in your own terminal\",",
+  "new": "        \"machine's run records\",",
+  "tests": [
+   "tests/unit/test_co_tests_late_2_round.py::test_a_refused_repair_is_finished_by_status_fix_in_your_own_terminal"
+  ],
+  "why": "WR-status-10, the second remedy of 3.2: the sentence that sends the person to their own terminal after a refused write is dropped from the mount's failed detail, so a refused repair is never finished."
+ },
+ {
+  "id": "B14-keeps-a-young-run",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_fix.py",
+  "old": "        if ended <= 0 or ended >= horizon:",
+  "new": "        if ended <= 0:  # BREAK B14: the runs retention window dropped",
+  "tests": [
+   "tests/unit/test_co_tests_late_2_round.py::test_runs_repair_keeps_a_young_ended_run"
+  ],
+  "why": "WR-status-10 B14: the runs retention window dropped ends a run that is ended but younger than the window; the 29-day case is kept."
+ },
+ {
+  "id": "su-su-lock-real-command",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_survey_build.py",
+  "old": "    try:\n        locked = _locked_runs(root)\n    except Exception as exc:\n        # The lock proof cannot be measured, so no run is ended: a\n        # destructive repair is not taken when its proof cannot be read\n        # (WR-survey-upkeep-12).\n        return {\"id\": \"dead_runs\", \"state\": \"kept\",\n                \"detail\": f\"the run lock cannot be read: {exc}\", \"removed\": 0}",
+  "new": "    try:\n        locked = _locked_runs(root)\n    except Exception as exc:\n        kept.append(f\"the run lock cannot be read: {exc}\")\n        locked = set()",
+  "tests": [
+   "tests/unit/test_survey_upkeep_status.py::test_a_real_corrupt_lock_through_the_command",
+   "tests/unit/test_survey_upkeep_status.py::test_a_reader_fault_is_the_sections_corrupt_state[lock]"
+  ],
+  "why": "ORCH-221: going on with an empty lock set after an unreadable lock takes the destructive repair whose proof cannot be measured; the real corrupt lock.json through the real vsdd status --fix now ends the run instead of keeping it."
+ },
+ {
+  "id": "su-su-collect-swallows-lock-real",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_survey_build.py",
+  "old": "    locked = _locked_runs(root)\n    dead: list[str] = []",
+  "new": "    try:\n        locked = _locked_runs(root)\n    except Exception:\n        locked = set()\n    dead: list[str] = []",
+  "tests": [
+   "tests/unit/test_survey_upkeep_status.py::test_a_real_corrupt_lock_through_the_command",
+   "tests/unit/test_survey_upkeep_status.py::test_a_reader_fault_is_the_sections_corrupt_state[lock]"
+  ],
+  "why": "ORCH-221, the collect-side break the reading names (su-su-collect-swallows-lock): the section's collect swallows the lock's StoreCorrupt and answers its clean state with an empty lock set, so neither the collect's corrupt state nor the survey_build_corrupt problem reaches the printed object and the section measures from a partly-read store."
+ },
+ {
+  "id": "briefing-flush-failed-line",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/session_briefing.py",
+  "old": "    flush_failed = _flush_failed(recent, str(ctx.session_id or \"\"))\n    if flush_failed:\n        lines.append(\n            f\"The state flush before the last compaction failed ({flush_failed}); \"\n            \"tell the person. The next checkpoint flushes.\"\n        )",
+  "new": "    pass  # BREAK: the failed-flush line dropped from the briefing's sources",
+  "tests": [
+   "tests/hooks/test_co_tests_late_2_status.py::test_the_compaction_rule_logs_a_failed_flush_and_the_briefing_carries_it"
+  ],
+  "why": "WR-status-10, the tb::lines case: the failed-flush line dropped from the briefing's sources — the compaction rule logs compaction.flush_failed and the next SessionStart briefing no longer carries D6's line."
+ },
+ {
+  "id": "origin-judge-call",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/script_origin.py",
+  "old": "    ctx.origin = _origin.judge(ctx.raw, ctx.root)",
+  "new": "    pass  # BREAK: the rule no longer calls the judge",
+  "tests": [
+   "tests/hooks/test_origin_verdict_runner.py::test_late_line_shipped"
+  ],
+  "why": "co-load-tests-r2-C1-1: a regression on the rule's path where the judge is never entered fails the test at its verdict assertion and the run ends, because the writer's wait is bounded; without the bound the pytest process never exits and the breaks tool reports the break NOT RUN."
+ },
+ {
+  "id": "confirm-r2-root-guard",
+  "file": "next/tests/hooks/test_origin_verdict_runner.py",
+  "old": "    if os.geteuid() != 0:\n        payload[\"source\"] = \"clear\"",
+  "new": "    if True:  # BREAK: the root guard removed\n        payload[\"source\"] = \"clear\"",
+  "tests": [
+   "tests/unit/test_co_load_tests_round.py::test_clear_note_write_fault_skips_under_a_root_stand_in"
+  ],
+  "why": "co-load-tests-r2-C1-2: the root guard of test_clear_note (widen-origin-verdict-r3-C2-1 part 2) had no row; with it removed the clear source is set for the stand-in and the test fails."
+ },
+ {
+  "id": "confirm-r2-scan-eof-waits",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/scanner.py",
+  "old": "            if not chunk:\n                return \"eof\", None",
+  "new": "            if not chunk:\n                time.sleep(max(0.0, deadline - time.monotonic()))\n                return \"eof\", None",
+  "tests": [
+   "tests/unit/test_flags_core_scanner.py::TestC5FailedStarts::test_c5_a_worker_that_ends_silently_after_ready_returns"
+  ],
+  "why": "co-load-tests-r2-C1-2, ORCH-70's second kind of bound: the scan made to wait out the product limit on eof, which the C5 test's bound must catch; the row takes about 1,000 s (measured by the confirmer at 1,002.5 s, inside --timeout 1800)."
+ }
+]

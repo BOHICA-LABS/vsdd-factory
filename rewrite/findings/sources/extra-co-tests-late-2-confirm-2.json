@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-tests-late-2-C2-1",
+    "origin": "co-tests-late-2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_tests_late_2_round.py::test_pointer_and_admin_entry_gone_answers_failed (docstring, line 172)",
+    "problem": "The fix of co-tests-late-2-C1-1 left part of the docstring stale. The docstring was corrected to say that repair exits 1 there, but it still opens 'tf::mount, B28: a mount whose pointer and admin entry are both gone'. B28's row no longer names this test, and the test does not guard B28. Measured in a clone of the mark dbdecf65 with git 2.43: git worktree repair exits 1 in this case ('error: unable to locate repository; .git file broken'). The faithful B28 (`return _answer(\"mount\", \"done\", ...)` after the git call inside the try) therefore changes nothing here, and the test passes under it. The tests that fail on B28 are test_interrupted_mount_is_mounted_again ('unmounted' == 'ready') and test_mount_on_another_branch_fails_with_the_printed_remedy (0 == 1), and neither docstring names B28. The fixer's outcome record co-tests-late-2-2.json says the test 'names no B28'; the docstring's first line still does. A reader looking for the guard of B28 is sent to the one mount test that does not hold it.",
+    "proposed_resolution": "In next/tests/unit/test_co_tests_late_2_round.py, change the first words of the docstring of test_pointer_and_admin_entry_gone_answers_failed from 'tf::mount, B28: a mount whose' to 'tf::mount, the pointer and the admin entry both gone: a mount whose'. Optionally, add '(B28: the exit code trusted fails this test)' to the docstrings of test_interrupted_mount_is_mounted_again and test_mount_on_another_branch_fails_with_the_printed_remedy. This changes docstrings only, so no assertion and no row changes, and no break is owed.",
+    "packages": ["S2c"],
+    "on_slice_path": false
+  }
+]

@@ -547,7 +547,7 @@
   "tests": [
    "tests/team/test_team_harness_sshd.py::test_ts_no_login"
   ],
-  "why": "WR-team-harness-8: the loopback sshd's no-way-to-log-in is measured \u2014 with PubkeyAuthentication on and the test's own authorized-keys file, the offered key logs in and the test fails. StrictModes is off as well, so with the guard off the key logs in wherever the temp root stands: under /tmp, StrictModes alone would refuse the key before the guard is asked."
+  "why": "WR-team-harness-8: the loopback sshd's no-way-to-log-in is measured — with PubkeyAuthentication on and the test's own authorized-keys file, the offered key logs in and the test fails. StrictModes is off as well, so with the guard off the key logs in wherever the temp root stands: under /tmp, StrictModes alone would refuse the key before the guard is asked."
  },
  {
   "id": "TH-TG-POINT",
@@ -603,10 +603,20 @@
   "id": "TH-TR-IDENT",
   "file": "next/tests/team/harness.py",
   "old": "    def _identity(root: Path, person: Person, env: dict):\n        _git_run([\"config\", \"user.name\", person.name], root, env)\n        _git_run([\"config\", \"user.email\", person.email], root, env)",
-  "new": "    def _identity(self, root: Path, person: Person, env: dict):\n        pass  # broken: no identity is pinned on the clone",
+  "new": "    def _identity(root: Path, person: Person, env: dict):\n        pass  # broken: no identity is pinned on the clone",
   "tests": [
    "tests/team/test_team_harness_run.py::test_tr_own_config"
   ],
-  "why": "WR-team-harness-5: a clone's identity is pinned on the clone, under its closed environment; with none pinned, a commit B makes is authored by the stand-in configuration's own user."
+  "why": "WR-team-harness-5: a clone's identity is pinned on the clone, under its closed environment; with none pinned, a commit B makes is authored by the stand-in configuration's own user. env None for _identity is an equivalent mutant and has no break: git config writes the repository's own file whatever HOME is (WR-team-harness-C2-1)."
+ },
+ {
+  "id": "TH-TC-CLOSE-RELEASE",
+  "file": "next/tests/team/remote.py",
+  "old": "            (phase / \"release\").touch()",
+  "new": "            pass",
+  "tests": [
+   "tests/team/test_team_harness_clones.py::test_tc_close_timeout"
+  ],
+  "why": "close's clear releases the real held fetch; without the release the listing ends at its limit."
  }
 ]

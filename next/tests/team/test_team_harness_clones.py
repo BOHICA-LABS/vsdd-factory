@@ -268,7 +268,12 @@ def test_tc_close_timeout(tmp_path: Path, monkeypatch):
         assert not sshd.alive, "the sshd is stopped despite the timeout"
         done = listing.finish(timeout=30)
         assert done.code == 0 and not done.timed_out, done.err
-        assert fetch_hold.waiting() == 0, "the real hold was released"
+        # (widen-team-harness-r4-C1-1: the former read
+        # `assert fetch_hold.waiting() == 0` stood here behind finish and
+        # could no longer fail — Hold.waiting counts the markers of living
+        # processes, and the wrapper has exited once the listing finished.
+        # The release it named is held by the line above, within the
+        # listing's own limit, and by the row TH-TC-CLOSE-RELEASE.)
         team.close()  # twice is harmless
         monkeypatch.undo()
     finally:
