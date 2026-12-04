@@ -1,27 +1,29 @@
 # Warm-up prompt
 
 Paste the block below after a compaction, or as the first message of a new session, to reload what is
-needed to continue the 1.0 rewrite. Refreshed on 2026-12-03 at 22:06 for a compaction on the Linux worker.
-Part (0.0) of the block 'RESUME HERE' in `rewrite/STATE.md` is the index of that moment and wins over
-everything older in the record; its first row under OWED BY THE ORCHESTRATING SESSION BEGINS WITH THE STATE
-AT THIS COMPACTION and says what is in flight and what to do at each return; part (0.10) holds every step
-as one dated sentence, newest last.
+needed to continue the 1.0 rewrite. Refreshed on 2026-12-04 at 01:16 on the Linux worker, after the landing
+of 00:18. Part (0.0) of the block 'RESUME HERE' in `rewrite/STATE.md` is the index of that moment and wins
+over everything older in the record; its first row under OWED BY THE ORCHESTRATING SESSION BEGINS WITH "THE
+STATE AFTER THE LANDING OF 00:18 ON 2026-12-04" and says what is in flight and what to do at each return;
+part (0.10) holds every step as one dated sentence, newest last.
 
 Where things stood then: the owner's date is NOON ON SATURDAY 2026-12-05, and their five decisions of
 2026-12-03 stand in the first row of the index under WAITING ON THE USER (early cuts on the longest chain;
 leave to push `rewrite/v1` at green landings and to push `check/<n>` branches until that noon, the owner told
 after every push; the four run lines of the CI job `team` confirmed; the last user docs and the final lint
-pass may slip, the team proofs may not; effort unchanged). Thirty-five closed levels stand stacked on the
-pushed trunk `c1ee8375` (the top is `wf-maintain`); five tests are red on the stack, each with a narrow
-round in flight (`fix-dev-fd`, `fix-release-seam`, `fix-maintain-readers`); when they are joined the stack
-is green and a landing is made. Three more closed units stand synced above the top and are not stacked yet
-(`flags-story`, `fix-commit-made`, `flags-jobs`). The longest chain's second link `hub-run` builds since
-20:49 (cut early from a snapshot of `hub-gates`); the cut scripts of the third and fourth links are
-rehearsed, the fifth is being written. Two of the four hosted repairs are on the stack; the third,
-`fix-team-hosted`, is in its second round; `check/2` is pushed when it and `fix-release-seam` are stacked.
-The second continuation of the brownfield rehearsal runs; its first found a new blocker (ORCH-236), whose
-round `fix-feature-brief` runs. The next free finding id is in the index. The branch `check/1` still stands
-on the remote: its deletion was denied and is the owner's.
+pass may slip, the team proofs may not; effort unchanged). THE LANDING OF 00:18 put forty-two levels on the
+trunk after a whole suite without one failure; it was pushed at 00:24 (`ae9b6575`) and its hosted run ended
+with 20 of 21 jobs green: every hosted repair holds, one macOS leg is red and being read. A new stack has
+begun (lint-first, docs-contrib). About forty-six workflow runs are in flight: the units of the longest
+chain and of the flags and team lines, the rounds the rehearsals asked for (fix-review-data for the new
+blocker ORCH-256; fix-spec-assessments-r2), three rounds that run in stopped replays on the stack's top
+(team-claims, fix-spec-assessments, fix-run-leftovers), eight read-and-record sweeps over the open entries
+no run held, and ten late rounds of the close-out. ORCH-132 stands on the pushed trunk (a story's first
+admission in pull-request mode stores no admission fields) and a narrow round for it is being prepared.
+The owner's words of 2026-12-03, relayed by the director session, changed two practices: this session
+cleans up after its finished work (the owed row that begins CLEANING UP) and runs as much in parallel as
+the project and the worker support. The branch `check/1` still stands on the remote: the owner permitted
+its deletion in words, the permission system denied the call twice, and it is not retried.
 
 ```
 We are continuing the vsdd-factory 1.0 rewrite on branch rewrite/v1, on the Linux worker claude-01.
@@ -54,11 +56,18 @@ Warm up before doing anything else. R is /Users/jmagady/dev2/vsdd-factory, U is
      stalls.py, pulse.py (the agent now at work in every run and its last commands), watch_marks.sh
      (WATCH_ONLY='/built$' reports only the marks that open a cut), state_since.py and state_index.py (the
      record tools), index_edit.py (EVERY edit of the index's lists: read with ast, written back whole, exit 1 and
-     nothing written on a fault) and append_findings.py (numbered findings appended in order); for the longest chain: early_signal.py, watch_early.sh, early_mark.sh and the cut
+     nothing written on a fault) and append_findings.py (numbered findings appended in order);
+     join_and_check.sh (ONE join and the whole suite of the joined tree: <key> <sealed id> <top key | TRUNK>
+     [<check tree>], CHECK_VF=<letter> for a second suite side by side; never edit it while a run of it is in
+     flight) and clean_pytest_dead.py (the temp folders of dead pytest processes); for the longest chain:
+     early_signal.py, watch_early.sh, early_mark.sh and the cut
      scripts cut_<unit>.sh (cut_hub_run.sh --early <mark> is the model), with cut_lib.sh, cut_reds.py and
      cut_known_reds.json; cut_hub_deliver.sh and cut_team_delivery_a.sh (the third and fourth links, rehearsed;
      an early cut passes the launch tool's built-mark check: EARLY_NOT_BUILT, W6_NOT_BUILT; a cut that stopped
-     after `unit.sh new` is finished with HR_FINISH, HD_FINISH or TDA_FINISH);
+     after `unit.sh new` is finished with HR_FINISH, HD_FINISH or TDA_FINISH); cut_team_delivery.sh,
+     cut_hand_commits.sh, cut_proof_team_3.sh and cut_docs_user_3.sh (links five, six, eight and nine, each
+     with its pre-flight folder and my rulings in the index); U/.orch/open-survey/ (the survey of every open
+     entry of 2026-12-04, its riders and what each late round and sweep took);
    - rewrite/plans/widen/ORCHESTRATION.md, sections 5 (5.3 a landing, 5.4 its record), 7 and 8;
    - the last twenty entries of rewrite/LOG.md.
 3. Run these and read what they print:
@@ -93,8 +102,12 @@ sandbox, in the background, and its result is read by a fork; a session that run
 least 120 minutes and 12 dollars; a run that waits half an hour on one model answer is stopped and started
 again by its run id; no report-taker runs a whole suite unless its task names one, and I run one on the
 stack's top after a batch of joins when the load allows; A LEVEL ENTERS THE STACK ONLY AFTER THE WHOLE SUITE OF
-ITS JOINED TREE SHOWS NO NEW RED (check the tree out at the joined commit first: full_check_at.sh does not;
-U/land-check-2 serves while U/land-check serves a real run); a report-taker's trial join runs the tests of other
+ITS JOINED TREE SHOWS NO NEW RED (join_and_check.sh makes the join, checks the tree out and runs the suite;
+U/land-check-2 serves, and U/land-check too with CHECK_VF=j while no real run uses it), and a landing only on a
+suite without one failure; a round whose sync stops is repaired by a round IN the stopped replay, then
+`unit.sh continue`; after every landing the landed worktrees are dropped and the disk is read; a second pass
+that works on minors alone may be stopped at a confirmed first pass; before a stalled run is restarted, look
+whether the same step waited as long before; a report-taker's trial join runs the tests of other
 units that name the unit's modules, checks that every confirmer's entry reached a fixer, and for a hosted
 repair runs the new tests under Python 3.11 and 3.15; a join repair goes through a light round, never a
 script's amend; a check branch is the stack's top with the root
