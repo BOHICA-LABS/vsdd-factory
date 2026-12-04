@@ -1,0 +1,104 @@
+[
+ {
+  "id": "WR-proof-drivers-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR proof-drivers. A BLOCKER BY THE ORCHESTRATING SESSION'S NUMBERING (the remainder of ORCH-417 and ORCH-420; a major at the confirmation). The second confirmation, word for word: Not on the path of ordinary use, but a harm class (ORCH-417/420): the class is not closed. test_flags_of_the_command still calls the driver twice with neither --claude nor --claude-home (lines 194 and 203). Measured in a clone: with the loader's '/' refusal dropped (the plan's sc::grammar break), the test started the PATH's default claude ('--version', logged at 15:21:21 by my refusing stand-in). A real claude would answer, and the script would then play on the person's login. Lines 214, 219 and 1037 pass --claude without --claude-home. The account's census is not true of the file. The 14:31 rider's items 2 and 3 are not built: no lint over the file's driver calls, and no PYTEST_CURRENT_TEST refusal of the default binary. PROPOSED: Pass --claude <wrapper> --claude-home <tmp> on every driver call in the file, refusal cases included. Add one test that parses the file's own source (ast) and fails on any _run/run_module.main call without '--claude', the pure --list call excepted. In run.py, refuse the default binary 'claude' when PYTEST_CURRENT_TEST is set and no real-tier variable is set, with the remedy 'a test passes --claude <stand-in>'. Add a cm test of that refusal and a break row. READ BY THE REPORT'S TAKER ON THE SEALED TREE: tests/e2e/proofs/run.py takes --claude with the default `claude` (line 179) and calls RN.claude_version(args.claude) in its refusals (line 239); it has no refusal of its own under a test run; Driver.claude_bin defaults to `claude` (driver.py line 116); tests/unit/test_proof_drivers_cmd.py holds 50 calls of the driver: three name no --claude (line 179, the --list call; lines 194 and 203 of test_flags_of_the_command) and six name --claude without --claude-home (lines 207, 214, 220, 238, 1037, 1063). THE REPORT'S TAKER, on the tree as the run left it (the mark fix-2 d660d543, base fe7f5a51): the unit tool's slip names nothing; its scope named one file outside the unit's lines, the seam test with origin-proof on ORCH-370 (tests/cross/test_proof_drivers__origin_api_error.py: an own line added, U/.orch/proof-drivers-paths-report.txt); the unit's tests grew from 75 at the built mark to 103 and 128 at the two fix marks; the table of breaks, played whole through the main checkout's tool behind the queue's cover with a refusing stand-in first on the PATH: 63 of 63 held (U/.check/proof-drivers-widen-proof-drivers-breaks.txt). The whole line was run by both fixers and both confirmers (the second confirmer: the six unit files 132 passed, 1 skipped; the second fixer's whole line 1124 passed, none failed); the report's taker did not run it again. THE UNIT IS NOT CLOSED: it is sealed with its own subject and its twelve open entries go to its second round on its own base, widen-proof-drivers-r2.",
+  "where": "next/tests/unit/test_proof_drivers_cmd.py"
+ },
+ {
+  "id": "ORCH-417",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR proof-drivers. THE ORCHESTRATING SESSION'S BLOCKER (tests of this unit started the owner's real claude, unguarded, 22 times on 2026-12-04). ITS REPAIR IS NOT WHOLE ON THE SEALED TREE: the three tests the finding names pass a stand-in since the fix passes, and the row run-dir-refusal-dropped is held behind the queue's cover; the class is open in two calls of test_flags_of_the_command and the driver has no refusal of its own: WR-proof-drivers-C1-1, the first entry of the unit's second round. IN PLACE MEANWHILE, the orchestrating session's: the queue's cover of the real claude (rewrite/tools/test_slot.py), the same cover in the breaks tool (rewrite/tools/run_breaks.py), the net narrowed to this session's own processes (U/.orch/kill_test_claude.sh).",
+  "where": "next/tests/e2e/proofs/run.py; next/tests/e2e/proofs/driver.py; next/tests/unit/test_proof_drivers_cmd.py"
+ },
+ {
+  "id": "ORCH-420",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR proof-drivers. The same class, read at the greenfield rehearsal's sixth resume (the breaks table played into the default claude): closed with WR-proof-drivers-C1-1.",
+  "where": "next/tests/unit/proof_drivers_breaks.json; the same files"
+ },
+ {
+  "id": "WR-proof-drivers-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR proof-drivers. MAJOR, ON THE PATH OF EVERY RESUME AFTER A SERVER ERROR, NEW AND CAUSED BY THE FIX OF ORCH-370's PART. New; caused by the ORCH-370 fix; on the path of ordinary use (the printed resume of an api_error stop). done_rows discards a row when any of its turns was a server-error session, even after a later turn of the row held. So the resumed row is played again and again until max_turns or the total, each time as a new real session. Measured through C and W: the resumed rows read ['start','start','start'] and stopped 'session' (attempt-3). The test checks only rows[:2]. The skipped cross test would fail on it once it unskips. PROPOSED: Count a row as done when its newest turn (or any turn) is not a server-error session; discard it only while every turn of it is api_error. Assert exactly two 'start' turns, then the next row, in test_cm_api_error_stops_the_first_session. Add a break row.",
+  "where": "next/tests/e2e/proofs/driver.py"
+ },
+ {
+  "id": "ORCH-301",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR proof-drivers. MAJOR, ON THE PATH OF A STOPPED brown-bare RUN'S RECORD (a rider of the orchestrating session; the second fix pass built its first half). The second confirmation, word for word: On the path of a stopped brown-bare run's record. (1) red_found depends on which early return _measure takes (lines 67, 76, 79), not on whether a feature or fix story has a red under kept/evidence. A stopped run with kept evidence, a harness chore planned but not delivered, and no red is counted and failed, 'not measurable: the story S-9.02 is not delivered'. The rider says not counted, 'not reached'. Measured with the jr helpers, state='stopped'. (2) rc::keys was not extended (test_proof_drivers_record.py is unchanged), so no test passes the record's state through checks_of, _finish or _assert_only. Dropping state=state in record.checks_of passes the record, junit, cmd and driver files whole. PROPOSED: Decide red_found first: scan every feature or fix story for a red under kept/evidence before any early return. Then, if the state is stopped and no red stands, return not counted, 'not reached: <what>'. Add a jr case for the stopped run with an undelivered harness and no red. Add the rider's two rc::keys cases through RC.checks_of(state='stopped'): no red gives not counted, ok false, the text; a red with no harness chore gives counted, failed. Add a break row dropping the state passthrough.",
+  "where": "next/tests/e2e/proofs/junit_red.py"
+ },
+ {
+  "id": "ORCH-370",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR origin-proof. THIS UNIT'S PART (part 3 of its resolution) IS BUILT by the second fix pass: a session that the platform ended on a server error before its first model answer stops the run `api_error` at the first such session, judged before the origin verdict, exit 1, and its row reads undone; a session that ended on a server error after its records stand is judged by them (test_cm_api_error_stops_the_first_session, test_an_api_error_session_stops_api_error, the break dr-api-error-played-over). ITS RESUME IS WRONG: WR-proof-drivers-C2-1, the second entry of the unit's second round. PARTS 1 AND 2 (origin_driver answers unmeasured, api_error for such a session; the fold) ARE origin-proof's: its second round; the seam test tests/cross/test_proof_drivers__origin_api_error.py skips until they stand.",
+  "where": "next/tests/e2e/proofs/driver.py (_api_error_status, _after_session, done_rows); next/tests/e2e/origin_driver.py (origin-proof)"
+ },
+ {
+  "id": "WR-proof-drivers-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR proof-drivers. MAJOR, NOT ON THE PATH OF ORDINARY USE (a guard kill in a real run). The second confirmation, word for word: Not on the path of ordinary use: it is a guard kill in a real run. _after_session reads the origin verdict before the exit code (lines 448-451). A session that names a workflow (every drive turn) and that the guard ends with exit 97 before any run record gets origin failed/no_record, so it stops 'origin', detail 'no_record'. The 97 and the guard's last stderr line are lost. Measured: with exit 97, result {} and a stderr line, origin passed gives 'session | attempt-1 exited 97: the guard: ...' and origin failed gives 'origin | no_record'. The only test passes origin 'passed'. PROPOSED: Judge a non-zero exit before the origin verdict, after the api_error check, keeping the turn's stored origin unchanged: stop 'session' with _exit_detail. Add a dr test: exit 97, result {}, a stderr.txt line, turn origin failed/no_record, a drive prompt. Assert reason 'session' with '97' and the line in the detail. Add a break row that moves the exit check back after origin.",
+  "where": "next/tests/e2e/proofs/driver.py"
+ },
+ {
+  "id": "WR-proof-drivers-9",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR proof-drivers. MAJOR, NOT ON THE PATH (test gaps; its part 4). The second confirmation, word for word: Not on the path. Part 4 is open. Only test_cm_dir_holding_another_proof_runs_the_remedy runs its printed remedy. These refusals never run theirs: unknown proof, a condition outside 3.3, claude missing, another tier, an unknown caps name, the foreign --dir, drift, the floor, the last pid alive, --assert-only with no record. The no-git-checkout refusal (run.py line 254) prints no remedy at all (launch E11; plan 7 cm::refusals 'each remedy run'). The account says every refusal test runs its remedy; it does not. PROPOSED: Give the no-git-checkout refusal a remedy, for example 'run from a git checkout of the repository'. In each refusal test, run the printed remedy as a person types it and assert that it gets past that refusal: write next=workflow:wave; pass --claude <stand-in>; play without --tier or in a new --dir; an empty or new --dir; tools/build.py in a scratch copy (or monkeypatched drift that then clears); a new --dir for the live pid; play without --assert-only first.",
+  "where": "next/tests/unit/test_proof_drivers_cmd.py"
+ },
+ {
+  "id": "WR-proof-drivers-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR proof-drivers. MAJOR, NOT ON THE PATH. The second confirmation, word for word: Not on the path. A failing git step now stops 'terminal' with the record written and exit 1, but the step's exit code is not recorded. After the failed push the commit turn's exit_code stays null; measured: the turn read ['ship', null, null]. RD 3.1 says 'exit_code 0 or the failing step's', and the finding asked for the code. PJ.Failed carries no return code. PROPOSED: Let PJ.git raise Failed with the returncode (a 'code' attribute). In _commit_turn's except, set turn['exit_code'] to that code before raising Stop('terminal'). Assert in test_cm_push_failure_stops_terminal that the commit turn's exit_code is the push's non-zero code. Add a break row that leaves it unset.",
+  "where": "next/tests/e2e/proofs/driver.py"
+ },
+ {
+  "id": "WR-proof-drivers-C1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR proof-drivers. MAJOR, NOT ON THE PATH (the code is right; the test is missing). The second confirmation, word for word: Not on the path: the code is right in all four branches, only the test is missing. test_cm_total_stop_before_an_opening_row stops 'total' before a loop drive turn (its comment says so), not before an opening row. The opening row is the branch the finding measured: the row's expect written onto the turn before it. Measured: changing the opening-row branch back to _settled(d, row) passes that test and the whole driver file. PROPOSED: Write the test with two opening rows, the first played and the second stopped 'total' by --total on resume before its session. Assert that the first turn keeps its own snapshot n and its expect 'held'. Add a break row for the opening-row branch's since=before.",
+  "where": "next/tests/unit/test_proof_drivers_cmd.py"
+ },
+ {
+  "id": "WR-proof-drivers-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR proof-drivers. MAJOR, NOT ON THE PATH, NEW: a test was replaced where one should have been added. New; caused by the WR-9 part 2 fix; not on the path. The test of PJ.build refusing a filled <run>/project (3.4 Refused; 5.3) was replaced by the Failed case instead of kept beside it, and no other test covers that guard. Measured: dropping directory_problem(project) from PJ.build passes the projects and junit files and both --dir refusal tests. PROPOSED: Restore the case: a run_dir/project holding a file makes PJ.build('brownfield', run_dir) raise PJ.Refused, and the file stands. Add a break row that drops the check.",
+  "where": "next/tests/unit/test_proof_drivers_projects.py"
+ },
+ {
+  "id": "WR-proof-drivers-C2-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR proof-drivers. MINOR, new. New code: default ruff reports F841, the unused local 'done' at line 1084 (test_cm_a_loop_turn_carries_the_phase_caps). PROPOSED: Use done in the assertion messages, or drop the assignment. Rerun the default ruff line over the unit's files until it is clean.",
+  "where": "next/tests/unit/test_proof_drivers_cmd.py"
+ },
+ {
+  "id": "WR-proof-drivers-C2-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR proof-drivers. MINOR, new. New; caused by the WR-C1-4 fix. A refused decide's needs_person detail falls back to the result's subtype (lines 455-461). Plan 5.2 row 4 and its one home, _refusal_text, fall back to the last line of stderr.txt. This is a second rule that disagrees with the first. PROPOSED: Use _refusal_text(self, <decision id>) for that detail. Add a dr test: is_error, no result text, a stderr line in the detail. Add a break row.",
+  "where": "next/tests/e2e/proofs/driver.py"
+ },
+ {
+  "id": "WR-proof-drivers-C2-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR proof-drivers. MINOR, new: three parts of the fixes that no test fails on. New: three parts of this round's fixes that no test fails on (breaks measured in a clone). (1) The commit act's closed stdin (WR-22): no test fails without it. (2) The quoting of cd NEXT in _resume_line (WR-12): no test fails without it. (3) main's except Refused after play (WR-18): no test reaches it, because its only source was already refused by SC.load. PROPOSED: Add a hook that reads stdin and asserts it gets nothing. Add a test with run_module.NEXT monkeypatched to a path holding a space and a quote, shlex-split. Add a test that reaches the Refused branch (monkeypatched check_destination) and asserts the written record, or remove the branch. A break row for each.",
+  "where": "next/tests/e2e/proofs/driver.py"
+ },
+ {
+  "id": "WR-proof-drivers-C2-6",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR proof-drivers. MINOR, new. New; caused by the WR-6 fix. A never-held --until ends done with Stop(''), which is truthy, so _finish (line 519) writes a non-empty stop.resume into a done record. 3.1 prints resume only for a stop. PROPOSED: Write the resume line only when stop.reason is not empty. Assert record['stop']['resume'] == '' in test_cm_until_never_held_is_reported. Add a break row.",
+  "where": "next/tests/e2e/proofs/run.py"
+ },
+ {
+  "id": "WR-proof-drivers-F2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR origin-proof. IT REACHED NO FIXER (ORCH-243, ORCH-245): the second fixer's foreign entry (minor). Measured on this worktree through the queue: the test asserts a refused --assert-only --dir call leaves no problems, but one problem stands: '`claude --version` printed no version: pass --claude <binary>'. RN.claude_version runs the caller's real claude, which on this machine answers nothing since the ORCH-417 guard made it non-executable (14:23) -- the same hazard WR-proof-drivers-C1-1 named for this unit's command tests. The test's failure is environmental (it passes where a real claude answers), so it is RED AT THE BASE AND NOT MINE; it is named here because its cure is a stand-in or a monkeypatch of RN.claude_version in origin-proof's own test file, which this unit may not edit. PROPOSED: In origin-proof's test (or its review), monkeypatch RN.claude_version (as this unit's test_cm_drift_refusal does) or pass a stand-in --claude, so the assertion is the refusal it means to prove, whatever the caller's PATH holds. A RIDER FOR origin-proof's SECOND ROUND: U/.orch/origin-proof-join/rider-proof-drivers-F2-1-claude-version.txt.",
+  "where": "next/tests/unit/test_origin_proof_runner.py::test_refusals_exit_2_and_makes_nothing"
+ },
+ {
+  "id": "P3REQ-03",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR proof-brown. NAMED HERE, ASSERTED BY proof-brown (the unit's own outcome file says what is built: the brown-bare script, the no-tests recipe and the driver that plays it; the second fix's cycle and its assertions on a real run are proof-brown's, whose checks read this record).",
+  "where": "the unit proof-brown (wave 7)"
+ }
+]
