@@ -826,3 +826,30 @@ e2e-smoke-owed  hunk next/tests/unit/e2e_smoke_breaks.json
 e2e-smoke-owed  hunk rewrite/spec/packaging/ci.md
 e2e-smoke-owed  hunk rewrite/spec/packaging/tests-e2e.md
 e2e-smoke-owed  hunk rewrite/spec/topics/platform-proven-3.md
+
+# fix-origin-riders: the riders of origin-refusals, cut from the stack's top once that unit is on it (2026-12-04).
+fix-origin-riders  own  rewrite/findings/outcomes/fix-origin-riders*.json
+fix-origin-riders  own  rewrite/findings/sources/extra-fix-origin-riders*.json
+fix-origin-riders  own  next/tests/unit/test_fix_origin_riders*.py
+fix-origin-riders  own  next/tests/hooks/test_fix_origin_riders*.py
+fix-origin-riders  own  next/tests/unit/fix_origin_riders_breaks.json
+fix-origin-riders  hunk next/tests/conftest.py
+fix-origin-riders  hunk next/tests/cross/test_survey_build__wf_ingest.py
+fix-origin-riders  hunk next/tests/hooks/test_hook_limits_late.py
+fix-origin-riders  hunk next/plugins/vsdd-factory/py/vsdd/cli/dispatch.py
+fix-origin-riders  hunk next/plugins/vsdd-factory/py/vsdd/hooks/emit.py
+fix-origin-riders  hunk rewrite/spec/tables/rules.toml
+# added at the report of the unit's sync round (riders-more.json):
+fix-origin-riders  hunk rewrite/spec/rules/script-origin.md
+fix-origin-riders  hunk rewrite/spec/tables/script-origin-codes.toml
+fix-origin-riders  hunk rewrite/spec/records/workflow-launch.md
+fix-origin-riders  hunk next/tests/hooks/test_origin_verdict_runner.py
+fix-origin-riders  hunk next/tests/unit/origin_refusals_breaks.json
+fix-origin-riders  hunk next/tests/cross/test_team_core__survey_plan.py
+fix-origin-riders  hunk next/tests/unit/test_survey_story_routes.py
+fix-origin-riders  hunk next/tests/unit/test_survey_story_settle.py
+fix-origin-riders  hunk next/tests/unit/story_ready.py
+fix-origin-riders  hunk next/tests/unit/gate_project.py
+fix-origin-riders  hunk next/tests/unit/test_gate_wave_job.py
+fix-origin-riders  hunk next/tests/unit/test_status_report.py
+fix-origin-riders  hunk next/tests/unit/test_release_tools_cutover.py
