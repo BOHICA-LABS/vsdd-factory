@@ -6027,3 +6027,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - the hosted parts of the landed top: only the worker's own reds; the hosted run twenty green, macOS unit-2 running Written at 10:11.
 
 - fix-route-toolchain (ORCH-357) prepared; three rulings; E3 needs it and fix-packet-sections both Written at 10:11.
+
+- the hosted run of the trunk: 21 of 21 green; co-collect-stop closed clean, sealed and joining Written at 10:13.
