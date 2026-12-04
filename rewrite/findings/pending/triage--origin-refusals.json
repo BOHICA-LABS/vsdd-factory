@@ -32,23 +32,27 @@
   "unit": "e2e-smoke"
  },
  {
-  "id": "WR-origin-refusals-1",
+  "id": "ORCH-170",
+  "unit": "fix-review-data"
+ },
+ {
+  "id": "widen-origin-refusals-r3-C1-2",
+  "unit": "fix-origin-riders"
+ },
+ {
+  "id": "widen-origin-refusals-r3-C1-3",
   "unit": "origin-refusals"
  },
  {
-  "id": "WR-origin-refusals-C2-1",
+  "id": "widen-origin-refusals-r3-C2-1",
   "unit": "origin-refusals"
  },
  {
-  "id": "WR-origin-refusals-C2-2",
+  "id": "widen-origin-refusals-r3-C2-2",
   "unit": "origin-refusals"
  },
  {
-  "id": "WR-origin-refusals-C2-3",
-  "unit": "origin-refusals"
- },
- {
-  "id": "ORCH-215",
+  "id": "widen-origin-refusals-r3-C2-3",
   "unit": "origin-refusals"
  }
 ]

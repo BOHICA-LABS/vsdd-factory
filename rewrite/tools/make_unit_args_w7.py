@@ -254,17 +254,22 @@ def main() -> int:
         base_units = []
     files = tree_files(base)
     held = {}
+    # A landed unit is below the base only when the base stands on the pushed trunk (2026-12-04: a tree cut from the
+    # preview of survey-build holds nothing that landed after it, whatever LANDED says; for such a base a landed
+    # unit counts only by its outcome file or by its branch, as any other).
+    pushed = git('rev-parse', '-q', '--verify', 'refs/remotes/origin/rewrite/v1', check=False)
+    on_trunk = bool(pushed) and git_ok('merge-base', '--is-ancestor', pushed, base)
 
     def below(name: str) -> bool:
-        """Landed; one of the built trees the base is made of; a closed level under the base (its branch has a
-        commit of its own and is an ancestor of the base: a unit cut and not yet sealed has none, and its
-        branch's head is only the commit it was cut from); or a unit or a round whose own outcome file the
-        base holds."""
+        """Landed, where the base stands on the pushed trunk; one of the built trees the base is made of; a
+        closed level under the base (its branch has a commit of its own and is an ancestor of the base: a unit
+        cut and not yet sealed has none, and its branch's head is only the commit it was cut from); or a unit or
+        a round whose own outcome file the base holds."""
         if name not in held:
             head = git('rev-parse', '-q', '--verify', f'refs/heads/widen/{name}', check=False)
             onto = git('rev-parse', '-q', '--verify', f'refs/widen/{name}/onto', check=False)
             held[name] = bool(
-                w3.landed(name) or name in base_units
+                (w3.landed(name) and on_trunk) or name in base_units
                 or (head and head != onto and git_ok('merge-base', '--is-ancestor', head, base))
                 or any(f in files for f in record_of(name)))
         return held[name]

@@ -680,3 +680,29 @@ team-claims  hunk next/tests/cross/test_team_claims__wf_maintain.py
 team-claims  hunk next/tests/cross/test_team_claims__wf_feature.py
 # WR-team-claims-C1-1: `claim take` takes its words raw and splits them itself: one row of RAW_WORDS.
 team-claims  hunk next/tests/unit/test_no_abbrev_cli.py
+
+# origin-refusals, at the report of its third round (2026-12-04): nine files outside its lines, each diff read by the
+# report's taker; every change follows a ruled number or key of ORCH-158 (the one refusal at the launch: Workflow at
+# PreToolUse) or ORCH-163 (the late line of the launch record; the recorder's deadline 4 seconds inside the limit of
+# 15), or gives a landed test a judged caller (widen-origin-refusals-r3-C1-2); no assertion is weakened.
+# The shipped launch schema and its design copy gain the optional key `late`:
+origin-refusals  hunk next/plugins/vsdd-factory/schemas/workflow-launch.schema.json
+origin-refusals  hunk rewrite/spec/schemas/workflow-launch.schema.json
+origin-refusals  hunk rewrite/spec/records/workflow-launch.md
+# The pins of the deadline table and of the rule's row (PostToolUse 4.0; PreToolUse names Workflow):
+origin-refusals  hunk next/tests/lint/test_hooks_wiring.py
+origin-refusals  hunk next/tests/lint/test_origin_verdict_wire.py
+# The usage refusal of `story deliver` answered in person: the call carries a judged caller:
+origin-refusals  hunk next/tests/unit/test_delivery_checks.py
+# The tables that say where the rule runs and what it refuses:
+origin-refusals  hunk rewrite/spec/tables/events.toml
+origin-refusals  hunk rewrite/spec/tables/rules.toml
+origin-refusals  hunk rewrite/spec/tables/script-origin-checks.toml
+
+# origin-refusals, its sync round widen-origin-refusals-r4 (2026-12-04): two landed tests of other units that are red
+# on the joined tree because each makes a run command with no verdict, which this unit's refusal O-RUN refuses
+# (ORCH-<n>, the trial of the join); the unit joins second and gives each test a judged caller, its assertions kept
+# (fix-commit-made owns the first file; fix-feature-baseline owns the second and fix-feature-brief holds a hunk on it).
+# The row of RUFF_KNOWN in next/tools/check.py needs no line: the unit holds a hunk line on that file (wave 6).
+origin-refusals  hunk next/tests/unit/test_commit_made_story_gates.py
+origin-refusals  hunk next/tests/unit/test_fix_feature_baseline_resurvey.py

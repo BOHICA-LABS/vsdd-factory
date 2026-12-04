@@ -44,37 +44,37 @@
  {
   "id": "WR-origin-refusals-4",
   "outcome": "fixed",
-  "what_was_done": "Confirmed in the second confirmation (the table of breaks, 36 of 36 held, run by the fork on the worker before the seal). The pre-sync 'assert sync(root, \"sync\")' is dropped. The cross test's contrast is now what the finding prescribes: on one pair(), the survey a CM.write shipped marker admits moves the remote's refs (its team row runs the opening sync, which publishes the team switch), asserted out loud; the refused survey on a fresh pair() leaves the remote's refs and the state directory as they were. The break holds: with shipped_script anchored after request (B-op-row's new text; the reviewer's variant), team_sync runs first and the refused survey syncs, so the refs-move assertion of the refused leg fails. D36-17's outcome text is rewritten to the same shape.",
+  "what_was_done": "Confirmed in the second confirmation (the table of breaks, 48 of 48 held, run by the fork on the worker before the seal). The pre-sync 'assert sync(root, \"sync\")' is dropped. The cross test's contrast is now what the finding prescribes: on one pair(), the survey a CM.write shipped marker admits moves the remote's refs (its team row runs the opening sync, which publishes the team switch), asserted out loud; the refused survey on a fresh pair() leaves the remote's refs and the state directory as they were. The break holds: with shipped_script anchored after request (B-op-row's new text; the reviewer's variant), team_sync runs first and the refused survey syncs, so the refs-move assertion of the refused leg fails. D36-17's outcome text is rewritten to the same shape.",
   "where": "next/tests/cross/test_team_sync__origin_refusals.py; rewrite/findings/outcomes/widen-origin-refusals.json (D36-17); break B-op-row in next/tests/unit/origin_refusals_breaks.json"
  },
  {
   "id": "WR-origin-refusals-6",
   "outcome": "fixed",
-  "what_was_done": "Confirmed in the second confirmation (the table of breaks, 36 of 36 held, run by the fork on the worker before the seal). OR-2's writer is named hub-state (package S3) in both places: the entry's proposed_resolution in rewrite/findings/sources/extra-widen-origin-refusals.json and D36-8's outcome text in rewrite/findings/outcomes/widen-origin-refusals.json, matching the plan's D36-8 row and wave-4 ORDER.md.",
+  "what_was_done": "Confirmed in the second confirmation (the table of breaks, 48 of 48 held, run by the fork on the worker before the seal). OR-2's writer is named hub-state (package S3) in both places: the entry's proposed_resolution in rewrite/findings/sources/extra-widen-origin-refusals.json and D36-8's outcome text in rewrite/findings/outcomes/widen-origin-refusals.json, matching the plan's D36-8 row and wave-4 ORDER.md.",
   "where": "rewrite/findings/sources/extra-widen-origin-refusals.json (OR-2); rewrite/findings/outcomes/widen-origin-refusals.json (D36-8)"
  },
  {
   "id": "WR-origin-refusals-9",
   "outcome": "fixed",
-  "what_was_done": "Confirmed in the second confirmation (the table of breaks, 36 of 36 held, run by the fork on the worker before the seal). The subject pattern has one home again, in the direction that keeps the public home public: gates/env.py imports SUBJECT_RE from vsdd.state.origin_refusal as _SUBJECT_RE (the same call sites fullmatch it, so the old anchored spelling is equivalent) and the module-local re.compile is gone with its now-unused import re. RF.SUBJECT_RE stays the one pattern the survey's _checked_subject and the message module read; no remainder is left for G1, so no ledger entry is needed.",
+  "what_was_done": "Confirmed in the second confirmation (the table of breaks, 48 of 48 held, run by the fork on the worker before the seal). The subject pattern has one home again, in the direction that keeps the public home public: gates/env.py imports SUBJECT_RE from vsdd.state.origin_refusal as _SUBJECT_RE (the same call sites fullmatch it, so the old anchored spelling is equivalent) and the module-local re.compile is gone with its now-unused import re. RF.SUBJECT_RE stays the one pattern the survey's _checked_subject and the message module read; no remainder is left for G1, so no ledger entry is needed.",
   "where": "next/plugins/vsdd-factory/py/vsdd/gates/env.py (imports, and the comment at the import names the finding)"
  },
  {
   "id": "WR-origin-refusals-10",
   "outcome": "fixed",
-  "what_was_done": "Confirmed in the second confirmation (the table of breaks, 36 of 36 held, run by the fork on the worker before the seal). test_raw_command_flags gained the leg: a token before the lone -- that the stand-in's parser refuses ('--bogus'), with the namespace built as dispatch.main builds a raw command's (Namespace(tokens=...) and nothing else), asserting that every dest of the second parser is given (('--json', '--wait', '--run')). The leg is reachable (the parser's error raises Refuse, which the except Exception catches). Break: B-rf-raw-leg replaces the leg's return every_given() with return () and the test fails.",
+  "what_was_done": "Confirmed in the second confirmation (the table of breaks, 48 of 48 held, run by the fork on the worker before the seal). test_raw_command_flags gained the leg: a token before the lone -- that the stand-in's parser refuses ('--bogus'), with the namespace built as dispatch.main builds a raw command's (Namespace(tokens=...) and nothing else), asserting that every dest of the second parser is given (('--json', '--wait', '--run')). The leg is reachable (the parser's error raises Refuse, which the except Exception catches). Break: B-rf-raw-leg replaces the leg's return every_given() with return () and the test fails.",
   "where": "next/tests/unit/test_origin_refusals_run.py::test_raw_command_flags; break B-rf-raw-leg in next/tests/unit/origin_refusals_breaks.json"
  },
  {
   "id": "WR-origin-refusals-C1-1",
   "outcome": "fixed",
-  "what_was_done": "Confirmed in the second confirmation (the table of breaks, 36 of 36 held, run by the fork on the worker before the seal). Settled through the granted hunk, option (b) of the finding: the shipped step-results SelfCase's expected code becomes not_shipped_run (the case's probe carries no verdict, so the rule's own O-STORE refusal is judged first and is exactly what the case demonstrates); a second case coded run_not_live was not added, because a static case cannot carry an admitted verdict - the launch record the real judge reads is the recorder's own writing, never a second text. `vsdd hooks selftest` answers ok true (10 of 10) and doctor is green on a ready project. The xfail(strict=False) test is now a plain assertion of the case's block and of exit 0.",
+  "what_was_done": "Confirmed in the second confirmation (the table of breaks, 48 of 48 held, run by the fork on the worker before the seal). Settled through the granted hunk, option (b) of the finding: the shipped step-results SelfCase's expected code becomes not_shipped_run (the case's probe carries no verdict, so the rule's own O-STORE refusal is judged first and is exactly what the case demonstrates); a second case coded run_not_live was not added, because a static case cannot carry an admitted verdict - the launch record the real judge reads is the recorder's own writing, never a second text. `vsdd hooks selftest` answers ok true (10 of 10) and doctor is green on a ready project. The xfail(strict=False) test is now a plain assertion of the case's block and of exit 0.",
   "where": "next/plugins/vsdd-factory/py/vsdd/hooks/registry.py (the granted hunk); next/tests/unit/test_origin_refusals_run.py::test_selftest_step_results_case_blocks_as_expected; next/tests/unit/test_session_rules_selftest.py::test_shipped_cases; break B-or-case in next/tests/unit/origin_refusals_breaks.json"
  },
  {
   "id": "WR-origin-refusals-F1-1",
   "outcome": "fixed",
-  "what_was_done": "Confirmed in the second confirmation (the table of breaks, 36 of 36 held, run by the fork on the worker before the seal). The round-1 fixer's routed-away finding, closed with WR-origin-refusals-C1-1: the router's xfail test is a plain assertion and the case's repair stands in hooks/registry.py under the confirmation's remedy, so this unit lands with doctor green rather than routed away.",
+  "what_was_done": "Confirmed in the second confirmation (the table of breaks, 48 of 48 held, run by the fork on the worker before the seal). The round-1 fixer's routed-away finding, closed with WR-origin-refusals-C1-1: the router's xfail test is a plain assertion and the case's repair stands in hooks/registry.py under the confirmation's remedy, so this unit lands with doctor green rather than routed away.",
   "where": "next/plugins/vsdd-factory/py/vsdd/hooks/registry.py; next/tests/unit/test_origin_refusals_run.py::test_selftest_step_results_case_blocks_as_expected"
  },
  {
@@ -199,32 +199,116 @@
  },
  {
   "id": "WR-origin-refusals-1",
-  "outcome": "left-for-builder",
-  "what_was_done": "OPEN AT THE UNIT'S REPORT (after the second confirmation), blocker, off the path of ordinary use: The class is not closed: the five tests the first confirmation named are repaired and each fails on its break, but tests/hooks/test_rules_fail_closed.py::test_locked_rule_ignores_strength and ::test_block_texts_survive_the_wrapper are red on the unit's tree (run by the fork on the worker: 2 failed, 9 passed) and green at the base: both send a step identity through the real launcher with no session keys, so the store's door refuses first; and the whole-suite differential the finding asked for was never run on the unit's tree. The same class at the join is ORCH-215.",
-  "where": "rewrite/findings/results/widen-origin-refusals.json"
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the third round (widen-origin-refusals-r3) and confirmed there. Before it: The class is not closed: the five tests the first confirmation named are repaired and each fails on its break, but tests/hooks/test_rules_fail_closed.py::test_locked_rule_ignores_strength and ::test_block_texts_survive_the_wrapper are red on the unit's tree (run by the fork on the worker: 2 failed, 9 passed) and green at the base: both send a step identity through the real launcher with no session keys, so the store's door refuses first; and the whole-suite differential the finding asked for was never run on the unit's tree. The same class at the join is ORCH-215.",
+  "where": "rewrite/findings/results/widen-origin-refusals-r3.json"
  },
  {
   "id": "WR-origin-refusals-C2-1",
-  "outcome": "left-for-builder",
-  "what_was_done": "OPEN AT THE UNIT'S REPORT (after the second confirmation), minor, off the path of ordinary use: An unused `import pytest` left in tests/unit/test_origin_refusals_run.py by the second fix pass (ruff F401).",
-  "where": "rewrite/findings/results/widen-origin-refusals.json"
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the third round (widen-origin-refusals-r3) and confirmed there. Before it: An unused `import pytest` left in tests/unit/test_origin_refusals_run.py by the second fix pass (ruff F401).",
+  "where": "rewrite/findings/results/widen-origin-refusals-r3.json"
  },
  {
   "id": "WR-origin-refusals-C2-2",
-  "outcome": "left-for-builder",
-  "what_was_done": "OPEN AT THE UNIT'S REPORT (after the second confirmation), minor, off the path of ordinary use: rewrite/spec/commands/hooks-selftest.md still lists step-results/run_not_live among the runner table's three cases where the shipped case is now not_shipped_run; no test reads the page against registry.SELFTEST.",
-  "where": "rewrite/findings/results/widen-origin-refusals.json"
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the third round (widen-origin-refusals-r3) and confirmed there. Before it: rewrite/spec/commands/hooks-selftest.md still lists step-results/run_not_live among the runner table's three cases where the shipped case is now not_shipped_run; no test reads the page against registry.SELFTEST.",
+  "where": "rewrite/findings/results/widen-origin-refusals-r3.json"
  },
  {
   "id": "WR-origin-refusals-C2-3",
-  "outcome": "left-for-builder",
-  "what_was_done": "OPEN AT THE UNIT'S REPORT (after the second confirmation), minor, off the path of ordinary use: The second fix pass entered -F2-1, -F2-2 and -F2-3 as blockers with no outcome and with unit keys where package ids belong (session-rules, gate-sweep for H9, G7); this record gives each its outcome, the package ids are the round's to write.",
-  "where": "rewrite/findings/results/widen-origin-refusals.json"
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the third round (widen-origin-refusals-r3) and confirmed there. Before it: The second fix pass entered -F2-1, -F2-2 and -F2-3 as blockers with no outcome and with unit keys where package ids belong (session-rules, gate-sweep for H9, G7); this record gives each its outcome, the package ids are the round's to write.",
+  "where": "rewrite/findings/results/widen-origin-refusals-r3.json"
  },
  {
   "id": "ORCH-215",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the third round (widen-origin-refusals-r3) and confirmed there. Before it: A MEETING, not a fault of the unit's own tree: on the stack every landed test that came after the unit's base and makes an acceptance call without a verdict is refused by the unit's rule; the count by cause and the repair a group stand in the entry.",
+  "where": "rewrite/findings/results/widen-origin-refusals-r3.json"
+ },
+ {
+  "id": "ORCH-172",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the third round and confirmed by its first confirmation (10 of 10). tests/unit/test_wf_spike_discover_replay.py: the judged callers come from the fence's writer (_caller via caller_markers.write; the openings through bounds.open_as with the session keys of the run, form F4, the launch recorded once per run through _shipped_session so a repeated opening is no second fresh line), so each of the five reaches the command's own answer; one test of the file (test_rp_quick) keeps a caller with no verdict and asserts the refusal [origin/unjudged] with exit 2, as the entry words it. The direct store_step of test_rp_scan_and_scan_again carries origin=shipped(run=run_id).",
+  "where": "next/tests/unit/test_wf_spike_discover_replay.py (8 passed, the file whole)"
+ },
+ {
+  "id": "ORCH-158",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the third round and confirmed by its first confirmation (10 of 10). The refusal at the launch, in the origin rule's family: rules/script_origin.py gains the PreToolUse Workflow branch (check returns _resume_refusal): a Workflow call that carries resumeFromRunId and whose script — the payload's own text, else the run's one saved copy under the session folder, read as the recorder reads a launch by name's copy — digests to a name in the manifest is blocked with code platform_resume and the remedy 'Start it again by its name: /vsdd-factory:<workflow> (the survey continues the run from its records)'; a resume of a script that is not the plugin's, and a call with no readable script, are not this rule's. The registry row's on names Workflow at PreToolUse.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/script_origin.py; next/plugins/vsdd-factory/py/vsdd/hooks/registry.py; next/tests/hooks/test_origin_refusals_resume.py (5 passed); next/tests/hooks/cases/script-origin.toml; rewrite/spec/topics/script-origin-routes.md"
+ },
+ {
+  "id": "ORCH-163",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the third round and confirmed by its first confirmation (10 of 10). Both parts. (1) The late read: hooks/origin.py gains late_line(payload, root, ts) — for an acceptance call of a run whose record holds no line, the run's one saved copy is read and a launch line built as the recorder builds it, marked late (the workflow-launch schema's launch shape gains the optional late key); the line is written only for a copy the manifest names, so the late line attests a shipped workflow's launch and a run of any other copy keeps the rows' answer for a recordless run; rules/script_origin.py::_judge writes it before judging (_record_late), so the first acceptance call of the run is judged shipped and the line stands.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/origin.py; next/plugins/vsdd-factory/py/vsdd/rules/script_origin.py; next/plugins/vsdd-factory/schemas/workflow-launch.schema.json; next/plugins/vsdd-factory/py/vsdd/hooks/registry.py; next/tests/hooks/test_origin_refusals_late.py (3 passed)"
+ },
+ {
+  "id": "ORCH-164",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the third round and confirmed by its first confirmation (10 of 10). Kept to checkpoint_run and _closed_status of state/surveys/steps.py: _closed_status returns the status and the open decisions; a closure that is not closed reads the unit's open blocked and spec-gap decisions through waiting_decision (the one predicate, called with kind 'blocked' so the unit's own decisions answer, with no second reader written) and answers `blocked` with the decision held in the list spelled as the live close spells its decisions ({id, kind, summary}); the answer of an ended run carries `ended`, the run's end time. The sentence stands in the frame-close section of rewrite/spec/commands/checkpoint.md.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py; next/tests/unit/test_survey_plan_close.py::test_an_ended_run_answers_what_its_close_said; rewrite/spec/commands/checkpoint.md"
+ },
+ {
+  "id": "ORCH-170",
   "outcome": "left-for-builder",
-  "what_was_done": "OPEN AT THE UNIT'S REPORT (after the second confirmation), major, off the path of ordinary use: A MEETING, not a fault of the unit's own tree: on the stack every landed test that came after the unit's base and makes an acceptance call without a verdict is refused by the unit's rule; the count by cause and the repair a group stand in the entry.",
-  "where": "rewrite/findings/results/widen-origin-refusals.json"
+  "what_was_done": "PARTS 1 AND 2 FIXED in the third round and confirmed there, as ruled: Parts (1) and (2) only, as ruled; part (3) is the prelude's next round (flags-story, flags-jobs and team-claims hold the hunks; said in the return). (1) In rules/step_results.py the run's liveness is judged right after the door — _liveness_block, the store's own code run_not_live and the store's ended_message, before the pass identity, the gates and the grounding; not_shipped_run stays the first refusal of all, and the store's own liveness check stands for its direct callers. PART 3 IS NOT THIS UNIT'S: the review-step answer schema that lets a blocked reviewer return data: {} is the prelude's; the round fix-review-data (ORCH-256) holds a blocked reviewer answer by a scenario of each script.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py; next/tests/hooks/test_step_results.py::test_liveness_is_refused_before_the_findings, ::test_one_rejection_event_for_one_refused_call"
+ },
+ {
+  "id": "widen-origin-refusals-r3-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's entry of the third round, fixed by its second pass and confirmed by the second confirmation (3 of 6). Both halves of the remedy. (1) The wait: hooks/origin.py::late_line builds its world with the O-VERDICT wait (WAIT_SECONDS, as judge does) instead of 0.0, so a recorder whose line is landing while the run's first acceptance call is judged is met there and no late line is written beside its own. (2) The dedupe: _row_launch_conflict, on a first entry marked late, reads the followers through the same-launch rule — a line with resume false and the first entry's digest is the recorder's own line of that launch, not a second launch — so a recorder later than the wait cannot make every later call of the run a launch conflict.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/origin.py (late_line, _row_launch_conflict); next/tests/hooks/test_origin_refusals_late.py (two new tests); next/tests/unit/origin_refusals_breaks.json"
+ },
+ {
+  "id": "widen-origin-refusals-r3-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's entry of the third round, fixed by its second pass and confirmed by the second confirmation (3 of 6). _resume_script_text reads the file tool_input.scriptPath names — resolved against the payload's cwd, read through the recorder's own read discipline (regular file, under COPY_TEXT_MAX, UTF-8) — when the payload carries no script; the run's saved copy is read only when the call names neither, and the saved-copy listing is taken from hooks/origin.py (new saved_copies_of, with read_capped the one reader: hooks/origin.py's own reads and the judge's rows delegate to them, so script_origin.py is no longer a second reader).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/script_origin.py (_resume_script_text); next/plugins/vsdd-factory/py/vsdd/hooks/origin.py (saved_copies_of, read_capped); next/tests/hooks/cases/script-origin.toml ([[resume]] own-path-resume-passes); next/tests/hooks/test_origin_refusals_resume.py; next/tests/unit/origin_refusals_breaks.json"
+ },
+ {
+  "id": "widen-origin-refusals-r3-C1-5",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's entry of the third round, fixed by its second pass and confirmed by the second confirmation (3 of 6). One predicate: state/steps.py::live_refusal(project, run_id) — None while the run is live, else the run_not_live message the store raises (the unknown run's and the ended run's one wording), read by store_step, which raises it exactly where it read the record before. rules/step_results.py::_liveness_block is the predicate's reader now: the store's answer wrapped as _store wraps a StoreRefused, with the remedy naming what the agent can do — 'Return again only as a step of the live run the prompt named.' — and no origin refusal and no start line in reason or remedy.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/steps.py (live_refusal, store_step); next/plugins/vsdd-factory/py/vsdd/rules/step_results.py (_liveness_block); next/tests/hooks/test_step_results.py (test_unknown_run_remedy_names_no_origin_refusal); next/tests/unit/origin_refusals_breaks.json"
+ },
+ {
+  "id": "widen-origin-refusals-r3-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "OPEN AFTER THE THIRD ROUND, minor, off the path: THE GREEN HALF OF THE CLASS IS NOT GUARDED: parts (1) to (3) are fixed and each fails on its break; part (b) is not built: no autouse check of tests/conftest.py fails a test whose tmp_path holds an origin.refused event the test does not assert, so a test a later unit brings above this one, asserting a refusal of its own and meeting the origin refusal in its place, still passes unseen, and a red-green differential cannot find it. The repair: the autouse fixture and the marker pytest.mark.origin_refused on the tests that assert [origin/...] (the unit holds a hunk line for tests/conftest.py). It goes to the riders' round fix-origin-riders (U/.orch/origin_refusals_r4.py --riders <commit>), cut from a commit that holds the unit with its sync round: tests/conftest.py is no file of this unit.",
+  "where": "next/tests/conftest.py"
+ },
+ {
+  "id": "widen-origin-refusals-r3-C1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "OPEN AFTER THE THIRD ROUND, minor, spec only: more sentences of the same cause are stale after the fixes of ORCH-158 and ORCH-163: rules/script-origin.md line 55 ('the late line of step 3': it is step 2) and line 79 ('The procedure of step 2': the judge is step 3); tables/script-origin-checks.toml, O-LAUNCH ('refuses no Workflow call'); topics/script-origin-routes.md line 38 (a same-session resume of the shipped copy is refused at the launch now); both launch schemas' descriptions (no word of the late line). Each sentence is written as the code stands and every page that names script-origin, the launch record, O-LAUNCH or O-VERDICT is read back. It rides the unit's sync round (widen-origin-refusals-r4).",
+  "where": "rewrite/spec/rules/script-origin.md; rewrite/spec/tables/script-origin-checks.toml; rewrite/spec/topics/script-origin-routes.md; the two workflow-launch schemas"
+ },
+ {
+  "id": "widen-origin-refusals-r3-C1-6",
+  "outcome": "fixed",
+  "what_was_done": "Settled by the orchestrating session's grant: the four path lines stand in rewrite/plans/widen/wave-4/paths.txt. Before it: minor, no code change: four files outside the unit's lines were changed, each following a ruled number or key and nothing weakened (the shipped launch schema's optional key late; the deadline and row pins of tests/lint/test_origin_verdict_wire.py and tests/lint/test_hooks_wiring.py; the judged caller of tests/unit/test_delivery_checks.py); the grant is the orchestrating session's: the path lines of U/.orch/origin-refusals-paths-r3.txt.",
+  "where": "rewrite/plans/widen/wave-4/paths.txt"
+ },
+ {
+  "id": "widen-origin-refusals-r3-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "OPEN AFTER THE THIRD ROUND, minor, on the slice path, not caused by the round: the same-launch rule of hooks/origin.py covers one order of a launch's two lines only: when the recorder's PostToolUse line lands after late_line's last read and before _record_late appends (a window measured at 7.3 to 10.2 ms after a one-second wait), the record holds the recorder's line then the late line and every later acceptance call of the run is refused launch_conflict. The repair: the rule is order-free (a line marked late and every line with resume false and its digest count as one launch); a test that writes the recorder inside the window. It rides the unit's sync round (widen-origin-refusals-r4).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/origin.py::_row_launch_conflict"
+ },
+ {
+  "id": "widen-origin-refusals-r3-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "OPEN AFTER THE THIRD ROUND, minor, caused by the fix of -C1-1: the miss path (a recordless run whose copy is missing or edited) waits twice inside the 4 s PreToolUse deadline (2,085 ms measured through the runner, 1,072 ms before) where the rule page's Cost and O-VERDICT say one wait of up to one second. The repair: the wait is paid once a call (late_line and judge share the call's one world, or judge is called with no wait after late_line waited); a test that counts the sleeps. It rides the unit's sync round (widen-origin-refusals-r4).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/script_origin.py::_judge; next/plugins/vsdd-factory/py/vsdd/hooks/origin.py::late_line"
+ },
+ {
+  "id": "widen-origin-refusals-r3-C2-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "OPEN AFTER THE THIRD ROUND, minor by its confirmer, on the slice path, caused by the fix of -C1-5, AND THE MATTER OF ORCH-68 IN THIS UNIT'S NEW BLOCK (ORCH-68 is ruled a major on the path of ordinary use and rides fix-run-leftovers-r3, which changes the same file): one remedy serves the unknown run and the ended run, so an ended run's block tells the agent 'Return again only as a step of the live run the prompt named', and the run the prompt named is the ended one. The repair: state/steps.py::live_refusal tells the two cases apart; the unknown run keeps its remedy; the ended run's says the workflow is started again by its name and the survey continues the run from its records, and tells the agent to stop; a test of the ended run's block. It rides the unit's sync round (widen-origin-refusals-r4).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py::_liveness_block; next/plugins/vsdd-factory/py/vsdd/state/steps.py::live_refusal"
  }
 ]
