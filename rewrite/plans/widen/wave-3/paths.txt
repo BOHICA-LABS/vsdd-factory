@@ -2413,3 +2413,72 @@ sweep-b-design  own  rewrite/findings/outcomes/sweep-b-design*.json
 sweep-b-design  own  rewrite/findings/sources/extra-sweep-b-design*.json
 sweep-b-spec  own  rewrite/findings/outcomes/sweep-b-spec*.json
 sweep-b-spec  own  rewrite/findings/sources/extra-sweep-b-spec*.json
+
+# The late round co-late-plugin-texts (2026-12-04, the close-out after the landing of forty-two levels, cut from the
+# pushed trunk beside the units in flight): 6 entries that units and rounds left for the
+# close-out, in files no unit that is not landed and no other late round holds (U/.orch/late_rounds.py;
+# the check: U/.orch/late-rounds/who_holds.py). 21 files of landed units, each a hunk here.
+co-late-plugin-texts  own  rewrite/findings/outcomes/co-late-plugin-texts*.json
+co-late-plugin-texts  own  next/tests/unit/test_co_late_plugin_texts_*.py
+co-late-plugin-texts  own  next/tests/unit/co_late_plugin_texts_breaks.json
+co-late-plugin-texts  hunk next/plugins/vsdd-factory/methods/recover-contracts.md
+co-late-plugin-texts  hunk next/plugins/vsdd-factory/methods/domain-spec.md
+co-late-plugin-texts  hunk next/plugins/vsdd-factory/methods/requirements.md
+co-late-plugin-texts  hunk next/plugins/vsdd-factory/methods/intake.md
+co-late-plugin-texts  hunk next/plugins/vsdd-factory/methods/ux-spec.md
+co-late-plugin-texts  hunk next/plugins/vsdd-factory/methods/holdout-scenarios.md
+co-late-plugin-texts  hunk next/plugins/vsdd-factory/methods/design-variants.md
+co-late-plugin-texts  hunk next/plugins/vsdd-factory/methods/design-system.md
+co-late-plugin-texts  hunk next/plugins/vsdd-factory/methods/spec-delta.md
+co-late-plugin-texts  hunk next/plugins/vsdd-factory/methods/conventions.md
+co-late-plugin-texts  hunk next/plugins/vsdd-factory/methods/data-model.md
+co-late-plugin-texts  hunk next/plugins/vsdd-factory/methods/decision-record.md
+co-late-plugin-texts  hunk next/plugins/vsdd-factory/methods/multi-repo-synthesis.md
+co-late-plugin-texts  hunk next/plugins/vsdd-factory/skills/brief/SKILL.md
+co-late-plugin-texts  hunk next/tests/lint/test_skills_authoring_files.py
+co-late-plugin-texts  hunk next/plugins/vsdd-factory/methods/fix-findings.md
+co-late-plugin-texts  hunk next/plugins/vsdd-factory/methods/test-fixes.md
+co-late-plugin-texts  hunk next/plugins/vsdd-factory/methods/discovery.md
+co-late-plugin-texts  hunk next/plugins/vsdd-factory/methods/risk-sweep.md
+co-late-plugin-texts  hunk next/plugins/vsdd-factory/methods/retrospective.md
+co-late-plugin-texts  hunk next/plugins/vsdd-factory/methods/security-review.md
+
+# The late round co-late-tools (2026-12-04, the close-out after the landing of forty-two levels, cut from the
+# pushed trunk beside the units in flight): 7 entries that units and rounds left for the
+# close-out, in files no unit that is not landed and no other late round holds (U/.orch/late_rounds.py;
+# the check: U/.orch/late-rounds/who_holds.py). 8 files of landed units, each a hunk here.
+co-late-tools  own  rewrite/findings/outcomes/co-late-tools*.json
+co-late-tools  own  next/tests/unit/test_co_late_tools_*.py
+co-late-tools  own  next/tests/unit/co_late_tools_breaks.json
+co-late-tools  hunk next/plugins/vsdd-factory/py/vsdd/gates/jobs.py
+co-late-tools  hunk next/plugins/vsdd-factory/py/vsdd/doctor/proc.py
+co-late-tools  hunk next/plugins/vsdd-factory/py/vsdd/export/engine.py
+co-late-tools  hunk next/tools/cutover.py
+co-late-tools  hunk next/tests/unit/test_release_tools_cutover.py
+co-late-tools  hunk next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py
+co-late-tools  hunk next/plugins/vsdd-factory/py/vsdd/frontmatter.py
+co-late-tools  hunk next/tests/unit/test_fix_list_forms_refusal_forms.py
+
+# The late round co-late-hooks-gates (2026-12-04, the close-out after the landing of forty-two levels, cut from the
+# pushed trunk beside the units in flight): 5 entries that units and rounds left for the
+# close-out, in files no unit that is not landed and no other late round holds (U/.orch/late_rounds.py;
+# the check: U/.orch/late-rounds/who_holds.py). 6 files of landed units, each a hunk here.
+co-late-hooks-gates  own  rewrite/findings/outcomes/co-late-hooks-gates*.json
+co-late-hooks-gates  own  next/tests/unit/test_co_late_hooks_gates_*.py
+co-late-hooks-gates  own  next/tests/unit/co_late_hooks_gates_breaks.json
+co-late-hooks-gates  hunk next/plugins/vsdd-factory/py/vsdd/observe/log.py
+co-late-hooks-gates  hunk next/plugins/vsdd-factory/py/vsdd/cli/cmd_explain.py
+co-late-hooks-gates  hunk next/plugins/vsdd-factory/py/vsdd/hooks/gitfs.py
+co-late-hooks-gates  hunk next/plugins/vsdd-factory/py/vsdd/gates/checks/baseline_part.py
+co-late-hooks-gates  hunk next/tests/hooks/test_liveness.py
+co-late-hooks-gates  hunk next/tests/hooks/test_launch_by_name_origin.py
+
+# The late round fix-flags-core (2026-12-04, the close-out after the landing of forty-two levels, cut from the
+# pushed trunk beside the units in flight): 3 entries that units and rounds left for the
+# close-out, in files no unit that is not landed and no other late round holds (U/.orch/late_rounds.py;
+# the check: U/.orch/late-rounds/who_holds.py). 2 files of landed units, each a hunk here.
+fix-flags-core  own  rewrite/findings/outcomes/fix-flags-core*.json
+fix-flags-core  own  next/tests/unit/test_fix_flags_core_*.py
+fix-flags-core  own  next/tests/unit/fix_flags_core_breaks.json
+fix-flags-core  hunk next/plugins/vsdd-factory/py/vsdd/state/artifact_lock.py
+fix-flags-core  hunk next/tests/unit/test_artifacts_rule_validate.py
