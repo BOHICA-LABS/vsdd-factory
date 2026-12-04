@@ -1,17 +1,5 @@
 [
  {
-  "id": "ORCH-229",
-  "unit": "widen-release-r2"
- },
- {
-  "id": "WR-release-2",
-  "unit": "widen-release-r2"
- },
- {
-  "id": "WR-release-C2-1",
-  "unit": "widen-release-r2"
- },
- {
   "id": "WR-release-14",
   "unit": "close-out"
  },

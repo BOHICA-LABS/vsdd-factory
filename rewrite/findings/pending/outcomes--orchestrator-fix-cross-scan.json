@@ -1,0 +1,20 @@
+[
+ {
+  "id": "ORCH-222",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed (1 of 1; one pass: a fix by Sonnet, a confirmation by Opus). Tests only, the one file. The three assumptions of the landed cross test were measured through the real commands and read against the pages: (a) the run record holds no stages: the closed stages stand in the scan's closure record, which the test now reads through the survey answer's own cycle (state closed, register among the stages and done); (b) a second survey while the decision ideas is open is refused (exit 1, 'discover waits on decision ideas'), so the person's decide comes first and the held scan second, and the refusal is asserted; (c) the held close answers exit 1, ok false, status partial with the candidate named, where the test asserted exit 0. Two assertions replaced by the same promises against the closure, one corrected, two added; none weakened or deleted; the skip and the spike part unchanged. The round's line: 198 passed, 16 skipped (on the base: 1 failed, 197 passed); the test alone three times green; static 30 of 30; 518 node tests; the confirmer's own breaks (the scan's checkpoint row dropped; the register judgement blind) fail the test where they should. Joined on the stack as fcb108e6566bafd2b9d4e4c94c2699940cbe15d6.",
+  "where": "next/tests/cross/test_survey_upkeep__wf_spike_discover.py"
+ },
+ {
+  "id": "fix-cross-scan-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor, tests only, caused by the fix: the new comment of the negative case says the unit stays open, while the held close is the second scan's on a unit the first scan closed (the closure file is byte-identical before and after). No assertion is wrong. To the batch of late test repairs: the comment reworded, and optionally the closure read before and after the held checkpoint and asserted equal.",
+  "where": "next/tests/cross/test_survey_upkeep__wf_spike_discover.py (lines 135 to 138)"
+ },
+ {
+  "id": "fix-cross-scan-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor, tests only, not caused by the fix (the spike part was left unchanged by the ruling): the cross test does not hold the spike half of promise 8; with the checkpoint row spike_finding dropped it still passes; only the provider's own test_survey_upkeep_stages.py::test_named_spike_session_line_counts fails on that break. To the batch of late test repairs: the spike part writes the run's ledger entry and asserts status done; the docstring follows.",
+  "where": "next/tests/cross/test_survey_upkeep__wf_spike_discover.py (lines 154 to 167)"
+ }
+]
