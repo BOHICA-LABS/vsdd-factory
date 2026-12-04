@@ -2612,3 +2612,30 @@ fix-spec-assessments  hunk next/tests/unit/wf_maintain_breaks.json
 # The same round: a landed test file of the prelude's ties to the tool pins the survey's empty config as three
 # members and is red by this round itself (two tests; the tool's seven-member answer is the ruled one). Tests only.
 fix-spec-assessments  hunk next/tests/unit/test_prelude_tool.py
+
+# fix-run-leftovers (its report, 2026-12-04; sealed not closed): the round makes `leftovers` a required key of the
+# survey's answer, so beside its own lines it changed, each by one line or by the build: the builder of the empty
+# answer (state/surveys/__init__.py::_survey_empty, one key), the stamped survey schema in the prelude and in every
+# generated workflow script and toy (rewritten by tools/build.py), the canned survey answers of the scenario
+# modules, and the seam builder of wf-ingest's test. Each diff was read: no assertion changed. The three test
+# files whose monkeypatched flush took `paths=None` (test_checkpoint.py, test_checkpoint_mapping.py,
+# test_survey.py: fix-run-leftovers-C2-2) get NO line: the next round takes those hunks out.
+fix-run-leftovers  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/__init__.py
+fix-run-leftovers  hunk next/plugins/vsdd-factory/workflows/*.js
+fix-run-leftovers  hunk next/tests/workflows/toys/*.js
+fix-run-leftovers  hunk next/workflow-lib/prelude.js
+fix-run-leftovers  hunk next/tests/workflows/*_scenario.mjs
+fix-run-leftovers  hunk next/tests/unit/test_wf_ingest_seam.py
+
+# fix-run-leftovers, its third round, the rider ORCH-68 (ruled in by the orchestrating session at 00:42 on
+# 2026-12-04): what an agent of an ended run is told. rules/step_results.py has the round's line already; the gate
+# command's sentence is state/runs.py::ended_message under gates/gatelib.py (hub-gates and hand-commits hold lines
+# on gatelib.py, team-claims and team-handoff on runs.py: each meets one sentence at its sync, keep both).
+fix-run-leftovers  hunk next/plugins/vsdd-factory/py/vsdd/state/runs.py
+fix-run-leftovers  hunk next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py
+
+# fix-run-leftovers, its third round, ONLY IF the orchestrating session rules that ORCH-182's class is closed by one
+# guarantee in the flush itself (python3 -B U/.orch/fix_run_leftovers_r3.py --flush commits, the default): a whole
+# flush (paths=None) leaves the leftovers row's candidates out of its commit, for every caller. state/commits.py is
+# team-sync's; team-claims and team-handoff hold lines on it and meet this hunk at their syncs (keep both).
+fix-run-leftovers  hunk next/plugins/vsdd-factory/py/vsdd/state/commits.py

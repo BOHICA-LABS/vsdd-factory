@@ -5825,3 +5825,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 01:02 flags-lifecycle's report taken: closed, sealed 7e0f2886, joins above flags-plan with a prepared round (ORCH-266 to ORCH-268); the cuts of proof-team-3 and docs-user-3 are ready; ORCH-265 appended. Written at 01:05.
 
 - 01:06 the hosted run of the pushed trunk: 20 of 21 jobs green, every hosted repair holds, one macOS leg red and being read; fix-spec-assessments sealed fce53dfe, its sync stopped as foreseen and its round runs in the stopped replay (ORCH-269 to ORCH-272). Written at 01:08.
+
+- 01:14 fix-run-leftovers: not closed after two passes (four majors), sealed ab753c54; its third round runs in the stopped replay with ORCH-68 as a rider; ORCH-273 appended. Written at 01:14.
