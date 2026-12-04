@@ -6193,3 +6193,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 17:07 on 2026-12-04: the report of the build run of hub-run taken (sealed, not closed) and its round on its own base launched; ORCH-207 and ORCH-208 found without a round: a round from the top is being made; HR-2 ruled a named limit; fix-review-data-r3 ended, a fork takes its report; the join of the cut of team-delivery rehearsed in scratch: clean. Written at 17:07.
 
 - 17:09 on 2026-12-04: co-tests-a-owed stacked as the sixteenth level (one known order leak in its suite, in repair by fix-origin-riders); fix-preview-race launched for ORCH-451 alone. Written at 17:09.
+
+- 17:17 on 2026-12-04: the stall watcher's line moved from 28 to 45 minutes on a measure (the server writes about 16 tokens a second; long answers come back); two runs that wait on long answers are left to answer. Written at 17:17.
