@@ -1,0 +1,383 @@
+{
+ "logs": [
+  "Review of origin-report: Not done: one more fix round is needed. One major is on the path of ordinary use (WR-origin-report-1), three majors are off the path (WR-origin-report-2, -3, -4), and nine findings are minor. No blocker.\n\nWhat holds:\n- Every interface of section 3 is built with the plan's name, module and signature: SO.origin_report and its path rows, SO.launches, SO.lines, the four section verbs, the constants, DO.report, status_rule_errors.one_line, OC's seven exports, u14 and u15, RS P7's loop (verbatim), RS P6's three properties (verbatim), and the Section and Check rows.\n- The one interface that differs: the schema's `origin` is not \"typed as 3.1\". Its `codes` items and `unread_reasons` are open, so a codes row carrying a `state` validates (WR-origin-report-6).\n- Interfaces: 24 checked, 23 as promised.\n- Rows of 1.4:\n  - Row 1 holds through `bin/vsdd -C '<scratch>/pro j \u00e9/proj' status` with HOME set to a scratch folder, except the ORCH-114 pairing.\n  - Row 2 holds through the same launcher: no D36 line, exit 0.\n  - Row 3 holds only while the doctor's 90 s DEADLINE_SECONDS is not reached. At this load the row answers \"the check ran out of time\" and the exit is unchanged (WR-origin-report-3).\n  - Row 4 holds.\n  - Row 5 holds: u14 and u15 pass over story.js, spec.js, plan.js and ingest.js.\n\nBreaks (step 7), applied in clones of the mark 8803effb:\n- 26 of my own breaks, 3 doctor breaks rerun with the deadline lifted (plus an unbroken control), 8 node breaks, and 6 of the builder's rerun.\n- Held: wording, the cut (through test_grammar), events_dir a file, pop without a counter, the code from another key, both of C::status, OX.CODES, open newest, threshold 2, no cut of the fix, B5, B9, B10, B15, N1 to N5, N6b, N7, and D12, D13, D19 with the deadline lifted.\n- Not held: the run, workflow and agent_type grammar; events_dir None; a daily file that cannot be read; the unknown unread reason; a top-level counted list in _fit; LEAD_CHARS against OC's HEAD; LN.refresh; count by workflow alone; the answer's workflow left empty in oc. All are listed in WR-origin-report-4 and -5.\n- R19, B12 and B13 could not be judged at first, because the doctor tests fail unbroken under load. With the deadline lifted they are D19, D12 and D13, and each held.\n\nLedger outcomes (step 8): 3 checked, 2 confirmed.\n- D36-11: confirmed.\n- D36-14: confirmed. Part 1 is origin-manifest's, which handed over \"Remainder for P5: O-REPORT\".\n- D36-12: not confirmed. Part 1, u14, accepts seven valid texts that call workflow() with a non-literal (WR-origin-report-2).\n\nDepartures:\n- Right: F::event_seam uses a marker that carries no verdict, because log_refusal logs nothing without a session.\n- Not right: \"the report shows an unread launch through the unread counts\". The notes' ruling asks for pairing by session (WR-origin-report-1).\n\nPaths:\n- Three spec files changed outside the unit's lines in paths.txt (WR-origin-report-10).\n- ORP-2 to ORP-7 were not entered in the builder's sources file (WR-origin-report-11).\n- A cross test left a stray event file in next/.factory (WR-origin-report-12).\n- No sign of a read or write under the main checkout beyond the tools the notes allow.\n\nFindings are written to rewrite/findings/sources/extra-widen-origin-report-review.json: 13 entries, which parse as an array.. 13 findings, 4 blocker or major.",
+  "Round 1 for origin-report: 9 of 13 fixes confirmed, 8 still open.",
+  "Resume: 4 of the journal's 4 saved results served from cache. Call 6 and every call after it run fresh, not from cache: it has no saved result (it or a call before it changed through a script edit, a reorder or different args, an earlier resume re-ran it without finishing, or the earlier run never started it).",
+  "Round 2 for origin-report: 4 of 8 fixes confirmed, 6 still open."
+ ],
+ "result": {
+  "unit": "widen-origin-report",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/origin-report",
+  "base": "c7bfe2f8705e956076e5b872057135a67290b464",
+  "marks": {
+   "built": "8803effbf3936c2803a9a6169e57bef812082575",
+   "fix-1": "f4c0ea3f379d52a494068b23f11e551fa2a929d4",
+   "fix-2": "9402c8e0d9814e8c9ef1912943b4de3ab4bb6200"
+  },
+  "record_files": {
+   "outcomes": [
+    "widen-origin-report.json",
+    "widen-origin-report-fix.json",
+    "widen-origin-report-confirm.json",
+    "widen-origin-report-fix-2.json",
+    "widen-origin-report-confirm-2.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-widen-origin-report.json",
+    "rewrite/findings/sources/extra-widen-origin-report-review.json",
+    "rewrite/findings/sources/extra-widen-origin-report-fix.json",
+    "rewrite/findings/sources/extra-widen-origin-report-confirm.json",
+    "rewrite/findings/sources/extra-widen-origin-report-fix-2.json",
+    "rewrite/findings/sources/extra-widen-origin-report-confirm-2.json"
+   ]
+  },
+  "build": {
+   "summary": "Built all of P5: state/status_origin.py (the one function, nine keys, seven lines, problems/collect/checks/report verbs), doctor/checks_origin_report.py with the origin.report row, the status schema's origin plus team-claims' three properties (shipped and spec twins), the P7 _fit loop, the one_line alias, OC with u14/u15 appended to universal.test.mjs, fixtures, and the spec sentences. All 15 breaks held, 0 control failures. Own tests green (12 F, 7 C, 3 B, 8 oc). Measured line: 1481 passed, 25 failed \u2014 one mine (fixture sidecar name, fixed and re-verified), the rest demonstrated red on a pristine clone of the base (doctor_cli x3, status_report push x2, 18 cross) plus the documented lint flake. Two base defects recorded as WB-origin-report-1/2. Departure: event_seam uses a marker without a verdict, because log_refusal logs nothing without a session. Mark recorded.",
+   "mark": "8803effbf3936c2803a9a6169e57bef812082575",
+   "files_changed": 24,
+   "tests": [
+    {
+     "state": "passed",
+     "test": "F::path_table (tests/unit/test_origin_report_lines.py::test_path_table)"
+    },
+    {
+     "state": "passed",
+     "test": "F::lines (::test_lines)"
+    },
+    {
+     "state": "passed",
+     "test": "F::repeats (::test_repeats)"
+    },
+    {
+     "state": "passed",
+     "test": "F::launch_examples (::test_launch_examples)"
+    },
+    {
+     "state": "passed",
+     "test": "F::no_state (::test_no_state)"
+    },
+    {
+     "state": "passed",
+     "test": "F::wording (::test_wording)"
+    },
+    {
+     "state": "passed",
+     "test": "F::grammar (::test_grammar)"
+    },
+    {
+     "state": "passed",
+     "test": "F::bound (::test_bound)"
+    },
+    {
+     "state": "passed",
+     "test": "F::unreadable (::test_unreadable)"
+    },
+    {
+     "state": "passed",
+     "test": "F::fit (::test_fit)"
+    },
+    {
+     "state": "passed",
+     "test": "F::remedy_is_ox (::test_remedy_is_ox)"
+    },
+    {
+     "state": "passed",
+     "test": "F::event_seam (::test_event_seam, through the real dispatcher with a caller marker carrying no verdict)"
+    },
+    {
+     "state": "passed",
+     "test": "C::status (test_origin_report_cli.py::test_status_lines_and_json, ::test_status_launches_with_a_marker)"
+    },
+    {
+     "state": "passed",
+     "test": "C::from_file (::test_from_file, real survey refusals of a copy and an edited copy)"
+    },
+    {
+     "state": "passed",
+     "test": "C::doctor (::test_doctor_rows, ::test_doctor_unmeasured_and_raising)"
+    },
+    {
+     "state": "passed",
+     "test": "C::reads_only (::test_reads_only)"
+    },
+    {
+     "state": "passed",
+     "test": "C::schema (::test_schema + the fixtures in test_schema_fixtures.py)"
+    },
+    {
+     "state": "passed",
+     "test": "B::line (tests/hooks/test_origin_report_briefing.py: 3 tests through the real runner)"
+    },
+    {
+     "state": "passed",
+     "test": "oc::forms, oc::roster, oc::generated, oc::refused (tests/workflows/origin_report.test.mjs, 8/8)"
+    },
+    {
+     "state": "passed",
+     "test": "u14 and u15 (tests/workflows/universal.test.mjs, over story.js, spec.js, plan.js, ingest.js)"
+    }
+   ],
+   "breaks": [
+    {
+     "applied": "B1: launches key left out without a session (status_origin.py)",
+     "test_that_failed": "tests/unit/test_origin_report_lines.py::test_path_table"
+    },
+    {
+     "applied": "B2: line 7 dropped (status_origin.py)",
+     "test_that_failed": "tests/unit/test_origin_report_lines.py::test_lines"
+    },
+    {
+     "applied": "B3: briefing threshold REPEATS -> REPEATS+1 (status_origin.py)",
+     "test_that_failed": "tests/unit/test_origin_report_lines.py::test_repeats"
+    },
+    {
+     "applied": "B4: problems counted across codes (status_origin.py)",
+     "test_that_failed": "tests/unit/test_origin_report_lines.py::test_repeats"
+    },
+    {
+     "applied": "B5: state echoed into the newest row (status_origin.py)",
+     "test_that_failed": "tests/unit/test_origin_report_lines.py::test_path_table and tests/unit/test_origin_report_cli.py::test_schema"
+    },
+    {
+     "applied": "B6: state read as the code (status_origin.py)",
+     "test_that_failed": "tests/unit/test_origin_report_lines.py::test_no_state"
+    },
+    {
+     "applied": "B7: newest.start retyped instead of OX.start_line (status_origin.py)",
+     "test_that_failed": "tests/unit/test_origin_report_lines.py::test_remedy_is_ox"
+    },
+    {
+     "applied": "B8: launch judged by the run's last line instead of its first (status_origin.py)",
+     "test_that_failed": "tests/unit/test_origin_report_lines.py::test_launch_examples"
+    },
+    {
+     "applied": "B9: scriptPath clause dropped from judged_shipped (status_origin.py)",
+     "test_that_failed": "tests/unit/test_origin_report_lines.py::test_launch_examples"
+    },
+    {
+     "applied": "B10: unknown code no longer malformed (status_origin.py)",
+     "test_that_failed": "tests/unit/test_origin_report_lines.py::test_grammar"
+    },
+    {
+     "applied": "B11: core's three lists shortened before the sections' (status_report.py _fit)",
+     "test_that_failed": "tests/unit/test_origin_report_lines.py::test_fit"
+    },
+    {
+     "applied": "B12: origin.report.refused warn graded fail (checks_origin_report.py)",
+     "test_that_failed": "tests/unit/test_origin_report_cli.py::test_doctor_rows"
+    },
+    {
+     "applied": "B13: the row's one broad except re-raises (checks_origin_report.py)",
+     "test_that_failed": "tests/unit/test_origin_report_cli.py::test_doctor_unmeasured_and_raising"
+    },
+    {
+     "applied": "B14: line 6 printed at zero recorded (status_origin.py)",
+     "test_that_failed": "tests/unit/test_origin_report_lines.py::test_lines"
+    },
+    {
+     "applied": "B15: story.js' stamped workflow() literal made a variable (node)",
+     "test_that_failed": "tests/workflows/universal.test.mjs (u14)"
+    }
+   ],
+   "spec_readback": "spec_lint: \"0 problem(s)\". Search of rewrite/spec/ for \"runner line\": rules/session-briefing.md line 36 still holds the core's \"It adds four runner lines of its own\"; the D36 line is now \"One more line, a problem of the status object (`origin_refused`), when there is something to say: three or more calls\" (line 54, ORP-2). Search for \"14 and 15\": packaging/tests-workflows.md line 121 \"Two universal tests are added, numbers 14 and 15 (the harness's own test titled \\\"14.\\\" is no universal test)... a summary holding the head of the survey's `error`\" (ORP-4), packages/P5.md line 15, registry.d/d36.toml line 54. commands/doctor.md lines 35-36 name \"origin-report's `origin.report` row, whose lines are `origin.report.refused`, `origin.report.unread` and `origin.report.launches`\" (ORP-3). tables/script-origin-proof-checks.toml O-REPORT now carries the reader's grammar (stamp, check, code; malformed; codes_more; the 1,500-byte bound; the launch_unread counts \"by their reason... an unread launch is its own fact, never folded into a refusal the person caused\"), O-SCRIPT carries \"in one pass that tells code from comments and literals, a template literal no string literal\" and \"returns anything but `blocked` with the head of the survey's `error` in its summary... The head is the first 560 characters of the survey's `error`, whose remedy leads\"; the table's older \"the row's `detail` in its summary\" reads \"the head of the survey's `error`\" (RS P4). Shipped and spec status.schema.json are byte-identical (diff -q clean).",
+   "check_output": "build --check: \"build --check: all generated copies are current\". check.py static (complete run 1): \"28/30 checks passed (2 failed)\" \u2014 \"FAIL launcher_inert_outside_factory_projects: inert path took 503 ms; expected a few ms\" and \"FAIL schema_fixtures_exist_and_round_trip: invalid fixture invalid_origin_state.json lacks its invalid_origin_state.expect.txt sidecar\"; the second is fixed (sidecar renamed; the fixture pytest case and both checks pass when run directly: \"schema_fixtures_exist_and_round_trip: PASS\" / \"launcher_inert_outside_factory_projects: PASS\"), the first is the documented load-flaked bound (lint/test_check); a full static rerun was started but stayed at 0% CPU for 28 minutes behind the other units' queued statics and was stopped by its own PID without producing output. pytest line 1 (complete, through the queue): \"25 failed, 1481 passed, 9 skipped, 1 xfailed in 1569.99s\". node: \"tests 294, pass 294, fail 0\". spec_lint: \"0 problem(s)\". record-array assert: \"RECORDS_OK\". plugin size 5,214,581 bytes of the 10 MB cap; the unit adds ~26.9 KB shipped (status_origin.py 15,048; checks_origin_report.py 4,547; schema +5,840; _fit +1,117; doctor row +98; one_line alias +214). first act (origin-refusals' own tests through the queue): \"37 passed in 145.71s (0:02:25)\". run_breaks last line: {\"breaks\": 15, \"held\": 15, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}. mark: 8803effbf3936c2803a9a6169e57bef812082575.",
+   "tests_passed": 20,
+   "tests_failed": 2,
+   "findings_fixed": 3,
+   "findings_left": [
+    "tests/cross: 18 failures at my base, demonstrated on a scratch clone of c7bfe2f8 without my changes (test_baseline__gate_plan, test_baseline__gate_wave, test_baseline__survey_plan, test_catalogue__registers_ideas x2, test_gate_plan__survey_plan, test_hook_core__rules_order, test_registers_spikes__cycles, test_session_rules__gate_guard, test_survey_build__gate_release, test_survey_build__team_sync, test_survey_build__wf_ingest, test_survey_build__wf_plan x3, test_survey_build__wf_spec, test_verdicts_rest__rules_order x2); test_survey_build__team_sync::test_story_frame_holds_the_team_row is the launch notes' documented preview gap",
+    "tests/unit/test_doctor_cli.py x3 and tests/unit/test_status_report.py x2: red on the pristine base, held by findings WB-origin-report-1 and WB-origin-report-2",
+    "tests/lint/test_check.py::TestRepositoryChecks::test_every_registered_check: documented load flake (fails in a full run, passes alone)",
+    "No file of another unit was edited; no target of the measured line named a missing file"
+   ],
+   "new_findings": 2,
+   "departures_from_plan": [],
+   "spec_files_changed": [
+    "rewrite/spec/schemas/status.schema.json",
+    "rewrite/spec/tables/script-origin-proof-checks.toml",
+    "rewrite/spec/rules/session-briefing.md",
+    "rewrite/spec/commands/doctor.md",
+    "rewrite/spec/packaging/tests-workflows.md"
+   ],
+   "deferred": [
+    "ORP-6 (S2c; close-out, wave 6): the three sections each read the two event files (~0.75 s a pass at the cap) are reduced to one read \u2014 left to close-out per wave-4/ORDER.md 9.8",
+    "ORP-1 (S2c): the sentence in topics/status-report.md is team-claims' to write with its claim lines (RESOLUTIONS-state.md section 3); my schema key origin serves it",
+    "ORP-5 (B4a): no spec edit needed beyond the O-SCRIPT wording I wrote \u2014 workflow-result's 600-character cap is confirmed as shipped; nothing left",
+    "The briefing fix for platform_unrecognised's two-cause wording is origin-refusals' (at its fix pass), not mine; my report shows an unread launch through the unread counts, in its own words"
+   ],
+   "needs": [],
+   "foreign_defects": [
+    {
+     "blocking": false,
+     "file": "next/plugins/vsdd-factory/py/vsdd/hooks/registry.py",
+     "id": "WB-origin-report-1",
+     "package": "P2"
+    },
+    {
+     "blocking": false,
+     "file": "next/tests/unit/test_status_report.py",
+     "id": "WB-origin-report-2",
+     "package": "S2c"
+    }
+   ],
+   "cross_tests": [],
+   "blocked": false
+  },
+  "review": {
+   "verdict": "Not done: one more fix round is needed. One major is on the path of ordinary use (WR-origin-report-1), three majors are off the path (WR-origin-report-2, -3, -4), and nine findings are minor. No blocker.\n\nWhat holds:\n- Every interface of section 3 is built with the plan's name, module and signature: SO.origin_report and its path rows, SO.launches, SO.lines, the four section verbs, the constants, DO.report, status_rule_errors.one_line, OC's seven exports, u14 and u15, RS P7's loop (verbatim), RS P6's three properties (verbatim), and the Section and Check rows.\n- The one interface that differs: the schema's `origin` is not \"typed as 3.1\". Its `codes` items and `unread_reasons` are open, so a codes row carrying a `state` validates (WR-origin-report-6).\n- Interfaces: 24 checked, 23 as promised.\n- Rows of 1.4:\n  - Row 1 holds through `bin/vsdd -C '<scratch>/pro j \u00e9/proj' status` with HOME set to a scratch folder, except the ORCH-114 pairing.\n  - Row 2 holds through the same launcher: no D36 line, exit 0.\n  - Row 3 holds only while the doctor's 90 s DEADLINE_SECONDS is not reached. At this load the row answers \"the check ran out of time\" and the exit is unchanged (WR-origin-report-3).\n  - Row 4 holds.\n  - Row 5 holds: u14 and u15 pass over story.js, spec.js, plan.js and ingest.js.\n\nBreaks (step 7), applied in clones of the mark 8803effb:\n- 26 of my own breaks, 3 doctor breaks rerun with the deadline lifted (plus an unbroken control), 8 node breaks, and 6 of the builder's rerun.\n- Held: wording, the cut (through test_grammar), events_dir a file, pop without a counter, the code from another key, both of C::status, OX.CODES, open newest, threshold 2, no cut of the fix, B5, B9, B10, B15, N1 to N5, N6b, N7, and D12, D13, D19 with the deadline lifted.\n- Not held: the run, workflow and agent_type grammar; events_dir None; a daily file that cannot be read; the unknown unread reason; a top-level counted list in _fit; LEAD_CHARS against OC's HEAD; LN.refresh; count by workflow alone; the answer's workflow left empty in oc. All are listed in WR-origin-report-4 and -5.\n- R19, B12 and B13 could not be judged at first, because the doctor tests fail unbroken under load. With the deadline lifted they are D19, D12 and D13, and each held.\n\nLedger outcomes (step 8): 3 checked, 2 confirmed.\n- D36-11: confirmed.\n- D36-14: confirmed. Part 1 is origin-manifest's, which handed over \"Remainder for P5: O-REPORT\".\n- D36-12: not confirmed. Part 1, u14, accepts seven valid texts that call workflow() with a non-literal (WR-origin-report-2).\n\nDepartures:\n- Right: F::event_seam uses a marker that carries no verdict, because log_refusal logs nothing without a session.\n- Not right: \"the report shows an unread launch through the unread counts\". The notes' ruling asks for pairing by session (WR-origin-report-1).\n\nPaths:\n- Three spec files changed outside the unit's lines in paths.txt (WR-origin-report-10).\n- ORP-2 to ORP-7 were not entered in the builder's sources file (WR-origin-report-11).\n- A cross test left a stray event file in next/.factory (WR-origin-report-12).\n- No sign of a read or write under the main checkout beyond the tools the notes allow.\n\nFindings are written to rewrite/findings/sources/extra-widen-origin-report-review.json: 13 entries, which parse as an array.",
+   "tests_rerun": "- build --check: \"build --check: all generated copies are current\".\n- check.py static: \"29/30 checks passed (1 failed)\".\n  - The failure: \"FAIL launcher_modes_on_a_live_project: gate through the runner must exit 0, got 2: ... [tests-first/runner_timeout] ... 4 s deadline passed\".\n  - Run alone in process, it failed again on another rule: \"read-walls/runner_timeout\". That is the rule deadline at a load of about 500. The unit's diff touches no hook or rule file.\n  - The lint pytest tier inside static passed (no \"FAIL pytest\").\n  - My first static run was niced by zsh's BG_NICE and starved. I stopped it by its own PID and reran it at nice 0. The lint pytest it orphaned ended by itself.\n- pytest, the unit's own three files: \"2 failed, 20 passed in 845.70s\".\n  - Run in a clone of the mark, the same tree, with the checklist's environment: GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8, stdin from /dev/null, TMPDIR a symlink to a folder with a space.\n  - The two failures are test_doctor_rows and test_doctor_unmeasured_and_raising: \"no check line starting 'origin.report.refused'\". They fail alone and unbroken (\"2 failed in 606.94s\") and pass with DEADLINE_SECONDS lifted (\"2 passed in 1440.55s\"). That is WR-origin-report-3.\n- The queued pytest line was not run:\n  - It held the unit's tests plus test_status_report, test_status_cmd, test_doctor_cli, test_doctor_table, test_schema_fixtures and test_status_briefing.\n  - It waited 4,953 s for a test_slot slot, and I stopped it by its own PID.\n  - So the builder's WB-origin-report-1 and -2 (doctor_cli x3, status_report push x2 red at base) are not verified here.\n  - tests/cross was kept out, as the task says.\n- node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: \"tests 294, pass 294, fail 0\". u14 took 13,065 ms.\n- spec_lint: \"0 problem(s)\".\n- ruff --select F821,F822 and the default rule set over the unit's six new files and three edited modules: \"All checks passed!\".\n- Breaks: run in clones of the mark with the worktree's .venv python, -B, -p no:cacheprovider. The counts are in the verdict.",
+   "interfaces_checked": 24,
+   "interfaces_as_promised": 23,
+   "outcomes_checked": 3,
+   "outcomes_confirmed": 2,
+   "findings": 13,
+   "blockers": 0,
+   "majors": 4
+  },
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "Fixer round 1 of unit origin-report (package P5) in /Users/jmagady/dev2/vsdd-factory-units/origin-report, cut from c7bfe2f8. First act ran origin-refusals' own tests through the queue: 37 passed, nothing red at base. All 13 review findings resolved: 11 fixed, 2 not-fixed as foreign-file defects recorded for their owners. Mark: f4c0ea3f379d52a494068b23f11e551fa2a929d4 (sh rewrite/tools/unit.sh mark origin-report fix-1).\n\nWR-1 (ORCH-114): SO.launches reads the record's second shape \u2014 launches gained unread and unread_reasons (record reasons run/script/both/line plus the event-only write), closed and required in both schema twins; line 6 says \"Launches this session: <recorded>, <judged> judged shipped, <n> not read (<reason> <k>, ...)\"; line 3 gains the module's own sentence \"This session's launch was not read (<reason>), so its steps could not be judged; the launch was not at fault.\"; the doctor's origin.report.launches takes the same words and warns while the session holds an unread launch, never fail. Interface change to the launches row shape (nine keys kept; launches now six keys) \u2014 the schema's origin property is the promised interface of plan 3.2, and both twins were changed together; team-claims' three properties untouched. New hook-runner test test_origin_report_launch_unread.py sends the ORCH-114 payload (Workflow by name, no args, no script) through the real registry and proves status says what the record says, and that a step of the run still stores.\n\nWR-2: the u14 lexer was rewritten \u2014 segment() opens a regular expression at / after any token that cannot end an expression (division after identifier/number/literal/)/]), reads [...] classes whole, scanCode's successors read the next significant token over whitespace and comments both sides, ?. reads as . then (, and a \\u escape standing in code is a problem naming its line. All seven review cases verified under Node (spy sees the call, checker answers one problem) and added to BAD_FORMS; oc::generated draws from them. WR-3: the three doctor tests patch vsdd.doctor.table.DEADLINE_SECONDS to 10,000 \u2014 no test rests on machine speed. WR-4: newest-row grammar cases per field plus a list run; events_dir None and a chmod-000 daily file; reason \"line\" as other; a top-level claims list in test_fit; OC.HEAD tied to OX.LEAD_CHARS with the 560 fallback removed; the aged launch record in reads_only; the 2-good-1-malformed repeats case; five oc::refused/oc::roster additions; test_from_file's two-codes-one-workflow case. WR-5: the breaks table grew from 15 to 44 rows; run_breaks.py origin-report exits 0, 44/44 held (three initially not-held rows were sharpened and re-measured held: B28 via a discriminating test_fit proportion, B36 via a pair that loses a code, B38 via a two-statement break). WR-6: codes.items typed and closed, unread_reasons typed (five reasons), fixture invalid_origin_state.codes.json + expect sidecar, held by test_schema_fixtures. WR-7: origin_report bounds its own key at ORIGIN_BYTES in UTF-8 bytes, dropping least-counted codes into codes_more; test_bound measures bytes with the longest fields and a CJK command. WR-8: the doctor rows take statuses from the report's counts and summaries from the new shared status_origin.line_rows (cause, text) pairs; _events_dir's broad try dropped. WR-9: harness minimal reused, dead code (open, module quote, assert import, quadratic offsetOf, TMP/WITH_CALL/literalCall) deleted, lines counted via a line-start index, refusedRun removes its scratch in finally. WR-10: the two misleading sentences reworded (roster read \"from the [workflows] table of tests/lint/roster.toml\"; \"the lead of [[topic:script-origin-routes]]\"); sanction/revert of the three spec hunks stays the orchestrating session's. WR-11: ORP-2..ORP-7 entered in extra-widen-origin-report.json with owners and resolutions. WR-12 and WR-13 not-fixed: foreign files (W9's cross test, P2's origin_refusal.py), recorded as WR-origin-report-F1-1/F1-2 in rewrite/findings/sources/extra-widen-origin-report-fix.json; WR-13 additionally demonstrated by the xfail test_start_line_has_no_space_before_the_comma.\n\nChecks, each as one command: build.py --check clean; check.py static 30/30 PASS; the pytest line (own files, neighbours, conformance, cross, lint) 23 failed, 1486 passed, 9 skipped, 2 xfailed in 596.95s; node --test over tests/workflows and tests/conformance 297 pass, 0 fail (u14/u15 hold over story/spec/plan/ingest with the new lexer); spec_lint.py 0 problems; build.py run once after the schema/source changes (0 regenerated). The 23 pytest failures are all foreign, none in this unit's own files: tests/unit/test_doctor_cli.py (three) and tests/cross/test_hook_core__rules_order.py + test_session_rules__gate_guard.py fail on hooks.selftest step-results:run_not_live (wrong_block) \u2014 the builder's WB-origin-report-1, owner P2/T1; tests/unit/test_status_report.py (two real-checkpoint push tests) are WB-origin-report-2, red at base, owner S2c; the remaining cross failures (baseline, catalogue, gate_plan, registers_spikes, survey_build\u00d77, verdicts_rest\u00d72) fail with origin-door refusals ([origin/unjudged], step-results/not_shipped_run) on this tree cut below the trunk, the class the launch notes assign to repairs reaching this unit at its replay. Sampled messages confirmed none touches this unit's read-only reporter. The task's pytest line named files under rewrite/spec \u2014 none, so no target was dropped. Stray next/.factory/local/events/2026-12-02.jsonl left for the orchestrating session to remove per WR-origin-report-12. Machine: Linux worker, no macOS-only forms used; no installs, all uv runs --no-sync; scratch directories removed.",
+     "mark": "f4c0ea3f379d52a494068b23f11e551fa2a929d4",
+     "tests_passed": 1486,
+     "tests_failed": 23,
+     "checks": "build.py --check: clean ('all generated copies are current'); check.py static: 30/30 passed; pytest line (test_origin_report_*, test_origin_refusals_*, neighbours, conformance, cross, lint, one process): 23 failed, 1486 passed, 9 skipped, 2 xfailed in 596.95s \u2014 all 23 failures foreign (3x test_doctor_cli + 2 cross on the WB-origin-report-1 hooks-selftest root, 2x test_status_report push tests = WB-origin-report-2, 18 cross tests failing on origin-door refusals of a tree below the trunk, none in this unit's files); node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 297 pass, 0 fail; spec_lint.py: 0 problems; run_breaks.py over the 44-row table: 44 held, exit 0. Mark: f4c0ea3f379d52a494068b23f11e551fa2a929d4.",
+     "foreign_defects": [
+      {
+       "id": "WR-origin-report-F1-1",
+       "file": "next/tests/cross/test_survey_build__wf_ingest.py",
+       "package": "W9",
+       "blocking": false
+      },
+      {
+       "id": "WR-origin-report-F1-2",
+       "file": "next/plugins/vsdd-factory/py/vsdd/state/origin_refusal.py",
+       "package": "P2",
+       "blocking": false
+      }
+     ],
+     "rejected": [
+      {
+       "id": "WR-origin-report-12",
+       "outcome": "not-fixed",
+       "what_was_done": "Foreign file: the cross test is owned by wf-ingest (W9) and tests/cross stays out of this unit's line. Recorded as WR-origin-report-F1-1 in extra-widen-origin-report-fix.json (run_hook given a tmp_path events dir, an assertion that next/.factory gains no file; the orchestrating session removes the stray 2026-12-02.jsonl before commit).",
+       "test": "rewrite/findings/sources/extra-widen-origin-report-fix.json (parses as an array); no test added in W9's file per the notes"
+      },
+      {
+       "id": "WR-origin-report-13",
+       "outcome": "not-fixed",
+       "what_was_done": "Foreign file: state/origin_refusal.py is origin-refusals' (P2) and this unit does not edit it. Recorded as WR-origin-report-F1-2 with the remedy (write the subject and its space only when a subject is given, in the template and do_of).",
+       "test": "next/tests/unit/test_origin_report_lines.py::test_start_line_has_no_space_before_the_comma \u2014 an xfail naming the finding; it failed as expected at this base and is one of the line's two xfail"
+      }
+     ]
+    },
+    "confirm": {
+     "tests_rerun": "All runs were made on the mark refs/widen/origin-report/last (f4c0ea3f). The worktree's files equal that mark byte for byte: 32 files, and the set of changed files matches.\n\n- build.py --check: \"all generated copies are current\".\n- check.py static: 30/30 passed (gen_reference skipped, package D2).\n- Confirm pytest line, through the queue: tests/unit/test_origin_report_*.py tests/hooks/test_origin_report_*.py gave 24 passed, 1 xfailed in 56.24s. The xfail is test_start_line_has_no_space_before_the_comma, which shows P2's WR-origin-report-13. No target was dropped.\n- node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 297 tests, 297 pass, 0 fail. u14 ran in 107 ms and u15 in 11 ms.\n- spec_lint.py: 0 problems.\n- ruff --select F821,F822 and default ruff over the unit's 7 Python files: all checks passed.\n- run_breaks.py over next/tests/unit/origin_report_breaks.json, through the queue: {\"breaks\": 44, \"held\": 44, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}, exit 0. Every line was held.\n\nTests around the unit, through the queue: test_status_report, test_status_cmd, test_doctor_cli, test_schema_fixtures, hooks/test_status_briefing, origin-refusals' own tests and tests/lint gave 1153 passed, 5 failed, 7 skipped, 1 xfailed in 138s. The 5 failures are not this unit's:\n- test_status_report.py::test_the_push_line_through_a_real_checkpoint and ::test_push_row_survives_a_busy_store_through_a_real_checkpoint. The checkpoint is refused as origin/unjudged.\n- test_doctor_cli.py::test_keys_and_types_outside_a_project, ::test_counts_match_checks_and_exit_is_ok_without_fail and ::test_text_carries_the_groups. hooks.selftest fails with step-results:run_not_live (wrong_block).\n\nAll five fail the same way in a clone of the base c7bfe2f8 (\"5 failed in 16.49s\"). They are already in the ledger as WB-origin-report-1 (P2) and WB-origin-report-2 (S2c), so no new entry was written.\n\nRows 1 to 3 of 1.4, run again through the real plugins/vsdd-factory/bin/vsdd with HOME in scratch and a project at \"pro j \u00e9\", hold:\n- Status with nothing refused: no D36 line, origin zeros, launches null.\n- After refusals: the D36 lines, a Problem line at 3 refusals, and the launches row filled with a fresh caller marker and null from a terminal.\n- Doctor: the origin.report rows are warn/warn/ok. The exit is 1 before and after the refusals, from hooks.live with no marker and from hooks.selftest (WB-1).\n\nRows 4 and 5 hold through the briefing tests and u14/u15. One reading note: a caller marker serves one command, so each probe call wrote a new one.\n\nForeign: ignored stray event files from the cross test of W9 stand in this worktree, next/.factory/local/events/2026-12-02.jsonl and a new 2026-12-03.jsonl. The new one was written today at 21:11 and 21:16 UTC, before this confirmation, by runs of tests/cross in this worktree, under session sess-cross-ingest. This is WR-origin-report-F1-1 (W9); the orchestrating session removes both files before the commit.\n\nLeftover /tmp/origin-report-oc-* folders are WR-origin-report-C1-3. One of them, from 15:35, was left by this confirmation's run of run_breaks.py and was not removed, because no mktemp -d of mine made it.\n\nJudged as confirmed (10 of 13):\n- WR-3: in a clone, DEADLINE_SECONDS at 0.001 keeps the three doctor tests passing. With the monkeypatch removed they fail.\n- WR-4: B21 to B30, B35, B36, B40, B42 and B43 are held.\n- WR-6: a probe of codes rows (int code, string count, missing since, extra state) and of the reasons (string, unknown key) is refused in both twins.\n- WR-8, WR-9, WR-10 and WR-11.\n- WR-12 and WR-13: correctly routed to W9 and P2, as the review itself named them.\n\nBreaks were made only in clones of the mark, and every scratch directory of mine was removed. Nothing ran outside this worktree except the queue and run_breaks.py from the main checkout, as the notes allow. build.py was not run, because no source was changed.",
+     "checked": 13,
+     "confirmed": 9,
+     "still_open": 8
+    }
+   },
+   {
+    "round": 2,
+    "fix": {
+     "summary": "Fix round 2 of origin-report in /Users/jmagady/dev2/vsdd-factory-units/origin-report, all 8 findings fixed. WR-1: the unread-launch pairing is by the newest refusal's own envelope session \u2014 newest gained required `session_id` and `unread` keys in both schema twins, gated by code (platform_unrecognised; launch_not_seen with a write fault only), the record's rows folded per session with max() so no launch counts twice, `checks` re-marks and the briefing's repeated-code problem substitutes the launch sentence for do_of's two causes when every refusal of the code sits in a paired session; cases A\u2013D measured in test_lines/test_repeats plus a second-session hook-runner test; O-REPORT's spec row states the pairing. WR-2: the lexer forks at every reading-dependent `/` (after `)`, `]`, `}`, `++`, `--`, identifiers, keywords) and lexes both readings, keeps the one with fewer faults, flags texts whose readings differ in workflow-call occurrences, and faults raw-line-break strings, `<!--` and line-initial `-->`; the eight texts are BAD_FORMS rows with owed counts, oc::generated owes their sum, and a new differential compiles and runs every form under Node's vm with a spy, asserting a problem whenever the spy sees a non-literal argument. WR-7: _bound re-runs in `checks` after launches fills; test_bound uses the grammar's longest fields (workflow 32, agent_type 64) and a new through-status test measures the key in compact UTF-8 bytes with a marker. WR-5: B18 retexted to the plan's old opener list over prev, the four missing rows added (bound B48, event_seam B53, B::line no-cut B54, from_file print-the-state B55), run_breaks.py: 55 breaks, 55 held, exit 0. C1-1: link closed (lint half filed as F2-1, S2c). C1-2: .fixtmp removed from the worktree root. C1-3: every tmp() in try/finally plus a listing test. C1-4: ctx.log write faults carry failed=launch|began in rules/script_origin.py (declared hunk, the finding names packages P5,P4) and only launch faults are counted; event-types row gap filed as F2-2 (P2). Interface changes other units build against: the status schema's newest row gained two required keys (session_id, unread) in both twins \u2014 this unit is the schema's one editor \u2014 and SO.problems reads obj[\"_events_dir\"] (the second event read ORP-6 leaves to close-out). Tests/support: ORP.launch_unread now logs the event beside the record row as the real recorder does. Red at base and not mine (measured on a pristine archive of the fix-1 mark f4c0ea3f): tests/unit/test_status_report.py::{test_the_push_line_through_a_real_checkpoint,test_push_row_survives_a_busy_store_through_a_real_checkpoint} and the three tests/unit/test_doctor_cli.py failures, which trace to the hooks selftest case step-results:run_not_live answering wrong_block (foreign defect WR-origin-report-F2-3, package P4); the 18 cross failures are in files this unit does not own and cross tests stay out of the line (test_survey_build__team_sync::test_story_frame_holds_the_team_row is the notes' named preview red). Machine state: the notes' macOS-specific commands were not needed; all runs on the Linux worker through the queue. Checks: build.py (0 regenerated) then build --check clean; check.py static 30/30 PASS; pytest line through the queue 1487 passed, 23 failed (classified above; no failure passed-alone-on-retry remained unexplained); node --test 299 passed, 0 failed; spec_lint 0 problems; breaks 55/55 held. Plugin size 5,229,211 bytes (cap 10 MB); the unit's shipped additions this round are status_origin.py 25,838 B, checks_origin_report.py 4,917 B, rules/script_origin.py +~350 B, and +261 lines in the shipped schema. Scratch directories removed before the mark; the mark command printed 9402c8e0d9814e8c9ef1912943b4de3ab4bb6200.",
+     "mark": "9402c8e0d9814e8c9ef1912943b4de3ab4bb6200",
+     "tests_passed": 1786,
+     "tests_failed": 23,
+     "checks": "cd next && uv run --no-sync python tools/build.py: \"build: 0 file(s) regenerated\"; build.py --check: \"all generated copies are current\"; check.py static: \"30/30 checks passed ... check: static passed\"; pytest line through the queue in one process (tests/unit/test_origin_report_*.py tests/hooks/test_origin_report_*.py tests/unit/test_story_ready.py tests/unit/test_e2e_fixture.py tests/hooks/test_step_results.py tests/hooks/test_ordinary_commands.py tests/unit/test_status_report.py tests/unit/test_status_cmd.py tests/unit/test_doctor_cli.py tests/unit/test_doctor_table.py tests/unit/test_schema_fixtures.py tests/hooks/test_status_briefing.py tests/unit/test_origin_refusals_*.py tests/hooks/test_origin_refusals_*.py tests/conformance tests/cross tests/lint): 1487 passed, 23 failed, 9 skipped, 2 xfailed \u2014 the failures classified in the summary (2 status_report pre-existing at the fix-1 mark, measured on a pristine archive of f4c0ea3f; 3 doctor_cli through the foreign selftest defect F2-3; 18 cross, out of the line per the task, files this unit does not own, among them the notes' named test_survey_build__team_sync::test_story_frame_holds_the_team_row); node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 299 passed, 0 failed; spec_lint.py: \"0 problem(s)\"; run_breaks.py: 55/55 held, exit 0. First act: the own tests of origin-refusals in the base: 37 passed in 17.00s, nothing red at the base.",
+     "foreign_defects": [
+      {
+       "id": "WR-origin-report-F2-1",
+       "file": "rewrite/tools/spec_lint.py",
+       "package": "S2c",
+       "blocking": false
+      },
+      {
+       "id": "WR-origin-report-F2-2",
+       "file": "rewrite/spec/tables/event-types.toml",
+       "package": "P2",
+       "blocking": false
+      },
+      {
+       "id": "WR-origin-report-F2-3",
+       "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py (hooks selftest; case step-results:run_not_live)",
+       "package": "P4",
+       "blocking": true
+      }
+     ],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "All runs are on the worktree, whose files equal the mark fix-2 = last (9402c8e0); the only change since the mark is my two output files. (1) tools/build.py --check: 'all generated copies are current', exit 0. (2) tools/check.py static: 30/30 passed, gen_reference SKIP (package D2), exit 0. (3) pytest of tests/unit/test_origin_report_*.py and tests/hooks/test_origin_report_*.py (four files, none dropped): 25 passed, 1 xfailed, exit 0. The xfail is test_start_line_has_no_space_before_the_comma, WR-origin-report-13, state/origin_refusal.py being P2's. (4) node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 299 tests, 299 pass, 0 fail, u14 and u15 included. (5) rewrite/tools/spec_lint.py: 0 problems, exit 0. (6) ruff --select F821,F822 and the default rule set over the unit's eleven Python files: all checks passed. Breaks: run_breaks.py over the whole table: {\"breaks\": 55, \"held\": 55, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}, exit 0, with no line other than held. Each break was then applied myself in a clone of refs/widen/origin-report/last, made as ORCHESTRATION.md section 3 gives it. B46, B47, B48 (test_bound: 1568 > 1500), B49 (test_status_bound_with_a_marker: 1545 > 1500), B52, B53, B54 and B55 each trip the intended assertion. B18, B50 and B51 fail 'oc::forms bad' and 'oc::generated', against a control of 13/13 passing. B45 is hollow: SyntaxError 'Missing catch or finally after try', the file never loads. Probes in the clone (never in the worktree) measured WR-origin-report-1 parts (1) to (3), the three lexer texts of WR-origin-report-2, and the leak and the began count of C1-3 and C1-4. Rows 1 to 3 of 1.4 were run through the shipped launcher bin/vsdd, with HOME set to a scratch folder, in a project at 'pro j \u00e9'. From a terminal they hold. The doctor's exit 1 comes from hooks.live (no marker, expected) and from hooks.selftest 'step-results:run_not_live (wrong_block)'. hooks.selftest is red with the base commit c7bfe2f8's own plugin as well, so it is not this unit's; the fixer filed it as WR-origin-report-F2-3 (P4). The neighbouring tests/hooks/test_origin_verdict_recorder.py and test_origin_verdict_runner.py pass beside the script_origin.py hunk: 20 passed. Not this unit's, and not listed: the git-ignored next/.factory/local/events/2026-12-04.jsonl in the worktree was written at 02:00 UTC by a cross test (session sess-cross-ingest), before my runs. Three /tmp/origin-report-oc-* folders from earlier runs (14:45, 15:04, 15:35) remain, not mine and left alone. The one folder my break leaked was removed by its exact path, and my mktemp directory /tmp/bMvHeO was removed. Files written: rewrite/findings/outcomes/widen-origin-report-confirm-2.json (4 entries) and rewrite/findings/sources/extra-widen-origin-report-confirm-2.json (WR-origin-report-C2-1, C2-2). Both parse as arrays.",
+     "checked": 8,
+     "confirmed": 4,
+     "still_open": 6
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "WR-origin-report-1",
+    "severity": "major",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_origin.py",
+    "problem": "Fixed in part; on the path of ordinary use. (1) On vsdd status with a caller marker, SO.checks reads the events from obj['_events_dir']. status_report.status() pops that key (status_report.py:193) before cmd_status runs the checks verb, so the verb re-marks newest from no events. Measured: one platform_unrecognised refusal of sess-a, which holds an unread script launch, gives newest.unread 'script 1' with no marker or with sess-a's marker. With sess-b's marker it gives '' and the Newest line has no sentence, so case C fails through vsdd status. On the same path the caller's own write fault counts 0, where the doctor and a direct read say 1 (write 1); that has stood since fix-1. (2) problems() has no code gate. Three not_shipped refusals of an edited copy (case A in the briefing), three unjudged refusals, or three launch_not_seen refusals with only a script reason, all from a session with an unread launch, get 'This session's launch was not read (script 1) ... the launch was not at fault.' in place of do_of. (3) The hook-runner case-C test is hollow for the Newest line: its assertion is met by the briefing problem's 'Fix:' line.",
+    "proposed_fix": "In SO.checks, resolve the events directory from inv.environ (vsdd.events.events_dir_of), as doctor/checks_origin_report._events_dir does, when the object holds no _events_dir. In _paired_fix, gate each refusal as _unread_mark does (codes in _UNREAD_CODES; launch_not_seen only with write reasons). Tests: through vsdd status --json and the text, with a second session's marker and ONE refusal, assert newest.unread 'script 1' and the sentence on the line beginning 'Newest:'. Assert the caller's write fault gives launches.unread 1 through vsdd status --json. In test_repeats, three not_shipped and three unjudged refusals keep do_of's text. Breaks: events read from obj alone in checks; no code gate in _paired_fix.",
+    "packages": [
+     "P5"
+    ]
+   },
+   {
+    "id": "WR-origin-report-2",
+    "severity": "major",
+    "file": "next/tests/workflows/origin_report_checks.mjs",
+    "problem": "Class not closed, for the third time; not on the path of ordinary use. The fork lexes both readings, but it compares only callHits (workflow directly followed by '(' inside one code segment), while the rule judges every occurrence of the name. Three valid texts that Node runs with a spy (the spy saw 'vsdd-factory:other') get calls [] and problems []: if (a) /'/.test(s); const w = workflow; w(name); //'   if (a) /'/.test(s); workflow /**/ (name); //'   if (a) /'/.test(s); (0, workflow)(name); //'. Two-slash chains are caught.",
+    "proposed_fix": "For 5.4(3), a change of approach and not a patch: at a dependent slash, compare between the two readings every source index where the word workflow or a \\u escape stands in code (the set the rule judges), and make any difference a problem. Add the three texts to BAD_FORMS with runs: true. Replace the chosen-case differential with a generated one: slash contexts crossed with every shape the rule names, each run under Node with the spy.",
+    "packages": [
+     "P5"
+    ]
+   },
+   {
+    "id": "WR-origin-report-C1-3",
+    "severity": "major",
+    "file": "next/tests/workflows/origin_report.test.mjs",
+    "problem": "Fixed in code (all five tmp() uses are in try/finally), not in its test; not on the path of ordinary use. The listing test watches only its own case. With a refused-bad case's finally removed and its assertion failed, the case leaked a folder and no leak test failed (measured). Break B45 is hollow: it leaves 'try {' with no catch or finally, so the file fails with SyntaxError and run_breaks counts it as held.",
+    "proposed_fix": "Read the os.tmpdir() listing filtered to 'origin-report-oc-' at module load and compare it in an after() hook (or the file's last test) over the whole file. Make B45 a break with valid syntax: drop one refused-bad case's rmSync from its finally and fail its assertion, held by that hook.",
+    "packages": [
+     "P5"
+    ]
+   },
+   {
+    "id": "WR-origin-report-C1-4",
+    "severity": "major",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_origin.py",
+    "problem": "Fixed in two of three readers; not on the path of ordinary use. _unread_line still counts the clear's began fault as an unread launch. Measured: one event {reason: write, failed: began} alone gives rep.unread 1, the line 'Launches not read: 1 (write 1)' and a warn on the doctor's origin.report.unread row, against the O-REPORT sentence the fix wrote ('no count or pairing reads it as one'). The readers also disagree on a write event with no failed field: _session_unread pairs it, _write_faults skips it, _unread_line counts it.",
+    "proposed_fix": "One predicate in SO used by _unread_line, _session_unread and _write_faults, where failed == 'began' is no unread launch. Decide once how a write event without failed reads, and write that into O-REPORT. Test: a began fault alone gives no 'Launches not read' line and no doctor unread warn. Break: count began in _unread_line.",
+    "packages": [
+     "P5"
+    ]
+   },
+   {
+    "id": "WR-origin-report-C2-1",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_origin.py",
+    "problem": "New, caused by the fix of WR-origin-report-1. The sentence 'This session's launch was not read (...)' is now also said about another session's refusal (case C seen from another session or from a terminal), and in the briefing for reasons _paired_fix adds up across several sessions ('script 2'). The message misleads; its remedy works.",
+    "proposed_fix": "Name the session when it is not the reader's ('The launch of session <id> was not read ...'), and say 'The launches of <n> sessions ...' when more than one is summed. Tests in test_lines, test_repeats and the hook-runner test; break: the fixed wording.",
+    "packages": [
+     "P5"
+    ]
+   },
+   {
+    "id": "WR-origin-report-C2-2",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/script_origin.py",
+    "problem": "New, caused by the fix of WR-origin-report-C1-4. The declared hunk (failed='launch' and failed='began') is outside every origin-report line of wave-4/paths.txt, in a file where origin-refusals (in review) holds a sanctioned hunk. Its neighbouring tests pass (20 passed).",
+    "proposed_fix": "The orchestrating session either adds 'origin-report hunk next/plugins/vsdd-factory/py/vsdd/rules/script_origin.py' to wave-4/paths.txt before the seal, ordered after origin-refusals' hunk (wave-4/ORDER.md 8), or moves the two keywords to P4's next unit, with the sess-clear rows of test_lines skipping until they stand.",
+    "packages": [
+     "P5"
+    ]
+   }
+  ]
+ }
+}

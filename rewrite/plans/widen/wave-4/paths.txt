@@ -623,3 +623,15 @@ release  hunk next/tests/unit/test_index_wall_markers.py
 # e2e-smoke (its report, 2026-12-03): the page of the CI workflows says that e2e.yml holds the smoke tier's weekly
 # job on macOS, `smoke-macos`, beside the story and conformance tiers: one sentence that follows the unit's own job.
 e2e-smoke  hunk rewrite/spec/packaging/ci.md
+
+# origin-report (its report, 2026-12-03): four files outside its lines, each diff read by the report's fork.
+# (1) rules/script_origin.py: two keywords on the two calls that log workflow.launch_unread with reason write
+#     (failed="launch" in _record, failed="began" in _begun), so that the report counts only launch faults
+#     (WR-origin-report-C1-4, the second fix pass; WR-origin-report-C2-2 asks for this line). The file is
+#     origin-refusals' (P2), whose third round changes other lines of it (its head, its imports, and after
+#     _judge): this unit's hunk is ordered after origin-refusals' (wave-4/ORDER.md 8).
+# (2) to (4): one sentence each on three spec pages, the plan's own items ORP-3, ORP-4 and ORP-2.
+origin-report  hunk next/plugins/vsdd-factory/py/vsdd/rules/script_origin.py
+origin-report  hunk rewrite/spec/commands/doctor.md
+origin-report  hunk rewrite/spec/packaging/tests-workflows.md
+origin-report  hunk rewrite/spec/rules/session-briefing.md
