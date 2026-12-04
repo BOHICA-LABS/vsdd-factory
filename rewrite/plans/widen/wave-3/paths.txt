@@ -2901,3 +2901,13 @@ late-state-owed  hunk next/tests/unit/test_config_set_cmd.py
 late-state-owed  hunk next/plugins/vsdd-factory/py/vsdd/state/cmd_path.py
 late-state-owed  hunk next/tests/unit/fix_method_paths_breaks.json
 late-state-owed  hunk rewrite/spec/commands/path.md
+
+# The round co-collect-stop (2026-12-04; cut from a commit that holds co-tests-late-3 and not fix-staging-paths): ORCH-339: the
+# collection stop of the promoted tree (the module-level read of test_co_check_bound_1.py through the staging
+# folder) and the guard of co-tests-late-3's own table, a staging-path file no owed row names, both without the helper;
+# two rows in co-tests-late-3's own table of breaks. The table's read of test_co_check_bound_1.py stays owed: the round
+# co-staging-late-3 takes it with the helper.
+co-collect-stop  own  rewrite/findings/outcomes/co-collect-stop*.json
+co-collect-stop  hunk next/tests/unit/test_co_check_bound_1.py
+co-collect-stop  hunk next/tests/unit/test_co_tests_late_3_round.py
+co-collect-stop  hunk next/tests/unit/co_tests_late_3_breaks.json
