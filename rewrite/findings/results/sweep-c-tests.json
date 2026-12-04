@@ -1,0 +1,96 @@
+{
+ "logs": [
+  "sweep-c-tests, round 1: 23 of 24 fixes confirmed, 1 still open."
+ ],
+ "result": {
+  "name": "sweep-c-tests",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/sweep-c-tests",
+  "base": "ae9b6575057b9ecc58a568c52a78e640824c5184",
+  "given": 24,
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "Sweep round sweep-c-tests-1 complete on worktree /Users/jmagady/dev2/vsdd-factory-units/sweep-c-tests (trunk ae9b6575057b9ecc58a568c52a78e640824c5184). Read-and-record only: no product, test or spec file changed; the only file written is the round's own record rewrite/findings/outcomes/sweep-c-tests.json (git status shows it alone). All 24 entries were measured on the tree, each by its own run through the queue (rewrite/tools/test_slot.py) or by reading the code/spec as it stands today: 17 fixed, 3 rejected, 4 left-for-builder. No blocker and no major still stands: the four majors (widen-survey-story-r3-C1-1, widen-wf-ingest-r3-C1-2, wf-feature-r3-C1-3, widen-team-sync-r3-C2-5) are all built on the trunk and were measured green by my own runs. The four left-for-builder are all minor, destinations: widen-prelude-r5-C1-3 -> spec-round (loader half built; rewrite/spec/packaging/sample-project.md line 92 still states the old directory grammar and stale ORCH-2 reason), widen-survey-build-r5-C2-1 -> co-tests-late (test_lint_node still truncates node output to 8000 chars with no --test-reporter=tap), WR-survey-build-F1-3 -> co-tests-late (test_kill_mid_measure_is_bounded still bounds on a 30 s wall-time window, already tracked in the ruling's list of five), fix-gate-registry-C1-2 -> co-tests-late (unused import 'from vsdd.state import locks as locks_store' at next/tests/unit/test_status_report.py line 631, ruff F401; the kept .orch/status-registry.patch hunk was not carried into the landed unit status). Rejections: WB-wf-plan-2 and widen-wf-plan-r3-C1-1 are the same matter as the fixed widen-wf-ingest-r3-C1-2; fix-git-forms-r3-C2-3 is, by its own text, fix-git-forms-r2-C1-2 measured again (fixed). Checks all green: (a) git status --short lists only the outcome file; (b) the outcome file parses as an array of 24, ids exactly the given ones each once, outcomes {fixed, left-for-builder, rejected}; (c) spec_lint 0 problem(s); (d) tools/build.py --check 'all generated copies are current'. No __pycache__ left under next/plugins. My scratch temp root was removed. Mark recorded. In this return the four left-for-builder entries appear as not-fixed per the round's ruling 5; the file itself writes left-for-builder. 162 test executions were run as measurements, all passed; no measurement failed, so no load-flake report is owed.",
+     "mark": "21489d55e527075cb394b9185f396d85490442b9",
+     "tests_passed": 162,
+     "tests_failed": 0,
+     "checks": "(a) git -C /Users/jmagady/dev2/vsdd-factory-units/sweep-c-tests --no-optional-locks status --short lists only '?? rewrite/findings/outcomes/sweep-c-tests.json'. (b) the checker prints '24 outcomes; the ids are the ones given, each once: True ; ['fixed', 'left-for-builder', 'rejected']'. (c) python3 -B rewrite/tools/spec_lint.py prints '0 problem(s)' (registry: 20 agent, 32 artifact, 65 command, 26 config, 6 doc, 91 package, 36 packaging, 18 record, 18 rule, 51 schema, 13 skill, 36 table, 109 topic, 12 workflow). (d) uv run --no-sync python tools/build.py --check prints 'build --check: all generated copies are current'. Additional: find next/plugins -name __pycache__ found nothing; no python, test or spec file changed, so tools/check.py static and the node suites were not run as checks (green on this commit at the landing); the pytest --collect-only line was not needed per ruling 7. Mark recorded: sh rewrite/tools/unit.sh mark sweep-c-tests sweep-c-tests-1 printed 21489d55e527075cb394b9185f396d85490442b9. Scratch temp root /tmp/sweep-c-tests.w07jCp removed by its own path.",
+     "not_fixed": [
+      {
+       "id": "WB-wf-plan-2",
+       "outcome": "rejected",
+       "what_was_done": "Same matter as widen-wf-ingest-r3-C1-2, whose outcome in this file is 'fixed': origin-manifest's fourth round is an ancestor of the trunk, the hardcoded {'story': ...} dict at the named line is gone (entries = tree_rows(plugin)).",
+       "test": "same measurement run: '1 passed in 3.27s'"
+      },
+      {
+       "id": "widen-prelude-r5-C1-3",
+       "outcome": "not-fixed",
+       "what_was_done": "LEFT FOR spec-round: loader half built - REFUSED_CHARACTERS = re.compile(r\"[\\x00-\\x1f\\x7f']\") at load.py line 76 refuses only an apostrophe, a control character or DEL, with fresh reason and citing test (test_e2e_fixture.py:255-261, green in my run). Standing: rewrite/spec/packaging/sample-project.md line 92 still says 'carries a character outside A-Za-z0-9_@%+=:,./- - the hook approves vsdd -C <dir> only for such words (ORCH-2)', the stale grammar the loader no longer holds; the page must state the grammar as the loader holds it.",
+       "test": "none: left-for-builder - the standing half is a spec sentence, not a test; the loader's own tests pass"
+      },
+      {
+       "id": "widen-survey-build-r5-C2-1",
+       "outcome": "not-fixed",
+       "what_was_done": "LEFT FOR co-tests-late: the proposal is not built. tests/lint/test_ingest_workflow.py::test_lint_node (lines 67-85) still ends with out = (proc.stdout + proc.stderr)[-8000:] and a plain assert on returncode - no --test-reporter=tap, no not-ok blocks, no signal - so a node file ending early under load would again name no subtest. Passes today ('1 passed in 1.26s' alone; 4 passed as a file).",
+       "test": "none: left-for-builder - the test passes; the entry's improvement (a failure message naming the subtest) is the work"
+      },
+      {
+       "id": "widen-wf-plan-r3-C1-1",
+       "outcome": "rejected",
+       "what_was_done": "The join the entry awaited has happened: origin-manifest's fourth round is an ancestor of the trunk and the test passes with plan.js and ingest.js shipped; same matter as WB-wf-plan-2 and widen-wf-ingest-r3-C1-2 (fixed). Nothing asked of origin-manifest.",
+       "test": "same measurement run: '1 passed in 3.27s'"
+      },
+      {
+       "id": "WR-survey-build-F1-3",
+       "outcome": "not-fixed",
+       "what_was_done": "LEFT FOR co-tests-late: the bound is still wall time - test_kill_mid_measure_is_bounded waits for the worker inside 'while time.monotonic() - started < 30' (line 486) and a 60-fold ps-scan with sleep 0.5; the events are watched inside a window, not bounded on. Already tracked in the orchestrating session's ruling of 2026-12-04 among the five tests that fail only under load ('by its window of 30 s to see both lanes'). Passes alone: '1 passed in 4.53s'.",
+       "test": "none: left-for-builder - the test passes alone; the entry asks for an event-bound instead of wall time"
+      },
+      {
+       "id": "fix-gate-registry-C1-2",
+       "outcome": "not-fixed",
+       "what_was_done": "LEFT FOR co-tests-late: the unused import stands on the trunk. ruff: 'Found 1 error' - F401 at line 631, 'from vsdd.state import locks as locks_store' imported and not used. The removal rides in /Users/jmagady/dev2/vsdd-factory-units/.orch/status-registry.patch (line 9), but the landed unit status (commit 1e23ad3aa, STACK-status-3) rebuilt the file's registry hunks and the import stayed. One line to drop.",
+       "test": "uv run --no-sync ruff check --no-cache tests/unit/test_status_report.py prints 'Found 1 error' (F401, line 631)"
+      },
+      {
+       "id": "fix-git-forms-r3-C2-3",
+       "outcome": "rejected",
+       "what_was_done": "Its own text says 'This is fix-git-forms-r2-C1-2 (S2c), measured again. Merge this entry into it' - the same dated-test matter, whose outcome in this file is 'fixed' (built by ORCH-57 in fix-dated-tests).",
+       "test": "same measurement run: '1 passed in 0.49s'"
+      }
+     ]
+    },
+    "confirm": {
+     "checks_rerun": "I measured all 24 entries myself, including the four majors marked fixed, with my own breaks. 23 outcomes are right. One is wrong: WR-rules-order-12 was marked fixed, but its part (3) still stands. It is not on the path of ordinary use, so no blocker or major that a person meets in ordinary use is open.\n\nChecks. The orchestrating session's ruling 7 holds over the task's list, so I did not run tools/check.py static or the node suites. The pytest line is a collection only.\n(a) git status --short, after my writes: '?? rewrite/findings/outcomes/sweep-c-tests-confirm.json' and '?? rewrite/findings/outcomes/sweep-c-tests.json', nothing else. The fixer's diff HEAD..21489d55 is that outcome file alone (146 lines). The file in the worktree is byte-identical to the mark.\n(b) The fixer's outcome file: '24 outcomes; the ids are the ones given, each once: True ; ['fixed', 'left-for-builder', 'rejected']'. My confirm file also parses as an array: 24 entries, in the given order.\n(c) python3 -B rewrite/tools/spec_lint.py: '0 problem(s)', before and after my writes.\n(d) tools/build.py --check: 'build --check: all generated copies are current', before and after.\n(e) pytest --collect-only tests/lint: '1066 tests collected in 3.38s'.\n\nMeasured line. One process through the queue (the worktree's own copy of test_slot.py, identical to the main checkout's), TMPDIR my own temp root. It ran survey_plan_done, survey_plan_close, status_report and gate_plan_cli in that order, plus the tests of every other entry. Result: '215 passed, 1 xfailed in 75.82s'. The xfail is 'tests/lint/test_lint_xref.py::test_the_case_tables_quote_their_placeholders - WR-gate-guard-F2-1: 83 unquoted placeholder(s), first: ordinary-commands.toml:probe-marker-by-plugin-path ...' and is the proof for WR-rules-order-12. Also run: tests/hooks/test_ordinary_commands.py with TMPDIR a symlink to a directory with a space: '6 passed in 9.01s'. Ruff on tests/unit/test_status_report.py: 'Found 1 error.' (F401, line 631), so fix-gate-registry-C1-2 still stands as recorded.\n\nBreaks, made in a clone of refs/widen/sweep-c-tests/last and run with the worktree's .venv:\n- B1, a pop of 'spec' put back in test_the_push_line_through_a_real_checkpoint: '1 passed, 1 error'. The guard names \"removed 'spec'\".\n- B2, a render of the one edited script in test_problem_differs_then_write: '1 failed'. The feature, ingest and plan rows are missing.\n- B3, test_seam_survey back to --wait 0: 'KeyError: 'run_id''.\n- B4, the young spike set to _stamp(-31 days): \"assert 'kept' == 'nothing'\".\n- B5, the old form (a plain install and a pop of 'spec') in test_t7_revise_clearance_through_the_real_run, run with test_gate_plan_cli.py: '11 passed, 1 error', the guard naming 'spec'.\n- B6, make_absent without its delattr: 'DID NOT RAISE <class 'ImportError'>'.\n- B7, failed_runs counting from the run before the newest: 'assert 1 == 2'.\n\nRejected outcomes: all three reasons hold. WB-wf-plan-2 and widen-wf-plan-r3-C1-1 are the same matter as widen-wf-ingest-r3-C1-2 (fixed; B2). fix-git-forms-r3-C2-3 is fix-git-forms-r2-C1-2 again, by its own text (fixed; B4).\n\nSmall gaps in the record, outcomes still right (noted in my confirm file):\n- Ruling 9 asks for the later id that took an entry; the fixer named none here. The page half of widen-prelude-r5-C1-3 is also E2S-1, which the orchestrating session already sent to the spec round. widen-walls-write-r3-C1-3 was built as WR-catalogue-24 (trunk commit 0bc8fa90) and verified as SEAM3-4 and WR-preview-C2-4.\n- Minor misstatements: the corpus runs rules-order-1 to 25, not 1 to 12. The wait loop is at line 488, not 486. The size cap was raised by decision D42, not D40.\n- Destinations: the files of fix-gate-registry-C1-2 and WR-survey-build-F1-3 are held by hunks of origin-refusals (in flight as widen-origin-refusals-r3), and test_gate_wave_job.py also by flags-jobs (closed, not landed). A co-tests-late round can take them only after those land.\n\nHousekeeping. No __pycache__ under next/plugins before or after my runs (count 0). I made no new findings, so I wrote no sources file. No mark was taken: SCRIPTS.md gives the mark to builders and fixers only. Both background runs ended (PIDs 1663567 and 1776004). I removed my temp root /tmp/sweep-c-tests.oBGNst by its exact path; nothing else was removed. My only file is rewrite/findings/outcomes/sweep-c-tests-confirm.json.",
+     "checked": 24,
+     "confirmed": 23,
+     "still_open": 1
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "WR-rules-order-12",
+    "severity": "major",
+    "file": "rewrite/findings/outcomes/sweep-c-tests.json (entry WR-rules-order-12); next/tests/lint/test_lint_xref.py::test_the_case_tables_quote_their_placeholders (lines 469, 473); next/tests/hooks/cases/ordinary-commands.toml; rewrite/findings/outcomes/widen-rules-order.json (WR-gate-guard-F2-1)",
+    "problem": "The sweep recorded 'fixed: every numbered part stands built', but part (3) of the problem still stands. Part (3) is WR-gate-guard-F2-1 (WR-rules-order-11), which the entry calls undone. The sweep renumbered the parts and only checked that F2-1 has an outcome entry. Measured on the trunk: 'XFAIL tests/lint/test_lint_xref.py::test_the_case_tables_quote_their_placeholders - WR-gate-guard-F2-1: 83 unquoted placeholder(s), first: ordinary-commands.toml:probe-marker-by-plugin-path command: the placeholder {plugin} stands unquoted in shell text'. Counted in process: the hook case files hold 0 unquoted placeholders and the corpus holds 83, in 81 entries ({root} 79, {tmp} 3, {plugin} 1). test_lint_xref.py line 469 still reads the private SL._unquoted, and line 473 still holds the xfail branch. So F2-1's recorded outcome in widen-rules-order.json ('passes with no expected-failure mark') is untrue, as this entry's last outcome (widen-rules-order-r3-2.json, left for B6) already said. Parts (1), (2) and the unrecorded ids are built. This is a major only by the checklist's rule that an outcome 'fixed' that is not, in any part, is a major. It is not on the path of ordinary use: the corpus test passes under a spaced TMPDIR ('6 passed'), so no new round is needed, only a record correction.",
+    "proposed_fix": "Record WR-rules-order-12 as left-for-builder: 'LEFT FOR lint-first (B6; else lint-close)'. lint-first's lines in wave-6/paths.txt hold both files: test_lint_xref.py ('the placeholder test asserts') and ordinary-commands.toml ('each bare {root} single-quoted'). What to build is what widen-rules-order-r3-2.json gives: single-quote every corpus placeholder; join the corpus's [[entry]] commands to the check through a public function of tests/lint/shipped_lint.py instead of _unquoted; drop the xfail branch so the test asserts; correct the outcomes of WR-gate-guard-11 and WR-gate-guard-F2-1. Test: test_the_case_tables_quote_their_placeholders passes with no xfail mark. Break: one placeholder left unquoted fails it.",
+    "packages": [
+     "B6",
+     "H5"
+    ]
+   }
+  ],
+  "marks": {
+   "sweep-c-tests-1": "21489d55e527075cb394b9185f396d85490442b9"
+  },
+  "record_files": {
+   "outcomes": [
+    "sweep-c-tests.json",
+    "sweep-c-tests-confirm.json"
+   ],
+   "sources": []
+  }
+ }
+}
