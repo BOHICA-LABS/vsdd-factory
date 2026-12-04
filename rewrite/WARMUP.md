@@ -1,36 +1,34 @@
 # Warm-up prompt
 
 Paste the block below after a compaction, or as the first message of a new session, to reload what is
-needed to continue the 1.0 rewrite. Refreshed on 2026-12-04 at 07:47 on the Linux worker, for a compaction
+needed to continue the 1.0 rewrite. Refreshed on 2026-12-04 at 09:12 on the Linux worker, for a compaction
 asked by the director. Part (0.0) of the block 'RESUME HERE' in `rewrite/STATE.md` is the index of that
 moment and wins over everything older in the record; its first row under OWED BY THE ORCHESTRATING SESSION
-BEGINS WITH "THE STATE AT THE COMPACTION OF 07:47 ON 2026-12-04" (fourteen numbered points: the trunk, the
-stack and the next landing with its steps, the longest chain, the units closed and not stacked, the rounds
-launched, the forks, the background tasks, my guard, the model server's rule, the rehearsals read and the
-riders to hand on, the generators that wait, the next finding id, what waits on the owner, my errors of the
-stretch); the older text of that row follows it for its detail; its LAST owed row begins "THE MODEL SERVER
-IS THE MEASURED LIMIT" and ends with the corrected measure; part (0.10) holds every step as one dated
-sentence, newest last.
+BEGINS WITH "THE STATE AT THE COMPACTION OF" and that hour (thirteen numbered points: the trunk and the
+check branch, the stack with the joins that run and the next landing, the model server and what was resumed
+and what waits for a fork's verdict, the longest chain and the team line, the forks, the background tasks
+and real runs, what is prepared and not launched with its order, the closed units and the riders, my
+rulings, my tools changed today, what waits on the owner, what is uncommitted, my errors); the older state
+of that row follows it for its commands; its LAST owed row tells the outage of 08:37 to 09:04 as it went;
+part (0.10) holds every step as one dated sentence, newest last.
 
 Where things stood then: the owner's date is NOON ON SATURDAY 2026-12-05, and their five decisions of
 2026-12-03 stand in the first row of the index under WAITING ON THE USER, with their word of 06:16 on
-2026-12-04 that this project and Vestigo come first on the worker. Three landings were made on 2026-12-04:
-forty-two levels at 00:18, three at 01:46, thirteen at 05:50 (pushed 05:52 as `ece0b396`); the hosted run of
-the third ended 18 of 21 green: two Ubuntu legs red by one test file of flags-jobs (ORCH-290) and the macOS
-leg unit-2 cancelled at the job's limit of 45 minutes (ORCH-325; a stopgap round runs). The new stack holds
-six levels, with the repair of the defect that stopped a brownfield ingest (ORCH-300) among them. THE DATE
-IS AT RISK and the owner is told: the chain's third link builds since 05:26 (each link has taken five to
-eight hours), hub-state, the unit the chain stands on, is in a second round after a review of three
-blockers, the brownfield proof's first step alone takes two and a quarter hours, and THE CUTOVER IS BLOCKED
-AS THE TRUNK STANDS (its rehearsal: 81 tests build paths through the staging folder; two rounds repair it and
-a last one follows; two repository secrets and three to four hours of the owner's presence are theirs).
-THE MODEL SERVER'S MEASURE IS THE LOWER QUARTILE OF THE WAIT OVER ALL RUNS (`U/.orch/model_wait_all.py`:
-under 10 s lanes start, over 20 s lanes off the chain are paused); no round is paused. Three real proof
-legs run through the guard (the first brownfield leg played on to its proof's end; the greenfield leg; a
-fresh brownfield ingest on a second rehearsal tree `U/rehearse-q`). MY GUARD HAS A FAULT FOUND AT 07:40: a
-stopped session is killed before its end hooks run, which failed the story tier's kill legs; a fork repairs
-it on a copy. The branch `check/1` still stands on the remote: the owner permitted its deletion in words,
-the permission system denied the call twice, and it is not retried.
+2026-12-04 that this project and Vestigo come first on the worker. The trunk is pushed as `ece0b396`
+(the third landing of the day, 05:50); a throwaway branch `check/2` carries the stack's top for a hosted
+reading. The stack holds twelve levels; four more are sealed and joining, among them the two rounds the
+next landing waits for (fix-flags-jobs-plugins, the repair of ORCH-290, and fix-job-limits, ORCH-325).
+THE CODE-WRITING MODEL (Sonnet) IS SERVED BY THE WORKER'S LOCAL MODEL SERVER, WHICH WAS DOWN FROM 08:37 TO
+09:04: twenty-seven runs ended at a builder's or fixer's step; seventeen were resumed at 09:06, the chain
+first; the runs whose second fix pass had died are read by forks at their first confirmation and closed
+there by the stop rule where nothing open is a blocker or a major on the path. THE DATE IS AT RISK and the
+owner is told: the chain's third link lost its builder's conversation twice; three sync rounds stand in a
+row on the team line; the greenfield proof's driver stops after the spec decision for want of the test
+commands; the brownfield bare proof needs more than four hours of sessions; the cutover is blocked until
+the staging-path rounds are in. One question waits on the owner: whether Opus may write code while the
+local server is down (their rule gives code-writing to Sonnet and stands until they answer). My guard's
+stop handling is repaired and a real kill leg passed through it; the other kill legs and the proof legs
+were started again at 09:07. The branch `check/1` still stands on the remote: never retried.
 
 ```
 We are continuing the vsdd-factory 1.0 rewrite on branch rewrite/v1, on the Linux worker claude-01.

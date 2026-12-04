@@ -5991,3 +5991,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 09:03 on 2026-12-04: co-tests-sweeps sealed 0a7471f1, its join runs (blbl9n1mr); ORCH-346, ORCH-347; sweep-b-spec dropped. Written at 09:03.
 
 - 09:08 on 2026-12-04: the model server answers since 09:04; seventeen runs resumed (the chain first), eight wait for their forks' verdicts; fix-job-limits closed at its first pass, sealed cc7df32b; the real runs started again; the greenfield leg stops needs_person (commands unset): a fork reads it. Written at 09:08.
+
+- 09:12 on 2026-12-04: the record made whole for a compaction; co-tests-sweeps stacked (twelve levels); fix-flags-jobs-plugins and fix-job-limits joining; fix-spike-increment sealed; fix-review-data not closed (way A ruled); proof-team-1-r2 closed at its first pass; team-claims-r3 launched; ORCH-348 to ORCH-350. Written at 09:12.

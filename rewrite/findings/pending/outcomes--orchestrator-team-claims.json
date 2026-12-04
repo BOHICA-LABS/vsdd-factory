@@ -340,5 +340,11 @@
   "outcome": "left-for-builder",
   "what_was_done": "MEASURED AT THE REPORT OF widen-team-claims-r2 (U/.orch/team-claims-join/README-r2-report.txt): the report-taker's finding at the trial of the second sync: the unit's fixture survey/valid_team_claims.json holds a `config` of three members where the stack requires seven: two schema tests and the repository check red on the join; the four members added give 341 passed over the seven files in scratch. An entry of the second sync round widen-team-claims-r3 (U/.orch/team_claims_r3.py).",
   "where": "next/tests/unit/fixtures/schemas/survey/valid_team_claims.json"
+ },
+ {
+  "id": "ORCH-261",
+  "outcome": "left-for-builder",
+  "what_was_done": "MEASURED AT THE REPORT OF widen-team-claims-r2 (U/.orch/team-claims-join/README-r2-report.txt): the orchestrating session's finding (carried by no run until the sweep of 2026-12-04 found it): the unit's own cross test with origin-report has two of its three tests red where both units stand; measured again by the report-taker on a scratch tree that holds both (U/.check/team-claims-r2-joined-orch-261.txt): 2 failed, 1 passed: the object's `condition` is the schema's empty string, and the fit test reads the return of a fitter that works in place over an object under its bound; with the repair in scratch 3 passed, and P7 holds as origin-report built it. An entry of the second sync round widen-team-claims-r3 (U/.orch/team_claims_r3.py).",
+  "where": "next/tests/cross/test_origin_report__team_claims.py"
  }
 ]

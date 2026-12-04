@@ -2911,3 +2911,9 @@ co-collect-stop  own  rewrite/findings/outcomes/co-collect-stop*.json
 co-collect-stop  hunk next/tests/unit/test_co_check_bound_1.py
 co-collect-stop  hunk next/tests/unit/test_co_tests_late_3_round.py
 co-collect-stop  hunk next/tests/unit/co_tests_late_3_breaks.json
+
+# fix-review-data, by its report at the first confirmation (2026-12-04, the fork that took it): two files its first fix
+# pass changed beside its lines (fix-review-data-C1-6): the conformance case r12 was corrected to expect the named entry,
+# and one review step of test_unit_outcome.py gained the four required keys; nobody else holds either.
+fix-review-data  hunk next/tests/conformance/cases/r12-invalid-review-data.json
+fix-review-data  hunk next/tests/unit/test_unit_outcome.py

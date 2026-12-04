@@ -782,3 +782,13 @@ team-claims  hunk next/tests/workflows/maintain.test.mjs
 # no assertion weakened). lint-close holds a hunk line on the same test (wave 6): its re-pointing touches only the
 # line `assert CK.COMPLETE is False` (U/.orch/lint-close-join/meeting-team-claims-halves.txt).
 team-claims  hunk next/tests/lint/test_lint_close_halves.py
+
+# The round fix-flags-jobs-plugins, by its report of 2026-12-04 (the fork that took it): ONE FILE its second fix
+# pass changed beside its seven lines, named by the first confirmation's entry fix-flags-jobs-plugins-C1-1 (file
+# and change) and held by the second confirmation: the landed table of breaks of fix-env-head. The rows EH-B26 and
+# EH-B27 broke the two `# noqa: F811` consents of test_env_head_cli.py, which the move of the fixtures to the
+# support module made needless (neither row was held any more); ONE row EH-B32 stands in their place (a hand import
+# of the two fixtures is shadowed by the tests' parameters: test_ruff_clean fails). No unit and no round holds a
+# path line of the file (fix-env-head has landed); hub-gates has changed it in its worktree, outside its own lines
+# (six rows retargeted to its env.py, the last newline dropped): a three-way merge of the two is clean, 30 rows.
+fix-flags-jobs-plugins  hunk next/tests/unit/env_head_breaks.json
