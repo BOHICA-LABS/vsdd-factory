@@ -338,7 +338,7 @@
  {
   "id": "ORCH-342",
   "outcome": "left-for-builder",
-  "what_was_done": "THE UNIT'S TO REPAIR AT ITS JOIN: on the trial join of the first pass onto the stack's top (co-tests-late-2 76a51003) exactly two tests are red by it and its twin: tests/unit/test_co_tests_late_2_round.py::test_my_breaks_table_rows_stand_exactly_once (the row origin-judge-call stands 0 times) and tests/unit/test_co_tests_late_3_round.py::test_the_tables_rows_stand_in_their_files (the row TP-B8-pre-round-env stands 0 times). The repair is three lines of two tables, kept as U/.orch/origin-refusals-join/repair-two-break-rows-on-the-join.patch and measured in scratch: both guard files pass and both rows are held.",
-  "where": "next/tests/unit/co_tests_late_2_breaks.json; next/tests/unit/co_tests_late_3_breaks.json"
+  "what_was_done": "THE UNIT'S TO REPAIR AFTER ITS SYNC ONTO THE STACK, in the small round widen-origin-refusals-r5 (U/.orch/origin_refusals_r5.py): the row origin-judge-call of next/tests/unit/co_tests_late_2_breaks.json names text the unit changed and stands 0 times on the joined tree (measured on trial syncs of the sealed unit onto 76a51003 and onto 28cb0959: exactly two tests are red by the rows origin-judge-call and TP-B8-pre-round-env, tests/unit/test_co_tests_late_2_round.py::test_my_breaks_table_rows_stand_exactly_once and tests/unit/test_co_tests_late_3_round.py::test_the_tables_rows_stand_in_their_files; the row T15-stale-row-planted turns no test red and cannot be applied). The proposed repair is U/.orch/origin-refusals-join/r5-proposed-repair.patch, measured in scratch.",
+  "where": "next/tests/unit/co_tests_late_2_breaks.json"
  }
 ]

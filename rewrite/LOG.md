@@ -6015,3 +6015,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - the clean-up after the landing: ten landed worktrees dropped, five kept for readers in flight Written at 09:50.
 
 - the latency ruling prepared as a seventh entry of co-last-tests-a and as ORCH-100's lines in co-spec-probes' second part; fix-job-limits' worktree dropped Written at 09:51.
+
+- origin-refusals joined onto the top; its one-pass round for three break rows launched; ORCH-367, ORCH-368 Written at 09:53.

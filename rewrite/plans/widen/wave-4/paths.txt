@@ -799,3 +799,10 @@ fix-flags-jobs-plugins  hunk next/tests/unit/env_head_breaks.json
 # `wait=0.0` (three docstring lines and one kwargs.pop); the test's assertions stand. The file is origin-verdict's
 # (landed); co-tests-late-2, on the stack, changed the same test five lines below: git keeps both (tried in scratch).
 origin-refusals  hunk next/tests/hooks/test_origin_verdict_runner.py
+
+# origin-refusals, its small round widen-origin-refusals-r5 (2026-12-04): the rows of other units' tables of breaks
+# that name text the unit changed are re-pointed in the unit's own worktree after its sync onto the top (ORCH-342 and
+# its two companions). One row a table; the tables stay their units' own.
+origin-refusals  hunk next/tests/lint/lint_close_breaks.json
+origin-refusals  hunk next/tests/unit/co_tests_late_2_breaks.json
+origin-refusals  hunk next/tests/unit/co_tests_late_3_breaks.json
