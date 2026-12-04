@@ -2254,3 +2254,10 @@ fix-dev-fd  own  next/tests/hooks/fix_dev_fd_breaks.json
 fix-dev-fd  hunk next/plugins/vsdd-factory/py/vsdd/hooks/paths.py
 fix-dev-fd  hunk rewrite/spec/rules/read-walls.md
 fix-dev-fd  hunk rewrite/spec/topics/rule-model.md
+
+# The one-pass round fix-maintain-readers (ORCH-251), cut from the stack's top: wf-maintain's lint test
+# test_lint_ties reads its two design files (the workflow's page, the step-methods table) through
+# design_path, so that it runs in the tree as the cutover leaves it and release-tools' two x3 tests are
+# green on the stack. Tests only: the one test file, and the round's outcome record.
+fix-maintain-readers  own  rewrite/findings/outcomes/fix-maintain-readers*.json
+fix-maintain-readers  hunk next/tests/lint/test_maintain_workflow.py
