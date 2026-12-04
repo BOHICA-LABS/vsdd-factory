@@ -1,0 +1,32 @@
+[
+ {
+  "id": "widen-origin-report-r2-C1-1",
+  "origin": "widen-origin-report-r2, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_origin.py::_paired_fix",
+  "problem": "Caused by the fix of ORCH-246: the terminal guard of _paired_fix (`if session == _terminal_session(): return None`) is a branch no test reaches. Removed in a scratch clone, all 31 tests of the unit's four Python files pass. With real input it is dead: no writer logs workflow.launch_unread under TERMINAL_SESSION, so sessions holds no terminal entry and _unread_mark(code, {}) already answers '' and the function None. _mark_newest's twin guard is tested (B63) only through an unread event written under the terminal by hand.",
+  "proposed_resolution": "In next/tests/unit/test_origin_report_lines.py::test_repeats, the way test_lines tests _mark_newest's guard: one project with an unread event under vsdd.events.TERMINAL_SESSION and three platform_unrecognised refusals logged by EventLog under that session; assert SO.problems gives do_of's text and no 'was not at fault'. Add a break row to origin_report_breaks.json that drops the guard, held by that test. Or remove the guard and keep the docstring sentence that the terminal has no launch record.",
+  "packages": ["P5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-origin-report-r2-C1-2",
+  "origin": "widen-origin-report-r2, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_origin.py::_READER, line_rows, origin_report, checks",
+  "problem": "Caused by the fix of WR-origin-report-C2-1: SO.lines(rep) is no longer a function of rep. line_rows reads the module-global _READER, which origin_report and checks set as a side effect. Measured: rep_a = origin_report(root, session_id='sess-a'), read at once, says 'This session's launch was not read (script 1)'; after rep_b = origin_report(root, session_id='sess-b') is built, SO.lines(rep_a) says 'The launch of session sess-a was not read (script 1)'. No product path reads one report after building another today (status runs collect, checks, report in order; the doctor builds one report), so only the wording can change, and only for a later caller.",
+  "proposed_resolution": "Give line_rows and lines a keyword reader (default: the slot) and have checks_origin_report._lines pass its own session; let only the status verbs write the slot (collect resets it, checks sets it), not origin_report. The nine keys and the schema stay. Test in test_lines: two reports built in turn, each read back with its own reader, keep their own wording; break: origin_report writing the slot again.",
+  "packages": ["P5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-origin-report-r2-C1-3",
+  "origin": "widen-origin-report-r2, confirmation",
+  "severity": "minor",
+  "where": "next/tests/cross/test_survey_build__wf_ingest.py::test_located_finding_of_the_re* (leftovers in next/.factory/local/events/)",
+  "problem": "Seen, not run in this round (the cross tier is the orchestrating session's): the worktree's next/.factory/local/events/2026-12-03.jsonl and 2026-12-04.jsonl, ignored by git, hold origin.refused and rule events whose cwd is a project of test_located_finding_of_the_re* (/tmp/pytest-of-jmagady/pytest-13115/... and a run under /tmp/origin-report.tVk0uy/line/...), last written 2026-12-03 20:32 local, before this confirmation. A test's hook call logged into the repository's own next/ folder, not into its project's events directory. This unit's change did not cause it.",
+  "proposed_resolution": "Run tests/cross/test_survey_build__wf_ingest.py alone and look for new lines under next/.factory/local/events; if they appear, give the hook calls of that test VSDD_EVENTS_DIR (or CLAUDE_PROJECT_DIR) of its own project, and add an assertion that next/.factory/local/events gains no line during the test; break: the variable dropped.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ }
+]

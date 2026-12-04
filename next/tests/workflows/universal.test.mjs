@@ -1666,3 +1666,31 @@ test('the dictated vsdd lines: a project directory with a space, a single quote 
   assert.ok(storyTasks >= 1, `the story script's runs dictated no fix-task green run (saw ${JSON.stringify(seen)})`)
   surveyState = { units: [], config: surveyConfig() }
 })
+
+// --- the origin universal tests (O-SCRIPT; plan widen/wave-4/origin-report.md 3.5) ---
+// u14: the first argument of a workflow() call is a quoted literal naming a
+// roster workflow of this plugin, and the name `workflow` stands nowhere else
+// in code but as a property or an object key. u15: at a refused survey the
+// run ends blocked, with the error's head and the survey's next.
+import { PREFIX, rosterWorkflows, workflowCalls, refusedRun } from './origin_report_checks.mjs'
+
+test('u14. workflow() names a roster workflow by a string literal (O-SCRIPT)', () => {
+  const roster = rosterWorkflows()
+  const shipped = workflowFiles().filter(isShipped)
+  assert.ok(shipped.length >= 1, 'the tree ships no workflow script')
+  for (const file of shipped) {
+    const found = workflowCalls(fs.readFileSync(file, 'utf8'), roster, PREFIX)
+    assert.deepEqual(found.problems, [], `${file}: ${JSON.stringify(found.problems)}`)
+    assert.ok(found.calls.length >= 1, `${file}: no workflow() call by a string literal`)
+  }
+})
+
+test('u15. a refused survey ends the run blocked (O-SCRIPT)', async () => {
+  const shipped = workflowFiles().filter(isShipped)
+  assert.ok(shipped.length >= 1, 'the tree ships no workflow script')
+  for (const file of shipped) {
+    const profile = await profileOf(file)
+    const problems = await refusedRun(file, profile.args)
+    assert.deepEqual(problems, [], `${file}: ${JSON.stringify(problems)}`)
+  }
+})

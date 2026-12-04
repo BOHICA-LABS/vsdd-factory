@@ -32,7 +32,9 @@ Rows that are placeholders until their package lands: with `[team] enabled = tru
 (unmeasured; team-sync builds the team lines); with `project.layout = "hub"` a line `delivery.branches.hub`
 (unmeasured, no call; hub-state builds a hub's repository lines); the `origin` section is origin-manifest's
 `origin.install` row, whose lines are `manifest`, `script:<name>`, `wire`, `claude-code` and
-`session-records`; the shipped install carries the PostToolUse wire for `Workflow` (origin-verdict's
+`session-records`, and origin-report's `origin.report` row, whose lines are
+`origin.report.refused`, `origin.report.unread` and `origin.report.launches` ([[package:P5]]; O-REPORT
+in [[table:script-origin-proof-checks]]); the shipped install carries the PostToolUse wire for `Workflow` (origin-verdict's
 wiring), so a sound install shows no `origin.install.wire` line, and the line stands only when the
 wire is absent or its file cannot be read.
 

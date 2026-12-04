@@ -93,8 +93,10 @@ def _record(ctx) -> None:
         # where the run's steps read them: the step's payload carries the same
         # unsafe id, so O-VERDICT's second row answers platform_unrecognised;
         # a write that failed left no record, so the run's steps meet
-        # no_launch_record, as O-LAUNCH says.
-        ctx.log(EVENT_WORKFLOW_LAUNCH_UNREAD, "warn", reason="write")
+        # no_launch_record, as O-LAUNCH says. ``failed`` says what could not
+        # be written — the launch line here, the began line in ``_begun``
+        # (WR-origin-report-C1-4) — so the report counts only launch faults.
+        ctx.log(EVENT_WORKFLOW_LAUNCH_UNREAD, "warn", reason="write", failed="launch")
         return
     if unread:
         ctx.log(EVENT_WORKFLOW_LAUNCH_UNREAD, "warn", reason=unread)
@@ -130,7 +132,7 @@ def _begun(ctx) -> None:
             },
         )
     except Exception:
-        ctx.log(EVENT_WORKFLOW_LAUNCH_UNREAD, "warn", reason="write")
+        ctx.log(EVENT_WORKFLOW_LAUNCH_UNREAD, "warn", reason="write", failed="began")
 
 
 def _judge(ctx) -> None:

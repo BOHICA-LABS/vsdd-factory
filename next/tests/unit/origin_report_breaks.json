@@ -1,0 +1,763 @@
+[
+ {
+  "id": "B1",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_origin.py",
+  "old": "    if session_id:\n        rep[\"launches\"] = launches(root, session_id, events=events)",
+  "new": "    if False and session_id:\n        rep[\"launches\"] = launches(root, session_id, events=events)",
+  "tests": [
+   "tests/unit/test_origin_report_lines.py::test_path_table"
+  ],
+  "why": "the nine keys are the promise: a launches key left out without a session must fail the path table"
+ },
+ {
+  "id": "B2",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_origin.py",
+  "old": "        if launches_row.get(\"state\") != \"read\":\n            out.append((\n                \"launches\",\n                f\"Launches this session: the record could not be read\"\n                f\" ({launches_row.get('reason', '') or 'malformed'})\",\n            ))",
+  "new": "        if launches_row.get(\"state\") != \"read\":\n            pass",
+  "tests": [
+   "tests/unit/test_origin_report_lines.py::test_lines"
+  ],
+  "why": "line 7 is said only with its cause; dropping it unasked silences an unreadable record"
+ },
+ {
+  "id": "B3",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_origin.py",
+  "old": "        count = int(row.get(\"count\") or 0)\n        if count < REPEATS:",
+  "new": "        count = int(row.get(\"count\") or 0)\n        if count < REPEATS + 1:",
+  "tests": [
+   "tests/unit/test_origin_report_lines.py::test_repeats"
+  ],
+  "why": "the threshold is three; four changes which reports carry a briefing problem"
+ },
+ {
+  "id": "B4",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_origin.py",
+  "old": "    for row in rep.get(\"codes\") or []:",
+  "new": "    seen_codes = set()\n    for row in rep.get(\"codes\") or []:\n        if row.get(\"code\") in seen_codes:\n            continue\n        seen_codes.add(row.get(\"code\"))\n        break",
+  "tests": [
+   "tests/unit/test_origin_report_lines.py::test_repeats"
+  ],
+  "why": "a problem a code: counting across codes folds two codes into one problem"
+ },
+ {
+  "id": "B5",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_origin.py",
+  "old": "    return {\n        \"ts\": ts,\n        \"check\": check,\n        \"code\": code,\n        \"run\": run,",
+  "new": "    return {\n        \"ts\": ts,\n        \"check\": check,\n        \"code\": code,\n        \"run\": run,\n        \"state\": str(event.get(\"state\", \"\")) or None,",
+  "tests": [
+   "tests/unit/test_origin_report_lines.py::test_path_table",
+   "tests/unit/test_origin_report_cli.py::test_schema"
+  ],
+  "why": "the newest row is closed and stateless: the schema refuses a state, the report never shows one"
+ },
+ {
+  "id": "B6",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_origin.py",
+  "old": "    from .origin_refusal import start_line\n\n    return {\n        \"ts\": ts,\n        \"check\": check,\n        \"code\": code,",
+  "new": "    from .origin_refusal import start_line\n\n    return {\n        \"ts\": ts,\n        \"check\": check,\n        \"code\": event.get(\"state\") or code,",
+  "tests": [
+   "tests/unit/test_origin_report_lines.py::test_no_state"
+  ],
+  "why": "the reader drops the state: echoing it into the code shows a state where a code must stand"
+ },
+ {
+  "id": "B7",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_origin.py",
+  "old": "        \"start\": start_line(workflow)[:_NEWEST_START_CHARS],",
+  "new": "        \"start\": \"run the workflow again\",",
+  "tests": [
+   "tests/unit/test_origin_report_lines.py::test_remedy_is_ox"
+  ],
+  "why": "the start line comes from OX, never retyped: a typed sentence is not the code's own words"
+ },
+ {
+  "id": "B8",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_origin.py",
+  "old": "    for row in rows:\n        run = row.get(\"run\")\n        if isinstance(run, str) and run and run not in first:\n            first[run] = row",
+  "new": "    for row in rows:\n        run = row.get(\"run\")\n        if isinstance(run, str) and run:\n            first[run] = row",
+  "tests": [
+   "tests/unit/test_origin_report_lines.py::test_launch_examples"
+  ],
+  "why": "the run's first line decides the judgement; judging by the newest flips the resume case"
+ },
+ {
+  "id": "B9",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_origin.py",
+  "old": "    keys = head.get(\"keys\")\n    if not isinstance(keys, list):\n        return False\n    return \"scriptPath\" not in keys",
+  "new": "    keys = head.get(\"keys\")\n    if not isinstance(keys, list):\n        return False\n    return True",
+  "tests": [
+   "tests/unit/test_origin_report_lines.py::test_launch_examples"
+  ],
+  "why": "a run whose first entry carries scriptPath is never judged shipped; dropping the clause praises a file run"
+ },
+ {
+  "id": "B10",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_origin.py",
+  "old": "    if not (isinstance(ts, str) and TS_READ_RE.fullmatch(ts)):\n        rep[\"malformed\"] += 1\n        return\n    if check not in _CHECKS or code not in ALL_CODES:",
+  "new": "    if not (isinstance(ts, str) and TS_READ_RE.fullmatch(ts)):\n        rep[\"malformed\"] += 1\n        return\n    if check not in _CHECKS:",
+  "tests": [
+   "tests/unit/test_origin_report_lines.py::test_grammar"
+  ],
+  "why": "an unknown code is malformed; reading it counts a line the codes table cannot name"
+ },
+ {
+  "id": "B11",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py",
+  "old": "        _length, holder, key = found\n        holder[key].pop()\n        holder[f\"{key}_more\"] += 1",
+  "new": "        _length, holder, key = found\n        core_hit = [name for name in (\"stories\", \"problems\", \"decisions\") if obj.get(name)]\n        if core_hit:\n            obj[core_hit[0]].pop()\n            obj[f\"{core_hit[0]}_more\"] = int(obj.get(f\"{core_hit[0]}_more\", 0)) + 1\n            continue\n        holder[key].pop()\n        holder[f\"{key}_more\"] += 1",
+  "tests": [
+   "tests/unit/test_origin_report_lines.py::test_fit"
+  ],
+  "why": "the sections' lists go before the core's three: dropping a story or problem first breaks the fit order"
+ },
+ {
+  "id": "B12",
+  "file": "next/plugins/vsdd-factory/py/vsdd/doctor/checks_origin_report.py",
+  "old": "    out.append(_refused_line(rows, rep, data))",
+  "new": "    line = _refused_line(rows, rep, data)\n    line.status = \"fail\" if line.status == \"warn\" else line.status\n    out.append(line)",
+  "tests": [
+   "tests/unit/test_origin_report_cli.py::test_doctor_rows"
+  ],
+  "why": "the origin rows leave the exit status alone: a warn graded fail breaks the doctor contract"
+ },
+ {
+  "id": "B13",
+  "file": "next/plugins/vsdd-factory/py/vsdd/doctor/checks_origin_report.py",
+  "old": "    try:\n        return _lines(env)\n    except Exception as exc:  # the one broad except of 5.1",
+  "new": "    try:\n        return _lines(env)\n    except Exception as exc:  # the one broad except of 5.1\n        raise",
+  "tests": [
+   "tests/unit/test_origin_report_cli.py::test_doctor_unmeasured_and_raising"
+  ],
+  "why": "the row's one broad except keeps a raising report one unmeasured line; letting it raise crashes the row"
+ },
+ {
+  "id": "B14",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_origin.py",
+  "old": "            recorded = int(launches_row.get(\"recorded\") or 0)\n            row_unread = int(launches_row.get(\"unread\") or 0)\n            if recorded > 0 or row_unread > 0:",
+  "new": "            recorded = int(launches_row.get(\"recorded\") or 0)\n            row_unread = int(launches_row.get(\"unread\") or 0)\n            if recorded > 0 and row_unread > 0:",
+  "tests": [
+   "tests/unit/test_origin_report_lines.py::test_lines"
+  ],
+  "why": "line 6 is printed at zero recorded too when it is printed at all: printing an empty count unasked"
+ },
+ {
+  "id": "B15",
+  "file": "next/plugins/vsdd-factory/workflows/story.js",
+  "old": "return await workflow('vsdd-factory:story', {",
+  "new": "const target = 'vsdd-factory:story';\n      return await workflow(target, {",
+  "tests": [
+   "tests/workflows/universal.test.mjs"
+  ],
+  "runner": "node",
+  "why": "the first argument of a workflow() call is a quoted literal: a variable target must fail u14"
+ },
+ {
+  "id": "B16",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_origin.py",
+  "old": "        missed = row.get(\"unread\")\n        if isinstance(missed, str) and missed:",
+  "new": "        missed = row.get(\"unread\")\n        if False and isinstance(missed, str) and missed:",
+  "tests": [
+   "tests/unit/test_origin_report_lines.py::test_launch_examples",
+   "tests/hooks/test_origin_report_launch_unread.py::test_the_record_says_what_status_says"
+  ],
+  "why": "the record's unread lines are counted and said (ORCH-114); dropping them silences a session whose only launch was not read"
+ },
+ {
+  "id": "B17",
+  "file": "next/plugins/vsdd-factory/py/vsdd/doctor/checks_origin_report.py",
+  "old": "    return Line(\"origin.report.launches\", \"warn\" if unread > 0 else \"ok\", summary, data=data)",
+  "new": "    return Line(\"origin.report.launches\", \"ok\", summary, data=data)",
+  "tests": [
+   "tests/unit/test_origin_report_cli.py::test_doctor_rows"
+  ],
+  "why": "the doctor's launches line warns while the session holds an unread launch; an always-ok line hides it"
+ },
+ {
+  "id": "B18",
+  "file": "next/tests/workflows/origin_report_checks.mjs",
+  "old": "        if (prev !== 'value') {",
+  "new": "        if (/^(,|=|:|\\(|\\[|!|&|\\||\\?|\\{|}|return|typeof)$/.test(prev)) {",
+  "tests": [
+   "tests/workflows/origin_report.test.mjs"
+  ],
+  "runner": "node",
+  "why": "a regular expression opens after any token that cannot end an expression; the old fixed list misses the arrow, and oc::forms' arrow case is accepted unasked"
+ },
+ {
+  "id": "B19",
+  "file": "next/tests/workflows/origin_report_checks.mjs",
+  "old": "      if (char === '[') {\n        // A class is read whole: the `/` inside it does not close.",
+  "new": "      if (false && char === '[') {\n        // A class is read whole: the `/` inside it does not close.",
+  "tests": [
+   "tests/workflows/origin_report.test.mjs"
+  ],
+  "runner": "node",
+  "why": "a `[...]` class is read whole: a `/` in a class closes the expression early and hides the call that follows"
+ },
+ {
+  "id": "B20",
+  "file": "next/tests/workflows/origin_report_checks.mjs",
+  "old": "      if (seg.text[i] === '\\\\' && seg.text[i + 1] === 'u') {\n        problems.push(`line ${lineAt(seg.start + i)}: a \\\\u escape stands in code`)",
+  "new": "      if (false && seg.text[i] === '\\\\' && seg.text[i + 1] === 'u') {\n        problems.push(`line ${lineAt(seg.start + i)}: a \\\\u escape stands in code`)",
+  "tests": [
+   "tests/workflows/origin_report.test.mjs"
+  ],
+  "runner": "node",
+  "why": "an identifier escape in code spells the name; unflagged, the call it spells is invisible to the pass"
+ },
+ {
+  "id": "B21",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_origin.py",
+  "old": "    run = event.get(\"run\", \"\")\n    if not (isinstance(run, str) and _RUN_RE.fullmatch(run)):\n        run = \"\"",
+  "new": "    run = str(event.get(\"run\", \"\"))",
+  "tests": [
+   "tests/unit/test_origin_report_lines.py::test_grammar"
+  ],
+  "why": "the run's grammar is read on the newest row too: a run taken raw reaches the lines unchecked"
+ },
+ {
+  "id": "B22",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_origin.py",
+  "old": "    workflow = _workflow_of(event)\n    from .origin_refusal import start_line",
+  "new": "    workflow = str(event.get(\"workflow\", \"\"))\n    from .origin_refusal import start_line",
+  "tests": [
+   "tests/unit/test_origin_report_lines.py::test_grammar"
+  ],
+  "why": "the workflow's grammar is read on the newest row too: a raw workflow reaches the start line unchecked"
+ },
+ {
+  "id": "B23",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_origin.py",
+  "old": "        \"agent_type\": _agent_type_of(event),",
+  "new": "        \"agent_type\": str(event.get(\"agent_type\", \"\")),",
+  "tests": [
+   "tests/unit/test_origin_report_lines.py::test_grammar"
+  ],
+  "why": "the agent type's grammar is read on the newest row too: a raw agent_type reaches the lines unchecked"
+ },
+ {
+  "id": "B24",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_origin.py",
+  "old": "    if events_dir is None:\n        rep[\"events\"] = \"unreadable\"\n        return []",
+  "new": "    if False and events_dir is None:\n        rep[\"events\"] = \"unreadable\"\n        return []",
+  "tests": [
+   "tests/unit/test_origin_report_lines.py::test_unreadable"
+  ],
+  "why": "events_dir None is unreadable, never the zeros of a quiet log"
+ },
+ {
+  "id": "B25",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_origin.py",
+  "old": "    except (OSError, ValueError):\n        rep[\"events\"] = \"unreadable\"\n        return []",
+  "new": "    except (OSError, ValueError):\n        rep[\"events\"] = \"read\"\n        return []",
+  "tests": [
+   "tests/unit/test_origin_report_lines.py::test_unreadable"
+  ],
+  "why": "a daily file that cannot be read is unreadable: answering read praises a log it never saw"
+ },
+ {
+  "id": "B26",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_origin.py",
+  "old": "    key = reason if reason in (\"run\", \"script\", \"both\", \"write\") else \"other\"\n    rep[\"unread\"] += 1",
+  "new": "    key = reason if isinstance(reason, str) and reason else \"other\"\n    rep[\"unread\"] += 1",
+  "tests": [
+   "tests/unit/test_origin_report_lines.py::test_lines"
+  ],
+  "why": "an unknown unread reason is counted as other, never under its own key"
+ },
+ {
+  "id": "B27",
+  "file": "next/tests/workflows/origin_report_checks.mjs",
+  "old": "export const HEAD = 560",
+  "new": "export const HEAD = 600",
+  "tests": [
+   "tests/unit/test_origin_report_lines.py::test_remedy_is_ox"
+  ],
+  "why": "OC's HEAD is OX.LEAD_CHARS; a pin that drifts from the code's own constant is not a tie"
+ },
+ {
+  "id": "B28",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py",
+  "old": "        for holder in (obj, *(v for v in obj.values() if isinstance(v, dict))):",
+  "new": "        for holder in (*(v for v in obj.values() if isinstance(v, dict)),):",
+  "tests": [
+   "tests/unit/test_origin_report_lines.py::test_fit"
+  ],
+  "why": "a top-level counted list is a holder of RS P7's loop; dropping it leaves the object over its bound"
+ },
+ {
+  "id": "B29",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_origin.py",
+  "old": "    try:\n        rows = LN.read(base, session_id)",
+  "new": "    LN.refresh(base, session_id)\n    try:\n        rows = LN.read(base, session_id)",
+  "tests": [
+   "tests/unit/test_origin_report_cli.py::test_reads_only"
+  ],
+  "why": "status and doctor write nothing: a refresh sneaked into the read touches an aged record and the test sees it"
+ },
+ {
+  "id": "B30",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_origin.py",
+  "old": "    row = per_code.setdefault(\n        code, {\"code\": code, \"count\": 0, \"oldest\": ts, \"newest\": ts, \"workflow\": \"\"}\n    )",
+  "new": "    row = per_code.setdefault(\n        _workflow_of(event) or code, {\"code\": code, \"count\": 0, \"oldest\": ts, \"newest\": ts, \"workflow\": \"\"}\n    )",
+  "tests": [
+   "tests/unit/test_origin_report_cli.py::test_from_file"
+  ],
+  "why": "the rows count by code, never by workflow alone: two codes of one workflow are two rows"
+ },
+ {
+  "id": "B31",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_origin.py",
+  "old": "    return {\"origin\": origin_report(root, events_dir=obj.get(\"_events_dir\"))}",
+  "new": "    return {\"origin\": origin_report(root, events_dir=None)}",
+  "tests": [
+   "tests/unit/test_origin_report_cli.py::test_status_lines_and_json"
+  ],
+  "why": "collect reads the object's events directory: a report without it answers unreadable for a readable log"
+ },
+ {
+  "id": "B32",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_origin.py",
+  "old": "        rep[\"launches\"] = launches(root, session, events=events)",
+  "new": "        rep[\"launches\"] = None",
+  "tests": [
+   "tests/unit/test_origin_report_cli.py::test_status_launches_with_a_marker"
+  ],
+  "why": "the checks verb fills launches from the marker; filling nothing leaves a session's record unsaid"
+ },
+ {
+  "id": "B33",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_origin.py",
+  "old": "REPEATS = 3",
+  "new": "REPEATS = 2",
+  "tests": [
+   "tests/hooks/test_origin_report_briefing.py::test_the_briefing_line"
+  ],
+  "why": "the briefing's threshold is three refusals; two must not make a line"
+ },
+ {
+  "id": "B34",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_origin.py",
+  "old": "                    f\" {int(launches_row.get('judged_shipped') or 0)} judged shipped\"",
+  "new": "                    f\" {int(launches_row.get('judged_shipped') or 0)} shipped\"",
+  "tests": [
+   "tests/unit/test_origin_report_lines.py::test_wording"
+  ],
+  "why": "no line holds shipped without \"judged \" before it: the wording is the promise of D36-11 part 3"
+ },
+ {
+  "id": "B35",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_origin.py",
+  "old": "    return one_line(source)[:_NEWEST_WHAT_CHARS]",
+  "new": "    return one_line(source)",
+  "tests": [
+   "tests/unit/test_origin_report_lines.py::test_grammar"
+  ],
+  "why": "the what of the newest row is cut at 120 characters; an uncut what breaks the briefing's bounds"
+ },
+ {
+  "id": "B36",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_origin.py",
+  "old": "    if check not in _CHECKS or code not in ALL_CODES:",
+  "new": "    if check not in _CHECKS or (code not in (\"unjudged\", \"platform_unrecognised\") if True else code not in ALL_CODES):",
+  "tests": [
+   "tests/unit/test_origin_report_cli.py::test_from_file"
+  ],
+  "why": "the codes read from OX.ALL_CODES, never from a copied pair: the copy loses a code the table holds"
+ },
+ {
+  "id": "B37",
+  "file": "next/plugins/vsdd-factory/schemas/status.schema.json",
+  "old": "          \"description\": \"The newest refusal in full, or null with none. The state a verdict carried is never shown.\",\n          \"additionalProperties\": false,",
+  "new": "          \"description\": \"The newest refusal in full, or null with none. The state a verdict carried is never shown.\",",
+  "tests": [
+   "tests/unit/test_origin_report_cli.py::test_schema"
+  ],
+  "why": "the newest row is closed in the schema; an open one accepts a state and the fixtures must refuse it"
+ },
+ {
+  "id": "B38",
+  "file": "next/tests/workflows/origin_report_checks.mjs",
+  "old": "  if (!literal.startsWith(head)) {\n    return { problem: `the workflow literal ${literal} does not name this plugin's roster (${head}<name>)` }\n  }\n  const name = literal.slice(head.length)",
+  "new": "  if (false) {\n    return { problem: `the workflow literal ${literal} does not name this plugin's roster (${head}<name>)` }\n  }\n  const name = literal.startsWith(head) ? literal.slice(head.length) : literal",
+  "tests": [
+   "tests/workflows/origin_report.test.mjs"
+  ],
+  "runner": "node",
+  "why": "the literal names this plugin's roster: a literal without the prefix is accepted unasked"
+ },
+ {
+  "id": "B39",
+  "file": "next/tests/workflows/origin_report_checks.mjs",
+  "old": "  if (!CODE_NAME.test(name) || !roster.has(name)) {",
+  "new": "  if (false) {",
+  "tests": [
+   "tests/workflows/origin_report.test.mjs"
+  ],
+  "runner": "node",
+  "why": "the literal names a roster workflow: any roster miss accepted unasked"
+ },
+ {
+  "id": "B40",
+  "file": "next/tests/workflows/origin_report_checks.mjs",
+  "old": "  if (start === -1) throw new Error(`${file} has no [workflows] table`)",
+  "new": "  if (start === -1) return new Set(fs.readdirSync(path.join(ROOT, 'plugins', 'vsdd-factory', 'workflows')).filter((f) => f.endsWith('.js')).map((f) => f.slice(0, -3)))",
+  "tests": [
+   "tests/workflows/origin_report.test.mjs"
+  ],
+  "runner": "node",
+  "why": "the roster is read from tests/lint/roster.toml, and a file without the table throws"
+ },
+ {
+  "id": "B41",
+  "file": "next/tests/workflows/origin_report_checks.mjs",
+  "old": "        if (prev !== 'value') {",
+  "new": "        if (false && prev !== 'value') {",
+  "tests": [
+   "tests/workflows/origin_report.test.mjs"
+  ],
+  "runner": "node",
+  "why": "every / read as division: the good forms spelled as regular expressions are problems, and the generated mixes count wrongly"
+ },
+ {
+  "id": "B42",
+  "file": "next/tests/workflows/origin_report_checks.mjs",
+  "old": "      const call = { survey: SURVEY_RE.test(last), label: (opts && opts.label) || '' }",
+  "new": "      const call = { survey: true, label: (opts && opts.label) || '' }",
+  "tests": [
+   "tests/workflows/origin_report.test.mjs"
+  ],
+  "runner": "node",
+  "why": "the steps of u15 are counted as they are: only a real survey is the survey, and one more step is a problem"
+ },
+ {
+  "id": "B43",
+  "file": "next/tests/workflows/origin_report_checks.mjs",
+  "old": "        const answer = refusedAnswer(opts && opts.schema, asked ? asked[1] : '')",
+  "new": "        const answer = refusedAnswer(opts && opts.schema, '')",
+  "tests": [
+   "tests/workflows/universal.test.mjs"
+  ],
+  "runner": "node",
+  "why": "the answer names the workflow the survey was asked for; an empty workflow makes the shipped script ask again, and u15 holds that"
+ },
+ {
+  "id": "B44",
+  "file": "next/plugins/vsdd-factory/workflows/story.js",
+  "old": "        ...out, status: 'blocked',\n        summary: why.slice(0, 600),",
+  "new": "        ...out, status: 'failed',\n        summary: why.slice(0, 600),",
+  "tests": [
+   "tests/workflows/universal.test.mjs"
+  ],
+  "runner": "node",
+  "why": "u15's blocked: a refused survey ends the run blocked, outside the stamped region"
+ },
+ {
+  "id": "B45",
+  "file": "next/tests/workflows/origin_report.test.mjs",
+  "old": "  for (const [name, body] of cases) {\n    const dir = tmp()\n    try {\n      const file = stampedTempWorkflow(dir, 'refused-bad', body)\n      const problems = await refusedRun(file, {})\n      assert.equal(problems.length, 1, `${name}: ${JSON.stringify(problems)}`)\n    } finally {\n      fs.rmSync(dir, { recursive: true, force: true })\n    }\n  }",
+  "new": "  for (const [name, body] of cases) {\n    const dir = tmp()\n    try {\n      const file = stampedTempWorkflow(dir, 'refused-bad', body)\n      const problems = await refusedRun(file, {})\n      assert.equal(problems.length, 1, `${name}: ${JSON.stringify(problems)}`)\n    } finally {\n      // the folder leaks: the break removed the clean-up\n    }\n  }",
+  "tests": [
+   "tests/workflows/origin_report.test.mjs"
+  ],
+  "runner": "node",
+  "why": "every temporary script's folder is removed whatever the run answered (WR-origin-report-C1-3): one refused-bad case's clean-up dropped from its finally leaves the folder, and the after hook that watches the whole file fails on its own assertion"
+ },
+ {
+  "id": "B46",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_origin.py",
+  "old": "    session = str(newest.get(\"session_id\") or \"\")",
+  "new": "    session = next(iter(sessions), \"\")",
+  "tests": [
+   "tests/unit/test_origin_report_lines.py::test_lines"
+  ],
+  "why": "the pairing reads the newest refusal's own session; taking any session's reasons marks a refusal another session's launch did not cause (WR-origin-report-1)"
+ },
+ {
+  "id": "B47",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_origin.py",
+  "old": "    if code not in _UNREAD_CODES:\n        return \"\"",
+  "new": "    if False:\n        return \"\"",
+  "tests": [
+   "tests/unit/test_origin_report_lines.py::test_lines"
+  ],
+  "why": "only the codes an unread launch causes are softened; a not_shipped of an edited copy is the person's own (WR-origin-report-1, case A)"
+ },
+ {
+  "id": "B48",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_origin.py",
+  "old": "    _mark_newest(rep, sessions)\n    _bound(rep)\n    return rep",
+  "new": "    _mark_newest(rep, sessions)\n    return rep",
+  "tests": [
+   "tests/unit/test_origin_report_lines.py::test_bound"
+  ],
+  "why": "the key is bounded where the report is built; an unbounded one rides over ORIGIN_BYTES (WR-origin-report-7; the plan's bound row)"
+ },
+ {
+  "id": "B49",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_origin.py",
+  "old": "        _mark_newest(rep, sessions)\n        _bound(rep)\n    return []",
+  "new": "        _mark_newest(rep, sessions)\n    return []",
+  "tests": [
+   "tests/unit/test_origin_report_cli.py::test_status_bound_with_a_marker"
+  ],
+  "why": "the checks verb enlarges the key with the launches row and bounds it again; without the re-bound vsdd status rides past ORIGIN_BYTES (WR-origin-report-7)"
+ },
+ {
+  "id": "B50",
+  "file": "next/tests/workflows/origin_report_checks.mjs",
+  "old": "    const regexWins = rx.faults.length < dv.faults.length ||\n      (rx.faults.length === dv.faults.length && prev !== 'value')",
+  "new": "    const regexWins = prev !== 'value'",
+  "tests": [
+   "tests/workflows/origin_report.test.mjs"
+  ],
+  "runner": "node",
+  "why": "at a dependent / both readings are lexed and the one without a fault decides; the counts hidden from the choice, a fault the grammar reads but Node tolerates picks the wrong reading and hides the call (WR-origin-report-2)"
+ },
+ {
+  "id": "B51",
+  "file": "next/tests/workflows/origin_report_checks.mjs",
+  "old": "        faults.push({ line, text: 'an HTML-like open comment stands in code' })",
+  "new": "        // the HTML-like open comment passes unflagged",
+  "tests": [
+   "tests/workflows/origin_report.test.mjs"
+  ],
+  "runner": "node",
+  "why": "an HTML-like <!-- in code is a fault, and the line is read as the comment it is; unflagged, the string misread that follows hides the call (WR-origin-report-2)"
+ },
+ {
+  "id": "B52",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_origin.py",
+  "old": "        if event.get(\"reason\") == \"write\" and _unread_launch(event):",
+  "new": "        if event.get(\"reason\") == \"write\":",
+  "tests": [
+   "tests/unit/test_origin_report_lines.py::test_lines"
+  ],
+  "why": "only a launch fault is an unread launch; the clear's began line that could not be written is no launch and is not counted (WR-origin-report-C1-4)"
+ },
+ {
+  "id": "B53",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_origin.py",
+  "old": "    ts = event.get(\"ts\", \"\")\n    check = event.get(\"check\", \"\")\n    code = event.get(\"code\", \"\")",
+  "new": "    ts = event.get(\"ts\", \"\")\n    check = event.get(\"check\", \"\")\n    code = event.get(\"check\", \"\")",
+  "tests": [
+   "tests/unit/test_origin_report_lines.py::test_event_seam"
+  ],
+  "why": "the code is read from the code key, never from another: the seam test names unjudged and no check name (the plan's row)"
+ },
+ {
+  "id": "B54",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_origin.py",
+  "old": "                \"fix\": _ellipsize(fix),",
+  "new": "                \"fix\": fix,",
+  "tests": [
+   "tests/hooks/test_origin_report_briefing.py::test_the_line_survives_two_repeated_rules"
+  ],
+  "why": "the briefing's fix is cut to FIX_CHARS at a space; an uncut one pushes the line past what the briefing keeps (the plan's B::line no-cut row)"
+ },
+ {
+  "id": "B55",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_origin.py",
+  "old": "    return one_line(source)[:_NEWEST_WHAT_CHARS]",
+  "new": "    return one_line(f\"{event.get('state', '') or ''} {source}\")[:_NEWEST_WHAT_CHARS]",
+  "tests": [
+   "tests/unit/test_origin_report_cli.py::test_from_file"
+  ],
+  "why": "no state is printed; a state in the what makes the copy's and the edited copy's lines differ (the plan's from_file row, print the event's state)"
+ },
+ {
+  "id": "B56",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_origin.py",
+  "old": "    if not _unread_launch(event):\n        return\n    reason = event.get(\"reason\")",
+  "new": "    reason = event.get(\"reason\")",
+  "tests": [
+   "tests/unit/test_origin_report_lines.py::test_lines"
+  ],
+  "why": "the report's count reads the one predicate too: a began fault alone counted again says Launches not read for what was no launch (WR-origin-report-C1-4)"
+ },
+ {
+  "id": "B57",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/script_origin.py",
+  "old": "        ctx.log(EVENT_WORKFLOW_LAUNCH_UNREAD, \"warn\", reason=\"write\", failed=\"launch\")",
+  "new": "        ctx.log(EVENT_WORKFLOW_LAUNCH_UNREAD, \"warn\", reason=\"write\")",
+  "tests": [
+   "tests/hooks/test_origin_report_launch_unread.py::test_the_launch_fault_is_logged_as_the_launch_line"
+  ],
+  "why": "the rule's launch fault carries the launch keyword; a fault with none is the careful reading's, never the rule's own (WR-origin-report-C1-4, the row guarding the keyword)"
+ },
+ {
+  "id": "B58",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/script_origin.py",
+  "old": "        ctx.log(EVENT_WORKFLOW_LAUNCH_UNREAD, \"warn\", reason=\"write\", failed=\"began\")",
+  "new": "        ctx.log(EVENT_WORKFLOW_LAUNCH_UNREAD, \"warn\", reason=\"write\", failed=\"launch\")",
+  "tests": [
+   "tests/hooks/test_origin_report_launch_unread.py::test_the_clears_fault_is_logged_as_began"
+  ],
+  "why": "the clear's fault is logged as began, the one fault that is no launch; written as the launch line's, the report counts what was no launch (WR-origin-report-C1-4, the row guarding the keyword)"
+ },
+ {
+  "id": "B59",
+  "file": "next/tests/workflows/origin_report_checks.mjs",
+  "old": "    if (!sameHits(judgedOccurrences(rx.segments), judgedOccurrences(dv.segments))) {",
+  "new": "    if (false && !sameHits(judgedOccurrences(rx.segments), judgedOccurrences(dv.segments))) {",
+  "tests": [
+   "tests/workflows/origin_report.test.mjs"
+  ],
+  "runner": "node",
+  "why": "at a dependent / both readings agree on every judged occurrence whatever the faults, and any difference is a problem; narrowed away, the alias forms are read clean and pass unflagged (WR-origin-report-2, third round)"
+ },
+ {
+  "id": "B60",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_origin.py",
+  "old": "    if session_id and session_id != reader:\n        who = f\"The launch of session {session_id} was not read\"",
+  "new": "    if False and session_id and session_id != reader:\n        who = f\"The launch of session {session_id} was not read\"",
+  "tests": [
+   "tests/unit/test_origin_report_lines.py::test_lines"
+  ],
+  "why": "the sentence names the session it speaks of when the reader is another; this session's alone says this session's (WR-origin-report-C2-1)"
+ },
+ {
+  "id": "B61",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_origin.py",
+  "old": "    events_dir = events_dir_for_reader(obj, getattr(inv, \"environ\", None), root)",
+  "new": "    events_dir = obj.get(\"_events_dir\")",
+  "tests": [
+   "tests/unit/test_origin_report_cli.py::test_status_checks_resolve_the_events_dir",
+   "tests/hooks/test_origin_report_launch_unread.py::test_the_record_says_what_status_says"
+  ],
+  "why": "the checks verb resolves the events directory from the invocation when the object carries none; read from the object alone, the newest line loses its sentence and the caller's write fault counts 0 (WR-origin-report-1)"
+ },
+ {
+  "id": "B62",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_origin.py",
+  "old": "        if not _unread_mark(code, reasons):\n            return None",
+  "new": "        if False and not _unread_mark(code, reasons):\n            return None",
+  "tests": [
+   "tests/unit/test_origin_report_lines.py::test_repeats"
+  ],
+  "why": "each refusal is gated as the newest row is; the gate out, a refusal the person caused is given the launch's words (WR-origin-report-1, case A)"
+ },
+ {
+  "id": "B63",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_origin.py",
+  "old": "    if session == _terminal_session():\n        newest[\"unread\"] = \"\"\n        return",
+  "new": "    if False and session == _terminal_session():\n        newest[\"unread\"] = \"\"\n        return",
+  "tests": [
+   "tests/unit/test_origin_report_lines.py::test_lines"
+  ],
+  "why": "a refusal no session wrote is never paired with a launch, for the terminal has no launch record; unguarded, the terminal's newest refusal wears a session's mark (ORCH-246)"
+ },
+ {
+  "id": "B64",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_origin.py",
+  "old": "        if not _unread_mark(code, reasons):\n            return None",
+  "new": "        if not reasons:\n            return None",
+  "tests": [
+   "tests/unit/test_origin_report_lines.py::test_repeats"
+  ],
+  "why": "each refusal is gated as the newest row is, the code and the reasons read together; the pre-fix gate reads the holding of a reason alone, and three refusals of a code an unread launch never softens are given the launch's words (WR-origin-report-1, part 2)"
+ },
+ {
+  "id": "B65",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_origin.py",
+  "old": "        if not _unread_launch(event):\n            continue\n        session = str(event.get(\"session_id\") or \"\")",
+  "new": "        session = str(event.get(\"session_id\") or \"\")",
+  "tests": [
+   "tests/unit/test_origin_report_lines.py::test_lines"
+  ],
+  "why": "the pairing reads the one predicate the three readers share: a began fault pairs nothing, so a refusal of the session that holds only the clear's line keeps the code's own words (WR-origin-report-C1-4)"
+ },
+ {
+  "id": "B66",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_origin.py",
+  "old": "        if not _unread_launch(event):\n            continue\n        session = str(event.get(\"session_id\") or \"\")",
+  "new": "        if event.get(\"reason\") == \"write\" and \"failed\" not in event:\n            continue\n        session = str(event.get(\"session_id\") or \"\")",
+  "tests": [
+   "tests/unit/test_origin_report_lines.py::test_lines"
+  ],
+  "why": "a write event that carries no failed field is a fault of the launch line, the careful reading, and the pairing says so; skipped, the newest row loses the sentence the event earned (WR-origin-report-C1-4)"
+ },
+ {
+  "id": "B67",
+  "file": "next/tests/workflows/origin_report_checks.mjs",
+  "old": "    if (!sameHits(judgedOccurrences(rx.segments), judgedOccurrences(dv.segments))) {\n      forkProblems.push({",
+  "new": "    if (rx.faults.length === dv.faults.length &&\n        !sameHits(judgedOccurrences(rx.segments), judgedOccurrences(dv.segments))) {\n      forkProblems.push({",
+  "tests": [
+   "tests/workflows/origin_report.test.mjs"
+  ],
+  "runner": "node",
+  "why": "the comparison stands at every fork, whatever the faults: a fault of this grammar can be no fault of Node's; narrowed back to the equal-faults branch, a text whose readings disagree on the counts and on the judged occurrences is read as none (WR-origin-report-2)"
+ },
+ {
+  "id": "B68",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_origin.py",
+  "old": "        if session == _terminal_session():\n            return None",
+  "new": "        if False and session == _terminal_session():\n            return None",
+  "tests": [
+   "tests/unit/test_origin_report_lines.py::test_repeats"
+  ],
+  "why": "the pairing keeps its own guard beside the newest row's: the terminal has no launch record, and its refusals wear the launch's words when the guard is out (ORCH-246, widen-origin-report-r2-C1-1)"
+ },
+ {
+  "id": "B69",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_origin.py",
+  "old": "    (widen-origin-report-r2-C1-2).\"\"\"\n    rep = {",
+  "new": "    (widen-origin-report-r2-C1-2).\"\"\"\n    _READER[\"session\"] = session_id\n    rep = {",
+  "tests": [
+   "tests/unit/test_origin_report_lines.py::test_lines"
+  ],
+  "why": "the report writes no reader slot \u2014 collect resets it and checks sets it, and lines read it back with the reader of their caller's choosing; written by the report, a report built later steals the wording of the one read back (widen-origin-report-r2-C1-2)"
+ },
+ {
+  "id": "B70",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_origin.py",
+  "old": "        if not _unread_launch(event):\n            continue\n        session = str(event.get(\"session_id\") or \"\")",
+  "new": "        if not _unread_launch(event) or (event.get(\"reason\") == \"write\" and \"failed\" not in event):\n            continue\n        session = str(event.get(\"session_id\") or \"\")",
+  "tests": [
+   "tests/unit/test_origin_report_lines.py::test_lines",
+   "tests/unit/test_origin_report_lines.py::test_repeats"
+  ],
+  "why": "a write event that carries no failed field is a fault of the launch line for the pairing reader too: skipped, the newest row read with no session loses the mark and the sentence (WR-origin-report-C1-4, part 2)"
+ },
+ {
+  "id": "B71",
+  "file": "next/plugins/vsdd-factory/py/vsdd/doctor/checks_origin_report.py",
+  "old": "    rows = SO.line_rows(rep, reader=session)",
+  "new": "    rows = SO.line_rows(rep)",
+  "tests": [
+   "tests/unit/test_origin_report_cli.py::test_doctor_rows_read_with_the_row_own_session"
+  ],
+  "why": "the doctor's row reads with its own session, named and not borrowed from the status verbs' slot; read with the slot, a doctor process says the launch of the row's own session was another's (widen-origin-report-r2-C2-1)"
+ },
+ {
+  "id": "B72",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/status_origin.py",
+  "old": "    _READER[\"session\"] = \"\"\n    return {\"origin\": origin_report(",
+  "new": "    return {\"origin\": origin_report(",
+  "tests": [
+   "tests/hooks/test_origin_report_launch_unread.py::test_the_record_says_what_status_says"
+  ],
+  "why": "collect resets the reader slot the status verbs share; the reset dropped, a status call with no caller inherits the last run's session and calls that session's launch its own (widen-origin-report-r2-C2-1)"
+ },
+ {
+  "id": "B73",
+  "file": "next/tests/workflows/origin_report_checks.mjs",
+  "old": "      let callAt = afterAt\n      if (source[callAt] === '?' && source[callAt + 1] === '.') {\n        callAt = nextSignificant(source, callAt + 2)\n      }",
+  "new": "      let callAt = afterAt\n      if (source[callAt] === '?' && source[callAt + 1] === '.') {\n        continue // the bare optional call is passed unflagged (the break)\n      }",
+  "tests": [
+   "tests/workflows/origin_report.test.mjs"
+  ],
+  "runner": "node",
+  "why": "a bare optional call workflow?.(...) is judged like its call: skipped, the generated texts of the optional shape read clean and the shipped-scripts differential of the reader finds nothing u14 does not (WR-origin-report-2, part 4)"
+ },
+ {
+  "id": "B74",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_status.py",
+  "old": "    obj.update({\"ok\": ok, \"error\": error, \"repairs\": repairs, \"wave\": wave_view})\n    status_report.fit(obj)",
+  "new": "    obj.update({\"ok\": ok, \"error\": error, \"repairs\": repairs, \"wave\": wave_view})",
+  "tests": [
+   "tests/cross/test_team_sync__flags_plan.py::test_x2_over_the_bound_a_sections_counted_list_gives_first"
+  ],
+  "why": "the bound is the printed object's: the command's own keys join it before the last fit; taking that fit out prints 8,209 bytes, over the 8,192 bound (ORCH-415)"
+ }
+]

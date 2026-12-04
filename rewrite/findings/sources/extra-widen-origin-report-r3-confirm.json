@@ -1,0 +1,22 @@
+[
+ {
+  "id": "widen-origin-report-r3-C1-1",
+  "origin": "widen-origin-report-r3, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_origin_report_cli.py",
+  "problem": "Caused by this round's fix of widen-origin-report-r2-C2-1, part (1): test_doctor_rows_read_with_the_row_own_session sets monkeypatch.setattr(doctor_table, 'DEADLINE_SECONDS', 10_000.0) (and imports vsdd.doctor.table for it), but it runs the doctor only through sup.doctor_binary, a real bin/vsdd process the patch never reaches. The doctor it measures keeps the table's 90-second deadline, past which the rows answer unmeasured and the test fails with a summary mismatch; the line says the deadline is lifted. Measured: 15.6 s for the test's two doctor runs at a load near 180 on 128 threads, so the margin holds today. Dead code in a test, not on the path of ordinary use.",
+  "proposed_resolution": "In test_doctor_rows_read_with_the_row_own_session, remove the monkeypatch line and the import of vsdd.doctor.table that only it uses (drop the monkeypatch parameter if nothing else uses it), or replace them with a one-line comment saying the real process keeps its own 90-second deadline. Every assertion stays; the test's break row B71 stays held (rerun the table).",
+  "packages": ["P5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-origin-report-r3-C1-2",
+  "origin": "widen-origin-report-r3, confirmation",
+  "severity": "minor",
+  "where": "next/tools/check.py",
+  "problem": "Not this unit's, and not caused by its change: on this tree (origin-report synced onto origin-refusals 637da7f0) `uv run --no-sync python tools/check.py static` runs 30 of 30 checks green but its lint pytest tier fails one test: tests/lint/test_lint_check_cmd.py::TestRuffExamples::test_known_table_is_current, 'AssertionError: 0 != 1 : RUFF_KNOWN holds plugins/vsdd-factory/py/vsdd/rules/step_results.py: 1 x F841, but ruff reports 0: remove the row' (1 failed, 1252 passed, 13 skipped, 1 deselected). origin-refusals' commit 637da7f0 rewrote rules/step_results.py and the unused variable went with it; RUFF_KNOWN in next/tools/check.py (line 1714) still lists it. `ruff check --select F841` over step_results.py: All checks passed. wave-4/paths.txt line 706 already gives origin-refusals' sync round widen-origin-refusals-r4 this row through its hunk line on next/tools/check.py.",
+  "proposed_resolution": "In next/tools/check.py, remove the row \"plugins/vsdd-factory/py/vsdd/rules/step_results.py\": {\"F841\": 1} of RUFF_KNOWN, in origin-refusals' sync round (widen-origin-refusals-r4) where the unit holds its hunk line on that file; tests/lint/test_lint_check_cmd.py::TestRuffExamples::test_known_table_is_current is the test, and putting the row back is its break.",
+  "packages": ["P2"],
+  "on_slice_path": false
+ }
+]

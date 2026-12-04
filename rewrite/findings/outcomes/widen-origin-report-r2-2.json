@@ -1,0 +1,32 @@
+[
+ {
+  "id": "WR-origin-report-1",
+  "outcome": "fixed",
+  "what_was_done": "Both parts, in tests this time; the code stood from the first pass. (a) test_repeats holds one project per code now: with ORP.unread(reason='script') for the session, three refusals each of not_shipped (step), unjudged (command) and launch_not_seen (command) keep the code's own do — the fix is asserted equal to SO._ellipsize(one_line(do_of(code, workflow='story'))) with no 'was not at fault' — and a new break B64 replaces the gate `if not _unread_mark(code, reasons):` with the pre-fix `if not reasons:`, held by test_repeats (shown red first: with the break applied and the old tests, test_repeats passes; after the test it fails). (b) test_the_record_says_what_status_says asserts the sentence on the one line of text.splitlines() whose stripped form begins 'Newest:', for the own-session run and for case C, so the briefing problem's Fix line can no longer stand in for it; the test joined B61's tests (shown red first: B61's break leaves the hook test green before the assertion, and fails it after).",
+  "where": "next/tests/unit/test_origin_report_lines.py::test_repeats (the case-gate block); next/tests/hooks/test_origin_report_launch_unread.py::test_the_record_says_what_status_says (the Newest-line assertions); next/tests/unit/origin_report_breaks.json B64 and B61's tests"
+ },
+ {
+  "id": "WR-origin-report-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "The pairing reader is held by its own tests: test_lines adds a platform_unrecognised refusal of a session whose only launch_unread event is ORP.unread(reason='write', failed='began') — newest.unread is '' and 'was not at fault' stands in no line — and a refusal of a session whose only event is ORP.unread(reason='write') with no failed field — newest.unread is 'write 1' and the sentence is said of that session. Two break rows on _session_unread: B65 (the `if not _unread_launch(event): continue` removed) and B66 (the check replaced by `if event.get(\"reason\") == \"write\" and \"failed\" not in event: continue`), both held by test_lines. Shown red first: each break applied alone left test_lines green before the new assertions, and fails it after.",
+  "where": "next/tests/unit/test_origin_report_lines.py::test_lines (the began-pair and no-field-pair blocks); next/tests/unit/origin_report_breaks.json B65, B66"
+ },
+ {
+  "id": "WR-origin-report-2",
+  "outcome": "fixed",
+  "what_was_done": "segment() compares sameHits(judgedOccurrences(rx.segments), judgedOccurrences(dv.segments)) at every fork, whatever the fault counts, and pushes the fork problem on any difference; regexWins only chooses the reading the walk continues on (fewer faults wins, a tie by the previous token). The class is closed where a slash can be read two ways: the fault-asymmetric text `if (a) /'/.test(s); workflow(name); <!-- '` joined BAD_FORMS (runs: true, want 1; measured red first — the reader answered calls [] and problems [] for a text Node executes with a visible call), the SLASH_CONTEXT (body) => `if (a) /'/.test(s); ${body}; <!-- '` crossed with every shape, and the spy differential generated over the shipped scripts too (Node's own parse in the platform's reading of a workflow body beside the reader's clean pass). Counts the change moves re-derived: the fault-asymmetric forks `const q = {} / 1 //`, `i++ / 1 //` and `o.return / 2 //` owe 2 now. Break B67 puts the comparison back inside the equal-faults branch, held by the oc file (oc::forms bad). The rows B50 and B59, whose old text the change rewrote, are repaired to the new shape and held; B45 stands as repaired last round.",
+  "where": "next/tests/workflows/origin_report_checks.mjs (segment, the head comment); next/tests/workflows/origin_report.test.mjs (BAD_FORMS, SLASH_CONTEXTS, the shipped-scripts differential); next/tests/unit/origin_report_breaks.json B67, repaired B50 and B59"
+ },
+ {
+  "id": "widen-origin-report-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The terminal guard of _paired_fix is reached now: test_repeats writes an unread event under vsdd.events.TERMINAL_SESSION (through ORP.unread, the event log) and three platform_unrecognised refusals under that session, and asserts SO.problems keeps do_of's text ('Take the switch away' in the fix, no 'was not at fault') though an unread launch stands under the provider's constant — the terminal has no launch record. A break row B68 drops the guard (`if False and session == _terminal_session():`), held by test_repeats. Shown red first: with the guard dropped, test_repeats as it stood passed; with the new block it fails.",
+  "where": "next/tests/unit/test_origin_report_lines.py::test_repeats (the case-terminal-guard block); next/tests/unit/origin_report_breaks.json B68"
+ },
+ {
+  "id": "widen-origin-report-r2-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "lines and line_rows take a keyword reader (default: the slot), checks_origin_report._lines passes its own session to line_rows, and only the status verbs write the slot — collect resets it, the checks verb sets it, and origin_report writes nothing, so lines(rep) is a function of the report and the reader. The nine keys and the schema stayed; no byte of the fixtures' answers changed beyond the wording cases the entries name. Test in test_lines: two reports built in turn keep their own wording when read back — the slot set as the status verbs leave it, the first report's default read keeps 'This session's launch was not read (script 1),' and the explicit reader names the session ('The launch of session sess-owner was not read (script 1),'). Break B69 reintroduces `_READER['session'] = session_id` in origin_report, held by test_lines. Shown red first: with the slot write restored, the previous tests (written against the slot) stayed green; the new block fails under it.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_origin.py (lines, line_rows, collect, origin_report, the _READER comment); next/plugins/vsdd-factory/py/vsdd/doctor/checks_origin_report.py::_lines; next/tests/unit/test_origin_report_lines.py::test_lines (the lines-own block and the reader-explicit reads); next/tests/unit/origin_report_breaks.json B69"
+ }
+]

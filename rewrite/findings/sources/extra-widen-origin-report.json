@@ -1,0 +1,101 @@
+[
+ {
+  "id": "ORP-2",
+  "origin": "widening origin-report, plan section 6",
+  "severity": "minor",
+  "where": "rewrite/spec/rules/session-briefing.md",
+  "problem": "The briefing rule still calls the origin_refused problem 'One more runner line', while the line is a problem of the status object like any other (ORP-2 of the origin-report plan).",
+  "proposed_resolution": "Hunk written by the builder (ORP-2's sentence: 'One more line, a problem of the status object (origin_refused)'). Sanctioned or reverted per WR-origin-report-10.",
+  "packages": [
+   "P5",
+   "H9"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "ORP-3",
+  "origin": "widening origin-report, plan section 6",
+  "severity": "minor",
+  "where": "rewrite/spec/commands/doctor.md",
+  "problem": "The doctor command's lines are named origin.report.{refused,unread,launches}; the command page predates the row and names none of them.",
+  "proposed_resolution": "Hunk written by the builder. Sanctioned or reverted per WR-origin-report-10.",
+  "packages": [
+   "P5",
+   "T1"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "ORP-4",
+  "origin": "widening origin-report, plan section 6",
+  "severity": "minor",
+  "where": "rewrite/spec/packaging/tests-workflows.md",
+  "problem": "The universal tests over every shipped script are titled u14 and u15; UT's own test titled '14.' is no universal test, and the every-workflow()-target test reads the roster through tests/workflows/origin_report_checks.mjs.",
+  "proposed_resolution": "Hunk written by the builder, its two sentences reworded by WR-origin-report-10. Sanctioned or reverted per WR-origin-report-10.",
+  "packages": [
+   "P5",
+   "B5"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "ORP-5",
+  "origin": "widening origin-report, plan section 6",
+  "severity": "minor",
+  "where": "tables/script-origin-proof-checks.toml (O-REPORT); py/vsdd/hooks/workflow-result",
+  "problem": "workflow-result caps a summary at 600 characters, fewer than most refusal messages carry, so u15 and O-REPORT hold the first 560 characters of the survey's error (the row's own detail does not fit).",
+  "proposed_resolution": "Fixed: OC.HEAD is 560, tied to OX.LEAD_CHARS by test_origin_report_lines.py::test_remedy_is_ox (RS P4).",
+  "packages": [
+   "P5"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "ORP-6",
+  "origin": "widening origin-report, plan section 6",
+  "severity": "minor",
+  "where": "py/vsdd/state/status_report.py (recent_events) and its three readers",
+  "problem": "Three sections each read the two newest daily event files on one command: about 0.75 s a pass at the 20 MB cap. One read would serve them all.",
+  "proposed_resolution": "Left-for-builder to the close-out batch (S2c): fold the three reads into one (WR-origin-report-8's answer reads events a second time for the session's write faults until then).",
+  "packages": [
+   "S2c"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "ORP-7",
+  "origin": "widening origin-report, plan section 6",
+  "severity": "minor",
+  "where": "tests/workflows/origin_report_checks.mjs (u14's surface)",
+  "problem": "u14's open list: the pass does not read a route to workflow() that never names it, such as globalThis[name], eval, or a function built by another. The review's cases (WR-origin-report-2) are measured and held, and the second round's eight texts (a regular expression after the ) of if, while and for, a division after }, after ++ and after a property named like a keyword, an HTML-like <!-- and a line-initial -->, and a string spanning a raw line break) are held by oc::forms, oc::generated and the node differential: at a dependent / both readings are lexed, the one with fewer faults decides, and a text whose readings differ in the call occurrences in code is a problem.",
+  "proposed_resolution": "P5's open list, updated by WR-origin-report-2 and its second round. Remaining: the indirections above stay outside the closed surface.",
+  "packages": [
+   "P5"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "WB-origin-report-1",
+  "origin": "widening origin-report, builder",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/registry.py (the step-results selftest case run_not_live) beside next/plugins/vsdd-factory/py/vsdd/state/origin_refusal.py",
+  "problem": "Red at my base c7bfe2f8, not at this unit's doing: the shipped hooks selftest case step-results/run_not_live now meets the origin door before the store-door refusal it expects. With no caller marker judged shipped in the selftest's session, the step result is refused as the origin refusal (or the case's launcher exits 127 in a constrained environment), the selftest answers wrong_block (or launch_failed) for step-results, the doctor row hooks.selftest fails, and every test that holds 'doctor exits 0 without fail' outside a caller-marked project fails with it: tests/unit/test_doctor_cli.py::test_keys_and_types_outside_a_project, ::test_counts_match_checks_and_exit_is_ok_without_fail, ::test_text_carries_the_groups, measured on the pristine base (a scratch clone of c7bfe2f8) and in my tree alike. I demonstrated the failure on a scratch clone of the base without my changes. Owned by P2 (the door and its reconciliation of the selftest cases), with T1's selftest table.",
+  "proposed_resolution": "origin-refusals (or its fix pass) gives the selftest's step-results cases a judged-shipped verdict (the stand-in row of tests/hooks/origin_steps.py) or updates the shipped registry case to expect the origin refusal's code, so hooks.selftest is green again in a plain doctor environment.",
+  "packages": [
+   "P2"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "WB-origin-report-2",
+  "origin": "widening origin-report, builder",
+  "severity": "minor",
+  "where": "next/tests/unit/test_status_report.py::test_the_push_line_through_a_real_checkpoint, ::test_push_row_survives_a_busy_store_through_a_real_checkpoint",
+  "problem": "Red at my base c7bfe2f8, not at this unit's doing: both tests that push through a real checkpoint fail on a scratch clone of the pristine base and in my tree alike, while the unit's non-checkpoint tests pass. They involve a real subprocess push; the failure mode on this loaded machine (or this environment's git identity) is not diagnosed here.",
+  "proposed_resolution": "The status package's next round diagnoses the real-checkpoint push under the machine's environment (identity, PATH stand-ins, or load) and repairs the test's environment or the push path it exercises.",
+  "packages": [
+   "S2c"
+  ],
+  "on_slice_path": false
+ }
+]

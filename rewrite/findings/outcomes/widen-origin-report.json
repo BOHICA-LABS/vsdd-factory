@@ -1,0 +1,20 @@
+[
+  {
+    "id": "D36-11",
+    "outcome": "fixed",
+    "what_was_done": "All eight parts. 1 One function over the two event types and the session's record: vsdd.state.status_origin.origin_report, reading the two newest daily files and, for a session, hooks.launches.read. 2 vsdd status's lines through the section verbs collect/checks/report (the checks verb fills launches from the caller marker; the briefing line is a problem of the status object, so the command lists it without a hunk in cmd_status.py). 3 Judged shipped everywhere and no state in any line, key or problem (test_no_state, test_wording). 4 The newest row's start line is OX.start_line of the logged workflow (test_remedy_is_ox). 5 A run whose first line carries scriptPath is never judged shipped (test_launch_examples). 6 A copy and an edited copy refused by the real survey, the codes equal (test_from_file). 7 The schema field origin, closed and required-on-present, --json the same (test_status_lines_and_json, test_schema, the fixtures). 8 The briefing's problem at three refusals of one code (test_the_briefing_line).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_origin.py; next/tests/unit/test_origin_report_lines.py, test_origin_report_cli.py; next/tests/hooks/test_origin_report_briefing.py"
+  },
+  {
+    "id": "D36-12",
+    "outcome": "fixed",
+    "what_was_done": "Part 1, u14: workflowCalls in tests/workflows/origin_report_checks.mjs reads every shipped script's whole text in one pass that tells code from comments, strings, templates and regular expressions, and names a line a shape of the name workflow it cannot read or a call whose literal names no roster workflow. Part 2, u15: refusedRun plays each shipped script against the refused survey (ok false, the 700-character error whose remedy leads, shipped_script unmet, no run_id, the workflow asked for, next as given) and holds status blocked, the 560-character head of the error in the summary, next as given, no other step, no child, no second ask. Both run in universal.test.mjs over every shipped script of the tree: story.js, spec.js, plan.js, ingest.js all pass.",
+    "where": "next/tests/workflows/origin_report_checks.mjs, origin_report.test.mjs, universal.test.mjs (u14, u15)"
+  },
+  {
+    "id": "D36-14",
+    "outcome": "fixed",
+    "what_was_done": "Part 2 here: O-REPORT's lines as the doctor row origin.report with the three lines origin.report.refused (warn with the fix, ok, or unmeasured on an unreadable log), origin.report.unread (warn, absent at zero) and origin.report.launches (ok, unmeasured, or skipped without a caller marker), the exit status unchanged on every status and the one broad except naming the fault unmeasured (test_doctor_rows, test_doctor_unmeasured_and_raising). Part 1 (O-INSTALL's eight cases) is confirmed by origin-manifest's result file, whose landed row origin.install stands in doctor's table on this tree.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/doctor/checks_origin_report.py, doctor/table.py; next/tests/unit/test_origin_report_cli.py"
+  }
+]

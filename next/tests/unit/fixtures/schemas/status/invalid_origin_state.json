@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "updated": "2026-11-26T16:40:00Z",
+  "project": "acme-api",
+  "condition": "ready",
+  "cycle": null,
+  "decisions": [],
+  "spikes": [],
+  "others": [],
+  "requests_queued": 0,
+  "driver": {
+    "state": "off",
+    "at": null,
+    "session": ""
+  },
+  "running": null,
+  "locks": [],
+  "stories": [],
+  "next": {
+    "kind": "human",
+    "command": "",
+    "args": {}
+  },
+  "notes": [],
+  "problems": [],
+  "decisions_more": 0,
+  "stories_more": 0,
+  "problems_more": 0,
+  "wave": {},
+  "origin": {
+    "events": "read",
+    "refused": 1,
+    "malformed": 0,
+    "codes": [
+      {
+        "code": "not_shipped",
+        "count": 1,
+        "since": "2026-12-01",
+        "workflow": ""
+      }
+    ],
+    "codes_more": 0,
+    "newest": {
+      "ts": "2026-12-01T09:14:03.118Z",
+      "check": "open",
+      "code": "not_shipped",
+      "run": "",
+      "workflow": "spike",
+      "agent_type": "",
+      "what": "survey spike --subject sp-1",
+      "state": "not_shipped",
+      "start": "Start it by its command: /vsdd-factory:spike sp-1",
+      "session_id": "sess-invalid",
+      "unread": ""
+    },
+    "unread": 0,
+    "unread_reasons": {},
+    "launches": {
+      "state": "read",
+      "recorded": 1,
+      "judged_shipped": 1,
+      "reason": ""
+    }
+  },
+  "work_claims": [],
+  "work_claims_more": 0,
+  "sync": null
+}

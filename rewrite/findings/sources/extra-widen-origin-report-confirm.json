@@ -1,0 +1,42 @@
+[
+  {
+    "id": "WR-origin-report-C1-1",
+    "origin": "widening origin-report, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/tables/script-origin-proof-checks.toml (O-SCRIPT, line 28)",
+    "problem": "The rewording made for WR-origin-report-10 left a malformed link. The text reads '(the `lead` of [[topic:script-origin-routes]));', with one closing bracket where the link form [[kind:id]] needs two. spec_lint.py reports 0 problems because its link pattern never matches the broken form, so the reference is silently lost. Caused by the fix.",
+    "proposed_resolution": "Write '(the `lead` of [[topic:script-origin-routes]]);'. Then make spec_lint.py, or the spec lint the next round owns, report any '[[' that does not close with ']]', with a test case of exactly this text.",
+    "packages": ["P5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-origin-report-C1-2",
+    "origin": "widening origin-report, confirmation",
+    "severity": "minor",
+    "where": ".fixtmp/ (scratchdir.txt, fix1.LWtoAq/refusals.log) at the worktree's root",
+    "problem": "The fixer's scratch folder stands inside the repository at its root and is recorded in the mark refs/widen/origin-report/fix-1 (git diff c7bfe2f8 f4c0ea3f lists .fixtmp/fix1.LWtoAq/refusals.log and .fixtmp/scratchdir.txt). It is outside every line of paths.txt and outside next/, so a commit of the unit's tree would carry it. Caused by the fix round.",
+    "proposed_resolution": "The orchestrating session leaves .fixtmp/ out of the commit and removes it. A fixer's scratch lives in a mktemp -d directory outside the repository, as the notes require.",
+    "packages": ["P5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-origin-report-C1-3",
+    "origin": "widening origin-report, confirmation",
+    "severity": "minor",
+    "where": "next/tests/workflows/origin_report.test.mjs (the oc::refused tests that call tmp())",
+    "problem": "The oc::refused tests remove their mkdtemp folder only after their assertion passes, with no try/finally. Every failing run, and so every held break of those tests, leaves a /tmp/origin-report-oc-* folder holding refused-bad.js. Three stand now (14:45, 15:04 and 15:35 on 2026-12-03); the last was left by this confirmation's run of run_breaks.py. The pattern predates the fix, and the fix added two more tests of the same shape (the 5.1 cases and the ask-again case).",
+    "proposed_resolution": "Wrap each tmp() use in try { ... } finally { fs.rmSync(dir, { recursive: true, force: true }) }, as refusedRun now does for its own scratch. Break: an assertion made to fail in one oc::refused case; the test then checks that no new origin-report-oc-* folder stands under os.tmpdir() (compare the listings before and after).",
+    "packages": ["P5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-origin-report-C1-4",
+    "origin": "widening origin-report, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_origin.py (_write_faults)",
+    "problem": "The fix counts every workflow.launch_unread event of the session with reason 'write' as an unread launch. rules/script_origin.py::_begun logs the same event, with the same reason, when the record cannot take the /clear line of a session begun again, and that is no launch. Measured: a session with no launch and one such event gives launches {recorded 0, unread 1, unread_reasons {write: 1}} and the line 'Launches this session: 0, 0 judged shipped, 1 not read (write 1)', and the doctor's launches row warns. Caused by the fix.",
+    "proposed_resolution": "P4 gives the write-fault event what failed, for example a field `line` of 'launch' or 'began', in rules/script_origin.py (both ctx.log calls of reason write). _write_faults then counts only the 'launch' ones. Until that stands, SO's line says 'record writes failed', not 'not read'. Test: one write fault of each kind, with only the launch one counted. Break: count both.",
+    "packages": ["P5", "P4"],
+    "on_slice_path": false
+  }
+]

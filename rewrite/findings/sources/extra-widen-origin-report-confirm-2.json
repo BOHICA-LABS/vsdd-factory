@@ -1,0 +1,22 @@
+[
+  {
+    "id": "WR-origin-report-C2-1",
+    "origin": "widening origin-report, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_origin.py",
+    "problem": "New, caused by the fix of WR-origin-report-1. _launch_sentence always says 'This session's launch was not read (...)', and since fix-2 the sentence is also said where the session is not the reader's. (1) The Newest line pairs the refusal's own session (case C), so a reader in another session, or at a terminal with no session, is told 'This session's launch' about a session that is not theirs. Measured: a read with no caller marker gives newest.unread 'script 1' for session sess-a's refusal. (2) In the briefing, _paired_fix (status_origin.py:572-591) adds up the reasons of every session whose refusals of the code it reads and prints the same 'This session's launch was not read (script 2)' for two sessions' launches. The message misleads; its remedy (the start line) still works.",
+    "proposed_resolution": "Name the session where it is not the reader's. In line_rows, say 'The launch of session <newest.session_id> was not read (...)' when newest.session_id differs from the caller's session or there is no caller. In _paired_fix, say 'The launches of <n> sessions were not read (...)' when more than one session is summed. Test: case C of test_lines and the hook-runner test assert the session's id in the line. test_repeats adds two sessions with three refusals between them. Break: the fixed 'This session's' wording.",
+    "packages": ["P5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-origin-report-C2-2",
+    "origin": "widening origin-report, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/script_origin.py",
+    "problem": "New, caused by the fix of WR-origin-report-C1-4. The fixer changed rules/script_origin.py: failed='launch' in _record and failed='began' in _begun. The file is outside every origin-report line of rewrite/plans/widen/wave-4/paths.txt. origin-refusals, in review now in its own worktree, holds a sanctioned hunk in the same file (paths.txt: 'origin-refusals hunk next/plugins/vsdd-factory/py/vsdd/rules/script_origin.py'). It did not change the file at this unit's base c7bfe2f8 (git diff 17d8eaca9 c7bfe2f8 is empty). The fixer's account declares the hunk. The neighbouring tests still pass (tests/hooks/test_origin_verdict_recorder.py and test_origin_verdict_runner.py: 20 passed in a clone of the mark), and the event-types row it makes stale is offered to P2 as WR-origin-report-F2-2.",
+    "proposed_resolution": "The orchestrating session decides the declared hunk. Either it adds 'origin-report hunk next/plugins/vsdd-factory/py/vsdd/rules/script_origin.py' to wave-4/paths.txt before the seal and orders it after origin-refusals' hunk in that file in wave-4/ORDER.md 8 for the replay. Or the two failed= keywords move to P4's next unit, and the 'sess-clear' rows of test_origin_report_lines.py::test_lines skip, with a reason naming that unit, until the keywords stand.",
+    "packages": ["P5"],
+    "on_slice_path": false
+  }
+]

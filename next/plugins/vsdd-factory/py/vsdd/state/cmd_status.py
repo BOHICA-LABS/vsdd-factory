@@ -58,12 +58,20 @@ def run(inv, args) -> Reply:
             ok = False
             error = failed[0]["detail"]
     wave_view = _wave_view(root, obj, args.wave)
+    # The command's own keys join the object before the last fit, so what is
+    # printed is what was fitted (finding ORCH-415): the bound is the printed
+    # object's — the design's "``bin/vsdd status --json`` is under
+    # OBJECT_BYTES" (wave-4 RESOLUTIONS-state P7; the spec: "the rendered
+    # object stays under 8,192 bytes"). The first fit above stays: the
+    # repairs and the wave view read the fitted object.
+    obj.update({"ok": ok, "error": error, "repairs": repairs, "wave": wave_view})
+    status_report.fit(obj)
     # the rows' report verbs, before the text renders, so a faulting report
     # joins the problems the text prints (plan 3.3)
     report_lines = _section_report(obj)
     return Reply(
         ok=ok,
-        data={**obj, "ok": ok, "error": error, "repairs": repairs, "wave": wave_view},
+        data=obj,
         text=_text(obj, session, repairs, wave_view, report_lines),
     )
 

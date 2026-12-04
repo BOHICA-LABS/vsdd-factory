@@ -190,6 +190,267 @@
         }
       }
     },
+    "origin": {
+      "type": "object",
+      "description": "Script origin (decision D36): the refused acceptance calls of the two newest daily event files, the launches that could not be read, and this session's launch record. Written by vsdd.state.status_origin; absent in the conditions none, legacy and unmounted. launches is null unless vsdd status was called with a caller marker.",
+      "additionalProperties": false,
+      "required": [
+        "events",
+        "refused",
+        "malformed",
+        "codes",
+        "codes_more",
+        "newest",
+        "unread",
+        "unread_reasons",
+        "launches"
+      ],
+      "properties": {
+        "events": {
+          "type": "string",
+          "enum": [
+            "read",
+            "unreadable"
+          ],
+          "description": "Whether the two newest daily event files were read at all."
+        },
+        "refused": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Events of type origin.refused that were read."
+        },
+        "malformed": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Lines of type origin.refused that carry no readable code, check or stamp; counted and said, never shown."
+        },
+        "codes": {
+          "type": "array",
+          "maxItems": 6,
+          "description": "The six refusal codes with most events, most first; then a count.",
+          "items": {
+            "type": "object",
+            "description": "One refusal code: its count, the day of its oldest line, and the workflow of its newest.",
+            "additionalProperties": false,
+            "required": [
+              "code",
+              "count",
+              "since",
+              "workflow"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "description": "The code, one of [[table:script-origin-codes]]."
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Its refusals in the two newest daily files."
+              },
+              "since": {
+                "type": "string",
+                "description": "The day of its oldest line, YYYY-MM-DD."
+              },
+              "workflow": {
+                "type": "string",
+                "description": "The workflow of its newest line, empty when none was logged."
+              }
+            }
+          }
+        },
+        "codes_more": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Refusal codes past the six listed."
+        },
+        "newest": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "The newest refusal in full, or null with none. The state a verdict carried is never shown.",
+          "additionalProperties": false,
+          "required": [
+            "ts",
+            "check",
+            "code",
+            "run",
+            "workflow",
+            "agent_type",
+            "what",
+            "start",
+            "session_id",
+            "unread"
+          ],
+          "properties": {
+            "ts": {
+              "type": "string",
+              "description": "When the call was refused. ISO 8601 UTC."
+            },
+            "check": {
+              "type": "string",
+              "description": "The check that refused: open, run or store."
+            },
+            "code": {
+              "type": "string",
+              "description": "The code the call was told as; one of [[table:script-origin-codes]]."
+            },
+            "run": {
+              "type": "string",
+              "description": "The factory run named, empty without one."
+            },
+            "workflow": {
+              "type": "string",
+              "description": "The workflow of the message's start line, empty when none."
+            },
+            "agent_type": {
+              "type": "string",
+              "description": "The agent type of the refused call, empty when unlogged."
+            },
+            "what": {
+              "type": "string",
+              "description": "The command's words, else the step's name; one line, 120 characters."
+            },
+            "start": {
+              "type": "string",
+              "description": "The command to run instead: the start line for the logged workflow."
+            },
+            "session_id": {
+              "type": "string",
+              "description": "The session the refusal belongs to, from the event's envelope: the one fact the launch pairing reads (WR-origin-report-1). Empty when the log carried none."
+            },
+            "unread": {
+              "type": "string",
+              "description": "The unread launches of the refusal's own session, as `<reason> <k>` pairs, when the code is one an unread launch causes (platform_unrecognised; launch_not_seen for a write fault), else empty (ORCH-114; WR-origin-report-1)."
+            }
+          }
+        },
+        "unread": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Events of type workflow.launch_unread in the same two files."
+        },
+        "unread_reasons": {
+          "type": "object",
+          "description": "The unread launches by reason: run, script, both, write, other.",
+          "additionalProperties": false,
+          "properties": {
+            "run": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "script": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "both": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "write": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "other": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "launches": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "This session's launch record, or null when no caller marker named a session.",
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "recorded",
+            "judged_shipped",
+            "unread",
+            "unread_reasons",
+            "reason"
+          ],
+          "properties": {
+            "state": {
+              "type": "string",
+              "enum": [
+                "read",
+                "unreadable"
+              ],
+              "description": "Whether the record was read."
+            },
+            "recorded": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Launch lines in the record."
+            },
+            "judged_shipped": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Launches whose run's first line names a manifest workflow and carries no scriptPath."
+            },
+            "reason": {
+              "type": "string",
+              "description": "Why the record could not be read, empty when it could."
+            },
+            "unread": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Launches of this session that could not be read: the record's own unread lines and this session's write-faulted events (ORCH-114)."
+            },
+            "unread_reasons": {
+              "type": "object",
+              "description": "Those unread launches by reason: the record's run, script, both and line, and the write fault only the event can tell.",
+              "additionalProperties": false,
+              "properties": {
+                "run": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "script": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "both": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "line": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "write": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "work_claims": {
+      "type": "array",
+      "description": "Team use: the work claims in the mounted state, this clone's first; each one scope, cycle, name, email, clone, label, at, run, mine, unreadable. Cut from the end to 1,500 bytes, then a count.",
+      "items": {
+        "type": "object"
+      }
+    },
+    "work_claims_more": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Work claims past those listed."
+    },
+    "sync": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "Team use: this clone's last sync (clone, label, how, state, at, ahead, error, newer_plugin, and the lists unpublished, unknown, aside, settled, each beside a count); null without a clone record."
+    },
     "decisions_more": {
       "type": "integer",
       "description": "Open decisions past the 12 listed."

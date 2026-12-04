@@ -1,0 +1,80 @@
+[
+ {
+  "id": "WR-origin-report-1",
+  "outcome": "fixed",
+  "what_was_done": "The ORCH-114 ruling is built. SO.launches reads the record's second shape: launches gained unread (integer) and unread_reasons (the record's run, script, both, line), closed and required in both schema twins; this session's workflow.launch_unread events of reason write (whose record write failed, so no line of the record can carry them) are folded into the same row from the events origin_report already read, and the checks verb reads them once more the same way, so vsdd status and the briefing speak alike. Line 6 is 'Launches this session: <recorded>, <judged> judged shipped, <n> not read (<reason> <k>, ...)' whenever recorded or unread is above 0. When the session holds an unread launch and the report holds refusals, line 3 gains SO's own sentence 'This session's launch was not read (<reason>), so its steps could not be judged; the launch was not at fault.' beside the start line. The doctor's origin.report.launches line takes the same words and warns while the session holds an unread launch, never fail. No field was added to origin.refused and no line of state/origin_refusal.py changed. Test: the new hook-runner test tests/hooks/test_origin_report_launch_unread.py sends the ORCH-114 payload (Workflow by name, no args, no script) through the real recorder and then runs vsdd status with the session's marker: the record's one {unread: script} line is what status says (launches.unread 1, unread_reasons {script: 1}, 'not read (script 1)'), and a step of the run still stores. test_lines and test_doctor_rows hold the words. Breaks: B16 (the record's unread lines dropped), B17 (the doctor's warn flattened to ok).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_origin.py (launches, lines/line_rows, checks); next/plugins/vsdd-factory/py/vsdd/doctor/checks_origin_report.py; next/plugins/vsdd-factory/schemas/status.schema.json and rewrite/spec/schemas/status.schema.json; next/tests/hooks/test_origin_report_launch_unread.py; next/tests/unit/test_origin_report_lines.py, test_origin_report_cli.py; next/tests/unit/origin_report_breaks.json (B16, B17)"
+ },
+ {
+  "id": "WR-origin-report-2",
+  "outcome": "fixed",
+  "what_was_done": "segment() opens a regular expression at / after any token that cannot end an expression (every punctuator but ) and ], and the keywords return, typeof, case, do, else, in, of, new, delete, void, throw, yield, await), and reads division after an identifier, a number, a literal, ) or ]; inside a regular expression a [...] class is read whole. scanCode's successor reads the next significant character over whitespace and comments, and the significant token before the name the same way; ?. reads as . then (, and a bare workflow?.( reads as its call. A \\u escape standing in code is a problem that names its line. The seven texts of the review are rows of oc::forms' BAD_FORMS (one problem each, oc::generated draws from them), each verified to run under Node with a spy seeing the call. Dead code of WR-origin-report-9 removed in the same pass. Breaks: B18 (the old fixed list through lastWordOf), B19 (the class read disabled), B20 (the \\u check disabled), B41 (every / read as division).",
+  "where": "next/tests/workflows/origin_report_checks.mjs (segment, nextSignificant, significantBefore, workflowCalls); next/tests/workflows/origin_report.test.mjs (BAD_FORMS, oc::forms); next/tests/unit/origin_report_breaks.json (B18, B19, B20, B41)"
+ },
+ {
+  "id": "WR-origin-report-3",
+  "outcome": "fixed",
+  "what_was_done": "The three tests that run the doctor (test_doctor_rows, test_doctor_unmeasured_and_raising, test_reads_only) monkeypatch vsdd.doctor.table.DEADLINE_SECONDS to 10,000 before their first doctor call, so the row origin.report is reached however long the earlier rows take; no test of the unit rests on the machine's speed now. B12 and B13 were measured against the row at the patched deadline in the review and hold on the new text unchanged.",
+  "where": "next/tests/unit/test_origin_report_cli.py (test_doctor_rows, test_doctor_unmeasured_and_raising, test_reads_only)"
+ },
+ {
+  "id": "WR-origin-report-4",
+  "outcome": "fixed",
+  "what_was_done": "(1) test_grammar carries one newest-row case per field (run, workflow, agent_type), each row the newest when read, plus run given as a list; each asserts the field empty in newest and in codes[0].workflow. (2) test_unreadable gained events_dir None and a daily file made unreadable (chmod 000, skipped as root), each asserting unreadable and line 1. (3) test_lines sends a launch_unread event with reason line and counts it as other. (4) test_fit carries a top-level claims list with claims_more, asserted drained before the core's three and counted. (5) test_remedy_is_ox imports LEAD_CHARS and asserts OC's HEAD equals it, and _oc_head no longer falls back to 560: a missing module fails the test. (6) test_reads_only ages the launch record two days (os.utime) before status and doctor run. (7) test_repeats holds the plan's '2 good, 1 malformed: no problem' case. (8) oc gained 5.1's u15 rows (no agent call, a first call that is no survey, a clerk dead twice), the checkpoint case, the 'asks again only when the answer names no workflow' script, and oc::roster's 'a file without the [workflows] table throws' (rosterWorkflows takes the file as an optional argument). (9) test_from_file logs two codes of one workflow in one project, so the break that counts by workflow alone folds them and fails. Breaks B21 to B23, B24, B25, B26, B28, B29, B30, B35, B36, B40, B42 and B43 measure each part.",
+  "where": "next/tests/unit/test_origin_report_lines.py; next/tests/unit/test_origin_report_cli.py; next/tests/workflows/origin_report.test.mjs; next/tests/unit/origin_report_breaks.json"
+ },
+ {
+  "id": "WR-origin-report-5",
+  "outcome": "fixed",
+  "what_was_done": "The breaks table grew from 15 to 44 rows: the three anchors that the fixes moved (B1, B2, B14) re-anchored on the new text, and the named breaks added with the tests that fail as measured: row 1 of 1.4 (B31, collect given no events directory), row 2 (B32, checks fills nothing), row 4 (B33, threshold 2), u15 blocked made failed in story.js outside the stamped region (B44), wording (B34), the cut through test_grammar (B35), the file as events_dir (B24, B25), a top-level list without a counter (B28), another key (B36), both of C::status (B31, B32), OX.CODES copied (B36), open newest (B37), no cut of the fix's cousin B35 and the reason order (B26), oc::forms' two (B38, B39), the roster from the plugin's workflows (B40), every / read as division (B41), counting agent calls only (B42), u15 with the workflow left empty (B43), and this round's own B16 to B20, B27 and B29 to B30. run_breaks.py runs the whole table and exits 0.",
+  "where": "next/tests/unit/origin_report_breaks.json"
+ },
+ {
+  "id": "WR-origin-report-6",
+  "outcome": "fixed",
+  "what_was_done": "In both schema twins the codes items are typed (object, additionalProperties false, the four keys required: code string, count integer, since string, workflow string) and unread_reasons is typed and closed (the five reasons run, script, both, write, other, integers); the launches row gained unread and unread_reasons typed and closed (run, script, both, line, write). The fixture invalid_origin_state.codes.json with its .expect.txt carries a codes row {code: 5, count: 'many', state: 'not_shipped'} and is refused for 'unknown property state' (named invalid_origin_state.codes.json, inside this unit's owned glob invalid_origin_state.*, not the review's invalid_origin_codes_state.json). test_schema_fixtures holds it beside the others.",
+  "where": "next/plugins/vsdd-factory/schemas/status.schema.json; rewrite/spec/schemas/status.schema.json; next/tests/unit/fixtures/schemas/status/invalid_origin_state.codes.json with its .expect.txt"
+ },
+ {
+  "id": "WR-origin-report-7",
+  "outcome": "fixed",
+  "what_was_done": "origin_report bounds its own key: past ORIGIN_BYTES measured in compact UTF-8 bytes, the least-counted codes drop into codes_more until the key fits (the drop loop re-measures after each cut, so CJK wide characters pay their bytes). test_bound uses the grammar's longest fields and a command of wide characters, measures bytes, asserts the whole key at ORIGIN_BYTES, that codes_more counts what was cut, and that the bound holds with the session's launches row riding in the key.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_origin.py (_bound); next/tests/unit/test_origin_report_lines.py::test_bound"
+ },
+ {
+  "id": "WR-origin-report-8",
+  "outcome": "fixed",
+  "what_was_done": "DO decides its statuses from the report's counts and its summaries from one SO function that returns lines with their causes: status_origin.line_rows(rep) answers (cause, text) pairs (log, refused, newest, malformed, unread, launches; a new shared name beside lines, which now wraps it), and the doctor's rows take warn/ok/unmeasured from events unreadable, refused, newest, malformed, unread and the launches row's own keys — a reworded SO line cannot turn a refused report into ok. _events_dir lost its try: events_dir_of raises nothing it does not answer. The one broad except is report's own.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/doctor/checks_origin_report.py; next/plugins/vsdd-factory/py/vsdd/state/status_origin.py (line_rows)"
+ },
+ {
+  "id": "WR-origin-report-9",
+  "outcome": "fixed",
+  "what_was_done": "minimalOf is gone for the harness's minimal (imported since the builder); the dead code is deleted: segment's unused open, the module-level quote (a function-local quote carries the string's own), the module's unused assert import, workflowCalls' head slice with the quadratic offsetOf (line numbers now come from a line-start index built once and searched), and in the test file TMP, WITH_CALL and literalCall. refusedRun removes its origin-report-* scratch folder in a finally block whenever a child was asked.",
+  "where": "next/tests/workflows/origin_report_checks.mjs; next/tests/workflows/origin_report.test.mjs"
+ },
+ {
+  "id": "WR-origin-report-10",
+  "outcome": "fixed",
+  "what_was_done": "The two misleading sentences are reworded in place: packaging/tests-workflows.md reads the roster 'through tests/workflows/origin_report_checks.mjs from the [workflows] table of tests/lint/roster.toml' (no companion of the codes table), and tables/script-origin-proof-checks.toml's O-SCRIPT credits 'the lead of [[topic:script-origin-routes]]' (not [[rule:session-briefing]]). The sanction or revert of the three hunks the builder made in rules/session-briefing.md, commands/doctor.md and packaging/tests-workflows.md stays the orchestrating session's per RESOLUTIONS.md 6; this round's rewording is part of those hunks, named here. spec_lint runs to 0 problems.",
+  "where": "rewrite/spec/packaging/tests-workflows.md; rewrite/spec/tables/script-origin-proof-checks.toml"
+ },
+ {
+  "id": "WR-origin-report-11",
+  "outcome": "fixed",
+  "what_was_done": "ORP-2 to ORP-7 are entered in extra-widen-origin-report.json, each with its package and resolution as plan section 6 gives them: ORP-2 to ORP-4 fixed when WR-origin-report-10's hunks are sanctioned (else left-for-builder to the orchestrating session's spec pass), ORP-5 fixed (OC.HEAD tied to OX.LEAD_CHARS by test_remedy_is_ox), ORP-6 left-for-builder to close-out (one read of the two event files), ORP-7 as P5's open list updated by WR-origin-report-2's measured cases. ORP-1 stays team-claims'. The file keeps WB-origin-report-1 and WB-origin-report-2.",
+  "where": "rewrite/findings/sources/extra-widen-origin-report.json"
+ },
+ {
+  "id": "WR-origin-report-12",
+  "outcome": "not-fixed",
+  "what_was_done": "The finding's file is not this unit's: next/tests/cross/test_survey_build__wf_ingest.py is owned by its consumer wf-ingest (W9), and the cross tests stay out of this unit's line, so the edit belongs to W9. Recorded as WR-origin-report-F1-1 in rewrite/findings/sources/extra-widen-origin-report-fix.json with the proposed remedy (a VSDD_EVENTS_DIR or factory root under tmp_path and an assertion that next/.factory gains no file) and the note that the orchestrating session removes the stray next/.factory/local/events/2026-12-02.jsonl before the commit.",
+  "where": "rewrite/findings/sources/extra-widen-origin-report-fix.json"
+ },
+ {
+  "id": "WR-origin-report-13",
+  "outcome": "not-fixed",
+  "what_was_done": "The defect stands and is P2's: state/origin_refusal.py is origin-refusals' file and this unit does not edit it (the launch notes forbid it; the finding's own text says the same). Recorded as WR-origin-report-F1-2 in rewrite/findings/sources/extra-widen-origin-report-fix.json with the remedy (write the subject and its leading space only when a subject is given, in the template and in do_of) and the test (P2's: no ' ,' in start_line(w) for every manifest workflow). This unit's demonstration is the expected-failure test test_origin_report_lines.py::test_start_line_has_no_space_before_the_comma, which names the finding and xfails until P2's fix lands.",
+  "where": "rewrite/findings/sources/extra-widen-origin-report-fix.json; next/tests/unit/test_origin_report_lines.py::test_start_line_has_no_space_before_the_comma (xfail)"
+ }
+]

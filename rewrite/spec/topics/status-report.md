@@ -66,6 +66,13 @@ The object holds only what the briefing prints and what the hook rules test.
 
 The lists are shortened so that the rendered object stays under 8,192 bytes.
 
+A section's counted lists give first: while the object is over the bound, the longest list that stands
+beside its own `<name>_more` counter — inside a section's object or at the top level — loses its last
+entry and the counter rises; only when no such list holds an entry do `stories`, then `problems`, then
+`decisions` shorten (a design ruling of wave 4, RESOLUTIONS-state P7; finding ORCH-415). The bound is the
+printed object's: the keys the command adds (`error`, `repairs`, `wave`) are in the object when it is
+fitted the last time.
+
 ## The problems the sections read
 
 Two problems come from the section rows' file reads, each with its `code`, `text` and `fix`.

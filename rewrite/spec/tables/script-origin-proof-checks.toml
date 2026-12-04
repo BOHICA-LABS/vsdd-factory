@@ -16,14 +16,17 @@
 built_by = "P5"
 form = "Two universal tests of the workflow harness ([[packaging:tests-workflows]])"
 runs = "With the workflow tests, against every file in `<plugin>/workflows/`"
-reads = "Each script's text; a run of it in the harness with the survey stub answering `shipped_script` unmet"
+reads = "Each script's text, in one pass that tells code from comments and literals, a template literal no string literal; a run of it in the harness with the survey stub answering `shipped_script` unmet"
 refuses = """
 A `workflow()` call whose first argument is not a string literal that names a workflow of this plugin's
 roster, with the plugin's prefix: a child's steps carry the parent's verdict, so a shipped parent may
 start shipped children only. And a script that, given the refused survey, starts another agent, runs
-another command, or returns anything but `blocked` with the row's `detail` in its summary and the
-survey's `next`: the platform reports a run as completed whatever was refused inside it
-([[topic:platform-proven-4]], item 60), so the refusal must be in the result."""
+another command, or returns anything but `blocked` with the head of the survey's `error` in its
+summary and the survey's `next`: the platform reports a run as completed whatever was refused inside
+it ([[topic:platform-proven-4]], item 60), so the refusal must be in the result. The head is the
+first 560 characters of the survey's `error`, whose remedy leads (the `lead` of
+[[topic:script-origin-routes]]); `workflow-result` keeps 600 characters of a summary, and the
+row's own `detail` does not fit in them."""
 unmeasured = "What a script does with any other answer"
 
 [O-REPORT]
@@ -38,11 +41,30 @@ one, the agent type and the command's words or the step's name. `vsdd status` an
 the refusals by code, with the newest in full and the command to run instead, which is the start line
 for the logged workflow, and print no state ([[table:script-origin-codes]], which also says why that
 workflow is never the verdict's); the launches that could not be read; and how many launches this
-session recorded and how many of them were judged shipped. A launch of a run whose first entry has
-`scriptPath` among its keys is never counted as judged shipped, whatever the manifest held: nothing
-is accepted from such a run, and the count must not tell a model that its copy of a shipped script
-matched. The briefing adds one line when the two files hold three or more refusals of one code: the
-code, the count and that code's `do`, as it lists a rule with repeated `rule.error` events
+session recorded and how many of them were judged shipped. An event is read when its `ts` fits the
+event stamp, its `check` is one of the three and its `code` is one the codes table tells; any other
+line of the type is counted as malformed and said, never shown. The report's key is bounded like the
+other counted keys of the status object: six codes beside a count of the rest (`codes_more`), the
+newest's command cut at 120 characters and its start line at 320, the whole key at 1,500 compact
+bytes. A launch of a run whose first entry has `scriptPath` among its keys is never counted as judged
+shipped, whatever the manifest held: nothing is accepted from such a run, and the count must not tell
+a model that its copy of a shipped script matched. The `workflow.launch_unread` events of the same
+two files are counted beside the refusals, by their reason (`run`, `script`, `both`, `write`, and any
+other as `other`): an unread launch is its own fact, never folded into a refusal the person
+caused. The report pairs a refusal with the unread launches by session (WR-origin-report-1): the
+newest row carries the session the event's envelope names, and when that session holds an unread
+launch and the code is one an unread launch causes (`platform_unrecognised`; `launch_not_seen` for
+a launch whose record write failed), the line and the briefing's repeated code say so in the
+report's own words, with the reason the launch_unread event carries, not the code's two causes. The
+line says so of the reader's own session and names the session otherwise (WR-origin-report-C2-1);
+the briefing's repeated code names the session whose launch it sums, and says the sessions when it
+sums more than one. A refusal no session wrote is counted like any other, is never paired with a
+launch, for the terminal has no launch record, and the sentence is never said of it
+(ORCH-246). A fault that was no launch — the clear's began line that could not be written — is no
+unread launch, and no count or pairing reads it as one; a write fault that names no failing line
+is read as a fault of the launch line (WR-origin-report-C1-4).
+The briefing adds one line when the two files hold three or more refusals of one code: the code, the
+count and that code's `do`, as it lists a rule with repeated `rule.error` events
 ([[rule:session-briefing]]). A person meets a refused run here without reading an agent's output."""
 unmeasured = "A refusal older than the two files"
 

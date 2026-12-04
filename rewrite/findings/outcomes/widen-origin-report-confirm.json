@@ -1,0 +1,26 @@
+[
+  {
+    "id": "WR-origin-report-1",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 2 and 4 hold: SO.launches counts the record's {unread: <reason>} lines (break B16 held) and tests/hooks/test_origin_report_launch_unread.py builds the by-name launch with no args and no script through the real recorder. Parts 1 and 3 do not. The refusal is still not paired with its unread launch by session. line_rows appends 'This session's launch was not read (...), so its steps could not be judged; the launch was not at fault.' to the Newest line whenever the CALLER's launch row holds any unread launch. It does not look at the newest refusal's own session_id, which the event envelope carries, or at its code. Measured with ORP's writers through SO.origin_report and SO.lines (probe in a scratch dir). (A) Session S: one unread launch (script), then a not_shipped refusal of an edited copy. The Newest line '[origin/not_shipped] ...' ends with 'the launch was not at fault.' (D) The refusal is session S1's (unjudged) and the caller S has an unread launch. S1's refusal gets the same sentence. (C) The ORCH-114 refusals (3 x platform_unrecognised of session S, with S's launch_unread event) seen from a new session S2. The Newest line gives the start line only, with no word of the unread launch. (B) The briefing problem for the same three refusals still carries platform_unrecognised's own do ('`vsdd doctor` shows which. Take the switch away, or run that version of Claude Code ...'), which the ruling says names two causes and not this one. O-REPORT's spec row says nothing of the pairing.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_origin.py"
+  },
+  {
+    "id": "WR-origin-report-2",
+    "outcome": "not-fixed",
+    "what_was_done": "Class not closed. The seven texts of the review are now problems, but the lexer still decides regex or division from the previous token alone, and it lets a string span a raw line break. Eight more valid texts call workflow() with a non-literal argument. For each, Node ran it with a spy on workflow (the spy saw 'vsdd-factory:other'), and workflowCalls answered calls 1, problems []. (1) if (a) /'/.test(s); workflow(name); //' -- a regex after the ) of if. (2) The same after the ) of while. (3) The same after the ) of for. (4) const q = {} / 1 // '\\nworkflow(name)\\n// ' -- division after }. (5) let i = 1; i++ / 1 // '\\nworkflow(name)\\n// ' -- division after ++. (6) const q = 1 <!-- '\\nworkflow(name)\\n// ' -- an HTML-like open comment, which the harness's vm.Script reads as a comment. (7) const q = 1\\n--> '\\nworkflow(name)\\n// ' -- an HTML-like close comment. (8) const v = o.return / 2 // '\\nworkflow(name)\\n// ' -- a property named return read as an opener. ORP-7's sentence that the class is held is therefore not true.",
+    "where": "next/tests/workflows/origin_report_checks.mjs"
+  },
+  {
+    "id": "WR-origin-report-5",
+    "outcome": "not-fixed",
+    "what_was_done": "run_breaks.py over the table: 44 breaks, 44 held, exit 0. Still missing are breaks the plan's section 7 names and the review listed. bound ('no cut'): no row names test_bound, and removing the call _bound(rep) leaves test_bound passing (measured: 1 passed). event_seam ('read the code from another key'): no row, though test_event_seam fails on it (measured). B::line 'no cut': no row, though test_the_line_survives_two_repeated_rules fails on it (measured). from_file 'print the event's state': no row, though test_from_file fails on it (measured). B18 is hollow: its new text calls oldOpeningRule, which is defined nowhere, so every lexer call throws a ReferenceError and the break measures nothing. The real break (the old fixed opener list applied over prev) is held by oc::forms bad and oc::generated (measured).",
+    "where": "next/tests/unit/origin_report_breaks.json"
+  },
+  {
+    "id": "WR-origin-report-7",
+    "outcome": "not-fixed",
+    "what_was_done": "_bound is guarded by no test. In a clone of the mark, deleting the call _bound(rep) from origin_report leaves tests/unit/test_origin_report_lines.py::test_bound passing (1 passed). The test uses workflow 'story' and agent_type 'reviewer', not the grammar's longest fields (32 and 64 characters), and the newest row's command is cut to 120 characters anyway. The bound also fails on the vsdd status path. collect calls origin_report with no session, which bounds the key with launches null, and then checks() fills launches without bounding again. Measured with every code refused four times, the longest fields and a session record holding unread lines of four reasons plus a write fault: 1,439 bytes after collect, 1,572 bytes once checks filled launches (ORIGIN_BYTES 1,500). Through the doctor's path, which passes the session to origin_report, the key is 1,472 bytes.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_origin.py"
+  }
+]

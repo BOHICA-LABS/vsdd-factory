@@ -1,0 +1,32 @@
+[
+ {
+  "id": "WR-origin-report-F2-1",
+  "origin": "widening origin-report, fixer round 2",
+  "severity": "minor",
+  "where": "rewrite/tools/spec_lint.py",
+  "problem": "spec_lint reports no problem for a `[[kind:id]]` link that is not closed by `]]`: the broken form `[[topic:script-origin-routes));` in tables/script-origin-proof-checks.toml read 0 problems until the text was repaired by hand. The lint's pattern never matches a link that never closes, so the class of WR-origin-report-C1-1 passes silently.",
+  "proposed_resolution": "Have the spec lint report any `[[` in a spec file that is not closed by `]]` on the same line, with the broken form `[[topic:script-origin-routes));` as a test case. This unit cannot edit rewrite/tools/.",
+  "packages": ["S2c"],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-origin-report-F2-2",
+  "origin": "widening origin-report, fixer round 2",
+  "severity": "minor",
+  "where": "rewrite/spec/tables/event-types.toml",
+  "problem": "The row `\"workflow.launch_unread\" = \"a launch could not be read, or its line not written (extra: reason)\"` does not name the new `failed` extra (WR-origin-report-C1-4): a write fault carries what failed — `launch` for the launch line, `began` for the clear's line — and the report reads it to keep the began fault out of the launch counts. The row is origin-refusals' hunk.",
+  "proposed_resolution": "Read the row as `(extra: reason, failed)` and one clause: what failed — the launch line or the clear's began line — so the report counts only launch faults.",
+  "packages": ["P2"],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-origin-report-F2-3",
+  "origin": "widening origin-report, fixer round 2",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py (the hooks selftest) and tests/hooks/cases/step-results.toml",
+  "problem": "Outside a project, `vsdd doctor`'s `hooks.selftest` row answers `fail: the selftest failed: step-results:run_not_live (wrong_block)`, which turns three doctor tests red (tests/unit/test_doctor_cli.py::test_keys_and_types_outside_a_project, ::test_counts_match_checks_and_exit_is_ok_without_fail, ::test_text_carries_the_groups). Measured on a pristine archive of this unit's fix-1 mark (f4c0ea3f) with no unit file changed: the same three fail there, so the defect is not this round's. The selftest's own runner tests (tests/unit/test_session_rules_selftest.py) fail beside it on this base.",
+  "proposed_resolution": "Repair the selftest's step-results:run_not_live case (expected `block`, measured `wrong_block`) in the hook selftest engine or its case table, so the doctor's hooks row is `ok` on a clean tree and the three doctor tests pass.",
+  "packages": ["P4"],
+  "on_slice_path": true
+ }
+]

@@ -1,0 +1,50 @@
+[
+ {
+  "id": "WR-origin-report-1",
+  "outcome": "fixed",
+  "what_was_done": "The pairing is by the refusal's own session. The newest row gained `session_id` (the event envelope's own) and `unread` (the pairs string, empty or a reason), required keys in both schema twins; the refusal's session and its code decide: `platform_unrecognised` pairs with any unread reason of the refusal's session, `launch_not_seen` only with a write fault, no other code is softened (cases A and D closed). The session map is built from the log's `workflow.launch_unread` events of the two newest files and the caller's record rows are folded into it (greater count a reason, the record outliving the files); `checks` re-marks the newest after it fills `launches`, so `vsdd status`, `--json`, the doctor and a sessionless read all speak alike, and case C holds: an ORCH-114 refusal seen from a new session is told the launch was not read. `problems` re-reads the events (ORP-6's known second read) and, when every refusal of a repeated code sits in a session that holds an unread launch, its fix is the report's own launch sentence with the sessions' reasons, not `do_of`'s two causes (case B). O-REPORT's `refuses` states the pairing. Tests: cases A, C and D as rows of test_lines (the stranger assertion flipped to presence, the pair text widened to the record-fold's `script 1, write 1`, a late third session pins the pair text against a dropped session comparison), case B in test_repeats (paired and mixed), the hook-runner test seen from a second session, the schema fixture carries the keys. Breaks: B46 (any session's reasons), B47 (the code test dropped). Interface changes other units build against: the newest row's two new required keys (this unit is the schema's one editor; team-claims hands its three properties and holds them by its cross test, untouched), and `SO.problems` now reads `obj['_events_dir']`.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_origin.py (_session_unread, _fold_record, _mark_newest, _unread_mark, _launch_sentence, _paired_fix, _events_of, checks, problems, line_rows, _newest_row); next/plugins/vsdd-factory/schemas/status.schema.json and rewrite/spec/schemas/status.schema.json; next/tests/unit/test_origin_report_lines.py, test_origin_report_cli.py; next/tests/hooks/test_origin_report_launch_unread.py; next/tests/unit/origin_report_breaks.json (B46, B47); rewrite/spec/tables/script-origin-proof-checks.toml (O-REPORT)"
+ },
+ {
+  "id": "WR-origin-report-2",
+  "outcome": "fixed",
+  "what_was_done": "The class is closed by reading both readings, not one more spelling. At every `/` whose reading depends on the previous token — after `)`, `]`, `}`, `++`, `--` over whitespace, an identifier or a keyword — the walker stops and the driver lexes the tail twice, once as a regular expression and once as division; the reading with fewer faults is taken and the tail is walked on with the forks past it still resolved. When both readings are faultless but the call occurrences in code differ between them (the bare name `workflow` followed by `(`), the text is a problem naming its line. A string literal holding a raw line break, an HTML-like `<!--` in code and a line-initial `-->` are faults, and the line after an HTML-like marker is read as the comment it is. The eight texts are rows of `oc::forms`' BAD_FORMS, each with the count of problems it owes, `oc::generated` owes their sum, and a new differential compiles and runs every bad form under Node's `vm` with a spy in the name `workflow`, asserting a problem whenever the spy saw a non-literal first argument — the forms marked `runs` must call. ORP-7's entry records the round. Tests: oc::forms bad over 25 forms, oc::generated at the stricter sum, the differential; u14 and u15 over the shipped scripts pass. Breaks: B50 (the two-reading decision off), B51 (the HTML-like fault muted).",
+  "where": "next/tests/workflows/origin_report_checks.mjs (walk, ambiguousSlash, callHits, segment, workflowCalls); next/tests/workflows/origin_report.test.mjs (BAD_FORMS, oc::forms bad, oc::differential, oc::generated); rewrite/findings/sources/extra-widen-origin-report.json (ORP-7); next/tests/unit/origin_report_breaks.json (B50, B51)"
+ },
+ {
+  "id": "WR-origin-report-7",
+  "outcome": "fixed",
+  "what_was_done": "The key is bounded again after the checks verb fills `launches`: `checks` calls the same `_bound` on the report once the launches row rides in it, so `vsdd status --json` with a caller marker stays at ORIGIN_BYTES compact UTF-8 bytes (measured 1,572 unfixed on this base's shape). test_bound now refuses with the grammar's longest fields (`workflow` of 32, `agent_type` of 64, a wide command) and asserts the bound on the direct path with a session; the new test_status_bound_with_a_marker goes through `vsdd status --json` with a caller marker and measures the key in compact UTF-8 bytes. Breaks: B48 (the construct bound dropped, test_bound fails), B49 (the re-bound dropped, the status test fails).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_origin.py (checks, _bound); next/tests/unit/test_origin_report_lines.py::test_bound; next/tests/unit/test_origin_report_cli.py::test_status_bound_with_a_marker; next/tests/unit/origin_report_breaks.json (B48, B49)"
+ },
+ {
+  "id": "WR-origin-report-5",
+  "outcome": "fixed",
+  "what_was_done": "The four missing rows stand and each is measured: bound, no cut (B48, `drop _bound(rep)`, test_bound fails); event_seam, read the code from another key (B53, the code read from `check`, test_event_seam fails); B::line, no cut (B54, the briefing's `fix` uncut, test_the_line_survives_two_repeated_rules fails); from_file, print the event's state (B55, the state rides in the what, test_from_file fails). B18's text is the plan's old fixed opener list applied over `prev` — `if (/^(,|=|:|\\(|\\[|!|&|\\||\\?|\\{|}|return|typeof)$/.test(prev)) {` — no undefined name, and the arrow case is accepted unasked under it, so the break measures. run_breaks.py over the whole table of 55 rows: {\"breaks\": 55, \"held\": 55, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}, exit 0.",
+  "where": "next/tests/unit/origin_report_breaks.json (B18 retexted; B48, B53, B54, B55 added; B45–B52 of this round)"
+ },
+ {
+  "id": "WR-origin-report-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The table reads `(the `lead` of [[topic:script-origin-routes]]);` — the link closed by `]]`. The lint half (spec_lint reporting an unclosed `[[`) is outside this unit's writable paths and is written as WR-origin-report-F2-1 in extra-widen-origin-report-fix-2.json, with the broken text as the test case, for the close-out batch.",
+  "where": "rewrite/spec/tables/script-origin-proof-checks.toml (O-SCRIPT); rewrite/findings/sources/extra-widen-origin-report-fix-2.json (WR-origin-report-F2-1)"
+ },
+ {
+  "id": "WR-origin-report-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The fixer's scratch `.fixtmp/` (scratchdir.txt, fix1.LWtoAq/refusals.log) was removed from the repository root by its exact path and nothing of this round writes inside the worktree but the unit's own files: this round's logs and the breaks tool's copy live in `/tmp/fix2-sk3ynK` and are removed before the mark. The mark of this round therefore records no scratch.",
+  "where": "the worktree root (the directory is gone); this round's own scratch under /tmp"
+ },
+ {
+  "id": "WR-origin-report-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "Every `tmp()` use in the oc::refused tests is wrapped in try/finally with `fs.rmSync(dir, {recursive: true, force: true})`, as refusedRun already wraps its own scratch, and a new test holds it: the listing of the temporary root, filtered to this file's own `origin-report-oc-` prefix, gains no folder while a case runs, and the test removes by exact path what it saw leak, so even a measured break leaves nothing. The three folders the finding lists (14:45, 15:04 and 15:35 of 2026-12-03) predate this round and are not this agent's — left for the orchestrating session to remove. Break: B45 (the listing test's finally dropped; the assertion fails and the leak is cleaned).",
+  "where": "next/tests/workflows/origin_report.test.mjs (the four oc::refused cases, the listing test); next/tests/unit/origin_report_breaks.json (B45)"
+ },
+ {
+  "id": "WR-origin-report-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "Both write-fault `ctx.log` calls of rules/script_origin.py carry what failed — `failed=\"launch\"` at the launch line the record could not take, `failed=\"began\"` at the clear's line — and `_write_faults` counts only launch faults, so a session whose only such event is the began one is not said to hold an unread launch and the doctor's launches row is not warned for it. The hook-plumbing file is outside this unit's paths.txt lines and the edit is declared a hunk of this round; the event schema admits the extra as it stands and the event-types row's wording is offered to P2 as WR-origin-report-F2-2. Test: one fault of each kind in one session, only the launch one counted, in test_lines. Break: B52 (both counted).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/script_origin.py (declared hunk); next/plugins/vsdd-factory/py/vsdd/state/status_origin.py (_write_faults, _session_unread); next/tests/unit/origin_report_project.py (unread's failed field); next/tests/unit/test_origin_report_lines.py; next/tests/unit/origin_report_breaks.json (B52); rewrite/findings/sources/extra-widen-origin-report-fix-2.json (WR-origin-report-F2-2)"
+ }
+]

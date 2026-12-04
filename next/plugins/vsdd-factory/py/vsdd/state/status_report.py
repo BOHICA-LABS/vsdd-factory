@@ -79,6 +79,7 @@ SECTIONS: tuple[Section, ...] = (
     Section("team", "vsdd.state.status_team"),
     Section("survey_build", "vsdd.state.status_survey_build"),
     Section("flags", "vsdd.state.status_flags"),
+    Section("origin", "vsdd.state.status_origin"),
     # <<< sections
 )
 
@@ -761,6 +762,28 @@ def _fit(obj: dict) -> None:
 
     def size() -> int:
         return len(json.dumps(obj, separators=(",", ":"), ensure_ascii=False).encode("utf-8"))
+
+    # The sections' counted lists go before the core's three (RS P7): what
+    # may be cut is a list that stands beside an integer <name>_more in the
+    # same object, at the top level or inside a section's object.
+    core = {key for key, _counter in order}
+    while size() > OBJECT_BYTES:
+        found = None
+        for holder in (obj, *(v for v in obj.values() if isinstance(v, dict))):
+            for key, value in holder.items():
+                if holder is obj and key in core:
+                    continue
+                counter = holder.get(f"{key}_more")
+                if (isinstance(value, list) and value
+                        and isinstance(counter, int) and not isinstance(counter, bool)):
+                    length = len(json.dumps(value, separators=(",", ":"), ensure_ascii=False))
+                    if found is None or length > found[0]:
+                        found = (length, holder, key)
+        if found is None:
+            break
+        _length, holder, key = found
+        holder[key].pop()
+        holder[f"{key}_more"] += 1
 
     changed = True
     while size() > OBJECT_BYTES and changed:

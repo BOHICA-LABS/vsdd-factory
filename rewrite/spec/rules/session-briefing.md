@@ -51,7 +51,7 @@ In a project with no configuration file none of this runs (see [[topic:hooks-ine
 
 ## Shipped scripts only (decision D36; built when the build widens)
 
-Not on the thin slice path. One more runner line, when there is something to say: three or more calls
+Not on the thin slice path. One more line, a problem of the status object (`origin_refused`), when there is something to say: three or more calls
 refused with one code of decision D36 in the two newest daily event files, with the code, the count
 and what to do, from the function that backs the same lines of `vsdd status` (O-REPORT in
 [[table:script-origin-proof-checks]]).

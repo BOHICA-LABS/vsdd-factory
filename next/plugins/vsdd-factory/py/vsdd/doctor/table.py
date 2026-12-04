@@ -237,6 +237,7 @@ CHECKS = (
     Check("team.state-length", "team", "vsdd.doctor.checks_team:state_length", needs="config"),
     Check("team.rules", "team", "vsdd.doctor.checks_team:rules", needs="config"),
     Check("origin.install", "origin", "vsdd.doctor.checks_origin:install"),
+    Check("origin.report", "origin", "vsdd.doctor.checks_origin_report:report", needs="project"),
     # <<< checks
 )
 

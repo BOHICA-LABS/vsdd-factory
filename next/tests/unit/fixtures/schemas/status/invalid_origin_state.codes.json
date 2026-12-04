@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "updated": "2026-11-26T16:40:00Z",
+  "project": "acme-api",
+  "condition": "ready",
+  "cycle": null,
+  "decisions": [],
+  "spikes": [],
+  "others": [],
+  "requests_queued": 0,
+  "driver": {
+    "state": "off",
+    "at": null,
+    "session": ""
+  },
+  "running": null,
+  "locks": [],
+  "stories": [],
+  "next": {
+    "kind": "human",
+    "command": "",
+    "args": {}
+  },
+  "notes": [],
+  "problems": [],
+  "decisions_more": 0,
+  "stories_more": 0,
+  "problems_more": 0,
+  "wave": {},
+  "origin": {
+    "events": "read",
+    "refused": 2,
+    "malformed": 1,
+    "codes": [
+      {
+        "code": 5,
+        "count": "many",
+        "since": "2026-11-30",
+        "workflow": "story",
+        "state": "not_shipped"
+      }
+    ],
+    "codes_more": 0,
+    "newest": null,
+    "unread": 1,
+    "unread_reasons": {
+      "script": 1
+    },
+    "launches": null
+  },
+  "work_claims": [],
+  "work_claims_more": 0,
+  "sync": null
+}

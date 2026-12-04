@@ -121,9 +121,12 @@ row to the real platform ([[packaging:tests-e2e]]).
 
 ## Shipped scripts only (decision D36; built when the build widens)
 
-Two universal tests are added, numbers 14 and 15. Every `workflow()` call names a workflow of this
-plugin's roster by a string literal. And with the survey stub answering the precondition
-`shipped_script` unmet, the run ends `blocked` after that one step. Both are O-SCRIPT in
+Two universal tests are added, numbers 14 and 15 (the harness's own test titled "14." is no
+universal test). Every `workflow()` call names a workflow of this plugin's roster by a string literal,
+read through `tests/workflows/origin_report_checks.mjs` from the `[workflows]` table of
+`tests/lint/roster.toml`. And with the survey stub
+answering the precondition `shipped_script` unmet, the run ends `blocked` after that one step, with a
+summary holding the head of the survey's `error`. Both are O-SCRIPT in
 [[table:script-origin-proof-checks]]; package P5 writes them ([[package:P5]]).
 
 

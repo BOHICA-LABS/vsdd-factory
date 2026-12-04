@@ -1,0 +1,22 @@
+[
+ {
+  "id": "WR-origin-report-F1-1",
+  "origin": "widening origin-report, fixer round 1",
+  "severity": "minor",
+  "where": "next/tests/cross/test_survey_build__wf_ingest.py; next/.factory/local/events/2026-12-02.jsonl (ignored, in this worktree)",
+  "problem": "The cross test passes VSDD_FACTORY_ROOT=<next> to run_hook, so the store door's events of its session sess-cross-ingest land in the repository's own next/.factory/local/events (an origin.refused line and its not_shipped_run block of 2026-12-02 stand in this worktree, ignored by git). The events of a test belong in the test's own temporary folder.",
+  "proposed_resolution": "Give run_hook a VSDD_EVENTS_DIR or a factory root under tmp_path, and assert that next/.factory gains no file during the test (compare the listing before and after). The orchestrating session removes the stray next/.factory/local/events/2026-12-02.jsonl before the commit. The test is owned by its consumer, wf-ingest (W9); this unit did not edit it (WR-origin-report-12).",
+  "packages": ["W9"],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-origin-report-F1-2",
+  "origin": "widening origin-report, fixer round 1",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/origin_refusal.py (start_line, the template and do_of)",
+  "problem": "start_line(workflow) with no subject answers 'Start it by its command: /vsdd-factory:story , or call the Workflow tool ...' — a space before the comma. The report asks with the workflow alone (D3: the event logs no subject), so every Newest line and every doctor fix shows the glitch; measured through the real launcher and in test_lines' expected text. The file is origin-refusals' (P2); this unit does not edit it.",
+  "proposed_resolution": "Write the subject together with its leading space only when a subject is given, in the template and in do_of. Test (P2): start_line(w) holds no ' ,' for every workflow of the manifest, with RS P2's tie of do_of to parts still holding. This unit added the demonstration as the expected-failure test test_origin_report_lines.py::test_start_line_has_no_space_before_the_comma, naming this finding (WR-origin-report-13).",
+  "packages": ["P2"],
+  "on_slice_path": true
+ }
+]

@@ -118,3 +118,9 @@ def _one_line(text: str) -> str:
     tool call printed — collapse to a space, so no line of the briefing is
     forged from an event (WR-survey-story-16)."""
     return "".join(char if char.isprintable() else " " for char in text)
+
+
+#: The one public name of the flattener: the ``origin`` section's problems
+#: ride in the same briefing lines (plan widen/wave-4/origin-report.md 3.3),
+#: and no copy of the loop is written.
+one_line = _one_line
