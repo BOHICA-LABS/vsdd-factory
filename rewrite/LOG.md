@@ -5681,3 +5681,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - release joined as the 30th level (485d54e6); fix-cross-scan synced above it (fcb108e6), its line running. Written at 19:35.
 
 - fix-cross-scan joined as the 31st level (fcb108e6); the continuation of B-R4 ended: the survey passes, the feature workflow ends blocked twice; a fork reads it. Written at 19:37.
+
+- wf-maintain closed (9bca42ec), synced onto the top (37d75dc2); its light sync round widen-wf-maintain-r4 launched (wo8m6k2tm); ORCH-235 entered. Written at 19:40.

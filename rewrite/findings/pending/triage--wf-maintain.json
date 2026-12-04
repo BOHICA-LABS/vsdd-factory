@@ -1,37 +1,5 @@
 [
  {
-  "id": "WR-wf-maintain-2",
-  "unit": "wf-maintain"
- },
- {
-  "id": "WR-wf-maintain-C1-1",
-  "unit": "wf-maintain"
- },
- {
-  "id": "WR-wf-maintain-F2-1",
-  "unit": "wf-maintain"
- },
- {
-  "id": "WR-wf-maintain-F2-2",
-  "unit": "wf-maintain"
- },
- {
-  "id": "WR-wf-maintain-C2-1",
-  "unit": "wf-maintain"
- },
- {
-  "id": "WR-wf-maintain-6",
-  "unit": "wf-maintain"
- },
- {
-  "id": "WR-wf-maintain-12",
-  "unit": "wf-maintain"
- },
- {
-  "id": "ORCH-118",
-  "unit": "wf-maintain"
- },
- {
   "id": "WR-wf-maintain-15",
   "unit": "wf-wave"
  },
@@ -66,5 +34,21 @@
  {
   "id": "WB-wf-maintain-11",
   "unit": "survey-build"
+ },
+ {
+  "id": "widen-wf-maintain-r3-C1-1",
+  "unit": "widen-wf-maintain-r4"
+ },
+ {
+  "id": "widen-wf-maintain-r3-C1-3",
+  "unit": "spec-round"
+ },
+ {
+  "id": "widen-wf-maintain-r3-C1-4",
+  "unit": "close-out"
+ },
+ {
+  "id": "ORCH-235",
+  "unit": "widen-wf-maintain-r4"
  }
 ]
