@@ -1,27 +1,7 @@
 [
  {
-  "id": "D33-16",
-  "unit": "team-mint"
- },
- {
   "id": "TM-1",
   "unit": "close-out"
- },
- {
-  "id": "WR-team-mint-2",
-  "unit": "team-mint"
- },
- {
-  "id": "WR-team-mint-5",
-  "unit": "team-mint"
- },
- {
-  "id": "WR-team-mint-10",
-  "unit": "team-mint"
- },
- {
-  "id": "WR-team-mint-C2-1",
-  "unit": "team-mint"
  },
  {
   "id": "WR-team-mint-F1-1",
@@ -36,11 +16,11 @@
   "unit": "team-records"
  },
  {
-  "id": "ORCH-386",
+  "id": "ORCH-387",
   "unit": "team-mint"
  },
  {
-  "id": "ORCH-387",
-  "unit": "team-mint"
+  "id": "ORCH-439",
+  "unit": "close-out"
  }
 ]
