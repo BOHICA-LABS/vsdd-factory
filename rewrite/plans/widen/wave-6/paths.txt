@@ -456,6 +456,11 @@ proof-drivers  own  next/tests/unit/test_proof_drivers_record.py
 proof-drivers  own  next/tests/unit/test_proof_drivers_cmd.py
 proof-drivers  own  next/tests/unit/test_proof_drivers_junit.py
 proof-drivers  own  next/tests/unit/proof_drivers_breaks.json
+# proof-drivers at its report (2026-12-04; U/.orch/proof-drivers-join/README-report.txt): one file its second fix pass made outside the
+# lines the unit was cut with, read by the report-taker: the seam test with origin-proof on ORCH-370 (the whole of a proof's run whose
+# first session the platform ended on a server error; it skips, naming origin-proof and ORCH-370, until origin_driver answers
+# unmeasured, api_error for such a session). New in this unit; nobody else holds it (holders_of.py at 15:35).
+proof-drivers  own  next/tests/cross/test_proof_drivers__origin_api_error.py
 # Spec: one paragraph after "Runs"; the runs' names and the sentences of runs 1, 2 and 4, the last
 # paragraph; one hunk of the sample's page, granted, after e2e-smoke's (4), with the sentence on
 # story-behind-flag. proof-green and proof-brown (7) add theirs after.

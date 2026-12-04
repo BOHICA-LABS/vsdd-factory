@@ -6159,3 +6159,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - fix-scaffold-lack stacked as the ninth level (whole suite green); the net narrowed to this session's own processes after the director's fact; the kill legs' rerun started; the census of homeless findings returned. Written at 15:17.
 
 - hub-gates' report taken: sealed, not closed; its round on its own base launched (three majors on the path of ordinary use first); the sync round waits for team-claims and hub-state on the stack. Written at 15:23.
+
+- The census of homeless findings reviewed by eight independent reviewers: one repair before 1.0 among the 94 blockers and majors (ORCH-303), nineteen named limits, the rest records or gone; my rulings given to the fork that prepares the last rounds. Written at 15:32.

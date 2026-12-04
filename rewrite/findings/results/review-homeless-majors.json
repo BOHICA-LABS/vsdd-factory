@@ -1,0 +1,267 @@
+{
+ "logs": [
+  "reviewed 94 of 94; 30 differ from the census; 0 must-fix claims attacked, 0 stand"
+ ],
+ "result": {
+  "reviewed": 94,
+  "counts": {
+   "RECORD": 44,
+   "LIMIT": 19,
+   "HELD": 13,
+   "GONE": 12,
+   "OWNER": 3,
+   "OWN": 2,
+   "FIX": 1
+  },
+  "agreed_fix": [
+   "ORCH-303"
+  ],
+  "must_fix_standing": [],
+  "must_fix_refuted": [],
+  "other_disagreements": [
+   {
+    "id": "fix-hook-caller-C1-1",
+    "census": "fix",
+    "verdict": "LIMIT",
+    "ordinary_path": false,
+    "what_happens": "The wrong decode cannot be reached: _read_raw never hands _decode a joined single-quoted word, so the command is asked and never auto-allowed, which fails closed as ruling (b) wants. What is missing is the auto-allow.md sentence that says such a command is asked.",
+    "size": "one file"
+   },
+   {
+    "id": "ORCH-63",
+    "census": "moot",
+    "verdict": "LIMIT",
+    "ordinary_path": false,
+    "what_happens": "The regression belongs to fix-walls-paths, which does not land, and it is not on the top. One older form the entry carries stands: in `cd X & git commit` the reader places the commit at X while the shell runs it where it is, so merge-guard can pass a commit onto a guarded branch.",
+    "size": "one file"
+   },
+   {
+    "id": "ORCH-298",
+    "census": "seam",
+    "verdict": "GONE",
+    "ordinary_path": false,
+    "what_happens": "Nothing reaches a user: this was a merge stop of team-claims' replay. It was settled with both sides kept, and the unit joined without a stop.",
+    "size": "none"
+   },
+   {
+    "id": "widen-agents-reviewers-r4-C2-2",
+    "census": "owner",
+    "verdict": "GONE",
+    "ordinary_path": false,
+    "what_happens": "Nothing: the owner's answer was built, the cap is 10 MB, and the plugin is well under it.",
+    "size": "none"
+   },
+   {
+    "id": "WF-2",
+    "census": "name:spec",
+    "verdict": "GONE",
+    "ordinary_path": true,
+    "what_happens": "On the tree read, a standard route that changes no spec file does not stop: gate spec measures the whole set when nothing changed and passes a sound spec. 'Nothing to check' comes only when the project has no spec file at all, so a limit sentence would state a false limit.",
+    "size": "none"
+   },
+   {
+    "id": "co-spec-late-C2-2",
+    "census": "fix",
+    "verdict": "LIMIT",
+    "ordinary_path": false,
+    "what_happens": "A file the import waived for being over its cap can be written larger, and the size check passes it, where the spec says it must be refused. Nothing is lost and no result is wrong; a file already over its cap grows.",
+    "size": "one file"
+   },
+   {
+    "id": "fix-launch-by-name-C1-1",
+    "census": "fix",
+    "verdict": "RECORD",
+    "ordinary_path": false,
+    "what_happens": "A NUL byte in scriptPath or transcript_path makes os.path.realpath raise ValueError, so the record gets no line and the step is judged no_launch_record instead of platform_unrecognised. It is refused either way, with another cause named, and the platform never writes a NUL there.",
+    "size": "one function"
+   },
+   {
+    "id": "ORCH-109",
+    "census": "name:record",
+    "verdict": "GONE",
+    "ordinary_path": false,
+    "what_happens": "Nothing now. The missing 29-minute clause was about the twelve-leg shape, which the ORCH-275 six-part split replaced (commit 042f73d6e on the stack), and the page now calls its minutes unmeasured projections.",
+    "size": "none"
+   },
+   {
+    "id": "ORCH-300",
+    "census": "seam",
+    "verdict": "RECORD",
+    "ordinary_path": true,
+    "what_happens": "The ingest stop is gone: both product-owner methods carry the riders, and a fresh brownfield ingest with that repair reached the open spec decision (rehearse-q-brown-ingest.json). Only wording stands: the ingest tasks name no closing command, and the step-results remedy still says 'Run the step's closing command'.",
+    "size": "several files"
+   },
+   {
+    "id": "ORCH-418",
+    "census": "fix",
+    "verdict": "RECORD",
+    "ordinary_path": false,
+    "what_happens": "After cutover step X8 deletes rewrite/, three tests fail and the static check is red, so a later release's verify job would stop. Only the maintainer meets it, after the 1.0 release (X5) and the migration (X7), and the remedy is plain.",
+    "size": "one file"
+   },
+   {
+    "id": "WR-team-claims-2",
+    "census": "fix",
+    "verdict": "RECORD",
+    "ordinary_path": false,
+    "what_happens": "The product is right: claims reach the remote when heads agree and when only the remote moved. What is missing is three test legs (B18, B19, B5), so a later merge that dropped those commits on the common team-sync path would fail no test.",
+    "size": "several files"
+   },
+   {
+    "id": "WF-3",
+    "census": "name:spec",
+    "verdict": "RECORD",
+    "ordinary_path": true,
+    "what_happens": "Nothing wrong results. Delivered stories listed again are admitted with nothing created and never started, and under --amend the tasks name the amendment requests by their frontmatter, as the spec says.",
+    "size": "one file"
+   },
+   {
+    "id": "D33-3",
+    "census": "own",
+    "verdict": "GONE",
+    "ordinary_path": false,
+    "what_happens": "Parts a to f are built and held by breaks on the stack top. Only the ledger still reads not-fixed, because the stale widen-team-sync-fix-2.json outcome outranks widen-team-sync.json, which records rounds r3 and r4 closing every leg.",
+    "size": "none"
+   },
+   {
+    "id": "fix-launch-by-name-C1-2",
+    "census": "fix",
+    "verdict": "RECORD",
+    "ordinary_path": false,
+    "what_happens": "The product reads right: a copy that is not UTF-8, or that grew past the cap, reads as empty and gives the unread line. Three tests are missing, so a later weakening would pass the suite; no ordinary path meets it.",
+    "size": "one file"
+   },
+   {
+    "id": "WB-ci-2",
+    "census": "fix",
+    "verdict": "GONE",
+    "ordinary_path": false,
+    "what_happens": "release-tools repaired the dangling SPEC_DIR: the spec is found in either layout, and design files are read from next/tests/design first. The cutover remainders bite only the maintainer and carry their own ids (WB-release-tools-6, WB-release-tools-4, ORCH-418).",
+    "size": "none"
+   },
+   {
+    "id": "P3OPS-14",
+    "census": "name:record (hand: its sentence stands on a page already)",
+    "verdict": "LIMIT",
+    "ordinary_path": true,
+    "what_happens": "A person settles a spike_limit block with open-spike, runs and closes the named spike, and the story is released; the step asks the same question again, the ledger's cache does not return the named spike's finding, and a fresh quick spike runs, which may block the story again. The person's finding reaches the step only if they pass it by hand with `direct -- <guidance>` on the new block (decision-kinds.toml:73).",
+    "size": "one file"
+   },
+   {
+    "id": "D33-29",
+    "census": "own (hand: its record says team-sync's second fix round rebuilt and tested it)",
+    "verdict": "GONE",
+    "ordinary_path": false,
+    "what_happens": "Nothing on the stack top: every text git call whose subcommand is ls-remote, fetch or push takes the network form, so no prompt can wait on a terminal and the whole process group is killed at the time limit. The only open part is the sshd leg's run on the hosted job, and CI sets that leg up.",
+    "size": "none"
+   },
+   {
+    "id": "ORCH-10",
+    "census": "READ (no recommendation)",
+    "verdict": "RECORD",
+    "ordinary_path": false,
+    "what_happens": "No user meets it: a here-string or an arithmetic shift no longer hides the later lines of a command from the rules. The two skips for a $(( span holding a quote are held by no test, so a maintainer could remove either one and no suite would fail.",
+    "size": "several files"
+   },
+   {
+    "id": "S5P-N12",
+    "census": "own (hand: a probe of the orchestrating session; co-spec-probes wrote its sentences as far as measured)",
+    "verdict": "RECORD",
+    "ordinary_path": false,
+    "what_happens": "The probe of 2026-12-04 found both behaviours working (Glob from a story worktree finds the contract; a screenshot with an absolute filename lands in the evidence directory, which story.js hands the demo step as an absolute path). Two stale sentences stand, and the method's fallback is honest, so the harm is none.",
+    "size": "several files"
+   },
+   {
+    "id": "WR-proof-team-1-11",
+    "census": "name:spec",
+    "verdict": "RECORD",
+    "ordinary_path": false,
+    "what_happens": "No user meets it: gitread.py is a test tool of the team proof, and the product makes none of these calls. The differential row passes on forms git never transports, so a maintainer's break of the remote-add allow-list or of the maintenance class is caught only by the chosen-case rows.",
+    "size": "several files"
+   },
+   {
+    "id": "WREL-1",
+    "census": "name:record",
+    "verdict": "GONE",
+    "ordinary_path": false,
+    "what_happens": "Nothing: the code drops the decision of a release run whose release is published, so the cycle closes. The checkpoint page now says that the release checkpoint closes the cycle and that the release frame assesses no unit.",
+    "size": "none"
+   },
+   {
+    "id": "fix-route-toolchain-C2-1",
+    "census": "name:record",
+    "verdict": "HELD",
+    "ordinary_path": false,
+    "what_happens": "This is a missing test; the product is right. Two clauses of row 13's plan_next bound can be dropped with every test still green, so a later edit could wrongly send a person to the guard, or ask for keys the plan already supplies.",
+    "size": "one file"
+   },
+   {
+    "id": "WB-release-tools-4",
+    "census": "fix",
+    "verdict": "HELD",
+    "ordinary_path": false,
+    "what_happens": "After the cutover promotes next/ to the root, tests that climb from parents[3] or NEXT.parent fail, and one of them stops collection of the whole unit tier. That blocks the hosted unit job and the release's verify job, so 1.0 itself cannot be cut until this is level.",
+    "size": "several files"
+   },
+   {
+    "id": "P3REQ-07",
+    "census": "name:record",
+    "verdict": "GONE",
+    "ordinary_path": false,
+    "what_happens": "Nothing. The break the confirmation measured (the admit call of admit_units removed) is now caught by fix-admission-first's tests, and admission's own test holds the run-record half.",
+    "size": "none"
+   },
+   {
+    "id": "FLAGS-CHECKPOINT-PARTIAL-1",
+    "census": "fix",
+    "verdict": "RECORD",
+    "ordinary_path": false,
+    "what_happens": "On the ordinary path the feature workflow's Checks phase runs the whole spec gate, routes F-CHOICE's finding to the architect, and after two rounds ends blocked with the gate's own line, so the person sees the reason. The reply 'partial' with no reason comes only when the gate passes at Checks and refuses at the checkpoint, and the next run measures the gate again: a missing sentence, not a stop with no way on.",
+    "size": "one function"
+   },
+   {
+    "id": "WR-rules-bash-F1-1",
+    "census": "name:record",
+    "verdict": "GONE",
+    "ordinary_path": false,
+    "what_happens": "Nothing remains. rules-bash's third round wrote the approved test change: rows 7 and 18 now expect the rule's own refusal for the implementer.",
+    "size": "none"
+   },
+   {
+    "id": "wf-spike-discover-r3-C1-1",
+    "census": "fix",
+    "verdict": "HELD",
+    "ordinary_path": false,
+    "what_happens": "When the close's clerk call throws (a platform error, or an answer the schema check refuses), the script rejects instead of closing the run failed. The lock waits for the session's end, the stale time or status --fix: a stop with a way on, not a ship-stopper, already an entry of the prepared round co-final-product.",
+    "size": "one function"
+   },
+   {
+    "id": "WR-wf-feature-F1-2",
+    "census": "name:spec",
+    "verdict": "RECORD",
+    "ordinary_path": false,
+    "what_happens": "For a location like `.factory/holdout/.factory/specs/...`, prelude walled() answers not walled while under_holdout answers walled. Only a non-holdout-category finding at that nested path is affected, which no ordinary reviewer writes, so the harm is none on any ordinary path.",
+    "size": "several files"
+   },
+   {
+    "id": "fix-flags-jobs-plugins-C2-1",
+    "census": "fix",
+    "verdict": "RECORD",
+    "ordinary_path": false,
+    "what_happens": "Ten branches of a lint over the repository's own test suite can be removed without any test failing. No product behaviour, gate or user path depends on them, so this is not a FIX.",
+    "size": "several files"
+   },
+   {
+    "id": "widen-rules-order-r7-C2-1",
+    "census": "owner",
+    "verdict": "GONE",
+    "ordinary_path": false,
+    "what_happens": "The 3,145,728-byte cap this entry measured against was raised to 10 MiB on the owner's answer (D42). The shipped plugin is under it, and nothing waits on the owner.",
+    "size": "none"
+   }
+  ],
+  "could_not_read": [],
+  "failed_slices": [],
+  "tables": "/Users/jmagady/dev2/vsdd-factory-units/.orch/leftovers/review/"
+ }
+}
