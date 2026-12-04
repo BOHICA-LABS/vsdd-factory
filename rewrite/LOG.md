@@ -5773,3 +5773,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 23:24 the cut of hand-commits (chain link 6) is ready and ruled; the cut of team-delivery ran word for word in scratch to its launch script. Written at 23:24.
 
 - 23:25 proof-drivers' builder stopped and started again by its run id after 30 minutes on one model answer; fix-team-hosted-r2 reported and its report is being taken. Written at 23:25.
+
+- 23:28 fix-feature-brief's report taken (closed, the blocker ORCH-236 fixed, sealed 40f25e0b) and joined onto the top as da802282; the whole suite runs; ORCH-255 appended. Written at 23:28.
