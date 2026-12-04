@@ -50,11 +50,29 @@ def _run(inv, args) -> Reply:
             data={"id": ident, "kind": name, "path": rel,
                   "exists": True, "file_kind": file_kind},
         )
+    # ORCH-131: a name that is no identifier ends a guess at once. The
+    # answer says what the name is not, names the kinds whose identifier
+    # answers (read from the registry; their forms on the command's page),
+    # and says where a file of a kind without one goes instead. The exit
+    # code and the JSON shape keep their keys, key for key; `detail` is the
+    # one key added, the sentence the plain form prints as its text. The
+    # kinds the sentence names are built here; the page holds their forms.
+    kinds = sorted(
+        name for name, kind in artifacts.registry().kinds.items()
+        if kind.id_re is not None and not kind.stem
+    )
+    detail = (
+        f"vsdd path: {ident} is no identifier of an artifact kind or of an item; "
+        f"identifiers exist for the kinds {', '.join(kinds)}, and for items the "
+        "heading identifiers of their kind's files; a file of a kind with no "
+        "identifier goes under the directory the task gives, as its method says, "
+        "and vsdd path is not asked for it"
+    )
     return Reply(
         ok=False,
         code=1,
-        text=f"vsdd path: no artifact kind matches {ident}",
-        data={"id": ident, "kind": "", "path": "", "exists": False},
+        text=detail,
+        data={"id": ident, "kind": "", "path": "", "exists": False, "detail": detail},
     )
 
 

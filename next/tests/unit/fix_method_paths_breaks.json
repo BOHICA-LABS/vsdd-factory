@@ -1,0 +1,53 @@
+[
+  {
+    "id": "B1",
+    "file": "next/plugins/vsdd-factory/methods/architecture.md",
+    "old": " The overview, the module map, the dependency list and the toolchain file have no identifier: `overview.md`, `modules.toml`, `dependencies.toml` and `toolchain.toml` go under the architecture directory the task gives, `vsdd path` is not asked for them and no identifier is made for them.",
+    "new": "",
+    "tests": ["tests/lint/test_fix_method_paths_sentences.py::test_every_method_places_a_kind_without_an_identifier_by_its_sentence"],
+    "why": "the placement sentence taken out of the architecture method: the lint fails naming architecture and the four kinds whose rows have no identifier"
+  },
+  {
+    "id": "B2",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_path.py",
+    "old": "    detail = (\n        f\"vsdd path: {ident} is no identifier of an artifact kind or of an item; \"\n        f\"identifiers exist for the kinds {', '.join(kinds)}, and for items the \"\n        \"heading identifiers of their kind's files; a file of a kind with no \"\n        \"identifier goes under the directory the task gives, as its method says, \"\n        \"and vsdd path is not asked for it\"\n    )",
+    "new": "    detail = f\"vsdd path: no artifact kind matches {ident}\"",
+    "tests": [
+      "tests/unit/test_fix_method_paths_path_cmd.py::test_a_name_that_is_no_identifier_says_so_and_names_the_kinds",
+      "tests/unit/test_fix_method_paths_path_cmd.py::test_through_the_trees_own_vsdd_as_an_agents_bash_call"
+    ],
+    "why": "the old four words back in the refusal: a name that is no identifier stops saying so and naming the kinds that have one"
+  },
+  {
+    "id": "B3",
+    "file": "next/plugins/vsdd-factory/methods/verification-properties.md",
+    "old": "`method` is one word of: unit, property, fuzz, model-check, proof, manual.",
+    "new": "`method` is one word of: unit, property, fuzz, proof, manual.",
+    "tests": ["tests/lint/test_fix_method_paths_sentences.py::test_the_riders_closed_set_words_against_the_registry"],
+    "why": "one word taken out of the method's clause: the clause stops holding every word of the registry's closed set"
+  },
+  {
+    "id": "B4",
+    "file": "next/plugins/vsdd-factory/methods/architecture.md",
+    "old": "have no identifier: `overview.md`, `modules.toml`, `dependencies.toml` and `toolchain.toml` go under",
+    "new": "have no identifier: `overview.md`, `modules.toml`, `dependencies.toml`, `toolchain.toml` and `SS-<NN>.md` go under",
+    "tests": ["tests/lint/test_fix_method_paths_sentences.py::test_every_method_places_a_kind_without_an_identifier_by_its_sentence"],
+    "why": "the sentence names a subsystem file beside its four files: a kind WITH an identifier named as identifier-less; the lint binds the span by the kind's glob tail and fails naming architecture and subsystem"
+  },
+  {
+    "id": "B5",
+    "file": "next/plugins/vsdd-factory/methods/intake.md",
+    "old": "`supplements/interfaces.md` and a domain section under `domain/` go under the product directory the task gives, and `overview.md`, `modules.toml` and the assessments under `assessments/` go under the architecture directory",
+    "new": "`supplements/interfaces.md` go under the product directory the task gives, and `overview.md`, `modules.toml`, the assessments under `assessments/` and a domain section under `domain/` go under the architecture directory",
+    "tests": ["tests/lint/test_fix_method_paths_sentences.py::test_every_method_places_a_kind_without_an_identifier_by_its_sentence"],
+    "why": "the domain section, a product kind by its glob, said to go under the architecture directory: the lint's directory judgement fails naming intake, domain-spec and the two words"
+  },
+  {
+    "id": "B6",
+    "file": "next/plugins/vsdd-factory/methods/verification-properties.md",
+    "old": "`method` is one word of: unit, property, fuzz, model-check, proof, manual.",
+    "new": "`method` is one of `unit`, `property`, `fuzz`, `proof`, `manual`.",
+    "tests": ["tests/lint/test_fix_method_paths_sentences.py::test_the_riders_closed_set_words_against_the_registry"],
+    "why": "the clause rewritten in the other wording of the list, with model-check missing, as the measured clone of the mark had it: the widened enum clause judges the wording and fails on the word out"
+  }
+]

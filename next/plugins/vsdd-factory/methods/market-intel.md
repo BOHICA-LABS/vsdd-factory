@@ -4,7 +4,7 @@
 The `research` step of a `discover` run with a market subject, and the same workflow's `research and synthesis (assess)` step: demand evidence, alternatives and risks about one subject.
 
 ## Inputs
-The subject and its kind (`market`, or `competitive`); the input paths, when the run collected signals; paths of earlier research. `<project dir>` is the task's `Project directory:` line, else your working directory. You have no shell and resolve no id: an input named only by an id, with no path, means `blocked`, kind `environment`. A required input that is missing means `blocked`, not a substitute.
+The subject; its `kind` is one word of: domain, technical, market, competitive, feedback, opportunity or retrospective, and for this method it is `market`, or `competitive`; the input paths, when the run collected signals; paths of earlier research. `<project dir>` is the task's `Project directory:` line, else your working directory. You have no shell and resolve no id: an input named only by an id, with no path, means `blocked`, kind `environment`. A required input that is missing means `blocked`, not a substitute.
 
 ## Steps
 1. Read first the earlier reports the task names; given none, Glob `*.md` under `<project dir>/.factory/research`.

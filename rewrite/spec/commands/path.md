@@ -30,4 +30,18 @@ not the way to read the file: the caller's own read walls still govern every rea
 
 ## Output and failure cases
 
-The path; writes nothing. An unknown identifier is the negative answer (exit 1).
+The path; writes nothing. An unknown identifier is the negative answer (exit 1): `ok` false, `exists`
+false, `kind` and `path` empty, and `detail` — the one key added 2026-12-03 (ORCH-131) — carrying the
+sentence the plain form prints: that the name is no identifier of an artifact kind or of an item, which
+kinds have identifiers (every kind whose registry row holds an `id` cell, except the flag, whose record
+is found by its path), and that a file of a kind with no identifier is placed by its method under the
+directory the task gives, `vsdd path` not asked for it.
+
+The forms of the identifiers, read from the registry: `SS-01` (subsystem), `BC-1.01.001` (contract),
+`S-9.01` (story), `ADR-001` (adr), `VP-001` (verification-property), `SCR-001` (screen), `FLOW-001`
+(flow), `E-7` (epic), `HS-001` (holdout-scenario), `SP-001` (spike-ledger-entry), `ID-001` (idea),
+`CR-001` (change-request); and the items a level-2 heading defines: `CAP-001`, `ENT-001`, `DI-001`,
+`EVT-001`, `DEC-001`, `ASM-001`, `R-001`, `FM-001` in a domain-spec file, `NFR-001` and `E-<AREA>-001`
+in a supplement. A kind whose row has no `id` cell (the brief, the prd, a domain section, a supplement,
+the architecture overview, the module map, the conventions, the review rules, the toolchain, an
+assessment, the dependencies, the ux overview) answers no identifier: its file is placed by its method.

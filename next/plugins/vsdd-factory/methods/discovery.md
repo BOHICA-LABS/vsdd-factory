@@ -4,7 +4,7 @@
 The `synthesize` and `briefs` stages of a `discover` run, and the post-release step of `maintain`: turn collected signals into candidates, then into idea briefs.
 
 ## Inputs
-The signal paths the run collected, or the input paths of the post-release step; the kind (`competitive`, `feedback`, or `opportunity` for a brief); the registry that lists ideas already rejected or deferred, when the task gives one. `<project dir>` is the task's `Project directory:` line, else your working directory. You have no shell and resolve no id: an input named only by an id, with no path, means `blocked`, kind `environment`. A required input that is missing means `blocked`, not a substitute.
+The signal paths the run collected, or the input paths of the post-release step; the report's `kind` is one word of: domain, technical, market, competitive, feedback, opportunity or retrospective; a discovery report's own is `competitive`, `feedback`, or `opportunity` for a brief; the registry that lists ideas already rejected or deferred, when the task gives one. `<project dir>` is the task's `Project directory:` line, else your working directory. You have no shell and resolve no id: an input named only by an id, with no path, means `blocked`, kind `environment`. A required input that is missing means `blocked`, not a substitute.
 
 ## Steps
 1. Read only the input paths the task gives.

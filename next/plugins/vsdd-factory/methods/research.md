@@ -6,7 +6,7 @@ A research question from the `research` skill or a workflow step: gather outside
 ## Inputs
 On an on-demand task the question or topic and the report kind are the task's words; the kind is the conformed file's own when a file is named; the paths of earlier research and of collected inputs are what Glob finds under the project directory line's .factory/research/, else none.
 
-The question or topic; the report kind (`domain`, or `technical` when the skill says `general`); paths of earlier research and of collected inputs. `<project dir>` is the task's `Project directory:` line, else your working directory. You have no shell and resolve no id: an input named only by an id, with no path, means `blocked`, kind `environment`. A required input that is missing means `blocked`, not a substitute.
+The question or topic; the report kind, whose `kind` is one word of: domain, technical, market, competitive, feedback, opportunity or retrospective, and it is `domain`, or `technical` when the skill says `general`; paths of earlier research and of collected inputs. `<project dir>` is the task's `Project directory:` line, else your working directory. You have no shell and resolve no id: an input named only by an id, with no path, means `blocked`, kind `environment`. A required input that is missing means `blocked`, not a substitute.
 
 ## Steps
 1. Read first the earlier reports the task names; given none, Glob `*.md` under `<project dir>/.factory/research`.

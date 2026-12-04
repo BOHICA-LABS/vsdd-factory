@@ -1,0 +1,42 @@
+[
+  {
+    "id": "fix-method-paths-C1-1",
+    "origin": "fix-method-paths, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/methods/story.md (Feature flags paragraph, line 21); next/plugins/vsdd-factory/py/vsdd/state/cmd_path.py (_run, the last Reply)",
+    "problem": "Not caused by this fix (since flags-duties-a, WR-flags-duties-a-1), the same class as ORCH-131: story.md tells the story-writer to write a flag's record 'from `templates/flag.md`, at the vsdd path of `<key>`', and `vsdd path` never answers a flag key, since artifacts.path_for skips every stem kind (plan 3.2: the flag's id cell matches any text). Measured through the tree's bin/vsdd on a scratch project: `path new-checkout --json` and `path checkout.v2 --json` answer kind '', path '', exists false, exit 1. On the base the answer was 'no artifact kind matches <key>'. Now it is the ORCH-131 sentence, '<key> is no identifier of an artifact kind or of an item; ... a file of a kind with no identifier goes under the directory the task gives, as its method says, and vsdd path is not asked for it'. That is false for a flag, which is a kind with an identifier, and it sends the writer back to a method that says to ask `vsdd path`. Not measured in a real run; on the path whenever flags are on (story.md:21 leads the story-writer there).",
+    "proposed_resolution": "story.md's Feature flags paragraph places the record itself: 'at `.factory/stories/flags/<key>.md` under the project directory (a character outside a-z, 0-9, `.`, `_`, `-` written as %XX, as `vsdd list flag --json` shows), `vsdd path` is not asked for it'. Keep it inside the 120 lines. tests/lint/test_flag_duties.py CARRIES (or this round's placement lint, with a stem kind counted as owed) holds the clause. Break: the clause taken out. The words of cmd_path.py stay as they are: a stem kind cannot be answered by path_for without answering every name.",
+    "packages": ["A2b", "F4"],
+    "on_slice_path": true
+  },
+  {
+    "id": "fix-method-paths-C1-2",
+    "origin": "fix-method-paths, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/methods/architecture.md (steps 7 and 8)",
+    "problem": "Not caused by this fix, the class of ORCH-131 outside its derived set: on a recovered scope architecture.md step 7 says 'also the guidance files', and the ingest task (workflows/ingest.js:4751) asks the architect for 'conventions, review rules'. The method names neither file. Step 8's skeleton list cites neither `templates/project-conventions.md` nor `templates/review-rules.md`, and 'a missing skeleton means `blocked`'. So the placement lint (derived from the cited skeletons) owes nothing there. The architect of an ingest is left to guess the names `conventions.md` and `review-rules.md` and their skeletons, and the new refusal sends it back to 'as its method says'.",
+    "proposed_resolution": "architecture.md step 7: 'On a recovered scope: also `conventions.md` (`project-conventions`) and `review-rules.md` (`review-rules`) under the architecture directory, as methods/conventions.md writes them, and every claim cites the analysis that grounds it'. Step 8's list gains `templates/project-conventions.md` and `templates/review-rules.md`, and its placement sentence names both files. The lint then owes them by derivation. Break: the two names out of the sentence. Keep within the 150 lines.",
+    "packages": ["A2b"],
+    "on_slice_path": true
+  },
+  {
+    "id": "fix-method-paths-C1-3",
+    "origin": "fix-method-paths, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_path.py (_configure, _run); rewrite/spec/commands/path.md",
+    "problem": "A residual of ORCH-131 (c). The new refusal names the kinds that have identifiers but not their forms. The forms stand only on rewrite/spec/commands/path.md, which ships with no agent. `vsdd path --help` says only 'the artifact's identifier, e.g. S-9.01'. On a greenfield project the first decision record's form is nowhere the architect reads: architecture.md step 4 says '(`adr`, `proposed`)', templates/adr.md has `id:` empty, and `vsdd list adr --json` gives rows []. The measured architect tried AD-001 before ADR-001; AD-001 is now answered with 'identifiers exist for the kinds adr, ...', which still does not end that guess. Smaller: the page's list of 'a kind whose row has no `id` cell' leaves out research-report, analysis, review-report, deferred-item, holdout-evaluation, demo-evidence, design-system and asset.",
+    "proposed_resolution": "cmd_path._configure adds an epilog to `vsdd path --help`, built from the registry: each kind with an `id` cell and a mint, its mint rendered at n=1 and group 1 (`SS-01`, `ADR-001`, `VP-001`, `S-1.01`, `BC-1.01.001`, ...), and each [[item]] with its first form. The refusal's sentence ends with 'their forms: vsdd path --help'. Test: `vsdd path --help` holds `ADR-001` and `CAP-001`, read from the registry, not typed. Break: the epilog out. The page lists every row without an `id` cell, or says 'for example'.",
+    "packages": ["S1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "fix-method-paths-C1-4",
+    "origin": "fix-method-paths, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_fix_item_forms_reference_forms.py (test_path_answers_the_item_when_no_heading_defines_it); next/tests/unit/test_fix_method_paths_path_cmd.py",
+    "problem": "Not caused by this fix. The ruling of ORCH-131 (c) keeps the words and the data of the two earlier answers. The item answer's data is held (test_fix_item_forms_reference_forms.py:196-203), but its words are not. My break in a clone of the last mark replaced the text 'vsdd path: no {name} {ident} is a heading of a {file_kind} file' with the new refusal's words, and both files stayed green ('21 passed').",
+    "proposed_resolution": "test_fix_method_paths_path_cmd.py::test_an_identifiers_own_answer_stands adds CAP-001 on a project with no capabilities file: plain answer exit 1 holding 'no capability CAP-001 is a heading of a domain-spec file' and not 'is no identifier of an artifact kind'. Break row: that text replaced with the new words.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  }
+]
