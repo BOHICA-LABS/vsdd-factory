@@ -1,0 +1,12 @@
+[
+  {
+    "id": "sweep-c-flows-C1-1",
+    "origin": "sweep-c-flows, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_wf_verify_seam.py::test_ingest_cross_test_scopes_its_event_stream",
+    "problem": "A probe that can never pass stands in wf-verify's seam test. It is marked `@pytest.mark.xfail(..., strict=False)` and asserts `\"VSDD_EVENTS_DIR\" in text` of tests/cross/test_survey_build__wf_ingest.py; its reason still says 'the worktree holds 2026-12-02.jsonl with three sess-cross-ingest events' and 'this probe passes once that repair lands'. The repair landed another way (WR-wf-wave-14: VSDD_FACTORY_ROOT is the scratch project and a byte guard holds next/.factory), so the defect is gone and the probe XFAILs for ever (measured on ae9b6575 in the confirmer's queue line: 'XFAIL tests/unit/test_wf_verify_seam.py::test_ingest_cross_test_scopes_its_event_stream'). The removal was owed by the last outcome of WR-wf-verify-F1-1 (orchestrator-wf-verify.json: 'read against wf-wave's repair and removed if the repair scopes the events another way: a line of this unit's own file, made at its sync') and was never made; the sweep's fixer named it with no destination.",
+    "proposed_resolution": "Remove the probe test_ingest_cross_test_scopes_its_event_stream from tests/unit/test_wf_verify_seam.py (the cross test's own byte guard holds the matter), or replace it by a plain test that reads the cross test and asserts `\"VSDD_FACTORY_ROOT\": str(root)` in its run_hook call. Break for the replacement: set the env back to str(NEXT) in a scratch clone and the test fails. In the round co-tests-late-3, whose path lines (rewrite/plans/widen/wave-3/paths.txt) hold the file; the survey proposed it as co-tests-late-2.",
+    "packages": ["W7"],
+    "on_slice_path": false
+  }
+]
