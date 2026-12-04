@@ -5791,3 +5791,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 00:03 fix-team-hosted's report taken: closed, sealed df0b2fbe, tests/team green under Python 3.11 and 3.15; it joins before the landing; fix-spec-assessments reported; team-mint built. Written at 00:05.
 
 - 00:08 fix-dev-fd entered the stack: the whole suite green without one failure (9,688 passed); fix-team-hosted joined above it, its suite runs, then the landing; 50,486 MiB of this session's finished test temp roots removed. Written at 00:10.
+
+- 00:17 fix-team-hosted entered the stack (42 levels): the whole suite green without one failure (9,695 passed); the landing is made next; team-claims and flags-lifecycle reported; four more forks started (chain links 7 to 9, the late test repairs, a survey of open entries). Written at 00:17.
