@@ -5857,3 +5857,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - docs-user-1 synced onto origin-refusals (stopped in two files, as measured) and its sync round widen-docs-user-1-r2 launched (wwhrfqu6a); ORCH-286, ORCH-287 appended. Written at 02:41.
 
 - sweep-c-flows closed and stacked (record-only level c5e6f3e9); four entries placed as riders. Written at 02:43.
+
+- origin-report closed and sealed (2fad56a7), synced onto origin-refusals with no stop; a light one-pass round widen-origin-report-r3 launched (w70otevr7). Written at 02:47.

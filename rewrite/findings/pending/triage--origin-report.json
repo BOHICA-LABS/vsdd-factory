@@ -1,27 +1,23 @@
 [
  {
-  "id": "WR-origin-report-1",
-  "unit": "widen-origin-report-r2"
- },
- {
   "id": "WR-origin-report-C1-4",
-  "unit": "widen-origin-report-r2"
- },
- {
-  "id": "WR-origin-report-C2-1",
-  "unit": "widen-origin-report-r2"
- },
- {
-  "id": "WR-origin-report-C1-3",
-  "unit": "widen-origin-report-r2"
+  "unit": "close-out"
  },
  {
   "id": "WR-origin-report-2",
-  "unit": "widen-origin-report-r2"
+  "unit": "close-out"
+ },
+ {
+  "id": "widen-origin-report-r2-C1-3",
+  "unit": "fix-origin-riders"
+ },
+ {
+  "id": "widen-origin-report-r2-C2-1",
+  "unit": "close-out"
  },
  {
   "id": "WR-origin-report-F1-1",
-  "unit": "co-tests-late"
+  "unit": "fix-origin-riders"
  },
  {
   "id": "WR-origin-report-F2-1",
@@ -38,21 +34,5 @@
  {
   "id": "ORP-7",
   "unit": "close-out"
- },
- {
-  "id": "D36-11",
-  "unit": "widen-origin-report-r2"
- },
- {
-  "id": "D36-12",
-  "unit": "widen-origin-report-r2"
- },
- {
-  "id": "D36-14",
-  "unit": "widen-origin-report-r2"
- },
- {
-  "id": "ORCH-246",
-  "unit": "widen-origin-report-r2"
  }
 ]
