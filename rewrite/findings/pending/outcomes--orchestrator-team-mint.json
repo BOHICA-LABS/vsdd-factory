@@ -1,0 +1,128 @@
+[
+ {
+  "id": "D33-16",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR THE UNIT'S SECOND FIX PASS (run wf_dda4d7fb-e61, resumed by its run id when the worker's model server answers again; the first attempt at that pass was cut off in mid-repair on 2026-12-04 at 08:39 and the fixer that takes it over answers for all it left): the builder recorded it fixed and the first fix pass rewrote the entry; THE FIRST CONFIRMATION DOES NOT HOLD IT for part 5's spike site (a named open after a kill mints a second entry of one name: WR-team-mint-2) and it names no remainder (the clone that stays stuck after a race: WR-team-mint-F1-1). Parts 1 to 4 were team-handoff's and stand on the base. Outcome 'fixed' overclaims part 5 at the spike site: a named open after a kill mints a second entry of one name. The remainder WR-team-mint-F1-1 (concurrent mints end failed and the clone stays stuck) is not named. See WR-team-mint-7.",
+  "where": "rewrite/plans/widen/wave-5/team-mint.md"
+ },
+ {
+  "id": "TM-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "the builder's own minor, taken by no pass: the kind lines of review-report, idea and change-request in the artifact registry say who writes the file, and with team use on the first bytes arrive with the mint's commit (the pages' Team use sections say it): one half-sentence in each writer cell of policy/artifacts.toml. FOR THE CLOSE-OUT'S PRODUCT BATCH (artifacts.toml is held by flags-plan, fix-packet-sections and this unit on other lines).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/policy/artifacts.toml; rewrite/spec/topics/team-records.md"
+ },
+ {
+  "id": "TM-2",
+  "outcome": "fixed",
+  "what_was_done": "accepted by the builder as a limit and written into the page: the mint adds one file a call, so `vsdd idea register` on a team clone mints one idea a sync and push (rewrite/spec/commands/idea-register.md: 'one file a mint'); a batch mint is not built for 1.0.",
+  "where": "rewrite/spec/commands/idea-register.md; next/plugins/vsdd-factory/py/vsdd/state/registers.py"
+ },
+ {
+  "id": "WB-team-mint-1",
+  "outcome": "fixed",
+  "what_was_done": "a departure of the build from the plan's words, read at the report and kept: the plan's H5 names a function `_run` that cmd_review.py does not have; the refusal of a report path is answered at each of the three call sites through _report_refusal. What is still open of it is WR-team-mint-5 part 3 (no test runs `vsdd review prepare` with a refused mint), which the second fix pass holds.",
+  "where": "rewrite/plans/widen/wave-5/team-mint.md; next/plugins/vsdd-factory/py/vsdd/state/cmd_review.py"
+ },
+ {
+  "id": "WB-team-mint-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR THE UNIT'S SECOND FIX PASS (run wf_dda4d7fb-e61, resumed by its run id when the worker's model server answers again; the first attempt at that pass was cut off in mid-repair on 2026-12-04 at 08:39 and the fixer that takes it over answers for all it left): the builder's note that q:callers drives one of the four request_new callers through its command and asserts the other three at their call sites; the first confirmation's WR-team-mint-3 part (d) finds the docstring claims assertions that do not exist: answered with that entry.",
+  "where": "rewrite/plans/widen/wave-5/team-mint.md; next/tests/unit/test_team_mint_requests.py"
+ },
+ {
+  "id": "WR-team-mint-1",
+  "outcome": "fixed",
+  "what_was_done": "fixed in the first pass and confirmed (the first confirmation checked 11 and held 3): _register_minted's render now derives the path from the id the mint took in the fetched tree (`.factory/ideas/{ident}.md`) and looks again for the candidate's title under flush.lock inside the render, raising StoreRefused('exists') so MS.through's found() answers duplicate or cooldown; the row's path comes from result['path'], the dead `ident` and the _idea_ident helper are gone. Tests: test_s_ideas_rival_first (A registers, B registers a different title from a stale mount and takes ID-002, the reviewer's repro), test_s_ideas_rival_inside_push (the rival registers inside A's push_commit window; A repeats from the sync and mints ID-002 with its own path), both failing without the fix; the s_ideas race rows cover the shared title second and the lost race.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/registers.py (_register_minted, its render)"
+ },
+ {
+  "id": "WR-team-mint-4",
+  "outcome": "fixed",
+  "what_was_done": "fixed in the first pass and confirmed (the first confirmation checked 11 and held 3): Sanctioned hunk in next/plugins/vsdd-factory/py/vsdd/state/sync_push.py: push_commit judges refused against built_on — the head the push was built on — not against its own first listing, so a rival that lands between the mint's sync and the listing reads as lost_race and the mint repeats from the sync instead of refusing on git's stale lease (test_s_stamp_rival_inside_push demonstrates the window; test_s_stamp_two_processes and test_s_stamp_ten_concurrent race real processes). Residue: the ff-only failure a sustained race still reaches in sync.py itself is foreign finding WR-team-mint-F1-1 (rewrite/findings/sources/extra-widen-team-mint-fix.json, packages team-sync and close-out), named in foreign_defects; the ten-trial test absorbs it by the refusal's remedy. FOREIGN TO THE UNIT AND REPAIRED BY IT OUTSIDE ITS PATH LINES (state/sync_push.py, team-handoff's file): team-handoff's own review round repaired the same verdict (WR-team-handoff-2) and is sealed; AT THE JOIN team-handoff's text stands and the unit's seven lines go (the report-taker's finding of the join). THE TRIAL OF THE JOIN (2026-12-04, 08:52 to 09:08, a scratch clone with no remote, the real unit tool: the tree of the mark fix-1 sealed on 1561f469 and synced onto team-handoff as sealed, dd6e4e025f3036dc667bf70d735ba3d02de6bf9f): ONE REGION, state/sync_push.py (the verdict of push_commit, repaired by both units in two wordings); resolved to team-handoff's text the unit's change to that file is empty; behind it the unit's four rival-inside-push tests fail on a stand-in that takes four arguments where the sealed minting._file_commit is called with five; the unit's own files with team-handoff's, the sync tests and the named consumers: 5 failed, 328 passed, 2 skipped, 1 xfailed in 448.76s (0:07:28) (the four, and one red of a tree not cut from the trunk); with the stand-in passing its arguments through, the unit's four files: 42 passed in 148.74s (0:02:28); on the unit's own base with team-handoff's seven lines, its sites file with team-handoff's push and mint tests: 36 passed, 1 skipped, 1 xfailed in 125.39s (0:02:05).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/sync_push.py (push_commit); next/plugins/vsdd-factory/py/vsdd/state/minting.py (mint); next/plugins/vsdd-factory/py/vsdd/state/sync.py (the fast-forward of 'only the remote moved')"
+ },
+ {
+  "id": "WR-team-mint-9",
+  "outcome": "fixed",
+  "what_was_done": "fixed in the first pass and confirmed (the first confirmation checked 11 and held 3): (1) _request_minted judges the cap before the mint with a probe meta the store's own next id (offline, a body over the cap answers over_cap; test_q_odd gained the offline leg). (2) _stamp_minted takes the request in the kind's fm_spec field order, leftovers sorted, so reordered keys keep one digest (s_lost extends with a reordered-values recovery to the same id). (3) requests_reconcile runs _reconcile_spikes again after the mint, so D10 marks a spike request whose spike closed first done in the same pass (test_q_spike_request_done_in_one_pass; break tm-req-d10-second-pass). The first confirmation wrote WR-team-mint-C1-2 against part 3's repair (a minor: the second reconcile pass runs with team use off too).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/requests.py (_request_minted, requests_reconcile); next/plugins/vsdd-factory/py/vsdd/state/catalogue.py (_stamp_minted)"
+ },
+ {
+  "id": "WR-team-mint-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR THE UNIT'S SECOND FIX PASS (run wf_dda4d7fb-e61, resumed by its run id when the worker's model server answers again; the first attempt at that pass was cut off in mid-repair on 2026-12-04 at 08:39 and the fixer that takes it over answers for all it left): Class not closed: the render does not decide again on the named path. Measured: a named open (`spike open --run R --name gamma`) killed right after the accepted push of SP-001, then the same named open again by the same agent: exit 0, opened, SP-002. After a sync the ledger holds SP-001 'gamma' and SP-002 'gamma', two open entries of one name; plan 5.2 says the next open adopts it as today. The render re-runs only _quick_row, which skips named entries. Part 3 is done for three renders of five: the stamp render (_stamp_minted) takes no flush.lock, while team-records.md and new.md say every render does. The quick path is closed (tm-spk-quick-recheck held).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py"
+ },
+ {
+  "id": "WR-team-mint-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR THE UNIT'S SECOND FIX PASS (run wf_dda4d7fb-e61, resumed by its run id when the worker's model server answers again; the first attempt at that pass was cut off in mid-repair on 2026-12-04 at 08:39 and the fixer that takes it over answers for all it left): Parts still open. (a) test_s_stamp_two_processes runs its two processes one after the other, not at once. (b) test_s_stamp_ten_concurrent passes only by merging the mount by hand (`git merge --no-ff <tip>`, up to three reruns), while single-shot A fails every heat and then stays stuck (measured). The test cannot fail for row 1 'at once'. (c) No test registers, on a team clone, a title the clone already holds: `hit = None` in _register_minted's planning leaves 19 of 19 s tests passing. (d) q:callers' docstring says the importer's and the feature survey's threading are asserted; nothing asserts them. (e) No race with the rival fired inside the mint at the spike site. (f) The breaks table lacks entries for the WR-4 verdict, the WR-8 separator and remedy, the WR-9 cap probe and field order, and the review prepare refusal.",
+  "where": "next/tests/unit/test_team_mint_sites.py"
+ },
+ {
+  "id": "WR-team-mint-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR THE UNIT'S SECOND FIX PASS (run wf_dda4d7fb-e61, resumed by its run id when the worker's model server answers again; the first attempt at that pass was cut off in mid-repair on 2026-12-04 at 08:39 and the fixer that takes it over answers for all it left): Part 3 is not fixed. No test runs `vsdd review prepare` with a refused mint. The account says test_s_refused does it through the dispatcher; it calls _report_path directly. Replacing the three `return _report_refusal(lens, agent, method, exc)` with `raise` leaves all 40 tests of the four unit files passing. Parts 1 and 2 are fixed (tm-reg-busy-kept and tm-req-newfix-refusal held).",
+  "where": "next/tests/unit/test_team_mint_sites.py"
+ },
+ {
+  "id": "WR-team-mint-6",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR THE UNIT'S SECOND FIX PASS (run wf_dda4d7fb-e61, resumed by its run id when the worker's model server answers again; the first attempt at that pass was cut off in mid-repair on 2026-12-04 at 08:39 and the fixer that takes it over answers for all it left): The 'Report path:' clause and D4's limit are in. The eight review methods still say 'Write the report there, once, as a new file', which contradicts the prompt's 'the path already holds the report's skeleton: read it, then write the report over it'. Step 2 of skills/review/SKILL.md still says the same command again answers the same report path, which is untrue on a team clone.",
+  "where": "next/plugins/vsdd-factory/methods/security-review.md"
+ },
+ {
+  "id": "WR-team-mint-7",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR THE UNIT'S SECOND FIX PASS (run wf_dda4d7fb-e61, resumed by its run id when the worker's model server answers again; the first attempt at that pass was cut off in mid-repair on 2026-12-04 at 08:39 and the fixer that takes it over answers for all it left): D33-16's rewritten entry claims the spike render finds the same agent's open after a kill, which is false for a named open (SP-002 'gamma' beside SP-001, measured). It also claims the lost race repeats from the sync, and names no remainder: two processes at once end 'failed' at the fast-forward and leave the clone stuck (WR-team-mint-F1-1, team-sync and close-out).",
+  "where": "rewrite/findings/outcomes/widen-team-mint.json"
+ },
+ {
+  "id": "WR-team-mint-8",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR THE UNIT'S SECOND FIX PASS (run wf_dda4d7fb-e61, resumed by its run id when the worker's model server answers again; the first attempt at that pass was cut off in mid-repair on 2026-12-04 at 08:39 and the fixer that takes it over answers for all it left): Part 3 has no test: removing settle_hold's new StoreRefused branch leaves test_survey_story_settle.py and the q and g files passing. Also, through() now adds 'run the same command again' to every refusal, which misleads where the refusal stands until a person acts: 'no id was taken (refused): the specification set is locked; run the same command again'. Parts 1 and 2 are fixed (breaks held).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py"
+ },
+ {
+  "id": "WR-team-mint-10",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR THE UNIT'S SECOND FIX PASS (run wf_dda4d7fb-e61, resumed by its run id when the worker's model server answers again; the first attempt at that pass was cut off in mid-repair on 2026-12-04 at 08:39 and the fixer that takes it over answers for all it left): Part 1 is not fixed: the default ruff set reports 31 findings in the four new test files (F811 x22, F401 x5, F541 x3, F841 x1). Part 4 is rewritten but now false, about a sentence a finding marked fixed was about. First, the stamp's render takes no flush.lock and applies the lock rule (artifact_lock.write_lock), which the sentence no longer names. Second, its refusal reaches the caller inside M-MINT, 'no id was taken (refused): <the stamp's text>; ...' (test_s_paths asserts this), not 'raised as it is raised'. Parts 2 and 3 are fixed.",
+  "where": "rewrite/spec/commands/new.md"
+ },
+ {
+  "id": "WR-team-mint-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR THE UNIT'S SECOND FIX PASS (run wf_dda4d7fb-e61, resumed by its run id when the worker's model server answers again; the first attempt at that pass was cut off in mid-repair on 2026-12-04 at 08:39 and the fixer that takes it over answers for all it left): NEW AT THE FIRST CONFIRMATION, A MAJOR ON THE PATH OF TEAM USE AND A REGRESSION OF THE FIRST PASS (caused by WR-team-mint-2's repair): THIS ENTRY ALONE KEEPS THE UNIT FROM BEING CLOSED AT ITS FIRST PASS. New, caused by the WR-2 fix. The render's quick re-check and found()'s quick row also run for a named open. Measured on the pair: a quick open gives SP-001; then `spike open --run R --name beta` by the same agent gives exit 0, opened, SP-001 with no name, the ledger holds SP-001 alone, and the named worktree's two spike files are written. With team use off the same sequence gives SP-002 named beta.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py"
+ },
+ {
+  "id": "WR-team-mint-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR THE UNIT'S SECOND FIX PASS (run wf_dda4d7fb-e61, resumed by its run id when the worker's model server answers again; the first attempt at that pass was cut off in mid-repair on 2026-12-04 at 08:39 and the fixer that takes it over answers for all it left): new at the first confirmation, a minor caused by WR-team-mint-9 part 3's repair: New, caused by the WR-9 part 3 fix. The second _reconcile_spikes pass in requests_reconcile runs on every clone, team use off included, and reads the request list outside flush.lock; plan 2 says nothing runs differently with team use off. It is idempotent today, but it can report an id another process changed between the read and the set.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/requests.py"
+ },
+ {
+  "id": "WR-team-mint-F1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "FOREIGN TO THE UNIT (state/sync.py; not caused by it): ANSWERED BY ORCH-359, which places the defect with the round that holds that file before this unit lands (U/.orch/team-records-join/rider-team-mint-c1-3-clone-stuck-after-a-race.txt). Two bin/vsdd processes racing on the two clones of one pair can end a sync at `git merge --ff-only` against a head their mount is not an ancestor of: `failed: git merge --ff-only <head> ... Not possible to fast-forward, aborting`. Measured repeatedly from the fixer round of team-mint (tests/unit/test_team_mint_sites.py::test_s_stamp_two_processes, ::test_s_stamp_ten_concurrent): on the theirs-only",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py"
+ },
+ {
+  "id": "WR-team-mint-C1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "FOREIGN TO THE UNIT (state/sync.py; not caused by it): ANSWERED BY ORCH-359, which places the defect with the round that holds that file before this unit lands (U/.orch/team-records-join/rider-team-mint-c1-3-clone-stuck-after-a-race.txt). A new measurement of the same defect as WR-team-mint-F1-1, which recorded it as major. It is not caused by this unit: the same result with push_commit's old verdict restored. Measured single-shot in a clone of the mark: six heats of `bin/vsdd new epic` started on A and B at the same moment. In every heat B mints (E-1 to E-6) and A answers 'no id was taken (failed): git merge --ff-only <sha> exited",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py (the fast-forward of the only-the-remote-moved path), as MT.mint (state/minting.py) reaches it"
+ },
+ {
+  "id": "ORCH-359",
+  "outcome": "left-for-builder",
+  "what_was_done": "A BLOCKER ON THE PATH OF TEAM USE THAT NO RUN HELD: placed with the round that holds state/sync.py (team-records' second round, U/.orch/team_records_r2.py: added to its launch file by hand beside ORCH-297 and ORCH-303; else team-claims' next round), measured first on that round's own tree. A TEAM CLONE STAYS STUCK AFTER ONE ORDINARY RACE OF TWO MINTS, AND NO RUN HELD IT: the unit team-mint's first fixer met it (WR-team-mint-F1-1) and its first confirmer measured it single-shot (WR-team-mint-C1-3, a blocker), both as foreign to that unit (the same result with push_commit's old verdict restored); both entries stand only in that unit's own sources files, which enter the ledger when the unit lands, and the unit cannot land before its second fix pass, which waits for the model server. THE MEASUREMENT (the confirmer's, in a clone of the mark fix-1 of team-mint, whose state/sync.py is the blob of team-handoff as sealed): six heats of `bin/vsdd new epic` started on the clones A and B ",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py (the path where only the remote moved: _record_entries committed before `git merge --ff-only`), as state/minting.py::mint reaches it; U/team-mint/rewrite/findings/sources/extra-widen-team-mint-fix.json (WR-team-mint-F1-1, major) and extra-widen-team-mint-confirm.json (WR-team-mint-C1-3, blocker); the rider U/.orch/team-records-join/rider-team-mint-c1-3-clone-stuck-after-a-race.txt"
+ },
+ {
+  "id": "ORCH-361",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR THE UNIT'S SECOND FIX PASS (run wf_dda4d7fb-e61, resumed by its run id when the worker's model server answers again; the first attempt at that pass was cut off in mid-repair on 2026-12-04 at 08:39 and the fixer that takes it over answers for all it left): the join above team-handoff as sealed, made stop-free by two changes the fixer that takes the pass over is told to make (the unit's seven lines of sync_push.py become team-handoff's sealed seven; the stand-in of _rival_inside_push passes its arguments through). THE TRIAL OF THE JOIN (2026-12-04, 08:52 to 09:08, a scratch clone with no remote, the real unit tool: the tree of the mark fix-1 sealed on 1561f469 and synced onto team-handoff as sealed, dd6e4e025f3036dc667bf70d735ba3d02de6bf9f): ONE REGION, state/sync_push.py (the verdict of push_commit, repaired by both units in two wordings); resolved to team-handoff's text the unit's change to that file is empty; behind it the unit's four rival-inside-push tests fail on a stand-in that takes four arguments where the sealed minting._file_commit is called with five; the unit's own files with team-handoff's, the sync tests and the named consumers: 5 failed, 328 passed, 2 skipped, 1 xfailed in 448.76s (0:07:28) (the four, and one red of a tree not cut from the trunk); with the stand-in passing its arguments through, the unit's four files: 42 passed in 148.74s (0:02:28); on the unit's own base with team-handoff's seven lines, its sites file with team-handoff's push and mint tests: 36 passed, 1 skipped, 1 xfailed in 125.39s (0:02:05).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/sync_push.py (push_commit's verdict: seven lines); next/tests/unit/test_team_mint_sites.py (_rival_inside_push, the stand-in `committing`); U/.orch/team-mint-join/README-first-pass.txt; U/.check/team-mint-first-pass-join*.txt"
+ }
+]

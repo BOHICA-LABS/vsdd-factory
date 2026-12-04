@@ -1,0 +1,237 @@
+{
+ "logs": [
+  "Review of flags-duties: Not done: three findings stop row 4 of 1.4 or the unit's own checks. All checks reproduce the builder's numbers, but the behind-flag leg cannot pass a real run.\n\nBlockers:\n- WR-flags-duties-1. The overlay's oracle reads the flag from the environment it is started in. The story probe starts it with the driver's own environment, which never sets TALLY_FLAGS. Measured: on a correct reference delivery it exits 1 ('miss: NotImplementedError: the flag median is not on'). It also never checks AC-5 (median raises NotImplementedError while the flag is off).\n- WR-flags-duties-2. The flag check FG reads `metrics.flags` on the step record itself. The store keeps it inside the record's green gate entry. Measured: the stand-in's stored green record has no record-level metrics, and a record in the real shape gets 'not measurable'. The tests plant an invented shape, so they cannot catch this.\n\nMajors:\n- WR-flags-duties-3. lg::refusals runs run.py main with the real `claude` and HOME. It fails where Claude Code is not installed: CI's unit job, and a run with no claude on PATH. It reaches a session start whenever the load passes. Measured with a logging stand-in: under the table's own row fdC-leg-blind and under a dropped C2 branch, the test called `claude -p /vsdd-factory:story S-1.01`. The breaks tool's `-x` keeps its own pass from reaching that test, but the builder reports running it under that break. The orchestrating session should check whether a real session started then.\n- WR-flags-duties-4. FG passes a whole `states` list or number, which plan 5.1 calls not measurable.\n- WR-flags-duties-5. Five loader guards fail no test when broken, the plan's own 'no resolve' break among them.\n\nTen minors: WR-flags-duties-6 to WR-flags-duties-14, eleven findings with the four above.\n\nInterfaces: 16 checked, 14 as promised. The oracle and FG do not do what 3.5 promises. The FY.load and main signatures, steps and exception classes are as promised. OVERLAYS, FLAGS, leg_of, the leg record, probe_for's order, --overlay and the load branch, _leg_overlay and the matrix are as promised.\n\nRows of 1.4, each run through its real entry point with HOME at a scratch folder and a stand-in claude:\n- Row 4 holds up to the session start for flag_layer.py --local and --remote, run.py --overlay story-behind-flag, and tier.py --legs behind-flag. With WR-1 and WR-2 it cannot pass on a real run.\n- R2 holds: unknown overlay, overlay with another leg's flag, and a resume under another overlay each exit 2 with the printed remedy.\n- R3 holds: a symlink in the product layer exits 1 with 'load: product: ...', and a used directory exits 2.\n\nRight departures, to pass on:\n- ov::checks tolerates exactly one F-PLAN finding. That is WB-flags-duties-1, and it is real: a bare `default: false` makes the loader's flush answer `partial`.\n- The 'rides alone' refusal is one of R2's rows. Its over-refusal of `--mode local` is WR-flags-duties-11.\n\nBreaks: 19 applied in a clone of the mark, 14 held. All 8 of the builder's rows held. Of 11 of my own, 6 held and 5 did not (WR-5). The tool over the whole table, behind the stand-in claude, gave 58 held.\n\nOutcomes: 1 entry (FD-3, left-for-builder), and leaving it was right. The record should name B6 for the lint comments (WR-flags-duties-14).\n\nNo file outside the unit's lines of paths.txt changed. One sign of a stray launcher run: an ignored .cache/ at the worktree root (WR-flags-duties-13).. 14 findings, 5 blocker or major.",
+  "Round 1 for flags-duties: 13 of 14 fixes confirmed, 2 still open.",
+  "[fix-2:flags-duties] failed: API Error: 502 Bad Gateway. This is a server-side issue, usually temporary \u2014 try again in a moment. If it persists, check https://status.claude.com.",
+  "The fixer for flags-duties (round 2) did not return. 2 findings stay open."
+ ],
+ "result": {
+  "unit": "widen-flags-duties",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/flags-duties",
+  "base": "9a9fe78846a89775e65f34499ecc2a4708c9abe2",
+  "marks": {
+   "built": "f43670849853ae5d2d2f52d4d63670c83497d904",
+   "fix-1": "38c39da11e43c2fa711b47ae96dc7797bb7076ae"
+  },
+  "record_files": {
+   "outcomes": [
+    "widen-flags-duties.json",
+    "widen-flags-duties-fix.json",
+    "widen-flags-duties-confirm.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-widen-flags-duties.json",
+    "rewrite/findings/sources/extra-widen-flags-duties-review.json",
+    "rewrite/findings/sources/extra-widen-flags-duties-confirm.json"
+   ]
+  },
+  "build": {
+   "summary": "Built part C of flags-duties: the overlay story-behind-flag (overlay.toml, four shared files byte-identical to story-ready, story with flag frontmatter, ADR-001, toolchain [flags], four flag contracts, flag record, product layer tally/flags.py+flags.json+tests setup+README runbook, oracle), the loader fixtures/flag_layer.py (FY: overlay load, product lay+commit, real approve route flags=named, F-FILL, flush, post-checks; LD's exception classes only), the flag check flag_leg.check_flag_story (FG), and hunks C1-C4 (legs.py overlay throughout + OVERLAYS + probe branch before the origin check; run.py --overlay and the load branch; probes/story.py _leg_overlay/_oracle; e2e.yml matrix). 18 tests pass; 58 breaks all held; checks green except the base's known reds (ORCH-250, e2e-smoke group). Found and recorded WB-flags-duties-1: the flag record's default cannot satisfy write judge, F-RECORD and F-REQUIRE simultaneously. Mark recorded.",
+   "mark": "f43670849853ae5d2d2f52d4d63670c83497d904",
+   "files_changed": 12,
+   "tests": [
+    {
+     "test": "tests/unit/test_flags_duties_overlay.py::test_load (ov::load)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_flags_duties_overlay.py::test_load_remote_pushes_the_product_commit (ov::load, remote form)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_flags_duties_overlay.py::test_load_a_plain_approve_is_refused (ov::load, F-APPROVE)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_flags_duties_overlay.py::test_load_used_directory_is_refused (ov::used)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_flags_duties_overlay.py::test_shared_files_equal_story_ready (ov::shared)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_flags_duties_overlay.py::test_checks_find_nothing (ov::checks)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_flags_duties_overlay.py::test_oracle_red_on_the_load_green_on_a_reference_change (ov::oracle)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_flags_duties_overlay.py::test_not_on_and_a_precondition_unmet_are_refused (ov::not_on)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_flags_duties_overlay.py::test_product_paths_resolve_inside_the_checkout (ov::inside)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_flags_duties_overlay.py::test_main_answers_the_three_exits (ov::load, command line)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_flags_duties_leg.py::test_stand_in (lg::stand_in)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_flags_duties_leg.py::test_probe_keeps_the_origin_check_last (lg::probe)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_flags_duties_leg.py::test_check_paths (lg::check)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_flags_duties_leg.py::test_oracle_of_the_leg (lg::oracle, C3)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_flags_duties_leg.py::test_refusals (lg::refusals, R2 incl. the refused load through run.py main)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_flags_duties_leg.py::test_matrix_carries_the_leg (lg::matrix, C4)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_flags_duties_leg.py::test_list_legs_covers_the_leg (lg::matrix)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_flags_duties_leg.py::test_old_records (lg::old_records, five-key record reads)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_flags_duties_leg.py::test_wb_flags_duties_1_a_boolean_default_is_writable_and_parseable",
+     "state": "passed (xfail, expected failure naming WB-flags-duties-1)"
+    }
+   ],
+   "breaks": [
+    {
+     "applied": "fdC-fill-skipped (fill skipped in FY; flags stay off)",
+     "test_that_failed": "tests/unit/test_flags_duties_overlay.py::test_load"
+    },
+    {
+     "applied": "fdC-plain-approve (approve settled with no flags value in FY)",
+     "test_that_failed": "tests/unit/test_flags_duties_overlay.py::test_load"
+    },
+    {
+     "applied": "fdC-no-resolve (the resolve-under-the-checkout check of _step_product dropped)",
+     "test_that_failed": "tests/unit/test_flags_duties_overlay.py::test_product_paths_resolve_inside_the_checkout"
+    },
+    {
+     "applied": "fdC-fy-own-class (FY defines LoadFailed/LoadRefused of its own)",
+     "test_that_failed": "tests/unit/test_flags_duties_leg.py::test_refusals"
+    },
+    {
+     "applied": "fdC-leg-blind (leg_of's overlay branch dead)",
+     "test_that_failed": "tests/unit/test_flags_duties_leg.py::test_old_records, ::test_refusals"
+    },
+    {
+     "applied": "fdC-check-out-of-branch (probe_for gains no flag check)",
+     "test_that_failed": "tests/unit/test_flags_duties_leg.py::test_probe_keeps_the_origin_check_last"
+    },
+    {
+     "applied": "fdC-oracle-fixed (_oracle fixed to OVERLAY)",
+     "test_that_failed": "tests/unit/test_flags_duties_leg.py::test_oracle_of_the_leg"
+    },
+    {
+     "applied": "fdC-membership-dropped (the OVERLAYS membership test dropped from _leg_overlay)",
+     "test_that_failed": "tests/unit/test_flags_duties_leg.py::test_oracle_of_the_leg"
+    }
+   ],
+   "spec_readback": "Section 2 (Files) read back against the built tree: NEW \u2014 FO = next/tests/e2e/fixtures/story-behind-flag/{overlay.toml, oracle.py, factory/**, product/**} all present (factory: SS-01, BC-1.01.001, capabilities.md, epic.md byte-identical to story-ready's, S-1.01.md with flag: median and the fifth criterion, stories/flags/median.md, ADR-001 with F-CHOICE's headings, toolchain.toml with [flags] source=named, four contracts BC-1.00.001-.004; product: tally/flags.py with override variable TALLY_FLAGS, tally/flags.json with definitions and no entry, tests/__init__.py the suite setup, README.md carrying the runbook's headings). FY = next/tests/e2e/fixtures/flag_layer.py: load(directory,*,local,remote=None,keys=(),extra=())->dict over LD.load('story-behind-flag',...), the spec decision reopened with files and accepted=('ADR-001',) settled approve with flags=named, FL.fill then commits.flush, post-checks, summary flags:'on'; raises LD's own LoadRefused/LoadFailed, steps product/approve/flags/post; main(argv): '<directory> --local | --remote <dir>'. FG = next/tests/e2e/flag_leg.py: check_flag_story(evidence)->Result ('flag_story','enforceable'), from steps.steps_list. Hunks C1-C4 exactly as paths.txt names them; LG.OVERLAYS ('story-behind-flag',), FLAGS['behind-flag']=('--overlay','story-behind-flag'), probe_for's flag check before origin_driver's, which stays last. e2e.yml matrix leg list gains behind-flag last. SPEC FILES: none changed (FD-3's pages are other units' hunks, per section 2). The C1 anchors the base held: LEGS line 24, FLAGS 26-33 (last row gate11), leg_of 38-54 (first branch kill at 46), values_of 57-66, stored 69-80, refusals' stored-dict 122-125, _explicit_flags 142-151, _leg_flags_match key tuple 166, _flags_values literal 176-177, _leg_sentence 551-556, probe_for's last return 227 \u2014 none moved against the plan's words; only origin-proof's/co-e2e's already-applied changes (origin_driver import, checks list) sat where the plan says they would.",
+   "check_output": "build --check: 'build --check: all generated copies are current' | check.py static: '3 failed, 915 passed, 7 skipped, 1 deselected, 1 xfailed' \u2014 FAILED tests/lint/test_discover_workflow.py::test_ld_node, FAILED tests/lint/test_spike_workflow.py::test_ls_node, FAILED tests/lint/test_spike_workflow.py::test_method_commands (the red list's ORCH-250 group; my baseline before any change was identical) | pytest line: '6 failed, 1177 passed, 9 skipped, 1 deselected, 2 xfailed in 732.93s' \u2014 FAILED tests/unit/test_e2e_smoke_probes.py::test_each, FAILED tests/unit/test_e2e_smoke_runner.py::test_paths, FAILED tests/unit/test_e2e_smoke_scripted.py::test_spike_replay, FAILED tests/lint/test_discover_workflow.py::test_ld_node, FAILED tests/lint/test_spike_workflow.py::test_ls_node, FAILED tests/lint/test_spike_workflow.py::test_method_commands (all in the red list; baseline before my change: the same 6 against 1159 passed) | node --test: 'tests 352, pass 300, fail 52' (the ORCH-250 discover/spike group) | spec_lint.py: '0 problem(s)' | run_breaks.py: '{\"breaks\": 58, \"held\": 58, not_held: 0, control_failed: 0, cannot_apply: 0, not_run: 0}' | record files: parse as arrays; paths named exist | find next/plugins -name __pycache__: 0.",
+   "tests_passed": 19,
+   "tests_failed": 0,
+   "findings_fixed": 0,
+   "findings_left": [
+    "FD-3's spec-page half (e2e-story-tier.md, the two 'eighteen' lint comments, 'the six story legs' in plugin-release.md) and the sample's page: left-for-builder to E2, R1 and proof-drivers per section 1.3 \u2014 this part owns no hunk on those files"
+   ],
+   "new_findings": 1,
+   "departures_from_plan": [],
+   "spec_files_changed": [],
+   "deferred": [
+    "The real story run and the real run of the leg: the orchestrating session's (E2, 8); the stand-in plays the leg (lg::stand_in)",
+    "The tier's page (E2: FD-3) and the sample's page (proof-drivers' hunk of sample-project.md, RD 3.3): held by code (ov::, lg::) meanwhile",
+    "The leg 'team' of the story tier: proof-team-2 (7), last in LEGS, FLAGS and the matrix; the unit that lands second merges the three lines"
+   ],
+   "needs": [
+    {
+     "from_unit": "rewrite/plans/widen/wave-6/ORDER.md (planning defect)",
+     "what": "WB-flags-duties-1: no story-behind-a-boolean-flag record is writable \u2014 the [flag.frontmatter] default cell ('str?') refuses the bare boolean F-RECORD's default_type requires and F-REQUIRE's not_boolean demand; packages F1 (registry) and F5 (flags-plan) must settle it. Blocking for a project whose flag record uses the bare boolean form; my overlay ships the quoted-string form, and F-PLAN's answer over it holds exactly the one recorded finding.",
+     "blocking": false
+    }
+   ],
+   "foreign_defects": [],
+   "cross_tests": [],
+   "blocked": false
+  },
+  "review": {
+   "verdict": "Not done: three findings stop row 4 of 1.4 or the unit's own checks. All checks reproduce the builder's numbers, but the behind-flag leg cannot pass a real run.\n\nBlockers:\n- WR-flags-duties-1. The overlay's oracle reads the flag from the environment it is started in. The story probe starts it with the driver's own environment, which never sets TALLY_FLAGS. Measured: on a correct reference delivery it exits 1 ('miss: NotImplementedError: the flag median is not on'). It also never checks AC-5 (median raises NotImplementedError while the flag is off).\n- WR-flags-duties-2. The flag check FG reads `metrics.flags` on the step record itself. The store keeps it inside the record's green gate entry. Measured: the stand-in's stored green record has no record-level metrics, and a record in the real shape gets 'not measurable'. The tests plant an invented shape, so they cannot catch this.\n\nMajors:\n- WR-flags-duties-3. lg::refusals runs run.py main with the real `claude` and HOME. It fails where Claude Code is not installed: CI's unit job, and a run with no claude on PATH. It reaches a session start whenever the load passes. Measured with a logging stand-in: under the table's own row fdC-leg-blind and under a dropped C2 branch, the test called `claude -p /vsdd-factory:story S-1.01`. The breaks tool's `-x` keeps its own pass from reaching that test, but the builder reports running it under that break. The orchestrating session should check whether a real session started then.\n- WR-flags-duties-4. FG passes a whole `states` list or number, which plan 5.1 calls not measurable.\n- WR-flags-duties-5. Five loader guards fail no test when broken, the plan's own 'no resolve' break among them.\n\nTen minors: WR-flags-duties-6 to WR-flags-duties-14, eleven findings with the four above.\n\nInterfaces: 16 checked, 14 as promised. The oracle and FG do not do what 3.5 promises. The FY.load and main signatures, steps and exception classes are as promised. OVERLAYS, FLAGS, leg_of, the leg record, probe_for's order, --overlay and the load branch, _leg_overlay and the matrix are as promised.\n\nRows of 1.4, each run through its real entry point with HOME at a scratch folder and a stand-in claude:\n- Row 4 holds up to the session start for flag_layer.py --local and --remote, run.py --overlay story-behind-flag, and tier.py --legs behind-flag. With WR-1 and WR-2 it cannot pass on a real run.\n- R2 holds: unknown overlay, overlay with another leg's flag, and a resume under another overlay each exit 2 with the printed remedy.\n- R3 holds: a symlink in the product layer exits 1 with 'load: product: ...', and a used directory exits 2.\n\nRight departures, to pass on:\n- ov::checks tolerates exactly one F-PLAN finding. That is WB-flags-duties-1, and it is real: a bare `default: false` makes the loader's flush answer `partial`.\n- The 'rides alone' refusal is one of R2's rows. Its over-refusal of `--mode local` is WR-flags-duties-11.\n\nBreaks: 19 applied in a clone of the mark, 14 held. All 8 of the builder's rows held. Of 11 of my own, 6 held and 5 did not (WR-5). The tool over the whole table, behind the stand-in claude, gave 58 held.\n\nOutcomes: 1 entry (FD-3, left-for-builder), and leaving it was right. The record should name B6 for the lint comments (WR-flags-duties-14).\n\nNo file outside the unit's lines of paths.txt changed. One sign of a stray launcher run: an ignored .cache/ at the worktree root (WR-flags-duties-13).",
+   "tests_rerun": "- build.py --check: 'all generated copies are current'.\n- check.py static: 30/30 checks passed, pytest '3 failed, 915 passed, 7 skipped, 1 deselected, 1 xfailed'. The 3 are ORCH-250's test_ld_node, test_ls_node and test_method_commands, as the builder reported.\n- The two own files: '18 passed, 1 xfailed'.\n- node: tests 352, pass 300, fail 52. All 52 are in the discover/spike group of ORCH-250.\n- spec_lint: 0 problems.\n- Held story-path set (test_e2e_story_{legs,tier,driver,loader}, test_e2e_{probe,fixture}, lint test_e2e_story_workflow, test_origin_proof_driver, test_story_ready), through the queue: 154 passed.\n- Step 12, the own files again with GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=fr_FR.UTF-8 and C, stdin closed, and TMPDIR a symlink to a folder with a space and '\u00e9': 18 passed, 1 xfailed.\n- ruff F821,F822: clean. ruff default: 3 findings in new files (WR-7).\n- Breaks: 19 applied in the clone, 14 held. run_breaks.py over the whole table, behind a stand-in claude: 58 of 58 held.\n- No __pycache__ under next/plugins. My temp root is removed. The only file I wrote in the worktree is rewrite/findings/sources/extra-widen-flags-duties-review.json.",
+   "interfaces_checked": 16,
+   "interfaces_as_promised": 14,
+   "outcomes_checked": 1,
+   "outcomes_confirmed": 1,
+   "findings": 14,
+   "blockers": 2,
+   "majors": 3
+  },
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "All 14 review findings fixed (13 code/test fixes; WR-13 is the orchestrating session's .cache removal, left as instructed with the exact path named). Both blockers measured red-then-green: WR-flags-duties-1 \u2014 the oracle sets TALLY_FLAGS itself per state ('{}' checks AC-5's NotImplementedError, '{\"median\": true}' checks every vector, the empty-sequence message, the unchanged list and the generator; exit 0 only when both hold), and ov::oracle runs it exactly as PS.check_integration_holds_change does (os.environ minus TALLY_FLAGS plus UV_OFFLINE=1), gaining the red case of a delivery that ignores the flag; WR-flags-duties-2 \u2014 check_flag_story reads entry['metrics']['flags'] of the newest passing green entry (the store keeps metrics inside the gate-result object), the plant and _green_record put the evidence in the entry, and a record-level-only case answers not measurable. WR-8 (one home with PS._stored_gates' order, step-name tiebreak included) was done in the same function as WR-2. The five WR-5 guards each have a test and a break row (fdC-flags-not-on, fdC-post-not-on, fdC-post-main, fdC-post-clean, and fdC-no-resolve re-pointed at the unresolved comparison, measured by a new test that calls _step_product on a real checkout whose tally/ is a symlink). New break rows: fdC-ambient-oracle, fdC-entry-metrics, fdC-states-shape, fdC-symlink-dir, fdC-git-step, fdC-rides-values; the whole 68-row table exits 0.Interfaces changed within this unit's own promises: _newest_passing_green now returns (record, entry, ts) and _counts returns None for any non-mapping states (both are this unit's own new test-support surface, not promised to other units); _other_flags_explicit judges values against the behind-flag leg's own record; _git takes a step argument (module-private). No file outside this unit's paths.txt lines was edited. During the run no failure appeared that was not already named in the launch notes' red list, so nothing is reported as load-flaky. Foreign defects: none met \u2014 rewrite/findings/sources/extra-widen-flags-duties-fix.json is an empty array. The .cache directory (WR-13) stands at the worktree root, 1.8 MB, git-ignored; removal command for the seal: rm -rf /Users/jmagady/dev2/vsdd-factory-units/flags-duties/.cache. OWED AT THE MEETING: nothing new \u2014 the unit keeps no name awaiting another unit's build; the recorded knot WB-flags-duties-1 stands as before (xfail now strict, test_checks_find_nothing couples KNOT_FINDING to the registry cell, so F1's change forces the record's move in the same change).",
+     "mark": "38c39da11e43c2fa711b47ae96dc7797bb7076ae",
+     "tests_passed": 1183,
+     "tests_failed": 6,
+     "checks": "(1) uv run --no-sync python tools/build.py --check: 'build --check: all generated copies are current', exit 0. (2) uv run --no-sync python tools/check.py static: exit 1 \u2014 all its 30 checks pass; its tests/lint run gives 915 passed, 3 failed, and the 3 are the launch notes' own ORCH-250 base reds (tests/lint/test_discover_workflow.py::test_ld_node, tests/lint/test_spike_workflow.py::test_ls_node, tests/lint/test_spike_workflow.py::test_method_commands \u2014 group n, not mine, unedited); SKIP gen_reference as on the base. (3) The mandated pytest line (queue, one process, --deselect test_e2e_smoke_runner.py::test_interrupt): 1183 passed, 6 failed, 9 skipped, 2 xfailed \u2014 the 6 failures are the notes' base reds, groups k (test_e2e_smoke_probes.py::test_each, test_e2e_smoke_runner.py::test_paths) and n (test_e2e_smoke_scripted.py::test_spike_replay plus the two lint node tests and test_method_commands); every test of this unit's own files passed. (4) node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: tests 352, pass 300, fail 52 \u2014 the base's measured 300/52 (ORCH-250), unmodified. (5) python3 -B rewrite/tools/spec_lint.py: '0 problem(s)'. (6) run_breaks.py flags-duties over next/tests/unit/flags_duties_breaks.json: {\"breaks\": 68, \"held\": 68, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}, exit 0 (first run exposed a test_-prefix typo in my new rows' tests paths and two non-discriminating rows \u2014 fdC-no-resolve and fdC-states-shape \u2014 both repaired and the whole table rerun). (7) The three findings JSONs parse as arrays (outcomes/widen-flags-duties-fix.json, outcomes/widen-flags-duties.json, sources/extra-widen-flags-duties-fix.json). No __pycache__ under next/plugins after the last test line. Mark: sh rewrite/tools/unit.sh mark flags-duties fix-1 printed 38c39da11e43c2fa711b47ae96dc7797bb7076ae.",
+     "foreign_defects": [],
+     "rejected": [
+      {
+       "id": "WR-flags-duties-13",
+       "outcome": "not-fixed",
+       "what_was_done": "Nothing changed in the tree: the finding's own resolution reserves the removal for the orchestrating session, and no agent cleans a directory it did not make. The path stands at the worktree root as .cache (1.8 MB: .cache/vsdd-factory, .cache/uv), git-ignored. Command for the seal: rm -rf /Users/jmagady/dev2/vsdd-factory-units/flags-duties/.cache \u2014 one path, no pattern. This round's runs set no HOME or XDG_CACHE_HOME into the worktree, so nothing was added.",
+       "test": "git check-ignore .cache answers the path; status --ignored=matching shows '!!'"
+      }
+     ]
+    },
+    "confirm": {
+     "tests_rerun": "I judged the tree of the mark refs/widen/flags-duties/last (38c39da1). The worktree's files hash equal to it, so the tree has not changed since the mark. No pytest target was dropped: both files exist. I changed no source, so tools/build.py (the sixth command) was not run.\n\n(1) build.py --check: exit 0, 'all generated copies are current'.\n\n(2) check.py static: 30/30 checks passed. Its pytest part had 3 failed, 915 passed, 7 skipped, 1 deselected, 1 xfailed, so it exited 1 ('check: static failed'; gen_reference SKIP, not built). The three failures are tests/lint/test_discover_workflow.py::test_ld_node, tests/lint/test_spike_workflow.py::test_ls_node and tests/lint/test_spike_workflow.py::test_method_commands ('the dumped runs dictate no spike command'). They are group (n) of the launch notes' red list (ORCH-250: team-claims' schemas against the canned discover and spike answers), not this unit's.\n\n(3) pytest on tests/unit/test_flags_duties_overlay.py and tests/unit/test_flags_duties_leg.py, through the queue: 24 passed, 1 xfailed in 18.90s, exit 0.\n\n(4) node --test on tests/workflows and tests/conformance: 352 tests, 300 pass, 52 fail. All 52 are in tests/workflows/discover.test.mjs (29) and tests/workflows/spike.test.mjs (23), failing with 'result of survey: missing required property \"elsewhere\"'. That is the same ORCH-250 group (n), not this unit's.\n\n(5) spec_lint: 0 problem(s).\n\nOther checks:\n- ruff --select F821,F822 over the five new files plus legs.py, run.py and probes/story.py: 'All checks passed!'. Default rule set over the five new files and over legs.py, run.py and probes/story.py: 'All checks passed!' (WR-7 confirmed).\n- run_breaks.py over the whole table: {\"breaks\": 68, \"held\": 68, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}, all 18 fdC rows included.\n- My own breaks, in a clone of the mark made as the task gives it (control run green, 24 passed, 1 xfailed), each run with next/.venv/bin/python -B -m pytest. Every one made its test fail (pytest exit 1):\n  - oracle overrides read from the ambient environment (WR-1)\n  - the flag-off check removed\n  - the flag-off verdict flipped to accept a returned value\n  - the record-level metrics read restored, caught by test_check_paths and test_stand_in (WR-2)\n  - _newest_passing_green taking the store's path order, caught by test_stand_in (WR-8)\n  - a bool per state accepted (WR-4)\n  - a missing state key read as 1 (WR-4)\n  - F-RECORD's default_type finding silenced in plan_checks, caught by test_checks_find_nothing (WR-10)\n  - leg_of blind to the overlay, with no claude on PATH: test_refusals failed, and the deeper call went to the stand-in (exit 1, 0 turns), never to a real claude (WR-3)\n- test_refusals with no claude on PATH: 1 passed (WR-3).\n- The two files under PATH with no claude, TMPDIR a symlink to a directory with a space and '\u00e9', GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8 and stdin closed: 24 passed, 1 xfailed.\n- Held story-path tests (test_e2e_story_legs, _tier, _driver, _loader, tests/lint/test_e2e_story_workflow.py): 76 passed.\n\nRows of 1.4, run through the real entry points with HOME set to a scratch directory:\n- `flag_layer.py '<dir with space>' --local`: exit 0, summary flags 'on'. Again into the same directory: exit 2, 'load: the directory is not empty'.\n- `run.py story` with `--overlay nope`, with `--overlay story-behind-flag --mode pr` and with `--kill boundary`: exit 2 each, with the remedy text. The claude stand-in heard only --version.\n- The remedy `--overlay story-behind-flag --mode local` passes the refusals, loads S-1.01 and runs the stand-in session. The checks end flag_story, origin_driver, and run.json's leg holds overlay 'story-behind-flag' (WR-11 confirmed).\n- `tier.py --list-legs` prints behind-flag last.\n\nBeside the fixes:\n- WR-9: the reviewer's premise was wrong in its letter. vsdd.state.decisions re-exports DecisionRefused from store.py:61, and it is a subclass of StoreRefused. So the removed branch was redundant, not dead, and removing it changes no behaviour. Every _git caller passes its step.\n- WR-8: the fix imports PS's underscore name _stored_gates. The finding offered that as one of its two fixes, so I accept it.\n- WR-3: the reviewer asked whether the builder's earlier run under fdC-leg-blind started a real session. That question is about a past run and is left to the orchestrating session; I did not read the person's Claude configuration.\n- No __pycache__ under next/plugins. .cache at the worktree root has nothing newer than 01:54.\n\nMet outside this unit and written to rewrite/findings/sources/extra-widen-flags-duties-confirm.json: WR-flags-duties-C1-2 (E2). In next/tests/e2e/fixtures/story-ready/oracle.py, line 70 has the same unguarded generator check as C1-1, so a median that raises on a generator crashes that oracle with a traceback and no miss line.\n\nFiles written: rewrite/findings/outcomes/widen-flags-duties-confirm.json and rewrite/findings/sources/extra-widen-flags-duties-confirm.json, both checked to parse as arrays. My three scratch directories were removed by their exact paths.",
+     "checked": 14,
+     "confirmed": 13,
+     "still_open": 2
+    }
+   },
+   {
+    "round": 2,
+    "fix": null,
+    "confirm": null
+   }
+  ],
+  "still_open": [
+   {
+    "id": "WR-flags-duties-13",
+    "severity": "minor",
+    "file": ".cache (worktree root, git-ignored)",
+    "problem": "Still on disk and unchanged: .cache/uv and .cache/vsdd-factory/pycache (1.8M), every entry dated 2026-12-04 01:54. Nothing is newer than 02:30, so neither the fix round nor this confirmation added to it, and git status --ignored still shows '!! .cache/'. The fixer did the unit's part, which was to name the command. The removal itself is the orchestrating session's step and has not been done.",
+    "proposed_fix": "No fixer action is due. Before the seal, the orchestrating session removes the one exact path: rm -rf /Users/jmagady/dev2/vsdd-factory-units/flags-duties/.cache (no pattern). It then checks that git status --porcelain --ignored no longer lists '!! .cache/'.",
+    "packages": [
+     "F4"
+    ]
+   },
+   {
+    "id": "WR-flags-duties-C1-1",
+    "severity": "minor",
+    "file": "next/tests/e2e/fixtures/story-behind-flag/oracle.py",
+    "problem": "New, not caused by the fix: the builder's oracle had the same unguarded line, and the fix round re-indented it inside the new flag-on block. The generator check at line 124, check(\"a generator is accepted, median((g)) == 2.5\", median(generator) == 2.5), is the only flag-on check outside a try. A delivered median that raises on a generator crashes the oracle with a traceback and no miss line, against its own docstring ('never a crash without a verdict'). check_integration_holds_change reports only the first three stdout lines, so on such a red the reason shown is three 'ok:' lines. Any miss after the third line is hidden the same way. Measured: on a load from the loader's command line, a median that calls len(values) before sorting gave eight 'ok:' lines, then a 'TypeError: object of type 'generator' has no len()' traceback, exit 1. The verdict is right; the reason it reports is wrong.",
+    "proposed_fix": "In oracle.py main, put the generator check in try/except Exception like the other flag-on checks, so a raising median prints a 'miss:' line that names the exception. Print the miss lines first (or one leading 'oracle: N miss(es): <labels>' line), so the probe's three lines name the miss. Extend test_oracle_red_on_the_load_green_on_a_reference_change with a delivery whose median calls len() on its argument; expect exit 1, a 'miss:' line naming the generator, and no 'Traceback' in stderr. Add a break row to tests/unit/flags_duties_breaks.json: the try removed.",
+    "packages": [
+     "F4"
+    ]
+   }
+  ]
+ }
+}

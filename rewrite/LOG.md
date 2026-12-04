@@ -5995,3 +5995,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 09:12 on 2026-12-04: the record made whole for a compaction; co-tests-sweeps stacked (twelve levels); fix-flags-jobs-plugins and fix-job-limits joining; fix-spike-increment sealed; fix-review-data not closed (way A ruled); proof-team-1-r2 closed at its first pass; team-claims-r3 launched; ORCH-348 to ORCH-350. Written at 09:12.
 
 - 09:14 on 2026-12-04: co-spec-probes cut and launched (w6a0ngkrk), eight entries. Written at 09:14.
+
+- the stack at fourteen levels (fix-flags-jobs-plugins, fix-job-limits); check/2's hosted run read: no new red; six fork reports taken, ORCH-351 to ORCH-361; rounds launched: widen-flags-plan-r3, fix-review-data-r2, co-tests-sweeps-owed, fix-job-limits-owed; team-mint resumed; flags-duties sealed; the greenfield leg played on after its two test commands were set by hand Written at 09:25.

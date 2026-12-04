@@ -25,8 +25,8 @@
  },
  {
   "id": "WR-flags-plan-5",
-  "outcome": "left-for-builder",
-  "what_was_done": "Left by the second confirmation (major; not on the path of ordinary use): The code is right, but the test is not the generated differential the finding asks for. _render_value renders bare only on a round trip through frontmatter.parse. Measured through FL.fill over 242 captured fallback texts: all recorded, all read back as captured. f4 gained one case, flag(\"num7\", 7). The break `and (_reads_back_bare(text) or (text[:1].isdigit() and not text.isdigit()))` leaves all 83 tests green, though 0.5, 0x10, 1e3 and 1_000 are then skipped. Not on the path of ordinary use. It rides the light round the unit's join owes (widen-flags-plan-r2).",
+  "outcome": "fixed",
+  "what_was_done": "Open at the unit's report (the second confirmation); fixed and confirmed in the light sync round widen-flags-plan-r2, whose own outcome file is the account.",
   "where": "next/tests/unit/test_flags_plan_fill.py"
  },
  {
@@ -37,15 +37,15 @@
  },
  {
   "id": "WR-flags-plan-7",
-  "outcome": "left-for-builder",
-  "what_was_done": "Left by the second confirmation (major; not on the path of ordinary use): The code is right, but y1 does not guard the chain cases. The rule matches the F-READY row of the table, and the break 'let the story itself count' fails three y1 tests. Measured with neither interface nor runbook on the head: a behind story whose chain mate (feature, security: true) cites BC-1.01.001 gets no interface_lacking; a docs chain story citing kill_switch quiets runbook_lacking; a feature chain story citing it does not; a flag_change story gets no F-READY clause. Four breaks in a clone of the mark each leave all 83 tests green: (a) the interface clause ignores the chain; (b) the runbook clause ignores the chain; (c) the chain story's docs condition is dropped; (d) behind = bool(flag) in _ready_clauses. test_y1_chain_and_clauses asserts nothing about S-1.01 after its chain mate cites the contract, and its ring is made of stories not behind a flag. Not on the path of ordinary use It rides the light round the unit's join owes (widen-flags-plan-r2).",
+  "outcome": "fixed",
+  "what_was_done": "Open at the unit's report (the second confirmation); fixed and confirmed in the light sync round widen-flags-plan-r2, whose own outcome file is the account.",
   "where": "next/tests/unit/test_flags_plan_ready.py"
  },
  {
   "id": "WR-flags-plan-8",
   "outcome": "left-for-builder",
-  "what_was_done": "Left by the second confirmation (minor; not on the path of ordinary use): The cases are built and guarded: level 3, fences, the sub-heading cases, and the second reader over 200 bodies. The 'one reader' part remains. _text_under takes its heading list from A.headings, but its own walk finds heading lines again with a copy of _headings' predicate, which agrees today. A break that makes the walk disagree ('#x' is no heading in the walk while A.headings keeps it) leaves all 83 tests green. Neither the generated bodies nor the regex reader ever write a heading form on which the two readers differ. It rides the light round the unit's join owes (widen-flags-plan-r2).",
-  "where": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py"
+  "what_was_done": "Still open after the sync round widen-flags-plan-r2 (minor; not on the path of ordinary use): The test part is fixed: c5 has the '## Interface\\n ## x\\nText under.\\n' case, and the walker break the finding names fails it, measured in a clone of the mark at test_flags_plan_choice.py:648 (flags-jobs' test_differential fails as well). The table part is not done. The break ` if fenced or not stripped.startswith(\"#\"):` -> ` if fenced or not line.startswith(\"#\"):` in state/artifacts.py::heading_lines (an indented line is no heading) is in neither table: grep -c 'line.startswith' gives 0 in flags_plan_breaks.json and in flags_jobs_breaks.json. The account says the walker row 'carries the precise break from r2-C1-2 rather than this finding's own suggested text, which the check had measured to break 14 tests'. That mixes up two breaks. The 14-test break was C1-2's `not stripped.startswith(\"# \")`. This finding's indented-line break fails exactly the two walker tests. Not on the path of ordi THE REPORT-TAKER MEASURED THE OWED ROW ON THE TRIAL JOIN: held (U/.orch/flags-plan-join/rider-wr-flags-plan-8-walker-row.txt gives it whole). To close-out.",
+  "where": "next/tests/unit/flags_plan_breaks.json"
  },
  {
   "id": "WR-flags-plan-9",
@@ -73,8 +73,8 @@
  },
  {
   "id": "WR-flags-plan-13",
-  "outcome": "left-for-builder",
-  "what_was_done": "Left by the second confirmation (major; not on the path of ordinary use): Most of the finding is done: q3 exists, rows 1, 3, 4, 5, 8 and 9 run through bin/vsdd, and run_breaks.py exits 0 over 58 held breaks. Three parts remain. (1) No test runs row 2, `gate spec --only flags`, through the tool: c8 and c7_and_c2 call gate_spec.measure(only=\"flags\") in process. Run by hand, the row holds. (2) The module-level _run (dispatch.run) the finding names is still defined and never called. (3) The plan()-hub-branch break (WR-3's fourth) has no table entry; test_q3_hub_layout_fails_the_plan holds it. Not on the path of ordinary use. It rides the light round the unit's join owes (widen-flags-plan-r2).",
+  "outcome": "fixed",
+  "what_was_done": "Open at the unit's report (the second confirmation); fixed and confirmed in the light sync round widen-flags-plan-r2, whose own outcome file is the account.",
   "where": "next/tests/unit/test_flags_plan_choice.py"
  },
  {
@@ -85,8 +85,8 @@
  },
  {
   "id": "WR-flags-plan-15",
-  "outcome": "left-for-builder",
-  "what_was_done": "Left by the second confirmation (major; not on the path of ordinary use): Everything is built and guarded except 'a pattern with U+007F is refused'. Guarded: the lost line on the real write path, the target mismatch, the repo header, and the expected-parse differential over CRLF, quoted names, dotted and inline approved; breaks held. Both new U+007F tests put a raw DEL into the old factory.toml, which is 5.1's 'FT invalid' case. A proposal pattern holding U+007F, written \\u007f in the toolchain file, is refused ('the new factory.toml does not parse') with factory.toml untouched, but no test asserts it. test_f3_destructive_proof's docstring names the case; its body does not test it. Not on the path of ordinary use. It rides the light round the unit's join owes (widen-flags-plan-r2).",
+  "outcome": "fixed",
+  "what_was_done": "Open at the unit's report (the second confirmation); fixed and confirmed in the light sync round widen-flags-plan-r2, whose own outcome file is the account.",
   "where": "next/tests/unit/test_flags_plan_fill.py"
  },
  {
@@ -109,8 +109,8 @@
  },
  {
   "id": "WR-flags-plan-19",
-  "outcome": "left-for-builder",
-  "what_was_done": "Left by the second confirmation (minor; not on the path of ordinary use): The ConfigError part is done: departures, choice and plan raise ConfigError, and the break fails test_q3_config_error_leaves_choice_and_plan. fill._head's GitError gives a refused fill. Two parts remain. (1) No test covers _judged_stories' new unmeasured line for a fault reading a unit decision: `if un_rows is not None:` -> `if False:` leaves 83 green. (2) departures still answers [] for every other fault, and status_flags._key catches every Exception from it as no departures. A store or git fault there is never the status's unreadable. It rides the light round the unit's join owes (widen-flags-plan-r2).",
+  "outcome": "fixed",
+  "what_was_done": "Open at the unit's report (the second confirmation); fixed and confirmed in the light sync round widen-flags-plan-r2, whose own outcome file is the account.",
   "where": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py"
  },
  {
@@ -169,26 +169,26 @@
  },
  {
   "id": "WR-flags-plan-C1-3",
-  "outcome": "left-for-builder",
-  "what_was_done": "Left by the second confirmation (minor; not on the path of ordinary use): The filing is built: tagged rows go under their own check, located at the named file. Guarded for M3 (F-READY), the refused fill (F-REQUIRE) and the not-TOML location; those breaks hold. Three parts remain. (1) No test files a record's unmeasured line under F-RECORD, or the head fault under F-READY: changing either check leaves 83 green. (2) _record_clauses.owner_state's and _after_state's 'the story <id> cannot be read' lines carry no rel. They are located at .factory/factory.toml. (3) The table has no checks-and-locations break. It rides the light round the unit's join owes (widen-flags-plan-r2).",
+  "outcome": "fixed",
+  "what_was_done": "Open at the unit's report (the second confirmation); fixed and confirmed in the light sync round widen-flags-plan-r2, whose own outcome file is the account.",
   "where": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py"
  },
  {
   "id": "WR-flags-plan-C2-1",
-  "outcome": "left-for-builder",
-  "what_was_done": "Left by the second confirmation (minor; not on the path of ordinary use): New; caused by the fix of WR-19. A GitError from _head rises to fill()'s catch-all, which answers refused without _remember_refused. So the memory's refused stays None and status shows no flags_fill_refused. 5.1's fill row and RS P12 ask for a note, the memory and a status problem. Measured with PC.integration_head raising GitError: fill refused; memory refused None; status_flags.problems []. The plan gate still fails closed through F-READY's own head read. It rides the light round the unit's join owes (widen-flags-plan-r2).",
+  "outcome": "fixed",
+  "what_was_done": "Open at the unit's report (the second confirmation); fixed and confirmed in the light sync round widen-flags-plan-r2, whose own outcome file is the account.",
   "where": "next/plugins/vsdd-factory/py/vsdd/flags/fill.py"
  },
  {
   "id": "WR-flags-plan-C2-2",
-  "outcome": "left-for-builder",
-  "what_was_done": "Left by the second confirmation (major; not on the path of ordinary use): New; made by this fix round. The fixer changed gate-plan's test test_t21_kill_points: PATH now starts with uv's directory, and stdout must begin with '{'. The change answers no finding and no outcome of the round reports it. The launch notes list this test as red off the trunk and repaired on the trunk by a round that reaches this unit at its replay. The fallback Path(sys.executable).parent.parent names .venv, not its bin directory. The test passes alone. Not on the path of ordinary use. It rides the light round the unit's join owes (widen-flags-plan-r2).",
+  "outcome": "fixed",
+  "what_was_done": "Open at the unit's report (the second confirmation); fixed and confirmed in the light sync round widen-flags-plan-r2, whose own outcome file is the account.",
   "where": "next/tests/unit/test_gate_plan_route.py"
  },
  {
   "id": "WR-flags-plan-C2-3",
-  "outcome": "left-for-builder",
-  "what_was_done": "Left by the second confirmation (minor; not on the path of ordinary use): New text of the WR-16 fix. _status_project's docstring says 30 open unit decisions; the loop opens 24 (range(1, 25)), and the account says 25. x2 passes, measured at 23 decisions kept with decisions_more 1 from the fitter, problems emptied, compact whole 8,150 bytes. It rides the light round the unit's join owes (widen-flags-plan-r2).",
+  "outcome": "fixed",
+  "what_was_done": "Open at the unit's report (the second confirmation); fixed and confirmed in the light sync round widen-flags-plan-r2, whose own outcome file is the account.",
   "where": "next/tests/cross/test_team_sync__flags_plan.py"
  },
  {
@@ -253,8 +253,8 @@
  },
  {
   "id": "WR-flags-plan-F1-1",
-  "outcome": "left-for-builder",
-  "what_was_done": "The first fixer's finding (major, package F2, flags-story's file; the reviewer's WR-flags-plan-14), open: SCK._scan with rev takes its file list from tracked_of_class, the checkout's git ls-files, not from the commit: a file staged in the checkout but absent at the head makes the scan unmeasured with no word, and a head-only file the checkout does not track is never scanned, so counts and inherited records come up short. The reviewer's WR-flags-plan-14; this unit's SC.files_at exists for the purpose and nothing calls it. The unit's own symptom is eased by the fix of WR-flags-plan-3 (every unmeasured line is a finding, so the gate no longer passes), but the counts and the inherited records still run short. MEASURED BY THE REPORT-TAKER ON THE TRIAL JOIN (flags-plan above the stack's flags-story as it closed; U/.orch/flags-plan-join/README.txt): with one new source file staged and not committed in the root checkout, which is the person's own, and the integration head moved by one commit, the fill answers refused ('cannot measure: src/new.py cannot be read') and remembers it, and from then on the plan gate carries F-REQUIRE:unmeasured ('the last fill was refused') for the whole plan and for one story, so no story is admitted until the person commits or unstages the file: loud and wrong, since a file that is not at the head is no fault; with the root checkout on a branch that lacks a file the integration head holds, the fill answers filled, scanned true, and the key that file reads gets no inherited record: silent. A PROJECT WITH FLAGS ON MEETS THE FIRST IN ORDINARY USE whenever its person keeps staged work or a branch of their own in the root checkout (the fixer marked it on the path). To widen-flags-plan-r2: with rev, the scan lists SC.files_at(tree, rev) classed by path_class in place of tracked_of_class, with a test of a staged file and of a head-only file and the break 'tracked_of_class under rev'.",
+  "outcome": "fixed",
+  "what_was_done": "Fixed and confirmed in the sync round widen-flags-plan-r2 (a hunk in flags-story's file, by the orchestrating session's ruling); the round's own outcome file is the account. Before it: SCK._scan with rev takes its file list from tracked_of_class, the checkout's git ls-files, not from the commit: a file staged in the checkout but absent at the head makes the scan unmeasured with no word, and a head-only file the checkout does not track is never scanned, so counts and inherited records come up short. The reviewer's WR-flags-plan-14; this unit's SC.files_at exists for the purpose and nothing calls it. The unit's own symptom is eased by the fix of WR-flags-plan-3 (every unmeasured line is a finding, so the gate no longer passes), but the counts and the inherited records still run short. MEASURED BY THE REPORT-TAKER ON THE TRIAL JOIN (flags-plan above the stack's flags-story as it closed; U/.orch/flags-plan-join/README.txt): with one new source file staged and not committed in the root checkout, which is the person's own, and the integration head moved by one commit, the fill answers refused ('cannot measure: src/new.py cannot be read') and remembers it, and from then on the plan gate carries F-REQUIRE:unmeasured ('the last fill was refused') for the whole plan and for one story, so no story is admitted until the person commits or unstages the file: loud and wrong, since a file that is not at the head is no fault; with the root checkout on a branch that lacks a file the integration head holds, the fill answers filled, scanned true, and the key that file reads gets no inherited record: silent. A PROJECT WITH FLAGS ON MEETS THE FIRST IN ORDINARY USE whenever its person keeps staged work or a branch of their own in the root checkout (the fixer marked it on the path).",
   "where": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py (_scan)"
  },
  {
@@ -277,8 +277,32 @@
  },
  {
   "id": "ORCH-259",
-  "outcome": "left-for-builder",
-  "what_was_done": "The report-taker's finding at the second trial of the join, open: on a tree that holds flags-jobs and flags-plan, flags-jobs' test tests/unit/test_flags_jobs_b.py::test_headings_real, which skips until artifacts.headings stands, runs for the first time and fails (TypeError: list indices must be integers or slices, not tuple): it expects the public walker to answer line indices, and flags-plan's alias answers (level, text) pairs as its plan says; flags-jobs' stand-in of the plan module is owed away at the same meeting.",
+  "outcome": "fixed",
+  "what_was_done": "Fixed and confirmed in the sync round widen-flags-plan-r2; the round's own outcome file is the account. Before it: on a tree that holds flags-jobs and flags-plan, flags-jobs' test tests/unit/test_flags_jobs_b.py::test_headings_real, which skips until artifacts.headings stands, runs for the first time and fails (TypeError: list indices must be integers or slices, not tuple): it expects the public walker to answer line indices, and flags-plan's alias answers (level, text) pairs as its plan says; flags-jobs' stand-in of the plan module is owed away at the same meeting.",
   "where": "next/tests/unit/test_flags_jobs_b.py; next/plugins/vsdd-factory/py/vsdd/state/artifacts.py; next/tests/unit/flags_jobs_project.py"
+ },
+ {
+  "id": "widen-flags-plan-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Written by the first confirmation of the sync round widen-flags-plan-r2 (major; caused by that round's own first fix pass), fixed in its second fix pass and confirmed by its second confirmation: flags_jobs_breaks.json is written back in its 2-space form as at d08a4a61 (byte for byte: `git diff --stat d08a4a61 -- next/tests/unit/flags_jobs_breaks.json` counts 8 lines, 4 + 4) and only the two rows heading-fence-widened and heading-needs-a-space changed semantically, their `file` moved to next/plugins/vsdd-factory/py/vsdd/state/artifacts.py (where ORCH-259's standing lines are) and their `why` naming ORCH-259. run_breaks over the restored table in this worktree: 49 breaks, 49 held.",
+  "where": "next/tests/unit/flags_jobs_breaks.json"
+ },
+ {
+  "id": "widen-flags-plan-r2-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Written by the first confirmation of the sync round widen-flags-plan-r2 (minor; caused by that round's own first fix pass), fixed in its second fix pass and confirmed by its second confirmation: The row walker-no-space-no-heading breaks exactly what it names now: old ` if text:\\n found.append((index, level, text))`, new ` if text and stripped[level:level + 1] == \" \":\\n found.append((index, level, text))` in state/artifacts.py::heading_lines, with the same two tests (c5_levels_fences_and_the_second_reader and test_flags_jobs_b.py::test_differential). The former new text `not stripped.startswith(\"# \")`, which made every heading of level 2 or deeper no heading, is gone. run_breaks (the rows applied once each): both named tests fail under the break, 74 held on this table and 49 on flags-jobs'.",
+  "where": "next/tests/unit/flags_plan_breaks.json (row walker-no-space-no-heading)"
+ },
+ {
+  "id": "widen-flags-plan-r2-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "Written by the first confirmation of the sync round widen-flags-plan-r2 (minor; caused by that round's own first fix pass), fixed in its second fix pass and confirmed by its second confirmation: The tool part of test_c8_only_flags tells `gate spec --only flags` from the whole gate now: it asserts answer['metrics']['part'] == 'flags' and answer['metrics']['files'] == 3, measured through bin/vsdd on the test's own project (probe: --only flags answers part 'flags', files 3; the whole gate answers part '', files 6; the ingested project answers part 'flags', files 1). The finding's proposed files == 0 holds on no path measured, so the assertion carries the measured value instead; with the row's break (`only=str(args.only or \"\")` becomes `only=\"\"` in gates/cmd_gate_spec.py) part answers '' and files 6 and both assertions fail.",
+  "where": "next/tests/unit/test_flags_plan_choice.py::test_c8_only_flags; next/tests/unit/flags_plan_breaks.json (row the-command-drops-only)"
+ },
+ {
+  "id": "widen-flags-plan-r2-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "Written by the first confirmation of the sync round widen-flags-plan-r2 (minor; caused by that round's own first fix pass), fixed in its second fix pass and confirmed by its second confirmation: status_report.py gives the form a public name (`unreadable = _unreadable`, directly under the function, with a note naming rule K8 and this finding) and status_flags._departures_problem imports and calls `unreadable`; its docstring names status_report.unreadable. A search of next/ for `import _unreadable` finds nothing. test_s2_departures_fault_is_the_unreadable_problem stands unchanged and passes.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py; next/plugins/vsdd-factory/py/vsdd/state/status_flags.py"
  }
 ]

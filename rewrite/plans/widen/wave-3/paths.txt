@@ -2934,3 +2934,28 @@ co-spec-probes  hunk rewrite/spec/topics/platform-proven-7.md
 co-spec-probes  hunk rewrite/spec/topics/project-configuration.md
 co-spec-probes  hunk rewrite/spec/workflows/verify.md
 co-spec-probes  hunk rewrite/spec/workflows/wave.md
+
+# The round widen-flags-plan-r3 (2026-12-04; the unit's third, small round, tests only): one landed test file of
+# fix-feature-baseline whose hand-made ingested project lacks the `[flags]` table with `detected` that flags-plan's
+# row F-CHOICE of the spec gate asks of every ingested project (ORCH-351). The hunk is the builder _standing_ingest
+# alone; origin-refusals holds a hunk line on the same file, on other lines (plan_review_ok_local and the body of
+# test_survey_after_the_cycle_spec_decision_is_approved).
+flags-plan  hunk next/tests/unit/test_fix_feature_baseline_resurvey.py
+
+# The round co-tests-sweeps-owed (2026-12-04; cut from a commit that holds co-tests-sweeps and not fix-staging-paths): ORCH-346: the guard
+# of co-tests-sweeps's own table of breaks, a staging-path file no owed row names, read from the tree's own root
+# without the helper; co-tests-sweeps-C2-1: two branches of the helpers behind test_lint_node's message held by
+# one table-driven test; three rows in co-tests-sweeps's own table of breaks.
+co-tests-sweeps-owed  own  rewrite/findings/outcomes/co-tests-sweeps-owed*.json
+co-tests-sweeps-owed  hunk next/tests/unit/test_co_tests_sweeps_round.py
+co-tests-sweeps-owed  hunk next/tests/unit/co_tests_sweeps_breaks.json
+co-tests-sweeps-owed  hunk next/tests/lint/test_ingest_workflow.py
+
+# The round fix-job-limits-owed (2026-12-04; cut from a commit that holds fix-job-limits and not fix-staging-paths): fix-job-limits-C1-1: the
+# guard of fix-job-limits's own table of breaks, a staging-path file no owed row names, read from the tree's own root
+# without the helper; what is left of ORCH-323's part (2): the remedy of `fill.py --check` in the state lost
+# names a commit the spec can be taken from, held by a test on a scratch repository; two rows in fix-job-limits's table.
+fix-job-limits-owed  own  rewrite/findings/outcomes/fix-job-limits-owed*.json
+fix-job-limits-owed  hunk next/tests/lint/test_fix_job_limits.py
+fix-job-limits-owed  hunk next/tests/lint/fix_job_limits_breaks.json
+fix-job-limits-owed  hunk next/tests/design/fill.py
