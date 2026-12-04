@@ -8,22 +8,6 @@
   "unit": "team-delivery"
  },
  {
-  "id": "WR-survey-upkeep-9",
-  "unit": "survey-upkeep"
- },
- {
-  "id": "WR-survey-upkeep-C2-1",
-  "unit": "survey-upkeep"
- },
- {
-  "id": "WR-survey-upkeep-F2-1",
-  "unit": "survey-upkeep"
- },
- {
-  "id": "WB-survey-upkeep-1",
-  "unit": "survey-upkeep"
- },
- {
   "id": "WR-survey-upkeep-F1-1",
   "unit": "survey-build"
  },
@@ -40,11 +24,27 @@
   "unit": "close-out"
  },
  {
-  "id": "ORCH-181",
-  "unit": "survey-upkeep"
- },
- {
   "id": "ORCH-186",
   "unit": "close-out"
+ },
+ {
+  "id": "ORCH-181",
+  "unit": "fix-packet-sections"
+ },
+ {
+  "id": "widen-survey-upkeep-r3-C1-2",
+  "unit": "close-out"
+ },
+ {
+  "id": "ORCH-221",
+  "unit": "close-out"
+ },
+ {
+  "id": "ORCH-222",
+  "unit": "fix-cross-scan"
+ },
+ {
+  "id": "ORCH-223",
+  "unit": "fix-feature-baseline"
  }
 ]
