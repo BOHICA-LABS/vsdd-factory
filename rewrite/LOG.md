@@ -5953,3 +5953,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 07:58 on 2026-12-04: the probes S5P-N12 (br38tkihg) and P9A-3d (bsjv4vpiq) started through the guard; P3COV-08 part 3 waits for the proof legs. Written at 07:58.
 
 - 08:06 on 2026-12-04: P9A-3d read (answer B); five own-tool repairs and the guard's stop handling in place (08:01), one real kill leg runs; co-tests-late-a sealed db0e7c0f and co-late-state sealed 36818d2c, both joins run; ORCH-338; team-claims-r2 reported, a fork takes it. Written at 08:06.
+
+- 08:08 on 2026-12-04: co-tests-late-3 sealed a3637c48; ORCH-339 to ORCH-341 appended; its join waits for a free check tree. Written at 08:08.
