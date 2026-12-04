@@ -16,15 +16,13 @@ the raw output bytes, where the word ``team`` also occurs in paths."""
 
 from __future__ import annotations
 
-import importlib.util
 import json
 import os
 from pathlib import Path
 
-import pytest
-
 from tests.hooks import runner_helpers
 from tests.unit._repo import make_project, set_keys
+from vsdd.hooks import fingerprint
 
 
 def _base_env(root: Path) -> dict:
@@ -66,13 +64,11 @@ def _announce(root: Path) -> str:
 
 
 def test_a_team_change_is_announced_once(tmp_path):
-    # Decided by what hook-core provides — never a blanket try/except over
-    # the body: the configuration fingerprint lands with hook-core, whose
-    # round above this unit runs these assertions for the first time.
-    if importlib.util.find_spec("vsdd.hooks.fingerprint") is None or "team" not in getattr(
-        importlib.import_module("vsdd.hooks.fingerprint"), "SECTIONS", ()
-    ):
-        pytest.skip("the configuration fingerprint lands with hook-core (D33-2)")
+    # The configuration fingerprint has landed with hook-core (D33-2), so the
+    # module is imported plainly and 'team' is asserted, not guarded by a
+    # skip: when 'team' leaves SECTIONS, this test is the one that fails
+    # instead of a skip that hides the very break it exists for.
+    assert "team" in fingerprint.SECTIONS
     root = make_project(tmp_path)
     first = _announce(root)  # establishes the fingerprint
     set_keys(root, "team", enabled=True)

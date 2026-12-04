@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-tests-sweeps-C1-1",
+    "origin": "co-tests-sweeps, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_ingest_workflow.py",
+    "problem": "Caused by the fix of widen-survey-build-r5-C2-1. The round's reading has the helper return (1) every `not ok` block WHOLE, the line and its indented block, and (2) the signal's name when the process died by one. The one new test, test_the_failure_message_names_its_subtest, asserts only the `not ok 2 - ...` line and its place before the tail, so neither part is held: no test fails when it is broken. Measured in a clone of refs/widen/co-tests-sweeps/last (c76ead9e), tests/lint/test_ingest_workflow.py run alone: (a) in _tap_not_ok, `            held.append(line)` made `            pass` (the indented body is dropped, the line is kept): '5 passed in 1.76s'; (b) in _signal_name, `    if returncode >= 0:\\n        return \"\"\\n` made `    return \"\"` (no signal is ever named; the negative branch and its ValueError branch are reached by no test): '5 passed in 1.60s'. The verdict of test_lint_node is not affected, and the entry's own break (row 1 of next/tests/unit/co_tests_sweeps_breaks.json) is held.",
+    "proposed_resolution": "In next/tests/lint/test_ingest_workflow.py, extend test_the_failure_message_names_its_subtest (or add one test beside it): (1) assert that the sample's YAML body line 'message: the scenario refused the row' is in the message and stands before '----- tail -----' (the sample already puts it more than 8,000 characters before the end); (2) assert that _failure_message(-9, stream, '') holds 'died by signal SIGKILL' and that _failure_message(1, stream, '') holds no 'died by signal'. Add both breaks above, (a) and (b), as rows of next/tests/unit/co_tests_sweeps_breaks.json naming that test; run_breaks must print every row held. No product change.",
+    "packages": ["W9"],
+    "on_slice_path": false
+  }
+]

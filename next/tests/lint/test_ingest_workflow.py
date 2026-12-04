@@ -10,6 +10,7 @@ import hashlib
 import importlib.util
 import json
 import re
+import signal
 import subprocess
 import tomllib
 from pathlib import Path
@@ -64,17 +65,89 @@ DATA_FIELDS = {
 }
 
 
+def _tap_not_ok(output: str) -> list[str]:
+    """Every ``not ok`` block of a TAP stream whole: the line and its
+    indented body (the YAML diagnostics node's TAP reporter prints)."""
+    blocks: list[str] = []
+    held: list[str] = []
+    for line in output.splitlines():
+        if line.startswith("not ok"):
+            if held:
+                blocks.append("\n".join(held))
+            held = [line]
+        elif held and line.startswith((" ", "\t")):
+            held.append(line)
+        elif held:
+            blocks.append("\n".join(held))
+            held = []
+    if held:
+        blocks.append("\n".join(held))
+    return blocks
+
+
+def _signal_name(returncode: int) -> str:
+    """The signal's name when a process died by one (a negative return code
+    of ``subprocess.run``), else ``""``."""
+    if returncode >= 0:
+        return ""
+    try:
+        return signal.Signals(-returncode).name
+    except ValueError:
+        return str(-returncode)
+
+
+def _failure_message(returncode: int, stdout: str, stderr: str) -> str:
+    """The message of ``test_lint_node``'s assertion: every ``not ok`` block
+    whole and the dying signal first, the last 8000 characters of the output
+    after them (finding widen-survey-build-r5-C2-1: a node run that ends
+    early, or fails far before the end of its own output, must name its
+    subtest, which a tail alone loses)."""
+    not_ok = _tap_not_ok(stdout)
+    head = "\n\n".join(not_ok) if not_ok else "(no `not ok` block in the TAP stream)"
+    where = _signal_name(returncode)
+    signal_line = f"died by signal {where}\n" if where else ""
+    tail = (stdout + stderr)[-8000:]
+    return f"node ingest tests failed:\n{signal_line}{head}\n----- tail -----\n{tail}"
+
+
 def test_lint_node() -> None:
     """The ingest scenario suite passes in node (lint::node)."""
     proc = subprocess.run(
-        ["node", "--test", "tests/workflows/ingest.test.mjs"],
+        ["node", "--test", "--test-reporter=tap", "tests/workflows/ingest.test.mjs"],
         cwd=NEXT,
         capture_output=True,
         text=True,
         timeout=600,
     )
-    out = (proc.stdout + proc.stderr)[-8000:]
-    assert proc.returncode == 0, f"node ingest tests failed:\n{out}"
+    assert proc.returncode == 0, _failure_message(proc.returncode, proc.stdout, proc.stderr)
+
+
+def test_the_failure_message_names_its_subtest() -> None:
+    """A TAP stream whose one failure lies more than 8,000 characters before
+    its end gives a message that names the failing subtest, ahead of the tail
+    (finding widen-survey-build-r5-C2-1); the tail alone would lose it. The
+    block is carried whole, its YAML body with it, and a death by a signal
+    names the signal (finding co-tests-sweeps-C1-1)."""
+    filler = "# padding that keeps the failure far before the end\n" * 250
+    stream = (
+        "TAP version 13\n1..2\nok 1 - the passing subtest\n"
+        "not ok 2 - the failing subtest of the message\n"
+        "    ---\n    message: the scenario refused the row\n    ...\n" + filler
+    )
+    message = _failure_message(1, stream, "")
+    assert "not ok 2 - the failing subtest of the message" in message
+    assert message.index("not ok 2 - the failing subtest") < message.index("----- tail -----")
+    # The not-ok block is whole: its indented YAML body rides in the message,
+    # ahead of the tail (a helper that keeps the `not ok` line alone fails here).
+    assert "message: the scenario refused the row" in message
+    assert message.index("message: the scenario refused the row") < message.index("----- tail -----")
+    # A process that died by a signal names it (SIGKILL is signal 9); a clean
+    # exit names none (a helper that never names a signal fails here).
+    assert "died by signal SIGKILL" in _failure_message(-9, stream, "")
+    assert "died by signal" not in _failure_message(1, stream, "")
+    assert "the failing subtest" not in stream[-8000:], "the sample is no longer a far failure"
+    # The verdict is unchanged by the reporter: a green node run is no failure.
+    assert _tap_not_ok("TAP version 13\n1..2\nok 1 - one\nok 2 - two\n") == []
 
 
 def _constant(name: str) -> str:

@@ -8,6 +8,7 @@ import time
 import pytest
 
 from . import survey_upkeep_project as sup
+from tests.unit._repo import set_keys
 
 from vsdd.state import status_fix
 from vsdd.state.gitrun import git
@@ -121,22 +122,50 @@ def test_prune_window(tmp_path):
     """P3REQ-12 part 1: a closed named spike inside the window is kept; one
     past the window loses its worktree; an open spike's worktree is never
     touched (13, 14, 15 days read from ``recorded`` against
-    ``spikes.retain_days``). The branch of the closed named spike is kept
-    (WR-survey-upkeep-11: ``sp::branch_kept``)."""
+    ``spikes.retain_days``, its default 14). The comparison is ``>=``
+    (``status_fix.repair_spike_worktrees``: ``time.time() - recorded >=
+    retain_days * _DAYS``), so the boundary age itself — 14 days to the
+    second — falls on the removed side, and the seeded 14-day row sits on
+    that side: its second-truncated ``recorded`` stamp only grows older.
+    The branch of the closed named spike is kept (WR-survey-upkeep-11:
+    ``sp::branch_kept``)."""
     root = sup.sb.make(tmp_path)
     _spike_worktree(root)
     _seed(root, recorded_ago=13 * DAY)
     assert status_fix.repair_spike_worktrees(root, {})["state"] == "nothing"
     assert (root / ".worktrees" / f"spike-{NAME}").exists()
-    _seed(root, recorded_ago=45 * DAY)
+    _seed(root, recorded_ago=15 * DAY)
     answer = status_fix.repair_spike_worktrees(root, {})
     assert answer["state"] == "done" and answer["removed"] == 1
     assert not (root / ".worktrees" / f"spike-{NAME}").exists()
     assert branch_exists(root, BRANCH)
     _spike_worktree(root)
+    _seed(root, recorded_ago=14 * DAY)
+    answer = status_fix.repair_spike_worktrees(root, {})
+    assert answer["state"] == "done" and answer["removed"] == 1
+    assert not (root / ".worktrees" / f"spike-{NAME}").exists()
+    _spike_worktree(root)
     _seed(root, recorded_ago=45 * DAY, open_=True)
     assert status_fix.repair_spike_worktrees(root, {})["state"] == "nothing"
     assert (root / ".worktrees" / f"spike-{NAME}").exists()
+
+
+def test_prune_window_follows_the_key(tmp_path):
+    """WB-status-1: the window is the configuration's ``spikes.retain_days``,
+    not a constant of the reader. Through the fixture's own ``set_keys`` the
+    key takes another number (7; the default 14 is ``test_prune_window``),
+    and the removal follows it: one day inside is kept, one day past loses
+    the worktree."""
+    root = sup.sb.make(tmp_path)
+    set_keys(root, "spikes", retain_days=7)
+    _spike_worktree(root)
+    _seed(root, recorded_ago=6 * DAY)
+    assert status_fix.repair_spike_worktrees(root, {})["state"] == "nothing"
+    assert (root / ".worktrees" / f"spike-{NAME}").exists()
+    _seed(root, recorded_ago=8 * DAY)
+    answer = status_fix.repair_spike_worktrees(root, {})
+    assert answer["state"] == "done" and answer["removed"] == 1
+    assert not (root / ".worktrees" / f"spike-{NAME}").exists()
 
 
 def test_retention_runs_at_the_real_checkpoint(tmp_path):

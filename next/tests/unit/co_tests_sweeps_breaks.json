@@ -1,0 +1,42 @@
+[
+  {
+    "id": "widen-survey-build-r5-C2-1",
+    "file": "next/tests/lint/test_ingest_workflow.py",
+    "old": "    not_ok = _tap_not_ok(stdout)",
+    "new": "    not_ok = []  # co-tests-sweeps break: the helper reads the tail alone, as the test did before the round",
+    "tests": ["tests/lint/test_ingest_workflow.py::test_the_failure_message_names_its_subtest"],
+    "why": "the message falls back to the tail, whose last 8000 characters no longer carry a failure that lies far before the end, so the new test's message must still name the failing subtest and does not"
+  },
+  {
+    "id": "sweep-b-spec-C1-1",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/fingerprint.py",
+    "old": "    \"team\",\n",
+    "new": "",
+    "tests": ["tests/cross/test_hook_core__team_core.py::test_a_team_change_is_announced_once"],
+    "why": "'team' struck from the fingerprinted sections: the cross test must fail on its new assertion, not skip as it did before the round"
+  },
+  {
+    "id": "WB-status-1",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_fix.py",
+    "old": "        return int(config.get(\"spikes\", \"retain_days\"))",
+    "new": "        return 30  # co-tests-sweeps break: the old interim constant",
+    "tests": ["tests/unit/test_survey_upkeep_spikes.py::test_prune_window", "tests/unit/test_survey_upkeep_spikes.py::test_prune_window_follows_the_key"],
+    "why": "the window's reading is pinned to the interim constant 30: the 15-day and 14-day rows are kept, and the follow-the-key case's 8-day row is kept under 30, so the tests fail"
+  },
+  {
+    "id": "co-tests-sweeps-C1-1-a",
+    "file": "next/tests/lint/test_ingest_workflow.py",
+    "old": "            held.append(line)",
+    "new": "            pass",
+    "tests": ["tests/lint/test_ingest_workflow.py::test_the_failure_message_names_its_subtest"],
+    "why": "the helper keeps the `not ok` line and drops its indented YAML body, so the message no longer carries a failure's diagnostics whole (finding co-tests-sweeps-C1-1)"
+  },
+  {
+    "id": "co-tests-sweeps-C1-1-b",
+    "file": "next/tests/lint/test_ingest_workflow.py",
+    "old": "    if returncode >= 0:\n        return \"\"",
+    "new": "    return \"\"",
+    "tests": ["tests/lint/test_ingest_workflow.py::test_the_failure_message_names_its_subtest"],
+    "why": "no signal is ever named: a node run that dies by a signal is reported without the signal's name (finding co-tests-sweeps-C1-1)"
+  }
+]
