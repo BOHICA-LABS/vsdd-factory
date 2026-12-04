@@ -1,7 +1,7 @@
 # security-review
 
 ## When
-The `review-security-reviewer-l<n>-p<k>` step of a story's review loop, and the security review of a system. The diff, or the system, through the security lens. Also `security-r<k>` of a wave gate and of `verify`, the audit of an ingest, the dependency triage of `maintain`, and the lens `security`.
+The `review-security-reviewer-l<loop>-p<pass>` step of a `story`'s review loop, of a `wave` gate and of a `verify`; the `security` step of an `ingest`'s synthesize; the dependency triage of a `maintain` run; the reviews of a `multi` run; the lens `security`. The diff, or the system, through the security lens.
 
 ## Inputs
 The tree root or module list; the diff patch and the commit range; the scanner output paths; the test output when a path is given; the story path; the contract paths (`bc_paths`: skip an empty member); the review rules; the items to account for; the claims to verify. Use paths as given. With no shell, Glob `**/<id>.md` under `<project dir>/.factory/specs`, the one state root an agent may search, for contracts only; nothing found is `blocked`. A required input that is missing means `blocked`, not a substitute.

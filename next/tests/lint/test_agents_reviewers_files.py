@@ -78,11 +78,13 @@ R9 = (
 )
 SWEEP_METHODS = ("pattern-sweep", "review-scenarios", "ui-review", "security-review")
 
-#: R10, the product-start sentence of the plan's 3.2 (P-READY), word for word.
+#: R10, the product-start sentence of the plan's 3.2 (P-READY), word for word,
+#: as ORCH-50 ruled it: the start command carries `--head <commit>` as the
+#: task dictates, and holds the words 'or the start command the task gives'.
 R10 = (
-    "Start the product: `vsdd -C <project dir> env start --subject <subject> --json`, as the whole "
-    "command of its own Bash call, gives the `url`; `ok` false, or `ready` false, means `blocked`, "
-    "with its `error` or the `log` it names."
+    "Start the product: `vsdd -C <project dir> env start --subject <subject> --head <commit> --json`, "
+    "or the start command the task gives, as the whole command of its own Bash call, gives the `url`; "
+    "`ok` false, or `ready` false, means `blocked`, with its `error` or the `log` it names."
 )
 ENV_STOP = "Stop it the same way: `vsdd -C <project dir> env stop`."
 STARTERS = ("holdout-eval", "ui-review")

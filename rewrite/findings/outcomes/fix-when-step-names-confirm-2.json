@@ -1,0 +1,8 @@
+[
+  {
+    "id": "fix-when-step-names-C1-2",
+    "outcome": "not-fixed",
+    "what_was_done": "Class not closed. The part the finding named is fixed and its break holds: wave.js oneStep/oneEval (4650-4653) and verify.js reviewStep (4701-4703) now give one form per call site, and `review-integration-l<loop>-p<pass>` in the When of review-wave.md, review-system.md or ui-review.md fails test_every_when_token_matches_a_script_step (row B-the-wildcard-is-bound-at-its-sites held; the confirmer's plants in review-system.md and ui-review.md held). The finding's consequence still holds for two of the five sections through two other static bindings the reader leaves as wildcards. Measured in a scratch clone of 93b86a5f: the same token in security-review.md's When gives '1 passed' (story.js 4612-4622: `const lenses = [['adversary', ...]].concat(... [['security-reviewer', 'security-review']] ...)`, then `lenses.map(([l, m]) => () => step(l, `review-${l}-l${loop}-p${pass}`, ...))`); the same token in holdout-eval.md's When gives '1 passed' (verify.js 4769-4772: `const lens = `holdout-b${n}``, then `step('holdout-evaluator', `review-${lens}-l${LOOP}-p${k}`, ..., { method: 'holdout-eval' })`).",
+    "where": "next/tests/lint/test_when_step_names.py"
+  }
+]

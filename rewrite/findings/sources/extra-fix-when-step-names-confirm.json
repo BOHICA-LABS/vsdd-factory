@@ -1,0 +1,42 @@
+[
+  {
+    "id": "fix-when-step-names-C1-1",
+    "origin": "fix-when-step-names, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/methods/holdout-eval.md (step 2), next/plugins/vsdd-factory/methods/ui-review.md (step 1), next/tests/lint/test_agents_reviewers_files.py (R10 and its comment)",
+    "problem": "Caused by this pass (the fix of ORCH-50). The pass appended ', or the start command the task gives' after '... with its `error` or the `log` it names', which cuts jobs-rest's landed P-READY pin (WR-jobs-rest-8, ORCH-399). tests/unit/test_jobs_rest_cli.py::test_callers needs every shipped method that names `env start` to hold, word for word and with its full stop, '`ok` false, or `ready` false, means `blocked`, with its `error` or the `log` it names.' Measured from the worktree's next/: `uv run --no-sync python -B -m pytest -q -p no:cacheprovider tests/unit/test_jobs_rest_cli.py::test_callers` gives '1 failed', with 'AssertionError: holdout-eval.md does not hold the P-READY sentence' (ui-review.md lacks the sentence too). The round's line (tests/lint) does not run that file, so the round stayed green. The new ending also reads as if the task's start command were a third thing a `blocked` answer carries.",
+    "proposed_resolution": "Make the repair the orchestrating session measured (13:36 notes, ORCH-399) in three places, all on this round's lines. In both methods and in R10, move the clause forward so the sentence reads 'Start the product: `vsdd -C <project dir> env start --subject <subject> --head <commit> --json`, or the start command the task gives, as the whole command of its own Bash call, gives the `url`; `ok` false, or `ready` false, means `blocked`, with its `error` or the `log` it names.' Keep the restart sentence directly after it, as now. In R10's comment, write 'holds the words' where it says 'ends with the words'. Do not edit tests/unit/test_jobs_rest_cli.py. From now on, run tests/unit/test_jobs_rest_cli.py::test_callers with the round's line. Add one row to next/tests/lint/fix_when_step_names_breaks.json that puts the old ending back in one method and names tests/unit/test_jobs_rest_cli.py::test_callers. Measured by the confirmer in a scratch clone of the mark f98ea76e: with the repair, test_callers, tests/lint/test_agents_reviewers_files.py, tests/lint/test_when_step_names.py, tests/unit/test_skills_authoring_support.py and tests/unit/test_co_late_plugin_texts_methods.py went from '1 failed, 63 passed' to '64 passed'.",
+    "packages": ["A6a", "A6b"],
+    "on_slice_path": true
+  },
+  {
+    "id": "fix-when-step-names-C1-2",
+    "origin": "fix-when-step-names, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_when_step_names.py (built_step_forms, offending_tokens)",
+    "problem": "The lint accepts a step name that no script builds when the name's literal part falls inside a script wildcard, even where every call site of the wrapping helper binds that wildcard to a literal. The `${lens}` of wave.js's oneStep and oneEval (wave.js:4650-4653) and of verify.js's reviewStep (verify.js:4701-4703) stays a wildcard, yet every call site passes a literal: 'adversary', 'security-reviewer', 'ui-reviewer', `holdout-b${i + 1}` (wave.js:4655-4664, verify.js:4712-4762). Measured in a scratch clone of the mark: with review-wave.md's ## When given `review-integration-l<loop>-p<pass>`, which no script builds, tests/lint/test_when_step_names.py::TestWhenStepNames::test_every_when_token_matches_a_script_step gives '1 passed'. So for every name of the shape review-<x>-l<y>-p<z>, the family the five sections now use, the round's aim fails: a ## When can still name a step no script builds. The fixer followed the ruling's comparison sentence ('`${...}` as wildcards'). This finding asks for one step past it, a step the lint already takes for a bare name and for `method:`, whose helper parameters it binds at the call sites.",
+    "proposed_resolution": "In built_step_forms, take a template name inside a helper where a `${...}` is exactly one of the helper's own parameters. Emit one form per call site of the helper, with that parameter replaced by the site's literal, as the bare-name branch's sigma does now. Keep `${...}` a wildcard only where the site passes a non-literal or the interpolation is no parameter (LOOP, k, pass, loop). Then wave.js gives review-adversary-l${LOOP}-p${k}, review-security-reviewer-l${LOOP}-p${k}, review-ui-reviewer-l${LOOP}-p${k} and review-holdout-b${i + 1}-l${LOOP}-p${k}, and every shipped token still matches. Hold it with a row in next/tests/lint/fix_when_step_names_breaks.json that writes `review-integration-l<loop>-p<pass>` into review-wave.md's When and names tests/lint/test_when_step_names.py::TestWhenStepNames::test_every_when_token_matches_a_script_step (green today, must be red).",
+    "packages": ["A6a", "A6b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-when-step-names-C1-3",
+    "origin": "fix-when-step-names, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_when_step_names.py (_NUMBER_FORM, _selected)",
+    "problem": "The selector takes any backticked span that ends in a digit for a step name. In `_NUMBER_FORM = re.compile(r\"(?:-[rlpb])?\\d+$\")` the loop, pass, round or batch prefix is optional, so the pattern is in effect `\\d+$`. The lint's docstring and the round's ruling both say a step name ends in a loop, pass, round or batch number form (`-r<k>`, `-l1`, `-b<i>`). Measured in a scratch clone of the mark: with review-wave.md's ## When given the command `python3`, test_every_when_token_matches_a_script_step fails with 'methods/review-wave.md names python3, built by no script'. A command or version word in a When (`python3`, `sha256`, `utf-8`, `node24`) is therefore refused as an unbuilt step. The lint fails closed, and no shipped When hits it today.",
+    "proposed_resolution": "Write `_NUMBER_FORM = re.compile(r\"-[rlpb]\\d+$\")`; a trailing placeholder form such as `-r<k>` is already caught by the placeholder test. Add a test to TestWhenStepNames that holds `_selected('python3')` and `_selected('sha256')` False and `_selected('arbitrate-l1')` and `_selected('security-r<k>')` True. Add a row to next/tests/lint/fix_when_step_names_breaks.json that puts the `?` back and names that test.",
+    "packages": ["A6a", "A6b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-when-step-names-C1-4",
+    "origin": "fix-when-step-names, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py (_covered_by_scores, the comment at line 1353)",
+    "problem": "Not this unit's file and not caused by it: met while searching for the five old names. A comment in _covered_by_scores says 'the wave script names the step holdout-r<k>-b<i>, method holdout-eval'. wave.js builds no such step: the evaluator steps are review-holdout-b<i>-l<loop>-p<pass> (wave.js:4652-4664). The code keys on the method alone, so the comment is stale and the behaviour is right.",
+    "proposed_resolution": "In gate_wave.py's _covered_by_scores, rewrite the comment to read 'the wave script names the step review-holdout-b<i>-l<loop>-p<pass>, method holdout-eval (topics/wave-script.md); the name alone is not the key'. No behaviour changes, so no test or break is owed.",
+    "packages": ["G6a"],
+    "on_slice_path": false
+  }
+]

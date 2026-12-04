@@ -1,7 +1,7 @@
 # review-system
 
 ## When
-The `system-review-<unit>-r<k>` step of a `multi` run; the lens `system` of an on-demand review.
+The `review-adversary-l<loop>-p<pass>` step of a `verify`; the reviews of a `multi` run; the lens `system` of an on-demand review.
 
 ## Inputs
 The tree root; a subsystem's paths, or the delta's patch and commit range; the subsystem's architecture, contracts and properties; the review rules; the items to account for; the claims to verify. Use paths as given. With no shell, Glob `**/<id>.md` under `<project dir>/.factory/specs`, the one state root an agent may search, for contracts only; nothing found is `blocked`. A required input that is missing means `blocked`, not a substitute.

@@ -1,7 +1,7 @@
 # review-wave
 
 ## When
-The `integration-review-r<k>` step of a wave; the scoped review of a `feature` run. From round two, the fix commits only are given.
+The `review-adversary-l<loop>-p<pass>` step of a `wave` gate. From round two, the fix commits only are given.
 
 ## Inputs
 The integration worktree; the commit range and the diff patch; the stories of the wave; the contracts; the deferred findings, with their keys; the review rules; the claims to verify. Use paths as given. With no shell, Glob `**/<id>.md` under `<project dir>/.factory/specs`, the one state root an agent may search, for contracts only; nothing found is `blocked`. A required input that is missing means `blocked`, not a substitute.

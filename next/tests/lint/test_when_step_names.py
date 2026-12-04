@@ -1,0 +1,684 @@
+"""Wave 4 round WW-3 lint: a ``## When`` names no step a script does not build.
+
+Every backticked token of every method's ``## When`` that has the shape of a
+step name must match a step name some shipped workflow script builds. The
+names are read from the scripts themselves (finding WB-wf-wave-3): every
+name argument of ``step(`` and of ``gated(``, and of the helpers that hand
+one of their own parameters to that argument -- on this tree ``sweepStep``,
+``runRow``, ``impl``, ``repair``, ``evidence``, ``oneStep``, ``oneEval``,
+``reviewStep`` -- is harvested wherever the shipped scripts build it, with
+the ``method:`` value the call site passes, so a form serves the methods its
+call sites name.
+
+How a step name is told from a command, a lens or a file (held with a break,
+``B-the-selector-knows-a-command``): a span with a space or a slash outside
+its placeholders is a command, a phrase or a path (``diff [base]``,
+``code <story>``, ``**/<id>.md``); a span whose letters end in a file suffix
+is a file (``<id>.md``); a word with no placeholder and no trailing number is
+a lens or an argument name (``security``, ``accessibility``); a placeholder
+that leaves fewer than two letters of its own is a parameter
+(``<subject>``), never a name. A step name carries a ``<placeholder>`` or a
+trailing loop, pass, round or batch number form (``-r<k>``, ``-l1``,
+``-b<i>``) and keeps at least two letters of its own. A form that is a lone
+``${...}`` -- the script side's wildcard -- accepts nothing by itself, by
+the same rule.
+
+Comparison (WB-wf-wave-3's ruling): ``<...>`` in a method token and
+``${...}`` in a script form are both wildcards; the literals around them
+must agree exactly.
+
+The two starts of the product carry ORCH-50's restart sentence directly
+after the plan's product-start sentence: a product started for a wave or a
+system runs the commit named, and no step relies on one an earlier step
+started (WB-gate-wave-5, measured on the base). The start sentence itself is
+pinned by ``R10`` in ``test_agents_reviewers_files.py``; both sentences are
+held here beside it.
+
+The reviewer five's owning workflows below are the rows of
+``rewrite/spec/tables/step-methods.toml``, kept as a literal the way
+``test_agents_analysis_files.py`` keeps its own (CI-F2: the module collects
+with no spec on the tree); measured on the base commit 4f899fc5, 2026-12-04.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import sys
+import unittest
+from pathlib import Path
+
+_LINT = Path(__file__).resolve().parent
+if str(_LINT) not in sys.path:
+    sys.path.insert(0, str(_LINT))
+import test_agents_reviewers_files as rv  # noqa: E402
+
+PLUGIN = rv.PLUGIN
+METHODS = PLUGIN / "methods"
+SCRIPTS = PLUGIN / "workflows"
+OWED = _LINT / "when_step_names_owed.json"
+
+_PLACEHOLDER = re.compile(r"<[^<>]*>")
+_INTERP = re.compile(r"\$\{[^}]*\}")
+_NUMBER_FORM = re.compile(r"-[rlpb]\d+$")
+_SUFFIX = re.compile(r"\.(md|json|toml|mjs|js|py|sh|txt)$")
+_LITERAL = re.compile(r"`(?:[^`\\]|\\.)*`|'(?:[^'\\]|\\.)*'|\"(?:[^\"\\]|\\.)*\"")
+_CALL = re.compile(r"(?<![\w$.])(?:await\s+)?(step|gated)\s*\(")
+_METHOD_RAW = re.compile(r"(?<![\w$])method\s*:\s*([^,{}]+)|(?<![\w$])method\s*[,}]")
+
+#: The workflows whose step-methods rows give a reviewer-five method, and no
+#: other workflow may be named in its ``## When`` (the analysis lint's WR-8
+#: rule, kept here for the five, from the step-methods table as shipped):
+#: ``feature``'s review row carries no method of its own and defers to
+#: ``spec``'s ("As spec; as spec"), which its script builds (feature.js's
+#: ``review-ui-l1-p${pass}``).
+FIVE_OWNERS: dict[str, tuple[str, ...]] = {
+    "review-wave": ("wave",),
+    "review-system": ("verify", "multi"),
+    "security-review": ("story", "wave", "verify", "ingest", "maintain", "multi"),
+    "ui-review": ("spec", "feature", "wave", "verify", "maintain"),
+    "holdout-eval": ("wave", "verify", "multi", "maintain"),
+}
+WORKFLOW_NAMES = (
+    "story", "wave", "spec", "feature", "plan", "verify", "release", "ingest", "discover", "maintain", "multi", "spike",
+)
+
+#: ORCH-50's restart sentence, in both starters directly after R10's sentence.
+RESTART = (
+    "A product started for a wave or a system runs the commit named; the step "
+    "that needs it starts it, and none relies on one an earlier step started."
+)
+
+
+def when_section(text: str) -> str:
+    """The body of a file's ``## When``, to its next ``## `` heading."""
+    lines: list[str] = []
+    in_when = False
+    for line in text.splitlines():
+        if line.startswith("## "):
+            if in_when:
+                break
+            in_when = line.strip() == "## When"
+            continue
+        if in_when:
+            lines.append(line)
+    return "\n".join(lines)
+
+
+def _args_of(text: str, open_paren: int) -> tuple[str, ...] | None:
+    """The arguments of the call whose ``(`` sits at ``open_paren``, split at
+    the call's own depth; strings, templates, brackets, braces and ``//``
+    comments are honoured. ``None`` when the parens never close."""
+    parts: list[str] = []
+    current: list[str] = []
+    depth = 0
+    nest = 0  # braces and brackets inside the call
+    i = open_paren
+    n = len(text)
+    while i < n:
+        ch = text[i]
+        if depth >= 1 and text[i:i + 2] == "//":
+            end = text.find("\n", i)
+            i = n if end < 0 else end
+            continue
+        if ch in "'\"`":
+            quote = ch
+            current.append(ch)
+            i += 1
+            while i < n:
+                if text[i] == "\\":
+                    current.append(text[i:i + 2])
+                    i += 2
+                    continue
+                if quote == "`" and text[i:i + 2] == "${":
+                    inner = 1
+                    current.append("${")
+                    i += 2
+                    while i < n and inner:
+                        if text[i] == "{":
+                            inner += 1
+                        elif text[i] == "}":
+                            inner -= 1
+                        current.append(text[i])
+                        i += 1
+                    continue
+                current.append(text[i])
+                hit = text[i] == quote
+                i += 1
+                if hit:
+                    break
+            continue
+        if ch in "({[":
+            if ch == "(":
+                depth += 1
+                if depth > 1:
+                    current.append(ch)
+            else:
+                nest += 1
+                current.append(ch)
+            i += 1
+            continue
+        if ch in ")}]":
+            if ch == ")":
+                depth -= 1
+                if depth == 0:
+                    parts.append("".join(current).strip())
+                    return tuple(parts)
+                current.append(ch)
+            else:
+                nest -= 1
+                current.append(ch)
+            i += 1
+            continue
+        if ch == "," and depth == 1 and nest == 0:
+            parts.append("".join(current).strip())
+            current = []
+            i += 1
+            continue
+        current.append(ch)
+        i += 1
+    return None
+
+
+def _iter_calls(text: str, names: tuple[str, ...] = ("step", "gated")):
+    """Calls to any of ``names`` as ``(offset, callee, args)``; the prelude's
+    own ``function step`` declaration is no call."""
+    alt = "|".join(re.escape(one) for one in sorted(names, key=len, reverse=True))
+    for match in re.finditer(rf"(?<![\w$.])(?:await\s+)?({alt})\s*\(", text):
+        if text[max(0, match.start() - 9):match.start()].endswith("function "):
+            continue
+        args = _args_of(text, match.end() - 1)
+        if args is not None:
+            yield match.start(), match.group(1), args
+
+
+def _literals(expr: str) -> list[str]:
+    """Every string and template literal of ``expr``, whole."""
+    return [m.group(0) for m in _LITERAL.finditer(expr)]
+
+
+def _usable(form: str) -> bool:
+    """A form keeps at least two letters of its own beyond its wildcards: a
+    lone ``${...}`` or ``<...>`` accepts nothing by itself."""
+    return len(re.findall(r"[A-Za-z]{2,}", _INTERP.sub("", form))) >= 1
+
+
+def _parameterised(hparams: list[str], form: str) -> list[str]:
+    """A template form's ``${...}`` needles that hold exactly one of the
+    helper's own parameters, each spelling once: the needle ``${lens}`` of a
+    helper ``(...) => step(x, `review-${lens}-l1`, ...)`` with ``lens`` among
+    ``hparams``. An interpolation that is no parameter (a captured ``LOOP``,
+    ``k``, ``pass``, ``loop``) is no needle: it stays a wildcard."""
+    needles: list[str] = []
+    for one in re.findall(r"\$\{([^}]+)\}", form):
+        if one.strip() in hparams and "${%s}" % one not in needles:
+            needles.append("${%s}" % one)
+    return needles
+
+
+def _regex_of(form: str) -> str:
+    """The script form's regex: every ``${...}`` a wildcard, the rest literal."""
+    out = []
+    last = 0
+    for match in _INTERP.finditer(form):
+        out.append(re.escape(form[last:match.start()]))
+        out.append(".+")
+        last = match.end()
+    out.append(re.escape(form[last:]))
+    return "".join(out)
+
+
+def _matching(text: str, open_at: int, open_ch: str, close_ch: str) -> int:
+    depth = 0
+    i = open_at
+    n = len(text)
+    while i < n:
+        ch = text[i]
+        if ch in "'\"`":
+            quote = ch
+            i += 1
+            while i < n:
+                if text[i] == "\\":
+                    i += 2
+                    continue
+                if quote == "`" and text[i:i + 2] == "${":
+                    inner = 1
+                    i += 2
+                    while i < n and inner:
+                        if text[i] == "{":
+                            inner += 1
+                        elif text[i] == "}":
+                            inner -= 1
+                        i += 1
+                    continue
+                hit = text[i] == quote
+                i += 1
+                if hit:
+                    break
+            continue
+        if ch == open_ch:
+            depth += 1
+        elif ch == close_ch:
+            depth -= 1
+            if depth == 0:
+                return i
+        i += 1
+    return -1
+
+
+def _skip_literal(text: str, at: int) -> int:
+    """The index just past the string or template literal that opens at
+    ``at``: escapes honoured and, in a template, ``${...}`` nests -- its own
+    literals included."""
+    quote = text[at]
+    i = at + 1
+    n = len(text)
+    while i < n:
+        ch = text[i]
+        if ch == "\\":
+            i += 2
+            continue
+        if quote == "`" and text[i:i + 2] == "${":
+            depth = 1
+            i += 2
+            while i < n and depth:
+                inner = text[i]
+                if inner in "'\"`":
+                    i = _skip_literal(text, i)
+                    continue
+                if inner == "{":
+                    depth += 1
+                elif inner == "}":
+                    depth -= 1
+                i += 1
+            continue
+        if ch == quote:
+            return i + 1
+        i += 1
+    return n
+
+
+def _expression_end(text: str, at: int) -> int:
+    """Where an expression-bodied arrow's body ends (the codebase runs
+    semicolon-light, so a body often has no ``;``): the first ``;`` or ``,``
+    at the body's own depth, its enclosing closer, or the statement keyword
+    that follows the expression -- whichever comes first."""
+    depth = 0
+    i = at
+    n = len(text)
+    stmt = re.compile(r"\n[ \t]*(?:let |const |return\b|if |for |while |try\b|switch |await |do |throw )")
+    while i < n:
+        ch = text[i]
+        if text[i:i + 2] == "//":
+            end = text.find("\n", i)
+            i = n if end < 0 else end
+            continue
+        if text[i:i + 2] == "/*":
+            end = text.find("*/", i)
+            i = n if end < 0 else end + 2
+            continue
+        if ch in "'\"`":
+            i = _skip_literal(text, i)
+            continue
+        if ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            if depth == 0:
+                return i
+            depth -= 1
+        elif ch == ";" or ch == ",":
+            if depth == 0:
+                return i
+        elif ch == "\n":
+            hit = stmt.match(text, i)
+            if hit and depth == 0:
+                return i
+        i += 1
+    return n
+
+
+def _helper_defs(text: str) -> dict[str, tuple[list[str], int, int]]:
+    """``name -> (params, body_start, body_end)`` for the arrow helpers of a
+    script, ``const X = (...) =>`` and ``const X = async ([...]) => {``."""
+    defs: dict[str, tuple[list[str], int, int]] = {}
+    for match in re.finditer(r"const\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s*)?\(", text):
+        sig_open = match.end() - 1
+        sig_close = _matching(text, sig_open, "(", ")")
+        if sig_close < 0:
+            continue
+        rest = text[sig_close + 1:sig_close + 41]
+        at = re.search(r"=>", rest)
+        if not at:
+            continue
+        body_at = sig_close + 1 + at.end()
+        while body_at < len(text) and text[body_at].isspace():
+            body_at += 1
+        if body_at < len(text) and text[body_at] == "{":
+            body_end = _matching(text, body_at, "{", "}")
+        else:
+            body_end = _expression_end(text, body_at)
+        if body_end < 0:
+            body_end = len(text)
+        signature = text[sig_open + 1:sig_close].strip()
+        if signature.startswith("["):
+            params = [one.strip() for one in signature[1:-1].split(",")]
+        else:
+            params = [one.strip() for one in signature.split(",") if re.fullmatch(r"[A-Za-z_$][\w$]*", one.strip())]
+        defs[match.group(1)] = (params, body_at, body_end)
+    return defs
+
+
+def _site_literals(text: str, site_at: int, ident: str) -> list[str]:
+    """The literal of the ``const ident`` nearest above ``site_at``."""
+    found = re.findall(
+        rf"const\s+{re.escape(ident)}\s*=\s*(`(?:[^`\\]|\\.)*`|'(?:[^'\\]|\\.)*'|\"(?:[^\"\\]|\\.)*\")",
+        text[:site_at],
+    )
+    return found[-1:] if found else []
+
+
+def _method_raw_of(callee: str, args: tuple[str, ...]) -> str:
+    """The raw ``method:`` value of the step call's options, ``'method'`` for
+    the shorthand ``method,`` without a value, or ``''``."""
+    index = 4 if callee == "step" else 5  # step(o), gated(type, name, s, t, gate, o)
+    if len(args) <= index:
+        return ""
+    hit = _METHOD_RAW.search(args[index])
+    if not hit:
+        return ""
+    return hit.group(1).strip() if hit.group(1) else "method"
+
+
+def built_step_forms(directory: Path = SCRIPTS) -> list[tuple[str, frozenset[str]]]:
+    """The ``(form, methods)`` pairs a directory of shipped scripts builds:
+    a form is a step's name as the script spells it, delimiters stripped, and
+    its methods are the ``method:`` values the call site passes to it. A
+    form whose call names no statically known method pairs with no method. A
+    template name inside a helper whose ``${...}`` is exactly one of the
+    helper's own parameters is not one wildcard form: it is one form per
+    call site of the helper, with that parameter replaced by the site's
+    literal, as the bare-name branch's sigma does (C1-2)."""
+    methods_of: dict[str, set[str]] = {}
+
+    def unwrapped(value: str) -> str:
+        return value[1:-1] if len(value) > 1 and value[0] in "`'\"" and value[-1] == value[0] else value
+
+    for path in sorted(directory.glob("*.js")):
+        text = path.read_text(encoding="utf-8")
+        defs = _helper_defs(text)
+        calls = list(_iter_calls(text))
+        site_calls = list(_iter_calls(text, ("step", "gated", *defs)))
+
+        def enclosing(at: int):
+            best = None
+            for helper, (hparams, body_at, body_end) in defs.items():
+                if body_at <= at < body_end:
+                    size = body_end - body_at
+                    if best is None or size < best[0]:
+                        best = (size, helper, hparams, body_at, body_end)
+            if best is None:
+                return None
+            return best[1], best[2], best[3], best[4]
+
+        def site_sigma(helper: str, hparams: list[str], body_at: int, body_end: int, ident: str) -> dict:
+            """``{ident: literals}`` from the helper's own call sites: a
+            ``method,`` shorthand has no literal of its own at the definition,
+            so the values come from the sites that pass it."""
+            try:
+                pos = hparams.index(ident)
+            except ValueError:
+                return {}
+            sigma: dict[str, list[str]] = {}
+            for site_at, scallee, sargs in site_calls:
+                if scallee != helper or body_at <= site_at < body_end or pos >= len(sargs):
+                    continue
+                actual = sargs[pos].strip()
+                if re.fullmatch(r"[A-Za-z_$][\w$]*", actual):
+                    sigma.setdefault(ident, []).extend(unwrapped(one) for one in _site_literals(text, site_at, actual))
+                else:
+                    sigma.setdefault(ident, []).extend(unwrapped(one) for one in _literals(actual))
+            return sigma
+
+        def site_bindings(hparams: list[str], site_args: tuple[str, ...]) -> dict:
+            """``{param: literals}`` for one call site of a helper: what the
+            site passes at each parameter's position."""
+            sigma: dict[str, list[str]] = {}
+            for i, param in enumerate(hparams):
+                if i >= len(site_args):
+                    continue
+                actual = site_args[i].strip()
+                if re.fullmatch(r"[A-Za-z_$][\w$]*", actual):
+                    sigma[param] = [unwrapped(one) for one in _site_literals(text, site_at, actual)]
+                else:
+                    sigma[param] = [unwrapped(one) for one in _literals(actual)]
+            return sigma
+
+        def meth_values(raw: str, sigma: dict[str, list[str]], site_at: int) -> list[str]:
+            """The method names a raw ``method:`` value stands for under one
+            call site's parameter substitution; empty when it names none."""
+            values = [unwrapped(one) for one in _literals(raw)]
+            if values:
+                return values
+            for ident in re.findall(r"[A-Za-z_$][\w$]*", raw):
+                if ident in sigma:
+                    values.extend(sigma[ident])
+                else:
+                    values.extend(unwrapped(one) for one in _site_literals(text, site_at, ident))
+            if not values:
+                # a method bound beside its agent in a pair, as the story
+                # review loop binds theirs in `const lenses`
+                zone = text[max(0, site_at - 2500):site_at]
+                pairs_found = re.findall(r"\['([a-z-]+)',\s*'([a-z0-9-]+)'\]", zone)
+                values = [second for _, second in pairs_found[-4:]]
+            return values
+
+        for at, callee, args in calls:
+            name_expr = args[1] if len(args) > 1 else ""
+            meth_raw = _method_raw_of(callee, args)
+            wrapped = enclosing(at)
+            literals = [unwrapped(one) for one in _literals(name_expr)]
+            bound = _parameterised(wrapped[1], literals[0]) if wrapped and len(literals) == 1 else []
+            if not wrapped or (literals and not bound):
+                # a name the call spells itself; a ``method,`` shorthand
+                # resolves through the wrapping helper's own call sites
+                sigma = (
+                    site_sigma(wrapped[0], wrapped[1], wrapped[2], wrapped[3], meth_raw.strip())
+                    if wrapped and meth_raw and re.fullmatch(r"[A-Za-z_$][\w$]*", meth_raw.strip())
+                    else {}
+                )
+                ms = meth_values(meth_raw, sigma, at) if meth_raw else ["ANY"]
+                for form in literals:
+                    if _usable(form):
+                        methods_of.setdefault(form, set()).update(ms or [])
+                continue
+            if bound:
+                # fix-when-step-names-C1-2: the template's parameter
+                # interpolations are the helper's own parameters. Where a call
+                # site passes a literal, the form is that literal: one form
+                # per site, as the bare-name branch's sigma does. Where no
+                # site passes a literal, the template keeps its ``${...}``
+                # wildcards with the call's own methods, as a name the script
+                # spells whole does; an interpolation that is no parameter
+                # (LOOP, k, pass, loop) always stays a wildcard.
+                _, hparams, body_at, body_end = wrapped
+                sigma = (
+                    site_sigma(wrapped[0], wrapped[1], wrapped[2], wrapped[3], meth_raw.strip())
+                    if meth_raw and re.fullmatch(r"[A-Za-z_$][\w$]*", meth_raw.strip())
+                    else {}
+                )
+                ms_def = meth_values(meth_raw, sigma, at) if meth_raw else ["ANY"]
+                any_bound = False
+                for site_at, site_callee, site_args in site_calls:
+                    if site_callee != wrapped[0] or body_at <= site_at < body_end:
+                        continue
+                    sigma = site_bindings(hparams, site_args)
+                    ms = meth_values(meth_raw, sigma, site_at) if meth_raw else ["ANY"]
+                    forms = [literals[0]]
+                    for needle in bound:
+                        values = sigma.get(needle[2:-1].strip(), [])
+                        if not values:
+                            continue  # the wildcard stays
+                        forms = [one.replace(needle, value) for one in forms for value in values]
+                    if forms == [literals[0]]:
+                        continue  # this site passes no literal
+                    any_bound = True
+                    for form in forms:
+                        if _usable(form):
+                            methods_of.setdefault(form, set()).update(ms or [])
+                if not any_bound:
+                    # no site binds a literal: the call's own form stands, as
+                    # the literal branch built it before the binding was read
+                    if _usable(literals[0]):
+                        methods_of.setdefault(literals[0], set()).update(ms_def or [])
+                continue
+            _, hparams, body_at, body_end = wrapped
+            bare = name_expr.strip()
+            if not re.fullmatch(r"[A-Za-z_$][\w$]*", bare) or bare not in hparams:
+                continue
+            pos = hparams.index(bare)
+            for site_at, _site_callee, site_args in site_calls:
+                if body_at <= site_at < body_end:
+                    continue  # the definition's own inner call
+                sigma: dict[str, list[str]] = {}
+                for i, param in enumerate(hparams):
+                    if i >= len(site_args):
+                        continue
+                    actual = site_args[i].strip()
+                    if re.fullmatch(r"[A-Za-z_$][\w$]*", actual):
+                        sigma[param] = [unwrapped(one) for one in _site_literals(text, site_at, actual)]
+                    else:
+                        sigma[param] = [unwrapped(one) for one in _literals(actual)]
+                ms = meth_values(meth_raw, sigma, site_at) if meth_raw else ["ANY"]
+                for form in sigma.get(hparams[pos], []):
+                    if _usable(form):
+                        methods_of.setdefault(form, set()).update(ms or [])
+    return [(form, frozenset(ms)) for form, ms in methods_of.items()]
+
+
+_CACHE: list[tuple[str, frozenset[str]]] | None = None
+
+
+def all_built_forms() -> list[tuple[str, frozenset[str]]]:
+    global _CACHE
+    if _CACHE is None:
+        _CACHE = built_step_forms()
+    return _CACHE
+
+
+def _selected(span: str) -> bool:
+    """Whether a backticked ``## When`` span has the shape of a step name."""
+    residue = _PLACEHOLDER.sub("", span)
+    if " " in residue or "/" in residue:
+        return False  # a command, a phrase or a path is no step name
+    if residue.lstrip().startswith("vsdd") or _SUFFIX.search(residue):
+        return False  # a command head or a file is no step name
+    if len(re.findall(r"[A-Za-z]{2,}", residue)) < 1:
+        # a parameter placeholder, a lens or a single word: a step name keeps
+        # two letters of its own (`evidence-<n>` keeps `evidence`)
+        return False
+    return bool(_PLACEHOLDER.search(span) or _NUMBER_FORM.search(span))
+
+
+def method_tokens(text: str) -> list[str]:
+    """The step-name-shaped backticked tokens of a method's ``## When``."""
+    return [span for span in re.findall(r"`([^`]+)`", when_section(text)) if _selected(span)]
+
+
+def offending_tokens(text: str, name: str, pairs: list[tuple[str, frozenset[str]]]) -> list[str]:
+    """The step-name-shaped tokens of ``name`` no built form serves: a token
+    matches a pair when the wildcards agree and the pair's call site passes
+    that method -- or any method it cannot name statically."""
+    compiled = [(_regex_of(form), methods) for form, methods in pairs]
+    return [
+        token
+        for token in method_tokens(text)
+        if not any(re.fullmatch(regex, token) and (name in methods or "ANY" in methods) for regex, methods in compiled)
+    ]
+
+
+def _owed_rows() -> list[dict]:
+    data = json.loads(OWED.read_text(encoding="utf-8"))
+    return data if isinstance(data, list) else []
+
+
+class TestWhenStepNames(unittest.TestCase):
+    """WB-wf-wave-3: the methods' ``## When`` and the shipped scripts agree."""
+
+    def setUp(self):
+        self.pairs = all_built_forms()
+        self.methods = {path.stem: path.read_text(encoding="utf-8") for path in sorted(METHODS.glob("*.md"))}
+
+    def test_every_when_token_matches_a_script_step(self):
+        """Every step-name-shaped token of every ``## When`` is a step name a
+        shipped script builds for it."""
+        owed = {row["method"] for row in _owed_rows()}
+        bad = [
+            f"methods/{name}.md names {token}, built by no script"
+            for name, text in self.methods.items()
+            for token in offending_tokens(text, name, self.pairs)
+            if name not in owed
+        ]
+        self.assertEqual(bad, [], "\n".join(bad))
+
+    def test_the_owed_list_is_level(self):
+        """Every row names a method file whose ``## When`` still offends; a
+        method whose tokens all match is taken out by its holder, and a
+        method that offends is on a row."""
+        problems: list[str] = []
+        rows = _owed_rows()
+        seen: set[str] = set()
+        for row in rows:
+            name = row.get("method", "")
+            if name not in self.methods:
+                problems.append(f"the owed list names methods/{name}.md, which does not exist")
+                continue
+            seen.add(name)
+            if not offending_tokens(self.methods[name], name, self.pairs):
+                problems.append(f"methods/{name}.md is level: its holder takes its owed row out")
+        for name, text in self.methods.items():
+            if name not in seen and offending_tokens(text, name, self.pairs):
+                problems.append(f"methods/{name}.md names a step no script builds and is on no owed row")
+        self.assertEqual(problems, [], "\n".join(problems))
+
+    def test_the_reviewer_five_name_their_owning_workflows(self):
+        """Each of the five names every workflow the step-methods table gives
+        it, in backticks, and no workflow whose rows give it nothing."""
+        problems: list[str] = []
+        for name, owners in FIVE_OWNERS.items():
+            when = when_section(self.methods[name])
+            for workflow in owners:
+                if f"`{workflow}`" not in when:
+                    problems.append(f"methods/{name}.md: ## When does not name its owning workflow `{workflow}`")
+            for workflow in WORKFLOW_NAMES:
+                if workflow not in owners and re.search(rf"`{workflow}`", when):
+                    problems.append(
+                        f"methods/{name}.md: ## When names `{workflow}`, whose step-methods rows give it nothing"
+                    )
+        self.assertEqual(problems, [], "\n".join(problems))
+
+    def test_the_starters_carry_the_start_and_restart_sentences(self):
+        """ORCH-50: the two starters carry R10's start sentence, and directly
+        after it the restart sentence the wave gate's re-set demands."""
+        problems: list[str] = []
+        for name in rv.STARTERS:
+            text = self.methods[name]
+            at = text.find(rv.R10)
+            if at < 0:
+                problems.append(f"methods/{name}.md: lacks the product-start sentence")
+                continue
+            if not text[at + len(rv.R10):].lstrip().startswith(RESTART):
+                problems.append(f"methods/{name}.md: the restart sentence does not follow the start sentence directly")
+        self.assertEqual(problems, [], "\n".join(problems))
+
+    def test_the_selector_reads_a_number_form_not_a_digit(self):
+        """fix-when-step-names-C1-3: a step name ends in a loop, pass, round
+        or batch number form; a bare trailing digit is no step name, so a
+        command or a version word in a ``## When`` stays one."""
+        self.assertFalse(_selected("python3"))
+        self.assertFalse(_selected("sha256"))
+        self.assertTrue(_selected("arbitrate-l1"))
+        self.assertTrue(_selected("security-r<k>"))
+
+
+if __name__ == "__main__":
+    unittest.main()
