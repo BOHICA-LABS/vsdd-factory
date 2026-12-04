@@ -1,0 +1,140 @@
+[
+  {
+    "id": "P3SEAM-01",
+    "outcome": "left-for-builder",
+    "what_was_done": "LEFT FOR fix-packet-sections (in flight; wave-3/paths.txt 2160, 2165, 2672 give it hunks of state/surveys/packet.py, surveys/steps.py and surveys/feature.py, 'the three frames that declare their packet's sections'). The first agent's 'fixed: no part stands' is wrong: the remainder the record named, 'the packet's reader', still stands. Built and confirmed: parts 1 and 2. gates/cmd_feature_route.py registers --delta-file; feature_route._delta_of (382-407) validates the file and _store_delta keeps it as the delta key of the cycle's feature closure. Break in my clone of refs/widen/sweep-b-design/last (`if delta_file:` -> `if False:`): FAILED tests/unit/test_gate_plan_route.py::test_t18_the_four_writes, '1 failed, 2 passed' (-x). Unbroken, the file passed in my batch ('146 passed in 172.32s'). Part 3's story-writer input is built too: workflows/feature.js 4646 DR and the openers that follow. STILL STANDING, the packet's reader. The standard route closes with 'decision spec with the delta packet' (rewrite/spec/workflows/feature.md 139), and nothing reads the stored change analysis into that packet. surveys/feature.py has no close_detail (`grep -c 'def close_detail'`: 0), so steps.checkpoint_decide falls back to steps._close_detail (807-821), which holds only digest, files, accepted, issues and recommended. grep of delta/units/feature/stored_delta in surveys/packet.py, surveys/row_packets.py and state/packets.py: 0 lines. The packet's 'changed' section therefore prints 'the changed step returned no changed' (packet._field_lines 143). The orchestrator-survey-build.json outcome said the same ('STANDS: no reader of the delta record is in this unit's packet code'). Related observation: workflows/plan.js gives its story-writer no change-analysis path (grep 'change analysis|units/feature': 0), though topics/amendments.md 21 says plan in delta scope 're-traces the stories the change analysis names'. Severity: the residue is not a blocker, because the route has its input. It is a major on the ordinary path: every standard-route feature's spec decision packet lacks the analysis.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/{feature,steps,packet}.py; rewrite/spec/workflows/feature.md 139; tests/unit/test_gate_plan_route.py (break)"
+  },
+  {
+    "id": "AU-S2-06",
+    "outcome": "left-for-builder",
+    "what_was_done": "LEFT FOR spec-round. Confirmed by my own reading. topics/run-lock.md 23, 25, 28 and 38 restate records/lock.md 23 and 26 ('A second run on the same scope gets', 'The take is atomic', 'end(s) the entry's run's live'). topics/resume.md states the done test at 13 ('A stage is `done` when three') and again at 21 ('A stage is done when its closure entry says `done`'). The three settled pairs stand as the first agent quoted them. The destination is right: of the in-flight and closed units, only fix-claims-adoption (closed) holds a hunk of run-lock.md (wave-4/paths.txt 537), and none holds resume.md.",
+    "where": "rewrite/spec/topics/run-lock.md; rewrite/spec/topics/resume.md; rewrite/spec/records/lock.md"
+  },
+  {
+    "id": "VSA-01",
+    "outcome": "fixed",
+    "what_was_done": "Confirmed. Part 1: delivery/pr.py::_record_rebase_base (986-994) and _finish_rebase_record (683-715) call record_base. Break (record_base -> pass in _record_rebase_base): FAILED tests/unit/test_delivery_pr_update.py::test_repair_descendant_after_failed_rebase_build, '1 failed, 3 passed'. Part 2: state/gate_evidence.py 335 `return _red_by_patch_id(...)`. Break (-> `return None`): FAILED tests/unit/test_verdicts_rest_red.py::test_examples; test_rebase (181-206) holds both halves: found when the base is recorded anew, none when it is not. Part 3: commands/story-deliver.md 62-63 ('the base is then recorded anew and the red record is found by its patch id') and topics/evidence-lookup.md 10-13 ('as after an amended message or a clean rebase'). Part 4: tu::clean_rebase in test_delivery_pr_update.py. Both files passed in my batch ('146 passed'). One correction to the first agent's account: topics/worktrees.md 70 is the team rule 'A story branch that holds a hand commit is never rebased', not the re-recording. worktrees.md's 'The base of a story branch' (44-57) names only admission's record, without contradicting the others. The fact stands once in story-deliver.md, which is enough.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py; next/plugins/vsdd-factory/py/vsdd/state/gate_evidence.py; next/tests/unit/test_delivery_pr_update.py; next/tests/unit/test_verdicts_rest_red.py"
+  },
+  {
+    "id": "WS-4",
+    "outcome": "fixed",
+    "what_was_done": "Confirmed. tests/cross/test_survey_build__wf_spec.py::test_stage_done_reading passed in my batch, not skipped ('146 passed', run with -rfs). It asserts 'checks' and 'review' in the next survey's done (190-191). Review half: row_stages._stages_row 147-150 adds 'review' when verdict_closes. The first agent cited _review_verdict, which is the close and not the done reading. Break (`done.append(\"review\")` -> pass): FAILED test_stage_done_reading. Checks half: there are two homes, surveys/done.py 70-96 (`done.add(stage)`) and row_stages._gated_stages (72-73), the row reusing the done step's answer. Breaking the row alone: '1 passed'. Breaking both: FAILED test_stage_done_reading. So the gate reading, with no step record needed, is held.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/{row_stages,done}.py; next/tests/cross/test_survey_build__wf_spec.py::test_stage_done_reading"
+  },
+  {
+    "id": "P3OPS-07",
+    "outcome": "left-for-builder",
+    "what_was_done": "LEFT FOR co-tests-late (a change of a landed test file alone). The code is built; no test holds the run record. The survey's re-admission records the story in the calling run at state/surveys/units.py::admit_units 167 (`admit(root, cycle=cycle, story=story, run=run, admitted_by=by)`). The test the first agent cites, tests/unit/test_survey_build_units.py::test_readmit_into_a_new_run, asserts only the returned units (84, 88). Break in my clone (that admit call -> pass): test_survey_build_units.py '9 passed'. Over test_survey_build_{units,frames,story,verdict_merge_routes}.py and tests/cross/test_{survey_build__delivery_governed,delivery_governed__survey_build}.py: '116 passed in 50.89s'. A probe test in the clone (survey wave, then `assert STORY in run_read(root, run_id)['stories']`) passed unbroken and failed with the break, so the break does remove the record. The other halves stand: feature.js 4712-4727 delivers the survey's live units, and the node runs pt::resume and 'resume::units, ::killed, by hand' passed in my run ('tests 118 pass 118 fail 0'). Resolution: in test_readmit_into_a_new_run, after each survey, assert the story is in run_read(root, json.loads(out)['run_id'])['stories']. The break is the admit call above.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/units.py::admit_units; next/tests/unit/test_survey_build_units.py::test_readmit_into_a_new_run"
+  },
+  {
+    "id": "P3OPS-11",
+    "outcome": "left-for-builder",
+    "what_was_done": "LEFT FOR close-out: part 3's readiness chore. The first agent's 'fixed' misses this remainder, which the record named ('the chore of part 3 for G5'). The plans hand it to close-out: wave-2/baseline.md 278 ('3 exit status, announced: D7 (grn::exit_mode_note); the chore: `close-out`'), wave-2/ORDER.md 569 ('close-out (6) | ...; `P3OPS-11` part 3') and RESOLUTIONS-gates.md 227 ('`P3OPS-11` part 3 (a readiness chore when lint has only an exit status)'). It is not built: gates/planlib.py 40 READINESS = {scaffold, harness, ci}, and lacks() (412-440) names no need for a lint, format or scan part without a report. Confirmed built: part 2, the identity hashing the line's text. Break in my clone (`_line_hash(...)` -> `{line}` in baseline._sarif_finding): FAILED tests/unit/test_baseline_findings.py::test_identity. Part 3's announcement: test_baseline_green.py::test_exit_mode_note. Part 4: fnd::identity. The report keys: rewrite/spec/tables/config-keys.toml 184-202. Both baseline files passed in my batch. Severity: the residue is minor and off the ordinary path, because exit mode keeps an inherited lint failure from failing a gate (records/baseline.md 54-56).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py (READINESS, lacks); rewrite/plans/widen/wave-2/ORDER.md 569"
+  },
+  {
+    "id": "P3OPS-12",
+    "outcome": "fixed",
+    "what_was_done": "Confirmed in substance; the mechanism differs from the proposal. Part 1: an unmeasured suite fails only the story's own tests (gates/baseline.py 998-1006). Break (`new=list(first_unique)`): FAILED tests/unit/test_baseline_compare.py::test_none_mode_is_quiet. The green gate raises an exit part at the base when the kept base report parses (risable_parts 718-760; test_takes_at_base). Part 2: one condition, gates/planlib.py::lacks 435-437 ('no test command, no junit report, no tests file, or the measured suite none/no_report'). project-configuration.md 56 and brownfield.md 37 agree. Part 3: the reference is the story's base report. Break (`if True:` in judge_suite's inherited branch): FAILED tests/unit/test_baseline_green.py::test_fixed_then_regressed. One correction: the first agent cites records/closure.md 38 for 'the closure's lists', but that line is the flaky list. No closure list of fixed tests exists. The plan gave that list to close-out (wave-2/baseline.md 279), and D4's base-report reference makes it unnecessary for the problem as stated.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/{baseline,planlib}.py; next/tests/unit/test_baseline_compare.py; next/tests/unit/test_baseline_green.py"
+  },
+  {
+    "id": "P3REQ-09",
+    "outcome": "fixed",
+    "what_was_done": "Confirmed. Part 2: state/spikes.py 173 _entry_rel puts a walled entry under WALLED_DIR. Break (always _LEDGER): FAILED tests/unit/test_spike_walled_ledger.py::test_places. Part 4: _cached_finding 1032 skips a walled entry unless every asker type reads holdout. Break (skip removed): FAILED tests/unit/test_spike_walled_open.py::test_cache_examples. Part 5: tests/workflows/universal.test.mjs plants MARKER in spike_request.question (573, 601) and asserts it reaches only the spike runner's prompt (652-658). That test, '10 and 8. walled scenario text reaches no other agent...', passed in my node run ('pass 118 fail 0'). test_spike_walled_ledger.py passed in my batch.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py; next/tests/unit/test_spike_walled_{ledger,open}.py; next/tests/workflows/universal.test.mjs"
+  },
+  {
+    "id": "P3REQ-07",
+    "outcome": "left-for-builder",
+    "what_was_done": "LEFT FOR co-tests-late. Part 1's 'records each in the new run' is built and not held by a test, the same gap as P3OPS-07. Break of state/surveys/units.py::admit_units 167 (admit -> pass): '9 passed' in test_survey_build_units.py and '116 passed' over the survey-build unit files and two cross tests. My probe (run_read(...)['stories'] after survey wave) failed with the break and passed without it. Confirmed built: part 2, test_gate_plan_judges_a_story_again_for_a_new_run (212-244), which asserts run_read(run_two)['stories'] == [STORY]. Part 6, the standalone story survey: tests/unit/test_survey.py::test_survey_records_unit_in_run. Part 3, feature.js 4712-4727, and part 5's harness scenario 'resume::units, ::killed, by hand' passed in my node run. Resolution: as P3OPS-07, the run-record assertion in test_readmit_into_a_new_run, with the admit call as its break.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/units.py::admit_units; next/tests/unit/test_survey_build_units.py::test_readmit_into_a_new_run"
+  },
+  {
+    "id": "WB-survey-build-1",
+    "outcome": "left-for-builder",
+    "what_was_done": "LEFT FOR the orchestrating session; confirmed. rewrite/plans/widen/wave-2/survey-plan.md 133 still reads 'FR.Frame(workflow, lock, options, preconditions, gates, decision, begin, close)', with no steps field. grep -rn 'preconditions_step|_cycle_for' rewrite/plans: no line. surveys/__init__.py 72 has `steps`, and 487 has preconditions_step. One nuance for the ruling: wave-3/survey-build.md 99-104 already names Frame.steps and FR.pick_cycle for later frames, so the need is half met by the later plan.",
+    "where": "rewrite/plans/widen/wave-2/survey-plan.md 3.4"
+  },
+  {
+    "id": "AU-P2-17",
+    "outcome": "left-for-builder",
+    "what_was_done": "LEFT FOR spec-round; confirmed. grep -c -i 'vsdd flush|job wait|step record|not built' rewrite/spec/topics/command-conventions.md: 0, in a page of 52 lines. The list of commands not built is still absent.",
+    "where": "rewrite/spec/topics/command-conventions.md"
+  },
+  {
+    "id": "P3BLD-24",
+    "outcome": "left-for-builder",
+    "what_was_done": "LEFT FOR spec-round; confirmed. rewrite/spec/packages/H7.md 4 reads 'depends_on: [H1, S2a, S4]', with no S3, while rules/step-results.md 55 reads unit_tree ([[topic:state-api]]). [reveals] is hand-written by design: packaging/build-step.md 21 and 28.",
+    "where": "rewrite/spec/packages/H7.md"
+  },
+  {
+    "id": "P3COV-08",
+    "outcome": "left-for-builder",
+    "what_was_done": "LEFT FOR the orchestrating session's next probe round; confirmed. ls next/tests/e2e/probes: __init__.py and story.py only. grep -n -i 'probe 35' rewrite/STATE.md: no line. hooks/registry.py 110: EventSpec('SubagentStart', ..., is_async=True).",
+    "where": "next/tests/e2e/probes/; next/plugins/vsdd-factory/py/vsdd/hooks/registry.py"
+  },
+  {
+    "id": "P3OPS-22",
+    "outcome": "left-for-builder",
+    "what_was_done": "LEFT FOR WW-2 (wave-4/ORDER.md 287, 440; a round the orchestrating session cuts, its files in its launch arguments, wave-4/paths.txt 21); confirmed. workflows/wave.js 4715-4719: claimOf maps every open finding to resolution 'fixed'. tests/workflows/wave.test.mjs 945-946 pins k2, which the child disputed, as {resolution: 'fixed', commit: 'm2'}. The wave test file passed in my node run ('pass 118 fail 0').",
+    "where": "next/plugins/vsdd-factory/workflows/wave.js (claimOf); next/tests/workflows/wave.test.mjs"
+  },
+  {
+    "id": "P3REQ-13",
+    "outcome": "fixed",
+    "what_was_done": "Confirmed. state/mount.py::detect answers 'unmounted' when the branch is present (117). Break (always 'none'): FAILED tests/unit/test_status_cmd.py::test_conditions_unmounted, 'assert 2 == 1'. The file passed in my batch. The spec rows stand at topics/hooks-inert.md 44 and commands/status.md 50-52.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/mount.py::detect; next/tests/unit/test_status_cmd.py::test_conditions_unmounted"
+  },
+  {
+    "id": "WB-skills-authoring-2",
+    "outcome": "left-for-builder",
+    "what_was_done": "LEFT FOR THE ORCHESTRATING SESSION'S RULING (the user's Q2); confirmed. policy/walls.toml 144-150, the ['vsdd-factory:technical-writer'] row: story_only = true. rewrite/spec/skills/author.md 39: '| `doc <story id>` | `technical-writer` | `docs` |'.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/policy/walls.toml; rewrite/spec/skills/author.md"
+  },
+  {
+    "id": "WB-status-1",
+    "outcome": "left-for-builder",
+    "what_was_done": "LEFT FOR co-tests-late. The code is built; the test does not hold it. config.py 204-210 has spikes.retain_days = 14, and state/status_fix.py::_spike_retain_days 454-467 reads it. grep finds no SPIKE_RETAIN_DAYS. But tests/unit/test_survey_upkeep_spikes.py::test_prune_window seeds 13 and 45 days (126-138), though its docstring says '13, 14, 15 days'. Break in my clone (`int(config.get(\"spikes\", \"retain_days\"))` -> `30`, the old interim constant): test_survey_upkeep_spikes.py '9 passed'. Unbroken, it passed in my batch. Resolution: seed 14 and 15 days as the docstring says, or set spikes.retain_days in the fixture's factory.toml and seed one day each side of it. The break above must then fail. Severity minor.",
+    "where": "next/tests/unit/test_survey_upkeep_spikes.py::test_prune_window; next/plugins/vsdd-factory/py/vsdd/state/status_fix.py::_spike_retain_days"
+  },
+  {
+    "id": "WB-walls-read-1",
+    "outcome": "fixed",
+    "what_was_done": "Confirmed. next/tests/hooks/test_walls_read_corpus.py 51-52 pin ('seam-2-7', 'other') and ('seam-2-7', 'vsdd-factory:verifier') as 'reveal_denied'. The file passed in my batch ('146 passed'). The plan row W8 was brought level (wave-1/walls-read.md 39).",
+    "where": "next/tests/hooks/test_walls_read_corpus.py::test_corpus_passes; rewrite/plans/widen/wave-1/walls-read.md 39"
+  },
+  {
+    "id": "WR-origin-verdict-13",
+    "outcome": "fixed",
+    "what_was_done": "Confirmed. grep -n '^origin-verdict  hunk' /Users/jmagady/dev2/vsdd-factory/rewrite/plans/widen/wave-3/paths.txt shows lines 653-657: checks_origin.py, test_origin_manifest_install.py, commands/doctor.md, topics/hook-runner.md and tables/event-types.toml.",
+    "where": "rewrite/plans/widen/wave-3/paths.txt (main checkout, 653-657)"
+  },
+  {
+    "id": "WR-records-locks-F1-5",
+    "outcome": "fixed",
+    "what_was_done": "Confirmed. state/commits.py::push_remote 1136-1149 calls remotes.branch_remote and maps none to '', ambiguous to remote_ambiguous, and the rest to StoreRefused. Break (branch_remote's answer replaced by a fixed ok 'origin'): FAILED tests/unit/test_records_locks_push.py::test_remote_choice. The file passed in my batch.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/commits.py::push_remote; next/tests/unit/test_records_locks_push.py::test_remote_choice"
+  },
+  {
+    "id": "WR-walls-read-F1-1",
+    "outcome": "fixed",
+    "what_was_done": "Confirmed by reading. rewrite/plans/widen/wave-1/walls-read.md 33, row W2: 'main: Grep, Glob from the project root; as built by the rounds fix-walls-read (2026-11-28), also by an absolute pattern or path under the project and under the state directory | T12, and passing rows of TH/cases/read-walls.toml'.",
+    "where": "rewrite/plans/widen/wave-1/walls-read.md (W2)"
+  },
+  {
+    "id": "WR-walls-read-F2-1",
+    "outcome": "fixed",
+    "what_was_done": "Confirmed by reading. rewrite/spec/rules/read-walls.md 54-55: 'the pattern's own last component left off when the whole pattern is literal, so a pattern ending in a wildcard is searched from its last literal component'.",
+    "where": "rewrite/spec/rules/read-walls.md"
+  },
+  {
+    "id": "user-answers-1125b-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "Confirmed. rewrite/plans/widen/ORDER.md 136, the doctor row's After: 'session-rules, init-detect, export; team-core and delivery-pr (inside the wave: After)'. Line 94: 'doctor and skills-control build the branch-protection check'. The skills-control row (171) has doctor in its After.",
+    "where": "rewrite/plans/widen/ORDER.md 94, 136, 171"
+  }
+]
