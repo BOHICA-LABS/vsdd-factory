@@ -593,3 +593,33 @@ flags-approve  hunk rewrite/spec/tables/flag-checks.toml
 flags-approve  hunk next/tests/unit/flags_plan_project.py
 flags-approve  hunk next/tests/unit/test_flags_jobs_m.py
 flags-approve  hunk next/tests/unit/test_cycles_toolchain.py
+
+# The unit team-mint, its report of 2026-12-04 (after its second confirmation): thirteen files its two fix passes changed outside
+# its lines, each read by the report's taker against the unit's base 1561f469 (`unit.sh scope` after a trial sync onto team-handoff
+# as sealed prints exactly these thirteen). One new file of the unit's own: the support module its four test files register by
+# `pytest_plugins` (WR-team-mint-10 part 1: the fixtures mint_pair and two helpers; the shared next/tests/conftest.py equals the
+# base byte for byte). Two product hunks of the first pass: delivery/newfix.py (WR-team-mint-5: request_new's StoreRefused answered
+# as an error line by _maintain_cycle: nine lines added, three changed; hub-deliver and flags-lifecycle hold hunk lines of the file
+# and meet it on other lines) and state/surveys/story.py (WR-team-mint-8: settle_hold names a refused reconcile: five lines added,
+# one changed; nobody else holds it). Ten texts of WR-team-mint-6, ONE SENTENCE EACH and nothing else (measured: one changed line
+# a method, two of the skill): the report step of the eight review methods says that with team use on the path holds the kind's
+# skeleton, to be read and then written over; the review skill's step 2 says the command again answers the next free report path
+# and its `Report path:` clause says the same of the skeleton; the test that pins that clause word for word follows it. HOLDERS OF
+# OTHER LINES OF THE METHODS, all in flight on 2026-12-04: fix-review-data (review-specs.md step 6 and ui-review.md step 5: THE
+# LINE DIRECTLY ABOVE THIS UNIT'S: git stops there for whichever joins second, both lines are kept), hand-commits-1
+# (review-story-diff.md, review-system.md: merges clean), fix-when-step-names (review-system.md, security-review.md, ui-review.md,
+# the section `## When` and the start sentence: merges clean). state/sync_push.py needs NO line: the unit's copy equals
+# team-handoff's sealed copy byte for byte, so its change to that file is empty once it is synced onto team-handoff.
+team-mint  own  next/tests/unit/team_mint_fixtures.py
+team-mint  hunk next/plugins/vsdd-factory/py/vsdd/delivery/newfix.py
+team-mint  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/story.py
+team-mint  hunk next/plugins/vsdd-factory/methods/review-diff.md
+team-mint  hunk next/plugins/vsdd-factory/methods/review-extraction.md
+team-mint  hunk next/plugins/vsdd-factory/methods/review-specs.md
+team-mint  hunk next/plugins/vsdd-factory/methods/review-stories.md
+team-mint  hunk next/plugins/vsdd-factory/methods/review-story-diff.md
+team-mint  hunk next/plugins/vsdd-factory/methods/review-system.md
+team-mint  hunk next/plugins/vsdd-factory/methods/security-review.md
+team-mint  hunk next/plugins/vsdd-factory/methods/ui-review.md
+team-mint  hunk next/plugins/vsdd-factory/skills/review/SKILL.md
+team-mint  hunk next/tests/unit/test_skills_authoring_support.py

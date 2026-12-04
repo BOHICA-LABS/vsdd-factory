@@ -54,25 +54,5 @@
  {
   "id": "WR-team-claims-F1-1",
   "unit": "close-out"
- },
- {
-  "id": "widen-team-claims-r2-C1-2",
-  "unit": "widen-team-claims-r3"
- },
- {
-  "id": "team-claims-join-2",
-  "unit": "widen-team-claims-r3"
- },
- {
-  "id": "ORCH-344",
-  "unit": "widen-team-claims-r3"
- },
- {
-  "id": "ORCH-345",
-  "unit": "widen-team-claims-r3"
- },
- {
-  "id": "ORCH-261",
-  "unit": "widen-team-claims-r3"
  }
 ]

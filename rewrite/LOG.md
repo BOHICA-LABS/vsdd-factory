@@ -6069,3 +6069,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - the record made whole for a compaction; co-spec-more launched Written at 11:44.
 
 - 11:53 on 2026-12-04: the stray branch's cause found in hub-run's first fixer's transcript (a hidden failed cd, then git switch -c in the main checkout; ORCH-381, ORCH-382); the notes paragraph, the workflow sentence, the common-notes sentence and a reference-transaction hook put in place, a tripwire started, the evidence branch deleted; e2e-smoke-owed cut from the stack's top and launched at the gauge's ROOM. Written at 11:53.
+
+- 12:03 on 2026-12-04: three forks' reports taken: the team line (three reds on the pair, ORCH-383 to ORCH-385; the three team units stack together after team-records' round), three small rounds (fix-job-limits-owed sealed and joining; fix-method-command-spelling and docs-user-1-r3 resumed), team-mint (sealed, its second round launched; ORCH-386, ORCH-387); flags-plan-r3 ended and its report went to a fork. Written at 12:03.
