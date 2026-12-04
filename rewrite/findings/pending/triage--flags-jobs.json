@@ -46,13 +46,5 @@
  {
   "id": "WB-flags-jobs-7",
   "unit": "hub-run"
- },
- {
-  "id": "widen-flags-jobs-r2-C1-1",
-  "unit": "widen-flags-jobs-sync"
- },
- {
-  "id": "ORCH-233",
-  "unit": "widen-flags-jobs-sync"
  }
 ]

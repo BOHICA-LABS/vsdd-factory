@@ -5835,3 +5835,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 01:22 fix-admission-first launched (ORCH-132); corrected: the defect leaves the admission record empty and the plan gate's count at zero in pull-request mode, but the story is still found and run; fix-push-rewind prepared. Written at 01:22.
 
 - 01:26 the record made whole for a compaction; the cut of proof-team-2 is ready; ORCH-276 appended; cut_team_delivery.sh owes a fallback for a dropped branch. Written at 01:26.
+
+- 01:28 flags-jobs closed (sealed aba87090) and its real join with the whole suite runs; the chain's cut scripts are being mended for the dropped landed units. Written at 01:28.
