@@ -631,3 +631,10 @@ team-mint  hunk next/tests/unit/test_skills_authoring_support.py
 team-records  hunk next/tests/cross/test_origin_refusals__team_claims.py
 team-records  hunk next/tests/unit/test_team_claims_store.py
 team-records  hunk next/tests/hooks/test_team_claims_callers.py
+
+# flags-lifecycle, its sync round widen-flags-lifecycle-r2, the rider ORCH-360 (the flag record's default is text: F-RECORD parses it;
+# U/.orch/flags-lifecycle-join/rider-orch-360-for-flags-lifecycle-r2.json): flags-plan's file, below the unit on the stack: the two
+# statements `_parses_as` (with a helper directly above it) and the clause temporary_false; and, for part (2) of the entry only, the
+# one home of flag records in tests. Add with: python3 -B U/.orch/add_paths.py 5 U/.orch/flags-lifecycle-join/paths-owed-orch-360.txt
+flags-lifecycle  hunk next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py
+flags-lifecycle  hunk next/tests/unit/flags_plan_project.py

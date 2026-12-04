@@ -33,9 +33,5 @@
    "S3"
   ],
   "on_slice_path": true
- },
- {
-  "id": "ORCH-394",
-  "unit": "flags-plan"
  }
 ]

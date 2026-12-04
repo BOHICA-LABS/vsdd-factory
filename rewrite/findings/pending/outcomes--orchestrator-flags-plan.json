@@ -26,7 +26,7 @@
  {
   "id": "WR-flags-plan-5",
   "outcome": "fixed",
-  "what_was_done": "Open at the unit's report (the second confirmation); fixed and confirmed in the light sync round widen-flags-plan-r2, whose own outcome file is the account.",
+  "what_was_done": "Open at the unit's report (the second confirmation); fixed and confirmed in the light sync round widen-flags-plan-r2, whose own outcome file is the account. Joined on the stack as af44047d0e0822118562d8f800bab61d426a8eba.",
   "where": "next/tests/unit/test_flags_plan_fill.py"
  },
  {
@@ -38,13 +38,13 @@
  {
   "id": "WR-flags-plan-7",
   "outcome": "fixed",
-  "what_was_done": "Open at the unit's report (the second confirmation); fixed and confirmed in the light sync round widen-flags-plan-r2, whose own outcome file is the account.",
+  "what_was_done": "Open at the unit's report (the second confirmation); fixed and confirmed in the light sync round widen-flags-plan-r2, whose own outcome file is the account. Joined on the stack as af44047d0e0822118562d8f800bab61d426a8eba.",
   "where": "next/tests/unit/test_flags_plan_ready.py"
  },
  {
   "id": "WR-flags-plan-8",
   "outcome": "fixed",
-  "what_was_done": "Left by the sync round widen-flags-plan-r2 (its table part); fixed and confirmed in the unit's third, small round widen-flags-plan-r3, whose own outcome file is the account.",
+  "what_was_done": "Left by the sync round widen-flags-plan-r2 (its table part); fixed and confirmed in the unit's third, small round widen-flags-plan-r3, whose own outcome file is the account. Joined on the stack as af44047d0e0822118562d8f800bab61d426a8eba.",
   "where": "next/tests/unit/flags_plan_breaks.json"
  },
  {
@@ -74,7 +74,7 @@
  {
   "id": "WR-flags-plan-13",
   "outcome": "fixed",
-  "what_was_done": "Open at the unit's report (the second confirmation); fixed and confirmed in the light sync round widen-flags-plan-r2, whose own outcome file is the account.",
+  "what_was_done": "Open at the unit's report (the second confirmation); fixed and confirmed in the light sync round widen-flags-plan-r2, whose own outcome file is the account. Joined on the stack as af44047d0e0822118562d8f800bab61d426a8eba.",
   "where": "next/tests/unit/test_flags_plan_choice.py"
  },
  {
@@ -86,7 +86,7 @@
  {
   "id": "WR-flags-plan-15",
   "outcome": "fixed",
-  "what_was_done": "Open at the unit's report (the second confirmation); fixed and confirmed in the light sync round widen-flags-plan-r2, whose own outcome file is the account.",
+  "what_was_done": "Open at the unit's report (the second confirmation); fixed and confirmed in the light sync round widen-flags-plan-r2, whose own outcome file is the account. Joined on the stack as af44047d0e0822118562d8f800bab61d426a8eba.",
   "where": "next/tests/unit/test_flags_plan_fill.py"
  },
  {
@@ -110,7 +110,7 @@
  {
   "id": "WR-flags-plan-19",
   "outcome": "fixed",
-  "what_was_done": "Open at the unit's report (the second confirmation); fixed and confirmed in the light sync round widen-flags-plan-r2, whose own outcome file is the account.",
+  "what_was_done": "Open at the unit's report (the second confirmation); fixed and confirmed in the light sync round widen-flags-plan-r2, whose own outcome file is the account. Joined on the stack as af44047d0e0822118562d8f800bab61d426a8eba.",
   "where": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py"
  },
  {
@@ -170,25 +170,25 @@
  {
   "id": "WR-flags-plan-C1-3",
   "outcome": "fixed",
-  "what_was_done": "Open at the unit's report (the second confirmation); fixed and confirmed in the light sync round widen-flags-plan-r2, whose own outcome file is the account.",
+  "what_was_done": "Open at the unit's report (the second confirmation); fixed and confirmed in the light sync round widen-flags-plan-r2, whose own outcome file is the account. Joined on the stack as af44047d0e0822118562d8f800bab61d426a8eba.",
   "where": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py"
  },
  {
   "id": "WR-flags-plan-C2-1",
   "outcome": "fixed",
-  "what_was_done": "Open at the unit's report (the second confirmation); fixed and confirmed in the light sync round widen-flags-plan-r2, whose own outcome file is the account.",
+  "what_was_done": "Open at the unit's report (the second confirmation); fixed and confirmed in the light sync round widen-flags-plan-r2, whose own outcome file is the account. Joined on the stack as af44047d0e0822118562d8f800bab61d426a8eba.",
   "where": "next/plugins/vsdd-factory/py/vsdd/flags/fill.py"
  },
  {
   "id": "WR-flags-plan-C2-2",
   "outcome": "fixed",
-  "what_was_done": "Open at the unit's report (the second confirmation); fixed and confirmed in the light sync round widen-flags-plan-r2, whose own outcome file is the account.",
+  "what_was_done": "Open at the unit's report (the second confirmation); fixed and confirmed in the light sync round widen-flags-plan-r2, whose own outcome file is the account. Joined on the stack as af44047d0e0822118562d8f800bab61d426a8eba.",
   "where": "next/tests/unit/test_gate_plan_route.py"
  },
  {
   "id": "WR-flags-plan-C2-3",
   "outcome": "fixed",
-  "what_was_done": "Open at the unit's report (the second confirmation); fixed and confirmed in the light sync round widen-flags-plan-r2, whose own outcome file is the account.",
+  "what_was_done": "Open at the unit's report (the second confirmation); fixed and confirmed in the light sync round widen-flags-plan-r2, whose own outcome file is the account. Joined on the stack as af44047d0e0822118562d8f800bab61d426a8eba.",
   "where": "next/tests/cross/test_team_sync__flags_plan.py"
  },
  {
@@ -278,37 +278,37 @@
  {
   "id": "ORCH-259",
   "outcome": "fixed",
-  "what_was_done": "Fixed and confirmed in the sync round widen-flags-plan-r2; the round's own outcome file is the account. Before it: on a tree that holds flags-jobs and flags-plan, flags-jobs' test tests/unit/test_flags_jobs_b.py::test_headings_real, which skips until artifacts.headings stands, runs for the first time and fails (TypeError: list indices must be integers or slices, not tuple): it expects the public walker to answer line indices, and flags-plan's alias answers (level, text) pairs as its plan says; flags-jobs' stand-in of the plan module is owed away at the same meeting.",
+  "what_was_done": "Fixed and confirmed in the sync round widen-flags-plan-r2; the round's own outcome file is the account. Before it: on a tree that holds flags-jobs and flags-plan, flags-jobs' test tests/unit/test_flags_jobs_b.py::test_headings_real, which skips until artifacts.headings stands, runs for the first time and fails (TypeError: list indices must be integers or slices, not tuple): it expects the public walker to answer line indices, and flags-plan's alias answers (level, text) pairs as its plan says; flags-jobs' stand-in of the plan module is owed away at the same meeting. Joined on the stack as af44047d0e0822118562d8f800bab61d426a8eba.",
   "where": "next/tests/unit/test_flags_jobs_b.py; next/plugins/vsdd-factory/py/vsdd/state/artifacts.py; next/tests/unit/flags_jobs_project.py"
  },
  {
   "id": "widen-flags-plan-r2-C1-1",
   "outcome": "fixed",
-  "what_was_done": "Written by the first confirmation of the sync round widen-flags-plan-r2 (major; caused by that round's own first fix pass), fixed in its second fix pass and confirmed by its second confirmation: flags_jobs_breaks.json is written back in its 2-space form as at d08a4a61 (byte for byte: `git diff --stat d08a4a61 -- next/tests/unit/flags_jobs_breaks.json` counts 8 lines, 4 + 4) and only the two rows heading-fence-widened and heading-needs-a-space changed semantically, their `file` moved to next/plugins/vsdd-factory/py/vsdd/state/artifacts.py (where ORCH-259's standing lines are) and their `why` naming ORCH-259. run_breaks over the restored table in this worktree: 49 breaks, 49 held.",
+  "what_was_done": "Written by the first confirmation of the sync round widen-flags-plan-r2 (major; caused by that round's own first fix pass), fixed in its second fix pass and confirmed by its second confirmation: flags_jobs_breaks.json is written back in its 2-space form as at d08a4a61 (byte for byte: `git diff --stat d08a4a61 -- next/tests/unit/flags_jobs_breaks.json` counts 8 lines, 4 + 4) and only the two rows heading-fence-widened and heading-needs-a-space changed semantically, their `file` moved to next/plugins/vsdd-factory/py/vsdd/state/artifacts.py (where ORCH-259's standing lines are) and their `why` naming ORCH-259. run_breaks over the restored table in this worktree: 49 breaks, 49 held. Joined on the stack as af44047d0e0822118562d8f800bab61d426a8eba.",
   "where": "next/tests/unit/flags_jobs_breaks.json"
  },
  {
   "id": "widen-flags-plan-r2-C1-2",
   "outcome": "fixed",
-  "what_was_done": "Written by the first confirmation of the sync round widen-flags-plan-r2 (minor; caused by that round's own first fix pass), fixed in its second fix pass and confirmed by its second confirmation: The row walker-no-space-no-heading breaks exactly what it names now: old ` if text:\\n found.append((index, level, text))`, new ` if text and stripped[level:level + 1] == \" \":\\n found.append((index, level, text))` in state/artifacts.py::heading_lines, with the same two tests (c5_levels_fences_and_the_second_reader and test_flags_jobs_b.py::test_differential). The former new text `not stripped.startswith(\"# \")`, which made every heading of level 2 or deeper no heading, is gone. run_breaks (the rows applied once each): both named tests fail under the break, 74 held on this table and 49 on flags-jobs'.",
+  "what_was_done": "Written by the first confirmation of the sync round widen-flags-plan-r2 (minor; caused by that round's own first fix pass), fixed in its second fix pass and confirmed by its second confirmation: The row walker-no-space-no-heading breaks exactly what it names now: old ` if text:\\n found.append((index, level, text))`, new ` if text and stripped[level:level + 1] == \" \":\\n found.append((index, level, text))` in state/artifacts.py::heading_lines, with the same two tests (c5_levels_fences_and_the_second_reader and test_flags_jobs_b.py::test_differential). The former new text `not stripped.startswith(\"# \")`, which made every heading of level 2 or deeper no heading, is gone. run_breaks (the rows applied once each): both named tests fail under the break, 74 held on this table and 49 on flags-jobs'. Joined on the stack as af44047d0e0822118562d8f800bab61d426a8eba.",
   "where": "next/tests/unit/flags_plan_breaks.json (row walker-no-space-no-heading)"
  },
  {
   "id": "widen-flags-plan-r2-C1-3",
   "outcome": "fixed",
-  "what_was_done": "Written by the first confirmation of the sync round widen-flags-plan-r2 (minor; caused by that round's own first fix pass), fixed in its second fix pass and confirmed by its second confirmation: The tool part of test_c8_only_flags tells `gate spec --only flags` from the whole gate now: it asserts answer['metrics']['part'] == 'flags' and answer['metrics']['files'] == 3, measured through bin/vsdd on the test's own project (probe: --only flags answers part 'flags', files 3; the whole gate answers part '', files 6; the ingested project answers part 'flags', files 1). The finding's proposed files == 0 holds on no path measured, so the assertion carries the measured value instead; with the row's break (`only=str(args.only or \"\")` becomes `only=\"\"` in gates/cmd_gate_spec.py) part answers '' and files 6 and both assertions fail.",
+  "what_was_done": "Written by the first confirmation of the sync round widen-flags-plan-r2 (minor; caused by that round's own first fix pass), fixed in its second fix pass and confirmed by its second confirmation: The tool part of test_c8_only_flags tells `gate spec --only flags` from the whole gate now: it asserts answer['metrics']['part'] == 'flags' and answer['metrics']['files'] == 3, measured through bin/vsdd on the test's own project (probe: --only flags answers part 'flags', files 3; the whole gate answers part '', files 6; the ingested project answers part 'flags', files 1). The finding's proposed files == 0 holds on no path measured, so the assertion carries the measured value instead; with the row's break (`only=str(args.only or \"\")` becomes `only=\"\"` in gates/cmd_gate_spec.py) part answers '' and files 6 and both assertions fail. Joined on the stack as af44047d0e0822118562d8f800bab61d426a8eba.",
   "where": "next/tests/unit/test_flags_plan_choice.py::test_c8_only_flags; next/tests/unit/flags_plan_breaks.json (row the-command-drops-only)"
  },
  {
   "id": "widen-flags-plan-r2-C1-4",
   "outcome": "fixed",
-  "what_was_done": "Written by the first confirmation of the sync round widen-flags-plan-r2 (minor; caused by that round's own first fix pass), fixed in its second fix pass and confirmed by its second confirmation: status_report.py gives the form a public name (`unreadable = _unreadable`, directly under the function, with a note naming rule K8 and this finding) and status_flags._departures_problem imports and calls `unreadable`; its docstring names status_report.unreadable. A search of next/ for `import _unreadable` finds nothing. test_s2_departures_fault_is_the_unreadable_problem stands unchanged and passes.",
+  "what_was_done": "Written by the first confirmation of the sync round widen-flags-plan-r2 (minor; caused by that round's own first fix pass), fixed in its second fix pass and confirmed by its second confirmation: status_report.py gives the form a public name (`unreadable = _unreadable`, directly under the function, with a note naming rule K8 and this finding) and status_flags._departures_problem imports and calls `unreadable`; its docstring names status_report.unreadable. A search of next/ for `import _unreadable` finds nothing. test_s2_departures_fault_is_the_unreadable_problem stands unchanged and passes. Joined on the stack as af44047d0e0822118562d8f800bab61d426a8eba.",
   "where": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py; next/plugins/vsdd-factory/py/vsdd/state/status_flags.py"
  },
  {
   "id": "ORCH-351",
   "outcome": "fixed",
-  "what_was_done": "Fixed and confirmed in the unit's third, small round widen-flags-plan-r3; the round's own outcome file is the account. Before it: on every tree that holds flags-plan the landed test tests/unit/test_fix_feature_baseline_resurvey.py::test_survey_after_the_cycle_spec_decision_is_approved was red by the meeting: its hand-made ingested project held no toolchain file, and the unit's row F-CHOICE of the spec gate asks every ingested project for `[flags]` with `detected` (D2), so the feature checkpoint opened no spec decision; found by the report of the sync round on a trial of the join (the hosted part unit-2), not by any run of the unit, whose line does not hold the file.",
+  "what_was_done": "Fixed and confirmed in the unit's third, small round widen-flags-plan-r3; the round's own outcome file is the account. Before it: on every tree that holds flags-plan the landed test tests/unit/test_fix_feature_baseline_resurvey.py::test_survey_after_the_cycle_spec_decision_is_approved was red by the meeting: its hand-made ingested project held no toolchain file, and the unit's row F-CHOICE of the spec gate asks every ingested project for `[flags]` with `detected` (D2), so the feature checkpoint opened no spec decision; found by the report of the sync round on a trial of the join (the hosted part unit-2), not by any run of the unit, whose line does not hold the file. Joined on the stack as af44047d0e0822118562d8f800bab61d426a8eba.",
   "where": "next/tests/unit/test_fix_feature_baseline_resurvey.py (_standing_ingest)"
  },
  {
@@ -331,8 +331,8 @@
  },
  {
   "id": "ORCH-394",
-  "outcome": "left-for-builder",
-  "what_was_done": "OPEN: THE UNIT DOES NOT ENTER THE STACK WITH IT; its fourth, small round widen-flags-plan-r4 is owed (tests only). on every tree that holds origin-refusals below the unit two of the unit's own tests were red: tests/unit/test_flags_plan_require.py::test_q4_off_case_through_bin_vsdd and tests/unit/test_flags_plan_choice.py::test_c7_and_c2_ingested_through_bin_vsdd run `vsdd gate` through the dispatcher with no caller's key and are refused [origin/unjudged] (exit 2 where the tests ask 1); four rows of the unit's table of breaks lose their control with them. Found by the report of the third round on a trial of the join; no run of the unit stood on a tree with origin-refusals.",
+  "outcome": "fixed",
+  "what_was_done": "Fixed and confirmed in the unit's fourth, small round widen-flags-plan-r4; the round's own outcome file is the account. Before it: on every tree that holds origin-refusals below the unit two of the unit's own tests were red: tests/unit/test_flags_plan_require.py::test_q4_off_case_through_bin_vsdd and tests/unit/test_flags_plan_choice.py::test_c7_and_c2_ingested_through_bin_vsdd run `vsdd gate` through the dispatcher with no caller's key and are refused [origin/unjudged] (exit 2 where the tests ask 1); four rows of the unit's table of breaks lose their control with them. Found by the report of the third round on a trial of the join; no run of the unit stood on a tree with origin-refusals. Joined on the stack as af44047d0e0822118562d8f800bab61d426a8eba.",
   "where": "next/tests/unit/test_flags_plan_require.py; next/tests/unit/test_flags_plan_choice.py"
  }
 ]
