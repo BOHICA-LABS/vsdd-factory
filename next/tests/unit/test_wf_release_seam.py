@@ -6,10 +6,15 @@ Both rows are written against the promise of ``release`` (wave-4 ORDER.md
 ``release`` at the target's head and opens a ``release`` run) and of
 ``survey-build``'s ``release`` frame (wave-3 survey-build.md 3.1, 3.2). The
 commands run through ``bin/vsdd`` as ``survey_plan_project.vsdd`` runs it,
-with caller markers from ``survey_plan_project.caller_key``. s1 reads the
-survey's typed answer, publishes with the real command, closes with the real
-checkpoint, and lays the real answers over ``clean`` through the dump's
-overlay form; s2 holds the three checkpoint cases of 1.4 row 5 and WREL-1.
+with caller markers from ``survey_plan_project.caller_key`` and HOME outside
+the project, as the builders' own harness sets it. s1 reads the survey's
+typed answer — the survey opens a run of its own in the builder's cycle,
+for the builder's run holds no lock — publishes with the real command,
+closes with the real checkpoint, and lays the real answers over ``clean``
+through the dump's overlay form; s2 holds the three checkpoint cases of
+1.4 row 5: a released cycle closes through the retire of the record's
+superseded report; an unpublished release closes nothing and says so with
+M8, whatever its records returned (the release frame assesses no unit).
 Each skips, naming ``release`` and row 11, until the command and
 ``("release",)`` of ``dispatch.commands()`` are on the tree; s2 names
 ``survey-build`` and the frame beside them. Standard library only, plus the
@@ -45,10 +50,13 @@ def _providers():
 
 def _vsdd(root, *args):
     """bin/vsdd through the harness the survey builder's tests use, with a
-    caller marker written and sent (wave-3 ORDER.md 6.4)."""
+    caller marker written and sent (wave-3 ORDER.md 6.4) and HOME outside
+    the project, as ``survey_build_project.vsdd`` sets it: the state
+    directory must not see the home's git configuration (ORCH-240)."""
     from tests.unit import survey_plan_project as spp
 
-    code, out, err = spp.vsdd(root, *args, key=spp.caller_key(root))
+    code, out, err = spp.vsdd(root, *args, key=spp.caller_key(root),
+                              tmp=Path(root).parent)
     assert code in (0, 1, 2), (args, out, err)
     return code, out, err
 
@@ -96,9 +104,10 @@ def test_s1_real_survey_release_and_close(tmp_path):
     cycle; not released, neither; the real answers laid over ``clean`` read
     ``done`` with M5."""
     rcp = _providers()
+    from vsdd.state.runs import runs_list
     from vsdd.state.surveys.row_release import published
 
-    root = rcp.make(tmp_path, mode="local", kind="feature", route="standard", version_files={}, publish=True)
+    root = rcp.make(tmp_path, mode="local", kind="feature", route="standard").root
     run_id, cycle = _open_release_run(root)
 
     # The real survey: 3.3's keys, typed; released empty before the publish.
@@ -115,10 +124,13 @@ def test_s1_real_survey_release_and_close(tmp_path):
     frame = answer["config"]["frame"]
     assert frame["released"] == {"version": "", "tag": ""}
     assert isinstance(frame["retro"], dict)
-    # The survey adopted the run make opened; the script relays the survey
-    # answer's run id (RUN.id = s.run_id), so the real command is asked on
-    # that id.
-    assert answer["run_id"] == run_id, (answer["run_id"], run_id)
+    # The survey opens a run of its own in the builder's cycle (the
+    # builder's run holds no lock, and re-entry is the lock holder's:
+    # ORCH-240, topics/run-lock.md); the script relays the survey answer's
+    # run id (RUN.id = s.run_id), so the real command is asked on that id.
+    assert answer["cycle"] == cycle, (answer["cycle"], cycle)
+    assert answer["run_id"] != run_id, (answer["run_id"], run_id)
+    assert answer["run_id"] in {r["id"] for r in runs_list(root, live=True, workflow="release")}
 
     # The real command publishes, on the survey's run id; the rows module
     # reads its words.
@@ -136,15 +148,17 @@ def test_s1_real_survey_release_and_close(tmp_path):
     assert code3 == 0, (out3, err3)
     assert json.loads(out3)["status"] == "done"
 
-    # Not released: the words are empty and the checkpoint does not close.
-    root2 = rcp.make(tmp_path / "unpublished", mode="local", kind="feature", route="standard",
-                     version_files={}, publish=True)
+    # Not released: the words are empty and the checkpoint does not close —
+    # a held close is loud: exit 1, ok false, partial, the M8 line (ORCH-240).
+    root2 = rcp.make(tmp_path / "unpublished", mode="local", kind="feature",
+                     route="standard").root
     run_id2, cycle2 = _open_release_run(root2)
     assert published(root2, cycle2) == ("", "")
     code4, out4, err4 = _vsdd(root2, "checkpoint", "release", "--run", run_id2, "--json")
-    assert code4 == 0, (out4, err4)
+    assert code4 == 1, (out4, err4)
     closed = json.loads(out4)
-    assert closed["status"] != "done"
+    assert closed["ok"] is False and closed["status"] == "partial", closed
+    assert "is not released" in closed["error"], closed
     assert published(root2, cycle2) == ("", "")
 
     # The real answers, laid over clean, read done with M5.
@@ -162,8 +176,9 @@ def test_s2_retired_reports_and_the_close(tmp_path):
     """s2, the three cases of 1.4 row 5 and WREL-1 through the real
     checkpoint: a done retro record's superseded report is retired and the
     cycle closes; a blocked retro record beside a published release closes
-    ``done``; the same record with no published release ends ``blocked`` with
-    a decision."""
+    ``done``; with no published release the release frame assesses no unit,
+    so the cycle closes nothing and says so with M8 (ORCH-242: the tool
+    stands)."""
     rcp = _providers()
     from tests.unit import survey_plan_project as spp
 
@@ -171,11 +186,16 @@ def test_s2_retired_reports_and_the_close(tmp_path):
     # the research class: the release publishes, the checkpoint retires the
     # report - it deletes the file through registers.retire and never
     # rewrites the record (survey-build.md D8) - and closes the cycle done.
-    root = rcp.make(tmp_path, mode="local", kind="feature", route="standard", version_files={}, publish=True)
+    # The report carries the frontmatter of its kind: without it the
+    # checkpoint's flush rejects the file (ORCH-240).
+    root = rcp.make(tmp_path, mode="local", kind="feature", route="standard").root
     run_id, _cycle = _open_release_run(root)
     report = root / ".factory" / "research" / "2026-11-30-the-earlier-report.md"
     report.parent.mkdir(parents=True, exist_ok=True)
-    report.write_text("# the earlier report\n", encoding="utf-8")
+    report.write_text(
+        '---\ntitle: "The earlier report"\nkind: "retrospective"\n'
+        'question: "What did the earlier cycle teach?"\n---\nThe earlier report.\n',
+        encoding="utf-8")
     spp.step_record(root, run_id, "retro", workflow="release", status="done",
                     data={"superseded": [".factory/research/2026-11-30-the-earlier-report.md"]})
     code, out, err = _vsdd(root, "release", "--run", run_id, "--wait", "120", "--json")
@@ -187,8 +207,8 @@ def test_s2_retired_reports_and_the_close(tmp_path):
 
     # (b) A blocked retro record beside a published release: the cycle still
     # closes done (WREL-1, the row release_published freeing the close rule).
-    root_b = rcp.make(tmp_path / "blocked", mode="local", kind="feature", route="standard",
-                      version_files={}, publish=True)
+    root_b = rcp.make(tmp_path / "blocked", mode="local", kind="feature",
+                      route="standard").root
     run_id_b, _cycle_b = _open_release_run(root_b)
     spp.step_record(root_b, run_id_b, "retro", workflow="release", status="blocked",
                     data={}, summary="no research directory")
@@ -198,15 +218,16 @@ def test_s2_retired_reports_and_the_close(tmp_path):
     assert code_b2 == 0, (out_b2, err_b2)
     assert json.loads(out_b2)["status"] == "done"
 
-    # (c) The same blocked record with no published release: the run ends
-    # blocked, a decision opened for it.
-    root_c = rcp.make(tmp_path / "unpublished", mode="local", kind="feature", route="standard",
-                      version_files={}, publish=True)
+    # (c) The same blocked record with no published release: the release
+    # frame assesses no unit, so the cycle closes nothing and says so with
+    # M8, whatever its retrospective returned (ORCH-242).
+    root_c = rcp.make(tmp_path / "unpublished", mode="local", kind="feature",
+                      route="standard").root
     run_id_c, _cycle_c = _open_release_run(root_c)
     spp.step_record(root_c, run_id_c, "retro", workflow="release", status="blocked",
                     data={}, summary="no research directory")
     code_c, out_c, err_c = _vsdd(root_c, "checkpoint", "release", "--run", run_id_c, "--json")
-    assert code_c == 0, (out_c, err_c)
+    assert code_c == 1, (out_c, err_c)
     closed_c = json.loads(out_c)
-    assert closed_c["status"] == "blocked"
-    assert closed_c.get("decisions"), "no decision opened for the blocked run"
+    assert closed_c["ok"] is False and closed_c["status"] == "partial", closed_c
+    assert "is not released" in closed_c["error"] and closed_c["decisions"] == [], closed_c

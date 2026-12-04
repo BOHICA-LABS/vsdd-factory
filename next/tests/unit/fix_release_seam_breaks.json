@@ -1,0 +1,23 @@
+[
+  {
+    "id": "B1",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_units.py",
+    "old": "                answer = retire_path(ctx.root, _in_project(ctx.root, path),\n                                     config=_config(ctx.root))",
+    "new": "                answer = retire_path(ctx.root, str(path), config=_config(ctx.root))",
+    "tests": [
+      "tests/unit/test_fix_release_seam_checkpoint_retire.py::test_a_relative_superseded_path_is_read_against_the_project",
+      "tests/unit/test_wf_release_seam.py::test_s2_retired_reports_and_the_close"
+    ],
+    "why": "the path passed on as the record holds it: a relative path of data.superseded is read against the directory the command was typed in, the registry refuses it as outside the project, and the -C test and the seam test's s2 fail (ORCH-241)"
+  },
+  {
+    "id": "B2",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_units.py",
+    "old": "    return literal if os.path.isabs(literal) else os.path.join(str(root), literal)",
+    "new": "    return str(root) + \"/\" + literal.lstrip(\"/\")",
+    "tests": [
+      "tests/unit/test_fix_release_seam_checkpoint_retire.py::test_an_absolute_superseded_path_retires_as_before"
+    ],
+    "why": "the absolute guard dropped, every path forced under the project: an absolute path doubles to a file that is not there, the registry answers not_found and the absolute case fails"
+  }
+]

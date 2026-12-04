@@ -33,14 +33,17 @@ evidence; `maintain` writes its `report`, opens `finding.maintain` for a critica
 and drops the run's sweep data (RS P9 c). `status` is `needs_human` also while a story of the run
 has an open `merge` (D4). The evaluation row writes each run unit's holdout evaluation; the retire
 row retires each path of a done record's `data.superseded` — the `maintain` run's and the `release`
-run's retro (D8).
+run's retro (D8). A path of `data.superseded` that is not absolute is read against the project the
+command names (`-C`), never against the directory the command was typed in.
 
 ## What it does
 
 "Turns the run's step records and evidence into closures and decisions, writes holdout evaluations (with any
 walled findings), retires research reports a step superseded, stops products the run started, flushes,
 pushes, releases the lock, and returns `next`. The `release` checkpoint closes the cycle. The `discover`
-assess checkpoint opens the cycle with the `brief` decision."
+assess checkpoint opens the cycle with the `brief` decision." The `release` frame assesses no unit: an
+unpublished release closes nothing and says so with M8 (`cycle <c> is not released: run
+/vsdd-factory:release again`, exit 1, `partial`), whatever its records returned.
 
 "The command reads the step records and evidence of the run, closes the units the
 evidence supports, opens a decision packet for each blocked unit, saves state, releases the lock, removes

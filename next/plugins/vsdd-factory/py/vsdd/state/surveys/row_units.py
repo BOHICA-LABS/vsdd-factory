@@ -136,6 +136,17 @@ def evaluation(ctx) -> None:
             continue
 
 
+def _in_project(root, path) -> str:
+    """A path of ``data.superseded`` as the registry reads it: an absolute
+    path as it stands, any other against the project the command names
+    (``-C``), never against the directory the command was typed in
+    (ORCH-241)."""
+    import os
+
+    literal = str(path)
+    return literal if os.path.isabs(literal) else os.path.join(str(root), literal)
+
+
 def retire(ctx) -> None:
     """D8: ``registers.retire`` for each path of a done record's
     ``data.superseded`` — the ``maintain`` run's, and the ``release`` run's
@@ -160,7 +171,8 @@ def retire(ctx) -> None:
             continue
         for path in superseded:
             try:
-                answer = retire_path(ctx.root, str(path), config=_config(ctx.root))
+                answer = retire_path(ctx.root, _in_project(ctx.root, path),
+                                     config=_config(ctx.root))
             except (StoreError, OSError, ValueError) as exc:
                 ctx.errors.append(f"the path {path} could not be retired: {exc}")
                 continue
