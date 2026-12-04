@@ -289,8 +289,9 @@ def _time_block(ctx, record, entry) -> "Block":  # noqa: F821
 
 
 def _recorded(entry, agent_id: str) -> bool:
-    """Whether the entry is recorded: a verdict, or a named entry with a
-    ``sessions`` line of this agent."""
+    """Whether the entry is recorded: a verdict, or a named entry whose line
+    for this agent is one ``spike record --increment`` wrote — the line
+    carries the mark, so it is newer than the agent's open or attach."""
     if entry.get("verdict"):
         return True
     if not entry.get("name"):
@@ -299,7 +300,10 @@ def _recorded(entry, agent_id: str) -> bool:
     if not isinstance(sessions, list):
         return False
     return any(
-        isinstance(line, dict) and line.get("agent") == agent_id for line in sessions
+        isinstance(line, dict)
+        and line.get("agent") == agent_id
+        and bool(line.get("increment"))
+        for line in sessions
     )
 
 
@@ -334,11 +338,16 @@ def _finish_verdict(ctx, record, entry):
         )
     except (StoreBusy, StoreCorrupt, StoreRefused, OSError):
         pass  # the refusal stands without the note; the next finish is measured again
+    record_cmd = (
+        "vsdd spike record --increment --id {id} --json-file <file>"
+        if entry.get("name")
+        else "vsdd spike record --id {id} --json-file <file>"
+    )
     return _block(
         "finish_unrecorded",
         reason=f"ledger entry {entry.get('id', '')} has no recorded finding.",
-        fix="Run vsdd spike record --id {id} --json-file <file> first; a "
-        "second finish without it is let through and logged.".replace(
+        fix="Run %s first; a "
+        "second finish without it is let through and logged." % record_cmd.replace(
             "{id}", entry.get("id", "")
         ),
     )

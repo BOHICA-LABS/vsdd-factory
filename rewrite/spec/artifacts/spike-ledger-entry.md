@@ -29,7 +29,8 @@ characters, with the whole text in the body. Any other frontmatter string whose 
 one flow list and may pass 200 characters (the kind has no template). Open means no `verdict` key; the write passes `check_text`, so
 what the tool wrote a flush never rejects. The body's sections, empty ones left out: `## Question`,
 `## Answer`, `## Method`, `## Evidence` (`- ` lines), `## Artifacts`, `## Follow-up`, `## Record`
-(`recorded:` stamp and `confidence:`), `## Sessions` (`- <stamp> <run> <agent>`, the last ten, an empty run
+(`recorded:` stamp and `confidence:`), `## Sessions` (`- <stamp> <run> <agent>`, an increment's line
+carrying a fourth field, the word `increment`; the last ten, an empty run
 written `-`). One grammar serves writing and reading. Reading keeps every line of a text section, blank ones
 included; a section heading is a column-zero `## ` line and nothing else. A text line that begins with a run
 of `\` and then `#` is written with one `\` prefixed, and reading removes exactly one, so a text line cannot

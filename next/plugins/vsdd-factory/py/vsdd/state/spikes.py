@@ -89,7 +89,7 @@ def worktree_rel(name: str) -> str:
 #: second one would not redo, and a refused spike never ran.
 ANSWERED_VERDICTS = ("confirmed", "refuted", "answered")
 
-_SESSION_FIELDS = ("at", "run", "agent")
+_SESSION_FIELDS = ("at", "run", "agent", "increment")
 
 #: The codes of ``runs.run_require`` that map onto the closed refusal list
 #: for every entrance that names a run. ``unsafe_id`` maps onto
@@ -612,10 +612,15 @@ def render_entry(entry: dict) -> str:
     if sessions:
         body.append("## Sessions")
         for session in sessions:
+            line = "- {at} {run} {agent}"
+            if session.get("increment"):
+                # An increment's line carries the mark: one fixed word
+                # after the agent (ORCH-87).
+                line += " increment"
             body.append(
                 # An empty run is written '-', so the line always has three
                 # fields (decision D1).
-                "- {at} {run} {agent}".format(
+                line.format(
                     at=session.get("at", ""),
                     run=session.get("run", "") or "-",
                     agent=session.get("agent", ""),
@@ -684,11 +689,21 @@ def _parse_body(body: str, entry: dict, path) -> None:
             continue
         if section == "Sessions":
             if line.startswith("- "):
-                parts = line[2:].split(None, 2)
+                # One grammar serves writing and reading: a line is marked
+                # only when it splits into exactly four fields and the
+                # fourth is the word `increment`; every other line is read
+                # as the base read it, the agent the rest of the line
+                # (ORCH-87).
+                fields = line[2:].split()
+                marked = len(fields) == 4 and fields[3] == "increment"
+                parts = fields if marked else line[2:].split(None, 2)
                 if len(parts) >= 3:
                     session = dict(zip(_SESSION_FIELDS, parts))
                     # The empty run is written '-' (decision D1).
                     session["run"] = "" if session["run"] == "-" else session["run"]
+                    if marked and "increment" in session:
+                        # The mark is the flag, not the word the line spells.
+                        session["increment"] = True
                     entry["sessions"].append(session)
             continue
         if section == "Record":
@@ -1590,7 +1605,13 @@ def spike_record(
             if session.get("agent", "") != marker.get("agent_id", "")
         ]
         entry["sessions"].append(
-            {"at": stamped, "run": entry["run"], "agent": marker.get("agent_id", "")}
+            {
+                "at": stamped,
+                "run": entry["run"],
+                "agent": marker.get("agent_id", ""),
+                # The mark: this line is one `spike record --increment` wrote.
+                "increment": True,
+            }
         )
         _write_entry(root, entry, config)
         return _success("incremented", entry, entry["id"], None)

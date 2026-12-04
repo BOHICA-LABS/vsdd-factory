@@ -137,8 +137,9 @@ def test_step_stop_passes(tmp_path):
 
 
 def test_named_increment(tmp_path):
-    """O5: a named entry with a ``sessions`` line of this agent is recorded;
-    the named remedy says ``--increment``."""
+    """O5: a named entry is recorded when this agent's ``sessions`` line is
+    one ``spike record --increment`` wrote; the named remedy says
+    ``--increment``."""
     root = sup.make_project(tmp_path)
     env = rs_sup.marker_for(root, agent_id="a-runner", cwd=root)
     run_id = rs_sup.open_run(root, request="Named spike")["id"]
@@ -154,10 +155,28 @@ def test_named_increment(tmp_path):
         root, "spike", "open", "--name", "bounds-x", "--run", run_id, "--json", environ=env
     )
     assert code == 0, reply
+    entry_id = reply["entry"]["id"]
     seed_first_sight(root)
     err = ru.blocked(root, ru.table_case(root, "open"), "time_box_over")
     assert "--increment" in err, err
-    # the open wrote this agent's sessions line: the finish is recorded
+    # the open wrote this agent's sessions line, and the line is no
+    # increment: the finish is refused until the command records one
+    # (ORCH-87, way A)
+    err = ru.blocked(root, result(root), "finish_unrecorded")
+    assert "--increment" in err, err
+    finding = {"ledger_id": entry_id, "answer": "one increment done"}
+    path = root / "increment.json"
+    path.write_text(json.dumps(finding), encoding="utf-8")
+    code, reply = rs_sup.spike(
+        root, "spike", "record", "--increment", "--id", entry_id,
+        "--json-file", str(path), "--json", environ=env,
+    )
+    assert code == 0, reply
+    # the refusal above wrote the one refusal's note: it is cleared, so
+    # this pass is earned by the mark, not by the once-refusal rule
+    noted = json.loads(admissions.session_path(root, sup.SESSION).read_text(encoding="utf-8"))
+    noted["runners"]["a-runner"]["finish_refused"] = False
+    admissions.session_path(root, sup.SESSION).write_text(json.dumps(noted), encoding="utf-8")
     code, _out, err = sup.fire(root, result(root))
     assert code == 0, err
 

@@ -32,10 +32,10 @@ check accepts it." A named spike "spans many sessions, so each session's work en
 `vsdd spike record --increment`" ([[topic:named-spikes]]). "Its first command is `vsdd spike open --name
 <name> --run <id>` and whose last is `vsdd spike record --increment`. No clerk opens the entry." The
 increment's file is the finding schema with `required` cut to `answer` and no `verdict`; it replaces the
-entry's Answer and Follow-up and adds a session line, replacing the same agent's. Every `vsdd spike
-open --name` writes this runner's sessions line, the open that creates the entry and the attach to
-one another session opened alike, so a named runner's first finish passes without an increment: the
-refusal of a finish without one does not fire for a named entry in ordinary use. An increment on a quick
+entry's Answer and Follow-up and adds a session line, replacing the same agent's; the line it writes
+carries the mark (the fourth field of the `## Sessions` grammar, [[artifact:spike-ledger-entry]]),
+and a named runner's finish is refused `finish_unrecorded` until this agent's line is one it wrote.
+An increment on a quick
 spike is refused `not_named`; a plain record on a named spike is refused `named_needs_close`, which names
 the two commands that do apply.
 

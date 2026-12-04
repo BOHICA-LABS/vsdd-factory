@@ -107,10 +107,11 @@ admission with no step.
 The finish is one function for the runner's result call and for its `SubagentStop`; the stop acts
 only when the entry's asker is `dispatch` — a step's runner is held by its result call, which the
 platform retries after a refusal, while a refused stop holds an agent that returns text. The entry
-is recorded when its verdict is set, or when a named entry carries a `sessions` line of this agent.
-Every `vsdd spike open --name` writes this runner's sessions line, the open that creates the entry
-and the attach to one another session opened alike, so a named runner's first finish passes without
-an increment: the refusal of a finish without one does not fire for a named entry in ordinary use.
+is recorded when its verdict is set, or when a named entry carries a `sessions` line of this agent
+that `spike record --increment` wrote — the line carries the mark the increment writes, so it is
+newer than this agent's open or attach. Every `vsdd spike open --name` writes this runner's sessions
+line, the open that creates the entry and the attach to one another session opened alike, so a named
+runner's first finish is refused `finish_unrecorded` until an increment is recorded.
 An unrecorded finish is refused once — `finish_unrecorded`, "run `spike record` first" — and the
 note is written before the block, so a kill between the two leaves the next finish passing. "Refused
 once" is the record's own note or `stop_hook_active`; the second finish is let through and

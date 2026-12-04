@@ -1,0 +1,42 @@
+[
+  {
+    "id": "fix-spike-increment-C1-1",
+    "origin": "fix-spike-increment, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/spikes.py (_parse_body, the Sessions branch)",
+    "problem": "Caused by the fix. The parse reads a session line's fourth field as the mark whatever the field holds, but the grammar of rewrite/spec/artifacts/spike-ledger-entry.md says the fourth field is the word `increment`, and 'one grammar serves writing and reading'. Two parts. (1) A line `- <stamp> <run> <agent> <any word>` is read as an increment, whatever the word (the code's comment: 'The mark is a flag, whatever word the field spells'). (2) An unmarked line whose agent holds a blank, which the base read as agent = the rest of the line (split(None, 2)), is now read as a MARKED line of the agent's first word. Measured in a scratch clone of the mark 11852f27, through the real hook: a named entry opened by a-one, its sessions planted as one unmarked line for agent 'a-one x' (rendered `- 2026-11-01T00:00:00Z <run> a-one x`); parse_entry read [{'at': ..., 'run': ..., 'agent': 'a-one', 'increment': True}] and a-one's result call passed (exit 0) with no increment recorded. On the base 5ba7c98a the same line read {'agent': 'a-one x'} with three keys and a-one's result call was refused finish_unrecorded. Not on the path of ordinary use: platform agent ids hold no blank, and another fourth word needs a hand-written ledger.",
+    "proposed_resolution": "In state/spikes.py::_parse_body (the Sessions branch, one of this round's four places): read the mark only when the line splits into exactly four fields and the fourth is the word `increment`, the render's one fixed word (`fields = line[2:].split(); marked = len(fields) == 4 and fields[3] == 'increment'`); otherwise read the line exactly as the base did (`split(None, 2)`, the agent the rest of the line, three keys). Drop the 'whatever word the field spells' coercion. Test in next/tests/hooks/test_fix_spike_increment.py: a planted line `- <stamp> <run> a-one x` reads agent 'a-one x' with exactly the keys at, run, agent, and a-one's result call is refused finish_unrecorded; a line `- <stamp> <run> a-one other` carries no mark. Break row in fix_spike_increment_breaks.json: today's `split(None, 3)` with any fourth word as the mark, and the test fails.",
+    "packages": ["S6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-spike-increment-C1-2",
+    "origin": "fix-spike-increment, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_spike_bounds_finish.py (test_named_increment); next/tests/hooks/test_fix_spike_increment.py (test_reattach_after_own_increment_refused)",
+    "problem": "Two post-increment pass assertions are met by the once-refusal rule, not by the mark. Each follows a refusal that wrote the runner's finish_refused note, so the call after the increment passes as 'the second finish without it is let through and logged' whether or not the increment wrote the mark. (1) test_spike_bounds_finish.py::test_named_increment: refused finish_unrecorded, then `spike record --increment`, then `sup.fire(root, result(root))` with code 0. (2) test_fix_spike_increment.py::test_reattach_after_own_increment_refused: refused, note cleared, refused again (the note written again), new increment, then the final pass. Measured in a scratch clone of the mark 11852f27 with the table's row increment-no-mark applied (the increment branch writes no mark): both tests PASS; only test_increment_then_finish_passes and test_other_agents_increment_does_not_pass fail. The guard itself is covered by those two; these two assertions guard nothing.",
+    "proposed_resolution": "Before the call after the increment, take the one refusal's note back so the call is measured: in test_reattach_after_own_increment_refused call clear_finish_note(root, 'a-one') before the final sup.fire; in test_named_increment do the same with admissions.session_path(root, sup.SESSION) (record['runners']['a-runner']['finish_refused'] = False). Add both tests to the row increment-no-mark of next/tests/hooks/fix_spike_increment_breaks.json, so the break fails all three.",
+    "packages": ["S6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-spike-increment-C1-3",
+    "origin": "fix-spike-increment, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_scan.py (_finding_stage); rewrite/spec/commands/checkpoint.md",
+    "problem": "Not this unit's file and not caused by its change, but left inconsistent with it. The checkpoint's stage of a named spike's run counts any session line of the run (row_scan._finding_stage: `str(line.get('run')) == ctx.run_id`; checkpoint.md: 'or, for a named spike, a session line of the run'). The open and the attach write such a line, so the stage is counted for a run whose runner recorded no increment, while the rule spike-bounds now takes only a line `spike record --increment` wrote (the mark) as recorded (ORCH-87, way A). A runner that skips the increment is refused once and its second finish let through, and the checkpoint then counts the run's finding stage. Read in the code, not run.",
+    "proposed_resolution": "row_scan._finding_stage counts, for a named spike, only a session line of the run that carries the mark (`line.get('increment')`), and checkpoint.md's sentence reads 'a session line of the run that `spike record --increment` wrote'. Test in tests/unit/test_survey_upkeep_spikes.py: a named entry with the open's unmarked line of the run is not counted; after `vsdd spike record --increment` it is. Break: the mark condition dropped, and the test fails.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-spike-increment-C1-4",
+    "origin": "fix-spike-increment, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/admissions.py (runner_entry)",
+    "problem": "Not this unit's file and not caused by its change. The rule measures a named entry only for the entry's last `agent` (decision D10; runner_entry keeps the entry only when entry['agent'] == ctx.agent_id). When two runners of one named spike overlap, the one that is no longer the entry's `agent` is not measured: its `spike record --increment` is blocked no_open_entry, and its result call passes as no_entry, with no increment. Measured in a scratch clone of the mark 11852f27 through the real hook and the real launcher: a-one opened, a-two attached, a-one's record was blocked spike-bounds/no_open_entry, a-one re-opened (attached) and recorded its increment and passed; a-two, attached and never incremented, then had its result call pass with exit 0. Not on the path of ordinary use (two runners of one named spike at once). The re-open remedy of no_open_entry lets the earlier runner recover.",
+    "proposed_resolution": "admissions.runner_entry, for a named open entry, also keeps the entry when this agent has a sessions line on it (not only when it is the entry's `agent`), so an earlier runner's record is admitted and its finish measured by _recorded. Test in next/tests/hooks: a-one opens, a-two attaches, a-one re-attaches; a-two's result call is refused finish_unrecorded and a-two's `spike record --increment` is admitted. Break: today's `entry.get('agent') == ctx.agent_id` alone, and the test fails.",
+    "packages": ["H8"],
+    "on_slice_path": false
+  }
+]
