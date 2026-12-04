@@ -1,0 +1,20 @@
+[
+ {
+  "id": "ORCH-213",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed by the second confirmation (2 of 2; two passes, each a fix by Sonnet and a confirmation by Opus). Under the owner's ruling the plugin keeps bin/vsdd. The job validate runs the validator once (`claude plugin validate --strict --json plugins/vsdd-factory`), keeps its exit in a file between `set +e` and `set -e`, and the roster step's script judges the answer's content: every errors list empty, every warning a dated row of KNOWN_WARNINGS (one row: path bin, the prefix of the claude.ai sentence, accepted 2026-12-03, first given by Claude Code 2.1.336), a success of false explained by a warning, an exit of 0 or the strict failure 1; anything else fails the leg with its words printed, and a known warning that no longer comes is reported without failing. The stored answer of 2.1.336 passes with the bin line printed; the floor's answer passes and reports the unseen row. The second pass pinned the strict step's text by equality (a second validator line, a `2>/dev/null` or a dropped `set +e` now fails test_validate_step_texts), gave each half of the row's match a test row and a break (FVS-MATCH-PATH, FVS-MATCH-PREFIX), and repaired the live test (T11: without claude the first step stands and keeps 127, the judge refuses by name). No file under next/plugins changed. The round's line (tests/lint, tests/cross), whole through the queue: 1204 passed, 26 skipped, 1 xfailed in 167.58s (0:02:47); the table of breaks: 6 of 6 held. NOT MEASURED BY ANY AGENT: the real validator of today (no agent runs claude); the orchestrating session runs the job's two steps against the installed tool before the check branch. Joined on the stack as 9930f95dd660a6e6039c10c54d7a1a0cd279c857.",
+  "where": "next/.github/workflows/ci.yml (the job validate's two steps); next/tests/lint/test_ci_validate.py (the judge); next/tests/lint/test_ci_workflow.py; next/tests/lint/fix_validate_strict_breaks.json; rewrite/spec/packaging/ci.md; rewrite/spec/packaging/plugin-manifest.md"
+ },
+ {
+  "id": "fix-validate-strict-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's major, caused by the first pass. Fixed in the second pass and confirmed: an errors or warnings value that is present and no list is refused ('<label> is not a list', exit 2, cannot measure; null still carries nothing), and list elements are walked wherever they sit; four test rows and the break FVS-SHAPE-COERCED, held.",
+  "where": "next/tests/lint/test_ci_validate.py (_containers, test_judge_verdicts)"
+ },
+ {
+  "id": "fix-validate-strict-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "The second confirmer's major, the class of C1-1 not closed: _containers skips the keys errors and warnings when it walks a node, so a member of a problem list is never walked, and a known warning that carries an errors list or a warnings list of its own is accepted with nothing inside it judged (measured: exit 0 for both shapes; the old strict exit failed both). Not on the path of ordinary use: Claude Code 2.1.336 answers flat warnings {path, message, code}. To the batch of late test repairs: the two skip lines removed (measured in a clone: both cases then exit 1 with their lines and the validate tests stay green), both cases as rows of test_judge_verdicts, and a break row FVS-WALK-MEMBERS that puts the skip back.",
+  "where": "next/tests/lint/test_ci_validate.py (_containers); next/tests/lint/fix_validate_strict_breaks.json"
+ }
+]
