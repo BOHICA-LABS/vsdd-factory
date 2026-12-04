@@ -6181,3 +6181,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - fix-packet-sections' join read ahead: three conflicts with hub-state resolved by a resolver; two seams numbered (ORCH-449, ORCH-450) and ruled into the running round's notes. Written at 16:42.
 
 - co-last-product stacked as the fourteenth level (whole suite exit 0; one landed flaky test numbered ORCH-451). Written at 16:43.
+
+- fix-staging-paths-r2 launched on the gauge's room (the cutover's reds); ORCH-452 numbered: the staging lint will meet four test files of three unstacked units. Written at 16:44.
