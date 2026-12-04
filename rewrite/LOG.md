@@ -6195,3 +6195,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 17:09 on 2026-12-04: co-tests-a-owed stacked as the sixteenth level (one known order leak in its suite, in repair by fix-origin-riders); fix-preview-race launched for ORCH-451 alone. Written at 17:09.
 
 - 17:17 on 2026-12-04: the stall watcher's line moved from 28 to 45 minutes on a measure (the server writes about 16 tokens a second; long answers come back); two runs that wait on long answers are left to answer. Written at 17:17.
+
+- 17:22 on 2026-12-04: fix-hub-head launched for ORCH-207 and ORCH-208 from the top; the hub head ruled to be the integration-branch heads of the members; ORCH-458 numbered for the sync round of hub-run. Written at 17:22.

@@ -3267,3 +3267,15 @@ fix-staging-paths  hunk next/tests/lint/test_fix_job_limits.py
 fix-preview-race  own  rewrite/findings/outcomes/fix-preview-race*.json
 fix-preview-race  own  next/tests/unit/fix_preview_race_breaks.json
 fix-preview-race  hunk next/tests/unit/test_preview_server.py
+
+# The round fix-hub-head (2026-12-04; cut from the stack's top): ORCH-207 and ORCH-208, the hub head: the hub-level
+# survey's head and the verify close's commit at a hub are RESOLUTIONS-hub.md P1's one string, every member's
+# integration branch head and not the hub's own repository, computed by one function of row_hub.py; one landed
+# assertion of test_f_paths re-pinned (hub-run and hub-gates change other functions of that file); one spec page.
+fix-hub-head  own  rewrite/findings/outcomes/fix-hub-head*.json
+fix-hub-head  own  next/tests/unit/test_fix_hub_head.py
+fix-hub-head  own  next/tests/unit/fix_hub_head_breaks.json
+fix-hub-head  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hub.py
+fix-hub-head  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py
+fix-hub-head  hunk next/tests/unit/test_hub_state_frames.py
+fix-hub-head  hunk rewrite/spec/topics/survey-at-a-hub.md
