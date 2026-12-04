@@ -27,7 +27,12 @@ LANDED = ("seam 1 of wave 1 (the home of cross tests, the computed wiring test, 
           "and the twenty-seven levels landed later that day (the close-out batches, the hosted-runner rounds, the rounds after the first landing and one unit of wave 4): "
           "co-methods, co-spec-delivery-team, co-spec-packaging, co-spec-gates, co-skills-control-tests, co-tests-small, co-preview-lint, co-skills-lint, ci-longname, "
           "fix-walls-rule, co-gate-release, co-spec-limits, fix-next-yml-tests, fix-import-titles, fix-team-notice, co-support-cmds, co-hook-core, ci-tests, ci-legs, "
-          "ci-pathclass, ci-git-identity, ci-tool-path, co-spec-state, fix-spec-files, wf-spike-discover, co-load-tests, co-state")
+          "ci-pathclass, ci-git-identity, ci-tool-path, co-spec-state, fix-spec-files, wf-spike-discover, co-load-tests, co-state, "
+          "and the forty-two levels landed on 2026-12-04 (units of waves 4 to 6, the workflow units, the release line, the rounds the hosted "
+          "runs and the rehearsals asked for): "
+          "fix-reopen-packet, fix-ingest-verify, fix-status-standing, fix-launch-by-name, wf-release, fix-close-refusal, co-check-bound, fix-ingest-tasks, flags-duties-a, ci2-uv-python, fix-item-forms, ci2-tests, survey-build, co-importer, "
+          "fix-list-forms, fix-route-waits, fix-route-row12, fix-route-revise, fix-route-blocked, wf-wave, wf-feature, wf-verify, linux-reds, team-harness, release-tools, fix-hook-limits, co-e2e, survey-upkeep, "
+          "fix-feature-baseline, release, fix-cross-scan, fix-import-unkeyed, fix-method-paths, fix-validate-strict, wf-maintain, flags-story, fix-commit-made, fix-release-seam, fix-maintain-readers, fix-feature-brief, fix-dev-fd, fix-team-hosted")
 
 COMMON = (
     "The user answered the 23 questions of this wave's planning with \"adopt\" (decision D40, rewrite/spec/decisions-later-2.md): "

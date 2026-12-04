@@ -2312,3 +2312,45 @@ flags-plan  hunk next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py
 flags-plan  hunk next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py
 flags-plan  hunk next/tests/unit/test_flags_jobs_b.py
 flags-plan  hunk next/tests/unit/flags_jobs_breaks.json
+
+# The round fix-review-data (2026-12-04; ORCH-256, a blocker of a real run, with ORCH-257 and the rider ORCH-258),
+# cut from the stack's top: the reviewing steps of feature.js and spec.js carry the review data schema (their
+# option objects only; the stamped text of the prelude, the architecture steps and the relay are
+# fix-spec-assessments'); the store refuses a done review record whose data is not review data and the hold says
+# which record did not count; the opener of the two scripts stops naming the review rules to the scenario
+# reviewer; the three review methods name the coverage entry's keys; the survey's round counters for the frames
+# spec and feature (the scenario count of a feature cycle; the clamp only if the orchestrating session confirms
+# it). The scenario modules: the reviewer's canned answer block only, if at all. The second of fix-review-data and
+# fix-spec-assessments to join meets the other.
+fix-review-data  own  rewrite/findings/outcomes/fix-review-data*.json
+fix-review-data  own  next/tests/unit/test_fix_review_data*.py
+fix-review-data  own  next/tests/lint/test_fix_review_data*.py
+fix-review-data  own  next/tests/workflows/fix_review_data.test.mjs
+fix-review-data  own  next/tests/unit/fix_review_data_breaks.json
+fix-review-data  hunk next/plugins/vsdd-factory/workflows/feature.js
+fix-review-data  hunk next/plugins/vsdd-factory/workflows/spec.js
+fix-review-data  hunk next/plugins/vsdd-factory/methods/review-specs.md
+fix-review-data  hunk next/plugins/vsdd-factory/methods/review-scenarios.md
+fix-review-data  hunk next/plugins/vsdd-factory/methods/ui-review.md
+fix-review-data  hunk next/plugins/vsdd-factory/py/vsdd/rules/step_results.py
+fix-review-data  hunk next/plugins/vsdd-factory/py/vsdd/state/steps.py
+fix-review-data  hunk next/plugins/vsdd-factory/py/vsdd/state/verdicts.py
+fix-review-data  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py
+fix-review-data  hunk rewrite/spec/rules/step-results.md
+fix-review-data  hunk rewrite/spec/topics/verdicts.md
+fix-review-data  hunk rewrite/spec/topics/human-stops.md
+fix-review-data  hunk rewrite/spec/workflows/spec.md
+fix-review-data  hunk rewrite/spec/workflows/feature.md
+fix-review-data  hunk next/tests/workflows/spec.test.mjs
+fix-review-data  hunk next/tests/workflows/feature.test.mjs
+fix-review-data  hunk next/tests/workflows/spec_scenario.mjs
+fix-review-data  hunk next/tests/workflows/feature_scenario.mjs
+fix-review-data  hunk next/tests/lint/test_spec_workflow.py
+fix-review-data  hunk next/tests/lint/test_feature_workflow.py
+fix-review-data  hunk next/tests/lint/test_agents_reviewers_files.py
+fix-review-data  hunk next/tests/unit/test_co_methods_texts.py
+fix-review-data  hunk next/tests/hooks/test_step_results.py
+fix-review-data  hunk next/tests/unit/wf_feature_breaks.json
+fix-review-data  hunk next/tests/unit/fix_feature_brief_breaks.json
+fix-review-data  hunk next/tests/unit/close_refusal_breaks.json
+fix-review-data  hunk next/tests/unit/survey_build_breaks.json

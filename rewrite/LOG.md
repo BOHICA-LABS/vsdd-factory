@@ -5793,3 +5793,7 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 00:08 fix-dev-fd entered the stack: the whole suite green without one failure (9,688 passed); fix-team-hosted joined above it, its suite runs, then the landing; 50,486 MiB of this session's finished test temp roots removed. Written at 00:10.
 
 - 00:17 fix-team-hosted entered the stack (42 levels): the whole suite green without one failure (9,695 passed); the landing is made next; team-claims and flags-lifecycle reported; four more forks started (chain links 7 to 9, the late test repairs, a survey of open entries). Written at 00:17.
+
+- 00:18 THE LANDING: forty-two levels on the trunk (top 6b39ed74; the whole suite green without one failure, 9,695 passed); its record written (238 outcome files, 42 owner records; the ledger 4,234 findings, 3,467 fixed). Written at 00:23.
+
+- 00:21 the round fix-review-data launched (ORCH-256, ORCH-257, ORCH-258) with my ruling on what a person's answer buys at the specification perimeter (one more pass for revise or direct, none for retry); eight forks at work. Written at 00:23.
