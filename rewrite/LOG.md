@@ -6139,3 +6139,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 14:27 on 2026-12-04: tests of proof-drivers found to start the owner's real claude (ORCH-417): a net, a cover in the queue, the run stopped and resumed with the rule; my cover's first form broke the queue for four minutes; the hosted run ended with five red legs; fix-method-command-spelling stacked; ORCH-415 to ORCH-419 appended. Written at 14:27.
 
 - 14:32 on 2026-12-04: the guard measured as holding, 22 unguarded sessions counted, the breaks tool covered; the rehearsal's NO read (ORCH-420 to ORCH-424); origin-report's fourth round and rules-bash's seventh launched; late-state-owed sealed and joining. Written at 14:32.
+
+- 14:34 on 2026-12-04: the greenfield rehearsal resumed after six person's lines (resume 7); a fork prepares the rounds for the leg's four new defects. Written at 14:34.
