@@ -6073,3 +6073,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 12:03 on 2026-12-04: three forks' reports taken: the team line (three reds on the pair, ORCH-383 to ORCH-385; the three team units stack together after team-records' round), three small rounds (fix-job-limits-owed sealed and joining; fix-method-command-spelling and docs-user-1-r3 resumed), team-mint (sealed, its second round launched; ORCH-386, ORCH-387); flags-plan-r3 ended and its report went to a fork. Written at 12:03.
 
 - 12:06 on 2026-12-04: proof-drivers resumed for its second pass with a takeover paragraph (ORCH-370's part, ORCH-301); fix-walls-paths ruled not to land in 1.0 (four named limits of the read walls; ORCH-388, ORCH-389 numbered; the owner told); a fork prepares the round fix-skill-row for the Skill tool's row of the auto-allow rule. Written at 12:06.
+
+- 12:08 on 2026-12-04: fix-job-limits-owed joined and stacked as the eighth level (10,361 passed, 0 failed). Written at 12:08.

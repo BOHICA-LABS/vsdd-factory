@@ -1,0 +1,8 @@
+[
+ {
+  "id": "fix-job-limits-owed-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Written by the first confirmer of the small round fix-job-limits-owed (minor, tests only, off the path of ordinary use; caused by the round's own new test): test_lost_remedy_takes_the_spec_from_the_parents_commit asserts git's English word `pathspec` and _isolated() sets no locale for its git children, so the test fails where git translates its messages (measured again by the report-taker on the first pass's tree with a one-message German catalog: 1 failed; plain: 1 passed). THE ROUND IS CLOSED AT ITS FIRST PASS BY THE STOP RULE (both of its entries fixed and confirmed; breaks 8 of 8 on its own tree and on the trial join); its second fix pass died on the model server's 502 at 11:29 on 2026-12-04 with this entry's repair made in one file (LC_ALL=C in _isolated() and its docstring), unconfirmed and unmarked: that change is kept out of the seal as U/.orch/fix-job-limits-owed-join/c1-1-second-fixer-unconfirmed.patch, a measured proposal (it applies on the first pass's tree; with it the test passes under the German catalog, the file gives 13 passed, the table 8 of 8 held). It goes to the close-out's last test pass, which lays the patch in and has it confirmed. The round is joined as 6a60fe088881a7196bf0c9f5f41a0ed2fba1a348.",
+  "where": "next/tests/lint/test_fix_job_limits.py"
+ }
+]

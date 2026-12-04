@@ -1,0 +1,61 @@
+{
+ "logs": [
+  "fix-job-limits-owed, round 1: 2 of 2 fixes confirmed, 1 still open.",
+  "[fix-2] failed: API Error: 502 Bad Gateway. This is a server-side issue, usually temporary \u2014 try again in a moment. If it persists, check https://status.claude.com.",
+  "The fixer (round 2) did not return. 1 findings stay open."
+ ],
+ "result": {
+  "name": "fix-job-limits-owed",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/fix-job-limits-owed",
+  "base": "2867ab7676373dfbb940233e3649dffce83188dd",
+  "given": 2,
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "Both entries fixed in /Users/jmagady/dev2/vsdd-factory-units/fix-job-limits-owed, measured, all checks green, mark recorded. (1) fix-job-limits-C1-1: in next/tests/lint/test_fix_job_limits.py the line ROOT = NEXT.parent is gone (a comment on the NEXT line names it the tree's own root: next/ while staged, the repository's root once promoted); test_breaks_rows_stand_exactly_once now asserts each row's file begins next/ (message names the row's id) and reads NEXT / row[\"file\"].removeprefix(\"next/\"); the exactly-once assertion is unchanged, no other assertion touched, no helper added. The table keeps its six rows and gained FJL-GUARD-PREFIX, whose break keeps the prefix (the whole file joined to NEXT reads next/next/...) so the guard fails on the staged tree; its old stands exactly once in the guard. Measured in the release_tools_layout tree: before 1 failed, 11 passed (FileNotFoundError <root>/next/.github/workflows/ci.yml); after, 13 passed; staged worktree 13 passed. (2) ORCH-323 remainder: LOST_REMEDY in next/tests/design/fill.py keeps the log command and words both states \u2014 committed removal: checkout of the parent git checkout <that commit>^ -- rewrite/spec; not committed: git checkout HEAD -- rewrite/spec; states and exit codes unchanged; check()'s docstring names the fifth state (filled, unfilled, lost, partial or unmeasured); the module docstring's lost clause still reads true and was left. New test test_lost_remedy_takes_the_spec_from_the_parents_commit makes a scratch git repository the tree's own way (inline identity, --no-gpg-sign, globals devnull'd), and plays both cases, taking the commands out of LOST_REMEDY by their own words; new table row FJL-LOST-PARENT breaks the caret off the parent checkout and the test fails with the pathspec error; FJL-LOST stays and is held. Hand-measured the base remedy before the change: git checkout <removal> -- rewrite/spec answered \"error: pathspec 'rewrite/spec' did not match any file(s) known to git\", exit 1; the parent checkout and the uncommitted HEAD checkout both restore rewrite/spec/x.md with its bytes. test_lost_state_neither_home_stands keeps its assertions as they are. Changed files (git diff --stat vs 2867ab76): next/tests/design/fill.py, next/tests/lint/fix_job_limits_breaks.json, next/tests/lint/test_fix_job_limits.py, plus own rewrite/findings/outcomes/fix-job-limits-owed.json \u2014 all on the round's lines; nothing else touched; no __pycache__ under next/plugins; scratch root /tmp/fix-job-limits-owed.eWTber and its claim file removed by their own paths. No load-flaky failures observed; none of the five named flaky tests is in this round's set.",
+     "mark": "1b45737cfcfbea2f50b8cff8646bcc4065b7be8c",
+     "tests_passed": 582,
+     "tests_failed": 0,
+     "checks": "(1) pytest line through the queue (tests/lint/test_fix_job_limits.py tests/lint/test_release_tools_design.py tests/unit/test_release_tools_x3.py): 30 passed, 1 skipped, 1 xfailed in 63.04s, rc=0. (2) Breaks tool whole, from the main checkout over the worktree's table: {\"breaks\": 8, \"held\": 8, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}, rc=0. (3) Entry-1 measure: laid-out tree before 1 failed, 11 passed (FileNotFoundError '/tmp/fix-job-limits-owed.eWTber/next/.github/workflows/ci.yml'); after 13 passed; staged worktree 13 passed. (4) Entry-2 measure by hand: committed removal \u2014 base remedy's git checkout <hash> -- rewrite/spec: \"error: pathspec 'rewrite/spec' did not match any file(s) known to git\", exit 1; git checkout <hash>^ -- rewrite/spec restores the bytes; uncommitted \u2014 git checkout HEAD -- rewrite/spec restores. (5) tools/build.py --check: \"all generated copies are current\". (6) ruff --no-cache over the two Python files, default rules and --select F821,F822: \"All checks passed!\" both. (7) rewrite/tools/spec_lint.py: \"0 problem(s)\". (8) tools/check.py static: \"30/30 checks passed\". (9) git diff --stat vs 2867ab76: only the three round files plus the own outcomes record; no __pycache__ under next/plugins. Also node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 552 pass, 0 fail. Outcomes file parses as a JSON array.",
+     "not_fixed": []
+    },
+    "confirm": {
+     "checks_rerun": "I ran every check myself on the worktree. Its code is the mark 1b45737c, compared with cmp.\n- (1) build.py --check: \"build --check: all generated copies are current\", exit 0.\n- (2) check.py static: \"30/30 checks passed\", \"SKIP gen_reference: tools/gen_reference.py is not built (package D2)\", \"check: static passed\", exit 0. Run after the pytest line ended.\n- (3) The pytest line (tests/lint/test_fix_job_limits.py, tests/lint/test_release_tools_design.py, tests/unit/test_release_tools_x3.py), one process, through the queue. I used the worktree's rewrite/tools/test_slot.py, which is byte-identical to the main checkout's, so I ran nothing there. Result: \"30 passed, 1 skipped, 1 xfailed in 92.99s\", exit 0. The skip (x3 line 136, \"not a hosted Linux leg\") and the strict xfail (RT-F8, line 274) are designed markers in a file this unit did not change.\n- (4) node --test: 552 tests, 552 pass, 0 fail.\n- (5) spec_lint.py: \"0 problem(s)\".\n- ruff --no-cache over test_fix_job_limits.py and fill.py, default rules and --select F821,F822: \"All checks passed!\" both times.\n\nChange against the base (git diff 2867ab76 --name-only): fill.py, fix_job_limits_breaks.json and test_fix_job_limits.py, plus the untracked outcome file. All are on the unit's lines in wave-3/paths.txt. No ignored strays, no __pycache__ under next/plugins. The only removed lines are `ROOT = NEXT.parent`, the guard's old read, the remedy's old words and the old docstring line. No assertion was deleted, weakened or skipped, and test_lost_state_neither_home_stands is unchanged.\n\nfix-job-limits-C1-1 is fixed. I laid out the X3 tree under a temp root of my own with tests/unit/release_tools_layout.py.\n- Base versions of the three files: \"1 failed, 11 passed\", FileNotFoundError '<root>/next/.github/workflows/ci.yml'.\n- Fixed files: \"13 passed\".\n- The finding's proposed break (NEXT.parent / row['file'] put back) in the layout: \"1 failed, 12 passed\" with the same FileNotFoundError. It passes on the staged tree, so it is a measurement, not a row.\n- An AST walk of the test file: the only parents use is parents[2], the tree's own root. No join climbs above it or uses a part named next; 'next/' appears only as the startswith and removeprefix arguments.\n- My own break, a stranger row: with the check in place, a row 'tests/x.py' fails with \"STRANGER-X: a row outside the tree\", and a row 'tests/design/fill.py' fails with \"STRANGER-REAL: a row outside the tree\". With the check removed, the second one passes. So the check is what holds that case.\n\nORCH-323 is fixed.\n- By the command line in a scratch clone of the mark: removal not committed gives \"fill: lost\", exit 1, with the new remedy; `git checkout HEAD -- rewrite/spec` restored the spec, and the next check gave \"fill: unfilled\", exit 0.\n- Removal committed (88183d8f, \"X8: remove rewrite/spec\"): the log named 88183d8f. The base's checkout word for word gave \"error: pathspec 'rewrite/spec' did not match any file(s) known to git\", exit 1. The fix's `git checkout 88183d8f^ -- rewrite/spec` gave exit 0, the index equal to the parent's, then \"fill: unfilled\".\n- check()'s docstring names the five states. The module docstring still reads true. No spec page holds the remedy or the states (searched rewrite/spec).\n\nBreaks, applied by hand in a clone of the mark, all eight rows of fix_job_limits_breaks.json: every row held.\n- FJL-GUARD-PREFIX fails with '.../next/next/.github/workflows/ci.yml'.\n- FJL-LOST-PARENT fails with CalledProcessError on `git checkout <removal> -- rewrite/spec`.\n- FJL-LOST and the other five rows held as before.\n- My own breaks: swapping the remedy's two commands fails the new test (AttributeError from the regex miss; test_lost_state still passes). HEAD^ in place of HEAD for the uncommitted case fails it too.\n- The two rt-fl rows of tests/unit/release_tools_breaks.json that name fill.py still stand exactly once.\n- I did not run run_breaks.py, because the task forbids running anything in the main checkout. The hand runs stand in its place.\n\nNew problem, caused by the fix: fix-job-limits-owed-C1-1, minor, listed below.\n\nOff-path observation, not listed: the remedy's pathspecs are relative to the repository's root. Run from next/ while staged, the log names no commit (measured: empty output). The lost state only arises after X8, where the tree's root is the repository's root, and the base had the same pathspec.\n\nNo failure in any other unit's file. Nothing else was run in /Users/jmagady/dev2/vsdd-factory.\n\nMark taken: `rewrite/tools/unit.sh mark fix-job-limits-owed fix-job-limits-owed-confirm-1` gave 12c67d74f. No branch or index was touched. My two temp roots were removed by their exact paths, and no process of mine is running.\n\nFiles written:\n- rewrite/findings/outcomes/fix-job-limits-owed-confirm.json: [], because both findings that kept their ids are fixed.\n- rewrite/findings/sources/extra-fix-job-limits-owed-confirm.json: the new entry.\nBoth parse as arrays.",
+     "checked": 2,
+     "confirmed": 2,
+     "still_open": 1
+    }
+   },
+   {
+    "round": 2,
+    "fix": null,
+    "confirm": null
+   }
+  ],
+  "still_open": [
+   {
+    "id": "fix-job-limits-owed-C1-1",
+    "severity": "minor",
+    "file": "next/tests/lint/test_fix_job_limits.py",
+    "problem": "Caused by this round's fix. The new test test_lost_remedy_takes_the_spec_from_the_parents_commit asserts `direct.returncode != 0 and \"pathspec\" in direct.stderr`. That is git's English message, and _isolated() sets no locale (it copies os.environ and replaces only GIT_CONFIG_GLOBAL and GIT_CONFIG_SYSTEM). The test fails wherever git translates its messages, such as a person's macOS with Homebrew git and LANG=de_DE.UTF-8. Measured on the level worktree: a one-message German git.mo was laid under a temp root, and `GIT_TEXTDOMAINDIR=<root>/locale LANGUAGE=de LC_ALL=en_US.utf8 .venv/bin/python -B -m pytest -q -p no:cacheprovider tests/lint/test_fix_job_limits.py::test_lost_remedy_takes_the_spec_from_the_parents_commit` failed with `AssertionError: error: Pfadspezifikation 'rewrite/spec' stimmt mit keinen git-bekannten Dateien \u00fcberein`. Without those variables it gives `1 passed`. CI and this worker are not affected. The tree already sets LC_ALL=C where it reads git's text (tests/unit/test_project.py:46, tests/root_cases.py:44). Not on the path of ordinary use.",
+    "proposed_fix": "In next/tests/lint/test_fix_job_limits.py, make the direct-checkout check locale-free. Either set environment[\"LC_ALL\"] = \"C\" in _isolated(), as tests/unit/test_project.py does (gettext ignores LANGUAGE under C), or replace the stderr assertion with `assert direct.returncode != 0` and `assert not (committed / \"rewrite\" / \"spec\" / \"x.md\").exists()`. Test: the same pytest id passes under the measurement above. Break: row FJL-LOST-PARENT still fails it, and the other seven rows stay held. Left for the builder if no further round is run.",
+    "packages": [
+     "CO2"
+    ]
+   }
+  ],
+  "marks": {
+   "fix-job-limits-owed-1": "1b45737cfcfbea2f50b8cff8646bcc4065b7be8c"
+  },
+  "record_files": {
+   "outcomes": [
+    "fix-job-limits-owed.json",
+    "fix-job-limits-owed-confirm.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-fix-job-limits-owed-confirm.json"
+   ]
+  }
+ }
+}
