@@ -479,3 +479,10 @@ team-delivery  hunk next/tests/unit/test_release_work.py
 # adds the keys the tool's answers have required since team-claims to the canned answers of wf-verify's scenario
 # module (JUDGEMENTS.txt, 2, way b): wave_scenario.mjs and wave.test.mjs have lines of the unit already.
 team-delivery  hunk next/tests/workflows/verify_scenario.mjs
+
+# lint-close (wave 6, B6), a line owed, read at the pre-flight of its cut on 2026-12-04 on the stack's top (0cace774):
+# lint-first's tests/lint/test_lint_close_halves.py::TestSchemaHalves::test_the_live_registration_reads_the_switch
+# asserts `CK.COMPLETE is False` and then, with the switch turned on by hand, that the registered check names
+# work-claim. Once this unit sets COMPLETE = True the first assertion fails, and once team-claims is below it the
+# check names nothing. The plan's section 2 does not list the file: that one test is re-pointed here and no other.
+lint-close  hunk next/tests/lint/test_lint_close_halves.py
