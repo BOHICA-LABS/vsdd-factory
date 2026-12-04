@@ -2,11 +2,16 @@
 rows ``lint::``): the node scenarios pass, ``tools/build.py --check`` is
 clean with the manifest's ``maintain`` row matching the shipped script, and
 the sweep names and step ties hold between the script, the frame row and
-the specification. Standard library only, plus the shipped package.
+the specification. The two design files it reads, the workflow's page and
+the `step-methods` table, are read through ``design_path`` (tools/check.py's
+one resolver, by way of tests/lint/shipped_lint.py), so the test reads the
+same file in the staging tree, in the tree as cutover step X3 leaves it and
+in the copies of step X8. Standard library only, plus the shipped package.
 """
 
 from __future__ import annotations
 
+import importlib.util
 import re
 import shutil
 import subprocess
@@ -14,7 +19,12 @@ from pathlib import Path
 
 NEXT = Path(__file__).resolve().parents[2]
 PLUGIN = NEXT / "plugins" / "vsdd-factory"
-SPEC = NEXT.parent / "rewrite" / "spec" / "workflows" / "maintain.md"
+
+_spec = importlib.util.spec_from_file_location(
+    "vsdd_sl_maintain", NEXT / "tests" / "lint" / "shipped_lint.py")
+SL = importlib.util.module_from_spec(_spec)
+assert _spec is not None and _spec.loader is not None
+_spec.loader.exec_module(SL)
 
 SWEEPS = [
     "measured-sweeps", "dependency-triage", "docs-drift",
@@ -111,7 +121,8 @@ def test_lint_ties() -> None:
 
     headings = [
         line[len("### "):].strip().lower().replace(" ", "-")
-        for line in SPEC.read_text(encoding="utf-8").splitlines()
+        for line in SL._check.design_path(
+            "workflows/maintain.md").read_text(encoding="utf-8").splitlines()
         if line.startswith("### ")
     ]
     heads = [one for one in headings if one in set(SWEEPS)]
@@ -119,8 +130,8 @@ def test_lint_ties() -> None:
 
     table = (NEXT / "tests" / "lint" / "roster.toml").read_text(encoding="utf-8")
     assert "maintain" in table
-    methods = (NEXT.parent / "rewrite" / "spec" / "tables"
-               / "step-methods.toml").read_text(encoding="utf-8")
+    methods = SL._check.design_path(
+        "tables/step-methods.toml").read_text(encoding="utf-8")
     sections = methods.split("[[step]]")
     for sweep, agent, method in TIES:
         tied = [
