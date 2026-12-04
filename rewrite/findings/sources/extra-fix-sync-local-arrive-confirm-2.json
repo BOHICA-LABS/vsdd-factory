@@ -1,0 +1,22 @@
+[
+ {
+  "id": "fix-sync-local-arrive-C2-1",
+  "origin": "fix-sync-local-arrive, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py (_local, the arrival refusal's attribution clause: `git(root, \"log\", \"-1\", \"--format=%h %an\", listed, \"--\", \"local\")`)",
+  "problem": "CAUSED BY THE FIX OF fix-sync-local-arrive-C1-3. T-INCOMING refuses a record 'with the path, the last commit that changed it and that commit's author', and the arrival refusal is to answer 'the same way' (rewrite/spec/tables/sync-checks.toml, T-INCOMING). The clause reads the last commit that changed anything under local/, not the last commit that changed the path the refusal names. When the fetched tree tracks more than one local/ path, the refusal names one path with another commit and another author. Measured in a scratch clone of mark 8fc6e810: the third clone pushed local/a/b as 'A Third Person' (9fef193), then local/clone.json as 'A Fourth Person' (c1b3173). A's sync answered 'T-LOCAL: on the state branch of shared, local/a/b is tracked under .factory/local/, which never leaves the clone (last changed in c1b3173 by A Fourth Person); ...', while `git log -1 --format='%h %an' factory-artifacts -- local/a/b` on the bare repository gives '9fef193 A Third Person'. With one author it also happens during the recovery: after the remote removed local/clone.json (2f008c4), the refusal for local/a/b named 2f008c4, the commit that removed the other path. The remedy still works, so the message misleads; it does not block.",
+  "proposed_resolution": "In the same block of `_local`, read the log of the path the refusal names. The text `_travelled_paths` returns begins with that path, and ruling 1 forbids changing `_travelled_paths`, so take `name = arrived_local.partition(\" is tracked under \")[0]` and read `git(root, \"log\", \"-1\", \"--format=%h %an\", listed, \"--\", f\":(literal){name}\")`. Test in next/tests/unit/test_fix_sync_local_arrive.py: the third clone pushes local/a/b, then sets user.name to 'A Fourth Person' and pushes local/clone.json. A's sync is refused naming local/a/b, with the first commit's short id and 'A Third Person', and 'A Fourth Person' does not appear in the error. Add a break row to next/tests/unit/fix_sync_local_arrive_breaks.json that puts the pathspec back to \"local\", held by that test.",
+  "packages": ["M1"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-sync-local-arrive-C2-2",
+  "origin": "fix-sync-local-arrive, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py (_local, the attribution clause's fallbacks: `except GitError: last_changed = \"\"` and the `if last_changed:` branch not taken)",
+  "problem": "CAUSED BY THE FIX OF fix-sync-local-arrive-C1-3. The fix added two fallbacks: the log call failing (a GitError, for example its 60 s timeout) and the log answering nothing. In both, the refusal is to stand without the clause. No test reaches either branch. Break, made in a scratch clone of mark 8fc6e810: the except branch set `last_changed = \"BROKEN-SHA BROKEN AUTHOR\"`, and the initial `who` was set to ' (BROKEN: no commit could be read)'. tests/unit/test_fix_sync_local_arrive.py, test_team_sync_cmd.py and test_team_sync_breaks.py then gave 20 passed in 16.00s.",
+  "proposed_resolution": "Keep the fallback. Letting the GitError rise would turn the refusal into `failed` through `_local`'s outer `except GitError`. Add a test to next/tests/unit/test_fix_sync_local_arrive.py that monkeypatches `vsdd.state.sync.git` with a wrapper: for a call whose arguments hold \"log\" and \"--format=%h %an\" it raises GitError, and every other call passes through to the real `git`. A's sync after the hand commit of local/x still answers refused, naming T-LOCAL and local/x, with no '(last changed in ' in the error. Add a second case where the wrapper answers \"\" for that call, with the same assertions. Add a break row that makes the except branch re-raise, held by the first case.",
+  "packages": ["M1"],
+  "on_slice_path": false
+ }
+]

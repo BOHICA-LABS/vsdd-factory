@@ -918,6 +918,35 @@ def _local(root: Path, cfg: dict, record: dict, remote: str, listed: str, head: 
                         f"{remote} refs/heads/{STATE_BRANCH}:refs/heads/{STATE_BRANCH}"
                     ),
                 )
+            # T-LOCAL at the arrival (T-INCOMING: a path under local/ in an
+            # arriving commit is refused): judged once, on the tree that
+            # arrived, and only where a tree arrived at all — base == listed
+            # says the fetched head is this mount's own history already, and
+            # this clone's own head is the push half's to judge. While that
+            # tree tracks one, nothing of it is taken.
+            arrived_local = (
+                _travelled_paths(root, listed) if listed and base != listed else ""
+            )
+            if arrived_local:
+                last_changed = ""
+                try:
+                    last_changed = git(
+                        root, "log", "-1", "--format=%h %an", listed, "--", "local"
+                    ).strip()
+                except GitError:
+                    last_changed = ""
+                who = ""
+                if last_changed:
+                    sha, _, author = last_changed.partition(" ")
+                    who = f" (last changed in {sha} by {author})"
+                return _result(
+                    "refused", remote=remote, head=head, remote_head=listed,
+                    error=(
+                        f"T-LOCAL: on the state branch of {remote}, {arrived_local}{who}; "
+                        "nothing that arrived was taken. Remove the path there with a "
+                        "commit, then sync"
+                    ),
+                )
             hand_edits: list[dict] = []
             judged = _judge_arrived(root, base, listed)
             if base and seen_head:

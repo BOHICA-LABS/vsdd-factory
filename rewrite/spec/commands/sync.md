@@ -53,6 +53,8 @@ In order:
    whose push had got no answer (T-PUSH), combine (T-COMBINE), withhold what another clone holds
    (T-HOLD, T-SETTLE), remove the claims a full sync removes (T-RELEASE), fast-forward the mount and
    then, not before, write the clone record with the fetched head as `sync.remote_head` (T-HISTORY).
+   A path under `local/` in the tree that arrived refuses the whole step (T-LOCAL): the mount takes
+   nothing of it until a commit on the remote has removed the path.
 5. Push the mount's head, naming the head it was built on, and judge the answer (T-PUSH). A lost race
    goes back to step 3 with `sync.remote_head` as it was, so step 4 checks all that arrived.
 6. Under `flush.lock`: write the outcome to the clone record ([[record:clone]]).

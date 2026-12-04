@@ -1,0 +1,85 @@
+[
+ {
+  "id": "fsla-guard-off",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "            arrived_local = (\n                _travelled_paths(root, listed) if listed and base != listed else \"\"\n            )\n",
+  "new": "            arrived_local = \"\"\n",
+  "tests": [
+   "tests/unit/test_fix_sync_local_arrive.py::test_an_arriving_local_path_is_refused_and_nothing_is_taken",
+   "tests/unit/test_fix_sync_local_arrive.py::test_this_clones_own_record_is_not_replaced_by_an_arriving_one",
+   "tests/unit/test_fix_sync_local_arrive.py::test_the_command_exits_nonzero_and_prints_the_rule",
+   "tests/unit/test_fix_sync_local_arrive.py::test_the_join_of_a_new_clone_refuses_until_the_remote_is_clean"
+  ],
+  "why": "With the tree that arrived no longer read, the sync takes the path under local/ and answers synced."
+ },
+ {
+  "id": "fsla-no-arrival-no-refusal",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "                _travelled_paths(root, listed) if listed and base != listed else \"\"\n",
+  "new": "                _travelled_paths(root, listed) if listed and listed != head else \"\"\n",
+  "tests": [
+   "tests/unit/test_fix_sync_local_arrive.py::test_a_removal_made_in_the_mount_publishes_through_the_sync"
+  ],
+  "why": "The guard judges the remote's tree even where the fetched head is this mount's own history already (base == listed): the clone's own removal of the path is then refused by the arrival instead of pushed (finding C1-1)."
+ },
+ {
+  "id": "fsla-diverged-takes",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "            arrived_local = (\n                _travelled_paths(root, listed) if listed and base != listed else \"\"\n            )\n",
+  "new": "            arrived_local = (\n                _travelled_paths(root, listed)\n                if listed and base != listed and base == head else \"\"\n            )\n",
+  "tests": [
+   "tests/unit/test_fix_sync_local_arrive.py::test_a_diverged_arrival_is_refused_with_nothing_taken"
+  ],
+  "why": "The guard held to a fast-forward arrival only: on a diverged fetch (this clone holds a state commit the remote lacks) the tree that arrived is not judged, the mount takes local/x and only the push half refuses afterwards (finding C1-2)."
+ },
+ {
+  "id": "fsla-reads-the-mount",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "                _travelled_paths(root, listed) if listed and base != listed else \"\"\n",
+  "new": "                _travelled_paths(root, head) if listed and base != listed else \"\"\n",
+  "tests": [
+   "tests/unit/test_fix_sync_local_arrive.py::test_an_arriving_local_path_is_refused_and_nothing_is_taken"
+  ],
+  "why": "The tree judged is the one that arrived, not this clone's own head, which the push already judges."
+ },
+ {
+  "id": "fsla-path-not-named",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "                        f\"T-LOCAL: on the state branch of {remote}, {arrived_local}{who}; \"\n",
+  "new": "                        f\"T-LOCAL: on the state branch of {remote}; \"\n",
+  "tests": [
+   "tests/unit/test_fix_sync_local_arrive.py::test_an_arriving_local_path_is_refused_and_nothing_is_taken"
+  ],
+  "why": "The refusal names the path, so the person knows what to remove on the remote."
+ },
+ {
+  "id": "fsla-last-changed-not-told",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "                    who = f\" (last changed in {sha} by {author})\"\n",
+  "new": "                    who = \"\"\n",
+  "tests": [
+   "tests/unit/test_fix_sync_local_arrive.py::test_an_arriving_local_path_is_refused_and_nothing_is_taken"
+  ],
+  "why": "T-INCOMING refuses a record with the path, the last commit that changed it and that commit's author; the arrival refusal answers the same way (finding C1-3)."
+ },
+ {
+  "id": "fsla-refused-for-ever",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "            arrived_local = (\n                _travelled_paths(root, listed) if listed and base != listed else \"\"\n            )\n",
+  "new": "            arrived_local = (\n                _travelled_paths(root, listed) if listed and base != listed else \"\"\n            )\n            if not arrived_local and listed and base != listed and \"local/\" in git(\n                root, \"log\", \"--name-only\", \"--format=\", f\"{base}..{listed}\"\n            ):\n                arrived_local = \"local/ was tracked by a commit that arrived\"\n",
+  "tests": [
+   "tests/unit/test_fix_sync_local_arrive.py::test_a_later_commit_that_removes_the_path_lets_the_sync_through"
+  ],
+  "why": "The tree that arrived is judged once, not commit by commit: a later commit that removes the path is the remedy."
+ },
+ {
+  "id": "fsla-no-remedy-told",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "                        \"nothing that arrived was taken. Remove the path there with a \"\n                        \"commit, then sync\"\n",
+  "new": "                        \"nothing that arrived was taken\"\n",
+  "tests": [
+   "tests/unit/test_fix_sync_local_arrive.py::test_an_arriving_local_path_is_refused_and_nothing_is_taken"
+  ],
+  "why": "The refusal tells the person the recovery: remove the path on the remote with a commit, then sync."
+ }
+]
