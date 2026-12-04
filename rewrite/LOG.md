@@ -5647,3 +5647,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - survey-upkeep joined as the 28th level (38abc77d); lint-first closed; lint-first and docs-contrib ruled to join late; their rounds widen-lint-first-r3 and docs-contrib-r4 launched (ORCH-225, ORCH-226). Written at 18:08.
 
 - fix-cross-scan, fix-run-leftovers and fix-packet-sections cut from survey-upkeep's joined commit and launched. Written at 18:09.
+
+- The cut of hub-deliver made ready ahead of its signal (cut_hub_deliver.sh, pre-flighted in scratch); ORCH-227 and ORCH-228 numbered. Written at 18:11.
