@@ -1,0 +1,50 @@
+[
+ {
+  "id": "ORCH-198",
+  "outcome": "fixed",
+  "what_was_done": "Fixed and confirmed (two passes; the first confirmation 1 of 1, the second 2 of 2; nothing open that is the round's own). A survey of the feature frame whose own feature cycle is open asks `cycle_open` in place of `baseline_exists` (the one open cycle is of kind feature and its id is the one the survey's request step set), and its frame's `baseline` is the one the cycle stored at its opening, the standing reading when the cycle stored none; the status row spec_stale reads the decision the next survey opens (with one cycle open that cycle's own latest spec decision, with none or several the project's) and names `vsdd survey feature` for a feature cycle; the verify frame reads the picked cycle's stored baseline, the standing reading when it stored none. Both confirmers ran the blocker's two sequences through the tree's real bin/vsdd with a scratch home: after a kill, status names the workflow feature with no spec_stale row and the resumed survey answers ok with a new run in the same cycle, the dead run's seven evolve stages counted as done, cycle_open met and the frame's baseline 'ingest'; after the cycle's spec decision is approved the next survey answers ok; the base refuses both with baseline_exists unmet. Named out by measurement on the round's base: the frames maintain, release, plan, story and wave and the standard route rows. The report-taker's own runs on the unit's tree: the round's line whole through the queue, 1650 passed, 13 skipped, 1 xfailed in 318.98s (0:05:18); the table of breaks 9 of 9 held; slip and scope empty; no assertion of a landed test deleted or weakened (no existing test file is touched). ON A TRIAL OF THE JOIN onto the stack's top (survey-upkeep, in a scratch clone): no stop; the hotfix opening of survey-upkeep and this round's own-cycle rule answer together as each did alone but for the frame's baseline key of a hotfix cycle (ORCH-223, below). A nit the second confirmer named and did not raise: the docstring of feature._frame_baseline says 'when the survey's cycle is open' while the code falls back whenever the stored value is empty (entered as ORCH-232). Sealed as 01cd5ef20fc7ab9da99d21196e80d70a8510cf3b. On the stack as 01cd5ef20fc7ab9da99d21196e80d70a8510cf3b. THE REAL RUN THE ROUND UNBLOCKS is the continuation of the brownfield rehearsal B-R4 (U/.orch/rehearse_b_r4_cont.sh), the orchestrating session's to start on a tree that holds the round.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py (precondition_rows, _own_open_cycle, _frame_baseline); next/plugins/vsdd-factory/py/vsdd/state/status_spec_stale.py; next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py (_cycle_baseline); next/tests/unit/test_fix_feature_baseline_resurvey.py; next/tests/unit/fix_feature_baseline_breaks.json; rewrite/spec/tables/preconditions.toml, rewrite/spec/topics/status-report.md, rewrite/spec/records/cycle.md, rewrite/spec/commands/survey.md"
+ },
+ {
+  "id": "fix-feature-baseline-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the second pass and confirmed: verify._cycle_baseline answers the cycle's stored baseline when it is not empty and the project's standing reading otherwise, the shape feature._frame_baseline has, so a maintenance cycle after a release and a cycle a brief opened verify in delta scope and not as a first release again (the second confirmer through the real tool: delta and first_release false on the mark, full and true on the first pass's mark, delta and false on the base); the three docstrings and the D5 sentence of rewrite/spec/commands/survey.md say so; a test and a break row hold it.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py; rewrite/spec/commands/survey.md; next/tests/unit/test_fix_feature_baseline_resurvey.py::test_verify_of_a_maintenance_cycle_after_a_release"
+ },
+ {
+  "id": "fix-feature-baseline-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the second pass and confirmed: feature._own_open_cycle no longer answers yes for a survey that names no cycle (the survey's cycle must be the open one), and three tests with their break rows hold that arm, the kind arm and the status row's `== 1`.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py; next/tests/unit/test_fix_feature_baseline_resurvey.py; next/tests/unit/fix_feature_baseline_breaks.json"
+ },
+ {
+  "id": "fix-feature-baseline-C1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not this unit's and not caused by it: the cross test tests/cross/test_survey_build__wf_ingest.py::test_located_finding_of_the_review_is_stored sends its payload with VSDD_FACTORY_ROOT set to the repository's next/, so the rule's step.recorded event lands in the git-ignored next/.factory/local/events of the tree the suite runs in (seen again by the second confirmer). The same test as widen-survey-upkeep-r3-C1-2: for the close-out's pass over the tests, as the entry proposes.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "fix-feature-baseline-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Not this unit's files and not caused by it (the same on the round's base and on its mark): state/surveys/brief.py opens the product cycle, and delivery/newfix.py the maintenance cycle at both of its calls, with an empty baseline, against rewrite/spec/records/cycle.md; a brief-opened product cycle on a standing ingest whose own specification change left spec@_standing stale verifies in full scope as a first release. Minor and off the path of ordinary use; a product change in two landed files (survey-plan's and delivery-governed's; newfix.py is also a hunk of hub-deliver and of flags-lifecycle): for the close-out, as the entry proposes (each opener stores baseline_of's reading, with a test and a break each).",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "ORCH-223",
+  "outcome": "left-for-builder",
+  "what_was_done": "THE ROW IS REPAIRED BY THIS ROUND'S SECOND PASS, measured by the report-taker on a trial of the join onto the stack's top (survey-upkeep) through the real survey (U/.check/fix-feature-baseline-join-hotfix-probe.txt): on a project with a standing ingest, a release 1.2.0 and an open feature cycle whose evolve left spec@_standing stale, a critical request opens hotfix-1.2.1 with the preconditions project_ready, hooks_alive and baseline_exists (met), as on survey-upkeep alone: feature._own_open_cycle no longer answers yes for a survey that names no cycle of its own, which is how the hotfix opening reaches the rows. WHAT IS LEFT: config.frame.baseline of that opening reads 'v1.2.0' (the tag the hotfix cycle stored, by feature._frame_baseline) where survey-upkeep alone gave '1.2.0' (the version baseline_of answers), while a feature cycle opened on the same release stores '1.2.0'; and no test through the real survey holds which row a hotfix opening asks on a tree with both units (the arm itself is held by this round's test of a survey that names no cycle, with its break). Nothing is refused wrongly on any tree. Minor and off the path of ordinary use: for the close-out: one form of the key on every tree, ruled with rewrite/spec/commands/survey.md, and that test with a break. SEEN ON THE SAME TRIAL (entered as ORCH-231): once the hotfix cycle is open beside the feature cycle (two cycles open), `vsdd status` lists spec_stale with the fix `vsdd survey spec` again, the row this round takes away while the feature cycle is the one open cycle (U/.check/fix-feature-baseline-join-hotfix-status-probe.txt).",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "ORCH-231",
+  "outcome": "left-for-builder",
+  "what_was_done": "The report-taker's finding at the trial of the join onto survey-upkeep, measured through the real tool: with a hotfix cycle open beside a feature cycle whose own evolve left spec@_standing stale (a released project), `vsdd status` lists spec_stale with the fix `vsdd survey spec`; with the feature cycle alone it does not. The round's rule reads the open cycle's own decision only while exactly one cycle is open, and its test holds the project-wide reading for two. Minor, off the path of ordinary use, nothing refused: for the close-out, with ORCH-223.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ },
+ {
+  "id": "ORCH-232",
+  "outcome": "left-for-builder",
+  "what_was_done": "The second confirmer's nit, entered by the orchestrating session: the docstring of feature._frame_baseline against its code. For the close-out.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out)"
+ }
+]

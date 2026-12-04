@@ -5657,3 +5657,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - fix-feature-baseline reported; a fork takes the report and prepares the continuation of B-R4. Written at 18:28.
 
 - The unit flags-jobs reported; a fork takes the report. Written at 18:37.
+
+- fix-feature-baseline closed and joined as the 29th level (01cd5ef2); the continuation of B-R4 started on it under the guard (bi8jemo0c). Written at 18:47.
