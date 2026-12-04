@@ -1,0 +1,110 @@
+[
+ {
+  "id": "WR-proof-team-1-1",
+  "outcome": "fixed",
+  "what_was_done": "main() now spawns the two story children, waits for both, and only then, when the wave runs, spawns the wave child and waits for it, its limit counted from its own start (each _Child's wait was already bounded from its own start). Added test n:wave_order: the full form with the stand-in and a stand-in wave.js (RU.plugin_source monkeypatched, carried to the children by the driver's new internal --plugin-source), asserting begin-b-wave >= max(end-a, end-b). New break PT1-wave-early restores today's order (the wave spawned before the waits) and fails n:wave_order.",
+  "where": "next/tests/e2e/team_run.py (main, _spawn); next/tests/team/test_proof_team_run.py::test_n_wave_order; next/tests/unit/proof_team_1_breaks.json PT1-wave-early"
+ },
+ {
+  "id": "WR-proof-team-1-2",
+  "outcome": "fixed",
+  "what_was_done": "Run carries bare (<dir>/remote/bare.git on both paths: the run sets it from team.bare, _assert_only from the kept directory), and the claim history reads it. _assert_only now runs _status for each clone that holds an attempt and judges only the directories that hold one (a and b under --only stories). main writes b-wave/run.json only when the wave runs. Added test n:assert_only on the kept world directory: the same failed names as the run read by name, and a green answer once the claim history is planted. New break PT1-assert-bare leaves Run.bare unset and fails n:assert_only.",
+  "where": "next/tests/e2e/team_run.py (Run, _assert_only, main); next/tests/team/test_proof_team_run.py::test_n_assert_only; next/tests/unit/proof_team_1_breaks.json PT1-assert-bare"
+ },
+ {
+  "id": "WR-proof-team-1-3",
+  "outcome": "fixed",
+  "what_was_done": "no_refused_write walks every session grouped by clone (b-wave's session is B's), reads each clone's event log directly (a line that is not JSON, or no log for a clone whose sessions ran, is 'not measurable'), searches tool_result contents only in the transcripts, requires a status dict with a problems list else 'not measurable', and main catches _status's TimeoutExpired (and OSError) so the report is always written. n:blind asserts the no_refused_write failure and adds a raising check counted 'not measurable'. New test n:wave_codes: a code in a b-wave tool result fails naming it; prose outside tool results is no evidence.",
+  "where": "next/tests/e2e/team_run.py (_check_no_refused_write, _clone_of, _event_log, _tool_results, _status); next/tests/team/test_proof_team_run.py::test_n_blind, ::test_n_wave_codes"
+ },
+ {
+  "id": "WR-proof-team-1-4",
+  "outcome": "fixed",
+  "what_was_done": "main installs SIGTERM, SIGINT and SIGHUP handlers: each live child is ended by its pid (SIGTERM to its group), the child is reaped with a bounded wait (30 s, then the group is SIGKILLed, both communicates bounded), the report is written with every attempt recorded killed and the driver exits 1. The second communicate of _Child.wait is bounded at last. Added test n:signal (the driver as a subprocess, SIGTERM after both sessions began: exit 1, the report stands, attempts recorded killed) and n:parent_limit (the parent's limit path with _CHILD_SLACK drawn down: the child ended and recorded killed). New breaks PT1-signals-deaf (no handlers) and PT1-term-noop (_terminate a no-op) fail them.",
+  "where": "next/tests/e2e/team_run.py (_Interrupted, _install_signals, _restore_signals, _interrupted, _Child, _terminate); next/tests/team/test_proof_team_run.py::test_n_signal, ::test_n_parent_limit; next/tests/unit/proof_team_1_breaks.json PT1-signals-deaf, PT1-term-noop"
+ },
+ {
+  "id": "WR-proof-team-1-5",
+  "outcome": "fixed",
+  "what_was_done": "s16's sync now runs behind a python -B -c prelude that takes the pty as controlling terminal (TIOCSCTTY) and then execs the CLI, so ssh's prompt behaviour is ssh's own; the scenario asserts not timed_out, ssh's own host-key line, and GR.assert_read over the session's calls; the loopback skip is taken from the sshd's own start failure (team.sshd() raises with the daemon's output, which require_loopback carries). The product's network form still makes the sync fail at once; break PT1-s16-askpass (the accept-new form) still fails it.",
+  "where": "next/tests/team/test_proof_team_base.py (_CTTY_PRELUDE, test_s16_prompts_over_ssh, require_loopback, loopback_problem)"
+ },
+ {
+  "id": "WR-proof-team-1-6",
+  "outcome": "fixed",
+  "what_was_done": "s22 asserts the page's clause on the pushed local/x: state refused, T-LOCAL and local/x named, nothing of the commit under A's .factory/local/, and a second sync refused too. On this tree the scenario is red at exactly those assertions -- the built sync reports the arriving local/x as hand edits and answers synced -- which is the D6 finding on M1 (T-LOCAL) the review predicted; it is filed as WR-proof-team-1-F1-1 in rewrite/findings/sources/extra-widen-proof-team-1-fix.json with the measured answer. The alternative, rewording PT 22 to the report answer, would need M1 and the spec round and was not taken.",
+  "where": "next/tests/team/test_proof_team_base.py::test_s22_one_machines_data; rewrite/findings/sources/extra-widen-proof-team-1-fix.json WR-proof-team-1-F1-1"
+ },
+ {
+  "id": "WR-proof-team-1-7",
+  "outcome": "fixed",
+  "what_was_done": "s11: B now edits the cycle record's request key, four lines from A's title; the test asserts the remote's record equals A's whole record and that B's aside holds B's whole record (parsed, by equality). s12: the person's merge is real -- the merge's non-zero exit is asserted, the conflict's markers are asserted present, the resolution drops the marker lines and replaces both sides' lines with the person's line, every git exit of the resolution is checked, the published remote holds no markers, and B's line is asserted to survive in B's mount at diverged. s10: the route answer on both clones is human while the broken record stands (vsdd status's next.kind) and not human after the repair, and the named commit equals C's pushed head (full sha).",
+  "where": "next/tests/team/test_proof_team_base.py (test_s11_one_record_changed_on_two_clones, _CycleRecord, test_s12_text_edited_on_both_sides, test_s10_a_record_edited_by_hand)"
+ },
+ {
+  "id": "WR-proof-team-1-8",
+  "outcome": "fixed",
+  "what_was_done": "n:paths no longer pins report['failed']: it asserts each failed name is a check of RN.CHECKS with a failed counted result, that runs_overlapped is failed with 'not measurable' and counted, and this part's five checks by name. The whole list is never asserted, so part 2's seven rows cannot break it.",
+  "where": "next/tests/team/test_proof_team_run.py::test_n_paths"
+ },
+ {
+  "id": "WR-proof-team-1-9",
+  "outcome": "fixed",
+  "what_was_done": "Added the exit-0 path (test_n_exit_zero: the full form at --tier roster, budget_usd 30.0 and timeout_minutes 120.0 asserted in every run record, a claim history planted while the wave session ran, report ok true, exit 0) and the wave-order full form (test_n_wave_order). Added to n:refusals a _make_team raising HarnessError('bad_root') (the code in the line), an overlay the loader refuses (LoadRefused) and a LoadFailed, each exit 2. The new break PT1-exit-always-one makes the success path exit 1 and fails n:exit_zero; PT1-team-code drops the code from _team_problem and fails the bad_root row.",
+  "where": "next/tests/team/test_proof_team_run.py (test_n_exit_zero, test_n_wave_order, test_n_refusals); next/tests/unit/proof_team_1_breaks.json PT1-exit-always-one, PT1-team-code"
+ },
+ {
+  "id": "WR-proof-team-1-10",
+  "outcome": "fixed",
+  "what_was_done": "Restored the base wording of team-harness's harness paragraph (the -I sentence included) and of the suite paragraph in packaging/proof-team.md; the unit's hunk is now only the plan's three sentences (the reader/mirror paragraph) plus the pointer of the run's section to [[packaging:proof-team-run]]. The page measures 15,337 bytes, under the 16,384 cap. build-plan.md line 75 now points at [[packaging:proof-team-run]] (a one-line hunk outside paths.txt, made because the review's fix names it), and team_run.py's docstring cites the new page. The new page proof-team-run.md and its d33.toml row stay as the builder left them for the orchestrating session to sanction or refuse (WB-proof-team-1-2).",
+  "where": "rewrite/spec/packaging/proof-team.md; rewrite/spec/packaging/build-plan.md line 75 (hunk); next/tests/e2e/team_run.py (docstring)"
+ },
+ {
+  "id": "WR-proof-team-1-11",
+  "outcome": "fixed",
+  "what_was_done": "The reader enforces 5.4's shape in _read_call: every global option pair before the verb (-c with '=' in its value, -C, --git-dir, --work-tree, --namespace as separate words), a remote required for all three verbs, every option before the remote, exactly one [+]src:dst for push (colon required), a colon in every fetch refspec. unread scans the argv for the member word standing after a global option's value (gitrun.subcommand answers the option's value), and 'remote add -f' is a member. Added a k:reader row per case (nine new tests); new break PT1-reader-nolease-ok accepts a push with no refspec and fails its row.",
+  "where": "next/tests/team/gitread.py (network, unread, _member_word, _read_call, _is_member, _GLOBAL_PAIRS); next/tests/team/test_proof_team_tools.py::TestReader; next/tests/unit/proof_team_1_breaks.json PT1-reader-nolease-ok"
+ },
+ {
+  "id": "WR-proof-team-1-12",
+  "outcome": "fixed",
+  "what_was_done": "_ls_tree runs git rev-parse --verify --quiet on the spec first and answers [] when the tree is absent (exit 1, quiet), still raising unreadable on other failures. New test k:claims: {} on a fresh team, one claim planted by a hand commit and read by its scope's name, and a file that is not JSON is unreadable. The new test also exposed that W.claims read _bare_show without the F: prefix; fixed (the prefix is now part of the read). New break PT1-claims-absent restores today's check and fails k:claims.",
+  "where": "next/tests/team/walk.py (_ls_tree, claims); next/tests/team/test_proof_team_tools.py::test_k_claims; next/tests/unit/proof_team_1_breaks.json PT1-claims-absent"
+ },
+ {
+  "id": "WR-proof-team-1-13",
+  "outcome": "fixed",
+  "what_was_done": "runs_overlapped reads the claim history oldest first and pairs each story's first add with every other story's first removal after it, ordered by the event's place in the branch's whole chronological history, so a claim taken again after the run hides nothing. A claim with no add or no removal at all stays 'not measurable' (5.1). New test n:overlap_rule over the three planted histories (overlap ok, sequential failed, overlap then re-claimed ok). New break PT1-overlap-newest restores the newest-add reading and fails it.",
+  "where": "next/tests/e2e/team_run.py (check_runs_overlapped, _claim_events); next/tests/team/test_proof_team_run.py::test_n_overlap_rule; next/tests/unit/proof_team_1_breaks.json PT1-overlap-newest"
+ },
+ {
+  "id": "WR-proof-team-1-14",
+  "outcome": "fixed",
+  "what_was_done": "The driver refuses an unknown --tier (the roster's two tiers named in the line), a --timeout at or below zero, a first word other than story, and a --dir that is a file, each exit 2 with one line; main catches HarnessError, LoadFailed and LoadRefused by name around _make_team, and _commit_states no longer swallows exceptions (a git failure is the reader's git_failed, anything else reaches the check wrapper as not measurable). n:refusals has the new rows. Break PT1-only-any accepts any --only and fails its row.",
+  "where": "next/tests/e2e/team_run.py (main, _refuse_directory, _status, _TIERS); next/tests/team/test_proof_team_run.py::test_n_refusals; next/tests/unit/proof_team_1_breaks.json PT1-only-any"
+ },
+ {
+  "id": "WR-proof-team-1-15",
+  "outcome": "fixed",
+  "what_was_done": "The unused imports and locals are gone: test_proof_team_base.py's module-level make_team import (F401) and the shadowing local import (F811); test_proof_team_run.py's unused walk import (F401, the module-level import is used again by the new helpers) and the local walk import in _two_stories_partial (F811). The files are clean under ruff's default set.",
+  "where": "next/tests/team/test_proof_team_base.py; next/tests/team/test_proof_team_run.py"
+ },
+ {
+  "id": "WR-proof-team-1-16",
+  "outcome": "fixed",
+  "what_was_done": "loopback_problem now answers from the harness's own probe (harness.loopback_bindable); _clone_environ is the harness's _environ; _bare_text is walk's bare_git. The sshd's start failure is the daemon output the skip and the CI failure carry. make_team refuses a root_name that is no single path member ('', '.', '..', or holding '/') with bad_root, inside the unit's H1 statements. The remaining cross-module names -- walk.bare_env, walk.bare_git, walk.TWO_STORIES, walk.F (F is named in the plan's 3.3), scenarios.T0, scenarios.TESTED_FILES, RN.Run and RN.check_runs_overlapped -- are listed here as the shared names of this unit's own files, each used by the driver, the lint or the scenarios; H1's hunk in harness.py stays within the root_name and marker statements.",
+  "where": "next/tests/team/test_proof_team_base.py; next/tests/team/harness.py (H1); next/tests/team/scenarios.py"
+ },
+ {
+  "id": "WR-proof-team-1-17",
+  "outcome": "fixed",
+  "what_was_done": "_patient_team is a direct make_team call on a fresh directory, no retry hiding a pending-join race (D6): a refusal surfaces with its code and the scenario reports it. The unused t2 name and the abandoned first attempt's tree are gone with the retry.",
+  "where": "next/tests/team/test_proof_team_base.py (_patient_team)"
+ },
+ {
+  "id": "WR-proof-team-1-18",
+  "outcome": "fixed",
+  "what_was_done": "The mirror test's rev-parse runs in W.bare_env. The oracle's green side is tested: both delivered changes in one checkout, every vector holds, exit 0. W.synced raises sync_unanswered on a timed-out or non-JSON answer, with a test for both shapes. The breaks table gained the rows it lacked: the plan's 'drop a bracket' (PT1-bracket-dropped), not_ours (PT1-mirror-not-ours), bad_root (PT1-bad-root-none), the refusals rows (PT1-only-any, PT1-team-code, PT1-exit-always-one), n:paths's exit-0 break and the new tools' breaks (PT1-reader-nolease-ok, PT1-claims-absent) and the run's (PT1-wave-early, PT1-assert-bare, PT1-signals-deaf, PT1-term-noop, PT1-overlap-newest); PT1-run-sequential's hunk was rewritten for the driver's new main.",
+  "where": "next/tests/team/test_proof_team_tools.py; next/tests/team/walk.py (synced); next/tests/unit/proof_team_1_breaks.json"
+ }
+]

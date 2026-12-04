@@ -1,0 +1,8 @@
+[
+  {
+    "id": "WR-proof-team-1-11",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts (a) and (b) are built and held: 'remote add' is read by the allow-list (-ft, --fet, --fetc, -tmain, a trailing --fetch and a bare --mirror all unread; the allowed forms read as offline) and 'maintenance' left _OFFLINE_BUILTINS. Part (c), the differential row TestReader::test_differential_against_real_git, does not measure three of its own corpus forms, and it skips every form whose trace shows no transport, so it passes where it cannot measure. Measured with git 2.43.0 under GIT_TRACE=1 on the row's own corpus: the abbreviated forms are spelled with an extra word (options ['--fet', 'peer'] and ['--fetc', 'peer'], then 'peer' and the bare again), so git exits 129 with 'usage: git remote add [<options>] <name> <url>' and transports nothing; 'maintenance run --task=prefetch' runs in a copy of the template, which has no remote, so it exits 0 and fetches nothing. Spelled right, each one fetches: 'remote add --fet peer <bare>' and '--fetc' each run 'git fetch peer', and prefetch after 'remote add peer <bare>' runs 'git fetch peer --prefetch ...' and git-upload-pack. Only -f, --fetch, -ft, the pull and the leased push are measured. In a scratch clone of refs/widen/proof-team-1/last: with 'maintenance' back among _OFFLINE_BUILTINS only test_the_maintenance_tasks_are_unread fails (1 failed, 28 passed); with '--fet' and '--fetc' added to _REMOTE_ADD_OPTIONS only test_a_remote_add_by_allow_list fails. The differential row passes under both breaks. Ruling (3) asks that row to close the class, and for these forms it does not.",
+    "where": "next/tests/team/test_proof_team_tools.py"
+  }
+]

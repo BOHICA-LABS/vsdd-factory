@@ -1,0 +1,15 @@
+# The two-story overlay as data (plan proof-team-1 3.4): story-ready's files
+# byte for byte, and a second story on files of its own, so both pull
+# requests of wave W-01 merge. No record, no digest and no configuration: the
+# shipped sample carries factory.toml, and the loader's make_ready makes the
+# records through the real stores. No .claude/settings*.json is loaded here.
+
+sample = "sample-project"
+story = "S-1.01"
+
+[cycle]
+id = "c-1"
+title = "Statistics, one story"
+
+[plan.waves]
+"W-01" = ["S-1.01", "S-1.02"]

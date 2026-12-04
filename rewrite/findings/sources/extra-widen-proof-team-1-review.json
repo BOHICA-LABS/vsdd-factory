@@ -1,0 +1,182 @@
+[
+  {
+    "id": "WR-proof-team-1-1",
+    "origin": "widening proof-team-1, review",
+    "severity": "blocker",
+    "where": "next/tests/e2e/team_run.py (main: the list `children` and the wait loop)",
+    "problem": "Rule: decision D2, plan 3.5 and RT 2.2: the two story children run at once and `when both have ended, a third: /vsdd-factory:wave in <dir>/b-wave`. main appends the wave child to `children` before any wait, so all three sessions start in the same instant. Measured in a clone of the mark with a dummy workflows/wave.js and the tests' stand-in sleeping 4 s, through RN.main with no --only: a begin +0.00 end +4.03, b begin +0.01 end +4.05, b-wave begin +0.01 end +4.05 ('wave began before both stories ended: True'). The wave session then runs in B's root (b-wave/project is the link to b/project) while B's story session still runs there, so two sessions share one project and the wave run's cycle claim contends with the story claims, which D2 rules out. The time bound of RT 2.3 (two stages, a call inside 2 x M) is not what the code gives. No test runs the full form: every n test passes --only stories, and the break PT1-run-sequential orders only the two stories. packaging/proof-team-run.md ('the wave session of B last') and the builder's spec_readback state an order the code does not keep. On T0 the full form is refused for want of wave.js, so the defect first shows in part 2's rehearsal T-R4, which part 2 cannot repair (its hunk of team_run.py is rows of RN.CHECKS).",
+    "proposed_resolution": "In team_run.main: spawn the two story children, wait both, then, only when wave_runs, spawn the wave child and wait it, its limit counted from its own start. Test n:wave_order in tests/team/test_proof_team_run.py: the full form (no --only) with the stand-in and a workflows/wave.js stand-in in the plugin source (RU.plugin_source monkeypatched to a copy of the plugin that holds the file; RU.build_drift to empty), asserting begin-b-wave >= max(end-a, end-b) from the stand-in's stamps. Break: spawn the wave child before the waits (today's code); n:wave_order fails.",
+    "packages": ["M5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-proof-team-1-2",
+    "origin": "widening proof-team-1, review",
+    "severity": "major",
+    "where": "next/tests/e2e/team_run.py (_assert_only; main's _write_run_record loop)",
+    "problem": "Rule: plan 5.2 'after a kill --assert-only reports what is there' and RT 3.3 'a fix of a check of RN alone is judged again with RN --assert-only on the kept directory'; row 3 of 1.4 names --assert-only. Parts: (1) _assert_only builds Run(directory, tier) with team None, so check_runs_overlapped answers 'not measurable' for both stories whatever the remote holds. Measured on a kept directory whose remote/bare.git holds the overlapping history add S-1.01, add S-1.02, rm S-1.01, rm S-1.02: the main path's Run (team made) answers ok \"each story's claim was added before the other's was removed\"; the Run _assert_only builds answers two failures 'not measurable: no commit on the remote's factory-artifacts added the claim of S-1.01 / S-1.02'. The judgement RT 3.3 asks can never pass. (2) run.statuses is empty there: no vsdd status --json is run, so the D8 check reads no status answer (and passes that place, WR-proof-team-1-3). (3) It judges every run directory holding a run.json and ignores --only, while main writes b-wave/run.json before any session even with --only stories: measured through the command line, a stories-only run, then --assert-only: failed ['session_ended', 'named_workflow_ran', 'tier_applied', 'runs_overlapped'], with 'b-wave: not measurable: the plugin copy holds no wave.js'. (4) No test runs --assert-only.",
+    "proposed_resolution": "The checks read the bare repository by path, not through the Team: Run gains bare (directory/'remote'/'bare.git'), set on both paths, and _claim_history and _is_ancestor read run.bare. _assert_only runs _status for a and b, and judges only the run directories that hold an attempt (and only a and b under --only stories); main writes b-wave/run.json only when the wave runs. Test n:assert_only: --assert-only on the world's kept directory gives the same report keys and the same failed list as the run; with the overlapping history planted on remote/bare.git, runs_overlapped is ok on both paths. Break: leave Run.bare unset in _assert_only; n:assert_only fails.",
+    "packages": ["M5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-proof-team-1-3",
+    "origin": "widening proof-team-1, review",
+    "severity": "major",
+    "where": "next/tests/e2e/team_run.py (_check_no_refused_write, _status); next/tests/team/test_proof_team_run.py (test_n_blind)",
+    "problem": "Rule: D8 (none of CLAIM_CODES in a line of a clone's event log, in a tool result of its sessions' transcripts, or among the problems of vsdd status --json after the run) and plan 5.1 ('an unreadable event log, transcript or status answer: the check fails, counted, not measurable'). Parts, each measured by calling _check_no_refused_write on a Run built by hand in a clone of the mark: (1) the wave session's transcripts are never read (the loop takes run.sessions.get(clone) for clone in a, b, so b-wave is skipped, though B has two sessions): a b-wave transcript whose tool_result reads 'refused: claim_held by clone-a' gives ok True; the same record under b gives ok False. (2) an unreadable status answer passes: _status answers {} when stdout is no JSON (or the plugin copy is missing, or vsdd failed) and the check skips a place whose problems is None; statuses {} gives ok True. _status's 300 s subprocess timeout is not caught either: the driver then ends with a traceback after the sessions and writes no report. (3) an unreadable event log passes: probe.event_lines skips a line that is no JSON and answers [] for a missing folder; an event line cut short that holds claim_held gives ok True. (4) n:blind pins the wrong answer: it asserts no_refused_write ok True on a run with no event log, no transcript and no status. (5, the minor part) the codes are matched anywhere in a transcript record, not in tool results: a user message 'the codes are claim_held and claim_lost' gives ok False, a false failure once a shipped prompt or skill names the codes (today only schemas/clone.schema.json does).",
+    "proposed_resolution": "In _check_no_refused_write: walk every session of run.sessions, grouped by clone (b and b-wave are B's); for each clone whose sessions ran, require a status answer that parsed to a dict with a list problems, else one failed counted result 'not measurable: the status answer of <clone> ...'; read the event log itself (each .factory/local/events/*.jsonl; a line that is no JSON, or no log for a clone whose sessions ran, is 'not measurable'); search the codes in tool_result contents only. _status catches TimeoutExpired and answers None, which the check counts as not measurable. n:blind asserts no_refused_write fails 'not measurable' when nothing can be read; a new n:wave_codes plants claim_held in a b-wave tool result and asserts the failure. Breaks: skip b-wave; answer {} as a readable status; each fails its test.",
+    "packages": ["M5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-proof-team-1-4",
+    "origin": "widening proof-team-1, review",
+    "severity": "major",
+    "where": "next/tests/e2e/team_run.py (main, _Child.wait, _terminate)",
+    "problem": "Rule: plan 5.2 'A signal or a passed limit ends each child by its pid; each child's run_attempt ends its session's group'. Parts: (1) main installs no signal handler. Measured through the command line in a clone of the mark, stand-in sessions sleeping 20 s: SIGTERM to the driver's own pid once both begin stamps stood; the driver was gone within 2 s, both sessions ran on and wrote their end stamps after it, and no attempt-1/report.json was written. The children run in sessions of their own (start_new_session=True), so neither a SIGTERM nor a terminal's Ctrl-C reaches them: a real run left this way keeps two or three paid sessions running up to their limit, with no record of the kill. (2) The parent's own limit path (_Child.wait at 60 x M + 300 s, then _terminate by the child's pid) is reached by no test: with _terminate made a no-op, tests/team/test_proof_team_run.py passes 5 of 5 (n:limit's 0.06-minute limit is the child's run_attempt's). After that kill, the second communicate() has no bound.",
+    "proposed_resolution": "In main, around the spawns and the waits, install handlers for SIGTERM, SIGINT and SIGHUP that send SIGTERM to each live child by its pid (its run_attempt then ends its session's group and records killed), wait each child at most 30 s and then SIGKILL its group, write the report of what is there and exit 1; bound _Child.wait's second communicate. Tests: n:signal starts the driver in a subprocess with the stand-in sleeping, sends SIGTERM once both begin stamps stand, and asserts each session's run.json attempt is killed, both sessions ended within the bound and report.json stands; n:parent_limit makes the parent's limit short (monkeypatched _CHILD_SLACK and a child that ignores the limit) and asserts the parent's kill. Breaks: no handler; _terminate a no-op; each fails its test.",
+    "packages": ["M5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-proof-team-1-5",
+    "origin": "widening proof-team-1, review",
+    "severity": "major",
+    "where": "next/tests/team/test_proof_team_base.py (test_s16_prompts_over_ssh)",
+    "problem": "Rule: plan 7, a scenario fails on its break (a scenario that passes on its break is a finding); PT 16 'started from a pseudo-terminal, fails at once' (D5: at once is the cause, ssh's own line and no limit's). Parts: (1) the harness's person child (tests/team/harness.py Clone._child, who='person') gets the pty slave as standard input but starts a new session without taking it as its controlling terminal; measured: `tty` prints /dev/pts/14 while `exec </dev/tty` fails 'No such device or address'. ssh asks its host-key question on /dev/tty only, so no prompt can happen whatever the product does. (2) Measured: with the product's whole network form removed (gitrun._run: `if False and text and subcommand(args) in NETWORK_COMMANDS`, so no askpass settings, no session of its own, the caller's standard input), s16 passes: 1 passed in 6.27 s. The builder's break PT1-s16-askpass holds only because accept-new changes ssh's message. (3) `assert answer.code != 0` accepts a timed-out result (code None): a hang at the bound passes when the text names 'authenticity'. (4) s16 reads the recorded calls with GR.network and never runs GR.assert_read, which plan 3.1 says every scenario that reads calls runs.",
+    "proposed_resolution": "In s16, start the sync through a child that takes the pseudo-terminal as its controlling terminal before it runs the CLI: a `python -B -c` prelude that calls fcntl.ioctl(0, termios.TIOCSCTTY, 0) (the harness has already made it a session leader) and then os.execv(sys.executable, [sys.executable, '-B', CLI, '-C', root, 'sync', '--json']), started with who='person'; assert not answer.timed_out, a non-zero exit, ssh's own line in err, GR.assert_read on the calls and no process left. Break: remove the network form as above; s16 then fails. If the harness's person form is to give a controlling terminal to every person call, that change is team-harness's Clone._child (M5, that unit), not this unit's hunk.",
+    "packages": ["M5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-proof-team-1-6",
+    "origin": "widening proof-team-1, review",
+    "severity": "major",
+    "where": "next/tests/team/test_proof_team_base.py (test_s22_one_machines_data); next/plugins/vsdd-factory/py/vsdd/state/sync.py and sync_combine.py (T-LOCAL on what arrives)",
+    "problem": "Rule: PT 22 'a path under local/ in a commit C pushed is refused [T-LOCAL]'; D6: a failing scenario is a finding on the package of its first check, returned with its output, never a loosened assertion. The test asserts `result.get('state') != 'synced' or 'local/x' in body` and `'local/x' in body or 'T-LOCAL' in body`, which a report passes. Measured on the mark: after C pushes local/x on the state branch, A's sync answers state 'synced', error '', hand_edits naming local/x twice (kind outside_factory, and kind local_path 'a path under .factory/local/ arrived from another clone'), and A's mount then holds .factory/local/x, C's file inside A's machine-local folder; a second sync answers 'synced' again. The scenario passes while the product takes in what the page says is refused.",
+    "proposed_resolution": "s22 asserts the page's clause: A's sync is refused, naming T-LOCAL and local/x, and nothing of the commit stands under A's .factory/local/. The scenario then fails on today's product; per D6 that failure is the finding on M1 (T-LOCAL is built_by M1): the sync refuses a fetched commit that adds a path under local/ and takes nothing of it into the mount (sync.py's incoming step, sync_combine's local guard), or M1 settles with the spec round that a report is the answer and PT 22's 'is refused' is reworded, and the test then asserts that one answer. Break: PT1-s22-local-path as now.",
+    "packages": ["M1", "M5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-proof-team-1-7",
+    "origin": "widening proof-team-1, review",
+    "severity": "major",
+    "where": "next/tests/team/test_proof_team_base.py (test_s11_one_record_changed_on_two_clones, test_s12_text_edited_on_both_sides, test_s10_a_record_edited_by_hand)",
+    "problem": "Rule: plan 7, a scenario builds its case and ends as its paragraph says, clause by clause. Parts: (1) s11 'in lines far apart': both clones change the one key title, the same line, so the case that tells a whole-record rule from a line merge (a record neither clone wrote) is never built. Measured: with A changing title and B changing request (four lines apart), the product keeps the remote's record whole and sets B's aside, so the scenario would hold with the right case; it does not build it. (2) s12 'after a merge by hand': the person's merge runs `git -C .factory merge ... || git -C .factory status` and `git ... commit ... || true`, so a failed merge or commit is swallowed. Measured: the merge conflicts, the test rewrites the two lines and leaves git's markers, and the published conventions.md is '<<<<<<< HEAD / the person's merge / ======= / the person's merge / >>>>>>> refs/remotes/upstream/factory-artifacts / ## Conventions ...'; the scenario passes. 'nothing pushed or lost': B's own line is not asserted to survive in B's mount at diverged. (3) s10 'stops its unit': T-INCOMING says the unit stops with the route answer human; the test asserts only a status problem. 'with the path, commit and author': the commit is asserted non-empty, not to be C's pushed commit.",
+    "proposed_resolution": "s11: B edits a key four or more lines from A's (request), and the test asserts the remote's record equals A's whole record and B's aside holds B's whole record. s12: the person's merge writes the file without markers, then git add and git commit, each exit asserted 0 (no ||); the published file holds no '<<<<<<<' or '>>>>>>>'; at diverged B's mount still holds B's one line. s10: the plan unit's route answer is human on both clones until the repair, and the named commit equals C's pushed head. Breaks: a line merge of code records in sync_combine (s11 fails); a merge left with markers (s12 fails); the route not stopped (s10 fails).",
+    "packages": ["M5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-proof-team-1-8",
+    "origin": "widening proof-team-1, review",
+    "severity": "major",
+    "where": "next/tests/team/test_proof_team_run.py (test_n_paths)",
+    "problem": "Rule: plan 7 'no test pins a count of RN.CHECKS'; launch note E12 (a test never pins a listing a later unit adds to); ORDER.md 10.4 (no part edits an earlier part's test file). n:paths asserts report['failed'] == ['runs_overlapped']. Part 2 adds origin_driver, stories_merged, merged_by, integration_holds, no_claim_left, nothing_aside and wave_gate to RN.CHECKS (ORDER.md 10.1); on the stand-in's run nothing is merged and no claim is taken, so those rows fail and n:paths fails on part 2's tree, in a file part 2 may not change.",
+    "proposed_resolution": "n:paths asserts the report's keys and types, that every name in failed is a name of RN.CHECKS with a failed counted result, that runs_overlapped is in failed with 'not measurable', and the five checks of this part by name, never the whole list. Break: leave runs_overlapped out of failed; n:paths fails.",
+    "packages": ["M5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-proof-team-1-9",
+    "origin": "widening proof-team-1, review",
+    "severity": "major",
+    "where": "next/tests/team/test_proof_team_run.py (n:paths, n:refusals)",
+    "problem": "Rule: plan 7, n:paths proves '3.5 by key, type and exit on every path'; checklist, no test that fails for a refusal or a path is a major. Paths no test reaches: (1) the full form, with no --only (WR-proof-team-1-1); (2) exit 0, 'every counted check passed', whose run.json and report.json keys are never produced by a test (on T0 the claim check always fails, but the overlapping history can be planted on remote/bare.git, as measured for WR-proof-team-1-2, and the wave's script stood in); (3) 'make_team raised; the overlay does not load': exit 2 with the code, no test (n:refusals' last row raises nothing from make_team); (4) --assert-only (WR-proof-team-1-2); (5) --tier roster reaching the run records (RT 2.2 'so --tier roster reaches the sessions').",
+    "proposed_resolution": "n:paths gains the exit-0 path (planted claims and the wave stand-in) and --tier roster (each run.json with budget_usd 30.0 and timeout_minutes 120); n:refusals gains a _make_team that raises HarnessError('bad_root') (exit 2, one line naming bad_root) and an overlay the loader refuses. Breaks: return 1 when nothing failed; drop the code from _team_problem; each fails its row.",
+    "packages": ["M5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-proof-team-1-10",
+    "origin": "widening proof-team-1, review",
+    "severity": "major",
+    "where": "rewrite/spec/packaging/proof-team.md; rewrite/spec/packaging/proof-team-run.md; rewrite/spec/registry.d/d33.toml; rewrite/spec/packaging/build-plan.md; next/tests/e2e/team_run.py (docstring)",
+    "problem": "Rule: the unit's line of paths.txt for proof-team.md is 'the sentences of the plan's section 2; no scenario's words change', and the launch notes: 'your own hunk of that page keeps to your sentences (the page is merged at your sync)'. Parts: (1) besides the plan's three sentences, the hunk rewords every sentence of the harness paragraph team-harness wrote (the remotes, identities, the launcher, the clock, the -I sentence, the hooks, the hold bound) and the suite paragraph. The account says only that the section 'now carries the plan's sentences', and WB-proof-team-1-2 is silent on it. WR-team-harness-10 is replacing the -I sentence in team-harness's second fix pass, so this rewording makes that merge conflict. It was not needed for the cap: with the base's harness words kept and the three sentences added, the page measures 15,337 bytes after the split (cap 16,384; now 15,136). (2) The new page packaging/proof-team-run.md and its row in registry.d/d33.toml are outside the unit's lines of paths.txt (reported as WB-proof-team-1-2, to sanction). (3) packaging/build-plan.md line 75 still cites '([[packaging:proof-team]], \"What it gates\")', a section now on proof-team-run, so WB-proof-team-1-2's 'No link on any other page changes' does not hold. (4) team_run.py's docstring cites proof-team.md 'One run through the platform'.",
+    "proposed_resolution": "Put back the base wording of the harness paragraph and of the suite paragraph, keeping only the plan's three sentences as this unit's hunk; the orchestrating session sanctions or refuses the two hunks of (2); build-plan.md line 75 cites [[packaging:proof-team-run]], 'What it gates' (a hunk line for build-plan.md, or the spec round); the docstring names packaging/proof-team-run.md. spec_lint stays at 0 problems.",
+    "packages": ["M5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-proof-team-1-11",
+    "origin": "widening proof-team-1, review",
+    "severity": "major",
+    "where": "next/tests/team/gitread.py (_read_call, unread, _is_member)",
+    "problem": "Rule: plan 5.4 item 1, a closed grammar: push [--force-with-lease=<ref>:<40 hex> | --quiet | -u]* <remote> <src>:<dst>; fetch [options]* <remote> [[+]<src>:<dst>]*; ls-remote [options]* <remote> [<ref>]*; every other call of REMOTE_COMMANDS is unread; D4, the reader fails what it cannot read. Measured with GR.network, GR.unread and GR.unleased(nets, 'factory-artifacts'), each read and not unread: (1) push shared (no refspec, push.default decides); (2) push (no remote); (3) push shared factory-artifacts (no colon and no lease, a push of the state branch), which unleased() misses, so part 2's s40 clause 'no push of the state branch that did not name the head it was built on' would pass it; (4) push shared HEAD; (5) push with two refspecs; (6) fetch shared main (no colon); (7) ls-remote with no remote; (8) options after the remote (fetch shared --prune +a:refs/remotes/shared/a); (9) -c x fetch shared (a -c value with no '='). Silent, neither read nor unread: (10) --git-dir /r/.git fetch shared, --work-tree /w push ..., --namespace n push ...: git takes the value as a separate word and runs the verb (measured: git --git-dir /nonexistent/.git fetch shared answers 'fatal: not a git repository: /nonexistent/.git'), but gitrun.subcommand answers the option's value, so the reader names no member. Outside the plan's set: (11) remote add -f other <url>, which fetches.",
+    "proposed_resolution": "_read_call keeps 5.4's shape: options only before the remote; a remote required for all three verbs; push takes exactly one refspec [+]<src>:<dst>; each fetch refspec holds a colon; a -c value holds '='. unread scans the argv for a member word when a word before it is neither a -c nor a -C pair, so a call with another global option is unread. remote add -f/--fetch joins the remote members (5.4 and k:reader amended with the orchestrating session). k:reader gains a row per case above, each expected unread. Break: accept a push with no refspec; its row fails.",
+    "packages": ["M5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-proof-team-1-12",
+    "origin": "widening proof-team-1, review",
+    "severity": "major",
+    "where": "next/tests/team/walk.py (claims, _ls_tree)",
+    "problem": "Rule: plan 3.3, claims(team, cycle) -> dict, 'Empty when the cycle holds no claim yet', a promise part 2 builds on. _ls_tree treats only a stderr holding 'does not exist' as absent; git answers 'fatal: Not a valid object name factory-artifacts:cycles/c-1/claims' for a missing tree. Measured on a two-story team built on the mark: W.claims(team, 'c-1') raises HarnessError unreadable '... git ls-tree failed: fatal: Not a valid object name factory-artifacts:cycles/c-1/claims'. That is the state at every scenario's start and after every claim's removal (git keeps no empty folder). No test calls W.claims.",
+    "proposed_resolution": "_ls_tree answers [] when the tree is absent: `git rev-parse --verify --quiet F:<prefix>` first, absent giving []; still unreadable when F itself is missing or ls-tree fails otherwise. Test k:claims: {} on a fresh team; a claim file C commits at cycles/c-1/claims/story.S-1.01.json gives {'story.S-1.01': <record>}; a file that is no JSON gives unreadable. Break: today's 'does not exist' test; k:claims fails.",
+    "packages": ["M5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-proof-team-1-13",
+    "origin": "widening proof-team-1, review",
+    "severity": "minor",
+    "where": "next/tests/e2e/team_run.py (check_runs_overlapped, _claim_history)",
+    "problem": "Rule: plan 3.5, runs_overlapped: the commit that added each story's claim is an ancestor of the one that removed the other's; K16, a computed condition needs worked examples. git log lists newest first; _claim_history keeps the first A met (the newest add) and the last D met (the oldest removal). Worked by hand and run on planted histories: overlap (add 1, add 2, rm 1, rm 2) ok, right; sequential (add 1, rm 1, add 2, rm 2) fails, right; overlap and then S-1.01 claimed and released again (add 1, add 2, rm 1, rm 2, add 1, rm 1) fails 'the commit that added S-1.01's claim is no ancestor of the one that removed S-1.02's', a false failure (a retry or the wave session may claim a story again). mate = stories[-1 - index] holds for two stories only. No test works the rule.",
+    "proposed_resolution": "Read the log oldest first (--reverse) and take, for each story, its first add and the first removal after it; compare each story's first add with every other story's first removal. Test n:overlap_rule plants the three histories on a bare repository and asserts ok, failed, ok. Break: the newest add; the third case fails.",
+    "packages": ["M5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-proof-team-1-14",
+    "origin": "widening proof-team-1, review",
+    "severity": "minor",
+    "where": "next/tests/e2e/team_run.py (main, _parse, _make_team call, _commit_states, _per_session, _run_checks)",
+    "problem": "Driver input and faults that are not refused or not reported: (1) an unknown --tier is not refused: probe.for_tier answers the table's '*' row, so --tier chaep books each session at 30.0 dollars and 120 minutes (measured through the command line: a/run.json {tier: chaep, budget_usd: 30.0, timeout_minutes: 120.0}), 90 dollars for three sessions; (2) --timeout 0 silently means the probe's default, and a negative value is taken; (3) any first word is ignored, not only story; (4) a --dir that is a file ends in a NotADirectoryError traceback; (5) except Exception around _make_team turns a programming fault into an exit-2 'refused' (plan 5.1: no broad except but around each check), and _commit_states answers [] on any exception; (6) the except of _per_session is reached by no test: with its text changed from 'not measurable' to 'skipped', n:blind still passes (the probe's own checks answer 'not measurable' there).",
+    "proposed_resolution": "Refuse, exit 2 and one line, an unknown --tier (not a key of the story probe's tables), a --timeout <= 0, a first word other than story and a --dir that is no directory; catch HarnessError and the loader's LoadRefused and LoadFailed by name around _make_team and let other faults raise; n:refusals gains the rows; n:blind gains a check that raises (a stand-in row put into RN.CHECKS with monkeypatch) and asserts 'not measurable: <repr>'.",
+    "packages": ["M5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-proof-team-1-15",
+    "origin": "widening proof-team-1, review",
+    "severity": "minor",
+    "where": "next/tests/team/test_proof_team_base.py; next/tests/team/test_proof_team_run.py",
+    "problem": "Checklist step 3 (wave 2 or later, a finding in a new file is a finding): `uv run --no-sync ruff check --no-cache` over the unit's files finds five: test_proof_team_base.py:27 F401 make_team imported but unused; :84 F811 redefinition of make_team; test_proof_team_run.py:22 F401 tests.team.walk imported but unused; :265 F841 directory assigned and never used; :429 F811 redefinition of W. F821 and F822 are clean; harness.py and run.py add none.",
+    "proposed_resolution": "Remove the unused imports and the unused local; ruff's default set clean over the unit's files.",
+    "packages": ["M5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-proof-team-1-16",
+    "origin": "widening proof-team-1, review",
+    "severity": "minor",
+    "where": "next/tests/team/test_proof_team_base.py; next/tests/team/walk.py; next/tests/team/scenarios.py; next/tests/e2e/team_run.py; next/tests/team/harness.py (H1)",
+    "problem": "One home and the shared names (K8; plan 4 'New shared names: 3.1 to 3.5's'): (1) test_proof_team_base.loopback_problem is a second definition of harness.loopback_bindable, the same bind probe; (2) _clone_environ is a second copy of harness._environ; (3) _bare_text repeats walk._bare_show; (4) names beyond 3.1 to 3.5 become shared: walk.bare_env, walk.bare_git, walk.TWO_STORIES, walk.F; scenarios.T0, scenarios.TESTED_FILES; team_run.Run and check_runs_overlapped public; (5) s16 calls require_loopback() before the sshd starts, so the CI branch's 'fails with the daemon's output' (5.1) never carries the daemon's output; (6) H1's bad_root takes a root_name holding a slash ('x/y' with a builder answering a/x/y), which is no direct child of <directory>/a.",
+    "proposed_resolution": "loopback_problem calls the harness's probe (the harness's gains the reason); the base tests read through walk.tracked and walk's helpers; the extra names are underscored or listed in 3.3 and 3.5 with the orchestrating session; s16 takes the daemon's output from the sshd's own start failure; make_team refuses a root_name that holds a path separator with bad_root, with a row in k:overlay.",
+    "packages": ["M5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-proof-team-1-17",
+    "origin": "widening proof-team-1, review",
+    "severity": "minor",
+    "where": "next/tests/team/test_proof_team_base.py (_patient_team)",
+    "problem": "D6: no loosened assertion. _patient_team retries make_team once when the join sync answers pending (the race of WB-proof-team-1-3, not reproduced on this machine at a load near zero), which hides the race in every scenario and tools test built through it; the third name t2 is never used; the failed first attempt's tree and any detached sync job it started are left behind, unclosed.",
+    "proposed_resolution": "Build with make_team directly, so the race fails the scenario and WB-proof-team-1-3 is measured on M1; or keep one retry only with the first attempt's jobs ended and the retry printed in the scenario's output.",
+    "packages": ["M5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-proof-team-1-18",
+    "origin": "widening proof-team-1, review",
+    "severity": "minor",
+    "where": "next/tests/team/test_proof_team_tools.py; next/tests/team/walk.py (synced); next/tests/unit/proof_team_1_breaks.json",
+    "problem": "Test gaps of the tools: (1) test_k_mirror_follows_the_remote runs git rev-parse in the mirror with the caller's own environment (no env=), so the person's global and system git configuration reach it; (2) test_the_oracle_judges_both_stories says the oracle runs green on a checkout with both changes and tests only the miss (measured by hand: with median and value_range written, the oracle prints 'oracle: every vector holds', exit 0); (3) W.synced answers {} for a vsdd call that timed out or printed no JSON, as if it were an outcome; only pending is named (sync_pending); (4) the breaks table lacks the plan's l: break ('Drop a bracket') and breaks for 1.4 rows 2 to 4 (not_ours, bad_root, the rows of n:refusals) and for n:paths; applied here they all hold (scenario 8's T-HISTORY dropped: l:brackets fails; not_ours off; bad_root off; each n:refusals row off; GIT_CONFIG_NOSYSTEM dropped from the environment: n:paths fails), so the table should carry them.",
+    "proposed_resolution": "(1) env=W.bare_env(team.bare) for the mirror's rev-parse; (2) a green case: write the two functions into a scratch tally package and assert exit 0 and 'every vector holds'; (3) synced raises HarnessError('sync_unanswered') on a timed-out or non-JSON answer, with a k:synced row; (4) add those rows to next/tests/unit/proof_team_1_breaks.json.",
+    "packages": ["M5"],
+    "on_slice_path": false
+  }
+]

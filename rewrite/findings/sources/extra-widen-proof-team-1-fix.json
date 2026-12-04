@@ -1,0 +1,12 @@
+[
+ {
+  "id": "WR-proof-team-1-F1-1",
+  "origin": "widening proof-team-1, fixer round 1",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/sync_combine.py, the incoming classifier (incoming), with next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "problem": "T-LOCAL's row of rewrite/spec/tables/sync-checks.toml says a path under local/ in an arriving commit is 'refused the same way' as a broken record, and PT 22's clause says 'a path under local/ in a commit C pushed is refused'; the built sync only reports it. Measured on this tree: after C pushes local/x on the state branch, A's vsdd sync answers state 'synced' and lists local/x under hand_edits (kinds outside_factory and local_path), A's mount then holds .factory/local/x, and a second sync answers 'synced' too. The assertion the review demanded for WR-proof-team-1-6 (state refused, T-LOCAL and local/x named) is therefore red in tests/team/test_proof_team_base.py::test_s22_one_machines_data -- D6's failing scenario, with the sync's answer in the test output. The flush-side guard (_local_path_part) refuses only this clone's own tracked .factory/local/ paths; the arriving side has the classifier's report and no refusal.",
+  "proposed_resolution": "On the tree that arrived (the fetched head against sync.remote_head), when a fetched commit tracks a path under local/ at the state branch's root -- .factory/local/ project-relative -- the sync refuses as it does for a broken record: state refused, the error naming T-LOCAL and the path, the mount taking nothing of that commit, until a later commit of the cycle repairs it. The scenario s22 then passes whole; the break PT1-s22-local-path already holds the failing case.",
+  "packages": ["M1"],
+  "on_slice_path": true
+ }
+]

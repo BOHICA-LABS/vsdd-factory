@@ -1,0 +1,32 @@
+[
+  {
+    "id": "PT-2",
+    "origin": "widening proof-team-1, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/packaging/sample-project.md",
+    "problem": "The plan's section 2 prescribes the finding: the sample-project page is stale with the build. The two-story overlay of the team proof (tests/team/fixtures/two-stories/, written here) is a second fixture a run loads through tests/e2e/fixtures/load.py, and the page's list of overlays does not name it; a reader of the page meets two-stories only in tests/team.",
+    "proposed_resolution": "packaging/sample-project.md gains the overlay `two-stories`: an overlay of the story-ready files byte for byte, a second story on files of its own (S-1.02 against contract BC-1.01.002, on tally/spread.py and tests/test_spread.py, no shared file with S-1.01), one oracle for both stories, and the wave W-01 holding both -- the fixture of the two-session run and of the overlay tests. Spec-sentence work, for the spec round or close-out.",
+    "packages": ["B5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-proof-team-1-2",
+    "origin": "widening proof-team-1, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/packaging/proof-team.md; rewrite/spec/registry.d/d33.toml",
+    "problem": "The plan's section 2 adds three sentences and their decisions to packaging/proof-team.md, whose base size (16,325 bytes of the 16,384 the spec lint holds a page to, rewrite/tools/spec_lint.py MAX_BYTES) left room for 59 bytes; the mandated additions are about 900. The page could not hold them, and the plan named no remedy. Following spec_lint's own 'split it', the sections 'One run through the platform' and 'What it gates' moved whole, with the new sentences, to the new page packaging/proof-team-run.md (registered in registry.d/d33.toml as packaging.proof-team-run, package M5); proof-team.md keeps the harness, the scenarios and a pointer line, and is 15,136 bytes. spec_lint passes with 0 problems.",
+    "proposed_resolution": "Two hunks to sanction in wave-7/paths.txt before the seal, both born of this split: 'proof-team-1 hunk rewrite/spec/packaging/proof-team-run.md' (created here) and 'proof-team-1 hunk rewrite/spec/registry.d/d33.toml' (the one registration row packaging.proof-team-run). No link on any other page changes; [[packaging:proof-team]] keeps its id and every scenario keeps its words.",
+    "packages": ["M5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-proof-team-1-3",
+    "origin": "widening proof-team-1, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py (the job form's answer); next/tests/team/harness.py (_build's join sync)",
+    "problem": "Measured by this unit's first build pass, on the machine this unit was cut on (a load average of 400 to 600): make_team's join of A could be refused `sync_failed` by a sync answer that carried `pending` -- the job form answered while the job it keys still ran -- so the team's first construction failed on the machine's load and not on any fault of the project. The scenario support retries the construction once on a fresh directory and names the answer (tests/team/test_proof_team_base.py::_patient_team). Not reproduced on the worker of 2026-12-03 (a load near zero) in the some dozens of constructions this unit's runs made; a race worth one measurement under a load, not a red here.",
+    "proposed_resolution": "Package M1: a sync keyed as a job must never answer `pending` to the sync that runs the job's own first call, or the join must retry the attach inside the bounds the sync command already keeps (the command's retry: vsdd sync). Measured under a heavy load before any fix is planned.",
+    "packages": ["M1"],
+    "on_slice_path": false
+  }
+]

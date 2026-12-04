@@ -1,0 +1,8 @@
+[
+  {
+    "id": "D36-9",
+    "outcome": "left-for-builder",
+    "what_was_done": "The part of H.marker this base can carry stands (tests/team/harness.py keeps marker's body as team-harness's fix-1 left it: the real Ctx through vsdd.hooks.caller.write_marker, no origin), because origin-refusals is not below this cut: tests/unit/caller_markers.py is no file on T0 and the unit is a plan here. The owed change, at this unit's sync onto origin-refusals, is marker's body becoming one call of tests.unit.caller_markers.write with the keyword origin defaulting to the shipped verdict (D36-9; plan proof-team-1 section 2, H1) -- one call in one function, with origin-refusals' own tests tc:built and tr:who still passing and the harness's maker call in _prepare unchanged.",
+    "where": "next/tests/team/harness.py::marker (the sync onto origin-refusals, package P2, unit origin-refusals)"
+  }
+]

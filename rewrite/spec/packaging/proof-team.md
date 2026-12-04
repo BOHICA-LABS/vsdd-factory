@@ -31,6 +31,10 @@ by default, which a scenario may set shorter. C's pushes pass the hooks unless t
 otherwise. No
 scenario needs a model: what is proved is the tool.
 
+A reader of the recorded git calls tells a fetch, a listing and a push by the product's table of
+network commands; a call it cannot read, and any other git command that may contact a remote, fails
+the scenario. A mirror is a second bare repository that follows the first.
+
 The suite lives in `tests/team/`, a directory of the Python test layer ([[packaging:tests-python]])
 that a bare `pytest` does not collect. CI runs it in the job `team` ([[packaging:ci]]): on Linux
 with git 2.34, the floor, and on macOS, on both Pythons of the `unit` job.
@@ -195,25 +199,5 @@ Every check of the four tables is run by at least one scenario; its name is in b
 
 Every refusal of the four check tables also has its own failing and passing case in the package that
 builds it; these scenarios run the checks together.
-
-## One run through the platform
-
-One headless run at the story tier ([[packaging:e2e-story-tier]]): two sessions in two clones deliver two
-stories of one wave at the same time, and the second clone then runs the wave gate. *End:* the claims,
-closures and merges are those of scenarios 32 and 33, and the event log of each session shows no refused
-write to the other's unit. It runs on demand and before a release, not on every pull request.
-
-## What it gates
-
-Cutover. Package CO2 waits for this proof, beside E3 and E4, so 1.0 ships with team use proven and
-offered (decision D33; [[packaging:cutover-steps]]). The proof has passed when every scenario above
-passes in CI and the one run through the platform has ended as its section says. It may run at the same
-time as E3 and E4: it depends on neither, and neither depends on it.
-
-What a person is offered. Team use is offered in two places: the passage of the `setup` skill that shows
-the line to add ([[skill:setup]]), and the user documents. Package M5 writes the first, and only when
-this proof passes; the documents packages come after M5 in the order of work and describe team use
-([[packaging:build-plan]]). Nothing a person reads names `[team]` before the proof has passed.
-
-Delivered by package M5, which depends on M1 to M4 and M6, B5, K1, the first part of E1 and the story
-tier of E2 ([[package:M5]]).
+The one run through the platform, and what passing the proof gates, live on
+[[packaging:proof-team-run]].

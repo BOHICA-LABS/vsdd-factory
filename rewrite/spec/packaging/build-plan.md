@@ -72,7 +72,7 @@ stage registry, and the route function and the preconditions are part of S3 ([[p
    an earlier one depends on is built before it: T1 before K1 ([[package:K1]]).
 
 What cutover waits for, and its steps X0 to X8, are in [[packaging:cutover-steps]]; when the team proof
-has passed, and when it may run, is in its own file ([[packaging:proof-team]], "What it gates").
+has passed, and when it may run, is in its own file ([[packaging:proof-team-run]]).
 
 ## Rules the order follows
 

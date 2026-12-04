@@ -214,3 +214,9 @@ summary = "The team proof: the scenarios run on two clones of one remote, each w
 package = "M5"
 group = "team"
 sources = ["decisions.md#D33"]
+
+[packaging.proof-team-run]
+summary = "The team proof's one run through the platform, its end, and what passing the proof unlocks: the cutover and what a person is offered."
+package = "M5"
+group = "team"
+sources = ["decisions.md#D33"]

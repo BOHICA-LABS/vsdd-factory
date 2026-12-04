@@ -1,0 +1,56 @@
+[
+  {
+    "id": "WR-proof-team-1-4",
+    "outcome": "fixed",
+    "what_was_done": "_Child.wait re-raises _Interrupted after it drains the signalled child, so the exception reaches main's except and _interrupted writes the report and returns 1 whatever the checks say; the wave session is no longer spawned past the signal. _Child.end leaves alone a child whose poll() is not None, so a child that ended on its own is not recorded killed. New test n:signal_full: the driver runs as a subprocess of the test (its RU.plugin_source patched in a short driver script to a stand-in source holding both workflow files), SIGTERM once both story sessions began; asserts no begin-b-wave stamp, no b-wave attempt, exit 1, and a and b recorded killed. Break PT1-wait-swallows-signal held under run_breaks.",
+    "where": "next/tests/e2e/team_run.py (_Child.wait, _Child.end); next/tests/team/test_proof_team_run.py::test_n_signal_full; next/tests/unit/proof_team_1_breaks.json PT1-wait-swallows-signal"
+  },
+  {
+    "id": "WR-proof-team-1-3",
+    "outcome": "fixed",
+    "what_was_done": "n:blind now has one isolated row per cause of no_refused_write: (1) statuses {'problems': []} on both clones with no event log planted, the answer names the missing log; (2) a planted log holding a non-JSON line beside the good one, the answer names the line; (3) status {} on a with a good log, the answer names the missing problems list; (4) subprocess.run monkeypatched to raise TimeoutExpired inside _status, which answers {} and the report is still written with no_refused_write failed. Four breaks, one per row (PT1-blank-status-read, PT1-status-timeout-raised, PT1-event-log-blind, PT1-event-line-skipped), each held under run_breaks.",
+    "where": "next/tests/team/test_proof_team_run.py::test_n_blind; next/tests/unit/proof_team_1_breaks.json PT1-blank-status-read, PT1-status-timeout-raised, PT1-event-log-blind, PT1-event-line-skipped"
+  },
+  {
+    "id": "WR-proof-team-1-5",
+    "outcome": "fixed",
+    "what_was_done": "Added k:network_form to the tools' test file: behind the controlling-terminal prelude, as a person, a short python -B child of the clone runs gitrun.git(<clone root>, 'ls-remote', '--exit-code', <the sshd address>) with a 20 s limit; asserts the GitError comes at once (returncode not 124, not timed_out) with ssh's own host-key/authenticity line. Break PT1-network-form (the network form removed from gitrun) held. PT1-s16-askpass's why now names the accept-new message it rides on, and s16's docstring states that on the sync's path the job worker's detachment and the network form hold together.",
+    "where": "next/tests/team/test_proof_team_tools.py::test_k_network_form; next/tests/team/test_proof_team_base.py::test_s16_prompts_over_ssh (docstring); next/tests/unit/proof_team_1_breaks.json PT1-network-form and PT1-s16-askpass"
+  },
+  {
+    "id": "WR-proof-team-1-7",
+    "outcome": "fixed",
+    "what_was_done": "_CycleRecord.stage now writes the cycle record in its own layout on disk (json.dumps(record, indent=2) plus a newline), where the old indent=1 rewrote every line of both clones, and stages the flush through the product's own code in the clone (_flush_in, see C1-1). Both clones' changes are then single lines four lines apart, the far-apart case the paragraph names. The equality assertions (remote's record == A's whole record, aside == B's whole record) are kept. Break PT1-s11-line-merge (sync_combine 'if class_write_mode...' -> 'if False and ...') held.",
+    "where": "next/tests/team/test_proof_team_base.py (_CycleRecord.stage); next/tests/unit/proof_team_1_breaks.json PT1-s11-line-merge"
+  },
+  {
+    "id": "WR-proof-team-1-11",
+    "outcome": "fixed",
+    "what_was_done": "gitread.py rewritten to deny by default. _locate finds the verb past every global option git takes (-c <k>=<v> with the 5.4 shape, -C, --git-dir/--work-tree/--namespace/--super-prefix as separate words or --word=value, the known flags); a word or option it does not know there makes the call unread. A call is offline only when its verb is a git builtin outside REMOTE_COMMANDS and no '-c alias.*' came before it; an alias call, and a verb that names no builtin, are unread. 'remote' is read by a closed grammar of its offline forms (plain, -v, --verbose, get-url, set-url, rename, remove, and add without -f or --fetch); update/show/prune/set-head/add -f/--fetch and every other form is unread; archive stays a member only with --remote. A flags-only call that spells no subcommand ('git --version', on every sync's record) is no call, not an unread one. The lease is an option: it must stand before the remote, and unleased examines every --force-with-lease of the call, not only the last. INTERFACE CHANGE (plan 3.1): Net.lease was the single lease string and is now a tuple of lease values in call order ('' string uses become (); part 2 builds against the plan's line and should read this). New reader rows: two leases examined each for its own ref in either order, a lease after the remote unread, the offline forms of remote no call, 'remote add --fetch' unread, an alias call unread, an unknown option or word unread, a flags-only call no call. Break PT1-reader-add-fetch held.",
+    "where": "next/tests/team/gitread.py (whole reader); next/tests/team/test_proof_team_tools.py::TestReader (28 rows); next/tests/unit/proof_team_1_breaks.json PT1-reader-add-fetch"
+  },
+  {
+    "id": "WR-proof-team-1-14",
+    "outcome": "fixed",
+    "what_was_done": "n:blind gained the row that reaches _per_session's except: tests.e2e.probe.check_session_ended (the name team_run imports inside the function, so the module attribute is the seam) is monkeypatched to wrap the real check and raise RuntimeError for the session whose run_dir is 'a'. Asserted: that session's session_ended row is failed, counted, 'not measurable: ...' naming RuntimeError, and the other session's row stands. Break PT1-per-session-narrow (except narrowed to ZeroDivisionError) held.",
+    "where": "next/tests/team/test_proof_team_run.py::test_n_blind; next/tests/unit/proof_team_1_breaks.json PT1-per-session-narrow"
+  },
+  {
+    "id": "WR-proof-team-1-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "The _clone_environ helper and its import of the harness's underscore name H._environ are gone. The staged state flush now runs as the product's own command in the clone: _flush_in starts a python -B child through Clone.run (who='none'), loading vsdd.state.commits.flush from the shipped CLI directory, in the clone's closed environment -- the door a person's command takes. s11's _CycleRecord.stage and s12's set_keys block use it; no underscore name of another module is imported.",
+    "where": "next/tests/team/test_proof_team_base.py (_FLUSH_PROGRAM, _flush_in, _publish, _CycleRecord.stage, s12)"
+  },
+  {
+    "id": "WR-proof-team-1-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "(1) n:exit_zero's stand-in wave session no longer races a sleep: it waits, with a bound (TEAM_RUN_STANDIN_GATE_BOUND, 120 s), for the gate file the test writes right after planting the claim history (TEAM_RUN_STANDIN_GATE). (2) n:assert_only now runs on a shutil.copytree (symlinks kept) of the module-scoped world's directory, so n:paths and n:overlap read the world the run made, not an overwritten one. (3) The run's report.json is read before --assert-only is called, and the check compares the failed names of the two reports, sorted, by name.",
+    "where": "next/tests/team/test_proof_team_run.py (stand-in gate block, test_n_assert_only, test_n_exit_zero)"
+  },
+  {
+    "id": "WR-proof-team-1-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "_Child records a deadline per child at construction (time.monotonic() + limit, i.e. at _spawn), and _Child.wait waits max(deadline - time.monotonic(), 1.0) instead of a timeout counted from the wait's call. n:parent_limit gained the discriminating row: both stand-ins sleep 26 s, the child's own limit is 60 s (so the child never ends itself first), the parent's limit is 20 s (_CHILD_SLACK=-40); A is ended at its 20 s limit and B, past its own 20 s deadline, is recorded killed too -- under the old wait counted from its call, B would have been left to end on its own at 26 s, unkilled. Break PT1-wait-from-call (the wait counted from its call) held.",
+    "where": "next/tests/e2e/team_run.py (_Child.__init__, _Child.wait); next/tests/team/test_proof_team_run.py::test_n_parent_limit; next/tests/unit/proof_team_1_breaks.json PT1-wait-from-call"
+  }
+]

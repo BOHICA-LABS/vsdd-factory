@@ -979,6 +979,7 @@ version_tuple = _version_tuple
 build_drift = _build_drift
 plugin_source = _plugin_source
 load_problem_line = _load_problem_line
+process_sandboxed = _process_sandboxed
 
 
 if __name__ == "__main__":

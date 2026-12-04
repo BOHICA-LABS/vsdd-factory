@@ -1,0 +1,32 @@
+[
+ {
+  "id": "WR-proof-team-1-C1-1",
+  "origin": "widening proof-team-1, confirmation",
+  "severity": "minor",
+  "where": "next/tests/team/test_proof_team_base.py, _clone_environ",
+  "problem": "The fix of WR-proof-team-1-16 replaced the second home with an import of another module's underscore name: _clone_environ returns H._environ(clone.env()), where H is tests/team/harness.py, team-harness's module ([K8]). The launch notes list exactly this name as one that may still move in team-harness's second fix pass (WR-team-harness-5: 'the closed git environment (Team._env, _git_run, _environ ...) ... reach a team repository only through Clone.git, Clone.env() and Team.clone'). s11 stages its records through it.",
+  "proposed_resolution": "Remove the underscore import. Either stage the record through the product's own command run in the clone (Clone.run or Clone.vsdd, as a person would), or have team-harness export a public scoped environment (a hunk of that unit) and call it by its public name. Search the unit for other uses of another module's underscore names. The test: s11 unchanged. The break: none needed; the rule is the one home of K8.",
+  "packages": ["M5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-proof-team-1-C1-2",
+  "origin": "widening proof-team-1, confirmation",
+  "severity": "minor",
+  "where": "next/tests/team/test_proof_team_run.py, test_n_exit_zero and test_n_assert_only",
+  "problem": "Tests added by the fix rest on timing and on shared state. (1) n:exit_zero plants the claim history while the stand-in wave session sleeps 1.0 s (TEAM_RUN_STANDIN_SLEEP): it races against a sleep (E12: wait on the event). If planting takes longer than the wave's sleep plus the status calls, the driver reads the history first and the test fails. (2) n:assert_only overwrites the module-scoped world's report.json and run.json and plants events and history in it, so n:paths and n:overlap pass only when they run before it (file order). (3) Its 'same failed list as the run' check compares the assert-only report with itself: the run's report has already been overwritten when it is read.",
+  "proposed_resolution": "(1) The stand-in waits, with a bound, for a gate file that the test writes once the plant is done, in place of the sleep. (2) n:assert_only judges a copy of world's directory (shutil.copytree) or its own run. (3) It keeps the run's report.json before calling --assert-only and compares the failed names of the two reports by name.",
+  "packages": ["M5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-proof-team-1-C1-3",
+  "origin": "widening proof-team-1, confirmation",
+  "severity": "minor",
+  "where": "next/tests/e2e/team_run.py, main and _Child.wait",
+  "problem": "main's new comment says 'Each child's limit is counted from its own start (5.2)'. It is not true for B: _Child.wait counts communicate(timeout=limit) from the moment it is called, and B's wait begins only after A's wait has returned. B's parent backstop is therefore A's duration longer than its limit. The sequential wait was there before the fix; the claim is the fix's.",
+  "proposed_resolution": "Record a deadline per child at _spawn (time.monotonic() + limit), and have _Child.wait wait max(deadline - time.monotonic(), 1.0). Add a row to n:parent_limit: A slow, B past its own limit, B ended at its deadline and not at A's end. The break: the wait counted from its call.",
+  "packages": ["M5"],
+  "on_slice_path": false
+ }
+]

@@ -514,7 +514,7 @@ class Team:
 
     # -- construction -------------------------------------------------------
 
-    def _build(self, project, team: bool):
+    def _build(self, project, team: bool, root_name=None):
         from tests.unit._repo import set_keys
         from vsdd.state.commits import flush
 
@@ -523,6 +523,23 @@ class Team:
         # A first, and its remote check, before anything of the team's own
         # is created (3.1: refused, nothing created)
         a_root = project(self.directory / "a")
+        if root_name is not None and (
+            not root_name
+            or "/" in root_name
+            or root_name in (".", "..")
+        ):
+            raise HarnessError(
+                "bad_root",
+                f"root_name {root_name!r} is no single member of a path: the "
+                "builder's root must be one directory below <directory>/a",
+            )
+        if root_name is not None and a_root != self.directory / "a" / root_name:
+            raise HarnessError(
+                "bad_root",
+                f"{a_root} is not the named root {self.directory / 'a' / root_name}: "
+                "the builder's root must be a direct child of <directory>/a, named "
+                "as asked",
+            )
         probe = _git_run(["remote"], a_root, env)
         if probe.strip():
             raise HarnessError("has_remote", f"{a_root} already has a git remote")
@@ -596,7 +613,10 @@ class Team:
 
         control.seed(self.store, self.bare)
 
-        self.b = self.clone("b", "upstream", person=GRACE, skew=B_SKEW, label="clone-b")
+        self.b = self.clone(
+            "b", "upstream", person=GRACE, skew=B_SKEW, label="clone-b",
+            root_name=root_name,
+        )
         c_home = self.directory / "c"
         c_home.mkdir()
         _git_run(["clone", "-q", str(self.bare), str(c_home / "work")], c_home, env)
@@ -604,20 +624,21 @@ class Team:
         self.c = Outsider(c_home / "work", c_home, self.bare)
 
     def clone(self, name, remote_name, *, person, skew=0, depth=None, label="",
-              init=True) -> Clone:
+              init=True, root_name=None) -> Clone:
         if skew > 0:
             raise HarnessError("bad_skew", f"{skew} is above 0")
+        leaf = root_name if root_name is not None else "proj"
         home = self.directory / name
-        if (home / "proj").exists():
-            raise HarnessError("exists", str(home / "proj"))
+        if (home / leaf).exists():
+            raise HarnessError("exists", str(home / leaf))
         source = str(self.bare) if not depth else f"file://{self.bare}"
         argv = ["clone", "-q", "-o", remote_name]
         if depth:
             argv += ["--depth", str(depth)]
         (home).mkdir(parents=True, exist_ok=True)
-        argv += [source, "proj"]
+        argv += [source, leaf]
         _git_run(argv, home, self._env())
-        root = home / "proj"
+        root = home / leaf
         self._identity(root, person, self._env())
         clone = self._adopt(name, remote_name, root, person, skew)
         link = self.remote_dir / f"{name}.git"
@@ -818,12 +839,19 @@ def make_team(
     team: bool = False,
     address: str = ADDRESS,
     path: "tuple[str, ...]" = (),
+    root_name=None,
 ) -> Team:
     """Build the team of plan 3.1 under ``directory``; refused, nothing of
     the team's own is created. A refusal after the project builder ran
     leaves that builder's tree (A's checkout) in place; every tree of the
     team itself — ``remote/``, the clones, the store — is only created
-    after the checks."""
+    after the checks.
+
+    ``root_name`` is the name of the root the project builder returned
+    (H1): the builder's root must be a direct child of ``<directory>/a``
+    named exactly that — ``bad_root`` otherwise, the remote not made — and
+    clone B is made at ``<directory>/b/<root_name>`` instead of
+    ``<directory>/b/proj``."""
     directory = Path(directory)
     if project is None:
         project = _default_project
@@ -843,7 +871,7 @@ def make_team(
         if (directory / name).exists():
             raise HarnessError("exists", str(directory / name))
     built = Team(directory, address=address, path=tuple(path))
-    built._build(project, team=team)
+    built._build(project, team=team, root_name=root_name)
     return built
 
 

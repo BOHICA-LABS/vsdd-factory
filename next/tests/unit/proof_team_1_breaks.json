@@ -1,0 +1,406 @@
+[
+  {
+    "id": "PT1-reader-into-heads",
+    "file": "next/tests/team/gitread.py",
+    "old": "        for refspec in net.refspecs:\n            dst = refspec.split(\":\", 1)[1] if \":\" in refspec else \"\"\n            if dst.startswith(\"refs/heads/\"):",
+    "new": "        for refspec in net.refspecs:\n            if refspec.startswith(\"+\"):\n                continue\n            dst = refspec.split(\":\", 1)[1] if \":\" in refspec else \"\"\n            if dst.startswith(\"refs/heads/\"):",
+    "tests": [
+      "tests/team/test_proof_team_tools.py::TestReader::test_a_fetch_into_refs_heads_is_named"
+    ],
+    "why": "the reader reads a forced fetch into refs/heads/ as a remote-tracking update, so a fetch that moves a local branch passes (k:reader, the break 'read +a:refs/heads/x as tracking')"
+  },
+  {
+    "id": "PT1-reader-drop-pull",
+    "file": "next/tests/team/gitread.py",
+    "old": "        \"notes\", \"pack-objects\", \"patch-id\", \"prune\", \"prune-packed\",",
+    "new": "        \"notes\", \"pack-objects\", \"patch-id\", \"prune\", \"prune-packed\", \"pull\",",
+    "tests": [
+      "tests/team/test_proof_team_tools.py::TestReader::test_the_offline_set_and_the_remote_set_are_disjoint"
+    ],
+    "why": "with pull among the offline builtins, REMOTE_COMMANDS is no longer the one home unread decides by -- the sets overlap, and the reader's own sets row notices (RT row WG7-teamproof-7)"
+  },
+
+  {
+    "id": "PT1-reader-lease-after-remote",
+    "file": "next/tests/team/gitread.py",
+    "old": "            if seen_refspec:\n                return None  # a lease stands before the refspec",
+    "new": "            if remote:\n                return None  # an option after the remote is outside 5.4",
+    "tests": [
+      "tests/team/test_proof_team_tools.py::test_k_unread_after_a_sync",
+      "tests/team/test_proof_team_tools.py::TestReader::test_a_lease_before_or_after_the_remote_is_read"
+    ],
+    "why": "the reader answers unread for the product's own push of the state branch, whose lease stands after the remote, where state/sync_push.py::push_commit spells it (ORCH-276)"
+  },
+
+  {
+    "id": "PT1-s08-no-missing",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+    "old": "        if lines.get(\"remote\", {}).get(\"status\") == \"refused\":\n            return _finished(_result(\n                \"missing\", remote=remote,",
+    "new": "        if False and lines.get(\"remote\", {}).get(\"status\") == \"refused\":\n            return _finished(_result(\n                \"missing\", remote=remote,",
+    "tests": [
+      "tests/team/test_proof_team_base.py::test_s08_the_state_branch_deleted"
+    ],
+    "why": "scenario 8: without T-HISTORY's missing refusal, no sync answers missing for a deleted state branch (the break 'no push on missing' in the plan's section 7)"
+  },
+  {
+    "id": "PT1-s10-incoming-blind",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+    "old": "                reports = incoming(root, seen_head, listed, judged)\n                hand_edits.extend(reports)",
+    "new": "                reports = incoming(root, seen_head, listed, judged)\n                hand_edits.extend([])",
+    "tests": [
+      "tests/team/test_proof_team_base.py::test_s10_a_record_edited_by_hand"
+    ],
+    "why": "scenario 10: a broken record arriving is judged by nobody, so the sync stops naming the path, commit and author (T-INCOMING's report, out of the result)"
+  },
+  {
+    "id": "PT1-s11-aside-loss",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/sync_combine.py",
+    "old": "            if class_write_mode(root, path) == \"code\":\n                if ours_blob is not None:\n                    plan.aside.append(\n                        {\"path\": path, \"commit\": ours_head, \"who\": \"the remote's\"}\n                    )",
+    "new": "            if class_write_mode(root, path) == \"code\":\n                if ours_blob is not None:\n                    plan.take.append(path)",
+    "tests": [
+      "tests/team/test_proof_team_base.py::test_s11_one_record_changed_on_two_clones"
+    ],
+    "why": "scenario 11: a code record changed on two clones keeps this clone's version instead of the remote's, and names nothing set aside (T-COMBINE)"
+  },
+  {
+    "id": "PT1-s12-diverged-lost",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+    "old": "                if plan.conflicts:\n                    names, count = _both_authors(root, head, listed, base)",
+    "new": "                if False and plan.conflicts:\n                    names, count = _both_authors(root, head, listed, base)",
+    "tests": [
+      "tests/team/test_proof_team_base.py::test_s12_text_edited_on_both_sides"
+    ],
+    "why": "scenario 12: the same line edited on both sides is no divergence, and nothing is named (T-COMBINE's diverged refusal)"
+  },
+  {
+    "id": "PT1-s13-notes-rule",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/sync_combine.py",
+    "old": "            if path == \"notes.json\":\n                merged = _merge_notes(root, base, ours_head, theirs_head)",
+    "new": "            if path == \"notes.json\" and False:\n                merged = _merge_notes(root, base, ours_head, theirs_head)",
+    "tests": [
+      "tests/team/test_proof_team_base.py::test_s13_two_notes"
+    ],
+    "why": "scenario 13: notes.json loses its own combining rule, so a second clone's note is set aside instead of joined (T-COMBINE)"
+  },
+  {
+    "id": "PT1-s16-askpass",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/gitrun.py",
+    "old": "_NETWORK_ARGS = (\"-c\", \"core.askPass=\", \"-c\", \"credential.interactive=false\")",
+    "new": "_NETWORK_ARGS = (\"-c\", \"core.askPass=\", \"-c\", \"credential.interactive=false\", \"-c\", \"core.sshCommand=ssh -o StrictHostKeyChecking=accept-new\")",
+    "tests": [
+      "tests/team/test_proof_team_base.py::test_s16_prompts_over_ssh"
+    ],
+    "why": "scenario 16: with accept-new ssh takes the unknown host key, so the fetch over ssh no longer fails at once with ssh's own line (T-REMOTE); the row rides on the changed message, while k:network_form holds the form itself"
+  },
+  {
+    "id": "PT1-s18-holders",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py",
+    "old": "    if len(holders) == 1:\n        return holders[0], None",
+    "new": "    if holders:\n        return holders[0], None",
+    "tests": [
+      "tests/team/test_proof_team_base.py::test_s18_two_remotes"
+    ],
+    "why": "scenario 18: init mounts from the first holder of several without naming the choice, where T-JOIN's refusal leaves the choice to the person"
+  },
+  {
+    "id": "PT1-s22-local-path",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+    "old": "            arrived_local = (\n                _travelled_paths(root, listed) if listed and base != listed else \"\"\n            )",
+    "new": "            arrived_local = \"\"",
+    "tests": [
+      "tests/team/test_proof_team_base.py::test_s22_one_machines_data"
+    ],
+    "why": "scenario 22: a path under local/ in a commit C pushed is no longer refused on the tree that arrived -- the arrival's own guard in the locked local step out of the product, the sync takes the path and answers synced where refused is asserted (the product round fix-sync-local-arrive stands below the unit)"
+  },
+  {
+    "id": "PT1-s22-local-key",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+    "old": "    text = _fetched_text(root, head)\n    if text is None:",
+    "new": "    return \"\"\n    text = _fetched_text(root, head)\n    if text is None:",
+    "tests": [
+      "tests/team/test_proof_team_base.py::test_s22_one_machines_data"
+    ],
+    "why": "scenario 22's first part: a factory.toml whose path key holds an absolute path is not pushed and the key is named; with the pushed form judged no more the sync answers synced where refused is asserted (ORCH-254)"
+  },
+  {
+    "id": "PT1-overlay-second-story",
+    "file": "next/tests/team/fixtures/two-stories/overlay.toml",
+    "old": "\"W-01\" = [\"S-1.01\", \"S-1.02\"]",
+    "new": "\"W-01\" = [\"S-1.01\"]",
+    "tests": [
+      "tests/team/test_proof_team_tools.py::TestOverlay::test_the_overlay_loads_with_story_ready_s_files"
+    ],
+    "why": "the overlay drops the second story, so the two-session run has nothing to run in B (the plan's break 'drop S-1.02')"
+  },
+  {
+    "id": "PT1-run-sequential",
+    "file": "next/tests/e2e/team_run.py",
+    "old": "        for session in _STORY_RUNS:\n            running.append(_spawn(directory / session, session, args, limit))",
+    "new": "        for session in _STORY_RUNS:\n            running.append(_spawn(directory / session, session, args, limit))\n            running[-1].wait()",
+    "tests": [
+      "tests/team/test_proof_team_run.py::test_n_overlap"
+    ],
+    "why": "the story sessions run one after the other, so 'at once' is no longer what the run does (the plan's break 'start B after A')"
+  },
+  {
+    "id": "PT1-fetch-progress",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+    "old": "\"synced\", remote=remote, head=head, remote_head=seen_head,\n                ), root=root)\n            try:\n                git(root, \"fetch\", remote,",
+    "new": "\"synced\", remote=remote, head=head, remote_head=seen_head,\n                ), root=root)\n            try:\n                git(root, \"fetch\", \"--progress\", remote,",
+    "tests": [
+      "tests/team/test_proof_team_tools.py::test_k_unread_after_a_sync"
+    ],
+    "why": "the product passes a fetch option the reader's grammar lacks (the plan's break 'pass an unknown option'): every reading scenario would fail aloud"
+  },
+  {
+    "id": "PT1-wave-early",
+    "file": "next/tests/e2e/team_run.py",
+    "old": "        for child in list(running):\n            child.wait()\n        if wave_runs:\n            running.append(_spawn(directory / _WAVE_RUN, _WAVE_RUN, args, limit))\n            running[-1].wait()",
+    "new": "        if wave_runs:\n            running.append(_spawn(directory / _WAVE_RUN, _WAVE_RUN, args, limit))\n        for child in list(running):\n            child.wait()",
+    "tests": [
+      "tests/team/test_proof_team_run.py::test_n_wave_order"
+    ],
+    "why": "the wave child is spawned before the story sessions are waited for, so all three sessions start at once and D2's order is gone (the finding WR-proof-team-1-1's break: today's order)"
+  },
+  {
+    "id": "PT1-assert-bare",
+    "file": "next/tests/e2e/team_run.py",
+    "old": "    run = Run(\n        directory=directory,\n        tier=args.tier or \"cheap\",\n        bare=directory / \"remote\" / \"bare.git\",\n    )",
+    "new": "    run = Run(\n        directory=directory,\n        tier=args.tier or \"cheap\",\n    )",
+    "tests": [
+      "tests/team/test_proof_team_run.py::test_n_assert_only"
+    ],
+    "why": "--assert-only builds its Run with no bare repository, so runs_overlapped can only answer not measurable on a kept directory (WR-proof-team-1-2)"
+  },
+  {
+    "id": "PT1-signals-deaf",
+    "file": "next/tests/e2e/team_run.py",
+    "old": "    for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):",
+    "new": "    for sig in ():",
+    "tests": [
+      "tests/team/test_proof_team_run.py::test_n_signal"
+    ],
+    "why": "the driver installs no signal handler, so a signal kills it alone and leaves the paid sessions running with no report (WR-proof-team-1-4)"
+  },
+  {
+    "id": "PT1-term-noop",
+    "file": "next/tests/e2e/team_run.py",
+    "old": "def _terminate(process: subprocess.Popen) -> None:\n    try:",
+    "new": "def _terminate(process: subprocess.Popen) -> None:\n    if True:\n        return\n    try:",
+    "tests": [
+      "tests/team/test_proof_team_run.py::test_n_parent_limit"
+    ],
+    "why": "the parent's limit marks the child killed without ending it, and no child is gone when the driver returns (WR-proof-team-1-4)"
+  },
+  {
+    "id": "PT1-only-any",
+    "file": "next/tests/e2e/team_run.py",
+    "old": "    if only not in (\"\", \"stories\"):",
+    "new": "    if False:",
+    "tests": [
+      "tests/team/test_proof_team_run.py::test_n_refusals"
+    ],
+    "why": "an unknown --only is accepted and run as the full form (the refusals row of RT 2.2)"
+  },
+  {
+    "id": "PT1-team-code",
+    "file": "next/tests/e2e/team_run.py",
+    "old": "    return f\"make_team: {code}: {text}\" if code else f\"make_team: {text}\"",
+    "new": "    return f\"make_team: {text}\"",
+    "tests": [
+      "tests/team/test_proof_team_run.py::test_n_refusals"
+    ],
+    "why": "make_team's refusal reaches the line without its code, and the plan's exit-2 path holds 'one line on standard error, with the code' (WR-proof-team-1-9)"
+  },
+  {
+    "id": "PT1-exit-always-one",
+    "file": "next/tests/e2e/team_run.py",
+    "old": "    return 0 if not failed else 1",
+    "new": "    return 1",
+    "tests": [
+      "tests/team/test_proof_team_run.py::test_n_exit_zero"
+    ],
+    "why": "the run exits 1 on its success path, so the report's exit no longer follows the checks (WR-proof-team-1-9's 'exit 1 on success')"
+  },
+  {
+    "id": "PT1-overlap-newest",
+    "file": "next/tests/e2e/team_run.py",
+    "old": "        for position, (commit, states) in enumerate(reversed(done))\n        if path in states",
+    "new": "        for position, (commit, states) in enumerate(done)\n        if path in states",
+    "tests": [
+      "tests/team/test_proof_team_run.py::test_n_overlap_rule"
+    ],
+    "why": "the claim history is read newest first, so the newest add is paired with the oldest removal and a claim taken again after the run hides the overlap (WR-proof-team-1-13)"
+  },
+  {
+    "id": "PT1-reader-nolease-ok",
+    "file": "next/tests/team/gitread.py",
+    "old": "    if verb == \"push\" and (len(refspecs) != 1 or \":\" not in refspecs[0]):\n        return None",
+    "new": "    if False and verb == \"push\" and (len(refspecs) != 1 or \":\" not in refspecs[0]):\n        return None",
+    "tests": [
+      "tests/team/test_proof_team_tools.py::TestReader::test_a_push_with_no_refspec_is_unread"
+    ],
+    "why": "the reader accepts a push with no refspec, outside the closed grammar of 5.4 (WR-proof-team-1-11)"
+  },
+  {
+    "id": "PT1-claims-absent",
+    "file": "next/tests/team/walk.py",
+    "old": "    if checked.returncode == 1 and not checked.stderr.strip():\n        return []",
+    "new": "    if False:\n        return []",
+    "tests": [
+      "tests/team/test_proof_team_tools.py::test_k_claims"
+    ],
+    "why": "a cycle with no claim yet is unreadable instead of {}, where 3.3 promises {} (WR-proof-team-1-12)"
+  },
+  {
+    "id": "PT1-mirror-not-ours",
+    "file": "next/tests/team/mirror.py",
+    "old": "        if url != self.team.address:\n            raise HarnessError(\n                \"not_ours\",",
+    "new": "        if False:\n            raise HarnessError(\n                \"not_ours\",",
+    "tests": [
+      "tests/team/test_proof_team_tools.py::test_k_mirror_proof_serves_only_the_teams_address"
+    ],
+    "why": "the mirror rewrites a stranger's address, where 5.3 refuses it with not_ours (the breaks row the tools' table lacked)"
+  },
+  {
+    "id": "PT1-bad-root-none",
+    "file": "next/tests/team/harness.py",
+    "old": "        if root_name is not None and a_root != self.directory / \"a\" / root_name:\n            raise HarnessError(",
+    "new": "        if False and a_root != self.directory / \"a\" / root_name:\n            raise HarnessError(",
+    "tests": [
+      "tests/team/test_proof_team_tools.py::TestOverlay::test_two_roots_and_bad_root"
+    ],
+    "why": "a builder's root outside <directory>/a is accepted, where H1 raises bad_root (the breaks row the tools' table lacked)"
+  },
+  {
+    "id": "PT1-bracket-dropped",
+    "file": "next/tests/team/scenarios.py",
+    "old": "    13: [\"T-COMBINE\"],",
+    "new": "    13: [],",
+    "tests": [
+      "tests/lint/test_proof_team_page.py::TestBrackets::test_checks_is_the_pages_brackets"
+    ],
+    "why": "the table drops a bracket of the page's scenario 13, and the lint no longer matches (the plan's break 'drop a bracket')"
+  },
+  {
+    "id": "PT1-wait-swallows-signal",
+    "file": "next/tests/e2e/team_run.py",
+    "old": "        except _Interrupted:\n            # the signal handler already sent SIGTERM to this child's group\n            out, err = self._drained()\n            interrupted = True",
+    "new": "        except _Interrupted:\n            out, err = self._drained()",
+    "tests": [
+      "tests/team/test_proof_team_run.py::test_n_signal_full"
+    ],
+    "why": "the _Interrupted the signal handler raises is caught and swallowed in _Child.wait, so main goes on and spawns the wave session past the signal (WR-proof-team-1-4)"
+  },
+  {
+    "id": "PT1-wait-from-call",
+    "file": "next/tests/e2e/team_run.py",
+    "old": "                timeout=max(self.deadline - time.monotonic(), 1.0)",
+    "new": "                timeout=max(self.limit, 1.0)",
+    "tests": [
+      "tests/team/test_proof_team_run.py::test_n_parent_limit"
+    ],
+    "why": "a child's wait is counted from the moment it is waited for, so B's backstop is A's duration longer than its limit, and B ends on its own past its deadline unkilled (WR-proof-team-1-C1-3)"
+  },
+  {
+    "id": "PT1-blank-status-read",
+    "file": "next/tests/e2e/team_run.py",
+    "old": "        if not isinstance(seen, dict) or not isinstance(seen.get(\"problems\"), list):",
+    "new": "        if bool(seen) and (not isinstance(seen, dict) or not isinstance(seen.get(\"problems\"), list)):",
+    "tests": [
+      "tests/team/test_proof_team_run.py::test_n_blind"
+    ],
+    "why": "a status of {} is read as a good answer, so the D8 check cannot say it could not measure it (WR-proof-team-1-3, the status row)"
+  },
+  {
+    "id": "PT1-status-timeout-raised",
+    "file": "next/tests/e2e/team_run.py",
+    "old": "    except (subprocess.TimeoutExpired, OSError):\n        return {}",
+    "new": "    except OSError:\n        return {}",
+    "tests": [
+      "tests/team/test_proof_team_run.py::test_n_blind"
+    ],
+    "why": "a status call that times out escapes _status, and the report is written no more (WR-proof-team-1-3, the TimeoutExpired row)"
+  },
+  {
+    "id": "PT1-event-log-blind",
+    "file": "next/tests/e2e/team_run.py",
+    "old": "        if problem and sessions:",
+    "new": "        if False and problem and sessions:",
+    "tests": [
+      "tests/team/test_proof_team_run.py::test_n_blind"
+    ],
+    "why": "a clone whose event log is missing or unreadable is judged as if it were read (WR-proof-team-1-3, the event-log row)"
+  },
+  {
+    "id": "PT1-event-line-skipped",
+    "file": "next/tests/e2e/team_run.py",
+    "old": "            except ValueError:\n                return [], f\"a line of {path.name} is not JSON (line {number})\"",
+    "new": "            except ValueError:\n                continue",
+    "tests": [
+      "tests/team/test_proof_team_run.py::test_n_blind"
+    ],
+    "why": "a line of the event log that is no JSON is skipped, and the not-measurable answer names nothing (WR-proof-team-1-3, the non-JSON row)"
+  },
+  {
+    "id": "PT1-per-session-narrow",
+    "file": "next/tests/e2e/team_run.py",
+    "old": "        except Exception as exc:  # a check that crashes is a failed check",
+    "new": "        except ZeroDivisionError as exc:  # a check that crashes is a failed check",
+    "tests": [
+      "tests/team/test_proof_team_run.py::test_n_blind"
+    ],
+    "why": "the per-session catch is narrowed, so a probe check that raises for one session's evidence sinks the whole check instead of the one row (WR-proof-team-1-14)"
+  },
+  {
+    "id": "PT1-s11-line-merge",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/sync_combine.py",
+    "old": "            if class_write_mode(root, path) == \"code\":",
+    "new": "            if False and class_write_mode(root, path) == \"code\":",
+    "tests": [
+      "tests/team/test_proof_team_base.py::test_s11_one_record_changed_on_two_clones"
+    ],
+    "why": "the code record's own combining rule is out of the product, so a record changed far apart on two clones is refused as a conflict instead of merged, and s11's aside never stands (WR-proof-team-1-7)"
+  },
+  {
+    "id": "PT1-network-form",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/gitrun.py",
+    "old": "    if text and subcommand(args) in NETWORK_COMMANDS:",
+    "new": "    if False and text and subcommand(args) in NETWORK_COMMANDS:",
+    "tests": [
+      "tests/team/test_proof_team_tools.py::test_k_network_form"
+    ],
+    "why": "the network form is out of the product's git calls, so ls-remote over ssh behind a controlling terminal waits for a person at the host-key prompt until its limit (WR-proof-team-1-5)"
+  },
+  {
+    "id": "PT1-reader-add-fetch",
+    "file": "next/tests/team/gitread.py",
+    "old": "    if verb == \"add\":\n        return all(\n            not word.startswith(\"-\")\n            or word in _REMOTE_ADD_OPTIONS\n            or (\n                word.startswith(_REMOTE_ADD_MIRROR)\n                and word[len(_REMOTE_ADD_MIRROR):] in (\"fetch\", \"push\")\n            )\n            for word in words[1:]\n        )",
+    "new": "    if verb == \"add\":\n        return True",
+    "tests": [
+      "tests/team/test_proof_team_tools.py::TestReader::test_a_remote_add_that_fetches_is_unread",
+      "tests/team/test_proof_team_tools.py::TestReader::test_differential_against_real_git"
+    ],
+    "why": "the reader reads 'remote add --fetch', the form of add that fetches, as an offline call (WR-proof-team-1-11; the differential row runs the corpus against the real git)"
+  },
+  {
+    "id": "PT1-wave-workflow-refusal",
+    "file": "next/tests/e2e/team_run.py",
+    "old": "    wanted = [\"workflows/story.js\"]\n    if wave_runs:\n        wanted.append(\"workflows/wave.js\")",
+    "new": "    wanted = [\"workflows/story.js\"]\n    if False:\n        wanted.append(\"workflows/wave.js\")",
+    "tests": [
+      "tests/team/test_proof_team_run.py::test_n_refusals"
+    ],
+    "why": "the driver's wave-workflow refusal is out of RT 2.2: a full run on a plugin source without workflows/wave.js is not refused for it, and the refusal row arranged on the test's own source does not hold (ORCH-253)"
+  },
+  {
+    "id": "PT1-signal-live-only",
+    "file": "next/tests/e2e/team_run.py",
+    "old": "        if self.killed:\n            return\n        if self.process.poll() is not None:\n            return",
+    "new": "        if self.killed:\n            return",
+    "tests": [
+      "tests/team/test_proof_team_run.py::test_n_signal_marks_only_the_live_child"
+    ],
+    "why": "the parent's signal path marks a child that had already ended on its own as killed, and a's attempt loses its own exit code (WR-proof-team-1-4, the second part)"
+  }
+]

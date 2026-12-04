@@ -1,0 +1,44 @@
+[
+  {
+    "id": "ORCH-253",
+    "outcome": "fixed",
+    "what_was_done": "Tests only, one test. The wave-workflow refusal row of test_n_refusals no longer asserts anything about what the tree holds: the line `assert not (RU.plugin_source() / \"workflows\" / \"wave.js\").is_file()` is gone. The refusal is now asserted on a plugin source of the test's own -- RU.plugin_source pointed, restored in a finally, at a scratch folder that holds workflows/story.js and no workflows/wave.js -- and the refusal (exit 2, 'workflows/wave.js' named) is asserted there. Beside it the positive row on the real tree: with wave.js standing, the full form is not refused for the wave workflow -- it goes on to its next row, asserted as the make, stubbed (in a monkeypatch context, undone after the row) so no team is made. No other assertion of the test changed. The new break row PT1-wave-workflow-refusal (the wave.js check dropped from _refuse_platform) holds the negative row, so PT1-only-any and PT1-team-code have their control back.",
+    "where": "next/tests/team/test_proof_team_run.py::test_n_refusals; next/tests/unit/proof_team_1_breaks.json row PT1-wave-workflow-refusal"
+  },
+  {
+    "id": "WR-proof-team-1-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "REMOTE_COMMANDS is the one home unread decides by: the dispatch in unread now reads `if verb in REMOTE_COMMANDS or verb not in _OFFLINE_BUILTINS`, so a member that is none of the three network verbs, 'remote' or 'archive' is unread outright. _OTHER_MEMBERS and _REMOTE_CONTACTS are dropped (the latter was dead). A k:reader row asserts that _OFFLINE_BUILTINS and set(REMOTE_COMMANDS) are disjoint. PT1-reader-drop-pull is re-pointed: 'pull' put among _OFFLINE_BUILTINS overlaps the sets, and the disjoint-sets row fails -- under the one home a member's being offline is what the disjointness forbids. Plan 7's break text is the orchestrating session's to amend.",
+    "where": "next/tests/team/gitread.py (unread, the set constants); next/tests/team/test_proof_team_tools.py::TestReader::test_the_offline_set_and_the_remote_set_are_disjoint; next/tests/unit/proof_team_1_breaks.json row PT1-reader-drop-pull"
+  },
+  {
+    "id": "WR-proof-team-1-11",
+    "outcome": "fixed",
+    "what_was_done": "The reader's class closed by the change of approach the second confirmer wrote. (1) 'remote add' is read by an allow-list: -t <branch>, -m <master>, --mirror=fetch|push, --tags, --no-tags and --no-fetch, spelled whole (_REMOTE_ADD_OPTIONS); any other dashed word -- '-ft', '--fet', '--fetc' among them, git matching prefixes and bundling shorts -- is unread. (2) 'maintenance' is out of _OFFLINE_BUILTINS, so the maintenance tasks are unread. (3) The differential k:reader row runs a corpus (thirteen remote add option forms, a pull, the product's leased push, maintenance run --task=prefetch) through the real git 2.43.0 against a local bare repository under GIT_TRACE=1 and asserts, form by form, that every argv whose trace shows a transport child (git fetch, upload-pack, receive-pack, remote-*) is read as a call or as unread: the deny-by-default forms unread, the product's leased push read whole with its lease in the Net. Measured on this machine: -f/--fetch/-ft/--fet show 'run_command: git fetch', the plain add and --no-fetch and --mirror= forms show none.",
+    "where": "next/tests/team/gitread.py (_remote_offline, _OFFLINE_BUILTINS); next/tests/team/test_proof_team_tools.py::TestReader::test_a_remote_add_by_allow_list, ::test_the_maintenance_tasks_are_unread, ::test_differential_against_real_git (helper _transport_children)"
+  },
+  {
+    "id": "WR-proof-team-1-4",
+    "outcome": "fixed",
+    "what_was_done": "The missing test of the poll() guard, code untouched. New row test_n_signal_marks_only_the_live_child: a's stand-in ends at once (per-key sleep, new TEAM_RUN_STANDIN_SLEEPS of the stand-in) and b's waits at a gate the test never opens, bounded at 120 s (the stand-in's gate, its keys widened by TEAM_RUN_STANDIN_GATE_KEYS, 'b-wave' the default so the older rows are unchanged); the driver is a subprocess as in test_n_signal, SIGTERM is sent once end-a and begin-b exist and the parent's own wait for a has returned (its child log stands), and the assertions are exit 1, a's attempt killed False with its own exit code, b's killed True. The break row PT1-signal-live-only is the poll() guard removed from _Child.end.",
+    "where": "next/tests/team/test_proof_team_run.py::test_n_signal_marks_only_the_live_child (stand-in: TEAM_RUN_STANDIN_SLEEPS, TEAM_RUN_STANDIN_GATE_KEYS); next/tests/unit/proof_team_1_breaks.json row PT1-signal-live-only"
+  },
+  {
+    "id": "WR-proof-team-1-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "All four parts, tests only. (1) test_n_parent_limit's own-deadline row: both stand-ins now wait at gates the test never writes (bounded at 120 s), so neither ends on its own; the timeout of B's first communicate is spied (a Popen subclass recording each --which child's timeouts) and asserted at most B's limit minus A's measured wait, with A asserted to spend its whole 20 s limit; under PT1-wait-from-call the timeout is the bare 20 s and the row fails by value. (2) test_n_blind's status row: a's log is planted anew before it, so the row is isolated from the non-JSON row before it, and the comment now says so. (3) test_n_blind's TimeoutExpired row passes '/bin/false' as claude, so the record's own version call is no real claude were the layer's patch not there. (4) k:network_form and s16 no longer reach the harness's private Team._sshd: the lines are dropped, Team.close() stops the daemon (harness.py::close).",
+    "where": "next/tests/team/test_proof_team_run.py (test_n_parent_limit, test_n_blind); next/tests/team/test_proof_team_tools.py::test_k_network_form; next/tests/team/test_proof_team_base.py::test_s16_prompts_over_ssh"
+  },
+  {
+    "id": "ORCH-254",
+    "outcome": "fixed",
+    "what_was_done": "Tests only. The new break row PT1-s22-local-key holds the scenario's first part: state/sync.py::_local_paths_of answers '' as its first statement (the row's break), and test_s22_one_machines_data fails at its first refusal, 'synced' where 'refused' is asserted -- the part the page states is now held by a row of the table. PT1-s22-local-path is re-pointed at the product's own guard of the arrival, the statement of the locked local step _local that reads the tree that arrived (arrived_local = _travelled_paths(root, listed) ...), the one fix-sync-local-arrive's table names as fsla-guard-off; the old break of the classifier in state/sync_combine.py is retired. No assertion of the scenario changed; scenario 22 passes whole on this tree (run alone first, as the notes ruled).",
+    "where": "next/tests/unit/proof_team_1_breaks.json rows PT1-s22-local-key (new) and PT1-s22-local-path (re-pointed); the test is next/tests/team/test_proof_team_base.py::test_s22_one_machines_data"
+  },
+  {
+    "id": "ORCH-276",
+    "outcome": "fixed",
+    "what_was_done": "In the reader only, with WR-proof-team-1-11's pass. The grammar of a push reads the lease on either side of the remote, as git does -- the lease is an option wherever it stands before the refspec -- and nothing else after the remote: _read_call tracks the first refspec and answers None for a lease past it, while other options after the remote stay outside 5.4. The grammar row is the product's exact words and not typed: test_k_unread_after_a_sync now runs a sync with a state change of the clone's own (a vsdd config set before it, paths.tests to a relative list) so the sync pushes, asserts GR.assert_read over the whole record including the push, and asserts the recorded push reads as a push Net whose lease stands -- the argv taken from the clone's record, spelled by state/sync_push.py::push_commit. TestReader's lease row is the symmetric one (either side read, a lease after the refspec unread), and the leased push stands in the differential row against the real git (receive-pack traced). The break row PT1-reader-lease-after-remote reinstates the old strictness; the product's push_commit is unchanged.",
+    "where": "next/tests/team/gitread.py::_read_call; next/tests/team/test_proof_team_tools.py::test_k_unread_after_a_sync, ::TestReader::test_a_lease_before_or_after_the_remote_is_read, ::test_differential_against_real_git; next/tests/unit/proof_team_1_breaks.json row PT1-reader-lease-after-remote"
+  }
+]
