@@ -5659,3 +5659,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - The unit flags-jobs reported; a fork takes the report. Written at 18:37.
 
 - fix-feature-baseline closed and joined as the 29th level (01cd5ef2); the continuation of B-R4 started on it under the guard (bi8jemo0c). Written at 18:47.
+
+- team-handoff built (1561f469); the cuts of team-mint and flags-approve started. Written at 18:52.
