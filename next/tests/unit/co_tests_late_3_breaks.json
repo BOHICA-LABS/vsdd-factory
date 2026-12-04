@@ -118,5 +118,25 @@
       "tests/unit/test_wf_verify_seam.py::test_gate_is_asked_again_while_the_answer_is_pending"
     ],
     "why": "The relative root given to _gate again: caller_key writes root/.factory/local/hooks/calls/<key>.json under the working directory the test chdir'd into, and the test's hold that the working directory stays empty fails (co-tests-late-3-C1-1)."
+  },
+  {
+    "id": "CCS-guard-root-above-tree",
+    "file": "next/tests/unit/test_co_tests_late_3_round.py",
+    "old": "TREE = HERE.parents[1]  # the tree's own root: next/ while staged, the repository's root once promoted",
+    "new": "TREE = HERE.parents[2]  # the tree's own root: next/ while staged, the repository's root once promoted",
+    "tests": [
+      "tests/unit/test_co_tests_late_3_round.py::test_the_tables_rows_stand_in_their_files"
+    ],
+    "why": "The guard's root climbed back above the tree: each row's file is read from the repository root, which the staged layout does not hold, and the guard fails with every row's file gone (ORCH-339, the collection stop)."
+  },
+  {
+    "id": "CCS-stop-module-staging-pair",
+    "file": "next/tests/unit/test_co_check_bound_1.py",
+    "old": "NEXT = Path(__file__).resolve().parents[2]",
+    "new": "WORKTREE = Path(__file__).resolve().parents[3]\nNEXT = WORKTREE / \"next\"",
+    "tests": [
+      "tests/unit/test_co_tests_late_3_round.py::test_co_check_bound_module_collects_promoted"
+    ],
+    "why": "The staging pair back at the module level: loading the module from a stand-in tree with no folder named next beside it raises FileNotFoundError and the promotion test fails (ORCH-339, the collection stop)."
   }
 ]

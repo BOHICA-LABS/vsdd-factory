@@ -15,8 +15,10 @@ import json
 import unittest
 from pathlib import Path
 
-WORKTREE = Path(__file__).resolve().parents[3]
-NEXT = WORKTREE / "next"
+# NEXT is the tree's own root, the folder that holds tests/, plugins/ and
+# tools/: next/ while the tree is staged, the repository's root once it is
+# promoted.
+NEXT = Path(__file__).resolve().parents[2]
 TABLE = Path(__file__).resolve().parent / "co_check_bound_breaks.json"
 
 _spec = importlib.util.spec_from_file_location("vsdd_check", NEXT / "tools" / "check.py")
@@ -117,7 +119,7 @@ class TestCoCheckBound(unittest.TestCase):
                     self.assertIn(key, entry)
                 self.assertNotEqual(entry["old"], entry["new"])
                 self.assertTrue(entry["tests"], "a break names the tests that guard its line")
-                text = (WORKTREE / entry["file"]).read_text(encoding="utf-8")
+                text = (NEXT.parent / entry["file"]).read_text(encoding="utf-8")
                 self.assertEqual(text.count(entry["old"]), 1,
                                  f"{entry['id']}: old stands in {entry['file']} exactly once")
 
