@@ -1,0 +1,76 @@
+{
+ "logs": [
+  "02:47:49 the leg starts (rehearse_p.sh brown-ingest: cheap tier, total 12 dollars, --until open=spec, wall clock 150 minutes, directory ~/.cache/vsdd-factory/e2e/rehearse-p-brown-ingest-1)",
+  "02:47:52 to 03:02:26 the setup session and its two replies (turns 1 to 3: setup 224 s, extended 529 s with 2 agent starts, the four offers refused 121 s): 6 model answers, median 116 s each; no denial; every expectation held",
+  "03:02:26 to 03:02:28 the four terminal turns (test, test-report, lint, lint-report): exit 0, expectations held",
+  "03:02:30 the driving session starts (/vsdd-factory:drive); 03:06:35 it launches the workflow ingest; 03:07:35 the run r-20261204-0907-tl starts (cycle _standing)",
+  "03:06:35 to 03:19:19 survey (2.3 min) and map (10.4 min)",
+  "03:19:20 to 03:37:47 three module analyses side by side (5.4, 9.8 and 13.5 min; one result refused schema_invalid and one bad_identity, each answered again) and their three extraction reviews (6.4, 4.2 and 4.9 min)",
+  "03:37:47 to 03:47:55 coverage (1.7 min, the gate ingest passed) and synthesis (8.4 min)",
+  "03:47:55 to 04:04:27 architecture (16.5 min; one result refused schema_invalid)",
+  "04:04:27 to 04:40:59 security (6.5 min), verification (9.3 min) and contracts (36.5 min, 75 model answers) side by side; the product owner of contracts ran `vsdd gate spec --only contracts` unasked (exit 2, no open cycle), tried to write scenario seeds at .factory/specs/product/SC-001.md and SC-002.md (refused unknown_artifact_path: the kind's place is .factory/holdout) and returned done with the failed gate in `gates` and no seed written",
+  "04:41:00 to 04:59:05 synthesize (18.1 min): the product owner wrote nine domain files (validate ok), then ran `vsdd gate spec --only domain` six times (bare, then with five guessed cycle ids, 04:53:46 to 04:56:58; each exit 2: no open cycle, or no cycle of that name) and RETURNED blocked, kind other: 'Which cycle id should `vsdd gate spec --only domain` run under?'",
+  "04:59:20 the close: `vsdd checkpoint ingest --run r-20261204-0907-tl --json` exits 1: ok false, 'the review verdict is failed (no_result)', status partial, progress false, decisions [], next the workflow ingest; the run ends at 04:59:24 after 111.8 minutes without its adversarial review",
+  "04:59:35 the driving session's context is summarised by the client; 05:00:21 it reads partial with no progress (1 of 2) and launches the ingest again as next names it; 05:00:22 and 05:00:23 it sends the launch TWICE (its message between the two calls is five words of mixed scripts); both surveys answer ok with the SAME run r-20261204-1100-rv; 05:01:19 the session stops the second launch itself",
+  "05:01:24 to 05:17:26 the second run: coverage again (1.0 min), then synthesize again (15 min, not ended): the product owner ran `vsdd gate spec --only domain` twice more (exit 2), answered done and was refused gate_result_mismatch at 05:14:58",
+  "05:17:50 the wall clock ends the driver (exit 124); the record: state stopped, stop interrupted, phase ingest, 7 turns, origin not_applicable, origin_driver ok and not counted"
+ ],
+ "result": {
+  "leg": "B-R4 brown-ingest (the proof driver's first real run of the brownfield recipe with the four config rows, to the open spec decision)",
+  "what": "rehearse_p.sh brown-ingest: `tests/e2e/proofs/run.py brown-ingest --tier cheap --total 12 --until open=spec`, every session through the guard",
+  "tree": "U/rehearse-p at 1fbb75c40cc8dbaf91b3784d26e76bd19df7db07 (refs/keep/rehearse/proof-tree: the stack's top of 02:25 with origin-refusals, origin-report, e2e-smoke, origin-proof and proof-drivers as they stood; the late round co-late-plugin-texts is NOT on it)",
+  "started": "2026-12-04 02:47:49",
+  "ended": "2026-12-04 05:17:50",
+  "verdict": "no: the condition open=spec did not hold; the wall clock of 150 minutes ended the leg in the phase ingest (stop interrupted)",
+  "driver_exit": 124,
+  "seconds": 9001,
+  "cap_seconds": 9000,
+  "cost_usd_booked": 0.1508,
+  "cost_note": "the record books the three setup turns only (874 s, 3 sessions); the driving session was ended by the clock and left no result, so its dollars and its 135 minutes are in no total",
+  "workflow_launched": "ingest, three launches in one session (the first ran whole; the second and the third are one run started twice)",
+  "run_records": [
+   "r-20261204-0907-tl: 13 stored steps (12 done, synthesize blocked), 16 agents, 03:07:35 to 04:59:24, ended partial with no progress and no decision",
+   "r-20261204-1100-rv: started 05:00:42, in synthesize when the clock ended it; its run lock was last seen at 05:16:35"
+  ],
+  "where_the_time_went": {
+   "setup_and_config_turns_min": 14.6,
+   "drive_session_to_launch_min": 4.1,
+   "first_ingest_run_min": 111.8,
+   "second_run_until_the_clock_min": 17.1,
+   "agents_of_the_first_run": "16 agents, 154.6 agent-minutes, of which tools 1.8 minutes (1.2 percent): the rest is model answers: 296 answers, median 24 s, ninth decile 51 s inside the agents; 116 s median in the main session",
+   "steps_min": {
+    "survey": 2.3,
+    "map": 10.4,
+    "analyze (3, side by side)": "5.4 / 9.8 / 13.5",
+    "extraction review (3)": "6.4 / 4.2 / 4.9",
+    "coverage": 1.7,
+    "synthesis": 8.4,
+    "architecture": 16.5,
+    "security": 6.5,
+    "verification": 9.3,
+    "contracts": 36.5,
+    "synthesize": 18.1,
+    "close": 0.5
+   },
+   "refused_calls": "33 rule blocks in the two runs, 6 of them refused step results (each costs at least one model answer): product-owner 22 (tool_only 7, reveal_denied 6, not_granted 4, schema_invalid 2, unknown_artifact_path 2, gate_result_mismatch 1), architect 7, codebase-analyzer 3, security-reviewer 1"
+  },
+  "why_it_did_not_reach_the_decision": "NOT THE CLOCK ALONE: the ingest stopped at its synthesize step. The methods domain-spec and recover-contracts say 'The closing command here is `gate spec --only <part>`, with the part the task names'; the ingest's tasks name no closing command and no part; the product owner ran the gate all the same in every one of its steps (ORCH-130, known since 2026-12-02 as a minor that cost one refused call a run), the gate refuses outside an open cycle, and this time the agent returned blocked. The close then held on the review verdict (no review had run), opened no decision and named the ingest as next; the second run was at the same gate when the clock ended it. The repair of ORCH-130's sentence stands in the worktree of the late round co-late-plugin-texts, which is not on this tree",
+  "to_read_into_findings": [
+   "ORCH-130's measured cost is now a stopped ingest (a new entry raises it: U/.orch/rehearse_p_brown_findings.json, first entry)",
+   "a step blocked with kind other opens no decision at the first run by the rule (unit_outcome._BLOCK_KINDS holds spec_gap, reviewer_blocked and environment); the stuck count opens blocked.ingest at the second run without progress, which the clock cut short: the design, no finding",
+   "one session launched the same workflow twice within a second and both surveys answered ok with one run id (third entry)",
+   "no scenario seed was written in this leg: the product owner wrote SC-001.md under specs/product, was refused, and concluded that the project has no holdout kind (brown-bare wrote HS-001 to HS-007 under .factory/holdout): not numbered, a sentence of the method recover-contracts to read",
+   "the product owner was refused `vsdd list capability`, `list CAP` and `list spec-part` (reveal_denied: 'reveals the runs class') while its row grants `list`: not judged, not numbered",
+   "the driving session printed five words of mixed scripts between its two launch calls: the model's, not the product's"
+  ],
+  "resume": "possible with U/.orch/rehearse_p_resume.sh brown-ingest --name rehearse-p-brown-ingest-1 now that the dead session's run lock is stale (read at 05:36:55 with `vsdd status --json`: running none, next the workflow ingest, problem lock_stale; taking the lock ends a stale holder's run: state/locks.py); NOT WORTH IT on this build: a resumed leg plays the same plugin copy and meets the same gate at synthesize a third time",
+  "never_list_note": "the leg's own check named three paths under plugins/ newer than its stamp; read at 05:24: settings.json (2026-12-03 23:24:13) and plugins/installed_plugins.json (2026-11-25 16:56:09) are older than both stamps (02:47:49, 02:47:51) and unchanged; plugins/known_marketplaces.json was written at 03:12:06 and holds one new lastUpdated stamp, the official marketplace's (2026-12-04T09:12:06Z), every other entry's stamp being months old; the two files under plugins/store were written at 05:22:01 and 05:23:44, AFTER both legs had ended at 05:17, so by other live sessions of this account: a guarded run gets plugins/store as a private copy; nothing under agents, commands, skills or hooks is newer than the stamps",
+  "output_tail": [
+   "stop interrupted",
+   "stop.resume: tests/e2e/proofs/run.py brown-ingest --dir ~/.cache/vsdd-factory/e2e/rehearse-p-brown-ingest-1",
+   "origin_driver: ok (the sessions' verdict is not_applicable)",
+   "THE LEG'S ANSWER: NO: the condition did not hold (stop: interrupted) | origin not_applicable | every counted check ok: True",
+   "totals: cost_usd 0.1508, booked_usd 0.1508, agent_starts 2, seconds 874.2, sessions 3, denials 0, refused_steps 0"
+  ]
+ }
+}

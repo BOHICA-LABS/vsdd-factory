@@ -1,0 +1,73 @@
+{
+ "logs": [
+  "02:47:51 the leg starts (rehearse_p.sh brown-bare: cheap tier, total 12 dollars, --until open=spec, wall clock 150 minutes, directory ~/.cache/vsdd-factory/e2e/rehearse-p-brown-bare-1; recipe no-tests)",
+  "02:47:54 to 03:09:29 the setup session and its two replies (turns 1 to 3: setup 264 s, extended 911 s with 2 agent starts and 2 denials, the four offers refused 122 s): 10 model answers, median 100 s each; every expectation held",
+  "03:03:18 and 03:04:41 the two denials: the main session's Glob `**/CLAUDE*.md` from the project root and `*/CLAUDE*.md` with the project as path, each refused by the rule read-walls, code ancestor_search ('a glob from above the state directory lists its files'); the session then said that the root holds no CLAUDE.md and went on",
+  "03:09:31 the driving session starts; 03:13:04 it launches the workflow ingest; 03:14:21 the run r-20261204-0914-10 starts",
+  "03:13:04 to 03:25:29 survey (2.6 min) and map (9.8 min)",
+  "03:25:29 to 03:44:52 two module analyses side by side (9.5 and 13.7 min) and their two extraction reviews (6.2 and 5.6 min, no finding)",
+  "03:44:52 to 03:59:32 coverage (4.8 min) and synthesis (9.8 min)",
+  "03:59:32 to 04:13:55 architecture (14.4 min; one result refused schema_invalid: a summary of 653 characters)",
+  "04:13:55 to 04:38:02 verification (6.4 min), security (9.1 min) and contracts (24.1 min) side by side; the product owner of contracts wrote seven holdout scenarios (HS-001 to HS-007, 04:33 to 04:34), ran `gate spec --only product` with a mistyped project path (refused class_denied) and had one result refused (a summary of 755 characters)",
+  "04:38:03 to 04:56:06 synthesize (18.1 min): the product owner ran `vsdd gate spec --only domain` four times, unasked (exit 2: no open cycle; two guessed cycle ids), had three results refused (gate_result_mismatch for the output of validate put into gates; two summaries over 600 characters) and returned DONE with the failed gate as its `gates` entry: the ingest went on",
+  "04:56:06 to 05:02:44 the adversarial review of the recovered specifications, pass 1 (6.6 min): 4 findings",
+  "05:02:44 to 05:09:57 the product owner's fix of pass 1 (7.2 min)",
+  "05:09:57 the review's pass 2 starts; its last call is at 05:16:08",
+  "05:17:52 the wall clock ends the driver (exit 124) with the second review pass in flight: the close and the spec decision were one pass away; the record: state stopped, stop interrupted, phase ingest, 3 turns, origin not_applicable, fix_red_reads_junit FAILED (not measurable: the cycle holds no delivered harness chore) and counted"
+ ],
+ "result": {
+  "leg": "B-R4 brown-bare (the proof driver's first real run of the brownfield recipe without tests, to the open spec decision)",
+  "what": "rehearse_p.sh brown-bare: `tests/e2e/proofs/run.py brown-bare --tier cheap --total 12 --until open=spec`, every session through the guard",
+  "tree": "U/rehearse-p at 1fbb75c40cc8dbaf91b3784d26e76bd19df7db07 (refs/keep/rehearse/proof-tree: the stack's top of 02:25 with origin-refusals, origin-report, e2e-smoke, origin-proof and proof-drivers as they stood; the late round co-late-plugin-texts is NOT on it)",
+  "started": "2026-12-04 02:47:51",
+  "ended": "2026-12-04 05:17:52",
+  "verdict": "no: the condition open=spec did not hold; the wall clock of 150 minutes ended the leg in the ingest's second review pass (stop interrupted); nothing but the clock stopped it",
+  "driver_exit": 124,
+  "seconds": 9001,
+  "cap_seconds": 9000,
+  "cost_usd_booked": 0.2273,
+  "cost_note": "the record books the three setup turns only (1,297 s, 3 sessions, 2 denials); the driving session was ended by the clock and left no result",
+  "workflow_launched": "ingest, once",
+  "run_records": [
+   "r-20261204-0914-10: 13 stored steps, all done (map, 2 analyses, 2 extraction reviews, synthesis, architecture, verification, security, contracts, synthesize, review pass 1, its fix), 16 agents started, 03:14:21 to the clock at 05:17, not ended; its run lock was last seen at 05:16:06"
+  ],
+  "where_the_time_went": {
+   "setup_turns_min": 21.6,
+   "drive_session_to_launch_min": 3.6,
+   "ingest_run_until_the_clock_min": 123.5,
+   "agents": "16 agents, 154.2 agent-minutes, of which tools 1.8 minutes (1.2 percent): the rest is model answers: 332 answers, median 19 s, ninth decile 45 s inside the agents; 100 s median in the main session",
+   "steps_min": {
+    "survey": 2.6,
+    "map": 9.8,
+    "analyze (2, side by side)": "9.5 / 13.7",
+    "extraction review (2)": "6.2 / 5.6",
+    "coverage": 4.8,
+    "synthesis": 9.8,
+    "architecture": 14.4,
+    "verification": 6.4,
+    "security": 9.1,
+    "contracts": 24.1,
+    "synthesize": 18.1,
+    "review pass 1": 6.6,
+    "fix of pass 1": 7.2,
+    "review pass 2": "6.2 and not ended"
+   },
+   "to_the_decision_at_this_speed": "about 10 minutes more (the end of pass 2, the close, the snapshot): about 2 hours 15 minutes of ingest and 2 hours 40 minutes from the leg's start, against the 20 to 59 minutes an ingest session took in the rehearsals of 2026-12-02 and 2026-12-03"
+  },
+  "to_read_into_findings": [
+   "the same unasked gate as in brown-ingest (ORCH-130): here the agent answered done and the ingest went on; four gate calls and three refused results cost about six minutes of the step",
+   "fix_red_reads_junit is counted and FAILED on a run that stops at a condition before any delivery, so 'every counted check ok' is false for every early stop of this proof (second entry of U/.orch/rehearse_p_brown_findings.json)",
+   "the two denials are the rule's as designed: a glob rooted above the state directory; the setup skill names no such search (its step 11 names <project dir>/CLAUDE.md): the session's own choice, no finding"
+  ],
+  "resume": "WORTH IT: one review pass and the close are left; U/.orch/rehearse_p_resume.sh brown-bare --name rehearse-p-brown-bare-1 --minutes 60, now that the dead session's run lock is stale (read at 05:36:55 with `vsdd status --json`: running none, next the workflow ingest, problems lock_stale and uncommitted_state; taking the lock ends a stale holder's run: state/locks.py); the helper's dry form was tried on a scratch copy of a record, its real form never (it starts sessions)",
+  "never_list_note": "the leg's own check named three paths under plugins/ newer than its stamp; read at 05:24: settings.json (2026-12-03 23:24:13) and plugins/installed_plugins.json (2026-11-25 16:56:09) are older than both stamps (02:47:49, 02:47:51) and unchanged; plugins/known_marketplaces.json was written at 03:12:06 and holds one new lastUpdated stamp, the official marketplace's (2026-12-04T09:12:06Z), every other entry's stamp being months old; the two files under plugins/store were written at 05:22:01 and 05:23:44, AFTER both legs had ended at 05:17, so by other live sessions of this account: a guarded run gets plugins/store as a private copy; nothing under agents, commands, skills or hooks is newer than the stamps",
+  "output_tail": [
+   "stop interrupted",
+   "stop.resume: tests/e2e/proofs/run.py brown-bare --dir ~/.cache/vsdd-factory/e2e/rehearse-p-brown-bare-1",
+   "origin_driver: ok (the sessions' verdict is not_applicable)",
+   "fix_red_reads_junit: FAILED (not measurable: the cycle holds no delivered harness chore)",
+   "THE LEG'S ANSWER: NO: the condition did not hold (stop: interrupted) | origin not_applicable | every counted check ok: False",
+   "totals: cost_usd 0.2273, booked_usd 0.2273, agent_starts 2, seconds 1296.5, sessions 3, denials 2, refused_steps 0"
+  ]
+ }
+}
