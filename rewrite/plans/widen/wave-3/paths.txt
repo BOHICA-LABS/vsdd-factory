@@ -3259,3 +3259,11 @@ fix-staging-paths  hunk next/tests/unit/test_co_tests_late_b_round.py
 fix-staging-paths  hunk next/tests/unit/test_env_head_cli.py
 fix-staging-paths  hunk next/tests/unit/test_origin_refusals_message.py
 fix-staging-paths  hunk next/tests/lint/test_fix_job_limits.py
+
+# The round fix-preview-race (2026-12-04; cut from the stack's top): ORCH-451, tests only: the landed test
+# tests/unit/test_preview_server.py::test_click_event waits for a first whole line of the server's events file,
+# not for the file to exist (under a whole suite's load the read met the empty file); a helper and stand-in
+# tests of it in the same file, and a table of breaks of its own. No assertion changes; no product file.
+fix-preview-race  own  rewrite/findings/outcomes/fix-preview-race*.json
+fix-preview-race  own  next/tests/unit/fix_preview_race_breaks.json
+fix-preview-race  hunk next/tests/unit/test_preview_server.py
