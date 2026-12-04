@@ -1,0 +1,44 @@
+[
+ {
+  "id": "fdf-classes-resolve-again",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/paths.py",
+  "old": "    if is_process_device(path):\n        return (\"outside\",)\n",
+  "new": "",
+  "tests": [
+   "tests/hooks/test_fix_dev_fd_spelling.py::test_the_classifier_never_resolves_one",
+   "tests/hooks/test_fix_dev_fd_spelling.py::test_the_verdict_does_not_follow_the_judging_process",
+   "tests/hooks/test_walls_read_rule.py::test_device_exemption_decided_per_word_property"
+  ],
+  "why": "classes_of resolves a process-relative name through the judging process again: the word takes the class of whatever that process's descriptor is (ORCH-145)."
+ },
+ {
+  "id": "fdf-forms-resolve-again",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/paths.py",
+  "old": "    if is_process_device(path):\n        return (Form(Path(os.path.normpath(str(os.path.abspath(path)))),\n                     (\"outside\",), \"outside\"),)\n",
+  "new": "",
+  "tests": [
+   "tests/hooks/test_fix_dev_fd_spelling.py::test_the_classifier_never_resolves_one"
+  ],
+  "why": "forms_of resolves a process-relative name again: its forms are the judging process's descriptor targets, not the one literal form of region outside (ORCH-145)."
+ },
+ {
+  "id": "fdf-proc-spelling-forgotten",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/paths.py",
+  "old": "            and parts[3].isdigit() and (parts[1] == \"self\" or parts[1].isdigit()):\n        return True\n",
+  "new": "            and parts[3].isdigit() and (parts[1] == \"self\" or parts[1].isdigit()):\n        return False\n",
+  "tests": [
+   "tests/hooks/test_fix_dev_fd_spelling.py::test_the_spellings_of_a_process_relative_name"
+  ],
+  "why": "the /proc spellings the /dev names are links to on Linux are no longer process-relative names: a word that folds onto /proc/self/fd/<n> is resolved through the judging process (ORCH-145)."
+ },
+ {
+  "id": "fdf-fd-prefix-guard-lost",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/paths.py",
+  "old": "        return text[len(\"/dev/fd/\"):].isdigit()\n",
+  "new": "        return True\n",
+  "tests": [
+   "tests/hooks/test_fix_dev_fd_spelling.py::test_the_spellings_that_are_none"
+  ],
+  "why": "any spelling under /dev/fd/ is taken for a descriptor whatever its tail: /dev/fd/x, /dev/fd/1/x and the bare /dev/fd become process-relative names and lose their ordinary classification (ORCH-145)."
+ }
+]

@@ -76,6 +76,10 @@ by S1's `path_class`, `unclassified` when no glob matches; plus the computed cla
 is in the `reference` class and no
 product class; `tmp` is the system temporary directory and `/tmp`; where the filesystem folds case
 a path is classed by its spelling on disk; `paths.forms_of` gives the classes of each form apart.
+A process-relative name — `/dev/fd/<n>`, `/dev/stdin`, `/dev/stdout`, `/dev/stderr`, and what they are
+links to on Linux, `/proc/self/fd/<n>` and `/proc/<pid>/fd/<n>` — is judged by its spelling: it has one
+form, the literal one, of the class `outside`, on every platform, and is never resolved, because it names
+a descriptor of the process that opens it and the process that judges is another (finding ORCH-145).
 A policy table that does not load raises `PolicyInvalid`, which is the reading rule's crash.
 
 The effective directory. A workflow step that is not isolated starts every call in the project root, so the

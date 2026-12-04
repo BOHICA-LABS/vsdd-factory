@@ -110,7 +110,7 @@ How "the paths the call would read" is found:
   before `~`, the working directory, a glob or `os.path.abspath` is applied to it, at every
   position that reads a path — the exact spelling, as typed, is
   the one exemption, and no spelling anything normalises onto a name carries it, while `/dev/fd/<n>` for n
-  above 2 is classed as any path. A stream name (the eight less /dev/null, /dev/tty) is exempt
+  above 2 is `outside` by its spelling. A stream name (the eight less /dev/null, /dev/tty) is exempt
   only while no redirect of the command opens a path; else every path any redirect opens is read
   beside it — in every segment and shell string it enters, an `exec` segment's among them, by
   every path-opening operator: `<`, `>`, `>>`, `>|`, `<>`, `&>`, `&>>`, and `>&word` for a

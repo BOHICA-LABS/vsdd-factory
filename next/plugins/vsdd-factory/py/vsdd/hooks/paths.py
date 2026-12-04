@@ -110,13 +110,47 @@ class Grant:
     text: str
 
 
+#: The process-relative names, and the ``/proc`` spellings they are links
+#: to on Linux (ORCH-145): one form, their literal spelling, of region
+#: ``outside``, whatever the platform — never resolved through the judging
+#: process, whose descriptors differ per process. One home of the names,
+#: shared with ``rules/write_scopes._process_device_path``.
+_PROCESS_DEVICE_SPELLINGS = (
+    "/dev/fd/0", "/dev/fd/1", "/dev/fd/2",
+    "/dev/stdin", "/dev/stdout", "/dev/stderr",
+)
+
+
+def is_process_device(text: str) -> bool:
+    """Whether the spelling names one of the process-relative devices: an
+    exact ``/dev`` stream or descriptor name, any ``/dev/fd/<n>``, and what
+    they are links to on Linux — ``/proc/self/fd/<n>``,
+    ``/proc/<pid>/fd/<n>`` and the ``/proc/self`` streams."""
+    text = os.path.normpath(str(text))
+    if text in _PROCESS_DEVICE_SPELLINGS:
+        return True
+    if text.startswith("/dev/fd/"):
+        return text[len("/dev/fd/"):].isdigit()
+    parts = [one for one in text.split("/") if one]
+    if len(parts) == 4 and parts[0] == "proc" and parts[2] == "fd" \
+            and parts[3].isdigit() and (parts[1] == "self" or parts[1].isdigit()):
+        return True
+    if len(parts) == 3 and parts[0] == "proc" and parts[1] == "self" \
+            and parts[2] in ("stdin", "stdout", "stderr"):
+        return True
+    return False
+
+
 def classes_of(path, project, where=None, plugin_root: str = "") -> tuple[str, ...]:
     """The classes of ``path`` in ``project``: the matched classes, then the
     computed ones, of the literal and the resolved form of the path taken
     together. ``project`` is the context's project (a
     :class:`vsdd.project.Project`); ``where`` is the call's effective
     directory for ``own-worktree``; ``plugin_root`` is the platform's
-    ``CLAUDE_PLUGIN_ROOT`` when it gave one."""
+    ``CLAUDE_PLUGIN_ROOT`` when it gave one. A process-relative name is
+    judged by its spelling alone (ORCH-145)."""
+    if is_process_device(path):
+        return ("outside",)
     if project is not None:
         tables()  # a table that does not load is a refusal on every branch
     forms = _forms(Path(os.path.abspath(path)), project)
@@ -134,7 +168,11 @@ def forms_of(path, project, where=None, plugin_root: str = "", raw: str | None =
     ``raw`` is the path as the call typed it, before lexical normalisation;
     when it carries a ``..`` component, the physical form — its resolved
     path, ``..`` taken against the symlinked directory — is judged beside
-    them (finding WR-walls-write-8)."""
+    them (finding WR-walls-write-8). A process-relative name is one form, its
+    literal spelling, of region ``outside`` (ORCH-145)."""
+    if is_process_device(path):
+        return (Form(Path(os.path.normpath(str(os.path.abspath(path)))),
+                     ("outside",), "outside"),)
     if project is not None:
         tables()
     measured = []
