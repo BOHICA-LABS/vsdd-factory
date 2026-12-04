@@ -5717,3 +5717,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - origin-report sealed not closed (f268e1f8), synced onto origin-refusals (accbdcb6); widen-origin-report-r2 launched (w3bi97noq); ORCH-246 entered. Written at 20:53.
 
 - hub-gates built (8c8bd858), 24 minutes after its early signal; its built tree differs from hub-run's base by five lines in two files. Written at 21:06.
+
+- The unit team-records reported; a fork takes the report. Written at 21:09.
