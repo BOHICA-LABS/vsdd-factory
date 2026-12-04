@@ -1,0 +1,430 @@
+{
+ "logs": [
+  "Review of proof-brown: Not done: one blocker and three majors are on the path of ordinary use. The blocker: B4 (verify_delta) reads the survey answer's workflow from the top level of the hook payload, but the capture keeps it inside tool_input. So B4 fails on every real run 1, and row 1 of 1.4 cannot pass for run 1. The unit's own test world writes the key where the platform never puts it. The three on-path majors: (1) judge ignores run.json, so R1 does not hold for it. An absent run.json gives exit 1 with a report, and a run.json that holds no object, or is not JSON, makes judge raise. (2) B10 accepts only the three fast routes, where the plan says the four words of the route enum (standard included). The builder did not report this departure. (3) B8 (P3REQ-03's assertion) and B5 pass on a cycle that has no stored change analysis. Off the path, but still major: B13 judges the first non-empty wave, not the wave of the cross-repository stories. The hub breaks one-member, child-runs-counted and part-open are written against the not-importable returns; with the plan's three real breaks applied, the unit's tests still pass (30 passed, 4 skipped). Most rows of 5.1 have no test, and a git failure inside stood() reads as 'the mark's file had changed'. Four minors cover how failures are classed against 'not measurable', the B11 counting details, B6's git fetch, and ruff and dead test code. What holds: every check command is green; 26 of 26 breaks are held; the changed files are within the unit's lines of paths.txt plus its own record files; the spec hunk is the one sanctioned sentence; no __pycache__ is left under next/plugins; no sign that an agent read or wrote under the main checkout beyond the sanctioned files. Rows of 1.4: R2 holds. Row 1 holds on the builder's worlds for runs 2 and 3 (run 3 only for fast routes); run 1 fails on real payloads and run 4 skips. R1 holds for usage and for proof.json, not for run.json. Departures that are right: none to pass on. The tree is the mark's tree (dcbac9c0): every changed file is byte for byte the mark's. Findings written to rewrite/findings/sources/extra-widen-proof-brown-review.json (11 entries, parses as an array).. 11 findings, 7 blocker or major.",
+  "Resume: 2 of the journal's 2 saved results served from cache. Call 3 and every call after it run fresh, not from cache: it left no saved result in the earlier run (it failed, was skipped or refused, or its result could not be saved).",
+  "Round 1 for proof-brown: 3 of 11 fixes confirmed, 9 still open.",
+  "Round 2 for proof-brown: 8 of 9 fixes confirmed, 2 still open."
+ ],
+ "result": {
+  "unit": "widen-proof-brown",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/proof-brown",
+  "base": "3362951559087b9b4443b59fb525d663f2eb2605",
+  "marks": {
+   "built": "dcbac9c03a78b477c54d5d249b34f90211b301e0",
+   "fix-1": "31bab270a42fda429fec4836da38950b451abf2a",
+   "fix-2": "2c83b9f978d4bb382fa5894b6ea132e83d2189a4"
+  },
+  "record_files": {
+   "outcomes": [
+    "widen-proof-brown.json",
+    "widen-proof-brown-fix.json",
+    "widen-proof-brown-confirm.json",
+    "widen-proof-brown-fix-2.json",
+    "widen-proof-brown-confirm-2.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-widen-proof-brown.json",
+    "rewrite/findings/sources/extra-widen-proof-brown-review.json",
+    "rewrite/findings/sources/extra-widen-proof-brown-confirm.json",
+    "rewrite/findings/sources/extra-widen-proof-brown-confirm-2.json"
+   ]
+  },
+  "build": {
+   "summary": "Built E4's checks: next/tests/e2e/proofs/brown_checks.py (B0\u2013B13 as checks_for/judge/main, exits 0/1/2, M1, starts nothing), its test file (44 tests over worlds built through real store writers and RC.build), the 26-row breaks table (all 26 held under run_breaks), and the two cross tests (drivers: 5 passed through real run.py behind the stand-in; green: skips, EP/green_checks.py absent). Applied the sanctioned PAGE hunk. Continued, not restarted, the prior agent's two files; fixed its broken test_import_real (adopted-root world plus the missing terminal import turn), removed a duplicate helper, added three loudness tests. Recorded P3REQ-03 (B8) and P3REQ-05 part 9 (B11) left-for-builder. t::hub_* skip naming hub-state until vsdd.state.hub imports; verify answer fixture stands for survey-build. No real session started. Mark recorded after the final checks; no change since.",
+   "mark": "dcbac9c03a78b477c54d5d249b34f90211b301e0",
+   "files_changed": 8,
+   "tests": [
+    {
+     "test": "tests/unit/test_proof_brown_checks.py::test_paths",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_proof_brown_checks.py::test_usage",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_proof_brown_checks.py::test_no_record",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_proof_brown_checks.py::test_passes_1",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_proof_brown_checks.py::test_passes_2",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_proof_brown_checks.py::test_passes_3",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_proof_brown_checks.py::test_passes_4",
+     "state": "skipped (hub-state: vsdd.state.hub is not importable yet)"
+    },
+    {
+     "test": "tests/unit/test_proof_brown_checks.py::test_table",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_proof_brown_checks.py::test_starts_nothing",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_proof_brown_checks.py::test_raising_check_named",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_proof_brown_checks.py::test_general_taken",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_proof_brown_checks.py::test_driver_ok",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_proof_brown_checks.py::test_baseline",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_proof_brown_checks.py::test_baseline_real",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_proof_brown_checks.py::test_inherited",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_proof_brown_checks.py::test_lint_leaves_tree",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_proof_brown_checks.py::test_new_lint",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_proof_brown_checks.py::test_round_real",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_proof_brown_checks.py::test_delta",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_proof_brown_checks.py::test_coverage",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_proof_brown_checks.py::test_fast_story",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_proof_brown_checks.py::test_readiness",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_proof_brown_checks.py::test_second_cycle",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_proof_brown_checks.py::test_delta_real",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_proof_brown_checks.py::test_import_route",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_proof_brown_checks.py::test_import_real",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_proof_brown_checks.py::test_import_feature_delivered",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_proof_brown_checks.py::test_hub_ingest",
+     "state": "skipped (hub-state: vsdd.state.hub is not importable yet)"
+    },
+    {
+     "test": "tests/unit/test_proof_brown_checks.py::test_hub_stories",
+     "state": "skipped (hub-state: vsdd.state.hub is not importable yet)"
+    },
+    {
+     "test": "tests/unit/test_proof_brown_checks.py::test_hub_wave",
+     "state": "skipped (hub-state: vsdd.state.hub is not importable yet)"
+    },
+    {
+     "test": "tests/unit/test_proof_brown_checks.py::test_hub_checks_loud",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_proof_brown_checks.py::test_unmeasured",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_proof_brown_checks.py::test_tie_routes",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_proof_brown_checks.py::test_worlds_validate",
+     "state": "passed"
+    },
+    {
+     "test": "tests/cross/test_proof_drivers__proof_brown.py::test_the_driver_leaves_a_record_the_checks_read[brown-bare]",
+     "state": "passed"
+    },
+    {
+     "test": "tests/cross/test_proof_drivers__proof_brown.py::test_the_driver_leaves_a_record_the_checks_read[brown-hub]",
+     "state": "passed"
+    },
+    {
+     "test": "tests/cross/test_proof_drivers__proof_brown.py::test_the_driver_leaves_a_record_the_checks_read[brown-import]",
+     "state": "passed"
+    },
+    {
+     "test": "tests/cross/test_proof_drivers__proof_brown.py::test_the_driver_leaves_a_record_the_checks_read[brown-ingest]",
+     "state": "passed"
+    },
+    {
+     "test": "tests/cross/test_proof_drivers__proof_brown.py::test_the_record_rows_fail_by_name",
+     "state": "passed"
+    },
+    {
+     "test": "tests/cross/test_proof_green__proof_brown.py (whole file)",
+     "state": "skipped (proof-green: tests/e2e/proofs/green_checks.py is no file, RP 3.2)"
+    }
+   ],
+   "breaks": [
+    {
+     "applied": "record-missing-passes",
+     "test_that_failed": "tests/unit/test_proof_brown_checks.py::test_no_record, ::test_usage"
+    },
+    {
+     "applied": "raise-passes",
+     "test_that_failed": "tests/unit/test_proof_brown_checks.py::test_raising_check_named"
+    },
+    {
+     "applied": "general-assumed",
+     "test_that_failed": "tests/unit/test_proof_brown_checks.py::test_general_taken"
+    },
+    {
+     "applied": "origin-unread",
+     "test_that_failed": "tests/unit/test_proof_brown_checks.py::test_driver_ok"
+    },
+    {
+     "applied": "lint-mode-any",
+     "test_that_failed": "tests/unit/test_proof_brown_checks.py::test_baseline"
+    },
+    {
+     "applied": "last-round-only",
+     "test_that_failed": "tests/unit/test_proof_brown_checks.py::test_inherited"
+    },
+    {
+     "applied": "lint-not-run",
+     "test_that_failed": "tests/unit/test_proof_brown_checks.py::test_inherited"
+    },
+    {
+     "applied": "any-failed-round",
+     "test_that_failed": "tests/unit/test_proof_brown_checks.py::test_new_lint"
+    },
+    {
+     "applied": "mark-unread",
+     "test_that_failed": "tests/unit/test_proof_brown_checks.py::test_new_lint"
+    },
+    {
+     "applied": "trimmed-fails",
+     "test_that_failed": "tests/unit/test_proof_brown_checks.py::test_new_lint"
+    },
+    {
+     "applied": "delta-truthy",
+     "test_that_failed": "tests/unit/test_proof_brown_checks.py::test_delta"
+    },
+    {
+     "applied": "baseline-ingest-all",
+     "test_that_failed": "tests/unit/test_proof_brown_checks.py::test_delta"
+    },
+    {
+     "applied": "empty-untouched-passes",
+     "test_that_failed": "tests/unit/test_proof_brown_checks.py::test_coverage"
+    },
+    {
+     "applied": "substring",
+     "test_that_failed": "tests/unit/test_proof_brown_checks.py::test_coverage"
+    },
+    {
+     "applied": "one-uncited-passes",
+     "test_that_failed": "tests/unit/test_proof_brown_checks.py::test_coverage"
+    },
+    {
+     "applied": "fast-no-merge",
+     "test_that_failed": "tests/unit/test_proof_brown_checks.py::test_fast_story"
+    },
+    {
+     "applied": "any-chore",
+     "test_that_failed": "tests/unit/test_proof_brown_checks.py::test_readiness"
+    },
+    {
+     "applied": "one-cycle-passes",
+     "test_that_failed": "tests/unit/test_proof_brown_checks.py::test_second_cycle"
+    },
+    {
+     "applied": "readiness-unread",
+     "test_that_failed": "tests/unit/test_proof_brown_checks.py::test_second_cycle"
+    },
+    {
+     "applied": "any-request",
+     "test_that_failed": "tests/unit/test_proof_brown_checks.py::test_import_route"
+    },
+    {
+     "applied": "route-any-word",
+     "test_that_failed": "tests/unit/test_proof_brown_checks.py::test_import_feature_delivered"
+    },
+    {
+     "applied": "unmeasured-default",
+     "test_that_failed": "tests/unit/test_proof_brown_checks.py::test_unmeasured"
+    },
+    {
+     "applied": "one-member",
+     "test_that_failed": "tests/unit/test_proof_brown_checks.py::test_hub_checks_loud"
+    },
+    {
+     "applied": "child-runs-counted",
+     "test_that_failed": "tests/unit/test_proof_brown_checks.py::test_hub_checks_loud"
+    },
+    {
+     "applied": "stories-any-repo",
+     "test_that_failed": "tests/unit/test_proof_brown_checks.py::test_hub_checks_loud"
+    },
+    {
+     "applied": "part-open",
+     "test_that_failed": "tests/unit/test_proof_brown_checks.py::test_hub_checks_loud"
+    }
+   ],
+   "spec_readback": "rewrite/spec/packaging/proof-brownfield.md read back after the hunk: the page's Asserts block is followed by the one sentence \"The assertions are code: `tests/e2e/proofs/brown_checks.py`.\" \u2014 one sentence after the assertions, as the plan's section 2 words it, after proof-drivers' sentences (which stand: run 1's SARIF and hand-commit sentence, run 2's P3REQ-03, run 4's P3REQ-05). The four assertions of the block map one-to-one onto the checks: B1\u2013B6 (inherited lint, new lint, delta scope, plan coverage, fast story), B9/B10 (import route), B11\u2013B13 (cross-repo story and wave). spec_lint: 0 problem(s). The page ships nothing; the checks live under next/tests, so the unit ships 0 bytes (D42; plugin tree 5,500,604 bytes, under the 10 MB cap).",
+   "check_output": "build --check: \"build --check: all generated copies are current\" | check.py static: \"30/30 checks passed; SKIP gen_reference: tools/gen_reference.py is not built (package D2); check: static passed\" | pytest line: \"942 passed, 11 skipped, 1 xfailed in 164.04s (0:02:44)\" | node --test: \"pass 351, fail 0, cancelled 0, skipped 0, todo 0, duration_ms 1405\" | spec_lint: \"registry: 20 agent, 32 artifact, 65 command, 26 config, 6 doc, 91 package, 36 packaging, 18 record, 18 rule, 51 schema, 13 skill, 36 table, 109 topic, 12 workflow; 0 problem(s)\" | run_breaks.py: \"{\\\"breaks\\\": 26, \\\"held\\\": 26, \\\"not_held\\\": 0, \\\"control_failed\\\": 0, \\\"cannot_apply\\\": 0, \\\"not_run\\\": 0}\" | records: \"BOTH_PARSE / RECORDS_OK; every path the entries name exists\" | mark: \"dcbac9c03a78b477c54d5d249b34f90211b301e0\" | no __pycache__ found under next/plugins after the last line.",
+   "tests_passed": 942,
+   "tests_failed": 0,
+   "findings_fixed": 0,
+   "findings_left": [
+    "P3REQ-03: recorded left-for-builder \u2014 the E4 assertion (B8, t::second_cycle) is built here; remainder: the briefing line (close-out), the fixture and driver (proof-drivers), run 2 (orchestrating session)",
+    "P3REQ-05: recorded left-for-builder \u2014 part 9's assertion (B11, t::hub_ingest) is built here; remainder: the fixture and driver (proof-drivers), run 4 (orchestrating session)"
+   ],
+   "new_findings": 0,
+   "departures_from_plan": [],
+   "spec_files_changed": [
+    "rewrite/spec/packaging/proof-brownfield.md"
+   ],
+   "deferred": [
+    "Run 4's checks B11\u2013B13 against the real hub store: the checks are written and loud (not measurable, never a pass); their positive worlds land when hub-state/hub-gates/hub-run stand and t::hub_* unskip",
+    "X/test_proof_green__proof_brown.py's six equality cases: written against promise 3 of ORDER.md 6.1; first runs when proof-green's green_checks.py stands on a stack with this unit",
+    "PB-2: not written \u2014 it is conditional on rehearsal leg B-R1 answering no, and rehearsals are the orchestrating session's",
+    "The real legs B-R4, B-R5 and E4-1 to E4-4 with BCK run on each directory: the orchestrating session's, per ORDER.md 9"
+   ],
+   "needs": [
+    {
+     "from_unit": "hub-state, hub-gates, hub-run",
+     "what": "VH.names(config), SH.baselined(root, name), SH.wave_parts(root, cycle, wave), a story's repo meta, U/hub_project.py, and the hub-level ingest run with parent \"\" and repository \"\" \u2014 imported inside B11\u2013B13; t::hub_* and test_passes_4 skip naming hub-state until vsdd.state.hub imports (ORDER.md 6.4, row hub-state)",
+     "blocking": false
+    },
+    {
+     "from_unit": "proof-green",
+     "what": "GC.CHECKS holding driver_ok (group enforceable, counted), hooks_healthy and caps as Check(name, fn) \u2014 the cross test X/test_proof_green__proof_brown.py skips naming proof-green and RP 3.2 while EP/green_checks.py is no file",
+     "blocking": false
+    },
+    {
+     "from_unit": "survey-build",
+     "what": "config.frame.first_release, a boolean, in the verify survey's answer \u2014 B4 reads the stand-in payload's key; the fixture carries it (ORDER.md 6.4, row survey-build)",
+     "blocking": false
+    },
+    {
+     "from_unit": "team-delivery part B, hand-commits",
+     "what": "run 1's hand commit (HC-1, HC-2): no code is owed here; B3's and B6's failure texts name W3 and W7 for a round left open on the item hand:<12> (ORDER.md 6.4)",
+     "blocking": false
+    },
+    {
+     "from_unit": "proof-drivers",
+     "what": "N1 to N7, N10 to N12 as its tree met them at the cut: RC.read's commit/turns/checks, the act commit, --until waves=passed \u2014 held by the drivers cross test, which passed 5/5 against the real run.py on this tree",
+     "blocking": false
+    }
+   ],
+   "foreign_defects": [],
+   "cross_tests": [
+    "next/tests/cross/test_proof_drivers__proof_brown.py",
+    "next/tests/cross/test_proof_green__proof_brown.py"
+   ],
+   "blocked": false
+  },
+  "review": {
+   "verdict": "Not done: one blocker and three majors are on the path of ordinary use. The blocker: B4 (verify_delta) reads the survey answer's workflow from the top level of the hook payload, but the capture keeps it inside tool_input. So B4 fails on every real run 1, and row 1 of 1.4 cannot pass for run 1. The unit's own test world writes the key where the platform never puts it. The three on-path majors: (1) judge ignores run.json, so R1 does not hold for it. An absent run.json gives exit 1 with a report, and a run.json that holds no object, or is not JSON, makes judge raise. (2) B10 accepts only the three fast routes, where the plan says the four words of the route enum (standard included). The builder did not report this departure. (3) B8 (P3REQ-03's assertion) and B5 pass on a cycle that has no stored change analysis. Off the path, but still major: B13 judges the first non-empty wave, not the wave of the cross-repository stories. The hub breaks one-member, child-runs-counted and part-open are written against the not-importable returns; with the plan's three real breaks applied, the unit's tests still pass (30 passed, 4 skipped). Most rows of 5.1 have no test, and a git failure inside stood() reads as 'the mark's file had changed'. Four minors cover how failures are classed against 'not measurable', the B11 counting details, B6's git fetch, and ruff and dead test code. What holds: every check command is green; 26 of 26 breaks are held; the changed files are within the unit's lines of paths.txt plus its own record files; the spec hunk is the one sanctioned sentence; no __pycache__ is left under next/plugins; no sign that an agent read or wrote under the main checkout beyond the sanctioned files. Rows of 1.4: R2 holds. Row 1 holds on the builder's worlds for runs 2 and 3 (run 3 only for fast routes); run 1 fails on real payloads and run 4 skips. R1 holds for usage and for proof.json, not for run.json. Departures that are right: none to pass on. The tree is the mark's tree (dcbac9c0): every changed file is byte for byte the mark's. Findings written to rewrite/findings/sources/extra-widen-proof-brown-review.json (11 entries, parses as an array).",
+   "tests_rerun": "build.py --check: 'build --check: all generated copies are current' (exit 0). check.py static: '30/30 checks passed; SKIP gen_reference: tools/gen_reference.py is not built (package D2); check: static passed'. pytest, through the queue: tests/unit/test_proof_brown_checks.py tests/cross/test_proof_drivers__proof_brown.py -> '35 passed, 4 skipped in 74.33s'; the skips are test_passes_4 and test_hub_ingest, test_hub_stories, test_hub_wave (hub-state). node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 'pass 351, fail 0, cancelled 0, skipped 0'. spec_lint: '... 0 problem(s)'. run_breaks.py proof-brown: '{breaks: 26, held: 26, not_held: 0, control_failed: 0, cannot_apply: 0, not_run: 0}'. Step 12 (GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8 (not installed here, so it falls back), stdin closed, TMPDIR a symlink to a folder with a space): '30 passed, 4 skipped'. Ruff F821,F822: clean. Default ruff set: 6 findings in the test file. In a clone of refs/widen/proof-brown/last made as ORCHESTRATION.md section 3 gives it, with the plan's three real hub breaks applied: test_proof_brown_checks.py '30 passed, 4 skipped'. Scratch probes: a missing or broken run.json, a real-shaped survey payload, a trimmed release round, and a missing stored delta in B8 (results in the findings). No target was dropped; tools/build.py was not run, since no source changed. Scratch folders removed by their exact paths.",
+   "interfaces_checked": 20,
+   "interfaces_as_promised": 17,
+   "outcomes_checked": 2,
+   "outcomes_confirmed": 1,
+   "findings": 11,
+   "blockers": 1,
+   "majors": 6
+  },
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "Fixed all 11 review findings (WR-proof-brown-1 to -11) in the worktree /Users/jmagady/dev2/vsdd-factory-units/proof-brown, each with the test that fails without it; no finding rejected. Interface notes for other units: judge additionally refuses a directory whose run.json is absent, unparsable or no object (R1 path, plan 3.1); survey_answers' signature is unchanged but it now reads the workflow inside tool_input (the clerk's real shape); new public constant BC.ROUTES (= (\"standard\",) + FAST) beside FAST, which is unchanged; B6 no longer calls WT.target_head (no fetch); B13 takes the one wave holding all cross stories; new private helpers _delta, _integration_head, _the_cross_wave, _commit_present, _run_json. World.survey_attempt (test support) now writes the payload in the clerk's shape. breaks table rewritten: the three loudness entries renamed hub-store-pass-b11/-b12/-b13, new breaks runjson-unread, survey-workflow-top, delta-absent-empty, git-fail-is-change, route-empty-passes (re-pointed); run_breaks.py proof-brown: 29/29 held, exit 0. Owed at the meeting (recorded in rewrite/findings/outcomes/widen-proof-brown.json, P3REQ-05 entry): t::hub_ingest and t::hub_wave hold plan 7's bodies but skip until vsdd.state.hub AND tests/unit/hub_project.py stand, and the plan's real breaks (one-member, child-runs-counted, stories-any-repo, part-open) join the table when they unskip; t::passes_4 skips naming hub-state; the green cross test skips naming proof-green. Shipped-plugin bytes added: 0 (all files under next/tests; plugin tree 5,500,604 bytes, under the 10 MB cap). No __pycache__ under next/plugins after the last test line. No foreign defects met (extra-widen-proof-brown-fix.json is an empty array); every file I changed is an own line of wave-7/paths.txt. Temporary roots this session made were removed by their own mktemp paths.",
+     "mark": "31bab270a42fda429fec4836da38950b451abf2a",
+     "tests_passed": 944,
+     "tests_failed": 0,
+     "checks": "cd next && uv run --no-sync python tools/build.py --check: \"build --check: all generated copies are current\"; cd next && uv run --no-sync python tools/check.py static: \"30/30 checks passed / check: static passed\"; the pytest line through the queue (tests/unit/test_proof_brown_checks.py tests/cross/test_proof_drivers__proof_brown.py tests/unit/test_story_ready.py tests/unit/test_e2e_fixture.py tests/hooks/test_step_results.py tests/hooks/test_ordinary_commands.py tests/lint, one process): \"944 passed, 11 skipped, 1 xfailed in 241.00s\" \u2014 no target dropped, every named target holds files in the worktree; node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: \"pass 351, fail 0\"; python3 -B rewrite/tools/spec_lint.py: \"0 problem(s)\"; run_breaks.py proof-brown: {\"breaks\": 29, \"held\": 29, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}, exit 0; both findings JSON files parse as arrays. tools/build.py's generating run was not needed: no generated-output source changed (tests and findings only). The four skips of the unit's own file name hub-state (vsdd.state.hub and tests/unit/hub_project.py absent on this base); the other seven skips are the held files' own, as designed.",
+     "foreign_defects": [],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "I judged the tree at the mark refs/widen/proof-brown/last (31bab270). Every file the unit owns in the worktree is byte for byte the same as at that mark. I read the whole fix diff (dcbac9c0..31bab270). Checks, each run once as given: (1) tools/build.py --check: 'all generated copies are current', exit 0. (2) tools/check.py static: 30/30 checks passed, gen_reference SKIP (not built, package D2), 'check: static passed'. (3) pytest tests/unit/test_proof_brown_checks.py tests/cross/test_proof_drivers__proof_brown.py: 37 passed, 4 skipped in 460.06s. The skips are the hub tests, waiting on hub-state. Both targets exist. The cross file was kept because the task names it; the task's own note keeps tests/cross out of the line. (4) node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 351 tests, 351 pass, 0 fail. (5) rewrite/tools/spec_lint.py: 0 problem(s), exit 0. (6) tools/build.py was not run, because I changed no source. Ruff, default rule set and F821/F822, over the four owned files: 'All checks passed!' both times. No __pycache__ under next/plugins afterwards. The breaks table, run with run_breaks.py proof-brown: {\"breaks\": 29, \"held\": 29, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}. 1.4 through the real command (HOME set to a scratch folder): row 1 exits 0 with PASS and a 7-key --json object for the stand-in records of runs 1, 2 and 3. Run 4 cannot pass on this tree because the hub store is absent. R1 exits 2 with M1 on stderr and nothing on stdout for: no directory, two directories, an empty directory, no run.json, run.json '[]', run.json '{oops', proof 'green', and proof.json '[1]'. My own breaks, each in a fresh clone of the mark, run with the worktree's .venv python: (a) ROUTES back to FAST fails t::import_feature_delivered (held). (b) _the_cross_wave taking the first non-empty wave fails t::hub_wave at line 1481, before its skip (held). (c) judge without the run.json read fails t::usage and t::no_record (held). (d) B3's no-stages guard off fails t::unmeasured (held). (e) B4 with no answer returning a plain failure fails t::unmeasured (held). (f) _read_story returning '' passes 3 tests: NOT HELD. (g) B2's identity-gone case returning a plain failure passes 2 tests: NOT HELD. (h) B2's trimmed-stage guard off passes 3 tests: NOT HELD. (i) B6 back on WT.target_head passes t::starts_nothing, t::fast_story and t::unmeasured: NOT HELD, because every world is in local mode. Probes run on both marks, with BC._hub stood in by monkeypatch: a member ingest run (parent '', repository 'api') beside the hub-level run passes B11 on the fix mark (31bab270) and fails it on the built mark (dcbac9c0). That is a regression, filed as C1-1. Two hub-level ingest runs, ended one after the other, pass on the fix mark and fail on the built mark. Judge on a run.json of {\"attempts\": 5} raises TypeError at tests/e2e/probe.py:431 on both marks, so that part was already there before the fix. Nothing red here belongs to another unit, so I wrote no sources entry for one. I removed my scratch folder /tmp/proof-brown.SBaEXe, made by my own mktemp; no process of mine is still running. Files written: rewrite/findings/outcomes/widen-proof-brown-confirm.json (8 entries) and rewrite/findings/sources/extra-widen-proof-brown-confirm.json (1 entry). Both parse as arrays.",
+     "checked": 11,
+     "confirmed": 3,
+     "still_open": 9
+    }
+   },
+   {
+    "round": 2,
+    "fix": {
+     "summary": "Fix round 2 of unit proof-brown (worktree /Users/jmagady/dev2/vsdd-factory-units/proof-brown). All nine findings fixed; none rejected. WR-2: judge wraps PR.collect in try/except and answers _degenerate(\"<run>/run.json cannot be read: ...\"), and _run_json's parse error names run.json and its path; two does-not-serve run.json records ({\\\"attempts\\\": 5}, {\\\"agent_budget\\\": \\\"x\\\"}) are rows in t::no_record (break collect-raises). WR-4: t::unmeasured row story-unreadable (stories_of stood in, a story whose file is gone) with break story-unread-empty. WR-5: _the_cross_wave raises the new _WaveChoice (a B13 failure) for no/several waves holding the cross stories; only no cross story at all stays not measurable; break wave-first-nonempty added against t::hub_wave. WR-6: P3REQ-05 outcome's where now names check_hub_ingested_both/t::hub_ingest; both hub test docstrings declare the fixture calls (make/members/baseline) guesses to be rewritten against the fixture hub-state ships (OWED AT THE MEETING). WR-7: three t::unmeasured rows -- baseline-error (BL.read raises BaselineError), lint-timeout (subprocess.run stood in, TimeoutExpired, no clock; text names 120 s), no-ref-moved (equal snapshots either side of the commit turn; text has \"0 refs\") -- with breaks baseline-error-passes, lint-timeout-passes, no-ref-moved-passes. WR-8: t::inherited asserts the not-measurable prefix for identity-gone and gained a trimmed-stage case; the trimmed-round row now owes inherited_passes too; breaks identity-gone-fails, b2-trimmed-off; t::delta docstring corrected. WR-9 and C1-1 together: the count lives in one private helper _hub_level_ingest(runs) -- every ingest run with parent \"\" counts whatever its repository, an earlier one is counted out only when a takeover ended it (its ended equals the next parentless run's start), exactly one must remain and it must be the hub's own (repository \"\"); helper cases run in t::hub_ingest before the hub skip; breaks any-ended-counted-out and member-top-run-dropped. WR-10: _pr_mode helper (bare remote upstream, mode pr); test_starts_nothing runs local and pr worlds and watches both git channels (subprocess.run and vsdd.state.gitrun.git) for a fetch; test_fast_story pr-mode pass and no-remote not-measurable cases; new test_integration_head_matches_target_head; break target-head-fetches. The break was NOT HELD until the test also spied gitrun.git (WT._git's channel, invisible to the subprocess.run spy); after that 40 of 40 breaks hold. INTERFACE: plan 3.1's names unchanged; _hub_level_ingest is private; B11's failure text gained a wording for the repository guard and kept the count wording. Shipped plugin: 0 bytes added (all unit files under next/tests; plugin __pycache__ scan clean). No defect found in a file outside this unit's lines: extra-widen-proof-brown-fix-2.json is an empty array.",
+     "mark": "2c83b9f978d4bb382fa5894b6ea132e83d2189a4",
+     "tests_passed": 945,
+     "tests_failed": 0,
+     "checks": "cd next && uv run --no-sync python tools/build.py --check: build --check: all generated copies are current. uv run --no-sync python tools/check.py static: 30/30 checks passed (SKIP gen_reference: tools/gen_reference.py is not built), exit 0. Pytest line through the queue, one process (tests/unit/test_proof_brown_checks.py tests/cross/test_proof_drivers__proof_brown.py tests/cross/test_proof_green__proof_brown.py tests/unit/test_story_ready.py tests/unit/test_e2e_fixture.py tests/hooks/test_step_results.py tests/hooks/test_ordinary_commands.py tests/lint): 945 passed, 13 skipped, 1 xfailed in 340.31s, exit 0 (the skips are the designed t::hub_* and cross-test skips naming hub-state and proof-green). node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: fail 0, exit 0. python3 -B rewrite/tools/spec_lint.py: 0 problem(s), exit 0. Breaks table: 40 of 40 held (one round: target-head-fetches NOT HELD until the test also spied vsdd.state.gitrun.git; then held). Own line only, per the task; no whole-suite run. No __pycache__ under next/plugins.",
+     "foreign_defects": [],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "I judged the tree at the mark refs/widen/proof-brown/last = 2c83b9f9. The worktree is byte for byte equal to it in all 15 changed files: HEAD stays at the base 33629515 and the unit's work is uncommitted. The fix round I read whole is 31bab270..2c83b9f9, eight files. The relayed director message is for the lead only; I did nothing about it.\n\nChecks, each run once:\n- tools/build.py --check: exit 0, 'all generated copies are current'.\n- tools/check.py static: exit 0, '30/30 checks passed', 'SKIP gen_reference: tools/gen_reference.py is not built (package D2)', 'check: static passed'. It ran alone in the tree.\n- pytest line, through the queue (test_slot.py), on tests/unit/test_proof_brown_checks.py and tests/cross/test_proof_drivers__proof_brown.py: '38 passed, 4 skipped in 172.34s', exit 0. Both files exist, so no target was dropped. The cross file is in the task's own command line, so I ran it as given. A second run with -rs gave '38 passed, 4 skipped in 141.60s'. All four skips read 'hub-state: vsdd.state.hub is not importable yet' (lines 719, 1528, 1578, 1636), as the section-8 row says.\n- node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 351 tests, 351 pass, 0 fail, exit 0.\n- rewrite/tools/spec_lint.py: '0 problem(s)', exit 0.\n- ruff check --no-cache --select F821,F822, and the default rule set, over the four unit files: 'All checks passed!' both times.\n- run_breaks.py proof-brown over the whole table: {\"breaks\": 40, \"held\": 40, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}, exit 0. All 11 new breaks are held: collect-raises, story-unread-empty, wave-first-nonempty, baseline-error-passes, lint-timeout-passes, no-ref-moved-passes, identity-gone-fails, b2-trimmed-off, any-ended-counted-out, member-top-run-dropped, target-head-fetches.\n- tools/build.py (without --check): not run, because I changed no source.\n\nMy own breaks and probes, all in a clone of the mark made as ORCHESTRATION.md section 3 gives it, run with next/.venv/bin/python -B:\n- target-head-fetches fails t::starts_nothing for the reason the finding names: 'git fetch upstream +refs/heads/develop:refs/remotes/upstream/develop', seen on the gitrun channel.\n- The takeover claim WR-9's fix rests on is true. In vsdd/state/locks.py, lines 200-201 and 226-227 call _take_over and _fresh_run with the same 'stamped', and that stamp reaches runs.run_end (now=stamped) and run_open ('start': stamped). Nothing else records a takeover.\n- Probe of t::unmeasured with and without the two patches it leaks: only the row report-unreadable is masked (see C2-1). A break of that path is held on fix-1 and not held on the mark. b2-trimmed-off is held by t::inherited alone.\n- judge probes: OverflowError and RecursionError still escape (see WR-2). The shapes 'abc', [5], [1] and NaN are refused properly.\n\nRows of 1.4 through the real entry point (HOME set to a scratch folder):\n- R1: no directory, two directories, run.json absent, and run.json {\"attempts\": 5}, with and without --json: each exits 2, prints M1 and writes 0 bytes to standard output.\n- Row 1: the tests' own builders world1, world2 and world3 each give exit 0 and PASS. With --json each gives exit 0, ok True, run 1/2/3, failed [], and no standard error.\n\nCleanup: no __pycache__ under next/plugins in the worktree or the clone. I removed only my temp root, /tmp/proof-brown.c2a3nk, by its exact path. No process of mine is left running. No real claude session was started.\n\nNothing red outside this unit. No test of the set failed, so no other unit's problem was met.\n\nFiles written: rewrite/findings/outcomes/widen-proof-brown-confirm-2.json (WR-proof-brown-2) and rewrite/findings/sources/extra-widen-proof-brown-confirm-2.json (WR-proof-brown-C2-1). Both parse as arrays.\n\nConfirmed fixed, 8 of 9:\n- WR-4: the story-unreadable row with its needle, and its break.\n- WR-5: _WaveChoice gives _no; no cross story stays not measurable; wave-first-nonempty is held.\n- WR-6: P3REQ-05's 'where' and text are corrected; both docstrings now call the fixture names guesses.\n- WR-7: the three rows with needles ('0 refs', '120 s', BaselineError's text), and their breaks.\n- WR-8: t::inherited asserts 'not measurable:' and has a trimmed case; t::delta's docstring is corrected.\n- WR-9 and C1-1: _hub_level_ingest; its cases run before the skip; both breaks are held.\n- WR-10: the pr-mode worlds; both git channels watched; integration head equals target_head after a fetch.\n\nNo spec sentence was made stale by the fixes, and no interface of 3.1 changed.",
+     "checked": 9,
+     "confirmed": 8,
+     "still_open": 2
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "WR-proof-brown-2",
+    "severity": "major",
+    "file": "next/tests/e2e/proofs/brown_checks.py",
+    "problem": "Class not closed; off the ordinary path, since no driver writes these records. The named cases are fixed and tested: run.json {\"attempts\": 5} and {\"agent_budget\": \"x\"} give run 0, ok False, main exit 2 with nothing on stdout; '{oops' names the path; collect-raises is held. But the fix lists exception types around PR.collect and never checks the record's shape, so other records that parse but do not serve still raise out of judge, against 3.1 ('never raises'). Probes on the mark 2c83b9f9, each a directory with proof.json brown-ingest and an attempt-1 directory: (1) run.json {\"agent_budget\": Infinity} and {\"agent_budget\": 1e999} raise OverflowError 'cannot convert float infinity to integer' (int(inf) in PR.collect, tests/e2e/probe.py:427). (2) A run.json nested 100000 deep raises RecursionError out of _run_json, which catches only ValueError. (3) A proof.json nested 100000 deep raises RecursionError out of RC.read, past judge's 'except (OSError, ValueError)'.",
+    "proposed_fix": "Check the record's shape instead of listing exception types. In _run_json, catch RecursionError beside ValueError as 'does not parse'. Then check the keys PR.collect reads: 'attempts' absent or a list of objects; 'agent_budget' absent, null, or an int that is not a bool. Otherwise raise ValueError(f'{path}: <key> is no ...'), so that PR.collect is only called on a record it can serve. In judge, add RecursionError to the except around RC.read, and keep the wrap around PR.collect as a backstop with ArithmeticError and RecursionError added. Add four cases to t::no_record: run.json {\"agent_budget\": 1e999}, {\"agent_budget\": Infinity}, a run.json nested 100000 deep, and a proof.json nested 100000 deep. Each must give run 0 and ok False, main must exit 2, and nothing may go to stdout. Add the breaks 'budget-shape-unchecked' (the agent_budget check and ArithmeticError removed) and 'deep-raises' (RecursionError dropped from _run_json and judge) against t::no_record.",
+    "packages": [
+     "E4"
+    ]
+   },
+   {
+    "id": "WR-proof-brown-C2-1",
+    "severity": "major",
+    "file": "next/tests/unit/test_proof_brown_checks.py",
+    "problem": "New, caused by the fixes of WR-proof-brown-7 and WR-proof-brown-4; not on the ordinary path (the code is right, its test went dead). t::unmeasured builds its whole table and judges every row in one loop at the end. The rows lint-timeout (monkeypatch.setattr(subprocess, 'run', slow_lint)) and story-unreadable (monkeypatch.setattr(planlib, 'stories_of', ghost_stories)) set their patches while the table is built, so both are still in force when every other row is judged. (1) The row report-unreadable no longer reaches its own reason. B2 runs _lint_findings after the stage loop, and the leaked timeout answers first. On the mark the row reads 'not measurable: the lint command ran over 120 s'; with the patches removed it reads 'not measurable: the lint report cannot be read: ...'. A break 'B2 passes where the lint report cannot be read' (in check_inherited_passes, a _CannotMeasure from _lint_findings whose text names 'report' returns _ok) is held by t::unmeasured on fix-1 31bab270 and is not held on the mark (1 passed). No other test reads that path. (2) The same leak empties the trimmed-round row's new obligation inherited_passes (WR-8 part b): under b2-trimmed-off, t::unmeasured passes and only t::inherited fails. Comparing every row with and without the patches shows no other row affected.",
+    "proposed_fix": "In t::unmeasured, judge each patched row inside its own patch's scope. Either judge lint-timeout and story-unreadable where they are built, under 'with monkeypatch.context() as m:' (m.setattr, then BC.judge and the row's asserts), or move them to a test of their own. Give every row a needle that names its own reason, so that a row reading another row's text fails: report-unreadable 'the lint report cannot be read', trimmed-round 'findings trimmed', lint-unset 'is unset', and the rest likewise. Add the break 'report-unread-passes' (the break above) against t::unmeasured. Then check that b2-trimmed-off makes t::unmeasured fail when that test runs alone.",
+    "packages": [
+     "E4"
+    ]
+   }
+  ]
+ }
+}

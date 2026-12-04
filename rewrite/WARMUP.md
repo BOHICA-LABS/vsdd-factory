@@ -1,33 +1,33 @@
 # Warm-up prompt
 
 Paste the block below after a compaction, or as the first message of a new session, to reload what is
-needed to continue the 1.0 rewrite. Refreshed on 2026-12-04 at 14:37 on the Linux worker, for a compaction
+needed to continue the 1.0 rewrite. Refreshed on 2026-12-04 at 16:53 on the Linux worker, for a compaction
 asked by the director. Part (0.0) of the block 'RESUME HERE' in `rewrite/STATE.md` is the index of that
 moment and wins over everything older in the record; its first row under OWED BY THE ORCHESTRATING SESSION
 BEGINS WITH "THE STATE AT THE COMPACTION OF" and that hour (twelve numbered points: the trunk and the
-branch to check before every commit, the stack with the order ruling and the next landing, the model server
-with the gauge and the level of code-writing runs, every run at work with its task id, the runs that wait
-for a fork's verdict with the forks, the background tasks, the proofs and what each still needs, the guard,
-my rulings, what waits on the owner, what is uncommitted, my errors); the morning's statement follows it in
-the same row for its commands (its points (00) and (0)); part (0.10) holds every step as one dated
-sentence, newest last.
+branch to check before every commit, the stack with the units joined or sealed and not stacked, the chain
+with the cut that waits for its signal, the model server with the gauge and its rule, how a run's report is
+taken, the forks, the background tasks, the real runs and the proofs, my rulings, what waits on the owner,
+what I owe in order, my errors); the statement of 14:36 follows it in the same row with its amendments,
+which hold the commands of team-delivery's cut; part (0.10) holds every step as one dated sentence, newest
+last.
 
 Where things stood then: the owner's date is NOON ON SATURDAY 2026-12-05, and their five decisions of
 2026-12-03 stand in the first row of the index under WAITING ON THE USER, with their word of 06:16 on
-2026-12-04 that this project and Vestigo come first on the worker. The trunk is pushed as `4bc8c849`
-(the fifth landing of the day, 13:43, ten levels) AND ITS HOSTED RUN FAILED: five red legs (the team legs on
-the git floor, unit-4 on ubuntu and macOS); a fork reproduces them in containers and nothing is pushed
-until the repair is confirmed on the legs' own shape. The new stack holds four levels (flags-plan,
-co-spec-probes, fix-method-command-spelling, late-state-owed). The chain's fourth unit, team-delivery-a,
-builds since 14:16; five units follow it. Nine builds and twenty rounds are in flight and nothing is held
-for room. THREE THINGS THE OWNER IS TOLD OF TODAY: tests of the unit proof-drivers started their real
-claude, unguarded, 22 times (a net, a cover in the queue and in the breaks tool, and a rule in the runs'
-notes are in place; my guard held; row 38); the unit fix-walls-paths does not land in 1.0 (row 36); the
-push of 13:46 and its failed hosted run (row 37). The greenfield rehearsal reached the first story's
-delivery, was blocked there by demo stories in a library, and plays on since 14:33 after six person's
-lines; the fresh greenfield leg must start by about 04:00 on 2026-12-05 and needs four more repairs that
-have no round yet. THE DATE IS AT RISK. The first owed row of the index begins with the state at this
-compaction (twelve points) and wins over everything older.
+2026-12-04 that this project and Vestigo come first on the worker. The trunk is pushed as `4bc8c849` (the
+fifth landing, 13:43) AND ITS HOSTED RUN FAILED on five legs: the causes are found (two tests that took the
+worker's shape for granted), the repair round runs, and nothing is pushed until the hosted legs read green
+here in their own shape. The new stack holds FOURTEEN levels, each with a green whole suite; hub-state,
+the base of the chain, is among them. The chain's fourth unit, team-delivery-a, builds since 14:16 and the
+cut of the fifth is ready for its signal; four units follow. All five units of the proof line have left
+their build runs; four are in second rounds. Three builds and twenty-three rounds are in flight and nothing
+is held for room. A second greenfield rehearsal plays from scratch since 16:20; the first was spent at the
+second wave's gate. WHAT THE OWNER IS TOLD (rows 39 and 40): the greenfield proof's product stays a library,
+so E3 shows neither demo evidence nor a holdout evaluation; its prompt count is a measure with a ceiling of
+69; one question on their decision D39; THE TEAM PROOF'S SECOND HALF AND THE BROWNFIELD PROOF E4 CANNOT BE
+PLACED BEFORE NOON. The fresh greenfield leg must start by about 04:00 on 2026-12-05. THE DATE IS AT RISK.
+The first owed row of the index begins with the state at this compaction (twelve points) and wins over
+everything older.
 
 ```
 We are continuing the vsdd-factory 1.0 rewrite on branch rewrite/v1, on the Linux worker claude-01.

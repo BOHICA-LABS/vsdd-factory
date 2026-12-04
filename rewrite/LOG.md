@@ -6183,3 +6183,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - co-last-product stacked as the fourteenth level (whole suite exit 0; one landed flaky test numbered ORCH-451). Written at 16:43.
 
 - fix-staging-paths-r2 launched on the gauge's room (the cutover's reds); ORCH-452 numbered: the staging lint will meet four test files of three unstacked units. Written at 16:44.
+
+- The record made whole for a compaction; proof-brown's report taken and its second round launched (ORCH-453 to ORCH-457); a stalled run resumed by its run id; the owner told that E4 cannot be placed before noon. Written at 16:52.
