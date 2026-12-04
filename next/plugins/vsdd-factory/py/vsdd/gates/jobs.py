@@ -54,6 +54,7 @@ from pathlib import Path
 
 from ..config import Config, ConfigError
 from ..config import load as _load_config
+from ..doctor.proc import group_has_live_member, proc_state
 from ..events import EventError, EventLog, TERMINAL_SESSION, events_dir_for
 from ..project import FACTORY_DIR
 
@@ -255,8 +256,8 @@ def cut_log(path: Path, *, cap: int = LOG_CAP, over: int | None = None) -> int:
     ``# log cut: <n> bytes dropped``; the bytes dropped are returned, else 0.
     The count carries the previous cut's line forward, so a twice-cut log's
     header names the sum (WR-jobs-rest-9). Only the tail is read: the size
-    comes from a stat, and bytes appended between the read and the truncate
-    are copied back behind the payload before it lands. The copy-back carries
+    comes from a stat, and bytes appended while the tail was being read are
+    copied back behind the payload. The copy-back carries
     what the reads saw, no more: a line an ``O_APPEND`` writer adds while the
     payload itself is written can still be lost - nothing decides from a log
     (WR-jobs-rest-9). A next line the writer adds after the cut lands after
@@ -387,7 +388,10 @@ def _pid_alive(pid: object) -> bool:
 
     A number that belongs to nobody is gone; an answer that leaves the
     question open (a process we may not signal) is alive, because the caller
-    acts on the safer assumption.
+    acts on the safer assumption. A zombie answers the signal-zero probe
+    like a live process, so where /proc tells the state the zombie is
+    declined (ORCH-214): in a container whose PID 1 reaps nothing an ended
+    orphan stays a zombie, and a job read from one would never end.
     """
     if not isinstance(pid, int) or pid <= 0:
         return False
@@ -397,7 +401,7 @@ def _pid_alive(pid: object) -> bool:
         return False
     except OSError:
         return True
-    return True
+    return proc_state(pid) != "Z"
 
 
 def _group_alive(pid: object) -> bool:
@@ -409,7 +413,9 @@ def _group_alive(pid: object) -> bool:
     lives exactly as long as its group answers a signal-zero probe
     (S3R-jobs-fix-3-C2-1): the group is gone when ``killpg`` says
     ``ProcessLookupError``; an answer that leaves the question open (a member
-    we may not signal) is alive, as ``_pid_alive`` judges it.
+    we may not signal) is alive, as ``_pid_alive`` judges it. A zombie
+    answers the probe too, so the group is live when one member is anything
+    but a zombie (ORCH-214); without /proc (macOS) the probe's answer stands.
     """
     if not isinstance(pid, int) or pid <= 0:
         return False
@@ -419,7 +425,7 @@ def _group_alive(pid: object) -> bool:
         return False
     except OSError:
         return True
-    return True
+    return group_has_live_member(pid)
 
 
 def _emit(root: Path, session_id: str | None, type_: str, **fields) -> None:

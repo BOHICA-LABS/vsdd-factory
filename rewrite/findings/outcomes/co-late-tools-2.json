@@ -1,0 +1,20 @@
+[
+  {
+    "id": "co-late-tools-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "In next/tools/cutover.py::main, dropped the added clause '(backup.exists() or not settings_file.is_file())' and the two locals it needed, so the rule has one home, _retire_finished; the fallback condition is now 'if (args.retire and typed.is_dir() and _is_repository(typed) and _retire_finished(typed)):'. Rewrote the comment to say that _retire_finished refuses a settings file that stands without its backup and that a project with no settings file answers already from the installs record, which no longer lists it. Extended next/tests/unit/test_release_tools_cutover.py::test_retire_refuses_a_plain_directory_and_a_backupless_repository with the truly backupless repository: an unlisted git repository whose settings.local.json holds {\"theme\": \"dark\"} and no backup, asserted refused, exit 2, state refused, ok false, problems[1] == \"after a finished retire the record lists nothing: give the project's absolute path\", no backup made, the tree untouched; the settings-less already case stands unchanged. The test's name is true again. Break row co-late-tools-B15 in next/tests/unit/co_late_tools_breaks.json (in _retire_finished, '    if settings.is_file() and not backup.exists():\\n        return False\\n' removed) is held: the run_breaks.py table run reports 17 breaks, 17 held, 0 not held, 0 cannot apply, 0 control failures.",
+    "where": "next/tools/cutover.py (main's --retire fallback); next/tests/unit/test_release_tools_cutover.py::test_retire_refuses_a_plain_directory_and_a_backupless_repository; next/tests/unit/co_late_tools_breaks.json row co-late-tools-B15"
+  },
+  {
+    "id": "co-late-tools-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Deleted line 17 'import pytest' of next/tests/unit/test_co_late_tools_release.py; nothing in the file used pytest (its tests take tmp_path and fixtures). Ruff over the round's nine files (tools/cutover.py, the four plugin modules, and the five test files) now prints 'All checks passed!' with the default rule set.",
+    "where": "next/tests/unit/test_co_late_tools_release.py (import removed)"
+  },
+  {
+    "id": "co-late-tools-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "Added the two successor rows to next/tests/unit/co_late_tools_breaks.json, both held by run_breaks.py: co-late-tools-B16, main's whole fallback condition replaced by 'if True:' (tests test_release_tools_cutover.py::test_retire and ::test_retire_refuses_an_unlisted_repository_with_old_keys; the latter fails, the former passes under the break), and co-late-tools-B17, 'answer[\"done\"] = \"agent\" not in failed and bool(' replaced by 'answer[\"done\"] = bool(' (test ::test_row_done_false_when_the_settings_are_no_object), each with its old text spelled against the current file. Because co-late-tools-C1-2 rewrote the condition line, B10's old text was re-spelled to the post-fix two-clause condition (same purpose: the repository guard), and B9, whose old text was the dropped clause, was re-spelled to the surviving home of the settings-less acceptance, 'return not any(key in document for key in OLD_KEYS)' hardened to 'return False' (test test_co_late_tools_release.py::test_retire_rerun_without_a_settings_file_is_answered_from_the_record). The three stale rows of next/tests/unit/release_tools_breaks.json -- rt-cu-already-on-no-entry, rt-cu-retire-fallback-conditions and rt-cu-done-from-blank-agent, whose old texts stand 0 times in next/tools/cutover.py -- are left for CO1: that file is CO1's and not on co-late-tools' lines; the orchestrating session rewrites their old texts at the landing or retires them in favour of B16, B17 and B10.",
+    "where": "next/tests/unit/co_late_tools_breaks.json (rows co-late-tools-B16 and co-late-tools-B17 added; B9 and B10 re-spelled)"
+  }
+]

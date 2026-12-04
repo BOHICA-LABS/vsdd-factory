@@ -1,0 +1,138 @@
+[
+  {
+    "id": "co-late-tools-B1",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py",
+    "old": "    return proc_state(pid) != \"Z\"",
+    "new": "    return True",
+    "tests": ["tests/unit/test_co_late_tools_plugin.py::test_a_zombie_is_not_a_live_process_or_group"],
+    "why": "ORCH-214: _pid_alive reading a zombie as live is what the test declines"
+  },
+  {
+    "id": "co-late-tools-B2",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py",
+    "old": "    return group_has_live_member(pid)",
+    "new": "    return True",
+    "tests": ["tests/unit/test_co_late_tools_plugin.py::test_a_zombie_is_not_a_live_process_or_group"],
+    "why": "ORCH-214: _group_alive reading an all-zombie group as live is what the test declines"
+  },
+  {
+    "id": "co-late-tools-B3",
+    "file": "next/plugins/vsdd-factory/py/vsdd/doctor/proc.py",
+    "old": "    return proc_state(pid) != \"Z\"",
+    "new": "    return True",
+    "tests": ["tests/unit/test_co_late_tools_plugin.py::test_a_zombie_is_not_a_live_process_or_group"],
+    "why": "ORCH-214: the doctor's pid_alive reading a zombie as a live shim is what the test declines"
+  },
+  {
+    "id": "co-late-tools-B4",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py",
+    "old": "bytes appended while the tail was being read are\n    copied back behind the payload.",
+    "new": "bytes appended between the read and the truncate\n    are copied back behind the payload before it lands.",
+    "tests": ["tests/unit/test_co_late_tools_plugin.py::test_cut_log_docstring_carries_the_reading_window"],
+    "why": "WR-jobs-rest-9: the sentence left undone is the one the test pins"
+  },
+  {
+    "id": "co-late-tools-B5",
+    "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+    "old": "    if isinstance(value, (list, tuple)):",
+    "new": "    if isinstance(value, list):",
+    "tests": ["tests/unit/test_co_late_tools_plugin.py::test_with_root_walks_lists_tuples_and_keys"],
+    "why": "co-support-cmds-r2-C1-1: a tuple carried unwalked keeps the literal {root}"
+  },
+  {
+    "id": "co-late-tools-B6",
+    "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+    "old": "    if isinstance(value, (list, tuple)):\n        return [_with_root(item, root) for item in value]\n",
+    "new": "",
+    "tests": ["tests/unit/test_co_late_tools_plugin.py::test_with_root_walks_lists_tuples_and_keys"],
+    "why": "co-support-cmds-r2-C1-1: without the walk a list payload keeps {root} whole"
+  },
+  {
+    "id": "co-late-tools-B7",
+    "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py",
+    "old": "        return {_with_root(key, root): _with_root(item, root) for key, item in value.items()}",
+    "new": "        return {key: _with_root(item, root) for key, item in value.items()}",
+    "tests": ["tests/unit/test_co_late_tools_plugin.py::test_with_root_walks_lists_tuples_and_keys"],
+    "why": "co-support-cmds-r2-C1-1: a dict key left unsubstituted keeps {root}"
+  },
+  {
+    "id": "co-late-tools-B8",
+    "file": "next/plugins/vsdd-factory/py/vsdd/frontmatter.py",
+    "old": "    return bool(_ANY_INT_RE.fullmatch(stripped) or _FLOAT_RE.fullmatch(stripped))",
+    "new": "    return bool(_INT_RE.fullmatch(stripped) or _FLOAT_RE.fullmatch(stripped))",
+    "tests": ["tests/unit/test_fix_list_forms_refusal_forms.py::test_number_spellings_keep_their_words"],
+    "why": "fix-list-forms-C1-1: with the plain-int rule a leading-zero spelling gets the underscore words"
+  },
+  {
+    "id": "co-late-tools-B9",
+    "file": "next/tools/cutover.py",
+    "old": "    return not any(key in document for key in OLD_KEYS)",
+    "new": "    return False",
+    "tests": ["tests/unit/test_co_late_tools_release.py::test_retire_rerun_without_a_settings_file_is_answered_from_the_record"],
+    "why": "WR-release-tools-C2-2, re-spelled by co-late-tools-C1-2 so the rule has one home: the acceptance of a rerun past the uninstall is _retire_finished's answer, and False there refuses a project retired with no settings file"
+  },
+  {
+    "id": "co-late-tools-B10",
+    "file": "next/tools/cutover.py",
+    "old": "            if (args.retire and typed.is_dir() and _is_repository(typed)\n                    and _retire_finished(typed)):",
+    "new": "            if (args.retire and typed.is_dir()\n                    and _retire_finished(typed)):",
+    "tests": ["tests/unit/test_release_tools_cutover.py::test_retire_refuses_a_plain_directory_and_a_backupless_repository"],
+    "why": "WR-release-tools-C2-2: without the repository condition the fallback answers an empty directory already"
+  },
+  {
+    "id": "co-late-tools-B11",
+    "file": "next/tools/cutover.py",
+    "old": "                remedy.append(\n                    \"after a finished retire the record lists nothing:\"\n                    \" give the project's absolute path\"\n                )",
+    "new": "                remedy.append(\n                    \"give the project as the installs record spells its path\"\n                    \" (an absolute path)\"\n                )",
+    "tests": ["tests/unit/test_co_late_tools_release.py::test_retire_by_name_after_the_fact_names_the_path_form_alone"],
+    "why": "WR-release-tools-C2-2: the old remedy appeals to a record that lists nothing after a finished retire"
+  },
+  {
+    "id": "co-late-tools-B12",
+    "file": "next/tools/cutover.py",
+    "old": "            if _same_path(str(row.get(\"projectPath\", \"\")), str(project))]",
+    "new": "            if row.get(\"projectPath\", \"\") == str(project)]",
+    "tests": ["tests/unit/test_co_late_tools_release.py::test_read_back_matches_the_record_through_one_spelling"],
+    "why": "WR-release-tools-C2-2: the read back on the raw text drops a record spelled with a trailing slash"
+  },
+  {
+    "id": "co-late-tools-B13",
+    "file": "next/tools/cutover.py",
+    "old": "    try:\n        in_git = _is_repository(project)\n    except CutoverError as exc:\n        # _is_repository reads git too, so its failure is the row's problem\n        # as any reader's is (WR-release-tools-C2-4).\n        problems.append(exc.message)\n        return answer\n",
+    "new": "    in_git = _is_repository(project)\n",
+    "tests": ["tests/unit/test_co_late_tools_release.py::test_plan_survives_a_git_timeout_on_rev_parse"],
+    "why": "WR-release-tools-C2-4: without the guard a hung rev-parse escapes row() and plan prints no row"
+  },
+  {
+    "id": "co-late-tools-B14",
+    "file": "next/tools/cutover.py",
+    "old": "        document = document_box[0] if document_box else {}",
+    "new": "        document = _settings_object(project)",
+    "tests": ["tests/unit/test_release_tools_cutover.py::test_row_done_false_when_the_settings_are_no_object"],
+    "why": "widen-release-tools-r3-C1-1: residue_of reading the settings again names the failure twice"
+  },
+  {
+    "id": "co-late-tools-B15",
+    "file": "next/tools/cutover.py",
+    "old": "    if settings.is_file() and not backup.exists():\n        return False\n",
+    "new": "",
+    "tests": ["tests/unit/test_release_tools_cutover.py::test_retire_refuses_a_plain_directory_and_a_backupless_repository"],
+    "why": "co-late-tools-C1-2: without _retire_finished's first check a settings file standing without its backup answers already, though the backup step has not run"
+  },
+  {
+    "id": "co-late-tools-B16",
+    "file": "next/tools/cutover.py",
+    "old": "            if (args.retire and typed.is_dir() and _is_repository(typed)\n                    and _retire_finished(typed)):",
+    "new": "            if True:",
+    "tests": ["tests/unit/test_release_tools_cutover.py::test_retire", "tests/unit/test_release_tools_cutover.py::test_retire_refuses_an_unlisted_repository_with_old_keys"],
+    "why": "co-late-tools-C1-3, successor of rt-cu-already-on-no-entry: the whole fallback condition replaced, an unlisted repository with old keys would answer already without measuring anything"
+  },
+  {
+    "id": "co-late-tools-B17",
+    "file": "next/tools/cutover.py",
+    "old": "    answer[\"done\"] = \"agent\" not in failed and bool(",
+    "new": "    answer[\"done\"] = bool(",
+    "tests": ["tests/unit/test_release_tools_cutover.py::test_row_done_false_when_the_settings_are_no_object"],
+    "why": "co-late-tools-C1-3, successor of rt-cu-done-from-blank-agent: done no longer stands down on the agent reader's failure and rises from a blank agent"
+  }
+]

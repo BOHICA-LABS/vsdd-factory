@@ -1,0 +1,44 @@
+[
+  {
+    "id": "ORCH-214",
+    "outcome": "fixed",
+    "what_was_done": "Measured first, in process on the Linux worker: a child started with start_new_session, left unreaped, read state Z in /proc, and answered True from all four readers the entry names (gates/jobs.py::_pid_alive, ::_group_alive, doctor/proc.py::pid_alive, export/engine.py's read at its then line 666). A zombie does read as live, so the entry's repair went into the readers: one rule, a pid is live when the probe succeeds and, where /proc/<pid>/stat can be read, its state is not Z, and a group is live when one member is. The two /proc readers (proc_state, group_has_live_member) live once, in doctor/proc.py, and gates/jobs.py::_pid_alive, ::_group_alive and doctor/proc.py::pid_alive consult them after their own probes (each probe's own exception mapping kept; without /proc, macOS, proc_state answers None and group_has_live_member True, so the probe's own answer stands there, and the zombie tests are skipped by name for it). gates/env.py was not touched: its line 696 reads _group_alive, so it declines the zombie through the repaired reader. The export engine's read is left as it is, measured and reasoned: it is _still_ours, whose answer for a zombie is its documented contract ('running or a zombie -- observed, never reaped'; it observes the engine's own child, is the gate of WR-export-C2-3's signal path, and cutting it to zombie-exclusive would break stop_group's 'dead leader or not' grace of plan 5.3); it is not a product or shim read, so the entry's repair criterion does not reach it. Docker was not at hand for the container leg; the in-process measurement stands, as the entry allows.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py (_pid_alive, _group_alive), next/plugins/vsdd-factory/py/vsdd/doctor/proc.py (proc_state, group_has_live_member, pid_alive); tests next/tests/unit/test_co_late_tools_plugin.py (zombie of the test's own, skipped by name where /proc is absent), breaks B1-B3"
+  },
+  {
+    "id": "WR-jobs-rest-9",
+    "outcome": "fixed",
+    "what_was_done": "The one sentence of cut_log's docstring, exactly as WHAT IS LEFT gives it: 'bytes appended between the read and the truncate are copied back behind the payload before it lands' replaced by 'bytes appended while the tail was being read are copied back behind the payload'. Documentation only: the count-carrying, tail-read and copy-back code was already built and confirmed, and rewrite/spec/records/job.md already states the residual, so no spec page needed a change.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py (cut_log docstring); test next/tests/unit/test_co_late_tools_plugin.py::test_cut_log_docstring_carries_the_reading_window, break B4"
+  },
+  {
+    "id": "WR-release-tools-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "The two parts WHAT IS LEFT names, measured against the tree's own code before changing. (2) The rerun of a retire whose project held no settings file is answered from the record of the retire, not from the backup: main's fallback now takes the backup-or-absent-settings state (and keeps the repository and _retire_finished conditions), so a project retired with no .claude/settings.local.json answers already through _retire's own reply; the by-name remedy after a finished retire reads 'after a finished retire the record lists nothing: give the project's absolute path', word for word from the fix. Because a never-installed unlisted repository and a settings-less retired project are one filesystem state, the existing plain-backupless-repository case in test_retire_refuses_a_plain_directory_and_a_backupless_repository now answers already with the four did:false steps (the empty-directory refusal half stands; the collapse is stated in the test's comment). (3) The read-back's _same_path was already on the tree and was held by no test: test_read_back_matches_the_record_through_one_spelling reaches _read_back with a record spelled with a trailing slash, and break B12 restores the raw comparison against it. The rerun's reply shape (the four RETIRE_STEPS each did:false with the residue) was already built and its test passes untouched.",
+    "where": "next/tools/cutover.py (main's fallback and remedy); tests next/tests/unit/test_co_late_tools_release.py (three new), the extended next/tests/unit/test_release_tools_cutover.py; breaks B9, B10, B11, B12"
+  },
+  {
+    "id": "WR-release-tools-C2-4",
+    "outcome": "fixed",
+    "what_was_done": "What WHAT IS LEFT names, tests only: the conversion in _git was already made and held, but the guard around _is_repository in row() was reached by no test. The second case of the timeout test times out `git rev-parse` (the read _is_repository runs) and holds that plan --json exits 1 with the row printed and 'did not end within 120 s' named in the row's problems; break B13 takes the guard out of row(), and the test fails on it (plan then answers main's shaped reply instead of printing the row).",
+    "where": "test next/tests/unit/test_co_late_tools_release.py::test_plan_survives_a_git_timeout_on_rev_parse, break B13"
+  },
+  {
+    "id": "widen-release-tools-r3-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "In row(), the settings document is read once: agent_of reads it strictly and hands the document on (the row keeps it in a box), residue_of takes the handed document, or an empty one when the agent's read failed, and reads the residue's other files without reading the settings again -- so a settings file that is no JSON object is named exactly once, by the agent's reader, and done still stands down. test_row_done_false_when_the_settings_are_no_object is extended with the count (exactly one problem naming 'not a JSON object', agent '', done False); break B14 makes residue_of read _settings_object again, which doubles the problem and fails the count.",
+    "where": "next/tools/cutover.py (row's agent_of and residue_of); extended test in next/tests/unit/test_release_tools_cutover.py, break B14"
+  },
+  {
+    "id": "co-support-cmds-r2-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "In cmd_hooks._with_root, lists and tuples are walked in one branch, isinstance(value, (list, tuple)), a tuple sent as a list exactly as the base's JSON round trip carried it; the dict keys keep their substitution. The fix's own test holds the whole walk over a nested payload with a root that holds a double quote and a backslash: _with_root({'a': ['{root}/x', ('{root}/y', {'{root}': '{root}'})]}, 'q\"\\\\b') == {'a': ['q\"\\\\b/x', ['q\"\\\\b/y', {'q\"\\\\b': 'q\"\\\\b'}]]}. No shipped case is affected, from my own reading and scan of hooks/registry.py (SELFTEST, 3 cases) and the sixteen rule modules (SELFTEST_CASES, 10 cases in all): no payload holds a tuple, and no dict key holds {root}, in any of them. Breaks B5 (tuple dropped from the branch), B6 (the branch removed) and B7 (the key left unsubstituted) each fail that test.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py (_with_root); test next/tests/unit/test_co_late_tools_plugin.py::test_with_root_walks_lists_tuples_and_keys, breaks B5, B6, B7"
+  },
+  {
+    "id": "fix-list-forms-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "In frontmatter.py::_reads_as_number the stripped value meets _ANY_INT_RE (-?[0-9]+) before _FLOAT_RE, in place of _INT_RE's plain-integer shape, and the docstring says so with the ruling's sentence: a leading zero is a number spelling too ('0_1', '01_000', '-0_5'). The three spellings joined NUMBER_SPELLINGS in test_fix_list_forms_refusal_forms.py, so test_number_spellings_keep_their_words carries them under the number words. The break row is in this round's own table, not fix_list_forms_breaks.json: B8 restores _INT_RE and is failed by the widened parametrised test. Nothing is accepted or refused differently (the finding's differential said none changed), and the differential tables of tests/unit/test_frontmatter.py stand unchanged.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/frontmatter.py (_reads_as_number); next/tests/unit/test_fix_list_forms_refusal_forms.py (NUMBER_SPELLINGS); break B8 in next/tests/unit/co_late_tools_breaks.json"
+  }
+]

@@ -175,8 +175,59 @@ def shim_pid_of(name: str) -> int:
     return int(digits) if digits.isdigit() else 0
 
 
+def proc_state(pid: int) -> str | None:
+    """The state character of ``/proc/<pid>/stat``: ``R``, ``S``, ``Z`` ...
+    ``None`` where /proc is absent (macOS) or the process vanished under the
+    read: the caller's probe answer stands (ORCH-214)."""
+    try:
+        with open(f"/proc/{pid}/stat", "rb") as handle:
+            data = handle.read()
+    except OSError:
+        return None
+    fields = data.rpartition(b")")[2].split()
+    try:
+        return fields[0].decode("ascii")
+    except (IndexError, UnicodeDecodeError):
+        return None
+
+
+def group_has_live_member(pgid: int) -> bool:
+    """True when a member of the process group ``pgid`` reads as anything
+    but a zombie: the group is live when one member is (ORCH-214). A group
+    whose every member is a zombie -- an ended orphan that no PID 1 reaps --
+    is not a running product. Without /proc (macOS) the caller's probe
+    answer stands and this is ``True``."""
+    try:
+        entries = os.listdir("/proc")
+    except OSError:
+        return True
+    for entry in entries:
+        if not entry.isdigit():
+            continue
+        try:
+            with open(f"/proc/{entry}/stat", "rb") as handle:
+                data = handle.read()
+        except OSError:
+            continue  # gone under the walk: the members read decide
+        fields = data.rpartition(b")")[2].split()
+        try:
+            member = int(fields[2]) == pgid
+        except (IndexError, ValueError):
+            continue
+        if member and fields[0] != b"Z":
+            return True
+    return False
+
+
 def pid_alive(pid: int) -> bool:
-    """True when a process holds ``pid`` (0 is no pid and answers false)."""
+    """True when a process holds ``pid`` and is no zombie (0 is no pid and
+    answers false).
+
+    The probe first: a zombie answers ``os.kill(pid, 0)`` like a live
+    process, so where /proc tells the state the zombie is declined
+    (ORCH-214) -- in a container whose PID 1 reaps nothing an orphan that
+    has ended stays a zombie, and a shim or a probe read from one would
+    never end. Without /proc (macOS) the probe's own answer stands."""
     if pid <= 0:
         return False
     try:
@@ -187,7 +238,7 @@ def pid_alive(pid: int) -> bool:
         return True  # someone else's live process
     except OSError:
         return False
-    return True
+    return proc_state(pid) != "Z"
 
 
 def report_names_files(cases, tests_files) -> bool:

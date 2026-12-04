@@ -1,0 +1,32 @@
+[
+  {
+    "id": "co-late-tools-C1-1",
+    "origin": "co-late-tools, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_late_tools_release.py",
+    "problem": "A new file of the round fails the default ruff rule set (REVIEW-CHECKLIST reviewer step 3, a unit of wave 2 or later). Measured: `cd next && uv run --no-sync ruff check --no-cache --output-format concise` over the round's nine files prints `tests/unit/test_co_late_tools_release.py:17:8: F401 [*] pytest imported but unused`, Found 1 error. The F821/F822 line passes. No other file of the round gets a new default-set finding.",
+    "proposed_resolution": "Delete line 17 `import pytest` of next/tests/unit/test_co_late_tools_release.py (nothing in the file uses pytest: its tests take tmp_path, monkeypatch and capsys as fixtures). Then the default ruff line over the round's files prints `All checks passed!`. This is a lint repair, so it needs no break row.",
+    "packages": ["CO1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-late-tools-C1-2",
+    "origin": "co-late-tools, confirmation",
+    "severity": "major",
+    "where": "next/tools/cutover.py (main's --retire fallback; _retire_finished); next/tests/unit/test_release_tools_cutover.py::test_retire_refuses_a_plain_directory_and_a_backupless_repository",
+    "problem": "Caused by the fix of WR-release-tools-C2-2. One refusal of the --retire fallback is no longer reached by any test: an unlisted git repository whose .claude/settings.local.json stands with no old key and no backup must be refused, because its backup step has not run. The fix changed the backupless half of test_retire_refuses_a_plain_directory_and_a_backupless_repository from refused (exit 2) to already (exit 0). That half was the only guard of main's backup term. The fix also added `(backup.exists() or not settings_file.is_file())` to main's condition, which is `_retire_finished`'s own first test (`if settings.is_file() and not backup.exists(): return False`) negated, so the rule now lives in two places and no test holds either one. Measured with run_breaks.py over test_co_late_tools_release.py and test_release_tools_cutover.py: (1) main's new clause removed: NOT HELD. (2) _retire_finished's first check removed: NOT HELD. (3) Both removed, in a clone of the mark: 46 passed. Through main at the mark, an unlisted `git init` repository holding {\"theme\":\"dark\"} in its settings with no backup is refused, exit 2. That answer is right today, but nothing guards it. The test's name now says 'refuses ... a backupless repository', and its body asserts already for one. The new comment says the rerun 'is answered from the record of the retire', but nothing reads such a record: the condition is in effect `_is_repository(typed) and _retire_finished(typed)`.",
+    "proposed_resolution": "In next/tools/cutover.py::main, drop the added clause so the rule has one home: `if (args.retire and typed.is_dir() and _is_repository(typed) and _retire_finished(typed)):`. Say in the comment that _retire_finished refuses a settings file that stands without its backup, and that a project with no settings file answers already from the installs record, which no longer lists it. In test_retire_refuses_a_plain_directory_and_a_backupless_repository, keep the new settings-less case (already, the four steps each did:false). Add the truly backupless repository: an unlisted repository whose settings file holds no old key and no backup is refused, exit 2, state refused, ok false, with the remedy line \"after a finished retire the record lists nothing: give the project's absolute path\" in problems[1]. The test's name is then true again. Break row in next/tests/unit/co_late_tools_breaks.json: in _retire_finished, `    if settings.is_file() and not backup.exists():\\n        return False\\n` removed; that test must fail on it.",
+    "packages": ["CO1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-late-tools-C1-3",
+    "origin": "co-late-tools, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/co_late_tools_breaks.json; next/tests/unit/release_tools_breaks.json (rows rt-cu-already-on-no-entry, rt-cu-retire-fallback-conditions, rt-cu-done-from-blank-agent)",
+    "problem": "Caused by this round's changes to main's fallback condition and to row()'s agent_of and residue_of. Three rows of release-tools' table of breaks no longer apply: the `old` text of each stands 0 times in next/tools/cutover.py. Measured by counting each row's old text in the file: rt-cu-already-on-no-entry 0, rt-cu-retire-fallback-conditions 0, rt-cu-done-from-blank-agent 0; every other cutover row stands once. A run of that table answers CANNOT APPLY for the three rows. The round's own table has a successor for rt-cu-retire-fallback-conditions (B10) but none for the other two. Their guards are measured to hold on the new text: confirm-own-2 (the whole fallback condition replaced by `if True:`; tests test_release_tools_cutover.py::test_retire and ::test_retire_refuses_an_unlisted_repository_with_old_keys) was held, and so was confirm-own-3 (`answer[\"done\"] = \"agent\" not in failed and bool(` replaced by `answer[\"done\"] = bool(`; test ::test_row_done_false_when_the_settings_are_no_object). No test reads release_tools_breaks.json, so nothing is red.",
+    "proposed_resolution": "Add the two successor rows to next/tests/unit/co_late_tools_breaks.json, word for word as measured above: one for the fallback condition taken for every refusal, one for done no longer standing down on the agent reader's failure. If co-late-tools-C1-2 rewrites the condition line, re-spell the first row's old text to match. In the return, name the three stale rows of next/tests/unit/release_tools_breaks.json, which is CO1's file and not on co-late-tools' lines. The orchestrating session then rewrites their old texts at the landing, or retires them in favour of the round's rows.",
+    "packages": ["CO1"],
+    "on_slice_path": false
+  }
+]

@@ -460,12 +460,19 @@ def row(install: dict) -> dict:
     # The agent key in its own reader, the residue's other files in a second
     # one (WR-release-tools-C2-3): a file the residue reads that fails -- an
     # unreadable .mcp.json, say -- leaves the agent key measured, and done
-    # stands on the agent's own read alone, never on a blank agent.
+    # stands on the agent's own read alone, never on a blank agent. The
+    # settings document is read once and handed on (widen-release-tools-
+    # r3-C1-1): a file that is no JSON object is named once, by the agent's
+    # reader, and the residue reads on with an empty document.
+    document_box: list[dict] = []
+
     def agent_of() -> str:
-        return _agent_key(_settings_object(project))[0]
+        document = _settings_object(project)
+        document_box.append(document)
+        return _agent_key(document)[0]
 
     def residue_of() -> dict:
-        document = _settings_object(project)
+        document = document_box[0] if document_box else {}
         residue = _residue(project, document)
         residue["old_key"] = _agent_key(document)[1]
         problems.extend(residue.pop("problems", []))
@@ -826,15 +833,15 @@ def main(argv: list[str] | None = None) -> int:
             install = _pick(record, args.project)
         except CutoverError as exc:
             typed = Path(args.project)
-            backup = _settings_path(typed).parent / (SETTINGS_NAME + BACKUP_SUFFIX)
             if (args.retire and typed.is_dir() and _is_repository(typed)
-                    and backup.exists() and _retire_finished(typed)):
+                    and _retire_finished(typed)):
                 # Retire past the uninstall: the record no longer names the
-                # project, its settings hold no old key and the backup
-                # stands -- nothing of the old state is left, so the rerun
-                # answers already, through _retire's reply: the four steps,
-                # each did:false, and the residue (WR-release-tools-2, the
-                # reply's shape WR-release-tools-C2-2).
+                # project. _retire_finished refuses a settings file that
+                # stands without its backup, and a project with no settings
+                # file answers already from the installs record, which no
+                # longer lists it: the four steps, each did:false, and the
+                # residue (WR-release-tools-2, the reply's shape
+                # WR-release-tools-C2-2).
                 document = _settings_object(typed)
                 residue = _residue(typed, document)
                 _value, foreign = _agent_key(document)
@@ -848,13 +855,12 @@ def main(argv: list[str] | None = None) -> int:
                 return 0
             remedy = [exc.message]
             if args.retire:
-                # A path or name the record does not carry: the remedy names
-                # the path form, which answers after a finished retire too,
-                # where the record and plan hold nothing to list
-                # (WR-release-tools-C2-2).
+                # A path or name the record does not carry: after a finished
+                # retire the record lists nothing, so the remedy names the
+                # path form alone (WR-release-tools-C2-2).
                 remedy.append(
-                    "give the project as the installs record spells its path"
-                    " (an absolute path)"
+                    "after a finished retire the record lists nothing:"
+                    " give the project's absolute path"
                 )
             result = _reply("refused", typed, problems=remedy, ok=False)
             print(json.dumps(result, ensure_ascii=False))

@@ -54,7 +54,8 @@ UNDERSCORE_VALUES = ("junit_runner.py and lint.py", "snake_case", "a_b", "v1_2")
 #: Number spellings keep today's words: a leading ``+``, a hex or octal
 #: lead, or digits with an optional sign, one dot or an exponent once the
 #: underscores are out (1_000, -1_0, 1_000.5, 1_0e3).
-NUMBER_SPELLINGS = ("1_000", "-1_0", "1_000.5", "1_0e3", "+5", "0x1F", "0o17")
+NUMBER_SPELLINGS = ("1_000", "-1_0", "1_000.5", "1_0e3", "+5", "0x1F", "0o17",
+                    "0_1", "01_000", "-0_5")
 
 
 def vsdd(root: Path, *args: str):

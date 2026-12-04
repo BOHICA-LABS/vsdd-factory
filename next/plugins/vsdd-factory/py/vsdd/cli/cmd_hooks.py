@@ -186,11 +186,12 @@ def _with_root(value, root: str):
     the structure walked at the value level — payloads and file texts alike —
     so a root holding a double quote or a backslash reaches the case as a
     value and ``json.dumps`` quotes it, never a splice into serialised JSON
-    text (co-support-cmds-C1-3). Lists and dict keys and values walked;
+    text (co-support-cmds-C1-3). Lists and tuples and dict keys and values
+    walked, a tuple sent as a list as the serialised payload carries it;
     anything else carried through."""
     if isinstance(value, str):
         return value.replace("{root}", root)
-    if isinstance(value, list):
+    if isinstance(value, (list, tuple)):
         return [_with_root(item, root) for item in value]
     if isinstance(value, dict):
         return {_with_root(key, root): _with_root(item, root) for key, item in value.items()}

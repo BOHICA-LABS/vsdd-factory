@@ -791,20 +791,42 @@ def test_retire_rerun_lists_the_four_steps_and_the_residue(tmp_path):
 
 def test_retire_refuses_a_plain_directory_and_a_backupless_repository(tmp_path):
     # WR-release-tools-C2-2: the --retire fallback answers only a git
-    # repository whose backup stands -- an empty directory, and an unlisted
-    # repository without a backup, are refused, exit 2, never already.
+    # repository -- an empty directory is refused, exit 2, never already --
+    # and only a finished retire. A settings file that stands without its
+    # backup is refused there (_retire_finished's own first test, the one
+    # home of the rule, co-late-tools-C1-2): the backup step has not run.
+    # A repository the record does not list, holding no settings and no
+    # backup, is the state a finished retire leaves indistinguishable from a
+    # project retired while it held no settings file: it is answered from
+    # the record of the retire, not refused for want of a backup.
     record = record_of(tmp_path, tmp_path / "legacy")
     environ = env_of(tmp_path, record)
     empty = tmp_path / "empty"
     empty.mkdir()
     code, reply = _apply(str(empty), environ, "--retire")
     assert code == 2 and reply["state"] == "refused" and reply["ok"] is False, reply
-    # A repository the record does not list, holding no settings and no
-    # backup: the same refusal.
+    backupless = legacy_project(tmp_path / "backupless")
+    (backupless / ".claude").mkdir(exist_ok=True)
+    (backupless / ".claude" / "settings.local.json").write_text(
+        json.dumps({"theme": "dark"}), encoding="utf-8"
+    )
+    before = _project_tree(backupless)
+    code, reply = _apply(str(backupless), environ, "--retire")
+    assert code == 2 and reply["state"] == "refused" and reply["ok"] is False, reply
+    assert reply["problems"][1] == (
+        "after a finished retire the record lists nothing:"
+        " give the project's absolute path"
+    ), reply["problems"]
+    assert not (backupless / ".claude" / "settings.local.json.pre-1.0").exists(), (
+        "the refusal makes no backup"
+    )
+    assert _project_tree(backupless) == before, "the unlisted repository is untouched"
     plain = legacy_project(tmp_path / "plain")
     (plain / ".claude").mkdir(exist_ok=True)
     code, reply = _apply(str(plain), environ, "--retire")
-    assert code == 2 and reply["state"] == "refused" and reply["ok"] is False, reply
+    assert code == 0 and reply["state"] == "already", reply
+    assert [step["name"] for step in reply["steps"]] == list(CU.RETIRE_STEPS), reply["steps"]
+    assert all(not step["did"] for step in reply["steps"]), reply["steps"]
 
 
 def test_retire_a_trailing_slash_in_the_record_retires(tmp_path):
@@ -845,7 +867,9 @@ def test_row_keeps_the_agent_when_a_residue_file_fails(tmp_path):
 
 def test_row_done_false_when_the_settings_are_no_object(tmp_path):
     # WR-release-tools-C2-3: settings holding [1, 2] fail the agent's own
-    # reader -- done stands down instead of True from a blank agent.
+    # reader -- done stands down instead of True from a blank agent. The
+    # settings are read once for the row, so the failure is named once
+    # (widen-release-tools-r3-C1-1).
     project = project_of(tmp_path)
     record_of(tmp_path, project, version=FINAL)
     settings = project / ".claude" / "settings.local.json"
@@ -854,6 +878,7 @@ def test_row_done_false_when_the_settings_are_no_object(tmp_path):
     assert row["agent"] == "", row["problems"]
     assert row["done"] is False, row
     assert any("not a JSON object" in problem for problem in row["problems"]), row
+    assert sum("not a JSON object" in problem for problem in row["problems"]) == 1, row["problems"]
 
 
 def test_plan_survives_a_git_timeout(tmp_path, monkeypatch, capsys):

@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-late-tools-C2-1",
+    "origin": "co-late-tools, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_release_tools_cutover.py::test_retire_refuses_a_plain_directory_and_a_backupless_repository (comment, lines 798-801); next/tests/unit/test_co_late_tools_release.py::test_retire_rerun_without_a_settings_file_is_answered_from_the_record (docstring, lines 70-73)",
+    "problem": "Comment text only. The fix of co-late-tools-C1-2 rewrote main's comment in next/tools/cutover.py. Its old words said the rerun 'is answered from the record of the retire', and the finding pointed out that no record of the retire is read. The same words still stand in two places of the round's tests. One is the comment of test_retire_refuses_a_plain_directory_and_a_backupless_repository, a function this fix edited: 'it is answered from the record of the retire, not refused for want of a backup'. The other is the docstring of test_co_late_tools_release.py::test_retire_rerun_without_a_settings_file_is_answered_from_the_record: 'its rerun is answered from the record of the retire'. What the code actually does is what main's new comment says: _pick finds no entry in the installs record, which no longer lists the project, and _retire_finished accepts a project that has no settings file. Measured through main at mark 32953047: an unlisted git repository with .claude/ and no settings file gave state already, exit 0, the four steps did:false, and nothing else is read. Nothing is wrong in behaviour, and every assertion holds.",
+    "proposed_resolution": "Reword the two texts to match main's comment, for example 'it answers already: the installs record no longer lists it and _retire_finished finds no settings file, so there is no backup to wait for'. Keep the test names, because break rows co-late-tools-B9 and co-late-tools-B15 name them. Comment only, so no break row is needed.",
+    "packages": ["CO1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-late-tools-C2-2",
+    "origin": "co-late-tools, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/release_tools_breaks.json (rows rt-cu-already-on-no-entry, rt-cu-retire-fallback-conditions, rt-cu-done-from-blank-agent)",
+    "problem": "This is the remainder of co-late-tools-C1-3. That finding's resolution hands it to the owner of the table, and it is recorded here so that it has a ledger entry of its own. This round changed main's --retire fallback condition and row()'s done line in next/tools/cutover.py. As a result, the old text of three rows of release-tools' table of breaks no longer stands in the file. Measured by counting each row's old text in next/tools/cutover.py at mark 32953047: all three stand 0 times. They stood once each at base ae9b6575. A run of that table answers CANNOT APPLY for them. The guards themselves are held on the new text by the successor rows of next/tests/unit/co_late_tools_breaks.json: co-late-tools-B10 and co-late-tools-B16 for the fallback condition, and co-late-tools-B17 for done. run_breaks.py over that table gave 17 held, 0 not held, 0 cannot apply. No test reads release_tools_breaks.json, so nothing is red. The file is not on co-late-tools' lines.",
+    "proposed_resolution": "At the landing of co-late-tools, the orchestrating session either re-spells the three rows' old texts to the landed text or retires them in favour of B10, B16 and B17. The new old texts are: the condition `            if (args.retire and typed.is_dir() and _is_repository(typed)\\n                    and _retire_finished(typed)):` and `    answer[\"done\"] = \"agent\" not in failed and bool(`. Then run run_breaks.py over release_tools_breaks.json; every row must be held.",
+    "packages": ["CO1"],
+    "on_slice_path": false
+  }
+]

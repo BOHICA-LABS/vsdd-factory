@@ -72,9 +72,11 @@ def _reads_as_number(s: str) -> bool:
     """Whether the bare value reads as a number once its underscores are
     out (ORCH-169): digits with an optional sign, one dot or an exponent —
     ``1_000``, ``-1_0``, ``1_000.5``, ``1_0e3`` are number spellings, while
-    ``snake_case`` and ``v1_2`` are text with an underscore."""
+    ``snake_case`` and ``v1_2`` are text with an underscore. The stripped
+    value meets ``_ANY_INT_RE``, so a leading zero is a number spelling too
+    (``0_1``, ``01_000``, ``-0_5``; fix-list-forms-C1-1)."""
     stripped = s.replace("_", "")
-    return bool(_INT_RE.fullmatch(stripped) or _FLOAT_RE.fullmatch(stripped))
+    return bool(_ANY_INT_RE.fullmatch(stripped) or _FLOAT_RE.fullmatch(stripped))
 
 
 def _indent(line: str) -> int:
