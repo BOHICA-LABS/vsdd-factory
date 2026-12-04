@@ -5675,3 +5675,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - widen-lint-first-r3 closed; lint-first sealed in place (98dd38bd), docs-contrib synced onto it (13d90eb2); both join right after the next landing; the machine paragraph gained rules 6 and 7. Written at 19:23.
 
 - fix-import-unkeyed reported; a fork takes the report. Written at 19:24.
+
+- widen-release-r2, fix-cross-scan and fix-method-paths reported; release synced onto the top (485d54e6), fix-cross-scan sealed (531feb36). Written at 19:32.
