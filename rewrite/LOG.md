@@ -5673,3 +5673,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - widen-wf-maintain-r3 reported; a fork takes the report. Written at 19:17.
 
 - widen-lint-first-r3 closed; lint-first sealed in place (98dd38bd), docs-contrib synced onto it (13d90eb2); both join right after the next landing; the machine paragraph gained rules 6 and 7. Written at 19:23.
+
+- fix-import-unkeyed reported; a fork takes the report. Written at 19:24.
