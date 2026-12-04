@@ -859,3 +859,12 @@ fix-origin-riders  hunk next/tests/unit/test_release_tools_cutover.py
 # one except clause in flags-jobs' tree_checks.on and the last assertion of one test of env-head. Written by fork A.
 hub-state  hunk next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py
 hub-state  hunk next/tests/unit/test_env_head_flow.py
+
+# origin-report, its fourth round widen-origin-report-r4 (the join above flags-plan, ORCH-415): three files outside its lines.
+# The status command of the unit status (landed; no unit in flight holds it): the command's own keys join the object before
+# its last fit, so that the printed object is the fitted one (RESOLUTIONS-state P7: bin/vsdd status --json is under the bound).
+origin-report  hunk next/plugins/vsdd-factory/py/vsdd/state/cmd_status.py
+# flags-plan's cross test with team-sync (flags-plan is stacked below): re-pointed to the fitter's order of wave 4, two legs.
+origin-report  hunk next/tests/cross/test_team_sync__flags_plan.py
+# The spec's page of the status report: one paragraph on which lists the fit shortens first and what the bound is of.
+origin-report  hunk rewrite/spec/topics/status-report.md

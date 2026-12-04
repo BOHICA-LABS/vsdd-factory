@@ -42,9 +42,24 @@ from pathlib import Path
 UNITS = Path(os.environ.get("UNIT_ROOT", "/Users/jmagady/dev2/vsdd-factory-units"))
 
 
+def _covered(cmd):
+    """The command behind the queue's cover (rewrite/tools/test_slot.py::shielded: the person's real gh and real
+    claude cannot be executed), or the command itself where that cannot be done. Since 2026-12-04 (ORCH-417, ORCH-420):
+    a row that takes a refusal out of the proofs' driver made its test start a real session on the person's login."""
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from test_slot import shielded
+        return shielded(list(cmd))
+    except Exception:
+        return cmd
+    finally:
+        if sys.path and sys.path[0] == str(Path(__file__).resolve().parent):
+            del sys.path[0]
+
+
 def run(cmd, cwd, timeout, env=None):
     try:
-        done = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout, env=env)
+        done = subprocess.run(_covered(cmd), cwd=cwd, capture_output=True, text=True, timeout=timeout, env=env)
         return done.returncode, (done.stdout or "") + (done.stderr or "")
     except subprocess.TimeoutExpired as exc:
         out = (exc.stdout or b"")

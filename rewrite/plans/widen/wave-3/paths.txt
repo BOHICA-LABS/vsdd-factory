@@ -3073,3 +3073,8 @@ co-last-product  hunk next/tools/cutover.py
 co-last-product  hunk next/plugins/vsdd-factory/py/vsdd/state/imports/emit.py
 co-last-product  hunk next/plugins/vsdd-factory/py/find-root.sh
 co-last-product  hunk next/plugins/vsdd-factory/py/vsdd/hooks/main.py
+
+# late-state-owed, at its report (2026-12-04): ONE line, owed only if the orchestrating session runs
+# U/.orch/late-state-owed-join/correct_co_late_state_2_record.py (late-state-owed-C1-2: the words (and dicts) struck from the
+# outcome record of co-late-state-C1-2, which this round's fix of co-late-state-C2-1 made stale).
+late-state-owed  hunk rewrite/findings/outcomes/co-late-state-2.json
