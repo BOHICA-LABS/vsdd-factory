@@ -22,6 +22,9 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
+import re
+import subprocess
 import sys
 import tomllib
 import types
@@ -29,8 +32,9 @@ from pathlib import Path
 
 import yaml
 
+# The tree's own root: the folder that holds tests/, plugins/ and tools/ --
+# next/ while the tree is staged, the repository's root once it is promoted.
 NEXT = Path(__file__).resolve().parents[2]
-ROOT = NEXT.parent
 LINT = NEXT / "tests" / "lint"
 if str(LINT) not in sys.path:
     sys.path.insert(0, str(LINT))
@@ -161,6 +165,83 @@ def test_lost_state_neither_home_stands(tmp_path, capsys):
     assert result["state"] == "lost" and result["problems"] == []
 
 
+_IDENTITY = ("-c", "user.name=fix-job-limits-owed", "-c", "user.email=fjo@example.invalid")
+
+
+def _isolated() -> dict:
+    """A git environment isolated from the person's configuration, the way
+    the layout commits its trees (no global read, no signing)."""
+    environment = dict(os.environ)
+    environment["GIT_CONFIG_GLOBAL"] = os.devnull
+    environment["GIT_CONFIG_SYSTEM"] = os.devnull
+    return environment
+
+
+def _git(repo: Path, *arguments: str) -> subprocess.CompletedProcess:
+    """A git command of the scratch repository: an identity of its own."""
+    return subprocess.run(
+        ["git", *arguments], cwd=str(repo), check=True, capture_output=True, text=True,
+        env=_isolated(),
+    )
+
+
+def _remedy_git(repo: Path, command: str) -> subprocess.CompletedProcess:
+    """A command the remedy words (`git ...`), run as it stands."""
+    return subprocess.run(
+        [*command.split()], cwd=str(repo), check=True, capture_output=True, text=True,
+        env=_isolated(),
+    )
+
+
+def _scratch_spec_repository(root: Path) -> Path:
+    """A git repository that holds rewrite/spec/x.md in a first commit."""
+    repo = root / "tree"
+    (repo / "rewrite" / "spec").mkdir(parents=True)
+    (repo / "rewrite" / "spec" / "x.md").write_text("the spec's bytes\n", encoding="utf-8")
+    _git(repo, "init", "-q")
+    _git(repo, *_IDENTITY, "add", "-A")
+    _git(repo, *_IDENTITY, "commit", "-q", "--no-gpg-sign", "-m", "the spec")
+    return repo
+
+
+def test_lost_remedy_takes_the_spec_from_the_parents_commit(tmp_path):
+    """ORCH-323 (2), the remedy played out: with the removal of rewrite/spec
+    committed, the checkout of the removal commit itself answers
+    `pathspec ... did not match` and the checkout of its parent brings
+    rewrite/spec/x.md back with its bytes; with the removal not committed,
+    the checkout of HEAD does."""
+    remedy = fresh_fill().LOST_REMEDY
+    log_command = re.search(r" -- (git log .*?) names the commit", remedy).group(1)
+    parent_command = re.search(
+        r"its parent: (git checkout <that commit>[^;]*)", remedy
+    ).group(1)
+    head_command = re.search(r"not committed: (git checkout HEAD[^;]*)", remedy).group(1)
+
+    # The removal committed: the log names the removing commit, and the spec
+    # is taken from its parent.
+    committed = _scratch_spec_repository(tmp_path / "committed")
+    _git(committed, "rm", "-rq", "rewrite/spec")
+    _git(committed, *_IDENTITY, "commit", "-q", "--no-gpg-sign",
+         "-m", "X8: remove rewrite/spec")
+    removal = _remedy_git(committed, log_command).stdout.strip()
+    assert removal == _git(committed, "rev-parse", "HEAD").stdout.strip()
+    direct = subprocess.run(
+        ["git", "checkout", removal, "--", "rewrite/spec"],
+        cwd=str(committed), capture_output=True, text=True, env=_isolated(),
+    )
+    assert direct.returncode != 0 and "pathspec" in direct.stderr, direct.stderr
+    _remedy_git(committed, parent_command.replace("<that commit>", removal))
+    restored = committed / "rewrite" / "spec" / "x.md"
+    assert restored.read_text(encoding="utf-8") == "the spec's bytes\n"
+
+    # The removal not committed: the checkout of HEAD restores the folder.
+    uncommitted = _scratch_spec_repository(tmp_path / "uncommitted")
+    _git(uncommitted, "rm", "-rq", "rewrite/spec")
+    _remedy_git(uncommitted, head_command)
+    restored = uncommitted / "rewrite" / "spec" / "x.md"
+    assert restored.read_text(encoding="utf-8") == "the spec's bytes\n"
+
+
 def test_unfilled_when_a_source_stands(tmp_path, capsys):
     """A source stands and no copy does: `unfilled`, exit 0, as today."""
     fill = fresh_fill()
@@ -229,5 +310,6 @@ def test_breaks_rows_stand_exactly_once():
     rows = json.loads(TABLE_PATH.read_text(encoding="utf-8"))
     assert rows, "the table of breaks is read"
     for row in rows:
-        text = (ROOT / row["file"]).read_text(encoding="utf-8")
+        assert row["file"].startswith("next/"), f'{row["id"]}: a row outside the tree'
+        text = (NEXT / row["file"].removeprefix("next/")).read_text(encoding="utf-8")
         assert text.count(row["old"]) == 1, f'{row["id"]}: {row["file"]}'

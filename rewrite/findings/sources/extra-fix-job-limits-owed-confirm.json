@@ -1,0 +1,12 @@
+[
+  {
+    "id": "fix-job-limits-owed-C1-1",
+    "origin": "fix-job-limits-owed, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_fix_job_limits.py",
+    "problem": "Caused by this round's fix. The new test test_lost_remedy_takes_the_spec_from_the_parents_commit asserts `direct.returncode != 0 and \"pathspec\" in direct.stderr`. That is git's English message, and the test does not set a locale for its git children: _isolated() copies os.environ and replaces only GIT_CONFIG_GLOBAL and GIT_CONFIG_SYSTEM. When git translates its messages, the assertion fails. That happens on a person's machine with a non-English locale and a git that ships its translations, such as Homebrew git on macOS with LANG=de_DE.UTF-8. The tree already guards against this where it reads git's output: tests/unit/test_project.py:46 and tests/root_cases.py:44 set LC_ALL=C. Measured on the level worktree, 2026-12-04: a one-message German git.mo (git's own de.po wording for \"pathspec '%s' did not match any file(s) known to git\") was laid under a temp root. `GIT_TEXTDOMAINDIR=<root>/locale LANGUAGE=de LC_ALL=en_US.utf8 .venv/bin/python -B -m pytest -q -p no:cacheprovider tests/lint/test_fix_job_limits.py::test_lost_remedy_takes_the_spec_from_the_parents_commit` failed with `AssertionError: error: Pfadspezifikation 'rewrite/spec' stimmt mit keinen git-bekannten Dateien überein`. The same line without those variables gave `1 passed`. CI (English locale) and this Linux worker (no git catalogs installed) are not affected.",
+    "proposed_resolution": "In next/tests/lint/test_fix_job_limits.py, make the direct-checkout check locale-free. Either set environment[\"LC_ALL\"] = \"C\" in _isolated() (GNU gettext ignores LANGUAGE under the C locale), as tests/unit/test_project.py does, or replace the stderr assertion with `assert direct.returncode != 0` and `assert not (committed / \"rewrite\" / \"spec\" / \"x.md\").exists()`, which needs no message text. Test: the same pytest id under the measurement above (GIT_TEXTDOMAINDIR pointing at a one-message catalog, LANGUAGE=de, LC_ALL=en_US.utf8) passes. Break: row FJL-LOST-PARENT still fails the test (CalledProcessError on the checkout of the removal commit), and the table's other seven rows stay held.",
+    "packages": ["CO2"],
+    "on_slice_path": false
+  }
+]

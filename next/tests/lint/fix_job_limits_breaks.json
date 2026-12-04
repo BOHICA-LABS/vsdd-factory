@@ -58,5 +58,25 @@
       "tests/lint/test_fix_job_limits.py::test_usage_lines_do_not_name_the_staging_folder"
     ],
     "why": "ORCH-323 break 2 of 2: `cd next &&` put back in a usage line names the staging folder, which holds before the promotion only; the test over the usage lines must fail."
+  },
+  {
+    "id": "FJL-GUARD-PREFIX",
+    "file": "next/tests/lint/test_fix_job_limits.py",
+    "old": "        text = (NEXT / row[\"file\"].removeprefix(\"next/\")).read_text(encoding=\"utf-8\")",
+    "new": "        text = (NEXT / row[\"file\"]).read_text(encoding=\"utf-8\")",
+    "tests": [
+      "tests/lint/test_fix_job_limits.py::test_breaks_rows_stand_exactly_once"
+    ],
+    "why": "fix-job-limits-C1-1 break: the read keeps the row's `next/` prefix, so the whole `file` joined to the tree's own root reads next/next/..., which no tree holds, and the guard fails at the first row with the file gone."
+  },
+  {
+    "id": "FJL-LOST-PARENT",
+    "file": "next/tests/design/fill.py",
+    "old": "git checkout <that commit>^ -- rewrite/spec",
+    "new": "git checkout <that commit> -- rewrite/spec",
+    "tests": [
+      "tests/lint/test_fix_job_limits.py::test_lost_remedy_takes_the_spec_from_the_parents_commit"
+    ],
+    "why": "ORCH-323 remainder break: the caret off the parent's checkout words the remedy that failed at the committed removal -- the log names the removing commit itself, whose checkout answers `pathspec 'rewrite/spec' did not match` and leaves nothing restored; the remedy test must fail."
   }
 ]

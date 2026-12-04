@@ -36,8 +36,10 @@ MANIFEST = DS / "MANIFEST.toml"
 REMEDY = "run: uv run --no-sync python -B tests/design/fill.py --write"
 LOST_REMEDY = (
     "neither rewrite/spec nor the copy under tests/design stands: take the spec from the commit"
-    " that last held it -- git log -1 --format=%H -- rewrite/spec names the commit -- with"
-    " git checkout <that commit> -- rewrite/spec"
+    " that last held it -- git log -1 --format=%H -- rewrite/spec names the commit that last"
+    " changed the folder; when that commit removed it (the cutover's removal, committed), the"
+    " spec is taken from its parent: git checkout <that commit>^ -- rewrite/spec; when the"
+    " removal is not committed: git checkout HEAD -- rewrite/spec"
 )
 
 
@@ -113,7 +115,7 @@ def fill(source: Path, dest: Path, dirs: list[str] | None = None) -> dict:
 
 def check(source: Path | None, dest: Path, dirs: list[str] | None = None) -> dict:
     """The copy against its source, without writing: filled, unfilled,
-    partial or unmeasured (the states of the plan's 3.5 table). The
+    lost, partial or unmeasured (the states of the plan's 3.5 table). The
     directories default to the manifest's list."""
     if dirs is None:
         dirs = _dirs(dest)
