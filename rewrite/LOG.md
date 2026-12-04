@@ -5903,3 +5903,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - the brownfield legs read: ingest 2 h 15 to the spec decision; ORCH-300 (major) stops an ingest; brown-bare resumed; ORCH-300 to ORCH-302 numbered; the owner told Written at 05:38.
 
 - D-R1's evidence read: ORCH-303 to ORCH-308 (two majors: the status after a maintain run; fix stories without a test command); the owner told that the leg delivered nothing Written at 05:44.
+
+- thirteen levels landed at 05:50 (top fix-admission-first 490f6955) over 62 record commits; the record made; the stack is empty Written at 05:52.

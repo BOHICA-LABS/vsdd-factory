@@ -33,7 +33,8 @@ LANDED = ("seam 1 of wave 1 (the home of cross tests, the computed wiring test, 
           "fix-reopen-packet, fix-ingest-verify, fix-status-standing, fix-launch-by-name, wf-release, fix-close-refusal, co-check-bound, fix-ingest-tasks, flags-duties-a, ci2-uv-python, fix-item-forms, ci2-tests, survey-build, co-importer, "
           "fix-list-forms, fix-route-waits, fix-route-row12, fix-route-revise, fix-route-blocked, wf-wave, wf-feature, wf-verify, linux-reds, team-harness, release-tools, fix-hook-limits, co-e2e, survey-upkeep, "
           "fix-feature-baseline, release, fix-cross-scan, fix-import-unkeyed, fix-method-paths, fix-validate-strict, wf-maintain, flags-story, fix-commit-made, fix-release-seam, fix-maintain-readers, fix-feature-brief, fix-dev-fd, fix-team-hosted, "
-          "and the three levels landed on 2026-12-04 at 01:46 (the first levels of the stack after the forty-two): lint-first, docs-contrib, flags-jobs")
+          "and the three levels landed on 2026-12-04 at 01:46 (the first levels of the stack after the forty-two): lint-first, docs-contrib, flags-jobs, "
+          "and the thirteen levels landed on 2026-12-04 at 05:50 (six repairs and seven record-only sweeps): fix-sync-local-arrive, sweep-c-flows, sweep-c-tests, sweep-b-spec, fix-spec-assessments, fix-retire-physical, fix-x3-shell-lint, sweep-c-state, sweep-c-walls, sweep-a-done, fix-flags-core, sweep-a-open, fix-admission-first")
 
 COMMON = (
     "The user answered the 23 questions of this wave's planning with \"adopt\" (decision D40, rewrite/spec/decisions-later-2.md): "
