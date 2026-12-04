@@ -5911,3 +5911,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - brown-bare reached the spec decision (yes) and plays on to the proof's end; forks take the reports of hand-commits-1 and flags-approve; the model-wait measure corrected to the lower quartile over all runs Written at 06:06.
 
 - the smoke tier's first real run: 6 of 11 probes passed, 4 failed, 1 not run; a fork reads it; the install-variable probe's six sessions started Written at 06:07.
+
+- hub-state reported (review: 3 blockers, 16 majors); a fork takes its report and prepares its next round Written at 06:09.
