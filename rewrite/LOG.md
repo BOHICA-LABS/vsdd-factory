@@ -6135,3 +6135,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 14:13 on 2026-12-04: fix-method-command-spelling closed and sealed, joining above co-spec-probes with the whole suite. Written at 14:13.
 
 - 14:16 on 2026-12-04: team-delivery-a cut from hub-deliver's early mark and its build launched; its early signal watched. Written at 14:16.
+
+- 14:27 on 2026-12-04: tests of proof-drivers found to start the owner's real claude (ORCH-417): a net, a cover in the queue, the run stopped and resumed with the rule; my cover's first form broke the queue for four minutes; the hosted run ended with five red legs; fix-method-command-spelling stacked; ORCH-415 to ORCH-419 appended. Written at 14:27.

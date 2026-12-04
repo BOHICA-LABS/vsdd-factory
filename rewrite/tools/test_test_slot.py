@@ -100,3 +100,36 @@ def test_a_line_cannot_start_the_real_gh(tmp_path):
     assert built.returncode != 0 and 'gh version' not in built.stdout
     off = subprocess.run(line + ['/usr/bin/gh', '--version'], env=dict(env, TEST_SLOT_SHIELD='0'), capture_output=True, text=True)
     assert off.returncode == 0 and 'gh version' in off.stdout
+
+
+def test_a_line_cannot_start_the_real_claude(tmp_path):
+    """ORCH-417: on a machine with bwrap and a real claude at ~/.local/bin/claude a line through the queue cannot
+    execute it, by its own path or by a PATH that holds its folder; a stand-in script named claude still runs; and
+    TEST_SLOT_SHIELD=0 leaves the command as it is (only the program's --version is asked: no session starts)."""
+    import shutil
+    import pytest
+    real = os.path.expanduser('~/.local/bin/claude')
+    try:
+        with open(real, 'rb') as handle:
+            elf = handle.read(4) == b'\x7fELF'
+    except OSError:
+        elf = False
+    if not (sys.platform.startswith('linux') and shutil.which('bwrap') and elf):
+        pytest.skip('no bwrap or no program file at ~/.local/bin/claude on this machine')
+    double = tmp_path / 'bin'
+    double.mkdir()
+    (double / 'claude').write_text('#!/bin/sh\necho stand-in\n')
+    (double / 'claude').chmod(0o755)
+    env = dict(os.environ, TEST_SLOT_DIR=str(tmp_path / 'slots'), TEST_SLOT_POLL='0.2')
+    line = [sys.executable, '-B', str(TOOL), '--slots', '1', '--']
+    direct = subprocess.run(line + [real, '--version'], env=env, capture_output=True, text=True)
+    assert direct.returncode != 0 and 'Claude Code' not in direct.stdout
+    by_path = subprocess.run(line + ['sh', '-c', f'PATH={os.path.dirname(real)}:/usr/bin:/bin claude --version'],
+                             env=env, capture_output=True, text=True)
+    assert by_path.returncode != 0 and 'Claude Code' not in by_path.stdout
+    scripted = subprocess.run(line + ['sh', '-c', f'PATH={double}:/usr/bin:/bin claude'], env=env,
+                              capture_output=True, text=True)
+    assert scripted.returncode == 0 and scripted.stdout.strip() == 'stand-in'
+    off = subprocess.run(line + [real, '--version'], env=dict(env, TEST_SLOT_SHIELD='0'), capture_output=True,
+                         text=True)
+    assert off.returncode == 0 and off.stdout.strip()

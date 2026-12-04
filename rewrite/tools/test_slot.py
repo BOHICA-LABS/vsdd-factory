@@ -24,6 +24,10 @@ executed. A test that builds its own PATH of /usr/bin:/bin then meets 'permissio
 host: on a tree older than the round ci-tool-path one test of the delivery asked GitHub with the person's
 login. A double, which is a script of the tree, is not touched. TEST_SLOT_SHIELD=0 turns it off; where bwrap
 or such a gh is missing nothing is done. The command also ends when this process is killed.
+THE PERSON'S REAL claude IS COVERED THE SAME WAY (since 2026-12-04, ORCH-417): a program file claude at a usual place
+(~/.local/bin/claude on the worker, where the person is signed in) cannot be executed by a test line. Eight times on
+that day a test of the proofs' driver, called with no stand-in, started a real session on the person's login, which
+wrote under the person's configuration. A stand-in, which is a script of the tree, is not touched.
 
 Standard library only. It starts no session and reaches no network."""
 import fcntl
@@ -95,32 +99,44 @@ def first_in_line(mine):
 
 
 REAL_GH = ('/usr/bin/gh', '/usr/local/bin/gh', '/snap/bin/gh', '/home/linuxbrew/.linuxbrew/bin/gh')
+REAL_CLAUDE = (os.path.expanduser('~/.local/bin/claude'), '/usr/local/bin/claude', '/usr/bin/claude',
+               '/opt/homebrew/bin/claude')
+COVERS = (('no-gh', 'the real gh is not started by a test line (rewrite/tools/test_slot.py)\n', REAL_GH),
+          ('no-claude', 'the real claude is not started by a test line (rewrite/tools/test_slot.py): a test passes '
+                        'a stand-in\n', REAL_CLAUDE))
 
 
 def shielded(command):
-    """The command, behind bwrap with every real gh covered, or the command itself where that cannot be done."""
+    """The command, behind bwrap with every real gh and every real claude covered, or the command itself where
+    that cannot be done."""
     if not sys.platform.startswith('linux') or os.environ.get('TEST_SLOT_SHIELD') == '0':
         return command
     bwrap = shutil.which('bwrap')
-    found = []
-    for place in REAL_GH:
-        try:
-            with open(place, 'rb') as handle:
-                if handle.read(4) == b'\x7fELF':
-                    found += [place, os.path.realpath(place)]
-        except OSError:
-            continue
-    if not bwrap or not found:
+    if not bwrap:
         return command
-    cover = os.path.join(ROOT, 'no-gh')
-    if not os.path.exists(cover):
-        with open(cover, 'w') as handle:
-            handle.write('the real gh is not started by a test line (rewrite/tools/test_slot.py)\n')
-        os.chmod(cover, 0o444)
-    wrap = [bwrap, '--die-with-parent', '--dev-bind', '/', '/']
-    for place in dict.fromkeys(found):
-        wrap += ['--ro-bind', cover, place]
-    return wrap + ['--'] + command
+    binds = []
+    for name, text, places in COVERS:
+        found = []
+        for place in places:
+            try:
+                with open(place, 'rb') as handle:
+                    if handle.read(4) == b'\x7fELF':
+                        # a link is not bound over (bwrap cannot make a file at a link's place): its target is
+                        found += ([] if os.path.islink(place) else [place]) + [os.path.realpath(place)]
+            except OSError:
+                continue
+        if not found:
+            continue
+        cover = os.path.join(ROOT, name)
+        if not os.path.exists(cover):
+            with open(cover, 'w') as handle:
+                handle.write(text)
+            os.chmod(cover, 0o444)
+        for place in dict.fromkeys(found):
+            binds += ['--ro-bind', cover, place]
+    if not binds:
+        return command
+    return [bwrap, '--die-with-parent', '--dev-bind', '/', '/'] + binds + ['--'] + command
 
 
 def main(argv):
