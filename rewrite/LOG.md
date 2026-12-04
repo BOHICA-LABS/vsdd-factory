@@ -5907,3 +5907,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - thirteen levels landed at 05:50 (top fix-admission-first 490f6955) over 62 record commits; the record made; the stack is empty Written at 05:52.
 
 - the trunk pushed at 05:52 (9fc196b8 to ece0b396, 76 signed commits, a fast-forward); the owner told Written at 05:53.
+
+- brown-bare reached the spec decision (yes) and plays on to the proof's end; forks take the reports of hand-commits-1 and flags-approve; the model-wait measure corrected to the lower quartile over all runs Written at 06:06.

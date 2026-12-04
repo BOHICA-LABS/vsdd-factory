@@ -13,7 +13,8 @@
   "04:56:06 to 05:02:44 the adversarial review of the recovered specifications, pass 1 (6.6 min): 4 findings",
   "05:02:44 to 05:09:57 the product owner's fix of pass 1 (7.2 min)",
   "05:09:57 the review's pass 2 starts; its last call is at 05:16:08",
-  "05:17:52 the wall clock ends the driver (exit 124) with the second review pass in flight: the close and the spec decision were one pass away; the record: state stopped, stop interrupted, phase ingest, 3 turns, origin not_applicable, fix_red_reads_junit FAILED (not measurable: the cycle holds no delivered harness chore) and counted"
+  "05:17:52 the wall clock ends the driver (exit 124) with the second review pass in flight: the close and the spec decision were one pass away; the record: state stopped, stop interrupted, phase ingest, 3 turns, origin not_applicable, fix_red_reads_junit FAILED (not measurable: the cycle holds no delivered harness chore) and counted",
+  "2026-12-04 06:04: the resumed leg reached the open spec decision: the driver exit 1 with stop until (the yes of a leg that stops at a condition: ORCH-288), origin passed, one counted check failed because it cannot be measured before a delivery (ORCH-301); 26 minutes; booked 0.64 dollars in all."
  ],
  "result": {
   "leg": "B-R4 brown-bare (the proof driver's first real run of the brownfield recipe without tests, to the open spec decision)",
@@ -68,6 +69,110 @@
    "fix_red_reads_junit: FAILED (not measurable: the cycle holds no delivered harness chore)",
    "THE LEG'S ANSWER: NO: the condition did not hold (stop: interrupted) | origin not_applicable | every counted check ok: False",
    "totals: cost_usd 0.2273, booked_usd 0.2273, agent_starts 2, seconds 1296.5, sessions 3, denials 2, refused_steps 0"
-  ]
+  ],
+  "resume_1": {
+   "at": "2026-12-04 05:38 to 06:04 (the driver's own resume on the leg's own plugin copy; wall clock 60 minutes; U/.orch/rehearse_p_resume.sh)",
+   "driver_exit": 1,
+   "stop": {
+    "reason": "until",
+    "detail": "",
+    "resume": ""
+   },
+   "state": "stopped",
+   "phase": "ingest",
+   "answer": "YES: the condition open=spec held; origin passed; every counted check ok: False (fix_red_reads_junit is not measurable on a run that stops before a delivery: ORCH-301)",
+   "origin": {
+    "state": "passed",
+    "reason": "held"
+   },
+   "checks": [
+    {
+     "name": "origin_driver",
+     "group": "enforceable",
+     "ok": true,
+     "text": "every record holds the manifest's digest",
+     "counted": true
+    },
+    {
+     "name": "fix_red_reads_junit",
+     "group": "enforceable",
+     "ok": false,
+     "text": "not measurable: the cycle holds no delivered harness chore",
+     "counted": true
+    }
+   ],
+   "totals": {
+    "cost_usd": 0.4137,
+    "booked_usd": 0.641,
+    "agent_starts": 5,
+    "seconds": 2900.4,
+    "sessions": 4,
+    "denials": 2,
+    "refused_steps": 0
+   },
+   "turns": [
+    {
+     "n": 1,
+     "phase": "ingest",
+     "row": "setup",
+     "act": "session",
+     "exit_code": 0,
+     "killed": false,
+     "seconds": 264.4,
+     "cost_usd": 0.0594,
+     "agent_starts": 0,
+     "denials": 0,
+     "refused_steps": 0,
+     "expect": "held",
+     "workflow": ""
+    },
+    {
+     "n": 2,
+     "phase": "ingest",
+     "row": "extended",
+     "act": "reply",
+     "exit_code": 0,
+     "killed": false,
+     "seconds": 910.5,
+     "cost_usd": 0.1407,
+     "agent_starts": 2,
+     "denials": 2,
+     "refused_steps": 0,
+     "expect": "held",
+     "workflow": ""
+    },
+    {
+     "n": 3,
+     "phase": "ingest",
+     "row": "offers",
+     "act": "reply",
+     "exit_code": 0,
+     "killed": false,
+     "seconds": 121.6,
+     "cost_usd": 0.0272,
+     "agent_starts": 0,
+     "denials": 0,
+     "refused_steps": 0,
+     "expect": "held",
+     "workflow": ""
+    },
+    {
+     "n": 4,
+     "phase": "ingest",
+     "row": "drive",
+     "act": "session",
+     "exit_code": 0,
+     "killed": false,
+     "seconds": 1603.9,
+     "cost_usd": 0.4137,
+     "agent_starts": 3,
+     "denials": 0,
+     "refused_steps": 0,
+     "expect": "",
+     "workflow": "ingest"
+    }
+   ],
+   "home_rule": "three never-list paths newer than the resume's stamp: plugins/known_marketplaces.json and two files of plugins/store (the guard's private copy; other live sessions of the account write there)"
+  }
  }
 }
