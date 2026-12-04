@@ -770,3 +770,15 @@ hub-state  hunk rewrite/spec/topics/run-lock.md
 hub-state  hunk rewrite/spec/topics/status-report.md
 hub-state  hunk next/tests/cross/test_hub_state__wf_*.py
 hub-state  hunk next/tests/unit/test_status_cmd.py
+
+# team-claims, at the report of its first sync round widen-team-claims-r2 (2026-12-04, the fork that took it): TWO
+# FILES the round changed outside the unit's lines, each named by the round's own confirmers and read by the
+# report-taker (unit.sh scope on the unit as continued names these two and no other).
+# widen-team-claims-r2-C1-4: one line of wf-maintain's own test module (the test 'batch::form' writes its synthetic
+# batch file with the key `unit_cases`, the one shape ORCH-264 settled; with the line put back the test fails).
+team-claims  hunk next/tests/workflows/maintain.test.mjs
+# widen-team-claims-r2-C1-1 and -C2-1: lint-first's three tests that held the schema work-claim as the tree's one
+# waiting schema, re-pointed once the unit ships it (the waiting set is read from the tree and the gap is planted;
+# no assertion weakened). lint-close holds a hunk line on the same test (wave 6): its re-pointing touches only the
+# line `assert CK.COMPLETE is False` (U/.orch/lint-close-join/meeting-team-claims-halves.txt).
+team-claims  hunk next/tests/lint/test_lint_close_halves.py
