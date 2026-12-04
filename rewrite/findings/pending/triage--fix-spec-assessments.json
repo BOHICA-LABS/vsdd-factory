@@ -1,21 +1,5 @@
 [
  {
-  "id": "fix-spec-assessments-C1-2",
-  "unit": "fix-spec-assessments-r2"
- },
- {
-  "id": "ORCH-269",
-  "unit": "fix-spec-assessments-r2"
- },
- {
-  "id": "ORCH-270",
-  "unit": "fix-spec-assessments-r2"
- },
- {
-  "id": "ORCH-271",
-  "unit": "fix-spec-assessments-r2"
- },
- {
   "id": "ORCH-272",
   "unit": "close-out"
  }
