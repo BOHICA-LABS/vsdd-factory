@@ -5881,3 +5881,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - fix-x3-shell-lint stacked (10,017 passed, no failure); three sweeps joined as record-only levels: the stack is ten levels. sweep-b-design resumed. Written at 04:37.
 
 - The record made whole for a compaction at 04:45; the warm-up file refreshed; a watcher that could not end stopped. Written at 04:46.
+
+- sweep-a-open sealed (1dc7b6c9); rulings: ORCH-87 way A (round fix-spike-increment being prepared), ORCH-138 the third way, PR9-agents-2 the flag stays; fix-admission-first sealed (19a0a9d6) Written at 04:56.
