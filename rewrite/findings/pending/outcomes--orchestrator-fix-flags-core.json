@@ -1,0 +1,56 @@
+[
+ {
+  "id": "ORCH-238",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed (the first confirmation, 3 of 3, through the real `vsdd validate`: with the cycle feature-1 open and its evolve committed, exit 0 and no problem, the status row silent; the control with no cycle open, exit 1 with the row, the status row speaking too). artifact_lock._set_stale_uncommitted reads the stale decision over the status row's reach since ORCH-198, stale_approved_spec(root_of(project), _one_open_cycle(project)): with one cycle open that cycle's own latest spec decision, with none or more than one the project's latest; _one_open_cycle is a copy of status_spec_stale's, held equal by a tie test over one open cycle, none and two (the two-cycle state added in the second pass, -C1-3). The table of breaks, run whole by the report's taker before the seal and again on the sealed tree: 10 of 10 held. THE TRIAL OF THE JOIN (the sealed commit picked onto the stack's top fix-retire-physical 8bce6914 in a scratch clone, by the report's taker): no stop; the round's line with the consumers' files, one process: 1217 passed, 2 skipped in 557.45s (0:09:17); tests/lint whole: 1256 passed, 14 skipped in 281.20s (0:04:41) (lint-first's table of known ruff findings is current: the round's three Python files are clean under the default ruff set); tests/cross whole: 191 passed, 20 skipped in 137.48s (0:02:17); node: tests 552 pass 552 fail 0; the table of breaks on the joined tree: 10 of 10 held. THE ROUND IS CLOSED by the stop rule. Joined on the stack as 0b342ec9310e86e45aac81739cb2618bdad23dd3.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/artifact_lock.py; next/tests/unit/test_fix_flags_core_closeout.py; next/tests/unit/fix_flags_core_breaks.json"
+ },
+ {
+  "id": "WR-flags-core-F1-1",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed (the first confirmation: the whole tree, the record given as PATH and --changed each exit 1 with one lock_unreadable at .factory/stories/flags/checkout-v2.md, the flag record that was being measured, its message keeping the story file's own naming). A fault on the lock's road is reported at the artifact whose lock was being measured ('the lock of <rel> cannot be read: <cause>', the store fault's own naming of the record kept); a fault with no artifact of its own (no mount, the state walk) keeps .factory and 'the lock of the state directory cannot be read: <cause>'. The landed test_v_unanswered_cell_keeps_the_one_lock_unreadable asserts the probe's path and the cell where it asserted .factory: the ruling's own change, no assertion deleted; the fallback has its own test since the second pass (-C1-4).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/artifact_lock.py; next/tests/unit/test_artifacts_rule_validate.py; next/tests/unit/test_fix_flags_core_closeout.py"
+ },
+ {
+  "id": "WB-flags-core-4",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed (tests only, in the round's own file): `flags` stands in the fingerprint's SECTIONS alone, every key of flags/settings.py validates by the loader's own check and is seen by the fingerprint's digest of [flags], and a flags key added to the configuration moves the digest through the real config load. flags/settings.py is read, not changed.",
+  "where": "next/tests/unit/test_fix_flags_core_closeout.py"
+ },
+ {
+  "id": "fix-flags-core-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second pass (minor, caused by the fix): the round's new test file is clean under the default ruff set (the fixture is asked for by `pytest.mark.usefixtures`, so `pytest` is used and no parameter redefines the import): measured again by the report's taker on the joined tree: 'All checks passed!'.",
+  "where": "next/tests/unit/test_fix_flags_core_closeout.py"
+ },
+ {
+  "id": "fix-flags-core-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second pass (minor, caused by the fix): one of the two identical `if lock is None: continue` pairs of _tree_problems is gone.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/artifact_lock.py"
+ },
+ {
+  "id": "fix-flags-core-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second pass (minor, caused by the fix): the tie test holds a state of two open cycles, and the table of breaks has the row fix-flags-core-two-cycles-answer-none.",
+  "where": "next/tests/unit/test_fix_flags_core_closeout.py"
+ },
+ {
+  "id": "fix-flags-core-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second pass (minor, caused by the fix): the fallback of _unreadable has its own test (test_a_fault_with_no_artifact_names_the_state_directory) and the row fix-flags-core-fallback-names-the-state-directory.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/artifact_lock.py"
+ },
+ {
+  "id": "fix-flags-core-C1-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR spec-round: the spec pass of the close-out. The page is no file of this round; fix-packet-sections holds it by a hunk line (wave 3) and has changed it. THE FIRST CONFIRMER, WORD FOR WORD: Caused by the fix: the validate page no longer says what the code does. (1) Section 'The lock', lines 41-44, says the whole-tree row adds 'the set locked, its decision read stale, and no file of the set among the changed paths'. Since ORCH-238 the decision read stale has the status row's reach: with one cycle open, that cycle's own latest spec decision, so a standing decision made stale by the cycle's own committed evolve is no row; with none or more than one open, the project's latest. The page does not say this, while rewrite/spec/topics/status-report.md says it for the status row. (2) Lines 50-52 say a record the lock must read that does not parse, and a git fault, carry 'the same answer' as no mount, which is one lock_unreadable. Since WR-flags-core-F1-1 that error stands at the path whose lock was being measured, with the message 'the lock of <rel> cannot be read: <cause>', and at .factory only when no path's lock was being measured. Neither the fixer's account nor its outcome record names the page. The round's notes say no page is on its lines and a sentence a page owes is to be named. ITS PROPOSED RESOLUTION, WORD FOR WORD: In rewrite/spec/commands/validate.md (package S1): (1) after 'its decision read stale' add the reach: with one cycle open, that cycle's own latest spec decision, so the standing decision the cycle's own committed evolve left stale is the cycle's work and adds no row (ORCH-238, as the status row's spec_stale since ORCH-198); with none or more than one open, the project's latest. (2) In the lock_unreadable paragraph, say that the error stands at the path whose lock was being measured, 'the lock of <path> cannot be read: <cause>', keeping the cause's own naming of the record, and at .factory, 'the lock of the state directory cannot be read', when no path's lock was being measured (WR-flags-core-F1-1). Then run python3 -B rewrite/tools/spec_lint.py. If the round's lines keep the page out, record this as left-for-builder for the spec round of S1 with this text. THE SECOND CONFIRMER, WORD FOR WORD: Checked on the tree at the mark 6d7cffe1: rewrite/spec/commands/validate.md is unchanged against the base ae9b6575 (git diff --stat ae9b6575 -- rewrite/spec/ prints nothing) and both parts are still stale. (1) Section 'The lock' still says the whole-tree row adds 'the set locked, its decision read stale, and no file of the set among the changed paths' with no reach, while artifact_lock._set_stale_uncommitted now reads stale_approved_spec(root, _one_open_cycle(project)): with one cycle open that cycle's own latest spec decision, with none or more than one the project's latest (ORCH-238). (2) The lock_unreadable paragraph still says a record that does not parse and a git fault carry 'the same answer' as no mount, while artifact_lock._unreadable now puts the error at the path whose lock was being measured ('the lock of <rel> cannot be read: <cause>') and at .factory ('the lock of the state directory cannot be read: <cause>') only when no path's lock was being measured (WR-flags-core-F1-1). I agree with the fixer that the page is outside this round's lines: wave-3/paths.txt gives fix-flags-core no spec page, and the round's notes say no page is on its lines. Minor, off the path of ordinary use: left for the spec round of S1 with the text of the finding's proposed fix; it holds no further round of this unit.",
+  "where": "rewrite/spec/commands/validate.md"
+ },
+ {
+  "id": "fix-flags-core-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR THE CLOSE-OUT'S LAST TEST PASS (minor; the test guards the message, the table has no row for it). THE SECOND CONFIRMER, WORD FOR WORD: The fixer's record overstates what the new break changes (checklist confirmer step 2 and reviewer step 8: what an outcome says must be true of the tree). The outcome of fix-flags-core-C1-4 says it added 'the break fix-flags-core-fallback-names-the-state-directory (the fallback's path and message)'. In next/tests/unit/fix_flags_core_breaks.json that break's `new` changes only the path ('.factory' -> '.factory/specs'). Its message line stays 'the lock of the state directory cannot be read: {exc}', so no break of the table covers the message line. The test does guard the message. Measured: the break {file: artifact_lock.py, old: '            f\"the lock of the state directory cannot be read: {exc}\",', new: '            f\"the lock cannot be read: {exc}\",', tests: [test_fix_flags_core_closeout.py::test_a_fault_with_no_artifact_names_the_state_directory]}, run in a copy of the table, printed 'held: 1 failed in 0.88s'. So the code and its tests are right, and only the record is wrong. Off the path of ordinary use. ITS PROPOSED RESOLUTION, WORD FOR WORD: Pick one. (a) Add the measured break above to next/tests/unit/fix_flags_core_breaks.json as fix-flags-core-fallback-message: its `old` stands once in artifact_lock.py, and test_the_table_of_breaks_names_its_texts_once checks that. Then run python3 -B /Users/jmagady/dev2/vsdd-factory/rewrite/tools/run_breaks.py fix-flags-core <the table> --timeout 1800 and confirm 'held'. (b) Change the C1-4 sentence in rewrite/findings/outcomes/fix-flags-core-2.json to '(the fallback's path)'.",
+  "where": "rewrite/findings/outcomes/fix-flags-core-2.json; next/tests/unit/fix_flags_core_breaks.json"
+ }
+]
