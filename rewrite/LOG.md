@@ -6179,3 +6179,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - hub-state stacked as the thirteenth level (whole suite green): the base of the chain stands on the stack; the kill legs passed at the cheap tier on this worker; the fresh leg's tree script repaired. Written at 16:18.
 
 - fix-packet-sections' join read ahead: three conflicts with hub-state resolved by a resolver; two seams numbered (ORCH-449, ORCH-450) and ruled into the running round's notes. Written at 16:42.
+
+- co-last-product stacked as the fourteenth level (whole suite exit 0; one landed flaky test numbered ORCH-451). Written at 16:43.
