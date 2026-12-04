@@ -5973,3 +5973,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 08:30 on 2026-12-04: fix-spike-increment reported, a fork takes it; a fork prepares the next small spec round; the hosted parts run on the top 76a51003 (b81ue0xl6); ci_parts_at.sh takes CI_PARTS_OUT. Written at 08:30.
 
 - 08:33 on 2026-12-04: origin-report sealed 1e44c15e after its third round; closed; it waits for origin-refusals on the stack. Written at 08:33.
+
+- 08:39 on 2026-12-04: check/2 pushed (76a51003; hosted run 47355762556); the greenfield leg reached the spec decision with a yes and is played on (be2mpiui7); a fork sweeps the close-out work startable now; the worker's CPU measured (idle 28 per cent). Written at 08:39.
