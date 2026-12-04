@@ -1,0 +1,182 @@
+[
+ {
+  "id": "WR-hub-run-11",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR hub-run. MAJOR, ON A PATH A PERSON AT A HUB TAKES BY HAND (`vsdd repos split` with no spec decision open answers M4, and the remedy it prints fails as typed). The second confirmation, word for word: Parts 2, 4 and 5 hold, and the four clause breaks of the table are held. The withdrawal of the approved-status break is right: the store writes values only at settle, and only `approve` carries topology. 3. M4's remedy as printed still fails where a person first meets M4. On a hub with no spec decision open, `vsdd repos split --json` answers M4 (exit 1). The remedy typed word for word, `vsdd decide spec approve topology=split`, answers exit 1 {\"ok\": false, \"error\": \"unknown\", \"message\": \"no decision 'spec'\", \"choices\": []} and names no remedy (measured). The fix changed only repos-split.md and _decision_stands' docstring; the printed line is unchanged. test_remedies pins the failing remedy (`assert code == 1`) instead of running a working one. The route never sends a hub to split without the decision (next answers multi stage=contracts there), so M4 is met by typing `repos split` by hand with no decision open, not in the 'decision open' state the docstring names. 1. Class not closed: another clause of 3.4 has no failing test. Making the split row's topology clause (`if (record.get(\"values\") or {}).get(\"topology\") != \"split\": return False`) into `if False:` leaves test_hub_run_due, repos, gates, seam and test_hub_state_route green (52 passed, 1 skipped; the one failure was test_setup's identity). An approved `topology=single` decision beside a subsystem whose repo is no entry then makes split due. PROPOSED: 1. Give M4 a remedy that works in each state that prints it. With no spec decision open (or one settled without topology=split), name the step that opens the decision (the synthesize stage, `run /vsdd-factory:multi stage=synthesize`, whose close opens the spec packet); the exact text is amended in RH T4 through the orchestrating session. With a decision open, keep `vsdd decide spec approve topology=split`. test_remedies runs each printed remedy as typed, on the state that printed it, and asserts that it moves on. 2. Change of approach for the clauses: a table-driven u::examples. - One row per clause of each 3.4 row: split (decision present, approved, topology=split, orphan subsystem), synthesize (members, baselines, unowned), contracts (new or changed pair), integrate (command, open cycle, not passed, closed wave or verify_ready). - Each row has a state builder that flips that clause alone, the expected answer both ways, and the clause's break in hub_run_breaks.json. - A check asserts that every return branch of hubdue.py's four row functions is named by a break. - Start with an approved topology=single decision beside the orphan subsystem: split answers False. THE REPORT'S TAKER, on the tree as the run left it (the mark fix-2 c12436c5, base 56415f17): the unit tool's slip and scope name nothing; no assertion of a landed test was deleted but the pins of 'not built' that the unit replaces by what it builds (test_lint_xref.py, test_skills_control_files.py, test_skills_control_commands.py, test_skills_control_support.py, test_hub_state_route.py's row 3); the unit's table of breaks, run whole: 26 of 26 held. The whole line was run by both fixers and both confirmers (the second fixer: 1393 passed, 58 failed, the 58 the base's own reds by its account); the report's taker did not run it again. THE UNIT IS NOT CLOSED IN ITS OWN RIGHT (four open majors); it is sealed with its own subject and its entries go to the unit's rounds.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py"
+ },
+ {
+  "id": "WR-hub-run-12",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR hub-run. MAJOR, TESTS, AND A RED LEG ON A HOSTED RUNNER (no global git identity there): the class of ORCH-433 and ORCH-434. The second confirmation, word for word: The class is not closed. The product part holds: dropping the -c identity pair of the member's first commit fails test_split_without_a_git_identity_names_the_remedy. 1. Under the checklist's step-12 environment the unit's tests give 1 failed, 59 passed, 1 skipped. tests/unit/test_hub_run_seam.py::test_setup exits 2 at its first `init --auto-allow core --hub` with 'vsdd init: git has no identity (user.email, user.name); configure it in your own terminal'. It fails alone under GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1, and also whenever HOME holds no .gitconfig, so it passes only with the machine's global identity (1.4 row 1's test). The cause: cmd_init._identity_ok reads `git config user.email/user.name` only, never the GIT_AUTHOR_* variables the autouse fixture sets, and test_setup's hub is a bare `git init` with no local identity. 2. Part 5's second half has no failing test. In repos._identity, making `if not (name and email)` into `if not email` (an email alone accepted) leaves test_hub_run_repos.py green (17 passed), and no other test of the unit fails for it. PROPOSED: 1. Make the fixture's identity reach `git config` as well. In hub_run_project.git_identity, also set GIT_CONFIG_COUNT=2, GIT_CONFIG_KEY_0=user.name, GIT_CONFIG_VALUE_0=Factory Test, GIT_CONFIG_KEY_1=user.email, GIT_CONFIG_VALUE_1=factory@example.test (git 2.43 reads these as configuration). The other way: test_setup writes the hub's local identity before init. The identity test's legs that remove the identity also delenv GIT_CONFIG_COUNT and its keys. 2. Add a leg: user.email in the hub's local config, no name anywhere, no GIT_* pair. The split refuses with init's line and makes nothing. Add the break (`if not (name and email)` -> `if not email`) to hub_run_breaks.json. 3. Re-run the unit's line under step 12's environment and with HOME a fresh directory: 0 failures.",
+  "where": "next/tests/unit/hub_run_project.py"
+ },
+ {
+  "id": "WR-hub-run-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR hub-run. MAJOR, A RED THE UNIT MAKES IN hub-state's TEST (ORCH-400; hub-state is stacked and pins 'partial'); one hunk line owed (U/.orch/hub-run-paths-trial-ahead.txt). Tests, caused by the unit (the trial join's item 1). ONE TEST OF hub-state IS RED BY THIS UNIT, ON ITS OWN TREE TOO. tests/unit/test_hub_state_frames.py::test_f_multi asserts close[\"status\"] == \"partial\" after `checkpoint multi` on a fresh hub (hub-state's stub closed nothing). This unit's close rule (RESOLUTIONS-hub.md P7: the frame closes when no row of vsdd.state.hub.DUE holds) answers \"done\" there, with next still `ingest` and args {}. Measured at fix-2: `assert 'done' == 'partial'` at line 106. No outcome of fix-2 deals with it. PROPOSED: Judge by P7 what the fresh hub's checkpoint owes. Then either re-point that one assertion (with \"done\" the test passes on the unit's own tree), or, if P7 wants the run kept open while the route's next is ingest, repair close_rule in state/surveys/multi.py and say so. The path line `hub-run hunk next/tests/unit/test_hub_state_frames.py` is the orchestrating session's to add: name it in the return.",
+  "where": "next/tests/unit/test_hub_state_frames.py"
+ },
+ {
+  "id": "WR-hub-run-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR hub-run. MAJOR, A RED THE UNIT MAKES IN survey-plan's LANDED LINT (ORCH-402): the round narrows the five handlers and touches the lint's table only where narrowing is wrong (fix-packet-sections and hand-commits-1 changed that file too). Tests, caused by the unit (the trial join's item 2). A LANDED LINT IS RED BY THIS UNIT. tests/unit/test_survey_plan_lint.py::test_broad_handlers_are_only_in_the_reasoned_places allows a broad `except Exception` in vsdd/state/surveys/*.py only by a row of its table ALLOWED (file, function): (count, reason). This unit added five in surveys/multi.py: frame_config, close_rule, decision_kind, survey_begin, _multi_idle. Measured at fix-2: the lint is red and names 13 functions, these five among them; the other eight are hub-state's as built. fix-2 left multi.py unchanged. PROPOSED: Narrow each of the five handlers to the errors it means, or give it a reasoned row of ALLOWED. Plan 3.4's 'a row that raises counts as holding' is a reason for the due loops of frame_config, close_rule and _multi_idle; say what decision_kind and survey_begin swallow and why. Check it on the unit's own base: the lint's list no longer names a function of multi.py that this unit wrote. The path line `hub-run hunk next/tests/unit/test_survey_plan_lint.py` is the orchestrating session's to add: name it in the return.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/multi.py"
+ },
+ {
+  "id": "WR-hub-run-13",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR hub-run. MINOR, the unit's own outcome record: P3COV-04 is written `open` where the form is left-for-builder. The second confirmation, word for word: Parts 1, 2 and 4 hold. Bullet 2 is deleted. The four model bullets are replaced by the one link to [[workflow:multi]], which holds each of them (multi.md lines 93, 99, 106-110). spec_lint reports 0 problems. 3. P3COV-04 is now recorded as outcome `open`. The ledger holds P3COV-04 triaged as `left-for-builder` for S1, and the repository's form for a built part with an open remainder is `left-for-builder` naming its owner: 134 outcome rows that name a remainder use it, and this row is the only `open`. `open` means nobody has dealt with it, so it would take the finding out of S1's list and back into the open count. PROPOSED: Record P3COV-04 as `left-for-builder` with packages S1. In what_was_done, name what this unit built (commands.integration, gate integration at .worktrees/_integration). Give the remainder as S1's concrete resolution: commands.fidelity; commands.fuzz with limits.fuzz_seconds; commands.coverage with coverage.min; [perf] regression_pct with a budget file; who records the real service's behaviour, and its re-recording by the maintain sweep.",
+  "where": "rewrite/findings/outcomes/widen-hub-run.json"
+ },
+ {
+  "id": "WR-hub-run-C2-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR hub-run. MINOR (ORCH-382): an edited test line whose account no outcome row holds. An edited test line without its account (ORCH-382, the trial join's item 4). Line 251 puts the member clone on a branch with `git checkout -q -b feature-other`. A first fixer that died changed it from `git switch -cq feature/other`, which git reads as `-c q` with feature/other as the start point. The line is kept, but no outcome row names it: none of the 15 rows of widen-hub-run-fix-2.json, nor any other outcome file of the unit. PROPOSED: Keep the line, or spell it `git switch -q -c feature/other`. Record it in the next outcome file: what the line was, that `-cq` failed by the joined short options and not by the slash in the name, and what the line is now.",
+  "where": "next/tests/unit/test_hub_run_due.py"
+ },
+ {
+  "id": "WR-hub-run-C2-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR hub-run. MINOR, product, new by the fix of WR-hub-run-4. Caused by this round's fix of WR-hub-run-4. _criticality_of gained a second answer defaulted out of a handler: the policy-order read `except Exception as exc: return \"medium\", f\"the criticality order cannot be read: {exc}\"`. Before, a failed policy read raised into work's one broad handler and answered 'contracts crashed: ...'. Now the fix stories are cut at medium, and the line does not name that default, unlike the cycle line. No test reaches the branch: replacing that return with `return \"medium\", \"\"` leaves test_hub_run_gates.py green (22 passed, 1 skipped). PROPOSED: Remove the handler, so that an unreadable shipped policy table is a crash answered by work's broad handler as before. Or keep it as a 5.1 row: its line names the default ('...: the fix stories are cut at criticality medium'), a test monkeypatches vsdd.policy.load to raise and asserts the line in failures beside the finding, and the break joins hub_run_breaks.json.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_contracts.py"
+ },
+ {
+  "id": "WR-hub-run-C2-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR hub-run. MINOR, new by the fix of WR-hub-run-10: a skip that hides the unit's own test of the finished state; without it the test is red on this base and green where hub-gates as sealed stands below (its fix passes repaired WR-hub-run-F2-1). Caused by this round's fix of WR-hub-run-10. test_gate_wave_with_repo_serves_a_repo_story (c::wave_fix) skips on this tree whenever the answer's error holds hub-gates' early-cut text (WR-hub-run-F2-1). The notes' paragraph AN EARLY CUT says such a test 'is written for the finished state, it is red at your mark built', and the unit's ORDER.md row says 'Tests that skip until: None'. The test itself is right: with the worker's hub-level read put under `if not repo` in scratch, it passes, and it fails when `repo=_part_repo(subject)` becomes `repo=\"\"`. The skip hides it at the sync and in the full check. PROPOSED: Drop the pytest.skip branch so that the test is red at the mark, with hub-gates' worker crash as its message. Name it in the return under OWED AT THE MEETING: it waits for WR-hub-run-F2-1 (G2), gate_wave._measured reading integration_path(root) before the repo is known. Keep the white-box test_gate_wave_repo_argument_reaches_the_fix_story beside it.",
+  "where": "next/tests/unit/test_hub_run_gates.py"
+ },
+ {
+  "id": "ORCH-400",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR hub-run. THE TRIAL JOIN'S FIRST FINDING: it is WR-hub-run-C2-1 and closes with it.",
+  "where": "next/tests/unit/test_hub_state_frames.py::test_f_multi"
+ },
+ {
+  "id": "ORCH-402",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR hub-run. THE TRIAL JOIN'S THIRD FINDING: it is WR-hub-run-C2-2 and closes with it.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/multi.py; next/tests/unit/test_survey_plan_lint.py"
+ },
+ {
+  "id": "ORCH-382",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR hub-run. It is WR-hub-run-C2-3 and closes with it: the repaired line stands; its account is owed in the round's outcome file.",
+  "where": "next/tests/unit/test_hub_run_due.py"
+ },
+ {
+  "id": "ORCH-401",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR hub-run. THE JOIN'S FINDING (major): above hub-gates' second fix pass one leg of test_wave is red and gates/gate_wave.py stops in one region (the wrap of _finish's call of fixstories.fix_units against this unit's repo argument): THE SYNC ROUND widen-hub-run-r2 (U/.orch/hub_run_r2.py), with WR-hub-gates-C2-4.",
+  "where": "U/hub-run; the sync round"
+ },
+ {
+  "id": "WR-hub-gates-C2-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR hub-run. hub-gates' entry, LEFT TO THIS UNIT BY THE ORCHESTRATING SESSION'S RULING OF 2026-12-04 (U/.orch/hub-run-join/rider-hub-gates-C2-4.txt): the statement of gate_wave._finish takes this unit's form and the failing leg of hub-gates' test_wave asserts what this unit builds; one hunk line owed for next/tests/unit/test_hub_gates.py: THE SYNC ROUND widen-hub-run-r2.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py::_finish; next/tests/unit/test_hub_gates.py::test_wave"
+ },
+ {
+  "id": "WR-hub-run-F2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR hub-gates. A FIXER'S FOREIGN DEFECT (major: at a hub every member's part of the wave gate crashed in the worker). GONE ON hub-gates AS SEALED (ccfed5db063528ff2281c51a65a6e7c206365a68), read by the report's taker on 2026-12-04; this unit stands on hub-gates as built and still shows it; the join is the measure. On that commit gate_wave._measured reads integration_path(root, repo) under `if repo` and the hub level's tree only under `else` (lines 764 to 774). The unit's own test of it is test_gate_wave_with_repo_serves_a_repo_story (WR-hub-run-C2-5). The wave worker reads the hub's integration worktree before it carries the part's repo: at a hub, _measured calls _worktrees.integration_path(root) with no repo, which raises WorktreeError('the integration worktree of a hub names a member: integration_path takes the member's repo'), so every member part (gate wave --wave W-1 --run <id> --repo <name>) crashes in the worker — 'the job crashed: WorktreeError: ...' — before the suite is measured and before the failing path's fix_units call is reached. Measured on this tree: the job log shows the crash at gate_wave.py:724 with the part W-1.api recorded; the unguarded statement stands two lines above this unit's own hunk (the fix_units call's repo argument, which is right). The fix is the worker's read reordered under `if repo:` — the statement belongs to hub-gates' early cut, as do the nine stand-in reds of tests/unit/test_gate_wave_job.py (WR-hub-run-F1-1).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py (_measured, line 724: tree = _worktrees.integration_path(root))"
+ },
+ {
+  "id": "WR-hub-run-F1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR hub-gates. A FIXER'S FOREIGN DEFECT (major: nine landed tests of test_gate_wave_job.py red on this unit's base). GONE ON hub-gates AS SEALED (ccfed5db063528ff2281c51a65a6e7c206365a68), read by the report's taker on 2026-12-04; this unit stands on hub-gates as built and still shows it; the join is the measure. gatelib keeps the base's call shape in a single project (`_bl.load(ctx.root, spec['cycle'])` and `set_integration(root, head)`: WR-hub-gates-8), which the landed stand-ins take; the trial join ahead of 13:43 ran the unit's whole line above hub-gates' second pass with none of them red. Nine tests are red at this unit's base, at its built mark and at its fix mark alike, because the landed stand-ins lag the story-path keyword that hub-gates and hub-run added: baseline_stub.<locals>._load() takes no `repo` keyword ('the baseline could not be applied...ent repo' and 'check lint crashed: TypeError: baseline_stub.<locals>._load() got an unexpected keyword argument repo') and a sandbox stub refusing() takes 2 positional arguments where gatelib.py:1440 now calls worktrees.set_integration(root, head, repo) with 3. Measured on the fix mark: test_baseline_stand_in, test_after_real_delivery, test_kill_mid_measure_is_bounded, test_sandbox, test_baseline_reference, test_baseline_reference_none_when_the_base_wrote_no_report, test_baseline_reference_none_rerun_an_unrecorded_case_at_the_second_call, test_rerun_report, test_busy_inside (9 failed, 30 passed). hub-run's own change (gate_wave.py's failing path) is inside the product the stand-ins double for; the stand-ins are the round of hub-gates (G2), whose hunk lines name the neighbouring landed test files but not this one. The WR-hub-run-21 finding counted 8; the ninth (test_busy_inside) fails the same way.",
+  "where": "next/tests/unit/test_gate_wave_job.py"
+ },
+ {
+  "id": "WR-hub-run-21",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR hub-gates. THE REVIEW'S ENTRY FOR THE SAME EIGHT TESTS (minor; the first fixer answered it not fixed, as another unit's, and no later list held it). GONE ON hub-gates AS SEALED (ccfed5db063528ff2281c51a65a6e7c206365a68), read by the report's taker on 2026-12-04; this unit stands on hub-gates as built and still shows it; the join is the measure. Red at the base and not hub-run's, and absent from the launch notes' red list. 8 tests fail identically at 56415f17 (a clone of refs/widen/hub-run/onto) and at the mark: test_baseline_stand_in, test_kill_mid_measure_is_bounded (listed), test_sandbox, test_baseline_reference, test_baseline_reference_none_when_the_base_wrote_no_report, test_baseline_reference_none_reruns_an_unrecorded_case_at_the_second_call, test_rerun_report, test_busy_inside. The message is \"check lint crashed: TypeError: baseline_stub.<locals>._load() got an unexpected keyword argument 'repo'\": hub-gates' callers of BL.load pass `repo`, and the test's stand-in does not take it. The builder's account lists test_gate_wave_job.py as passed.",
+  "where": "next/tests/unit/test_gate_wave_job.py"
+ },
+ {
+  "id": "WR-hub-run-F1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR hub-gates. A FIXER'S FOREIGN DEFECT (minor: an F821 in gates/baseline.py). GONE ON hub-gates AS SEALED (ccfed5db063528ff2281c51a65a6e7c206365a68), read by the report's taker on 2026-12-04; this unit stands on hub-gates as built and still shows it; the join is the measure. ruff --isolated --select F401,F821,F841 over baseline.py, env.py, feature_route.py, gate_ingest.py, gate_release.py and schedule.py of that commit: no finding (thirteen on this unit's base). gates/baseline.py carries an F821 (a name used but not imported) that hub-gates' builder left; tests/lint/test_lint_check_cmd.py::TestRuffExamples::test_known_table_is_current reads it as 'baseline.py: F821 arrived; RUFF_KNOWN must name it' and stays red on this tree after this unit's own files were cleaned (measured in the fix round's line). Measured red at hub-state's own build as well, per the launch notes.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py"
+ },
+ {
+  "id": "WR-hub-run-F1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR hub-gates. A FIXER'S FOREIGN DEFECT (minor: ruff findings in five more gate files). GONE ON hub-gates AS SEALED (ccfed5db063528ff2281c51a65a6e7c206365a68), read by the report's taker on 2026-12-04; this unit stands on hub-gates as built and still shows it; the join is the measure. The same measure. tools/check.py static stays red on ruff findings in five further files this unit does not own and did not touch: env.py F401; feature_route.py:268 F841; gate_ingest.py:92,112 F401 and :156 F821 StoreRefused; gate_release.py:253,412 F401, :267 F821 hubgate (twice), :1220 F841; schedule.py:205 F821 root_of (14 findings with baseline.py's two of WR-hub-run-F1-2, measured on the fix tree). The files stand unchanged from this unit's base (they are in no hunk of its diff), so the findings rode in on the cut from hub-gates. The red they give is tests/lint/test_lint_check_cmd.py::TestRuffExamples::test_known_table_is_current, named in the launch notes as red on hub-state's own build.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/{env.py,feature_route.py,gate_ingest.py,gate_release.py,schedule.py}"
+ },
+ {
+  "id": "WR-hub-run-F2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR close-out. A FIXER'S ENTRY (minor, no path of use): an underscore name of the state package's preconditions imported across a package. THE RIDER U/.orch/leftovers/rider-hub-run-public-names.txt. This unit's integrate row (hubdue.py) imports the shared helper under its underscore name: `from ..state.preconditions import _row_verify_ready`. The helper is a shared interface of the home package and deserves a public name; until the home gives one, the underscore name crosses the package boundary (WR-hub-run-16 part 2, recorded as a departure). PROPOSED: preconditions (S3) gives the shared helper a public name (for example `row_verify_ready`) and keeps the underscore one as its alias; this unit's import switches to the public name at the home's next round.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py (_row_verify_ready, read by next/plugins/vsdd-factory/py/vsdd/gates/hubdue.py)"
+ },
+ {
+  "id": "WR-hub-run-F2-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR close-out. A FIXER'S ENTRY (minor, no path of use): three more underscore names of shared helpers. The same rider. Three shared helpers of the state package are imported under their underscore names by this unit's modules (repos.py, cmd_repos_scan.py, cmd_repos_split.py): the underscore names cross the package boundary because the homes publish no public equivalents (WR-hub-run-16 part 2, recorded as a departure). PROPOSED: state core (S1) gives each shared helper a public name — detection.toml_value (or detection.render_toml_value), cmd_init.member_url, store.registry — and keeps the underscore spellings as aliases; this unit's imports switch to the public names at the home's next round.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/detection.py (_toml_value, read by next/plugins/vsdd-factory/py/vsdd/gates/repos.py); next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py (_member_url, read by next/plugins/vsdd-factory/py/vsdd/cli/cmd_repos_scan.py); next/plugins/vsdd-factory/py/vsdd/state/store.py (_registry, read by next/plugins/vsdd-factory/py/vsdd/gates/cmd_repos_split.py)"
+ },
+ {
+  "id": "WB-hub-run-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR hub-run. THE BUILDER'S ENTRY, WHICH IS ORCH-207 AND ORCH-208 (below): this unit's SH.hub_heads, SH.head_of and GI.head are as P1 says and need no change. Measured on a hub fixture before SH.hub_heads was built (RH section 4, item 1; launch-notes item 5(1)): the hub-level survey's head is SH.head over the hub's OWN site AND every member (state/surveys/row_hub.py), where P1's string SH.head_of(SH.hub_heads(...)) is over the [[repo]] entries alone — two different strings for what P1 names one head. Ruled by the orchestrating session on 2026-12-03: not a stop; the two points are ORCH-207 (the hub-level survey's head is taken over the hub's own site and every member) and ORCH-208 (the verify close takes the root's own integration head as its commit and as release@C's digest), entries of hub-state's next round.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/hub.py (head) against rewrite/plans/widen/wave-5/RESOLUTIONS-hub.md P1"
+ },
+ {
+  "id": "ORCH-207",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR hub-run. MAJOR, ON THE PATH OF A HUB, RULED ON 2026-12-03 INTO hub-state's NEXT ROUND AND TAKEN BY NONE: hub-state's second round (twelve entries) did not hold it and the unit is stacked. READ ON THE STACK'S TOP ON 2026-12-04: state/surveys/row_hub.py still sets the hub-level head from `sites = [sh.site(ctx.root, \"\")]` and every member (lines 291 to 294), so the survey's head is never the string the gates at a hub record and moves when no member moved. Its own resolution names the round: whoever of hub-state and hub-run is synced second, or a round of its own.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hub.py::hub_answer"
+ },
+ {
+  "id": "ORCH-208",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR hub-run. MAJOR, ON THE PATH OF A HUB, WITH ORCH-207 AND TAKEN BY NO ROUND: on the stack's top state/surveys/verify.py::_target still answers worktrees.target_head(root, config), the hub repository's own integration head, as the commit of the `verify` close and the digest of release@C.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py::_target"
+ },
+ {
+  "id": "WB-hub-run-2",
+  "outcome": "rejected",
+  "what_was_done": "THE BUILDER'S NOTE, NO DEFECT AND NOTHING OWED ('Prose only; no code change'): the job key of gate contracts and the measured append of repos split are the write sides of two sentences of the design; the note stands in the unit's sources file. The measured append of repos split and the job key of gate contracts both need a candidate-vs-reference notion the design states only in prose (3.2's 'the new text parses to the old data plus these entries' and 3.1's 'SHA-1 of the hub head and the digests'); the implementations realise them as _measured_append and _sha_of, and gate contracts folds the digests into the job's key so an edited contract is a new measurement at the same hub head. Stated so the tie is not lost at a later rewrite: _sha_of is the pair digest's twin, and _measured_append is the write-side of 3.2's sentence.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_contracts.py; next/plugins/vsdd-factory/py/vsdd/gates/repos.py (rewritten candidate)"
+ },
+ {
+  "id": "WB-hub-run-3",
+  "outcome": "rejected",
+  "what_was_done": "THE BUILDER'S NOTE, NO DEFECT AND NOTHING OWED ('None needed'): the scan keeps a manifest's declared name apart from the names it refers to. The scan's package extraction separates a manifest's DECLARED name (ownership) from its REFERENCED names (edges). The ownership loop must run after every repository's declarations are collected; a first draft that claimed names while walking inverted the edges for whatever repository sorted first.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_repos_scan.py (_package_names)"
+ },
+ {
+  "id": "HR-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR close-out. THE BUILDER'S ENTRY FOR THE DESIGN (major): `gate integration` runs one suite over the members and answers its log, so a failure names no repository and can serve no fix story. THE ORCHESTRATING SESSION'S RULING IS OWED: a report key whose entries name the member (a change of the integration report's schema and of the step-methods table), or a named limit of 1.0 (the report's taker recommends the limit: the gate fails loud with its log and a person reads it). THE RIDER U/.orch/leftovers/rider-hub-run-hr-2-integration-report.txt. A report key for the integration suite, so that a failure can name a repository: `gate integration` runs one suite over the members and can only answer the log, so a failure that names no repository cannot serve a fix story or a review unit (S1, G7). PROPOSED: Give the integration command's answer a report key whose entries name the member, as `gate release`'s joined answer holds metrics.repos; the gate's finding then grounds in the member's tree.",
+  "where": "the integration report schema; tables/step-methods.toml"
+ },
+ {
+  "id": "HR-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR spec-round. THE BUILDER'S ENTRY (minor, words on the setup skill's page and the skill-file topic). THE RIDER U/.orch/leftovers/rider-hub-run-spec-sentences.txt. The setup skill's steps 4 and 7 name no failure behaviour of their own beyond a refusal line, and the skill-file topic's grammar has no entry for a step that builds an argument (`<members>`) out of a previous command's confirmed output (K1). PROPOSED: State in skills/setup.md steps 4 and 7 that `<members>` is `--member <name>=<path>` once a confirmed repository, as listed; add to topics/skill-file.md the argument-built-from-output form (F-d).",
+  "where": "rewrite/spec/skills/setup.md steps 4 and 7; rewrite/spec/topics/skill-file.md F-d"
+ },
+ {
+  "id": "HR-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR spec-round. THE BUILDER'S ENTRY (minor, two sentences on the survey's and the checkpoint's pages). The same rider. P2's staleness of a `release` decision at a hub and P7's close of the `multi` frame are behaviours of the survey and checkpoint commands that their pages do not name: a `release` decision at a hub is stale by the hub head, and the `multi` checkpoint closes by measurement and holds the synthesis amendment (S3). PROPOSED: Add to commands/survey.md and commands/checkpoint.md the sentences for P2 and P7 respectively (the survey names a hub's release decision stale by the hub head; the multi checkpoint closes when no due row holds and the amendment is held while the run lives).",
+  "where": "rewrite/spec/commands/survey.md; rewrite/spec/commands/checkpoint.md"
+ },
+ {
+  "id": "HR-6",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR spec-round. THE BUILDER'S ENTRY (minor: a row of step-methods.toml and two methods' When sections still describe a review the integrate stage does not run). The same rider; methods/review-system.md and methods/holdout-eval.md were changed by fix-when-step-names (stacked): the sentence is read against them first. The `multi` row \"integrate reviews\" of tables/step-methods.toml and the `## When` sections of `review-system` and `holdout-eval` still describe a review the integrate stage does not run: integrate measures, and the release perimeter is reviewed by verify alone (B2, A6a). PROPOSED: Move the \"integrate reviews\" row to the verify workflow's perimeter statement, and trim the two methods' `## When` to name verify as the caller of the release perimeter at a hub.",
+  "where": "rewrite/spec/tables/step-methods.toml; rewrite/spec/methods/review-system.md; rewrite/spec/methods/holdout-eval.md"
+ },
+ {
+  "id": "P3COV-04",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR close-out. A CLOSE-OUT ENTRY GRANTED TO THE CHAIN, BUILT HERE IN ITS PART 5: `commands.integration` and `gate integration` over the members' trees at .worktrees/_integration (gates/gate_integration.py, tests/unit/test_hub_run_gates.py). THE UNIT'S OWN OUTCOME FILE WRITES IT `open` (WR-hub-run-13); THIS ROW IS THE FORM: left for a builder. THE REMAINDER, as the ledger has it from gate-release's record: parts 3 and 7 (coverage by criticality; a service's behaviour recorded again by the maintain sweep).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_integration.py; the remainder: the close-out"
+ }
+]
