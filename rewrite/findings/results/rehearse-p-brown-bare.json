@@ -14,7 +14,13 @@
   "05:02:44 to 05:09:57 the product owner's fix of pass 1 (7.2 min)",
   "05:09:57 the review's pass 2 starts; its last call is at 05:16:08",
   "05:17:52 the wall clock ends the driver (exit 124) with the second review pass in flight: the close and the spec decision were one pass away; the record: state stopped, stop interrupted, phase ingest, 3 turns, origin not_applicable, fix_red_reads_junit FAILED (not measurable: the cycle holds no delivered harness chore) and counted",
-  "2026-12-04 06:04: the resumed leg reached the open spec decision: the driver exit 1 with stop until (the yes of a leg that stops at a condition: ORCH-288), origin passed, one counted check failed because it cannot be measured before a delivery (ORCH-301); 26 minutes; booked 0.64 dollars in all."
+  "2026-12-04 06:04: the resumed leg reached the open spec decision: the driver exit 1 with stop until (the yes of a leg that stops at a condition: ORCH-288), origin passed, one counted check failed because it cannot be measured before a delivery (ORCH-301); 26 minutes; booked 0.64 dollars in all.",
+  "2026-12-04 09:07:16 the third resume starts (--until none, total 40 dollars, wall clock 480 minutes); the eighth turn's session types /vsdd-factory:drive",
+  "09:08 to 09:51 the feature run r-20261204-1508-60: the specification loop gets no pass (rounds_used 3 of 3: blocked, cap); the scenarios loop runs its check, three review passes and two fixes (blocked, cap, 5 open); the checkpoint answers partial and opens no decision: 'the review verdict is failed (no_result)'",
+  "09:52 to 10:31 the same session's second run r-20261204-1552-vy: the same end (scenarios: 9 open, 8 uncovered); the driving skill stops after two runs without progress; the session ends exit 0 at 10:32:40",
+  "10:32:41 the ninth turn's session; 10:34 to 10:55 the run r-20261204-1634-m5: the specification loop blocked at its cap again; at 10:55:23 the stuck rule opens the decision blocked.feature ('2 runs without a stage entry and without a decision'); the session reports the decision and ends at 10:57:55",
+  "10:57:56 the driver stops needs_person (the decisions: blocked.feature), exit 1: the leg's answer is NO; origin passed; fix_red_reads_junit FAILED, not measurable (no story exists in the cycle)",
+  "10:52:50 to 10:52:51, while the leg played: the official marketplace's folder under ~/.claude/plugins was replaced by a guarded session of these runs (the home rule's 933 paths); read by the fork: the guard leaves plugins/ writable"
  ],
  "result": {
   "leg": "B-R4 brown-bare (the proof driver's first real run of the brownfield recipe without tests, to the open spec decision)",
@@ -189,6 +195,75 @@
    },
    "checks_at_the_stop": "origin_driver ok; fix_red_reads_junit FAILED as not measurable (the cycle holds no delivered harness chore): to be read at the leg's true end, not here",
    "resume": "when the server answers: sh U/.orch/rehearse_p_resume.sh brown-bare --name rehearse-p-brown-bare-1 --until none --total 40 --minutes 480 (the lock of the dead session must be stale or absent)"
+  },
+  "resume_3": {
+   "what": "sh U/.orch/rehearse_p_resume.sh brown-bare --name rehearse-p-brown-bare-1 --until none --total 40 --minutes 480, the third resume, by the orchestrating session through the guard after the model server answered again",
+   "started": "2026-12-04 09:07:16",
+   "ended": "2026-12-04 10:57:56",
+   "driver_exit": 1,
+   "answer": "NO: the condition did not hold (stop needs_person: the decisions: blocked.feature); origin passed; every counted check ok: False (fix_red_reads_junit not measurable: the cycle holds no delivered harness chore)",
+   "state": "stopped",
+   "phase": "bugfix",
+   "stop": {
+    "reason": "needs_person",
+    "detail": "the decisions: blocked.feature",
+    "resume": ""
+   },
+   "origin": {
+    "state": "passed",
+    "reason": "held"
+   },
+   "checks": [
+    {
+     "name": "origin_driver",
+     "group": "enforceable",
+     "ok": true,
+     "text": "every record holds the manifest's digest",
+     "counted": true
+    },
+    {
+     "name": "fix_red_reads_junit",
+     "group": "enforceable",
+     "ok": false,
+     "text": "not measurable: the cycle holds no delivered harness chore",
+     "counted": true
+    }
+   ],
+   "totals": {
+    "cost_usd": 2.5201,
+    "booked_usd": 7.0281,
+    "agent_starts": 64,
+    "seconds": 19865.2,
+    "sessions": 9,
+    "denials": 3,
+    "refused_steps": 0
+   },
+   "turns_of_this_resume": [
+    {
+     "n": 8,
+     "row": "drive",
+     "session": "attempt 9, 09:07:18 to 10:32:40",
+     "seconds": 5121.9,
+     "agent_starts": 18,
+     "exit_code": 0,
+     "runs": "r-20261204-1508-60 (wf_3a0fa9e8-06d, 09:08 to 09:51) and r-20261204-1552-vy (wf_b1b47b01-37f, 09:52 to 10:31): each `partial`, progress false"
+    },
+    {
+     "n": 9,
+     "row": "drive",
+     "session": "attempt 10, 10:32:41 to 10:57:55",
+     "seconds": 1514.7,
+     "agent_starts": 7,
+     "exit_code": 0,
+     "runs": "r-20261204-1634-m5 (wf_79f0ea96-c64, 10:34 to 10:55): the stuck rule opened blocked.feature at 16:55:23Z"
+    }
+   ],
+   "cause": "ORCH-256, the known blocker that fix-review-data holds, met by the proof driver's brownfield leg on a tree without its repair (U/rehearse-p at 1fbb75c4): the specification loop of the feature cycle used its three rounds in the bugfix session (run r-20261204-1210-a0); all 14 stored review records of the cycle fail the required keys of schemas/review-data.schema.json (9 with `status` for `state`, 4 with {item, state} and no note, 1 with neither coverage nor reviewed_sha), so the tool counts no pass: each later run answered 'The review ended (blocked, blocked), but the checkpoint answered partial and opened no decision. the review verdict is failed (no_result)' (specification: blocked, cap, passes 0, rounds_used 3; scenarios: blocked, cap, passes 3, open 5, then open 9 and uncovered 8), and after two runs without a stage entry and without a decision the product's stuck rule opened blocked.feature; the driver stopped needs_person, which is right. Not the outage's doing (its one session, turn 7, ended exit 1 on API Error 502 and its run was closed by its hook) and not the rehearsal's.",
+   "the_three_denials": "the product's rule read-walls on the main session, each right: two Globs from above the state directory (ancestor_search, the setup reply, 03:03:18 and 03:04:41) and `ls .factory/holdout/` inside a compound Bash call after the bugfix run (class_denied, 08:24:02)",
+   "measured_on_copies": "with the leg's own plugin, reading only: verdicts.rounds_used('', workflow feature) = 3 of a cap of 3, rounds_used('scenarios') = 8; after `vsdd decide blocked.feature retry` and after `direct -- <note>` (each typed under a pseudo-terminal on a copy of its own) next is the workflow feature and rounds_used is still 3 of 3: neither choice gives the specification loop a pass; `descope` drops the fix",
+   "way_on": "none today that keeps the leg useful: its use is spent until fix-review-data is on a tree, and then a NEW leg is owed, because this directory plays the plugin copy of its first call and its cycle holds the invalid records. No real session has yet reached, in this recipe: the feature cycle's own spec decision, the plan and stories of the fix (the harness chore, the fix story with its red read from the JUnit report), a delivery and its merge decision, the wave and release of the cycle, and the whole phase `second`.",
+   "home_rule": "933 paths of the never-list newer than this resume's stamp: plugins/known_marketplaces.json and the 929 files of plugins/marketplaces/claude-plugins-official with their folders: WRITTEN BY A GUARDED REAL SESSION OF THE ORCHESTRATING SESSION'S OWN RUNS, not by other sessions: every guarded claude process makes one check of the official marketplace and rewrites the list's lastUpdated (73 checks through the orchestrating session's proxy today, in step with the guarded sessions' starts hour by hour), and at 10:52:50 one of the three guarded sessions then alive fetched the changed archive (9.6 MB) and replaced the folder (file times 10:52:50.68 to 10:52:51.22); seen live again at 11:12:41 after the greenfield leg's new session of 11:05:09. The guard leaves plugins/ writable but plugins/store. No plugin was installed, updated or enabled (installed_plugins.json of 2026-11-25 and the plugin versions untouched). The finding and the closing mount, tried on a copy of the guard: U/.orch/brown_bare_leg_findings.json, U/.orch/own-tools/put_guard_plugins.sh.",
+   "read_by": "a fork of the orchestrating session, 10:59 to 11:25 on 2026-12-04, on copies (the copy's state mount and remote pointed at the copy before any command; the real state index's time unchanged: 10:57:00.208); U/.orch/brown-bare-leg/README.txt"
   }
  }
 }

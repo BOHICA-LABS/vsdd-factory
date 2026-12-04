@@ -6061,3 +6061,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - co-tests-sweeps-owed closed, sealed and joining; three joins in a chain Written at 11:23.
 
 - e2e-smoke stacked as the fifth level (10,350 passed) Written at 11:24.
+
+- the second outage of the model server; the guard's write under the owner's plugins folder found and closed (ORCH-380); the main checkout put back on rewrite/v1 from a stray branch; fix-upkeep-riders stacked Written at 11:32.
