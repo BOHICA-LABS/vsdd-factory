@@ -1,11 +1,12 @@
 # Warm-up prompt
 
 Paste the block below after a compaction, or as the first message of a new session, to reload what is
-needed to continue the 1.0 rewrite. Refreshed on 2026-12-04 at 01:15 on the Linux worker, after the landing
-of 00:18. Part (0.0) of the block 'RESUME HERE' in `rewrite/STATE.md` is the index of that moment and wins
-over everything older in the record; its first row under OWED BY THE ORCHESTRATING SESSION BEGINS WITH "THE
-STATE AFTER THE LANDING OF 00:18 ON 2026-12-04" and says what is in flight and what to do at each return;
-part (0.10) holds every step as one dated sentence, newest last.
+needed to continue the 1.0 rewrite. Refreshed on 2026-12-04 at 01:26 on the Linux worker, for a compaction
+after the landing of 00:18. Part (0.0) of the block 'RESUME HERE' in `rewrite/STATE.md` is the index of that
+moment and wins over everything older in the record; its first row under OWED BY THE ORCHESTRATING SESSION
+BEGINS WITH "THE STATE AT THE COMPACTION OF 01:26 ON 2026-12-04" (the forks and background tasks in flight,
+what to do at each return, what is owed now), followed by "THE STATE AFTER THE LANDING OF 00:18"; part (0.10)
+holds every step as one dated sentence, newest last.
 
 Where things stood then: the owner's date is NOON ON SATURDAY 2026-12-05, and their five decisions of
 2026-12-03 stand in the first row of the index under WAITING ON THE USER (early cuts on the longest chain;
@@ -13,13 +14,18 @@ leave to push `rewrite/v1` at green landings and to push `check/<n>` branches un
 after every push; the four run lines of the CI job `team` confirmed; the last user docs and the final lint
 pass may slip, the team proofs may not; effort unchanged). THE LANDING OF 00:18 put forty-two levels on the
 trunk after a whole suite without one failure; it was pushed at 00:24 (`ae9b6575`) and its hosted run ended
-with 20 of 21 jobs green: every hosted repair holds, one macOS leg is red and being read. A new stack has
-begun (lint-first, docs-contrib). About forty-six workflow runs are in flight: the units of the longest
+with 20 of 21 jobs green: every hosted repair holds; the one red macOS leg is three release-tools tests that
+need shellcheck, which that runner lacks (ORCH-274: the round fix-x3-shell-lint runs; its last word is the
+next hosted macOS leg). A new stack has begun (lint-first, docs-contrib). Forty-four workflow runs are in
+flight: the units of the longest
 chain and of the flags and team lines, the rounds the rehearsals asked for (fix-review-data for the new
 blocker ORCH-256; fix-spec-assessments-r2), three rounds that run in stopped replays on the stack's top
 (team-claims, fix-spec-assessments, fix-run-leftovers), eight read-and-record sweeps over the open entries
-no run held, and ten late rounds of the close-out. ORCH-132 stands on the pushed trunk (a story's first
-admission in pull-request mode stores no admission fields) and a narrow round for it is being prepared.
+no run held, and ten late rounds of the close-out. ORCH-132 stands on the pushed trunk (the wave survey's
+first admission of a story in pull-request mode stores no admission fields and the plan gate counts none
+admitted; the story is still found and run) and its narrow round fix-admission-first runs. The cut scripts
+of chain links five to nine are ready and ruled; one of them, cut_team_delivery.sh, must be given a
+fallback for a dropped branch before its signal (the index's first row says how).
 The owner's words of 2026-12-03, relayed by the director session, changed two practices: this session
 cleans up after its finished work (the owed row that begins CLEANING UP) and runs as much in parallel as
 the project and the worker support. The branch `check/1` still stands on the remote: the owner permitted
