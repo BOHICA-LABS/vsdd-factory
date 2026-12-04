@@ -6041,3 +6041,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - the director's second ask answered; late-state-owed resumed; seven lanes held for the model server Written at 10:39.
 
 - origin-refusals' small round closed clean; the unit and origin-report joined, suites running Written at 10:48.
+
+- team-claims' round closed clean; the unit joined; fix-claims-adoption-r2 launched; the team line ahead of origin-report Written at 10:53.
