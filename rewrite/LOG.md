@@ -6155,3 +6155,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - fix-hosted-5 launched (the hosted run's five red legs: two tests that took the worker's shape for granted); fix-review-data-r3 launched; ORCH-431 to ORCH-435 numbered. Written at 15:12.
 
 - The four later chain cuts read against the repository and two cut scripts repaired; the ten landed units dropped; the owner told what of the team proof cannot be placed before noon. Written at 15:14.
+
+- fix-scaffold-lack stacked as the ninth level (whole suite green); the net narrowed to this session's own processes after the director's fact; the kill legs' rerun started; the census of homeless findings returned. Written at 15:17.
