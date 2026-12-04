@@ -102,7 +102,7 @@
     "tests": [
       "tests/cross/test_gate_plan__gate_wave.py::test_move_stories_and_the_measurement_continue"
     ],
-    "why": "neither call waits out the job, so no call ever witnesses the job's end: every poll attaches to a running job and answers pending until the worker's record stands at the head, and the loop then returns the cached path F answer, whose metrics.moved is empty (the confirmer's probe measured exactly that answer) — the movers assertion fails."
+    "why": "neither call waits out the job, so no call ever witnesses the job's end: every poll attaches to a running job and answers pending until the worker's record stands at the head, and the loop then returns the cached path F answer, whose metrics.moved is empty (the confirmer's probe measured exactly that answer) — the movers assertion fails. Deterministic since co-tests-late-a-C1-4: the test sets commands.test to sleep 3 s before it measures, above the first call's wait, so the job always outlasts the one-second settle wait and no call can witness the job's end (before that change the job ended inside the wait on the idle machine and the row was not held in five of five runs)."
   },
   {
     "id": "ORCH-85",

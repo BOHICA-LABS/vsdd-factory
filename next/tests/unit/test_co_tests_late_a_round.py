@@ -23,6 +23,7 @@ NEW_ROWS = {
         "B12",  # fix-method-paths-C1-4: the item answer's heading words swapped
         "B13",  # ORCH-200 r2: the cross-sentence choice back in the window
         "B14",  # co-tests-late-a-C1-1: the star directory word read literally
+        "B15",  # co-tests-late-a-C2-1: the fallback's sentence half dropped
     ),
     "fix_validate_strict_breaks.json": (
         "FVS-WALK-MEMBERS",  # C2-1: the skip of the problem lists put back

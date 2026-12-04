@@ -23,12 +23,15 @@ derived, so a later kind or method enters the walk as it lands.
   leaves empty names the key: with every word of the set when the method
   carries an ``is one (word) of`` clause, whichever wording of the clause,
   and with at least one word where it fixes the choice. In the fallback,
-  a sentence that holds the key and ``one of``, or two or more words of
-  the set -- backticked or bare, counted as whole words -- is a list of
-  choices and must hold every word; only a ``key: word`` span and a
-  sentence with exactly one word of the set count as a fixed value. A
-  word of a clause the registry does not hold fails, as does an optional
-  key whose clause does not say it may stay empty.
+  each match of the key is judged since co-tests-late-a by its sentence
+  AND by the window of the match -- the match and the 140 characters
+  after it -- either half enough to refuse, each counted as whole words:
+  a zone that holds the key and ``one of``, or two or more words of the
+  set -- backticked or bare -- is a list of choices and must hold every
+  word; only a ``key: word`` span and a zone with exactly one word of
+  the set count as a fixed value. A word of a clause the registry does
+  not hold fails, as does an optional key whose clause does not say it
+  may stay empty.
 
 Each identifier-less kind's directory is judged too: the word the kind's
 glob carries after ``specs/`` (product, architecture, ux) must be the word
@@ -40,9 +43,15 @@ The open list of forms the walks cannot see, said here so the gap is a
 fact of the record and not an oversight: a kind named in words only --
 ``the decision records`` with no ``decisions/`` span beside it -- names no
 file span, so nothing classifies it and the sentence stays green whoever
-names it that way (ORCH-131's remainder). And a choice of the rider's
-fallback whose words stand farther out than the 140 characters the
-window reads after the key -- the bare next-sentence shape
+names it that way (ORCH-131's remainder). A set word that stands bare in
+prose and names no value -- ``Each property names its `method` in the
+frontmatter.`` in verification-properties.md -- was refused on the base
+6b39ed74 (``is a closed set the method names no word of``) and is green
+since co-tests-late-a, which counts a bare word of the set wherever it
+stands: the prose is read as naming the key, a third shape of prose read
+as a value. And a choice of the rider's fallback whose words stand
+farther out than the 140 characters the window reads after the key -- the
+bare next-sentence shape
 ``such as `property`. The others are unit, fuzz, proof and manual.``
 continued by a fourth sentence of choices -- is read only within the
 window's reach; the settlement is the canonical clause of the grammar,
@@ -524,6 +533,10 @@ def test_the_fallback_joins_the_sentence_and_the_base_window():
     the round-1 fallback read the sentence alone and passed it."""
     cell = ["unit", "property", "fuzz", "model-check", "proof", "manual"]
     for shape in (
+        # a choice listed before the key: only the sentence half of the
+        # union reads it -- the window after the key holds the one word
+        "Of unit, fuzz, proof and manual, the frontmatter's `method` "
+        "is `property`.",
         "The frontmatter's `method` is a word such as `property`. "
         "The others are `unit`, `fuzz`, `proof` and `manual`.",
         # the same shape with the next sentence's words bare is read whole
@@ -535,7 +548,9 @@ def test_the_fallback_joins_the_sentence_and_the_base_window():
             "probe", "verification-property", "method", cell, shape)
         assert problems, shape
         assert any("model-check" in problem for problem in problems), problems
-        assert len(problems) == 1, problems  # the sentence and window agree
+        # exactly one problem over the two halves: the sentence and the
+        # window raise the same one, or the sentence alone speaks
+        assert len(problems) == 1, problems
     one = "The frontmatter's `method` is a word such as `property`."
     assert _word_problems(
         "probe", "verification-property", "method", cell, one) == []

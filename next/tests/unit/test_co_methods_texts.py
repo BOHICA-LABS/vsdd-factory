@@ -112,8 +112,38 @@ class TestTestFixesPendingGreen(unittest.TestCase):
         self.assertIn("return its final output as it is", step4, "step 4 must return the final output")
 
     def test_when_row_names_the_delivery_round_step(self):
+        """ORCH-338: the When row's opening paragraph alone names the
+        delivery round's `test-defects-r<n>` step -- the paragraph that
+        begins `The fix-test-writer-l<n>-p<k> step` and ends at its blank
+        line, before the first numbered step -- so the clause's removal
+        fails here whatever other lines name the step (a whole-file
+        assertion stayed green once co-late-plugin-texts named the step in
+        step 6 and the Result). The old assertion this replaces read the
+        whole file: `self.assertIn("`test-defects-r<n>`", text)`; the new
+        one fails wherever it failed, and beside it."""
         text = TEST_FIXES.read_text(encoding="utf-8")
-        self.assertIn("`test-defects-r<n>`", text, "the When row names the delivery round's step")
+        at = text.find("The `fix-test-writer-l<n>-p<k>` step")
+        self.assertNotEqual(at, -1, "the When row's opening paragraph is missing")
+        opening = text[at:text.find("\n\n", at)]
+        self.assertTrue(opening.strip(), "the opening paragraph is empty")
+        self.assertIn("`test-defects-r<n>`", opening, "the When row's opening paragraph names the delivery round's step")
+
+    def test_the_step_and_result_lines_name_the_delivery_round_step(self):
+        """ORCH-338, the two later mentions co-late-plugin-texts added: step
+        6's answering line and the Result's data sentence name the
+        delivery round's `test-defects-r<n>` step, each by its own line, so
+        one break row takes the name out of that line alone."""
+        text = TEST_FIXES.read_text(encoding="utf-8")
+        self.assertIn(
+            "Answering a `test-defects` or `test-defects-r<n>` report:",
+            text,
+            "step 6 names the delivery round's test-defects-r<n> report",
+        )
+        self.assertIn(
+            "on a `test-defects` or `test-defects-r<n>` step",
+            text,
+            "the Result's data sentence names the delivery round's step",
+        )
 
 
 class TestStoryAlsoRunSentence(unittest.TestCase):

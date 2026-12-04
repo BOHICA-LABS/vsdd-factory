@@ -108,5 +108,25 @@
       "tests/unit/test_co_methods_texts.py::TestTestFixesPendingGreen::test_step4_reruns_a_pending_green"
     ],
     "why": "the confirmer's co1c-tf-final: the word `final` dropped from step 4 of test-fixes.md, and the step-4 test fails on the returned output no longer named the final one (co-methods-C1-1)."
+  },
+  {
+    "id": "co1-tf-when-step6",
+    "file": "next/plugins/vsdd-factory/methods/test-fixes.md",
+    "old": "Answering a `test-defects` or `test-defects-r<n>` report:",
+    "new": "Answering a `test-defects` report:",
+    "tests": [
+      "tests/unit/test_co_methods_texts.py::TestTestFixesPendingGreen::test_the_step_and_result_lines_name_the_delivery_round_step"
+    ],
+    "why": "co-tests-a-owed (ORCH-338): the delivery round's step name taken out of step 6's line alone, and the step-6 leg of the later-mentions test fails while the When row and the Result keep their own naming."
+  },
+  {
+    "id": "co1-tf-when-result",
+    "file": "next/plugins/vsdd-factory/methods/test-fixes.md",
+    "old": "on a `test-defects` or `test-defects-r<n>` step,",
+    "new": "on a `test-defects` step,",
+    "tests": [
+      "tests/unit/test_co_methods_texts.py::TestTestFixesPendingGreen::test_the_step_and_result_lines_name_the_delivery_round_step"
+    ],
+    "why": "co-tests-a-owed (ORCH-338): the delivery round's step name taken out of the Result's data sentence alone, and the Result leg of the later-mentions test fails while the When row and step 6 keep their own naming."
   }
 ]

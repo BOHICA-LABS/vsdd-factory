@@ -139,5 +139,15 @@
       "tests/lint/test_fix_method_paths_sentences.py::test_kinds_under_reads_a_star_directory_word"
     ],
     "why": "co-tests-late-a-C1-1: the star directory word read literally again, so a kind whose glob carries `*` for the word after specs/ (the asset kind) is no home of its span and _kinds_under('assets/') answers nothing."
+  },
+  {
+    "id": "B15",
+    "file": "next/tests/lint/test_fix_method_paths_sentences.py",
+    "old": "        for zone in (home, text[match.start():match.end() + 140]):",
+    "new": "        for zone in (text[match.start():match.end() + 140],):",
+    "tests": [
+      "tests/lint/test_fix_method_paths_sentences.py::test_the_fallback_joins_the_sentence_and_the_base_window"
+    ],
+    "why": "co-tests-late-a-C2-1: the fallback's sentence half dropped, so each match of the key is judged by the window alone; the before-key shape 'Of unit, fuzz, proof and manual, the frontmatter's `method` is `property`.' in test_the_fallback_joins_the_sentence_and_the_base_window then finds no problem, where the sentence half refuses it with the missed `model-check` (measured: window alone passes the file whole without the shape, and fails this test with it)."
   }
 ]

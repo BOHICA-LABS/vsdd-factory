@@ -5,6 +5,7 @@ runs on a stack that holds ``gate-plan`` below ``gate-wave``; skips only
 when the unit is not on the stack."""
 
 import subprocess
+import sys
 import time
 
 from tests.unit import gate_project, wave_project
@@ -64,6 +65,18 @@ def test_move_stories_and_the_measurement_continue(tmp_path):
                   packet="# blocked S-9.02\n\nWaiting.\n",
                   subject="S-9.02", reason=BLOCKED_REASONS[0])
     wave_project.deliver(ns, STORY, {"tally/blade.py": gate_project.BLADE_FIXED})
+
+    # co-tests-late-a-C1-4: the job's length is the test's own doing, so the
+    # break co-load-tests-C1-1 is held by more than the machine's timing: the
+    # suite command is set to sleep three seconds before it measures, which
+    # puts the job above the one-second wait the break gives the settle call
+    # (measured before the change, the job ended inside that wait and the
+    # break was not held in five of five runs). The assertions below stay as
+    # they are, and the test stays green unbroken.
+    wave_project.set_keys(
+        ns.root, "commands",
+        test=f"sleep 3; {sys.executable} tools/junit_runner.py",
+    )
 
     # fix-battery-import-C1-2 and co-load-tests-C1-1: the test must not
     # depend on the machine finishing the measurement inside one short wait,
