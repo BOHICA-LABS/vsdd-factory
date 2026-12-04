@@ -38,5 +38,13 @@
  {
   "id": "docs-contrib-r3-C1-3",
   "unit": "close-out"
+ },
+ {
+  "id": "docs-contrib-r4-C1-1",
+  "unit": "co-tests-late"
+ },
+ {
+  "id": "docs-contrib-r4-C1-2",
+  "unit": "lint-first"
  }
 ]
