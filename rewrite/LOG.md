@@ -5735,3 +5735,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - fix-dev-fd launched (w6b8uj5fg): ORCH-145 alone; team-records closed, sealed 29ea7aab; ORCH-249 and ORCH-250 entered. Written at 21:40.
 
 - The unit proof-team-1 reported; a fork takes the report. Written at 21:41.
+
+- The whole suite of the 35-level top: five red, two new (ORCH-251: wf-maintain's reader in the release layout); a fork prepares fix-maintain-readers; from now a level enters STACK only after the whole suite of its joined tree. Written at 21:43.
