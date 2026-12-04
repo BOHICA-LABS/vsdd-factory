@@ -1,0 +1,943 @@
+{
+ "logs": [
+  {
+   "step": "X2 (local half): the annotated tag archive/rc-line at the tip of develop | 05:33:10 | git tag -a archive/rc-line -m 'The last state of the rc line before the 1.0 promotion' develop && git rev-parse 'archive/rc-line^{commit}' && git cat-file -t archive/rc-line",
+   "exit": 0,
+   "seconds": 0.0,
+   "status_after": "clean",
+   "head": "9fc196b8",
+   "output": [
+    "150bc36c19531f90b748a7658e405affbceef06e",
+    "tag"
+   ]
+  },
+  {
+   "step": "X3.0 the page's words taken literally, before any deletion (dry): git mv -n next/* . | 05:34:03 | git mv -n next/* . 2>&1 | head -5; echo rc=$?",
+   "exit": 0,
+   "seconds": 0.0,
+   "status_after": "clean",
+   "head": "9fc196b8",
+   "output": [
+    "fatal: destination exists, source=next/CHANGELOG.md, destination=CHANGELOG.md",
+    "Checking rename of 'next/CHANGELOG.md' to 'CHANGELOG.md'",
+    "rc=0"
+   ]
+  },
+  {
+   "step": "X3.1 delete the old tree (cutover-deletions.md's rows; the root .gitignore and .semgrep.yml too, which the staged ones replace; next.yml) | 05:34:11 | git rm -r -q .claude .lazyclaude crates Cargo.toml Cargo.lock rust-toolchain.toml Cross.toml deny.toml plugins tests scripts ci benches docs CHANGELOG.md README.md CONTRIBUTING.md RELEASING.md CLAUDE.md LICENSE .gitignore .semgrep.yml .github/release-notes .github/work",
+   "exit": 0,
+   "seconds": 0.5,
+   "status_after": "3086 D",
+   "head": "9fc196b8",
+   "output": [
+    ".github/workflows/semgrep.yml .git .github .lazyclaude next rewrite == X3.2 the page's move: git mv next/* . | 05:34:20 | git mv next/* . && echo 'left under next/:' && git ls-files next | awk -F/ '{print $2}' | sort -u | tr '\\n' ' '",
+    "left under next/:",
+    ".gitattributes .github .gitignore .nvmrc .semgrep.yml == X3.3 the dot-entries the page's move leaves (RT-F9): into the root, the three workflows beside the kept semgrep.yml | 05:34:20 | git mv next/.gitattributes next/.gitignore next/.nvmrc next/.semgrep.yml . && git mv next/.github/workflows/.gitke",
+    "0",
+    "CHANGELOG.md CLAUDE.md CONTRIBUTING.md docs .git .gitattributes .github .gitignore .lazyclaude LICENSE next .nvmrc plugins pyproject.toml README.md RELEASING.md rewrite .semgrep.yml tests tools uv.lock workflow-lib .github"
+   ]
+  },
+  {
+   "step": "X3.4 the empty directories git leaves on disk (next/.github/workflows, .lazyclaude/worktrees/hjatcccc) | 05:34:32 | find next .lazyclaude -type f | wc -l; find next .lazyclaude -depth -type d -empty -delete; ls -d next .lazyclaude 2>&1 | head -2",
+   "exit": 0,
+   "seconds": 0.0,
+   "status_after": "3086 D       24 M     1909 R",
+   "head": "9fc196b8",
+   "output": [
+    "0",
+    "ls: cannot access 'next': No such file or directory",
+    "ls: cannot access '.lazyclaude': No such file or directory"
+   ]
+  },
+  {
+   "step": "X3.5 the promotion commit | 05:34:32 | git commit -q -m 'chore: promote next/ to the repository root (cutover step X3, rehearsal)' && git rev-parse HEAD && git status --short | wc -l",
+   "exit": 0,
+   "seconds": 0.1,
+   "status_after": "clean",
+   "head": "ebe614ab",
+   "output": [
+    "ebe614aba91bbb4c33623198a9bf8b724ef9771d",
+    "0"
+   ]
+  },
+  {
+   "step": "X3.6 the environment of the promoted root: uv sync --frozen | 05:35:05 | UV_SYSTEM_CERTS=1 uv sync --frozen -q 2>&1 | tail -3; ls -d .venv && .venv/bin/python --version && git status --short | wc -l",
+   "exit": 0,
+   "seconds": 0.2,
+   "status_after": "clean",
+   "head": "ebe614ab",
+   "output": [
+    ".venv",
+    "Python 3.14.10",
+    "0"
+   ]
+  },
+  {
+   "step": "X3.7 the whole check: uv run --no-sync python -B tools/check.py (through the queue) | started 05:35:22"
+  },
+  {
+   "step": "X4 (local measure): is develop below the promoted branch; a trial merge of the promoted rewrite/v1 into develop without a checkout | 05:35:37 | git merge-base --is-ancestor develop rewrite/v1; echo \"develop is an ancestor of rewrite/v1: rc=$?\"; echo \"merge base: $(git merge-base develop rewrite/v1)\"; echo \"develop ahead of the base by $(git rev-list --count $(git merge-base develop rewrite/v1)..develop), rewrite/v1 b",
+   "exit": 0,
+   "seconds": 0.1,
+   "status_after": "clean",
+   "head": "ebe614ab",
+   "output": [
+    "develop is an ancestor of rewrite/v1: rc=0",
+    "merge base: 150bc36c19531f90b748a7658e405affbceef06e",
+    "develop ahead of the base by 0, rewrite/v1 by 623",
+    "merge-tree rc=0",
+    "91617156e66f215d9afb77931ff993c1775fa1d0",
+    "1"
+   ]
+  },
+  {
+   "step": "X5 (local measure 1): tools/release.py status in the promoted tree, before any prepare | 05:36:02 | uv run --no-sync python -B tools/release.py status; echo rc=$?",
+   "exit": 0,
+   "seconds": 0.2,
+   "status_after": "clean",
+   "head": "ebe614ab",
+   "output": [
+    "{\"ok\": true, \"state\": \"full\", \"version\": \"1.0.0\", \"tag\": \"vsdd-factory--v1.0.0\", \"date\": \"\", \"tested_through\": \"\", \"files\": {}, \"problems\": [], \"head\": \"ebe614aba91bbb4c33623198a9bf8b724ef9771d\", \"tag_commit\": \"\", \"mode\": \"full\"}",
+    "rc=0"
+   ]
+  },
+  {
+   "step": "X5 (local measure 2): tools/release.py prepare 1.0.0 in the promoted tree (the Claude Code version given by a double that prints 2.1.336: no real claude is started) | 05:36:15 | uv run --no-sync python -B tools/release.py prepare 1.0.0 --claude <root>/claude-double; echo rc=$?; git diff --stat | tail -4",
+   "exit": 0,
+   "seconds": 0.2,
+   "status_after": "1  M",
+   "head": "ebe614ab",
+   "output": [
+    "{\"ok\": true, \"state\": \"prepared\", \"version\": \"1.0.0\", \"tag\": \"vsdd-factory--v1.0.0\", \"date\": \"2026-12-04\", \"tested_through\": \"2.1.336\", \"files\": {\"plugin_json\": \"already\", \"changelog\": \"already\", \"tested_through\": \"written\"}, \"problems\": []}",
+    "rc=0",
+    " plugins/vsdd-factory/py/vsdd/doctor/checks_origin.py | 2 +-",
+    " 1 file changed, 1 insertion(+), 1 deletion(-)"
+   ]
+  },
+  {
+   "step": "X5 (local measure 3): the prepare commit (one line), then status and notes | 05:36:53 | git commit -q -am 'release: prepare 1.0.0 (rehearsal)' && git rev-parse HEAD && uv run --no-sync python -B tools/release.py status | cut -c1-260; uv run --no-sync python -B tools/release.py notes 1.0.0 --out <root>/notes-1.0.0.md | cut -c1-200; wc -l <root>/notes-1.0.0.md",
+   "exit": 0,
+   "seconds": 0.2,
+   "status_after": "clean",
+   "head": "c0fe5743",
+   "output": [
+    "c0fe57432c9e47de8a24d0684a0336d73efaa049",
+    "{\"ok\": true, \"state\": \"full\", \"version\": \"1.0.0\", \"tag\": \"vsdd-factory--v1.0.0\", \"date\": \"\", \"tested_through\": \"\", \"files\": {}, \"problems\": [], \"head\": \"c0fe57432c9e47de8a24d0684a0336d73efaa049\", \"tag_commit\": \"\", \"mode\": \"full\"}",
+    "{\"ok\": true, \"state\": \"cut\", \"version\": \"1.0.0\", \"tag\": \"vsdd-factory--v1.0.0\", \"date\": \"\", \"tested_through\": \"\", \"files\": {}, \"problems\": [], \"notes\": \"The first release of the rewritten plugin:\\n\\n-",
+    "7 <root>/notes-1.0.0.md"
+   ]
+  },
+  {
+   "step": "X7 (the part that changes nothing): tools/cutover.py plan on this machine, with GIT_OPTIONAL_LOCKS=0 so that git status refreshes no index | 05:36:53 | uv run --no-sync python -B tools/cutover.py plan > <root>/plan.out 2>&1; echo rc=$?; wc -l <root>/plan.out",
+   "exit": 0,
+   "seconds": 46.3,
+   "status_after": "clean",
+   "head": "c0fe5743",
+   "output": [
+    "rc=1",
+    "16 <root>/plan.out"
+   ]
+  },
+  {
+   "step": "X8.0 before anything: fill.py --check in the layout after X3 | 05:38:00 | uv run --no-sync python -B tests/design/fill.py --check; echo rc=$?",
+   "exit": 0,
+   "seconds": 0.1,
+   "status_after": "clean",
+   "head": "c0fe5743",
+   "output": [
+    "fill: unfilled",
+    "rc=0"
+   ]
+  },
+  {
+   "step": "X8.1 (RT-F2's words, which the steps page does not carry): fill.py --write | 05:38:00 | uv run --no-sync python -B tests/design/fill.py --write; echo rc=$?; git status --short | cut -c1-60 | head -8; du -sh tests/design | cut -f1; uv run --no-sync python -B tests/design/fill.py --check; echo check-rc=$?",
+   "exit": 0,
+   "seconds": 0.4,
+   "status_after": "6 ??",
+   "head": "c0fe5743",
+   "output": [
+    "?? tests/design/tables/",
+    "?? tests/design/topics/",
+    "?? tests/design/workflows/",
+    "2.3M",
+    "fill: filled",
+    "check-rc=0"
+   ]
+  },
+  {
+   "step": "X8.2 delete rewrite/ and commit the copy with it, in one commit | 05:38:08 | git add tests/design && git rm -r -q rewrite && git commit -q -m 'chore: delete rewrite/ and freeze the design copy (cutover step X8, rehearsal)' && git rev-parse HEAD && git status --short | wc -l && ls -A | tr '\\n' ' ' && git diff --name-status HEAD~1 HEAD | cut -c1 | sort | uniq -c | tr '\\n' ' '",
+   "exit": 0,
+   "seconds": 1.1,
+   "status_after": "clean",
+   "head": "d245d65b",
+   "output": [
+    "d245d65b8b46b011ca2dd97183e0191ea8dc19d4",
+    "0",
+    "CHANGELOG.md CLAUDE.md CONTRIBUTING.md docs .git .gitattributes .github .gitignore LICENSE .nvmrc plugins pyproject.toml README.md RELEASING.md .semgrep.yml tests tools uv.lock .venv workflow-lib    5488 D     309 R == X8.3 fill.py --check with the source gone | 05:38:09 | uv run --no-sync python -B",
+    "fill: filled",
+    "rc=0"
+   ]
+  },
+  {
+   "step": "X8.4 the whole check: uv run --no-sync python -B tools/check.py (through the queue) | started 05:38:16"
+  },
+  {
+   "step": "X8-literal: the steps page's own words (delete rewrite/ in one commit, no fill first): fill.py --check, then two design readers through the queue | 05:39:09 | uv run --no-sync python -B tests/design/fill.py --check; echo fill-rc=$?; mkdir -p <root>/tl; TMPDIR=<root>/tl PYTHONDONTWRITEBYTECODE=1 python3 -B ~/dev2/vsdd-factory/rewrite/tools/test_slot.py --name cutover-lit -- uv run --no-sync python -B -m pytest -q -p n",
+   "exit": 0,
+   "seconds": 1.6,
+   "status_after": "clean",
+   "head": "a42135c8",
+   "output": [
+    "    raise CheckError(",
+    "E   vsdd_check_for_design.CheckError: cannot measure: the design file tables/decision-kinds.toml is in neither next/tests/design nor rewrite/spec",
+    "=========================== short test summary info ============================",
+    "ERROR tests/unit/test_state_decisions.py - vsdd_check_for_design.CheckError: ...",
+    "!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!",
+    "1 error in 0.48s"
+   ]
+  },
+  {
+   "step": "X3.8 the unit tier of the whole check, run past its collection error as five pytest lines through the queue (the hosted job's four parts and the rest) | started 05:43:22"
+  },
+  {
+   "step": "X8.5 the unit tier of the whole check, run past its collection error as five pytest lines through the queue | started 05:44:29"
+  },
+  {
+   "step": "(the fifth line was a duplicate of the four parts: pytest's testpaths are unit, hooks, lint, conformance, cross, so the tier is exactly the four parts; both fifth lines stopped at 05:53:18)"
+  }
+ ],
+ "result": {
+  "what": "a rehearsal of the cutover in a scratch clone with no remote: steps X0 to X8 of rewrite/spec/packaging/cutover-steps.md played as far as a clone allows, `tools/check.py` whole after X3 and after X8",
+  "commit": "9fc196b885110841258d37d8ad5bc51f8ee774ce",
+  "commit_is": "the pushed trunk (origin/rewrite/v1) at the rehearsal",
+  "where": "<root>, a root made by mktemp under /tmp on the Linux worker; the clone was made with --no-hardlinks, its remote removed before any step (`git remote -v` printed nothing), commits unsigned under a scratch identity; nothing in R, in U's worktrees or under the Claude Code configuration was written; no tag moved, nothing pushed, no claude started (release.py's version came from a double that prints 2.1.336)",
+  "started": "2026-12-04 05:32:35",
+  "ended": "2026-12-04 06:10",
+  "scratch_commits": {
+   "X3 the promotion": "ebe614aba91bbb4c33623198a9bf8b724ef9771d",
+   "X5 prepare 1.0.0": "c0fe57432c9e47de8a24d0684a0336d73efaa049",
+   "X8 the copy and the deletion": "d245d65b8b46b011ca2dd97183e0191ea8dc19d4",
+   "note": "ids of the scratch clone only; they exist nowhere else"
+  },
+  "steps": [
+   {
+    "step": "X0",
+    "ran": false,
+    "why": "it is one real claude session in ~/Dev/vantage, which only the orchestrating session starts",
+    "premises_read": "~/Dev/vantage/.factory/STATE.md is 109 bytes; its settings.local.json holds agent 'vsdd-factory:orchestrator:orchestrator'; eight installs of vsdd-factory@claude-mp are recorded at 1.0.0-rc.25"
+   },
+   {
+    "step": "X1",
+    "ran": false,
+    "why": "a pull request in claude-mp, the owner's",
+    "read_locally": "the tag v1.0.0-rc.25 names 51023185658350afaacaa931a175103d915d14ba, which is origin/main"
+   },
+   {
+    "step": "X2",
+    "ran": "the local half",
+    "exit": 0,
+    "seconds": 0.0,
+    "what": "an annotated tag archive/rc-line on develop (150bc36c19531f90b748a7658e405affbceef06e as R last fetched it) in the scratch clone; the name was free",
+    "not_run": "the push, the owner's"
+   },
+   {
+    "step": "X3",
+    "ran": true,
+    "exit": 0,
+    "seconds": 0.8,
+    "what": "git rm of the old tree (3,086 files), `git mv next/* .` (leaves the five dot-entries), the dot-entries moved, next.yml deleted, two empty folders removed from disk, one commit; `uv sync --frozen` 0.2 s",
+    "diff": "-M: 3,086 deleted, 1,909 renamed (all R100), 24 modified; -M -B: 3,062 deleted, 1,933 renamed; 5,019 files changed, 1,288 insertions, 443,902 deletions",
+    "collisions": "LICENSE identical in both trees; .semgrep.yml and .gitignore differ and the staged ones replaced the root's; .github/workflows/semgrep.yml kept beside the three new workflows"
+   },
+   {
+    "step": "X3 check",
+    "ran": true,
+    "exit": 1,
+    "seconds": 334,
+    "what": "uv run --no-sync python -B tools/check.py through the queue, 05:35:22 to 05:40:56",
+    "answer": "check: static failed, unit failed, workflows passed",
+    "static": "registry 30 of 30; ruff clean; lint suite 6 failed, 1,242 passed, 14 skipped in 301 s; gen_reference skipped (tools/gen_reference.py is not on this trunk)",
+    "unit": "cannot measure: ERROR tests/unit/test_co_check_bound_1.py (FileNotFoundError: <root>/next/tools/check.py), interrupted at collection after 22 s",
+    "workflows": "passed"
+   },
+   {
+    "step": "X4",
+    "ran": "a local measure",
+    "exit": 0,
+    "seconds": 0.1,
+    "what": "develop is an ancestor of the promoted rewrite/v1 (623 commits ahead); `git merge-tree --write-tree develop rewrite/v1` gives the promoted tree, no conflict",
+    "not_run": "the pull request, the required checks and the merge, the owner's; the merge is a push to develop, so ci.yml and release.yml run at once"
+   },
+   {
+    "step": "X5",
+    "ran": "three local measures",
+    "exit": 0,
+    "seconds": 0.6,
+    "what": "`release.py status` in the promoted tree answers mode full for 1.0.0 (no tag); `prepare 1.0.0` changes one line (TESTED_THROUGH), plugin.json and the changelog 'already'; `notes 1.0.0` cuts seven lines",
+    "not_run": "the release run, the tag, the GitHub Release, the marketplace pull request and install-check: they need the remote, ANTHROPIC_API_KEY and CLAUDE_MP_PAT"
+   },
+   {
+    "step": "X6",
+    "ran": "a local read",
+    "what": "main is an ancestor of develop, 17 commits behind: the fast-forward is possible",
+    "not_run": "the branches, the default and the closures, the owner's"
+   },
+   {
+    "step": "X7",
+    "ran": "plan only",
+    "exit": 1,
+    "seconds": 46.3,
+    "what": "`tools/cutover.py plan` on the worker with GIT_OPTIONAL_LOCKS=0: eight rows; seven projects' folders are gone here (the worker holds only vantage: legacy, 109 B of old state, 601 uncommitted paths, 4 clean and 19 dirty worktrees, the stale agent key, four bundled servers named); the installs record and vantage's index unchanged by their times",
+    "not_run": "apply: it changes a project and runs `claude plugin update`"
+   },
+   {
+    "step": "X8",
+    "ran": true,
+    "exit": 0,
+    "seconds": 1.6,
+    "what": "`fill.py --write` (six folders, 2.3 MB; --check: filled), `git add tests/design`, `git rm -r rewrite` (5,797 files, 82 MB), one commit: 5,488 deleted, 309 renamed",
+    "literal_page": "X8 as the pushed page words it (the deletion alone) was played on a side copy: `fill.py --check` says unfilled, exit 0, and a design reader fails at collection: 'cannot measure: the design file tables/decision-kinds.toml is in neither next/tests/design nor rewrite/spec'"
+   },
+   {
+    "step": "X8 check",
+    "ran": true,
+    "exit": 1,
+    "seconds": 295,
+    "what": "the same command, 05:38:16 to 05:43:11",
+    "answer": "check: static failed, unit failed, workflows passed",
+    "static": "registry 30 of 30; lint suite the same 6 failed, 1,242 passed in 263 s",
+    "unit": "cannot measure: the same collection error",
+    "workflows": "passed"
+   }
+  ],
+  "lint_failures_both_layouts": [
+   "tests/lint/test_ci_legs_split.py::test_breaks_table_wellformed (FileNotFoundError: <root>/next/.github/workflows/ci.yml)",
+   "tests/lint/test_docs_contrib_files.py::TestTheTable::test_the_table_is_an_array_whose_entries_hold (the row next/tests/lint/docs_contrib_lint.py is no file)",
+   "tests/lint/test_lint_close_events.py::TestLiveCounts::test_documented_minus_emitted_is_contained (the documented types count as silent: the emit sites are not found from the promoted root)",
+   "tests/lint/test_lint_close_frame.py::TestDesignHome::test_a_changed_failure_sentence_is_what_the_checker_demands (FileNotFoundError: <root>/rewrite/spec/topics/skill-file.md)",
+   "tests/lint/test_lint_close_frame.py::TestDesignHome::test_a_changed_page_is_what_the_checker_demands (the same read)",
+   "tests/lint/test_team_harness_ci.py::test_tl_collects_not (its collect-only child ends 2: the unit tier's collection error)"
+  ],
+  "unit_tier_past_its_collection_error": {
+   "how": "the tier's own pytest line with --continue-on-collection-errors, as the four parts of the promoted ci.yml side by side, each through the queue, the tree's own Python 3.14",
+   "after_X3": {
+    "unit-1": {
+     "summary": "28 failed, 975 passed, 2 skipped, 1 error in 1204.24s (0:20:04)",
+     "exit": 1,
+     "started": "05:43:22",
+     "words": "tests/unit/test_[!e-z]*.py"
+    },
+    "unit-2": {
+     "summary": "22 failed, 1919 passed, 9 skipped, 1 warning, 2 errors in 1447.19s (0:24:07)",
+     "exit": 1,
+     "started": "05:43:22",
+     "words": "tests/unit/test_[e-i]*.py"
+    },
+    "unit-3": {
+     "summary": "23 failed, 2315 passed, 5 skipped, 3 xfailed, 7 errors in 1521.53s (0:25:21)",
+     "exit": 1,
+     "started": "05:43:22",
+     "words": "tests/unit/test_[j-z]*.py"
+    },
+    "hooks": {
+     "summary": "4 failed, 3336 passed, 37 skipped, 8 errors in 1168.40s (0:19:28)",
+     "exit": 1,
+     "started": "05:43:22",
+     "words": "tests/hooks tests/conformance tests/cross"
+    }
+   },
+   "after_X8": {
+    "unit-1": {
+     "summary": "28 failed, 975 passed, 2 skipped, 1 error in 1207.53s (0:20:07)",
+     "exit": 1,
+     "started": "05:44:29",
+     "words": "tests/unit/test_[!e-z]*.py"
+    },
+    "unit-2": {
+     "summary": "22 failed, 1919 passed, 9 skipped, 1 warning, 2 errors in 1444.04s (0:24:04)",
+     "exit": 1,
+     "started": "05:44:29",
+     "words": "tests/unit/test_[e-i]*.py"
+    },
+    "unit-3": {
+     "summary": "24 failed, 2314 passed, 5 skipped, 3 xfailed, 7 errors in 1506.79s (0:25:06)",
+     "exit": 1,
+     "started": "05:44:29",
+     "words": "tests/unit/test_[j-z]*.py"
+    },
+    "hooks": {
+     "summary": "4 failed, 3336 passed, 37 skipped, 8 errors in 1174.39s (0:19:34)",
+     "exit": 1,
+     "started": "05:44:29",
+     "words": "tests/hooks tests/conformance tests/cross"
+    }
+   },
+   "totals": {
+    "after_X3": "77 failed, 18 errors, 8,545 passed, 53 skipped, 3 xfailed",
+    "after_X8": "78 failed, 18 errors, 8,544 passed, 53 skipped, 3 xfailed"
+   }
+  },
+  "failures_by_cause": {
+   "after_X3": {
+    "staging-path": 81,
+    "rehearsal-tmpdir": 2,
+    "ORCH-290": 2,
+    "x3-proof": 9,
+    "worker-load": 1
+   },
+   "after_X8": {
+    "staging-path": 81,
+    "rehearsal-tmpdir": 2,
+    "ORCH-290": 2,
+    "prepared-line": 1,
+    "x3-proof": 9,
+    "worker-load": 1
+   },
+   "causes": {
+    "staging-path": "the layout's: a path built through the staging folder (a table row `next/...` read from the tree's parent, `parents[3] / next`, git run in the tree's parent, a read of rewrite/spec past the design resolver): RT-F5, WB-release-tools-4",
+    "x3-proof": "the layout's: tests/unit/test_release_tools_x3.py and its layout helper cannot run in the promoted tree (after X3 FileExistsError on promoted/rewrite/spec; after X8 'no rewrite/spec beside this tree')",
+    "prepared-line": "a test's, after X5's prepare commit only: test_origin_manifest_install.py replaces the literal empty TESTED_THROUGH; failed twice alone after the prepare commit, passed alone before it; repaired in origin-proof's worktree, not landed",
+    "ORCH-290": "the trunk's known two errors of tests/unit/test_flags_jobs_v.py",
+    "worker-load": "tests/hooks/test_latency.py::test_gate_latency, the worker's known red (180 ms against 120 ms)",
+    "rehearsal-tmpdir": "the rehearsal's own: two tests of test_ci_tool_path_round.py assert that a temp folder is not under the tree's parent, and the rehearsal's temp root was; both pass with a temp root elsewhere"
+   },
+   "staging_path_files_after_X3": {
+    "tests/unit/test_battery_import_table.py": 2,
+    "tests/unit/test_ci_git_identity_1.py": 1,
+    "tests/unit/test_ci_longname_1.py": 1,
+    "tests/unit/test_ci_pathclass_1.py": 1,
+    "tests/unit/test_ci_tool_path_round.py": 1,
+    "tests/unit/test_close_refusal_summary.py": 1,
+    "tests/unit/test_co_gate_release_closeout.py": 5,
+    "tests/unit/test_co_importer_closeout.py": 1,
+    "tests/unit/test_co_load_tests_round.py": 1,
+    "tests/unit/test_co_methods_texts.py": 1,
+    "tests/unit/test_co_preview_lint_1.py": 2,
+    "tests/unit/test_co_skills_control_tests_1.py": 1,
+    "tests/unit/test_co_skills_lint_round.py": 1,
+    "tests/unit/test_co_state_closeout.py": 1,
+    "tests/unit/test_co_support_cmds_round.py": 1,
+    "tests/unit/test_co_tests_small_1.py": 1,
+    "tests/unit/test_count_pins_standin.py": 1,
+    "tests/unit/test_dated_tests_table.py": 3,
+    "tests/unit/test_co_check_bound_1.py": 1,
+    "tests/unit/test_e2e_story_breaks_table.py": 1,
+    "tests/unit/test_env_head_cli.py": 2,
+    "tests/unit/test_fix_gate_release_breaks.py": 14,
+    "tests/unit/test_fix_team_notice_1.py": 1,
+    "tests/unit/test_gate_sweep_breaks.py": 3,
+    "tests/unit/test_import_titles_round.py": 1,
+    "tests/unit/test_no_abbrev_cli.py": 1,
+    "tests/unit/test_observe_event_types.py": 3,
+    "tests/unit/test_observe_stack_files.py": 7,
+    "tests/unit/test_story_pr_note_table.py": 1,
+    "tests/unit/test_story_resume_table.py": 5,
+    "tests/unit/test_team_sync_breaks.py": 4,
+    "tests/hooks/test_co_hook_core_closeout.py": 1,
+    "tests/hooks/test_spike_label_breaks_table.py": 1,
+    "tests/hooks/test_walls_rule_table.py": 1,
+    "tests/cross/test_gate_guard__auto_allow.py": 8
+   },
+   "tables": "77 JSON tables under tests/ hold 1,562 rows `next/...` and 6 rows `rewrite/...`; 52 test modules name NEXT.parent, parents[3] or a `next` path part"
+  },
+  "every_failure": {
+   "after_X3": {
+    "tests/cross/test_gate_guard__auto_allow.py::test_plugin_read": {
+     "kind": "ERROR",
+     "part": "hooks",
+     "first_reason": "AssertionError: fatal: not a git repository (or any of the parent directories): .git"
+    },
+    "tests/cross/test_gate_guard__auto_allow.py::test_quoted_dollar_word": {
+     "kind": "ERROR",
+     "part": "hooks",
+     "first_reason": "AssertionError: fatal: not a git repository (or any of the parent directories): .git"
+    },
+    "tests/cross/test_gate_guard__auto_allow.py::test_vsdd_agent_granted": {
+     "kind": "ERROR",
+     "part": "hooks",
+     "first_reason": "AssertionError: fatal: not a git repository (or any of the parent directories): .git"
+    },
+    "tests/cross/test_gate_guard__auto_allow.py::test_vsdd_decide_person_only_refused": {
+     "kind": "ERROR",
+     "part": "hooks",
+     "first_reason": "AssertionError: fatal: not a git repository (or any of the parent directories): .git"
+    },
+    "tests/cross/test_gate_guard__auto_allow.py::test_vsdd_main_reads": {
+     "kind": "ERROR",
+     "part": "hooks",
+     "first_reason": "AssertionError: fatal: not a git repository (or any of the parent directories): .git"
+    },
+    "tests/cross/test_gate_guard__auto_allow.py::test_vsdd_note_asks_at_off": {
+     "kind": "ERROR",
+     "part": "hooks",
+     "first_reason": "AssertionError: fatal: not a git repository (or any of the parent directories): .git"
+    },
+    "tests/cross/test_gate_guard__auto_allow.py::test_vsdd_survey_gets_no_permit": {
+     "kind": "ERROR",
+     "part": "hooks",
+     "first_reason": "AssertionError: fatal: not a git repository (or any of the parent directories): .git"
+    },
+    "tests/cross/test_gate_guard__auto_allow.py::test_workflow_named": {
+     "kind": "ERROR",
+     "part": "hooks",
+     "first_reason": "AssertionError: fatal: not a git repository (or any of the parent directories): .git"
+    },
+    "tests/hooks/test_co_hook_core_closeout.py::test_breaks_table_old_texts_stand_once": {
+     "kind": "FAILED",
+     "part": "hooks",
+     "first_reason": "FileNotFoundError: [Errno 2] No such file or directory: '<root>/next/plugins/vsdd-factory/py/vsdd/events.py'"
+    },
+    "tests/hooks/test_latency.py::test_gate_latency": {
+     "kind": "FAILED",
+     "part": "hooks",
+     "first_reason": "AssertionError: median gate launch 180 ms over 20 runs, bound 120 ms"
+    },
+    "tests/hooks/test_spike_label_breaks_table.py::test_break_table_holds": {
+     "kind": "FAILED",
+     "part": "hooks",
+     "first_reason": "AssertionError: B1-pattern-legacy: next/plugins/vsdd-factory/py/vsdd/rules/spike_bounds.py does not exist"
+    },
+    "tests/hooks/test_walls_rule_table.py::test_every_break_names_live_text_and_tests": {
+     "kind": "FAILED",
+     "part": "hooks",
+     "first_reason": "AssertionError: ('orch52-inner-walk', 'next/plugins/vsdd-factory/py/vsdd/rules/read_walls.py')"
+    },
+    "tests/unit/test_battery_import_table.py::test_every_entry_names_its_line_and_its_test": {
+     "kind": "FAILED",
+     "part": "unit-1",
+     "first_reason": "AssertionError: ('orch66-import-entry-out', 'next/tests/unit/test_index_wall_markers.py')"
+    },
+    "tests/unit/test_battery_import_table.py::test_every_guarded_line_is_named_by_an_entry": {
+     "kind": "FAILED",
+     "part": "unit-1",
+     "first_reason": "FileNotFoundError: [Errno 2] No such file or directory: '<root>/next/plugins/vsdd-factory/py/vsdd/state/imports/plan.py'"
+    },
+    "tests/unit/test_ci_git_identity_1.py::test_breaks_table_old_texts_stand_once": {
+     "kind": "FAILED",
+     "part": "unit-1",
+     "first_reason": "FileNotFoundError: [Errno 2] No such file or directory: '<root>/next/tests/conftest.py'"
+    },
+    "tests/unit/test_ci_longname_1.py::test_every_break_old_stands_once_in_its_file": {
+     "kind": "FAILED",
+     "part": "unit-1",
+     "first_reason": "FileNotFoundError: [Errno 2] No such file or directory: '<root>/next/plugins/vsdd-factory/py/vsdd/project.py'"
+    },
+    "tests/unit/test_ci_pathclass_1.py::test_every_break_old_stands_once_in_its_file": {
+     "kind": "FAILED",
+     "part": "unit-1",
+     "first_reason": "FileNotFoundError: [Errno 2] No such file or directory: '<root>/next/plugins/vsdd-factory/py/vsdd/project.py'"
+    },
+    "tests/unit/test_ci_tool_path_round.py::test_breaks_table_rows_stand_once_in_their_files": {
+     "kind": "FAILED",
+     "part": "unit-1",
+     "first_reason": "FileNotFoundError: [Errno 2] No such file or directory: '<root>/next/tests/hooks/test_hook_core_caller.py'"
+    },
+    "tests/unit/test_ci_tool_path_round.py::test_the_helper_adds_one_directory_with_one_link": {
+     "kind": "FAILED",
+     "part": "unit-1",
+     "first_reason": "AssertionError: PosixPath('<root>/tp-x3-unit-1/vsdd-tool-path-ttgeeoh4/uv-bin')"
+    },
+    "tests/unit/test_ci_tool_path_round.py::test_the_session_folder_is_removed_at_exit": {
+     "kind": "FAILED",
+     "part": "unit-1",
+     "first_reason": "AssertionError: <root>/tp-x3-unit-1/pytest-of-<user>/pytest-0/test_the_session_folder_is_rem0/t/vsdd-tool-path-98gbbw_s"
+    },
+    "tests/unit/test_close_refusal_summary.py::test_break_rows_stand_once_in_their_files": {
+     "kind": "FAILED",
+     "part": "unit-1",
+     "first_reason": "FileNotFoundError: [Errno 2] No such file or directory: '<root>/next/plugins/vsdd-factory/workflows/ingest.js'"
+    },
+    "tests/unit/test_co_check_bound_1.py": {
+     "kind": "ERROR",
+     "part": "unit-1",
+     "first_reason": "FileNotFoundError: [Errno 2] No such file or directory: '<root>/next/tools/check.py'"
+    },
+    "tests/unit/test_co_gate_release_closeout.py::test_every_break_s_old_stand_exactly_once[c1-1-closure-derivation]": {
+     "kind": "FAILED",
+     "part": "unit-1",
+     "first_reason": "AssertionError: next/plugins/vsdd-factory/py/vsdd/gates/checks/__init__.py"
+    },
+    "tests/unit/test_co_gate_release_closeout.py::test_every_break_s_old_stand_exactly_once[c1-1-fallback-unlinks-report]": {
+     "kind": "FAILED",
+     "part": "unit-1",
+     "first_reason": "AssertionError: next/plugins/vsdd-factory/py/vsdd/gates/checks/__init__.py"
+    },
+    "tests/unit/test_co_gate_release_closeout.py::test_every_break_s_old_stand_exactly_once[c1-3-base-instead-of-head]": {
+     "kind": "FAILED",
+     "part": "unit-1",
+     "first_reason": "AssertionError: next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py"
+    },
+    "tests/unit/test_co_gate_release_closeout.py::test_every_break_s_old_stand_exactly_once[c1-4-module-level-import-back]": {
+     "kind": "FAILED",
+     "part": "unit-1",
+     "first_reason": "AssertionError: next/plugins/vsdd-factory/py/vsdd/gates/checks/baseline_part.py"
+    },
+    "tests/unit/test_co_gate_release_closeout.py::test_every_break_s_old_stand_exactly_once[c2-2-main-phase-default-removed]": {
+     "kind": "FAILED",
+     "part": "unit-1",
+     "first_reason": ""
+    },
+    "tests/unit/test_co_importer_closeout.py::test_every_break_of_the_round_stands_onside_in_its_file": {
+     "kind": "FAILED",
+     "part": "unit-1",
+     "first_reason": "FileNotFoundError: [Errno 2] No such file or directory: '<root>/next/tests/unit/co_importer_breaks.json'"
+    },
+    "tests/unit/test_co_load_tests_round.py::test_breaks_table_old_texts_stand_exactly_once": {
+     "kind": "FAILED",
+     "part": "unit-1",
+     "first_reason": "FileNotFoundError: [Errno 2] No such file or directory: '<root>/next/plugins/vsdd-factory/py/vsdd/gates/env.py'"
+    },
+    "tests/unit/test_co_methods_texts.py::TestBreaksTable::test_every_break_old_stands_once": {
+     "kind": "FAILED",
+     "part": "unit-1",
+     "first_reason": "FileNotFoundError: [Errno 2] No such file or directory: '<root>/next/plugins/vsdd-factory/methods/conventions.md'"
+    },
+    "tests/unit/test_co_preview_lint_1.py::test_each_break_names_its_tests": {
+     "kind": "FAILED",
+     "part": "unit-1",
+     "first_reason": "FileNotFoundError: [Errno 2] No such file or directory: '<root>/next/tests/unit/co_preview_lint_breaks.json'"
+    },
+    "tests/unit/test_co_preview_lint_1.py::test_each_break_old_stands_exactly_once": {
+     "kind": "FAILED",
+     "part": "unit-1",
+     "first_reason": "FileNotFoundError: [Errno 2] No such file or directory: '<root>/next/tests/unit/co_preview_lint_breaks.json'"
+    },
+    "tests/unit/test_co_skills_control_tests_1.py::test_every_break_old_stands_exactly_once_in_its_file": {
+     "kind": "FAILED",
+     "part": "unit-1",
+     "first_reason": "FileNotFoundError: [Errno 2] No such file or directory: '<root>/next/plugins/vsdd-factory/skills/setup/SKILL.md'"
+    },
+    "tests/unit/test_co_skills_lint_round.py::test_the_break_table_keeps_itself_honest": {
+     "kind": "FAILED",
+     "part": "unit-1",
+     "first_reason": "AssertionError: CO1-roots-found-unjudged: next/tests/lint/test_skills_authoring_files.py does not exist"
+    },
+    "tests/unit/test_co_state_closeout.py::test_the_table_of_breaks_names_text_standing_once": {
+     "kind": "FAILED",
+     "part": "unit-1",
+     "first_reason": "FileNotFoundError: [Errno 2] No such file or directory: '<root>/next/plugins/vsdd-factory/py/vsdd/state/artifact_lock.py'"
+    },
+    "tests/unit/test_co_support_cmds_round.py::test_breaks_table_holds_its_old_texts": {
+     "kind": "FAILED",
+     "part": "unit-1",
+     "first_reason": "FileNotFoundError: [Errno 2] No such file or directory: '<root>/next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py'"
+    },
+    "tests/unit/test_co_tests_small_1.py::test_the_break_table_keeps_itself_honest": {
+     "kind": "FAILED",
+     "part": "unit-1",
+     "first_reason": "AssertionError: CO1-roots-found-unjudged: next/tests/lint/test_skills_authoring_files.py does not exist"
+    },
+    "tests/unit/test_count_pins_standin.py::test_the_break_table_keeps_itself_honest": {
+     "kind": "FAILED",
+     "part": "unit-1",
+     "first_reason": "AssertionError: CO1-roots-found-unjudged: next/tests/lint/test_skills_authoring_files.py does not exist"
+    },
+    "tests/unit/test_dated_tests_table.py::test_every_named_file_exists": {
+     "kind": "FAILED",
+     "part": "unit-1",
+     "first_reason": "AssertionError: dated-break-1-young-entry-forty-days-back"
+    },
+    "tests/unit/test_dated_tests_table.py::test_every_test_id_names_an_existing_test": {
+     "kind": "FAILED",
+     "part": "unit-1",
+     "first_reason": "AssertionError: tests/unit/test_status_fix.py::test_spike_worktrees_kept_while_open_or_young"
+    },
+    "tests/unit/test_dated_tests_table.py::test_old_stands_exactly_once_and_differs_from_new": {
+     "kind": "FAILED",
+     "part": "unit-1",
+     "first_reason": "FileNotFoundError: [Errno 2] No such file or directory: '<root>/next/tests/unit/test_status_fix.py'"
+    },
+    "tests/unit/test_e2e_story_breaks_table.py::test_the_breaks_table_is_honest": {
+     "kind": "FAILED",
+     "part": "unit-2",
+     "first_reason": "AssertionError: ('child-mask-blocked', 'next/tests/e2e/probe.py')"
+    },
+    "tests/unit/test_env_head_cli.py::test_break_table_is_honest": {
+     "kind": "FAILED",
+     "part": "unit-2",
+     "first_reason": "FileNotFoundError: [Errno 2] No such file or directory: PosixPath('<root>/next')"
+    },
+    "tests/unit/test_env_head_cli.py::test_ruff_clean": {
+     "kind": "FAILED",
+     "part": "unit-2",
+     "first_reason": "FileNotFoundError: [Errno 2] No such file or directory: PosixPath('<root>/next')"
+    },
+    "tests/unit/test_fix_gate_release_breaks.py::test_every_break_is_guarded[c1-1-closure-derivation]": {
+     "kind": "FAILED",
+     "part": "unit-2",
+     "first_reason": "AssertionError: next/plugins/vsdd-factory/py/vsdd/gates/checks/__init__.py"
+    },
+    "tests/unit/test_fix_gate_release_breaks.py::test_every_break_is_guarded[c1-2-thresholds-duplicate]": {
+     "kind": "FAILED",
+     "part": "unit-2",
+     "first_reason": "AssertionError: next/plugins/vsdd-factory/py/vsdd/gates/checks/mutation.py"
+    },
+    "tests/unit/test_fix_gate_release_breaks.py::test_every_break_is_guarded[c2-2-observed-cut-60]": {
+     "kind": "FAILED",
+     "part": "unit-2",
+     "first_reason": "AssertionError: next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py"
+    },
+    "tests/unit/test_fix_gate_release_breaks.py::test_every_break_is_guarded[c2-2-own-keys-emptied]": {
+     "kind": "FAILED",
+     "part": "unit-2",
+     "first_reason": "AssertionError: next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py"
+    },
+    "tests/unit/test_fix_gate_release_breaks.py::test_every_break_is_guarded[c2-2-title-changed]": {
+     "kind": "FAILED",
+     "part": "unit-2",
+     "first_reason": "AssertionError: next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py"
+    },
+    "tests/unit/test_fix_gate_release_breaks.py::test_every_break_is_guarded[gr5-placeholder-second-definition]": {
+     "kind": "FAILED",
+     "part": "unit-2",
+     "first_reason": "AssertionError: next/plugins/vsdd-factory/py/vsdd/gates/checks/mutation.py"
+    },
+    "tests/unit/test_fix_gate_release_breaks.py::test_every_break_is_guarded[gr5-prepare-after-set-integration]": {
+     "kind": "FAILED",
+     "part": "unit-2",
+     "first_reason": "AssertionError: next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py"
+    },
+    "tests/unit/test_fix_gate_release_breaks.py::test_every_break_is_guarded[gr5-proof-skipped]": {
+     "kind": "FAILED",
+     "part": "unit-2",
+     "first_reason": "AssertionError: next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py"
+    },
+    "tests/unit/test_fix_gate_release_breaks.py::test_every_break_is_guarded[orch-48-batches-dropped]": {
+     "kind": "FAILED",
+     "part": "unit-2",
+     "first_reason": "AssertionError: next/plugins/vsdd-factory/py/vsdd/state/verdicts.py"
+    },
+    "tests/unit/test_fix_gate_release_breaks.py::test_every_break_is_guarded[orch-48-membership-if-false]": {
+     "kind": "FAILED",
+     "part": "unit-2",
+     "first_reason": "AssertionError: next/plugins/vsdd-factory/py/vsdd/state/verdicts.py"
+    },
+    "tests/unit/test_fix_gate_release_breaks.py::test_every_break_is_guarded[orch-48-ran-filter-dropped]": {
+     "kind": "FAILED",
+     "part": "unit-2",
+     "first_reason": "AssertionError: next/plugins/vsdd-factory/py/vsdd/state/verdicts.py"
+    },
+    "tests/unit/test_fix_gate_release_breaks.py::test_every_break_is_guarded[sweep-f1-1-second-placing]": {
+     "kind": "FAILED",
+     "part": "unit-2",
+     "first_reason": "AssertionError: next/plugins/vsdd-factory/py/vsdd/gates/checks/__init__.py"
+    },
+    "tests/unit/test_fix_gate_release_breaks.py::test_every_break_is_guarded[wr-f1-1-private-rotation]": {
+     "kind": "FAILED",
+     "part": "unit-2",
+     "first_reason": "AssertionError: next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py"
+    },
+    "tests/unit/test_fix_gate_release_breaks.py::test_every_break_is_guarded[wr-f1-2-private-thresholds]": {
+     "kind": "FAILED",
+     "part": "unit-2",
+     "first_reason": "AssertionError: next/plugins/vsdd-factory/py/vsdd/gates/checks/baseline_part.py"
+    },
+    "tests/unit/test_fix_team_notice_1.py::TestBreakTable::test_every_break_old_stands_once_in_its_file": {
+     "kind": "FAILED",
+     "part": "unit-2",
+     "first_reason": "FileNotFoundError: [Errno 2] No such file or directory: '<root>/next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py'"
+    },
+    "tests/unit/test_flags_jobs_v.py::test_env_cap": {
+     "kind": "ERROR",
+     "part": "unit-2",
+     "first_reason": "fixture 'patches' not found"
+    },
+    "tests/unit/test_flags_jobs_v.py::test_env_record": {
+     "kind": "ERROR",
+     "part": "unit-2",
+     "first_reason": "fixture 'patches' not found"
+    },
+    "tests/unit/test_gate_sweep_breaks.py::test_every_entry_names_a_break_that_can_be_applied": {
+     "kind": "FAILED",
+     "part": "unit-2",
+     "first_reason": "FileNotFoundError: [Errno 2] No such file or directory: '<root>/next/tests/unit/gate_sweep_breaks.json'"
+    },
+    "tests/unit/test_gate_sweep_breaks.py::test_every_named_test_id_collects": {
+     "kind": "FAILED",
+     "part": "unit-2",
+     "first_reason": "FileNotFoundError: [Errno 2] No such file or directory: '<root>/next/tests/unit/gate_sweep_breaks.json'"
+    },
+    "tests/unit/test_gate_sweep_breaks.py::test_every_old_text_stands_once": {
+     "kind": "FAILED",
+     "part": "unit-2",
+     "first_reason": "FileNotFoundError: [Errno 2] No such file or directory: '<root>/next/tests/unit/gate_sweep_breaks.json'"
+    },
+    "tests/unit/test_import_titles_round.py::test_the_import_titles_breaks_table_is_honest": {
+     "kind": "FAILED",
+     "part": "unit-2",
+     "first_reason": "AssertionError: ('fit-story-title-into-the-request-body', 'next/plugins/vsdd-factory/py/vsdd/state/imports/plan.py')"
+    },
+    "tests/unit/test_no_abbrev_cli.py::test_the_break_table_keeps_itself_honest": {
+     "kind": "FAILED",
+     "part": "unit-3",
+     "first_reason": "AssertionError: NA1-allow-abbrev-back: next/plugins/vsdd-factory/py/vsdd/cli/dispatch.py does not exist"
+    },
+    "tests/unit/test_observe_event_types.py::test_cross_module_wrappers_and_callers": {
+     "kind": "FAILED",
+     "part": "unit-3",
+     "first_reason": "FileNotFoundError: [Errno 2] No such file or directory: '<root>/next/plugins/vsdd-factory/py/vsdd/gates/env.py'"
+    },
+    "tests/unit/test_observe_event_types.py::test_emitted_known": {
+     "kind": "FAILED",
+     "part": "unit-3",
+     "first_reason": "AssertionError: assert 'prune.refused' in set()"
+    },
+    "tests/unit/test_observe_event_types.py::test_rule_outcomes_are_constants_not_literals": {
+     "kind": "FAILED",
+     "part": "unit-3",
+     "first_reason": "FileNotFoundError: [Errno 2] No such file or directory: '<root>/next/plugins/vsdd-factory/py/vsdd/cli/cmd_events.py'"
+    },
+    "tests/unit/test_observe_stack_files.py::test_byte_copies_hold": {
+     "kind": "FAILED",
+     "part": "unit-3",
+     "first_reason": "FileNotFoundError: [Errno 2] No such file or directory: '<root>/next/plugins/vsdd-factory/observability/prometheus-config.yaml'"
+    },
+    "tests/unit/test_observe_stack_files.py::test_collector_points_at_the_1_0_log": {
+     "kind": "FAILED",
+     "part": "unit-3",
+     "first_reason": "FileNotFoundError: [Errno 2] No such file or directory: '<root>/next/plugins/vsdd-factory/observability/otel-collector-config.yaml'"
+    },
+    "tests/unit/test_observe_stack_files.py::test_completion_guard_and_successful_stops_are_shipped": {
+     "kind": "FAILED",
+     "part": "unit-3",
+     "first_reason": "FileNotFoundError: [Errno 2] No such file or directory: '<root>/next/plugins/vsdd-factory/observability/grafana-dashboards/factory-prs.json'"
+    },
+    "tests/unit/test_observe_stack_files.py::test_configs_parse_and_images_are_tagged": {
+     "kind": "FAILED",
+     "part": "unit-3",
+     "first_reason": "FileNotFoundError: [Errno 2] No such file or directory: '<root>/next/plugins/vsdd-factory/observability/docker-compose.yml'"
+    },
+    "tests/unit/test_observe_stack_files.py::test_configs_speak_1_0": {
+     "kind": "FAILED",
+     "part": "unit-3",
+     "first_reason": "FileNotFoundError: [Errno 2] No such file or directory: '<root>/next/plugins/vsdd-factory/observability/docker-compose.yml'"
+    },
+    "tests/unit/test_observe_stack_files.py::test_loki_indexes_the_dashboard_labels": {
+     "kind": "FAILED",
+     "part": "unit-3",
+     "first_reason": "FileNotFoundError: [Errno 2] No such file or directory: '<root>/next/plugins/vsdd-factory/observability/loki-config.yaml'"
+    },
+    "tests/unit/test_observe_stack_files.py::test_stack_tree_complete": {
+     "kind": "FAILED",
+     "part": "unit-3",
+     "first_reason": "AssertionError: {'docker-compose.yml', 'grafana-dashboards/claude-cost.json', 'grafana-dashboards/claude-overview.json', 'grafana-dashboards/factory-overview.json', 'grafana-dashboards/factory-prs.json', 'grafana-dashboards/factory-roi.json', ...}"
+    },
+    "tests/unit/test_release_tools_x3.py::test_a_planted_direct_read_fails_and_the_tie_names_what_is_gone": {
+     "kind": "ERROR",
+     "part": "unit-3",
+     "first_reason": ""
+    },
+    "tests/unit/test_release_tools_x3.py::test_after_prepare_the_one_failure_is_the_manifest_pin": {
+     "kind": "FAILED",
+     "part": "unit-3",
+     "first_reason": "FileExistsError: [Errno 17] File exists: '<root>/tp-x3-unit-3/pytest-of-<user>/pytest-0/x3-prepare0/promoted/rewrite/spec'"
+    },
+    "tests/unit/test_release_tools_x3.py::test_as_after_x8_the_checks_pass_on_the_copies_alone": {
+     "kind": "ERROR",
+     "part": "unit-3",
+     "first_reason": "FileExistsError: [Errno 17] File exists: '<root>/tp-x3-unit-3/pytest-of-<user>/pytest-0/x3-tree0/promoted/rewrite/spec'"
+    },
+    "tests/unit/test_release_tools_x3.py::test_registry_passes_as_after_x3": {
+     "kind": "ERROR",
+     "part": "unit-3",
+     "first_reason": "FileExistsError: [Errno 17] File exists: '<root>/tp-x3-unit-3/pytest-of-<user>/pytest-0/x3-tree0/promoted/rewrite/spec'"
+    },
+    "tests/unit/test_release_tools_x3.py::test_the_layout_command_lays_the_tree_out": {
+     "kind": "FAILED",
+     "part": "unit-3",
+     "first_reason": "AssertionError: Traceback (most recent call last):"
+    },
+    "tests/unit/test_release_tools_x3.py::test_the_readers_are_the_whole_rule": {
+     "kind": "ERROR",
+     "part": "unit-3",
+     "first_reason": "FileExistsError: [Errno 17] File exists: '<root>/tp-x3-unit-3/pytest-of-<user>/pytest-0/x3-tree0/promoted/rewrite/spec'"
+    },
+    "tests/unit/test_release_tools_x3.py::test_the_readers_pass_as_after_x8": {
+     "kind": "ERROR",
+     "part": "unit-3",
+     "first_reason": "FileExistsError: [Errno 17] File exists: '<root>/tp-x3-unit-3/pytest-of-<user>/pytest-0/x3-tree0/promoted/rewrite/spec'"
+    },
+    "tests/unit/test_release_tools_x3.py::test_the_readers_pass_in_the_layout": {
+     "kind": "ERROR",
+     "part": "unit-3",
+     "first_reason": "FileExistsError: [Errno 17] File exists: '<root>/tp-x3-unit-3/pytest-of-<user>/pytest-0/x3-tree0/promoted/rewrite/spec'"
+    },
+    "tests/unit/test_release_tools_x3.py::test_the_reading_mjs_pass": {
+     "kind": "ERROR",
+     "part": "unit-3",
+     "first_reason": "FileExistsError: [Errno 17] File exists: '<root>/tp-x3-unit-3/pytest-of-<user>/pytest-0/x3-tree0/promoted/rewrite/spec'"
+    },
+    "tests/unit/test_story_pr_note_table.py::test_the_breaks_table_is_honest": {
+     "kind": "FAILED",
+     "part": "unit-3",
+     "first_reason": "AssertionError: ('pr-note-omitted', 'next/plugins/vsdd-factory/workflows/story.js')"
+    },
+    "tests/unit/test_story_resume_table.py::test_every_break_is_guarded[resume-fields-left-empty]": {
+     "kind": "FAILED",
+     "part": "unit-3",
+     "first_reason": "AssertionError: next/plugins/vsdd-factory/workflows/story.js"
+    },
+    "tests/unit/test_story_resume_table.py::test_every_break_is_guarded[resume-head-instead-of-closure]": {
+     "kind": "FAILED",
+     "part": "unit-3",
+     "first_reason": "AssertionError: next/plugins/vsdd-factory/workflows/story.js"
+    },
+    "tests/unit/test_story_resume_table.py::test_every_break_is_guarded[resume-readback-state-ignored]": {
+     "kind": "FAILED",
+     "part": "unit-3",
+     "first_reason": "AssertionError: next/plugins/vsdd-factory/workflows/story.js"
+    },
+    "tests/unit/test_story_resume_table.py::test_every_break_is_guarded[resume-summary-names-the-head]": {
+     "kind": "FAILED",
+     "part": "unit-3",
+     "first_reason": "AssertionError: next/plugins/vsdd-factory/workflows/story.js"
+    },
+    "tests/unit/test_story_resume_table.py::test_every_break_is_guarded[row-absence-pins-the-gap]": {
+     "kind": "FAILED",
+     "part": "unit-3",
+     "first_reason": "AssertionError: next/tests/unit/test_story_resume_row.py"
+    },
+    "tests/unit/test_team_sync_breaks.py::test_every_entry_names_its_line_and_its_test": {
+     "kind": "FAILED",
+     "part": "unit-3",
+     "first_reason": "AssertionError: ('wr17-spec-t-push-sentence', 'rewrite/spec/tables/sync-checks.toml')"
+    },
+    "tests/unit/test_team_sync_breaks.py::test_every_guarded_line_is_named_by_an_entry": {
+     "kind": "FAILED",
+     "part": "unit-3",
+     "first_reason": "FileNotFoundError: [Errno 2] No such file or directory: '<root>/next/plugins/vsdd-factory/py/vsdd/state/sync_combine.py'"
+    },
+    "tests/unit/test_team_sync_breaks.py::test_the_collector_survives_a_path_without_python": {
+     "kind": "FAILED",
+     "part": "unit-3",
+     "first_reason": "FileNotFoundError: [Errno 2] No such file or directory: PosixPath('<root>/next')"
+    },
+    "tests/unit/test_team_sync_breaks.py::test_the_table_check_runs_green_without_python_on_PATH": {
+     "kind": "FAILED",
+     "part": "unit-3",
+     "first_reason": "FileNotFoundError: [Errno 2] No such file or directory: PosixPath('<root>/next')"
+    }
+   },
+   "only_after_X8": {
+    "tests/unit/test_origin_manifest_install.py::TestDoctorRow::test_eight_cases_through_the_real_binary": {
+     "kind": "FAILED",
+     "part": "unit-3",
+     "first_reason": "AssertionError: no check line starting 'origin.install.claude-code'"
+    }
+   }
+  },
+  "the_layout_helper_against_the_real_promotion": "`python -B tests/unit/release_tools_layout.py <dir>` from the pushed trunk lays 2,497 files, every one in the real promotion; the real promotion holds 5,235 more: 5,233 of rewrite/ outside rewrite/spec, .github/workflows/semgrep.yml and tests/e2e/sample-project/.factory/factory.toml",
+  "what_blocks_the_real_cutover_today": [
+   "the three proofs have not passed and units are still to land (CO2 depends on both)",
+   "the whole check is red in the promoted layout: findings 1 and 2",
+   "the release as X4's merge starts it: findings 3 and 4 (the verify limit; the prepare line, origin-proof's test, the two secrets)",
+   "the two pages of the cutover, in flight in co-spec-late, with the riders of findings 4 and 6",
+   "the owner's own: the uncommitted section of the root CLAUDE.md, X1, X2, X4 to X7; X7 on the machine that holds the eight projects"
+  ],
+  "how_long_the_real_cutover_takes": "X3 under a second of git and about half an hour of check on a quiet worker (here under load: static 5 minutes, the unit tier 25 minutes as four parts side by side, 89 minutes in one process); X4 to X6 are bound by hosted runs: the pull request's checks about 37 minutes, the release run an hour or more; three to four hours from X1 to X6 if each hosted run is green at its first try; X7 within two weeks, the owner's; X8 with its check half an hour",
+  "findings": "U/.orch/cutover_rehearsal_findings.json: seven entries with placeholder ids ORCH-<n> to ORCH-<n+6> (four majors, three minors)",
+  "checklist": "U/.orch/cutover-rehearsal/CHECKLIST.txt",
+  "beyond_the_two_whole_checks": "because the whole check could not measure its unit tier, the fork also ran, through the queue: the six failing lint tests alone, one collect-only of the tier, the tier's four parts in each layout, and four single tests again alone; by a slip a fifth line in each layout repeated the four parts in one process (pytest's testpaths, not the ignore options, decide what a line with no path collects): both were stopped after nine minutes, their two orphaned pytest processes ended by their own ids; and two collect-only listings of about twenty seconds ran outside the queue",
+  "removed": "the scratch root, by its exact path, at the end"
+ }
+}

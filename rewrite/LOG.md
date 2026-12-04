@@ -5917,3 +5917,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - the install-variable probe read: '' and 2 as unset, ' 1' and true as 1; a rider for origin-proof's next round Written at 06:11.
 
 - sweep-b-design is the first level of the new stack (d40e5e20); co-tests-sweeps launched; ORCH-309 numbered; ruling on WB-skills-authoring-2 Written at 06:24.
+
+- ORCH-310 to ORCH-323 numbered (the smoke run, the cutover rehearsal); the guard repaired against session listing (ORCH-314); rulings on ORCH-311, 312, 318, 319; two forks prepare rounds; the owner told Written at 06:29.

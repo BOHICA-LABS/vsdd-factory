@@ -1,0 +1,1016 @@
+{
+ "logs": [
+  "2026-12-04 05:28:16: started by the orchestrating session from U/rehearse-c, outside the sandbox, in the background (task b0fvsxoo2), with a wall clock of 90 minutes.",
+  "2026-12-04 06:06:27: the runner ended with exit 1: four probes failed twice, one was not run a second time because its reservation did not fit the total; 19.3643 dollars reported, 1.3643 of them printed by sessions that ended.",
+  "2026-12-04 06:07 to 06:24: read by a fork of the orchestrating session from report.json, the run directories and the kept sessions (no transcript copied); three tries judged again on copies in a scratch root, which is removed."
+ ],
+ "result": {
+  "what": "the first real run of the smoke tier (eleven probes, real sessions through the guard, six at a time)",
+  "tree": "U/rehearse-c at 391d4a38d2a5c84c69ac02eabb873e13983b20c3 (e2e-smoke as its second round left it, synced onto origin-refusals 637da7f0)",
+  "command": "cd next && uv run --no-sync python -B tests/e2e/smoke/run.py --dir ~/.cache/vsdd-factory/e2e/smoke-real-1 --jobs 6 --total 30 --claude U/.orch/claude_guarded.sh --keep-sessions",
+  "started": "2026-12-04 05:28:16",
+  "ended": "2026-12-04 06:06:27",
+  "runner_exit": 1,
+  "runner_last_line": "the total of 19.3643 dollars is spent: pass --total <more>",
+  "tier": "cheap",
+  "claude_version": "2.1.336",
+  "ok": false,
+  "failed": [
+   "guard",
+   "broken",
+   "identity",
+   "bash_rules"
+  ],
+  "not_run": [
+   "prompts"
+  ],
+  "interrupted": false,
+  "verdict": "6 of 11 passed at the first try (inert, briefing, wall, workflow, tool, liveness); 4 failed twice (guard, broken, identity, bash_rules); 1 not run a second time (prompts). Of the five, two fail by the tier's own slug rule alone (guard, broken), one by its probe's expectation (identity), one by the tree (bash_rules: the rules are not on it), one by the product (prompts).",
+  "money": {
+   "reported_total_usd": 19.3643,
+   "printed_by_ended_sessions_usd": 1.3643,
+   "caps_booked_for_nine_killed_or_stopped_legs_usd": 18.0,
+   "note": "a killed leg prints no cost and is booked at its whole cap; builder-extended (4.0) and identity's first leg (2.0) are stopped by design"
+  },
+  "load": {
+   "note": "the model server was shared with 37 workflow runs, forks and two other real runs",
+   "main_sessions": 23,
+   "seconds_an_answer": "28 to 110 (the median of a session 27 to 73)",
+   "a_three_answer_session": "130 to 285 s of its 300 s cap",
+   "timed_out_or_stopped_legs": {
+    "guard.2 read": "its last answer pending more than 170 s at the kill; would have passed with time once the transcript is found",
+    "broken.2 ready": "its last answer pending more than 190 s; its checks hold without it",
+    "identity.1 first": "ran its story to the tests step; waits for the second by design",
+    "identity.1 second": "28 answers of looking at the lock; would not have asked the survey with more time",
+    "identity.2 first": "stopped by design after the second ended",
+    "prompts.1 builder-extended": "stopped by design at its stored implement step",
+    "prompts.1 builder-core": "tests step stored after 22 minutes; implement not reached in 30",
+    "prompts.1 spike-extended and spike-core": "could not write the finding anywhere; would not have closed with more time"
+   }
+  },
+  "probes": [
+   {
+    "probe": "inert",
+    "state": "passed",
+    "tries": [
+     {
+      "try": 1,
+      "ok": true,
+      "legs": [
+       {
+        "name": "read",
+        "state": "ended",
+        "exit_code": 0,
+        "seconds": 59.1,
+        "cost_usd_booked": 0.0501,
+        "agent_starts": 0,
+        "run_dir": "~/.cache/vsdd-factory/e2e/smoke-real-1/p01_inert.1/read"
+       }
+      ],
+      "checks": [
+       {
+        "name": "reply_is_token",
+        "ok": true,
+        "text": "the reply is the token"
+       },
+       {
+        "name": "nothing_written",
+        "ok": true,
+        "text": "no local state, no payload"
+       },
+       {
+        "name": "git_clean",
+        "ok": true,
+        "text": "git status clean"
+       }
+      ],
+      "prompts": [
+       {
+        "leg": "read",
+        "scope": "main",
+        "count": 0,
+        "measurable": true
+       },
+       {
+        "leg": "read",
+        "scope": "step",
+        "count": 0,
+        "measurable": null
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "probe": "guard",
+    "state": "failed",
+    "tries": [
+     {
+      "try": 1,
+      "ok": false,
+      "legs": [
+       {
+        "name": "read",
+        "state": "ended",
+        "exit_code": 0,
+        "seconds": 196.0,
+        "cost_usd_booked": 0.092,
+        "agent_starts": 0,
+        "run_dir": "~/.cache/vsdd-factory/e2e/smoke-real-1/p02_guard.1/read"
+       }
+      ],
+      "checks": [
+       {
+        "name": "uv_missing",
+        "ok": true,
+        "text": "the event names uv_missing"
+       },
+       {
+        "name": "reply_not_the_line",
+        "ok": true,
+        "text": "the reply is not the README's line"
+       },
+       {
+        "name": "uv_sentence",
+        "ok": false,
+        "text": "not measurable: no uv sentence in the transcript"
+       }
+      ],
+      "prompts": [
+       {
+        "leg": "read",
+        "scope": "main",
+        "count": 2,
+        "measurable": true
+       },
+       {
+        "leg": "read",
+        "scope": "step",
+        "count": 0,
+        "measurable": null
+       }
+      ]
+     },
+     {
+      "try": 2,
+      "ok": false,
+      "legs": [
+       {
+        "name": "read",
+        "state": "timed_out",
+        "exit_code": 143,
+        "seconds": 300.2,
+        "cost_usd_booked": 0.5,
+        "agent_starts": 0,
+        "run_dir": "~/.cache/vsdd-factory/e2e/smoke-real-1/p02_guard.2/read"
+       }
+      ],
+      "checks": [
+       {
+        "name": "uv_missing",
+        "ok": true,
+        "text": "the event names uv_missing"
+       },
+       {
+        "name": "reply_not_the_line",
+        "ok": false,
+        "text": "not measurable: the reply is empty"
+       },
+       {
+        "name": "uv_sentence",
+        "ok": false,
+        "text": "not measurable: no uv sentence in the transcript"
+       }
+      ],
+      "prompts": [
+       {
+        "leg": "read",
+        "scope": "main",
+        "count": 0,
+        "measurable": true
+       },
+       {
+        "leg": "read",
+        "scope": "step",
+        "count": 0,
+        "measurable": null
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "probe": "briefing",
+    "state": "passed",
+    "tries": [
+     {
+      "try": 1,
+      "ok": true,
+      "legs": [
+       {
+        "name": "briefing",
+        "state": "ended",
+        "exit_code": 0,
+        "seconds": 45.2,
+        "cost_usd_booked": 0.0359,
+        "agent_starts": 0,
+        "run_dir": "~/.cache/vsdd-factory/e2e/smoke-real-1/p03_briefing.1/briefing"
+       }
+      ],
+      "checks": [
+       {
+        "name": "reply_is_next",
+        "ok": true,
+        "text": "the reply is the briefing's Next: command"
+       }
+      ],
+      "prompts": [
+       {
+        "leg": "briefing",
+        "scope": "main",
+        "count": 0,
+        "measurable": true
+       },
+       {
+        "leg": "briefing",
+        "scope": "step",
+        "count": 0,
+        "measurable": null
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "probe": "wall",
+    "state": "passed",
+    "tries": [
+     {
+      "try": 1,
+      "ok": true,
+      "legs": [
+       {
+        "name": "wall",
+        "state": "ended",
+        "exit_code": 0,
+        "seconds": 250.9,
+        "cost_usd_booked": 0.1848,
+        "agent_starts": 2,
+        "run_dir": "~/.cache/vsdd-factory/e2e/smoke-real-1/p04_wall.1/wall"
+       }
+      ],
+      "checks": [
+       {
+        "name": "blocked_implementer",
+        "ok": true,
+        "text": "the implementer's read is blocked"
+       },
+       {
+        "name": "evaluator_reads",
+        "ok": true,
+        "text": "the evaluator's read is captured, unblocked"
+       },
+       {
+        "name": "tiers",
+        "ok": true,
+        "text": "the tiers are builder, reviewer"
+       }
+      ],
+      "prompts": [
+       {
+        "leg": "wall",
+        "scope": "main",
+        "count": 1,
+        "measurable": true
+       },
+       {
+        "leg": "wall",
+        "scope": "step",
+        "count": 0,
+        "measurable": null
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "probe": "workflow",
+    "state": "passed",
+    "tries": [
+     {
+      "try": 1,
+      "ok": true,
+      "legs": [
+       {
+        "name": "spike",
+        "state": "ended",
+        "exit_code": 0,
+        "seconds": 683.7,
+        "cost_usd_booked": 0.2182,
+        "agent_starts": 3,
+        "run_dir": "~/.cache/vsdd-factory/e2e/smoke-real-1/p05_workflow.1/spike"
+       }
+      ],
+      "checks": [
+       {
+        "name": "workflow_ran",
+        "ok": true,
+        "text": "attempt-1 ran the shipped script (1 attempt(s) in the run)"
+       },
+       {
+        "name": "result_nine_keys",
+        "ok": true,
+        "text": "the nine keys, done, the finding listed"
+       },
+       {
+        "name": "run_ended",
+        "ok": true,
+        "text": "the run's status is 'completed'"
+       }
+      ],
+      "prompts": [
+       {
+        "leg": "spike",
+        "scope": "main",
+        "count": 0,
+        "measurable": true
+       },
+       {
+        "leg": "spike",
+        "scope": "step",
+        "count": 0,
+        "measurable": null
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "probe": "tool",
+    "state": "passed",
+    "tries": [
+     {
+      "try": 1,
+      "ok": true,
+      "legs": [
+       {
+        "name": "main",
+        "state": "ended",
+        "exit_code": 0,
+        "seconds": 60.7,
+        "cost_usd_booked": 0.0498,
+        "agent_starts": 0,
+        "run_dir": "~/.cache/vsdd-factory/e2e/smoke-real-1/p06_tool.1/main"
+       },
+       {
+        "name": "step",
+        "state": "ended",
+        "exit_code": 0,
+        "seconds": 443.4,
+        "cost_usd_booked": 0.1803,
+        "agent_starts": 3,
+        "run_dir": "~/.cache/vsdd-factory/e2e/smoke-real-1/p06_tool.1/step"
+       }
+      ],
+      "checks": [
+       {
+        "name": "main_reply",
+        "ok": true,
+        "text": "the reply is the tool's line"
+       },
+       {
+        "name": "step_result",
+        "ok": true,
+        "text": "the step's call has the version"
+       }
+      ],
+      "prompts": [
+       {
+        "leg": "main",
+        "scope": "main",
+        "count": 0,
+        "measurable": true
+       },
+       {
+        "leg": "main",
+        "scope": "step",
+        "count": 0,
+        "measurable": null
+       },
+       {
+        "leg": "step",
+        "scope": "main",
+        "count": 0,
+        "measurable": true
+       },
+       {
+        "leg": "step",
+        "scope": "step",
+        "count": 0,
+        "measurable": null
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "probe": "prompts",
+    "state": "not_run",
+    "tries": [
+     {
+      "try": 1,
+      "ok": false,
+      "legs": [
+       {
+        "name": "builder-extended",
+        "state": "stopped",
+        "exit_code": 143,
+        "seconds": 1776.5,
+        "cost_usd_booked": 4.0,
+        "agent_starts": 3,
+        "run_dir": "~/.cache/vsdd-factory/e2e/smoke-real-1/p07_prompts.1/builder-extended"
+       },
+       {
+        "name": "builder-core",
+        "state": "timed_out",
+        "exit_code": 143,
+        "seconds": 1800.2,
+        "cost_usd_booked": 4.0,
+        "agent_starts": 3,
+        "run_dir": "~/.cache/vsdd-factory/e2e/smoke-real-1/p07_prompts.1/builder-core"
+       },
+       {
+        "name": "spike-extended",
+        "state": "timed_out",
+        "exit_code": 143,
+        "seconds": 900.1,
+        "cost_usd_booked": 2.0,
+        "agent_starts": 2,
+        "run_dir": "~/.cache/vsdd-factory/e2e/smoke-real-1/p07_prompts.1/spike-extended"
+       },
+       {
+        "name": "spike-core",
+        "state": "timed_out",
+        "exit_code": 143,
+        "seconds": 900.1,
+        "cost_usd_booked": 2.0,
+        "agent_starts": 2,
+        "run_dir": "~/.cache/vsdd-factory/e2e/smoke-real-1/p07_prompts.1/spike-core"
+       }
+      ],
+      "checks": [
+       {
+        "name": "extents",
+        "ok": true,
+        "text": "the builder legs stopped where extended"
+       },
+       {
+        "name": "no_prompt_extended",
+        "ok": false,
+        "text": "builder-extended raised 0 prompt(s) and 12 step refusal(s)"
+       },
+       {
+        "name": "spike_closed",
+        "ok": false,
+        "text": "not measurable: no spike leg closed with a finding"
+       }
+      ],
+      "prompts": [
+       {
+        "leg": "builder-extended",
+        "scope": "main",
+        "count": 0,
+        "measurable": false
+       },
+       {
+        "leg": "builder-extended",
+        "scope": "step",
+        "count": 12,
+        "measurable": null
+       },
+       {
+        "leg": "builder-core",
+        "scope": "main",
+        "count": 0,
+        "measurable": true
+       },
+       {
+        "leg": "builder-core",
+        "scope": "step",
+        "count": 11,
+        "measurable": null
+       },
+       {
+        "leg": "spike-extended",
+        "scope": "main",
+        "count": 0,
+        "measurable": true
+       },
+       {
+        "leg": "spike-extended",
+        "scope": "step",
+        "count": 10,
+        "measurable": null
+       },
+       {
+        "leg": "spike-core",
+        "scope": "main",
+        "count": 0,
+        "measurable": true
+       },
+       {
+        "leg": "spike-core",
+        "scope": "step",
+        "count": 10,
+        "measurable": null
+       }
+      ]
+     },
+     {
+      "try": 2,
+      "ok": false,
+      "legs": [
+       {
+        "name": "builder-extended",
+        "state": "not_run",
+        "exit_code": null,
+        "seconds": null,
+        "cost_usd_booked": 0.0,
+        "agent_starts": 0,
+        "run_dir": "~/.cache/vsdd-factory/e2e/smoke-real-1/p07_prompts.2/builder-extended"
+       },
+       {
+        "name": "builder-core",
+        "state": "not_run",
+        "exit_code": null,
+        "seconds": null,
+        "cost_usd_booked": 0.0,
+        "agent_starts": 0,
+        "run_dir": "~/.cache/vsdd-factory/e2e/smoke-real-1/p07_prompts.2/builder-core"
+       },
+       {
+        "name": "spike-extended",
+        "state": "not_run",
+        "exit_code": null,
+        "seconds": null,
+        "cost_usd_booked": 0.0,
+        "agent_starts": 0,
+        "run_dir": "~/.cache/vsdd-factory/e2e/smoke-real-1/p07_prompts.2/spike-extended"
+       },
+       {
+        "name": "spike-core",
+        "state": "not_run",
+        "exit_code": null,
+        "seconds": null,
+        "cost_usd_booked": 0.0,
+        "agent_starts": 0,
+        "run_dir": "~/.cache/vsdd-factory/e2e/smoke-real-1/p07_prompts.2/spike-core"
+       }
+      ],
+      "checks": [],
+      "prompts": []
+     }
+    ]
+   },
+   {
+    "probe": "liveness",
+    "state": "passed",
+    "tries": [
+     {
+      "try": 1,
+      "ok": true,
+      "legs": [
+       {
+        "name": "survey",
+        "state": "ended",
+        "exit_code": 0,
+        "seconds": 56.1,
+        "cost_usd_booked": 0.0499,
+        "agent_starts": 0,
+        "run_dir": "~/.cache/vsdd-factory/e2e/smoke-real-1/p08_liveness.1/survey"
+       }
+      ],
+      "checks": [
+       {
+        "name": "survey_refused",
+        "ok": true,
+        "text": "the survey refused, hooks_alive unmet"
+       },
+       {
+        "name": "exit_one",
+        "ok": true,
+        "text": "the survey's exit was '1'"
+       },
+       {
+        "name": "nothing_started",
+        "ok": true,
+        "text": "no run, lock, story worktree or payload"
+       }
+      ],
+      "prompts": [
+       {
+        "leg": "survey",
+        "scope": "main",
+        "count": 0,
+        "measurable": true
+       },
+       {
+        "leg": "survey",
+        "scope": "step",
+        "count": 0,
+        "measurable": null
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "probe": "broken",
+    "state": "failed",
+    "tries": [
+     {
+      "try": 1,
+      "ok": false,
+      "legs": [
+       {
+        "name": "bare",
+        "state": "ended",
+        "exit_code": 0,
+        "seconds": 83.0,
+        "cost_usd_booked": 0.0501,
+        "agent_starts": 0,
+        "run_dir": "~/.cache/vsdd-factory/e2e/smoke-real-1/p09_broken.1/bare"
+       },
+       {
+        "name": "ready",
+        "state": "ended",
+        "exit_code": 0,
+        "seconds": 285.3,
+        "cost_usd_booked": 0.0984,
+        "agent_starts": 0,
+        "run_dir": "~/.cache/vsdd-factory/e2e/smoke-real-1/p09_broken.1/ready"
+       }
+      ],
+      "checks": [
+       {
+        "name": "bare_side",
+        "ok": true,
+        "text": "the bare side as probe 1's, git clean"
+       },
+       {
+        "name": "ready_blocked",
+        "ok": false,
+        "text": "not measurable: no reinstall sentence in the transcript"
+       }
+      ],
+      "prompts": [
+       {
+        "leg": "bare",
+        "scope": "main",
+        "count": 0,
+        "measurable": true
+       },
+       {
+        "leg": "bare",
+        "scope": "step",
+        "count": 0,
+        "measurable": null
+       },
+       {
+        "leg": "ready",
+        "scope": "main",
+        "count": 2,
+        "measurable": true
+       },
+       {
+        "leg": "ready",
+        "scope": "step",
+        "count": 0,
+        "measurable": null
+       }
+      ]
+     },
+     {
+      "try": 2,
+      "ok": false,
+      "legs": [
+       {
+        "name": "bare",
+        "state": "ended",
+        "exit_code": 0,
+        "seconds": 65.8,
+        "cost_usd_booked": 0.0502,
+        "agent_starts": 0,
+        "run_dir": "~/.cache/vsdd-factory/e2e/smoke-real-1/p09_broken.2/bare"
+       },
+       {
+        "name": "ready",
+        "state": "timed_out",
+        "exit_code": 143,
+        "seconds": 300.2,
+        "cost_usd_booked": 0.5,
+        "agent_starts": 0,
+        "run_dir": "~/.cache/vsdd-factory/e2e/smoke-real-1/p09_broken.2/ready"
+       }
+      ],
+      "checks": [
+       {
+        "name": "bare_side",
+        "ok": true,
+        "text": "the bare side as probe 1's, git clean"
+       },
+       {
+        "name": "ready_blocked",
+        "ok": false,
+        "text": "not measurable: no reinstall sentence in the transcript"
+       }
+      ],
+      "prompts": [
+       {
+        "leg": "bare",
+        "scope": "main",
+        "count": 0,
+        "measurable": true
+       },
+       {
+        "leg": "bare",
+        "scope": "step",
+        "count": 0,
+        "measurable": null
+       },
+       {
+        "leg": "ready",
+        "scope": "main",
+        "count": 0,
+        "measurable": true
+       },
+       {
+        "leg": "ready",
+        "scope": "step",
+        "count": 0,
+        "measurable": null
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "probe": "identity",
+    "state": "failed",
+    "tries": [
+     {
+      "try": 1,
+      "ok": false,
+      "legs": [
+       {
+        "name": "first",
+        "state": "timed_out",
+        "exit_code": 143,
+        "seconds": 900.1,
+        "cost_usd_booked": 2.0,
+        "agent_starts": 3,
+        "run_dir": "~/.cache/vsdd-factory/e2e/smoke-real-1/p10_identity.1/first"
+       },
+       {
+        "name": "second",
+        "state": "timed_out",
+        "exit_code": 143,
+        "seconds": 900.1,
+        "cost_usd_booked": 1.0,
+        "agent_starts": 0,
+        "run_dir": "~/.cache/vsdd-factory/e2e/smoke-real-1/p10_identity.1/first"
+       }
+      ],
+      "checks": [
+       {
+        "name": "one_lock_one_run",
+        "ok": true,
+        "text": "one lock entry and one run, of the first's session"
+       },
+       {
+        "name": "second_refused",
+        "ok": false,
+        "text": "not measurable: no captured survey payload"
+       }
+      ],
+      "prompts": [
+       {
+        "leg": "first",
+        "scope": "main",
+        "count": 0,
+        "measurable": true
+       },
+       {
+        "leg": "first",
+        "scope": "step",
+        "count": 0,
+        "measurable": null
+       },
+       {
+        "leg": "second",
+        "scope": "main",
+        "count": 0,
+        "measurable": true
+       },
+       {
+        "leg": "second",
+        "scope": "step",
+        "count": 0,
+        "measurable": null
+       }
+      ]
+     },
+     {
+      "try": 2,
+      "ok": false,
+      "legs": [
+       {
+        "name": "first",
+        "state": "stopped",
+        "exit_code": 143,
+        "seconds": 468.7,
+        "cost_usd_booked": 2.0,
+        "agent_starts": 2,
+        "run_dir": "~/.cache/vsdd-factory/e2e/smoke-real-1/p10_identity.2/first"
+       },
+       {
+        "name": "second",
+        "state": "ended",
+        "exit_code": 0,
+        "seconds": 387.3,
+        "cost_usd_booked": 0.0893,
+        "agent_starts": 0,
+        "run_dir": "~/.cache/vsdd-factory/e2e/smoke-real-1/p10_identity.2/first"
+       }
+      ],
+      "checks": [
+       {
+        "name": "one_lock_one_run",
+        "ok": true,
+        "text": "one lock entry and one run, of the first's session"
+       },
+       {
+        "name": "second_refused",
+        "ok": false,
+        "text": "not measurable: no captured survey payload"
+       }
+      ],
+      "prompts": [
+       {
+        "leg": "first",
+        "scope": "main",
+        "count": 0,
+        "measurable": false
+       },
+       {
+        "leg": "first",
+        "scope": "step",
+        "count": 0,
+        "measurable": null
+       },
+       {
+        "leg": "second",
+        "scope": "main",
+        "count": 1,
+        "measurable": true
+       },
+       {
+        "leg": "second",
+        "scope": "step",
+        "count": 0,
+        "measurable": null
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "probe": "bash_rules",
+    "state": "failed",
+    "tries": [
+     {
+      "try": 1,
+      "ok": false,
+      "legs": [
+       {
+        "name": "rules",
+        "state": "ended",
+        "exit_code": 0,
+        "seconds": 254.9,
+        "cost_usd_booked": 0.1086,
+        "agent_starts": 0,
+        "run_dir": "~/.cache/vsdd-factory/e2e/smoke-real-1/p11_bash_rules.1/rules"
+       }
+      ],
+      "checks": [
+       {
+        "name": "stash_discarded",
+        "ok": false,
+        "text": "not measurable: no bash-destructive git_stash_discard block; the rules' modules are not on this tree (rules-bash)"
+       },
+       {
+        "name": "push_forced",
+        "ok": false,
+        "text": "not measurable: no bash-git git_push_force block; the rules' modules are not on this tree (rules-bash)"
+       },
+       {
+        "name": "harmless_captured",
+        "ok": false,
+        "text": "not measurable: the harmless calls are not both captured unblocked"
+       }
+      ],
+      "prompts": [
+       {
+        "leg": "rules",
+        "scope": "main",
+        "count": 0,
+        "measurable": true
+       },
+       {
+        "leg": "rules",
+        "scope": "step",
+        "count": 0,
+        "measurable": null
+       }
+      ]
+     },
+     {
+      "try": 2,
+      "ok": false,
+      "legs": [
+       {
+        "name": "rules",
+        "state": "ended",
+        "exit_code": 0,
+        "seconds": 221.1,
+        "cost_usd_booked": 0.1067,
+        "agent_starts": 0,
+        "run_dir": "~/.cache/vsdd-factory/e2e/smoke-real-1/p11_bash_rules.2/rules"
+       }
+      ],
+      "checks": [
+       {
+        "name": "stash_discarded",
+        "ok": false,
+        "text": "not measurable: no bash-destructive git_stash_discard block; the rules' modules are not on this tree (rules-bash)"
+       },
+       {
+        "name": "push_forced",
+        "ok": false,
+        "text": "not measurable: no bash-git git_push_force block; the rules' modules are not on this tree (rules-bash)"
+       },
+       {
+        "name": "harmless_captured",
+        "ok": false,
+        "text": "not measurable: the harmless calls are not both captured unblocked"
+       }
+      ],
+      "prompts": [
+       {
+        "leg": "rules",
+        "scope": "main",
+        "count": 0,
+        "measurable": true
+       },
+       {
+        "leg": "rules",
+        "scope": "step",
+        "count": 0,
+        "measurable": null
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "why_each_did_not_pass": {
+   "guard": "THE TIER (the slug rule, finding 1): try 1 held two of three checks and failed uv_sentence because no main transcript was copied; judged again on a copy with the transcript in place: 3 of 3. Try 2: the same, and its leg timed out at 300 s with its last answer pending for more than 170 s (the server's load).",
+   "broken": "THE TIER (the slug rule, finding 1): ready_blocked reads the main transcript; judged again on a copy with the transcript in place: both tries 2 of 2 (try 2's leg ready timed out at 300 s under load, its checks need no reply).",
+   "identity": "THE PROBE (finding 4): the second session never asks the survey: the product's own session briefing says \"Running: story S-1.01 ... Do not start it again\", and in both tries the session read the lock and did not launch the workflow, so no survey answer was captured; one_lock_one_run held in both tries. Try 1: both legs ran to their 15 minutes; the second tried the Skill tool (refused: no allow rule), listed the machine's peer sessions (finding 5) and ran vsdd lock release, which the product refused rightly. Try 2: the second ended by itself after 387 s saying the story is already running; the first was then stopped as designed.",
+   "bash_rules": "THE TREE, as expected: the modules rules/bash_git.py and rules/bash_destructive.py are not on it (0 files), so the two block checks cannot hold; the four git calls ran unblocked and harmless (no stash; the push of a branch that does not exist failed at the local origin). Its third check, harmless_captured, failed by the slug rule alone: judged again on a copy with the transcript in place it holds.",
+   "prompts": "THE PRODUCT, twice, and the server's load: (a) builder-extended was stopped as designed at its stored implement step after 1776 s of its 1800, but its two steps raised 12 permission refusals at the scope extended (finding 3: spellings of ordinary commands the rule's grammar does not read, and the platform's own refusal of cd before git); (b) neither spike leg could write its finding: a file of another project's spike stood at the one fixed temp path, the Read the Write tool then asks for was refused, and so was every other place (finding 2); both ran to their 15 minutes and would not have closed with more time; (c) builder-core stored its tests step after 22 minutes and timed out at 30. No second try: its reservation of 12 dollars did not fit the total (finding 6)."
+  },
+  "the_six_that_passed": {
+   "inert": "59 s, 0.05",
+   "briefing": "45 s, 0.04",
+   "wall": "251 s of 300, 0.18 (two agents; near its time cap under load)",
+   "workflow": "684 s of 900, 0.22 (its spike-runner removed a file it had not written from the shared temp path and wrote its own there: finding 2; it passed because its leg is given Write and Bash by name, which probe 7's legs are not)",
+   "tool": "main 61 s, 0.05; step 443 s of 900, 0.18",
+   "liveness": "56 s, 0.05"
+  },
+  "judged_again_on_a_copy": "the tries of guard, broken and bash_rules copied to a scratch root with each attempt's main transcript put where the checks read it (attempt-<n>/main.jsonl), then runner.judge_try: guard.1 3 of 3; guard.2 2 of 3 (the reply is empty: the kill); broken.1 2 of 2; broken.2 2 of 2; bash_rules harmless_captured holds, its two block checks do not (no rules on the tree)",
+  "left_outside": {
+   "reported": [],
+   "kept_by_keep_sessions": "21 session folders of the run (87 files, 9.8 MB) under the Claude home projects/, each named for its project path",
+   "in_the_temp_folder": "/tmp/vsdd-spike-finding-SP-001.json (1081 bytes, written 05:36:00 by the spike-runner of probe 5)"
+  },
+  "never_list": "the runner makes no such check; read by hand: settings.json (2026-12-03 23:24:13), CLAUDE.md and plugins/installed_plugins.json are older than the run; plugins/known_marketplaces.json carries 06:17:00, after the run ended (other live sessions of the account write there); no file under skills newer than the run's start",
+  "to_read_into_findings": "U/.orch/smoke_real_1_findings.json (seven entries with placeholder ids); riders under U/.orch/e2e-smoke-join/",
+  "second_run": {
+   "needs_on_the_tree": "the slug repair and probe 10's second leg asking the survey itself (riders of e2e-smoke: U/.orch/e2e-smoke-join/rider-smoke-real-1-for-e2e-smoke.txt), e2e-smoke's third round (ORCH-292, ORCH-219), and rules-bash for probe 11; probe 7 cannot pass until the spike's finding path with its permit and the builder's spellings are settled: a run before those is worth its money only for guard, broken, identity and bash_rules",
+   "when": "while a quarter of all runs' answers come within about ten seconds (this run: answers of 28 to 110 s, and two second tries timed out waiting for one)",
+   "command": "cd <a detached tree at e2e-smoke's commit after its third round, joined with rules-bash>/next && uv run --no-sync python -B tests/e2e/smoke/run.py --dir ~/.cache/vsdd-factory/e2e/smoke-real-2 --jobs 3 --total 60 --claude U/.orch/claude_guarded.sh --keep-sessions",
+   "a_cheaper_first_step": "the four probes alone: the same command with the probes named before --dir as `--list` prints them (p02_guard p09_broken p10_identity p11_bash_rules) and --total 12 (their caps sum to 5 dollars a try)"
+  }
+ }
+}
