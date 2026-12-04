@@ -1,0 +1,146 @@
+[
+  {
+    "id": "widen-survey-story-r3-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Built on the trunk before this sweep: the unit status landed (commit 1e23ad3aa, on this tree) with the travelling hunks of STACK-status-2 applied - the landed outcome STACK-status-3 in rewrite/findings/outcomes/widen-status-r4.json records it under the same registry matter. In next/tests/unit/test_status_report.py both tests install the stand-in as the guard demands - line 800 and line 857: monkeypatch.setitem(gate_evidence._REGISTERED, \"plan\", plan_gate) - and no _REGISTERED.pop remains anywhere in the file (grep). Measured on my tree: the two tests alone give '2 passed in 1.66s' with no teardown error, where the finding recorded '2 passed, 2 errors'.",
+    "where": "next/tests/unit/test_status_report.py::test_the_push_line_through_a_real_checkpoint and ::test_push_row_survives_a_busy_store_through_a_real_checkpoint"
+  },
+  {
+    "id": "widen-wf-ingest-r3-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "Built by the fourth round of origin-manifest, which is an ancestor of the trunk: TestPipelineInCopy::test_problem_differs_then_write no longer renders one hardcoded script - the file reads 'name, path = sorted(wm.script_files(plugin).items())[0]' and, at the assertion, 'entries = tree_rows(plugin)' under the comment 'the expectation is the copy's own shipped scripts, the edited script among them, never a dictionary that names one script alone (STACK-origin-manifest-1)'. Measured on my tree with ingest.js and plan.js shipped: '1 passed in 3.27s' (the same run for WB-wf-plan-2 and widen-wf-plan-r3-C1-1 below).",
+    "where": "next/tests/lint/test_origin_manifest_build.py::TestPipelineInCopy::test_problem_differs_then_write"
+  },
+  {
+    "id": "wf-feature-r3-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "Taken and fixed under the same id by the landed sixth round of survey-build (rewrite/findings/outcomes/widen-survey-build-r6.json, outcome 'fixed'): every real 'survey ingest' in the seam file types '--wait 60' where it typed '--wait 0' (five places), so the tests receive a run and not the pending answer with no run id. Measured on my tree: the whole file gives '18 passed in 8.36s', test_seam_survey and test_seam_survey_reference among them.",
+    "where": "next/tests/unit/test_wf_ingest_seam.py"
+  },
+  {
+    "id": "widen-team-sync-r3-C2-5",
+    "outcome": "fixed",
+    "what_was_done": "Built by ORCH-57 in the landed round fix-dated-tests (rewrite/findings/outcomes/fix-dated-tests.json): test_spike_worktrees_kept_while_open_or_young no longer trusts the calendar - the young spike's 'recorded' is computed from the clock ('recorded': _stamp(-1 * 86400), under the comment 'the young case's time is measured from the clock (ORCH-57): a literal here goes past the thirty-day window by 2026-12-01') and the past-window case is time.time() - 40 * 86400. Measured on my tree today (2026-12-04, past the old 2026-12-01 cliff where the literal failed): '1 passed in 0.49s'.",
+    "where": "next/tests/unit/test_status_fix.py::test_spike_worktrees_kept_while_open_or_young"
+  },
+  {
+    "id": "WB-wf-plan-2",
+    "outcome": "rejected",
+    "what_was_done": "Rejected: the same matter as widen-wf-ingest-r3-C1-2, whose outcome in this file is 'fixed' - the correction of origin-manifest's fourth round is an ancestor of the trunk, the hardcoded {'story': ...} dict at the named line is gone (entries come from tree_rows(plugin)), and the test passes on my tree: '1 passed in 3.27s'.",
+    "where": "next/tests/lint/test_origin_manifest_build.py::TestPipelineInCopy::test_problem_differs_then_write"
+  },
+  {
+    "id": "WB-delivery-pr-2",
+    "outcome": "fixed",
+    "what_was_done": "Built as the entry records: the double answers the branch's live head and re-computes mergeable unless a test pins the value. next/tests/doubles/gh/gh_double.py: the pull form answers 'headRefOid': _live_head(state, pull); _live_head's docstring 'a real host follows the branch, so a push of it moves the pull request's head'; _fresh_mergeable returns pull['pinned_mergeable'] when a test pinned it (control.force) and otherwise _trial_mergeable(state, _live_head(state, pull), ...). Measured: tests/unit/test_delivery_pr_double.py gives '6 passed in 3.23s'.",
+    "where": "next/tests/doubles/gh/gh_double.py (the merge handler, the pull form)"
+  },
+  {
+    "id": "widen-prelude-r5-C1-3",
+    "outcome": "left-for-builder",
+    "what_was_done": "LEFT FOR spec-round: the loader half is built, the spec page half still stands. Built: next/tests/e2e/fixtures/load.py REFUSED_CHARACTERS = re.compile(r'[\\x00-\\x1f\\x7f\\']') (line 76) - the loader refuses only an apostrophe, a control character or DEL, its refusal reason is fresh ('an apostrophe, or a control character'), and the comment and test cite this id (tests/unit/test_e2e_fixture.py:255-261; my run of test_e2e_fixture.py is green). Standing: rewrite/spec/packaging/sample-project.md line 92 still states the old grammar with the stale reason - 'a directory that is not empty, lies inside a git work tree, or carries a character outside A-Za-z0-9_@%+=:,./- - the hook approves vsdd -C <dir> only for such words (ORCH-2)' - which the loader no longer holds (a space or an accented letter is carried, quoted). The page must say the grammar as the loader holds it: a bare word of that set, or one single-quoted word holding no apostrophe and no control character.",
+    "where": "rewrite/spec/packaging/sample-project.md line 92; next/tests/e2e/fixtures/load.py _refuse_bad_directory (line 465)"
+  },
+  {
+    "id": "WB-agents-analysis-3",
+    "outcome": "fixed",
+    "what_was_done": "Built the head-note way the proposal allows (by the landed unit spike-bounds, H8): the corpus's head note in next/tests/hooks/cases/ordinary-commands.toml now says 'A spike runner's working directory is the platform's throwaway worktree (<root>/.claude/worktrees/<name>), which is neither root nor worktree; the spike-bounds entries stand at root as the nearest mount. That does not understate the rule: the runner's bounds bind by its agent id and its open ledger entry, never by the working directory'. Measured: tests/hooks/test_ordinary_commands.py green in my run ('26 passed', one process with the heredoc test and test_e2e_fixture.py).",
+    "where": "next/tests/hooks/cases/ordinary-commands.toml (the head note); next/tests/hooks/test_ordinary_commands.py"
+  },
+  {
+    "id": "WR-rules-order-12",
+    "outcome": "fixed",
+    "what_was_done": "Every numbered part stands built on the trunk. (1) RB-1: rewrite/spec/rules/merge-guard.md line 149 reads 'a tool call that runs the host tool's merge command (`host.MERGE_ARGV`)' - the 'runs `gh pr merge`' wording is gone. (2) widen-gate-guard-r4-C2-3: test_heredoc_opener_line_keeps_its_tail's docstring says 'The runner's 4 s deadline is taken out of what the test measures (the finding widen-gate-guard-r4-C2-3)', and the test is green in my run. (3) The corpus renames: next/tests/hooks/cases/ordinary-commands.toml holds rules-order-1 .. rules-order-12 and no auto-allow-filter-* or gate-guard-uv-* row remains (grep). (4) The handed ids have outcome entries in rewrite/findings/outcomes/widen-rules-order.json (16 entries): RB-1, widen-gate-guard-r4-C2-3, WR-gate-guard-F2-1, WR-hook-core-F1-2, WB-auto-allow-2, WR-auto-allow-F1-3, WR-auto-allow-F1-1, WR-gate-guard-F1-1, WR-agents-analysis-12 all present. Measured: my run of tests/hooks/test_ordinary_commands.py with tests/hooks/test_tests_first.py::test_heredoc_opener_line_keeps_its_tail: '26 passed'.",
+    "where": "rewrite/spec/rules/merge-guard.md line 149; next/tests/hooks/test_tests_first.py::test_heredoc_opener_line_keeps_its_tail; next/tests/hooks/cases/ordinary-commands.toml; rewrite/findings/outcomes/widen-rules-order.json"
+  },
+  {
+    "id": "widen-spike-bounds-r6-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Built (text only, as the proposal asks): the docstring of test_device_stdin_read_passes_outside_still_denied now points at '(the reader's ``reads._DEVICES``, dropped in ``reads._collect_text``)' instead of agents-reviewers' _device_target, and a grep of next/ for _device_target and _device_word_carried finds nothing. Measured: '1 passed in 0.75s'.",
+    "where": "next/tests/hooks/test_spike_bounds_walls.py::test_device_stdin_read_passes_outside_still_denied (docstring)"
+  },
+  {
+    "id": "WB-agents-support-2",
+    "outcome": "fixed",
+    "what_was_done": "Built as AS-2/D6 asked, by the stamps-follow-the-heading rule: the stamped:severity and stamped:keyrule regions sit in the agents whose results carry findings - code-reviewer.md, ui-reviewer.md, security-reviewer.md, scenario-reviewer.md, holdout-evaluator.md and technical-writer.md (its docs-drift sweep, lines 18-29) - and the build's is_reviewer decides by the text: tools/build.py 'A file whose text carries a line that is exactly ``## Severity`` is a reviewer by the heading (AS-2, WB-agents-support-2): the stamps follow the heading'. Measured: tests/lint/test_agents_support_files.py '59 passed in 0.73s'.",
+    "where": "next/plugins/vsdd-factory/agents/*.md (the stamped regions); next/tools/build.py is_reviewer; next/tests/lint/test_agents_support_files.py::TestDocsDrift"
+  },
+  {
+    "id": "widen-skills-authoring-r4-C2-4",
+    "outcome": "fixed",
+    "what_was_done": "Settled and built: the cap decision (D40) was answered and fix-size-cap built it - next/tests/lint/shipped_lint.py line 878 'PLUGIN_TOTAL_MAX = 10 * 1024 * 1024' (file cap 256 KB), and rewrite/spec/tables/lint-checks.toml's [L-SIZE] row reads 'The plugin directory is at most 10 MB -- 10 x 1024 x 1024 bytes, the icon in the total'. The landing's whole suite was green on this very commit; measured on my tree: '1 passed in 0.26s'. The 'Waiting on the user' item can read as answered.",
+    "where": "next/tests/lint/shipped_lint.py (PLUGIN_TOTAL_MAX); next/tests/lint/test_lint_tree.py::TestSizeExamples::test_the_real_tree; rewrite/spec/tables/lint-checks.toml [L-SIZE]"
+  },
+  {
+    "id": "widen-survey-build-r5-C2-1",
+    "outcome": "left-for-builder",
+    "what_was_done": "LEFT FOR co-tests-late: the proposal is not built. tests/lint/test_ingest_workflow.py::test_lint_node (lines 67-85) still ends with out = (proc.stdout + proc.stderr)[-8000:] and 'assert proc.returncode == 0, f\"node ingest tests failed:\\n{out}\"' - no --test-reporter=tap, no not-ok blocks, no signal - so a node file that ends early under load would again name no subtest (the original defect). Measured today: '1 passed in 1.26s' alone and '4 passed' as a file; the queue (test_slot.py, 48 slots) has retired the load label on this machine, but the entry's improvement - a failure message that names the subtest - is still to build.",
+    "where": "next/tests/lint/test_ingest_workflow.py::test_lint_node"
+  },
+  {
+    "id": "widen-wf-plan-r3-C1-1",
+    "outcome": "rejected",
+    "what_was_done": "Rejected: the same matter as WB-wf-plan-2 and widen-wf-ingest-r3-C1-2 (outcome 'fixed' in this file). The join the entry awaited has happened - origin-manifest's fourth round is an ancestor of the trunk - and the test passes on the trunk with plan.js and ingest.js shipped: '1 passed in 3.27s', no edit needed by anyone. Nothing is asked of origin-manifest.",
+    "where": "next/tests/lint/test_origin_manifest_build.py::TestPipelineInCopy::test_problem_differs_then_write"
+  },
+  {
+    "id": "WB-survey-build-3",
+    "outcome": "fixed",
+    "what_was_done": "Built by STACK-survey-story-1 (rewrite/findings/outcomes/widen-survey-story-r3.json, outcome 'fixed'): RULE_ERROR_REPEATS left __all__ (next/plugins/vsdd-factory/py/vsdd/state/status_rule_errors.py, '__all__: list[str] = []') and stays a documented module name, and the state spec names it - rewrite/spec/topics/status-report.md 'rule_errors: a rule with RULE_ERROR_REPEATS = 3 or more rule.error events in the two newest' - which is what the facade test demands. Measured: '1 passed in 0.28s'.",
+    "where": "next/tests/unit/test_state_facade.py::test_flat_names_are_state_api_names"
+  },
+  {
+    "id": "WR-skills-control-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "Built the proposal's first way: the resume leg no longer rides the wall clock - the test's own comment cites this id: 'The resumed call carries a limit well above the stand-in's run time (WR-skills-control-C2-2): the stored limit is the killed attempt's 3 s, and a resumed attempt killed by THAT limit would be the driver's doing, not the test's.' Measured: '1 passed in 6.18s'.",
+    "where": "next/tests/unit/test_e2e_probe.py::test_timeout_kills_and_resume_continues"
+  },
+  {
+    "id": "WR-survey-build-F1-3",
+    "outcome": "left-for-builder",
+    "what_was_done": "LEFT FOR co-tests-late: the bound is still wall time. next/tests/unit/test_gate_wave_job.py::test_kill_mid_measure_is_bounded waits for the worker and for both lanes inside 'while time.monotonic() - started < 30' (line 486) and a 60-fold ps-scan with sleep 0.5 - the events (the job's record, the two sleeps seen in ps) are watched inside a 30 s window, not bounded on. It passes alone on my tree ('1 passed in 4.53s'), and the orchestrating session's ruling of 2026-12-04 already tracks this test among the five that fail only under load and are being fixed elsewhere ('tests/unit/test_gate_wave_job.py::test_kill_mid_measure_is_bounded, by its window of 30 s to see both lanes').",
+    "where": "next/tests/unit/test_gate_wave_job.py::test_kill_mid_measure_is_bounded"
+  },
+  {
+    "id": "WR-survey-build-F1-5",
+    "outcome": "fixed",
+    "what_was_done": "Settled the first way and built by WR-survey-build-C1-1 (rewrite/findings/outcomes/widen-survey-build-r4.json, outcome 'fixed'): delivery_governed_fixtures.HOTFIX_CYCLE is 'hotfix-1.2.1' (D3's form, line 32 - not 'c-1'), _set_hotfix_cycle closes the product cycle and opens the hotfix cycle record, and worktrees._hotfix_branch_of is the documented reading the proposal's first horn predicts: 'a hotfix cycle's id has the form hotfix-<version>', a record whose id spells no version is the typed WorktreeError('hotfix_id') - the c-1 fallback is gone. Measured: tests/unit/test_delivery_governed_need.py::test_hotfix_local_merges_onto_the_hotfix_branch_only passes ('2 passed' with test_make_absent_blocks_both_import_forms).",
+    "where": "next/tests/unit/delivery_governed_fixtures.py (HOTFIX_CYCLE, _set_hotfix_cycle); next/plugins/vsdd-factory/py/vsdd/state/worktrees.py _hotfix_branch_of"
+  },
+  {
+    "id": "fix-gate-registry-C1-2",
+    "outcome": "left-for-builder",
+    "what_was_done": "LEFT FOR co-tests-late: the unused import still stands on the trunk. Measured: 'uv run --no-sync ruff check --no-cache tests/unit/test_status_report.py' prints 'Found 1 error' - F401 at line 631, 'from vsdd.state import locks as locks_store' imported and not used (the test's body uses runs_store and now only). The removal hunk rides in /Users/jmagady/dev2/vsdd-factory-units/.orch/status-registry.patch (line 9: '-    from vsdd.state import locks as locks_store'), but the landed unit status (commit 1e23ad3aa, STACK-status-3) rebuilt the file's registry hunks and the import stayed. One line to drop.",
+    "where": "next/tests/unit/test_status_report.py line 631"
+  },
+  {
+    "id": "fix-git-forms-r2-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "Fixed by the same build as widen-team-sync-r3-C2-5: ORCH-57 in the landed round fix-dated-tests made the young spike's 'recorded' relative to the clock (_stamp(-1 * 86400)) in test_spike_worktrees_kept_while_open_or_young, exactly what this entry proposed ('give the young entry a recorded (and opened) time computed from time.time()'). Measured on my tree, past the old calendar cliff (the literal 2026-11-01T00:00:00Z was past SPIKE_RETAIN_DAYS=30 since 2026-12-01): '1 passed in 0.49s'.",
+    "where": "next/tests/unit/test_status_fix.py::test_spike_worktrees_kept_while_open_or_young"
+  },
+  {
+    "id": "fix-git-forms-r3-C2-3",
+    "outcome": "rejected",
+    "what_was_done": "Rejected: its own text says 'This is fix-git-forms-r2-C1-2 (S2c), measured again. Merge this entry into it' - the same dated-test matter as fix-git-forms-r2-C1-2, whose outcome in this file is 'fixed' (built by ORCH-57 in fix-dated-tests; measured today '1 passed in 0.49s').",
+    "where": "next/tests/unit/test_status_fix.py::test_spike_worktrees_kept_while_open_or_young"
+  },
+  {
+    "id": "widen-baseline-r4-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Built: the isolation defect is gone from both files - every stand-in in tests/unit/test_survey_plan_done.py and tests/unit/test_survey_plan_close.py is installed through the guard's forms, monkeypatch.setitem(gate_evidence._REGISTERED, name, fn) or monkeypatch.delitem, and no _REGISTERED.pop remains in either file (grep; the guard conftest.py gate_registry_standing of fix-gate-registry is on the tree). Measured exactly as the proposal's test asks, in one process: 'pytest tests/unit/test_survey_plan_done.py tests/unit/test_survey_plan_close.py tests/unit/test_gate_plan_cli.py' gives '38 passed in 29.44s' - the two gate-plan tests that failed after the survey tests at the finding's measurement now pass.",
+    "where": "next/tests/unit/test_survey_plan_done.py; next/tests/unit/test_survey_plan_close.py; next/tests/unit/test_gate_plan_cli.py"
+  },
+  {
+    "id": "widen-verdicts-rest-r3-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "Built by STACK-gate-plan-3: make_absent's module branch now also drops the parent package's attribute - next/tests/unit/gate_plan_project.py lines 291-296: 'the parent keeps no attribute the from-import form would read ... monkeypatch.delattr(holder, leaf, raising=False)' - and the docstring says so ('``from <parent> import <leaf>`` reads that attribute before ``sys.modules`` - with it dropped, every import form takes the absent path (STACK-gate-plan-3)'). The proposal's test exists and passes: tests/unit/test_gate_plan_lib.py::test_make_absent_blocks_both_import_forms, which imports the real module, asserts getattr(parent, leaf) is module, masks it, and asserts both import forms raise ImportError ('2 passed' in my run).",
+    "where": "next/tests/unit/gate_plan_project.py (make_absent); next/tests/unit/test_gate_plan_lib.py::test_make_absent_blocks_both_import_forms"
+  },
+  {
+    "id": "widen-walls-write-r3-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "Built the explicit-stamp way: test_failed_runs_reset_by_progress_and_settlement takes one stamp ('stamp = now_stamp()') and reuses it for the stage entry's 'at', run_end(root, run1, now=stamp), run_open(..., now=stamp) and failed_runs(root, CYCLE, STORY, run2, stamp) == 0, under the comment 'The stamps are explicit, so the entry sits at the shared second T: it is inside run1's window, and run2 opens and is assessed in that same second - no second-granular boundary race (a widening finding)'; the opposite case is asserted too ('Without the entry both runs would count as failed': failed_runs == 2). Measured: '1 passed in 1.18s'.",
+    "where": "next/tests/unit/test_unit_outcome.py::test_failed_runs_reset_by_progress_and_settlement"
+  }
+]
