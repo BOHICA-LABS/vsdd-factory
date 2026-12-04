@@ -5651,3 +5651,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - The cut of hub-deliver made ready ahead of its signal (cut_hub_deliver.sh, pre-flighted in scratch); ORCH-227 and ORCH-228 numbered. Written at 18:11.
 
 - The unit release sealed (5f54c2ba), synced onto the top as cbc04719, not stacked: its join repairs go through the light round widen-release-r2 (ORCH-229, ORCH-230). Written at 18:18.
+
+- widen-release-r2 launched (won9abwme): the join repairs of release, one pass. Written at 18:25.

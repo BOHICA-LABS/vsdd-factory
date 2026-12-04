@@ -1,0 +1,74 @@
+[
+ {
+  "id": "ORCH-229",
+  "unit": "widen-release-r2"
+ },
+ {
+  "id": "WR-release-2",
+  "unit": "widen-release-r2"
+ },
+ {
+  "id": "WR-release-C2-1",
+  "unit": "widen-release-r2"
+ },
+ {
+  "id": "WR-release-14",
+  "unit": "close-out"
+ },
+ {
+  "id": "WR-release-15",
+  "unit": "close-out"
+ },
+ {
+  "id": "WR-release-C2-2",
+  "unit": "close-out"
+ },
+ {
+  "id": "REL-2",
+  "unit": "close-out"
+ },
+ {
+  "id": "WR-release-C1-2",
+  "unit": "co-tests-late"
+ },
+ {
+  "id": "WR-release-F1-2",
+  "unit": "co-tests-late"
+ },
+ {
+  "id": "REL-1",
+  "unit": "close-out"
+ },
+ {
+  "id": "REL-3",
+  "unit": "close-out"
+ },
+ {
+  "id": "REL-4",
+  "unit": "close-out"
+ },
+ {
+  "id": "REL-5",
+  "unit": "team-delivery"
+ },
+ {
+  "id": "D33-27",
+  "unit": "team-delivery"
+ },
+ {
+  "id": "REL-6",
+  "unit": "spec-round"
+ },
+ {
+  "id": "REL-7",
+  "unit": "close-out"
+ },
+ {
+  "id": "WB-release-9",
+  "unit": "close-out"
+ },
+ {
+  "id": "ORCH-230",
+  "unit": "widen-release-r2"
+ }
+]
