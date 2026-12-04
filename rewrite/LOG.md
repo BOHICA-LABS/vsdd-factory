@@ -5945,3 +5945,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - the story tier's kill legs failed by my guard (a stopped session is killed before its end hooks run); both tier runs stopped; a fork repairs the guard on a copy; co-tests-late-b sealed (2972827d), its join runs; ORCH-336, ORCH-337 Written at 07:42.
 
 - the record made whole for a compaction at 07:47 Written at 07:48.
+
+- 07:52 on 2026-12-04: co-tests-late-b stacked at 4f899fc5 (suite 10,091 passed, 0 failed): seven levels; WW-2 ruled a named limit of 1.0; WW-3 to be cut with --now. Written at 07:52.
