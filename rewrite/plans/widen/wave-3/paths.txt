@@ -2240,3 +2240,17 @@ fix-release-seam  hunk next/plugins/vsdd-factory/methods/discovery.md
 fix-release-seam  hunk next/plugins/vsdd-factory/methods/market-intel.md
 fix-release-seam  hunk next/plugins/vsdd-factory/methods/risk-sweep.md
 fix-release-seam  hunk next/plugins/vsdd-factory/methods/retrospective.md
+
+# The narrow round fix-dev-fd (ORCH-145 alone), cut from the stack's top: a process-relative name
+# (/dev/fd/<n>, /dev/stdin, /dev/stdout, /dev/stderr, and on Linux /proc/self/fd/<n>, /proc/<pid>/fd/<n>) is
+# judged by its spelling and never resolved through the judging process: one block of hooks/paths.py and the
+# first statement of classes_of and of forms_of, in the shape fix-walls-paths' fourth round holds it; a test
+# file and a table of breaks of the round's own; one clause of the read-walls page and one sentence of the
+# rule-model page. hooks/reads.py, rules/write_scopes.py and tests/hooks/test_walls_read_rule.py get no line:
+# the round does not touch them.
+fix-dev-fd  own  rewrite/findings/outcomes/fix-dev-fd*.json
+fix-dev-fd  own  next/tests/hooks/test_fix_dev_fd_*.py
+fix-dev-fd  own  next/tests/hooks/fix_dev_fd_breaks.json
+fix-dev-fd  hunk next/plugins/vsdd-factory/py/vsdd/hooks/paths.py
+fix-dev-fd  hunk rewrite/spec/rules/read-walls.md
+fix-dev-fd  hunk rewrite/spec/topics/rule-model.md

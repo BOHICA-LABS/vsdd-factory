@@ -1,0 +1,164 @@
+[
+ {
+  "id": "WR-team-records-1",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the first fix pass, confirmed by the first confirmation (8 of 14): The two held C4 legs were brought to the link model as the recommendation ruled: in test_delivery_governed_need.py both w5b and w5c open the merge before the spec approval (the empty link is the one in force), and test_delivery_governed_deps.py's S-9.99 leg opens the merge before the approval; the skills-control leg opens the spec decision without a subject, as the product does (C1). decisions_list(kind=) now decides on the file's name before read_record, so a record of another kind that does not read cannot take the listing down, and test_t7_standing_prune_d8 passes again. All four tests pass; the two of the four files outside this round's pytest line were run whole besides it. AT THE REPORT (the fork): the four tests pass in the unit's line and the drive test passed twenty runs of twenty. THREE LANDED TEST FILES OF OTHER UNITS WERE EDITED FOR IT, by the reviewer's recommendation and without a ruling of the orchestrating session, which the recommendation asked for: the two held C4 legs of test_delivery_governed_deps.py and test_delivery_governed_need.py open the merge before the spec approval (the plan's C4 reads the merge's stored link; the old legs gave a merge opened after the approval an earlier settle time, a history one clone cannot write), each leg still asserting 'not read'; test_skills_control_commands.py opens the spec decision as the product opens one, with no subject (the fork read the product's four decision_open sites: none opens `spec` with a subject; a story's own decision of that family is `spec-gap`). The plan's section 2 says 'unedited'; the hunk lines are in U/.orch/team-records-paths-report.txt for the orchestrating session to add or refuse. sealed by the fork at 21:20 on 2026-12-03 as 29ea7aab83021724e271e1cfde2f4fa751ed9235 on 41afd6dc; the unit's line with the four held files of WR-team-records-1 run whole through the queue: 2 failed, 1135 passed, 7 skipped, 1 xfailed in 285.87s (0:04:45) (the two red are the base's: test_survey_plan_frame.py::test_t23_m4_and_m5_remedies waits for team-claims' schema, test_delivery_governed_need.py::test_hotfix_local_merges_onto_the_hotfix_branch_only fails alone at the base); breaks 37 of 37; node 285 of 285.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py; next/tests/unit/test_delivery_governed_need.py; next/tests/unit/test_delivery_governed_deps.py; next/tests/unit/test_skills_control_commands.py; next/tests/unit/test_cycles_close.py"
+ },
+ {
+  "id": "WR-team-records-2",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the second fix pass, confirmed by the second confirmation (10 of 10): In _publish, claims.team_on is asked before the unresolved-id note: a solo project is told no publish note at all (team use off answers ''), and the fallback note for an id that did not resolve answers only on a team clone. The resolve-before-settle order itself was already correct; the new two-cycle g:typed legs hold it: test_bare_id_over_two_cycles_solo_tells_no_publish_note (a solo project with the id open in c-1 and approved in _standing: the open holder settles, no 'does not resolve' and no publish note in the answer) and test_bare_id_over_two_cycles_publishes_keyed (a team clone with the same two records: the job keyed plan.S-9.01@c-1, the publish note told, no unresolved note). The break tr-where-before-settle reverts the fix as one region: _where moved after _settle and the note back before the team_on ask; the solo leg fails on it (the ambiguous resolution tells the note), and run_breaks holds it. Declared hunk: rules/decisions.py is the unit's file; no path outside the lines. sealed by the fork at 21:20 on 2026-12-03 as 29ea7aab83021724e271e1cfde2f4fa751ed9235 on 41afd6dc; the unit's line with the four held files of WR-team-records-1 run whole through the queue: 2 failed, 1135 passed, 7 skipped, 1 xfailed in 285.87s (0:04:45) (the two red are the base's: test_survey_plan_frame.py::test_t23_m4_and_m5_remedies waits for team-claims' schema, test_delivery_governed_need.py::test_hotfix_local_merges_onto_the_hotfix_branch_only fails alone at the base); breaks 37 of 37; node 285 of 285.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/decisions.py (check, _publish); next/tests/hooks/test_team_records_callers.py (test_bare_id_over_two_cycles_solo_tells_no_publish_note, test_bare_id_over_two_cycles_publishes_keyed); next/tests/unit/team_records_breaks.json (tr-where-before-settle)"
+ },
+ {
+  "id": "WR-team-records-3",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the second fix pass, confirmed by the second confirmation (10 of 10): New two-process test test_open_in_two_processes: a child holds flush.lock, signals 'holding', measures the greatest place of the kind and writes its record inside the lock, while the parent opens a record of the same kind with no subject; the places are distinct (child 1, parent 2). Break tr-open-place-without-lock turns decision_open's `with locked(project, \"flush.lock\"):` into `if True:`; the parent's read then races the child's write and both records take one place, and the break is held. The sweep two-process test's child no longer reads stdin: the bounded sleep between its list write and its record write keeps the interleaving, the parent sweeps against the lock-held window, and no BrokenPipeError warning is left on any run. sealed by the fork at 21:20 on 2026-12-03 as 29ea7aab83021724e271e1cfde2f4fa751ed9235 on 41afd6dc; the unit's line with the four held files of WR-team-records-1 run whole through the queue: 2 failed, 1135 passed, 7 skipped, 1 xfailed in 285.87s (0:04:45) (the two red are the base's: test_survey_plan_frame.py::test_t23_m4_and_m5_remedies waits for team-claims' schema, test_delivery_governed_need.py::test_hotfix_local_merges_onto_the_hotfix_branch_only fails alone at the base); breaks 37 of 37; node 285 of 285.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py (decision_open, unchanged code); next/tests/unit/test_team_records_publish.py (test_open_in_two_processes, test_sweep_and_settle_in_two_processes); next/tests/unit/team_records_breaks.json (tr-open-place-without-lock)"
+ },
+ {
+  "id": "WR-team-records-4",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the first fix pass, confirmed by the first confirmation (8 of 14): _run_finished_rows rebuilds the sync's answer through _result on a raising row: `ok` false, the remedy recomputed for `failed`, the row named, the ids listed. test_row asserts the state, ok false and the recomputed remedy; its break keeps ok. sealed by the fork at 21:20 on 2026-12-03 as 29ea7aab83021724e271e1cfde2f4fa751ed9235 on 41afd6dc; the unit's line with the four held files of WR-team-records-1 run whole through the queue: 2 failed, 1135 passed, 7 skipped, 1 xfailed in 285.87s (0:04:45) (the two red are the base's: test_survey_plan_frame.py::test_t23_m4_and_m5_remedies waits for team-claims' schema, test_delivery_governed_need.py::test_hotfix_local_merges_onto_the_hotfix_branch_only fails alone at the base); breaks 37 of 37; node 285 of 285.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py; next/tests/unit/test_team_records_publish.py::test_row; next/tests/unit/team_records_breaks.json::tr-failed-row-ok"
+ },
+ {
+  "id": "WR-team-records-5",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the first fix pass, confirmed by the first confirmation (8 of 14): One grammar for the spec link: _spec_link writes it in spec_in_force, parse_spec_link reads it, and the dependency note reads by the parser — a value it refuses counts as no key and the time leg decides (5.1). d:odd settles its merge approved so the leg runs, and the break compares the raw value. sealed by the fork at 21:20 on 2026-12-03 as 29ea7aab83021724e271e1cfde2f4fa751ed9235 on 41afd6dc; the unit's line with the four held files of WR-team-records-1 run whole through the queue: 2 failed, 1135 passed, 7 skipped, 1 xfailed in 285.87s (0:04:45) (the two red are the base's: test_survey_plan_frame.py::test_t23_m4_and_m5_remedies waits for team-claims' schema, test_delivery_governed_need.py::test_hotfix_local_merges_onto_the_hotfix_branch_only fails alone at the base); breaks 37 of 37; node 285 of 285.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py; next/plugins/vsdd-factory/py/vsdd/delivery/dependencies.py; next/tests/unit/test_team_records_decisions.py::test_odd_fetched_records; next/tests/unit/team_records_breaks.json::tr-raw-spec-compare"
+ },
+ {
+  "id": "WR-team-records-6",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the second fix pass, confirmed by the second confirmation (10 of 10): A routes._stale_spec leg in test_sites: an approved spec decision at the LATER place carries a digest that no longer matches (a stale row is the answer), while the open record sits at the lesser place with the later time — sorting by opened answers None, the place answers ('spec.stale@cy-b',). The break tr-stale-spec-sort-by-opened reverts the sort to opened and is held. D33-7's outcome text is now true for all five readers. sealed by the fork at 21:20 on 2026-12-03 as 29ea7aab83021724e271e1cfde2f4fa751ed9235 on 41afd6dc; the unit's line with the four held files of WR-team-records-1 run whole through the queue: 2 failed, 1135 passed, 7 skipped, 1 xfailed in 285.87s (0:04:45) (the two red are the base's: test_survey_plan_frame.py::test_t23_m4_and_m5_remedies waits for team-claims' schema, test_delivery_governed_need.py::test_hotfix_local_merges_onto_the_hotfix_branch_only fails alone at the base); breaks 37 of 37; node 285 of 285.",
+  "where": "next/tests/unit/test_team_records_decisions.py (test_sites); next/tests/unit/team_records_breaks.json (tr-stale-spec-sort-by-opened)"
+ },
+ {
+  "id": "WR-team-records-7",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the second fix pass, confirmed by the second confirmation (10 of 10): (8) New g: leg test_no_identity_refusal_and_remedy: the typed settle without a git identity is refused no_identity naming both 'git config user.name' and 'git config user.email', no job is started, and after the two lines the typed command settles, lists and starts the keyed job. Break tr-mwho-email-line drops the email line from sync.M_WHO (the store's NO_IDENTITY_MESSAGE) and is held. test_remedies' docstring is now true: its body runs M-UNPUB as the refused caller runs it — with the remote unreachable the settle stands listed and refused ('settled here and not yet published'), and the vsdd sync the message names publishes it (M-WHO runs first, on the same record, before it). (9) The tests carry the plan's names: d:table is test_table, d:two_heads test_two_heads, d:odd test_odd, d:sites test_sites, d:checks test_checks (with test_checks_refusal_leaves and test_checks_broken), test_sites_order_by_place is test_sites_order, rp:lines are test_lines and test_lines_order, rp:bytes is test_bytes, and g:typed is test_typed; the breaks table names the new names throughout. sealed by the fork at 21:20 on 2026-12-03 as 29ea7aab83021724e271e1cfde2f4fa751ed9235 on 41afd6dc; the unit's line with the four held files of WR-team-records-1 run whole through the queue: 2 failed, 1135 passed, 7 skipped, 1 xfailed in 285.87s (0:04:45) (the two red are the base's: test_survey_plan_frame.py::test_t23_m4_and_m5_remedies waits for team-claims' schema, test_delivery_governed_need.py::test_hotfix_local_merges_onto_the_hotfix_branch_only fails alone at the base); breaks 37 of 37; node 285 of 285.",
+  "where": "next/tests/hooks/test_team_records_callers.py (test_no_identity_refusal_and_remedy, test_typed); next/tests/unit/test_team_records_publish.py (test_remedies, test_bytes); next/tests/unit/test_team_records_decisions.py (test_table, test_two_heads, test_odd, test_sites, test_checks, test_checks_refusal_leaves, test_checks_broken, test_sites_order); next/tests/unit/test_team_records_report.py (test_lines, test_lines_order); next/plugins/vsdd-factory/py/vsdd/state/sync.py (M_WHO); next/tests/unit/team_records_breaks.json (tr-mwho-email-line and the renamed tests)"
+ },
+ {
+  "id": "WR-team-records-8",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the first fix pass, confirmed by the first confirmation (8 of 14): T-SETTLE is rewritten as D2 and F1 state it: the id leaves by the equality of the record's blob at the head the sync fetched and the mount's file, never by a commit containing another. test_unreachable_remote points the clone's remote at a path that does not exist: the terminal refuses at its opening sync and writes nothing, the typed settle settles and lists, and `vsdd sync` when the remote is back publishes. test_live_run holds a live run record and proves the settlement publishes its record alone. sealed by the fork at 21:20 on 2026-12-03 as 29ea7aab83021724e271e1cfde2f4fa751ed9235 on 41afd6dc; the unit's line with the four held files of WR-team-records-1 run whole through the queue: 2 failed, 1135 passed, 7 skipped, 1 xfailed in 285.87s (0:04:45) (the two red are the base's: test_survey_plan_frame.py::test_t23_m4_and_m5_remedies waits for team-claims' schema, test_delivery_governed_need.py::test_hotfix_local_merges_onto_the_hotfix_branch_only fails alone at the base); breaks 37 of 37; node 285 of 285.",
+  "where": "rewrite/spec/tables/work-claim-checks.toml; next/tests/unit/test_team_records_publish.py::test_unreachable_remote, ::test_live_run"
+ },
+ {
+  "id": "WR-team-records-9",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the first fix pass, confirmed by the first confirmation (8 of 14): D33-19 is recorded left-for-builder: 'Built here: the line of a decision settled and not published (status_records; rp:lines); the rest as team-sync's outcome records it.' sealed by the fork at 21:20 on 2026-12-03 as 29ea7aab83021724e271e1cfde2f4fa751ed9235 on 41afd6dc; the unit's line with the four held files of WR-team-records-1 run whole through the queue: 2 failed, 1135 passed, 7 skipped, 1 xfailed in 285.87s (0:04:45) (the two red are the base's: test_survey_plan_frame.py::test_t23_m4_and_m5_remedies waits for team-claims' schema, test_delivery_governed_need.py::test_hotfix_local_merges_onto_the_hotfix_branch_only fails alone at the base); breaks 37 of 37; node 285 of 285.",
+  "where": "rewrite/findings/outcomes/widen-team-records.json"
+ },
+ {
+  "id": "WR-team-records-10",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the first fix pass, confirmed by the first confirmation (8 of 14): settle_decision writes settled_by_person and settled_on and lists the settlement only with team use on: a solo project's settle stores neither field nor list, so no caller is refused no_record on it. The d: test settles with team use off and a person given, and the break gates the fields on the person alone. sealed by the fork at 21:20 on 2026-12-03 as 29ea7aab83021724e271e1cfde2f4fa751ed9235 on 41afd6dc; the unit's line with the four held files of WR-team-records-1 run whole through the queue: 2 failed, 1135 passed, 7 skipped, 1 xfailed in 285.87s (0:04:45) (the two red are the base's: test_survey_plan_frame.py::test_t23_m4_and_m5_remedies waits for team-claims' schema, test_delivery_governed_need.py::test_hotfix_local_merges_onto_the_hotfix_branch_only fails alone at the base); breaks 37 of 37; node 285 of 285.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py; next/tests/unit/test_team_records_decisions.py::test_team_off_stores_no_fields_or_list; next/tests/unit/team_records_breaks.json::tr-team-off-gates-the-fields"
+ },
+ {
+  "id": "WR-team-records-11",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the first fix pass, confirmed by the first confirmation (8 of 14): The four sentences read as the code runs: the topic says a keyless record orders before every linked record; rules/decisions.md says the identity is read after the grammar's and the record's refusals, by the whole preflight with no network, not first and not one git call; _latest_spec's docstring says by the records' stored places; settle_decision's docstring puts no_identity and the settle check before bad_name and states the team-off behaviour of person and clone. sealed by the fork at 21:20 on 2026-12-03 as 29ea7aab83021724e271e1cfde2f4fa751ed9235 on 41afd6dc; the unit's line with the four held files of WR-team-records-1 run whole through the queue: 2 failed, 1135 passed, 7 skipped, 1 xfailed in 285.87s (0:04:45) (the two red are the base's: test_survey_plan_frame.py::test_t23_m4_and_m5_remedies waits for team-claims' schema, test_delivery_governed_need.py::test_hotfix_local_merges_onto_the_hotfix_branch_only fails alone at the base); breaks 37 of 37; node 285 of 285.",
+  "where": "rewrite/spec/topics/team-records.md; rewrite/spec/rules/decisions.md; next/plugins/vsdd-factory/py/vsdd/state/surveys/settle.py; next/plugins/vsdd-factory/py/vsdd/state/decisions.py"
+ },
+ {
+  "id": "WR-team-records-12",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the second fix pass, confirmed by the second confirmation (10 of 10): test_render_tells_one_settlement_once is extended with two spec records at the greatest place (spec@product-1 follows 5, and the twin spec@product-2): the rendered briefing names both ids in exactly ONE line ('two decisions share the newest place') beside the one unpublished-settlement line, and status_team's count line stays free of ids. Break tr-order-in-brief restores the order line to brief(); a second rendered line names both ids and the test fails; held. sealed by the fork at 21:20 on 2026-12-03 as 29ea7aab83021724e271e1cfde2f4fa751ed9235 on 41afd6dc; the unit's line with the four held files of WR-team-records-1 run whole through the queue: 2 failed, 1135 passed, 7 skipped, 1 xfailed in 285.87s (0:04:45) (the two red are the base's: test_survey_plan_frame.py::test_t23_m4_and_m5_remedies waits for team-claims' schema, test_delivery_governed_need.py::test_hotfix_local_merges_onto_the_hotfix_branch_only fails alone at the base); breaks 37 of 37; node 285 of 285.",
+  "where": "next/tests/unit/test_team_records_report.py (test_render_tells_one_settlement_once); next/tests/unit/team_records_breaks.json (tr-order-in-brief); status_records.brief itself is unchanged"
+ },
+ {
+  "id": "WR-team-records-13",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the second fix pass, confirmed by the second confirmation (10 of 10): (7) New typed leg test_not_open_sentence_is_told_once: a decision the remote holds settled is refused not_open through the hook runner, and the M-SETTLED sentence 'It was settled approve at ' appears exactly once in the refusal. The break tr-settled-twice-in-the-message is rewritten inline: it appends the sentence a second time in _not_open_message itself (no removed name, no NameError) and the leg fails on it; held. (5) The record path has one home: sync._decision_record_path is a read of decisions.record_location, which resolves the id and builds the path, catching one exception class (StoreError: a refusal or a corrupt record) where the two former definitions caught different classes. sealed by the fork at 21:20 on 2026-12-03 as 29ea7aab83021724e271e1cfde2f4fa751ed9235 on 41afd6dc; the unit's line with the four held files of WR-team-records-1 run whole through the queue: 2 failed, 1135 passed, 7 skipped, 1 xfailed in 285.87s (0:04:45) (the two red are the base's: test_survey_plan_frame.py::test_t23_m4_and_m5_remedies waits for team-claims' schema, test_delivery_governed_need.py::test_hotfix_local_merges_onto_the_hotfix_branch_only fails alone at the base); breaks 37 of 37; node 285 of 285.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py (_decision_record_path); next/plugins/vsdd-factory/py/vsdd/state/decisions.py (record_location, _not_open_message); next/tests/hooks/test_team_records_callers.py (test_not_open_sentence_is_told_once); next/tests/unit/team_records_breaks.json (tr-settled-twice-in-the-message)"
+ },
+ {
+  "id": "WR-team-records-14",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the first fix pass, confirmed by the first confirmation (8 of 14): The departure is reported and repaired on the writer's side: the sync's aside writer marks a set-aside decision record `decision_settled_first`, the reason the clone schema names, reading the record shape from status_records.qualified_of_path; status_records reads that reason. test_settled_first_problem_carries_both_choices carries the reason, test_two exercises the real writer's set-aside, and the break overwrites the reason again. sealed by the fork at 21:20 on 2026-12-03 as 29ea7aab83021724e271e1cfde2f4fa751ed9235 on 41afd6dc; the unit's line with the four held files of WR-team-records-1 run whole through the queue: 2 failed, 1135 passed, 7 skipped, 1 xfailed in 285.87s (0:04:45) (the two red are the base's: test_survey_plan_frame.py::test_t23_m4_and_m5_remedies waits for team-claims' schema, test_delivery_governed_need.py::test_hotfix_local_merges_onto_the_hotfix_branch_only fails alone at the base); breaks 37 of 37; node 285 of 285.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py; next/plugins/vsdd-factory/py/vsdd/state/status_records.py; next/tests/unit/test_team_records_report.py; next/tests/unit/team_records_breaks.json::tr-aside-reason-lost"
+ },
+ {
+  "id": "WR-team-records-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's entry, fixed in the second fix pass and confirmed by the second confirmation: _note_of_decisions compares the stored link text with spec_in_force(root) directly: the empty string is read as a link, unequal to any link in force and equal to the no-link-in-force answer '', so a merge opened while no spec decision was in force is excluded once a spec is approved, whatever the times say; only a non-empty value the grammar refuses reads as no key, and the time leg decides. New test test_empty_spec_link_is_a_link: a merge opened under no approval and approved after the spec is not counted (and with no spec in force it is counted, as the base read it). Break tr-empty-spec-link parses '' as no key again and is held.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/delivery/dependencies.py (_note_of_decisions); next/tests/unit/test_team_records_decisions.py (test_empty_spec_link_is_a_link); next/tests/unit/team_records_breaks.json (tr-empty-spec-link)"
+ },
+ {
+  "id": "WR-team-records-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's entry, fixed in the second fix pass and confirmed by the second confirmation: The aside writer marks a set-aside decision record decision_settled_first only when the set-aside version (the ours_head text it already reads) parses as a record that carries `settled`; every other case, the two openings of one decision among them, is written record_changed_on_both. New p: leg test_two_openings_mark_no_settlement: A and B each open the standing spec decision (09:00 and 09:05) and nobody settles; after both sync, B's aside entry for the record carries no decision_settled_first reason and the records status section tells no decision_settled_first problem. Break tr-aside-marks-by-path marks by the path alone again and is held. Declared hunk: sync.py's _write_aside_files, beyond the plan's named hunks there, as the finding's file.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py (_write_aside_files); next/tests/unit/test_team_records_publish.py (test_two_openings_mark_no_settlement); next/tests/unit/team_records_breaks.json (tr-aside-marks-by-path)"
+ },
+ {
+  "id": "WR-team-records-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's entry, fixed in the second fix pass and confirmed by the second confirmation: The f prefix without placeholders is dropped at test_team_records_decisions.py (f\"merge.S-1.01@cy-d\"), and the unused import story_progress is dropped from test_skills_control_commands.py inside the hunk the WR-1 round named; that file's 17 tests pass after the drop. tools/check.py static runs clean over the tree.",
+  "where": "next/tests/unit/test_team_records_decisions.py (test_odd); next/tests/unit/test_skills_control_commands.py (the import line)"
+ },
+ {
+  "id": "WR-team-records-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's entry, fixed in the second fix pass and confirmed by the second confirmation: The `where` of D33-8 and of D33-31 in rewrite/findings/outcomes/widen-team-records.json names tests/unit/test_team_records_publish.py::test_terminal, the test's name since the WR-team-records-7 rename.",
+  "where": "rewrite/findings/outcomes/widen-team-records.json (D33-8, D33-31)"
+ },
+ {
+  "id": "WB-team-records-1",
+  "outcome": "fixed",
+  "what_was_done": "The builder's own entry: the cell `reads` of T-ORDER in rewrite/spec/tables/team-checks.toml said a per-cycle place; the build follows the plan's D4 (the place is project wide) and the cell is corrected in place.",
+  "where": "rewrite/spec/tables/team-checks.toml"
+ },
+ {
+  "id": "WR-team-records-C1-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "The first confirmer's entry that REACHED NO FIXER (it was not under still_open: ORCH-243): the aside writer of state/sync.py overwrites the reason an entry arrives with (a claim held elsewhere is written record_changed_on_both). Minor, off the path, not caused by this unit. AT THE TRIAL OF THE JOIN it is the very line the replay stops on: team-claims' first fix pass (WR-team-claims-3) keeps an entry's own reason there, and this unit writes the decision's reason on the same lines; both hold in the fork's resolved file (U/.orch/team-records-join/sync.py.resolved: an entry's own reason stands, else the decision's rule, else the combine's default).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py (_write_aside_files)"
+ },
+ {
+  "id": "WR-team-records-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "The second confirmer's entry, major, off the path of ordinary use (each case needs a record written by hand): the third finding on the reader of a merge's `spec` link, after WR-team-records-5 and -C1-1: the stored value is not read into one value by one grammar (null, 0, false, [] and {} read as the empty link). A rider of the sync round because the class came back twice: parse_spec_link is made total (the empty link for '' alone, the tuple for a full match, no key for anything else, non-str values included) with one row a case.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py (parse_spec_link); next/plugins/vsdd-factory/py/vsdd/delivery/dependencies.py (_note_of_decisions)"
+ },
+ {
+  "id": "WR-team-records-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "The second confirmer's entry, minor, tests only: the two guards of WR-team-records-2 mask each other and neither has a test of its own; two legs and the break tr-where-before-settle split in two.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/decisions.py; next/tests/hooks/test_team_records_callers.py"
+ },
+ {
+  "id": "WR-team-records-C2-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "The second confirmer's entry, minor, records only: the `where` of D33-20 and of D33-31 in the unit's outcome file name a test the renames made test_typed.",
+  "where": "rewrite/findings/outcomes/widen-team-records.json"
+ },
+ {
+  "id": "ORCH-187",
+  "outcome": "fixed",
+  "what_was_done": "ANSWERED BY THE UNIT'S FIRST FIX PASS (WR-team-records-1, the reviewer found the same four tests): (1) test_drive_loop_and_decide_resume passes, twenty runs of twenty at the report: the test now opens its spec decision as the product does, with no subject; the entry's reading that a person's project meets a story's `spec` decision was wrong: no product site opens one (the fork read the four sites); the order of a record WITH a subject is unchanged, the stamp and then the id, as the plan's D4 and D5 say; (2) test_t7_standing_prune_d8 passes unedited: decisions_list(kind=) decides by the file's name before it reads a record; (3) and (4) the two delivery legs pass after their arrangement was brought to the link model (see WR-team-records-1 for the three edited test files and the path lines asked). sealed by the fork at 21:20 on 2026-12-03 as 29ea7aab83021724e271e1cfde2f4fa751ed9235 on 41afd6dc; the unit's line with the four held files of WR-team-records-1 run whole through the queue: 2 failed, 1135 passed, 7 skipped, 1 xfailed in 285.87s (0:04:45) (the two red are the base's: test_survey_plan_frame.py::test_t23_m4_and_m5_remedies waits for team-claims' schema, test_delivery_governed_need.py::test_hotfix_local_merges_onto_the_hotfix_branch_only fails alone at the base); breaks 37 of 37; node 285 of 285.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py; next/tests/unit/test_skills_control_commands.py; next/tests/unit/test_cycles_close.py; next/tests/unit/test_delivery_governed_deps.py; next/tests/unit/test_delivery_governed_need.py"
+ },
+ {
+  "id": "ORCH-148",
+  "outcome": "fixed",
+  "what_was_done": "ANSWERED BY THE BUILD for every record the product writes without a subject: the latest of a kind is read by the stored place in one function, decisions.order_key, which latest_decision and surveys/settle.py::_latest_spec both use; MEASURED BY THE FORK (a probe on the unit's tree, 2026-12-03): two `spec` decisions opened with one stamp, in both orders over two cycles, read the later one as the latest each time (places 1 and 2); the break tr-order-by-opened is held. What stays by design (D5): a record without the key, an older clone's or one with a subject, is ordered by its stamp and then its id.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py (order_key, latest_decision, _place); next/plugins/vsdd-factory/py/vsdd/state/surveys/settle.py (_latest_spec)"
+ },
+ {
+  "id": "ORCH-184",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT ANSWERED BY THE UNIT, measured by the fork's probe on its tree (a solo project, the state committed, then the typed `/vsdd-factory:decide plan.S-9.01 approve` through the real hook runner): the state directory shows ` M cycles/c-1/decisions/plan.S-9.01.json` and `vsdd status` lists uncommitted_state with the fix 'run /vsdd-factory:status --fix, or finish the command that stopped midway'. With team use off the unit starts no job, so nothing commits the record. Minor, on the path of ordinary use (every typed decision after which no command follows). As the entry ruled: a rider of this unit's next round: a settlement commits its own record through the flush every other writer uses, and the fix text loses its second half where the only change is a decision record.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/decisions.py; next/plugins/vsdd-factory/py/vsdd/state/cmd_decide.py; next/plugins/vsdd-factory/py/vsdd/state/status_checks.py (_check_uncommitted)"
+ },
+ {
+  "id": "ORCH-249",
+  "outcome": "left-for-builder",
+  "what_was_done": "THE JOIN OF THE UNIT IS A STOPPED REPLAY (the fork's trial in scratch, 21:21 to 21:23 on 2026-12-03: the stack's top fix-validate-strict 9930f95d, team-claims' mark fix-1 a5e02710 as a stand-in, the closed round fix-claims-adoption f59d55ca, then the sealed unit): two files stop, state/sync.py (the aside writer: team-claims' first fix pass and this unit write the entry's reason on the same lines) and tests/unit/test_skills_control_commands.py (the stack's repair of ORCH-147 opens the story's decision one second later; this unit opens a spec decision with no subject); the fork's resolved files are proposals (U/.orch/team-records-join/*.resolved).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py; next/tests/unit/test_skills_control_commands.py"
+ }
+]

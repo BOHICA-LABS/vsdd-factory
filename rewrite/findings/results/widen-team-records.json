@@ -1,0 +1,293 @@
+{
+ "logs": [
+  "Review of team-records: Not done. One blocker: the unit turns four tests red that pass at its base 41afd6dc. Each was run alone at the base (pass) and on the mark (fail): test_delivery_governed_deps.py::test_approved_the_rows_and_the_decisions and test_delivery_governed_need.py::test_worked_the_hand_table, which are C4's held legs; test_skills_control_commands.py::test_drive_loop_and_decide_resume, caused by latest_decision's order_key (confirmed by restoring the base sort); and test_cycles_close.py::test_t7_standing_prune_d8, caused by decision_open now reading every decision record through _place, so one record that does not read stops it. Because of this, row 5 of 1.4 fails. One major on the path of ordinary use: `_where` resolves the id after the settle instead of before it. When a bare id is held in two cycles, a typed settle on a team clone settles and lists the decision but starts no job and tells nothing (row 2; measured: JOBS []). Further majors, none on the path:\n- WR-3: the sweep takes its proof outside flush.lock. A two-process probe showed the id swept while the remote still held the open record, and the decision read 'approved' locally.\n- WR-4: when a finished row raises, the sync answers ok True with state failed.\n- WR-5: a malformed `spec` link excludes the merge instead of reading as no key, and the link written without the key is `<id>@<cycle>-`.\n- WR-6: five of the seven C3 sorts have no test that fails when they are broken, so D33-7's claimed part 5 is untrue.\n- WR-7: nine untested paths, among them the R0 fallback, the opening-sync refusal, a raising attach, D3's no-network, the bytes cap and p:remedies. The plan's test names are not used.\n- WR-8: D33-28's two named tests are not what they claim (its 'offline' is a refused push, and the 'live run' test holds no live run), and T-SETTLE still says 'contained in the remote's head'.\n- WR-9: D33-19 is recorded fixed, though it is a part taken by name and should be left-for-builder with 'Built here'.\n- WR-10: settle_decision with a person given and team use off lists the id and refuses no_record.\nFour minors (WR-11 to WR-14). Rows of 1.4: 1, 3 (through the typed path, probed with the remote truly unreachable), 4 and 6 hold; row 2 holds except in the two-cycle state; row 5 fails. The checks: build --check is current, static is 30/30, node is 285/285, spec_lint finds 0 problems, the 14 breaks of the unit's table are all held, and ruff F821/F822 is clean. Departures: the M-SETTLED facts placed in the store is right (but it doubles the facts on the typed path, WR-13). The C4 test re-timing is right in intent but did not bring the held legs along. The aside-reason adaptation (WR-14) was not reported. No sign of a read or write under the main checkout beyond the sanctioned files. All changed files are on the unit's paths.txt lines, plus its own records under rewrite/findings/. The tree equals the mark 22cc1b4. No __pycache__ under next/plugins. All four of my scratch directories were removed by their own paths.. 14 findings, 10 blocker or major.",
+  "Round 1 for team-records: 8 of 14 fixes confirmed, 10 still open.",
+  "Round 2 for team-records: 10 of 10 fixes confirmed, 3 still open."
+ ],
+ "result": {
+  "unit": "widen-team-records",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/team-records",
+  "base": "41afd6dcb4e8ad8c75d20fd90a344623000d6672",
+  "marks": {
+   "built": "22cc1b4418eda974ad62b795d0ff3e6f9de72878",
+   "fix-1": "ae98a519f00e059955308fc5ffa9c8591db3dcd6",
+   "fix-2": "188eddcb4658c78a49bba99bcf5493faa8404186"
+  },
+  "record_files": {
+   "outcomes": [
+    "widen-team-records.json",
+    "widen-team-records-fix.json",
+    "widen-team-records-confirm.json",
+    "widen-team-records-fix-2.json",
+    "widen-team-records-confirm-2.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-widen-team-records.json",
+    "rewrite/findings/sources/extra-widen-team-records-review.json",
+    "rewrite/findings/sources/extra-widen-team-records-confirm.json",
+    "rewrite/findings/sources/extra-widen-team-records-confirm-2.json"
+   ]
+  },
+  "build": {
+   "summary": "Resumed the stopped builder's work in my worktree and carried it to done. Reviewed all prior hunks against the plan and the launch notes; corrected the unit's tests (frozenset comparisons, the git-patch target in the blind test, the claim-guard same-second race fixed by backdating the run's start and re-binding, and the C4 test's reopened place now contradicts its time) and moved M-SETTLED's facts into the store's not_open refusal, dropping the CLI duplicate. Removed the unused import static flagged. Final battery: build --check clean, static 30/30, unit line 1067 passed with only the known-red frame test (waits for team-claims' brief-checkpoint schema, corroborated against the recorded base measure), node 285/285, spec_lint 0 problems, all 14 breaks held (exit 0). Plugin 5,302,186 bytes, about 40 KB added. Mark 22cc1b4 recorded; no change after it.",
+   "mark": "22cc1b4418eda974ad62b795d0ff3e6f9de72878",
+   "files_changed": 26,
+   "tests": [
+    {
+     "test": "tests/unit/test_team_records_decisions.py::test_order_table (d:table)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_team_records_decisions.py::test_two_heads_is_the_problem (d:two_heads)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_team_records_decisions.py::test_odd_fetched_records (d:odd)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_team_records_decisions.py::test_sites_order_by_place (d:sites)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_team_records_decisions.py::test_settle_checks_called, ::test_settle_check_refusal_leaves, ::test_settle_check_broken (d:checks)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_team_records_publish.py::test_terminal_settles_and_publishes (p:terminal)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_team_records_publish.py::test_offline_settles_and_counts_when_back (p:offline)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/hooks/test_team_records_callers.py::test_typed_settle_publishes (g:typed, with p:job's job-spec keys and the note)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/hooks/test_team_records_callers.py::test_blocked_twin_starts_no_job (blocked twin first)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_team_records_publish.py::test_two_clones_first_pushed_stands (p:two)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_team_records_report.py::test_off_answers_the_order_alone (p:off)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_team_records_publish.py::test_settlement_publishes_its_record_alone (p:live_run)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_team_records_publish.py::test_second_checker_over_states (p:spec_reader)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_team_records_publish.py::test_blind_reads_and_failed_rows (p:blind, p:row)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_team_records_publish.py::test_list_failure_settles_nothing (p:refused, with test_no_identity_before_any_write)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_team_records_report.py and test_team_records_publish.py remedies legs run each refusal message (p:remedies)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_team_records_report.py::test_lines_list_the_unpublished_settlement (rp:lines)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_team_records_report.py::test_bytes_cut_under_the_cap (rp:bytes)",
+     "state": "passed"
+    },
+    {
+     "test": "tests/unit/test_survey_plan_frame.py::test_t23_m4_and_m5_remedies (held file, unedited)",
+     "state": "failed (not mine: the brief checkpoint fails its schema at my base \u2014 team-claims' hunk makes sync, not_pushed and uncommitted required; named by the launch notes, confirmed against the recorded base measure)"
+    }
+   ],
+   "breaks": [
+    {
+     "applied": "tr-order-by-opened (sort by opened instead of the place)",
+     "test_that_failed": "tests/unit/test_team_records_decisions.py::test_order_table"
+    },
+    {
+     "applied": "tr-skip-the-spec-link (ignore the merge's spec link)",
+     "test_that_failed": "tests/unit/test_team_records_decisions.py::test_spec_link_of_a_merge"
+    },
+    {
+     "applied": "tr-skip-unresolved-row (skip a settle-check row that does not resolve)",
+     "test_that_failed": "tests/unit/test_team_records_decisions.py::test_settle_check_broken"
+    },
+    {
+     "applied": "tr-catch-and-go-on (swallow a raising settle check)",
+     "test_that_failed": "tests/unit/test_team_records_decisions.py::test_settle_check_broken"
+    },
+    {
+     "applied": "tr-record-before-list (write the record before the list)",
+     "test_that_failed": "tests/unit/test_team_records_publish.py::test_list_failure_settles_nothing"
+    },
+    {
+     "applied": "tr-door-returns-stored (doors return the stored record)",
+     "test_that_failed": "tests/unit/test_team_records_publish.py::test_offline_settles_and_counts_when_back"
+    },
+    {
+     "applied": "tr-sweep-without-proof (sweep on the stored status field)",
+     "test_that_failed": "tests/unit/test_team_records_publish.py::test_offline_settles_and_counts_when_back"
+    },
+    {
+     "applied": "tr-no-identity-check (no no_identity refusal)",
+     "test_that_failed": "tests/unit/test_team_records_decisions.py::test_no_identity_before_any_write"
+    },
+    {
+     "applied": "tr-finished-row-not-run (the sync's finished rows not run)",
+     "test_that_failed": "tests/unit/test_team_records_publish.py::test_terminal_settles_and_publishes"
+    },
+    {
+     "applied": "tr-waiting-slot (brief line in the waiting slot)",
+     "test_that_failed": "tests/unit/test_team_records_report.py::test_lines_list_the_unpublished_settlement"
+    },
+    {
+     "applied": "tr-no-job (the rule's note without the job)",
+     "test_that_failed": "tests/hooks/test_team_records_callers.py::test_typed_settle_publishes"
+    },
+    {
+     "applied": "tr-still-listed-exit-zero (still listed answers exit 0)",
+     "test_that_failed": "tests/unit/test_team_records_publish.py::test_offline_settles_and_counts_when_back"
+    },
+    {
+     "applied": "tr-route-sort-by-opened (route sorts by opened)",
+     "test_that_failed": "tests/unit/test_team_records_decisions.py::test_sites_order_by_place"
+    },
+    {
+     "applied": "tr-waiting-decisions-keep-unpublished (unpublished counted as waiting)",
+     "test_that_failed": "tests/unit/test_team_records_report.py::test_waiting_decisions_exclude_unpublished"
+    }
+   ],
+   "spec_readback": "The spec files say what runs. rewrite/spec/records/decision.md: settled_by_person, settled_on, follows (\"one past the greatest of its kind in any cycle ... project wide\"), the merge's spec link, and the doors' open view of a listed settlement marked unpublished. topics/team-records.md: the mechanics \u2014 the id written into sync.unpublished under the settle's lock before the record, both doors returning a listed settlement open, the finished-row sweep by the object equality of topic:team-git-facts, decision_settled_first with who/clone/both choices, and \"settled here, not yet published\" in the problems slot. tables/team-checks.toml T-ORDER's reads cell corrected to the project-wide place (WB-team-records-1); T-WHO and T-SETTLE as the batch and M2 shipped them. commands/decide.md: the published and sync keys, the closing sync carrying the record alone, the exit-1 unpublished refusal with M-UNPUB's wording. rules/decisions.md: identity from git with no network (D3), the typed note after the recorded sentence, the publish note word for word and the fallback. topics/decisions.md: the link, not the times. spec_lint: 0 problems.",
+   "check_output": "build --check: \"build --check: all generated copies are current\". check.py static: \"30/30 checks passed ... check: static passed\". pytest line: \"1 failed, 1067 passed, 7 skipped, 1 xfailed in 153.56s (0:02:33)\" with \"FAILED tests/unit/test_survey_plan_frame.py::test_t23_m4_and_m5_remedies - assert 2 == 1\" (the brief checkpoint refusing with exit 2: \"$.sync: missing required property\" \u2014 team-claims' schema hunk, red at my base). node --test: \"tests 285, pass 285, fail 0\". spec_lint: \"0 problem(s)\". run_breaks.py: \"{\\\"breaks\\\": 14, \\\"held\\\": 14, \\\"not_held\\\": 0, \\\"control_failed\\\": 0, \\\"cannot_apply\\\": 0, \\\"not_run\\\": 0}\". mark: \"22cc1b4418eda974ad62b795d0ff3e6f9de72878\". Plugin size: 5302186 bytes of the 10485760-byte cap (5.06 MB; headroom 4.94 MB); the unit adds about 40 KB shipped (status_records.py 245 lines and row_team_records.py 12 lines new, 579 lines changed over 10 product files, about 22 KB by the plan's own estimate).",
+   "tests_passed": 1067,
+   "tests_failed": 1,
+   "findings_fixed": 7,
+   "findings_left": [
+    "D33-7: left-for-builder \u2014 parts 1 to 3 and 5 built here (follows, the spec link, order_problem and spec_approved, a test each for C1, C3, C4); part 4 (the order of cycles_open) is team-handoff's (M3, second unit), whole when that unit lands"
+   ],
+   "new_findings": 1,
+   "departures_from_plan": [
+    "M-SETTLED's facts (choice, person, clone, time) are built into the store's not_open refusal (decisions.py::_not_open_message) instead of the decide command's reply builder; plan 3.2/Messages located the wording at the command. One fact in one place, same user-visible text; commands/decide.md already says 'shows by whom' and needed no change.",
+    "The C4 break tr-skip-the-spec-link was not held as the test stood: its reopened spec record carried a settled stamp later than the merge's, so the time leg masked the lost link. The test now reopens the spec at follows 1 with an earlier settled stamp (place and time contradict, as plan section 7 asks each table entry to do); the break then fails it."
+   ],
+   "spec_files_changed": [
+    "rewrite/spec/topics/team-records.md",
+    "rewrite/spec/tables/team-checks.toml",
+    "rewrite/spec/records/decision.md",
+    "rewrite/spec/commands/decide.md",
+    "rewrite/spec/rules/decisions.md",
+    "rewrite/spec/topics/decisions.md"
+   ],
+   "deferred": [
+    "The hand-off, vsdd claim release, mint, the counts, the clone in a run id, the order of cycles_open \u2014 team-handoff",
+    "T-MINT at the five other minting sites \u2014 team-mint",
+    "F-APPROVE, the one row of SETTLE_CHECKS \u2014 flags-approve",
+    "Times compared where no link is defined (FR/steps.py::_revise, FR/plan.py::_approved_after_newest, FR/feature.py's closed cycles; the route's human row for decision_order) \u2014 close-out TR-1, TR-2",
+    "OWED AT THE MEETING (others' items this unit waits on): the probe TR-5 of plan section 8 and the real story run, both the orchestrating session's; team-sync's and team-claims' tables of breaks, run at their replay; D33-20 and PR7-5 stand recorded fixed pending that probe",
+    "No test of this unit skips: nothing this unit's code holds waits for another unit's file (tests that skip until: none; nothing coded against a promise)"
+   ],
+   "needs": [
+    {
+     "from_unit": "orchestrating session",
+     "what": "the probe TR-5 (a UserPromptExpansion hook starting the job layer's worker and returning) and the real story run, owed before the unit lands",
+     "blocking": false
+    }
+   ],
+   "foreign_defects": [],
+   "cross_tests": [],
+   "blocked": false
+  },
+  "review": {
+   "verdict": "Not done. One blocker: the unit turns four tests red that pass at its base 41afd6dc. Each was run alone at the base (pass) and on the mark (fail): test_delivery_governed_deps.py::test_approved_the_rows_and_the_decisions and test_delivery_governed_need.py::test_worked_the_hand_table, which are C4's held legs; test_skills_control_commands.py::test_drive_loop_and_decide_resume, caused by latest_decision's order_key (confirmed by restoring the base sort); and test_cycles_close.py::test_t7_standing_prune_d8, caused by decision_open now reading every decision record through _place, so one record that does not read stops it. Because of this, row 5 of 1.4 fails. One major on the path of ordinary use: `_where` resolves the id after the settle instead of before it. When a bare id is held in two cycles, a typed settle on a team clone settles and lists the decision but starts no job and tells nothing (row 2; measured: JOBS []). Further majors, none on the path:\n- WR-3: the sweep takes its proof outside flush.lock. A two-process probe showed the id swept while the remote still held the open record, and the decision read 'approved' locally.\n- WR-4: when a finished row raises, the sync answers ok True with state failed.\n- WR-5: a malformed `spec` link excludes the merge instead of reading as no key, and the link written without the key is `<id>@<cycle>-`.\n- WR-6: five of the seven C3 sorts have no test that fails when they are broken, so D33-7's claimed part 5 is untrue.\n- WR-7: nine untested paths, among them the R0 fallback, the opening-sync refusal, a raising attach, D3's no-network, the bytes cap and p:remedies. The plan's test names are not used.\n- WR-8: D33-28's two named tests are not what they claim (its 'offline' is a refused push, and the 'live run' test holds no live run), and T-SETTLE still says 'contained in the remote's head'.\n- WR-9: D33-19 is recorded fixed, though it is a part taken by name and should be left-for-builder with 'Built here'.\n- WR-10: settle_decision with a person given and team use off lists the id and refuses no_record.\nFour minors (WR-11 to WR-14). Rows of 1.4: 1, 3 (through the typed path, probed with the remote truly unreachable), 4 and 6 hold; row 2 holds except in the two-cycle state; row 5 fails. The checks: build --check is current, static is 30/30, node is 285/285, spec_lint finds 0 problems, the 14 breaks of the unit's table are all held, and ruff F821/F822 is clean. Departures: the M-SETTLED facts placed in the store is right (but it doubles the facts on the typed path, WR-13). The C4 test re-timing is right in intent but did not bring the held legs along. The aside-reason adaptation (WR-14) was not reported. No sign of a read or write under the main checkout beyond the sanctioned files. All changed files are on the unit's paths.txt lines, plus its own records under rewrite/findings/. The tree equals the mark 22cc1b4. No __pycache__ under next/plugins. All four of my scratch directories were removed by their own paths.",
+   "tests_rerun": "build.py --check: 'all generated copies are current'. check.py static: '30/30 checks passed ... check: static passed'. node --test workflows+conformance: tests 285, pass 285, fail 0. spec_lint: '0 problem(s)'. ruff F821,F822 over the 16 unit files: all passed; default ruff: one F541 at decisions.py:516, already at the base (395), not added.\n\nReviewer pytest line, through the queue, one process: the 4 own files, the held files (state_decisions, records_locks_pred, route, survey_plan_{routes,frame,close,brief}, rules_order_decisions, story_ready, delivery_governed_{deps,need}), the status walkers, the team_sync and team_claims test files, survey_decisions, state_cmds and tests/lint. Result: '8 failed, 1262 passed, 8 skipped, 1 xfailed in 454.51s'. Of the 8:\n- known red at the base: the 4 test_survey_plan_brief t15 tests and test_survey_plan_frame::test_t23_m4_and_m5_remedies;\n- on the notes' list of reds on trees not cut from the trunk: test_delivery_governed_need::test_hotfix_local_merges_onto_the_hotfix_branch_only;\n- the unit's own: test_delivery_governed_deps::test_approved_the_rows_and_the_decisions and test_delivery_governed_need::test_worked_the_hand_table. Both pass at the base and fail alone on the unit's tree.\n\nSecond set: the 37 other files that use the decision store, plus story_ready. Result: '3 failed, 538 passed in 1310.34s'. Of the 3:\n- on the notes' list: test_cycles_cmd::test_t15_person_only;\n- the unit's own: test_cycles_close::test_t7_standing_prune_d8 and test_skills_control_commands::test_drive_loop_and_decide_resume. Both pass at the base and fail alone.\n\nStatus walkers test_hook_core_fingerprint, test_doctor_table and test_survey_story_close: 35 passed. The unit's own 25 tests under GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8, stdin closed and TMPDIR a symlink to a directory with a space: 25 passed.\n\nrun_breaks.py over team_records_breaks.json: {\"breaks\": 14, \"held\": 14, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}, exit 0. Reviewer breaks in a clone of refs/widen/team-records/last, run with the worktree's .venv python -B:\n- held: who-fields, job-no-settle, unpublished-refusal-gone, note-dropped, mine-gone, follows-zero, spec-approved-branch, order-row-off, finished-row-state;\n- not held (25 passed each): the five C3 sorts other than spec.py's, the R0 fallback, the opening-sync refusal, team-off published, a raising attach, D3 network=True;\n- not held: _fit removed (test_bytes still passed).\n\nNo target was dropped; tests/cross was left out.",
+   "interfaces_checked": 26,
+   "interfaces_as_promised": 23,
+   "outcomes_checked": 7,
+   "outcomes_confirmed": 3,
+   "findings": 14,
+   "blockers": 1,
+   "majors": 9
+  },
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "Fix round fix-1 for team-records (worktree /Users/jmagady/dev2/vsdd-factory-units/team-records, branch widen/team-records, base 41afd6dc). All 14 findings fixed; none rejected. Kept notes: (a) the pytest line's only failure, tests/unit/test_survey_plan_frame.py::test_t23_m4_and_m5_remedies, is on the launch notes' machine-red list (not this unit's); it was named and left alone. (b) The initial four red tests of WR-team-records-1 were repaired by translating the held legs to the link model and adding the kind-by-name filter; two of those files (test_delivery_governed_deps.py, test_delivery_governed_need.py, test_skills_control_commands.py, test_cycles_close.py) sit outside this round's pytest line and were run whole besides it. (c) Named hunks outside the unit's paths, both reviewer-directed: status_team.py's sync_unpublished fix cell -> \"vsdd sync\" (WR-12), and the three held leg files above (WR-1). (d) My cmd_decide rewrite had dropped the StoreError import; caught by the static tier's ruff known-table and fixed. (e) T-SETTLE's rewrite was trimmed twice to keep work-claim-checks.toml under the 16 KB spec bound; sense kept (object equality, fact F1, R0 fallback). (f) The breaks table stands at 30 entries, every one held by run_breaks.py. (g) The two-process sweep test waits on a 2 s event in the child, not on sleeps, and tolerates the child finishing first. Node 285/285, static 30/30, build --check clean, spec_lint 0 problems, outcomes files parse as arrays.",
+     "mark": "ae98a519f00e059955308fc5ffa9c8591db3dcd6",
+     "tests_passed": 1081,
+     "tests_failed": 1,
+     "checks": "build.py (run) then build.py --check: all generated copies current. tools/check.py static: 30/30 checks passed (gen_reference SKIP, package D2 not built). Pytest line (one process, through the queue): 1081 passed, 7 skipped, 1 xfailed, 1 failed \u2014 tests/unit/test_survey_plan_frame.py::test_t23_m4_and_m5_remedies, on the launch notes' machine-red list, not this unit's; it fails in the full run and the unit's own 39 tests pass whole. node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 285 pass, 0 fail. spec_lint: 0 problems. run_breaks.py team-records: 30 breaks, 30 held, 0 not held. Outcomes files parse as arrays.",
+     "foreign_defects": [],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "The worktree equals the mark refs/widen/team-records/last (ae98a519). I compared all 34 changed or untracked files with the mark, byte for byte. Breaks and probes ran in a clone of that mark, made as ORCHESTRATION.md section 3 gives it. The five checks, each run once: (1) tools/build.py --check: 'all generated copies are current', exit 0. (2) tools/check.py static: 30/30 checks passed, SKIP gen_reference (package D2), exit 0. (3) pytest tests/unit/test_team_records_*.py tests/hooks/test_team_records_*.py, through the queue: 39 passed, 1 warning in 34.67s, exit 0. The warning is PytestUnraisableExceptionWarning: BrokenPipeError from test_sweep_and_settle_in_two_processes (see WR-team-records-3). All four target files exist, so none was dropped. (4) node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: tests 285, pass 285, fail 0, exit 0. (5) rewrite/tools/spec_lint.py: 0 problems, exit 0. Ruff: --select F821,F822 over the unit's 20 changed files: all checks passed. The default rule set gives 3 findings: decisions.py F541, which is at the base; and two added by this round, F541 at tests/unit/test_team_records_decisions.py:191 and F401 at tests/unit/test_skills_control_commands.py:33 (WR-team-records-C1-3). run_breaks.py team-records over the whole table: breaks 30, held 30, not_held 0, control_failed 0, exit 0. One held break, tr-settled-twice-in-the-message, holds only because it calls the removed _previous_choice (WR-team-records-13). My own breaks in the clone: _stale_spec's sort reverted, 39 passed (WR-6); decision_open's lock removed, 39 passed (WR-3); M_WHO without its email line, test_remedies passed (WR-7); a working doubled not_open sentence, test_rules_order_decisions::test_remedies passed (WR-13); _where moved after _settle, all typed tests passed, and on a solo two-cycle project the rule tells a false fallback note (WR-2); _fit bypassed, test_bytes failed (WR-7 part 6 holds). Held and neighbouring tests run once as probes, 23 files: test_rules_order_decisions, test_cycles_close, test_delivery_governed_deps and _need, test_records_locks_pred, test_route, test_skills_control_commands, test_state_decisions, test_status_cmd, test_status_report, test_survey_plan_close/frame/routes, test_team_sync_cmd/combine/flush/job/outcomes/record/report/survey, and test_team_claims_report/publish. Result: 338 passed, 1 skipped, 2 failed; neither failure is this unit's. tests/unit/test_survey_plan_frame.py::test_t23_m4_and_m5_remedies fails with 'assert 2 == 1': it is red at the base, from team-claims' checkpoint schema, as the notes say. tests/unit/test_delivery_governed_need.py::test_hotfix_local_merges_onto_the_hotfix_branch_only fails with \"'refused' == 'merged'\": it fails alone at the base 41afd6dc too, and the notes list it. The four tests of WR-1 pass. tests/unit/test_story_ready.py (row 5): 5 passed. Rows 1 to 6 of 1.4 hold through the unit's tests. I ran row 2 and row 6 again myself through run_hook, including M-WHO's remedy through the typed path; both worked. Hunks outside this unit's lines in paths.txt, all reported by the fixer, for the orchestrating session to rule on: the held tests test_delivery_governed_deps.py, test_delivery_governed_need.py and test_skills_control_commands.py (WR-1 asked the session to rule; the fixer applied the recommended edits; row 5 says these tests stay 'unedited'); status_team.py, the fix cell of the count line (WR-12); and sync.py::_write_aside_files, which is outside the sync.py hunk the lines name (WR-14). There before this unit and not caused by it: the aside writer overwrites claims_sync's 'claim_held_elsewhere' reason (M1), written to the sources file as WR-team-records-C1-5. Files written: rewrite/findings/outcomes/widen-team-records-confirm.json (six not-fixed entries) and rewrite/findings/sources/extra-widen-team-records-confirm.json (C1-1 to C1-5); both parse as arrays. I changed no source file, so tools/build.py was not run. My scratch directory /tmp/5ypSUQ was removed by its exact path, and none of my commands is still running.",
+     "checked": 14,
+     "confirmed": 8,
+     "still_open": 10
+    }
+   },
+   {
+    "round": 2,
+    "fix": {
+     "summary": "All ten findings of the confirmation round are fixed in /Users/jmagady/dev2/vsdd-factory-units/team-records; every break in the unit's table is held (37/37, exit 0) and all checks pass. Highlights per finding: (WR-2) _publish now asks claims.team_on before the unresolved-id note, two new typed two-cycle legs (solo: no publish note; team: job keyed plan.S-9.01@c-1) and a composite break tr-where-before-settle that reverts resolve-before-settle and the note order in one region \u2014 held. (WR-6) routes._stale_spec leg in test_sites with break tr-stale-spec-sort-by-opened; D33-7's text is now true. (C1-1) a stored '' link is compared as a link in _note_of_decisions; new test test_empty_spec_link_is_a_link, break tr-empty-spec-link. (WR-7) g: M-WHO leg through run_hook (refusal names both git config lines; break tr-mwho-email-line), test_remedies' docstring made true with a real M-UNPUB sync leg, and the d:/rp:/g: tests renamed to the plan's names (test_table, test_two_heads, test_odd, test_sites, test_checks{,_refusal_leaves,_broken}, test_sites_order, test_lines, test_lines_order, test_bytes, test_typed), breaks table updated. (WR-3) new two-process test_open_in_two_processes (distinct follows, break tr-open-place-without-lock), and the sweep two-process test dropped its stdin round-trip (no BrokenPipeError). (WR-12) render test extended with two spec records at the greatest place, break tr-order-in-brief. (WR-13) typed not_open leg counting the M-SETTLED sentence once, break tr-settled-twice-in-the-message rewritten inline in _not_open_message, and the record path given one home (sync._decision_record_path delegates to decisions.record_location, one exception class). (C1-2) aside writer marks decision_settled_first only when the set-aside version carries `settled`; p: leg test_two_openings_mark_no_settlement, break tr-aside-marks-by-path. (C1-3) F541 and F401 dropped. (C1-4) D33-8/D33-31 point at ::test_terminal. Declared hunks beyond the plan's named statements, each demanded by its finding: state/sync.py _write_aside_files (C1-2) and _decision_record_path (WR-13), both files the findings themselves name. RED AT BASE AND NOT MINE: tests/unit/test_survey_plan_frame.py::test_t23_m4_and_m5_remedies fails in the line and alone (exit 2 from `vsdd checkpoint brief`, the team-claims schema defect \u2014 the brief checkpoint's result fails schemas/checkpoint-result.schema.json because `sync`/`not_pushed`/`uncommitted` are required; launch-notes entry four). Not repaired, none of its three files is on my lines; it reaches my tree at the sync of team-claims' round. No foreign defects found; extra-widen-team-records-fix-2.json is an empty array. Owed at the meeting: unchanged from the builder (the TR-5 probe, the real story run, team-sync's and team-claims' break tables). Plugin size on the tree: 5,308,918 bytes (cap 10 MB). Mark: 188eddcb4658c78a49bba99bcf5493faa8404186.",
+     "mark": "188eddcb4658c78a49bba99bcf5493faa8404186",
+     "tests_passed": 1373,
+     "tests_failed": 1,
+     "checks": "Measured line (one process, through the queue): 1 failed, 1088 passed, 7 skipped, 1 xfailed in 172.08s \u2014 the one failure is tests/unit/test_survey_plan_frame.py::test_t23_m4_and_m5_remedies, RED AT BASE AND NOT MINE (fails alone too: `vsdd checkpoint brief` answers exit 2, the team-claims schema defect in schemas/checkpoint-result.schema.json named in the launch notes; none of its three files is on my lines). node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: tests 285, pass 285, fail 0. uv run --no-sync python tools/build.py: 0 files regenerated; build.py --check clean. uv run --no-sync python tools/check.py static: 30/30 passed. python3 -B rewrite/tools/spec_lint.py: 0 problems. run_breaks.py team-records over the whole table: 37 held, 0 not held, exit 0. test_skills_control_commands.py alone: 17 passed. Both JSON outputs parse as arrays. Mark: sh rewrite/tools/unit.sh mark team-records fix-2 printed 188eddcb4658c78a49bba99bcf5493faa8404186.",
+     "foreign_defects": [],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "I judged the tree in place: it equals the mark refs/widen/team-records/last (188eddcb). The tracked files show no difference against it, and every untracked file matches the mark's copy.\n\nThe five checks:\n- build.py --check: \"all generated copies are current\".\n- check.py static: 30/30 passed, gen_reference skipped (package D2), \"check: static passed\".\n- pytest, run through the queue (test_slot.py), over tests/unit/test_team_records_*.py and tests/hooks/test_team_records_*.py: 46 passed in 87.68s, exit 0, no warnings, and no BrokenPipeError since WR-3's fix. No target was dropped.\n- node --test over tests/workflows and tests/conformance: 285 tests, 285 pass, 0 fail.\n- spec_lint.py: 0 problems.\n\nRuff:\n- F821/F822 over the unit's 20 files: clean.\n- Default rules: one F541, at state/decisions.py:583. It is in the base 41afd6dc (line 395) and in fix-1, so this unit did not add it.\n- C1-3's two files are now clean.\n\nBreaks: run_breaks.py over the whole of next/tests/unit/team_records_breaks.json held all 37 of 37 (no control failure, none that would not apply). These include the seven breaks added this round. My own breaks, each in a clone of the mark run from the clone's next/ with the worktree's .venv interpreter (I checked that pytest imports the clone's code):\n- the reviewer's rule-side duplicate of the M-SETTLED sentence: test_not_open_sentence_is_told_once fails.\n- `_where` moved after `_settle` alone: all 9 caller tests pass.\n- the table's combined tr-where-before-settle: only the solo leg fails.\n- a sentinel in `_publish`'s `if not qualified` branch: never reached by 39 tests.\n- odd `spec` links through dependencies.approved, compared with fix-1's dependencies.py: null, 0, false, [] and {} are now excluded (fix-1 counted null); 'spec@cy-a:00' is now excluded (fix-1 counted it); 'spec@cy-a:\u00b3' raises ValueError (at fix-1 too).\n\nNeighbouring tests, run through the queue: test_team_sync_* (11 files), tests/hooks/test_rules_order_decisions.py, test_delivery_governed_deps.py, test_delivery_governed_need.py, test_records_locks_pred.py, test_route.py, test_skills_control_commands.py, test_state_decisions.py, test_story_ready.py (row 5's held file), test_survey_plan_close.py and test_survey_plan_routes.py. Result: 286 passed, 1 failed.\n- The failure is tests/unit/test_delivery_governed_need.py::test_hotfix_local_merges_onto_the_hotfix_branch_only: \"AssertionError: assert 'refused' == 'merged'\". It fails the same way alone, and alone in a clone of the base 41afd6dc.\n- It is not in the unit's hunk of that file (the hunk is in test_worked_the_hand_table), and the launch notes' list (3) names it as red on trees not cut from trunk c1ee8375. So it is not this unit's and not new, and I wrote no source entry for it.\n\nRows 1 to 6 of 1.4: their tests (p:terminal, p:offline, p:two, p:off, p:refused through the real bin/vsdd under a pty; g:typed through run_hook) all passed in the line above.\n\nFindings, all 10 confirmed:\n- WR-2: the solo note is gone, and the full revert fails the solo leg. The two guards mask each other (WR-team-records-C2-1).\n- WR-6: the _stale_spec leg differs by sort, worked by hand; D33-7's text is true.\n- C1-1: '' reads as a link, with test and break. The same reader still misreads other values (WR-team-records-C2-2).\n- WR-7: the typed M-WHO remedy leg with its break, the docstring true, and all 19 plan names of section 7 present.\n- WR-3: test and break; the lock covers both the measuring and the write.\n- WR-12: test and break.\n- WR-13: (7) the typed leg, which also catches the rule-side form; (5) one home for the path. The sync's reader now also catches StoreCorrupt and StoreBusy: a record that turns corrupt between the settle and the job is refused as \"names no decision record\". That is race-only, recorded here and not as a finding.\n- C1-2: matches topics/team-records.md:48; test and break.\n- C1-3: ruff is clean.\n- C1-4: both entries point at ::test_terminal. This round's renames made another name stale (WR-team-records-C2-3).\n\nNo original id stays open, so rewrite/findings/outcomes/widen-team-records-confirm-2.json is []. The three new findings are in rewrite/findings/sources/extra-widen-team-records-confirm-2.json, and both files parse as arrays.\n\nI removed my scratch directories (/tmp/WGRTJ9, /tmp/htLyFr, /tmp/s9b8xr, /tmp/xT9gdU) by their own paths. No __pycache__ is left under next/plugins. The sixth command (build.py) was not run, because I changed no source of it.",
+     "checked": 10,
+     "confirmed": 10,
+     "still_open": 3
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "WR-team-records-C2-2",
+    "severity": "major",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/dependencies.py",
+    "problem": "Class not closed: the third finding on C4's reader of a merge's `spec` link, after WR-5 and C1-1. The stored value is not read into one value by one grammar. Not on the path of ordinary use: each case needs a record written by hand. Measured in a clone of the mark through dependencies.approved, with a spec approved at 09:00 (link in force spec@cy-a:0) and a merge settled at 10:30 carrying npm:early 1.0. (1) Stored null, 0, false, [] or {}: `not stored` takes each as the empty link, so the merge is excluded. Null is excluded even with no spec decision at all, because None != ''. At fix-1, null read as no key and was counted ['early']; 5.1 says a malformed spec is no key. Caused by the fix of C1-1. (2) 'spec@cy-a:00': the grammar parses it equal to the link in force, but the raw text comparison excludes it; fix-1 counted it. Caused by the fix of C1-1. (3) 'spec@cy-a:\u00b3': isdigit accepts it, and int() raises ValueError out of parse_spec_link, _note_of_decisions, approved() and governed.py's need. 5.1 promises no crash. This part has been there since fix-1 and was not made by this round.",
+    "proposed_fix": "Make parse_spec_link (state/decisions.py) total, answering exactly one of three: the empty link for the str '' alone; the tuple for a str that fully matches `(.+)@([^@:]+)(?::([0-9]+)|-)` with ASCII digits; None (no key) for anything else, non-str values included. _note_of_decisions compares the reader's values on both sides (the stored link against spec_in_force) and takes the time leg only on None. Test: a differential d:odd leg over generated values (None, 0, False, [], {}, '', canonical, zero-padded, superscript digit, trailing text), checked against a reference written from C4 and 5.1, with no value raising. Breaks: `not stored` in place of `stored == ''`; the raw comparison; isdigit without the ASCII check.",
+    "packages": [
+     "M3"
+    ]
+   },
+   {
+    "id": "WR-team-records-C2-1",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/decisions.py",
+    "problem": "Caused by the fixes of WR-2. Its two guards (resolving before the settle, and asking team use before the unresolved-id note) mask each other, and neither has a test of its own. Measured in a clone of the mark. (1) `_where` moved after `_settle` alone: all 9 caller tests pass, the keyed leg included, because on a team clone the settled id is listed and still resolves to c-1. (2) The combined break tr-where-before-settle fails only the solo leg, so the break WR-2 named fails no test. (3) No test reaches `_publish`'s `if not qualified` branch: a sentinel placed in it was never written over 39 tests. The order matters only when a concurrent sync sweeps the list between the settle and the resolution, a race that loses nothing.",
+    "proposed_fix": "Add two legs and split tr-where-before-settle into their two breaks. First leg: on a team clone, a monkeypatched stand-in on vsdd.state.decisions.settle_decision settles and then takes the id out of sync.unpublished, as a concurrent sweep would; assert the job is keyed plan.S-9.01@c-1. Its break moves `_where` after `_settle` alone. Second leg: resolve_decision is monkeypatched to refuse on its first call only. On a team clone the fallback note is told and no job is registered; on a solo project no note is told. Its break puts the note before team_on. The other way out: remove the unreachable branch and reword check()'s comment.",
+    "packages": [
+     "M3"
+    ]
+   },
+   {
+    "id": "WR-team-records-C2-3",
+    "severity": "minor",
+    "file": "rewrite/findings/outcomes/widen-team-records.json",
+    "problem": "Class not closed (WR-team-records-C1-4), caused by this round's renames for WR-7 (9). The `where` of D33-20, and the second entry of D33-31's, name tests/hooks/test_team_records_callers.py::test_typed_settle_publishes, which the renames made test_typed. Of the 33 `file::test` names in the unit's outcome, sources and break files, only this one is missing.",
+    "proposed_fix": "Point D33-20 and D33-31 at tests/hooks/test_team_records_callers.py::test_typed. Before a fixer returns, match every `file::test` in the unit's outcome file against the tree (a def in that file, or pytest --collect-only), and fix a missing name in the same round.",
+    "packages": [
+     "M3"
+    ]
+   }
+  ]
+ }
+}

@@ -5731,3 +5731,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - wf-maintain joined as the 35th level (97f5c800); a whole suite of that top started in U/land-check-2. Written at 21:35.
 
 - flags-jobs closed as one signed commit (c88e8175); the unit tool's fold keeps the unit's own subject; ORCH-248 entered. Written at 21:39.
+
+- fix-dev-fd launched (w6b8uj5fg): ORCH-145 alone; team-records closed, sealed 29ea7aab; ORCH-249 and ORCH-250 entered. Written at 21:40.

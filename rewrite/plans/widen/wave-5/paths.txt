@@ -517,3 +517,15 @@ wf-release  hunk next/tests/unit/test_survey_plan_lint.py
 release-tools  hunk  next/tests/lint/test_discover_workflow.py
 release-tools  hunk  next/tests/unit/test_co_state_closeout.py
 release-tools  hunk  next/tests/unit/test_fix_spec_files_spec_open.py
+
+# team-records (its report, 2026-12-03): four files outside its lines, each diff read by the report-taker.
+# status_team.py (team-sync's, landed): the fix of the problem sync_unpublished reads `vsdd sync` (WR-team-records-12).
+# The three test files are held legs of the plan's section 2 that the first fix pass brought to the link model by the
+# reviewer's recommendation (WR-team-records-1): in the two delivery files the merge is opened before the spec approval
+# (the plan's C4 reads the merge's stored spec link; the old legs gave a merge opened after the approval an earlier
+# settle time, a history one clone cannot write), each leg still asserting 'not read'; in the skills-control file the
+# spec decision is opened as the product opens one, with no subject (no product site opens `spec` with a subject).
+team-records  hunk next/plugins/vsdd-factory/py/vsdd/state/status_team.py
+team-records  hunk next/tests/unit/test_delivery_governed_deps.py
+team-records  hunk next/tests/unit/test_delivery_governed_need.py
+team-records  hunk next/tests/unit/test_skills_control_commands.py
