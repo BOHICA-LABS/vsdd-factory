@@ -6077,3 +6077,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 12:08 on 2026-12-04: fix-job-limits-owed joined and stacked as the eighth level (10,361 passed, 0 failed). Written at 12:08.
 
 - 12:28 on 2026-12-04: fix-packet-sections sealed, folded and joined (not stacked: ORCH-391, its node test red on the joined tree); its sync round r3 launched with nine entries (ORCH-390 numbered: the stuck packet). Written at 12:28.
+
+- 12:30 on 2026-12-04: hand-commits-1's second round closed, the unit joined above team-claims (not stacked: ORCH-392, ORCH-393, two seams); its third round generated, held for the gauge. Written at 12:30.

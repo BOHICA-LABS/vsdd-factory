@@ -67,8 +67,8 @@
  },
  {
   "id": "WR-hand-commits-1-6",
-  "outcome": "left-for-builder",
-  "what_was_done": "LEFT FOR THE ROUND widen-hand-commits-1-r2 (a stopped replay onto the level the unit joins, prepared by U/.orch/hand_commits_1_r2.py): parts 1 to 3 and 5 are fixed and confirmed; PART 4 is open in two halves: (a) a fault of the decisions' walk is keyed by `verify` alone, so a wave's line of the packet loses its mark with nothing said when a decision record does not read; (b) `refused` still holds `except Exception`. Major by label, off the path of ordinary use: it needs a decision record that does not read.",
+  "outcome": "fixed",
+  "what_was_done": "fixed in the round widen-hand-commits-1-r2: its own outcome file is the account.",
   "where": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py (listing, _cycle_listing, _branch_head, _held_items/_holds, _spec_gaps, _at_hub, _class_of, _covered_head); next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hand_commits.py (_local_head)"
  },
  {
@@ -139,32 +139,32 @@
  },
  {
   "id": "WR-hand-commits-1-C1-1",
-  "outcome": "left-for-builder",
-  "what_was_done": "LEFT FOR THE ROUND widen-hand-commits-1-r2 (a stopped replay onto the level the unit joins, prepared by U/.orch/hand_commits_1_r2.py): the entry reached no fixer; the second fix pass put the row h8-section-cut back for another entry's sake; the two H7 rows (h7-required-lost-gr, h7-required-lost-wg) are still missing from the table; the tests guard both (the first confirmation's measurement). A minor, the table only.",
+  "outcome": "fixed",
+  "what_was_done": "fixed in the round widen-hand-commits-1-r2: its own outcome file is the account.",
   "where": "next/tests/unit/hand_commits_breaks.json"
  },
  {
   "id": "WR-hand-commits-1-C1-2",
-  "outcome": "left-for-builder",
-  "what_was_done": "LEFT FOR THE ROUND widen-hand-commits-1-r2 (a stopped replay onto the level the unit joins, prepared by U/.orch/hand_commits_1_r2.py): the entry reached no fixer AND IS RED ON THE JOINED TREE: the pr-mode no-network test judges a whole child process and pins two fetches; a wave survey in pr mode makes an ls-remote of its own since survey-upkeep landed. Its repair is the join's entry of the round.",
+  "outcome": "fixed",
+  "what_was_done": "fixed in the round widen-hand-commits-1-r2: its own outcome file is the account.",
   "where": "next/tests/unit/test_hand_commits_rows.py::test_survey_pr_mode"
  },
  {
   "id": "WR-hand-commits-1-C2-1",
-  "outcome": "left-for-builder",
-  "what_was_done": "LEFT FOR THE ROUND widen-hand-commits-1-r2 (a stopped replay onto the level the unit joins, prepared by U/.orch/hand_commits_1_r2.py): an unused import in the list test and a line twice in _listing_of; a minor.",
+  "outcome": "fixed",
+  "what_was_done": "fixed in the round widen-hand-commits-1-r2: its own outcome file is the account.",
   "where": "next/tests/unit/test_hand_commits_list.py:7; next/plugins/vsdd-factory/py/vsdd/state/handcommits.py:170-171 (_listing_of)"
  },
  {
   "id": "WR-hand-commits-1-C2-2",
-  "outcome": "left-for-builder",
-  "what_was_done": "LEFT FOR THE ROUND widen-hand-commits-1-r2 (a stopped replay onto the level the unit joins, prepared by U/.orch/hand_commits_1_r2.py): the module docstring says that only three functions raise, and `refuse` raises on a failed write; a minor (the raise stays; the sentence and a departure for part 2, whose gates call it).",
+  "outcome": "fixed",
+  "what_was_done": "fixed in the round widen-hand-commits-1-r2: its own outcome file is the account.",
   "where": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py (the module docstring; refuse)"
  },
  {
   "id": "WR-hand-commits-1-C2-3",
-  "outcome": "left-for-builder",
-  "what_was_done": "LEFT FOR THE ROUND widen-hand-commits-1-r2 (a stopped replay onto the level the unit joins, prepared by U/.orch/hand_commits_1_r2.py): no test reaches five of the six edge handlers the fix of WR-hand-commits-1-5 added, nor the catch it widened in _spec_gaps: dropping any of them leaves every test green; a major by label, tests only.",
+  "outcome": "fixed",
+  "what_was_done": "fixed in the round widen-hand-commits-1-r2: its own outcome file is the account.",
   "where": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py (the edge handlers of listing, changelog, review_items, unit_items, failure_line; _spec_gaps' decision_status catch); next/tests/unit/test_hand_commits_list.py::test_faults; next/tests/unit/hand_commits_breaks.json"
  },
  {
@@ -188,13 +188,13 @@
  {
   "id": "co-late-plugin-texts-C1-2",
   "outcome": "left-for-builder",
-  "what_was_done": "LEFT FOR THE ROUND widen-hand-commits-1-r2 (a stopped replay onto the level the unit joins, prepared by U/.orch/hand_commits_1_r2.py): a rider of co-late-plugin-texts on a file this unit changes: review-story-diff.md still holds the old range-only `reviewed_sha` sentence; carried where the level the unit is replayed onto holds that round's lint: the sentence, the lint's owed row and two rows of its table change together (on the trial of the join onto co-late-plugin-texts as joined, 7adbeb59, that lint gives 28 passed with the unit's methods as sealed).",
+  "what_was_done": "a rider of co-late-plugin-texts on a file this unit changes: review-story-diff.md still holds the old range-only `reviewed_sha` sentence; the method and that round's lint (its owed row, two break rows) change together: left to the close-out's last pass of the methods, because the unit's round ran on a tree that did not hold that lint or was told --no-sha-rider.",
   "where": "next/plugins/vsdd-factory/methods/review-story-diff.md; next/tests/unit/test_co_late_plugin_texts_methods.py; next/tests/unit/co_late_plugin_texts_breaks.json"
  },
  {
   "id": "ORCH-326",
-  "outcome": "left-for-builder",
-  "what_was_done": "LEFT FOR THE ROUND widen-hand-commits-1-r2 (a stopped replay onto the level the unit joins, prepared by U/.orch/hand_commits_1_r2.py): the join: the trial of the join of 2026-12-04 (in scratch, the unit tool, onto the pushed trunk ece0b396): ONE FILE STOPS, next/tests/unit/test_survey_plan_lint.py, one region (survey-upkeep's row and the unit's in the table of reasoned broad handlers: both kept); behind it the unit's line: 1 failed, 1878 passed, 15 skipped in 420.99s (0:07:00) (the one failure is tests/unit/test_hand_commits_rows.py::test_survey_pr_mode: the survey's own ls-remote, survey-upkeep's adoption, in the record of a wrapper over the whole child process); 65 consumer files: 757 passed, 1 xfailed; tests/cross: 191 passed, 20 skipped; static 30 of 30; node 552 of 552; spec lint 0; the unit's table of breaks on the joined tree: {\"breaks\": 33, \"held\": 30, \"not_held\": 0, \"control_failed\": 3, \"cannot_apply\": 0, \"not_run\": 0} (the three control failures are that test's); the hosted part unit-2 as the workflow writes it, one process a Python: THE HOSTED PART unit-2 (tests/unit/test_[e-i]*.py) ON THE SCRATCH JOIN OF hand-commits-1 ONTO THE PUSHED TRUNK ece0b396 (2fa8924a in scratch), as the workflow writes it, one process a Python, through the queue, 2026-12-04: Python 3.11: 2 failed, 2061 passed, 11 skipped, 1 warning, 2 errors in 2035.17s (0:33:55) FAILED tests/unit/test_env_head_cli.py::test_ruff_clean - AssertionError: Tra... FAILED tests/unit/test_hand_commits_rows.py::test_survey_pr_mode - AssertionE... ERROR tests/unit/test_flags_jobs_v.py::test_env_record ERROR tests/unit/test_flags_jobs_v.py::test_env_cap Python 3.15: 2 failed, 2061 passed, 11 skipped, 1 warning, 2 errors in 1982.78s (0:33:02) FAILED tests/unit/test_env_head_cli.py::test_ruff_clean - AssertionError: Tra... FAILED tests/unit/test_hand_commits_rows.py::test_survey_pr_mode - AssertionE... ERROR tests/unit/test_flags_jobs_v.py::test_env_record ERROR tests/unit/test_flags_jobs_v.py::test_env_cap Read against U/.orch/ci_parts_known_reds.txt: test_env_head_cli.py::test_ruff_clean is the worker's own (row 1); the two errors of test_flags_jobs_v.py are ORCH-290's; test_hand_commits_rows.py::test_survey_pr_mode is the join's red (the first finding).. THE JOIN OF hand-commits-1 ONTO THE TRUNK STOPS IN ONE FILE AND LEAVES ONE TEST OF THE UNIT RED WITH THREE BREAK ROWS. Measured in scratch with the real unit tool on the pushed trunk ece0b396 (2026-12-04, 05:52), the unit as sealed (fc5f1c5c on e3364f19, the stack's top of 2026-12-03 with survey-build on it). (1) THE STOP: next/tests/unit/test_survey_plan_lint.py, one region, in the table ALLOWED of reasoned broad handlers: survey-upkeep (landed) added the row (\"row_spikes.py\", \"spike_prune\") at the place where the unit adds (\"row_hand_commits.py\", \"_notice\"). Both rows stand, the trunk's first. workflow-scripts.toml (generated) and state/status_report.py (additive) are joined by the sync tool's resolver; the three method files, store.py, the schemas and the stamped copies join without a stop. (2) THE RED TEST, behind the stop, with both rows kept: tests/unit/test_hand_commits_rows.py::t",
+  "outcome": "fixed",
+  "what_was_done": "fixed in the round widen-hand-commits-1-r2: its own outcome file is the account.",
   "where": "next/tests/unit/test_survey_plan_lint.py (one region of the table ALLOWED); next/tests/unit/test_hand_commits_rows.py::test_survey_pr_mode (the two assert lines over the wrapper's record); next/tests/unit/hand_commits_breaks.json (rows rh-unreachable-listed, hc-survey-fetch-pr, rh-unreachable-zeroing)"
  },
  {
@@ -202,5 +202,53 @@
   "outcome": "left-for-builder",
   "what_was_done": "NOT A DEFECT OF THIS UNIT: for the orchestrating session before team-delivery is cut: THE CUT OF team-delivery TAKES hand-commits-1 AS BUILT, WITH THE REVIEW'S BLOCKER IN IT. cut_team_delivery.sh finds each unit of the row by its mark built first, and applies hand-commits-1's own work as 30e43a1b (the mark built) against e3364f19; refs/keep/td/hand-commits-1 pins the same commit. The unit's review found on that tree 1 blocker and 8 majors, and its two fix passes changed what team-delivery is built on: (1) THE BLOCKER WR-hand-commits-1-1, 'a promise team-delivery is built on': HC.unit_items returned {commit, author} dicts and one bad entry dropped every item; as sealed it returns the item strings `hand:<12 hex>` (list[str]) and is tolerant entry by entry; (2) the release packet and the change log listed only the commits since the last closed wave; as sealed the range is the whole cycle; (3) a notice that cannot be written ended the survey with exit 1 and no run; (4) `elsew",
   "where": "U/.orch/cut_team_delivery.sh (the finder of each item's commit: its mark built first, the pin refs/keep/td/<key> second, its commit of rewrite/v1 third; hand-commits-1's own work applied as `its mark built against the commit it was cut from`); next/plugins/vsdd-factory/py/vsdd/state/handcommits.py (unit_items, packet, changelog, refuse, entry); next/plugins/vsdd-factory/schemas/gate-result.schema.json and wave-gate-data.schema.json"
+ },
+ {
+  "id": "widen-hand-commits-1-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "written by the first confirmation of the round widen-hand-commits-1-r2, given to its second fix pass and confirmed by its second confirmation (three of three): the round's outcome file widen-hand-commits-1-r2-2.json is the account.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py"
+ },
+ {
+  "id": "widen-hand-commits-1-r2-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "written by the first confirmation of the round widen-hand-commits-1-r2, given to its second fix pass and confirmed by its second confirmation (three of three): the round's outcome file widen-hand-commits-1-r2-2.json is the account.",
+  "where": "next/tests/unit/test_hand_commits_list.py"
+ },
+ {
+  "id": "widen-hand-commits-1-r2-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "written by the first confirmation of the round widen-hand-commits-1-r2, given to its second fix pass and confirmed by its second confirmation (three of three): the round's outcome file widen-hand-commits-1-r2-2.json is the account.",
+  "where": "next/tests/unit/test_hand_commits_rows.py"
+ },
+ {
+  "id": "widen-hand-commits-1-r2-C1-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "written by the first confirmation of the round widen-hand-commits-1-r2 and met on the way, NOT CAUSED BY THIS UNIT and in no function it changed, so it was given to no fixer: store.read_record lets a UnicodeDecodeError (a ValueError) through for a file whose bytes are not UTF-8, where its docstring promises StoreCorrupt naming the path; every caller that catches StoreError alone faults on such a file (the unit's own `refused` catches ValueError since the round's second pass). Minor; the close-out's product batch: read_text's UnicodeDecodeError wrapped as StoreCorrupt, with a test and a break row.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/store.py"
+ },
+ {
+  "id": "widen-hand-commits-1-r2-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR THE ROUND widen-hand-commits-1-r3 (the unit's third, a sync round prepared by U/.orch/hand_commits_1_r3.py, which carries it as a rider): written by the second confirmation of the round widen-hand-commits-1-r2, whose run had no pass left; a minor of the unit's own tests, off the path of ordinary use: Beside the fix of widen-hand-commits-1-r2-C1-1: refused()'s catch and the row test of 5.1 row 7. This pass's fix did not cause it; it left it where it stood. Two parts. (1) The fix put `assert data[\"ok\"] is True` under `if name == \"not utf-8\"` only. The cases \"unreadable\" (not JSON) and \"another run\" of test_another_run_s_refusal_opens_nothing still assert only `data[\"status\"] != \"blocked\"`, and that assertion also holds for a checkpoint that died. Measured in a clone of the mark a6c24575, with refused's catch changed to `except (OSError, ValueError):`: for the \"unreadable\" case the real wave checkpoint answered exit 1, ok False, status '', error '... refused.json: does not parse: ...', and ",
+  "where": "next/tests/unit/test_hand_commits_rows.py; next/plugins/vsdd-factory/py/vsdd/state/handcommits.py"
+ },
+ {
+  "id": "widen-hand-commits-1-r2-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR THE ROUND widen-hand-commits-1-r3 (the unit's third, a sync round prepared by U/.orch/hand_commits_1_r3.py, which carries it as a rider): written by the second confirmation of the round widen-hand-commits-1-r2, whose run had no pass left; a minor of the unit's own tests, off the path of ordinary use: Class not closed: the second case of widen-hand-commits-1-r2-C1-2, on the same mechanism (the source check of 5.1's 'the library holds no broad except'). The pass's fix did not cause it. The ast check now catches every spelling written at a handler: bare `except:`, `except BaseException:`, `except (OSError, BaseException):`, and `except (StoreError, Exception):`. All four were measured to fail in a clone of the mark a6c24575. But it reads only the names written in the handler, not the names they stand for. The module's own tuple _EDGES = (StoreError, GitError, ConfigError, OSError, ValueError, _Fault) is the type of six handlers: listing, review_items, unit_items, changelog, packet and failu",
+  "where": "next/tests/unit/test_hand_commits_list.py"
+ },
+ {
+  "id": "ORCH-392",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR THE ROUND widen-hand-commits-1-r3 (the unit's third, a sync round in its own worktree, prepared by U/.orch/hand_commits_1_r3.py): ON EVERY TREE THAT HOLDS BOTH hand-commits-1 AND team-claims, THREE TESTS OF hand-commits-1 ARE RED AND ONE OF THEM IS A PRODUCT SEAM: A FAULT INSIDE THE SURVEY'S HAND-COMMIT NOTICE MAKES `vsdd survey` FAIL ITS OWN SCHEMA. Measured in scratch with the real unit tool on 2026-12-04 (11:43 to 11:53): the unit as continued (one commit on 7adbeb59, the tree of the round's last mark) synced with no stop (a) above team-claims as it stands, a39e4e97 on origin-refusals a926015a, and (b) above team-claims synced above origin-report on the stack's top co-tests-sweeps-owed 8dcb2909. On both trees tests/unit/test_hand_commits_rows.py gives 3 failed: test_survey (line 210) and test_survey_pr_mode (line 253) at `assert \"hand_commits\" not in data`, and test_faults (line 354) at `assert code == 0`: the survey answered exit 2 with \"vsdd survey: the survey object fails its schema: $.hand_commits: missing r",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hand_commits.py::_notice and ::_notice_fault (`ctx.output.pop(\"hand_commits\", None)`); next/tests/unit/test_hand_commits_rows.py (five assertions `assert \"hand_commits\" not in data`, lines 210, 253, 288, 356 and 372 on the unit as continued; the tests test_survey, test_survey_pr_mode and test_faults); next/tests/unit/hand_commits_breaks.json; against team-claims' next/plugins/vsdd-factory/schemas/survey.schema.json (`hand_commits` required, an array) and its seeds in py/vsdd/state/survey.py and py/vsdd/state/surveys/__init__.py (`\"hand_commits\": []`)"
+ },
+ {
+  "id": "ORCH-393",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR THE ROUND widen-hand-commits-1-r3 (the unit's third, a sync round in its own worktree, prepared by U/.orch/hand_commits_1_r3.py): ON EVERY TREE THAT HOLDS BOTH hand-commits-1 AND hub-state THE PACKET NEVER SAYS ITS HUB LINE (HC-6 IS DEAD), AND THE UNIT'S TEST OF IT IS RED AT ITS FIRST REAL RUN. The unit's plan (wave-6/hand-commits-1.md, 5 and the table of what it reads; wave-6/ORDER.md's row) reads the promise `hub.is_hub`, 'imported inside; absent: no hub'. hub-state's plan gives it in 3.1 as `is_hub` of the module VH, next/plugins/vsdd-factory/py/vsdd/hub.py, which answers FROM A CONFIGURATION (`is_hub(config)`: project.layout reads hub); its py/vsdd/state/hub.py (the sites and the records) offers no such name. The unit was built before hub-state stood on any tree and wrote, in py/vsdd/state/handcommits.py::_at_hub, `from .hub import is_hub` (that is vsdd.state.hub) and `is_hub(root)`. MEASURED on a tree that holds both (scratch, the unit synced above hub-state's worktree as it stood, no stop: state/status_report",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py::_at_hub (`from .hub import is_hub`; `is_hub(root)`) and ::_packet_of; next/tests/unit/test_hand_commits_rows.py::test_the_packet_at_a_hub; next/tests/unit/hand_commits_breaks.json; against hub-state's next/plugins/vsdd-factory/py/vsdd/hub.py::is_hub(config) (its plan widen/wave-4/hub-state.md 3.1, the module VH) and its py/vsdd/state/hub.py, which offers no is_hub"
  }
 ]
