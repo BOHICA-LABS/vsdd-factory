@@ -2649,3 +2649,14 @@ fix-run-leftovers  hunk next/plugins/vsdd-factory/py/vsdd/state/commits.py
 fix-x3-shell-lint  own  rewrite/findings/outcomes/fix-x3-shell-lint*.json
 fix-x3-shell-lint  own  next/tests/unit/fix_x3_shell_lint_breaks.json
 fix-x3-shell-lint  hunk next/tests/unit/test_release_tools_x3.py
+
+# The narrow round fix-admission-first (ORCH-132 alone, the product, on the path of ordinary use), cut from the stack's
+# top on 2026-12-04: in a project that delivers by pull request and whose remote answers, the wave survey's adoption
+# call makes the story's closure before the admission, and admit wrote position, admitted_by and the delivery stamp
+# only into a closure that did not exist. One condition of state/admission.py, the hunk of the closed round
+# fix-claims-adoption byte for byte (that round joins later and meets the same text); a test file without team use
+# and a table of breaks of the round's own. No spec line and no line of surveys/units.py or adoption.py.
+fix-admission-first  own  rewrite/findings/outcomes/fix-admission-first*.json
+fix-admission-first  own  next/tests/unit/test_fix_admission_first*.py
+fix-admission-first  own  next/tests/unit/fix_admission_first_breaks.json
+fix-admission-first  hunk next/plugins/vsdd-factory/py/vsdd/state/admission.py
