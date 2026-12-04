@@ -5873,3 +5873,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - The hosted run's new red legs read: ORCH-290 (a test file's pytest_plugins), round fix-flags-jobs-plugins launched (w1jwj5ora); ORCH-291: the hosted parts are run here from now on. e2e-smoke sealed not closed (2da7024f), synced, third round launched with the CI split (wr6bmv1td). co-tests-late-b paused. Written at 03:36.
 
 - fix-spec-assessments stacked (fifth level; whole suite 9,992 passed, no failure). fix-retire-physical's join and suite started. Written at 04:17.
+
+- fix-x3-shell-lint closed and sealed (a5ebc8c4); ORCH-294 appended. Written at 04:23.
