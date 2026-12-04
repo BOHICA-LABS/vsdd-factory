@@ -6083,3 +6083,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 12:43 on 2026-12-04: flags-plan sealed and joined (not stacked: ORCH-394), its fourth round launched; fix-claims-adoption-r2 closed clean, team-records joined above it (the known stop) and its second round launched in the lean form; take_report.txt repaired (ORCH-395) and given the caller's-key sentence. Written at 12:43.
 
 - 12:47 on 2026-12-04: fix-skill-row cut from the top and launched (ORCH-396: the auto-allow row for the Skill tool, skills and workflow commands); a fork prepares the real probe of the hook's permit. Written at 12:47.
+
+- 12:59 on 2026-12-04: hand-commits-1's third round launched; six forks of trial joins ahead of the reports launched (hub chain, proof line, rules and paths, closed flags units, origin-report with team-handoff and fix-run-leftovers); the landing's hosted parts running on the top. Written at 12:59.
