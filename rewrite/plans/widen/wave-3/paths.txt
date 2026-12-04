@@ -3089,3 +3089,13 @@ late-state-owed  hunk rewrite/findings/outcomes/co-late-state-2.json
 # a line on it, does not land in 1.0). The unit's hunk of topics/rule-testing.md is NOT sanctioned: that line is co-spec-more's.
 co-last-tests-a  hunk next/tests/unit/test_release_tools_cutover.py
 co-last-tests-a  hunk rewrite/spec/topics/hook-runner.md
+
+# The round fix-hosted-5 (2026-12-04; cut from the stack's top): the five red legs of the hosted run 47411863679:
+# ORCH-433: origin-refusals' selftest test hands the launcher an environment without a PATH (unit-4 on ubuntu and macOS);
+# ORCH-434: proof-team-1's refusal test takes the checkout for a git work tree (the floor legs of the job team).
+# Tests only: one function in each of two landed test files, a guard and a table of breaks of its own.
+fix-hosted-5  own  rewrite/findings/outcomes/fix-hosted-5*.json
+fix-hosted-5  own  next/tests/lint/test_fix_hosted_5.py
+fix-hosted-5  own  next/tests/unit/fix_hosted_5_breaks.json
+fix-hosted-5  hunk next/tests/unit/test_origin_refusals_run.py
+fix-hosted-5  hunk next/tests/team/test_proof_team_run.py

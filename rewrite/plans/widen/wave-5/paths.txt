@@ -638,3 +638,8 @@ team-records  hunk next/tests/hooks/test_team_claims_callers.py
 # one home of flag records in tests. Add with: python3 -B U/.orch/add_paths.py 5 U/.orch/flags-lifecycle-join/paths-owed-orch-360.txt
 flags-lifecycle  hunk next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py
 flags-lifecycle  hunk next/tests/unit/flags_plan_project.py
+
+# origin-proof, its second round widen-origin-proof-r2 (2026-12-04): the one file outside the unit's lines that its entry ORCH-379 names:
+# the seam test of release-tools with this unit (release-tools' own by `release-tools  own  next/tests/cross/test_origin_proof__release_tools*.py`,
+# wave 5; fix-staging-paths holds a hunk of its head): this round changes the tail of test_shape alone. Written by fork G.
+origin-proof  hunk next/tests/cross/test_origin_proof__release_tools.py

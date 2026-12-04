@@ -6151,3 +6151,7 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - co-spec-more and co-last-tests-a stacked (seven levels; whole suite green); P3COV-08 part 3 measured: every runner paired in both orders; the greenfield rehearsal spent at the second wave's gate: ORCH-426 and ORCH-427 numbered and ruled. Written at 15:05.
 
 - fix-route-toolchain stacked as the eighth level (whole suite green); fix-scaffold-lack's report taken and the unit joined again above it; ORCH-428 to ORCH-430 numbered. Written at 15:08.
+
+- fix-hosted-5 launched (the hosted run's five red legs: two tests that took the worker's shape for granted); fix-review-data-r3 launched; ORCH-431 to ORCH-435 numbered. Written at 15:12.
+
+- The four later chain cuts read against the repository and two cut scripts repaired; the ten landed units dropped; the owner told what of the team proof cannot be placed before noon. Written at 15:14.
