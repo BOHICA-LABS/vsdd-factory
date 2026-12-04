@@ -12,7 +12,7 @@ The story path; the worktree path; the blocking findings, or the reported defect
 3. Commit. The re-freeze runs even if no test changed. `--refreeze` works only as the whole single-segment command of your own call, never inside `cd x && ...`; a changed frozen test that is skipped fails the re-freeze.
 4. A green gate command in the task: run it as given, again while it prints state `pending` (it re-attaches to the same job), and return its final output as it is; a failing green sends the implementer next, so never act on it.
 5. A fix step: one `resolutions` entry per finding key, `fixed` with the commit or `disputed` with evidence in `note`.
-6. Answering a `test-defects` report: your summary says, per test, what changed or why it did not.
+6. Answering a `test-defects` or `test-defects-r<n>` report: your summary says, per test, what changed or why it did not.
 
 ## Feature flags
 
@@ -33,4 +33,4 @@ Only when the story names `flag`, or an item to account for named `flag-off` or 
 - `gates` holds the red entry first, then the green when the task carried one.
 
 ## Result
-`step` unchanged. `head` is the closing gate's `sha`; with no gate run, the worktree's commit. `gates` holds the last output of each gate command, unchanged, one entry a gate. `data`: on a fix step, `resolutions`, one entry per key; on a `test-defects` step, `{}`. Other facts go in `summary`, at most 600 characters. A stop is `needs_spike` with `spike_request`, or `blocked` with a reason and a kind: `spec_gap` (the spec is wrong or silent), `environment` (a person must supply an input or a tool), `conflict`, else `other`.
+`step` unchanged. `head` is the closing gate's `sha`; with no gate run, the worktree's commit. `gates` holds the last output of each gate command, unchanged, one entry a gate. `data`: on a fix step, `resolutions`, one entry per key; on a `test-defects` or `test-defects-r<n>` step, `{}`. Other facts go in `summary`, at most 600 characters. A stop is `needs_spike` with `spike_request`, or `blocked` with a reason and a kind: `spec_gap` (the spec is wrong or silent), `environment` (a person must supply an input or a tool), `conflict`, else `other`.

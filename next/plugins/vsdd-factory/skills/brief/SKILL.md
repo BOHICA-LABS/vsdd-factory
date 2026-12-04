@@ -48,6 +48,8 @@ Guidance: <what the final text must keep or change, or none>.
 Research: <the paths the person named, or none>.
 ```
 
+   A dispatch that did not return (the session was resumed, or the platform says the call's outcome is unknown) is not a report: say so to the person in one line, dispatch the product-owner once more with the `Guidance:` line `continue from the draft as it stands`, and never run `checkpoint brief` on a draft whose product-owner pass did not report.
+
 8. On `done`: run line 3, then line 4; relay `status`, the open decision and `next` as printed. On `blocked`, or line 4 not `ok`: give the person the reason; the draft is saved.
 
 ## If something fails

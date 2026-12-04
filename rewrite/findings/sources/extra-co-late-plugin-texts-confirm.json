@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-late-plugin-texts-C1-1",
+    "origin": "co-late-plugin-texts, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/co_late_plugin_texts_breaks.json; next/tests/unit/test_co_late_plugin_texts_methods.py",
+    "problem": "Caused by the fix round. The round's notes ask for at least one break for every test the round adds, and the table names none for four of them. (1) TestBriefResumeSentence::test_the_skill_names_checkpoint_brief_once_more_only: measured, it fails when the brief sentence is dropped, but row orch190-brief-resume-sentence names only test_step7_holds_the_resume_sentence and tests/lint/test_skills_authoring_files.py::test_texts. (2) TestFinishClosingCommandRiders::test_thirteen_methods_are_named. (3) TestBreaksTable::test_table_parses_and_walk_is_not_empty. (4) TestBreaksTable::test_each_old_stands_exactly_once. (5) Each owed row's message (TestFinishClosingCommandOwed, TestReviewerReviewedSha::test_range_owed_methods_still_owe) tells the holder to empty the owed row. It does not name the matching break row (orch130-architecture-owed-gained, wfverify-review-story-diff-owed-gained), whose `old` then no longer stands once. Measured: when architecture.md gains the riders, test_each_old_stands_exactly_once also fails, with only 'old must stand once'.",
+    "proposed_resolution": "In co_late_plugin_texts_breaks.json: add the test of (1) to the tests of row orch190-brief-resume-sentence. Add a row on the table file itself that changes one row's `old` to a text its file does not hold; test_each_old_stands_exactly_once must fail. Add a row that gives two rows the same id; test_table_parses_and_walk_is_not_empty must fail. Drop test_thirteen_methods_are_named along with the ORCH-130 fix that replaces the named tuple with a walk. In test_co_late_plugin_texts_methods.py, the two owed-row messages also name the break row to drop. Then run run_breaks.py over the table: exit 0.",
+    "packages": ["close-out"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-late-plugin-texts-C1-2",
+    "origin": "co-late-plugin-texts, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/methods/review-story-diff.md",
+    "problem": "Found beside wf-verify-r3-C1-3 (the fixer named it too); not caused by this round, and the file is not on its lines. Line 33 still reads '`reviewed_sha` is the second commit of the range in the task.', while the other nine reviewer methods that return `reviewed_sha` read review-system's sentence, '`reviewed_sha` is the commit the task names as reviewed, copied; of a range, its second commit.' The on-demand `code` lens of the review skill fills 'Commit range: <base>..<head, or none>.', and with none the old sentence names no commit. The round's lint keeps the method on its owed list REVIEWED_SHA_OWED, a row that fails when the method gains the sentence.",
+    "proposed_resolution": "In review-story-diff.md's Before-returning paragraph, replace the sentence with review-system's, word for word. Remove the 'review-story-diff' row from REVIEWED_SHA_OWED and the break row wfverify-review-story-diff-owed-gained in the co-late-plugin-texts files. Add a break row in the reviewers' table that puts the old sentence back; TestReviewerReviewedSha::test_range_naming_reviewers_state_the_task_named_commit must fail.",
+    "packages": ["A6a"],
+    "on_slice_path": false
+  }
+]

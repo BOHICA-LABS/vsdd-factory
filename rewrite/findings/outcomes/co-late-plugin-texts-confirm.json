@@ -1,0 +1,8 @@
+[
+  {
+    "id": "ORCH-130",
+    "outcome": "not-fixed",
+    "what_was_done": "The product part is fixed: both rider sentences, word for word as verification-assessment.md holds them, stand in the Finish of all thirteen methods after the closing-command sentence (read; 13 rider breaks held). Still left, in the round's own lint: (a) the entry asks for a lint that reads every method of the plugin; tests/unit/test_co_late_plugin_texts_methods.py walks only the named tuple CLOSING_METHODS. Measured in a clone of the last mark: delta-analysis.md given 'A fix pass closes with `gate spec --only <part>`, with the part the task names.' in its Finish and no rider -> that file, test_ingest_verify_place.py and test_lint_method.py: 48 passed. Removing the architecture row from CLOSING_OWED while architecture.md still lacks the riders -> 25 passed, so nothing holds the owed list to the methods that name a closing command. And test_thirteen_methods_are_named pins len(CLOSING_METHODS) == 13: a holder that writes the riders into architecture.md and moves it into the tuple turns that test red (measured). (b) the entry asks for at least one break row for each of the two sentences; each of the 13 rows drops both together. The confirmer's two rows that drop one sentence alone (domain-spec, conventions) were held, run outside the table.",
+    "where": "next/tests/unit/test_co_late_plugin_texts_methods.py (CLOSING_METHODS, TestFinishClosingCommandRiders, TestFinishClosingCommandOwed); next/tests/unit/co_late_plugin_texts_breaks.json"
+  }
+]

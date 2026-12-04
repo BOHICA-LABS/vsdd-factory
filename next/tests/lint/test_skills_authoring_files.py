@@ -527,6 +527,16 @@ def _approval_clause_problems(plugin: Path = PLUGIN) -> list[str]:
 # ---------------------------------------------------------------------------
 # l5: the sentences
 
+#: ORCH-190, by the close-out round co-late-plugin-texts: step 7 of the brief
+#: skill holds the sentence on a product-owner dispatch whose outcome is
+#: unknown (a resumed session); it is l5's to name when the line is dropped.
+BRIEF_RESUME_SENTENCE = (
+    "A dispatch that did not return (the session was resumed, or the platform says the call's "
+    "outcome is unknown) is not a report: say so to the person in one line, dispatch the "
+    "product-owner once more with the `Guidance:` line `continue from the draft as it stands`, "
+    "and never run `checkpoint brief` on a draft whose product-owner pass did not report."
+)
+
 
 def texts_problems(plugin: Path = PLUGIN) -> list[str]:
     """l5: the sentences of F-c, F-f, C1, C4, C5, M1 to M6 and plan sections
@@ -549,6 +559,11 @@ def texts_problems(plugin: Path = PLUGIN) -> list[str]:
             for heading in S.BRIEF_HEADINGS:
                 if heading not in body:
                     problems.append(f"{label}: the heading {heading!r} is missing")
+            # co-late-plugin-texts (ORCH-190): step 7 tells the session what a
+            # dispatch whose outcome is unknown means -- say so, dispatch once
+            # more from the draft as it stands, and never close on it.
+            if S.folded(BRIEF_RESUME_SENTENCE) not in folded_body:
+                problems.append(f"{label}: the dispatch-did-not-return sentence is missing")
         for block in S.prompt_blocks(body):
             for line in block.split("\n"):
                 if not line.strip() or S.folded(line) == "<directory line>":

@@ -1,0 +1,286 @@
+[
+  {
+    "id": "orch130-recover-contracts-riders",
+    "file": "next/plugins/vsdd-factory/methods/recover-contracts.md",
+    "old": "The closing command here is `gate spec --only <part>`, with the part the task names. The output of `validate` is a check's, not a gate result: it does not go into `gates`, which holds a closing command's output and is `[]` when the task names none. `gate spec --only <part>` is run only when the task ends with that command. You commit nothing: the tool commits state.",
+    "new": "The closing command here is `gate spec --only <part>`, with the part the task names. You commit nothing: the tool commits state.",
+    "tests": [
+      "tests/unit/test_co_late_plugin_texts_methods.py::TestFinishClosingCommandRiders::test_recover_contracts_carries_both_riders"
+    ],
+    "why": "ORCH-130: the Finish's two rider sentences go, and the guard test for the method fails."
+  },
+  {
+    "id": "orch130-domain-spec-riders",
+    "file": "next/plugins/vsdd-factory/methods/domain-spec.md",
+    "old": "The closing command here is `gate spec --only <part>`, with the part the task names. The output of `validate` is a check's, not a gate result: it does not go into `gates`, which holds a closing command's output and is `[]` when the task names none. `gate spec --only <part>` is run only when the task ends with that command. You commit nothing: the tool commits state.",
+    "new": "The closing command here is `gate spec --only <part>`, with the part the task names. You commit nothing: the tool commits state.",
+    "tests": [
+      "tests/unit/test_co_late_plugin_texts_methods.py::TestFinishClosingCommandRiders::test_domain_spec_carries_both_riders"
+    ],
+    "why": "ORCH-130: the Finish's two rider sentences go, and the guard test for the method fails."
+  },
+  {
+    "id": "orch130-requirements-riders",
+    "file": "next/plugins/vsdd-factory/methods/requirements.md",
+    "old": "The closing command here is `gate spec --only <part>`, with the part the task names. The output of `validate` is a check's, not a gate result: it does not go into `gates`, which holds a closing command's output and is `[]` when the task names none. `gate spec --only <part>` is run only when the task ends with that command. You commit nothing: the tool commits state.",
+    "new": "The closing command here is `gate spec --only <part>`, with the part the task names. You commit nothing: the tool commits state.",
+    "tests": [
+      "tests/unit/test_co_late_plugin_texts_methods.py::TestFinishClosingCommandRiders::test_requirements_carries_both_riders"
+    ],
+    "why": "ORCH-130: the Finish's two rider sentences go, and the guard test for the method fails."
+  },
+  {
+    "id": "orch130-intake-riders",
+    "file": "next/plugins/vsdd-factory/methods/intake.md",
+    "old": "The closing command here is `gate spec --only <part>`, with the part the task names. The output of `validate` is a check's, not a gate result: it does not go into `gates`, which holds a closing command's output and is `[]` when the task names none. `gate spec --only <part>` is run only when the task ends with that command. You commit nothing: the tool commits state.",
+    "new": "The closing command here is `gate spec --only <part>`, with the part the task names. You commit nothing: the tool commits state.",
+    "tests": [
+      "tests/unit/test_co_late_plugin_texts_methods.py::TestFinishClosingCommandRiders::test_intake_carries_both_riders"
+    ],
+    "why": "ORCH-130: the Finish's two rider sentences go, and the guard test for the method fails."
+  },
+  {
+    "id": "orch130-ux-spec-riders",
+    "file": "next/plugins/vsdd-factory/methods/ux-spec.md",
+    "old": "The closing command here is `gate spec --only <part>`, with the part the task names. The output of `validate` is a check's, not a gate result: it does not go into `gates`, which holds a closing command's output and is `[]` when the task names none. `gate spec --only <part>` is run only when the task ends with that command. You commit nothing: the tool commits state.",
+    "new": "The closing command here is `gate spec --only <part>`, with the part the task names. You commit nothing: the tool commits state.",
+    "tests": [
+      "tests/unit/test_co_late_plugin_texts_methods.py::TestFinishClosingCommandRiders::test_ux_spec_carries_both_riders"
+    ],
+    "why": "ORCH-130: the Finish's two rider sentences go, and the guard test for the method fails."
+  },
+  {
+    "id": "orch130-holdout-scenarios-riders",
+    "file": "next/plugins/vsdd-factory/methods/holdout-scenarios.md",
+    "old": "The closing command here is `gate spec --only <part>`, with the part the task names. The output of `validate` is a check's, not a gate result: it does not go into `gates`, which holds a closing command's output and is `[]` when the task names none. `gate spec --only <part>` is run only when the task ends with that command. You commit nothing: the tool commits state.",
+    "new": "The closing command here is `gate spec --only <part>`, with the part the task names. You commit nothing: the tool commits state.",
+    "tests": [
+      "tests/unit/test_co_late_plugin_texts_methods.py::TestFinishClosingCommandRiders::test_holdout_scenarios_carries_both_riders"
+    ],
+    "why": "ORCH-130: the Finish's two rider sentences go, and the guard test for the method fails."
+  },
+  {
+    "id": "orch130-design-variants-riders",
+    "file": "next/plugins/vsdd-factory/methods/design-variants.md",
+    "old": "The closing command here is `gate spec --only <part>`, with the part the task names. The output of `validate` is a check's, not a gate result: it does not go into `gates`, which holds a closing command's output and is `[]` when the task names none. `gate spec --only <part>` is run only when the task ends with that command. You commit nothing: the tool commits state.",
+    "new": "The closing command here is `gate spec --only <part>`, with the part the task names. You commit nothing: the tool commits state.",
+    "tests": [
+      "tests/unit/test_co_late_plugin_texts_methods.py::TestFinishClosingCommandRiders::test_design_variants_carries_both_riders"
+    ],
+    "why": "ORCH-130: the Finish's two rider sentences go, and the guard test for the method fails."
+  },
+  {
+    "id": "orch130-design-system-riders",
+    "file": "next/plugins/vsdd-factory/methods/design-system.md",
+    "old": "The closing command here is `gate spec --only <part>`, with the part the task names. The output of `validate` is a check's, not a gate result: it does not go into `gates`, which holds a closing command's output and is `[]` when the task names none. `gate spec --only <part>` is run only when the task ends with that command. You commit nothing: the tool commits state.",
+    "new": "The closing command here is `gate spec --only <part>`, with the part the task names. You commit nothing: the tool commits state.",
+    "tests": [
+      "tests/unit/test_co_late_plugin_texts_methods.py::TestFinishClosingCommandRiders::test_design_system_carries_both_riders"
+    ],
+    "why": "ORCH-130: the Finish's two rider sentences go, and the guard test for the method fails."
+  },
+  {
+    "id": "orch130-spec-delta-riders",
+    "file": "next/plugins/vsdd-factory/methods/spec-delta.md",
+    "old": "The closing command here is `gate spec --only <part>`, with the part the task names. The output of `validate` is a check's, not a gate result: it does not go into `gates`, which holds a closing command's output and is `[]` when the task names none. `gate spec --only <part>` is run only when the task ends with that command. You commit nothing: the tool commits state.",
+    "new": "The closing command here is `gate spec --only <part>`, with the part the task names. You commit nothing: the tool commits state.",
+    "tests": [
+      "tests/unit/test_co_late_plugin_texts_methods.py::TestFinishClosingCommandRiders::test_spec_delta_carries_both_riders"
+    ],
+    "why": "ORCH-130: the Finish's two rider sentences go, and the guard test for the method fails."
+  },
+  {
+    "id": "orch130-conventions-riders",
+    "file": "next/plugins/vsdd-factory/methods/conventions.md",
+    "old": "A fix pass closes with `gate spec --only <part>`, with the part the task names. The output of `validate` is a check's, not a gate result: it does not go into `gates`, which holds a closing command's output and is `[]` when the task names none. `gate spec --only <part>` is run only when the task ends with that command. You commit nothing: the tool commits state.",
+    "new": "A fix pass closes with `gate spec --only <part>`, with the part the task names. You commit nothing: the tool commits state.",
+    "tests": [
+      "tests/unit/test_co_late_plugin_texts_methods.py::TestFinishClosingCommandRiders::test_conventions_carries_both_riders"
+    ],
+    "why": "ORCH-130: the Finish's two rider sentences go, and the guard test for the method fails."
+  },
+  {
+    "id": "orch130-data-model-riders",
+    "file": "next/plugins/vsdd-factory/methods/data-model.md",
+    "old": "A fix pass closes with `gate spec --only <part>`, with the part the task names. The output of `validate` is a check's, not a gate result: it does not go into `gates`, which holds a closing command's output and is `[]` when the task names none. `gate spec --only <part>` is run only when the task ends with that command. You commit nothing: the tool commits state.",
+    "new": "A fix pass closes with `gate spec --only <part>`, with the part the task names. You commit nothing: the tool commits state.",
+    "tests": [
+      "tests/unit/test_co_late_plugin_texts_methods.py::TestFinishClosingCommandRiders::test_data_model_carries_both_riders"
+    ],
+    "why": "ORCH-130: the Finish's two rider sentences go, and the guard test for the method fails."
+  },
+  {
+    "id": "orch130-decision-record-riders",
+    "file": "next/plugins/vsdd-factory/methods/decision-record.md",
+    "old": "A fix pass closes with `gate spec --only <part>`, with the part the task names. The output of `validate` is a check's, not a gate result: it does not go into `gates`, which holds a closing command's output and is `[]` when the task names none. `gate spec --only <part>` is run only when the task ends with that command. You commit nothing: the tool commits state.",
+    "new": "A fix pass closes with `gate spec --only <part>`, with the part the task names. You commit nothing: the tool commits state.",
+    "tests": [
+      "tests/unit/test_co_late_plugin_texts_methods.py::TestFinishClosingCommandRiders::test_decision_record_carries_both_riders"
+    ],
+    "why": "ORCH-130: the Finish's two rider sentences go, and the guard test for the method fails."
+  },
+  {
+    "id": "orch130-multi-repo-synthesis-riders",
+    "file": "next/plugins/vsdd-factory/methods/multi-repo-synthesis.md",
+    "old": "A fix pass closes with `gate spec --only <part>`, with the part the task names. The output of `validate` is a check's, not a gate result: it does not go into `gates`, which holds a closing command's output and is `[]` when the task names none. `gate spec --only <part>` is run only when the task ends with that command. You commit nothing: the tool commits state.",
+    "new": "A fix pass closes with `gate spec --only <part>`, with the part the task names. You commit nothing: the tool commits state.",
+    "tests": [
+      "tests/unit/test_co_late_plugin_texts_methods.py::TestFinishClosingCommandRiders::test_multi_repo_synthesis_carries_both_riders"
+    ],
+    "why": "ORCH-130: the Finish's two rider sentences go, and the guard test for the method fails."
+  },
+  {
+    "id": "orch130-architecture-owed-gained",
+    "file": "next/plugins/vsdd-factory/methods/architecture.md",
+    "old": "A fix pass closes with `gate spec --only <part>`, with the part the task names. You commit nothing: the tool commits state.",
+    "new": "A fix pass closes with `gate spec --only <part>`, with the part the task names. The output of `validate` is a check's, not a gate result: it does not go into `gates`, which holds a closing command's output and is `[]` when the task names none. `gate spec --only <part>` is run only when the task ends with that command. You commit nothing: the tool commits state.",
+    "tests": [
+      "tests/unit/test_co_late_plugin_texts_methods.py::TestFinishClosingCommandOwed::test_owed_methods_still_owe"
+    ],
+    "why": "ORCH-130: when a still-owed method gains the riders the owed row must fail, so the list is emptied."
+  },
+  {
+    "id": "orch130-domain-spec-validate-rider",
+    "file": "next/plugins/vsdd-factory/methods/domain-spec.md",
+    "old": "The output of `validate` is a check's, not a gate result: it does not go into `gates`, which holds a closing command's output and is `[]` when the task names none. `gate spec --only <part>` is run only when the task ends with that command.",
+    "new": "`gate spec --only <part>` is run only when the task ends with that command.",
+    "tests": [
+      "tests/unit/test_co_late_plugin_texts_methods.py::TestFinishClosingCommandRiders::test_domain_spec_carries_both_riders",
+      "tests/unit/test_co_late_plugin_texts_methods.py::TestFinishClosingCommandRiders::test_the_walk_reads_every_method"
+    ],
+    "why": "ORCH-130: the validate-is-no-gate sentence alone goes, and the guard fails."
+  },
+  {
+    "id": "orch130-conventions-only-when-rider",
+    "file": "next/plugins/vsdd-factory/methods/conventions.md",
+    "old": "The output of `validate` is a check's, not a gate result: it does not go into `gates`, which holds a closing command's output and is `[]` when the task names none. `gate spec --only <part>` is run only when the task ends with that command.",
+    "new": "The output of `validate` is a check's, not a gate result: it does not go into `gates`, which holds a closing command's output and is `[]` when the task names none.",
+    "tests": [
+      "tests/unit/test_co_late_plugin_texts_methods.py::TestFinishClosingCommandRiders::test_conventions_carries_both_riders",
+      "tests/unit/test_co_late_plugin_texts_methods.py::TestFinishClosingCommandRiders::test_the_walk_reads_every_method"
+    ],
+    "why": "ORCH-130: the run-only-when sentence alone goes, and the guard fails."
+  },
+  {
+    "id": "orch130-delta-analysis-gains-closing-command",
+    "file": "next/plugins/vsdd-factory/methods/delta-analysis.md",
+    "old": "You commit nothing: the tool commits state.",
+    "new": "A fix pass closes with `gate spec --only <part>`, with the part the task names. You commit nothing: the tool commits state.",
+    "tests": [
+      "tests/unit/test_co_late_plugin_texts_methods.py::TestFinishClosingCommandRiders::test_the_walk_reads_every_method"
+    ],
+    "why": "ORCH-130: a Finish gains a closing command with no rider anywhere in the plugin, and the walk fails."
+  },
+  {
+    "id": "orch190-brief-resume-sentence",
+    "file": "next/plugins/vsdd-factory/skills/brief/SKILL.md",
+    "old": "A dispatch that did not return (the session was resumed, or the platform says the call's outcome is unknown) is not a report: say so to the person in one line, dispatch the product-owner once more with the `Guidance:` line `continue from the draft as it stands`, and never run `checkpoint brief` on a draft whose product-owner pass did not report.",
+    "new": "",
+    "tests": [
+      "tests/unit/test_co_late_plugin_texts_methods.py::TestBriefResumeSentence::test_step7_holds_the_resume_sentence",
+      "tests/lint/test_skills_authoring_files.py::test_texts",
+      "tests/unit/test_co_late_plugin_texts_methods.py::TestBriefResumeSentence::test_the_skill_names_checkpoint_brief_once_more_only"
+    ],
+    "why": "ORCH-190: the step-7 sentence on a dispatch whose outcome is unknown goes, and the guards fail."
+  },
+  {
+    "id": "comethods-fixfindings-result",
+    "file": "next/plugins/vsdd-factory/methods/fix-findings.md",
+    "old": "(an implement-stage step and a repair instead carry `test_defects`, `[]` when there are none)",
+    "new": "(an implement-stage step instead carries `test_defects`, `[]` when there are none)",
+    "tests": [
+      "tests/unit/test_co_late_plugin_texts_methods.py::TestCoMethodsResults::test_fix_findings_result_names_the_repair"
+    ],
+    "why": "co-methods-C1-2: the Result stops naming the repair, and the guard fails."
+  },
+  {
+    "id": "comethods-testfixes-result",
+    "file": "next/plugins/vsdd-factory/methods/test-fixes.md",
+    "old": "on a `test-defects` or `test-defects-r<n>` step, `{}`",
+    "new": "on a `test-defects` step, `{}`",
+    "tests": [
+      "tests/unit/test_co_late_plugin_texts_methods.py::TestCoMethodsResults::test_test_fixes_result_names_the_repair_step"
+    ],
+    "why": "co-methods-C1-2: the Result stops naming `test-defects-r<n>`, and the guard fails."
+  },
+  {
+    "id": "comethods-testfixes-step6",
+    "file": "next/plugins/vsdd-factory/methods/test-fixes.md",
+    "old": "Answering a `test-defects` or `test-defects-r<n>` report:",
+    "new": "Answering a `test-defects` report:",
+    "tests": [
+      "tests/unit/test_co_late_plugin_texts_methods.py::TestCoMethodsResults::test_test_fixes_step6_names_the_repair_step"
+    ],
+    "why": "co-methods-C1-2: step 6 stops naming `test-defects-r<n>`, and the guard fails."
+  },
+  {
+    "id": "smalls-discovery-cap",
+    "file": "next/plugins/vsdd-factory/methods/discovery.md",
+    "old": "A report of today's date and your slug is your earlier attempt: finish it. A body line of the report holds at most 1,000 characters: break a long paragraph into several lines.",
+    "new": "A report of today's date and your slug is your earlier attempt: finish it.",
+    "tests": [
+      "tests/unit/test_co_late_plugin_texts_methods.py::TestResearchReportBodyLineCap::test_discovery_write_step_holds_the_cap"
+    ],
+    "why": "fix-trunk-smalls-C1-1: the body-line cap sentence goes from the write step, and the guard fails."
+  },
+  {
+    "id": "smalls-risk-sweep-cap",
+    "file": "next/plugins/vsdd-factory/methods/risk-sweep.md",
+    "old": "A report of today's date and your slug is your earlier attempt: finish it. A body line of the report holds at most 1,000 characters: break a long paragraph into several lines.",
+    "new": "A report of today's date and your slug is your earlier attempt: finish it.",
+    "tests": [
+      "tests/unit/test_co_late_plugin_texts_methods.py::TestResearchReportBodyLineCap::test_risk_sweep_write_step_holds_the_cap"
+    ],
+    "why": "fix-trunk-smalls-C1-1: the body-line cap sentence goes from the write step, and the guard fails."
+  },
+  {
+    "id": "smalls-retrospective-cap",
+    "file": "next/plugins/vsdd-factory/methods/retrospective.md",
+    "old": "A report of today's date and your slug is your earlier attempt: finish it. A body line of the report holds at most 1,000 characters: break a long paragraph into several lines.",
+    "new": "A report of today's date and your slug is your earlier attempt: finish it.",
+    "tests": [
+      "tests/unit/test_co_late_plugin_texts_methods.py::TestResearchReportBodyLineCap::test_retrospective_write_step_holds_the_cap"
+    ],
+    "why": "fix-trunk-smalls-C1-1: the body-line cap sentence goes from the write step, and the guard fails."
+  },
+  {
+    "id": "wfverify-security-review-reviewedsha",
+    "file": "next/plugins/vsdd-factory/methods/security-review.md",
+    "old": "`reviewed_sha` is the commit the task names as reviewed, copied; of a range, its second commit.",
+    "new": "`reviewed_sha` is the second commit of the range in the task.",
+    "tests": [
+      "tests/unit/test_co_late_plugin_texts_methods.py::TestReviewerReviewedSha::test_range_naming_reviewers_state_the_task_named_commit"
+    ],
+    "why": "wf-verify-r3-C1-3: the old range-only sentence is back, and the guard fails."
+  },
+  {
+    "id": "wfverify-review-story-diff-owed-gained",
+    "file": "next/plugins/vsdd-factory/methods/review-story-diff.md",
+    "old": "`reviewed_sha` is the second commit of the range in the task.",
+    "new": "`reviewed_sha` is the commit the task names as reviewed, copied; of a range, its second commit.",
+    "tests": [
+      "tests/unit/test_co_late_plugin_texts_methods.py::TestReviewerReviewedSha::test_range_owed_methods_still_owe"
+    ],
+    "why": "wf-verify-r3-C1-3: when a still-owed reviewer gains the sentence the owed row must fail, so the list is emptied."
+  },
+  {
+    "id": "orch130-breaks-table-duplicate-id",
+    "file": "next/tests/unit/co_late_plugin_texts_breaks.json",
+    "old": "  {\n    \"id\": \"comethods-testfixes-step6\",\n    \"file\": \"next/plugins/vsdd-factory/methods/test-fixes.md\",\n    \"old\": \"Answering a `test-defects` or `test-defects-r<n>` report:\",\n    \"new\": \"Answering a `test-defects` report:\",\n    \"tests\": [\n      \"tests/unit/test_co_late_plugin_texts_methods.py::TestCoMethodsResults::test_test_fixes_step6_names_the_repair_step\"\n    ],\n    \"why\": \"co-methods-C1-2: step 6 stops naming `test-defects-r<n>`, and the guard fails.\"\n  },",
+    "new": "  {\n    \"id\": \"comethods-testfixes-step6\",\n    \"file\": \"next/plugins/vsdd-factory/methods/test-fixes.md\",\n    \"old\": \"Answering a `test-defects` or `test-defects-r<n>` report:\",\n    \"new\": \"Answering a `test-defects` report:\",\n    \"tests\": [\n      \"tests/unit/test_co_late_plugin_texts_methods.py::TestCoMethodsResults::test_test_fixes_step6_names_the_repair_step\"\n    ],\n    \"why\": \"co-methods-C1-2: step 6 stops naming `test-defects-r<n>`, and the guard fails.\"\n  },\n  {\n    \"id\": \"comethods-testfixes-step6\",\n    \"file\": \"next/plugins/vsdd-factory/methods/test-fixes.md\",\n    \"old\": \"Answering a `test-defects` or `test-defects-r<n>` report:\",\n    \"new\": \"Answering a `test-defects` report:\",\n    \"tests\": [\n      \"tests/unit/test_co_late_plugin_texts_methods.py::TestCoMethodsResults::test_test_fixes_step6_names_the_repair_step\"\n    ],\n    \"why\": \"co-methods-C1-2: step 6 stops naming `test-defects-r<n>`, and the guard fails.\"\n  },",
+    "tests": [
+      "tests/unit/test_co_late_plugin_texts_methods.py::TestBreaksTable::test_table_parses_and_walk_is_not_empty"
+    ],
+    "why": "the table gains two rows of one id, and the table test fails."
+  },
+  {
+    "id": "orch130-breaks-table-old-not-in-file",
+    "file": "next/tests/unit/co_late_plugin_texts_breaks.json",
+    "old": "    \"old\": \"`reviewed_sha` is the commit the task names as reviewed, copied; of a range, its second commit.\",",
+    "new": "    \"old\": \"the reviewed_sha sentence no reviewer method holds\",",
+    "tests": [
+      "tests/unit/test_co_late_plugin_texts_methods.py::TestBreaksTable::test_each_old_stands_exactly_once"
+    ],
+    "why": "a row's old ceases to stand in its file, and the table test fails."
+  }
+]
