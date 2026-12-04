@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-tests-late-b-C1-1",
+    "origin": "co-tests-late-b, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_spawn_bytecode_environ.py::test_suite_process_carries_the_variable",
+    "problem": "Caused by the fix of ORCH-86: the test's child, started with -B, sets sys.dont_write_bytecode = False and then loads tests/conftest.py through importlib's SourceFileLoader. So the loader caches next/tests/__pycache__/conftest.cpython-<ver>.pyc. The modules the conftest imports above its own switch line (getpass, tempfile, shutil, pytest) are compiled with writing on too, wherever they are not cached yet. The child's environment also strips PYTHONPYCACHEPREFIX, so nothing redirects the cache. Measured in a scratch clone of the unit's mark: before the run, no __pycache__ stood under next/ outside .venv; after one run of the test (1 passed in 0.74s, the suite's interpreter with -B), next/tests/__pycache__/conftest.cpython-314.pyc stood. In the worktree the same file is dated 02:48, the fixer's run. No check goes red, since nothing lands under next/plugins. But a test of a suite run with -B leaves bytecode beside a source, against the suite's bytecode rule (the conftest's docstring and the python -B convention of the round's notes).",
+    "proposed_resolution": "In test_suite_process_carries_the_variable, have the child redirect its cache before it loads the conftest. Pass a tmp_path directory as a second argument and set `sys.pycache_prefix = sys.argv[2]` in the child, before `sys.dont_write_bytecode = False` and before `spec.loader.exec_module(module)`. Measured in the clone: with that one line added, the test passed (1 passed), no __pycache__ stood under next/ afterwards, and conftest.cpython-314.pyc stood under the prefix. Then hold that the cache went to the prefix: the conftest's bytecode stands under the tmp_path prefix after the child ran. That holds deterministically, because the prefix starts empty. A check on next/tests/__pycache__ alone would pass whenever a valid cache already stands there. Break, a row of co_tests_late_b_breaks.json: the `sys.pycache_prefix` line removed; the conftest's bytecode is then missing from the prefix and the new assertion fails.",
+    "packages": ["B6"],
+    "on_slice_path": false
+  }
+]

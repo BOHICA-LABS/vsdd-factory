@@ -1,0 +1,14 @@
+[
+  {
+    "id": "ORCH-217",
+    "outcome": "not-fixed",
+    "what_was_done": "The computed-list form stands at the six places the fixer names, and the lint fails when one of them is put back (row lint-membership-assertion-back-on-an-environment held; my own two breaks, `assert \"GH_TOKEN\" not in env, env.get(\"GH_TOKEN\")` and `for key in hidden: assert key not in environment`, failed the lint too; a failing repaired assertion printed `AssertionError: ['HOME']` and no value). Still wrong: two direct membership assertions on a session's whole environment remain, next/tests/unit/test_co_e2e_round.py lines 383 and 384 in test_the_double_leads_every_session_path: `assert \"GH_DOUBLE_STATE\" in scratch.pr_env` and `assert \"GH_DOUBLE_STATE\" not in scratch.plain_env`. The lint does not judge them: its MEMBERSHIP pattern takes only a bare identifier after `in`, and its docstring says a dotted right side is not judged. Measured in a scratch clone of the mark: line 384 made to fail (`\"HOME\" not in scratch.plain_env`) and run with -vv printed the whole session environment, the value of the caller's ANTHROPIC_CUSTOM_HEADERS (request headers) among it. That is the leak ORCH-217 measured. The lint still passed (1 passed). The outcome's sentence 'none of the eight holds the banned form (checked)' is untrue, and the lint is not closed against the class.",
+    "where": "next/tests/unit/test_co_e2e_round.py (lines 383-384), next/tests/lint/test_co_tests_late_b_env_names.py (MEMBERSHIP)"
+  },
+  {
+    "id": "fix-cross-scan-C1-1",
+    "outcome": "not-fixed",
+    "what_was_done": "The comment is reworded as the entry gives it, and the closure is read before and after the held checkpoint and asserted equal; the assertion works (my own break, `stages = record.setdefault(\"stages\", {}); record[\"rewritten\"] = record.get(\"rewritten\", 0) + 1` in checkpoint_closure's mutate in steps.py, failed the cross test at line 151, the equality, and nowhere else). Still wrong: the table's row for the added assertion does not measure it. Row held-close-rewrites-nothing (`if ctx.hold:` -> `if False:` in surveys/__init__.py), applied by me in a scratch clone of the mark, fails the cross test at line 153, `assert code == 1` (exit 0, status needs_human, progress true), the exit-1 assertion that stood before the round. The equality at line 151 passed, because the re-close stamps the same second and the closure comes out byte-identical. The outcome's claim 'the read-after stands ahead of the exit-1 assertion, so a close that goes on to close trips the equality first' is untrue as measured, and no row shows the added assertion failing on its break.",
+    "where": "next/tests/unit/co_tests_late_b_breaks.json (row held-close-rewrites-nothing), next/tests/cross/test_survey_upkeep__wf_spike_discover.py"
+  }
+]

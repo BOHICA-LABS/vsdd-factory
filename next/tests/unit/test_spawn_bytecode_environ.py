@@ -60,17 +60,72 @@ def _probe_target(scratch: str) -> None:
     importlib.import_module(PROBE_PACKAGE_NAME)
 
 
-def test_suite_process_carries_the_variable():
-    """(1) The suite's own process has the variable set to ``1``.
-
-    The conftest sets it at import, before any test can start a child, so
-    every descendant that reads its environment -- a spawn child of
-    multiprocessing, a process pool, a plain subprocess -- inherits the
-    switch however the suite was started (ORCH-73)."""
+def test_suite_process_carries_the_variable(tmp_path):
+    """(1) The suite's own process has the variable set to ``1``, and the
+    conftest's own statements are what put it there: a child started
+    WITHOUT the variable -- the name taken out of the environment it is
+    given, and popped again by the child before anything is imported --
+    that imports the conftest's module answers with the variable ``1`` and
+    the run-time switch set, so no environment the caller brought can
+    satisfy this test for the conftest (ORCH-73; the finding ORCH-86). The
+    child points ``sys.pycache_prefix`` at a directory of its own before it
+    turns the switch off and executes the conftest's module, so the
+    bytecode the import writes stands under the prefix and nothing is
+    written beside a source; the test holds that the conftest's own
+    bytecode is there. The second test is the one that holds the line into
+    the children of the run, a spawn child among them: it never loads the
+    conftest and is armed by the environment alone."""
     assert os.environ.get("PYTHONDONTWRITEBYTECODE") == "1", (
         "PYTHONDONTWRITEBYTECODE is not 1 in the suite's own environment: "
         "tests/conftest.py must put it beside its run-time statement, or a "
         "spawn child of multiprocessing writes bytecode again"
+    )
+    prefix = tmp_path / "pycache"
+    child_environment = {
+        key: value
+        for key, value in os.environ.items()
+        if key not in ("PYTHONDONTWRITEBYTECODE", "PYTHONPYCACHEPREFIX")
+    }
+    done = subprocess.run(
+        [sys.executable, "-B", "-c",
+         "import importlib.util, os, sys\n"
+         "sys.pycache_prefix = sys.argv[2]\n"
+         "sys.dont_write_bytecode = False\n"
+         "os.environ.pop('PYTHONDONTWRITEBYTECODE', None)\n"
+         "spec = importlib.util.spec_from_file_location("
+         "'the_suite_conftest', sys.argv[1])\n"
+         "module = importlib.util.module_from_spec(spec)\n"
+         "spec.loader.exec_module(module)\n"
+         "print(os.environ.get('PYTHONDONTWRITEBYTECODE'))\n"
+         "print(int(sys.dont_write_bytecode))\n",
+         str(NEXT / "tests" / "conftest.py"),
+         str(prefix)],
+        env=child_environment, capture_output=True, text=True, timeout=120,
+        cwd=str(NEXT),
+    )
+    assert done.returncode == 0, done.stderr[-2000:]
+    variable, switch = done.stdout.split()
+    assert variable == "1", (
+        f"the conftest's own import left the variable {variable!r} in a "
+        f"child that started without it: {done.stderr[-800:]}"
+    )
+    assert switch == "1", (
+        f"the conftest's import left the run-time switch unset: {done.stdout}"
+    )
+    # The import ran with the switch off, so its bytecode had to go
+    # somewhere: the prefix, set before the module was executed. The
+    # prefix starts empty, so this holds deterministically -- a check on
+    # next/tests/__pycache__ alone would pass whenever a valid cache
+    # already stands there.
+    written = sorted(
+        str(path.relative_to(prefix))
+        for path in prefix.rglob("*conftest*.pyc")
+    )
+    assert written, (
+        "the conftest's bytecode stands nowhere under the pycache prefix: "
+        "either the import wrote no cache or sys.pycache_prefix was not "
+        "set in the child before it executed the conftest's module, and "
+        "the cache went to next/tests/__pycache__ beside the source"
     )
 
 

@@ -174,11 +174,21 @@
   {
     "id": "proof-count-compared-with-all-shells",
     "file": "next/tests/unit/test_co_e2e_round.py",
-    "old": "    assert len(ran) == 4, ran  # bash: -lc, -c, -lic, -ic\n    from tests.doubles.gh import control\n\n    calls = control.calls(scratch.run_dir / \"gh-double\")\n    listed = [call for call in calls if list(call.get(\"argv\") or [])[:2] == [\"pr\", \"list\"]]\n    assert len(listed) >= len(ran), (ran, calls)",
-    "new": "    assert len(ran) == 4, ran  # bash: -lc, -c, -lic, -ic\n    from tests.doubles.gh import control\n\n    calls = control.calls(scratch.run_dir / \"gh-double\")\n    listed = [call for call in calls if list(call.get(\"argv\") or [])[:2] == [\"pr\", \"list\"]]\n    assert len(listed) >= len(SHELLS), (ran, calls)",
+    "old": "    assert len(listed) >= len(ran), (ran, calls)",
+    "new": "    assert len(listed) >= len(SHELLS), (ran, calls)",
     "tests": [
       "tests/unit/test_co_e2e_round.py::test_proof_names_a_skipped_shell_and_counts_what_ran"
     ],
-    "why": "The count compared with the whole matrix again: with zsh absent four shells ran and logged four `pr list` calls, seven are demanded, and the proof fails instead of skipping the absent shell by name (co-e2e-C1-2)."
+    "why": "The proof test's one count line, compared with the whole matrix again: the count now lives in the proof test itself, and test_proof_names_a_skipped_shell_and_counts_what_ran calls that test with zsh resolved as absent -- four shells ran and logged four `pr list` calls, seven are demanded, and the proof fails instead of skipping the absent shell by name. Held on a machine that has zsh (co-e2e-C1-2)."
+  },
+  {
+    "id": "holdout-unmeasured-names-every-walled-type",
+    "file": "next/tests/e2e/probe.py",
+    "old": "        if not judged.get(name)",
+    "new": "        if True",
+    "tests": [
+      "tests/unit/test_co_e2e_round.py::test_not_measurable_names_the_type_without_a_call"
+    ],
+    "why": "_unmeasured_agent_types made to name every walled type whatever was judged: the whole scripted run with every call judged then answers `not measurable` too, and the restored positive half of the test -- the all-judged run answers ok, and no `not measurable` -- fails (co-e2e-C2-1)."
   }
 ]

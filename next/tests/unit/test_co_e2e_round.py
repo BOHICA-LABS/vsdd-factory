@@ -288,22 +288,22 @@ def test_proof_of_orch_108_by_shell(scratch):
 
 
 def test_proof_names_a_skipped_shell_and_counts_what_ran(scratch, capsys):
-    """co-e2e-C1-2: the proof with zsh absent passes, and its output names
-    the skipped zsh; the count of the logged `pr list` calls is measured
-    against the shells that ran -- here bash's four modes -- and keeping the
-    count against the whole matrix again is a break of this table."""
+    """co-e2e-C1-2: the proof with zsh absent passes -- the proof test
+    itself runs here, so its own counting of the logged `pr list` calls
+    against the shells that ran is what answers on this machine too -- and
+    its output names the skipped zsh, four shells (bash's modes) ran, and
+    the stand-in of the scratch `brew` was never started. Keeping the
+    proof's count against the whole matrix again is the break
+    proof-count-compared-with-all-shells of this table, held here through
+    this call: with zsh absent four calls are logged, seven are demanded."""
     without_zsh = SimpleNamespace(
         **{**vars(scratch), "binaries": {**scratch.binaries, "zsh": None}})
-    ran = _proof_of_orch_108(without_zsh)
+    test_proof_of_orch_108_by_shell(without_zsh)
     out = capsys.readouterr().out
-    assert "zsh" in out, out
-    assert ran and all(not name.startswith("zsh") for name in ran), ran
-    assert len(ran) == 4, ran  # bash: -lc, -c, -lic, -ic
-    from tests.doubles.gh import control
-
-    calls = control.calls(scratch.run_dir / "gh-double")
-    listed = [call for call in calls if list(call.get("argv") or [])[:2] == ["pr", "list"]]
-    assert len(listed) >= len(ran), (ran, calls)
+    assert "zsh" in out, out  # the skipped shell is named
+    ran_line = next(line for line in out.splitlines() if "co-e2e proof: ran " in line)
+    assert ran_line.count("bash -") == 4, ran_line  # bash: -lc, -c, -lic, -ic
+    assert "zsh -" not in ran_line, ran_line
 
 
 def test_the_session_carries_no_gh_credentials(scratch):
@@ -318,10 +318,14 @@ def test_the_session_carries_no_gh_credentials(scratch):
         assert config.is_dir()
         assert config.parent == scratch.run_dir
         assert not any(config.iterdir())
-        for name in ("GH_TOKEN", "GITHUB_TOKEN", "GH_ENTERPRISE_TOKEN",
-                     "GITHUB_ENTERPRISE_TOKEN"):
-            assert name not in env, name
-            assert name in removed, name
+        # ORCH-217: the names are computed into a list, and the assertion's
+        # failure prints the names only -- never the environment it compared.
+        names = ("GH_TOKEN", "GITHUB_TOKEN", "GH_ENTERPRISE_TOKEN",
+                 "GITHUB_ENTERPRISE_TOKEN")
+        present = sorted(name for name in names if name in env)
+        assert not present, present
+        absent = sorted(name for name in names if name not in removed)
+        assert not absent, absent
     # The removed names are the four gh variables themselves -- never a
     # value: the caller held the four as `dummy`, and no `dummy` and no
     # other gh-looking value travels among the removed names (co-e2e-C1-2,
@@ -354,10 +358,12 @@ def test_the_tokens_leave_after_probe_env_and_plan_env(tmp_path, monkeypatch):
     env, removed = _environment(
         probe, run_dir=run_dir, plugin=plugin, n=1, opts=opts,
         attempt_dir=run_dir / "attempt-1", home=home)
-    assert "GH_TOKEN" not in env, env.get("GH_TOKEN")
-    assert "GITHUB_TOKEN" not in env, env.get("GITHUB_TOKEN")
-    assert "GH_TOKEN" in removed, removed
-    assert "GITHUB_TOKEN" in removed, removed
+    # ORCH-217: a failure prints the names, never the environment's values.
+    tokens = ("GH_TOKEN", "GITHUB_TOKEN")
+    present = sorted(name for name in tokens if name in env)
+    assert not present, present
+    absent = sorted(name for name in tokens if name not in removed)
+    assert not absent, absent
 
 
 def test_the_double_leads_every_session_path(scratch):
@@ -374,8 +380,12 @@ def test_the_double_leads_every_session_path(scratch):
     for env in (scratch.pr_env, scratch.plain_env):
         entries = env["PATH"].split(os.pathsep)
         assert entries[:3] == order, entries
-    assert "GH_DOUBLE_STATE" in scratch.pr_env
-    assert "GH_DOUBLE_STATE" not in scratch.plain_env
+    # ORCH-217: a failing membership assert would print the environment it
+    # compared, the caller's variables among it -- compare a list of names.
+    missing = [n for n in ("GH_DOUBLE_STATE",) if n not in scratch.pr_env]
+    assert not missing, missing
+    leaked = [n for n in ("GH_DOUBLE_STATE",) if n in scratch.plain_env]
+    assert not leaked, leaked
     # the run's own start files are in place
     zdot = Path(scratch.pr_env["ZDOTDIR"])
     assert zdot == scratch.run_dir / "shell" / "zdot"
@@ -694,7 +704,7 @@ def test_not_measurable_names_the_type_without_a_call(scripted, tmp_path):
     assert not result.ok, result.text
     assert "not measurable" in result.text, result.text
     assert "vsdd-factory:implementer" in result.text, result.text
-    # That every hit is answered does not lift the not-measurable answer,
-    # and the run passes only once every walled type holds a judged call of
-    # her own: test_an_answered_hit_does_not_cover_a_type_without_a_
-    # judged_call holds both halves here.
+    whole = _with_holdout(scripted, tmp_path, "all-judged")
+    result = _holdout_result(whole)
+    assert result.ok, result.text
+    assert "not measurable" not in result.text, result.text

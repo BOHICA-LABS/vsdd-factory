@@ -1,0 +1,72 @@
+[
+  {
+    "id": "lint-membership-assertion-back-on-an-environment",
+    "file": "next/tests/unit/test_co_e2e_round.py",
+    "old": "        present = sorted(name for name in names if name in env)\n        assert not present, present",
+    "new": "        for name in names:\n            assert name not in env, name",
+    "tests": [
+      "tests/lint/test_co_tests_late_b_env_names.py::test_no_membership_assertion_on_an_environment_mapping"
+    ],
+    "why": "One of the repaired assertions put back to a direct membership test on the session's environment: the repaired test still passes, and the lint fails -- a red of these tests read with -vv would print the whole environment it compared, the caller's variables among it (finding ORCH-217)."
+  },
+  {
+    "id": "held-close-rewrites-nothing",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/__init__.py",
+    "old": "    if ctx.hold:",
+    "new": "    if False:  # the hold is disarmed (the break of fix-cross-scan-C1-1)",
+    "tests": [
+      "tests/cross/test_survey_upkeep__wf_spike_discover.py::test_scan_closes_on_ideas_and_spike_checkpoint_is_ok"
+    ],
+    "why": "surveys.held made to answer False: the held close goes on to close instead of standing down, so what the first close wrote into the scan's closure is written again -- and since a close that follows close stamps the same second, the closure comes out byte-identical, the equality passes, and the cross test fails at the exit-1 assertion the loud hold demands (finding fix-cross-scan-C1-1; the closure equality is tripped by the row held-checkpoint-writes-into-the-closure)."
+  },
+  {
+    "id": "spike-checkpoint-row-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_scan.py",
+    "old": "    Row(\"checkpoint\", \"stages\", \"spike_finding\", _finding_stage),\n",
+    "new": "",
+    "tests": [
+      "tests/cross/test_survey_upkeep__wf_spike_discover.py::test_scan_closes_on_ideas_and_spike_checkpoint_is_ok"
+    ],
+    "why": "The checkpoint row of the spike finding dropped: the spike checkpoint reads partial, for the ledger entry it judges is gone, and the cross test fails at its `status == done` assertion -- promise 8's spike half, held by the consumer's cross test and not only by the provider's own test_named_spike_session_line_counts (finding fix-cross-scan-C1-2)."
+  },
+  {
+    "id": "green-answered-once",
+    "file": "next/tests/unit/test_baseline_green.py",
+    "old": "    for _round in range(8):\n        code, answer, err = run_gate(root, \"gate\", \"green\", \"--story\", STORY,\n                                     \"--run\", run, env=env)\n        if not (answer.get(\"state\") == \"pending\" and answer.get(\"ok\")):\n            break\n        if time.monotonic() > deadline:\n            break",
+    "new": "    code, answer, err = run_gate(root, \"gate\", \"green\", \"--story\", STORY,\n                                 \"--run\", run, env=env)",
+    "tests": [
+      "tests/unit/test_co_tests_late_b_round.py::test_green_recalls_while_pending"
+    ],
+    "why": "With the recall loop taken out the helper reads the gate once: a first answer that reads `pending` is returned, and the caller's next key raises the KeyError the entry names -- what test_green_recalls_while_pending meets when the gate call is stood in for (finding WR-release-F1-2)."
+  },
+  {
+    "id": "double-state-membership-back-on-plain-env",
+    "file": "next/tests/unit/test_co_e2e_round.py",
+    "old": "    leaked = [n for n in (\"GH_DOUBLE_STATE\",) if n in scratch.plain_env]\n    assert not leaked, leaked",
+    "new": "    assert \"GH_DOUBLE_STATE\" not in scratch.plain_env",
+    "tests": [
+      "tests/lint/test_co_tests_late_b_env_names.py::test_no_membership_assertion_on_an_environment_mapping"
+    ],
+    "why": "The repaired assertion of test_the_double_leads_every_session_path put back as a direct membership assert on the session's plain environment: the repaired test still passes, and the lint fails, for its pattern now takes a dotted right side and judges it by its last attribute -- scratch.plain_env is measured where the round's first lint row saw only bare names, so the form whose failure printed the whole session environment cannot come back (finding ORCH-217, the check's remainder)."
+  },
+  {
+    "id": "held-checkpoint-writes-into-the-closure",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py",
+    "old": "        stages = record.setdefault(\"stages\", {})",
+    "new": "        stages = record.setdefault(\"stages\", {}); record[\"held_run\"] = ctx.run_id",
+    "tests": [
+      "tests/cross/test_survey_upkeep__wf_spike_discover.py::test_scan_closes_on_ideas_and_spike_checkpoint_is_ok"
+    ],
+    "why": "The held checkpoint made to write its own key into the closure record while the hold stands: the scan's closure comes out of the held checkpoint bearing held_run, and the cross test fails at the closure equality it reads before and after the held checkpoint -- the row that measures the added assertion, where held-close-rewrites-nothing disarms the hold and meets the exit-1 assertion instead (finding fix-cross-scan-C1-1, the check's remainder)."
+  },
+  {
+    "id": "spawn-child-pycache-prefix-line-dropped",
+    "file": "next/tests/unit/test_spawn_bytecode_environ.py",
+    "old": "         \"sys.pycache_prefix = sys.argv[2]\\n\"",
+    "new": "",
+    "tests": [
+      "tests/unit/test_spawn_bytecode_environ.py::test_suite_process_carries_the_variable"
+    ],
+    "why": "The line that points the -B child's sys.pycache_prefix at the test's own directory taken out: the child then executes the conftest's module with the switch off and no prefix, the cache is written to next/tests/__pycache__ beside the source, the prefix stays empty, and the test's new assertion on the bytecode under the prefix fails -- the leak of finding co-tests-late-b-C1-1, held."
+  }
+]

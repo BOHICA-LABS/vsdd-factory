@@ -323,13 +323,18 @@ def test_command_line_and_environment(template, tmp_path):
             "VSDD_FACTORY_HOOKS_DEBUG",
             "ZDOTDIR",
         ]
+        # ORCH-217: the names are computed into a list, and the assertion's
+        # failure prints the names only -- never the environment it compared.
+        hidden = sorted(
+            key for key in planted
+            if key not in ("FAKE_PASSTHROUGH_VAR", "VSDD_TEST_TIER"))
+        leaked = sorted(key for key in hidden if key in environment)
+        assert not leaked, leaked
         for key, value in planted.items():
             if key == "FAKE_PASSTHROUGH_VAR":
                 assert environment[key] == value  # the caller's own variables pass through
             elif key == "VSDD_TEST_TIER":
                 pass  # stripped, then re-set from the tier: asserted above
-            else:
-                assert key not in environment
     finally:
         for key, old in saved.items():
             if old is None:
@@ -391,10 +396,13 @@ def test_session_variables_never_reach_the_session(template, tmp_path):
                 os.environ[key] = old
     assert code == 1  # num_turns 1 on the unloaded template: loud, and the env is dumped
     environment = json.loads((run.dir / "project" / "env.json").read_text())
-    for key in ("CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT", "CLAUDE_CODE_SESSION_ID",
-                "CLAUDE_CODE_CHILD_SESSION", "CLAUDE_CODE_MAX_OUTPUT_TOKENS",
-                "CLAUDE_CODE_MESSAGING_SOCKET"):
-        assert key not in environment, key
+    # ORCH-217: the names are computed into a list, and the assertion's
+    # failure prints the names only -- never the environment it compared.
+    outer_only = ("CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT", "CLAUDE_CODE_SESSION_ID",
+                  "CLAUDE_CODE_CHILD_SESSION", "CLAUDE_CODE_MAX_OUTPUT_TOKENS",
+                  "CLAUDE_CODE_MESSAGING_SOCKET")
+    leaked = sorted(key for key in outer_only if key in environment)
+    assert not leaked, leaked
     kept = ("CLAUDE_CODE_USE_BEDROCK", "CLAUDE_CODE_USE_FOUNDRY",
             "CLAUDE_CODE_SKIP_VERTEX_AUTH", "CLAUDE_CODE_OAUTH_TOKEN")
     for key in kept:
@@ -464,7 +472,9 @@ def test_the_driver_never_sets_a_config_dir(template, tmp_path, monkeypatch):
     code, _out = run.run_main(with_home=False)
     assert code == 1  # num_turns 0: the block is loud, and the env is dumped
     environment = json.loads((run.dir / "project" / "env.json").read_text())
-    assert "CLAUDE_CONFIG_DIR" not in environment
+    # ORCH-217: a failure prints the name, never the environment it compared.
+    leaked = [key for key in ("CLAUDE_CONFIG_DIR",) if key in environment]
+    assert not leaked, leaked
 
 
 def test_block_is_loud(template, tmp_path):

@@ -5,6 +5,7 @@ base report is measured with the same suite the story's head reports."""
 import json
 import shutil
 import sys
+import time
 from pathlib import Path
 
 from tests.unit import gate_project, story_ready
@@ -111,7 +112,20 @@ def name_baseline(root, *, head, take=True, lint=None):
 
 
 def green(root, run, env, *, wait=180):
-    return run_gate(root, "gate", "green", "--story", STORY, "--run", run, env=env)
+    """The green gate called until its answer reads past `pending`, a
+    bounded number of times inside `wait` (WR-release-F1-2, the way
+    test_release_cmd.py's `_finished` recalls the release): the gate's job
+    can still be running when the first answer is read -- the answer then
+    reads `pending`, and the caller's next key meets a KeyError."""
+    deadline = time.monotonic() + wait
+    for _round in range(8):
+        code, answer, err = run_gate(root, "gate", "green", "--story", STORY,
+                                     "--run", run, env=env)
+        if not (answer.get("state") == "pending" and answer.get("ok")):
+            break
+        if time.monotonic() > deadline:
+            break
+    return code, answer, err
 
 
 def test_inherited_passes(tmp_path):

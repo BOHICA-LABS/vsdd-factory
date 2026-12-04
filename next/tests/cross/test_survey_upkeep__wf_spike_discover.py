@@ -64,9 +64,10 @@ def test_scan_closes_on_ideas_and_spike_checkpoint_is_ok(tmp_path: Path) -> None
     """A scan whose three scoring records are final and whose candidate
     titles the registry holds closes with decision ``ideas`` and
     ``register`` among the closed stages; a candidate a relay never
-    delivered holds the close, named; a spike run's checkpoint answers
-    ``ok`` true though the run leaves a ledger entry and no step record
-    (WSD-4)."""
+    delivered holds the close, named; a spike run whose ledger entry is
+    written (the named spike's session line naming this run) has a
+    checkpoint that answers ``ok`` true and ``status`` done though the run
+    leaves a ledger entry and no step record (WSD-4)."""
     if not HAVE_PROVIDER:
         pytest.skip(_SKIP_REASON)
     root = survey_plan_project.make(tmp_path)
@@ -135,7 +136,9 @@ def test_scan_closes_on_ideas_and_spike_checkpoint_is_ok(tmp_path: Path) -> None
     # The negative case: a candidate the register relay never delivered holds the
     # close, and the close names it (survey-upkeep 3.8, row 20). The hold stands
     # the close down loudly: exit 1, ok false, status partial, the candidate
-    # named; the unit stays open (checkpoint.md, the three judgements).
+    # named; the held close writes no close: the scan's closure keeps what
+    # the first close wrote (checkpoint.md, the three judgements; surveys.held).
+    closure_before_the_hold = closure_read(root, str(survey["cycle"]), "discover", "")
     code, out, err = survey_plan_project.vsdd(
         root, "survey", "discover", "--json", key=key, tmp=tmp_path
     )
@@ -145,23 +148,49 @@ def test_scan_closes_on_ideas_and_spike_checkpoint_is_ok(tmp_path: Path) -> None
     code, out, err = survey_plan_project.vsdd(
         root, "checkpoint", "discover", "--run", second["run_id"], "--json", key=key, tmp=tmp_path
     )
+    assert closure_read(root, str(survey["cycle"]), "discover", "") \
+        == closure_before_the_hold, (closure_before_the_hold, out)
     assert code == 1, f"{out}\n{err}"
     held = json.loads(out)
     assert held["ok"] is False, held
     assert held["status"] == "partial", held
     assert "Withheld idea" in json.dumps(held), held
 
-    # The spike: the real survey opens the run, the checkpoint of a run with no step
-    # record answers ok (its status is the finding's, the wrapper's, not the tool's).
+    # The spike: the real survey opens the run, the ledger entry the run
+    # leaves is written (a named spike whose `sessions` line names this run,
+    # arranged the way the provider's test_survey_upkeep_stages.py::
+    # test_named_spike_session_line_counts arranges it), and the checkpoint
+    # of a run with no step record answers ok and done (its status is the
+    # finding's, the wrapper's, not the tool's).
+    import time
+    from pathlib import Path
+
+    from vsdd.state.spikes import render_entry
+    from vsdd.state.store import root_of
+
     code, out, err = survey_plan_project.vsdd(
         root, "survey", "spike", "--question-uri", "the%20cross%20question", "--json",
         key=key, tmp=tmp_path,
     )
     assert code == 0, f"{out}\n{err}"
     spike_survey = json.loads(out)
+    stamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    entry = {
+        "id": "SP-001", "name": "probe", "asker": "main", "run": "",
+        "ref": "", "opened": stamp, "minutes": 0, "verdict": "",
+        "agent": "a-1", "asker_type": "", "read_deny": [], "question_hash": "",
+        "worktree": ".worktrees/spike-probe", "branch": "spike/probe",
+        "recorded": "", "confidence": 0,
+        "question": "the question", "answer": "",
+        "sessions": [{"at": stamp, "run": spike_survey["run_id"], "agent": "a-1"}],
+    }
+    ledger = Path(root_of(root)) / ".factory" / "spikes" / "SP-001.md"
+    ledger.parent.mkdir(parents=True, exist_ok=True)
+    ledger.write_text(render_entry(entry), encoding="utf-8")
     code, out, err = survey_plan_project.vsdd(
         root, "checkpoint", "spike", "--run", spike_survey["run_id"], "--json", key=key, tmp=tmp_path
     )
     assert code == 0, f"{out}\n{err}"
     spike_closed = json.loads(out)
     assert spike_closed.get("ok") is True, spike_closed
+    assert spike_closed["status"] == "done", spike_closed

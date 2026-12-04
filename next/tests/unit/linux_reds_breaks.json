@@ -39,5 +39,15 @@
       "tests/unit/test_linux_reds_round.py::test_real_curl_takes_a_span_of_its_own"
     ],
     "why": "Without the span of its own, test_real_curl binds the product's own range again and two lines running it on one machine answer each other on 28100; the guard's source assertions then miss the finder and the range monkeypatch, which fails it (finding ORCH-179)."
+  },
+  {
+    "id": "ORCH-179-span-lock",
+    "file": "next/tests/unit/test_jobs_rest_ready.py",
+    "old": "            fcntl.flock(door, fcntl.LOCK_EX | fcntl.LOCK_NB)",
+    "new": "            pass  # the span lock is dropped (the break of ORCH-179)",
+    "tests": [
+      "tests/unit/test_linux_reds_round.py::test_real_curl_takes_a_span_of_its_own"
+    ],
+    "why": "With the flock dropped the span is claimed but never locked: the guard's subprocess then takes the same span's lock file while the test holds it, and the exclusivity assertion fails -- the collision of two lines that draw one span is what the lock prevents (finding ORCH-179, the repair of the co-tests-late-b round)."
   }
 ]

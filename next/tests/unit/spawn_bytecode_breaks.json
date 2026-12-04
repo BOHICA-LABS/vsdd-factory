@@ -20,5 +20,25 @@
       "tests/unit/test_spawn_bytecode_environ.py::test_spawn_pytest_child_leaves_no_pycache"
     ],
     "why": "ORCH-73, the statement neutered: Python reads the empty string as unset, so the child pytest inherits an unset switch and its spawn children write bytecode again, while the mere presence of the line looks like the fix to a careless eye."
+  },
+  {
+    "id": "confirm-inner-test-unarmed",
+    "file": "next/tests/unit/test_spawn_bytecode_environ.py",
+    "old": "    child_environment[ARM_VARIABLE] = str(scratch)",
+    "new": "    child_environment[ARM_VARIABLE + \"-unarmed\"] = str(scratch)",
+    "tests": [
+      "tests/unit/test_spawn_bytecode_environ.py::test_spawn_pytest_child_leaves_no_pycache"
+    ],
+    "why": "The child pytest armed under another variable name: the inner test of the child's run finds no scratch directory named and skips, so the child answers one skipped test and the `1 passed` assertion fails -- an outer test whose inner run measured nothing would pass for the wrong reason (the confirmer's break, finding ORCH-86)."
+  },
+  {
+    "id": "confirm-variable-only-under-dash-B",
+    "file": "next/tests/conftest.py",
+    "old": "os.environ[\"PYTHONDONTWRITEBYTECODE\"] = \"1\"",
+    "new": "if sys.flags.dont_write_bytecode:\n    os.environ[\"PYTHONDONTWRITEBYTECODE\"] = \"1\"",
+    "tests": [
+      "tests/unit/test_spawn_bytecode_environ.py::test_spawn_pytest_child_leaves_no_pycache"
+    ],
+    "why": "The conftest sets the variable only when the suite itself was started with -B: the child pytest of the outer test runs without -B and without the variable (the outer test strips both), so its conftest then leaves the variable unset and the spawn grandchild of the inner test writes bytecode again -- held under a suite started with -B and without it alike (the confirmer's break, finding ORCH-86)."
   }
 ]

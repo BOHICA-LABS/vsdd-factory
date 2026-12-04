@@ -8,9 +8,10 @@ to come.
 
 from __future__ import annotations
 
+import fcntl
 import os
+import random
 import shutil
-import socket
 import sys
 import time
 from pathlib import Path
@@ -224,31 +225,74 @@ def test_three_in_all(root, tmp_path, monkeypatch):
     stop_products(root, subject="demo-1")
 
 
+#: The spans of the repair of ORCH-179: the test runs in the three-port
+#: span ``[low, low + 2]`` of one of the lows 28130, 28133, ..., 28196 --
+#: inside the range the shipped ``env-result`` schema answers on (its
+#: ``port`` is bounded to 28100 to 28199) and clear of the lowest ports,
+#: which unfixed trees and real products take first.
+SPAN_FIRST = 28130
+SPAN_LAST = 28196
+SPAN_STEP = 3
+SPAN_LOCK_DIR = Path("/tmp/vsdd-factory-tests")
+
+#: The descriptors of the spans this process holds; the ``span_door``
+#: fixture closes them at the test's end.
+HELD_SPANS: list = []
+
+
 def _free_span_low() -> int:
-    """The low port of the three-port span this test runs in, seeded by a
-    port the OS hands out — bound on port 0 on the loopback, read, closed
-    again — and mapped into the range the shipped ``env-result`` schema
-    answers on (its ``port`` is bounded to 28100 to 28199, so a start on a
-    port outside the product's own range fails the answer's validation,
-    measured 2026-12-03 at the start's own check): two lines of the suite
-    that run this test at the same moment on one machine take spans seeded
-    by independent draws, so they pass over each other's ports the way the
-    product passes a port over, instead of both serving on the product's
-    own lowest one (finding ORCH-179)."""
-    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as door:
-        door.bind(("127.0.0.1", 0))
-        drawn = door.getsockname()[1]
-    return 28100 + drawn % 98
+    """The low port of the three-port span this test runs in (finding
+    ORCH-179): the first of the spans 28130, 28133, ..., 28196 whose lock
+    file ``/tmp/vsdd-factory-tests/real-curl-span-<low>.lock`` this line
+    can hold an exclusive flock of (``LOCK_EX | LOCK_NB``), walked from a
+    random start, the descriptor held to the test's end (the ``span_door``
+    fixture closes it). Two lines of the suite that run the test at the
+    same moment on one machine therefore never take one span, the way two
+    draws of a free port can. The span stays inside 28100 to 28199, the
+    bound the shipped ``env-result`` schema's ``port`` answers on (its
+    ``port`` is bounded to that range, so a start on a port outside the
+    product's own range fails the answer's validation, measured 2026-12-03
+    at the start's own check), and the walk starts at 28130 to keep clear
+    of the lowest ports."""
+    SPAN_LOCK_DIR.mkdir(parents=True, exist_ok=True)
+    lows = list(range(SPAN_FIRST, SPAN_LAST + 1, SPAN_STEP))
+    first = random.randrange(len(lows))
+    refused = ""
+    for offset in range(len(lows)):
+        low = lows[(first + offset) % len(lows)]
+        door = open(SPAN_LOCK_DIR / f"real-curl-span-{low}.lock", "a",
+                    encoding="utf-8")
+        try:
+            fcntl.flock(door, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as err:
+            refused = f"{low}: {err}"
+            door.close()
+            continue
+        HELD_SPANS.append(door)
+        return low
+    raise AssertionError(
+        f"every span {SPAN_FIRST} to {SPAN_LAST} of the repair of ORCH-179 "
+        f"is held by another line ({refused})")
+
+
+@pytest.fixture
+def span_door():
+    """The finalizer of the span locks: a descriptor ``_free_span_low``
+    holds is kept to the test's end and closed here (finding ORCH-179)."""
+    yield HELD_SPANS
+    while HELD_SPANS:
+        HELD_SPANS.pop().close()
 
 
 @pytest.mark.skipif(shutil.which("curl") is None, reason="curl is not installed")
-def test_real_curl(root, tmp_path, monkeypatch):
+def test_real_curl(root, tmp_path, monkeypatch, span_door):
     """Fact 3 against the real ``curl``: a serving product answers, silence
     does not. A dead proxy is set, never deleted, so the look is proven with
     proxy variables standing and ``--noproxy`` shielding it
-    (WR-jobs-rest-8). The test runs in a port span of its own, taken from
-    the free-port finder and set on the module in process, so the two
-    products of this test answer nobody else's server (finding ORCH-179)."""
+    (WR-jobs-rest-8). The test runs in a port span of its own, taken by the
+    locked span of :func:`_free_span_low` -- exclusive to this line on the
+    machine -- and set on the module in process, so the two products of
+    this test answer nobody else's server (finding ORCH-179)."""
     for name in ("http_proxy", "https_proxy", "HTTP_PROXY", "HTTPS_PROXY"):
         monkeypatch.setenv(name, "http://127.0.0.1:9")  # a dead proxy: nothing listens there
     monkeypatch.setattr(env, "READY_SECONDS", 5.0)

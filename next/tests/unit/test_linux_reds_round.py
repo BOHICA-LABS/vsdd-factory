@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import inspect
 import subprocess
+import sys
 
 import pytest
 
@@ -136,20 +137,49 @@ def test_develop_moved_or_detached_names_both_states(tmp_path):
 
 def test_real_curl_takes_a_span_of_its_own():
     """test_real_curl runs in a port span of its own (finding ORCH-179):
-    the source derives both ends of the module's range from the free-port
-    finder, not from the product's default lowest port, so two lines of
-    the suite that run the test at the same moment on one machine are
-    seeded apart and pass over each other's ports instead of both serving
-    on 28100. The finder maps its draw of port 0 into the range the
-    shipped ``env-result`` schema answers on — its ``port`` is bounded to
-    28100 to 28199, measured 2026-12-03: a start on a port outside the
-    product's own range fails the answer's validation at the start's own
-    check — so the span the test takes lies inside it. A break that drops
-    the span from test_real_curl fails the source assertions here."""
+    the source derives both ends of the module's range from the locked
+    span of ``_free_span_low``, not from the product's default lowest
+    port, and the span is exclusive to one line on the machine: a second
+    taker of the same span's lock file is refused while the first holds
+    it, which is what two lines of the suite that run the test at the same
+    moment on one machine must meet. The span stays inside 28130 to 28199
+    -- the range the shipped ``env-result`` schema answers on, its
+    ``port`` bounded to 28100 to 28199, measured 2026-12-03: a start on a
+    port outside the product's own range fails the answer's validation at
+    the start's own check. A break that drops the flock lets this test's
+    subprocess take the same span, and the exclusivity assertion fails; a
+    break that drops the span from test_real_curl fails the source
+    assertions here."""
     source = inspect.getsource(test_jobs_rest_ready.test_real_curl)
     assert "_free_span_low()" in source, source
     assert 'setattr(env, "_PORT_LOW", port)' in source, source
     assert 'setattr(env, "_PORT_HIGH", port + 2)' in source, source
-    for _ in range(9):
+    try:
         low = test_jobs_rest_ready._free_span_low()
-        assert 28100 <= low and low + 2 <= 28199, low
+        assert 28130 <= low and low + 2 <= 28199, low
+        # A second taker of the same span's lock is refused while it is held.
+        lock = str(test_jobs_rest_ready.SPAN_LOCK_DIR
+                   / f"real-curl-span-{low}.lock")
+        probe = subprocess.run(
+            [sys.executable, "-c",
+             "import fcntl, sys\n"
+             "door = open(sys.argv[1], 'a')\n"
+             "try:\n"
+             "    fcntl.flock(door, fcntl.LOCK_EX | fcntl.LOCK_NB)\n"
+             "except OSError:\n"
+             "    raise SystemExit(0)  # refused: the span is held\n"
+             "raise SystemExit(1)  # taken: the holder's lock is missing\n",
+             lock],
+            capture_output=True, text=True, timeout=60)
+        assert probe.returncode == 0, (
+            f"the span {low} was not refused to a second taker "
+            f"(exit {probe.returncode}): {probe.stderr}")
+        taken = [low]
+        for _ in range(8):
+            other = test_jobs_rest_ready._free_span_low()
+            assert 28130 <= other and other + 2 <= 28199, other
+            assert other not in taken, taken  # a held span is passed over
+            taken.append(other)
+    finally:
+        while test_jobs_rest_ready.HELD_SPANS:
+            test_jobs_rest_ready.HELD_SPANS.pop().close()
