@@ -5749,3 +5749,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 22:13 flags-story and fix-commit-made entered the stack (37 levels) after the whole suite of their tree showed only the five known reds (9,643 passed); 22:15 the sync round widen-flags-jobs-r3 launched (ORCH-233 and a rider). Written at 22:17.
 
 - 22:12 proof-team-1's report taken: closed by the stop rule, sealed b6c31e7c; ORCH-253 and ORCH-254 appended; scenario 22 is red by the product (a local/ path in an arriving commit is not refused): the round fix-sync-local-arrive is being prepared and joins before the unit. Written at 22:17.
+
+- 22:30 the product round fix-sync-local-arrive launched (a local/ path in an arriving commit is refused); it joins before proof-team-1. Written at 22:30.

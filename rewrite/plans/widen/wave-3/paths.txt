@@ -2267,3 +2267,16 @@ fix-maintain-readers  hunk next/tests/lint/test_maintain_workflow.py
 # same id, test and intent on the new code) and TH-TK-ISINSTANCE (its `why` named a date that is not replaced;
 # the shim's own _Date is now a base of _DateTime). Both sides of each hunk read; the table holds 61 of 61.
 fix-team-hosted  hunk next/tests/team/team_harness_breaks.json
+
+# The narrow round fix-sync-local-arrive (WR-proof-team-1-F1-1 alone, package M1), cut from the stack's top: a
+# path under local/ in an arriving commit is refused by the sync (T-INCOMING of tables/sync-checks.toml; scenario
+# 22 of the team proof), where the landed sync reported it and took it: one place of state/sync.py, the locked
+# local step, before anything that arrived is judged or combined; a test file and a table of breaks of the
+# round's own; one sentence of the sync command's page on what is taken and how the person recovers, where the
+# pages lack it (tables/sync-checks.toml gets no line: it stands four bytes under the size a page may have).
+# state/sync_combine.py and the landed sync's test files get no line: the round does not touch them.
+fix-sync-local-arrive  own  rewrite/findings/outcomes/fix-sync-local-arrive*.json
+fix-sync-local-arrive  own  next/tests/unit/test_fix_sync_local_arrive*.py
+fix-sync-local-arrive  own  next/tests/unit/fix_sync_local_arrive_breaks.json
+fix-sync-local-arrive  hunk next/plugins/vsdd-factory/py/vsdd/state/sync.py
+fix-sync-local-arrive  hunk rewrite/spec/commands/sync.md
