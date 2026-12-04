@@ -1,0 +1,44 @@
+[
+ {
+  "id": "ORCH-396",
+  "outcome": "fixed",
+  "what_was_done": "The auto-allow rule gained the narrow row `skill` at core for the tool Skill: a branch in check, the permit after the Workflow answer, and the reader _skill after _workflow: the input holds `skill` and at most a string `args`; the name is <plugin>:<stem> with the stem matched whole against [a-z][a-z0-9-]*; the stem names a shipped file of the plugin: skills/<stem>/SKILL.md (the main session and the plugin's own agents but a tool-only row) or workflows/<stem>.js (the main session only: neither agent_type nor agent_id). \"Skill\" joined TOOL_ATOMS and the atoms of the registry's row auto-allow; hooks.json was generated again (the matcher gains |Skill). Measured first on the base: the round's test file 27 failed, 16 passed; with the change 43 passed. The call that was seen in a real session (Skill {skill: vsdd-factory:story, args: S-1.01}, main session) answers allow, 'vsdd-factory hook: auto-allow (core): skill', through the real launcher, and nothing at off. Confirmed at the first confirmation. THE QUESTION THE ROUND LEFT OPEN IS ANSWERED by the orchestrating session's real probe of 2026-12-04 (rewrite/findings/results/skill-permit-probe-1.json): the platform honours the hook's permit for the tool Skill (decision accept, source hook) for vsdd-factory:status and for the workflow's name vsdd-factory:story; the fallback (one static allow rule written by setup: U/.orch/fix-skill-row-join/FALLBACK-static-allow-rule.txt) is not needed. THE ROUND fix-skill-row IS CLOSED BY THE STOP RULE after its second confirmation (two passes; marks 44041eac and 885c7c05; sealed as one commit on 6a60fe08; its table of breaks 12 of 12 held, run whole by the report-taker before the seal); joined as 31efa37d01b0494e0bd7bd65db49483f20c8d1ed.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py (check, _skill); next/plugins/vsdd-factory/py/vsdd/hooks/registry.py; next/plugins/vsdd-factory/hooks/hooks.json; next/tests/hooks/test_fix_skill_row.py; rewrite/spec/rules/auto-allow.md"
+ },
+ {
+  "id": "fix-skill-row-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The table's row 8 said of its break what the break does not do (with \"Skill\" out of the row auto-allow alone the generated matcher keeps |Skill, because the row spike-bounds names no atoms). The second pass made its why say what is measured and added a row that takes the atom out of TOOL_ATOMS and the row together, held by the wiring test and the matcher test; confirmed at the second confirmation. That new row's `old` is the subject of fix-skill-row-C2-1. THE ROUND fix-skill-row IS CLOSED BY THE STOP RULE after its second confirmation (two passes; marks 44041eac and 885c7c05; sealed as one commit on 6a60fe08; its table of breaks 12 of 12 held, run whole by the report-taker before the seal); joined as 31efa37d01b0494e0bd7bd65db49483f20c8d1ed.",
+  "where": "next/tests/hooks/fix_skill_row_breaks.json (rows SKILLROW-8 and SKILLROW-9)"
+ },
+ {
+  "id": "fix-skill-row-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The case row `skill` carried `launcher = true` while the rows test ran only its hard-coded LAUNCHER_ROWS: LAUNCHER_ROWS gains `skill`, so the row runs through py/launch.sh under sh, bash and dash; confirmed at the second confirmation. THE ROUND fix-skill-row IS CLOSED BY THE STOP RULE after its second confirmation (two passes; marks 44041eac and 885c7c05; sealed as one commit on 6a60fe08; its table of breaks 12 of 12 held, run whole by the report-taker before the seal); joined as 31efa37d01b0494e0bd7bd65db49483f20c8d1ed.",
+  "where": "next/tests/hooks/test_auto_allow_rows.py (LAUNCHER_ROWS); next/tests/hooks/cases/auto-allow.toml"
+ },
+ {
+  "id": "fix-skill-row-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "Three conditions of the reader the ruling spells were held by no test: the stem matched WHOLE (the break fullmatch to match survived), agent_id read in the workflow half, and a carried `args` that is no string (a JSON null was read as absent and allowed). The second pass made the reader refuse a carried `args` null (the key's presence is read, not the value's absence), added the inputs 'vsdd-factory:status/../status' and args null to NO_PERMIT_INPUTS and a caller row with agent_id alone, and three break rows (SKILLROW-10, -11, -12), each held; confirmed at the second confirmation. THE ROUND fix-skill-row IS CLOSED BY THE STOP RULE after its second confirmation (two passes; marks 44041eac and 885c7c05; sealed as one commit on 6a60fe08; its table of breaks 12 of 12 held, run whole by the report-taker before the seal); joined as 31efa37d01b0494e0bd7bd65db49483f20c8d1ed.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py (_skill); next/tests/hooks/test_fix_skill_row.py; next/tests/hooks/fix_skill_row_breaks.json"
+ },
+ {
+  "id": "fix-skill-row-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "Four small differences between the spec places and the code or the measured fact: the page's item now says 'for the main session and this plugin's own agents but a tool-only row' (the clerk and the planners get no permit, as _shell_caller answers) and carries the real probe's measure (the hook's permit honoured, source the hook; `status` accepted by its own configuration); the other places follow; the spec lint reads 0 problems and the page stands under its cap; confirmed at the second confirmation. THE ROUND fix-skill-row IS CLOSED BY THE STOP RULE after its second confirmation (two passes; marks 44041eac and 885c7c05; sealed as one commit on 6a60fe08; its table of breaks 12 of 12 held, run whole by the report-taker before the seal); joined as 31efa37d01b0494e0bd7bd65db49483f20c8d1ed.",
+  "where": "rewrite/spec/rules/auto-allow.md; rewrite/spec/tables/events.toml; rewrite/spec/topics/hook-wiring.md"
+ },
+ {
+  "id": "fix-skill-row-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Written by the second confirmer; it reached no fixer because the run ended there (ORCH-243). Minor, TESTS ONLY, caused by the fix of fix-skill-row-C1-1: the `old` of the row SKILLROW-9-atom-out-of-tool-atoms-and-the-row is 16,414 characters long, from the \"Workflow\" line of TOOL_ATOMS through every rule row to the atom list of the row auto-allow. On the unit's tree it stands once and the row is held (12 of 12, the report-taker's run before the seal). MEASURED AGAIN BY THE REPORT-TAKER in the three-way merge of registry.py with rules-bash's worktree (it adds the rows bash-destructive and bash-git above auto-allow): the merge is clean and that `old` stands 0 times, the `old` of each other row once: once rules-bash is stacked the breaks tool answers CANNOT APPLY for the row and exits 1. No test reads the table, so nothing is red. THE REPAIR (the confirmer's, measured in its clone): a one-line break of the generator's every-atom matcher in registry.py::_wire_entry, build true, the same three tests. LEFT TO THE CLOSE-OUT'S LAST PASS (tests only): U/.orch/leftovers/rider-fix-skill-row-break-row-and-docstring.txt. THE ROUND fix-skill-row IS CLOSED BY THE STOP RULE after its second confirmation (two passes; marks 44041eac and 885c7c05; sealed as one commit on 6a60fe08; its table of breaks 12 of 12 held, run whole by the report-taker before the seal); joined as 31efa37d01b0494e0bd7bd65db49483f20c8d1ed.",
+  "where": "next/tests/hooks/fix_skill_row_breaks.json (the row SKILLROW-9-atom-out-of-tool-atoms-and-the-row); next/plugins/vsdd-factory/py/vsdd/hooks/registry.py (_wire_entry)"
+ },
+ {
+  "id": "fix-skill-row-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Written by the second confirmer; it reached no fixer (ORCH-243). Minor, words only, caused by the fix of fix-skill-row-C1-3: the module docstring of the round's test file says 'ten malformed or foreign inputs' where NO_PERMIT_INPUTS holds twelve. No assertion changes. LEFT TO THE CLOSE-OUT'S LAST PASS with fix-skill-row-C2-1 (the same rider). THE ROUND fix-skill-row IS CLOSED BY THE STOP RULE after its second confirmation (two passes; marks 44041eac and 885c7c05; sealed as one commit on 6a60fe08; its table of breaks 12 of 12 held, run whole by the report-taker before the seal); joined as 31efa37d01b0494e0bd7bd65db49483f20c8d1ed.",
+  "where": "next/tests/hooks/test_fix_skill_row.py (the module docstring)"
+ }
+]

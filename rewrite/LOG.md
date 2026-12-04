@@ -6169,3 +6169,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - fix-when-step-names stacked as the tenth level (whole suite green); three greenfield repair rounds launched; ORCH-440 to ORCH-444 numbered and ruled; the cut of team-delivery ready with its script in place; origin-report's fourth round closed clean and is being joined; hub-state's second round ended. Written at 15:53.
 
 - co-final-spec launched; the last rounds, the cutover's sync generator and one owner tool stand level with the review of the census; proof-green's build run ended. Written at 15:55.
+
+- fix-skill-row stacked as the eleventh level (whole suite green). Written at 16:00.
