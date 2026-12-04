@@ -6065,3 +6065,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - the second outage of the model server; the guard's write under the owner's plugins folder found and closed (ORCH-380); the main checkout put back on rewrite/v1 from a stray branch; fix-upkeep-riders stacked Written at 11:32.
 
 - the model server back at 11:31:56: fifteen runs resumed, the chain first; fix-route-toolchain and fix-scaffold-lack launched; co-tests-sweeps-owed stacked; six runs wait for forks' verdicts Written at 11:36.
+
+- the record made whole for a compaction; co-spec-more launched Written at 11:44.

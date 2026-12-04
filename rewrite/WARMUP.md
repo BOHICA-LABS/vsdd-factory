@@ -1,34 +1,37 @@
 # Warm-up prompt
 
 Paste the block below after a compaction, or as the first message of a new session, to reload what is
-needed to continue the 1.0 rewrite. Refreshed on 2026-12-04 at 09:12 on the Linux worker, for a compaction
+needed to continue the 1.0 rewrite. Refreshed on 2026-12-04 at 11:44 on the Linux worker, for a compaction
 asked by the director. Part (0.0) of the block 'RESUME HERE' in `rewrite/STATE.md` is the index of that
 moment and wins over everything older in the record; its first row under OWED BY THE ORCHESTRATING SESSION
-BEGINS WITH "THE STATE AT THE COMPACTION OF" and that hour (thirteen numbered points: the trunk and the
-check branch, the stack with the joins that run and the next landing, the model server and what was resumed
-and what waits for a fork's verdict, the longest chain and the team line, the forks, the background tasks
-and real runs, what is prepared and not launched with its order, the closed units and the riders, my
-rulings, my tools changed today, what waits on the owner, what is uncommitted, my errors); the older state
-of that row follows it for its commands; its LAST owed row tells the outage of 08:37 to 09:04 as it went;
-part (0.10) holds every step as one dated sentence, newest last.
+BEGINS WITH "THE STATE AT THE COMPACTION OF" and that hour (twelve numbered points: the trunk and the
+branch to check before every commit, the stack with the order ruling and the next landing, the model server
+with the gauge and the level of code-writing runs, every run at work with its task id, the runs that wait
+for a fork's verdict with the forks, the background tasks, the proofs and what each still needs, the guard,
+my rulings, what waits on the owner, what is uncommitted, my errors); the morning's statement follows it in
+the same row for its commands (its points (00) and (0)); part (0.10) holds every step as one dated
+sentence, newest last.
 
 Where things stood then: the owner's date is NOON ON SATURDAY 2026-12-05, and their five decisions of
 2026-12-03 stand in the first row of the index under WAITING ON THE USER, with their word of 06:16 on
-2026-12-04 that this project and Vestigo come first on the worker. The trunk is pushed as `ece0b396`
-(the third landing of the day, 05:50); a throwaway branch `check/2` carries the stack's top for a hosted
-reading. The stack holds twelve levels; four more are sealed and joining, among them the two rounds the
-next landing waits for (fix-flags-jobs-plugins, the repair of ORCH-290, and fix-job-limits, ORCH-325).
-THE CODE-WRITING MODEL (Sonnet) IS SERVED BY THE WORKER'S LOCAL MODEL SERVER, WHICH WAS DOWN FROM 08:37 TO
-09:04: twenty-seven runs ended at a builder's or fixer's step; seventeen were resumed at 09:06, the chain
-first; the runs whose second fix pass had died are read by forks at their first confirmation and closed
-there by the stop rule where nothing open is a blocker or a major on the path. THE DATE IS AT RISK and the
-owner is told: the chain's third link lost its builder's conversation twice; three sync rounds stand in a
-row on the team line; the greenfield proof's driver stops after the spec decision for want of the test
-commands; the brownfield bare proof needs more than four hours of sessions; the cutover is blocked until
-the staging-path rounds are in. One question waits on the owner: whether Opus may write code while the
-local server is down (their rule gives code-writing to Sonnet and stands until they answer). My guard's
-stop handling is repaired and a real kill leg passed through it; the other kill legs and the proof legs
-were started again at 09:07. The branch `check/1` still stands on the remote: never retried.
+2026-12-04 that this project and Vestigo come first on the worker. The trunk is pushed as `4a87953b`
+(the fourth landing of the day, 09:29, fifteen levels; its hosted run 21 of 21 green). The new stack holds
+seven levels (proof-team-1, co-late-texts-owed, co-collect-stop, origin-refusals, e2e-smoke,
+fix-upkeep-riders, co-tests-sweeps-owed); the team pair (team-claims with fix-claims-adoption) goes on
+next, ahead of origin-report. THE CODE-WRITING MODEL (Sonnet) IS SERVED BY THE WORKER'S LOCAL MODEL SERVER,
+WHICH WAS DOWN TWICE TODAY (08:37 to 09:04, 11:26 to 11:32): after the second outage fifteen runs were
+resumed, the chain first, two rounds for the greenfield proof were launched (fix-route-toolchain,
+fix-scaffold-lack), and six runs wait for a fork's verdict at their first confirmation; about twenty
+code-writing runs is the measured level, kept by a gauge. THREE THINGS THE OWNER IS TOLD OF: my guard let
+real sessions write under their `~/.claude/plugins` until 11:26 (closed at 11:28: a private plugins folder
+a run; I revert nothing there); the main checkout stood on a stray branch `feature/other2` from 10:34:48
+to 11:27 (put right; the cause is being searched; read the branch's name before every commit); and the
+question whether the code-writing steps may be served by Anthropic while the local server is down or has
+a queue. THE DATE IS AT RISK: the chain has five units to build after hub-deliver, whose builder lost its
+conversation three times; no real session has played past a greenfield project's first story or a
+brownfield project's feature phase; a greenfield proof that can pass needs four repairs on one tree and a
+fresh leg started by about 04:00 on 2026-12-05. The branch `check/1` still stands on the remote: never
+retried.
 
 ```
 We are continuing the vsdd-factory 1.0 rewrite on branch rewrite/v1, on the Linux worker claude-01.

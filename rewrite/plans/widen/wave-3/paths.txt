@@ -2994,3 +2994,14 @@ fix-scaffold-lack  own  next/tests/unit/test_fix_scaffold_lack.py
 fix-scaffold-lack  own  next/tests/unit/fix_scaffold_lack_breaks.json
 fix-scaffold-lack  hunk next/plugins/vsdd-factory/py/vsdd/gates/planlib.py
 fix-scaffold-lack  hunk rewrite/spec/workflows/plan.md
+
+# The small spec round co-spec-more (2026-12-04; the second part of co-spec-probes; cut from the stack's top of that
+# minute): PAGES OF rewrite/spec ONLY.
+# 3 entries: AU-S2-09 (major), ORCH-100 (minor), SB-5 (minor).
+# Every page is one nobody else holds (holders_of.py, read when the round was cut).
+co-spec-more  own  rewrite/findings/outcomes/co-spec-more*.json
+co-spec-more  hunk rewrite/spec/packaging/tests-python.md
+co-spec-more  hunk rewrite/spec/records/spike-admission.md
+co-spec-more  hunk rewrite/spec/rules/spike-bounds.md
+co-spec-more  hunk rewrite/spec/topics/rule-testing.md
+co-spec-more  hunk rewrite/spec/topics/spikes.md
