@@ -5863,3 +5863,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - The rehearsal tree for the proof driver stands (1fbb75c4); the import leg passed; brown-ingest and brown-bare started 02:47. ORCH-288 appended. sweep-c-tests closed and stacked (32086147). Written at 02:48.
 
 - sweep-b-spec closed and stacked (2420a587); the spec round co-spec-sweeps launched (wpvx1e32a); four rulings on its returned entries. Written at 02:57.
+
+- The model server measured as the limit of parallel work (32 served, 43 waiting; the chain's builder at half its evening pace): six rounds and one fork paused, four story legs dropped, nine close-out rounds to be paused at their next step. The hosted run of the 01:48 push: 17 of 21 green, three new red unit-2 legs being read. Written at 03:08.
