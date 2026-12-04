@@ -1,7 +1,7 @@
 # Warm-up prompt
 
 Paste the block below after a compaction, or as the first message of a new session, to reload what is
-needed to continue the 1.0 rewrite. Refreshed on 2026-12-04 at 01:16 on the Linux worker, after the landing
+needed to continue the 1.0 rewrite. Refreshed on 2026-12-04 at 01:15 on the Linux worker, after the landing
 of 00:18. Part (0.0) of the block 'RESUME HERE' in `rewrite/STATE.md` is the index of that moment and wins
 over everything older in the record; its first row under OWED BY THE ORCHESTRATING SESSION BEGINS WITH "THE
 STATE AFTER THE LANDING OF 00:18 ON 2026-12-04" and says what is in flight and what to do at each return;
