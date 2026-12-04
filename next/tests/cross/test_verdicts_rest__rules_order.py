@@ -10,8 +10,25 @@ from tests.hooks.runner_helpers import run_hook
 from tests.hooks.test_runner import base_env
 from vsdd.hooks import registry
 
+_SESSIONS: dict = {}
+
 
 def call(p, result, *, agent_type="vsdd-factory:scenario-reviewer"):
+    # A step identity through the full registry carries the session keys of
+    # a session the real recorder judged shipped (ORDER 1.2's rule 4), minted
+    # once per project: the launch ledger takes the repeat.
+    root_key = str(p.root)
+    if root_key not in _SESSIONS:
+        from pathlib import Path
+
+        from tests.hooks import origin_steps
+
+        holder = Path(p.root).parent / "origin-session-holder"
+        holder.mkdir(parents=True, exist_ok=True)
+        _SESSIONS[root_key] = origin_steps.session(
+            holder, p.root, shipped=True, keys=("name",),
+            session_id="sess-rules", agent_id="agent-7", run=p.run,
+        )
     payload = {
         "hook_event_name": "PreToolUse",
         "tool_name": "StructuredOutput",
@@ -21,6 +38,7 @@ def call(p, result, *, agent_type="vsdd-factory:scenario-reviewer"):
         "cwd": str(p.root),
         "tool_input": result,
     }
+    payload.update(_SESSIONS[root_key])
     code, out, err = run_hook(payload, "gate", env=base_env(p.root))
     rewrite = out.strip() if "grounded" in out else None
     return code, err, rewrite

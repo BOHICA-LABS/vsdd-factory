@@ -36,8 +36,12 @@ def project(tmp_path) -> Path:
 
 def environ_for(root: Path) -> dict:
     """The template's environment: the interpreters on PATH, ``HOME`` beside
-    the project so the root walk stops below it."""
-    env = {"PATH": ":".join(ENV_PATH_PARTS), "HOME": str(root.parent)}
+    the project so the root walk stops below it, and one fresh caller
+    marker — a run command carries one per call (the fence's form F2)."""
+    from tests.unit.story_ready import write_caller
+
+    env = {"PATH": ":".join(ENV_PATH_PARTS), "HOME": str(root.parent),
+           "VSDD_CALLER": write_caller(root)}
     for tool in (shutil.which("uv"), sys.executable):
         if tool:
             parent = str(Path(tool).parent)

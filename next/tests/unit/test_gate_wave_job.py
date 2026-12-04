@@ -478,6 +478,11 @@ def test_kill_mid_measure_is_bounded(tmp_path):
     argv = ["-C", str(ns.root), "gate", "wave", "--wave", ns.wave,
             "--run", ns.run, "--json"]
     env = {"HOME": str(tmp_path), "PATH": os.environ["PATH"], "PYTHONPATH": py}
+    from tests.unit.story_ready import write_caller
+
+    # A run command carries a fresh marker per call (the fence's form F2);
+    # each gate wave here is its own subprocess.
+    env["VSDD_CALLER"] = write_caller(ns.root)
     first = subprocess.Popen(
         [sys.executable, "-B", "-c",
          "import sys; from vsdd.cli.dispatch import main; "
@@ -537,6 +542,7 @@ def test_kill_mid_measure_is_bounded(tmp_path):
                   test=f"{sys.executable} tools/junit_runner.py",
                   test_report="junit:build/junit.xml", mutation="true; : {report}")
     began = time.monotonic()
+    env["VSDD_CALLER"] = write_caller(ns.root)  # a fresh marker for this round
     retried = subprocess.run(
         [sys.executable, "-B", "-c",
          "import sys; from vsdd.cli.dispatch import main; "

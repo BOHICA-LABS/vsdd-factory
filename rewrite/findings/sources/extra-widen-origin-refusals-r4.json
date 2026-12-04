@@ -1,0 +1,10 @@
+[
+ {
+  "id": "WB-origin-refusals-r4-1",
+  "severity": "minor",
+  "file": "next/tests/cross/test_team_core__survey_plan.py; next/tests/unit/test_survey_story_routes.py; next/tests/unit/test_survey_story_settle.py",
+  "packages": ["S3"],
+  "problem": "ORCH-263's sweep found two more copies of the shape beyond the unit's lines: the autouse fixture plan_review_ok_local stands in these three files (tests/cross/test_team_core__survey_plan.py, tests/unit/test_survey_story_routes.py, tests/unit/test_survey_story_settle.py) as a plain assignment to vsdd.state.verdicts.verdict with a manual restore, and lifts nothing from the facade: an in-test read of vsdd.state.verdict materializes the flat name from the module while the fake stands, and the fake then outlives the test on the package, where a later test of another file in the same process reads it. This unit repaired the seven copies on its own lines in widen-origin-refusals-r4 with the same three-line cure (the facade's flat name dropped at the teardown), and consolidated nothing: importing the shared fixture was measured and turned tests/unit/test_survey_plan_request.py::test_t9_a_fault_before_cycle_open_leaves_no_dead_named_run red on its own (collection-time import deltas, no fixer action taken).",
+  "proposed_fix": "Add the teardown drop to each of the three copies: after '_verdicts.verdict = real', one line 'state_pkg.__dict__.pop(\"verdict\", None)' (with 'import vsdd.state as state_pkg' beside the verdicts import), exactly as widen-origin-refusals-r4 did in next/tests/unit/test_survey_plan_fixture.py and its five companions. Hold it with the same pairing this round used: in one process, a test of the repaired file that reads vsdd.state.verdict under the fixture, then tests/unit/test_verdicts.py::test_flat_name_resolves; the pop removed fails it."
+ }
+]

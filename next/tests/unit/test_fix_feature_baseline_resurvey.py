@@ -269,6 +269,7 @@ def plan_review_ok_local(monkeypatch):
     stands the feature review verdict in converged so the close mechanics
     are what the test exercises. "scenarios" keeps the real verdict."""
 
+    import vsdd.state as state_pkg
     from vsdd.state import verdicts as _verdicts
 
     real = _verdicts.verdict
@@ -284,6 +285,12 @@ def plan_review_ok_local(monkeypatch):
     _verdicts.verdict = fake
     yield
     _verdicts.verdict = real
+    # ORCH-263: a read of ``vsdd.state.verdict`` while the fake stood
+    # materialized the flat name from the module; the fake is lifted here, so
+    # the cached flat name goes with it and the next read in this process
+    # resolves the real function again — nothing of the fake outlives the
+    # test on the package.
+    state_pkg.__dict__.pop("verdict", None)
 
 
 # --------------------------------------------------------- the tests ------
@@ -343,15 +350,17 @@ def test_survey_after_the_cycle_spec_decision_is_approved(tmp_path):
     answers ok — it is the survey that drafts the stories."""
     from vsdd.state.decisions import decision_status, settle_decision
 
-    root, _key_a, first, _cycle = _open_feature_cycle(tmp_path)
+    root, key_a, first, _cycle = _open_feature_cycle(tmp_path)
     run_a = first["run_id"]
     cyc = first["cycle"]
     _store_evolve_steps(root, run_a)
     spp.step_record(root, run_a, "review", workflow="feature", subject="")
     _evolve_specification(root)
 
+    # the checkpoint is a run command: the call carries the caller key the
+    # cycle was opened with (O-RUN; ORCH-279), as the file's other calls do.
     code, out, _err = spp.vsdd(root, "checkpoint", "feature", "--run", run_a,
-                               "--json", tmp=tmp_path)
+                               "--json", key=key_a, tmp=tmp_path)
     data = json.loads(out)
     assert code == 0, data
     assert decision_status(root, f"spec@{cyc}") == "open"

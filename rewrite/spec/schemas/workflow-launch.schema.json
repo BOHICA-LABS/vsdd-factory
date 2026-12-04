@@ -2,7 +2,7 @@
   "type": "object",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "workflow-launch.schema.json",
-  "description": "One line of a session's launch record (decision D36), .factory/local/hooks/launches/<session id>.jsonl. Not tracked. Written by the rule script-origin on PostToolUse of Workflow; built by package P4 when the build widens, and not written on the thin slice path. A line has one of three shapes: a launch, a launch the recorder could not read, or a session begun again.",
+  "description": "One line of a session's launch record (decision D36), .factory/local/hooks/launches/<session id>.jsonl. Not tracked. Written on PostToolUse of Workflow, or, when that capture never landed, by the rule's late line at the run's first acceptance call, marked late. Three shapes: a launch, an unread launch, a session begun again.",
   "oneOf": [
     {
       "type": "object",
@@ -66,6 +66,10 @@
         "resume": {
           "type": "boolean",
           "description": "True when tool_input.resumeFromRunId equals tool_response.runId."
+        },
+        "late": {
+          "type": "boolean",
+          "description": "True when the recorder wrote the line late, at the run's first acceptance call, because the launch's own PostToolUse left no line (ORCH-163). Decides nothing; the entry it carries is a launch like any other."
         }
       },
       "required": [

@@ -1,0 +1,615 @@
+[
+ {
+  "id": "B-U1",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_origin.py",
+  "old": "    origin = marker.get(\"origin\") if isinstance(marker, dict) else None\n    if RF.admits(origin):\n        return\n",
+  "new": "    origin = marker.get(\"origin\") if isinstance(marker, dict) else None\n",
+  "tests": [
+   "tests/unit/test_origin_refusals_open.py::test_shipped"
+  ],
+  "runner": "pytest",
+  "why": "U1: the survey of a shipped run opens and lists shipped_script met; judged always, it would refuse the clerk itself."
+ },
+ {
+  "id": "B-U2",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/origin_refusal.py",
+  "old": "    marker = _marker(inv)\n    origin = marker.get(\"origin\") if marker else None\n    if admits(origin):\n        return\n",
+  "new": "    marker = _marker(inv)\n",
+  "tests": [
+   "tests/unit/test_origin_refusals_run.py::test_shipped"
+  ],
+  "runner": "pytest",
+  "why": "U2: a shipped run's gate red, checkpoint and gate green are served, not refused."
+ },
+ {
+  "id": "B-U3",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py",
+  "old": "    origin = getattr(ctx, \"origin\", None)\n",
+  "new": "    origin = None\n",
+  "tests": [
+   "tests/hooks/test_origin_refusals_steps.py::test_stored"
+  ],
+  "runner": "pytest",
+  "why": "U3: a step result of a shipped run is stored, the verdict read from the hook context."
+ },
+ {
+  "id": "B-U4",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py",
+  "old": "    if not isinstance(step, dict):\n",
+  "new": "    if False:\n",
+  "tests": [
+   "tests/hooks/test_origin_refusals_steps.py::test_no_identity"
+  ],
+  "runner": "pytest",
+  "why": "U4: a result with no step identity passes unstored, the person's own workflow's relayed object included."
+ },
+ {
+  "id": "B-U5",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/origin_refusal.py",
+  "old": "    if not hasattr(args, \"run\") and not _begins_run_command(words):\n        return  # no rules module is imported for such a command (rn::light)\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_origin_refusals_run.py::test_not_run",
+   "tests/unit/test_origin_refusals_run.py::test_light"
+  ],
+  "runner": "pytest",
+  "why": "U5: commands that open and advance no run are not judged, and a command they do not judge pays no rules import on the dispatcher path."
+ },
+ {
+  "id": "B-U6",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/job_worker.py",
+  "old": "def main(argv: list[str]) -> None:\n",
+  "new": "from vsdd.cli import dispatch  # break: the worker's entry is the dispatcher's\n\n\ndef main(argv: list[str]) -> None:\n",
+  "tests": [
+   "tests/unit/test_origin_refusals_run.py::test_worker"
+  ],
+  "runner": "pytest",
+  "why": "U6: a detached job's worker finishes unjudged; its entry is no command of the dispatcher."
+ },
+ {
+  "id": "B-U7",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/origin_refusal.py",
+  "old": "    except Exception:\n        return\n",
+  "new": "    except Exception as exc:\n        raise exc\n",
+  "tests": [
+   "tests/unit/test_origin_refusals_run.py::test_log_fault"
+  ],
+  "runner": "pytest",
+  "why": "U7: a fault of the event log never takes the refusal down with it."
+ },
+ {
+  "id": "B-ms-echo",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/origin_refusal.py",
+  "old": "    why = f\"[origin/{code}] {told}\"\n",
+  "new": "    why = f\"[origin/{code}] {told} {workflow}\"\n",
+  "tests": [
+   "tests/unit/test_origin_refusals_message.py::test_parts"
+  ],
+  "runner": "pytest",
+  "why": "The first part of the message is exactly the tag and the code's told; two verdicts differing only in workflow say one thing."
+ },
+ {
+  "id": "B-ms-map",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/origin_refusal.py",
+  "old": "    if state == \"no_saved_copy\":\n        keys = origin.get(\"keys\")\n        if isinstance(keys, list) and \"scriptPath\" in keys:\n            return \"not_shipped\"  # code_if_file: a run started from a file\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_origin_refusals_message.py::test_codes"
+  ],
+  "runner": "pytest",
+  "why": "A run started from a file is told not_shipped, whatever the state row's own code reads."
+ },
+ {
+  "id": "B-ms-start",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/origin_refusal.py",
+  "old": "    if named_workflow(workflow, subject):\n",
+  "new": "    if workflow and subject:\n",
+  "tests": [
+   "tests/unit/test_origin_refusals_message.py::test_start_line"
+  ],
+  "runner": "pytest",
+  "why": "The command line names the workflow only when the workflow and the subject are nameable; an unsound subject is never echoed."
+ },
+ {
+  "id": "B-ms-tie",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/origin_refusal.py",
+  "old": "    \"session_cleared\": \"session_cleared\",\n",
+  "new": "    \"session_cleared\": \"records_disagree\",\n",
+  "tests": [
+   "tests/unit/test_origin_refusals_message.py::test_table_tie"
+  ],
+  "runner": "pytest",
+  "why": "Each state is told the code the codes table gives it."
+ },
+ {
+  "id": "B-ms-lead",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/origin_refusal.py",
+  "old": "        f\"[origin/{code}] {filled} {told}{_PART3_SENTENCE} \"\n",
+  "new": "        f\"[origin/{code}] {told} {filled}{_PART3_SENTENCE} \"\n",
+  "tests": [
+   "tests/unit/test_origin_refusals_message.py::test_fits"
+  ],
+  "runner": "pytest",
+  "why": "The remedy stands first in the survey's error, within LEAD_CHARS."
+ },
+ {
+  "id": "B-op-row",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_origin.py",
+  "old": "    Row(table=\"survey\", after=\"usage\", name=\"shipped_script\", fn=judge),\n",
+  "new": "    Row(table=\"survey\", after=\"request\", name=\"shipped_script\", fn=judge),\n",
+  "tests": [
+   "tests/unit/test_origin_refusals_open.py::test_refused",
+   "tests/cross/test_team_sync__origin_refusals.py"
+  ],
+  "runner": "pytest",
+  "why": "The row is judged after usage and before the marker step, first of the rows that can stop a survey: misordered after the team row, a refused survey syncs, and the team-sync cross test notices the remote move."
+ },
+ {
+  "id": "B-op-default",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py",
+  "old": "          origin=LEFT_OUT, row_names=None) -> list[dict]:\n",
+  "new": "          origin=None, row_names=None) -> list[dict]:\n",
+  "tests": [
+   "tests/unit/test_origin_refusals_open.py::test_could_run"
+  ],
+  "runner": "pytest",
+  "why": "check without origin lists no row: the route's could-run form and every caller that passes no verdict."
+ },
+ {
+  "id": "B-rn-exempt",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/origin_refusal.py",
+  "old": "    if admits(origin):\n        return\n    run_id",
+  "new": "    if marker is None:\n        return\n    if admits(origin):\n        return\n    run_id",
+  "tests": [
+   "tests/unit/test_origin_refusals_run.py::test_refused",
+   "tests/unit/test_origin_refusals_run.py::test_no_marker"
+  ],
+  "runner": "pytest",
+  "why": "No caller is exempt: a call with no marker is refused, on a terminal or after cd x &&."
+ },
+ {
+  "id": "B-rn-longer",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/origin.py",
+  "old": "    for longer in matched:\n",
+  "new": "    for longer in ():\n",
+  "tests": [
+   "tests/unit/test_origin_refusals_run.py::test_examples",
+   "tests/unit/test_origin_refusals_run.py::test_differential"
+  ],
+  "runner": "pytest",
+  "why": "A longer callers entry spares the call: gate plan --story is the planners' and no run command."
+ },
+ {
+  "id": "B-rn-after-dashes",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/origin_refusal.py",
+  "old": "    try:\n        parsed = vars(parser.parse_args(rest))\n    except Exception:\n        return tuple(f\"--{dest}\" for dest in defaults if dest != \"tokens\")\n",
+  "new": "    try:\n        parsed = vars(parser.parse_args([t for t in rest if t != \"--\"]))\n    except Exception:\n        return tuple(f\"--{dest}\" for dest in defaults if dest != \"tokens\")\n",
+  "tests": [
+   "tests/unit/test_origin_refusals_run.py::test_flags_fault"
+  ],
+  "runner": "pytest",
+  "why": "The second parse reads the tokens as the dispatcher's does: what stands after a lone -- is a value, never an option."
+ },
+ {
+  "id": "B-rn-dest",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/cmd_gate_story.py",
+  "old": "        parser.add_argument(\"--run\", required=True, help=\"the run the caller works in\")\n",
+  "new": "        parser.add_argument(\"--run\", required=True, dest=\"run_id\", help=\"the run the caller works in\")\n",
+  "tests": [
+   "tests/unit/test_origin_refusals_run.py::test_dest_tie"
+  ],
+  "runner": "pytest",
+  "why": "Every flag lands in the dest of its spelling; --run is --run and not --run_id."
+ },
+ {
+  "id": "B-rn-light",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_status.py",
+  "old": "from __future__ import annotations\n",
+  "new": "from __future__ import annotations\n\nfrom vsdd.rules import purity_advice  # break: a module-level rules import on the status path\n",
+  "tests": [
+   "tests/unit/test_origin_refusals_run.py::test_light"
+  ],
+  "runner": "pytest",
+  "why": "A fresh vsdd status imports no module of vsdd.rules."
+ },
+ {
+  "id": "B-st-default",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/steps.py",
+  "old": "               origin=None) -> dict:\n",
+  "new": "               origin={\"state\": \"shipped\", \"run\": \"\", \"workflow\": \"\", \"digest\": \"\", \"keys\": [], \"name\": \"\"}) -> dict:\n",
+  "tests": [
+   "tests/unit/test_origin_refusals_store.py::test_fresh"
+  ],
+  "runner": "pytest",
+  "why": "The product default of store_step's origin is None: a call with no verdict at all is a refusal."
+ },
+ {
+  "id": "B-hs-order",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py",
+  "old": "    # The verdict first of all (O-STORE, D36-10 part 1): a step of a run the\n    # tool cannot count is told so at once, before it is asked to correct a\n    # citation or run its gate again.\n    refusal = _origin_refusal(ctx, step)\n    if refusal is not None:\n        return [refusal]\n",
+  "new": "",
+  "tests": [
+   "tests/hooks/test_origin_refusals_steps.py::test_order",
+   "tests/hooks/test_origin_refusals_steps.py::test_refused"
+  ],
+  "runner": "pytest",
+  "why": "The origin block answers before the rule's gate and grounding checks, so a step of a run that cannot count is told so at once."
+ },
+ {
+  "id": "B-lk-force",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/origin_refusal.py",
+  "old": "    words = tuple(command.words)\n    if words == (\"survey\",):\n        return\n",
+  "new": "    words = tuple(command.words)\n    if \"--refreeze\" in getattr(inv, \"argv\", ()):\n        return\n    if words == (\"survey\",):\n        return\n",
+  "tests": [
+   "tests/lint/test_origin_refusals_lock.py::test_switches"
+  ],
+  "runner": "pytest",
+  "why": "No option of a run command changes the answer: set against a marker not shipped, each exits 2."
+ },
+ {
+  "id": "B-lk-admit",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/origin_refusal.py",
+  "old": "    if not isinstance(origin, dict):\n        return False\n",
+  "new": "    if not isinstance(origin, dict):\n        return True\n",
+  "tests": [
+   "tests/lint/test_origin_refusals_lock.py::test_missing_verdict"
+  ],
+  "runner": "pytest",
+  "why": "The readers fail closed: a call with no verdict is refused by the survey, the dispatcher, the rule and the store."
+ },
+ {
+  "id": "B-lk-config",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/origin_refusal.py",
+  "old": "    from ..hooks import origin as ORIGIN\n    from ..rules import gate_guard as GG\n",
+  "new": "    _ = inv.config\n    from ..hooks import origin as ORIGIN\n    from ..rules import gate_guard as GG\n",
+  "tests": [
+   "tests/lint/test_origin_refusals_lock.py::test_no_configuration"
+  ],
+  "runner": "pytest",
+  "why": "The decision reads no configuration: the syntax trees of the readers hold no config read."
+ },
+ {
+  "id": "B-lk-calls",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py",
+  "old": "            project, adjusted, ctx.agent_type, head, agent_id=ctx.agent_id,\n            origin=getattr(ctx, \"origin\", None),\n",
+  "new": "            project, adjusted, ctx.agent_type, head, agent_id=ctx.agent_id,\n",
+  "tests": [
+   "tests/lint/test_origin_refusals_lock.py::test_store_calls"
+  ],
+  "runner": "pytest",
+  "why": "Every product call of store_step passes origin=; the lint walks the plugin's source."
+ },
+ {
+  "id": "B-rn-event",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/origin_refusal.py",
+  "old": "    log_refusal(getattr(inv, \"root\", None), session_id, fields, agent_type=agent_type)\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_origin_refusals_run.py::test_refused"
+  ],
+  "runner": "pytest",
+  "why": "A refusal writes one event, with its fields, at O-RUN too (D36-7)."
+ },
+ {
+  "id": "B-rn-terminal",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/origin_refusal.py",
+  "old": "        EventLog(directory, session_id or TERMINAL_SESSION).log(",
+  "new": "        if not session_id:\n            return\n        EventLog(directory, session_id).log(",
+  "tests": [
+   "tests/unit/test_origin_refusals_run.py::test_refused",
+   "tests/unit/test_origin_refusals_open.py::test_refused"
+  ],
+  "runner": "pytest",
+  "why": "The refusal of a call with no marker is told under the terminal session's name, at both doors (plan 3.3)."
+ },
+ {
+  "id": "B-rn-wait",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/origin_refusal.py",
+  "old": "    if admits(origin):\n        return\n    run_id = getattr(args, \"run\", \"\") or \"\"",
+  "new": "    if admits(origin) and \"--wait\" not in (getattr(inv, \"argv\", ()) or ()):\n        return\n    run_id = getattr(args, \"run\", \"\") or \"\"",
+  "tests": [
+   "tests/unit/test_origin_refusals_run.py::test_worker"
+  ],
+  "runner": "pytest",
+  "why": "U6: a --wait call of the clerk reaches the gate like any other; judging --wait calls even when shipped breaks the detach."
+ },
+ {
+  "id": "B-rn-remedy",
+  "file": "next/tests/unit/test_origin_refusals_run.py",
+  "old": "        tmp_path, p.root, shipped=True, keys=(\"name\",),\n        session_id=\"sess-remedy\", agent_id=\"agent-9\", run=p.run,",
+  "new": "        tmp_path, p.root, shipped=False, keys=(\"name\",),\n        session_id=\"sess-remedy\", agent_id=\"agent-9\", run=p.run,",
+  "tests": [
+   "tests/unit/test_origin_refusals_run.py::test_remedy_start"
+  ],
+  "runner": "pytest",
+  "why": "The remedy's key comes from a step of a shipped run: an improvised launch is refused, and the hook-served key must not be."
+ },
+ {
+  "id": "B-lk-helper",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/origin_refusal.py",
+  "old": "    try:\n        from .callers import caller\n\n        marker = caller(key, project=inv.root)",
+  "new": "    _ = os.environ.get(\"VSDD_CALLER\", \"\")\n    try:\n        from .callers import caller\n\n        marker = caller(key, project=inv.root)",
+  "tests": [
+   "tests/lint/test_origin_refusals_lock.py::test_no_configuration"
+  ],
+  "runner": "pytest",
+  "why": "The decision reads no configuration and no environment, in the readers' helpers too: the lint walks the call graph."
+ },
+ {
+  "id": "B-st-file",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/steps.py",
+  "old": "    if not _origin.admits(origin):",
+  "new": "    if not _origin.admits(origin) and not (isinstance(origin, dict) and origin.get(\"state\") == \"not_shipped\"):",
+  "tests": [
+   "tests/unit/test_origin_refusals_store.py::test_door"
+  ],
+  "runner": "pytest",
+  "why": "D36-9 part 6's file case: a run from a script file is told not_shipped and refused at the door with every other verdict."
+ },
+ {
+  "id": "B-hs-file",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py",
+  "old": "    origin = getattr(ctx, \"origin\", None)\n    if RF.admits(origin):\n        return None",
+  "new": "    origin = getattr(ctx, \"origin\", None)\n    if RF.admits(origin) or (isinstance(origin, dict) and origin.get(\"state\") == \"not_shipped\"):\n        return None",
+  "tests": [
+   "tests/hooks/test_origin_refusals_steps.py::test_refused_file_wording"
+  ],
+  "runner": "pytest",
+  "why": "The rule's reader refuses the file wording like every other verdict (D36-9 part 6)."
+ },
+ {
+  "id": "B-f2-sweep-key",
+  "file": "next/tests/unit/test_gate_sweep_cli.py",
+  "old": "    env.pop(\"VSDD_CALLER\", None)\n    env[\"VSDD_CALLER\"] = ns.marker()\n",
+  "new": "    env.pop(\"VSDD_CALLER\", None)\n",
+  "tests": [
+   "tests/unit/test_gate_sweep_cli.py::test_pending_then_result"
+  ],
+  "runner": "pytest",
+  "why": "Each bin/vsdd call of the sweep carries a fresh marker (the fence's form F2): with the key dropped, the call carries no verdict and the dispatcher refuses it, so the test's pending answer is a refusal (finding WR-origin-refusals-1)."
+ },
+ {
+  "id": "B-f2-run-gate",
+  "file": "next/tests/unit/gate_project.py",
+  "old": "    if env is None:\n        environ = {\"HOME\": str(Path(root).parent),\n                   \"VSDD_CALLER\": story_ready.write_caller(root)}\n    else:\n        environ = dict(env)\n",
+  "new": "    environ = dict(env) if env is not None else {}\n    if not environ.get(\"VSDD_CALLER\"):\n        environ[\"VSDD_CALLER\"] = story_ready.write_caller(root)\n",
+  "tests": [
+   "tests/unit/test_gate_refreeze.py::test_refreeze_only_for_the_test_writer"
+  ],
+  "runner": "pytest",
+  "why": "A mint for an explicit env takes the no-marker call away: the refreeze leg's plain env is admitted after all and answers the gate's own refusal (exit 1), not the dispatcher's origin refusal (exit 2) the test asserts (finding WR-origin-refusals-1)."
+ },
+ {
+  "id": "B-or-case",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/registry.py",
+  "old": "        code=\"not_shipped_run\",\n",
+  "new": "        code=\"run_not_live\",\n",
+  "tests": [
+   "tests/unit/test_origin_refusals_run.py::test_selftest_step_results_case_blocks_as_expected",
+   "tests/unit/test_doctor_sandbox.py::test_all_needs_ok_on_a_ready_project"
+  ],
+  "runner": "pytest",
+  "why": "The selftest's step-results case is blocked as not_shipped_run - the probe carries no verdict, so the store's door refuses first - and the case's code says so: the old run_not_live expectation leaves the case wrong_block, the selftest red, and doctor's hooks.selftest row failing on a ready project (finding WR-origin-refusals-C1-1)."
+ },
+ {
+  "id": "B-rf-raw-leg",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/origin_refusal.py",
+  "old": "        except Exception:\n            return every_given()\n",
+  "new": "        except Exception:\n            return ()\n",
+  "tests": [
+   "tests/unit/test_origin_refusals_run.py::test_raw_command_flags"
+  ],
+  "runner": "pytest",
+  "why": "A raw command whose second parse fails counts every dest of the second parser as given (plan 3.3): with the failed-parse leg returning nothing, a token the parser refuses drops out of the judged flags (finding WR-origin-refusals-10)."
+ },
+ {
+  "id": "B-or-158",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/script_origin.py",
+  "old": "    elif ctx.event == \"PreToolUse\":\n        if ctx.tool == \"Workflow\":\n            return _resume_refusal(ctx)\n        _judge(ctx)\n",
+  "new": "    elif ctx.event == \"PreToolUse\":\n        _judge(ctx)\n",
+  "tests": [
+   "tests/hooks/test_origin_refusals_resume.py"
+  ],
+  "runner": "pytest",
+  "why": "ORCH-158: the platform's own resume of a shipped workflow is no longer refused at the launch, and the resume cases go through to agents that work against a closed run."
+ },
+ {
+  "id": "B-or-163a",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/script_origin.py",
+  "old": "    if not _origin.is_acceptance_call(ctx):\n        return\n    _record_late(ctx)\n",
+  "new": "    if not _origin.is_acceptance_call(ctx):\n        return\n",
+  "tests": [
+   "tests/hooks/test_origin_refusals_late.py"
+  ],
+  "runner": "pytest",
+  "why": "ORCH-163: the recorder depends again on one PostToolUse call — a run whose launch capture was cancelled meets no late line and its steps are refused."
+ },
+ {
+  "id": "B-or-163b",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/registry.py",
+  "old": "    EventSpec(\"PostToolUse\", \"notify\", \"^Workflow$\", 15, 4.0),",
+  "new": "    EventSpec(\"PostToolUse\", \"notify\", \"^Workflow$\", 15, 1.0),",
+  "tests": [
+   "tests/hooks/test_hook_limits_late.py::test_event_rows_hold_raised_timeouts"
+  ],
+  "runner": "pytest",
+  "why": "ORCH-163: the recorder's runner deadline back inside one second, under which the measured launches of a busy machine were cancelled."
+ },
+ {
+  "id": "B-or-164a",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py",
+  "old": "    unit = ctx.subject or ctx.frame.workflow\n    blocking = waiting_decision(ctx.root, \"blocked\", ctx.cycle, unit)\n    if blocking:\n        return \"blocked\", [_open_decision_row(ctx, blocking)]\n    return \"partial\", []\n",
+  "new": "    return \"partial\", []\n",
+  "tests": [
+   "tests/unit/test_survey_plan_close.py::test_an_ended_run_answers_what_its_close_said"
+  ],
+  "runner": "pytest",
+  "why": "ORCH-164: a checkpoint on a run that ended blocked answers partial with no decision again, and the session that asks again is sent to start the workflow."
+ },
+ {
+  "id": "B-or-164b",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py",
+  "old": "            \"next\": route_next(ctx.root),\n            \"ended\": str(record.get(\"ended\", \"\") or \"\"),\n",
+  "new": "            \"next\": route_next(ctx.root),\n",
+  "tests": [
+   "tests/unit/test_survey_plan_close.py::test_an_ended_run_answers_what_its_close_said"
+  ],
+  "runner": "pytest",
+  "why": "ORCH-164: an ended run's answer names no longer when the run ended, and a repeated close cannot be told from a first one."
+ },
+ {
+  "id": "B-or-170a",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py",
+  "old": "    live = _liveness_block(ctx, step)\n    if live is not None:\n        return [live]\n",
+  "new": "",
+  "tests": [
+   "tests/hooks/test_step_results.py::test_liveness_is_refused_before_the_findings"
+  ],
+  "runner": "pytest",
+  "why": "ORCH-170: the findings of a result are grounded before the run's liveness is judged, and an agent of an ended run corrects a citation for nothing."
+ },
+ {
+  "id": "B-or-170b",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py",
+  "old": "    if blocks:\n        if not logged:\n            ctx.log(_REJECTED, \"warn\", code=blocks[0].code, **_identity(step))\n        return blocks\n",
+  "new": "    if blocks:\n        ctx.log(_REJECTED, \"warn\", code=blocks[0].code, **_identity(step))\n        return blocks\n",
+  "tests": [
+   "tests/hooks/test_step_results.py::test_one_rejection_event_for_one_refused_call"
+  ],
+  "runner": "pytest",
+  "why": "ORCH-170: one refused call writes step.rejected twice, and the run's count of refused calls reads double."
+ },
+ {
+  "id": "B-or-C2-2",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/registry.py",
+  "old": "        code=\"not_shipped_run\",",
+  "new": "        code=\"run_not_live\",",
+  "tests": [
+   "tests/unit/test_origin_refusals_run.py::test_the_selftest_page_names_the_runner_cases"
+  ],
+  "runner": "pytest",
+  "why": "WR-origin-refusals-C2-2: the runner's shipped selftest case of the store door names a code the door no longer answers, and the spec page that ties the two goes with it."
+ },
+ {
+  "id": "B-or-c11a",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/origin.py",
+  "old": "    world = _World(payload, root, WAIT_SECONDS, time.sleep)",
+  "new": "    world = _World(payload, root, 0.0, time.sleep)",
+  "tests": [
+   "tests/hooks/test_origin_refusals_late.py::test_the_recorder_answer_within_the_wait_makes_no_late_line"
+  ],
+  "runner": "pytest",
+  "why": "C1-1: the late read answers no line without the O-VERDICT wait, ahead of a recorder that is writing its line at that moment, and every later call of the run meets a launch conflict."
+ },
+ {
+  "id": "B-or-c11b",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/origin.py",
+  "old": "    if late is not None:\n",
+  "new": "    if False:\n",
+  "tests": [
+   "tests/hooks/test_origin_refusals_late.py::test_the_recorders_line_after_the_wait_is_the_same_launch"
+  ],
+  "runner": "pytest",
+  "why": "C1-1: the followers filter off, the recorder's own line, later than the wait, stands beside the late line of the same launch as a second launch, and the run's later calls are refused as a launch conflict (re-pointed at the order-free predicate by widen-origin-refusals-r4; B-or-r4-5 holds the same line by the reversed order)."
+ },
+ {
+  "id": "B-or-c14",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/script_origin.py",
+  "old": "    path = tool_input.get(\"scriptPath\")\n    if isinstance(path, str) and path:",
+  "new": "    path = tool_input.get(\"scriptPath\")\n    if False:",
+  "tests": [
+   "tests/hooks/test_origin_refusals_resume.py::test_resume[own-path-resume-passes]"
+  ],
+  "runner": "pytest",
+  "why": "C1-4: the resume's own scriptPath is never read, so a resume whose scriptPath names the session's own edited copy elsewhere is refused as the platform's resume of the shipped workflow story."
+ },
+ {
+  "id": "B-or-c15",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py",
+  "old": "        \"Return again only as a step of the live run the prompt named.\",",
+  "new": "        \"Return again only as a step of a live run: the start line of the origin refusal names the workflow to start.\",",
+  "tests": [
+   "tests/hooks/test_step_results.py::test_unknown_run_remedy_names_no_origin_refusal"
+  ],
+  "runner": "pytest",
+  "why": "C1-5: the unknown-run block names an origin refusal and a start line that do not exist in that answer, which comes only after the verdict was admitted."
+ },
+ {
+  "id": "B-or-r4-1",
+  "file": "next/tools/check.py",
+  "old": "RUFF_KNOWN: dict = {}",
+  "new": "RUFF_KNOWN: dict = {\n    \"plugins/vsdd-factory/py/vsdd/rules/step_results.py\": {\"F841\": 1},\n}",
+  "tests": [
+   "tests/lint/test_lint_check_cmd.py::TestRuffExamples::test_known_table_is_current"
+  ],
+  "runner": "pytest",
+  "why": "ORCH-279: the stale row is back, and the table's own currency test names the row to remove."
+ },
+ {
+  "id": "B-or-r4-2",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/origin_refusal.py",
+  "old": "    if admits(origin):\n        return\n",
+  "new": "    if admits(origin) or not marker:\n        return\n",
+  "tests": [
+   "tests/unit/test_commit_made_story_gates.py::test_the_event_carries_the_callers_session"
+  ],
+  "runner": "pytest",
+  "why": "ORCH-279: the dispatcher's door admits a bare call again, and the repaired test's refused half answers 0 or 1 where it expects the refusal, exit 2."
+ },
+ {
+  "id": "B-or-r4-3",
+  "file": "next/tests/unit/test_fix_feature_baseline_resurvey.py",
+  "old": "    code, out, _err = spp.vsdd(root, \"checkpoint\", \"feature\", \"--run\", run_a,\n                               \"--json\", key=key_a, tmp=tmp_path)",
+  "new": "    code, out, _err = spp.vsdd(root, \"checkpoint\", \"feature\", \"--run\", run_a,\n                               \"--json\", tmp=tmp_path)",
+  "tests": [
+   "tests/unit/test_fix_feature_baseline_resurvey.py::test_survey_after_the_cycle_spec_decision_is_approved"
+  ],
+  "runner": "pytest",
+  "why": "ORCH-279: the key removed again, and the checkpoint meets the door with no verdict, exit 2."
+ },
+ {
+  "id": "B-or-r4-4",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py",
+  "old": "    if ended:\n",
+  "new": "    if False:\n",
+  "tests": [
+   "tests/hooks/test_step_results.py::test_ended_run_remedy_says_the_run_has_ended"
+  ],
+  "runner": "pytest",
+  "why": "r3-C2-3: one remedy for the unknown and the ended run, and the ended run is told to return under a run that will refuse it again."
+ },
+ {
+  "id": "B-or-r4-5",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/origin.py",
+  "old": "    if late is not None:\n",
+  "new": "    if False:\n",
+  "tests": [
+   "tests/hooks/test_origin_refusals_late.py::test_the_recorders_line_inside_the_window_is_the_same_launch"
+  ],
+  "runner": "pytest",
+  "why": "r3-C2-1: the same-launch rule is first-entry-only again, and the record that holds the recorder's line first, the late line second, is judged a launch conflict."
+ },
+ {
+  "id": "B-or-r4-6",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/script_origin.py",
+  "old": "    ctx.origin = _origin.judge(ctx.raw, ctx.root, wait=0.0)",
+  "new": "    ctx.origin = _origin.judge(ctx.raw, ctx.root)",
+  "tests": [
+   "tests/hooks/test_origin_refusals_late.py::test_the_miss_path_waits_once"
+  ],
+  "runner": "pytest",
+  "why": "r3-C2-2: the judge waits its own second wait on the miss path, and the call pays O-VERDICT's wait twice."
+ },
+ {
+  "id": "B-or-r4-7",
+  "file": "next/tests/unit/test_survey_plan_fixture.py",
+  "old": "    state_pkg.__dict__.pop(\"verdict\", None)\n",
+  "new": "    pass\n",
+  "tests": [
+   "tests/unit/test_survey_plan_fixture.py::test_the_fixture_leaves_nothing_on_the_facade",
+   "tests/unit/test_verdicts.py::test_flat_name_resolves"
+  ],
+  "runner": "pytest",
+  "why": "ORCH-263: the flat name is left in place, and in one process the fake stands on the package for test_flat_name_resolves, which reads a stale object."
+ }
+]

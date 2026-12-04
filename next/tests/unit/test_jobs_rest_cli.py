@@ -44,20 +44,15 @@ def project(tmp_path, monkeypatch):
 
 
 def write_marker(root: Path, key: str, session: str, agent: str) -> str:
-    """The marker file the hook runner would have written for a marked call."""
-    calls = root / ".factory" / "local" / "hooks" / "calls"
-    calls.mkdir(parents=True, exist_ok=True)
-    marker = {
-        "v": 1,
-        "key": key,
-        "session_id": session,
-        "agent_id": agent,
-        "agent_type": "vsdd-factory:clerk",
-        "cwd": str(root),
-        "ts": "2026-01-01T00:00:00.000Z",
-    }
-    (calls / f"{key}.json").write_text(json.dumps(marker), encoding="utf-8")
-    return key
+    """The marker file the hook runner would have written for a marked call,
+    through the suite's one marker writer (the fence's form F1): a clerk of a
+    shipped run. The caller's key is not honoured — the writer mints its own,
+    and the return value is the one key the call carries."""
+    del key
+    from tests.unit.caller_markers import write
+
+    return write(root, session_id=session, agent_id=agent, agent_type="vsdd-factory:clerk",
+                 cwd=root)
 
 
 def _launcher_environ(caller_key: str | None, stubs: Path) -> dict:
@@ -97,8 +92,8 @@ def test_start(project, tmp_path):
     """Row 1: a marked agent's start, again at that commit, again after a
     commit: the same pid, then a new one with the old product gone."""
     stubs = tmp_path / "stub"
-    env_vars = _launcher_environ("clijob0001", stubs)
-    write_marker(project, "clijob0001", "sess-cli", "agent-cli")
+    caller_key = write_marker(project, "clijob0001", "sess-cli", "agent-cli")
+    env_vars = _launcher_environ(caller_key, stubs)
     pids: list[int] = []
     for _leg in ("first", "again at the same commit"):
         proc = _launch(env_vars, project, tmp_path, "env", "start", "--subject", "S-1.01", "--json")

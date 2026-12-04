@@ -40,6 +40,7 @@
 "job.done" = "a job of a run finished (extra: id, command, detail)"
 "job.lost" = "a job of a run was lost, to a deadline or a vanished process (extra: id, command, detail)"
 "notify.failed" = "the notification of a checkpoint could not be delivered (extra: decision, channel, detail)"
+"origin.refused" = "an acceptance call was refused (extra: check, code, state, run, workflow, command or step)"
 "decision.opened" = "a decision was opened for a person (extra: decision, kind, subject, run, summary)"
 "compaction.start" = "around a compaction (extra: trigger)"
 "compaction.done" = "around a compaction (extra: trigger)"

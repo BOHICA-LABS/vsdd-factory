@@ -19,7 +19,11 @@ MAP = [{"name": "tally", "paths": ["tally/*"], "criticality": "medium"}]
 
 
 def _invoke(ns, tmp_path):
-    env = {"HOME": str(tmp_path), "PATH": os.environ["PATH"]}
+    from tests.unit.story_ready import write_caller
+
+    # A run command carries a fresh marker per call (the fence's form F2).
+    env = {"HOME": str(tmp_path), "PATH": os.environ["PATH"],
+           "VSDD_CALLER": write_caller(ns.root)}
     done = subprocess.run(
         [str(BIN_VSDD), "-C", str(ns.root), "gate", "wave", "--wave", ns.wave,
          "--run", ns.run, "--json"],

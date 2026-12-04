@@ -143,6 +143,7 @@ def test_a_located_finding_through_the_hook_runner_is_stored(tmp_path) -> None:
     -r4-C1-4: the case's second half is the bad-quote refusal, measured)."""
     from tests.hooks.runner_helpers import run_hook
     from tests.hooks.test_runner import base_env
+    from tests.hooks.origin_steps import SHIPPED_ROW
     from tests.hooks.test_step_results import ROW
     from tests.unit import gate_plan_project as gp
     from vsdd.state import locks
@@ -185,7 +186,7 @@ def test_a_located_finding_through_the_hook_runner_is_stored(tmp_path) -> None:
         "spec_ref": "BC-1.01.001", "repro": "read it", "observed": "o", "expected": "e",
     }]
     code, _err, rendered = run_hook(payload_for(located, "agent-1"), "gate",
-                                    entries=(ROW,), env=base_env(root))
+                                    entries=(SHIPPED_ROW, ROW), env=base_env(root))
     assert code == 0, rendered
     stored = step_read(root, run_id, "plan//review-adversary-l1-p1.1")
     assert stored is not None, "a located plan finding was not stored"
@@ -207,6 +208,6 @@ def test_a_located_finding_through_the_hook_runner_is_stored(tmp_path) -> None:
     # documented block exit 10 (hooks.md 2.2; the arrangement hunks named to
     # survey-build by widen-survey-build-r3-C1-6).
     code, _out, rendered = run_hook(payload_for(ungrounded, "agent-1"), "gate",
-                                    entries=(ROW,), env=base_env(root))
+                                    entries=(SHIPPED_ROW, ROW), env=base_env(root))
     assert code == 10, rendered
     assert "findings_ungrounded" in rendered, rendered

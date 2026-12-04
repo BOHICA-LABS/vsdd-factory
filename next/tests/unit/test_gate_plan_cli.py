@@ -11,6 +11,7 @@ from pathlib import Path
 
 
 from tests.unit import gate_plan_project as gp
+from tests.unit import story_ready
 from vsdd.cli import dispatch
 from vsdd.gates import gate_plan, gate_spec
 from vsdd.gates import planlib as PL
@@ -19,10 +20,13 @@ from vsdd.state.store import StoreRefused, _registry, schema_of
 
 
 def _run(root, *args, env=None):
+    # A run command carries a fresh marker per call (the fence's form F2).
+    environ = dict(env or _home(root))
+    environ.setdefault("VSDD_CALLER", story_ready.write_caller(root))
     out, err = io.StringIO(), io.StringIO()
     code = dispatch.main(["-C", str(root), *args, "--json"],
                          stdout=out, stderr=err, stdin_tty=True,
-                         environ=env or _home(root))
+                         environ=environ)
     return code, (json.loads(out.getvalue()) if out.getvalue() else {}), err.getvalue()
 
 
@@ -305,14 +309,20 @@ def test_t4_relayed_result_through_the_step_results_rule(tmp_path):
     out, err = io.StringIO(), io.StringIO()
     code = dispatch.main(["-C", str(p.root), "gate", "spec", "--json"],
                          stdout=out, stderr=err, stdin_tty=True,
-                         environ={"HOME": str(tmp_path)})
+                         environ={"HOME": str(tmp_path),
+                                  "VSDD_CALLER": story_ready.write_caller(p.root)})
     assert code == 0, err.getvalue()
     relayed = json.loads(out.getvalue())
     assert relayed["passed"] is True and relayed["sha"]
 
     def call(result):
+        from tests.hooks.origin_steps import SHIPPED_ROW, session
         from tests.hooks.test_runner import base_env
 
+        # Form F3 + F4 (the fence): a step identity is sent with the
+        # stand-in verdict row and the session keys of a shipped run.
+        keys = session(tmp_path, p.root, session_id="sess-t4",
+                       agent_id="agent-7", run=p.run)
         payload = {
             "hook_event_name": "PreToolUse",
             "tool_name": "StructuredOutput",
@@ -321,8 +331,9 @@ def test_t4_relayed_result_through_the_step_results_rule(tmp_path):
             "agent_id": "agent-7",
             "cwd": str(p.root),
             "tool_input": result,
+            **keys,
         }
-        code_, out_, err_ = run_hook(payload, "gate", entries=(ROW,),
+        code_, out_, err_ = run_hook(payload, "gate", entries=(SHIPPED_ROW, ROW),
                                      env=base_env(p.root))
         return code_, err_
 

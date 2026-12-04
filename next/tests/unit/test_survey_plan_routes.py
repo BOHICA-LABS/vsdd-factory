@@ -355,7 +355,7 @@ def _checkpoint_refused_releasing(root, tmp_path, run_id: str, fragment: str) ->
     from vsdd.state.runs import run_read
 
     code, out, _err = spp.vsdd(root, "checkpoint", "spec", "--run", run_id,
-                               "--json", tmp=tmp_path)
+                               "--json", key=spp.caller_key(root), tmp=tmp_path)
     data = _json.loads(out)
     assert code == 1, data
     assert data["ok"] is False, data

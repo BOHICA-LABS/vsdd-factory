@@ -11,7 +11,6 @@ import json
 import os
 import shlex
 import subprocess
-import uuid
 from pathlib import Path
 
 from tests.hooks import runner_helpers as helpers
@@ -55,21 +54,12 @@ def make_project(tmp) -> Path:
 
 
 def marker(root, *, agent_id="a-runner", session_id=SESSION, cwd=None) -> str:
-    """One caller marker, written where the hook runner writes them."""
-    key = uuid.uuid4().hex
-    value = {
-        "v": 1,
-        "key": key,
-        "session_id": session_id,
-        "agent_id": agent_id,
-        "agent_type": SPIKE,
-        "cwd": str(cwd) if cwd else str(root),
-        "ts": "2026-11-26T00:00:00.000Z",
-    }
-    path = Path(root) / ".factory" / "local" / "hooks" / "calls" / f"{key}.json"
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(value), encoding="utf-8")
-    return key
+    """One caller marker, written through the suite's one marker writer (the
+    fence's form F1), the verdict shipped: a spike runner of a shipped run."""
+    from tests.unit.caller_markers import write
+
+    return write(root, session_id=session_id, agent_id=agent_id, agent_type=SPIKE,
+                 cwd=cwd)
 
 
 def payload(root, tool, tool_input, *, agent_id="a-runner", agent_type=SPIKE, event="PreToolUse"):
@@ -106,11 +96,26 @@ def _launcher_env(root):
     return env
 
 
-def open_as(root, command: str, *, agent_id="a-runner", cwd=None, entries=None) -> tuple[int, dict]:
+def open_as(root, command: str, *, agent_id="a-runner", cwd=None, entries=None,
+            run: str = "", keys: dict | None = None) -> tuple[int, dict]:
     """One opening command as the ordinary use makes it: the guarded call
     through ``run_hook`` with this unit's row, then the rewritten command
-    through the launcher. Returns the CLI's (code, reply)."""
+    through the launcher. Returns the CLI's (code, reply). With ``run`` the
+    payload gains the session keys of a step of that shipped run (the
+    fence's form F4): the real judge reads the session records a step's
+    session carries, so the verdict the rewrite carries is the shipped one.
+    Prepared ``keys`` win over ``run`` — a caller that opens one run more
+    than once hands the same keys back, so the record holds the launch once
+    and the test's repeated opening is no second launch."""
     value = payload(root, "Bash", {"command": command}, agent_id=agent_id)
+    if run:
+        from tests.hooks import origin_steps
+
+        value.update(origin_steps.session(
+            Path(root).parent, root, session_id=value["session_id"],
+            agent_id=agent_id, run=run))
+    elif keys:
+        value.update(keys)
     if cwd is not None:
         value["cwd"] = str(cwd)
     env = base_env(root)

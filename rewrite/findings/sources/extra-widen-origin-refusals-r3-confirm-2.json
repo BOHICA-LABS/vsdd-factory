@@ -1,0 +1,32 @@
+[
+ {
+  "id": "widen-origin-refusals-r3-C2-1",
+  "origin": "widen-origin-refusals-r3, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/origin.py::_row_launch_conflict; next/plugins/vsdd-factory/py/vsdd/rules/script_origin.py::_record_late",
+  "problem": "Not caused by this round's fix: left by C1-1's fix, which covers one order of the two lines of one launch. The same-launch rule applies only when the FIRST entry is the late line. When the recorder's PostToolUse line lands after late_line's last read of the record (after its O-VERDICT wait) and before _record_late's append, the record holds [recorder's line, late line], both resume false with one digest, and _row_launch_conflict answers launch_conflict for every later acceptance call of the run. Measured in a clone of the mark: the recorder run through the real runner inside that window (origin.read_capped patched to run it before returning) leaves [(late None, resume False, fe6762cf), (late True, resume False, fe6762cf)], and OR.judge of the next call answers launch_conflict. The window from the last read to the append measured 7.3 to 10.2 ms over five runs through the in-process runner on this machine (load 80 of 128). The recorder's line must land inside it after a wait of a second, so the case needs a coincidence of milliseconds on a busy machine (ORCH-163's case); when it is hit, the run is lost to launch_conflict until the workflow is started again by its name. Recorder delays of 0.0, 0.3, 0.6, 1.5 and 2.5 s, measured with the recorder as its own process, all end shipped.",
+  "proposed_resolution": "Make the same-launch rule order-free in _row_launch_conflict: a line marked late and every line with resume false and the late line's digest are one launch, whichever of them stands first; then every other later line must be a resume and all lines carry one digest. Test in tests/hooks/test_origin_refusals_late.py: the recorder's line written inside late_line's window (monkeypatch vsdd.hooks.origin.read_capped to run the recorder's PostToolUse payload through helpers.run_hook before it returns), then a second acceptance call judged shipped. Break: restore the first-entry-only condition, and the test fails with launch_conflict.",
+  "packages": ["P2"],
+  "on_slice_path": true
+ },
+ {
+  "id": "widen-origin-refusals-r3-C2-2",
+  "origin": "widen-origin-refusals-r3, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/script_origin.py::_judge; next/plugins/vsdd-factory/py/vsdd/hooks/origin.py::late_line; rewrite/spec/rules/script-origin.md (Cost, 'The miss path'); rewrite/spec/tables/script-origin-checks.toml (O-VERDICT, 'up to one second')",
+  "problem": "Caused by the C1-1 fix. late_line now builds its own _World with the O-VERDICT wait, and _judge then calls judge, which builds a second _World and waits again. On the miss path (a recordless run whose copy is missing, unreadable or edited, so no late line is written) the acceptance call waits twice. Measured through the in-process runner with the script-origin row alone: 2,085 ms at the mark, 1,072 ms with fd70ccb8's hooks/origin.py. The PreToolUse deadline is 4.0 s, so two of its seconds now go to sleeping before the other rules run. The spec's Cost section ('The miss path: the wait of O-VERDICT') and O-VERDICT ('looks again every 50 ms for up to one second') say one wait.",
+  "proposed_resolution": "Pay the O-VERDICT wait once per call: late_line and judge share the one _World of the call (for example, late_line takes or returns the polled record and _judge passes it on, or calls judge with wait=0.0 when late_line has already waited and found no entry). Test in tests/hooks/test_origin_refusals_late.py: the miss path with a counting sleep (monkeypatch vsdd.hooks.origin.time.sleep) makes at most WAIT_SECONDS / WAIT_STEP sleeps, not twice that. Break: the second wait put back, and the test fails.",
+  "packages": ["P2"],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-origin-refusals-r3-C2-3",
+  "origin": "widen-origin-refusals-r3, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py::_liveness_block",
+  "problem": "Caused by the C1-5 fix. One remedy now serves both liveness answers. For an ENDED run the block reads (measured through the runner on a story project whose run was ended): 'Why: run 'r-20261204-0722-cv' ended 2026-12-04T07:22:19Z; the step record is not written, so the step counts for nothing. Instead: Return again only as a step of the live run the prompt named.' The run the prompt named is the ended one, so the remedy tells the agent to return again under a run that will refuse it again: the hour of refused returns that ORCH-158 and ORCH-170 recorded. At fd70ccb8 the ended run's remedy read 'The workflow is started again by its name, and the survey continues the run from its records.'; the finding asked only for the unknown run's remedy to change. A message that misleads; no test asserts the ended run's remedy.",
+  "proposed_resolution": "Keep one predicate (state/steps.py::live_refusal) but let it tell the two cases apart (for example, return the message with a flag for an ended record), so that the rule gives the unknown run 'Return again only as a step of the live run the prompt named.' and the ended run the remedy of fd70ccb8: the run has ended, the workflow is started again by its name, and the survey continues the run from its records. Test in tests/hooks/test_step_results.py: the ended run's block names 'started again by its name' and no origin refusal. Break: one remedy for both, and the test fails.",
+  "packages": ["P2"],
+  "on_slice_path": true
+ }
+]

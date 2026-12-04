@@ -573,6 +573,9 @@ def main(
             environ=environ,
         )
         _needs_check(invocation, command)
+        from ..state import origin_refusal
+
+        origin_refusal.run_gate(invocation, command, args)
         reply = command.run(invocation, args)
         if reply.code not in (None, 0, 1):
             raise Refuse(f"command returned exit code {reply.code}; only 0 and 1 exist")

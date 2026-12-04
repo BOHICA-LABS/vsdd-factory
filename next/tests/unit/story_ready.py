@@ -19,7 +19,6 @@ and one flush of this builder's own.
 from __future__ import annotations
 
 import io
-import secrets
 import shutil
 import subprocess
 import tomllib
@@ -142,17 +141,11 @@ def _git(root: Path, *args: str) -> None:
 
 def write_caller(root, *, session_id: str = SESSION) -> str:
     """Write one caller marker; the hook runner does this for real. Returns
-    the key to pass as ``VSDD_CALLER``."""
-    import json
+    the key to pass as ``VSDD_CALLER``. The verdict is the shipped one, via
+    the suite's one marker writer (RS P5, Q1)."""
+    from tests.unit.caller_markers import write
 
-    key = secrets.token_hex(8)
-    directory = Path(root) / ".factory" / "local" / "hooks" / "calls"
-    directory.mkdir(parents=True, exist_ok=True)
-    (directory / f"{key}.json").write_text(
-        json.dumps({"session_id": session_id, "agent_id": "", "agent_type": "", "cwd": str(root)}),
-        encoding="utf-8",
-    )
-    return key
+    return write(root, session_id=session_id)
 
 
 def run_vsdd(root, *args: str, environ=None) -> tuple[int, str, str]:

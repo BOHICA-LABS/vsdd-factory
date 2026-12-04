@@ -12,15 +12,16 @@ Decision D36; the capability from end to end is [[topic:script-origin]].
 
 Notes which text each workflow run was launched with and whether the plugin ships it, and judges, for
 each call that asks the tool to accept something for a run, whether the calling step belongs to such a
-run. It refuses nothing itself: it hands its verdict on, and the survey, the run commands and the step
-store refuse on it. A `vsdd` process never sees a hook payload, so the hook is the only place that can
-judge ([[topic:caller-identity]]).
+run. One refusal is its own, at the launch: the platform's resume of a shipped workflow is blocked
+before its first agent starts (ORCH-158, below). Everything else it hands on, and the survey, the run
+commands and the step store refuse on the verdict. A `vsdd` process never sees a hook payload, so the
+hook is the only place that can judge ([[topic:caller-identity]]).
 
 | Registration | |
 |---|---|
 | Kind | recorder |
-| Runs on | `PostToolUse` for `Workflow`; `PreToolUse` for `Bash` and `StructuredOutput`; `SessionStart` for the clear (decision D39, answer 18) |
-| Result | none of its own: a line of the launch record, and the verdict on the hook context |
+| Runs on | `PostToolUse` for `Workflow`; `PreToolUse` for `Bash`, `StructuredOutput` and `Workflow` (ORCH-158); `SessionStart` for the clear (decision D39, answer 18) |
+| Result | a line of the launch record, the verdict on the hook context, and, at the launch of a shipped workflow's resume, the rule's one block |
 | Fails | open: a crash is logged and blocks nothing. A call it could not judge carries no verdict, and no verdict is a refusal at every place that reads one, so what the rule guards fails closed |
 | Relax | locked (decision D36, clause 4): no key, no strength, no override |
 
@@ -29,14 +30,16 @@ call:
 
 ```python
 RuleEntry(id="script-origin",
-          on=(("PostToolUse", ("Workflow",)), ("PreToolUse", ("Bash", "StructuredOutput")),
+          on=(("PostToolUse", ("Workflow",)),
+              ("PreToolUse", ("Bash", "StructuredOutput", "Workflow")),
               ("SessionStart", ())),
           kind="recorder", fail="open", locked=True,
           summary="Only a step of a run of a workflow script the plugin ships can open a run, "
                   "act on one or have its result stored")
 ```
 
-It is a recorder and not a gate for two reasons. It never returns a block, so the meta-test that asks
+It is a recorder and not a gate for two reasons. Its one block is the refusal at the launch itself, so
+the meta-test that asks
 every gate rule for a blocking and an allowing case of its own has nothing to ask it
 ([[topic:hook-failure]]); the two launcher cases of decision D36 are cases of `step-results`. And a
 gate's crash blocks the call it ran on: this rule runs on every Bash call, so a fault in it would stop
@@ -48,18 +51,32 @@ a person's own workflows and `vsdd doctor` with them. A locked recorder that fai
 1. **Record** (`PostToolUse` of `Workflow`). It appends one line to the session's launch record: the
    run id, the digest of the text that launched, the manifest's name for that digest or none, the names
    of the call's keys and whether the call was a resume ([[record:workflow-launch]]; O-LAUNCH in
-   [[table:script-origin-checks]]). This is the one moment the manifest is read to decide
-   ([[packaging:workflow-manifest]]). It returns nothing, and nothing it finds stops a workflow: a
+   [[table:script-origin-checks]]). This is one of the two moments the manifest is read to decide
+   ([[packaging:workflow-manifest]]); the late line of step 2 reads it too. It returns nothing, and
+   nothing it finds stops a workflow: a
    person's own script launches as before.
-2. **Judge** (`PreToolUse`). For an acceptance call, and for no other, it computes the verdict once and
+2. **Record late** (`PreToolUse`, ORCH-163). At the first acceptance call of a run whose record holds
+   no line, the rule reads the run's one saved copy `workflows/scripts/*-<run id>.js` and, when the
+   manifest names its digest, appends the launch line then, marked `late`: the recorder does not
+   depend on one `PostToolUse` capture, whose loss under load cost a run its record. A copy missing,
+   unreadable or of no shipped workflow leaves the judge to the rows, whose answer for a recordless
+   run is the truthful one.
+3. **Judge** (`PreToolUse`). For an acceptance call, and for no other, it computes the verdict once and
    sets it as `origin` on the hook context (O-VERDICT). An acceptance call is defined at the head of
    [[table:script-origin-checks]]; whether a plain `vsdd` call is one is read from its words by the
    function `gate-guard` decides a subcommand with. On every other call it returns at once.
-3. **Hand on.** The runner writes `origin` into the caller marker of the `vsdd` call
+4. **Refuse at the launch** (`PreToolUse` of `Workflow`, ORCH-158). A call that carries
+   `resumeFromRunId` and whose script — the payload's own text, else the file its `scriptPath` names,
+   else the run's one saved copy — digests to a name in the manifest is blocked before its first agent
+   starts, with the remedy to start the workflow again by its name: the survey continues the run from
+   its records, and a resumed script works against a run the product may have closed. A resume of a
+   script that is not the plugin's passes; the launch is recorded, and the judge reads the launch as
+   anywhere else.
+5. **Hand on.** The runner writes `origin` into the caller marker of the `vsdd` call
    ([[record:caller-marker]]), and [[rule:step-results]] reads it first and passes it to the step store
    with the result. Those are the only two ways it leaves the hook.
 
-The procedure of step 2, from the payload of one call. Each way it can end has a state, and
+The procedure of step 3, from the payload of one call. Each way it can end has a state, and
 [[table:script-origin-codes]] defines them in the order they are tested.
 
 1. The session folder is the payload's `transcript_path` without `.jsonl`: every payload, a step's
@@ -73,9 +90,10 @@ The procedure of step 2, from the payload of one call. Each way it can end has a
 4. The verdict is `shipped` when the first line is a launch whose text the manifest held, every later
    line is a resume, all lines carry one digest and the saved copy has that digest.
 
-The function never raises: a fault while judging is the state `unreadable`. It reads no configuration,
-no environment variable, no file of the plugin's `workflows/` directory and, at this step, not the
-manifest.
+The function never raises: a fault while judging is the state `unreadable`. It reads no configuration
+and no environment variable. The manifest it reads only where the launch line and the late line read
+it — to name the digest of the moment; the verdict itself takes the run's first entry and looks
+nothing up again.
 
 On `SessionStart` with source `clear` (decision D39, answer 18), the
 rule appends one line of the record's third shape, `{"v", "ts", "session_id", "began": "clear"}`, to
@@ -98,7 +116,9 @@ in the tool and the store, not in this rule. This is the one place that says wha
 ## The wire
 
 `PostToolUse` is wired for the matcher `Workflow` and nothing else, in `notify` mode, with a platform
-timeout of 15 seconds and a runner deadline of 1 second: an eighth wired event. `hooks.json` is generated
+timeout of 15 seconds and a runner deadline of 4 seconds (ORCH-163: under load a launch took 4 to 8
+seconds, and a lost capture costs the run its record): an eighth wired event. `PreToolUse` rides the
+same rule for `Workflow` (ORCH-158). `hooks.json` is generated
 from the registry, so the wire cannot be forgotten ([[topic:hook-wiring]]).
 
 ## Cost
@@ -126,10 +146,12 @@ invalidate it.
 
 ## Cases
 
-Cases in `tests/hooks/cases/script-origin.toml`, as `[[verdict]]` and `[[launch]]` tables and no
+Cases in `tests/hooks/cases/script-origin.toml`, as `[[verdict]]`, `[[launch]]` and `[[resume]]` tables
+and no
 `[[case]]` — the shared loaders read `expect.outcome`, which this rule has not: one that must give
 `shipped`, one for each state of [[table:script-origin-codes]], on payloads and session folders cut
-from the probe evidence, and the launch cases through the real runner. The verdict reads no manifest,
+from the probe evidence, the launch cases through the real runner, and the resume cases of the refusal
+at the launch (ORCH-158) through the real runner with the rule's row alone. The verdict reads no manifest,
 so a case of the verdict needs none: its launch record says what the manifest held. A launch case of
 the recorder that runs through the real launcher takes its script text from one of the plugin's own
 workflow files when it runs, because the recorder reads the installed plugin's manifest and no other;

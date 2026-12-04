@@ -1,0 +1,8 @@
+[
+ {
+  "id": "widen-origin-refusals-r3-C1-3",
+  "outcome": "not-fixed",
+  "what_was_done": "The five sentences the finding named are fixed (read: rules/script-origin.md 'the late line of step 2' and 'The procedure of step 3'; O-LAUNCH's refuses names platform_resume; the routes row of the same-session resume; both launch schemas' descriptions name the late write). The class is not closed: the read-back the fix returned missed two sentences of the same cause, the same-launch rule that the third round's C1-1 fix made and this round's C2-1 fix widened. (a) rewrite/spec/rules/script-origin.md, the procedure of step 3, item 4: 'The verdict is shipped when the first line is a launch whose text the manifest held, every later line is a resume, all lines carry one digest and the saved copy has that digest.' (b) rewrite/spec/tables/script-origin-codes.toml, [state.launch_conflict] when: 'An entry after the first is not a resume, or two entries of the run carry different digests'. hooks/origin.py::_row_launch_conflict excuses every non-resume line that carries the late line's digest when a line marked late is among the run's entries, whichever stands first: measured, a record [recorder's line, late line] (the recorder run as its own process through the real runner inside the read-to-append window) is judged shipped on the call that wrote the late line and on the next, where both sentences say launch_conflict. rewrite/spec/records/workflow-launch.md (read-by, lines 80-83) now states the exception, so the spec contradicts itself. Not on the path of ordinary use.",
+  "where": "rewrite/spec/rules/script-origin.md; rewrite/spec/tables/script-origin-codes.toml"
+ }
+]

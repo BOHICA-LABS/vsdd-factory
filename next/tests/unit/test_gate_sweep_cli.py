@@ -14,11 +14,13 @@ from vsdd.cli import dispatch
 from vsdd.gates import gate_sweep as gs
 
 
-def _run(ns, *args, wait=120, caller=False):
+def _run(ns, *args, wait=120, caller="@"):
     words = ["gate", "sweep", *args]
     if wait is not None:
         words += ["--wait", str(wait)]
-    code, out, err = sp.run_vsdd(ns.root, *words, caller="@" if caller else "")
+    # A run command carries a fresh marker per call (the fence's form F2);
+    # a test that wants the refusal passes caller="".
+    code, out, err = sp.run_vsdd(ns.root, *words, caller=caller)
     return code, out, err
 
 
@@ -117,6 +119,10 @@ def test_pending_then_result(tmp_path):
     env = dict(**__import__("os").environ)
     env.update({"HOME": str(ns.root.parent.parent), "PYTHONDONTWRITEBYTECODE": "1",
                 "CLAUDE_PROJECT_DIR": str(ns.root)})
+    # A run command carries a fresh marker per call (the fence's form F2):
+    # the first read consumes the marker, so each call takes a new one.
+    env.pop("VSDD_CALLER", None)
+    env["VSDD_CALLER"] = ns.marker()
     done = subprocess.run(
         ["sh", str(launch), "-C", str(ns.root), "gate", "sweep",
          "--run", ns.run, "--wait", "0", "--json"],
@@ -125,6 +131,7 @@ def test_pending_then_result(tmp_path):
     first = json.loads(done.stdout)
     assert first["state"] == "pending" and first["ok"] is True
 
+    env["VSDD_CALLER"] = ns.marker()
     done = subprocess.run(
         ["sh", str(launch), "-C", str(ns.root), "gate", "sweep",
          "--run", ns.run, "--wait", "120", "--json"],
@@ -349,7 +356,9 @@ def test_printed_weight_is_the_dispatchers(tmp_path):
         ["-C", str(ns.root), "gate", "sweep", "--run", ns.run, "--wait", "120",
          "--json"],
         stdout=o, stderr=e, stdin_tty=True,
-        environ={"HOME": str(ns.root.parents[1]), "PYTHONDONTWRITEBYTECODE": "1"})
+        # A run command carries a marker (the fence's form F2).
+        environ={"HOME": str(ns.root.parents[1]), "PYTHONDONTWRITEBYTECODE": "1",
+                 "VSDD_CALLER": ns.marker()})
     assert code == 0, (o.getvalue(), e.getvalue())
     raw = o.getvalue()
     assert "\\u00e9" in raw, "the reply carries the escaped project path"

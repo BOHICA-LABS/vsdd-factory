@@ -14,7 +14,6 @@ from __future__ import annotations
 import contextlib
 import json
 import subprocess
-import uuid
 
 from tests.unit.state_fixtures import make_project
 from vsdd.cli import dispatch
@@ -79,22 +78,14 @@ def _p4_promised():
 
 
 def _marker(root, agent_id: str = "a-runner") -> str:
-    """One caller marker of a spike runner, written where the hook runner
-    writes them (the shipped ``caller-marker`` shape)."""
-    key = uuid.uuid4().hex
-    value = {
-        "v": 1,
-        "key": key,
-        "session_id": "sess-x3",
-        "agent_id": agent_id,
-        "agent_type": "vsdd-factory:spike-runner",
-        "cwd": str(root),
-        "ts": "2026-11-26T00:00:00.000Z",
-    }
-    path = root / ".factory" / "local" / "hooks" / "calls" / f"{key}.json"
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(value), encoding="utf-8")
-    return key
+    """One caller marker of a spike runner, written by the fence's one
+    marker helper (the shipped ``caller-marker`` shape, verdict shipped)."""
+    from tests.unit.caller_markers import write
+
+    return write(
+        root, session_id="sess-x3", agent_id=agent_id,
+        agent_type="vsdd-factory:spike-runner",
+    )
 
 
 def _spike(root, *argv, caller_key: str):

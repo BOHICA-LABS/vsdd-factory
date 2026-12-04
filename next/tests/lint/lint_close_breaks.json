@@ -222,8 +222,8 @@
   {
     "id": "T15-stale-row-planted",
     "file": "next/tools/check.py",
-    "old": "\"plugins/vsdd-factory/py/vsdd/rules/step_results.py\": {\"F841\": 1},",
-    "new": "\"plugins/vsdd-factory/py/vsdd/rules/step_results.py\": {\"F841\": 2},",
+    "old": "RUFF_KNOWN: dict = {}",
+    "new": "RUFF_KNOWN: dict = {\"plugins/vsdd-factory/py/vsdd/rules/step_results.py\": {\"F841\": 1}}",
     "tests": [
       "tests/lint/test_lint_check_cmd.py::TestRuffExamples::test_known_table_is_current"
     ],

@@ -34,7 +34,9 @@ def test_step(tmp_path):
     root = sup.make_project(tmp_path)
     run_id, _key = rs_sup.prepare(root, "Seam step question")
     command = OPENING.format(root=shlex.quote(str(root)), run=shlex.quote(run_id))
-    code, reply = sup.open_as(root, command, agent_id="a-runner")
+    # the step's session keys ride on the payload (form F4), so the real
+    # judge reads a shipped session and the rewrite carries its verdict
+    code, reply = sup.open_as(root, command, agent_id="a-runner", run=run_id)
     assert code == 0 and reply["state"] == "opened", reply
     entry_id = reply["entry"]["id"]
     # the runner's guarded calls pass now

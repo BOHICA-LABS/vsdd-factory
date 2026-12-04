@@ -139,7 +139,10 @@ def test_pass_pending_then_result(tmp_path):
     """Rows 1 and 2: the first call starts the job and answers pending; the
     same command again answers the final result."""
     ns = _ready(tmp_path)
-    env = {"HOME": str(tmp_path)}
+    from tests.unit import story_ready
+
+    # A run command carries a fresh marker per call (the fence's form F2).
+    env = {"HOME": str(tmp_path), "VSDD_CALLER": story_ready.write_caller(ns.root)}
 
     def run(*extra):
         import io
@@ -275,11 +278,11 @@ def test_wave_and_run_refusals(tmp_path):
     for unsafe in ("../x", "W 1", "W-9"):
         code, result, err = gate_project.run_gate(
             ns.root, "gate", "wave", "--wave", unsafe, "--run", ns.run,
-            env={"HOME": str(tmp_path)})
+            env=None)
         assert code == 1 and result["ok"] is False, unsafe
     code, result, _err = gate_project.run_gate(
         ns.root, "gate", "wave", "--wave", "W-05", "--run", ns.run,
-        env={"HOME": str(tmp_path)})
+        env=None)
     assert code == 1 and "places no wave" in result["error"]
     # a closed wave refuses too
     from vsdd.state.cycles import closure_update
@@ -290,12 +293,12 @@ def test_wave_and_run_refusals(tmp_path):
     closure_update(ns.root, ns.cycle, "wave", ns.wave, close)
     code, result, _err = gate_project.run_gate(
         ns.root, "gate", "wave", "--wave", ns.wave, "--run", ns.run,
-        env={"HOME": str(tmp_path)})
+        env=None)
     assert code == 1 and "closed" in result["error"]
     # an unknown run, an ended run
     code, result, _err = gate_project.run_gate(
         ns.root, "gate", "wave", "--wave", ns.wave, "--run", "r-nope",
-        env={"HOME": str(tmp_path)})
+        env=None)
     assert code == 1 and result["ok"] is False
     # an ended run is refused like an unknown one (WR-gate-wave-14, 3)
     from vsdd.state.runs import run_end
@@ -303,7 +306,7 @@ def test_wave_and_run_refusals(tmp_path):
     run_end(ns.root, ns.run)
     code, result, _err = gate_project.run_gate(
         ns.root, "gate", "wave", "--wave", ns.wave, "--run", ns.run,
-        env={"HOME": str(tmp_path)})
+        env=None)
     assert code == 1 and result["ok"] is False
     assert "ended" in result["error"], result
 
@@ -357,7 +360,7 @@ def test_bad_config_and_no_test_command(tmp_path):
     ns = _ready(tmp_path)
     (ns.root / ".factory" / "factory.toml").write_text("[commands\nbroken")
     code, result, _err = gate_project.run_gate(ns.root, "gate", "wave", "--wave", ns.wave,
-                                               "--run", ns.run, env={"HOME": str(tmp_path)})
+                                               "--run", ns.run, env=None)
     assert code == 2
     assert "the configuration could not be loaded" in result["error"]
 
@@ -365,7 +368,7 @@ def test_bad_config_and_no_test_command(tmp_path):
     wave_project.set_keys(ns2.root, "commands", test="")
     code, result, _err = gate_project.run_gate(ns2.root, "gate", "wave", "--wave", ns2.wave,
                                                "--run", ns2.run,
-                                               env={"HOME": str(tmp_path)})
+                                               env=None)
     # the green gate's line on path B (5.1 a): exit 1, not a usage error
     assert code == 1 and result["ok"] is False
     assert result["subject"] == ns2.wave
@@ -397,12 +400,12 @@ def test_paths_subject_and_exit_codes(tmp_path):
     ns = _ready(tmp_path)
     code, result, _err = gate_project.run_gate(
         ns.root, "gate", "wave", "--wave", ns.wave, "--run", "r-nope",
-        env={"HOME": str(tmp_path)})
+        env=None)
     assert code == 1 and result["ok"] is False
     assert result["subject"] == ns.wave, result
     code, result, _err = gate_project.run_gate(
         ns.root, "gate", "wave", "--wave", "W-07", "--run", ns.run,
-        env={"HOME": str(tmp_path)})
+        env=None)
     assert code == 1 and result["subject"] == "W-07", result
 
 
@@ -418,7 +421,7 @@ def test_hub_refused(tmp_path):
     ns = _ready(tmp_path)
     wave_project.set_keys(ns.root, "project", layout="hub")
     code, result, _err = gate_project.run_gate(ns.root, "gate", "wave", "--wave", ns.wave,
-                                               "--run", ns.run, env={"HOME": str(tmp_path)})
+                                               "--run", ns.run, env=None)
     assert code == 2
     assert "hub" in result["error"]
 
@@ -427,7 +430,7 @@ def test_no_target_and_base_refusals(tmp_path):
     ns = _ready(tmp_path)
     wave_project.set_keys(ns.root, "branches", integration="no-such-branch")
     code, result, _err = gate_project.run_gate(ns.root, "gate", "wave", "--wave", ns.wave,
-                                               "--run", ns.run, env={"HOME": str(tmp_path)})
+                                               "--run", ns.run, env=None)
     assert code == 1 and result["ok"] is False, result
     ns2 = _ready(tmp_path / "two", name="two")
     from vsdd.state.cycles import closure_update
@@ -443,7 +446,7 @@ def test_no_target_and_base_refusals(tmp_path):
 
     closure_update(ns2.root, ns2.cycle, "wave", ns2.wave, stored)
     code, result, _err = gate_project.run_gate(ns2.root, "gate", "wave", "--wave", ns2.wave,
-                                               "--run", ns2.run, env={"HOME": str(tmp_path)})
+                                               "--run", ns2.run, env=None)
     assert code == 1 and "not a descendant" in result["error"], result
     assert orphan[:12] in result["error"] and _head(ns2)[:12] in result["error"]
 

@@ -95,7 +95,7 @@ def test_event_rows_hold_raised_timeouts():
         "SessionStart": 8.0,
         "UserPromptExpansion": 4.0,
         "PreToolUse": 4.0,
-        "PostToolUse": 1.0,
+        "PostToolUse": 4.0,  # the recorder's deadline inside the limit of 15 (ORCH-163)
         "SubagentStart": 1.0,
         "SubagentStop": 4.0,
         "PreCompact": 25.0,
@@ -479,6 +479,7 @@ def test_step_record_refused_by_a_late_launch(clock, tmp_path):
     valid step result, on a stamp too late for the row, leaves no step record
     and no step.recorded; with a fresh stamp it stores and logs."""
     from tests.hooks import rule_projects
+    from tests.hooks.origin_steps import SHIPPED_ROW, session as origin_session
     from tests.hooks.test_step_results import ROW, events, stored
 
     p = rule_projects.story_project(tmp_path)
@@ -490,8 +491,15 @@ def test_step_record_refused_by_a_late_launch(clock, tmp_path):
     assert stored(p) is None, err
     assert events(p, "step.recorded") == []
 
+    # the fresh call's payload carries the fence's forms F3 and F4: the
+    # stand-in verdict row and the step's session, whose records judge the
+    # shipped run — the store's own run_not_live stays the live check.
+    keys = origin_session(tmp_path, p.root, session_id="sess-rules",
+                          agent_id="agent-7", run=p.run)
+    payload = _step_payload(p)
+    payload.update(keys)
     env = base_env(p.root, {"VSDD_FACTORY_HOOK_STARTED_MS": str(clock["now"])})
-    code, out, err = helpers.run_hook(_step_payload(p), "gate", entries=(ROW,), env=env)
+    code, out, err = helpers.run_hook(payload, "gate", entries=(SHIPPED_ROW, ROW), env=env)
     assert code == 0, err
     assert stored(p) is not None, err
     assert events(p, "step.recorded")

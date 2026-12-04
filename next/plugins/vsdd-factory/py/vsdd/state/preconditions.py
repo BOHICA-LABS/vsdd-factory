@@ -23,6 +23,18 @@ ROWS: dict[str, object] = {}
 #: The rows every frame is checked against beyond its own.
 COMMON: tuple[str, ...] = ()
 
+#: Marks a ``check`` call that judges no verdict: the row ``shipped_script``
+#: stays out (the route's "could run" form leaves it out as it leaves
+#: ``hooks_alive`` out; plan widen/wave-4/origin-refusals.md 2). A caller
+#: that passes a verdict — the marker's ``origin``, ``None`` included —
+#: gets the row.
+LEFT_OUT = object()
+
+#: What the ``hooks_alive`` row says when unmet: the survey's no-marker
+#: error carries it before the ``shipped_script`` row (RS P4), so the bound
+#: test builds the same prefix from this constant.
+HOOKS_ALIVE_UNMET = "no caller marker: the hooks are not active for this session"
+
 
 def _row_cycle_open(root, cycle: str, subject: str) -> tuple[bool, str]:
     """One open cycle, no hotfix."""
@@ -332,14 +344,17 @@ ROWS.update(
 
 
 def check(root, workflow: str, *, subject: str = "", cycle: str = "", hooks_alive=None,
-          row_names=None) -> list[dict]:
+          origin=LEFT_OUT, row_names=None) -> list[dict]:
     """Every precondition of ``workflow`` as ``{name, met, detail}`` rows.
 
     ``hooks_alive=None`` leaves that row out — the route's "could run" form.
     ``story`` keeps the slice's rows; a workflow of the frame machine gets
     ``COMMON`` and the rows its frame names, and a caller that names rows —
     a frame's own preconditions step names ``COMMON`` and its frame's —
-    gets exactly those.
+    gets exactly those. ``origin=LEFT_OUT`` leaves the row
+    ``shipped_script`` out; a verdict given — the marker's ``origin``,
+    ``None`` for a call that carries none — is judged and listed first with
+    the rows that read only the marker (O-OPEN; decision D2).
     """
     root = root_of(root)
     rows = [_project_ready(root)]
@@ -348,9 +363,13 @@ def check(root, workflow: str, *, subject: str = "", cycle: str = "", hooks_aliv
             {
                 "name": "hooks_alive",
                 "met": bool(hooks_alive),
-                "detail": "" if hooks_alive else "no caller marker: the hooks are not active for this session",
+                "detail": "" if hooks_alive else HOOKS_ALIVE_UNMET,
             }
         )
+    if origin is not LEFT_OUT:
+        from . import origin_refusal as _origin_refusal
+
+        rows.append(_origin_refusal.survey_row(origin, workflow=workflow, subject=subject))
     if workflow == "story":
         ok, detail = _spec_approved(root)
         rows.append({"name": "spec_approved", "met": ok, "detail": detail})

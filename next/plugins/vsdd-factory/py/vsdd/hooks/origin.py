@@ -39,6 +39,9 @@ __all__ = [
     "is_run_command",
     "judge",
     "launch_line",
+    "late_line",
+    "read_capped",
+    "saved_copies_of",
     "saved_copy_text",
     "step_identity",
     "verdict",
@@ -275,9 +278,27 @@ def saved_copy_text(payload) -> str:
     as nothing. Nothing raises — the recorder is in notify mode and a launch
     is never stopped — and the read is the caller's, whose text is handed to
     :func:`launch_line` as ``saved_script``."""
-    path = _saved_copy_path(payload)
-    if not path:
-        return ""
+    return read_capped(_saved_copy_path(payload))
+
+
+def saved_copies_of(folder: str, run: str) -> list[str]:
+    """The names under the session folder's ``workflows/scripts/`` that end
+    ``-<run>.js``, in listing order — one listing, read by the judge's rows
+    and by every reader of the run's saved copy beside them."""
+    suffix = f"-{run}.js"
+    try:
+        names = os.listdir(os.path.join(folder, "workflows", "scripts"))
+    except OSError:
+        return []
+    return [name for name in names if name.endswith(suffix) and len(name) > len(suffix)]
+
+
+def read_capped(path: str) -> str:
+    """The text of the file at ``path``, read as the recorder reads a saved
+    copy: a regular file under :data:`COPY_TEXT_MAX`, decoded UTF-8 — ``""``
+    whenever nothing usable is there: the file missing, not regular,
+    unreadable, grown past the cap between the stat and the read, or no
+    UTF-8. Nothing raises."""
     try:
         status = os.stat(path)
         if not stat.S_ISREG(status.st_mode) or status.st_size > COPY_TEXT_MAX:
@@ -390,6 +411,78 @@ def _fit_line(line: dict) -> dict | None:
     return line
 
 
+# --- the late line (ORCH-163) ---------------------------------------------------
+
+
+def late_line(payload, root, *, ts) -> dict | None:
+    """The launch line the recorder writes late (ORCH-163), or ``None``. A
+    lost ``PostToolUse`` capture used to leave the run's record without a
+    line, and every acceptance call of the run's steps was refused. At the
+    first acceptance call of a run for which the record holds no line, the
+    rule calls this with the payload and writes what comes back: the line
+    read from the one saved copy of the run's script the session keeps, its
+    digest judged against the manifest as a launch by name's is, marked
+    ``late``. ``None`` when nothing is owed: a line is on the record already,
+    the call names no run (no tie, or the payload's shape is amiss), or the
+    copy is missing or unreadable or names no workflow of the manifest — the
+    late line attests a shipped workflow's launch, and a run of any other
+    copy stays with the rows' answer for a recordless run. Pure: the caller
+    writes the line and never the judge. The record is read with the
+    O-VERDICT wait (finding C1-1): the recorder is another process, and a
+    line it is writing while the first step calls needs no late line beside
+    it — answering "no line" without the wait preceded the recorder and
+    made every later call of the run a launch conflict."""
+    world = _World(payload, root, WAIT_SECONDS, time.sleep)
+    try:
+        if not world.agent_id or _payload_shape(world):
+            return None
+        ties = world.ties()
+        if len(ties) != 1:
+            return None
+        world.run = ties[0]
+        if world.entry_lines():
+            return None  # the record holds the launch
+        if _has(world.lines_now(), _UNREAD):
+            return None  # an unread line is the rows' answer, not a late launch
+        copies = world.saved_copies()
+        if len(copies) != 1:
+            return None  # the copy is missing: there is no verdict, and no line
+        path = world.copy_path(copies[0])
+        text = read_capped(path)
+        if not text:
+            return None
+        from . import workflow_manifest as WM
+        from .caller import PLUGIN_ROOT
+
+        try:
+            manifest = WM.read(PLUGIN_ROOT)
+        except Exception:
+            return None  # the manifest unreadable: no judgement of the moment is attested
+        line, unread = launch_line(
+            {
+                "session_id": world.session_id,
+                "tool_input": {},
+                "tool_response": {"runId": world.run},
+            },
+            manifest,
+            ts=ts,
+            saved_script=text,
+        )
+        if unread:
+            return None
+        if not line["workflow"]:
+            # The copy is no script the manifest names: no line is written,
+            # and the rows answer the run with what a recordless run is
+            # told — the late line attests a shipped workflow's launch, and
+            # rewriting a lost record to refuse it as not shipped would
+            # erase the difference.
+            return None
+        line["late"] = True  # [[record:workflow-launch]]: written at an acceptance call
+        return line
+    except Exception:
+        return None
+
+
 # --- the judge ----------------------------------------------------------------
 
 
@@ -468,12 +561,7 @@ class _World:
 
     def saved_copies(self) -> list[str]:
         """The names under ``workflows/scripts/`` that end ``-<run>.js``."""
-        suffix = f"-{self.run}.js"
-        return [
-            name
-            for name in self._listed(os.path.join(self.folder, "workflows", "scripts"))
-            if name.endswith(suffix) and len(name) > len(suffix)
-        ]
+        return saved_copies_of(self.folder, self.run)
 
     def copy_path(self, name: str) -> str:
         return os.path.join(self.folder, "workflows", "scripts", name)
@@ -600,8 +688,22 @@ def _row_launch_conflict(world: _World):
     entries = world.entry_lines()
     if not entries:
         return None
+    # The recorder's own line and the late line of the same launch are one
+    # launch written twice, whichever stands first (C1-1, C2-1): the
+    # recorder was later than the O-VERDICT wait — or its line landed inside
+    # the few milliseconds between the late read of the record and the late
+    # line's append — and its capture of the launch, same digest and not a
+    # resume, is that launch seen again, not a second launch of the run.
+    late = next((line for line in entries if line.get("late") is True), None)
+    followers = entries[1:]
+    if late is not None:
+        followers = [
+            line
+            for line in followers
+            if not (line.get("resume") is False and line.get("digest") == late.get("digest"))
+        ]
     digests = {line.get("digest") for line in entries if isinstance(line.get("digest"), str)}
-    if any(line.get("resume") is not True for line in entries[1:]) or len(digests) > 1:
+    if any(line.get("resume") is not True for line in followers) or len(digests) > 1:
         return {"run": world.run, "first": entries[0]}
     return None
 

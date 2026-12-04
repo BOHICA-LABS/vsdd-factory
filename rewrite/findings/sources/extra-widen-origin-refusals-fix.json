@@ -1,0 +1,12 @@
+[
+  {
+    "id": "WR-origin-refusals-F1-1",
+    "origin": "widening origin-refusals, fixer round 1",
+    "severity": "blocker",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/registry.py (the SelfCase whose rule is \"step-results\" and code \"run_not_live\")",
+    "problem": "The step-results rule's registry selftest case sends a step identity whose payload session carries no verdict, so under the unit's O-STORE order (the refusal is judged first of all, plan 3.4 and D36-10 part 1) the case is blocked as step-results/not_shipped_run instead of the step-results/run_not_live it expects. Measured: `vsdd hooks selftest` reports the case wrong_block on this tree, and the two cross readings that stand on the whole-registry selftest, tests/cross/test_session_rules__gate_guard.py::test_x3_selftest_reports_the_case_blocked and tests/cross/test_hook_core__rules_order.py::test_hooks_selftest_reports_the_case, fail with it ('9' instead of '10' passing, the count differing by exactly this case). The command's purpose — proving the shipped registry's gates — is defeated for this rule on every tree that carries the unit. The case lives in hooks/registry.py, a file the origin-refusals unit does not own and holds no hunk in; the defect is left unworked-around.",
+    "proposed_resolution": "Give the case a shipped verdict the way the unit's own hook tests do: the payload gains the session keys of a real recorder session (origin_steps.session's shape), or the case's run is pre-opened and its session judged shipped by the same machinery, so the origin gate admits and the store's run_not_live fires as the case expects. Owner: H7 (the step-results rule) with the hook wiring (B4b/H1) as the file's keeper; H9 reads the selftest command.",
+    "packages": ["H7"],
+    "on_slice_path": true
+  }
+]

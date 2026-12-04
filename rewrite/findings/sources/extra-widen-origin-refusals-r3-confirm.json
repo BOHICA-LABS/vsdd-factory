@@ -1,0 +1,62 @@
+[
+ {
+  "id": "widen-origin-refusals-r3-C1-1",
+  "origin": "widen-origin-refusals-r3, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/origin.py::late_line (the record read with no wait: _World(payload, root, 0.0, ...)); next/plugins/vsdd-factory/py/vsdd/rules/script_origin.py::_record_late and ::_record (PostToolUse appends its line whatever the record holds); hooks/origin.py::_row_launch_conflict",
+  "problem": "Caused by the fix of ORCH-163 part (1). The late line is written at a run's first acceptance call whenever the record holds no line at that instant: late_line reads the record with a wait of 0, ahead of the judge, so the one-second wait of O-VERDICT ('the wait precedes every \"no entry\" answer ... because the recorder is another process', tables/script-origin-checks.toml) never sees an empty record again. When the PostToolUse recorder is merely slow, not lost, it then appends its own line for the same run (resume false), and _row_launch_conflict answers launch_conflict (code records_disagree) for every later acceptance call of the run: the shipped run's run commands and step results are all refused after its survey opened the run. Measured through the real runner (rule row script-origin, leg A of tests/unit/origin_sessions, saved copy = plugins' story.js), the recorder's PostToolUse started 0.3 s after the first StructuredOutput step call: at the mark fd70ccb8 the record holds [late line, recorder line] and the next step is judged launch_conflict; at the round's base 8a19a6f3 the same sequence holds one line and the next step is judged shipped. With the recorder after the first call: fix = first call shipped, every later call launch_conflict; base = first call no_launch_record, later calls shipped. Rows U2 and U3 of 1.4 then fail on a busy machine, the very case ORCH-163 names, and part (2) of the same fix (deadline 1.0 to 4.0) makes a slow recorder finish, and write its line, more often.",
+  "proposed_resolution": "In hooks/origin.py::late_line read the record with the wait of O-VERDICT (WAIT_SECONDS, as judge does) before answering that no line is there; and make the pair late line plus recorder line one launch: either rules/script_origin.py::_record writes no second line when the record already holds a late line of the run with the same digest (it logs workflow.launched with the late line's fields), or _row_launch_conflict reads an entry that follows a first entry marked late, with the same digest and resume false, as that launch. Test (tests/hooks/test_origin_refusals_late.py): the recorder's PostToolUse 0.3 s behind the first acceptance call (a subprocess, as in the confirmer's repro) and again after it, then a second acceptance call: judged shipped, record holds one launch. Break: the wait taken out of late_line, or the dedupe taken out: launch_conflict, the test fails.",
+  "packages": ["P2"],
+  "on_slice_path": true
+ },
+ {
+  "id": "widen-origin-refusals-r3-C1-2",
+  "origin": "widen-origin-refusals-r3, confirmation",
+  "severity": "major",
+  "where": "next/tests/unit/test_delivery_checks.py::test_wrong_story_shape_refuses_at_usage; next/tests/unit/test_delivery_pr_cmd.py::test_usage_exit_two; next/tests/hooks/test_rules_fail_closed.py::test_store_refusal_stores_nothing_through_launcher; next/tests/conftest.py",
+  "problem": "Class not closed (WR-origin-refusals-1, ORCH-215, ORCH-172): the red half is closed, but tests that make an acceptance call with no verdict still PASS FOR THE WRONG REASON, the origin refusal answering in place of the refusal they were written for. Found by instrumenting state/origin_refusal.admits in a clone of the mark (every non-shipped verdict logged with PYTEST_CURRENT_TEST and the cwd) and running 175 test files that make acceptance calls (3,668 tests, all passed): (1) test_delivery_checks.py::test_wrong_story_shape_refuses_at_usage: `story deliver --story nope --run <r> --json` through dispatch.main with environ {HOME} answers exit 2 with error '[origin/unjudged] This call carried no verdict ...'; the test asserts code 2, state '', ok false, changed_files [] and so passes, while the usage refusal of a story id outside the grammar is never reached. (2) test_delivery_pr_cmd.py::test_usage_exit_two: `sh py/launch.sh cli ... story deliver --story not-a-story --run r-1` with no VSDD_CALLER, the run gate refuses unjudged (exit 2), the test asserts returncode 2 alone. (3) test_rules_fail_closed.py::test_store_refusal_stores_nothing_through_launcher: the same r-none payload with no session keys as its two siblings fixed by WR-origin-refusals-1, now refused not_shipped_run (verdict platform_unrecognised) where it was written for the store's run_not_live; it asserts returncode 2 and nothing stored. No assertion fails if the usage refusal or the run_not_live refusal broke. A red-green differential cannot find these.",
+  "proposed_resolution": "Tests only. (a) The three tests reach the refusal they name: (1) and (2) carry a judged caller (VSDD_CALLER from tests/unit/story_ready.write_caller, form F1/F2) and add an assertion that the error does not start with '[origin/' and names the usage refusal; (3) takes form F4 (origin_steps.session for run r-none, through build()'s payload_keys) and asserts 'step-results/run_not_live'. (b) Change of approach, so the class is measured and not searched for: an autouse fixture in tests/conftest.py that at teardown reads every events file under the test's tmp_path and fails the test when an origin.refused event stands there, unless the test carries a marker (e.g. @pytest.mark.origin_refused) — every refusal writes one (origin_refusal.log_refusal; step_results._origin_refusal through ctx.log); the unit's own refusal tests and the landed tests that assert [origin/...] take the marker. Break: remove the caller of test_usage_exit_two: the fixture fails it.",
+  "packages": ["P2"],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-origin-refusals-r3-C1-3",
+  "origin": "widen-origin-refusals-r3, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/rules/script-origin.md; rewrite/spec/records/workflow-launch.md; rewrite/spec/schemas/workflow-launch.schema.json; rewrite/spec/tables/script-origin-checks.toml; rewrite/spec/tables/rules.toml; rewrite/spec/tables/events.toml",
+  "problem": "Caused by the fixes of ORCH-158 and ORCH-163: the spec pages that own the rule's facts still say what the code no longer does. rules/script-origin.md: line 15 'It refuses nothing itself', line 22 'Runs on ... PreToolUse for Bash and StructuredOutput', line 23 'Result | none of its own', lines 31-33 the registry row without Workflow at PreToolUse, lines 39-41 'It never returns a block', lines 48-53 'the one moment the manifest is read', lines 76-78 'at this step, not the manifest' (late_line and the resume refusal read it at PreToolUse), line 101 'a runner deadline of 1 second' (now 4.0). records/workflow-launch.md 'Written by' names PostToolUse alone and no field `late`; the spec copy of the schema has no `late`; script-origin-checks.toml O-VERDICT 'reads ... Not the manifest' and O-LAUNCH only on PostToolUse; tables/rules.toml [rules.script-origin] tools, checks ('Nothing to refuse itself') and result 'None'; tables/events.toml PreToolUse rules 'script-origin (Bash, StructuredOutput)'.",
+  "proposed_resolution": "Each sentence says what the code does: the refusal platform_resume at PreToolUse of Workflow (with its remedy), the late line written at a run's first acceptance call (marked late, its wait once r3-C1-1 is settled), the manifest read at those two places, the PostToolUse deadline of 4 seconds; the record page and the spec schema gain `late`. Check: spec_lint and a read of the six files against rules/script_origin.py and hooks/origin.py.",
+  "packages": ["P2"],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-origin-refusals-r3-C1-4",
+  "origin": "widen-origin-refusals-r3, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/script_origin.py::_resume_script_text",
+  "problem": "Caused by the fix of ORCH-158. The text the resume runs is read from tool_input.script, else from the run's saved copy; tool_input.scriptPath is never read. A resume whose scriptPath names the session's own edited copy elsewhere (the 23:49:28 resume of the entry) is refused as 'the platform's own resume of the shipped workflow story', against the ruling ('a resume of a script that is not the plugin's is not this rule's') and the function's own docstring ('an edited copy ... is not this rule's'). Measured through the real runner (leg A, saved copy = story.js, scriptPath = <tmp>/own-story.js holding story.js plus one comment line): exit 10, [script-origin/platform_resume]. The remedy (start it by name) works, the why-line misnames the script. The function is also a second reader of the saved copy beside hooks/origin.py (saved_copy_text, _World.saved_copies).",
+  "proposed_resolution": "In _resume_script_text read the file tool_input.scriptPath names (resolved against the payload's cwd, under the size cap) when the payload carries one and no script, and fall back to the run's saved copy only when it names neither; take the saved-copy listing from hooks/origin.py rather than a second copy. Add the [[resume]] case 'own-path-resume-passes' (scriptPath at an edited copy outside workflows/scripts/, saved copy shipped) to tests/hooks/cases/script-origin.toml; break: scriptPath ignored again, the case fails.",
+  "packages": ["P2"],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-origin-refusals-r3-C1-5",
+  "origin": "widen-origin-refusals-r3, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py::_liveness_block",
+  "problem": "Caused by the fix of ORCH-170 part (1). The run's liveness is now decided twice, by _liveness_block in the rule and by state/steps.py::store_step (run_read None, ended not empty), with two wordings (a second definition that agrees today). The unknown-run block's remedy reads 'the start line of the origin refusal names the workflow to start', but this block is given only after the origin verdict was admitted, so no origin refusal and no start line stands in the answer (tests/hooks/test_rules_fail_closed.py::test_block_texts_survive_the_wrapper prints it for run r-none).",
+  "proposed_resolution": "One predicate in state/steps.py (e.g. live_refusal(project, run_id) -> StoreRefused | None) read by store_step and by _liveness_block, the rule wrapping it as _store wraps a StoreRefused; the unknown-run remedy names what the agent can do ('return again only as a step of a live run: the run id the prompt gave'). Test: the r-none text of test_block_texts_survive_the_wrapper names no origin refusal; break: the old remedy back, the assertion fails.",
+  "packages": ["P2"],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-origin-refusals-r3-C1-6",
+  "origin": "widen-origin-refusals-r3, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/schemas/workflow-launch.schema.json (origin-verdict's own, wave-3 paths.txt 614); next/tests/lint/test_hooks_wiring.py (session-rules' own); next/tests/lint/test_origin_verdict_wire.py (origin-verdict's own)",
+  "problem": "Three files outside the unit's lines in wave-4/paths.txt were changed: the shipped launch schema gained `late` (ORCH-163), and the two landed lint pins of the PostToolUse deadline and of the script-origin row follow the ruled changes (1.0 to 4.0; PreToolUse gains Workflow). The account reports all three and each change follows a ruled number or key, so nothing is weakened; the lines that grant them are missing.",
+  "proposed_resolution": "The orchestrating session adds hunk lines for origin-refusals on the three files to rewrite/plans/widen/wave-4/paths.txt (or tells their owners at their sync); no code change.",
+  "packages": ["P2"],
+  "on_slice_path": false
+ }
+]

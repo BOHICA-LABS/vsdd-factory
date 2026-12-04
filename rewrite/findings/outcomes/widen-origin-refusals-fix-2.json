@@ -1,0 +1,44 @@
+[
+ {
+  "id": "WR-origin-refusals-1",
+  "outcome": "fixed",
+  "what_was_done": "The class is closed by the differential's forms, break-tested. (1) test_gate_sweep_cli::test_pending_then_result: each of its two bin/vsdd 'gate sweep --run' calls now takes a fresh key (form F2, minted through the marker helper; a marker is consumed by its first read) and the refusal's exit 2 is gone; the break B-f2-sweep-key drops the key and the test fails. (2) test_gate_sweep_cli::test_printed_weight_is_the_dispatchers: its dispatch.main call carries a fresh marker in environ (form F2). (3) test_gate_plan_cli::test_t4_relayed_result_through_the_step_results_rule: its run_hook call gained the stand-in verdict row (form F3, entries=(OS.SHIPPED_ROW, ROW)) and the session keys of a step of the shipped run (form F4, **OS.session(...)); exit 10 is the gate_result_mismatch block again. (4) test_gate_refreeze::test_refreeze_only_for_the_test_writer: gate_project.run_gate now mints a key only when it is called with env=None, so the leg's explicit no-marker env stays a no-marker call and answers the dispatcher's origin refusal, exit 2; the two contradictory hunks of round 1 are reconciled, the break B-f2-run-gate lets run_gate mint for an explicit env and the leg fails; the twelve run_gate calls of test_gate_wave_cli.py that relied on minting now pass env=None (a named hunk). (5) test_spike_bounds_seam::test_step: open_as gained the run keyword and sends the recorder-session keys built by OS.session (form F4), so the real judge reads a shipped session and the hook rewrite carries its verdict; the sibling file test_spike_walled_seam.py is unchanged and green. The eight launcher tests of the delivery files and test_t21_kill_points still measure nothing of the markers on this machine: launch.sh finds no uv on the test's PATH here, at the base as well - a machine property, not this unit's. Named hunks outside this unit's lines: test_gate_sweep_cli.py and test_gate_refreeze.py and test_gate_plan_cli.py and test_spike_bounds_seam.py (the finding's own prescriptions, the Q2 forms), test_gate_wave_cli.py (env=None), sweep_project.py (marker arity, WR-origin-refusals-F2-3).",
+  "where": "next/tests/unit/test_gate_sweep_cli.py, next/tests/unit/test_gate_plan_cli.py, next/tests/unit/test_gate_refreeze.py, next/tests/unit/gate_project.py (run_gate), next/tests/unit/test_gate_wave_cli.py, next/tests/unit/sweep_project.py, next/tests/hooks/test_spike_bounds_support.py (open_as), next/tests/hooks/test_spike_bounds_seam.py::test_step; breaks B-f2-sweep-key and B-f2-run-gate in next/tests/unit/origin_refusals_breaks.json"
+ },
+ {
+  "id": "WR-origin-refusals-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Settled through the granted hunk, option (b) of the finding: the shipped step-results SelfCase's expected code becomes not_shipped_run (the case's probe carries no verdict, so the rule's own O-STORE refusal is judged first and is exactly what the case demonstrates); a second case coded run_not_live was not added, because a static case cannot carry an admitted verdict - the launch record the real judge reads is the recorder's own writing, never a second text. `vsdd hooks selftest` answers ok true (10 of 10) and doctor is green on a ready project. The xfail(strict=False) test is now a plain assertion of the case's block and of exit 0. The pin in test_session_rules_selftest.py::test_shipped_cases follows the case's code (a named hunk, WR-origin-refusals-F2-2). Break: B-or-case puts the old expectation back and both that test and test_doctor_sandbox::test_all_needs_ok_on_a_ready_project fail.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/registry.py (the granted hunk); next/tests/unit/test_origin_refusals_run.py::test_selftest_step_results_case_blocks_as_expected; next/tests/unit/test_session_rules_selftest.py::test_shipped_cases; break B-or-case in next/tests/unit/origin_refusals_breaks.json"
+ },
+ {
+  "id": "WR-origin-refusals-4",
+  "outcome": "fixed",
+  "what_was_done": "The pre-sync 'assert sync(root, \"sync\")' is dropped. The cross test's contrast is now what the finding prescribes: on one pair(), the survey a CM.write shipped marker admits moves the remote's refs (its team row runs the opening sync, which publishes the team switch), asserted out loud; the refused survey on a fresh pair() leaves the remote's refs and the state directory as they were. The break holds: with shipped_script anchored after request (B-op-row's new text; the reviewer's variant), team_sync runs first and the refused survey syncs, so the refs-move assertion of the refused leg fails. D36-17's outcome text is rewritten to the same shape.",
+  "where": "next/tests/cross/test_team_sync__origin_refusals.py; rewrite/findings/outcomes/widen-origin-refusals.json (D36-17); break B-op-row in next/tests/unit/origin_refusals_breaks.json"
+ },
+ {
+  "id": "WR-origin-refusals-6",
+  "outcome": "fixed",
+  "what_was_done": "OR-2's writer is named hub-state (package S3) in both places: the entry's proposed_resolution in rewrite/findings/sources/extra-widen-origin-refusals.json and D36-8's outcome text in rewrite/findings/outcomes/widen-origin-refusals.json, matching the plan's D36-8 row and wave-4 ORDER.md.",
+  "where": "rewrite/findings/sources/extra-widen-origin-refusals.json (OR-2); rewrite/findings/outcomes/widen-origin-refusals.json (D36-8)"
+ },
+ {
+  "id": "WR-origin-refusals-9",
+  "outcome": "fixed",
+  "what_was_done": "The subject pattern has one home again, in the direction that keeps the public home public: gates/env.py imports SUBJECT_RE from vsdd.state.origin_refusal as _SUBJECT_RE (the same call sites fullmatch it, so the old anchored spelling is equivalent) and the module-local re.compile is gone with its now-unused import re. RF.SUBJECT_RE stays the one pattern the survey's _checked_subject and the message module read; no remainder is left for G1, so no ledger entry is needed.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/env.py (imports, and the comment at the import names the finding)"
+ },
+ {
+  "id": "WR-origin-refusals-10",
+  "outcome": "fixed",
+  "what_was_done": "test_raw_command_flags gained the leg: a token before the lone -- that the stand-in's parser refuses ('--bogus'), with the namespace built as dispatch.main builds a raw command's (Namespace(tokens=...) and nothing else), asserting that every dest of the second parser is given (('--json', '--wait', '--run')). The leg is reachable (the parser's error raises Refuse, which the except Exception catches). Break: B-rf-raw-leg replaces the leg's return every_given() with return () and the test fails.",
+  "where": "next/tests/unit/test_origin_refusals_run.py::test_raw_command_flags; break B-rf-raw-leg in next/tests/unit/origin_refusals_breaks.json"
+ },
+ {
+  "id": "WR-origin-refusals-F1-1",
+  "outcome": "fixed",
+  "what_was_done": "The round-1 fixer's routed-away finding, closed with WR-origin-refusals-C1-1: the router's xfail test is a plain assertion and the case's repair stands in hooks/registry.py under the confirmation's remedy, so this unit lands with doctor green rather than routed away.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/registry.py; next/tests/unit/test_origin_refusals_run.py::test_selftest_step_results_case_blocks_as_expected"
+ }
+]

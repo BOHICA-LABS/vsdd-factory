@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 from tests.unit import gate_plan_project as gp
+from tests.unit import story_ready
 from vsdd.gates import gate_plan, schedule
 from vsdd.gates.jobs import JobContext
 from vsdd.gates.planlib import PlanRefused
@@ -86,7 +87,8 @@ def test_t22_real_job_pending_then_stored(tmp_path):
     code = dispatch.main(["-C", str(root), "plan", "schedule", "--run", run,
                           "--wait", "0", "--json"],
                          stdout=out, stderr=err, stdin_tty=True,
-                         environ={"HOME": str(Path(root).parent)})
+                         environ={"HOME": str(Path(root).parent),
+                                  "VSDD_CALLER": story_ready.write_caller(root)})
     assert code == 0, err.getvalue()
     answer = json.loads(out.getvalue())
     assert answer["ok"] is True and answer.get("state") == "pending", answer
@@ -175,7 +177,8 @@ def test_t22_empty_layout_answers_not_scheduled(tmp_path):
     out, err = io.StringIO(), io.StringIO()
     code = dispatch.main(["-C", str(root), "gate", "plan", "--json"],
                          stdout=out, stderr=err, stdin_tty=True,
-                         environ={"HOME": str(Path(root).parent)})
+                         environ={"HOME": str(Path(root).parent),
+                                  "VSDD_CALLER": story_ready.write_caller(root)})
     assert code == 0, err.getvalue()
     answer = json.loads(out.getvalue())
     assert answer["passed"] is True, answer["failures"]
@@ -249,7 +252,8 @@ def test_t22_real_job_names_the_base_cases_refusal(tmp_path):
     code = dispatch.main(["-C", str(root), "plan", "schedule", "--run", run,
                           "--wait", "60", "--json"],
                          stdout=out, stderr=err, stdin_tty=True,
-                         environ={"HOME": str(Path(root).parent)})
+                         environ={"HOME": str(Path(root).parent),
+                                  "VSDD_CALLER": story_ready.write_caller(root)})
     assert code == 1, err.getvalue()
     answer = json.loads(out.getvalue())
     assert answer["ok"] is False

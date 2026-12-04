@@ -45,7 +45,7 @@ def build(tmp_path: Path, toml_extra: str = ""):
 
     def run(command: str, interpreter: str = "sh", *, tool: str = "Bash",
             agent_type: str = "vsdd-factory:implementer", payload_override=None,
-            cwd=None):
+            cwd=None, payload_keys=None):
         # WR-rules-order-C1-4: the worktree path goes into a shell command
         # line, so it is quoted — under a temp root whose resolved path holds
         # a space, the unquoted path tore the command into words and the rule
@@ -63,6 +63,8 @@ def build(tmp_path: Path, toml_extra: str = ""):
             "cwd": str(cwd if cwd is not None else p.worktree),
             "tool_input": tool_input,
         }
+        if payload_keys:
+            payload.update(payload_keys)  # the fence's form F4 (WR-origin-refusals-1)
         environment = dict(os.environ)
         environment["VSDD_EVENTS_DIR"] = str(p.root / "events")
         environment["CLAUDE_PROJECT_DIR"] = str(p.root)
@@ -236,8 +238,14 @@ def test_locked_rule_ignores_strength(tmp_path):
                  "name": "implement", "attempt": 1, "method": "tdd"},
         "status": "done", "summary": "s", "head": "", "data": {},
     }
+    # The step's session (the fence's form F4): the real judge answers
+    # shipped for it, so the store's run_not_live stands to be asserted.
+    from tests.hooks import origin_steps
+
+    keys = origin_steps.session(tmp_path, p.root, session_id="sess-fc",
+                                agent_id="agent-fc", run="r-none")
     result = run("", tool="StructuredOutput", agent_type="vsdd-factory:implementer",
-                 payload_override=payload)
+                 payload_override=payload, payload_keys=keys)
     assert result.returncode == 2, result.stderr
     assert "step-results/run_not_live" in result.stderr, result.stderr
 
@@ -332,22 +340,35 @@ def test_block_texts_survive_the_wrapper(tmp_path):
                  "name": "implement", "attempt": 1, "method": "tdd"},
         "status": "done", "summary": "s", "head": "", "data": {},
     }
+    # The step's session (the fence's form F4): the real judge answers
+    # shipped for it, so the store's run_not_live stands to be asserted.
+    from tests.hooks import origin_steps
+
+    keys = origin_steps.session(tmp_path, p.root, session_id="sess-fc",
+                                agent_id="agent-fc", run="r-none")
     result = run("", tool="StructuredOutput", agent_type="vsdd-factory:implementer",
-                 payload_override=payload)
+                 payload_override=payload, payload_keys=keys)
     text = wrapped(result.stderr, tool="StructuredOutput")
     assert "step-results/run_not_live" in text
     assert "Why:" in text and "Instead:" in text
 
 
 def test_store_refusal_stores_nothing_through_launcher(tmp_path):
-    """The store refuses: the call is blocked, and no record lands."""
+    """The store refuses: the call is blocked, and no record lands. The
+    step's session (the fence's form F4, finding C1-2) lets the store's own
+    run_not_live answer — not the origin refusal of a call with no verdict."""
     p, run, stored, _plugin = build(tmp_path)
     payload = {
         "step": {"run": "r-none", "workflow": "story", "subject": p.story,
                  "name": "implement", "attempt": 1, "method": "tdd"},
         "status": "done", "summary": "s", "head": "", "data": {},
     }
+    from tests.hooks import origin_steps
+
+    keys = origin_steps.session(tmp_path, p.root, session_id="sess-fc",
+                                agent_id="agent-fc", run="r-none")
     result = run("", tool="StructuredOutput", agent_type="vsdd-factory:implementer",
-                 payload_override=payload)
+                 payload_override=payload, payload_keys=keys)
     assert result.returncode == 2, result.stderr
+    assert "step-results/run_not_live" in result.stderr, result.stderr
     assert stored() is None

@@ -254,7 +254,8 @@ def test_t9_a_later_cycle_taking_the_id_inherits_no_dead_run(tmp_path):
     assert code == 0, data
     assert data["cycle"] == cycle["id"], data
     code, out, _err = spp.vsdd(root, "checkpoint", "feature", "--run",
-                               data["run_id"], "--json", tmp=tmp_path)
+                               data["run_id"], "--json",
+                               key=spp.caller_key(root), tmp=tmp_path)
     checkpoint = json.loads(out)
     assert code == 0, checkpoint
     assert checkpoint["status"] == "partial", checkpoint  # not blocked
@@ -298,7 +299,8 @@ def test_t9_a_fault_before_cycle_open_leaves_no_dead_named_run(tmp_path, monkeyp
     assert code == 0, data
     assert data["cycle"] == opened["id"], data
     code, out, _err = spp.vsdd(root, "checkpoint", "feature", "--run",
-                               data["run_id"], "--json", tmp=tmp_path)
+                               data["run_id"], "--json",
+                               key=spp.caller_key(root), tmp=tmp_path)
     checkpoint = json.loads(out)
     assert code == 0, checkpoint
     assert checkpoint["status"] == "partial", checkpoint  # not blocked
@@ -525,7 +527,7 @@ def test_t10_fast_route_closes_when_every_story_is_merged(tmp_path):
     # resumed run's runless streak is 1, not 2 (the stuck limit).
     spp.step_record(root, run_id, "review", workflow="feature", subject="")
     code, out, _err = spp.vsdd(root, "checkpoint", "feature", "--run", run_id,
-                               "--json", tmp=tmp_path)
+                               "--json", key=spp.caller_key(root), tmp=tmp_path)
     checkpoint = json.loads(out)
     assert code == 0, checkpoint
     assert checkpoint["status"] == "partial", checkpoint  # one of two merged
@@ -545,7 +547,7 @@ def test_t10_fast_route_closes_when_every_story_is_merged(tmp_path):
 
     assert "S-1.01" in (run_read(root, run_id).get("stories") or [])
     code, out, _err = spp.vsdd(root, "checkpoint", "feature", "--run", run_id,
-                               "--json", tmp=tmp_path)
+                               "--json", key=spp.caller_key(root), tmp=tmp_path)
     checkpoint = json.loads(out)
     assert checkpoint["status"] == "done", checkpoint  # every story merged
     assert checkpoint["decisions"] == []  # a fast route closes with no decision
@@ -617,6 +619,7 @@ def plan_review_ok_local(monkeypatch):
     plan/spec/feature review verdict in converged so the close mechanics are
     what each test exercises. "scenarios" keeps the real verdict (RS P9 b)."""
 
+    import vsdd.state as state_pkg
     from vsdd.state import verdicts as _verdicts
 
     real = _verdicts.verdict
@@ -632,4 +635,10 @@ def plan_review_ok_local(monkeypatch):
     _verdicts.verdict = fake
     yield
     _verdicts.verdict = real
+    # ORCH-263: a read of ``vsdd.state.verdict`` while the fake stood
+    # materialized the flat name from the module; the fake is lifted here, so
+    # the cached flat name goes with it and the next read in this process
+    # resolves the real function again — nothing of the fake outlives the
+    # test on the package.
+    state_pkg.__dict__.pop("verdict", None)
 

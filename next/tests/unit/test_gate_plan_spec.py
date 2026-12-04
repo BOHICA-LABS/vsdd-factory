@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 from tests.unit import gate_plan_project as gp
+from tests.unit import story_ready
 from vsdd.cli import dispatch
 from vsdd.gates import gate_spec
 from vsdd.gates import planlib as PL
@@ -20,12 +21,15 @@ def _home(root) -> dict:
 
 
 def _run(root, *args, env=None, tty=True):
+    # A run command carries a fresh marker per call (the fence's form F2).
     import io
 
+    environ = dict(env or {"HOME": str(root)})
+    environ.setdefault("VSDD_CALLER", story_ready.write_caller(root))
     out, err = io.StringIO(), io.StringIO()
     code = dispatch.main(
         ["-C", str(root), *args, "--json"],
-        stdout=out, stderr=err, stdin_tty=tty, environ=env or {"HOME": str(root)},
+        stdout=out, stderr=err, stdin_tty=tty, environ=environ,
     )
     return code, (json.loads(out.getvalue()) if out.getvalue() else {}), err.getvalue()
 

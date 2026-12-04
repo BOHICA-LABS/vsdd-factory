@@ -148,3 +148,37 @@ name = "launch-unread-both"
 leg = "A"
 drop = "both"
 kind = "both"
+
+# The refusal at the launch (ORCH-158): the platform's own resume of a shipped
+# workflow is blocked at PreToolUse; a resume of the session's own script, and
+# a launch by name, pass. Run by `test_origin_refusals_resume.py` through the
+# real runner, the script-origin row alone.
+[[resume]]
+name = "shipped-resume-refused"
+copy = "shipped"
+want = "refused"
+remedy = "Start it again by its name: /vsdd-factory:story"
+launched = false
+
+[[resume]]
+name = "own-copy-resume-passes"
+copy = "foreign"
+want = "passes"
+
+[[resume]]
+name = "own-path-resume-passes"
+copy = "shipped"
+path = "elsewhere/own-copy.js"
+want = "passes"
+
+[[resume]]
+name = "own-inline-resume-passes"
+copy = "shipped"
+inline = true
+want = "passes"
+
+[[resume]]
+name = "launch-by-name-passes"
+keys = ["name"]
+copy = "shipped"
+want = "passes"

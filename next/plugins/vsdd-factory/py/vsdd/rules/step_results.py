@@ -41,6 +41,22 @@ def check(ctx, cfg):
     if not isinstance(run, str) or not run:
         return None
 
+    # The verdict first of all (O-STORE, D36-10 part 1): a step of a run the
+    # tool cannot count is told so at once, before it is asked to correct a
+    # citation or run its gate again.
+    refusal = _origin_refusal(ctx, step)
+    if refusal is not None:
+        return [refusal]
+
+    # The run's liveness second of all (ORCH-170): the cheap check that makes
+    # the rest pointless. An unknown run and an ended run are refused before
+    # the pass identity, the gates and the grounding are read — a step of an
+    # ended run is told so at once, not after it corrected a citation the
+    # store would refuse whatever it did.
+    live = _liveness_block(ctx, step)
+    if live is not None:
+        return [live]
+
     # The pass identity comes first of all (ORCH-31): the verdict reader
     # counts a review, fix, arbitration or score record only when ``step.pass``
     # is an integer of at least 1, so a result stored without the two fields
@@ -53,6 +69,7 @@ def check(ctx, cfg):
 
     project = ctx.project
     blocks = []
+    logged = False  # one step.rejected for one refused call (ORCH-170)
 
     # Walled findings: the store decides who is walled (decision D8). Until
     # the verdicts module stands, the rule refuses out loud, every time: the
@@ -82,6 +99,7 @@ def check(ctx, cfg):
                 ctx.log(_REJECTED, "warn", code="marker_unwritable", **_identity(step))
                 return [fault]
             ctx.log(_REJECTED, "warn", code="findings_ungrounded", **_identity(step))
+            logged = True
             # Beside the other blocks, never instead of them: the agent gets
             # the whole picture in one return, and the marker stands so the
             # next return is stored (plan 3.4; S4R-rules-9).
@@ -90,9 +108,72 @@ def check(ctx, cfg):
             )
 
     if blocks:
-        ctx.log(_REJECTED, "warn", code=blocks[0].code, **_identity(step))
+        if not logged:
+            ctx.log(_REJECTED, "warn", code=blocks[0].code, **_identity(step))
         return blocks
     return _store(ctx, project, result, step, failing, marker)
+
+
+def _liveness_block(ctx, step):
+    """The run's liveness (ORCH-170): ``None`` for a live run, else the one
+    block — the store's own answer (:func:`vsdd.state.steps.live_refusal`,
+    one wording for both), wrapped as ``_store`` wraps a ``StoreRefused`` and
+    read before the result's content is. The verdict was admitted to reach
+    this block, so no origin refusal and no start line exist in the answer:
+    the remedy names what the agent can do (C1-5) — and the two cases are
+    told apart (r3-C2-3): the unknown run is told to return under the live
+    run the prompt named, while an ended run is told that nothing it returns
+    can be stored, to stop and say so in its last message, and that the way
+    back is the workflow started again by its name (ORCH-68). A record that
+    cannot be read is answered by the store, whose fault is its own."""
+    from ..state import steps as step_store
+
+    run = str(step.get("run", "") or "")
+    try:
+        refusal, ended = step_store.live_refusal_parts(ctx.project, run)
+    except Exception:
+        return None
+    if refusal is None:
+        return None
+    ctx.log(_REJECTED, "warn", code="run_not_live", **_identity(step))
+    if ended:
+        return _block(
+            "run_not_live",
+            f"{refusal}; the run has ended, and nothing this agent returns "
+            "can be stored.",
+            "Stop, and say in your last message that the run has ended; the "
+            "workflow is started again by its name, and the survey continues "
+            "the run from its records.",
+        )
+    return _block(
+        "run_not_live",
+        f"{refusal}; the step record is not written, so the step counts for nothing.",
+        "Return again only as a step of the live run the prompt named.",
+    )
+
+
+def _origin_refusal(ctx, step):
+    """The verdict block (O-STORE, plan 3.4): ``None`` when the call's
+    context carries a shipped verdict; a block and one ``origin.refused``
+    event for every other caller — a verdict that is not shipped, and a call
+    the rule never judged (no attribute ``origin``, ``hs::old_core``
+    includes). The start line names the live run the step identity names."""
+    from ..state import origin_refusal as RF
+
+    origin = getattr(ctx, "origin", None)
+    if RF.admits(origin):
+        return None
+    names = RF.live_run(ctx.project, step.get("run", "") or "")
+    why, instead = RF.parts(origin, workflow=names["workflow"], subject=names["subject"], store=True)
+    fields = RF.event_fields(
+        "store",
+        origin,
+        run=RF.safe_run(step.get("run", "") or ""),
+        step=str(step.get("name", "") or ""),
+        workflow=RF.named_workflow(names["workflow"], names["subject"]),
+    )
+    ctx.log(RF.EVENT_REFUSED, "warn", **fields)
+    return _block(RF.STORE_CODE, why, instead)
 
 
 # --- the store ------------------------------------------------------------------
@@ -111,8 +192,9 @@ def _store(ctx, project, result, step, failing, marker):
     except Exception:
         head = ""
     try:
-        stored = step_store.store_step(
-            project, adjusted, ctx.agent_type, head, agent_id=ctx.agent_id
+        step_store.store_step(
+            project, adjusted, ctx.agent_type, head, agent_id=ctx.agent_id,
+            origin=getattr(ctx, "origin", None),
         )
     except StoreRefused as exc:
         ctx.log(_REJECTED, "warn", code=exc.code, **_identity(step))

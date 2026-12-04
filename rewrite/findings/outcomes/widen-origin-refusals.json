@@ -1,0 +1,62 @@
+[
+ {
+  "id": "D36-8",
+  "outcome": "left-for-builder",
+  "what_was_done": "Parts 1, 2, 3, 4, 5, 6 and 8 built here: the survey row shipped_script judged after usage (state/surveys/row_origin.py), the three listed rows on the refusal, code unjudged for a call with no verdict, the row left out of the could-run form (preconditions.LEFT_OUT), next and the start line from the survey's arguments (RS P3), nothing written but one event, and the message function with its test. Part 7, the codes table's header row, is OR-2: left for hub-state (S3), which writes tables/preconditions.toml in this wave.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_origin.py; next/tests/unit/test_origin_refusals_open.py, next/tests/unit/test_origin_refusals_message.py"
+ },
+ {
+  "id": "D36-9",
+  "outcome": "fixed",
+  "what_was_done": "The dispatcher's refusal of a run command built whole (O-RUN): the decision from the dispatcher's own parse (given_flags, plan 3.3), no caller exempt, the start line from the run record, the detached worker judged nowhere (its entry is not the dispatcher's), the switch, missing-verdict and cases of O-LOCK held by the rn and lk tests, and the marker helper CM with the tests moved onto it (Q1: story_ready.write_caller, gate_project._write_caller, state_fixtures.caller_marker).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/origin_refusal.py; next/tests/unit/test_origin_refusals_run.py, next/tests/lint/test_origin_refusals_lock.py, next/tests/unit/caller_markers.py"
+ },
+ {
+  "id": "D36-10",
+  "outcome": "left-for-builder",
+  "what_was_done": "Parts 1 to 8 built here: the origin block first in the rule step-results (O-STORE, D36-10 part 1), the start line from the live run, the store's keyword origin with None refused and not_shipped_run raised, nothing written by the door, a result with no step identity passing unstored, no verdict in the record, the two launcher cases in tests/hooks/cases/step-results.toml, and the one fixture (the case projects shipped-run and improvised-run in tests/hooks/rule_projects.py). The signature sentence of topics/state-api.md is OR-3: left for S1 (state), which owns the spec file.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py, next/plugins/vsdd-factory/py/vsdd/state/steps.py, next/tests/hooks/test_origin_refusals_steps.py, next/tests/unit/test_origin_refusals_store.py, next/tests/hooks/rule_projects.py, next/tests/hooks/cases/step-results.toml"
+ },
+ {
+  "id": "D36-18",
+  "outcome": "left-for-builder",
+  "what_was_done": "Nothing built here, as the plan's row gives: every line of the smoke probes is in E/, which e2e-smoke writes. Entered as OR-6: the remainder of D36-18 is for E1 (e2e-smoke), the 4 Seams lines. Held meanwhile by the cross test next/tests/cross/test_e2e_smoke__origin_refusals.py, which skips until E/ holds a smoke runner; a probe's own script is refused at the survey (op::refused) is held by op::refused.",
+  "where": "next/tests/cross/test_e2e_smoke__origin_refusals.py, next/tests/unit/test_origin_refusals_open.py"
+ },
+ {
+  "id": "P9A-3b",
+  "outcome": "fixed",
+  "what_was_done": "The built text of platform_unrecognised names CLAUDE_CODE_SKIP_PROMPT_HISTORY=1 and --no-session-persistence as the codes table spells them, and ms::switch_value asserts the =1 spelling and the absence of 'is set'.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/origin_refusal.py (CODES.platform_unrecognised); next/tests/unit/test_origin_refusals_message.py::test_switch_value"
+ },
+ {
+  "id": "D36-3",
+  "outcome": "fixed",
+  "what_was_done": "This wave's part: the rule step-results reads Ctx.origin and passes it to the store (_store's origin=getattr(ctx, \"origin\", None)), with the block on any other verdict, held by the hs tests.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py; next/tests/hooks/test_origin_refusals_steps.py"
+ },
+ {
+  "id": "D36-7",
+  "outcome": "fixed",
+  "what_was_done": "This wave's part: the event origin.refused written once by each of the three refusals through RF.event_fields and RF.log_refusal, with check, code, run, and command or step, state only when a verdict came, workflow only when the start line names one \u2014 a refusal whose caller gives no session id (no marker, a corrupt one, a terminal) writes under events.TERMINAL_SESSION, so it is told too; held by the event assertions of rn::refused (no-marker leg included) and op::refused's no-marker leg. OR-1's row added to rewrite/spec/tables/event-types.toml.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/origin_refusal.py; rewrite/spec/tables/event-types.toml; next/tests/hooks/test_origin_refusals_steps.py, next/tests/unit/test_origin_refusals_open.py"
+ },
+ {
+  "id": "D36-21",
+  "outcome": "fixed",
+  "what_was_done": "This wave's part: the dispatcher's gate (O-RUN) wired in cli/dispatch.py::main after _needs_check, the decision from the dispatcher's own parse, held by the rn tests (rn::examples, rn::differential over every registered command). The run-command list's own lint is origin-verdict's tests/unit/test_origin_verdict_run_commands.py, not this unit's; lk::store_calls holds the store_step calls beside it.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/cli/dispatch.py, next/plugins/vsdd-factory/py/vsdd/state/origin_refusal.py; next/tests/unit/test_origin_refusals_run.py"
+ },
+ {
+  "id": "D36-17",
+  "outcome": "fixed",
+  "what_was_done": "This wave's part: the row judged before team_sync - after usage, the first row that can stop a survey (decision D1 and RS P3's order). The cross test next/tests/cross/test_team_sync__origin_refusals.py runs on this tree (team-sync's row is landed): with [team] enabled against a bare remote, the survey a shipped marker admits moves the remote's refs (its team row runs the opening sync, which publishes the team switch), and the refused survey on a fresh pair leaves the remote's refs and the state directory as they were; the break - shipped_script anchored after request, with team_sync run first - fails it. It skips, naming the unit and the promise, only where the team_sync row is absent.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_origin.py; next/tests/cross/test_team_sync__origin_refusals.py"
+ },
+ {
+  "id": "OV-6",
+  "outcome": "fixed",
+  "what_was_done": "This unit's part: the clear of a session is a state of its own \u2014 session_cleared stands in RF.STATE_CODES tied to OR.STATES and in the codes table's tie, its /clear wording is in the message, and ms::rules names /clear an allowed command; the clear line itself is the origin-verdict unit's recorder, built there.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/origin_refusal.py; next/tests/unit/test_origin_refusals_message.py::test_rules, test_table_tie"
+ }
+]

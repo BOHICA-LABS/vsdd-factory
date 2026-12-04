@@ -147,6 +147,9 @@ def test_through_launcher(tmp_path):
     def launch_code() -> int:
         environ = dict(os.environ)
         environ.update(env)
+        # each launcher round is its own subprocess: a fresh marker per call
+        # (the fence's form F2)
+        environ["VSDD_CALLER"] = gate_project.write_caller(root, IMPL)
         environ["CLAUDE_PROJECT_DIR"] = str(root)
         done = subprocess.run(
             ["sh", str(launch), "cli", "-C", str(root),

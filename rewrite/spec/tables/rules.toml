@@ -92,9 +92,9 @@ fail = "closed"
 [rules.script-origin]
 # Decision D36. The row stands directly above step-results: PreToolUse rules run in table order, and
 # step-results reads the verdict this rule sets in the same call ([[topic:rule-model]]).
-tools = ["Workflow, on PostToolUse", "Bash", "StructuredOutput", "SessionStart"]
-checks = "Nothing to refuse itself: notes what each Workflow call launched and that a session was cleared, and judges whether the step of an acceptance call belongs to a run of a workflow script the plugin ships; the tool and the step store refuse on its verdict"
-result = "None"
+tools = ["Workflow, on PostToolUse", "Bash", "StructuredOutput", "Workflow, on PreToolUse", "SessionStart"]
+checks = "Refuses one call itself, the platform's resume of a shipped workflow at the launch (ORCH-158); notes what each Workflow call launched and that a session was cleared, and judges whether the step of an acceptance call belongs to a run of a workflow script the plugin ships; the survey, the run commands and the step store refuse on its verdict"
+result = "One block at the launch (ORCH-158); the verdict on the hook context, and no block, on every judged call"
 relax = "Locked"
 fail = "open"
 

@@ -305,3 +305,34 @@ def gate_registry_standing():
     yield
     if snapshot is not None:
         _gate_registry_judge(snapshot)
+
+
+# ---------------------------------------------------------------------------
+# The suite's default verdict of the step store (decision D6; RS P5, Q3).
+#
+# A ``store_step`` call in the suite that passes no verdict is a call of a
+# step of a shipped run: the fixture changes the keyword's default, once,
+# and every test that wants the product's refusal puts the default back as
+# ``st::door`` does. The product default stays ``None``; ``lk::store_calls``
+# holds that every product call of ``store_step`` passes ``origin=``.
+
+
+@pytest.fixture(autouse=True, scope="session")
+def store_step_shipped_origin():
+    """D6 (RS P5, Q3): in the suite a ``store_step`` call that passes no
+    verdict stores — the keyword's default is bent to a shipped verdict for
+    the whole session, and every test that wants the product's refusal puts
+    the default back as ``st::door`` does. Session-scoped, so module-scoped
+    fixtures are covered too; ``lk::store_calls`` holds that every product
+    call passes ``origin=``."""
+    from vsdd.state import steps as step_store
+    from tests.unit.caller_markers import shipped
+
+    defaults = step_store.store_step.__kwdefaults__
+    if defaults is None:
+        yield
+        return
+    original = defaults.get("origin", None)
+    defaults["origin"] = shipped()
+    yield
+    defaults["origin"] = original

@@ -175,7 +175,7 @@ def test_the_spec_checkpoint_over_100_files_opens(tmp_path, monkeypatch,
     root, _key, run_id = _wide_spec_run(tmp_path, monkeypatch)
 
     code, out, err = spp.vsdd(root, "checkpoint", "spec", "--run", run_id,
-                              "--json", tmp=tmp_path)
+                              "--json", key=spp.caller_key(root), tmp=tmp_path)
     data = json.loads(out)
     assert code == 0, data
     assert data["status"] == "needs_human", data
@@ -194,7 +194,7 @@ def test_the_spec_checkpoint_without_a_review_pass_holds(tmp_path, monkeypatch):
     root, _key, run_id = _wide_spec_run(tmp_path, monkeypatch)
 
     code, out, err = spp.vsdd(root, "checkpoint", "spec", "--run", run_id,
-                              "--json", tmp=tmp_path)
+                              "--json", key=spp.caller_key(root), tmp=tmp_path)
     data = json.loads(out)
     assert code == 1, data
     assert data["ok"] is False, data

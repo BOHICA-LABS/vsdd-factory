@@ -1,0 +1,20 @@
+[
+  {
+    "id": "ORCH-342",
+    "outcome": "fixed",
+    "what_was_done": "Brought the row origin-judge-call of co-tests-late-2's table of breaks level with the tree: its 'old' now reads '    ctx.origin = _origin.judge(ctx.raw, ctx.root, wait=0.0)', the line the unit's sync round left at next/plugins/vsdd-factory/py/vsdd/rules/script_origin.py:164 under its nine-line C2-2 comment (the old text stood 0 times; the new text stands exactly once). 'new', 'tests' and 'why' unchanged. Measured before the change: rows_scan.py printed the row as this tree's and tests/unit/test_co_tests_late_2_round.py::test_my_breaks_table_rows_stand_exactly_once was red (AssertionError: origin-judge-call, 0 == 1); after the change the guard passes. The repaired row proven a real break in a scratch clone: with 'old' applied by hand the row's test tests/hooks/test_origin_verdict_runner.py::test_late_line_shipped fails.",
+    "where": "next/tests/unit/co_tests_late_2_breaks.json row origin-judge-call (guard tests/unit/test_co_tests_late_2_round.py::test_my_breaks_table_rows_stand_exactly_once)"
+  },
+  {
+    "id": "ORCH-367",
+    "outcome": "fixed",
+    "what_was_done": "Brought the row TP-B8-pre-round-env of co-tests-late-3's table of breaks level with the tree: its 'old' is now the two-line arrangement the unit's judged caller left at next/tests/unit/test_gate_plan_route.py:523-524 ('            env={\"HOME\": str(Path(root).parent), \"PATH\": with_uv(\"/usr/bin:/bin\"),' + '                 \"VSDD_CALLER\": write_caller(root)},') and its 'new' puts '/usr/bin:/bin' into that same two-line arrangement (the old one-line text stood 0 times; the new two-line text stands exactly once). 'tests' and 'why' unchanged. Measured before the change: rows_scan.py printed the row as this tree's and tests/unit/test_co_tests_late_3_round.py::test_the_tables_rows_stand_in_their_files was red ('TP-B8-pre-round-env: the old text stands 0 times in next/tests/unit/test_gate_plan_route.py, not once'); after the change the guard passes. The repaired row proven a real break in a scratch clone: with 'old' applied by hand the row's test tests/unit/test_ci_tool_path_round.py::test_the_converted_arrangements_stay_converted fails.",
+    "where": "next/tests/unit/co_tests_late_3_breaks.json row TP-B8-pre-round-env (guard tests/unit/test_co_tests_late_3_round.py::test_the_tables_rows_stand_in_their_files)"
+  },
+  {
+    "id": "ORCH-368",
+    "outcome": "fixed",
+    "what_was_done": "Re-pointed the row T15-stale-row-planted of lint-first's table next/tests/lint/lint_close_breaks.json at the emptied RUFF_KNOWN of next/tools/check.py (the sync round left 'RUFF_KNOWN: dict = {}' at line 1714, ORCH-279): 'old' is now 'RUFF_KNOWN: dict = {}' and 'new' plants the stale step_results F841 row back into the empty table ('RUFF_KNOWN: dict = {\"plugins/vsdd-factory/py/vsdd/rules/step_results.py\": {\"F841\": 1}}'), so the break again measures that T15 names a stale row for removal ('old' stands exactly once in next/tools/check.py; 'tests' and 'why' unchanged). No guard test exists for this table (none was red; the notes hold the every-table guard out of this round); measured instead with the breaks tool run directly --only T15-stale-row-planted: held, and with the 'old' applied by hand in a scratch clone the row's test tests/lint/test_lint_check_cmd.py::TestRuffExamples::test_known_table_is_current fails.",
+    "where": "next/tests/lint/lint_close_breaks.json row T15-stale-row-planted (measure: rewrite/tools/run_breaks.py origin-refusals next/tests/lint/lint_close_breaks.json --only T15-stale-row-planted; test tests/lint/test_lint_check_cmd.py::TestRuffExamples::test_known_table_is_current)"
+  }
+]

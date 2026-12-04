@@ -37,7 +37,7 @@ def test_t1_objects_carry_the_whole_schema_on_every_path(tmp_path):
     assert data["config"]["notes"] == [] and data["config"]["revise"] == {}
     run_id = data["run_id"]
     code, out, _err = spp.vsdd(root, "checkpoint", "spec", "--run", run_id,
-                               "--json", tmp=tmp_path)
+                               "--json", key=spp.caller_key(root), tmp=tmp_path)
     close = _data(out)
     # WR-survey-build-4 (RS P9 a, P15): the review verdict of a fresh spec
     # unit is no_result, the close is held, and the hold's reason travels to
@@ -66,7 +66,7 @@ def test_t1_checkpoint_of_ended_run_and_failed_outcome(tmp_path):
     run_id = _data(out)["run_id"]
     code, out, _err = spp.vsdd(
         root, "checkpoint", "spec", "--run", run_id, "--outcome", "failed",
-        "--json", tmp=tmp_path,
+        "--json", key=spp.caller_key(root), tmp=tmp_path,
     )
     data = _data(out)
     # WR-survey-build-4 (RS P15): the held close's reason travels; the
@@ -75,7 +75,7 @@ def test_t1_checkpoint_of_ended_run_and_failed_outcome(tmp_path):
     assert "no_result" in data["error"]
     # An ended run writes nothing and answers from the closure.
     code, out, _err = spp.vsdd(root, "checkpoint", "spec", "--run", run_id,
-                               "--json", tmp=tmp_path)
+                               "--json", key=spp.caller_key(root), tmp=tmp_path)
     again = _data(out)
     assert code == 0 and again["status"] in ("partial", "done", "blocked")
     assert again["progress"] is False
@@ -532,7 +532,7 @@ def test_refusals_name_the_built_workflows(tmp_path):
             "spec, spike, story, verify, wave") in data["error"]
     assert "only 'story' is" not in data["error"]
     code, out, _err = spp.vsdd(root, "checkpoint", "hub", "--run", "r-none",
-                               "--json", tmp=tmp_path)
+                               "--json", key=spp.caller_key(root), tmp=tmp_path)
     data = _data(out)
     assert code == 2
     assert ("built: discover, feature, ingest, maintain, plan, release, "

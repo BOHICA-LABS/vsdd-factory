@@ -1,0 +1,81 @@
+[
+  {
+    "id": "WR-origin-refusals-1",
+    "outcome": "fixed",
+    "what_was_done": "The two payloads of tests/hooks/test_rules_fail_closed.py (test_locked_rule_ignores_strength, test_block_texts_survive_the_wrapper) were given form F4: origin_steps.session(tmp_path, p.root, session_id='sess-fc', agent_id='agent-fc', run='r-none'), merged into the outer payload by a payload_keys argument on build()'s run(), their run_not_live assertions kept whole and the file named by its hunk (Q2). Both reds are green; the file passes 11 of 11. The differential search over the acceptance-call files was made (tests/hooks/test_origin_verdict_*.py, test_caller, test_liveness, test_gate_guard_*, test_rule_cases, test_session_rules_core, test_registers_spikes_open and -limits, test_gate_sweep_cli, test_jobs, test_policy and the rest of the list below were run; the whole-suite differential on the mark stays the orchestrating session's, as the notes say.",
+    "where": "next/tests/hooks/test_rules_fail_closed.py (test_locked_rule_ignores_strength, test_block_texts_survive_the_wrapper); 11 passed in the file"
+  },
+  {
+    "id": "ORCH-215",
+    "outcome": "fixed",
+    "what_was_done": "All twelve by cause. (A) tests/unit/test_wf_spike_discover_replay.py::_caller writes through tests.unit.caller_markers.write (the shipped verdict; origin=None kept for one case), which repairs the five; tests/unit/test_fix_spec_files_spec_open.py: the two `checkpoint spec` calls take fresh keys of their own (key=spp.caller_key(root), form F2), assertions as they stand; tests/team/harness.py::marker sets ctx.origin to tests.unit.caller_markers.shipped(), so the doubled agent's run command is judged. (B) tests/unit/test_wf_feature_close.py: the two run_hook stores take forms F3 and F4 (entries=(SHIPPED_ROW, STEP_RESULTS_ROW) and origin_steps.session for the test's session, agent id and run); tests/hooks/test_hook_limits_late.py::test_step_record_refused_by_a_late_launch: the fresh-stamp half carries the same forms and still answers runner_late on the late half. (C) tests/unit/ci_tool_path_breaks.json: rows B5 and B8 re-pointed to the two env lines as the stack holds them (with_uv and VSDD_CALLER on one arrangement; the break still the PATH without with_uv), each standing exactly once. No landed assertion deleted or weakened; the landed pins the row changes touched (test_hooks_wiring.py's deadline table, test_origin_verdict_wire.py's deadline and row shape) follow the ruled changes of ORCH-163 and ORCH-158 and say so in their comments. The class's own breaks (dropping a payload's session keys) were run by hand and fail the tests; the table of breaks is run whole (43 of 44 held, see B-or-170a).",
+    "where": "next/tests/unit/test_wf_spike_discover_replay.py (8 passed); next/tests/unit/test_fix_spec_files_spec_open.py; next/tests/team/harness.py (tests/team passed in the line); next/tests/unit/test_wf_feature_close.py; next/tests/hooks/test_hook_limits_late.py; next/tests/unit/ci_tool_path_breaks.json"
+  },
+  {
+    "id": "ORCH-172",
+    "outcome": "fixed",
+    "outcome_note": "one entry with ORCH-215's class",
+    "what_was_done": "tests/unit/test_wf_spike_discover_replay.py: the judged callers come from the fence's writer (_caller via caller_markers.write; the openings through bounds.open_as with the session keys of the run, form F4, the launch recorded once per run through _shipped_session so a repeated opening is no second fresh line), so each of the five reaches the command's own answer; one test of the file (test_rp_quick) keeps a caller with no verdict and asserts the refusal [origin/unjudged] with exit 2, as the entry words it. The direct store_step of test_rp_scan_and_scan_again carries origin=shipped(run=run_id).",
+    "where": "next/tests/unit/test_wf_spike_discover_replay.py (8 passed, the file whole)"
+  },
+  {
+    "id": "ORCH-158",
+    "outcome": "fixed",
+    "what_was_done": "The refusal at the launch, in the origin rule's family: rules/script_origin.py gains the PreToolUse Workflow branch (check returns _resume_refusal): a Workflow call that carries resumeFromRunId and whose script — the payload's own text, else the run's one saved copy under the session folder, read as the recorder reads a launch by name's copy — digests to a name in the manifest is blocked with code platform_resume and the remedy 'Start it again by its name: /vsdd-factory:<workflow> (the survey continues the run from its records)'; a resume of a script that is not the plugin's, and a call with no readable script, are not this rule's. The registry row's on names Workflow at PreToolUse. The spec sentence stands in the Places table of rewrite/spec/topics/script-origin-routes.md. Four [[resume]] hook cases in tests/hooks/cases/script-origin.toml run through the real runner in the new tests/hooks/test_origin_refusals_resume.py: a shipped saved copy is refused with the remedy and writes no workflow.launched; a copy of the session's own, a payload script of its own, and a launch by name pass. Break B-or-158 held.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/script_origin.py; next/plugins/vsdd-factory/py/vsdd/hooks/registry.py; next/tests/hooks/test_origin_refusals_resume.py (5 passed); next/tests/hooks/cases/script-origin.toml; rewrite/spec/topics/script-origin-routes.md"
+  },
+  {
+    "id": "ORCH-163",
+    "outcome": "fixed",
+    "what_was_done": "Both parts. (1) The late read: hooks/origin.py gains late_line(payload, root, ts) — for an acceptance call of a run whose record holds no line, the run's one saved copy is read and a launch line built as the recorder builds it, marked late (the workflow-launch schema's launch shape gains the optional late key); the line is written only for a copy the manifest names, so the late line attests a shipped workflow's launch and a run of any other copy keeps the rows' answer for a recordless run; rules/script_origin.py::_judge writes it before judging (_record_late), so the first acceptance call of the run is judged shipped and the line stands. Tests in tests/hooks/test_origin_refusals_late.py: the lost launch is recorded late and judged shipped; the edited copy is refused with no line; a missing copy writes nothing and answers no_launch_record. The landed verdict tests of the origin-verdict runner (test_late_line_shipped, test_judged_forms) pass unchanged on the improved tree. (2) The recorder's deadline: the PostToolUse row of hooks/registry.py::EVENTS read as found (the platform limit 15 from fix-hook-limits), so the runner deadline alone went 1.0 to 4.0; hooks.json is generated from the timeout and stayed current (build.py --check current). The two landed tables that pin the deadline (tests/lint/test_hooks_wiring.py, tests/lint/test_origin_verdict_wire.py) and tests/hooks/test_hook_limits_late.py's table follow the ruled number. Breaks B-or-163a and B-or-163b held.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/origin.py; next/plugins/vsdd-factory/py/vsdd/rules/script_origin.py; next/plugins/vsdd-factory/schemas/workflow-launch.schema.json; next/plugins/vsdd-factory/py/vsdd/hooks/registry.py; next/tests/hooks/test_origin_refusals_late.py (3 passed)"
+  },
+  {
+    "id": "ORCH-164",
+    "outcome": "fixed",
+    "what_was_done": "Kept to checkpoint_run and _closed_status of state/surveys/steps.py: _closed_status returns the status and the open decisions; a closure that is not closed reads the unit's open blocked and spec-gap decisions through waiting_decision (the one predicate, called with kind 'blocked' so the unit's own decisions answer, with no second reader written) and answers `blocked` with the decision held in the list spelled as the live close spells its decisions ({id, kind, summary}); the answer of an ended run carries `ended`, the run's end time. The sentence stands in the frame-close section of rewrite/spec/commands/checkpoint.md. Test test_an_ended_run_answers_what_its_close_said: two checkpoints on a run that ended blocked give the same status and decision and the same ended stamp; after `vsdd decide blocked.spec retry` the next gives partial. Breaks B-or-164a and B-or-164b held.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py; next/tests/unit/test_survey_plan_close.py::test_an_ended_run_answers_what_its_close_said; rewrite/spec/commands/checkpoint.md"
+  },
+  {
+    "id": "ORCH-170",
+    "outcome": "fixed",
+    "what_was_done": "Parts (1) and (2) only, as ruled; part (3) is the prelude's next round (flags-story, flags-jobs and team-claims hold the hunks; said in the return). (1) In rules/step_results.py the run's liveness is judged right after the door — _liveness_block, the store's own code run_not_live and the store's ended_message, before the pass identity, the gates and the grounding; not_shipped_run stays the first refusal of all, and the store's own liveness check stands for its direct callers. (2) One step.rejected for one refused call: the findings_ungrounded path sets `logged` and the closing `if blocks` logs only when nothing was logged, with a test that counts (one event for a call refused for findings and a gate mismatch both). Tests: test_liveness_is_refused_before_the_findings (the first return of an ended run names run_not_live and says nothing of the findings), test_one_rejection_event_for_one_refused_call. Breaks B-or-170a (re-cut after its first shape was rightly NOT HELD: the test now reads the ended run's own first return, whose break passes only by hiding the grounding behind the marker) and B-or-170b held.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/step_results.py; next/tests/hooks/test_step_results.py::test_liveness_is_refused_before_the_findings, ::test_one_rejection_event_for_one_refused_call"
+  },
+  {
+    "id": "WR-origin-refusals-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "The rider: the unused `import pytest` (F401) is gone from tests/unit/test_origin_refusals_run.py; ruff over the unit's files and this round's changed files reports nothing in it beyond what the base reports.",
+    "where": "next/tests/unit/test_origin_refusals_run.py"
+  },
+  {
+    "id": "WR-origin-refusals-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "Through the hunk granted to P2, the sentence of rewrite/spec/commands/hooks-selftest.md now names step-results/not_shipped_run, the store door's refusal (O-STORE), in the runner table's three cases; and tests/unit/test_origin_refusals_run.py::test_the_selftest_page_names_the_runner_cases reads the page's three pairs and compares them with registry.SELFTEST in its order. Break: run_not_live back in the registry (B-or-C2-2) and that test fails — held.",
+    "where": "rewrite/spec/commands/hooks-selftest.md; next/tests/unit/test_origin_refusals_run.py::test_the_selftest_page_names_the_runner_cases"
+  },
+  {
+    "id": "WR-origin-refusals-C2-3",
+    "outcome": "fixed",
+    "what_was_done": "In rewrite/findings/sources/extra-widen-origin-refusals-fix-2.json the unit keys are package ids now: WR-origin-refusals-F2-2 carries H9 (the selftest pin) and WR-origin-refusals-F2-3 carries G7 (the sweep fixture), so findings.py files them under their packages; WR-origin-refusals-F2-1 keeps P2, its own package. Each of the three is hereby given its outcome fixed, naming its hunk: F2-1 the deadline row of hooks/registry.py; F2-2 the SELFTEST pin test_session_rules_selftest.py::test_shipped_cases; F2-3 sweep_project.py::Sweep.marker. Check after ingest: the ledger holds none of the three as open.",
+    "where": "rewrite/findings/sources/extra-widen-origin-refusals-fix-2.json; this outcomes file, entries for F2-1, F2-2 and F2-3 by reference of this id"
+  },
+  {
+    "id": "WR-origin-refusals-F2-1",
+    "outcome": "fixed",
+    "what_was_done": "Settled by the second fix pass in this tree, its hunk the PostToolUse row of hooks/registry.py (the deadline the recorder reads); given its outcome here with its package id so the ledger holds none of the three open (WR-origin-refusals-C2-3).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/registry.py"
+  },
+  {
+    "id": "WR-origin-refusals-F2-2",
+    "outcome": "fixed",
+    "what_was_done": "Settled by the second fix pass in this tree, its hunk test_session_rules_selftest.py::test_shipped_cases (the shipped cases' pin); given its outcome here under its package id H9 (WR-origin-refusals-C2-3).",
+    "where": "next/tests/unit/test_session_rules_selftest.py::test_shipped_cases"
+  },
+  {
+    "id": "WR-origin-refusals-F2-3",
+    "outcome": "fixed",
+    "what_was_done": "Settled by the second fix pass in this tree, its hunk sweep_project.py::Sweep.marker; given its outcome here under its package id G7 (WR-origin-refusals-C2-3).",
+    "where": "next/tests/unit/sweep_project.py::Sweep.marker"
+  }
+]

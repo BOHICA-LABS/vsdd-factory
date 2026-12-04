@@ -170,11 +170,13 @@ def test_refreeze_only_for_the_test_writer(tmp_path):
     code, result = refreeze(root, run, impl_env)
     assert code == 1 and result["ok"] is False and result["passed"] is False
     assert any("may not re-freeze" in one for one in result["failures"])
-    # no marker at all: refused, naming the one-segment form
+    # no marker at all: the dispatcher's origin gate refuses first (no
+    # caller is exempt); the gate's own single-segment wording stands only
+    # beneath an admitted call
     plain_env = {"HOME": str(Path(root).parent)}
     code2, result2 = refreeze(root, run, plain_env)
-    assert code2 == 1 and result2["ok"] is False
-    assert any("single-segment" in one for one in result2["failures"])
+    assert code2 == 2 and result2["ok"] is False
+    assert result2["error"].startswith("[origin/unjudged]"), result2
     # the test-writer's marker is the grant
     tw_env = gate_project.env_with(root, TW)
     code3, result3 = refreeze(root, run, tw_env)

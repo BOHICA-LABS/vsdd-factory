@@ -155,7 +155,7 @@ def test_t7_revise_clearance_through_the_real_run(tmp_path, monkeypatch):
     spp.step_record(root, run_a, "review", workflow="spec", subject="")
     spp.step_record(root, run_a, "checks", workflow="spec", subject="")
     code, out, _err = spp.vsdd(root, "checkpoint", "spec", "--run", run_a,
-                               "--json", tmp=tmp_path)
+                               "--json", key=spp.caller_key(root), tmp=tmp_path)
     assert code == 0, _json.loads(out)
     closure = closure_read(root, CYCLE, "spec", "")
     assert closure["state"] == "closed"
@@ -189,7 +189,7 @@ def test_t7_revise_clearance_through_the_real_run(tmp_path, monkeypatch):
     spp.step_record(root, run_b, "review", workflow="spec", subject="")
     spp.step_record(root, run_b, "checks", workflow="spec", subject="")
     code, out, _err = spp.vsdd(root, "checkpoint", "spec", "--run", run_b,
-                               "--json", tmp=tmp_path)
+                               "--json", key=spp.caller_key(root), tmp=tmp_path)
     data = _json.loads(out)
     assert code == 0, data
     closure = closure_read(root, CYCLE, "spec", "")
@@ -259,7 +259,7 @@ def test_t7_checkpoint_writes_entries_in_work_order(tmp_path):
             stamp = int((base + order[name]) * 1_000_000_000)
             os.utime(path, ns=(stamp, stamp))
     code, out, _err = spp.vsdd(root, "checkpoint", "spec", "--run", run_id,
-                               "--json", tmp=tmp_path)
+                               "--json", key=spp.caller_key(root), tmp=tmp_path)
     assert code == 0, _json.loads(out)
     closure = closure_read(root, CYCLE, "spec", "")
     assert list(closure["stages"]) == ["intake", "delta", "review"], closure
@@ -425,6 +425,7 @@ def plan_review_ok_local(monkeypatch):
     plan/spec/feature review verdict in converged so the close mechanics are
     what each test exercises. "scenarios" keeps the real verdict (RS P9 b)."""
 
+    import vsdd.state as state_pkg
     from vsdd.state import verdicts as _verdicts
 
     real = _verdicts.verdict
@@ -440,4 +441,10 @@ def plan_review_ok_local(monkeypatch):
     _verdicts.verdict = fake
     yield
     _verdicts.verdict = real
+    # ORCH-263: a read of ``vsdd.state.verdict`` while the fake stood
+    # materialized the flat name from the module; the fake is lifted here, so
+    # the cached flat name goes with it and the next read in this process
+    # resolves the real function again — nothing of the fake outlives the
+    # test on the package.
+    state_pkg.__dict__.pop("verdict", None)
 

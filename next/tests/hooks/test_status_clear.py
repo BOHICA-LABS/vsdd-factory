@@ -163,22 +163,26 @@ class _refused:
 
 def test_gate_red_run_after_a_clear_names_it(tmp_path):
     """tx::refusal, P3OPS-20 part 3 (B2): the ``--run`` call after a clear
-    is refused with the clear named (finding WR-status-11)."""
+    is refused with the clear named (finding WR-status-11). The caller is a
+    clerk of a shipped run — the origin gate admits it, and the refusal the
+    answer names is the clear's own."""
     import io
 
     from tests.unit._fresh_repo import repo as fresh_repo
     from tests.unit._repo import run_init
+    from tests.unit.caller_markers import write
     from vsdd.cli.dispatch import main as dispatch_main
 
     project = fresh_repo(tmp_path, "cleared-run")
     run_init(project, "init")
     run_id = _locked_run(project)
     _end(project, "clear")
+    key = write(project, session_id="sess_1")
     out, err = io.StringIO(), io.StringIO()
     code = dispatch_main(
         ["-C", str(project), "gate", "red", "--story", "S-1.01", "--run", run_id, "--json"],
         stdout=out, stderr=err, stdin_tty=True,
-        environ={"HOME": str(project.parent)},
+        environ={"HOME": str(project.parent), "VSDD_CALLER": key},
     )
     assert code != 0
     data = json.loads(err.getvalue() or out.getvalue())

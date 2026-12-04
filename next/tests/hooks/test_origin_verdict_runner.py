@@ -121,12 +121,14 @@ def test_late_line_shipped(tmp_path, monkeypatch):
 
     How the wait is given: ``judge`` takes it as the keyword ``wait``, whose
     default is the constant ``WAIT_SECONDS = 1.0`` (vsdd/hooks/origin.py); the
-    rule's ``_judge`` (vsdd/rules/script_origin.py) calls ``judge`` without
-    it, and the rule reads no configuration and no environment variable. The
+    rule's ``_judge`` (vsdd/rules/script_origin.py) passes ``wait=0.0`` after
+    the late read has waited and found no entry (finding r3-C2-2), and the
+    rule reads no configuration and no environment variable. The
     hook runs in process here (``run_hook``), so the test wraps
     ``vsdd.hooks.origin.judge`` — no product change — to (a) raise an event
     the writer thread observes at the judge's own entry, and (b) widen the
-    wait to twelve product waits. The writer lands the line one fixed
+    wait to twelve product waits, whatever wait arrives. The writer lands the
+    line one fixed
     ``WAIT_STEP`` after that event: arranged, not hoped for, and a fixed
     slice of the widened window — a fraction keyed to ``WAIT_SECONDS`` would
     vanish with it under the break. Break: ``WAIT_SECONDS`` at 0 (the break
@@ -143,6 +145,7 @@ def test_late_line_shipped(tmp_path, monkeypatch):
 
     def judging(payload, root, **kwargs):
         entered.set()
+        kwargs.pop("wait", None)  # the rule passes its own wait (r3-C2-2); widened here
         return real_judge(payload, root, wait=OR.WAIT_SECONDS * 12, **kwargs)
 
     monkeypatch.setattr(OR, "judge", judging)

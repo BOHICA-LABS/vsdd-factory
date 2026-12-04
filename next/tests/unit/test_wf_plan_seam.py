@@ -101,7 +101,8 @@ def test_s2_plan_schedule_answers_the_measures_of_the_review(tmp_path) -> None:
         code = dispatch.main(["-C", str(root), "plan", "schedule", "--run", run,
                               "--wait", "0", "--json"],
                              stdout=out, stderr=err, stdin_tty=True,
-                             environ={"HOME": str(Path(root).parent)})
+                             environ={"HOME": str(Path(root).parent),
+                                      "VSDD_CALLER": spp.caller_key(root)})
         return code, json.loads(out.getvalue())
 
     # --wait 0 is pending at once; the work in process is the job's answer,
@@ -138,7 +139,8 @@ def test_s2_plan_schedule_answers_the_measures_of_the_review(tmp_path) -> None:
     code = dispatch.main(["-C", str(root), "gate", "plan", "--story", "S-1.01",
                           "--run", run, "--json"],
                          stdout=out, stderr=err, stdin_tty=True,
-                         environ={"HOME": str(Path(root).parent)})
+                         environ={"HOME": str(Path(root).parent),
+                                  "VSDD_CALLER": spp.caller_key(root)})
     story_answer = json.loads(out.getvalue())
     assert code == 0, (story_answer, err.getvalue())
     assert story_answer["passed"] is True, story_answer["failures"]
@@ -282,7 +284,9 @@ def dumped_plan_run(tmp_path, name: str = "clean") -> dict:
         ["-C", str(root), "plan", "schedule", "--run", run_id, "--wait", "0",
          "--json"],
         stdout=out_io, stderr=err_io, stdin_tty=True,
-        environ={"HOME": str(tmp_path)},
+        # A run command: its call carries a fresh shipped marker (the
+        # origin gate, ORDER 1.2's rule 2), minted per subprocess call.
+        environ={"HOME": str(tmp_path), "VSDD_CALLER": spp.caller_key(root)},
     )
     assert scheduled == 0, (out_io.getvalue(), err_io.getvalue())
     schedule = _work(root, run_id)
@@ -305,7 +309,9 @@ def dumped_plan_run(tmp_path, name: str = "clean") -> dict:
     closed = dispatch.main(
         ["-C", str(root), "checkpoint", "plan", "--run", run_id, "--json"],
         stdout=out_io, stderr=err_io, stdin_tty=True,
-        environ={"HOME": str(tmp_path)},
+        # A run command: its call carries a fresh shipped marker (the
+        # origin gate, ORDER 1.2's rule 2), minted per subprocess call.
+        environ={"HOME": str(tmp_path), "VSDD_CALLER": spp.caller_key(root)},
     )
     # 0 when the dump's verdict closes (the clean run); 1 when it holds at
     # the cap — the close held loudly, the hold naming finding.plan, which

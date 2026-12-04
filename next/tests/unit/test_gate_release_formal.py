@@ -309,10 +309,13 @@ def test_unreadable_property_through_dispatch(tmp_path):
     ns.head = _head(ns.root)
     home = Path(ns.root).parents[1]
     out, err = io.StringIO(), io.StringIO()
+    from tests.unit.story_ready import write_caller
+
     code = dispatch.main(
         ["-C", str(ns.root), "gate", "release", "--only", "formal",
          "--run", ns.run, "--json"],
-        stdout=out, stderr=err, stdin_tty=True, environ={"HOME": str(home)})
+        stdout=out, stderr=err, stdin_tty=True,
+        environ={"HOME": str(home), "VSDD_CALLER": write_caller(ns.root)})
     result = _json.loads(out.getvalue())
     assert code == 1, (result, err.getvalue())
     assert result["passed"] is False

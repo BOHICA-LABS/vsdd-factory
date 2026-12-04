@@ -35,13 +35,16 @@ from __future__ import annotations
 
 import json
 import os
-import re
 import shutil
 import subprocess
 import time
 from pathlib import Path
 
 from ..project import classify_worktree
+# The subject pattern's one public home (the refusal message's module; the
+# survey's _checked_subject reads it too, finding WR-origin-refusals-9):
+# fullmatched at both of this module's uses.
+from ..state.origin_refusal import SUBJECT_RE as _SUBJECT_RE
 from .jobs import (
     RECORD_CAP,
     RECORD_HEADROOM,
@@ -84,7 +87,6 @@ PROBE_ARGS = ("-q", "-s", "-o", "/dev/null", "--max-time", "2", "--noproxy", "*"
 
 _PORT_LOW = 28100
 _PORT_HIGH = 28199
-_SUBJECT_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 _START_ATTEMPTS = 3
 _SETTLE_POLL = 0.05
 _LOOK_EVERY = 0.25

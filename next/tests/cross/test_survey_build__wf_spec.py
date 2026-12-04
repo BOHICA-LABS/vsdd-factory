@@ -83,6 +83,7 @@ def test_unit_tree_stores_a_located_finding(spec_run, tmp_path: Path) -> None:
     ``step-results/tree_unknown`` (ORDER.md 6.4)."""
     from tests.hooks.runner_helpers import run_hook
     from tests.hooks.test_runner import base_env
+    from tests.hooks.origin_steps import SHIPPED_ROW
     from tests.hooks.test_step_results import ROW
     from vsdd.state import worktrees as worktrees_mod
     from vsdd.state import steps as steps_mod
@@ -123,7 +124,7 @@ def test_unit_tree_stores_a_located_finding(spec_run, tmp_path: Path) -> None:
     # it (test_step_results.call): the "step-results" mode alone ran no rule
     # and stored nothing (the arrangement hunk named to survey-build by
     # widen-survey-build-r3-C1-7).
-    hooked = run_hook(payload, "gate", entries=(ROW,), env=env)
+    hooked = run_hook(payload, "gate", entries=(SHIPPED_ROW, ROW), env=env)
     code = hooked[0]
     assert code in (0, None), f"the step-results rule refused the record: {hooked[1:]}"
     stored = steps_mod.steps_list(root, run_id)

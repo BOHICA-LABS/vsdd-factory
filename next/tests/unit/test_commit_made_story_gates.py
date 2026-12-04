@@ -231,9 +231,20 @@ def test_a_writer_failure_of_any_class_stays_in_the_helper(tmp_path, monkeypatch
     gatelib._commit_made_event(ctx, spec)  # must not raise
 
 
+def _origin_refusals(root) -> list[dict]:
+    """Every ``origin.refused`` event of the project, read with the log's reader."""
+    from vsdd.events import EventLog, events_dir_for
+
+    directory = events_dir_for(root)
+    read = EventLog(directory, "reader").read()
+    return [event for event in read if event.get("type") == "origin.refused"]
+
+
 def test_the_event_carries_the_callers_session(tmp_path):
     """The event's session is the one that ran the gate, carried to the job
-    in its args; a run with no caller marker keeps the terminal's name."""
+    in its args; a run command of a caller with no verdict is refused
+    (O-RUN), and the terminal's name stands where the job's args carry no
+    session (ORCH-279)."""
     from vsdd.events import TERMINAL_SESSION
 
     root, run, _head, env = _red(tmp_path)
@@ -244,9 +255,26 @@ def test_the_event_carries_the_callers_session(tmp_path):
     head = gate_project.commit_story(
         root, {"tally/blade.py": gate_project.BLADE_FIXED}, "the behaviour, written"
     )
+    # the bare call is refused: a run command of a caller with no verdict is
+    # not the person's own route, so the head is never measured and no
+    # second commit.made is written, and the refusal writes its one event —
+    # under the terminal's name, for the call carries no marker.
     bare = {"HOME": str(Path(root).parent)}  # no VSDD_CALLER: the person's own route
     code, result, err = run_gate(root, "gate", "green", "--story", STORY, "--run", run, env=bare)
-    assert code == 0, err
+    assert code == 2, (code, err, result)
+    assert "[origin/unjudged]" in err, err
+    events = _events(root)
+    assert len(events) == 1, events
+    refused = _origin_refusals(root)
+    assert len(refused) == 1, refused
+    # the terminal's name: a gate job whose args carry no session writes
+    # TERMINAL_SESSION. The gate's own --run is a required argument
+    # (cmd_gate_story), so the job's path is asserted at the helper that
+    # writes the event, as the test above calls it.
+    from vsdd.gates import gatelib
+
+    ctx = type("Ctx", (), {"root": Path(root), "args": {}})()
+    gatelib._commit_made_event(ctx, {"story": STORY, "head": head, "branch": "widen/x"})
     events = _events(root)
     assert len(events) == 2, events
     assert events[1]["head"] == head, events

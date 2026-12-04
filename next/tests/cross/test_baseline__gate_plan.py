@@ -12,6 +12,7 @@ from pathlib import Path
 import pytest
 
 from tests.unit import gate_plan_project as gp
+from tests.unit.story_ready import write_caller
 from vsdd.gates import gatelib
 from vsdd.state.gate_evidence import evidence_dir
 
@@ -142,7 +143,10 @@ def test_real_job_stores_the_waves(tmp_path):
     code = dispatch.main(["-C", str(root), "plan", "schedule", "--run", run,
                           "--wait", "60", "--json"],
                          stdout=out, stderr=err, stdin_tty=True,
-                         environ={"HOME": str(Path(root).parent)})
+                         # A run command: a fresh shipped marker per call
+                         # (the origin gate, ORDER 1.2's rule 2).
+                         environ={"HOME": str(Path(root).parent),
+                                  "VSDD_CALLER": write_caller(root)})
     assert code == 0, err.getvalue()
     answer = json.loads(out.getvalue())
     assert answer["ok"] is True and answer["passed"] is True, answer

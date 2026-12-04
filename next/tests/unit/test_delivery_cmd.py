@@ -24,13 +24,16 @@ def _main(root, argv, *, environ=None):
     from vsdd.cli import dispatch
 
     out, err = io.StringIO(), io.StringIO()
+    call_env = dict(environ) if environ is not None else {"HOME": str(Path(root).parent)}
+    # A run command carries a fresh marker per call (the fence's form F2).
+    call_env.setdefault("VSDD_CALLER", story_ready.write_caller(root))
     code = dispatch.main(
         argv,
         stdout=out,
         stderr=err,
         stdin_tty=True,
         cwd=str(root),
-        environ=environ if environ is not None else {"HOME": str(Path(root).parent)},
+        environ=call_env,
     )
     return code, out.getvalue(), err.getvalue()
 
@@ -275,7 +278,8 @@ def test_launch_sh_cli_merges(tmp_path):
         cwd=ns.root,
         capture_output=True,
         text=True,
-        env={"HOME": str(tmp_path), "PATH": with_uv("/usr/bin:/bin:/usr/local:/usr/local/bin:/opt/homebrew/bin")},
+        env={"HOME": str(tmp_path), "PATH": with_uv("/usr/bin:/bin:/usr/local:/usr/local/bin:/opt/homebrew/bin"),
+             "VSDD_CALLER": story_ready.write_caller(ns.root)},
     )
     assert done.returncode == 0, done.stderr
     payload = json.loads(done.stdout.strip().splitlines()[-1])

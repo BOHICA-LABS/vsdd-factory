@@ -42,7 +42,9 @@ def test_ingest_gate_measured_under_empty_subject(tmp_path, monkeypatch):
     spp.step_record(root, run_id, "review", workflow="ingest", subject="")
     code, out, _err = run_vsdd(
         root, "checkpoint", "ingest", "--run", run_id, "--json",
-        environ={"HOME": str(tmp_path)},
+        # A run command: a fresh shipped marker per call (the origin gate,
+        # ORDER 1.2's rule 2).
+        environ={"HOME": str(tmp_path), "VSDD_CALLER": spp.caller_key(root)},
     )
     data = json.loads(out)
     assert code == 0, data
@@ -108,6 +110,7 @@ def plan_review_ok_local(monkeypatch):
     plan/spec/feature review verdict in converged so the close mechanics are
     what each test exercises. "scenarios" keeps the real verdict (RS P9 b)."""
 
+    import vsdd.state as state_pkg
     from vsdd.state import verdicts as _verdicts
 
     real = _verdicts.verdict
@@ -123,4 +126,10 @@ def plan_review_ok_local(monkeypatch):
     _verdicts.verdict = fake
     yield
     _verdicts.verdict = real
+    # ORCH-263: a read of ``vsdd.state.verdict`` while the fake stood
+    # materialized the flat name from the module; the fake is lifted here, so
+    # the cached flat name goes with it and the next read in this process
+    # resolves the real function again — nothing of the fake outlives the
+    # test on the package.
+    state_pkg.__dict__.pop("verdict", None)
 

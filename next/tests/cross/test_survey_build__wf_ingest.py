@@ -122,6 +122,7 @@ def test_located_finding_of_the_review_is_stored(tmp_path):
     """N3: the review step's located finding is stored, not refused
     ``step-results/tree_unknown``, because the ingest tree is the project
     root. Sent through the real hook runner (ORDER.md 6.4)."""
+    from tests.hooks.origin_steps import SHIPPED_ROW
     from tests.hooks.runner_helpers import run_hook
     from tests.hooks.test_step_results import ROW
     from vsdd.hooks.gitfs import head_sha
@@ -156,7 +157,7 @@ def test_located_finding_of_the_review_is_stored(tmp_path):
     # guard). Every file under next/.factory is held to its bytes.
     events = NEXT / ".factory"
     before = _snapshot(events)
-    code, out, err = run_hook(payload, "gate", entries=(ROW,),
+    code, out, err = run_hook(payload, "gate", entries=(SHIPPED_ROW, ROW),
                               env={"VSDD_FACTORY_ROOT": str(root), "VSDD_CALLER": key})
     assert code == 0, f"the step-results rule refused the ingest finding: {err}"
     after = _snapshot(events)

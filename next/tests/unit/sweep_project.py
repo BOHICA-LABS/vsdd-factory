@@ -50,8 +50,10 @@ class Sweep:
     def env(self, agent_type: str = IMPL) -> dict:
         return gate_project.env_with(self.root, agent_type)
 
-    def marker(self) -> str:
-        return gate_project.write_caller(self.root)
+    def marker(self, agent_type: str = IMPL) -> str:
+        """A fresh caller marker of one agent type (the fence's form F2):
+        a new key per call, the marker consumed by its first read."""
+        return gate_project.write_caller(self.root, agent_type)
 
 
 def project(tmp_path, *, commands=None, sources=(), spec=True) -> Sweep:

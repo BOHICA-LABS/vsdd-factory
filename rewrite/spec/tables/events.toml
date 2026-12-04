@@ -39,7 +39,7 @@ matcher = "Bash|Edit|Write|MultiEdit|NotebookEdit|Read|Grep|Glob|Agent|Task|Stru
 mode = "gate"
 timeout_seconds = 30
 other = { onFailure = "block" }
-rules = "all gates, the advisor, auto-allow, script-origin (Bash, StructuredOutput)"
+rules = "all gates, the advisor, auto-allow, script-origin (Bash, StructuredOutput, Workflow)"
 
 [events.PostToolUse]
 # Decision D36: wired for Workflow and for nothing else, so no commit and no other tool call starts a

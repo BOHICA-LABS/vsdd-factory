@@ -20,7 +20,7 @@ CI". The launcher cases are each gate's shipped case: the gate module's own `SEL
 code, a payload and the files of a temporary case project, with `{root}` for the project — or, when
 the module defines none, the gate's row of the runner's shipped `SELFTEST` table, which holds the
 fenced slice rules' three (`merge-guard`/`commit_on_guarded`, `tests-first`/`no_red_evidence`,
-`step-results`/`run_not_live`). Each case runs through `sh py/launch.sh hook <mode>`, asserting
+`step-results`/`not_shipped_run`). Each case runs through `sh py/launch.sh hook <mode>`, asserting
 on "the exit code, stdout and stderr, which is exactly what Claude Code sees". "`vsdd doctor` ... should run
 `vsdd hooks selftest` and the exact launch command, instead of comparing uv version numbers."
 

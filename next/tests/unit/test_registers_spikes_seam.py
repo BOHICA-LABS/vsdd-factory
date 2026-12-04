@@ -21,14 +21,18 @@ pytestmark = pytest.mark.usefixtures("promised_registry")
 
 def test_hook_marker(tmp_path):
     """O10: the real hook runner writes the marker of a spike runner's
-    ``vsds spike`` call (``entries=()``: the wave's rule 1), and the rewritten
+    ``vsdd spike`` call — with the verdict the stand-in rule sets (the
+    fence's form F3; ``entries=(SHIPPED_ROW,)``) — and the rewritten
     command's key opens through the real ``py/launch.sh cli``."""
+    from tests.hooks.origin_steps import SHIPPED_ROW
+
     root = _repo.make_project(tmp_path)
     run_id, key = sup.prepare(root)
     value = bash_call(root, f"vsdd spike open --run {run_id} --step {key} --json")
     value["agent_id"] = "a-seam"
     value["agent_type"] = "vsdd-factory:spike-runner"
-    code, out, err = runner_helpers.run_hook(value, "gate", env=base_env(root), entries=())
+    code, out, err = runner_helpers.run_hook(value, "gate", env=base_env(root),
+                                             entries=(SHIPPED_ROW,))
     assert code == 0, (out, err)
     rendered = json.loads(out)["hookSpecificOutput"]["updatedInput"]["command"]
     assert rendered.startswith("VSDD_CALLER=")
@@ -71,7 +75,7 @@ def test_hook_marker(tmp_path):
     close_value["agent_id"] = "a-seam"
     close_value["agent_type"] = "vsdd-factory:spike-runner"
     code_hook2, out2, err2 = runner_helpers.run_hook(close_value, "gate", env=base_env(root),
-                                                     entries=())
+                                                     entries=(SHIPPED_ROW,))
     assert code_hook2 == 0, (out2, err2)
     close_command = json.loads(out2)["hookSpecificOutput"]["updatedInput"]["command"]
     close_key = close_command.split(" ")[0][len("VSDD_CALLER="):]
@@ -91,7 +95,9 @@ def test_hook_marker(tmp_path):
 
 def test_launcher(tmp_path):
     """R5: outside an initialised project the launcher exits 2; inside one,
-    a spike command without a marker exits 1 (``no_caller``)."""
+    a spike command that opens a run without a marker is refused by the
+    dispatcher's origin gate (exit 2, ``unjudged``) — no caller is exempt;
+    a spike command that names no run keeps the ``no_caller`` refusal."""
     outside = tmp_path / "plain"
     outside.mkdir()
     result = runner_helpers.launch(
@@ -109,9 +115,23 @@ def test_launcher(tmp_path):
         cwd=root,
         env={"HOME": str(tmp_path)},
     )
-    assert inside.returncode == 1, (inside.stdout, inside.stderr)
+    assert inside.returncode == 2, (inside.stdout, inside.stderr)
     reply = json.loads(inside.stdout)
-    assert reply["reason"] == "no_caller", reply
+    assert reply["ok"] is False and "[origin/unjudged]" in reply["error"], reply
+    finding = tmp_path / "finding.json"
+    finding.write_text("{}")  # the marker is read before the finding is valid
+    no_run = runner_helpers.launch(
+        "/bin/sh", LAUNCH_SH,
+        ["cli", "-C", str(root), "spike", "record", "--id", "sp-1",
+         "--json-file", str(finding), "--json"],
+        cwd=root,
+        env={"HOME": str(tmp_path)},
+    )
+    body = json.loads(no_run.stdout) if no_run.stdout.strip() else {}
+    # A command that opens no run is no run command: the launcher's own
+    # no_caller refusal stands, unconditionally.
+    assert no_run.returncode == 1, (no_run.returncode, no_run.stdout, no_run.stderr)
+    assert body.get("reason") == "no_caller", body
 
 
 def test_space_and_non_ascii(tmp_path):

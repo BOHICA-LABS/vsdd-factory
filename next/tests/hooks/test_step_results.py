@@ -27,6 +27,8 @@ ROW = RuleEntry(
 
 
 def call(p, result, *, agent_type="vsdd-factory:implementer", agent_id="agent-7"):
+    from tests.hooks.origin_steps import SHIPPED_ROW
+
     payload = {
         "hook_event_name": "PreToolUse",
         "tool_name": "StructuredOutput",
@@ -36,7 +38,8 @@ def call(p, result, *, agent_type="vsdd-factory:implementer", agent_id="agent-7"
         "cwd": str(p.root),
         "tool_input": result,
     }
-    code, out, err = run_hook(payload, "gate", entries=(ROW,), env=base_env(p.root))
+    code, out, err = run_hook(payload, "gate", entries=(SHIPPED_ROW, ROW),
+                              env=base_env(p.root))
     rendered = json.loads(out) if out.strip() else None
     return code, err, rendered
 
@@ -771,3 +774,112 @@ def test_pass_identity_reads_the_perimeter_of_the_workflow(tmp_path):
     code, err, _r = call(p, other, agent_type="vsdd-factory:adversary")
     # a workflow of no row is not refused — its records no reader reads
     assert code == 0, err
+
+
+def _ungrounded_finding() -> dict:
+    return {
+        "key": "code:drift", "title": "Drift", "severity": "low", "category": "code",
+        "scope": "unit", "owner": "implementer", "spec_ref": "", "repro": "",
+        "observed": "o", "expected": "e",
+        "location": {"path": "src/main.rs", "quote": "absent"},
+    }
+
+
+def test_liveness_is_refused_before_the_findings(tmp_path):
+    """ORCH-170: the run's liveness is the store's first refusal after the
+    door — an ended run's step result is told run_not_live before its
+    findings are grounded, which no correction of the findings repairs. The
+    ended call is a project of its own, whose run was ended before any call:
+    no once-per-step marker stands in its way."""
+    p = rule_projects.story_project(tmp_path)
+    p.worktree.mkdir(parents=True, exist_ok=True)
+    (p.worktree / "src").mkdir(exist_ok=True)
+    (p.worktree / "src" / "main.rs").write_text("pub fn one() {}\n", encoding="utf-8")
+    result = a_result(p, data={"findings": [_ungrounded_finding()]})
+    # while the run is live, the same result is refused for its findings
+    code, err, _r = call(p, result)
+    assert code == 10, err
+    assert "findings_ungrounded" in err, err
+
+    from vsdd.state.runs import run_end
+
+    ended_project = rule_projects.story_project(tmp_path / "ended")
+    ended_project.worktree.mkdir(parents=True, exist_ok=True)
+    (ended_project.worktree / "src").mkdir(exist_ok=True)
+    (ended_project.worktree / "src" / "main.rs").write_text("pub fn one() {}\n", encoding="utf-8")
+    run_end(ended_project.root, ended_project.run)
+    ended = a_result(ended_project, data={"findings": [_ungrounded_finding()]})
+    code, err, _r = call(ended_project, ended)
+    assert code == 10, err
+    assert "run_not_live" in err, err
+    assert "findings_ungrounded" not in err, err
+    assert stored(ended_project) is None
+
+
+def test_unknown_run_remedy_names_no_origin_refusal(tmp_path):
+    """C1-5: the liveness block is reached only past the verdict, so its
+    answer names no origin refusal and no start line — the store's own word
+    of the unknown run, and the remedy that says what the agent can do. The
+    store refuses with the same message."""
+    p = rule_projects.story_project(tmp_path)
+    result = a_result(p)
+    result["step"]["run"] = "r-none"
+    code, err, _r = call(p, result)
+    assert code == 10, err
+    assert "step-results/run_not_live" in err, err
+    assert "no live run 'r-none'" in err, err
+    assert "origin" not in err, err
+    assert "Return again only as a step of the live run the prompt named." in err, err
+
+    import pytest
+    from tests.unit.caller_markers import verdict as marker_verdict
+    from vsdd.state import steps as step_store
+    from vsdd.state.store import StoreRefused
+
+    with pytest.raises(StoreRefused) as refused:
+        step_store.store_step(
+            p.root, result, "vsdd-factory:implementer", "",
+            agent_id="agent-7", origin=marker_verdict("shipped"),
+        )
+    assert refused.value.code == "run_not_live"
+    assert str(refused.value) == "no live run 'r-none'"
+
+
+def test_ended_run_remedy_says_the_run_has_ended(tmp_path):
+    """r3-C2-3, ORCH-68: the run the prompt named is the ended one, so the
+    remedy is not 'return again' — the block says the run has ended, that
+    nothing this agent returns can be stored, and tells the agent to stop
+    and say so in its last message; the way back is the workflow started
+    again by its name, the survey continuing the run from its records. It
+    names no origin refusal, and the unknown run keeps its own remedy."""
+    p = rule_projects.story_project(tmp_path)
+    from vsdd.state.runs import run_end
+
+    run_end(p.root, p.run)
+    code, err, _r = call(p, a_result(p))
+    assert code == 10, err
+    assert "step-results/run_not_live" in err, err
+    assert f"run '{p.run}' ended" in err, err
+    assert "nothing this agent returns can be stored" in err, err
+    assert "Stop, and say in your last message that the run has ended" in err, err
+    assert "started again by its name" in err, err
+    assert "the survey continues the run from its records" in err, err
+    assert "origin" not in err, err
+    assert "Return again only as a step of the live run the prompt named." not in err, err
+
+
+def test_one_rejection_event_for_one_refused_call(tmp_path):
+    """ORCH-170: one refused call writes one step.rejected — the ungrounded
+    findings are logged once, not once more beside the other blocks."""
+    p = rule_projects.story_project(tmp_path)
+    p.worktree.mkdir(parents=True, exist_ok=True)
+    (p.worktree / "src").mkdir(exist_ok=True)
+    (p.worktree / "src" / "main.rs").write_text("pub fn one() {}\n", encoding="utf-8")
+    result = a_result(p, gates=[gate_entry(p)],
+                      data={"findings": [_ungrounded_finding()]})
+    code, err, _r = call(p, result)
+    assert code == 10, err
+    assert "findings_ungrounded" in err and "gate_result_mismatch" in err, err
+    counted = events(p, "step.rejected")
+    assert len(counted) == 1, counted
+    assert stored(p) is None

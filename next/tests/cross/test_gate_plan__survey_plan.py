@@ -60,7 +60,10 @@ def test_registered_gates_measure_the_frames(tmp_path, monkeypatch):
     spp.step_record(root, run_id, "schedule", workflow="plan", subject="")
     spp.step_record(root, run_id, "review", workflow="plan", subject="")
     code, out, _err = spp.vsdd(root, "checkpoint", "plan", "--run", run_id,
-                               "--json", tmp=tmp_path)
+                               "--json", tmp=tmp_path,
+                               # A run command: a fresh shipped marker per
+                               # call (the origin gate, ORDER 1.2's rule 2).
+                               key=spp.caller_key(root))
     data = json.loads(out)
     assert code == 0, data
     assert data["status"] == "done", data
@@ -81,6 +84,7 @@ def plan_review_ok_local(monkeypatch):
     plan/spec/feature review verdict in converged so the close mechanics are
     what each test exercises. "scenarios" keeps the real verdict (RS P9 b)."""
 
+    import vsdd.state as state_pkg
     from vsdd.state import verdicts as _verdicts
 
     real = _verdicts.verdict
@@ -96,4 +100,10 @@ def plan_review_ok_local(monkeypatch):
     _verdicts.verdict = fake
     yield
     _verdicts.verdict = real
+    # ORCH-263: a read of ``vsdd.state.verdict`` while the fake stood
+    # materialized the flat name from the module; the fake is lifted here, so
+    # the cached flat name goes with it and the next read in this process
+    # resolves the real function again — nothing of the fake outlives the
+    # test on the package.
+    state_pkg.__dict__.pop("verdict", None)
 

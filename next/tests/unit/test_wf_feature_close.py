@@ -123,9 +123,15 @@ def test_standard_close_needs_human_with_spec_decision(tmp_path: Path) -> None:
         summary="the step-results row the close test stores the dumped records through",
     )
     dumped = _dump_stdfresh()
+    from tests.hooks.origin_steps import SHIPPED_ROW, session as origin_session
     from tests.hooks.runner_helpers import run_hook
     from tests.hooks.test_runner import base_env
 
+    # the step's session, the fence's forms F3 and F4: the stand-in row sets
+    # the shipped verdict and the session records judge it too, so each
+    # dumped record reaches the store as a step of the shipped run.
+    session_keys = origin_session(tmp_path, root, session_id=SESSION,
+                                  agent_id="agent-close", run=run_id)
     stored = 0
     for call in dumped["calls"]:
         result = call["result"] or {}
@@ -155,7 +161,9 @@ def test_standard_close_needs_human_with_spec_decision(tmp_path: Path) -> None:
             "cwd": str(root),
             "tool_input": record,
         }
-        code, out, err = run_hook(payload, "gate", entries=(STEP_RESULTS_ROW,), env=base_env(root))
+        payload.update(session_keys)
+        code, out, err = run_hook(payload, "gate", entries=(SHIPPED_ROW, STEP_RESULTS_ROW),
+                                  env=base_env(root))
         assert code == 0, f"{name}: the hook runner refused the record: {out[:400]} {err[:200]}"
         stored += 1
     assert stored >= 8, f"only {stored} records stored"
@@ -219,9 +227,14 @@ def test_standard_close_without_review_pass_names_the_verdict(tmp_path: Path) ->
         summary="the step-results row the no-review test stores the dumped records through",
     )
     dumped = _dump_stdfresh()
+    from tests.hooks.origin_steps import SHIPPED_ROW, session as origin_session
     from tests.hooks.runner_helpers import run_hook
     from tests.hooks.test_runner import base_env
 
+    # the step's session, the fence's forms F3 and F4 (the second test's
+    # agent id and its own session of records).
+    session_keys = origin_session(tmp_path, root, session_id=SESSION,
+                                  agent_id="agent-close-noreview", run=run_id)
     stored = 0
     for call in dumped["calls"]:
         result = call["result"] or {}
@@ -244,7 +257,9 @@ def test_standard_close_without_review_pass_names_the_verdict(tmp_path: Path) ->
             "cwd": str(root),
             "tool_input": record,
         }
-        code, out, err = run_hook(payload, "gate", entries=(STEP_RESULTS_ROW,), env=base_env(root))
+        payload.update(session_keys)
+        code, out, err = run_hook(payload, "gate", entries=(SHIPPED_ROW, STEP_RESULTS_ROW),
+                                  env=base_env(root))
         assert code == 0, f"{name}: the hook runner refused the record: {out[:400]} {err[:200]}"
         stored += 1
     assert stored >= 5, f"only {stored} records stored"

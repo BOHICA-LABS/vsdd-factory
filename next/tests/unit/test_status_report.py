@@ -818,7 +818,7 @@ def test_the_push_line_through_a_real_checkpoint(tmp_path, monkeypatch):
 
     monkeypatch.setattr(commits, "push", failed_push)
     _code, out, _err = spp.vsdd(root, "checkpoint", "plan", "--run", run_id,
-                                 "--json", tmp=tmp_path)
+                                 "--json", key=spp.caller_key(root), tmp=tmp_path)
     data = json.loads(out)
     from vsdd.state import runs as runs_store
 
@@ -877,7 +877,7 @@ def test_push_row_survives_a_busy_store_through_a_real_checkpoint(tmp_path, monk
 
     monkeypatch.setattr(runs_store, "run_set", busy_run_set)
     _code, out, _err = spp.vsdd(root, "checkpoint", "plan", "--run", run_id,
-                                 "--json", tmp=tmp_path)
+                                 "--json", key=spp.caller_key(root), tmp=tmp_path)
     data = json.loads(out)
     # the answer was computed, and its error names the push record
     assert "the push answer was not stored in the run record" in data.get("error", ""), data

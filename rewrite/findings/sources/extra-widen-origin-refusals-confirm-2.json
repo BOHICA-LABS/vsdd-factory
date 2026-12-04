@@ -1,0 +1,32 @@
+[
+ {
+  "id": "WR-origin-refusals-C2-1",
+  "origin": "widening origin-refusals, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_origin_refusals_run.py:13",
+  "problem": "Caused by the fix. The fix removed the @pytest.mark.xfail decorator, which was the file's only use of pytest, and left 'import pytest'. ruff check --no-cache over the unit's files now reports F401 '`pytest` imported but unused' at test_origin_refusals_run.py:13. The file is new in this unit, and the same check is clean at the mark fix-1 (60b9c4df). The step_results.py:145 F841 that ruff also reports was already there at the base.",
+  "proposed_resolution": "Remove 'import pytest' from next/tests/unit/test_origin_refusals_run.py, or use it. Held by the reviewer's ruff line: uv run --no-sync ruff check --no-cache over the unit's files reports nothing in that file.",
+  "packages": ["P2"],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-origin-refusals-C2-2",
+  "origin": "widening origin-refusals, confirmation",
+  "severity": "minor",
+  "where": "rewrite/spec/commands/hooks-selftest.md:23",
+  "problem": "Caused by the fix of WR-origin-refusals-C1-1 (option b). The shipped SELFTEST table now holds ('step-results', 'not_shipped_run'): hooks/registry.py, measured through the real entry point, gives 'vsdd hooks selftest --json' ok true, 10 of 10, with step-results not_shipped_run blocked. The command's spec page still says the runner's table 'holds the fenced slice rules' three (`merge-guard`/`commit_on_guarded`, `tests-first`/`no_red_evidence`, `step-results`/`run_not_live`)'. No other spec file names the case's code. The page is package H9's, and H9's units (session-rules, status) are closed.",
+  "proposed_resolution": "Through a hunk of rewrite/spec/commands/hooks-selftest.md that the orchestrating session grants to P2: the sentence names `step-results`/`not_shipped_run`, the store door's refusal of a result that carries no verdict (O-STORE, rules/step-results.md). Add a test in next/tests/unit/test_origin_refusals_run.py that reads the page's three pairs and compares them with registry.SELFTEST. Break: put code=\"run_not_live\" back in the registry's step-results SelfCase, and that test fails.",
+  "packages": ["P2"],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-origin-refusals-C2-3",
+  "origin": "widening origin-refusals, confirmation",
+  "severity": "minor",
+  "where": "rewrite/findings/sources/extra-widen-origin-refusals-fix-2.json (WR-origin-refusals-F2-1, F2-2, F2-3); rewrite/findings/outcomes/widen-origin-refusals-fix-2.json",
+  "problem": "Caused by this fix round's records. The round entered F2-1, F2-2 and F2-3 as severity blocker, though each one's own text says it is 'settled in this tree by a hunk'. The round's outcome file gives none of the three an outcome, so after ingest they stand as three open blockers. F2-2 names the package 'session-rules' and F2-3 names 'gate-sweep'. Those are unit keys, not package ids (session-rules is H9, gate-sweep is G7). rewrite/tools/findings.py files a finding under the package ids its entry names, so neither one reaches a per-package list, and both stand open with no owner.",
+  "proposed_resolution": "The next fix round of P2 gives F2-1, F2-2 and F2-3 an outcome each in its outcomes file: fixed, naming the hunk where each was settled (hooks/registry.py; tests/unit/test_session_rules_selftest.py::test_shipped_cases; tests/unit/sweep_project.py::Sweep.marker). It writes the package ids H9 and G7 (or P2, whose change made the hunks needed) in place of the unit keys. Check: after the orchestrating session's ingest, rewrite/findings/ledger.json holds no open entry among the three.",
+  "packages": ["P2"],
+  "on_slice_path": false
+ }
+]

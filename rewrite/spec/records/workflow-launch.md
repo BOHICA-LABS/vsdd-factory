@@ -12,9 +12,10 @@ is [[topic:script-origin]].
 
 `.factory/local/hooks/launches/<session id>.jsonl`. Not tracked. One file for each session, one line for
 each `Workflow` call of that session that the tool accepted. It says which text each workflow run was
-launched with and whether the plugin shipped that text, noted at the one moment a hook sees it: the
+launched with and whether the plugin shipped that text, noted at the moment a hook sees it: the
 `PostToolUse` of the call, before any step of the run makes a call ([[topic:platform-proven-4]], item
-62). Fields in [[schema:workflow-launch]].
+62) — or, when that capture was lost, the run's first acceptance call after it, the late line (ORCH-163,
+below). Fields in [[schema:workflow-launch]].
 
 ```json
 {"v":1,"ts":"2026-12-02T09:14:03.118Z","session_id":"3f1c0a7e-…","run":"wf_1a2b3c4d-5e6",
@@ -40,6 +41,10 @@ launched with and whether the plugin shipped that text, noted at the one moment 
   and for nothing else: `scriptPath` among them means a file ran, whatever `name` says (item 63).
 - **`name`**: the `name` the caller passed, or `""`. It decides nothing.
 - **`resume`**: true when `tool_input.resumeFromRunId` equals `tool_response.runId`.
+- **`late`**: present, and true, on the line the rule wrote at the run's first acceptance call because
+  the launch's own `PostToolUse` left no line (ORCH-163): the digest is the run's one saved copy's,
+  judged against the manifest as a launch by name's is. The recorder's own lines carry no `late`. It
+  decides nothing; the entry it carries is a launch like any other.
 
 A launch the recorder could not read gets a line of a second shape, `{"v", "ts", "session_id",
 "unread"}`, where `unread` is `run` (the payload had no `runId`), `script` (it had no `script` text),
@@ -63,7 +68,9 @@ run id that has no UTF-8 form is recorded as the unread line with reason `line`)
 ## Written by
 
 The rule [[rule:script-origin]], on `PostToolUse` of `Workflow` (O-LAUNCH in
-[[table:script-origin-checks]]). Each line is one `write` on a file opened for appending, as an event line
+[[table:script-origin-checks]]), and, for a run whose record holds no line, at the run's first
+acceptance call, marked `late` (ORCH-163: the recorder does not depend on one capture). Each line is
+one `write` on a file opened for appending, as an event line
 is, so two launches of one session do not interleave. The file is under the session's own project, the
 one the launcher found, whatever directory a later `vsdd -C` call names.
 
@@ -71,7 +78,9 @@ one the launcher found, whatever directory a later `vsdd -C` call names.
 
 - The verdict (O-VERDICT), by session id and run id, from the same place: the session's own project,
   not the one a call's `-C` names. It needs the run's first line to be a launch whose `workflow` is not
-  empty, every later one to be a resume, and one digest on all of them. It never takes "the newest
+  empty, every later one to be a resume, and one digest on all of them; the recorder's own line of the
+  launch and the line marked `late` count as the same launch seen again, whichever stands first, not
+  two launches (findings C1-1, C2-1). It never takes "the newest
   line": a line added later cannot change what the first one says.
 - `vsdd status`, `vsdd doctor` and the session briefing, for the launches of the calling session
   (O-REPORT in [[table:script-origin-proof-checks]]).

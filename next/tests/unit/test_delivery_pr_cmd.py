@@ -12,6 +12,7 @@ from tests.doubles.gh import control
 from tests.tool_path import with_uv
 from tests.unit import delivery_fixtures as fx
 from tests.unit import delivery_pr_fixtures as fp
+from tests.unit import story_ready
 
 LAUNCH = Path(__file__).resolve().parents[2] / "plugins" / "vsdd-factory" / "py" / "launch.sh"
 STORY = fp.STORY
@@ -93,7 +94,8 @@ def test_launcher(tmp_path, monkeypatch):
         ["sh", str(launch), "cli", "-C", str(ns.root), "story", "deliver",
          "--story", STORY, "--run", ns.run, "--json"],
         cwd=ns.root, capture_output=True, text=True,
-        env={**_env(tmp_path), "HOME": str(tmp_path)},
+        env={**_env(tmp_path), "HOME": str(tmp_path),
+             "VSDD_CALLER": story_ready.write_caller(ns.root)},
     )
     assert done.returncode == 0, done.stderr
     payload = json.loads(done.stdout.strip().splitlines()[-1])
@@ -127,7 +129,8 @@ def test_pending(tmp_path, monkeypatch):
         ["sh", str(launch), "cli", "-C", str(ns.root), "story", "deliver",
          "--story", STORY, "--run", ns.run, "--wait", "0", "--json"],
         cwd=ns.root, capture_output=True, text=True,
-        env={**_env(tmp_path), "HOME": str(tmp_path)},
+        env={**_env(tmp_path), "HOME": str(tmp_path),
+             "VSDD_CALLER": story_ready.write_caller(ns.root)},
     )
     assert first.returncode == 0, first.stderr
     payload = json.loads(first.stdout.strip().splitlines()[-1])
@@ -139,7 +142,8 @@ def test_pending(tmp_path, monkeypatch):
         ["sh", str(launch), "cli", "-C", str(ns.root), "story", "deliver",
          "--story", STORY, "--run", ns.run, "--json"],
         cwd=ns.root, capture_output=True, text=True,
-        env={**_env(tmp_path), "HOME": str(tmp_path)},
+        env={**_env(tmp_path), "HOME": str(tmp_path),
+             "VSDD_CALLER": story_ready.write_caller(ns.root)},
     )
     assert second.returncode == 0, second.stderr
     done = json.loads(second.stdout.strip().splitlines()[-1])
@@ -153,13 +157,18 @@ def test_pending(tmp_path, monkeypatch):
 
 
 def test_usage_exit_two(tmp_path, monkeypatch):
-    """Exit 2 on a story id that is not one (3.1's usage)."""
+    """Exit 2 on a story id that is not one (3.1's usage). The call's judged
+    caller (finding C1-2) lets the usage refusal answer in person, not the
+    origin refusal a call with no verdict earns."""
     ns = fp.deliverable_pr(tmp_path, monkeypatch)
     fp.remote_choice(monkeypatch)
     done = subprocess.run(
         ["sh", str(LAUNCH), "cli", "-C", str(ns.root), "story", "deliver",
          "--story", "not-a-story", "--run", "r-1"],
         cwd=ns.root, capture_output=True, text=True,
-        env={**_env(tmp_path), "HOME": str(tmp_path)},
+        env={**_env(tmp_path), "HOME": str(tmp_path),
+             "VSDD_CALLER": story_ready.write_caller(ns.root)},
     )
     assert done.returncode == 2, done.stderr
+    assert "not a story id" in done.stderr, done.stderr
+    assert "[origin/" not in done.stderr, done.stderr

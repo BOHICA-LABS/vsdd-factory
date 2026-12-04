@@ -1,0 +1,86 @@
+[
+ {
+  "id": "WB-origin-refusals-1",
+  "origin": "widening origin-refusals, builder",
+  "severity": "minor",
+  "where": "next/tests/unit/test_survey_build_story.py::test_the_no_marker_answer_lists_its_rows (and every later test of the no-marker survey answer)",
+  "problem": "Decision D2 (and RS P3) list exactly three rows on the survey's shipped_script refusal \u2014 project_ready, hooks_alive, shipped_script \u2014 but survey-build's landed test asserted the older full listing of the frame's rows (WR-survey-build-10's scope), so every unit stacked above origin-refusals meets that stale assertion in its measured line. The same collision stands for any later frame's no-marker test.",
+  "proposed_resolution": "Update the landed no-marker tests to the D2 listing when their unit is replayed above origin-refusals; the hunk this unit made in test_survey_build_story.py (names == the three rows, error led by hooks_alive then shipped_script: [origin/unjudged]) is the model. Alternatively the survey's no-marker answer could list every row judged and unjudged \u2014 a design decision for the orchestrating session; D2's text as it stands decides for the three-row listing.",
+  "packages": [
+   "S3"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "OR-1",
+  "origin": "widening origin-refusals, plan section 6 (the spec round taken here, H1)",
+  "severity": "minor",
+  "where": "rewrite/spec/tables/event-types.toml",
+  "problem": "The event origin.refused had no row in the event-types table, so tests/unit/test_observe_event_types.py read an unlisted type.",
+  "proposed_resolution": "Applied here, before the cut, as the plan words it: the one row \"origin.refused\" = \"an acceptance call was refused (extra: check, code, state, run, workflow, command or step)\".",
+  "packages": [
+   "P2"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "OR-2",
+  "origin": "widening origin-refusals, plan section 6 (D36-8 part 7)",
+  "severity": "minor",
+  "where": "rewrite/spec/tables/preconditions.toml; rewrite/spec/commands/survey.md",
+  "problem": "The common precondition's wording and the survey command's page do not name the new row and the three-row refusal listing.",
+  "proposed_resolution": "Hub-state (package S3) writes tables/preconditions.toml - the common precondition gains \"and the call is a step of a run of a shipped script\" - and the commands/survey.md sentence of decision D2, in this wave.",
+  "packages": [
+   "S3"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "OR-3",
+  "origin": "widening origin-refusals, plan section 6 (D36-10, the signature)",
+  "severity": "minor",
+  "where": "rewrite/spec/topics/state-api.md",
+  "problem": "The store_step sentence of topics/state-api.md does not name the new keyword origin and the not_shipped_run refusal.",
+  "proposed_resolution": "S1 (state) writes the signature sentence: store_step(project, result, agent_type, head, *, agent_id=\"\", origin=None), refusing not_shipped_run.",
+  "packages": [
+   "S1"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "OR-4",
+  "origin": "widening origin-refusals, plan section 6 (P4's spec lines)",
+  "severity": "minor",
+  "where": "rewrite/spec/topics/script-origin-routes.md; rewrite/spec/tables/script-origin-codes.toml",
+  "problem": "The routes topic lacks the decision lines of O-OPEN, O-RUN and O-STORE (D2, D3, D5) and the codes table lacks D7's wording notes (lead, the empty <tested>).",
+  "proposed_resolution": "P4 (platform) writes them: O-OPEN: D2; O-RUN: D3; O-STORE: D5; the codes table: D7, lead, the empty <tested>.",
+  "packages": [
+   "P4"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "OR-5",
+  "origin": "widening origin-refusals, plan section 6 (D2's page)",
+  "severity": "minor",
+  "where": "docs/troubleshooting.md (D2's file, written in package D2)",
+  "problem": "No heading origin/<code> exists for the codes the messages point at (More: docs/troubleshooting.md, under origin/<code>).",
+  "proposed_resolution": "D2 writes a heading origin/<code> for each of RF.ALL_CODES, held by a test that reads it.",
+  "packages": [
+   "D2"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "OR-6",
+  "origin": "widening origin-refusals, plan section 6 (D36-18's remainder)",
+  "severity": "minor",
+  "where": "E/ (the smoke probes)",
+  "problem": "D36-18's lines are every one in E/, which origin-refusals does not build.",
+  "proposed_resolution": "E1 (e2e-smoke) builds the 4 Seams lines with the probes.",
+  "packages": [
+   "E1"
+  ],
+  "on_slice_path": false
+ }
+]

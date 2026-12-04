@@ -137,14 +137,60 @@ def _under_holdout(path: str) -> bool:
 under_holdout = _under_holdout
 
 
-def store_step(project, result: dict, agent_type: str, head: str, *, agent_id: str = "") -> dict:
+def live_refusal_parts(project, run_id: str) -> tuple[str | None, bool]:
+    """The store's word on the run's liveness, and whether it spoke of an
+    ended run: ``(None, False)`` while the run is live and takes step
+    records, else the ``run_not_live`` message the store raises for it with
+    the ended flag — one wording for the store and for the step-results
+    rule, which answers the store's refusal before the result's content is
+    read (ORCH-170) and tells the two cases apart (r3-C2-3: the unknown run
+    is told to return under the live run; the ended run cannot be returned
+    under at all). A record that cannot be read raises: a fault of the read
+    is the store's own, not a liveness answer."""
+    from . import runs as runs_store
+
+    record = runs_store.run_read(project, run_id)
+    if record is None:
+        return f"no live run {run_id!r}", False
+    if record.get("ended", "") != "":
+        # A run the session was cleared out of says so and names the way
+        # back, like run_require does (D10, PR7-3).
+        from .runs import ended_message
+
+        return ended_message(record), True
+    return None, False
+
+
+def live_refusal(project, run_id: str) -> str | None:
+    """The store's own word on the run's liveness: ``None`` while the run is
+    live and takes step records, else the ``run_not_live`` message the store
+    raises for it — one wording for the store and for the step-results rule
+    (:func:`live_refusal_parts` carries the ended flag beside it)."""
+    refusal, _ended = live_refusal_parts(project, run_id)
+    return refusal
+
+
+def store_step(project, result: dict, agent_type: str, head: str, *, agent_id: str = "",
+               origin=None) -> dict:
     """Store one step result with ``agent_type``, ``worktree_head = head`` and
     ``agent_id`` at the path of record step. Refuses ``bad_identity``,
-    ``run_not_live``, ``schema_invalid``, ``over_cap`` and ``step_exists``;
-    returns the stored record. A walled finding is stored whole — the step
-    record keeps its full form, and the holdout evaluation file carries it
-    into the wall (topic walled-findings; the ``step-results`` rule still
-    blocks one until the wall's rule takes it)."""
+    ``run_not_live``, ``schema_invalid``, ``over_cap``, ``step_exists`` and
+    ``not_shipped_run`` — a verdict that is not ``shipped``, and none at all,
+    stores nothing (O-STORE; the one product caller passes the verdict the
+    rule read); returns the stored record. A walled finding is stored whole —
+    the step record keeps its full form, and the holdout evaluation file
+    carries it into the wall (topic walled-findings; the ``step-results``
+    rule still blocks one until the wall's rule takes it)."""
+    from . import origin_refusal as _origin
+    if not _origin.admits(origin):
+        step = result.get("step") if isinstance(result, dict) else None
+        run_id = step.get("run", "") if isinstance(step, dict) else ""
+        raise StoreRefused(
+            _origin.STORE_CODE,
+            _origin.message(
+                origin, store=True, **_origin.live_run(project, run_id or "")
+            ),
+        )
     if not isinstance(agent_type, str) or not agent_type:
         raise StoreRefused("bad_identity", "store_step needs the calling agent's type")
     if not isinstance(head, str):
@@ -152,17 +198,9 @@ def store_step(project, result: dict, agent_type: str, head: str, *, agent_id: s
     run_id, workflow, subject, name, attempt = _identity(result)
     # A record is stored only for a live run (topics/run-lock.md); an unknown
     # run is not a live run either, and run_not_live is a promised code.
-    from . import runs as runs_store
-
-    run_record = runs_store.run_read(project, run_id)
-    if run_record is None:
-        raise StoreRefused("run_not_live", f"no live run {run_id!r}")
-    if run_record.get("ended", "") != "":
-        # A run the session was cleared out of says so and names the way
-        # back, like run_require does (D10, PR7-3).
-        from .runs import ended_message
-
-        raise StoreRefused("run_not_live", ended_message(run_record))
+    refusal = live_refusal(project, run_id)
+    if refusal is not None:
+        raise StoreRefused("run_not_live", refusal)
     record = dict(result)
     record["agent_type"] = agent_type
     record["worktree_head"] = head

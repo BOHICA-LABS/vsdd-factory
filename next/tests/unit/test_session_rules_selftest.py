@@ -65,7 +65,7 @@ def test_shipped_cases(tmp_path):
     codes = {(case["rule"], case["code"]) for case in data["cases"]}
     assert ("merge-guard", "commit_on_guarded") in codes
     assert ("tests-first", "no_red_evidence") in codes
-    assert ("step-results", "run_not_live") in codes
+    assert ("step-results", "not_shipped_run") in codes
     assert all(case["status"] == "blocked" for case in data["cases"])
 
     # The case table of the unit (3.6) is what ran: the fenced slice rules'
@@ -75,7 +75,7 @@ def test_shipped_cases(tmp_path):
     shipped = {(case.rule, case.code) for case in registry.SELFTEST}
     assert shipped == {("merge-guard", "commit_on_guarded"),
                        ("tests-first", "no_red_evidence"),
-                       ("step-results", "run_not_live")}
+                       ("step-results", "not_shipped_run")}
 
 
 def test_not_blocked(tmp_path):

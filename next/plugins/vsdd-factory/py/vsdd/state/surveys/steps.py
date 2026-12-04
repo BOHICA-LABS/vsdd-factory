@@ -117,6 +117,7 @@ def survey_preconditions(ctx) -> None:
         subject=ctx.subject,
         cycle=ctx.cycle,
         hooks_alive=ctx.marker is not None,
+        origin=(ctx.marker or {}).get("origin"),
         row_names=names_hook(ctx) if names_hook else None,
     )
     ctx.output["preconditions"] = rows
@@ -376,13 +377,19 @@ def checkpoint_run(ctx) -> None:
     ctx.subject = str(record.get("subject", "") or "")
     ctx.run = record
     if record.get("ended", ""):
+        # An ended run answers what its close said (ORCH-164): the closure's
+        # status and the open decision of the unit beside the time it ended,
+        # so a session that asks again is told the run is over and not sent
+        # to start the workflow once more.
+        status, open_decisions = _closed_status(ctx)
         raise Stop("", code=0, fields={
             "ok": True,
             "error": "",
-            "status": _closed_status(ctx),
+            "status": status,
             "progress": False,
-            "decisions": [],
+            "decisions": open_decisions,
             "next": route_next(ctx.root),
+            "ended": str(record.get("ended", "") or ""),
         })
 
 
@@ -873,8 +880,16 @@ def _decision_open(ctx, kind: str) -> bool:
     return False
 
 
-def _closed_status(ctx) -> str:
-    """The status an ended run answers from the closures (3.2)."""
+def _closed_status(ctx) -> tuple[str, list]:
+    """The status and the open decisions an ended run answers from the
+    closures (3.2; ORCH-164). A closure that is closed answers ``done``, or
+    ``needs_human`` while the decision its pointer names stands open. A
+    closure that is not closed reads the unit's open ``blocked`` and
+    ``spec-gap`` decisions in its cycle — the ids the run's own close opened
+    (outcome.py), read through the one predicate the route and the survey
+    read (:func:`waiting_decision`) — and answers ``blocked`` with the open
+    one held in the list, as the first close's answer held it; with none
+    open it answers ``partial``."""
     from ..cycles import closure_read
 
     closure = closure_read(ctx.root, ctx.cycle, ctx.frame.workflow, ctx.subject) or {}
@@ -886,11 +901,29 @@ def _closed_status(ctx) -> str:
 
             try:
                 if decision_status(ctx.root, f"{pointer}@{ctx.cycle}") == "open":
-                    return "needs_human"
+                    return "needs_human", []
             except Exception:
-                return "needs_human"
-        return "done"
-    return "partial"
+                return "needs_human", []
+        return "done", []
+    unit = ctx.subject or ctx.frame.workflow
+    blocking = waiting_decision(ctx.root, "blocked", ctx.cycle, unit)
+    if blocking:
+        return "blocked", [_open_decision_row(ctx, blocking)]
+    return "partial", []
+
+
+def _open_decision_row(ctx, bare: str) -> dict:
+    """One open decision of an ended run, spelled as the live close's answer
+    spells its decisions: the id, the kind, and the packet's summary line."""
+    from ..decisions import decision_read
+    from ..store import StoreRefused
+
+    try:
+        record = decision_read(ctx.root, f"{bare}@{ctx.cycle}") or {}
+    except StoreRefused:
+        record = {}  # the decision settled between the read and this one
+    kind = str(record.get("kind", "") or "") or bare.split(".", 1)[0]
+    return {"id": bare, "kind": kind, "summary": _row_fields(ctx.root, record, ctx.cycle)[1]}
 
 
 def _drop_measured_evidence(ctx) -> None:

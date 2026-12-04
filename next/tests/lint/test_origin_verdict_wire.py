@@ -39,9 +39,10 @@ def test_wire():
     for tool in ("Bash", "StructuredOutput", "Workflow2", "mcp__x__workflow", "workflow"):
         assert not registry.matches(matcher, tool), tool
 
-    # The row's deadline (HD4), one spelling with the table.
+    # The row's deadline (HD4), one spelling with the table: the recorder's
+    # 4 seconds inside the limit of 15 (ORCH-163).
     event = next(e for e in registry.EVENTS if e.name == "PostToolUse")
-    assert event.mode == "notify" and event.timeout == 15 and event.deadline == 1.0
+    assert event.mode == "notify" and event.timeout == 15 and event.deadline == 4.0
     assert not event.is_async and not event.on_failure
 
     # The wire is generated: the row in the registry is the one declaration.
@@ -56,12 +57,13 @@ def test_wire():
 
 def test_row():
     """The registry row: kind recorder, fail open, locked, its ``on`` exactly
-    the three pairs, placed directly above ``step-results``, and its class is
-    ``locked`` (relax: no)."""
+    the three pairs — PreToolUse naming Workflow for the one refusal at the
+    launch (ORCH-158) — placed directly above ``step-results``, and its class
+    is ``locked`` (relax: no)."""
     row = next(row for row in registry.RULES if row.id == "script-origin")
     assert row.on == (
         ("PostToolUse", ("Workflow",)),
-        ("PreToolUse", ("Bash", "StructuredOutput")),
+        ("PreToolUse", ("Bash", "StructuredOutput", "Workflow")),
         ("SessionStart", ()),
     )
     assert row.kind == "recorder" and row.fail == "open" and row.locked

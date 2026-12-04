@@ -46,13 +46,13 @@
  {
   "id": "B5",
   "file": "next/tests/unit/test_delivery_cmd.py",
-  "old": "        env={\"HOME\": str(tmp_path), \"PATH\": with_uv(\"/usr/bin:/bin:/usr/local:/usr/local/bin:/opt/homebrew/bin\")},",
-  "new": "        env={\"HOME\": str(tmp_path), \"PATH\": \"/usr/bin:/bin:/usr/local:/usr/local/bin:/opt/homebrew/bin\"},",
+  "old": "        env={\"HOME\": str(tmp_path), \"PATH\": with_uv(\"/usr/bin:/bin:/usr/local:/usr/local/bin:/opt/homebrew/bin\"),\n             \"VSDD_CALLER\": story_ready.write_caller(ns.root)},",
+  "new": "        env={\"HOME\": str(tmp_path), \"PATH\": \"/usr/bin:/bin:/usr/local:/usr/local/bin:/opt/homebrew/bin\",\n             \"VSDD_CALLER\": story_ready.write_caller(ns.root)},",
   "tests": [
    "tests/unit/test_ci_tool_path_round.py::test_the_converted_arrangements_stay_converted",
    "tests/unit/test_delivery_cmd.py::test_launch_sh_cli_merges"
   ],
-  "why": "test_launch_sh_cli_merges' PATH back to the literal; the arrangement put back starves the real launcher of uv on a hosted runner (run 46810807935, CI-2); only the converted-arrangements test can show it here, where the launcher's fallback finds /opt/homebrew/bin/uv"
+  "why": "test_launch_sh_cli_merges' PATH back to the literal; the arrangement put back starves the real launcher of uv on a hosted runner (run 46810807935, CI-2); only the converted-arrangements test can show it here, where the launcher's fallback finds /opt/homebrew/bin/uv. ORCH-215: the row follows the env line as the stack holds it, with_uv and the caller key on one arrangement, the break still the PATH without with_uv."
  },
  {
   "id": "B6",
@@ -79,13 +79,13 @@
  {
   "id": "B8",
   "file": "next/tests/unit/test_gate_plan_route.py",
-  "old": "            env={\"HOME\": str(Path(root).parent), \"PATH\": with_uv(\"/usr/bin:/bin\")},",
-  "new": "            env={\"HOME\": str(Path(root).parent), \"PATH\": \"/usr/bin:/bin\"},",
+  "old": "            env={\"HOME\": str(Path(root).parent), \"PATH\": with_uv(\"/usr/bin:/bin\"),\n                 \"VSDD_CALLER\": write_caller(root)},",
+  "new": "            env={\"HOME\": str(Path(root).parent), \"PATH\": \"/usr/bin:/bin\",\n                 \"VSDD_CALLER\": write_caller(root)},",
   "tests": [
    "tests/unit/test_ci_tool_path_round.py::test_the_converted_arrangements_stay_converted",
    "tests/unit/test_gate_plan_route.py::test_t21_kill_points"
   ],
-  "why": "test_t21_kill_points' bin/vsdd environment back to the literal; the arrangement put back starves the real launcher of uv on a hosted runner (run 46810807935, CI-2); only the converted-arrangements test can show it here, where the launcher's fallback finds /opt/homebrew/bin/uv"
+  "why": "test_t21_kill_points' bin/vsdd environment back to the literal; the arrangement put back starves the real launcher of uv on a hosted runner (run 46810807935, CI-2); only the converted-arrangements test can show it here, where the launcher's fallback finds /opt/homebrew/bin/uv. ORCH-215: the row follows the env line as the stack holds it, with_uv and the caller key on one arrangement, the break still the PATH without with_uv."
  },
  {
   "id": "B9",

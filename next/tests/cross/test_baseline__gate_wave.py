@@ -9,6 +9,7 @@ import sys
 
 from tests.unit import wave_project
 from tests.unit.gate_project import STORY
+from tests.unit.story_ready import write_caller
 from vsdd.gates import gate_wave
 
 FAILING_TEST = '''import unittest
@@ -149,7 +150,10 @@ def test_baseline_terms_of_a_wave(tmp_path):
         code = dispatch.main(
             ["-C", str(ns.root), "gate", "ingest", "--run", ingest_run["id"],
              "--wait", "540", "--json"],
-            stdout=out, stderr=err, stdin_tty=True, environ={"HOME": str(tmp_path)})
+            stdout=out, stderr=err, stdin_tty=True,
+            # A run command: a fresh shipped marker per call (the origin
+            # gate, ORDER 1.2's rule 2).
+            environ={"HOME": str(tmp_path), "VSDD_CALLER": write_caller(ns.root)})
         answer = json.loads(out.getvalue()) if out.getvalue().strip() else {}
         return code, answer, err.getvalue()
 

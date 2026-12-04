@@ -24,8 +24,9 @@
 #   58 and 63).
 # - A digest is the SHA-256 of bytes; for a text a hook receives, of its UTF-8 encoding. O-MANIFEST keeps
 #   the two equal for every shipped script.
-# - Whether a run's text is the plugin's is judged once, at the launch, against the manifest as the hook
-#   reads it then (O-LAUNCH). No later check reads the manifest to decide. So a plugin rebuilt or updated
+# - Whether a run's text is the plugin's is judged at the launch, against the manifest as the hook
+#   reads it then (O-LAUNCH) - or, when the launch's own capture left no line, at the run's first
+#   acceptance call, the same way (the late line, ORCH-163). No later check reads the manifest to decide. So a plugin rebuilt or updated
 #   under a run that is open does not refuse that run, and a run launched after the change is judged
 #   against the new manifest ([[packaging:workflow-manifest]]).
 # - No check that decides reads the plugin's workflow files as they stand: the platform runs a plugin's
@@ -63,11 +64,14 @@ form = "The recording half of the rule `script-origin`, on `PostToolUse` of `Wor
 runs = "After every `Workflow` call the tool accepted, a resume included. The handler is in `notify` mode"
 reads = "The payload's `session_id`, `tool_response.runId`, and of `tool_input` the `script` text, the names of the other keys, `name` and `resumeFromRunId`; when `tool_input` carries no `script`, the run's saved copy that `tool_response.scriptPath` names, read only when the path lies in the session's own `workflows/scripts/` and is the copy of the run (`-<runId>.js`); the manifest"
 refuses = """
-Nothing: the run has started, and decision D36 refuses no `Workflow` call (its wider form was not
-chosen). It appends one entry to the session's launch record ([[record:workflow-launch]]): the run id,
+One `Workflow` call: the platform's own resume of a shipped workflow, `resumeFromRunId` with a script
+that digests to a name of the manifest, is blocked before its first agent starts (`platform_resume`,
+ORCH-158). Every other `Workflow` call is refused nothing — the run has started, and decision D36's
+wider form was not chosen. It appends one entry to the session's launch record ([[record:workflow-launch]]): the run id,
 the digest of the text, the manifest's name for that digest at this moment or none, the names of the
 call's keys and whether it is a resume. It logs `workflow.launched`. This is where "shipped" is judged:
-the manifest is read here and by no later check. A manifest that is missing or does not parse is written
+the manifest is read here, and by the late line the judge half writes when this capture never
+landed (ORCH-163), and by no later check. A manifest that is missing or does not parse is written
 into the entry, and that run's steps meet `no_reference`. A payload with no `runId`
 gets a line that says what was missing and logs `workflow.launch_unread`; a payload with no `script` text
 does the same unless the response names the run's saved copy in the session's own `workflows/scripts/`, and
@@ -76,7 +80,11 @@ session's steps then meet `platform_unrecognised`. A line the writer refuses eve
 reason `line`, and the run's steps meet `platform_unrecognised`. A write that fails logs the same
 event, and the run's steps meet
 `no_launch_record`. Beside it, the `SessionStart` of a cleared session writes the record's `began` line
-(decision D39, answer 18), and a fault there is logged and leaves the briefing unchanged."""
+(decision D39, answer 18), and a fault there is logged and leaves the briefing unchanged. Beside it
+too, at the run's first acceptance call whose record holds no line of the run, the judge half writes
+the launch line then, marked `late` (ORCH-163): the run's one saved copy is read and its digest judged
+against the manifest as a launch by name's is, and a copy missing, unreadable or of no shipped workflow
+writes nothing, leaving the rows' answer for a recordless run."""
 unmeasured = "A launch made while the hooks were off leaves no entry, and its steps are refused. A call the `Workflow` tool rejects fires no hook; it starts no run either (item 61, route 4)"
 
 [O-VERDICT]
@@ -87,7 +95,7 @@ On `PreToolUse`, for an acceptance call and for no other: a plain `vsdd` call wh
 `survey` or a run command, by the function of O-RUN, and a `StructuredOutput` call that carries a step
 identity. At most once per hook call. Every other call, a read command included, is not judged, gets no
 `origin` and waits for nothing."""
-reads = "The payload's `agent_id`, `session_id` and `transcript_path`; the names under `<session folder>/subagents/`; the session's launch record; the bytes of the run's saved copy. The session folder is `transcript_path` without `.jsonl`. Not the manifest"
+reads = "The payload's `agent_id`, `session_id` and `transcript_path`; the names under `<session folder>/subagents/`; the session's launch record; the bytes of the run's saved copy. The session folder is `transcript_path` without `.jsonl`. Not the manifest, but for the late line's read of it (ORCH-163)"
 refuses = """
 `origin` is `{state, run, workflow, digest, keys, name}`. `state` is `shipped` only when no `[state]` row
 of [[table:script-origin-codes]] applies; otherwise it is the first that does, in that table's order,

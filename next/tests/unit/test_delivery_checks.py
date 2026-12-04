@@ -12,6 +12,7 @@ import shutil
 import subprocess
 
 from tests.unit import delivery_fixtures as fx
+from tests.unit import story_ready
 
 STORY = fx.STORY
 
@@ -529,23 +530,30 @@ def test_converged_at_head_not_covering_names_the_head(tmp_path, monkeypatch):
 
 
 def test_wrong_story_shape_refuses_at_usage(tmp_path):
-    """A story id outside the grammar never reaches the job (exit 2)."""
+    """A story id outside the grammar never reaches the job (exit 2). The
+    call's judged caller (finding C1-2) lets the usage refusal answer in
+    person, not the origin refusal a call with no verdict earns."""
     ns = fx.deliverable(tmp_path)
     out, err = io.StringIO(), io.StringIO()
     code = _main(
         ["-C", str(ns.root), "story", "deliver", "--story", "nope", "--run", ns.run,
          "--json"],
-        out, err, tmp_path,
+        out, err, tmp_path, caller=story_ready.write_caller(ns.root),
     )
     assert code == 2
     payload = json.loads(out.getvalue())
     assert payload["state"] == "" and payload["ok"] is False
     assert payload["changed_files"] == []
+    assert "'nope' is not a story id" in err.getvalue(), err.getvalue()
+    assert "[origin/" not in err.getvalue(), err.getvalue()
 
 
-def _main(argv, out, err, tmp_path):
+def _main(argv, out, err, tmp_path, caller=None):
     from vsdd.cli import dispatch
 
+    environ = {"HOME": str(tmp_path)}
+    if caller is not None:
+        environ["VSDD_CALLER"] = caller
     return dispatch.main(
-        argv, stdout=out, stderr=err, stdin_tty=True, environ={"HOME": str(tmp_path)}
+        argv, stdout=out, stderr=err, stdin_tty=True, environ=environ
     )

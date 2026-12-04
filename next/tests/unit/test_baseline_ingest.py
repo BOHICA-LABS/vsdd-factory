@@ -11,6 +11,7 @@ from pathlib import Path
 import pytest
 
 from tests.unit import baseline_project
+from tests.unit import story_ready
 from tests.unit._repo import set_keys
 from vsdd.gates import gate_ingest as GI
 from vsdd.gates import baseline as BL
@@ -367,6 +368,9 @@ def test_launcher_round(tmp_path):
     environ.update({"HOME": str(tmp_path), "CLAUDE_PROJECT_DIR": str(root)})
 
     def launch_json(*args: str, wait: str = "180"):
+        # A run command carries a fresh marker per call (the fence's F2):
+        # each launcher round is its own subprocess.
+        environ["VSDD_CALLER"] = story_ready.write_caller(root)
         done = subprocess.run(
             ["sh", str(launch), "cli", "-C", str(root), *args, "--json", "--wait", wait],
             cwd=root, capture_output=True, text=True, env=environ, timeout=300,

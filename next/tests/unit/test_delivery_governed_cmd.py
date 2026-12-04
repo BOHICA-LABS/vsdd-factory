@@ -30,6 +30,8 @@ def _launch(root, *argv: str) -> tuple:
     cache = Path(str(root)) / ".factory" / "local" / "cache"
     cache.mkdir(parents=True, exist_ok=True)
     env = {"HOME": str(home), "PATH": ENV["PATH"], "XDG_CACHE_HOME": str(cache)}
+    # A run command carries a fresh marker per call (the fence's form F2).
+    env["VSDD_CALLER"] = story_ready.write_caller(Path(str(root)))
     done = subprocess_run(argv, root, env)
     return done, env
 

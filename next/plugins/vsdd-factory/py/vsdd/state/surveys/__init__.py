@@ -309,9 +309,9 @@ def _subject(ctx: Ctx) -> str:
 
 
 def _checked_subject(value: str) -> str:
-    import re
+    from .. import origin_refusal as _origin_refusal
 
-    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}", value):
+    if not _origin_refusal.SUBJECT_RE.fullmatch(value):
         from ...cli.dispatch import Refuse
 
         raise Refuse(f"--subject {value!r} is not a subject name (letters, digits, ., _, -)")
@@ -504,7 +504,8 @@ def preconditions_step(ctx, *, stale_reopen: bool = False,
     )
     rows = check(
         ctx.root, ctx.frame.workflow, subject=ctx.subject, cycle=ctx.cycle,
-        hooks_alive=ctx.marker is not None, row_names=names,
+        hooks_alive=ctx.marker is not None, origin=(ctx.marker or {}).get("origin"),
+        row_names=names,
     )
     ctx.output["preconditions"] = rows
     unmet = [row for row in rows if not row["met"]]

@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import json
 import re
-import uuid
 from pathlib import Path
 
 import pytest
@@ -104,21 +103,12 @@ def test_registry_restored(promised_registry):
 
 def marker(root, *, agent_id, agent_type="vsdd-factory:spike-runner", cwd=None,
            session_id="sess-support") -> str:
-    """One caller marker, written where the hook runner writes them."""
-    key = uuid.uuid4().hex  # 32 hex characters, the schema's minimum length
-    value = {
-        "v": 1,
-        "key": key,
-        "session_id": session_id,
-        "agent_id": agent_id,
-        "agent_type": agent_type,
-        "cwd": str(cwd) if cwd else str(root),
-        "ts": "2026-11-26T00:00:00.000Z",
-    }
-    path = root / ".factory" / "local" / "hooks" / "calls" / f"{key}.json"
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(value), encoding="utf-8")
-    return key
+    """One caller marker, written through the suite's one marker writer (the
+    fence's form F1), the verdict shipped: a spike runner of a shipped run."""
+    from tests.unit.caller_markers import write
+
+    return write(root, session_id=session_id, agent_id=agent_id, agent_type=agent_type,
+                 cwd=cwd)
 
 
 def spike_request(question: str, **extra) -> dict:
@@ -147,7 +137,8 @@ def finding(question: str, verdict: str = "confirmed", answer: str = "it holds",
 def needs_spike_step(root, run_id: str, key: str, question: str,
                      agent_type: str = "vsdd-factory:implementer", agent_id: str = "") -> dict:
     """The hook-written ``needs_spike`` record of the asking step, through the
-    real step store."""
+    real step store. In the suite the call passes no verdict: the fixture of
+    decision D6 serves a shipped one, so this arrangement stores."""
     from vsdd.state import steps
 
     workflow, subject, rest = key.split("/", 2)

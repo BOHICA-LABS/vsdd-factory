@@ -729,11 +729,13 @@ def test_lock_span(tmp_path, monkeypatch):
             from tests.unit.test_delivery_pr_cmd import _env, plugin_copy
 
             launch = plugin_copy(tmp_path) / "launch.sh"
+            from tests.unit import story_ready
             done = subprocess.run(
                 ["sh", str(launch), "cli", "-C", str(world.root), "story", "deliver",
                  "--story", world.story, "--run", world.run, "--json"],
                 cwd=world.root, capture_output=True, text=True,
-                env={**_env(tmp_path), "HOME": str(tmp_path)},
+                env={**_env(tmp_path), "HOME": str(tmp_path),
+                     "VSDD_CALLER": story_ready.write_caller(world.root)},
             )
             assert done.returncode == 0, done.stderr
             payload = json.loads(done.stdout.strip().splitlines()[-1])

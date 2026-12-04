@@ -17,7 +17,7 @@ the row says it was not probed; what was not probed is listed in [[topic:script-
 
 | Place | What a hook sees there | What sits there |
 |---|---|---|
-| The main session's `Workflow` call, `PreToolUse` | The caller's keys only, which do not show which text will run (item 63) | Nothing new. Refusing here is the wider form, which was not chosen |
+| The main session's `Workflow` call, `PreToolUse` | The caller's keys only, which do not show which text will run (item 63) | The platform's own resume of a shipped workflow is refused here with the remedy to start the workflow again by its name; the survey continues the run from its records. Everything else passes. Refusing here in general is the wider form, which was not chosen |
 | The same call, `PostToolUse` | The text that launched and its run id, before any step makes a call (item 62) | O-LAUNCH: the launch record, and the judgement against the manifest. It refuses nothing |
 | A step's `vsdd` call | `agent_id`, `agent_type`, the main session's `session_id` and `transcript_path`; no key that names the run (item 56) | For `survey` and a run command: O-VERDICT, handed to the tool in the caller marker; O-OPEN and O-RUN. For any other command: nothing |
 | Every other tool call of a factory-typed step | The same | Nothing. See "Why not every call" |
@@ -35,7 +35,7 @@ the row says it was not probed; what was not probed is listed in [[topic:script-
 | `scriptPath` at the plugin's own file | Where the plugin lies outside the directories the session may read, the tool rejects the call: no hook fires and no run starts (item 61, route 4). Elsewhere it is a `scriptPath` run | Nothing to judge; or as `scriptPath` |
 | A shipped `name` beside a `script` | The named file runs (item 63): as started by name | `shipped`, which is right: the bytes are the plugin's. A conformance probe holds the platform to it |
 | A shipped `name` beside a `scriptPath` | The file runs, not the named workflow: as `scriptPath` | As `scriptPath` |
-| A resume in the same session: `scriptPath` at the run's saved copy, with `resumeFromRunId` | A second entry for the same run id, marked a resume | `shipped` when the first entry was, and every entry and the copy carry its digest. A copy changed before the resume is refused: `launch_conflict` when the resume's entry carries the changed text, `sources_differ` when it does not |
+| A resume in the same session: `scriptPath` at the run's saved copy, with `resumeFromRunId` | The shipped copy's resume is refused at the launch (`platform_resume`); only a resume of a copy that is not the plugin's is recorded: a second entry for the run id, marked a resume | `shipped` when the first entry was and one digest stands. Changed copy: `launch_conflict`, or `sources_differ` |
 | A session ended, resumed with `claude --resume`, the run then relaunched | The CLI's help says a resume reuses the session id unless `--fork-session` is given, so the entry joins the first launch's. Not probed | `shipped`, as the row above, where the id and the folder are kept; otherwise `resumed_elsewhere`. A leg of the probe records which |
 | A session moved to the background, the run relaunched there | As the row above where the background session has the same id. Not probed | `shipped`; otherwise `resumed_elsewhere`. A leg of the probe records which |
 | A relaunch in a forked session (`--fork-session`), or in the copy `--bg --resume` starts of a running session | A new session id: the entry is a resume, with no launch before it in that session's record. Not probed | `resumed_elsewhere`; or `platform_unrecognised`, where the fork's folder does not hold the run. The message names the workflow's command, which continues the work from disk |
@@ -47,10 +47,22 @@ the row says it was not probed; what was not probed is listed in [[topic:script-
 | A run that is open while the plugin is rebuilt, updated or reloaded | Its entry was written before the change | `shipped`, as before the change: no later check reads the manifest ([[packaging:workflow-manifest]]) |
 | A run launched after such a change, in a session that began before it | An entry judged against the new manifest | `not_shipped` where the session still holds the earlier text (item 64), with the line that says to start a new session |
 | A session started with `--no-session-persistence`, or with `CLAUDE_CODE_SKIP_PROMPT_HISTORY=1` (`=0` reads as unset: [[topic:platform-proven-7]], item 97) | Not probed | Both are documented as writing no transcripts; `=1` left none. Where the step's transcript is not on disk: `platform_unrecognised`, whose message names both switches. A conformance probe records what such a session leaves |
+| A run going when the session is cleared with `/clear` | The SessionStart of the cleared session notes the clear in the record | `session_cleared`, the run is not carried (items 68, 106) |
 | The main session's own Bash call | None | `main_session`; [[rule:gate-guard]] has already refused the pipeline commands for its row |
 
 The keys of a `Workflow` call are never read to decide. `scriptPath` wins over `name`, and `name` over
 `script`, was seen on one version and is undocumented (item 63), so the rule rests on what launched.
+
+## The refused survey's error
+
+A workflow's result keeps 600 characters of `summary`, and most refusal messages do not fit. So the
+survey's `error` on this refusal names each unmet row — `hooks_alive: <its detail>` when there is no
+marker, then `shipped_script: <lead>` — where `lead` is the message's own sentences with the remedy
+moved to the front: the tag `[origin/<code>]`, the filled `do` of the verdict, then `told`, then
+parts 3 and 4 of the codes table's head. The remedy ends at or before character 560
+(`LEAD_CHARS`), the head a shipped script passes on, and the row's own `detail` stays the message,
+the four parts in the table's order. A shipped script answers a refusal at once with `status:
+'blocked'`, the first 560 characters of the `error`, and `next` as given; it asks no second time.
 
 A shipped script calls `workflow()` only with a literal name of this plugin's roster, and a universal
 test holds every script to that (O-SCRIPT in [[table:script-origin-proof-checks]]). It is what makes
@@ -82,7 +94,8 @@ Four cases, in a factory project.
 3. **One that runs `vsdd` commands from its steps.** A command that is not a run command answers as
    for any caller under its row; it is not judged and waits for nothing. `vsdd survey` and every run
    command are refused with the message and its start line (O-OPEN, O-RUN); for an
-   untyped step `gate-guard` has refused them already. Each refusal writes one event and nothing else.
+   untyped step `gate-guard` has refused them already. A refused step result also leaves the
+   runner's own `rule.block` line. Each refusal writes one event and nothing else.
 4. **One a person keeps changing.** The platform's own loop is to edit a run's saved script, which
    lies under the session's directory, and launch it again. [[rule:write-scopes]] blocks that edit as a
    write outside the project, and its fix line says where the loop belongs: keep the script as a file

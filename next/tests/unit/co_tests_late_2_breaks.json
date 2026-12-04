@@ -76,7 +76,7 @@
  {
   "id": "origin-judge-call",
   "file": "next/plugins/vsdd-factory/py/vsdd/rules/script_origin.py",
-  "old": "    ctx.origin = _origin.judge(ctx.raw, ctx.root)",
+  "old": "    ctx.origin = _origin.judge(ctx.raw, ctx.root, wait=0.0)",
   "new": "    pass  # BREAK: the rule no longer calls the judge",
   "tests": [
    "tests/hooks/test_origin_verdict_runner.py::test_late_line_shipped"

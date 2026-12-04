@@ -1,0 +1,38 @@
+[
+ {
+  "id": "WR-origin-refusals-F2-1",
+  "origin": "widening origin-refusals, fixer round 2",
+  "severity": "blocker",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/registry.py (the step-results SelfCase)",
+  "problem": "The shipped selftest case for step-results expects the block run_not_live, but the case's probe carries no verdict, so the rule's own O-STORE refusal (not_shipped_run) is judged first and blocks instead: the case is wrong_block, `vsdd hooks selftest` answers ok false (9 of 10), and doctor's hooks.selftest row fails on a ready project (row U5 of 1.4 and a remedy the refusals point to). Routed by the round-1 fixer to the hook wiring as WR-origin-refusals-F1-1 and entered by the confirmation as WR-origin-refusals-C1-1.",
+  "proposed_resolution": "Settled in this tree by the hunk the confirmation's remedy words (the case's expected code becomes not_shipped_run, with the reasoning in a comment at the row): the selftest's probe, a step result with no verdict, is exactly the door's own demonstration, and a run_not_live store refusal cannot be spelled as a static case without re-typing the recorder's launch record, so no second case was added. The hunk needs the orchestrating session's sanction at the report; left undone, doctor lands red on every ready project.",
+  "packages": [
+   "P2"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-origin-refusals-F2-2",
+  "origin": "widening origin-refusals, fixer round 2",
+  "severity": "blocker",
+  "where": "next/tests/unit/test_session_rules_selftest.py::test_shipped_cases",
+  "problem": "The test pins the shipped case table to the step-results case's code: with the case's code changed to not_shipped_run (WR-origin-refusals-F2-1), the two pinned tuples ('step-results', 'run_not_live') are stale and the test fails on the tree.",
+  "proposed_resolution": "Settled in this tree by a hunk in the return: the two pins read ('step-results', 'not_shipped_run'). The pin's keeper must follow the case's code; left undone, the selftest suite is red after the F2-1 hunk.",
+  "packages": [
+   "H9"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-origin-refusals-F2-3",
+  "origin": "widening origin-refusals, fixer round 2",
+  "severity": "blocker",
+  "where": "next/tests/unit/sweep_project.py (Sweep.marker)",
+  "problem": "Sweep.marker() calls gate_project.write_caller(root) without the required agent_type argument, so the call raises TypeError whenever the fence's form F2 mints a fresh marker for a sweep command: the sweep-cli tests that take the fresh key cannot run.",
+  "proposed_resolution": "Settled in this tree by a hunk in the return: marker() gained the agent_type keyword with the sweep's implementer default, forwarding it to write_caller. Left undone, the F2 keys of WR-origin-refusals-1's remedy cannot be minted and the sweep tests stay red.",
+  "packages": [
+   "G7"
+  ],
+  "on_slice_path": true
+ }
+]

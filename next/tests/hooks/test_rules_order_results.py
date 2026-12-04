@@ -22,6 +22,8 @@ ROW = RuleEntry(
 
 
 def call(p, result, *, agent_type="vsdd-factory:scenario-reviewer"):
+    from tests.hooks.origin_steps import SHIPPED_ROW
+
     payload = {
         "hook_event_name": "PreToolUse",
         "tool_name": "StructuredOutput",
@@ -31,7 +33,8 @@ def call(p, result, *, agent_type="vsdd-factory:scenario-reviewer"):
         "cwd": str(p.root),
         "tool_input": result,
     }
-    code, out, err = run_hook(payload, "gate", entries=(ROW,), env=base_env(p.root))
+    code, out, err = run_hook(payload, "gate", entries=(SHIPPED_ROW, ROW),
+                              env=base_env(p.root))
     rewrite = out.strip() if "grounded" in out else None
     return code, err, out.strip() or None, rewrite
 

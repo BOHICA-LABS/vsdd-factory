@@ -268,6 +268,45 @@ def live_run(tmp_path):
     return p.root, str(p.worktree), _values(p)
 
 
+def _origin_session(p: StoryProject, tmp_path, *, shipped: bool, session_id: str) -> dict:
+    """The session identity of a step of the run, judged: the launch goes
+    through the real recorder (tests/hooks/origin_steps.py)."""
+    from tests.hooks import origin_steps
+
+    keys = origin_steps.session(
+        tmp_path, p.root, shipped=shipped, keys=("name",),
+        session_id=session_id, agent_id="wf-step-3", run=p.run,
+    )
+    return keys
+
+
+def shipped_run(tmp_path):
+    """A live run whose steps judge shipped: the values carry the session,
+    agent and transcript the case payload sends."""
+    p = _story_fixture(tmp_path)
+    red(p)
+    green(p)
+    keys = _origin_session(p, tmp_path, shipped=True, session_id="sess-case-shipped")
+    values = _values(p)
+    values.update({"session": keys["session_id"], "agent": keys["agent_id"],
+                   "transcript": keys["transcript_path"]})
+    return p.root, str(p.worktree), values
+
+
+def improvised_run(tmp_path):
+    """The same shape, judged ``not_shipped``: the launch was the session's
+    own edited copy of the script."""
+    p = _story_fixture(tmp_path)
+    red(p)
+    green(p)
+    keys = _origin_session(p, tmp_path, shipped=False,
+                           session_id="sess-case-improvised")
+    values = _values(p)
+    values.update({"session": keys["session_id"], "agent": keys["agent_id"],
+                   "transcript": keys["transcript_path"]})
+    return p.root, str(p.worktree), values
+
+
 def _values(p: StoryProject) -> dict:
     return {
         "root": str(p.root),
@@ -284,6 +323,8 @@ CASE_PROJECTS = {
     "story-after-red": story_after_red,
     "story-committed": story_committed,
     "live-run": live_run,
+    "shipped-run": shipped_run,
+    "improvised-run": improvised_run,
     "open-decision": open_decision,
 }
 

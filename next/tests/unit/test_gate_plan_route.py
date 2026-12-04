@@ -512,13 +512,16 @@ def test_t21_kill_points(tmp_path):
     if bin_vsdd.is_file():
         root = gp.project(tmp_path / "bin")
         run = gp.feature_run(root, "trivial", run_session="session-bin")
+        from tests.unit.story_ready import write_caller
+
         done = subprocess.run(
             [str(bin_vsdd), "-C", str(root), "feature", "route", "--run", run,
              "--delta-file", str(gp.delta_file(root, intent="enhancement",
                                                contracts_changed=[], contracts_added=[])),
              "--json"],
             capture_output=True, text=True,
-            env={"HOME": str(Path(root).parent), "PATH": with_uv("/usr/bin:/bin")},
+            env={"HOME": str(Path(root).parent), "PATH": with_uv("/usr/bin:/bin"),
+                 "VSDD_CALLER": write_caller(root)},
         )
         answer = json.loads(done.stdout)
         if gp.provider("vsdd.state.surveys.feature"):

@@ -56,7 +56,7 @@ def test_t24_approve_survey_plan_checkpoint(tmp_path, monkeypatch):
                    lambda record: record.update({"waves": {"w1": []}}))
 
     code, out, _err = spp.vsdd(root, "checkpoint", "plan", "--run", run_id,
-                               "--json", tmp=tmp_path)
+                               "--json", key=spp.caller_key(root), tmp=tmp_path)
     data = json.loads(out)
     assert code == 0 and data["status"] == "done", data
     assert data["progress"] is True
@@ -76,6 +76,7 @@ def plan_review_ok_local(monkeypatch):
     plan/spec/feature review verdict in converged so the close mechanics are
     what each test exercises. "scenarios" keeps the real verdict (RS P9 b)."""
 
+    import vsdd.state as state_pkg
     from vsdd.state import verdicts as _verdicts
 
     real = _verdicts.verdict
@@ -91,4 +92,26 @@ def plan_review_ok_local(monkeypatch):
     _verdicts.verdict = fake
     yield
     _verdicts.verdict = real
+    # ORCH-263: a read of ``vsdd.state.verdict`` while the fake stood
+    # materialized the flat name from the module; the fake is lifted here, so
+    # the cached flat name goes with it and the next read in this process
+    # resolves the real function again — nothing of the fake outlives the
+    # test on the package.
+    state_pkg.__dict__.pop("verdict", None)
 
+
+
+def test_the_fixture_leaves_nothing_on_the_facade(tmp_path):
+    """ORCH-263: while the fake stands the facade's flat name reads it — the
+    read that used to leave the fake cached on the package — and at the
+    teardown the flat name is dropped, so the next read of
+    ``vsdd.state.verdict`` in the process resolves the real function again.
+    The holding: in one process, this file before
+    tests/unit/test_verdicts.py::test_flat_name_resolves."""
+    import vsdd.state as state_pkg
+    from vsdd.state import verdicts as verdicts_mod
+
+    assert state_pkg.verdict is verdicts_mod.verdict
+    stood = state_pkg.verdict(tmp_path, "S-1.1", workflow="spec")
+    assert stood["outcome"] == "converged", stood
+    assert state_pkg.verdict is verdicts_mod.verdict

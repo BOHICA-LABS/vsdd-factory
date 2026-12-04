@@ -1,0 +1,8 @@
+[
+ {
+  "id": "WR-origin-refusals-1",
+  "outcome": "not-fixed",
+  "what_was_done": "The five named reds are closed. Each one's break fails its test in a clone of the mark refs/widen/origin-refusals/last (0a9ca139, equal to the worktree): dropping either sweep key fails test_pending_then_result; dropping the weight call's key fails test_printed_weight_is_the_dispatchers; dropping the stand-in row fails test_t4; minting for an explicit env in run_gate fails the refreeze leg; dropping open_as's run= fails test_spike_bounds_seam::test_step. The class is not closed. tests/hooks/test_rules_fail_closed.py::test_locked_rule_ignores_strength and ::test_block_texts_survive_the_wrapper fail on the tree, alone, and pass at the base 17d8eaca in a clone (11 passed). Both send a step identity (run r-none) through the real launcher with no session keys. The store's door therefore refuses first, with 'step-results/not_shipped_run' and '[origin/platform_unrecognised]', where both tests assert 'step-results/run_not_live'. The finding named a differential of the whole suite as the test of done, and it was not run. A probe over every test file that sends a step identity without the forms, and over every test that asserts a step-results code, found these two and no others. It is not the whole suite.",
+  "where": "next/tests/hooks/test_rules_fail_closed.py (test_locked_rule_ignores_strength, test_block_texts_survive_the_wrapper)"
+ }
+]

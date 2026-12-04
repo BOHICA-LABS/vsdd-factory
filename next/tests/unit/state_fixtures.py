@@ -11,7 +11,6 @@ the integration branch's ``ref`` and its digest.
 
 from __future__ import annotations
 
-import secrets
 import subprocess
 import tomllib
 from pathlib import Path
@@ -106,21 +105,11 @@ def git_out(cwd: Path, *args: str, check: bool = True) -> str:
 
 def caller_marker(root: Path, session: str, *, agent_id: str = "", agent_type: str = "",
                   cwd=None) -> str:
-    """One caller marker for the session, written by
-    ``hooks.caller.write_marker``; returns the key a ``VSDD_CALLER`` carries."""
-    from vsdd.hooks.caller import write_marker
+    """One caller marker for the session, written through the suite's one
+    marker writer (RS P5, Q1); returns the key a ``VSDD_CALLER`` carries."""
+    from tests.unit.caller_markers import write
 
-    class _Context:
-        pass
-
-    context = _Context()
-    context.session_id = session
-    context.agent_id = agent_id
-    context.agent_type = agent_type
-    context.cwd = str(cwd or root)
-    key = secrets.token_hex(16)
-    write_marker(context, key, root)
-    return key
+    return write(root, session_id=session, agent_id=agent_id, agent_type=agent_type, cwd=cwd)
 
 
 def approve_spec(root: Path, cycle: str = CYCLE, *, accepted=()) -> dict:

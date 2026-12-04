@@ -135,21 +135,9 @@ def write_caller(root, agent_type: str, session_id: str = story_ready.SESSION) -
 
 
 def _write_caller(root, agent_type: str, session_id: str) -> str:
-    import secrets
+    from tests.unit.caller_markers import write
 
-    key = secrets.token_hex(8)
-    directory = Path(root) / ".factory" / "local" / "hooks" / "calls"
-    directory.mkdir(parents=True, exist_ok=True)
-    (directory / f"{key}.json").write_text(
-        json.dumps({
-            "session_id": session_id,
-            "agent_id": "a-1",
-            "agent_type": agent_type,
-            "cwd": str(root),
-        }),
-        encoding="utf-8",
-    )
-    return key
+    return write(root, session_id=session_id, agent_id="a-1", agent_type=agent_type)
 
 
 def env_with(root, agent_type: str) -> dict:
@@ -164,12 +152,21 @@ def _git(tree: Path, *args: str) -> str:
     return done.stdout
 
 
-def run_gate(root, *args, env) -> tuple[int, dict, str]:
-    """One gate command run with --json; returns (code, result, stderr)."""
+def run_gate(root, *args, env=None) -> tuple[int, dict, str]:
+    """One gate command run with --json; returns (code, result, stderr). A
+    run command carries a marker (the fence's form F2): a call with
+    ``env=None`` takes a fresh one, written per call. An explicit ``env``
+    stands exactly as it is given, so an env without ``VSDD_CALLER`` stays
+    a no-marker call — the origin refusal it meets is part of the answer."""
     import io
 
     from vsdd.cli import dispatch
 
+    if env is None:
+        environ = {"HOME": str(Path(root).parent),
+                   "VSDD_CALLER": story_ready.write_caller(root)}
+    else:
+        environ = dict(env)
     wait = [] if "--wait" in args else ["--wait", "120"]
     out, err = io.StringIO(), io.StringIO()
     code = dispatch.main(
@@ -177,7 +174,7 @@ def run_gate(root, *args, env) -> tuple[int, dict, str]:
         stdout=out,
         stderr=err,
         stdin_tty=True,
-        environ=env,
+        environ=environ,
     )
     return code, (json.loads(out.getvalue()) if out.getvalue() else {}), err.getvalue()
 

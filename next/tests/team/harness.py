@@ -113,7 +113,11 @@ class Result:
 def marker(clone, *, session: str, agent_type: str) -> str:
     """Write one caller marker in the clone and answer its key (Q13): the
     real ``vsdd.hooks.model.Ctx``, built as ``hooks/main.py`` builds it, is
-    given to ``caller.write_marker``."""
+    given to ``caller.write_marker``. The agent caller's marker carries the
+    shipped verdict in the runner's own shape (ORCH-215: the fence's
+    ``tests.unit.caller_markers``) — a run command of the doubled agent
+    reaches the command's own answer."""
+    from tests.unit.caller_markers import shipped
     from vsdd.hooks.caller import write_marker
     from vsdd.hooks.model import Ctx
 
@@ -126,6 +130,7 @@ def marker(clone, *, session: str, agent_type: str) -> str:
         "cwd": str(clone.root),
     }
     ctx = Ctx(payload, dict(clone.env()), "test", str(clone.root))
+    ctx.origin = shipped()
     write_marker(ctx, key, clone.root)
     return key
 

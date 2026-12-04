@@ -83,8 +83,10 @@ def test_same_as_base(tmp_path):
 
 
 def test_the_no_marker_answer_lists_its_rows(tmp_path):
-    """RS P14's no-marker answer: the refusal lists the frame's rows
-    (WR-survey-build-10)."""
+    """RS P14's no-marker answer, at the listing D2 decides for the row
+    ``shipped_script`` (RS P3): the refusal lists the rows judged so far —
+    project_ready, hooks_alive, shipped_script — and the frame's own rows
+    are judged later, on synced state under team use."""
     from tests.unit.story_ready import run_vsdd
 
     root = sbp.make(tmp_path)
@@ -93,9 +95,9 @@ def test_the_no_marker_answer_lists_its_rows(tmp_path):
     data = json.loads(out)
     assert code == 1
     names = [row["name"] for row in data["preconditions"]]
-    for name in ("spec_approved", "story_admitted",
-                 "dependencies_delivered", "commands_configured"):
-        assert name in names, (name, names)  # the frame's rows, listed
+    assert names == ["project_ready", "hooks_alive", "shipped_script"], names
+    assert data["error"].startswith("hooks_alive: no caller marker"), data["error"]
+    assert "shipped_script: [origin/unjudged]" in data["error"], data["error"]
 
 
 def test_same_as_base_checkpoint(tmp_path):

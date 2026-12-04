@@ -127,6 +127,12 @@ the usage refusal's, as for the survey. Decisions of the build:
 - D7: a unit's exceptional decision is `<kind>.<unit>`, the unit its subject, else its workflow; a
   blocked record or the stuck count (`limits.failed_runs_before_stuck` runs without a stage entry or
   a decision) opens `blocked.<unit>` and the result is `blocked`.
+- An ended run answers from the closures and writes nothing: `done`, or `needs_human` while the
+  closure's decision pointer stands open; a closure that is not closed answers `blocked` with the
+  open `blocked.<unit>` or `spec-gap.<unit>` decision of the unit held in `decisions`, spelled as
+  the live close spells what it opened, else `partial`; and the answer carries `ended`, the time
+  the run ended, so a session that asks again is told the run is over and not sent to start the
+  workflow once more.
 - D10: the `plan` checkpoint sets an amendment request `done` once the cycle's own `spec` decision
   was approved after the request's `received`.
 - D12: when a decision opens, the configured channel sends one notification, as [[config:notify]]

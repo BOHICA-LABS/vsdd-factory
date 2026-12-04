@@ -310,14 +310,19 @@ def test_asker_type_mismatch(tmp_path):
 
 
 def test_no_caller(tmp_path):
-    """R2: no marker, or the main session's (an empty agent id)."""
+    """R2: no marker at all — the dispatcher's origin gate refuses (no caller
+    is exempt) — and the main session's marker (an empty agent id), which the
+    origin gate admits and the spike command refuses itself."""
     root = _repo.make_project(tmp_path)
     run_id, key = sup.prepare(root)
-    # No marker at all:
+    # No marker at all: the origin refusal, exit 2 with the failure object.
     code, reply = sup.spike(root, "spike", "open", "--run", run_id, "--step", key,
                             "--json", environ={})
-    assert code == 1 and reply["reason"] == "no_caller"
-    # The main session's marker:
+    assert code == 2, reply
+    assert reply["ok"] is False, reply
+    assert reply["error"].startswith("[origin/unjudged]"), reply
+    # The main session's marker: admitted by the origin gate, refused by the
+    # spike command's own check.
     main_env = sup.marker_for(root, agent_id="", agent_type="")
     code2, reply2 = sup.spike(root, "spike", "open", "--run", run_id, "--step", key,
                               "--json", environ=main_env)

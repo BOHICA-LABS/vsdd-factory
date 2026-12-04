@@ -141,6 +141,7 @@ def _git(root, *args, input_=None):
 
 def _release(ns, cycle_id: str):
     """``gate release --only baseline`` through the real dispatcher."""
+    from tests.unit.story_ready import write_caller
     from vsdd.cli import dispatch
     from vsdd.state import runs
 
@@ -152,7 +153,10 @@ def _release(ns, cycle_id: str):
     code = dispatch.main(
         ["-C", str(ns.root), "gate", "release", "--only", "baseline",
          "--run", run_id, "--wait", "540", "--json"],
-        stdout=o, stderr=e, stdin_tty=True, environ={"HOME": str(home)})
+        stdout=o, stderr=e, stdin_tty=True,
+        # A run command: a fresh shipped marker per call (the origin gate,
+        # ORDER 1.2's rule 2).
+        environ={"HOME": str(home), "VSDD_CALLER": write_caller(ns.root)})
     out = o.getvalue()
     return code, (json.loads(out) if out else {}), e.getvalue()
 

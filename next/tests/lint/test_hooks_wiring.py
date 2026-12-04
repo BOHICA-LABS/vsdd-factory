@@ -171,7 +171,7 @@ def test_shape():
     expected = {
         "PreToolUse": 4.0, "UserPromptExpansion": 4.0, "SubagentStop": 4.0,
         "SessionStart": 8.0, "PreCompact": 25.0, "SubagentStart": 1.0,
-        "SessionEnd": 1.0, "PostToolUse": 1.0,
+        "SessionEnd": 1.0, "PostToolUse": 4.0,
     }
     for event in registry.EVENTS:
         assert event.deadline == expected[event.name], event.name

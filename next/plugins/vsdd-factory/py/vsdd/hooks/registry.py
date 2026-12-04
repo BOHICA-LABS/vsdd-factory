@@ -105,8 +105,11 @@ EVENTS: tuple[EventSpec, ...] = (
     ),
     # Decision D36: wired for Workflow and nothing else — the recorder's one
     # launch line per accepted run, in notify mode. Outside the row markers:
-    # this row is the widening's, not a record store's injection.
-    EventSpec("PostToolUse", "notify", "^Workflow$", 15, 1.0),
+    # this row is the widening's, not a record store's injection. The
+    # recorder's deadline is 4 seconds inside the platform limit of 15
+    # (ORCH-163: under load a launch took 4 to 8 seconds, and a lost capture
+    # costs the run its record).
+    EventSpec("PostToolUse", "notify", "^Workflow$", 15, 4.0),
     EventSpec("SubagentStart", "notify", "^vsdd-factory:|^workflow-subagent$", 15, 1.0, is_async=True),
     EventSpec("SubagentStop", "notify", "^vsdd-factory:|^workflow-subagent$", 15, 4.0),
     EventSpec("PreCompact", "notify", None, 30, 25.0),
@@ -434,10 +437,12 @@ RULES: tuple[RuleEntry, ...] = (
 
     # The script-origin row stands directly above step-results, and nowhere
     # else: PreToolUse rules run in table order, and step-results reads the
-    # verdict script-origin sets in the same call (decision D36-2).
+    # verdict script-origin sets in the same call (decision D36-2). Workflow
+    # rides at PreToolUse for the one refusal at the launch (ORCH-158).
     RuleEntry(
         id="script-origin",
-        on=(("PostToolUse", ("Workflow",)), ("PreToolUse", ("Bash", "StructuredOutput")),
+        on=(("PostToolUse", ("Workflow",)),
+            ("PreToolUse", ("Bash", "StructuredOutput", "Workflow")),
             ("SessionStart", ())),
         kind="recorder",
         fail="open",
@@ -591,7 +596,14 @@ SELFTEST: tuple[SelfCase, ...] = (
     ),
     SelfCase(
         rule="step-results",
-        code="run_not_live",
+        # The case's probe carries no verdict, so the store's door refuses
+        # it first of all (O-STORE, D36-10 part 1): the rule's own
+        # ``not_shipped_run`` block, judged before anything of the result.
+        # A run-not-live store refusal needs an admitted call, and a static
+        # case cannot carry one: the verdict would have to be spelled into
+        # the launch record the real judge reads, which is the recorder's
+        # own writing, never a second text.
+        code="not_shipped_run",
         payload={
             "hook_event_name": "PreToolUse",
             "tool_name": "StructuredOutput",

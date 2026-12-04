@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 from tests.unit import release_project as rp
+from tests.unit import story_ready
 from tests.unit import wave_project
 from tests.unit.gate_project import STORY
 from vsdd.cli import dispatch
@@ -18,12 +19,14 @@ KEYS = {"build": "true", "lint": "true"}
 
 
 def _run(ns, *args, wait=None):
+    # A run command carries a fresh marker per call (the fence's form F2).
     home = Path(ns.root).parents[1]
     o, e = io(), io()
     code = dispatch.main(
         ["-C", str(ns.root), "gate", "release", *args,
          *(["--wait", str(wait)] if wait is not None else []), "--json"],
-        stdout=o, stderr=e, stdin_tty=True, environ={"HOME": str(home)})
+        stdout=o, stderr=e, stdin_tty=True,
+        environ={"HOME": str(home), "VSDD_CALLER": story_ready.write_caller(ns.root)})
     out = o.getvalue()
     return code, (json.loads(out) if out else {}), e.getvalue()
 
@@ -116,7 +119,8 @@ def test_bad_config(tmp_path):
     o, e = io(), io()
     code = dispatch.main(["-C", str(ns.root), "gate", "release", "--run", "r-1",
                           "--json"], stdout=o, stderr=e, stdin_tty=True,
-                         environ={"HOME": str(Path(ns.root).parents[1])})
+                         environ={"HOME": str(Path(ns.root).parents[1]),
+                                  "VSDD_CALLER": story_ready.write_caller(ns.root)})
     assert code == 2
     assert "the configuration could not be loaded" in e.getvalue(), e.getvalue()
     assert "not mounted" not in e.getvalue()
@@ -148,13 +152,16 @@ def test_usage(tmp_path):
     o, e = io(), io()
     code = dispatch.main(["-C", str(ns.root), "gate", "release", "--run", ns.run,
                           "--repo", "hub", "--json"], stdout=o, stderr=e,
-                         stdin_tty=True, environ={"HOME": str(Path(tmp_path).parents[0] if (Path(tmp_path) / "proj").exists() else tmp_path)})
+                         stdin_tty=True,
+                         environ={"HOME": str(Path(tmp_path).parents[0] if (Path(tmp_path) / "proj").exists() else tmp_path),
+                                  "VSDD_CALLER": story_ready.write_caller(ns.root)})
     assert code == 2
     assert "not built" in e.getvalue()
     o, e = io(), io()
     code = dispatch.main(["-C", str(ns.root), "gate", "release", "--json"],
                          stdout=o, stderr=e, stdin_tty=True,
-                         environ={"HOME": str(Path(tmp_path).parents[0] if (Path(tmp_path) / "proj").exists() else tmp_path)})
+                         environ={"HOME": str(Path(tmp_path).parents[0] if (Path(tmp_path) / "proj").exists() else tmp_path),
+                                  "VSDD_CALLER": story_ready.write_caller(ns.root)})
     assert code == 2
 
 

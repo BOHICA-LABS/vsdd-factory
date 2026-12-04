@@ -12,8 +12,8 @@
   {
     "id": "TP-B8-pre-round-env",
     "file": "next/tests/unit/test_gate_plan_route.py",
-    "old": "            env={\"HOME\": str(Path(root).parent), \"PATH\": with_uv(\"/usr/bin:/bin\")},",
-    "new": "            env={\"HOME\": str(Path(root).parent), \"PATH\": \"/usr/bin:/bin\"},",
+    "old": "            env={\"HOME\": str(Path(root).parent), \"PATH\": with_uv(\"/usr/bin:/bin\"),\n                 \"VSDD_CALLER\": write_caller(root)},",
+    "new": "            env={\"HOME\": str(Path(root).parent), \"PATH\": \"/usr/bin:/bin\",\n                 \"VSDD_CALLER\": write_caller(root)},",
     "tests": [
       "tests/unit/test_ci_tool_path_round.py::test_the_converted_arrangements_stay_converted"
     ],

@@ -21,6 +21,7 @@ DISCOVER_SCENARIO = NEXT / "tests" / "workflows" / "discover_scenario.mjs"
 NODE = NEXT / "plugins" / "vsdd-factory" / "bin"
 
 from tests.unit import test_registers_ideas_support as ideas  # noqa: E402
+from tests.unit.caller_markers import shipped  # noqa: E402
 
 
 def _commit_all(root: Path) -> None:
@@ -35,17 +36,16 @@ def _commit_all(root: Path) -> None:
     )
 
 
-def _caller(root: Path, session: str = "sess-rp", agent_id: str = "", agent_type: str = "") -> str:
-    """One caller marker, where the hook runner writes them. A marker is read
-    once, and the spike commands need the runner's agent id."""
-    key = uuid.uuid4().hex
-    directory = root / ".factory" / "local" / "hooks" / "calls"
-    directory.mkdir(parents=True, exist_ok=True)
-    (directory / f"{key}.json").write_text(
-        json.dumps({"session_id": session, "agent_id": agent_id, "agent_type": agent_type, "cwd": str(root)}),
-        encoding="utf-8",
-    )
-    return key
+def _caller(root: Path, session: str = "sess-rp", agent_id: str = "", agent_type: str = "",
+            origin=shipped()) -> str:
+    """One caller marker through the fence's one writer (ORCH-215, ORCH-172:
+    the runner's agent of a shipped run, the verdict in the marker's
+    ``origin``); ``origin=None`` writes a marker with no verdict at all. A
+    marker is read once, and the spike commands need the runner's agent id."""
+    from tests.unit.caller_markers import write
+
+    return write(root, session_id=session, agent_id=agent_id, agent_type=agent_type,
+                 cwd=root, origin=origin)
 
 
 def _runner_vsdd(root: Path, *words: str) -> tuple[int, dict]:
@@ -53,6 +53,19 @@ def _runner_vsdd(root: Path, *words: str) -> tuple[int, dict]:
     the entry's own agent (rp_quick's openings run through open_as)."""
     key = _caller(root, agent_id="a-runner", agent_type="vsdd-factory:spike-runner")
     return _vsdd(root, *words, key=key)
+
+
+def _shipped_session(root: Path, run: str, agent_id: str = "a-runner",
+                     session: str = "sess-support") -> dict:
+    """The payload keys of a step of the shipped run (the fence's form F4),
+    the launch through the real recorder once per run: a test's repeated
+    opening of the run hands the same keys back, for a second fresh line in
+    the launch record reads ``launch_conflict``. Another agent opens its own
+    session, whose record holds the launch alone."""
+    from tests.hooks import origin_steps
+
+    return origin_steps.session(root.parent, root, session_id=session,
+                                agent_id=agent_id, run=run)
 
 
 def _env(root: Path, key: str) -> dict:
@@ -166,6 +179,15 @@ def test_rp_quick(tmp_path: Path) -> None:
     code, bogus = _vsdd(root, "spike", "open", "--run", "r-bogus", "--json")
     assert code == 1 and bogus["state"] == "refused", bogus
 
+    # One caller keeps no verdict (ORCH-172): a run command of a caller the
+    # rule never judged is refused with exit 2 before the command's own
+    # answer is read.
+    key = _caller(root, agent_id="a-runner", agent_type="vsdd-factory:spike-runner",
+                  origin=None)
+    code, unjudged = _vsdd(root, "spike", "open", "--run", "r-bogus", "--json", key=key)
+    assert code == 2, (code, unjudged)
+    assert unjudged.get("error", "").startswith("[origin/unjudged]"), unjudged
+
     # The real survey, the dump's command with the real question: the survey relay
     # dictates no -C (the run id and directories come from its own answer).
     subs = [("--question-uri q ", f"--question-uri {ideas.enc('cold start?')} ")]
@@ -204,7 +226,7 @@ def test_rp_quick(tmp_path: Path) -> None:
     ])
     if not worktree.exists():
         worktree.mkdir(parents=True)
-    code, reply = bounds.open_as(root, command, cwd=worktree)
+    code, reply = bounds.open_as(root, command, cwd=worktree, run=run_id)
     assert code == 0 and reply.get("state") in ("opened", "cached"), reply
     ledger_id = reply["ledger_id"]
     assert ledger_id, reply
@@ -298,7 +320,8 @@ def test_rp_named_and_second_session(tmp_path: Path) -> None:
         ("-C /proj", "-C " + shlex.quote(str(project_dir))),
         ("bench", "parser"),
     ])
-    code, reply = bounds.open_as(root, first_env_command)
+    keys = _shipped_session(root, run_id)
+    code, reply = bounds.open_as(root, first_env_command, keys=keys)
     if code == 0:
         # create_spike landed with survey-upkeep: the entry opens and the worktree is built.
         assert reply["state"] in ("opened", "attached"), reply
@@ -311,7 +334,7 @@ def test_rp_named_and_second_session(tmp_path: Path) -> None:
         assert match, reply
         command = match.group(0).replace(" in the project root", "").strip()
         subprocess.run(["/bin/sh", "-c", command], cwd=root, check=True, capture_output=True, timeout=60)
-        code, reply = bounds.open_as(root, first_env_command)
+        code, reply = bounds.open_as(root, first_env_command, keys=keys)
         assert code == 0 and reply["state"] in ("opened", "attached"), reply
     ledger_id = reply["ledger_id"]
     entry_first = reply["entry"]
@@ -332,7 +355,10 @@ def test_rp_named_and_second_session(tmp_path: Path) -> None:
 
     # A second session: another agent's open attaches to the same entry, with no second worktree.
     second_command = first_env_command
-    code, attached = bounds.open_as(root, second_command, agent_id="a-second")
+    second_keys = _shipped_session(root, run_id, agent_id="a-second",
+                                   session="sess-support-second")
+    code, attached = bounds.open_as(root, second_command, agent_id="a-second",
+                                    keys=second_keys)
     assert code == 0 and attached["state"] in ("attached", "opened"), attached
     assert attached["ledger_id"] == ledger_id, attached
     entry_second = attached["entry"]
@@ -427,7 +453,8 @@ def test_rp_close(tmp_path: Path) -> None:
         ("-C /proj", "-C " + shlex.quote(str(survey["project_dir"]))),
         ("bench", "closer"),
     ])
-    code, opened = _open_with_remedy(bounds, root, command)
+    code, opened = _open_with_remedy(bounds, root, command,
+                                     keys=_shipped_session(root, survey["run_id"]))
     assert opened["state"] in ("opened", "attached"), opened
     final = _finding(root, tmp_path, ledger_id=opened["ledger_id"], verdict="answered", answer="done with it")
     close_command = _materialise(close_line, [("bench", "closer"), ("<that file>", shlex.quote(str(final)))]) + " --json"
@@ -435,17 +462,17 @@ def test_rp_close(tmp_path: Path) -> None:
     assert code == 0 and closed["state"] == "closed", closed
 
 
-def _open_with_remedy(bounds, root: Path, command: str) -> tuple[int, dict]:
+def _open_with_remedy(bounds, root: Path, command: str, *, keys: dict) -> tuple[int, dict]:
     """One named opening, its worktree remedy relayed and run when the tool
     answers ``worktree_not_built`` (A8: no ``create_spike`` at this base)."""
-    code, opened = bounds.open_as(root, command)
+    code, opened = bounds.open_as(root, command, keys=keys)
     if code != 0:
         assert opened["reason"] == "worktree_not_built", opened
         match = re.search(r"git worktree add[^;]*", opened["error"])
         assert match, opened
         command_line = match.group(0).replace(" in the project root", "").strip()
         subprocess.run(["/bin/sh", "-c", command_line], cwd=root, check=True, capture_output=True, timeout=60)
-        code, opened = bounds.open_as(root, command)
+        code, opened = bounds.open_as(root, command, keys=keys)
     assert code == 0, opened
     return code, opened
 
@@ -489,7 +516,8 @@ def test_rp_close_unopened(tmp_path: Path) -> None:
         ("r1", run_id),
         ("-C /proj", "-C " + shlex.quote(str(project_dir))),
     ])
-    code, opened = _open_with_remedy(bounds, root, command)
+    code, opened = _open_with_remedy(bounds, root, command,
+                                     keys=_shipped_session(root, run_id))
     assert opened["state"] in ("opened", "attached"), opened
     ledger_id = opened["ledger_id"]
     assert ledger_id, opened
@@ -556,6 +584,7 @@ def test_rp_scan_and_scan_again(tmp_path: Path) -> None:
          "status": "done", "summary": "", "head": "", "artifacts": [], "gates": [],
          "data": {"candidates": [{"title": "Idea one", "summary": "s"}]}},
         "vsdd-factory:researcher", "",
+        origin=shipped(run=run_id),  # the fence's form F1: a step of a shipped run
     )
 
     # The real checkpoint of the scan: the close rule reads no register record

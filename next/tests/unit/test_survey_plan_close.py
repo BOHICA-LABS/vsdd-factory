@@ -41,7 +41,7 @@ def test_t17_plan_ceiling_decision(tmp_path, monkeypatch):
         _AGENTS[0] = agents
         root, run_id, _key = _spec_plan_ready(tmp_path, name, monkeypatch)
         code, out, _err = spp.vsdd(root, "checkpoint", "plan", "--run", run_id,
-                                   "--json", tmp=tmp_path)
+                                   "--json", key=spp.caller_key(root), tmp=tmp_path)
         data = json.loads(out)
         assert code == 0, data
         assert data["status"] == "needs_human" if opens else "done", data
@@ -97,7 +97,7 @@ def test_t17_always_and_approved_plan(tmp_path, monkeypatch):
     root, run_id, key = _spec_plan_ready(tmp_path, "always", monkeypatch)
     set_keys(root, "stops", plan="always")
     code, out, _err = spp.vsdd(root, "checkpoint", "plan", "--run", run_id,
-                               "--json", tmp=tmp_path)
+                               "--json", key=spp.caller_key(root), tmp=tmp_path)
     data = json.loads(out)
     assert [row["id"] for row in data["decisions"]] == ["plan"]
     assert data["status"] == "needs_human"
@@ -114,7 +114,7 @@ def test_t17_always_and_approved_plan(tmp_path, monkeypatch):
     successor = json.loads(out)["run_id"]
     assert successor and successor != run_id
     code, out, _err = spp.vsdd(root, "checkpoint", "plan", "--run", successor,
-                               "--json", tmp=tmp_path)
+                               "--json", key=spp.caller_key(root), tmp=tmp_path)
     data = json.loads(out)
     assert data["status"] == "done" and data["decisions"] == [], data
     settled = decision_read(root, f"plan@{CYCLE}").get("settled", "")
@@ -129,7 +129,7 @@ def test_t17_no_estimate_opens_with_a_fault(tmp_path, monkeypatch):
     monkeypatch.setitem(gate_evidence._REGISTERED, "plan", gate)
     root, run_id, _key = _spec_plan_ready(tmp_path, "noest", monkeypatch)
     code, out, _err = spp.vsdd(root, "checkpoint", "plan", "--run", run_id,
-                               "--json", tmp=tmp_path)
+                               "--json", key=spp.caller_key(root), tmp=tmp_path)
     data = json.loads(out)
     assert data["ok"] is False  # the fault is named
     assert "metrics.estimate.agents" in data["error"]
@@ -148,7 +148,7 @@ def test_t17_evidence_dropped_on_close_kept_on_partial(tmp_path, monkeypatch):
     root, run_id, _key = _spec_plan_ready(tmp_path, "drop", monkeypatch)
     evidence_dir(root, "plan").mkdir(parents=True, exist_ok=True)
     code, out, _err = spp.vsdd(root, "checkpoint", "plan", "--run", run_id,
-                               "--json", tmp=tmp_path)
+                               "--json", key=spp.caller_key(root), tmp=tmp_path)
     data = json.loads(out)
     assert data["status"] == "done", data  # the close rule held
     assert not evidence_dir(root, "plan").exists()  # dropped
@@ -159,7 +159,7 @@ def test_t17_evidence_dropped_on_close_kept_on_partial(tmp_path, monkeypatch):
     evidence_dir(root2, "plan").mkdir(parents=True, exist_ok=True)
     monkeypatch.delitem(gate_evidence._REGISTERED, "plan")
     code, out, _err = spp.vsdd(root2, "checkpoint", "plan", "--run", run2,
-                               "--json", tmp=tmp_path)
+                               "--json", key=spp.caller_key(root2), tmp=tmp_path)
     data = json.loads(out)
     assert data["status"] == "partial", data
     assert evidence_dir(root2, "plan").is_dir()
@@ -202,7 +202,7 @@ def test_t18_the_assess_close_goes_through_open_brief(tmp_path):
     run_id = data["run_id"]
     spp.step_record(root, run_id, "synthesize", workflow="discover", subject="")
     code, out, _err = spp.vsdd(root, "checkpoint", "discover", "--run", run_id,
-                               "--json", tmp=tmp_path)
+                               "--json", key=spp.caller_key(root), tmp=tmp_path)
     data = _json.loads(out)
     assert code == 0, data
     assert data["status"] == "needs_human"
@@ -224,7 +224,7 @@ def test_t18_the_assess_close_goes_through_open_brief(tmp_path):
     run2 = _json.loads(out)["run_id"]
     spp.step_record(root2, run2, "register", workflow="discover", subject="")
     code, out, _err = spp.vsdd(root2, "checkpoint", "discover", "--run", run2,
-                               "--json", tmp=tmp_path)
+                               "--json", key=spp.caller_key(root2), tmp=tmp_path)
     data = _json.loads(out)
     assert [row["id"] for row in data["decisions"]] == ["ideas"], data
 
@@ -241,7 +241,7 @@ def test_t19_the_lock_released_on_a_fault_and_ctx_push(tmp_path, monkeypatch):
 
     with spp.probe_row("checkpoint", "push", "push_probe", row_fn):
         code, out, _err = spp.vsdd(root, "checkpoint", "plan", "--run", run_id,
-                                   "--json", tmp=tmp_path)
+                                   "--json", key=spp.caller_key(root), tmp=tmp_path)
         assert code == 0, out  # the close rule holds: schedule and review done
         assert lock_entries(root) == [] or all(
             entry.get("run") != run_id for entry in lock_entries(root)
@@ -263,7 +263,7 @@ def test_t19_a_release_fault_reaches_the_error(tmp_path, monkeypatch):
     spp.approve_spec(root)
     _invalidate_spec(root, commit=False)
     code, out, _err = spp.vsdd(root, "checkpoint", "spec", "--run", run_id,
-                               "--json", tmp=tmp_path)
+                               "--json", key=spp.caller_key(root), tmp=tmp_path)
     data = json.loads(out)
     assert code == 1, data
     assert "flush first" in data["error"], data
@@ -352,7 +352,7 @@ def test_t17_closure_writes_only_measured_done_stages(tmp_path, monkeypatch):
     spp.step_record(root, run_id, "review", workflow="spec", subject="")
     spp.step_record(root, run_id, "checks", workflow="spec", subject="")
     code, out, _err = spp.vsdd(root, "checkpoint", "spec", "--run", run_id,
-                               "--json", tmp=tmp_path)
+                               "--json", key=spp.caller_key(root), tmp=tmp_path)
     data = json.loads(out)
     assert code == 0, data
     assert data["status"] == "partial", data
@@ -369,7 +369,7 @@ def test_t17_closure_writes_only_measured_done_stages(tmp_path, monkeypatch):
     spp.step_record(root2, run2, "review", workflow="spec", subject="")
     spp.step_record(root2, run2, "checks", workflow="spec", subject="")
     code, out, _err = spp.vsdd(root2, "checkpoint", "spec", "--run", run2,
-                               "--json", tmp=tmp_path)
+                               "--json", key=spp.caller_key(root2), tmp=tmp_path)
     data = json.loads(out)
     assert code == 0, data
     stages = (closure_read(root2, CYCLE, "spec", "") or {}).get("stages", {})
@@ -407,7 +407,7 @@ def test_t18_the_assess_close_notifies_the_right_packet(tmp_path, monkeypatch):
     run_id = data["run_id"]
     spp.step_record(root, run_id, "synthesize", workflow="discover", subject="")
     code, out, _err = spp.vsdd(root, "checkpoint", "discover", "--run", run_id,
-                               "--json", tmp=tmp_path)
+                               "--json", key=spp.caller_key(root), tmp=tmp_path)
     data = _json.loads(out)
     assert code == 0, data
     assert data["status"] == "needs_human", data
@@ -456,7 +456,7 @@ def test_t20_blocked_kinds_and_stuck_count(tmp_path, monkeypatch):
     }
     steps.store_step(root, result, "reviewer", "abc")
     code, out, _err = spp.vsdd(root, "checkpoint", "plan", "--run", run_id,
-                               "--json", tmp=tmp_path)
+                               "--json", key=spp.caller_key(root), tmp=tmp_path)
     data = _json.loads(out)
     assert code == 0, data
     assert data["status"] == "blocked"
@@ -484,7 +484,7 @@ def test_t20_blocked_kinds_and_stuck_count(tmp_path, monkeypatch):
         run_id2 = _json.loads(out)["run_id"]
         spp.step_record(root2, run_id2, stage, workflow="spec", subject="")
         code, out, _err = spp.vsdd(root2, "checkpoint", "spec", "--run", run_id2,
-                                   "--json", tmp=tmp_path)
+                                   "--json", key=spp.caller_key(root2), tmp=tmp_path)
         assert code == 0, _json.loads(out)
         time.sleep(1.1)
     for expected in (1, 2):
@@ -492,7 +492,7 @@ def test_t20_blocked_kinds_and_stuck_count(tmp_path, monkeypatch):
                                    tmp=tmp_path)
         empty = _json.loads(out)["run_id"]
         code, out, _err = spp.vsdd(root2, "checkpoint", "spec", "--run", empty,
-                                   "--json", tmp=tmp_path)
+                                   "--json", key=spp.caller_key(root2), tmp=tmp_path)
         data = _json.loads(out)
         assert code == 0, data
         if expected < 2:
@@ -511,14 +511,14 @@ def test_t20_blocked_kinds_and_stuck_count(tmp_path, monkeypatch):
                                tmp=tmp_path)
     run3 = _json.loads(out)["run_id"]
     code, out, _err = spp.vsdd(root3, "checkpoint", "spec", "--run", run3,
-                               "--json", tmp=tmp_path)
+                               "--json", key=spp.caller_key(root3), tmp=tmp_path)
     assert _json.loads(out)["status"] == "partial"
     code, out, _err = spp.vsdd(root3, "survey", "spec", "--json", key=key3,
                                tmp=tmp_path)
     run4 = _json.loads(out)["run_id"]
     spp.step_record(root3, run4, "delta", workflow="spec", subject="")
     code, out, _err = spp.vsdd(root3, "checkpoint", "spec", "--run", run4,
-                               "--json", tmp=tmp_path)
+                               "--json", key=spp.caller_key(root3), tmp=tmp_path)
     data = _json.loads(out)
     assert code == 0, data
     assert data["status"] == "partial", data  # progress: the streak is 0
@@ -577,7 +577,7 @@ def test_t20_discover_scan_blocked_environment(tmp_path):
     }
     steps.store_step(root, result, "clerk", "abc")
     code, out, _err = spp.vsdd(root, "checkpoint", "discover", "--run", run_id,
-                               "--json", tmp=tmp_path)
+                               "--json", key=spp.caller_key(root), tmp=tmp_path)
     data = _json.loads(out)
     assert code == 0, data
     assert data["status"] == "blocked", data
@@ -593,7 +593,7 @@ def test_t19_flush_first_ends_the_run_and_releases_the_lock(tmp_path):
     spp.approve_spec(root)
     _invalidate_spec(root, commit=False)
     code, out, _err = spp.vsdd(root, "checkpoint", "spec", "--run", run_id,
-                               "--json", tmp=tmp_path)
+                               "--json", key=spp.caller_key(root), tmp=tmp_path)
     data = json.loads(out)
     assert code == 1, data
     assert "flush first" in data["error"], data
@@ -619,7 +619,7 @@ def test_t19_a_reconcile_refusal_is_a_loud_note(tmp_path, monkeypatch):
     spp.step_record(root, run_id, "review", workflow="spec", subject="")
     spp.step_record(root, run_id, "checks", workflow="spec", subject="")
     code, out, _err = spp.vsdd(root, "checkpoint", "spec", "--run", run_id,
-                               "--json", tmp=tmp_path)
+                               "--json", key=spp.caller_key(root), tmp=tmp_path)
     data = json.loads(out)
     assert code == 1, data
     assert data["ok"] is False, data
@@ -663,7 +663,7 @@ def test_t17_packet_budget_sections_and_accepted(tmp_path, monkeypatch):
     spp.step_record(root, run_id, "review", workflow="spec", subject="")
     spp.step_record(root, run_id, "checks", workflow="spec", subject="")
     code, out, _err = spp.vsdd(root, "checkpoint", "spec", "--run", run_id,
-                               "--json", tmp=tmp_path)
+                               "--json", key=spp.caller_key(root), tmp=tmp_path)
     data = json.loads(out)
     assert code == 0, data
     _packet_holds(root, "spec")
@@ -678,7 +678,7 @@ def test_t17_packet_budget_sections_and_accepted(tmp_path, monkeypatch):
                           "recommended": ["raise the budget"]})
     spp.step_record(root2, run2, "checks", workflow="spec", subject="")
     code, out, _err = spp.vsdd(root2, "checkpoint", "spec", "--run", run2,
-                               "--json", tmp=tmp_path)
+                               "--json", key=spp.caller_key(root2), tmp=tmp_path)
     packet2 = (root2 / ".factory" / "cycles" / CYCLE / "decisions" /
                "spec.md").read_text(encoding="utf-8")
     assert "- the queue depth hurts" in packet2
@@ -704,7 +704,7 @@ def test_t17_packet_budget_sections_and_accepted(tmp_path, monkeypatch):
     for stage in ("review", "coverage"):
         spp.step_record(root3, run3, stage, workflow="ingest", subject="")
     code, out, _err = spp.vsdd(root3, "checkpoint", "ingest", "--run", run3,
-                               "--json", tmp=tmp_path)
+                               "--json", key=spp.caller_key(root3), tmp=tmp_path)
     data = json.loads(out)
     assert code == 0, data
     record = decision_read(root3, "spec@_standing")
@@ -724,6 +724,7 @@ def plan_review_ok_local(monkeypatch):
     plan/spec/feature review verdict in converged so the close mechanics are
     what each test exercises. "scenarios" keeps the real verdict (RS P9 b)."""
 
+    import vsdd.state as state_pkg
     from vsdd.state import verdicts as _verdicts
 
     real = _verdicts.verdict
@@ -739,4 +740,62 @@ def plan_review_ok_local(monkeypatch):
     _verdicts.verdict = fake
     yield
     _verdicts.verdict = real
+    # ORCH-263: a read of ``vsdd.state.verdict`` while the fake stood
+    # materialized the flat name from the module; the fake is lifted here, so
+    # the cached flat name goes with it and the next read in this process
+    # resolves the real function again — nothing of the fake outlives the
+    # test on the package.
+    state_pkg.__dict__.pop("verdict", None)
 
+
+
+def test_an_ended_run_answers_what_its_close_said(tmp_path):
+    """ORCH-164: a checkpoint on a run that ended blocked answers ``blocked``
+    with the open decision of the unit and the time the run ended, the first
+    close's own answer, and a second checkpoint answers the same; once the
+    decision is settled the next checkpoint answers ``partial`` — a session
+    that asks again is told the run is over, not sent to start the workflow."""
+    root, run_id, _key = _spec_run(tmp_path, "endedblocked")
+    from vsdd.state import steps
+    from vsdd.state.runs import run_end, run_read
+
+    result = {
+        "step": {"run": run_id, "name": "review", "workflow": "spec",
+                 "subject": "", "attempt": 1, "method": "tdd"},
+        "status": "blocked",
+        "summary": "the reviewer refused",
+        "head": "abc",
+        "blocked": {"kind": "reviewer_blocked", "reason": "not good"},
+        "data": {},
+    }
+    steps.store_step(root, result, "reviewer", "abc")
+    code, out, _err = spp.vsdd(root, "checkpoint", "spec", "--run", run_id,
+                               "--json", key=spp.caller_key(root), tmp=tmp_path)
+    data = json.loads(out)
+    assert code == 0 and data["status"] == "blocked", data
+    assert [row["id"] for row in data["decisions"]] == ["blocked.spec"], data
+    if not run_read(root, run_id).get("ended"):
+        run_end(root, run_id)
+    ended = run_read(root, run_id).get("ended")
+    assert ended, data
+
+    # the session asks again on the ended run: the same word, the open
+    # decision named, the end named
+    for _ in (1, 2):
+        code, out, _err = spp.vsdd(root, "checkpoint", "spec", "--run", run_id,
+                                   "--json", key=spp.caller_key(root), tmp=tmp_path)
+        again = json.loads(out)
+        assert code == 0 and again["status"] == "blocked", again
+        assert [row["id"] for row in again["decisions"]] == ["blocked.spec"], again
+        assert again["ended"] == ended, again
+
+    # the decision settled, the closure still not closed: partial, as before
+    code, out, _err = spp.vsdd(root, "decide", "blocked.spec", "retry",
+                               "--json", tmp=tmp_path)
+    assert code == 0, out
+    code, out, _err = spp.vsdd(root, "checkpoint", "spec", "--run", run_id,
+                               "--json", key=spp.caller_key(root), tmp=tmp_path)
+    settled = json.loads(out)
+    assert code == 0 and settled["status"] == "partial", settled
+    assert settled["decisions"] == [], settled
+    assert settled["ended"] == ended, settled

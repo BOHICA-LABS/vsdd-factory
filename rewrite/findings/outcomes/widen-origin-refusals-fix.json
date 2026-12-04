@@ -1,0 +1,76 @@
+[
+  {
+    "id": "WR-origin-refusals-1",
+    "outcome": "fixed",
+    "what_was_done": "Every run-command call of the 23 files carries a fresh marker (form F2: the key is minted per subprocess call through the fence's builders — story_ready.write_caller, spp.caller_key, gate_project.write_caller, sp.run_vsdd's caller=@, all over CM.write). Shared helpers take the minting so the call sites stay in their own forms: gate_project.run_gate (a hunk file of this unit) writes a fresh key when its env names none; sweep's _run defaults to caller=@; the release, plan-cli, plan-spec, plan-schedule, wave, delivery, pr, baseline, wave-checks, wf-plan-seam and ideas call sites each carry one; test_gate_refreeze's no-marker leg and test_registers_spikes_open::test_no_caller now assert the origin refusal ([origin/unjudged], exit 2) in place of the answers the gate superseded. The file list, each with its form, is in this round's return for the orchestrating session's sanction under Q2; forms beyond F1/F3/F4 are F2 (a run command's call gains a fresh key) and F5 (a leg asserting the origin refusal in place of a superseded answer). Verified: the whole 23-file set, 75 failures at the base, green after (see the round's summary for the counts).",
+    "where": "next/tests/unit/{test_gate_release_cli,test_gate_sweep_cli,test_gate_wave_cli,test_gate_cli,test_gate_plan_cli,test_gate_plan_spec,test_gate_plan_schedule,test_gate_plan_route,test_gate_refreeze,test_gate_release_formal,test_gate_wave_job,test_wave_checks_gate,test_baseline_ingest,test_delivery_cmd,test_delivery_governed_cmd,test_delivery_governed_newfix,test_delivery_pr_cmd,test_delivery_pr_flow,test_registers_spikes_open,test_registers_ideas_cli,test_registers_ideas_register,test_status_report,test_wf_plan_seam}.py; next/tests/unit/gate_project.py; next/tests/hooks/test_registers_ideas_support.py (shared launch helper, form F2)",
+    "fix-1 increments": "The first full line of the fix round showed ten further members, each brought to its form and returned for the sanction of Q2. Form F2 (a run command's call gains a fresh key over story_ready.write_caller or spp.caller_key): tests/cross/test_baseline__gate_plan.py (plan schedule), tests/cross/test_baseline__gate_wave.py (gate ingest), tests/cross/test_baseline__survey_plan.py (checkpoint ingest), tests/cross/test_gate_plan__survey_plan.py (checkpoint plan), tests/cross/test_survey_build__gate_release.py (_release's gate release), tests/cross/test_registers_spikes__cycles.py (_marker rewritten onto caller_markers.write, its unused uuid import gone), tests/unit/test_wf_plan_seam.py (dumped_plan_run's plan schedule and checkpoint plan, the two calls its own review had missed). Form F3 (the stand-in verdict row): tests/cross/test_survey_build__wf_plan.py (both run_hook calls), tests/cross/test_survey_build__wf_spec.py, tests/cross/test_survey_build__wf_ingest.py. Form F4 (the payload gains the session keys of a real recorder session): tests/cross/test_verdicts_rest__rules_order.py (call() mints origin_steps.session once per project, the full registry its subject stays whole). The registry SelfCase defect these readings exposed is not a test of another unit but product data: it is WR-origin-refusals-F1-1 in rewrite/findings/sources/extra-widen-origin-refusals-fix.json, demonstrated by the expected-failure test rn::test_selftest_step_results_case_blocks_as_expected. tests/cross/test_survey_build__team_sync.py::test_story_frame_holds_the_team_row stays red as the launch notes name it, a known red of this tree."
+  },
+  {
+    "id": "WR-origin-refusals-2",
+    "outcome": "fixed",
+    "what_was_done": "log_refusal no longer returns without a session id: a refusal whose caller gives none — no marker, a corrupt one, a terminal — is logged under events.TERMINAL_SESSION, at both doors (run_gate and row_origin._refuse_event share the function). rn::refused asserts one event per case with its fields (check, code, run, command, state only when a verdict came, session_id the marker's, and the terminal session on the no-marker leg) and that an admitted call writes none; op::refused's no-marker leg asserts the same. Breaks: B-rn-event (the run_gate log call deleted) and B-rn-terminal (the log skipped without a session id) both fail their tests.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/origin_refusal.py (log_refusal); next/tests/unit/test_origin_refusals_run.py::test_refused, next/tests/unit/test_origin_refusals_open.py::test_refused; next/tests/unit/origin_refusals_breaks.json (B-rn-event, B-rn-terminal)"
+  },
+  {
+    "id": "WR-origin-refusals-3",
+    "outcome": "fixed",
+    "what_was_done": "rn::worker spells its call with --story (it reaches the gate), asserts the detach with --wait 0 is answered, re-attaches with a fresh shipped marker and is served (exit 0 or 1, no origin refusal), and re-attaches with no marker: refused, exit 2, and no job record added under .factory/local/jobs. The worker's imports are read by ast: no module of vsdd.cli (break B-U6 fails it as before). rn::remedy_start sends the same command through run_hook with the real registry and the OS.session keys, takes the key from updatedInput's rewritten command, and asserts the call is admitted. Breaks: B-rn-wait (the gate refuses --wait calls even when shipped) and B-rn-remedy (the launch improvised) both fail their tests.",
+    "where": "next/tests/unit/test_origin_refusals_run.py (test_worker, test_remedy_start); next/tests/unit/origin_refusals_breaks.json (B-rn-wait, B-rn-remedy)"
+  },
+  {
+    "id": "WR-origin-refusals-4",
+    "outcome": "fixed",
+    "what_was_done": "(1) lk::no_configuration walks the call graph from the roots (run_gate, message, parts, live_run, given_flags, code_of, event_fields, log_refusal, RO.judge, _origin_refusal, store_step) through every function of RF and RO they call; an environ read in _marker (break B-lk-helper) now fails it, and the wording's two command.configure reads and the callers' inv.caller_key pass whole-word. (2) The file case stands at O-STORE: st::door refuses not_shipped with scriptPath among the keys beside the other states (break B-st-file), and hs gains test_refused_file_wording over an OS.session(keys=('scriptPath',), shipped=False) through the real registry (break B-hs-file). (3) The team-sync cross test builds on tests.unit._team_sync.pair with [team] enabled, shows the admitted twin syncing (sync(root, 'sync') is 'synced'), and holds that the refused survey leaves the remote's refs and the state directory as they were; moving the row after 'request' (break B-op-row) fails it. (4) ms::fits builds both prefixes of RS P4 — with a marker and with the hooks_alive unmet row (preconditions.HOOKS_ALIVE_UNMET, extracted in this unit's hunk) standing before shipped_script — over each manifest workflow and none.",
+    "where": "next/tests/lint/test_origin_refusals_lock.py (test_no_configuration); next/tests/unit/test_origin_refusals_store.py (test_door); next/tests/hooks/test_origin_refusals_steps.py (test_refused_file_wording); next/tests/cross/test_team_sync__origin_refusals.py; next/tests/unit/test_origin_refusals_message.py (test_fits); next/plugins/vsdd-factory/py/vsdd/state/preconditions.py (HOOKS_ALIVE_UNMET); next/tests/unit/origin_refusals_breaks.json (B-lk-helper, B-st-file, B-hs-file)"
+  },
+  {
+    "id": "WR-origin-refusals-5",
+    "outcome": "fixed",
+    "what_was_done": "The return now lists every changed file outside this unit's paths.txt lines, with its form: test_survey_build_story.py (survey-build's file: the no-marker test rewritten to the D2 three-row listing — kept in place because restoring the base text leaves the stale assertion red in this line; the hunk is sanctioned in the return and routes to survey-build's confirmer through WB-origin-refusals-1); the six test_survey_plan_* files (37 checkpoint and survey calls gain key=spp.caller_key(root), form F2); state/surveys/__init__.py (preconditions_step's check call gains origin=(ctx.marker or {}).get('origin') — the survey frames that answer through preconditions_step would otherwise list no shipped_script row — and _checked_subject reads RF.SUBJECT_RE, WR-9's one home); test_status_clear (a shipped marker for the gate-red call, form F1/F2); test_registers_spikes_support (form F1, and the redundant origin=shipped() in needs_spike_step dropped — the D6 fixture serves it); test_registers_spikes_seam's test_launcher (the non-failing leg now asserts unconditionally: spike record with no run is exit 1 no_caller, whatever the first leg answered); test_jobs_rest_cli (write_marker keeps its signature, mints its own key through CM.write, form F1); the 23 files of WR-1 (form F2) and the support helpers of the same form. The sizes, the latency median and rn::light's measurement stand in the round's return.",
+    "where": "next/tests/unit/test_survey_build_story.py, next/tests/unit/test_survey_plan_{close,done,fixture,frame,request,routes}.py, next/plugins/vsdd-factory/py/vsdd/state/surveys/__init__.py, next/tests/hooks/test_status_clear.py, next/tests/unit/test_registers_spikes_support.py, next/tests/unit/test_registers_spikes_seam.py (test_launcher); this outcome file and the round's return"
+  },
+  {
+    "id": "WR-origin-refusals-6",
+    "outcome": "fixed",
+    "what_was_done": "OR-1 to OR-6 are entered in rewrite/findings/sources/extra-widen-origin-refusals.json with the plan's texts, owners and packages: OR-1 (applied here: the event-types row), OR-2 (S3/hub-state for D36-8's remainder; the plan's naming is kept), OR-3 (S1, D36-10's signature), OR-4 (P4), OR-5 (D2's troubleshooting headings), OR-6 (E1, D36-18's remainder). The outcomes of D36-8 and D36-10 already name OR-2 and OR-3; D36-18's outcome now names OR-6 by id.",
+    "where": "rewrite/findings/sources/extra-widen-origin-refusals.json; rewrite/findings/outcomes/widen-origin-refusals.json (D36-18)"
+  },
+  {
+    "id": "WR-origin-refusals-7",
+    "outcome": "fixed",
+    "what_was_done": "The three outcome texts are rewritten after the fixes: D36-17 tells that the team-sync cross test runs on this tree (the admitted twin syncs, the refused survey leaves the remote and state alone) and skips only where the team_sync row is absent; D36-7 tells the event written at all three doors with the terminal-session leg; D36-21 names origin-verdict's test_origin_verdict_run_commands.py as the run-command list's lint and credits the dispatcher's gate to the rn tests.",
+    "where": "rewrite/findings/outcomes/widen-origin-refusals.json (D36-17, D36-7, D36-21)"
+  },
+  {
+    "id": "WR-origin-refusals-8",
+    "outcome": "fixed",
+    "what_was_done": "The five unused imports are removed: 'shipped' and two function-level 'import argparse' in test_origin_refusals_run.py, and the unused 'import uuid' in test_spike_bounds_support.py and test_registers_spikes_support.py, whose rewrite to CM.write had left them behind. ruff --no-cache runs clean on the tree (see the round's checks).",
+    "where": "next/tests/unit/test_origin_refusals_run.py, next/tests/hooks/test_spike_bounds_support.py, next/tests/unit/test_registers_spikes_support.py"
+  },
+  {
+    "id": "WR-origin-refusals-9",
+    "outcome": "fixed",
+    "what_was_done": "One home, three steps. The subject pattern's public home is RF.SUBJECT_RE (its comment says so) and the survey's _checked_subject reads it instead of retyping the pattern — the survey hunk is declared in WR-5's return; gates/env.py's own compiled copy is a gate module this unit does not own and is left to its owner, named here so the orchestrating session can rule. RF._safe_run is public as safe_run (step_results reads RF.safe_run). CM.verdict no longer retypes the verdict's shape: it calls hooks.origin.verdict(state, run=..., first=keys), the runner's own builder; the six-key constant is gone from caller_markers.py.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/origin_refusal.py (safe_run, the SUBJECT_RE comment); next/plugins/vsdd-factory/py/vsdd/rules/step_results.py (RF.safe_run); next/plugins/vsdd-factory/py/vsdd/state/surveys/__init__.py (_checked_subject); next/tests/unit/caller_markers.py (verdict)"
+  },
+  {
+    "id": "WR-origin-refusals-10",
+    "outcome": "fixed",
+    "what_was_done": "The raw-command branch of given_flags is built to plan 3.3: a raw command's flags are its tokens before the lone --, and what stands behind it is the payload, never an option; the parse-failure rule (every dest given) stands under it. test_raw_command_flags holds it with a stand-in raw run command built as the dispatcher builds its namespace (args.tokens with --run before and behind the lone --): the flag before the dash is given, the one behind it never read. The branch is still unreachable from the dispatcher today (no raw command is a run command), which the test says in so many words.",
+    "fix-1 correction": "The branch first built returned no flags at all: the tail comprehension filters each parsed dest by membership in the first parse's namespace, and a raw command's own flags (--run, added by the command's configure) are dests of the second parse alone. The dests the second parser adds keep no implicit default when the raw branch parses (an unfilled one poses as given), and a failing raw parse returns every dest the second parser knows. Caught by the branch's own test, which failed until the correction (test_raw_command_flags, three legs).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/origin_refusal.py (given_flags); next/tests/unit/test_origin_refusals_run.py::test_raw_command_flags"
+  },
+  {
+    "id": "WR-origin-refusals-11",
+    "outcome": "fixed",
+    "what_was_done": "rn::refused compares the state directory on every leg, the no-marker one included (events and consumed markers excluded, as lk::state_frozen does). op::refused validates the real launcher answer against schema_of('survey') on every case — the hand-built object of op::could_run stays as the shape's own check. st::door gains test_door_default_put_back: monkeypatch.setitem(store_step.__kwdefaults__, 'origin', None), then a call that passes no origin is refused — the product default held against the D6 fixture the way ORDER 1.2 rule 3 tells later units to copy. The D6 fixture's scope is reported: it is session-scoped and writes store_step.__kwdefaults__ directly (a function-scoped monkeypatch cannot serve a session fixture; the original value is restored on teardown) — this round's return reports it where the builder's return did not.",
+    "where": "next/tests/unit/test_origin_refusals_run.py (test_refused), next/tests/unit/test_origin_refusals_open.py (test_refused), next/tests/unit/test_origin_refusals_store.py (test_door_default_put_back); the round's return (the D6 scope)"
+  },
+  {
+    "id": "WR-origin-refusals-12",
+    "outcome": "fixed",
+    "what_was_done": "start_line adds ' ' + subject only when a subject is given: '/vsdd-factory:plan, or call ...' has no stray space. test_start_line asserts the exact text for ('story', 'S-9.01') and ('plan', ''), besides the older prefix and blindness checks.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/origin_refusal.py (start_line); next/tests/unit/test_origin_refusals_message.py (test_start_line)"
+  }
+]

@@ -1707,13 +1707,11 @@ def _under_root(root: Path, filename: str) -> str:
 #: The findings ruff reports on the tree today, made by the builder with
 #: `uv run --no-sync python -m ruff check --no-cache --output-format json` over
 #: the scope (D2, held current both ways by D18: every row is a finding ruff
-#: reports at that count, and every finding is a row). This is the one row
-#: left of LINT-F1's cleaning: the binding `stored =` of `_store`, which
-#: `origin-refusals` (wave 4) drops with its own change of that call, and the
-#: unit synced second removes the row. T15 holds the table both ways.
-RUFF_KNOWN: dict = {
-    "plugins/vsdd-factory/py/vsdd/rules/step_results.py": {"F841": 1},
-}
+#: reports at that count, and every finding is a row). Empty since
+#: origin-refusals' sync round (2026-12-04): the one row of LINT-F1's
+#: cleaning, the binding `stored =` of rules/step_results.py, went with that
+#: unit's change of the call. T15 holds the table both ways.
+RUFF_KNOWN: dict = {}
 
 
 def _run_ruff() -> bool:
