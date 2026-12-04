@@ -1,0 +1,56 @@
+[
+ {
+  "id": "ORCH-204",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed by the second confirmation (the blocker was gone after the first pass; the second pass gave the two parts of the ruling that had no failing test their tests). The architecture step of spec.js and the evolve-architecture step of feature.js ask for data.clones_required and data.port_candidates ALWAYS, an empty list an answer, under the new data schema architecture-data (the two lists required), stamped into every workflow as S_ARCHITECTURE_DATA; a run that resumes after the architecture stage reads the two lists from config.frame.architecture, which the survey fills from the newest done architecture record of the unit (this cycle and subject only; False, the not-established form, where no done record holds the lists); a record without lists reaches the assessment steps as 'establish it from the architecture and the brief', and the words 'not in hand' and 'undefined' are typed into no task; the three methods say that none is a void step that returns done with the empty list, never blocked. Held by spec.test.mjs and feature.test.mjs (the resumed rows, the fresh row with two empty lists), test_fix_spec_assessments_orch204.py through the real survey (a record of another cycle or subject is not the unit's) and the rows of the table of breaks; the second confirmer's own seven breaks all failed a test, and it reproduced the mechanism through runSpec and through the real bin/vsdd. The round's line on its last mark, run whole by the fork that took the report: 1763 passed, 28 skipped, 2 xfailed in 342.74s (0:05:42). Its table of breaks, whole: 11 of 11 held.",
+  "where": "next/plugins/vsdd-factory/workflows/spec.js, next/plugins/vsdd-factory/workflows/feature.js, next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py, next/plugins/vsdd-factory/schemas/architecture-data.schema.json, the methods architecture, port-assessment and clone-assessment"
+ },
+ {
+  "id": "ORCH-205",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed by the first confirmation. The survey's schema requires all seven members of config (notes, revise, guidance and frame beside the three); the prelude's relay() checks the answer against the required keys of its schema at every depth (lostKey), asks the clerk once more as for no answer, and names the loss in its fallback ('The clerk's relay lost config.frame.'); emptyOf and the Python empty_of give the four their empty forms; the survey's fixtures gained an invalid case a missing key. The confirmer showed it through the real bin/vsdd and the tree's own schema reader (frame cut out, frame a string, revise cut out: each refused and named), where the base's prelude accepts all three. The hand prelude stands at its 400-line cap after a reflow of unrelated statements; the fork that took the report ran every reflowed function on the base and on the tree and the answers are the same (brief, parseArgs, stepSchema, emptyOf on an unchanged schema, the limits).",
+  "where": "next/workflow-lib/prelude.js (stamped into every workflow and toy), next/plugins/vsdd-factory/schemas/survey.schema.json, rewrite/spec/commands/survey.md"
+ },
+ {
+  "id": "fix-spec-assessments-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed by the second confirmation. Major, caused by the first pass, on the path of ordinary use: a resumed spec run seeded archData with the stored record's whole data and read an earlier run's feasibility judgement as its own (against D8 of workflows/spec.md). The second pass seeds only the two lists; three rows of spec.test.mjs hold the resumed shapes and the break row orch204-c1-seed-whole-frame is held; the confirmer's own two breaks of the seed each failed a row.",
+  "where": "next/plugins/vsdd-factory/workflows/spec.js (the block `if (!archRan)`)"
+ },
+ {
+  "id": "fix-spec-assessments-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed by the second confirmation. Minor: prelude-steps.md quotes lostKey whole and its comment on relay follows the code; the docstring of row_stages._counters_row names config.frame's architecture; feature.js's never-read archRan is gone.",
+  "where": "rewrite/spec/topics/prelude-steps.md, row_stages.py, next/plugins/vsdd-factory/workflows/feature.js"
+ },
+ {
+  "id": "fix-spec-assessments-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Major, caused by the first pass, NOT on the path of ordinary use. Three of its four parts are fixed and confirmed (every changed test names in a comment the script guard it no longer reaches and why, no assertion changed in the second pass; the three lint files outside the paths are named with their reasons; the where lists are corrected). OPEN, the part on the hand prelude: the account names the reflow hunk by hunk but leaves out two hunks that are neither relay's nor lostKey's: the leading comment of runStories, rewrapped from three lines to three, and the header's Constraints sentence, which LOST THE WORDS 'no import/export;' (a deletion in a comment, not a rewrap); and its reason for keeping the rewraps is wrong (check.py counts 397 hand lines, not 398, and four of the rewraps save no line: the header's first sentence, the leading comments of brief, runSpike and runStories). Code is not affected: the fork ran the reflowed functions on base and tree with the same answers. TO THE SYNC ROUND fix-spec-assessments-r2 as a rider (it resolves this file's regions against the stack anyway; team-claims, flags-jobs and flags-story hold hunks in it): undo the four zero-cost rewraps, put 'no import/export;' back, run tools/build.py, and check.py's count stays at or under 400.",
+  "where": "next/workflow-lib/prelude.js (the header comment; the leading comments of brief, runSpike, runStories)"
+ },
+ {
+  "id": "ORCH-269",
+  "outcome": "left-for-builder",
+  "what_was_done": "The report-taker's finding at the trial of the join (U/.orch/fsa-join/README.txt): major, tests and one page: the replay onto the stack stops in rewrite/spec/commands/survey.md (D5, one region: keep all three clauses) and four tests of wf-maintain are red on the joined tree by the meeting with ORCH-205's rule (maintain.test.mjs open::frame, close::refusal, close::classes; test_maintain_workflow.py::test_lint_node); 24 of the 43 rows of wf-maintain's table lose their control; an entry of the sync round fix-spec-assessments-r2.",
+  "where": "rewrite/spec/commands/survey.md; next/tests/workflows/maintain.test.mjs"
+ },
+ {
+  "id": "ORCH-270",
+  "outcome": "left-for-builder",
+  "what_was_done": "The report-taker's finding at the trial of the join (U/.orch/fsa-join/README.txt): major, on the path of ordinary use of a brownfield project: a resumed feature run on a project without a brief tells evolve-clones and evolve-port both 'This project has no brief' and 'establish it from the architecture and the brief'; an entry of the sync round fix-spec-assessments-r2.",
+  "where": "next/plugins/vsdd-factory/workflows/feature.js (inHand)"
+ },
+ {
+  "id": "ORCH-271",
+  "outcome": "left-for-builder",
+  "what_was_done": "The report-taker's finding at the trial of the join (U/.orch/fsa-join/README.txt): major, tests only, the round's own red: tests/unit/test_prelude_tool.py pins the survey's empty config as three members; two landed tests fail on the round's own tree and on the join, and no pass of the round ran the file; an entry of the sync round fix-spec-assessments-r2.",
+  "where": "next/tests/unit/test_prelude_tool.py"
+ },
+ {
+  "id": "ORCH-272",
+  "outcome": "left-for-builder",
+  "what_was_done": "The report-taker's finding at the trial of the join (U/.orch/fsa-join/README.txt): minor, off the path: a close whose relay lost a required key is told by the scripts as the checkpoint's refusal; to the close-out.",
+  "where": "next/workflow-lib/prelude.js relay(); the close classifiers of the workflow scripts"
+ }
+]

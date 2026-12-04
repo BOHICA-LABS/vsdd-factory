@@ -2583,3 +2583,32 @@ co-spec-late  hunk rewrite/spec/topics/event-log.md
 co-spec-late  hunk rewrite/spec/topics/tool-call-approval.md
 co-spec-late  hunk rewrite/spec/commands/export-pdf.md
 co-spec-late  hunk rewrite/spec/topics/seams-state.md
+
+# fix-spec-assessments (its report, 2026-12-04): seven files outside the round's lines, each diff read against the
+# base 24baf840. Three are LISTINGS that had to learn the name of the round's new schema architecture-data (the
+# round's licence names listings): one row of LITERAL_NAMES in tools/build.py (the stamped constant
+# S_ARCHITECTURE_DATA), one row of DESIGN_SCHEMAS in tools/check.py, the registry row [schema.architecture-data]
+# with the count of the section. Three are LINT TESTS of landed workflow units whose arrangement or pin follows
+# ORCH-205's ruling (the survey's config requires all seven members): test_release_workflow.py (an example config
+# gains notes, revise, guidance), test_wave_workflow.py (the pin 'revise is not required' becomes 'revise is
+# required': an assertion REPLACED BY ITS RULED OPPOSITE, named), test_spec_workflow.py (the dumped scenario is
+# assessBoth instead of fresh: the storage rule under test is indifferent to the steps dispatched). The seventh is
+# the page that quotes the prelude's listings (relay, lostKey, brief, step, gated, emptyOf), refreshed to the code.
+fix-spec-assessments  hunk next/tools/build.py
+fix-spec-assessments  hunk next/tools/check.py
+fix-spec-assessments  hunk rewrite/spec/registry.toml
+fix-spec-assessments  hunk next/tests/lint/test_release_workflow.py
+fix-spec-assessments  hunk next/tests/lint/test_spec_workflow.py
+fix-spec-assessments  hunk next/tests/lint/test_wave_workflow.py
+fix-spec-assessments  hunk rewrite/spec/topics/prelude-steps.md
+
+# fix-spec-assessments, its sync round fix-spec-assessments-r2 (a stopped replay; read at the trial of the join on
+# 2026-12-04): wf-maintain's table of breaks. Twenty-four of its forty-three rows lose their control on the joined
+# tree because the tests they run (tests/workflows/maintain.test.mjs, tests/lint/test_maintain_workflow.py) are red by
+# the meeting with ORCH-205's rule; the round brings the tests level and must then bring level every row whose break no
+# test fails any more (a guard of maintain.js that a relayed answer no longer reaches). The test files themselves are
+# under the round's line `hunk next/tests/workflows/*.mjs` already; no line of workflows/maintain.js is the round's.
+fix-spec-assessments  hunk next/tests/unit/wf_maintain_breaks.json
+# The same round: a landed test file of the prelude's ties to the tool pins the survey's empty config as three
+# members and is red by this round itself (two tests; the tool's seven-member answer is the ruled one). Tests only.
+fix-spec-assessments  hunk next/tests/unit/test_prelude_tool.py
