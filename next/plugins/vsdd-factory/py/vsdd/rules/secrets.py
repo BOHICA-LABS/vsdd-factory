@@ -152,10 +152,90 @@ def secret_shaped(name: str) -> bool:
 
 
 def named_secret_variables(ctx) -> frozenset:
-    """The secret variables whose names look ordinary: filled by
-    ``flags-story`` from ``flags.key_env`` (3.2); empty until then. Beside
-    :func:`secret_shaped`, one name judgment."""
-    return frozenset()
+    """The secret variables whose names look ordinary: the key variables of
+    the flag source while flags are on (``flags.key_env``; 3.2, D12) —
+    empty otherwise. Beside :func:`secret_shaped`, one name judgment."""
+    return _flag_key_names(ctx)
+
+
+#: The fix of a named key variable (3.6), one home here; ``KEYREF`` is
+#: replaced with the variable's name, the rest stands.
+FLAG_KEY_FIX = (
+    "No command of yours needs it: the gates and vsdd env start give every "
+    "command its flag values without the key. To test that it is set: "
+    '[ -n "${KEYREF:+set}" ] && echo set'
+)
+
+
+def _flag_key_use_re(name: str):
+    """The use of one key variable in shell text (5.4, the third fact):
+    ``$NAME`` and ``${NAME}`` with its expansions, ``${NAME:-x}`` among
+    them; ``${NAME:+set}`` and ``${NAME+set}`` print no value and pass."""
+    body = re.escape(name)
+    return re.compile(rf"\$(?:{body}(?![A-Za-z0-9_])|\{{{body}(?![A-Za-z0-9_])(?!:?\+))")
+
+
+def _flag_key(ctx):
+    """The rule's flags half (F-KEY; 3.6, 5.4): a ``Block`` naming the key
+    variable when the command's text names one as ``$NAME`` or ``${NAME}``,
+    over the text of every segment of the command, opaque ones included.
+    ``None`` while flags are not on or no key variable is named."""
+    named = _flag_key_names(ctx)
+    if not named:
+        return None
+    command = ctx.command
+    if command is None:
+        return None
+    for segment in command.segments:
+        for name in sorted(named):
+            if _flag_key_use_re(name).search(segment.text):
+                return _block(
+                    "flag_key_named",
+                    f"the command names {name}, a key variable of the flag source "
+                    "(flags.key_env)",
+                    FLAG_KEY_FIX.replace("KEYREF", name),
+                )
+    return None
+
+
+def _flag_key_names(ctx) -> frozenset:
+    """The key variables of the flag source (F-KEY, D12): the names
+    ``flags.key_env`` holds while flags are on, read with the tool's loader
+    and, while the configuration is invalid, by ``tomllib`` from the file
+    as it stands. Never raises; empty when there is nothing to read."""
+    try:
+        project = ctx.project
+    except Exception:
+        return frozenset()
+    if project is None:
+        return frozenset()
+    try:
+        config = project.config
+        if config is not None and getattr(project, "config_error", None) is None:
+            from ..flags.story_checks import key_variables
+
+            return key_variables(config)
+    except Exception:
+        pass
+    try:
+        import tomllib
+
+        from ..project import CONFIG_NAME
+
+        path = project.state_dir / CONFIG_NAME
+        table = tomllib.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return frozenset()
+    named: set[str] = set()
+    for keys in (table.get("flags", {}), (table.get("flags", {}) or {}).get("approved", {})):
+        if not isinstance(keys, dict):
+            continue
+        value = keys.get("key_env", ())
+        if isinstance(value, str):
+            value = [value] if value else []
+        if isinstance(value, list):
+            named.update(str(one) for one in value if isinstance(one, str))
+    return frozenset(named)
 
 
 def token_format(text: str) -> bool:
@@ -286,6 +366,9 @@ def check(ctx, cfg):
     answers ``policy_invalid`` and the call is the rule's ``rule_error`` —
     never a silent pass."""
     if ctx.tool == "Bash":
+        block = _flag_key(ctx)  # flags-story: a key variable named, before the walk (F-KEY)
+        if block is not None:
+            return block
         return _check_bash(ctx, cfg)
     if ctx.tool in ("Read", "Grep"):
         return _check_path_tool(ctx, cfg)
@@ -342,27 +425,12 @@ def _globs_of(ctx, cfg) -> tuple:
 def _secret_values(ctx, named) -> list[str]:
     """The environment's secret values, raw and percent-encoded, that a web
     call may carry (D4): a secret-named variable of eight characters or
-    more. The values of the secret-*shaped* names come from
-    :func:`vsdd.events.secret_values`, the one home (WR-rules-secrets-11),
-    which never raises on a lone surrogate; the names a caller plants by
-    hand (:func:`named_secret_variables`) ride beside them through the same
-    encoding."""
-    values: list[str] = []
-    env = ctx.env or {}
-
-    def _keep(form: str) -> None:
-        if form and form not in values:
-            values.append(form)
-
-    for value in _events.secret_values(env):
-        _keep(value)
-    for name in sorted(named):
-        value = env.get(name)
-        if not isinstance(value, str) or len(value) < _MIN_VALUE:
-            continue
-        _keep(value)
-        _keep(_events._percent_encode(value))
-    return values
+    more, with the names a caller plants (:func:`named_secret_variables`,
+    the flag key variables) folded into the one mask list
+    (WR-rules-secrets-F2-1). The one home is
+    :func:`vsdd.events.secret_values`, which never raises on a lone
+    surrogate."""
+    return _events.secret_values(ctx.env or {}, names=sorted(named))
 
 
 # --- Read and Grep ------------------------------------------------------------

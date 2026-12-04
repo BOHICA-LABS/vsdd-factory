@@ -101,7 +101,7 @@ def _unit(root, story: str) -> dict:
         "red_gate": True, "repo": "", "security": False, "ui": False, "demo_required": False,
         "waived": [], "guidance": "", "deferred": [], "diff_patch": "", "test_output": "",
         "review_rules": "", "dirty": False, "open_pr": "", "rounds_used": 0, "blocked": {},
-        "fixes": [],
+        "fixes": [], "review_items": [],
     }
 
 

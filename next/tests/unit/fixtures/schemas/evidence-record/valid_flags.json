@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "gate": "red",
+  "subject": "S-9.01",
+  "sha": "1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b",
+  "at": "2026-11-24T09:40:00Z",
+  "seq": 2,
+  "passed": true,
+  "refreeze": false,
+  "patch_id": "",
+  "frozen": [
+    {
+      "file": "tests/test_export.py",
+      "sha": "aa11bb33cc55dd77eeff00112233445566778899"
+    }
+  ],
+  "tests": [
+    "tests/test_export.py::test_new_column"
+  ],
+  "criteria": {
+    "AC-1": [
+      "tests/test_export.py::test_new_column"
+    ]
+  },
+  "metrics": {
+    "flags": {
+      "settings": "1f2e3d4c5b6a",
+      "key": "checkout_v2",
+      "change": "",
+      "states": {
+        "on": 1,
+        "off": 1,
+        "default": 1
+      },
+      "moved": [],
+      "moved_n": 0,
+      "back": [],
+      "back_n": 0,
+      "missing": [],
+      "missing_n": 0,
+      "not_a_flag": [],
+      "not_a_flag_n": 0,
+      "withdraw": false,
+      "reads": {
+        "added": 1,
+        "unkeyed": 0,
+        "fallback_unmeasured": 0
+      },
+      "on_suite": {
+        "ran": 0,
+        "tests": 0,
+        "failed": 0,
+        "left_out": 0,
+        "moved_passing": 0
+      },
+      "unmeasured": []
+    }
+  }
+}

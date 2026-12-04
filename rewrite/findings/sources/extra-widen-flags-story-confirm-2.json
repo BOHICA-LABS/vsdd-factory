@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WR-flags-story-C2-1",
+    "origin": "widening flags-story, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py (_flag_cached, line 1589; its callers measure() line 423 and _measured() line 599)",
+    "problem": "While flags are on, a cached passing record is never served. D10 and 3.3's cached row ('a cached passing record: settings is today's -> true, true, 0; the record's metrics.flags; review_items for this --since; record unchanged') never hold. _flag_cached reads the settings stamp from `cached`, and `cached` is _cached()'s gate result, built by result() with no metrics. So `recorded` is always '' and differs from today's stamp, and the record is measured again on every call. For a story behind a flag this has been so since the build. For a story that names no flag it is a regression of this round: the C1-1 fix replaced `if scope is None: return cached` with the empty Scope's stamp comparison, so those stories, served before, are now measured again too. Probes in a clone of refs/widen/flags-story/last: (a) behind a flag, after a passing `vsdd gate green` with the worktree restored, _cached(...) is not None, `recorded` is None and _flag_cached(...) is None. A second `vsdd gate green` at the same head ran the suite again (build/junit.xml and src/__pycache__ rewritten in the worktree). (b) For a story that names no flag, _cached is not None and _flag_cached is None at both red and green, and the second green ran the suite again. test_cached_stale and test_flagless_items pass because they hand _flag_cached a hand-made dict or the stored record, which is a shape no caller passes. On the path of ordinary use: every repeated `gate red` or `gate green` at one head while flags are on runs the whole suite again, twice at green with F-ON, and rewrites the record.",
+    "proposed_resolution": "In gatelib._flag_cached, read the stored record for this head (evidence_read(root, spec['story'], gate, spec['head']), the record _cached read) and compare its metrics.flags.settings. When it is served, put the record's metrics.flags into the result (3.3: 'the record's'), with this --since's review_items at green. Test grn::cached_served through `vsdd gate green` and `vsdd gate red` run twice at one head with flags on, for a story behind a flag and for one that names none: the second call is served (no job runs and the worktree's report is untouched), and the green result carries the record's metrics.flags with this --since's review_items. Break: compare the result's metrics, as now.",
+    "packages": ["F2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-story-C2-2",
+    "origin": "widening flags-story, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py (Gate.stamp, the branch for a story with no flag, lines 1756-1763)",
+    "problem": "Caused by this round's C1-1 fix. For a story that names no flag, Gate.stamp adds review_items to the evidence and only then cuts the record's copy (`record['metrics'] = {'flags': _cut_evidence(evidence)}` after `evidence['review_items'] = ...`). The stored green record therefore carries review_items. 3.3's Record column ('metrics.flags, no review_items') says otherwise, and so does the keyed branch, which cuts before adding (test_owner_passes asserts `'review_items' not in cut`). Probe (a clone of the mark, a story that names no flag, a marked line, gate red then gate green through the CLI): the stored green record's metrics.flags keys include review_items, which holds ['not-a-flag']. This is also why the cached-path assertion of test_flagless_items cannot fail (WR-flags-story-C1-1). The effect is small, since the record's one reader (_flag_cached) overwrites the key, but it is a promised interface of section 3 that differs.",
+    "proposed_resolution": "Cut the record's copy before review_items is added, as the keyed branch does. One path for both branches would do it: compute cut = _cut_evidence(evidence), then add review_items to the result's copy alone. In test_flagless_items, assert that the stored green record's metrics.flags has no review_items. Break: cut after adding.",
+    "packages": ["F2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-story-C2-3",
+    "origin": "widening flags-story, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py (_flag_cached, lines 1585-1587); next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py (Gate.__init__, line 916)",
+    "problem": "Added by this round's C1-1 fix. gatelib._flag_cached reads the private story_checks._flags_on and builds a second copy of the empty Scope literal (Scope(key='', k='', change='', owner=False, record={}, repo='')) beside Gate.__init__'s. Two definitions agree today, and an underscore name is read across modules ([K8], the class of WR-flags-story-18). If one copy changes, the settings stamps of a story with no flag stop matching between the gate and the cache rule.",
+    "proposed_resolution": "Give story_checks one public reader, for example story_scope(project, story, config) -> Scope | None, that answers the empty Scope for a story that names no flag while flags are on and None while they are off. Gate.__init__ and gatelib._flag_cached call it, and gatelib reads no underscore name of story_checks. Test: C2-1's grn::cached_served for a story that names no flag. Break: the empty scope built with another change in one of the two places, so the stamp differs and the second call is measured again.",
+    "packages": ["F2"],
+    "on_slice_path": false
+  }
+]

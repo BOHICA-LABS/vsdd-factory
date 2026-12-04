@@ -1,0 +1,12 @@
+[
+  {
+    "id": "WR-flags-story-F1-1",
+    "origin": "widening flags-story, fixer round 1",
+    "severity": "minor",
+    "where": "next/tests/cross/test_survey_build__wf_ingest.py",
+    "problem": "The cross test (review finding WR-flags-story-21, met on the way) writes next/.factory/local/events/2026-12-02.jsonl (sess-cross-ingest) into the repository tree, an ignored !! path, so a run of the cross tests dirties the worktree it runs in. The file is owned by wf-ingest (paths.txt: wf-ingest own next/tests/cross/test_survey_build__wf_ingest*.py), so this unit neither edits it nor works around it.",
+    "proposed_resolution": "wf-ingest (owner) points the scenario's project root and event log at tmp_path and asserts next/.factory is not created in the repository tree.",
+    "packages": ["W9"],
+    "on_slice_path": false
+  }
+]

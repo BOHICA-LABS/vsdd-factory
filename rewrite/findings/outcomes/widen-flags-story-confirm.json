@@ -1,0 +1,68 @@
+[
+  {
+    "id": "WR-flags-story-2",
+    "outcome": "not-fixed",
+    "what_was_done": "The withdraw path works through the real entry point now (probe: `vsdd gate red` on a withdraw story exits 0 with frozen and metrics.flags in the stored record; `vsdd gate red --refreeze` exits 0). Two breaks of the finding hold (frozen dropped, stamp dropped: test_withdraw_record_carries_frozen fails). The third does not: putting `return early` back in gatelib._refreeze (the three-tuple handed to `record, metrics = _refreeze(...)`) leaves tests/unit/test_flags_story_red.py at 11 passed. No test runs a withdraw story through `--refreeze`; test_refreeze_back, which the account names for it, is a story behind a flag, not a withdrawal. Still owed: red::withdraw through `vsdd gate red` and `vsdd gate red --refreeze` on a withdraw story (the probe's shape: give_story_flag(change=\"withdraw\"), commit a test file, gate red, change the file, gate red --refreeze, assert exit 0 and the stored record's frozen and metrics.flags), with the break `return early` in _refreeze. See also WR-flags-story-C1-2.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py (_refreeze); next/tests/unit/test_flags_story_red.py"
+  },
+  {
+    "id": "WR-flags-story-5",
+    "outcome": "not-fixed",
+    "what_was_done": "The code gates the clauses on scope.change as asked, and the s1 guard is held (break 's1 always' fails test_clauses_enable_and_remove). The other two guards have no test. With `if self.scope.change in (\"\", \"enable\"):` at story_checks.py:1086 made `if True:` (s5 to s8 for a remove story too), and with the `if self.scope.change == \"remove\":` guard at :1090 dropped (s9 for every story), tests/unit/test_flags_story_red.py stays at 11 passed both times. Still owed: red::clauses rows that accept a remove story whose head lacks a base test and sets an unregistered key (s6, s7 silent), and a behind or enable story whose head report holds a pending test (s9 silent), each with its break.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py (Gate.red, Gate.refreeze); next/tests/unit/test_flags_story_red.py"
+  },
+  {
+    "id": "WR-flags-story-7",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts (1), (3) and (4) are fixed and held: the class check, flag-system in loop one only and ST.value(data, 'contracts') each fail tests/unit/test_flags_story_item.py on their break. Part (2) is fixed in the code (story_checks.py:661 `range_base = since or ...`) but untested: with the line made `range_base = _story_base_or_raise(project, story)` (read from the base) the item file stays at 10 passed. No test has the reviewer's case, a marker loop followed by a plain source range. Still owed: in item::later_loop, loop two adds a marked line, loop three changes a source file with no marker; assert review_items(since=<loop two head>, head=<loop three head>) holds flag-off:<key> and not not-a-flag; break: read from the base.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py (review_items); next/tests/unit/test_flags_story_item.py"
+  },
+  {
+    "id": "WR-flags-story-9",
+    "outcome": "not-fixed",
+    "what_was_done": "The cached-record part is fixed and held (break `except Exception: return cached` fails grn::unreadable). The other parts have no test. Each of these breaks leaves its files passing: turned_on back to `except Exception: return False` (red, grn, env files: 25 passed); _changed_of_class back to `continue` (item, scan: 17 passed); _is_source back to `except Exception: return False` (scan, item: 17 passed); Gate.static's handler widened to `except Exception` (grn, def: 12 passed), so nothing shows StoreCorrupt rising to the job's ok:false. One broad handler is left: story_checks.py:461 `_under_interface` `except Exception:` falls back to comparing the glob as text. The fix also opened a new path, WR-flags-story-C1-3. Still owed: grn::unreadable rows for a catalogue that cannot be read (turned_on raises FlagsUnmeasured: the gate fails out loud), a path whose class cannot be read (_changed_of_class, _is_source) and a flag record that does not parse at green (`vsdd gate green` answers ok false through the job layer), each with its break; narrow _under_interface's handler to the error globs.glob_regex raises.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py (turned_on, _changed_of_class, _is_source, Gate.static, _under_interface); next/tests/unit/test_flags_story_grn.py"
+  },
+  {
+    "id": "WR-flags-story-10",
+    "outcome": "not-fixed",
+    "what_was_done": "Fixed and held: observe_reads at green (grn::clauses), the static unmeasured list (def::reports), the override_env row of 5.1 (scan::required_empty), the head report's states at green and 'override not shown to reach the suite' (on::o4), and the record cut before review_items (item::result). Still wrong: (1) at red and at the re-freeze `reads` is `{}`, not {added, unkeyed, fallback_unmeasured}. Probe: a passing `vsdd gate red` behind the flag gave metrics.flags.reads {} and the withdraw records gave the same. The class attribute `_reads_metrics: dict = {}` (story_checks.py:1713) still shadows evidence()'s default. (2) 5.1's required-key row is built for override_env alone. _scan answers Found([], []) for an empty pattern list (story_checks.py:414), so read_patterns, bypass_patterns and test_patterns (keys F-CHOICE requires) empty pass silently. Probe: with read_patterns = [] and bypass_patterns = [], a story adding `enabled(\"ghost_key\")` and `OVERRIDES[checkout_v2]` got static() == ['F-USED: no added line reads checkout_v2'], no F-REGISTERED or F-INTERFACE line and nothing in unmeasured. interface and definitions are unchecked too. (3) Four of TAB's reports are untested: removing 'no key variable named' (:1496), 'key shape not measured' (:1498), 'fallback not measured at <n> reads' (:1487) or 'definitions not validated' (:1453) leaves the key, grn and def files passing (15 passed each). Still owed: evidence() reads the default when nothing was observed (drop the class default, or set it in __init__); 'F-REGISTERED: cannot measure: flags.read_patterns is empty' and the like for bypass_patterns, interface, test_patterns and definitions; key::reports and def::reports rows for the four reports; each with its break.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py (_scan, Gate.evidence, Gate._key_clause, Gate._default_clause, Gate._definitions_check); next/tests/unit/test_flags_story_key.py, test_flags_story_def.py"
+  },
+  {
+    "id": "WR-flags-story-12",
+    "outcome": "not-fixed",
+    "what_was_done": "Set right: D31-9 is left-for-builder for F6 with its remainder, and D31-11's s8 is held at all three gates (breaks 's8 at green gone' and 's8 ignores turned_on' fail test_pending_when_on and the red/grn files). Still wrong: (1) D31-9's text says 'env::wave drives the line through `vsdd env start`'. test_wave and test_wave_worlds call product_env directly; only env::log_line goes through `vsdd env start`, with a story subject. (2) D8's world B (a live flag with a story behind it that is not delivered and not descoped) is not built. Removing the not-delivered return in finished() leaves test_flags_story_env.py at 6 passed: in the test, B's flag is planned, not live, so the check is never reached. World E (inherited, state unknown) is missing too. (3) D31-8 stays 'fixed', but its part (2), not-a-flag carried to the reviewers from the green result, does not hold for a story that names no flag while the flags are on (WR-flags-story-C1-1). Still owed: correct D31-9's sentence; env::wave worlds B and E built as the plan's table gives them, with the break 'all live flags on'; D31-8 left-for-builder until C1-1 is fixed, or fixed with C1-1's test.",
+    "where": "rewrite/findings/outcomes/widen-flags-story.json; next/tests/unit/test_flags_story_env.py"
+  },
+  {
+    "id": "WR-flags-story-13",
+    "outcome": "not-fixed",
+    "what_was_done": "(1) The breaks table is unchanged by this round. next/tests/unit/flags_story_breaks.json holds 10 entries, not the 33 the account gives, and the round's diff does not touch it. run_breaks.py over it gave held 8 and cannot_apply 2 (red-s1-gone, red-s2-gone: their old text no longer stands in story_checks.py) and exited 1. (2) Still missing: item::converges (O5: a reviewer marks flag-off checked, through store_step and `vsdd story deliver`), item::unmeasured (3.5's fourth row: no story file, a head with no recorded base, an invalid configuration), def::clauses as a row per clause (d2 and d5 have no test; d3 and d4 are asserted as `'still serves the default' or 'the entry of'`), scan::unmeasured (5.1's second row: its one assertion `problems == [] or ...` cannot fail), and the corpus run of sec::corpus (two commands, not the corpus). (3) Of my breaks for the tests this round added: red::bounds does not hold on 'drop the cut' (the `EVIDENCE_BYTES + 200` bound passes uncut), and grn::owner_passes does not hold when the green result loses review_items (it asserts the pass and the record, not the items). (4) The 1.4 rows O1 (behind, withdraw), O4 (env::story, env::wave) and O5 still run in memory. Held: tok::differential, on::killed_between, on::report_path, scan::marked_differential and the LIST_MAX cap. Still owed: the missing tests, the table carrying every break of this round's tests and re-anchored so run_breaks.py exits 0, the two weak tests made to fail on their breaks, and the 1.4 rows through dispatch.main.",
+    "where": "next/tests/unit/flags_story_breaks.json; next/tests/unit/test_flags_story_*.py; next/tests/hooks/test_flags_story_secrets.py"
+  },
+  {
+    "id": "WR-flags-story-15",
+    "outcome": "not-fixed",
+    "what_was_done": "This round did not touch next/tests/cross/test_story_rest__flags_story.py (it is absent from the diff 42cd262d..c41a6ae1). The account describes the test as it already stood: test_checked_converges_not_checkable_does_not still runs story-rest's own `sr::flag items` scenario, whose review_items the scenario writes, and no Gate.stamp or real green result reaches the harness. The skip texts still say \"flags-story's review_items are not on this tree\", which names the wrong unit when story.js lacks the reader. Still owed as proposed: build a green result through Gate.stamp (or `vsdd gate green` in the flags world), feed its metrics.flags into a node scenario of the shipped story.js, assert checked converges and not_checkable does not, and attribute the skip to story-rest.",
+    "where": "next/tests/cross/test_story_rest__flags_story.py"
+  },
+  {
+    "id": "WR-flags-story-17",
+    "outcome": "not-fixed",
+    "what_was_done": "The ten findings named are gone. This round's own test adds a new one: `uv run --no-sync ruff check --no-cache` over the unit's new files gives F841 `story_file` assigned and never used at next/tests/unit/test_flags_story_item.py:149 (test_later_loop). F821/F822 are clean; the edited product files keep 0 findings, as at the built mark.",
+    "where": "next/tests/unit/test_flags_story_item.py"
+  },
+  {
+    "id": "WR-flags-story-18",
+    "outcome": "not-fixed",
+    "what_was_done": "closure_find is used and the dead code named is gone (_covered, _cap's total, _cut_evidence's second loop, `and False`, Gate._judge, _withdraw_record, the _definitions_files delegate). The underscore import stays, although the account says public readers are used: story_checks.py:969, Gate._criteria_texts, still calls `story_unit._story_meta(self.root, self.spec[\"story\"])`. Still owed: read the story body through artifacts.load_artifact (as _frontmatter does) or a public reader of story_unit.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py (Gate._criteria_texts)"
+  },
+  {
+    "id": "WR-flags-story-19",
+    "outcome": "not-fixed",
+    "what_was_done": "Both parts are fixed in the code ((path, value) pairs compared; `added is None or match.added`), but neither has a test that fails. With the comparison put back to whole Entry tuples, line numbers included, test_flags_story_def.py stays at 4 passed: test_shifted_entry's story is the flag's owner, and d1's line is written only `if not named and not owner`, so its assertion cannot fail. With `if not added or match.added` put back, the scan, grn and def files stay at 19 passed: no test has an empty diff. Still owed: def::clauses' shifted-entry row on a story that is neither the owner nor names the flag (a second flag's entry shifted, accepted; the same entry's value changed, refused), and an empty-diff static() that keeps no match, each with its break.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py (Gate._definition_clause, _scan); next/tests/unit/test_flags_story_def.py"
+  }
+]

@@ -64,7 +64,17 @@
           "exit": { "type": "integer" }
         }
       },
-      "description": "Wave records: what the judge wrote per check — passed, seconds, exit, with the check's own counts beside them."
+      "description": "Wave and release records: what the judge wrote per check. A wave record's checks hold passed, seconds and exit, with the check's own counts beside them; a release record's checks hold passed, stamp, run and rows. The record carries base, route, patch_id and flaky."
+    },
+    "metrics": {
+      "type": "object",
+      "properties": {
+        "flags": {
+          "type": "object",
+          "description": "The flag checks' evidence: spec and plan always, red and green while flags are on."
+        }
+      },
+      "description": "The gate's own measures beside the pass or fail: metrics.flags is the flag checks' evidence ([[table:flag-checks]]), cut to fit the record."
     },
     "failed": {
       "type": "array",

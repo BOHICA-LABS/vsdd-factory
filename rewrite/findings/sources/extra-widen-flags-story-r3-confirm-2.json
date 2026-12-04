@@ -1,0 +1,22 @@
+[
+  {
+    "id": "widen-flags-story-r3-C2-1",
+    "origin": "widen-flags-story-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_flags_story_scenarios.py::test_plain_exported_unit_names_the_module",
+    "problem": "This pass's new test can pass without reaching the check it guards. It accepts any AssertionError whose text holds 'plain_scenario.mjs'. But _canned_story_units' own `assert done.returncode == 0, f\"{module.name}: node failed:...\"` also carries the module's name. So the test passes too when node cannot import the scratch module and the naming check is never reached. Measured in a clone of the last mark: _canned_story_units over a scratch folder whose plain_scenario.mjs is cut short raises 'plain_scenario.mjs: node failed: ... SyntaxError: Unexpected end of input'. That text satisfies the test's assertion, and 'holds a story-unit literal' is not in it. The row scen-plain-export-named is held today only because the test's own module imports cleanly. Caused by this pass's fix of widen-flags-story-r3-C1-1. Not on the path of ordinary use.",
+    "proposed_resolution": "In test_plain_exported_unit_names_the_module, also assert that 'holds a story-unit literal' is in str(raised.value), or give pytest.raises match='holds a story-unit literal'. Break (a row of next/tests/unit/flags_story_breaks.json): remove the naming check and write the scratch module cut short. Today's test passes under that break; the tightened test must fail. For the close-out of F2.",
+    "packages": ["F2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-flags-story-r3-C2-2",
+    "origin": "widen-flags-story-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_flags_story_item.py; next/tests/hooks/test_flags_story_secrets.py",
+    "problem": "Two rows of the plan's 1.4 name tests that do not exist: R2 names item::strict, and O6 names sec::remedy (section 7 lists both too). Rerunning the rows, pytest answers 'not found: tests/unit/test_flags_story_item.py::test_strict' and 'not found: tests/hooks/test_flags_story_secrets.py::test_remedy'. The rows hold under other names, as the corrected WR-flags-story-13 sentence of rewrite/findings/outcomes/widen-flags-story-r3.json says. R2's not_checkable refusal is asserted in test_verdict_extra and test_converges, and the break vdg-not-checkable-covers is held. O6's remedy (the `${<NAME>:+set}` probe in the refused block, and the probe passing) is asserted in test_named, and the break sec-fix-without-probe is held. This round's fixes did not cause it: the two names were never built. Not on the path of ordinary use: both rows pass.",
+    "proposed_resolution": "For the close-out of F2, do one of two things. (a) Add tests under the plan's names and keep every existing assertion: test_strict in test_flags_story_item.py (a verdict whose coverage marks the flag item not_checkable, or leaves it out, does not converge: the not_checkable and unnamed cases of test_verdict_extra), and test_remedy in test_flags_story_secrets.py (the refused block's text carries `${API_KEY:+set}` and `[ -n \"${API_KEY:+set}\" ] && echo set` passes). Point the rows vdg-not-checkable-covers and sec-fix-without-probe at them. (b) Record in the unit's outcome that test_verdict_extra and test_converges stand for item::strict, and test_named for sec::remedy.",
+    "packages": ["F2"],
+    "on_slice_path": false
+  }
+]

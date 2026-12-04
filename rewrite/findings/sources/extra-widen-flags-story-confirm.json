@@ -1,0 +1,42 @@
+[
+  {
+    "id": "WR-flags-story-C1-1",
+    "origin": "widening flags-story, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py (Gate.stamp, lines 1721-1722; gatelib._flag_cached's `if scope is None: return cached`)",
+    "problem": "The WR-flags-story-1 fix gives a story that names no flag its Gate while the flags are on, but Gate.stamp still returns at once (`if not self.scope.key: return`). Such a story's green result and record carry no metrics.flags: no not_a_flag list (F-INTERFACE: 'The gate lists every marked line under metrics.flags.not_a_flag') and no review_items (3.3: 'On, every clause held ... green adds review_items'). The verdict, though, asks the items of every story perimeter's pass (verdicts._flag_extra -> review_items), and for that story review_items gives ['not-a-flag'] once a marked line is added. The script names to the reviewers only u.review_items, built at the survey before any marker, and each passing green entry's metrics.flags.review_items (story.js:4451, 4459). So the reviewers are never told of the item the verdict waits for, and the story cannot converge: D31-8's failure mode, for every story without a flag that uses the D5 marker in a project with flags on. Probe in a scratch clone: flags on, a story with no flag, one commit adding `x = 1  # VSDD-NOT-A-FLAG: measured elsewhere` to src/marked.py. Gate.open gave a gate; static() == []; gate.not_a_flag == ['src/marked.py:1']; after stamp, metrics == {} and record == {'gate': 'green'}; review_items(root, story, head=head) == ['not-a-flag']; unit_items(...) == ['not-a-flag']. Not caused by the fix (the story was gateless before it), but left by it in a function it changed. It is on the path of ordinary use in a project with flags on.",
+    "proposed_resolution": "Gate.stamp stamps for a story with no flag while the flags are on: 3.4's keys with key '' and change '', the settings stamp of the empty scope, not_a_flag and reads from static(), and at green review_items from review_items(since, head) (unit_items on FlagsUnmeasured). _flag_cached treats such a story as on: it uses the empty Scope, so a cached green record gets this --since's review_items and one measured before flags were on is measured again (D10). Test: grn::flagless_items through `vsdd gate green` on a story with no flag and a marked line: the result's metrics.flags.review_items == ['not-a-flag'] and not_a_flag names the line; the record's cut copy carries no review_items. Break: `if not self.scope.key: return` in stamp.",
+    "packages": ["F2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-story-C1-2",
+    "origin": "widening flags-story, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py (Gate._withdraw, line 1117); next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py (_refreeze's withdraw mapping)",
+    "problem": "The withdraw record the WR-flags-story-2 fix builds is not the shape _red and _refreeze write. It carries `\"patch_id\": \"\"` for a story with a diff (schema: 'empty when there is no diff'), so the red lookup's second pass (gate_evidence._red_by_patch_id, after an amend or a clean rebase) never finds it. On the re-freeze path it carries no `refreeze: true`, so gate_evidence's re-freeze completeness check (line 131) is skipped for it. Probe: `vsdd gate red` on a withdraw story stored patch_id ''; `vsdd gate red --refreeze` stored a record with refreeze absent. Caused by the fix's new record.",
+    "proposed_resolution": "The gate body owns those keys: _red sets record['patch_id'] = patch_id(tree, base, head) on the early withdraw answer, and _refreeze's mapping sets 'refreeze': True and the same patch_id before it returns the record (or _withdraw takes both from its caller). Test: red::withdraw through `vsdd gate red` and `--refreeze` asserting the stored patch_id equals `git patch-id --stable` of the diff and refreeze is true. Break: write '' and leave refreeze out.",
+    "packages": ["F2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-story-C1-3",
+    "origin": "widening flags-story, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py (_flag_cached, lines 1572-1575, called from measure at line 423)",
+    "problem": "The WR-flags-story-9 fix makes _flag_cached raise _failed(...) on FlagsUnmeasured. In the job, work_context catches that WorkFailed. In the caller, measure() calls _flag_cached too (line 423) and catches nothing, so the WorkFailed reaches dispatch's last handler. Plan 3.3's FlagsUnmeasured row promises ok true, passed false, exit 1; this path gives ok false and exit 2, labelled an internal error. measure's docstring says it 'raises for nothing a caller causes'. Probe (`vsdd gate green` through gate_project.run_gate in a scratch clone): a passing green gate, then the story file's frontmatter broken (`broken: [unclosed`), then `vsdd gate green` again on the cached record. Answer: code 2, {\"ok\": false, \"error\": \"internal error: WorkFailed: ('cannot measure: the story S-9.01 cannot be read: .factory/stories/E-9/S-9.01.md: frontmatter line 2: flow list is not closed with ]',)\"}. Caused by the fix. Not on the path of ordinary use.",
+    "proposed_resolution": "_flag_cached returns None on FlagsUnmeasured (no cached record is served). The job then measures, and _flag_gate's Gate.open fails the gate loudly by 3.3's row (ok true, passed false, exit 1) in both the caller's and the job's path. Test: grn::unreadable through `vsdd gate green` with a cached passing record and a story file whose frontmatter does not parse: exit 1, ok true, passed false, the 'cannot measure' line. Break: raise _failed in _flag_cached again.",
+    "packages": ["F2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-story-C1-4",
+    "origin": "widening flags-story, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/env.py (_launch_locked, lines 516-528)",
+    "problem": "To call product_env before the starting record is written (WR-flags-story-8), the fix moved the existing statements `_write_record(store, key, record)` and `os.close(ports_fd)` of jobs-rest's _launch_locked below command_env and product_env. Both now run while the ports lock is held. product_env's wave path reads every flag record, the catalogue, the closure records and every tests file, which lengthens the critical section that other `env start` calls wait on. An exception other than the two product_env now catches (or one from command_env) leaves ports_fd open until the process exits. That loses nothing, but the lock's scope (jobs-rest D3) changed, and the account says only that product_env is called before the record.",
+    "proposed_resolution": "Keep jobs-rest's order: close ports_fd right after _write_record, as at the base, and compute command_env and product_env before the record without holding the ports lock. Either read them before _choose_port (they do not depend on the port: only VSDD_PORT does), or keep the starting record and write the override after it, since product_env no longer raises. Name the hunk for the orchestrating session. Test: env::unmeasured through `vsdd env start --subject W-01 --head <commit>` with a flag record that does not parse: exit 0, and the log's flags line says 'left all'. The reviewer asked this of WR-flags-story-8, and only an in-memory test was written. key::command_env stays unchanged.",
+    "packages": ["F2"],
+    "on_slice_path": false
+  }
+]

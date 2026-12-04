@@ -1,0 +1,26 @@
+[
+  {
+    "id": "WB-flags-story-1",
+    "origin": "widening flags-story, builder",
+    "severity": "minor",
+    "where": "rewrite/plans/widen/wave-3/flags-story.md section 2 (the `_refreeze` insert point) and section 2 (the `_extra_review` call)",
+    "problem": "The plan's insert point in `_refreeze`, 'the gate before `counted: list[tuple] = []`', asks the gate to read the re-freeze's head report at a spot where no report exists yet (it is measured inside `if changed or added:`), and the plan's one-line call `review = _extra_review(...)` cannot carry the FlagsUnmeasured problem line the same plan's 3.5 requires.",
+    "proposed_resolution": "As built: the gate's clause pass sits inside the branch, right after `_new_cases`, and `_extra_review` answers `(review, problem)` with the problem line appended to `_rebuild`'s problems. A fixer of a later round need not re-place either.",
+    "packages": [
+      "F2"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-flags-story-2",
+    "origin": "widening flags-story, builder",
+    "severity": "minor",
+    "where": "next/tests/cross/test_survey_build__team_sync.py::test_story_frame_holds_the_team_row (team-sync's cross test)",
+    "problem": "The cross test calls `vsdd survey story --subject <story>` without `--run` and asserts a stopped survey's output; on this tree the dispatcher answers a usage error (the following arguments are required: --run), so the assertion on the printed state fails. Team-sync's test was written against a survey that admitted without a run id.",
+    "proposed_resolution": "Team-sync's cross test passes `--run <id>` like the other cross tests do. The failure is deterministic, not load: it reproduces when the test runs alone.",
+    "packages": [
+      "M1"
+    ],
+    "on_slice_path": false
+  }
+]

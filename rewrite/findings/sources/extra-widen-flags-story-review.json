@@ -1,0 +1,212 @@
+[
+  {
+    "id": "WR-flags-story-1",
+    "origin": "widening flags-story, review",
+    "severity": "blocker",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py (scope, Gate.open, Gate._definition_clause); next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py (_flag_gate)",
+    "problem": "Rule broken: plan 3.2 runs F-REGISTERED on every story, and TAB's F-INTERFACE, F-DEFINITION, F-DEFAULT and F-KEY (at green) are parts of every green gate, but `scope()` answers None for a story with no `flag` key, so `Gate.open` answers None and `_flag_gate` runs the base's code for it. D1 says a project whose flags are not on runs the base's code, not a story that names no flag. With flags on, a story with no flag key goes through green with none of these clauses. Parts: (1) g1 to g3, a read of a key with no record, dropped, removed, or unkeyed: not judged; (2) i1, an added bypass outside flags.interface: not judged; (3) d1, an entry changed by a story that neither owns nor names the flag, which is by definition a story with no flag or another flag: not judged for a flagless story; (4) d2, a change to a definitions file outside every entry 'in a story that names no flag': dead code, guarded by `not self.scope.key`, which is never true where a Gate exists; (5) f1, f2: not judged; (6) k1, an added line a key pattern matches: not judged. Reproduction (scratch clone, flags on, the record checkout_v2 present, story S-9.01 with no flag key, a commit adding `A = enabled(\"no_such_key\")`, `OVERRIDES[checkout_v2]` and `checkout_v2 = True` in src/flagdefs.py): `scope(...)` printed `None` and `Gate.open(...)` printed `None`, so the green gate has no flags half.",
+    "proposed_resolution": "In `story_checks.Gate.open`, answer None only while `ST.state` is not on. For a story with no `flag` (a Scope with key \"\"), build a Gate whose `static()` runs the clauses that hold for every story (g1 to g3, i1, d1, d2, f1, f2, k1) and whose `red`, `refreeze` and `suite` are skipped by the gate bodies: F-STATES, F-ON and F-USED only run when `scope.key` is set. `settings_stamp` and `evidence` take the empty key. Test: `grn::clauses` gets a flagless-story row for each of g1, g3, i1, d1, d2, f2 and k1, each beside the same input with the read registered. Break: `if built.scope is None or not built.scope.key: return None` in Gate.open.",
+    "packages": ["F2"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-flags-story-2",
+    "origin": "widening flags-story, review",
+    "severity": "blocker",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py (Gate._withdraw, Gate.refreeze); next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py (_refreeze, _measured)",
+    "problem": "Row O1's withdraw story does not work through the real entry point. Parts: (1) `Gate._withdraw` builds a passing red record with no `frozen`, and `evidence_write` refuses it. Reproduction (scratch clone, flags_story_project, `give_story_flag(change=\"withdraw\")`, red_world, `vsdd gate red --story S-9.01 --run <run>`): exit 1, `\"passed\": false`, failures `[\"the evidence record was refused: refreeze_incomplete: a passing red record carries frozen; the frozen set is complete or nothing\"]`. (2) The re-freeze of a withdraw story: `Gate.refreeze` returns `_withdraw(...)`'s three-tuple, `_refreeze` returns it as its early answer, and `_measured` unpacks two (`record, metrics = _refreeze(...)`), a ValueError, once a withdraw red record exists. (3) The withdraw path stamps no `metrics.flags`, against 3.3 and 3.4 ('every key on every path'), so a cached withdraw record never carries today's settings and is measured again on every call. `red::withdraw` calls `Gate.red` in memory and never writes the record, so it passes.",
+    "proposed_resolution": "In `Gate._withdraw`, take the `frozen` list that `Gate.red` and `Gate.refreeze` receive and put it in the record, set `tests: []`, `criteria: {}` and `withdraw: true`, and call `self.stamp(record, metrics)` before returning. In `gatelib._refreeze`, turn a withdraw early answer into the two-tuple the caller reads: raise `_failed(failures, metrics)` when there are failures, else return `(record, metrics)`. Test: `red::withdraw` through `vsdd gate red` and then `vsdd gate red --refreeze` with the test-writer's caller, asserting a written passing record with withdraw true and `metrics.flags`. Breaks: drop `frozen` from the withdraw record; return the three-tuple from `_refreeze`.",
+    "packages": ["F2"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-flags-story-3",
+    "origin": "widening flags-story, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py (_flag_judge_of)",
+    "problem": "F-ON's comparison drops every rerun identity, so the check passes when it has not measured. TAB and D7 say the judge is 'the gate's own, its rerun included'. `_flag_judge_of` calls `baseline.judge_tests` once and returns `verdict.new` only. `judge_tests` puts a failing test that is not the story's own, and that the base reference holds (or every such test when there is no reference), into `rerun`, and leaves it for the caller to run again. The flag judge never runs it again and never counts it. So with a baseline record that has a `tests` part, an existing test that fails with the flag on, which is what o1 exists to refuse, passes F-ON. Reproduction (in-process, Part(mode=\"ids\", ids=Counter()), reference holding t.T.test_existing, own empty): the judge answered `([], [], '')`, and `judge_tests` gave `rerun=['t.T.test_existing']`.",
+    "proposed_resolution": "In `_flag_judge_of`, when `verdict.rerun` is not empty, run the on-suite once more through the same `_flag_suite` callable with the same override, then call `judge_tests(part, failing_now, second=<its failing identities>, reference=..., own=...)`. A second run that writes no readable report leaves every rerun identity new, with a note, as `_green_commands` does. Test: `on::rerun` with a baseline tests part, one existing test failing in both on-runs (refused) and one failing only in the first (flaky). Break: return `verdict.new` without the second run.",
+    "packages": ["F2"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-flags-story-4",
+    "origin": "widening flags-story, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py (Gate._interface_clause)",
+    "problem": "The VSDD-NOT-A-FLAG marker excuses nothing (i1, D5). `_interface_clause` computes the marked lines and stores them as `not_a_flag`, but then refuses every added bypass match outside flags.interface without looking at them. TAB F-INTERFACE: refused 'unless that line or the line before it carries the marker ... followed by a reason'. Reproduction (scratch clone, tally/sneak.py, which is outside the interface src/**: line 2 `x = OVERRIDES[checkout_v2]  # VSDD-NOT-A-FLAG: measured by the vendor's own check`, line 3 `y = OVERRIDES[checkout_v2]`): not_a_flag `['tally/sneak.py:2', 'tally/sneak.py:3']`, and F-INTERFACE lines `['F-INTERFACE: tally/sneak.py:2 reaches around the interface', 'F-INTERFACE: tally/sneak.py:3 reaches around the interface']`. Both should be excused: line 3's line before carries the marker. The remedy TAB gives a person, adding the marker, is refused.",
+    "proposed_resolution": "In `Gate._interface_clause`, skip a bypass item whose `<path>:<line>` is in the marked set, and keep listing every marked line under `not_a_flag`. Test: a `grn::clauses` i1 pair, the marked line and the line after it accepted and the same bypass without the marker refused. Break: drop the skip.",
+    "packages": ["F2"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-flags-story-5",
+    "origin": "widening flags-story, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py (Gate.red, Gate.refreeze)",
+    "problem": "F-STATES' clauses are not scoped by flag_change. Plan 3.2: s1 to s4 apply to a story behind a flag (flag_change empty); s5 to s8 to behind and enable; s9 to remove. `Gate.red` runs s1 to s4 for every story with a flag but withdraw, so a story that turns a flag on and a story that removes one are refused at red for adding no state tests. Reproduction (scratch clone, `give_story_flag(change=...)`, one plain red new test): change=remove gave `['F-STATES: no new test in the state on', 'F-STATES: no new test in the state off', 'F-STATES: no new test in the state default']`, and change=enable gave the same three. Every red gate of an enable story or a remove story fails, so s9's accepted twin cannot pass.",
+    "proposed_resolution": "In `Gate.red`, run s1 to s4 and the D2 twins only when `scope.change == \"\"`; run s5 to s8 when the change is \"\" or \"enable\"; run s9 only for \"remove\". In `Gate.refreeze`, give s2's pass check the same scope. Test: `red::clauses` rows for an enable story and for a remove story, each accepted with no state tests and refused on its own clause. Break: drop the change guard.",
+    "packages": ["F2"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-flags-story-6",
+    "origin": "widening flags-story, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py (Gate.red, Gate.refreeze)",
+    "problem": "D2 and TAB: the counted set handed back to `_red` must leave out moved tests and tests that have come back. A test that has come back is 'evidence of no criterion: the record leaves both out of its criteria map', and a new test 'has not come back'. The code drops moved tests only, so a test that has come back stays in the share, in the record's `tests` and in its `criteria`. This is the path of O1's `--refreeze after a moved test got its name back`. Reproduction (scratch clone, base ids {t.T.test_x__flag_old_checkout_v2}, head and counted holding t.T.test_x passing): counted after the gate `['t.T.test_flag_on_checkout_v2', 't.T.test_ac2__flag_off_checkout_v2', 't.T.test_ac2__flag_default_checkout_v2', 't.T.test_x']`, while the evidence's `back` listed `['t.T.test_x']`.",
+    "proposed_resolution": "In `Gate.red` and `Gate.refreeze`, leave out of `keep` a counted case whose identity is the own name of a moved test in the base report (`tokens(base_id, k).moved` and `.own == identity`). Test: `red::refreeze_back` through `vsdd gate red --refreeze`, asserting that the test is absent from `tests` and `criteria` and listed in `back`. Break: keep come-back tests.",
+    "packages": ["F2"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-flags-story-7",
+    "origin": "widening flags-story, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py (review_items, _cites_flag_contract)",
+    "problem": "F-ITEMS' computed rule gives other answers than plan 3.5, D11 and TAB's `runs`. Parts: (1) With `since` given and a range that touches no source or tests file, the first two items are still asked: the early `return items` returns the flag-off item it already appended. Reproduction (scratch clone, a range that adds only docs/x.md): `['flag-off:checkout_v2']`, where the spec gives none. (2) In a later loop, not-a-flag is read over the story's base..head, not over the range: marker added in loop 1, then a range that adds only `src/n.py: y = 2` gave `['flag-off:checkout_v2', 'not-a-flag']`, where the spec gives `['flag-off:checkout_v2']`. (3) flag-system is added in every loop; TAB and the plan add it in the first loop only. (4) flag-system is never produced: `_cites_flag_contract` reads `data[\"contracts\"]`, a key the flags loader never writes, since it keeps values under `data[\"values\"]` and `data[\"approved\"]`. In-process: with `{'values': {'contracts': {'fallback': 'BC-1.00.001'}}, 'approved': {...}}` and a story citing BC-1.00.001 the answer is False. The verdict (VD._extra_review) and the green result both read this function, so a story is asked for flag-off in every loop and never for flag-system. The builder's break `item-since-ignored` (`if True:`) only makes the function raise for since=\"\"; it does not measure the range rule.",
+    "proposed_resolution": "In `review_items`: compute `changed` only when `since` is given; append flag-off or flag-removed when since is empty or `changed` has a source or tests file; append flag-system only when since is empty, reading `ST.value(data, \"contracts\")`; read not-a-flag from `marked_lines(root, since or base, head, config)`. Tests: `item::later_loop` (docs-only range: []; tests/t.py or src/a.py: flag-off; a marker added in loop 2 only: not-a-flag in loop 2; a marker of loop 1 alone: none in loop 2) and an `item::unit` row for flag-system with `flags.approved.contracts` set. Breaks: drop the class check; read marked lines from base; read `data[\"contracts\"]`.",
+    "packages": ["F2"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-flags-story-8",
+    "origin": "widening flags-story, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py (product_env, finished); next/plugins/vsdd-factory/py/vsdd/gates/env.py (_launch_locked)",
+    "problem": "Promise 3.6 says that none of the key functions raises, and the 5.1 row for env start says that with a record unreadable no flag is turned on and the line says why. Instead `product_env` raises StoreCorrupt, through `records()` and through `finished()`, which calls `records()` again. Reproduction (scratch clone, an extra flag record `.factory/stories/flags/bad-one.md` holding `id: [unclosed`, `product_env(root, config, \"W-01\", tree)`): `RAISED: StoreCorrupt .factory/stories/flags/bad-one.md: the flag record does not parse (...)`. In `_launch_locked` the call comes after the starting record has been written and the port claimed. So `vsdd env start` fails with a traceback and leaves a `starting` product record with no pid. `env::unmeasured` tests a subject that does not exist, not an unreadable record.",
+    "proposed_resolution": "In `product_env`, catch StoreCorrupt and FlagsUnmeasured around `records()` and around each `finished()` call, and answer `({override: \"{}\"}, \"# vsdd flags: on none; left all (the flag records cannot be read: <reason>)\")`. In `gates/env.py::_launch_locked`, compute `product_env` before `_write_record(store, key, record)`, so that nothing it does can leave a starting record behind. Test: `env::unmeasured` with an unparseable record, through `vsdd env start`, asserting the log line and no leftover record. Break: let StoreCorrupt leave.",
+    "packages": ["F2"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-flags-story-9",
+    "origin": "widening flags-story, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py (_flag_cached); next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py (turned_on, records, _scan, _under_interface, entries, _is_source, review_items, unit_items, _changed_of_class, key_variables, scrub_env, product_env, Gate.static, Gate.stamp, _definitions_files); next/plugins/vsdd-factory/py/vsdd/rules/secrets.py (_flag_key_names)",
+    "problem": "Plan 5.1: 'No broad except: GitError, OSError, ArtifactError, TOMLDecodeError.' The unit has about 30 `except Exception` handlers, and several turn a reading that cannot be made into a pass. Parts: (1) `_flag_cached` serves the cached record when `scope()` or `settings_stamp()` raises. Reproduction (scratch clone, flags on, the story file deleted, a cached green record whose stamp is stale): served True. 3.3's FlagsUnmeasured row says failed, with no record. (2) `turned_on` answers False on any error, so s8 (D9) is switched off silently. (3) `_changed_of_class` skips a file whose class cannot be read, so the range's class judgement, and with it flag-off, is made without it. (4) `_is_source` answers False, so a marked line in a file whose class cannot be read is not listed and not-a-flag is dropped. (5) `unit_items` answers [] on any error other than FlagsUnmeasured. (6) `Gate.static` turns StoreCorrupt into a failure line, where 5.1 says StoreCorrupt gives the job's ok: false.",
+    "proposed_resolution": "Narrow each handler to the classes of 5.1. In `_flag_cached`, let FlagsUnmeasured become `_failed([...])`, the 3.3 row, and let StoreCorrupt leave. `turned_on` raises FlagsUnmeasured when the catalogue cannot be read. `_changed_of_class` and `_is_source` raise FlagsUnmeasured. `Gate.static` re-raises StoreCorrupt. Test: `grn::unreadable` (the story file gone: failed, no record, cached record not served; a record that does not parse: ok false). Break: put back `except Exception: return cached`.",
+    "packages": ["F2"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-flags-story-10",
+    "origin": "widening flags-story, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py (Gate.evidence, Gate.observe_reads, Gate.observe_unmeasured, _scan, Gate.suite, Gate.stamp)",
+    "problem": "`metrics.flags` (3.4) and TAB's unmeasured reports are not built, so checks pass when they have not measured. Parts: (1) `reads` is `{}` on every path. The class attribute `_reads_metrics = {}` shadows the getattr default and `observe_reads` is never called: the probe printed `reads: {}` both on the red result and on the green result. (2) `unmeasured` is always `[]`: `observe_unmeasured` is never called, and none of TAB's reports is made anywhere: `no key variable named`, `key shape not measured`, `definition value not measured`, `definitions not validated`, `override not shown to reach the suite`, `fallback not measured at <n> reads`. (3) The first row of 5.1 is not built: a key that F-CHOICE requires is empty while flags are on, which should fail the row reading it with '<row>: cannot measure: flags.<key> is empty'. `_scan` answers no items and no problems for empty patterns, so F-REGISTERED, F-INTERFACE and F-DEFAULT pass, having measured nothing. With `override_env` empty, F-ON runs the suite with an environment variable named \"\", and macOS accepts it, so the on-run measures the off state. (4) At green, `states` is all zero (counted is empty there) and moved, back and missing are empty. (5) The record's `metrics.flags` carries `review_items`, which 3.3 says the record does not carry: `stamp` cuts the evidence after adding the items. The tests named `key::reports` and `def::reports` assert only that the keys exist.",
+    "proposed_resolution": "Call `observe_reads` from `static()`, with the added reads, the unkeyed reads and the reads whose pattern has no `default` group, and remove the class attribute default. Build the unmeasured reports in `static()` and `suite()` from TAB's strings, and pass them through `observe_unmeasured`. In `_scan` and `suite`, fail the row with 'cannot measure: flags.<key> is empty' for a required key (read_patterns, bypass_patterns, test_patterns, override_env) while on. At green, fill `states` from the head report. In `stamp`, write the record from the evidence taken before `review_items` is added. Tests: `key::reports` and `def::reports` assert TAB's strings; `scan::required_empty`; `on::o4`. Breaks: drop each report; serve `reads` from the class default.",
+    "packages": ["F2"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-flags-story-11",
+    "origin": "widening flags-story, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py (Gate._used_clause)",
+    "problem": "F-USED, at green, for the owning story, refuses a story where no added line reads the flag or where no definition entry at the head has its key. Parts: (1) u1 is checked as 'no added read of any key': `if not read_items.items`. Reproduction (scratch clone, the owner story adds only `A = enabled(\"other_key\")`, with other_key's record present): owner True, and static lines `[]`. (2) u2, no definition entry at the head with the flag's key, is not built.",
+    "proposed_resolution": "In `_used_clause`, refuse when no item of `read_items.items` has `key == scope.key` (u1), and when `entries(self.tree, self.config).by_key` holds no entry for scope.key (u2). Test: `grn::clauses` u1 and u2 rows, each beside the accepted owner world. Breaks: check any key; drop u2.",
+    "packages": ["F2"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-flags-story-12",
+    "origin": "widening flags-story, review",
+    "severity": "major",
+    "where": "rewrite/findings/outcomes/widen-flags-story.json",
+    "problem": "Three of the four outcomes marked fixed do not hold. Parts: (1) D31-11: with the body of `Gate._pending_move_clause` replaced by `return`, tests/unit/test_flags_story_red.py and tests/unit/test_flags_story_grn.py passed (6 passed), so the test the outcome names (`red::test_clauses`) does not guard s8. The outcome also says s8 holds 'at green through static()', but `static()` never calls `_pending_move_clause`. (2) D31-9: the plan marks it left-for-builder with a remainder for F6 and F3, and the ledger's resolution asks for a test 'with a wave that holds one finished and one unfinished flag'. No test has a finished flag. With `finished()` made to answer `(False, \"never\")` for every record, tests/unit/test_flags_story_env.py passed (4 passed), so the path that turns a finished flag on is untested. (3) D31-8: the later-loop rule is built wrong (WR-flags-story-7). With the green result's `review_items` key renamed in `Gate.stamp`, the grn, item and cross files passed (11 passed). Confirmed: d31-fix-2-C1-2, whose description break fails `item::test_defects_description`.",
+    "proposed_resolution": "D31-11: add `red::pending_when_on` at red, at the re-freeze and at green (accepted before the enable story is delivered, refused after), and call the clause from `static()` or drop 'green' from the outcome. D31-9: add `env::wave` with the plan's worlds A to F (only A on) and record the outcome as left-for-builder for F6 with its remainder. D31-8: fix WR-flags-story-7, add `item::result` (the green result carries the items) and `item::later_loop`. Each test gets its break in flags_story_breaks.json.",
+    "packages": ["F2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-story-13",
+    "origin": "widening flags-story, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_flags_story_*.py; next/tests/hooks/test_flags_story_secrets.py; next/tests/unit/flags_story_breaks.json",
+    "problem": "Many guards and refusals of section 7 have no test that fails when they break, and some tests cannot fail at all. Parts: (1) Missing, as section 7 names them: tok::differential, red::share, red::refreeze_back, red::pending_when_on, red::bounds, red::clauses rows s5 to s9, grn::clauses, grn::state_fails, grn::unreadable, def::clauses (d1 to d9), on::o4, on::rerun, on::report_path, scan::marked_differential, scan::required_empty, scan::git_fails, scan::odd_names, env::log_line, item::result, item::later_loop, item::unmeasured, item::converges, item::marker_mid_loop, item::refused_meanwhile, and sec::corpus as the corpus. The present sec::corpus runs two commands. The builder's account reports red::share and grn::clauses as passed; neither exists. (2) Breaks I applied in a clone of the mark that no test caught: s6 (`self._missing(...)` removed) together with s9 (`_removal_refusals` made a no-op), with the red and grn files passing; VD's one changed statement made unconditional (`extra=_flag_extra(project, subject)` for every perimeter), with the item file passing, because item::other_perimeters calls `rebuild` and never `_compute`. (3) Tests that cannot fail: grn::owner_passes accepts either a pass or a failure and holds `assert \"flag_key\" not in text or True`; on::killed_between never calls `_flag_suite` and checks bytes it wrote itself; scan::test_unmeasured_and_odd_names asserts `problems == [] or ...`; tok::test_bad_key_is_tolerated asserts `tokens(x, \"\") == tokens(x, \"\")`. (4) Rows of 1.4 run in memory, not through P/bin/vsdd as 1.4 says: red::behind_passes, red::withdraw (which passes while the real gate refuses, WR-flags-story-2), env::story and env::wave (`product_env` directly), key::command_env (calls `scrub_env` by hand, not 'a real job's child'). (5) The 5.1 row 'k empty, or another record's' is built for an empty k only.",
+    "proposed_resolution": "Write the missing tests of section 7, each with its break entered in tests/unit/flags_story_breaks.json and held by rewrite/tools/run_breaks.py. Make grn::owner_passes assert the pass, the key, the settings stamp and the green result's `review_items`. Make on::killed_between drive `gatelib._flag_suite` with a stand-in `ctx.run` that writes the on-report and raises, and assert that the next gate run deletes the report first. Run the rows of 1.4 through `dispatch.main` (`world.run_gate`, `vsdd env start`). Build the 'another record's k' refusal in `Gate.red`.",
+    "packages": ["F2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-story-14",
+    "origin": "widening flags-story, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py (Gate._job_key, Gate._definition_clause)",
+    "problem": "D6 names the base tree `flagdefs-<job key>`. The code names it by the flag's encoded form (`RC.encoded_form(self.scope.key)`). Two stories behind one flag, measured at green at once (an ordinary wave), share `.worktrees/_tmp-flagdefs-<k>`, and `worktrees.detached` force-removes an existing tree of that name on entry, so one gate reads its base entries from a tree that the other is deleting or has checked out at another base. The result is a false d1 refusal that a rerun heals.",
+    "proposed_resolution": "Hand the gate job's key (`ctx.key`) into `Gate.open` from `_flag_gate` and name the tree `flagdefs-<ctx.key>`. Test: two Gates of two stories behind one flag, each opening its base tree, get two paths. Break: name it by the flag.",
+    "packages": ["F2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-story-15",
+    "origin": "widening flags-story, review",
+    "severity": "minor",
+    "where": "next/tests/cross/test_story_rest__flags_story.py",
+    "problem": "The plan's N1 cross test feeds 'a real green result into the node harness; checked converges, not_checkable does not'. The file as built searches story.js's text with three regexes and runs story-rest's own `flag items` node test, whose items come from the scenario. No green result of this unit reaches the harness, so a change to the result's `metrics.flags.review_items` (a renamed key) fails no test of the pair. Its skip conditions are also misattributed: `_seeded()` looks for `u.review_items` in story.js, which is story-rest's text, yet the skip names flags-story.",
+    "proposed_resolution": "Build a green result with `Gate.stamp`, or through `world.run_gate` green, write its `metrics.flags` to a JSON file, and run a node scenario (a file under tests/workflows, or `node --input-type=module` from the test) that feeds that result into story.js's takeGreen. Assert that `checked` converges and `not_checkable` does not. Skip only when story.js lacks `flagItems`, naming story-rest.",
+    "packages": ["F2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-story-16",
+    "origin": "widening flags-story, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/events.py; next/tests/unit/fixtures/schemas/story-unit/valid_minimal.json; next/tests/unit/fixtures/schemas/story-unit/valid_empty-contract-path.json; next/tests/unit/test_story_rest_seams.py; next/tests/workflows/story_rest.test.mjs; next/tests/workflows/story_scenario.mjs; next/tests/workflows/universal.test.mjs; rewrite/spec/topics/flag-lifecycle.md; next/plugins/vsdd-factory/schemas/{story-unit,evidence-record}.schema.json",
+    "problem": "Eight changed files fall outside the unit's lines in rewrite/plans/widen/wave-3/paths.txt (git diff 17d8eaca..42cd262d): events.py, the two story-unit fixtures, test_story_rest_seams.py, story_rest.test.mjs, story_scenario.mjs, universal.test.mjs, and topics/flag-lifecycle.md. Plan section 6 (FS-1) asks for flag-lifecycle.md, but paths.txt has no line for it. The return names events.py, the three canned units and story_rest.test.mjs as hunks; it does not name the two fixtures or flag-lifecycle.md as hunks outside paths.txt. Also, the plan calls the schema edits insertions, but evidence-record.schema.json and story-unit.schema.json were re-serialised whole (every line re-indented, story-unit's `required` re-sorted). That widens the hunk to the whole file for any later editor and replay.",
+    "proposed_resolution": "The orchestrating session rules on each hunk: lines for flag-lifecycle.md, the two fixtures and the canned units, which follow from review_items being required, and for events.py, which follows launch note [1]. Put the two schemas back in the base's layout with `review_items`, `metrics` and the `checks` description inserted, keeping `required` in the base's order with `review_items` appended.",
+    "packages": ["F2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-story-17",
+    "origin": "widening flags-story, review",
+    "severity": "minor",
+    "where": "next/tests/unit/flags_story_project.py; next/tests/unit/test_flags_story_grn.py; next/tests/unit/test_flags_story_item.py; next/tests/unit/test_flags_story_on.py; next/tests/unit/test_flags_story_red.py; next/tests/hooks/test_flags_story_secrets.py",
+    "problem": "The default ruff rule set (`uv run --no-sync ruff check --no-cache`) finds 10 problems in the unit's new files, which wave-2/ORDER.md 7 rule 4 counts as findings: test_flags_story_secrets.py:7 F401 pytest, :12 F401 vsdd.rules.secrets; flags_story_project.py:348 F841 names; test_flags_story_grn.py:25 F401 io, :28 F401 dispatch, :44 F841 head; test_flags_story_item.py:34 F401 subprocess; test_flags_story_on.py:112 F401 Path, :127 F841 tree; test_flags_story_red.py:8 F401 pytest. story_checks.py and the edited modules are clean, and F821/F822 is clean over every file of the unit.",
+    "proposed_resolution": "Remove the unused imports and assignments. In `fixed_world` and test_owner_passes, the unused `names` and `head` show test code that is not finished: use the value or delete it.",
+    "packages": ["F2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-story-18",
+    "origin": "widening flags-story, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+    "problem": "One home and dead code. Parts: (1) `Gate._criteria_texts` imports `story_unit._story_meta`, another module's underscore name. (2) `_story_base` re-implements the closure lookup by walking every cycle in sorted order and taking the first with a base. `cycles.closure_find`, which `verdicts._closure_form` uses, is the one home, and the two can disagree for a story admitted in two cycles. (3) Dead code: `_cap`'s `total` parameter is unused; `_covered` is never called; `_cut_evidence`'s second loop repeats `shrink`; `not (change == \"remove\" and False)` in `_removal_static`; `named = key_o == key or (change and key_o == key)`; `Gate.judge` and `Gate._judge` hold the same value; `_withdraw_record` is never read; `Gate._definitions_files` duplicates the module function.",
+    "proposed_resolution": "Read the story's body through a public story_unit reader (or make `_story_meta` public in its home), call `cycles.closure_find(project, \"story\", story)` in `_story_base`, and delete the dead lines.",
+    "packages": ["F2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-story-19",
+    "origin": "widening flags-story, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py (Gate._definition_clause, _scan)",
+    "problem": "Two readings of the definition entries and reads are off. Parts: (1) d1 compares entry lists, including their line numbers, so an entry that only moved down, because a line was added above it, counts as 'changed'. A story behind flag A that adds an entry above flag B's is refused with 'the entry of B changed, and the story neither owns it nor names it'. (2) With `added` an empty dict (a diff that adds no line), `_scan` keeps every match of the tree (`if not added or match.added`), so F-DEFAULT and F-USED judge the whole tree, not the added lines.",
+    "proposed_resolution": "Compare entries by (path, key, value, the entry's text) without the line number. In `_scan`, keep a match only when `added is None or match.added`. Test: a `def::clauses` row with an entry shifted by an added line (accepted), and an empty-diff green.",
+    "packages": ["F2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-story-20",
+    "origin": "widening flags-story, review",
+    "severity": "minor",
+    "where": "rewrite/spec/tables/flag-story-checks.toml; rewrite/spec/topics/flag-lifecycle.md",
+    "problem": "Spec read-back. Parts: (1) D9's sentence (s8, a refusal) and the evidence caps were written into F-STATES' `reads` cell, not into `refuses`, where the plan's section 2 places s8. (2) D8's rule is now written out in full in two places: F-KEY's `refuses` cell and topics/flag-lifecycle.md's 'The product under review'. The plan replaced the pointer with the rule and also asked for FS-1, so one fact now has two homes. (3) Three sentences the unit wrote or kept describe behaviour the code does not have. F-INTERFACE's marker excuse is WR-flags-story-4. F-ON's 'its rerun included' is WR-flags-story-3. F-ITEMS' `runs` for a later loop is WR-flags-story-7. Each is fixed in the code, not in the spec.",
+    "proposed_resolution": "Move the D9 sentence into F-STATES' `refuses`, at all three gates. Keep D8's rule in one home, F-KEY's cell, and have flag-lifecycle.md point at it, or the reverse. Leave the three sentences as they are and fix the code under the findings named.",
+    "packages": ["F2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-story-21",
+    "origin": "widening flags-story, review",
+    "severity": "minor",
+    "where": "next/tests/cross/test_survey_build__wf_ingest.py",
+    "problem": "Met on the way: this cross test, which the builder's measured line ran, writes the event log under the repository's own `next/.factory/local/events/2026-12-02.jsonl` (session `sess-cross-ingest`, workflow ingest, three runs at 10:52, 11:21 and 11:54). That is an ignored `!!` path in the worktree, outside any temporary project. It is not this unit's file.",
+    "proposed_resolution": "wf-ingest, which owns the cross test (paths.txt `wf-ingest own next/tests/cross/test_survey_build__wf_ingest*.py`), points the ingest scenario's project root (and the event log the hook writes) at its tmp_path project, and adds an assertion that `next/.factory` is not created. The lint conftest's cache-folder check could be widened to `next/.factory`.",
+    "packages": ["W9"],
+    "on_slice_path": false
+  }
+]

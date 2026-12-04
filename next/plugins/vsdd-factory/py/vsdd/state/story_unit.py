@@ -406,8 +406,18 @@ def build(root, cycle: str, story: str) -> dict:
         "blocked": _blocked(adoption, blocking),
         "fixes": [str(meta["source"])] if meta.get("source") else [],
     }
+    unit["review_items"] = _flag_items(root, story, head if (tree / ".git").exists() else "")
     _validate(unit)
     return unit
+
+
+def _flag_items(root, story: str, head: str) -> list:
+    """The flag items of the story unit (F-ITEMS; plan
+    widen/wave-3/flags-story.md 3.5): the key-decided items and
+    ``not-a-flag``, said from the worktree where one stands. Never raises."""
+    from ..flags.story_checks import unit_items
+
+    return unit_items(root, story, head)
 
 
 def _method(meta: dict, row: dict, story_key: str, row_key: str, *, has_stage: bool) -> str:

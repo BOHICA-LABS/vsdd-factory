@@ -270,12 +270,15 @@ def _replace_values(value: object, secrets: list[str]) -> object:
     return value
 
 
-def secret_values(env) -> list[str]:
+def secret_values(env, names=()) -> list[str]:
     """The call's secret values from one environment mapping (rules-secrets
     D4): of each variable whose name fits :data:`SECRET_NAME_RE` (matched
     whole against ``NAME=x``) and whose value is 8 characters or more, the
     raw value and its percent-encoded form — a command holds both spellings.
-    Never raises (WR-hook-core-2): a value holding a lone surrogate — which
+    ``names`` plants further variable names beside them (the flag key
+    variables of ``flags.key_env``, WR-rules-secrets-F2-1); each planted
+    name's value rides the same two forms. Never raises
+    (WR-hook-core-2): a value holding a lone surrogate — which
     ``os.environ`` hands over from a file the shell read as bytes — is
     percent-encoded through its ``surrogateescape`` bytes, not dropped with
     the whole mask."""
@@ -284,6 +287,12 @@ def secret_values(env) -> list[str]:
         if not isinstance(value, str) or len(value) < 8:
             continue
         if SECRET_NAME_RE.fullmatch(f"{name}=x") is None:
+            continue
+        values.append(value)
+        values.append(_percent_encode(value))
+    for name in names:
+        value = env.get(name)
+        if not isinstance(value, str) or len(value) < 8:
             continue
         values.append(value)
         values.append(_percent_encode(value))

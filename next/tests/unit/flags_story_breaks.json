@@ -1,0 +1,786 @@
+[
+  {
+    "id": "tok-lookbehind",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+    "old": "    return re.compile(rf\"(?i)(?<![A-Za-z0-9])flag_{state}_{re.escape(k)}(?=$|__|[^A-Za-z0-9_])\")",
+    "new": "    return re.compile(rf\"(?i)flag_{state}_{re.escape(k)}(?=$|__|[^A-Za-z0-9_])\")",
+    "tests": [
+      "tests/unit/test_flags_story_tok.py"
+    ],
+    "why": "the break of tok::examples: a token that matches after any character takes testflag_on_k for the flag's own"
+  },
+  {
+    "id": "tok-ac1-in-ac12",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+    "old": "    return [f\"AC-{match.group(1)}\" for match in re.finditer(r\"(?i)(?<![A-Za-z0-9])ac(\\d+)(?!\\d)\", stripped)]",
+    "new": "    return [f\"AC-{match.group(1)}\" for match in re.finditer(r\"(?i)(?<![A-Za-z0-9])ac(\\d)(?!\\d)\", stripped)]",
+    "tests": [
+      "tests/unit/test_flags_story_tok.py::test_criteria"
+    ],
+    "why": "the break of tok::examples, the second: ac12 names AC-1 when the digits are not read greedily"
+  },
+  {
+    "id": "red-s1-gone",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+    "old": "        if behind:\n            for state in (\"on\", \"off\", \"default\"):\n                if not states[state]:",
+    "new": "        if behind:\n            for state in ():\n                if not states[state]:",
+    "tests": [
+      "tests/unit/test_flags_story_red.py::test_clauses"
+    ],
+    "why": "the break of red::clauses: the s1 check removed"
+  },
+  {
+    "id": "red-s2-gone",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+    "old": "            if found.states and found.states != (\"on\",):\n                if behind and not case.passed:\n                    self.failures.append(\n                        self._fail_line(\n                            \"F-STATES\",\n                            f\"the test {case.identity} does not pass in the state \"\n                            f\"{found.states[-1]}\",\n                        )\n                    )\n                twin = _case_twin(case, True)\n                keep.append((twin, file))\n                continue",
+    "new": "            if found.states and found.states != (\"on\",):\n                if False:\n                    self.failures.append(\n                        self._fail_line(\n                            \"F-STATES\",\n                            f\"the test {case.identity} does not pass in the state \"\n                            f\"{found.states[-1]}\",\n                        )\n                    )\n                twin = _case_twin(case, True)\n                keep.append((twin, file))\n                continue",
+    "tests": [
+      "tests/unit/test_flags_story_red.py::test_clauses"
+    ],
+    "why": "the break of red::clauses: the s2 check removed"
+  },
+  {
+    "id": "red-refreeze-mapping",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "                record_w, metrics_w, failures_w = early\n                if failures_w:\n                    raise _failed(failures_w, metrics_w)\n                # WR-flags-story-C1-2: the re-freeze's withdrawal carries the\n                # mark and this head's patch id, as every re-freeze record\n                # does.\n                record_w[\"refreeze\"] = True\n                record_w[\"patch_id\"] = patch_id(tree, base, head)\n                return record_w, metrics_w",
+    "new": "                return early",
+    "tests": [
+      "tests/unit/test_flags_story_red.py::test_withdraw_through_cli"
+    ],
+    "why": "the break of red::withdraw at the re-freeze (WR-flags-story-2): the withdrawal's three-tuple is returned unmapped, so the caller gets three values where it unpacks two"
+  },
+  {
+    "id": "red-withdraw-patch-id",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+    "old": "            \"patch_id\": self._patch_id(),",
+    "new": "            \"patch_id\": \"\",",
+    "tests": [
+      "tests/unit/test_flags_story_red.py::test_withdraw_record_carries_frozen",
+      "tests/unit/test_flags_story_red.py::test_withdraw_through_cli"
+    ],
+    "why": "the break of red::withdraw (WR-flags-story-C1-2): the withdrawal's record carries no patch id, so gate_evidence never finds it after an amend or rebase"
+  },
+  {
+    "id": "red-s6s7-for-remove",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+    "old": "        if self.scope.change in (\"\", \"enable\"):\n            self._missing(head_cases, base_ids, k)",
+    "new": "        if True:\n            self._missing(head_cases, base_ids, k)",
+    "tests": [
+      "tests/unit/test_flags_story_red.py::test_clauses_scoped_to_their_change"
+    ],
+    "why": "the break of red::clauses, scoped (WR-flags-story-5): s5 to s8 are made to run for a removal story, and the story is refused by clauses that are not its own"
+  },
+  {
+    "id": "red-s9-for-behind",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+    "old": "            self._missing(head_cases, base_ids, k)\n            # s7's precondition (WR-flags-story-10): the empty test_patterns\n            # is refused out loud here, not only at green\n            self.failures.extend(self._required_keys(keys=(\"test_patterns\",)))\n            self._settings_clauses()\n            self.failures.extend(self._pending_move_lines())\n        if self.scope.change == \"remove\":\n            self._removal_refusals(frontmatter, head_cases)",
+    "new": "            self._missing(head_cases, base_ids, k)\n            # s7's precondition (WR-flags-story-10): the empty test_patterns\n            # is refused out loud here, not only at green\n            self.failures.extend(self._required_keys(keys=(\"test_patterns\",)))\n            self._settings_clauses()\n            self.failures.extend(self._pending_move_lines())\n        if True:\n            self._removal_refusals(frontmatter, head_cases)",
+    "tests": [
+      "tests/unit/test_flags_story_red.py::test_clauses_scoped_to_their_change"
+    ],
+    "why": "the break of red::clauses, scoped (WR-flags-story-5): s9 is made to speak of stories that do not remove the flag (re-anchored around the s7 lines of WR-flags-story-10)"
+  },
+  {
+    "id": "red-cut-gone",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+    "old": "    shrink(\"unmeasured\")",
+    "new": "    return out\n    shrink(\"unmeasured\")",
+    "tests": [
+      "tests/unit/test_flags_story_red.py::test_bounds"
+    ],
+    "why": "the break of red::bounds (WR-flags-story-13): the record's copy is not cut, and the evidence at its maxima is over EVIDENCE_BYTES"
+  },
+  {
+    "id": "red-reads-shape",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+    "old": "            \"reads\": dict(self._reads_metrics\n                          or {\"added\": 0, \"unkeyed\": 0, \"fallback_unmeasured\": 0}),",
+    "new": "            \"reads\": dict(self._reads_metrics),",
+    "tests": [
+      "tests/unit/test_flags_story_red.py::test_withdraw_through_cli"
+    ],
+    "why": "the break of the reads' shape (WR-flags-story-10): evidence() answers no zero reading for a gate that observed nothing, so a red or re-freeze record's metrics.flags.reads is the empty map"
+  },
+  {
+    "id": "item-base-not-range",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+    "old": "        range_base = since or _story_base_or_raise(project, story)",
+    "new": "        range_base = _story_base_or_raise(project, story)",
+    "tests": [
+      "tests/unit/test_flags_story_item.py::test_later_loop"
+    ],
+    "why": "the break of item::later_loop (WR-flags-story-7): the marker is read from the story's base instead of the range, so a plain source range inherits a marker an earlier loop added"
+  },
+  {
+    "id": "item-since-ignored",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+    "old": "    if since:\n        changed = _changed_of_class(project, since, head)",
+    "new": "    if True:\n        changed = _changed_of_class(project, since, head)",
+    "tests": [
+      "tests/unit/test_flags_story_item.py::test_not_a_flag"
+    ],
+    "why": "the break of item::later_loop: the range's classes are not consulted"
+  },
+  {
+    "id": "grn-serve-any-cache",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "    record_metrics = dict(((record or {}).get(\"metrics\") or {}).get(\"flags\") or {})\n    if record_metrics.get(\"settings\", \"\") != _flags.settings_stamp(spec, scope):\n        return None",
+    "new": "    record_metrics = dict(((record or {}).get(\"metrics\") or {}).get(\"flags\") or {})\n    if False:\n        return None",
+    "tests": [
+      "tests/unit/test_flags_story_grn.py::test_cached_stale"
+    ],
+    "why": "the break of grn::cached_stale: the stored record's settings are taken as today's without the compare (re-anchored by WR-flags-story-C2-1)"
+  },
+  {
+    "id": "grn-stamp-off",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "        record[\"criteria\"] = _criteria_map(counted)\n    if flags is not None:\n        flags.stamp(record, metrics)",
+    "new": "        record[\"criteria\"] = _criteria_map(counted)\n    if True:\n        flags.stamp(record, metrics)",
+    "tests": [
+      "tests/unit/test_flags_story_grn.py::test_off_unchanged"
+    ],
+    "why": "the break of grn::off_unchanged: the gate stamps its evidence while the flags are not on"
+  },
+  {
+    "id": "grn-items-lost",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+    "old": "        if self._green:\n            evidence = dict(evidence)\n            evidence[\"review_items\"] = self._review_items()\n        metrics[\"flags\"] = evidence",
+    "new": "        if False:\n            evidence = dict(evidence)\n            evidence[\"review_items\"] = self._review_items()\n        metrics[\"flags\"] = evidence",
+    "tests": [
+      "tests/unit/test_flags_story_grn.py::test_owner_passes",
+      "tests/unit/test_flags_story_item.py::test_result"
+    ],
+    "why": "the break of grn::owner_passes and item::result (WR-flags-story-13): the green result loses its review_items"
+  },
+  {
+    "id": "stamp-flagless-return",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+    "old": "        if not self.scope.key:\n            evidence = self.evidence()",
+    "new": "        if not self.scope.key:\n            return\n            evidence = self.evidence()",
+    "tests": [
+      "tests/unit/test_flags_story_grn.py::test_flagless_items",
+      "tests/unit/test_flags_story_grn.py::test_clauses_flagless"
+    ],
+    "why": "the break of grn::flagless_items (WR-flags-story-C1-1): a story that names no flag stamps nothing, and its green result carries no metrics.flags"
+  },
+  {
+    "id": "grn-required-keys",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+    "old": "            value = ST.value(data, key, repo)",
+    "new": "            value = None",
+    "tests": [
+      "tests/unit/test_flags_story_grn.py::test_required_keys"
+    ],
+    "why": "the break of the 5.1 required-key row (WR-flags-story-10): every row claims its key empty, so the configured project is refused with lines it does not owe"
+  },
+  {
+    "id": "grn-flagcached-raise",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "    except FlagsUnmeasured:\n        # the job measures, and its flags gate fails the reading out loud\n        return None",
+    "new": "    except FlagsUnmeasured as exc:\n        raise _failed([f\"cannot measure: {exc}\"]) from exc",
+    "tests": [
+      "tests/unit/test_flags_story_grn.py::test_unreadable"
+    ],
+    "why": "the break of grn::unreadable (WR-flags-story-C1-3): the cached-record rule fails in the caller instead of letting the job measure and fail by 3.3's row"
+  },
+  {
+    "id": "def-added-filter",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+    "old": "        if added is None or match.added",
+    "new": "        if not added or match.added",
+    "tests": [
+      "tests/unit/test_flags_story_def.py::test_shifted_entry_on_a_story_that_names_no_flag"
+    ],
+    "why": "the break of the empty-diff row (WR-flags-story-19): an empty added map reads as no filter, and the scan keeps matches the diff did not add"
+  },
+  {
+    "id": "def-d1-flagless",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+    "old": "                if not named and not owner:",
+    "new": "                if False:",
+    "tests": [
+      "tests/unit/test_flags_story_def.py::test_shifted_entry_on_a_story_that_names_no_flag"
+    ],
+    "why": "the break of def::clauses d1 (WR-flags-story-19): a changed entry under a story that neither owns nor names the flag is accepted"
+  },
+  {
+    "id": "def-fallback-report",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+    "old": "        if fallback_unmeasured:\n            unmeasured.append(f\"fallback not measured at {fallback_unmeasured} reads\")",
+    "new": "        if False:\n            unmeasured.append(f\"fallback not measured at {fallback_unmeasured} reads\")",
+    "tests": [
+      "tests/unit/test_flags_story_def.py::test_reports"
+    ],
+    "why": "the break of def::reports (WR-flags-story-10): the fallback's report is gone"
+  },
+  {
+    "id": "def-definitions-report",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+    "old": "                unmeasured.append(\"definitions not validated\")",
+    "new": "                pass",
+    "tests": [
+      "tests/unit/test_flags_story_def.py::test_reports"
+    ],
+    "why": "the break of def::reports (WR-flags-story-10): the definitions-validation report is gone"
+  },
+  {
+    "id": "key-env-report",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+    "old": "        if not named:\n            unmeasured.append(\"no key variable named\")",
+    "new": "        if False:\n            unmeasured.append(\"no key variable named\")",
+    "tests": [
+      "tests/unit/test_flags_story_key.py::test_reports"
+    ],
+    "why": "the break of key::reports (WR-flags-story-10): the no-key-variable report is gone"
+  },
+  {
+    "id": "key-shape-report",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+    "old": "            unmeasured.append(\"key shape not measured\")",
+    "new": "            pass",
+    "tests": [
+      "tests/unit/test_flags_story_key.py::test_reports"
+    ],
+    "why": "the break of key::reports (WR-flags-story-10): the key-shape report is gone"
+  },
+  {
+    "id": "env-not-delivered",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+    "old": "            if not descoped:\n                return False, f\"story {entry.id} not delivered\"",
+    "new": "            if not descoped:\n                pass",
+    "tests": [
+      "tests/unit/test_flags_story_env.py::test_wave_worlds"
+    ],
+    "why": "the break of env::wave, the plan's 'all live flags on' (WR-flags-story-12): a live flag is no longer refused by its undelivered story, so world B's flag runs on"
+  },
+  {
+    "id": "key-pop-gone",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+    "old": "    for name in key_variables(config):\n        env.pop(name, None)",
+    "new": "    for name in key_variables(config):\n        pass",
+    "tests": [
+      "tests/unit/test_flags_story_key.py::test_command_env"
+    ],
+    "why": "the break of key::command_env: the key variable stays in the command's environment"
+  },
+  {
+    "id": "sec-colon-plus-matches",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/secrets.py",
+    "old": "    return re.compile(rf\"\\$(?:{body}(?![A-Za-z0-9_])|\\{{{body}(?![A-Za-z0-9_])(?!:?\\+))\")",
+    "new": "    return re.compile(rf\"\\$(?:{body}(?![A-Za-z0-9_])|\\{{{body}(?![A-Za-z0-9_]))\")",
+    "tests": [
+      "tests/hooks/test_flags_story_secrets.py::test_named"
+    ],
+    "why": "the break of sec::named: the probe `${N:+set}` is refused, though it prints no value"
+  },
+  {
+    "id": "def-normal-raw",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+    "old": "def normal(value: str) -> str:\n    \"\"\"The comparison form of D6: casefolded, one pair of quotes stripped.\"\"\"\n    text = str(value).strip().casefold()",
+    "new": "def normal(value: str) -> str:\n    \"\"\"Broken on purpose (the break of def::compare): the raw text.\"\"\"\n    text = str(value)",
+    "tests": [
+      "tests/unit/test_flags_story_def.py::test_entries_and_compare"
+    ],
+    "why": "the break of def::compare: the values compare raw, so \"False\" differs from false"
+  },
+  {
+    "id": "tok-differential-eats-boundaries",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+    "old": "    return re.compile(rf\"(?i)(?<![A-Za-z0-9])flag_{state}_{re.escape(k)}(?=$|__|[^A-Za-z0-9_])\")",
+    "new": "    return re.compile(rf\"(?i)(?<![A-Za-z0-9])flag_{state}_{re.escape(k)}\")",
+    "tests": [
+      "tests/unit/test_flags_story_tok.py::test_differential"
+    ],
+    "why": "the break of tok::differential: the token's end runs over the longer key, so flag_on_k matches test_flag_on_kk"
+  },
+  {
+    "id": "red-s1-always",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+    "old": "        behind = self.scope.change == \"\"\n        # s1: a state with no new test — a story behind a flag only; an\n        # enable or removal story is refused by its own clauses below",
+    "new": "        behind = True\n        # s1: a state with no new test — a story behind a flag only; an\n        # enable or removal story is refused by its own clauses below",
+    "tests": [
+      "tests/unit/test_flags_story_red.py::test_clauses_enable_and_remove"
+    ],
+    "why": "the break of red::clauses s1 to s4: the enable and remove stories are refused for the missing states (WR-flags-story-5)"
+  },
+  {
+    "id": "red-share-kept",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+    "old": "            if not found.states and case.identity in back_own:\n                continue  # a test that has come back: no share, tests or criteria\n            keep.append((case, file))\n        # s4: an off or default test naming no criterion, or one whose text",
+    "new": "            if not found.states and False:\n                continue  # a test that has come back: no share, tests or criteria\n            keep.append((case, file))\n        # s4: an off or default test naming no criterion, or one whose text",
+    "tests": [
+      "tests/unit/test_flags_story_red.py::test_share"
+    ],
+    "why": "the break of red::share: a come-back test stays in the share (WR-flags-story-6)"
+  },
+  {
+    "id": "red-refreeze-back-kept",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+    "old": "            if not found.states and case.identity in back_own:\n                continue  # a test that has come back: no share, tests or criteria\n            keep.append((case, file))\n        frontmatter = self.frontmatter()",
+    "new": "            if not found.states and False:\n                continue  # a test that has come back: no share, tests or criteria\n            keep.append((case, file))\n        frontmatter = self.frontmatter()",
+    "tests": [
+      "tests/unit/test_flags_story_red.py::test_refreeze_back"
+    ],
+    "why": "the break of red::refreeze_back: the re-freeze keeps a test that has come back in the record (WR-flags-story-6)"
+  },
+  {
+    "id": "red-pending-clause-gone",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+    "old": "        if not turned_on(self.root, self.scope.key):\n            return []",
+    "new": "        if True:\n            return []",
+    "tests": [
+      "tests/unit/test_flags_story_red.py::test_pending_when_on"
+    ],
+    "why": "the break of red::pending_when_on: s8 consults no turned-on fact (D9, D31-11)"
+  },
+  {
+    "id": "red-withdraw-frozen-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+    "old": "            \"withdraw\": True,\n            \"frozen\": list(frozen or ()),\n            \"tests\": [],",
+    "new": "            \"withdraw\": True,\n            \"tests\": [],",
+    "tests": [
+      "tests/unit/test_flags_story_red.py::test_withdraw_record_carries_frozen"
+    ],
+    "why": "the break of WR-flags-story-2: the withdrawal's record carries no frozen set, and a passing red record is refused at the re-freeze"
+  },
+  {
+    "id": "red-withdraw-unstamped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+    "old": "        metrics = self._withdraw_metrics()\n        self.stamp(record, metrics, earlier=earlier)\n        return record, metrics, failures",
+    "new": "        metrics = self._withdraw_metrics()\n        return record, metrics, failures",
+    "tests": [
+      "tests/unit/test_flags_story_red.py::test_withdraw_record_carries_frozen"
+    ],
+    "why": "the break of WR-flags-story-2: no metrics.flags is stamped on the withdraw path"
+  },
+  {
+    "id": "item-range-touch-always",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+    "old": "        changed = _changed_of_class(project, since, head)\n        range_touches = bool(changed[\"source\"] or changed[\"tests\"])",
+    "new": "        changed = _changed_of_class(project, since, head)\n        range_touches = True",
+    "tests": [
+      "tests/unit/test_flags_story_item.py::test_later_loop"
+    ],
+    "why": "the break of item::later_loop, the first: a docs-only later loop names the key's item (WR-flags-story-7)"
+  },
+  {
+    "id": "item-flag-system-every-loop",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+    "old": "    if not since and _cites_flag_contract(frontmatter, data):\n        items.append(\"flag-system\")",
+    "new": "    if _cites_flag_contract(frontmatter, data):\n        items.append(\"flag-system\")",
+    "tests": [
+      "tests/unit/test_flags_story_item.py::test_later_loop"
+    ],
+    "why": "the break of item::later_loop, the second: flag-system is added in every loop (WR-flags-story-7)"
+  },
+  {
+    "id": "item-marker-range-ignored",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+    "old": "    if head:\n        range_base = since or _story_base_or_raise(project, story)",
+    "new": "    if head:\n        range_base = _story_base_or_raise(project, story)",
+    "tests": [
+      "tests/unit/test_flags_story_item.py::test_marker_mid_loop"
+    ],
+    "why": "the break of item::marker_mid_loop: not-a-flag is read over the story's base and not over the loop's range (WR-flags-story-7)"
+  },
+  {
+    "id": "item-result-loses-items",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+    "old": "        metrics[\"flags\"] = evidence\n        record[\"metrics\"] = {\"flags\": cut}",
+    "new": "        metrics[\"flags\"] = evidence\n        record[\"metrics\"] = {\"flags\": evidence}",
+    "tests": [
+      "tests/unit/test_flags_story_grn.py::test_owner_passes"
+    ],
+    "why": "the break of item::result: the record's copy carries the result's review_items whole (WR-flags-story-10)"
+  },
+  {
+    "id": "prod-env-raises",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+    "old": "    try:\n        return _on()\n    except (FlagsUnmeasured, *_store_corrupt()) as exc:\n        return {}, f\"# vsdd flags: on none; left all ({exc})\"",
+    "new": "    return _on()",
+    "tests": [
+      "tests/unit/test_flags_story_env.py::test_unmeasured"
+    ],
+    "why": "the break of env::unmeasured: a flag record that does not parse raises out of product_env (WR-flags-story-8)"
+  },
+  {
+    "id": "def-tree-named-by-flag",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+    "old": "            with base_tree_cm(f\"flagdefs-{self.job_key or self._job_key()}\") as base_worktree:",
+    "new": "            with base_tree_cm(\"flagdefs-shared\") as base_worktree:",
+    "tests": [
+      "tests/unit/test_flags_story_def.py::test_shifted_entry"
+    ],
+    "why": "the break of WR-flags-story-14: the base tree is named by the flag's encoded form, so two gates share one tree"
+  },
+  {
+    "id": "iface-marker-excuse-gone",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+    "old": "            if place in marked:\n                continue  # i1 (D5): the marker excuses the bypass match",
+    "new": "            if False:\n                continue  # i1 (D5): the marker excuses the bypass match",
+    "tests": [
+      "tests/unit/test_flags_story_grn.py::test_clauses"
+    ],
+    "why": "the break of WR-flags-story-4: the marker excuses no bypass match"
+  },
+  {
+    "id": "used-any-key",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+    "old": "        if not any(item.key == key for item in added_reads):\n            lines.append(f\"F-USED: no added line reads {key}\")",
+    "new": "        if not any(item.key for item in added_reads):\n            lines.append(f\"F-USED: no added line reads {key}\")",
+    "tests": [
+      "tests/unit/test_flags_story_grn.py::test_used_clauses"
+    ],
+    "why": "the break of WR-flags-story-11: u1 rests content with a read of any key"
+  },
+  {
+    "id": "used-u2-gone",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+    "old": "        if not head_entries.by_key.get(key):\n            lines.append(f\"F-USED: no definition entry at the head has {key}\")",
+    "new": "        if False:\n            lines.append(f\"F-USED: no definition entry at the head has {key}\")",
+    "tests": [
+      "tests/unit/test_flags_story_grn.py::test_used_clauses"
+    ],
+    "why": "the break of WR-flags-story-11: u2 is not built"
+  },
+  {
+    "id": "gate-open-flagless-none",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+    "old": "        if built.scope is None:\n            return None\n        return built",
+    "new": "        if built.scope is None or not built.scope.key:\n            return None\n        return built",
+    "tests": [
+      "tests/unit/test_flags_story_grn.py::test_clauses_flagless"
+    ],
+    "why": "the break of WR-flags-story-1: Gate.open answers None for a story that names no flag"
+  },
+  {
+    "id": "suite-head-states-ignored",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+    "old": "        self._override = {override_name: json.dumps({self.scope.key: True})}\n        self._observe_head_states()",
+    "new": "        self._override = {override_name: json.dumps({self.scope.key: True})}",
+    "tests": [
+      "tests/unit/test_flags_story_on.py::test_o4"
+    ],
+    "why": "the break of WR-flags-story-10: the evidence's states stay zero at green"
+  },
+  {
+    "id": "suite-required-empty-passes",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+    "old": "        if not override_name:\n            # 5.1, the required-key row: the row reading the key fails\n            return [\"F-ON: cannot measure: flags.override_env is empty\"]",
+    "new": "        if not override_name:\n            return []",
+    "tests": [
+      "tests/unit/test_flags_story_scan.py::test_required_empty"
+    ],
+    "why": "the break of scan::required_empty: the empty required key passes silently (WR-flags-story-10)"
+  },
+  {
+    "id": "judge-no-second-run",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "        if not verdict.rerun or not hasattr(gate, \"_override\"):\n            return list(verdict.new), list(verdict.flaky), (verdict.note or \"\")",
+    "new": "        if True:\n            return list(verdict.new), list(verdict.flaky), (verdict.note or \"\")",
+    "tests": [
+      "tests/unit/test_flags_story_on.py::test_rerun"
+    ],
+    "why": "the break of on::rerun: no second run of the on-suite (WR-flags-story-3)"
+  },
+  {
+    "id": "tok-fence-heading",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+    "old": "        if line.lstrip().startswith(\"```\"):\n            fence = not fence",
+    "new": "        if False:\n            fence = not fence",
+    "tests": [
+      "tests/unit/test_flags_story_tok.py::test_criteria_tie"
+    ],
+    "why": "the break of tok::criteria_tie: the fenced heading is read, and the texts are not the two criteria"
+  },
+  {
+    "id": "red-s5-gone",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+    "old": "                if self.scope.change in (\"\", \"enable\") and base_ids is not None:\n                    own_plain = found.own in base_ids",
+    "new": "                if False:\n                    own_plain = found.own in base_ids",
+    "tests": [
+      "tests/unit/test_flags_story_red.py::test_clauses_enable_and_remove"
+    ],
+    "why": "the break of red::clauses s5: a moved test whose own name the base report lacks passes"
+  },
+  {
+    "id": "red-s7-required-gone",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+    "old": "        if self.scope.change in (\"\", \"enable\"):\n            self._missing(head_cases, base_ids, k)\n            # s7's precondition (WR-flags-story-10): the empty test_patterns\n            # is refused out loud here, not only at green\n            self.failures.extend(self._required_keys(keys=(\"test_patterns\",)))",
+    "new": "        if self.scope.change in (\"\", \"enable\"):\n            self._missing(head_cases, base_ids, k)",
+    "tests": [
+      "tests/unit/test_flags_story_red.py::test_required_empty"
+    ],
+    "why": "the break of red::required_empty: the empty test_patterns passes silently at red"
+  },
+  {
+    "id": "refreeze-s7-required-gone",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+    "old": "        if self.scope.change in (\"\", \"enable\"):\n            # s7's precondition (WR-flags-story-10): the empty test_patterns\n            # is refused out loud here, not only at green\n            self.failures.extend(self._required_keys(keys=(\"test_patterns\",)))",
+    "new": "        if self.scope.change in (\"\", \"enable\"):\n            pass",
+    "tests": [
+      "tests/unit/test_flags_story_red.py::test_required_empty"
+    ],
+    "why": "the break of red::required_empty at the re-freeze: the empty test_patterns passes silently"
+  },
+  {
+    "id": "grn-g1-register-gone",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+    "old": "                if item.key and record is None:",
+    "new": "                if False:",
+    "tests": [
+      "tests/unit/test_flags_story_grn.py::test_clauses"
+    ],
+    "why": "the break of grn::clauses g1: a read of a key without record passes"
+  },
+  {
+    "id": "grn-g2-dropped-ok",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+    "old": "            elif item.key and str(record.get(\"status\", \"\")) in (\"dropped\",):",
+    "new": "            elif False:",
+    "tests": [
+      "tests/unit/test_flags_story_grn.py::test_clauses"
+    ],
+    "why": "the break of grn::clauses g2: a dropped record's read passes"
+  },
+  {
+    "id": "grn-g3-unkeyed-ok",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+    "old": "            for item in added_reads:\n                if not item.key:\n                    lines.append(",
+    "new": "            for item in added_reads[:0]:\n                if not item.key:\n                    lines.append(",
+    "tests": [
+      "tests/unit/test_flags_story_grn.py::test_clauses"
+    ],
+    "why": "the break of grn::clauses g3: an unkeyed read passes unnamed"
+  },
+  {
+    "id": "grn-f2-default-ok",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+    "old": "            elif normal(item.fallback) != normal(str(default)):",
+    "new": "            elif False:",
+    "tests": [
+      "tests/unit/test_flags_story_grn.py::test_clauses"
+    ],
+    "why": "the break of grn::clauses f2: a fallback unlike the record's default passes"
+  },
+  {
+    "id": "grn-k1-keyvar-ok",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+    "old": "                    if pattern.search(text):",
+    "new": "                    if False:",
+    "tests": [
+      "tests/unit/test_flags_story_grn.py::test_clauses"
+    ],
+    "why": "the break of grn::clauses k1: a line naming a key variable passes"
+  },
+  {
+    "id": "on-failure-line-muted",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+    "old": "                f\"F-ON: {identity} fails with {self.scope.key} on\"",
+    "new": "                f\"F-ON: {identity} failed with {self.scope.key} on\"",
+    "tests": [
+      "tests/unit/test_flags_story_on.py::test_clauses"
+    ],
+    "why": "the break of on::clauses: the failing on test is named in the old wording"
+  },
+  {
+    "id": "scan-unreadable-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+    "old": "    for path in found.unreadable:\n        problems.append(f\"cannot measure: {path} cannot be read\")\n    items = [\n        Item(match.path, match.line, match.groups.get(\"key\") or \"\", match.groups.get(\"default\"))",
+    "new": "    for path in found.unreadable:\n        pass\n    items = [\n        Item(match.path, match.line, match.groups.get(\"key\") or \"\", match.groups.get(\"default\"))",
+    "tests": [
+      "tests/unit/test_flags_story_scan.py::test_unmeasured_and_odd_names"
+    ],
+    "why": "the break of scan::unmeasured: an unreadable file's cannot-measure problem is dropped"
+  },
+  {
+    "id": "def-removal-reads",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+    "old": "        for item in read_items.items:\n            if item.key == key:\n                lines.append(f\"F-DEFINITION: {item.path}:{item.line} still reads {key}\")",
+    "new": "        for item in read_items.items:\n            if False:\n                lines.append(f\"F-DEFINITION: {item.path}:{item.line} still reads {key}\")",
+    "tests": [
+      "tests/unit/test_flags_story_def.py::test_removal_clauses"
+    ],
+    "why": "the break of def::removal: a read that remains is not named"
+  },
+  {
+    "id": "item-converge-covering",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py",
+    "old": "        if computed[\"outcome\"] == \"converged\" and rebuilt_[\"chain\"]:\n            return _closure_form(project, subject, computed)",
+    "new": "        if False and computed[\"outcome\"] == \"converged\" and rebuilt_[\"chain\"]:\n            return _closure_form(project, subject, computed)",
+    "tests": [
+      "tests/unit/test_flags_story_item.py::test_converges"
+    ],
+    "why": "the break of item::converges: the converged verdict does not cover, and the delivery's verdict match refuses"
+  },
+  {
+    "id": "item-old-sentence",
+    "file": "next/plugins/vsdd-factory/schemas/implement-data.schema.json",
+    "old": "existing tests that the green gate's run with a flag on names",
+    "new": "the tests the builder may believe wrong",
+    "tests": [
+      "tests/unit/test_flags_story_item.py::test_defects_description"
+    ],
+    "why": "the break of item::description: the schema's description says the old sentence"
+  },
+  {
+    "id": "sec-config-raw",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/secrets.py",
+    "old": "    try:\n        import tomllib\n\n        from ..project import CONFIG_NAME\n\n        path = project.state_dir / CONFIG_NAME\n        table = tomllib.loads(path.read_text(encoding=\"utf-8\"))\n    except Exception:\n        return frozenset()",
+    "new": "    return frozenset()",
+    "tests": [
+      "tests/hooks/test_flags_story_secrets.py::test_config"
+    ],
+    "why": "the break of sec::config: with the configuration invalid, the key variables are no longer read raw from the file"
+  },
+  {
+    "id": "grn-cache-served-unmeasured",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "    except FlagsUnmeasured:\n        # the job measures, and its flags gate fails the reading out loud\n        return None",
+    "new": "    except FlagsUnmeasured:\n        return cached",
+    "tests": [
+      "tests/unit/test_flags_story_grn.py::test_unreadable"
+    ],
+    "why": "the break of grn::unreadable: the cached record is served although the story cannot be read (WR-flags-story-9; re-anchored by WR-flags-story-C2-1)"
+  },
+  {
+    "id": "item-no-base-returns-head",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+    "old": "    base = _story_base(project, story)\n    if not base:\n        raise FlagsUnmeasured(f\"the story {story} has no recorded base\")\n    return base",
+    "new": "    base = _story_base(project, story)\n    if not base:\n        return \"HEAD\"\n    return base",
+    "tests": [
+      "tests/unit/test_flags_story_item.py::test_unmeasured"
+    ],
+    "why": "the break of item::unmeasured's no-recorded-base row: the missing base becomes the ref HEAD, and no raise stands"
+  },
+  {
+    "id": "item-unreadable-swallowed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+    "old": "    return project_mod.path_class(tree / path, root=tree, config=config) == \"source\"",
+    "new": "    try:\n        return project_mod.path_class(tree / path, root=tree, config=config) == \"source\"\n    except Exception:\n        return False",
+    "tests": [
+      "tests/unit/test_flags_story_item.py::test_unreadable_class"
+    ],
+    "why": "the break of item::unreadable_class: _is_source swallows the unreadable class, and the marker is lost silently"
+  },
+  {
+    "id": "grn-static-except-wide",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+    "old": "        except FlagsUnmeasured as exc:\n            lines.append(f\"cannot measure: {exc}\")",
+    "new": "        except Exception as exc:\n            lines.append(f\"cannot measure: {exc}\")",
+    "tests": [
+      "tests/unit/test_flags_story_grn.py::test_unreadable"
+    ],
+    "why": "the break of grn::unreadable for a story that names no flag: static's wide catch declines a broken record into a reading"
+  },
+  {
+    "id": "env-ports-free",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/env.py",
+    "old": "        env = command_env(root, config)\n        from ..flags.story_checks import product_env\n        more, flags_line = product_env(root, config, subject, worktree)\n        port, ports_fd, refused = _choose_port(store, key, tried, tool, log_path)",
+    "new": "        env = command_env(root, config)\n        port, ports_fd, refused = _choose_port(store, key, tried, tool, log_path)\n        from ..flags.story_checks import product_env\n        more, flags_line = product_env(root, config, subject, worktree)",
+    "tests": [
+      "tests/unit/test_flags_story_env.py::test_ports_free"
+    ],
+    "why": "the break of env::ports_free: the flags side is read with the ports lock claimed, and a fault there leaves it held"
+  },
+  {
+    "id": "srv-compare-on-result",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "    record = evidence_read(root, spec[\"story\"], gate, spec[\"head\"])\n    record_metrics = dict(((record or {}).get(\"metrics\") or {}).get(\"flags\") or {})\n    if record_metrics.get(\"settings\", \"\") != _flags.settings_stamp(spec, scope):\n        return None",
+    "new": "    recorded = ((cached.get(\"metrics\") or {}).get(\"flags\") or {}).get(\"settings\", \"\")\n    if recorded != _flags.settings_stamp(spec, scope):\n        return None\n    record = evidence_read(root, spec[\"story\"], gate, spec[\"head\"])\n    record_metrics = dict(((record or {}).get(\"metrics\") or {}).get(\"flags\") or {})",
+    "tests": [
+      "tests/unit/test_flags_story_grn.py::test_cached_served"
+    ],
+    "why": "the break of grn::cached_served (WR-flags-story-C2-1's own): the stamp compared on the metrics of `cached` again, which carries none, so every repeated call measures again"
+  },
+  {
+    "id": "srv-flagless-green-skip",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "    if scope is None:\n        return cached\n    record = evidence_read(root, spec[\"story\"], gate, spec[\"head\"])",
+    "new": "    if scope is None:\n        return cached\n    if gate == \"green\" and not scope.key:\n        return None\n    record = evidence_read(root, spec[\"story\"], gate, spec[\"head\"])",
+    "tests": [
+      "tests/unit/test_flags_story_grn.py::test_cached_served"
+    ],
+    "why": "the break of grn::cached_served's flagless half (WR-flags-story-C2-1): a second green for a story that names no flag is declined, so the suite runs again"
+  },
+  {
+    "id": "srv-since-whole-items",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "        items = _flags.review_items(root, spec[\"story\"], since=since, head=spec[\"head\"])",
+    "new": "        items = _flags.review_items(root, spec[\"story\"], since=\"\", head=spec[\"head\"])",
+    "tests": [
+      "tests/unit/test_flags_story_grn.py::test_flagless_items"
+    ],
+    "why": "the break of grn::flagless_items (WR-flags-story-C1-1): the served --since result carries the whole range's review items, so the range's and the whole range's cannot be told apart"
+  },
+  {
+    "id": "red-required-flagless-too",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+    "old": "        self.counted = list(counted)\n        self.failures = []\n        if not self.scope.key:\n            return None\n        self.observe_head(dict(head_cases or {}), set(base_ids or ()))",
+    "new": "        self.counted = list(counted)\n        self.failures = []\n        self.failures.extend(self._required_keys(keys=(\"test_patterns\",)))\n        if not self.scope.key:\n            return None\n        self.observe_head(dict(head_cases or {}), set(base_ids or ()))",
+    "tests": [
+      "tests/unit/test_flags_story_red.py::test_required_empty"
+    ],
+    "why": "the break of red::required_empty's flagless world (WR-flags-story-10): the helper's call moved above the flagless early return, so a story that names no flag is refused for the empty test_patterns"
+  },
+  {
+    "id": "refreeze-required-flagless-too",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+    "old": "        self.counted = list(counted)\n        self.failures = []\n        if not self.scope.key:\n            return None\n        if self.scope.change == \"withdraw\":",
+    "new": "        self.counted = list(counted)\n        self.failures = []\n        self.failures.extend(self._required_keys(keys=(\"test_patterns\",)))\n        if not self.scope.key:\n            return None\n        if self.scope.change == \"withdraw\":",
+    "tests": [
+      "tests/unit/test_flags_story_red.py::test_required_empty"
+    ],
+    "why": "the re-freeze twin of red-required-flagless-too: the empty test_patterns is refused for a story that names no flag"
+  },
+  {
+    "id": "stamp-flagless-cut-after",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py",
+    "old": "            cut = _cut_evidence(evidence)\n            if self._green:\n                evidence = dict(evidence)\n                evidence[\"review_items\"] = self._review_items()\n            metrics[\"flags\"] = evidence\n            record[\"metrics\"] = {\"flags\": cut}\n            return",
+    "new": "            if self._green:\n                evidence = dict(evidence)\n                evidence[\"review_items\"] = self._review_items()\n            metrics[\"flags\"] = evidence\n            record[\"metrics\"] = {\"flags\": _cut_evidence(evidence)}\n            return",
+    "tests": [
+      "tests/unit/test_flags_story_grn.py::test_flagless_items"
+    ],
+    "why": "the break of grn::flagless_items (WR-flags-story-C2-2's own): the flagless record's copy is cut after the review items join, so the stored green record carries review_items"
+  },
+  {
+    "id": "vdg-not-checkable-covers",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/verdicts.py",
+    "old": "            if entry.get(\"state\") == \"checked\":",
+    "new": "            if entry.get(\"state\") in (\"checked\", \"not_checkable\"):",
+    "tests": [
+      "tests/unit/test_flags_story_item.py::test_verdict_extra",
+      "tests/unit/test_flags_story_item.py::test_converges"
+    ],
+    "why": "the break of item::converges, ::verdict_extra and ::refused_meanwhile's row (R2, WR-flags-story-13): not_checkable counted as covering, so an uncovered item converges"
+  },
+  {
+    "id": "sec-fix-without-probe",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/secrets.py",
+    "old": "FLAG_KEY_FIX = (\n    \"No command of yours needs it: the gates and vsdd env start give every \"\n    \"command its flag values without the key. To test that it is set: \"\n    '[ -n \"${KEYREF:+set}\" ] && echo set'\n)",
+    "new": "FLAG_KEY_FIX = (\n    \"No command of yours needs it: the gates and vsdd env start give every \"\n    \"command its flag values without the key.\"\n)",
+    "tests": [
+      "tests/hooks/test_flags_story_secrets.py::test_named"
+    ],
+    "why": "the break of sec::named (O6, WR-flags-story-13): the fix text without the ${<NAME>:+set} probe, so the refused block no longer tells how to test for set"
+  },
+  {
+    "id": "sec-flag-key-skipped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/secrets.py",
+    "old": "        block = _flag_key(ctx)  # flags-story: a key variable named, before the walk (F-KEY)",
+    "new": "        block = None  # flags-story: a key variable named, before the walk (F-KEY)",
+    "tests": [
+      "tests/hooks/test_flags_story_secrets.py::test_corpus"
+    ],
+    "why": "the break of sec::corpus (O6, WR-flags-story-13): the key-named check skipped, so the one corpus entry naming a key variable passes"
+  },
+  {
+    "id": "scen-plain-export-named",
+    "file": "next/tests/unit/test_flags_story_scenarios.py",
+    "old": "        if not rows and \"tests_agent:\" in module.read_text(encoding=\"utf-8\") \\\n                and \"review_rules:\" in module.read_text(encoding=\"utf-8\"):\n            # WR-flags-story-r3-C1-1: the module holds a story-unit literal\n            # the extractor found nothing of — it builds its unit a way the\n            # walk does not read (a plain exported object, or a factory\n            # without the spread). Named here, not felt first in the node\n            # suite of its own workflow.\n            raise AssertionError(\n                f\"{module.name}: holds a story-unit literal, but the extractor \"\n                \"found no canned unit of it (a plain exported object, or a \"\n                \"factory without the spread?): the walk cannot vouch for it\"\n            )\n",
+    "new": "        pass  # the naming check removed (the break of scen-plain-export-named)\n",
+    "tests": [
+      "tests/unit/test_flags_story_scenarios.py::test_plain_exported_unit_names_the_module"
+    ],
+    "why": "the break of scen::plain_export (WR-flags-story-r3-C1-1): the naming check removed, so a module whose story unit is a plain exported object slips past the walk unnamed"
+  }
+]

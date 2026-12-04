@@ -29,9 +29,10 @@ applies to a story behind a flag as to any other ([[topic:governed-delivery]]).
 `vsdd env start` ([[command:env-start]]) starts the product as F-KEY starts every command, so the wiring
 takes its flag values from the override variable and connects to no flag source. What the variable holds
 is decided here. For a story (a demo, a UI review) it turns that story's flag on. For a wave or a
-release (hidden scenarios, a UI review) it turns every live temporary flag on, so the scenarios meet what
-the cycle built. Permanent flags keep their defaults. The job record names what was set
-([[record:job]]). The state with those flags off is not evaluated a second time there: it is the
+release (hidden scenarios, a UI review) it turns every live temporary flag on by D8's rule, as the
+F-KEY row states it in [[table:flag-story-checks]] — which stories behind a finished flag run on, and
+that the others keep their defaults, with the product's log naming both. The job record names
+what was set ([[record:job]]). The state with those flags off is not evaluated a second time there: it is the
 behaviour the baseline already has, and the suite is compared against the baseline, with no flag set, at
 every green gate, every wave gate and the release baseline check.
 

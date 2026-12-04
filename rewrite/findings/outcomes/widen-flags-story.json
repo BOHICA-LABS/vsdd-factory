@@ -1,0 +1,26 @@
+[
+  {
+    "id": "d31-fix-2-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "The description's shape is the plan's: `implement-data.schema.json`'s second sentence now reads 'test_defects lists tests the builder believes are wrong and may not edit: frozen tests, and existing tests that the green gate's run with a flag on names; it is empty when there are none.' The shape of test_defects is unchanged and the script's prompt untouched.",
+    "where": "next/plugins/vsdd-factory/schemas/implement-data.schema.json; tests/unit/test_flags_story_item.py::test_defects_description"
+  },
+  {
+    "id": "D31-11",
+    "outcome": "fixed",
+    "what_was_done": "s8 at red, re-freeze and green, held by a test of its own (WR-flags-story-12's correction of this entry): Gate._pending_move_lines refuses a new `pending` move of the flag while a delivered story has turned it on, is called from red() and refreeze() and from static() at green, and answers lines so the clause runs at all three gates. TAB's F-STATES row says the clause in refuses (WR-flags-story-20 moved it out of reads).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py (Gate._pending_move_lines, Gate.static); rewrite/spec/tables/flag-story-checks.toml (F-STATES refuses); tests/unit/test_flags_story_red.py::test_pending_when_on with the break red-pending-clause-gone"
+  },
+  {
+    "id": "D31-8",
+    "outcome": "fixed",
+    "what_was_done": "Built here: the key-decided items in the unit (S/story_unit.py::build -> SCK.unit_items, never raising), `not-a-flag` from the green result and in the verdict (Gate.stamp and VD._extra_review, the result's copy carrying the items and the record's cut copy none, as 3.3 says), a later loop's items following the range's source and tests classes with not-a-flag read over the range and flag-system a loop-one item alone (WR-flags-story-7's corrections), only `checked` covering (not_checkable does not), and the story-unit schema's review_items. The script's side and the scenario pair are story-rest's (N1) and stand in WF/story.js as built (flagItems seeded from u.review_items, updated from each passing green entry's metrics.flags.review_items, covered only by `checked`), which the cross test exercises through the node harness.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/story_unit.py; next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py (review_items, unit_items, Gate.stamp); next/plugins/vsdd-factory/py/vsdd/state/verdicts.py (_extra_review, _flag_extra, the story perimeter's extra=); next/plugins/vsdd-factory/schemas/story-unit.schema.json; next/tests/workflows/story_rest.test.mjs (sr::flag items); next/tests/cross/test_story_rest__flags_story.py; tests/unit/test_flags_story_item.py::test_result, ::test_later_loop, ::test_marker_mid_loop"
+  },
+  {
+    "id": "D31-9",
+    "outcome": "left-for-builder",
+    "what_was_done": "The rule of D8 built here (WR-flags-story-12 sets this entry right: fixed was premature): `vsdd env start` gives a story's product its own flag and any other subject every live, temporary, boolean flag that is finished, the descoped ones out (RS P11's predicate), the others keeping their defaults, and the product log's line `# vsdd flags: on <keys or none>; left <key (why), ...>` names both; said in TAB's F-KEY cell, with topics/flag-lifecycle.md pointing at it (WR-flags-story-20). No test of this tree has a finished flag on a real delivery: finished() is proved by hand (worlds A to F) through product_env in env::wave, and the line reaches the product log through `vsdd env start` in env::log_line and env::wave_start_unmeasured. Remainder for flags-jobs (F6): the key in the product's job record, its `job-record` property; for flags-lifecycle (F3): FS-1 is written here, the record side waits.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py (product_env, finished, scrub_env, key_variables); next/plugins/vsdd-factory/py/vsdd/gates/jobs.py::command_env; next/plugins/vsdd-factory/py/vsdd/gates/env.py::_launch_locked; rewrite/spec/tables/flag-story-checks.toml (F-KEY); rewrite/spec/topics/flag-lifecycle.md; tests/unit/test_flags_story_env.py::test_wave_worlds, ::test_log_line, ::test_unmeasured; tests/unit/test_flags_story_key.py"
+  }
+]

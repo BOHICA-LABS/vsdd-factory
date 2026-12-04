@@ -135,7 +135,8 @@ export const storyUnit = (id, extra = {}) => ({
   kind: 'feature', tests_agent: 'test-writer', tests_method: 'failing-tests', impl_agent: 'implementer',
   impl_method: 'tdd', red_gate: true, repo: '', security: false, ui: false,
   demo_required: false, waived: [], guidance: '', deferred: [], diff_patch: '', test_output: '',
-  review_rules: '', dirty: false, open_pr: '', rounds_used: 0, blocked: {}, fixes: [], ...extra,
+  review_rules: '', dirty: false, open_pr: '', rounds_used: 0, blocked: {}, fixes: [],
+  review_items: [], ...extra,
 })
 
 // The change analysis (schemas/delta-data.schema.json), as the delta step's data: one

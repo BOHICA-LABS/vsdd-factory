@@ -533,8 +533,16 @@ test('flag items are named and only checked covers one', async () => {
   const clean = await story('clean')
   assert.match(first(clean, 'review-adversary-l1-p1').prompt, /Account for each of: AC-1, AC-2\./)
   // A flag list that is no array is no item: the account sentence reads as the base's, and with
-  // no other finding the review converges on the first pass.
-  const scalar = await story('flagUnit', { unit: unit({ review_items: 'x' }) })
+  // no other finding the review converges on the first pass. The scalar rides the green entry
+  // (whose metrics.flags carries review_items free-form), the unit's own key being typed.
+  const scalar = await story('flagUnit', {
+    unit: unit({}),
+    steps: {
+      'fix-test-writer-l1-p1': (r) => ({
+        ...r, gates: r.gates.map((g) => ({ ...g, metrics: { flags: { review_items: 'x' } } })),
+      }),
+    },
+  })
   assert.match(first(scalar, 'review-adversary-l1-p1').prompt, /Account for each of: AC-1, AC-2\./)
   assert.equal(named(scalar, 'review-adversary-l1-p2').length, 0, 'a scalar list still made an item')
 })

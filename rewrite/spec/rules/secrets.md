@@ -170,10 +170,14 @@ file text.
   project's root. While `factory.toml` is invalid the configured globs are read from the file as it
   stands; a file that is not TOML has none in force, and every session start says it is invalid.
 
-## Feature flags (decision D31; built when the build widens)
+## Feature flags (decision D31; built with package F2)
 
-Built with package F2, not with this rule's own package. In a project that uses feature flags, the
-variables that `flags.key_env` names are secret variables whatever their names look like: the rule blocks
-a shell segment that names one (`$NAME`, `${NAME}`), in addition to what it blocks for every
-secret-shaped variable ([[config:flags]]). Until then `flags.key_env` is loaded and not read by the
-rule.
+In a project that uses feature flags, the variables that `flags.key_env` names are secret variables
+whatever their names look like: the rule blocks a command whose text names one (`$NAME`, `${NAME}`),
+with the code `flag_key_named`, before its own walk judges the segments — the one block in addition to
+what it blocks for every secret-shaped variable ([[config:flags]], F-KEY). With the configuration
+invalid the names are read by `tomllib` from `flags.key_env` and `flags.approved.key_env` as the file
+stands; a file that is not TOML has none in force. The values of the planted names ride the web call's
+mask list as any secret value does. A name built at run time, a here-document or a program that reads
+the variable itself passes: start Claude Code without the key in its environment. The `${NAME:+set}`
+and `${NAME+set}` forms print no value and pass.

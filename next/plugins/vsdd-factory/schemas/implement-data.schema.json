@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "implement-data.schema.json",
   "type": "object",
-  "description": "Step data of the story implement step. test_defects lists frozen tests the builder believes are wrong and may not edit; it is empty when there are none.",
+  "description": "Step data of the story implement step. test_defects lists tests the builder believes are wrong and may not edit: frozen tests, and existing tests that the green gate's run with a flag on names; it is empty when there are none.",
   "properties": {
     "test_defects": {
       "type": "array",

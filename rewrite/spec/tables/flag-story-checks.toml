@@ -22,7 +22,8 @@ added. `<k>` is the encoded form of the story's flag key ([[table:flag-checks]])
 without case. No letter or digit comes directly before a token. After it comes the end of the name, `__`,
 or a character that is not a letter, a digit or `_`: a single `_` there would begin a longer key. A new
 test is one the base report lacks ([[command:gate-red]]) and that has not come back. A missing test is one
-the base report holds, with no token of the flag, that the head report lacks."""
+the base report holds, with no token of the flag, that the head report lacks. The record's name lists carry at most 8 names a list,
+each cut to 100 characters, with their totals beside them."""
 refuses = """
 At red: one of the three states with no new test; an `off`, `default` or moved test that does not pass,
 because it must describe the behaviour that exists before the change. None of those counts towards the red
@@ -34,7 +35,8 @@ alone, a name names criterion `AC-<N>` when, once every token of the flag is tak
 rule is unchanged ([[command:gate-red]]). Also refused at all three: a new moved test that the base report does not hold, under its own name or as a moved
 test; a missing test that the head report does not hold as a moved test, because a story behind a flag
 takes an existing test out of the suite only by moving it; an added line in which a test sets a key that
-has no record. A moved test, and a test that has come back, is evidence of no criterion: the record leaves
+has no record; a new `pending` move while the flag is turned on — a delivered story names the key
+with `flag_change: enable` (D9). A moved test, and a test that has come back, is evidence of no criterion: the record leaves
 both out of its criteria map, so a test of the behaviour that exists is never shown as evidence of the new
 one. Each records the test identities by state, the moved tests, the tests that have come back and the
 missing tests. A moved test is not held among the story's frozen tests, so a re-freeze may give it its own
@@ -55,8 +57,10 @@ form = "A part of `vsdd gate green`, for a story behind a flag and for a story w
 runs = "After the gate's own run of the suite has passed"
 reads = "`flags.override_env`, `commands.test`, the JUnit reports of this run and of the story's base, the baseline"
 refuses = """
-The suite runs once more with the override variable giving the story's flag as `true`. The comparison is
-the gate's own, against the baseline ([[command:gate-green]]), leaving out every `off`, `default` and moved
+The suite runs once more with the override variable giving the story's flag as `true`. The plain report is
+read into memory first, and the plain report is written back after the on-run's report is read, so the
+record's `.xml` is the plain run's (D7). The comparison is
+the gate's own, against the baseline ([[command:gate-green]]), its rerun included, leaving out every `off`, `default` and moved
 test of that flag (F-STATES). It refuses three things. A new failure among the rest. A moved test of that
 flag that passes, because a test the on state does not break belongs in the suite under its own name. And,
 for a story with `flag_change: enable`, a `pending` test of that flag in the report, because a flag is not
@@ -86,7 +90,9 @@ runs = "At green on added lines; in the three jobs on the whole tree under test"
 reads = "`flags.bypass_patterns`, `flags.interface`"
 refuses = """
 At green: an added line that a bypass pattern matches in a file outside `flags.interface`, unless that line
-or the line before it carries the marker `VSDD-NOT-A-FLAG:` followed by a reason. The gate lists every
+or the line before it carries the marker `VSDD-NOT-A-FLAG:` followed by a reason. The marked lines are
+read from the diff alone: an added line of a `source` file that carries the marker and text after it, or
+whose line before does (D5). The gate lists every
 marked line under `metrics.flags.not_a_flag`. In the three jobs it refuses nothing. It records the number of
 unmarked matches outside the interface under `metrics.flags.bypasses`, and in the sweep each is a fixable
 finding of category `code`, so `maintain` moves the read behind the interface."""
@@ -132,12 +138,16 @@ unmeasured = "A read whose pattern captures no `default`. The gate reports `fall
 
 [F-KEY]
 form = "A part of every gate that runs a configured command, of `vsdd env start`, and of `vsdd gate green`"
-runs = "Whenever a configured command starts; at green on the story's added lines"
+runs = "Whenever a configured command starts: every command a job starts, `env start`'s product among them; at green on the story's added lines"
 reads = "`flags.key_env`, `flags.override_env`, `flags.key_patterns`, the diff patch. Never the value of a key variable"
 refuses = """
 Nothing at a command start. It removes the variables `flags.key_env` names from that command's environment
 and sets the override variable itself: to `{}` for a test command, to the story's flag for the run of F-ON,
-and for `vsdd env start` as [[topic:flag-lifecycle]] says. A value inherited from the shell is never passed
+and for `vsdd env start` by D8's rule: a story with `flag` that is no removal runs its own flag; any other
+subject runs every live, temporary, boolean flag that is finished — every story behind it that is not
+descoped is delivered, and no `tests` file of the tree holds its `pending` token — and the others keep
+their defaults, the product's log naming both what was set and what was left. A value inherited from the
+shell is never passed
 on. At green: an added line that a key pattern matches."""
 unmeasured = """
 Whether the flag source has a secret key at all: where `key_env` is empty the gate removes nothing and
@@ -155,7 +165,8 @@ reads = "The story's `flag` and `flag_change` keys, its contracts, `flags.contra
 refuses = """
 A converged verdict, and so a delivery, while an item is not marked `checked`. `not_checkable` does not
 account for one of these items, because no other evidence covers what it asks: the item then counts as
-uncovered. The items: `flag-off:<key>` for a story behind a flag, and for a story with
+uncovered. Any reviewer's `checked` covers, and a person's `waive-coverage` closes an item as any
+(D11). The items: `flag-off:<key>` for a story behind a flag, and for a story with
 `flag_change: enable`, which may move a test; `flag-removed:<key>` for a story that removes a flag
 ([[artifact:flag]]); `flag-system` for a story that cites a contract in `flags.contracts`; `not-a-flag`
 for a story whose green evidence lists a marked line. What each item asks is the duty of the reviewer that

@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WR-flags-story-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "The confirm's missing half of the ruled test stands: tests/unit/test_flags_story_grn.py::test_cached_served's flagless part now runs the green pair beside the two reds — the behaviour committed in source files away from any marker (src/noted.py width 1, a new src/other.py), the frozen test file standing — so the first green measures and the second is served: build/junit.xml untouched and metrics.flags carried with key '' and review_items in it. The ruled break, `if gate == \"green\" and not scope.key: return None` after the scope-is-None return of _flag_cached, is the row srv-flagless-green-skip of next/tests/unit/flags_story_breaks.json, held; this entry's own break, the stamp compared on `cached`'s metrics again, is the row srv-compare-on-result, held against test_cached_served. run_breaks.py over the whole table: 78 breaks, 78 held, 0 not_held.",
+    "where": "next/tests/unit/test_flags_story_grn.py::test_cached_served (the flagless half); next/tests/unit/flags_story_breaks.json (srv-flagless-green-skip, srv-compare-on-result)"
+  },
+  {
+    "id": "WR-flags-story-10",
+    "outcome": "fixed",
+    "what_was_done": "The ruling's second clause has its test: tests/unit/test_flags_story_red.py::test_required_empty gained the flagless world — make_project(flags=False), then write_flag_tables, write_flag_record, _flush, a plain source commit and set_keys(test_patterns=[]) — in which Gate.red and Gate.refreeze answer None and leave no 'cannot measure: flags.test_patterns' line, the helper's call standing behind the flagless early return at both gates. The break, the helper's call moved above `if not self.scope.key: return None` in Gate.red, and its re-freeze twin, are the rows red-required-flagless-too and refreeze-required-flagless-too of next/tests/unit/flags_story_breaks.json; both held, the applied break refusing the flagless world out loud.",
+    "where": "next/tests/unit/test_flags_story_red.py::test_required_empty; next/tests/unit/flags_story_breaks.json (red-required-flagless-too, refreeze-required-flagless-too)"
+  },
+  {
+    "id": "WR-flags-story-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "test_flagless_items can now tell the two apart: the first commit adds src/noted.py (width 0) beside the marked line and a test reading marked_one.x and noted.width — red at red — and the second commit writes the behaviour in source files away from the marked one (src/noted.py width 1 and a new src/other.py), the frozen test file standing, so review_items(since=first_head) answers [] while the whole range's are ['not-a-flag']; the served `vsdd gate green --since <first head>` is asserted equal to the range's items, read independently, and unlike the measured whole range's. test_cached_served's owned world ends the same way: a NOTES.md commit (no source, no tests), a re-measured green at the new head, then the ranged serve `--since HEAD~1` asserted equal to the range's items and unlike the whole range's. The break, `since=\"\"` in _flag_cached's review_items call, is the row srv-since-whole-items; held.",
+    "where": "next/tests/unit/test_flags_story_grn.py::test_flagless_items, ::test_cached_served (owned tail); next/tests/unit/flags_story_breaks.json (srv-since-whole-items)"
+  },
+  {
+    "id": "WR-flags-story-13",
+    "outcome": "fixed",
+    "what_was_done": "(1) The O2/O5/O6/R2 sentence of rewrite/findings/outcomes/widen-flags-story-r3.json is corrected: O6 is named by sec-fix-without-probe (test_named) and sec-flag-key-skipped (test_corpus), R2 by vdg-not-checkable-covers (test_verdict_extra and test_converges), with the first account's wrong reading of O6 and R2 onto suite-head-states-ignored (on::o4) and red-refreeze-back-kept (refreeze::back) named as wrong in the sentence itself. (2) The majors' own breaks are rows of next/tests/unit/flags_story_breaks.json: srv-compare-on-result (the stamp compared on `cached`'s metrics, against test_cached_served) and stamp-flagless-cut-after (the flagless record's copy cut after the review items join, against test_flagless_items), beside the remainders' rows srv-flagless-green-skip, red-required-flagless-too, refreeze-required-flagless-too and srv-since-whole-items. The R2 break, `entry.get(\"state\") in (\"checked\", \"not_checkable\")` in verdicts._extra_review, is held against test_verdict_extra and test_converges; the O6 breaks — secrets' FLAG_KEY_FIX without the `${<NAME>:+set}` probe, and the key-named check skipped — are held against test_named and test_corpus. run_breaks.py over the whole table, run directly from the worktree: {\"breaks\": 78, \"held\": 78, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}.",
+    "where": "next/tests/unit/flags_story_breaks.json (nine new rows); rewrite/findings/outcomes/widen-flags-story-r3.json (the mapping sentence); the rows' targets next/plugins/vsdd-factory/py/vsdd/state/verdicts.py and next/plugins/vsdd-factory/py/vsdd/rules/secrets.py in the runner's scratch copy"
+  },
+  {
+    "id": "widen-flags-story-r3-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "(1) The dead branch is gone: argsFor maps `names` straight (`const taken = names.map((one) => one.split('=')[0].trim())`), with seenDefault and the seenDefault ternary dropped — the two branches gave the same list. (2) The walk is no longer silent about a module it cannot read: _canned_story_units takes the folder (next/tests/workflows by default), and when a *_scenario.mjs holds a story-unit literal (its text has 'tests_agent:' and 'review_rules:') while the extractor returns no unit of it, it fails naming the module — a plain exported object, or a factory without the spread, is named here and not felt first in the module's own node suite. Test: tests/unit/test_flags_story_scenarios.py::test_plain_exported_unit_names_the_module writes a plain-exported module into a scratch folder and asserts the failure carries 'plain_scenario.mjs'. The break, the naming check removed, is the row scen-plain-export-named of next/tests/unit/flags_story_breaks.json; held — the whole table runs 78 breaks, 78 held.",
+    "where": "next/tests/unit/test_flags_story_scenarios.py (EXTRACT's argsFor, _canned_story_units, ::test_plain_exported_unit_names_the_module); next/tests/unit/flags_story_breaks.json (scen-plain-export-named)"
+  }
+]

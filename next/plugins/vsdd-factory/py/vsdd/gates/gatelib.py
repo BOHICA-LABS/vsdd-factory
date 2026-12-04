@@ -420,6 +420,7 @@ def measure(
     if dirty:
         return _dirty_result(gate, subject, head, dirty)
     cached = _cached(root, spec, gate, since_full=since_full)
+    cached = _flag_cached(root, spec, gate, cached, since_full)
     if cached is not None:
         return cached
     command_words = _command_words(gate, refreeze=refreeze, since_full=since_full)
@@ -595,6 +596,7 @@ def _measured(ctx: jobs.JobContext, spec: dict) -> dict:
     if dirty:
         raise _failed(_dirty_result(gate, spec["story"], head, dirty)["failures"])
     cached = _cached(ctx.root, spec, gate, since_full=ctx.args.get("since", ""))
+    cached = _flag_cached(ctx.root, spec, gate, cached, ctx.args.get("since", ""))
     if cached is not None:
         return cached
     started = time.monotonic()
@@ -785,6 +787,12 @@ def _red(ctx, spec: dict, report_rel: str, outputs: list[str]):
     frozen, tests_files = frozen_set(tree, config, base, head)
 
     counted = _new_cases(tree, config, head_cases, base_identities, tests_files)
+    flags = _flag_gate(ctx, spec, report_rel, outputs)
+    if flags is not None:
+        early = flags.red(head_cases, base_identities, counted, frozen, tests_files)
+        if early is not None:
+            return early
+        counted = flags.counted
     metrics = {"new": len(counted), "red": 0, "exempt": 0, "base_tests": len(base_identities),
                "no_file": sum(1 for _, file in counted if not file), "seconds": 0.0}
     red = [case for case, _ in counted if case.red]
@@ -811,6 +819,8 @@ def _red(ctx, spec: dict, report_rel: str, outputs: list[str]):
         )
     if counted and not red:
         failures.append("no red test")
+    if flags is not None:
+        failures.extend(flags.failures)
     record = {
         "gate": "red",
         "subject": spec["story"],
@@ -822,6 +832,8 @@ def _red(ctx, spec: dict, report_rel: str, outputs: list[str]):
         record["frozen"] = frozen
         record["tests"] = [case.identity for case, _ in counted]
         record["criteria"] = _criteria_map(counted)
+    if flags is not None:
+        flags.stamp(record, metrics)
     return record, metrics, failures
 
 
@@ -850,11 +862,29 @@ def _refreeze(ctx, spec: dict, report_rel: str, outputs: list[str]):
     gone = [one for one in earlier if one not in fresh]
     if gone:
         raise _failed([f"frozen test file removed: {one}" for one in gone], metrics)
+    flags = _flag_gate(ctx, spec, report_rel, outputs)
     counted: list[tuple] = []
     if changed or added:
         head_cases = _head_report(ctx, spec, report_rel, outputs)
         base_identities = set(_base_cases(ctx, spec, report_rel, outputs))
         counted = _new_cases(tree, spec["config"], head_cases, base_identities, tests_files)
+        if flags is not None:
+            early = flags.refreeze(red, head_cases, base_identities, counted, frozen,
+                                   tests_files)
+            if early is not None:
+                # A withdrawal answers the whole (record, metrics, failures):
+                # the record stands when it passes, a refusal is _failed
+                # (WR-flags-story-2).
+                record_w, metrics_w, failures_w = early
+                if failures_w:
+                    raise _failed(failures_w, metrics_w)
+                # WR-flags-story-C1-2: the re-freeze's withdrawal carries the
+                # mark and this head's patch id, as every re-freeze record
+                # does.
+                record_w["refreeze"] = True
+                record_w["patch_id"] = patch_id(tree, base, head)
+                return record_w, metrics_w
+            counted = flags.counted
         # D10: every earlier identity must still be reported; the skip and
         # harness checks belong to the changed or added files alone (and to
         # tests with no file), so an unchanged test broken by half-done code
@@ -882,6 +912,8 @@ def _refreeze(ctx, spec: dict, report_rel: str, outputs: list[str]):
             if case.passed or case.red:
                 continue
             failures.append(f"the new test {case.identity} neither passes nor is red")
+        if flags is not None:
+            failures.extend(flags.failures)
         if failures:
             raise _failed(failures, metrics)
     record = {
@@ -897,6 +929,8 @@ def _refreeze(ctx, spec: dict, report_rel: str, outputs: list[str]):
     }
     if not (changed or added):
         outputs.append("# nothing changed since the latest red record; the suite does not run")
+    if flags is not None:
+        flags.stamp(record, metrics, earlier=red)
     return record, metrics
 
 
@@ -955,6 +989,9 @@ def _green(ctx, spec: dict, report_rel: str, outputs: list[str]):
     config = spec["config"]
     metrics: dict = {"tests": 0, "failed": 0, "skipped": [], "seconds": 0.0, "baseline": ""}
     static: list[str] = []
+    flags = _flag_gate(ctx, spec, report_rel, outputs)
+    if flags is not None:
+        flags._green = True
     red_record = None
     from ..state.gate_evidence import evidence
     from ..state.story_unit import kind_has_red_gate, story_kind
@@ -972,6 +1009,8 @@ def _green(ctx, spec: dict, report_rel: str, outputs: list[str]):
     for file in stub_files(tree, config):
         static.append(f"the stub marker remains in {file}")
     static.extend(_required_check_failures(root, story, config))
+    if flags is not None:
+        static.extend(flags.static())
     failures: list[str] = list(static)
     passed = False
     flaky: list[str] = []
@@ -979,8 +1018,12 @@ def _green(ctx, spec: dict, report_rel: str, outputs: list[str]):
     applied = None
     if not static:
         baseline_record = _baseline_prepare(ctx, spec, metrics)
+        if flags is not None:
+            flags.set_baseline(baseline_record)
         _drop_finding_reports(spec)  # D7: deleted before their commands run
         failures = _green_commands(ctx, spec, report_rel, outputs, metrics, red_record)
+        if flags is not None and not failures:
+            failures = list(failures) + flags.suite()
         passed = not failures
         cases = metrics.pop("_cases", {})
         codes = metrics.pop("_codes", {})
@@ -1008,6 +1051,8 @@ def _green(ctx, spec: dict, report_rel: str, outputs: list[str]):
     if applied is not None:
         metrics["baseline"] = applied_name
         metrics["_baseline"] = ""
+    if flags is not None:
+        flags.stamp(record, metrics)
     return record, metrics, failures
 
 
@@ -1400,3 +1445,164 @@ def integration_under_lock(root, head: str, *, wait: float, prepare=None):
 
 
 __all__ += ["REPORT_PLACEHOLDER", "integration_under_lock"]
+
+
+# ---------------------------------------------------------------------------
+# The flags side of the story gates (package F2; tables/flag-story-checks.toml).
+# `_flag_gate` builds the flags Gate or answers None while flags are not on
+# (D1: such a project runs the base's code, insertion points under
+# `if flags is not None`). `_flag_suite` is F-ON's run (D7, 5.2, 5.3) and
+# `_flag_cached` the cached record's settings rule (D10).
+
+
+def _flag_gate(ctx, spec, report_rel: str, outputs: list[str]):
+    """The flags Gate of one measurement, ``None`` while flags are not on
+    (a story that names no flag keeps its gate: the every-story clauses run
+    in it). The five callables are this module's: the suite's on-run, a
+    configured command, the base-case runner, the base worktree and the
+    judge of the on-run's comparison."""
+    from ..flags import story_checks as _flags
+    from ..flags.story_checks import FlagsUnmeasured
+
+    try:
+        gate = _flags.Gate.open(
+            ctx.root,
+            spec,
+            since=ctx.args.get("since", ""),
+            suite=lambda override: _flag_suite(ctx, spec, report_rel, outputs, override),
+            command=lambda name, text: _coded_command(
+                ctx, name, text, Path(spec["worktree"]), outputs
+            ),
+            base_cases=lambda: base_cases(ctx, spec, report_rel, outputs),
+            base_tree=lambda name: _worktrees.detached(ctx.root, spec["base"], name),
+            job_key=getattr(ctx, "key", ""),
+        )
+    except FlagsUnmeasured as exc:
+        # 3.3, the FlagsUnmeasured row: ok true, passed false, the text the
+        # one failure line, no record -- a reading that cannot be said is a
+        # loud failure, never a silent pass.
+        raise _failed([f"cannot measure: {exc}"]) from exc
+    if gate is None:
+        return None
+    gate.judge = _flag_judge_of(gate)
+    return gate
+
+
+def _flag_judge_of(gate):
+    """The judge of F-ON's comparison (D7): the gate's own, its rerun
+    included — the baseline's tests verdict over the failures that are left,
+    the plain run's reference beside it. Without a baseline record every
+    on-run failure stands. A rerun identity is run again (WR-flags-story-3):
+    the on-suite runs a second time and the verdict is asked with its
+    report, so a flaky identity is not held against the story."""
+
+    def judge(failing_now, cases):
+        from . import baseline as _bl
+
+        record = gate._baseline_record
+        part = record.parts.get("tests") if record is not None else None
+        if part is None or not failing_now:
+            return list(failing_now), [], ""
+        try:
+            reference = gate._base_cases() or None
+        except (OSError,):
+            reference = None
+        own = _own_tests(gate.spec, None, cases)
+        verdict = _bl.judge_tests(
+            part, failing_now, reference=reference,
+            own=own,
+        )
+        if not verdict.rerun or not hasattr(gate, "_override"):
+            return list(verdict.new), list(verdict.flaky), (verdict.note or "")
+        cases_second, _code = gate._suite_run(dict(gate._override))
+        second = [
+            identity for identity, case in cases_second.items()
+            if case.failed or case.harness_error
+        ]
+        verdict = _bl.judge_tests(
+            part, failing_now, second=second, reference=reference, own=own,
+        )
+        return list(verdict.new), list(verdict.flaky), (verdict.note or "")
+
+    return judge
+
+
+def _flag_suite(ctx, spec, report_rel: str, outputs: list[str], override: dict):
+    """F-ON's run (D7): the plain report read into memory, the suite run
+    with the override environment, its report read, the plain report written
+    back (5.2, 5.3: only the path ``_require_report`` gave). Answers the
+    on-run's cases and its exit code."""
+    tree = Path(spec["worktree"])
+    report = tree / report_rel
+    first = None
+    if report.is_file():
+        first = report.read_bytes()
+    try:
+        report.unlink()
+    except FileNotFoundError:
+        pass
+    output = ctx.root / ".factory" / "local" / "tmp" / f"{ctx.key}.flags_on.out"
+    code = ctx.run(spec["config"].command("test"), cwd=tree, output=output,
+                   env=dict(override or {})).returncode
+    try:
+        outputs.append(output.read_text(encoding="utf-8", errors="replace"))
+    except OSError:
+        outputs.append("")
+    try:
+        try:
+            return read_report(report), code
+        except JUnitError:
+            return {}, code
+    finally:
+        if first is not None:
+            try:
+                report.write_bytes(first)
+            except OSError:
+                pass
+
+
+def _flag_cached(root, spec: dict, gate: str, cached, since: str):
+    """The cached record under the flags rule (D10): a project whose flags
+    are not on is served as built; on, a cached passing record is served
+    only with today's ``settings`` — one measured before, or with another
+    configuration, is measured again. The stamp is compared on the stored
+    record read here with ``evidence_read`` (WR-flags-story-C2-1: the
+    result ``_cached`` builds carries no metrics, so it is no record of what
+    was measured). A reading that cannot be said is no silent serve and no
+    caller-side failure: the record is measured again, and the job's own
+    flags gate fails it by 3.3's row (5.1, WR-flags-story-9,
+    WR-flags-story-C1-3). On serve the result carries the record's
+    ``metrics.flags`` — at green with this ``--since``'s review items
+    (3.3, WR-flags-story-C1-1). A story that names no flag keeps the empty
+    scope (WR-flags-story-C1-1), so its cached green record is served the
+    same way."""
+    if cached is None:
+        return None
+    from ..flags import story_checks as _flags
+    from ..flags.story_checks import FlagsUnmeasured
+
+    try:
+        scope = _flags.story_scope(root, spec["story"], spec["config"])
+    except FlagsUnmeasured:
+        # the job measures, and its flags gate fails the reading out loud
+        return None
+    if scope is None:
+        return cached
+    record = evidence_read(root, spec["story"], gate, spec["head"])
+    record_metrics = dict(((record or {}).get("metrics") or {}).get("flags") or {})
+    if record_metrics.get("settings", "") != _flags.settings_stamp(spec, scope):
+        return None
+    built = dict(cached)
+    metrics = dict(built.get("metrics") or {})
+    if gate != "green":
+        metrics["flags"] = record_metrics
+        built["metrics"] = metrics
+        return built
+    try:
+        items = _flags.review_items(root, spec["story"], since=since, head=spec["head"])
+    except FlagsUnmeasured:
+        items = _flags.unit_items(root, spec["story"], spec["head"])
+    record_metrics["review_items"] = items
+    metrics["flags"] = record_metrics
+    built["metrics"] = metrics
+    return built

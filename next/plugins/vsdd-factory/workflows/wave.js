@@ -1020,6 +1020,13 @@ const S_STORY_UNIT = {
         "type": "string"
       },
       "description": "For a fix story: the keys of the findings it answers."
+    },
+    "review_items": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Items beyond the acceptance criteria that a review accounts for; only `checked` counts (F-ITEMS). Empty while flags are not on."
     }
   },
   "required": [
@@ -1057,7 +1064,8 @@ const S_STORY_UNIT = {
     "open_pr",
     "rounds_used",
     "blocked",
-    "fixes"
+    "fixes",
+    "review_items"
   ]
 };
 const S_STORY_DRAFT_DATA = {
@@ -2378,6 +2386,13 @@ const S_SURVEY = {
               "type": "string"
             },
             "description": "For a fix story: the keys of the findings it answers."
+          },
+          "review_items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Items beyond the acceptance criteria that a review accounts for; only `checked` counts (F-ITEMS). Empty while flags are not on."
           }
         },
         "required": [
@@ -2415,7 +2430,8 @@ const S_SURVEY = {
           "open_pr",
           "rounds_used",
           "blocked",
-          "fixes"
+          "fixes",
+          "review_items"
         ]
       }
     },
@@ -3090,6 +3106,13 @@ const S_WAVE_GATE = {
               "type": "string"
             },
             "description": "For a fix story: the keys of the findings it answers."
+          },
+          "review_items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Items beyond the acceptance criteria that a review accounts for; only `checked` counts (F-ITEMS). Empty while flags are not on."
           }
         },
         "required": [
@@ -3127,7 +3150,8 @@ const S_WAVE_GATE = {
           "open_pr",
           "rounds_used",
           "blocked",
-          "fixes"
+          "fixes",
+          "review_items"
         ]
       }
     },
@@ -3337,6 +3361,13 @@ const S_WAVE_GATE = {
               "type": "string"
             },
             "description": "For a fix story: the keys of the findings it answers."
+          },
+          "review_items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Items beyond the acceptance criteria that a review accounts for; only `checked` counts (F-ITEMS). Empty while flags are not on."
           }
         },
         "required": [
@@ -3374,7 +3405,8 @@ const S_WAVE_GATE = {
           "open_pr",
           "rounds_used",
           "blocked",
-          "fixes"
+          "fixes",
+          "review_items"
         ]
       },
       "description": "Admitted story units, given when the measured gate failed: the fix stories to start."

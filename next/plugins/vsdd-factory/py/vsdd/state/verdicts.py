@@ -507,6 +507,7 @@ def rebuild(
     workflow: str = "",
     rounds=None,
     holdout=None,
+    extra=None,
 ) -> dict:
     """The pure core: the same result :func:`rebuilt` returns, from step
     records in stored order. ``changed(since, head)`` returns a list or
@@ -546,6 +547,7 @@ def rebuild(
         row=row,
         rounds=rounds,
         holdout=holdout,
+        extra=extra,
     )
 
 
@@ -563,7 +565,8 @@ def _waived_expanded(waived, walled_keys) -> list:
     return out
 
 
-def _rebuild(classified, *, subject, cap, waived, acs, changed, row=None, rounds=None, holdout=None):
+def _rebuild(classified, *, subject, cap, waived, acs, changed, row=None, rounds=None, holdout=None,
+             extra=None):
     from .convergence import replay
 
     row = row or PERIMETERS["story"]
@@ -712,6 +715,14 @@ def _rebuild(classified, *, subject, cap, waived, acs, changed, row=None, rounds
                 }
             else:
                 review = {"ok": False}
+            if extra is not None and review.get("ok"):
+                # F-ITEMS (D31-8, D11): the flag items are judged pass by
+                # pass, a marker a fix adds asked about in that loop.
+                review, flag_problem = _extra_review(
+                    review, extra, loop_no, previous_head, winners
+                )
+                if flag_problem:
+                    problems.append(flag_problem)
             if round_entry is not None and not round_entry.get("passed"):
                 # R7: the pass's own reviewer records are skipped when the
                 # round they belong to failed.
@@ -755,6 +766,51 @@ def _rebuild(classified, *, subject, cap, waived, acs, changed, row=None, rounds
         "walled": classified["walled"],
         "problems": problems,
     }
+
+
+def _extra_review(review, extra, loop_no, previous_head, winners):
+    """The pass's flag items (F-ITEMS, plan widen/wave-3/flags-story.md 3.5):
+    the items ``extra`` reads at the pass's head — ``since`` the head of the
+    loop before, "" at loop 1 — that no review record of the pass marks
+    ``checked``, added to the pass's ``coverage_missing``. ``not_checkable``
+    does not account for one of these items (no other evidence covers what
+    it asks). Answers ``(review, problem)``; a problem makes the pass not
+    ok."""
+    from ..flags.story_checks import FlagsUnmeasured
+
+    since = previous_head or ""
+    head = str(review.get("head", "") or "")
+    try:
+        items = extra(since, head)
+    except FlagsUnmeasured as exc:  # the failure line, the pass not ok
+        return {"ok": False}, f"the flag items cannot be said: {exc}"
+    except Exception as exc:  # the items are owed, not free: a fault says so
+        return {"ok": False}, f"the flag items cannot be said: {exc}"
+    covered: set = set()
+    for winner in winners:
+        if winner["state"] != "ok":
+            continue
+        for entry in winner["data"].get("coverage") or []:
+            if entry.get("state") == "checked":
+                covered.add(entry.get("item"))
+    missing = [item for item in items if item not in covered]
+    if not missing:
+        return review, None
+    built = dict(review)
+    built["coverage_missing"] = list(review.get("coverage_missing") or []) + missing
+    return built, None
+
+
+def _flag_extra(project, subject):
+    """The ``extra`` callable of the story perimeter's rebuild: the flag
+    items of one pass at its head (F-ITEMS)."""
+
+    def extra(since: str, head: str) -> list:
+        from ..flags.story_checks import review_items
+
+        return review_items(project, subject, since=since, head=head)
+
+    return extra
 
 
 def _fix_of(classified, row, run, loop_no, pass_no, last_pass: int = 1):
@@ -1285,6 +1341,7 @@ def _compute(project, subject: str, workflow: str = "story",
         row=row,
         rounds=rounds,
         holdout=_holdout_thresholds(root),
+        extra=_flag_extra(project, subject) if row.name == "story" else None,
     )
     rebuilt_["problems"] = (
         list(item_problems) + list(round_problems) + list(rebuilt_.get("problems") or [])

@@ -1043,6 +1043,8 @@ def command_env(root: Path, config: Config | None = None) -> dict[str, str]:
     if config is not None:
         table = config.get("commands").get("env") or {}
         env.update({str(k): str(v) for k, v in table.items()})
+    from ..flags.story_checks import scrub_env
+    scrub_env(env, config)
     return env
 
 

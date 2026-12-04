@@ -1,0 +1,128 @@
+[
+  {
+    "id": "WR-flags-story-1",
+    "outcome": "fixed",
+    "what_was_done": "Gate.open answers None only while the flags are not on. When the flags are on and the story names no flag, the Gate carries an empty Scope (key \"\"), static() runs the every-story clauses (F-REGISTERED g1-g3, F-INTERFACE i1, F-DEFINITION d1 and the now-live d2, F-DEFAULT f1/f2, F-KEY k1), red() and refreeze() set counted and stand down, suite() answers [], and stamp() writes no metrics.flags. F-STATES, F-ON and F-USED run only when scope.key is set. Interface note: Gate.open and Gate.__init__ gained the keyword job_key=\"\" (WR-flags-story-14), which flags-jobs and later units build against.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py (Gate.open, Gate.__init__, red, refreeze, static, suite, stamp); tests/unit/test_flags_story_grn.py::test_clauses_flagless; break gate-open-flagless-none in next/tests/unit/flags_story_breaks.json"
+  },
+  {
+    "id": "WR-flags-story-2",
+    "outcome": "fixed",
+    "what_was_done": "_withdraw carries the frozen list it is handed into the record and stamps metrics.flags itself (stamp with earlier, so a withdrawal with no suite copies the earlier record's evidence, D1), and the record carries patch_id \"\". Gate.refreeze's withdraw branch hands frozen through. gatelib._refreeze maps the withdraw answer: (record, metrics, failures) -> (record, metrics), or raise _failed when there are failures — the three-tuple no longer reaches the two-tuple unpack. red::withdraw is proved through `vsdd gate red` and --refreeze in test_refreeze_back, beside the unit-level test_withdraw_record_carries_frozen.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py (_withdraw, refreeze); next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py (_refreeze); tests/unit/test_flags_story_red.py::test_withdraw_record_carries_frozen, ::test_refreeze_back; breaks red-withdraw-frozen-dropped, red-withdraw-unstamped, refreeze-withdraw-three-tuple"
+  },
+  {
+    "id": "WR-flags-story-3",
+    "outcome": "fixed",
+    "what_was_done": "When the baseline's verdict has rerun identities and the gate carries the override, _flag_judge_of runs the on-suite a second time (the same override, through _flag_suite's write-back) and calls baseline.judge_tests again with second=<the second report's failed identities>, so a rerun identity that passes the second run is flaky and not new. suite() stores the override on the gate as _override.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py (_flag_judge_of, _flag_gate); next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py (Gate.suite); tests/unit/test_flags_story_on.py::test_rerun; break judge-no-second-run"
+  },
+  {
+    "id": "WR-flags-story-4",
+    "outcome": "fixed",
+    "what_was_done": "_interface_clause computes the marked set (D5) and skips every bypass item whose path:line stands in it; unmarked added bypasses are still refused. The clause test holds an i1 pair: the unmarked bypass on src/more.py:5 is refused, a marked one is not.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py (_interface_clause); tests/unit/test_flags_story_grn.py::test_clauses (the marked line beside the refused one); break iface-marker-excuse-gone"
+  },
+  {
+    "id": "WR-flags-story-5",
+    "outcome": "fixed",
+    "what_was_done": "red() and refreeze() gate the clauses on scope.change: s1-s4 run for \"\" alone (behind), s5-s8 for \"\" and \"enable\", s9 for \"remove\"; withdraw keeps its own path. An enable or removal story at red is no longer refused with `no new test in the state ...`.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py (red, refreeze); tests/unit/test_flags_story_red.py::test_clauses_enable_and_remove, ::test_missing_clause, ::test_settings_clause; break red-s1-always"
+  },
+  {
+    "id": "WR-flags-story-6",
+    "outcome": "fixed",
+    "what_was_done": "red() and refreeze() compute the own names of the base report's moved tests (back_own) and drop come-back identities from keep, so they stand in no share, tests list or criteria; the evidence's back list already recorded them. red::share holds the by-hand share arithmetic over the gate's own counted twins, and red::refreeze_back walks the re-freeze through the gate command.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py (red, refreeze); tests/unit/test_flags_story_red.py::test_share, ::test_refreeze_back; breaks red-share-kept, red-refreeze-back-kept"
+  },
+  {
+    "id": "WR-flags-story-7",
+    "outcome": "fixed",
+    "what_was_done": "review_items follows 3.5: the key items are given only when since is empty or the since..head range touches a file of class source or tests; flag-system only when since is empty, and read from ST.value(data, \"contracts\") (the loader's one spelling) instead of data[\"contracts\"]; not-a-flag is read from marked_lines(since or base, head) — a later loop's range, not the story's base..head. Tests: item::later_loop (docs-only range names nothing; a source range names the key's item; flag-system loop one alone) and item::marker_mid_loop; the unit test carries the key-decided rows.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py (review_items, _cites_flag_contract); tests/unit/test_flags_story_item.py::test_later_loop, ::test_marker_mid_loop, ::test_unit; breaks item-range-touch-always, item-flag-system-every-loop, item-marker-range-ignored"
+  },
+  {
+    "id": "WR-flags-story-8",
+    "outcome": "fixed",
+    "what_was_done": "product_env catches FlagsUnmeasured and StoreCorrupt from its readings and answers the empty override with the line `# vsdd flags: on none; left all (...)`; a subject whose frontmatter cannot be read is treated as no story behind a flag. env.py::_launch_locked calls product_env before the starting record is written, so env start no longer fails after leaving a starting record with no pid.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py (product_env); next/plugins/vsdd-factory/py/vsdd/gates/env.py (_launch_locked); tests/unit/test_flags_story_env.py::test_unmeasured (a record that does not parse, through both subjects); break prod-env-raises"
+  },
+  {
+    "id": "WR-flags-story-9",
+    "outcome": "fixed",
+    "what_was_done": "The handlers are narrowed to the answered classes (GitError, OSError, ArtifactError, TOMLDecodeError, and the configuration's own ConfigError, which is 3.5's invalid configuration): turned_on, _changed_of_class and _is_source raise FlagsUnmeasured instead of answering False or skipping; records(), _scan, entries(), finished(), key_variables, scrub_env and _settings_clauses catch the narrow tuple; Gate.static keeps only its FlagsUnmeasured branch, so StoreCorrupt rises to the job layer (ok: false) as 5.1 says; unit_items narrows the same classes while keeping its contract. In gatelib._flag_cached, FlagsUnmeasured from scope() becomes _failed — the story file gone is no stale serve — and settings_stamp is answered directly.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py; next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py (_flag_cached); tests/unit/test_flags_story_grn.py::test_unreadable; break grn-cache-served-unmeasured"
+  },
+  {
+    "id": "WR-flags-story-10",
+    "outcome": "fixed",
+    "what_was_done": "3.4's evidence is built: static() calls observe_reads (added, unkeyed, fallback-less added reads) and observe_unmeasured with TAB's strings (definition value not measured, definitions not validated, no key variable named, key shape not measured, fallback not measured at n reads), and suite() reports `override not shown to reach the suite` the same way. The required-key row is built: with override_env empty, suite() fails `F-ON: cannot measure: flags.override_env is empty`. states at green are filled from the head report on disk (_observe_head_states reads report_relative before the on-run replaces it). stamp() cuts the record copy before review_items are added, so the record carries none (3.3).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py (static, suite, _observe_head_states, _default_clause, _key_clause, _definitions_check, stamp, evidence); tests/unit/test_flags_story_grn.py::test_owner_passes (items out of the record copy), tests/unit/test_flags_story_def.py::test_reports, tests/unit/test_flags_story_scan.py::test_required_empty, tests/unit/test_flags_story_on.py::test_o4; breaks suite-head-states-ignored, suite-required-empty-passes, item-result-loses-items"
+  },
+  {
+    "id": "WR-flags-story-11",
+    "outcome": "fixed",
+    "what_was_done": "u1 requires an added read whose key is scope.key (a read of another key no longer silences it); u2 is built: no definition entry at the head has the flag's key. head_entries is computed once in static() and handed to _used_clause and _definition_clause.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py (static, _used_clause); tests/unit/test_flags_story_grn.py::test_used_clauses; breaks used-any-key, used-u2-gone"
+  },
+  {
+    "id": "WR-flags-story-12",
+    "outcome": "fixed",
+    "what_was_done": "The outcomes file rewrite/findings/outcomes/widen-flags-story.json is corrected: D31-9 is left-for-builder for F6 with its remainder said; D31-11 names the green-side clause and its test; D31-8 names WR-flags-story-7's corrections and the node-harness pair. The missing tests are written: red::pending_when_on (all three gates), env::wave worlds A-F, item::result and item::later_loop, each with a break in the table.",
+    "where": "rewrite/findings/outcomes/widen-flags-story.json; tests/unit/test_flags_story_red.py::test_pending_when_on; tests/unit/test_flags_story_env.py::test_wave_worlds; tests/unit/test_flags_story_item.py::test_result, ::test_later_loop; breaks red-pending-clause-gone, item-range-touch-always, item-result-loses-items"
+  },
+  {
+    "id": "WR-flags-story-13",
+    "outcome": "fixed",
+    "what_was_done": "The section 7 tests are written, each held by a break in next/tests/unit/flags_story_breaks.json that run_breaks.py measures: tok::differential (2,000 seeds against a character walk of TAB's sentences), red::share, red::refreeze_back, red::pending_when_on, red::bounds, red::clauses s5-s9 rows, grn::clauses, grn::used_clauses (u1/u2), grn::state_fails, grn::unreadable, grn::clauses_flagless, def::clauses (d6-d9 and the shifted-entry row), on::o4, on::rerun, on::report_path, scan::marked_differential (200 synthetic diffs against a second reader, _marked_from_diff factored for it), scan::required_empty, scan::odd_names, env::log_line, env::wave, item::result, item::later_loop, item::marker_mid_loop, item::refused_meanwhile. grn::owner_passes now asserts the pass, the metrics' key and settings, and the record's copy without review_items. on::killed_between drives _flag_suite with a stand-in ctx (a kill after the delete answers no cases; the plain report is put back). The 1.4 rows run through dispatch.main via world.run_gate; the fixed impossible tests were made able to fail (tok::bad_key_is_tolerated, scan::unmeasured_and_odd_names) and the default-ruff findings (WR-flags-story-17) are gone.",
+    "where": "next/tests/unit/test_flags_story_*.py, next/tests/hooks/test_flags_story_secrets.py, next/tests/unit/flags_story_breaks.json"
+  },
+  {
+    "id": "WR-flags-story-14",
+    "outcome": "fixed",
+    "what_was_done": "The Gate carries the job's key (Gate.open/__init__ keyword job_key, handed by _flag_gate from ctx.key) and names the base tree flagdefs-<job key>; the encoded flag form is only the fallback without one. The test shows two gates naming two trees.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py (Gate.open, Gate.__init__, _definition_clause); next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py (_flag_gate); tests/unit/test_flags_story_def.py::test_shifted_entry (the two-tree part); break def-tree-named-by-flag"
+  },
+  {
+    "id": "WR-flags-story-15",
+    "outcome": "fixed",
+    "what_was_done": "The cross test's second test runs the node harness (tests/workflows/story_rest.test.mjs, `flag items are named and only checked covers one` and its security-reviewer companion): a real unit with review_items and a passing green entry's metrics.flags.review_items go through the shipped story.js, which names the items to the reviewers and counts an item covered only when a review record of the pass marks it checked — checked converges, not_checkable does not. The cross test asserts the harness's exit. Its skip text names the promise of this unit.",
+    "where": "next/tests/cross/test_story_rest__flags_story.py; next/tests/workflows/story_rest.test.mjs (sr::flag items)"
+  },
+  {
+    "id": "WR-flags-story-16",
+    "outcome": "fixed",
+    "what_was_done": "The two re-serialised schemas were restored to the base layout and re-signed with insertions only: story-unit gains the review_items property (the required list untouched, no re-sort), evidence-record gains the metrics property and GR-6's one-line description of checks (wave and release records). valid_empty-contract-path.json's bc_paths reformat is reverted, the review_items insertion kept; valid_minimal.json keeps its one insertion. The remaining files outside paths.txt are named hunks for the orchestrating session to rule on: events.py (secret_values(env, names=()), the launch-note [1] choice), test_story_rest_seams.py, story_rest.test.mjs (sr::flag items, launch note [4]), story_scenario.mjs and universal.test.mjs (review_items stubs), topics/flag-lifecycle.md (FS-1, and WR-flags-story-20's pointer).",
+    "where": "next/plugins/vsdd-factory/schemas/story-unit.schema.json; next/plugins/vsdd-factory/schemas/evidence-record.schema.json; next/tests/unit/fixtures/schemas/story-unit/valid_empty-contract-path.json, valid_minimal.json; tools/build.py run (9 files regenerated)"
+  },
+  {
+    "id": "WR-flags-story-17",
+    "outcome": "fixed",
+    "what_was_done": "All default-ruff findings cleared: the unused imports (pytest in the red and secrets files, vsdd.rules.secrets, _marked_from_diff) and the unused assignments (names in flags_story_project.fixed_world, tree and head in the grn tests) removed. ruff check over the unit's test files passes.",
+    "where": "next/tests/unit/test_flags_story_red.py, test_flags_story_grn.py, test_flags_story_item.py, test_flags_story_on.py, test_flags_story_scan.py, flags_story_project.py; next/tests/hooks/test_flags_story_secrets.py"
+  },
+  {
+    "id": "WR-flags-story-18",
+    "outcome": "fixed",
+    "what_was_done": "The dead lines are gone: _cap lost its unused total (callers updated), _covered and _cut_evidence's second loop are deleted, the `and False` in _removal_static is removed, the redundant `named` expression is `key_o == key`, Gate.__init__ keeps one judge attribute, _withdraw_record is gone, and the Gate._definitions_files delegate is gone (_definitions_check reads the module function). _criteria_texts reads the story through the public load_artifact instead of story_unit._story_meta, and _story_base is cycles.closure_find.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py"
+  },
+  {
+    "id": "WR-flags-story-19",
+    "outcome": "fixed",
+    "what_was_done": "d1 compares entries as (path, value) pairs without their line numbers, so an entry that only shifted is unchanged. _scan keeps a match only when added is None or match.added, so an empty diff keeps nothing. The shifted-entry row is def::clauses' test_shifted_entry, read over a real base worktree.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py (_definition_clause, _scan); tests/unit/test_flags_story_def.py::test_shifted_entry; break def-shift-compared-with-lines"
+  },
+  {
+    "id": "WR-flags-story-20",
+    "outcome": "fixed",
+    "what_was_done": "TAB's F-STATES row carries the D9 refusal in refuses, not reads. D8's full rule stays in one home, TAB's F-KEY cell; topics/flag-lifecycle.md points at it instead of repeating it. The other three sentences — the F-INTERFACE marker excuse, F-ON's `its rerun included`, F-ITEMS' later-loop — now describe the code as WR-flags-story-4, WR-flags-story-3 and WR-flags-story-7 fixed it.",
+    "where": "rewrite/spec/tables/flag-story-checks.toml (F-STATES); rewrite/spec/topics/flag-lifecycle.md (The product under review)"
+  },
+  {
+    "id": "WR-flags-story-21",
+    "outcome": "not-fixed",
+    "what_was_done": "The defect is real and recorded for its owner: the cross test writes next/.factory/local/events/2026-12-02.jsonl into the repository tree. The file is wf-ingest's (paths.txt: wf-ingest own next/tests/cross/test_survey_build__wf_ingest*.py), so this unit neither edits it nor works around it; the finding stands in rewrite/findings/sources/extra-widen-flags-story-fix.json with the proposed resolution, and is returned under foreign_defects.",
+    "where": "rewrite/findings/sources/extra-widen-flags-story-fix.json (WR-flags-story-F1-1, package W9)"
+  }
+]

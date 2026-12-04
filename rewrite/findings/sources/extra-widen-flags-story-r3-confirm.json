@@ -1,0 +1,12 @@
+[
+  {
+    "id": "widen-flags-story-r3-C1-1",
+    "origin": "widen-flags-story-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_flags_story_scenarios.py (EXTRACT's argsFor; _canned_story_units)",
+    "problem": "This round's ORCH-202 test brought this in. It has two parts. (1) Dead code in the node extractor: `const taken = (seenDefault ? names : names.concat()).map(...)` has two branches that give the same list, so `seenDefault` decides nothing. (2) The walk keeps a module's canned unit only from an exported function whose source contains '...extra' and whose result has id, position, worktree and an acs array. A *_scenario.mjs that lands later and builds its story unit another way (a factory without the spread, a plain exported object, an unexported helper) contributes nothing, and nothing says so. The test then asserts only the three named modules, so that module's missing required key is felt first in its own node suite, not here, which the ruling wanted to avoid. Today all four modules that build units are found: story_scenario (unit), feature_scenario (storyUnit), verify_scenario (unit) and wave_scenario (fixUnit). Measured by running the extractor on every module.",
+    "proposed_resolution": "(1) Drop seenDefault and the ternary: `const taken = names.map((one) => one.split('=')[0].trim())`. (2) In _canned_story_units, fail naming the module when a *_scenario.mjs holds a story-unit literal (its text has 'tests_agent:' and 'review_rules:') but the extractor returns no unit for it. Test: a scratch module under tmp with a plain exported story-unit object fails the walk with its name. Break: the check removed.",
+    "packages": ["F2"],
+    "on_slice_path": false
+  }
+]

@@ -59,6 +59,11 @@
       "type": "array",
       "items": {"type": "string"},
       "description": "For a fix story: the keys of the findings it answers."
+    },
+    "review_items": {
+      "type": "array",
+      "items": {"type": "string"},
+      "description": "Items beyond the acceptance criteria that a review accounts for; only `checked` counts (F-ITEMS). Empty while flags are not on."
     }
   },
   "required": [
@@ -96,6 +101,7 @@
     "open_pr",
     "rounds_used",
     "blocked",
-    "fixes"
+    "fixes",
+    "review_items"
   ]
 }

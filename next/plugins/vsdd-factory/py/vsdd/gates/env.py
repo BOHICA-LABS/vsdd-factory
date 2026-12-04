@@ -491,6 +491,14 @@ def _launch_locked(
     last_code = None
     _truncate(log_path)  # once for the call: every attempt's lines are kept
     for _attempt in range(_START_ATTEMPTS):
+        # WR-flags-story-C1-4: the command's environment is built before the
+        # port is claimed, so the ports lock is held over no reading but the
+        # claim and the starting record: product_env's wave path reads the
+        # records, the catalogue and every tests file, and an unexpected
+        # fault there must not leave the claim's descriptor open.
+        env = command_env(root, config)
+        from ..flags.story_checks import product_env
+        more, flags_line = product_env(root, config, subject, worktree)
         port, ports_fd, refused = _choose_port(store, key, tried, tool, log_path)
         if refused is not None:
             return refused
@@ -513,13 +521,15 @@ def _launch_locked(
                 ),
                 log_path,
             )
+        command = run_command.replace("{port}", str(port))
+        env["VSDD_PORT"] = str(port)
+        env.update(more)
         try:
             _write_record(store, key, record)
         finally:
             os.close(ports_fd)  # the starting record naming the port is on disk
-        command = run_command.replace("{port}", str(port))
-        env = command_env(root, config)
-        env["VSDD_PORT"] = str(port)
+        if flags_line:
+            _append_line(log_path, flags_line)
         with open(log_path, "ab") as log:
             process = subprocess.Popen(  # noqa: S603 - the configured command, by design
                 ["/bin/sh", "-c", command],
