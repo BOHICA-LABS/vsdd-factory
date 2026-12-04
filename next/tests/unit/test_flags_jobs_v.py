@@ -11,8 +11,11 @@ from vsdd.schema import load_registry, validate
 from pathlib import Path
 
 # the unit's one fixture module and the env-start fixtures, registered as
-# plugins, never imported by hand (WR-flags-jobs-15, WR-flags-jobs-12)
-pytest_plugins = ["tests.unit.flags_jobs_project", "tests.unit.test_env_head_flow"]
+# plugins, never imported by hand (WR-flags-jobs-15, WR-flags-jobs-12); the
+# env-start fixtures come from their support module, never from the test
+# module ``test_env_head_flow``: a test module named here gives its fixtures
+# only where it was not collected first
+pytest_plugins = ["tests.unit.flags_jobs_project", "tests.unit.env_head_fixtures"]
 
 KEY = "checkout_v2"
 

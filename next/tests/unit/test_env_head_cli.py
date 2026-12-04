@@ -26,11 +26,15 @@ from tests.unit import _jobs_rest, _repo
 from tests.unit._repo import set_keys
 from tests.unit.test_cmd_env import _launch_cli, _launcher_environ, write_marker
 from tests.unit.test_env import RUN
-from tests.unit.test_env_head_flow import commit_file, patches, finish  # noqa: F401
+from tests.unit.test_env_head_flow import commit_file
 from vsdd.cli import dispatch
 from vsdd.gates import env
 from vsdd.gates.baseline import _HEAD_RE
 from vsdd.gates.jobs import job_key, root_of
+
+# ``patches`` and ``finish`` come from the support module, registered as a
+# plugin; they are not imported from the test module ``test_env_head_flow``
+pytest_plugins = ["tests.unit.env_head_fixtures"]
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 BREAKS = Path(__file__).resolve().parent / "env_head_breaks.json"
@@ -60,7 +64,7 @@ def _start(root: Path, subject: str, head: str | None, tmp: Path) -> tuple[int, 
 # --- row 1: a story subject is unchanged -------------------------------------
 
 
-def test_story_unchanged(tmp_path, patches, finish, home_calls_of):  # noqa: F811
+def test_story_unchanged(tmp_path, patches, finish, home_calls_of):
     """Row 1: a story start answers the base's bytes, and the home is not
     entered - ``head`` is never added for a story."""
     root = _repo.make_project(tmp_path)
@@ -149,7 +153,7 @@ def test_usage(usage_project, subject, head, message):
 
 
 @requires_uv
-def test_launched(tmp_path, patches, finish):  # noqa: F811
+def test_launched(tmp_path, patches, finish):
     """Row 6 once through ``launch.sh``: the head reaches the answer, the
     record and the integration tree - and the product itself runs while the
     delivery lock is held, which its run command records."""
@@ -303,8 +307,8 @@ def test_spec():
 
 def test_ruff_clean():
     """Ruff holds no finding against this file (wave-2 ORDER 7, rule 4). The
-    fixture parameters that shadow the imported fixtures carry their ``noqa``
-    consent on the def lines; every other line is clean."""
+    fixture parameters come from the support module ``env_head_fixtures``,
+    registered as a plugin above; no line needs a ``noqa`` consent."""
     done = subprocess.run(
         [sys.executable, "-m", "ruff", "check", "--no-cache", str(Path(__file__))],
         cwd=REPO_ROOT / "next",

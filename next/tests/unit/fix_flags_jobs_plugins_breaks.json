@@ -1,0 +1,52 @@
+[
+ {
+  "id": "fjp-test-module-named-again",
+  "file": "next/tests/unit/test_flags_jobs_v.py",
+  "old": "pytest_plugins = [\"tests.unit.flags_jobs_project\", \"tests.unit.env_head_fixtures\"]",
+  "new": "pytest_plugins = [\"tests.unit.flags_jobs_project\", \"tests.unit.test_env_head_flow\"]",
+  "tests": [
+   "tests/lint/test_plugin_modules.py::test_no_test_module_is_a_plugin"
+  ],
+  "why": "the class itself: a test module named in a pytest_plugins list gives its fixtures only where it was not collected first; the lint must name the list"
+ },
+ {
+  "id": "fjp-lint-knows-no-test-file",
+  "file": "next/tests/lint/test_plugin_modules.py",
+  "old": "TEST_FILE_PATTERNS = (\"test_*.py\", \"*_test.py\")",
+  "new": "TEST_FILE_PATTERNS = ()",
+  "tests": [
+   "tests/lint/test_plugin_modules.py::test_a_test_module_in_a_list_is_named"
+  ],
+  "why": "the lint's own reading of what a test module is: with no pattern nothing is a test module and the made tree's list passes unnamed"
+ },
+ {
+  "id": "fjp-support-module-unregistered",
+  "file": "next/tests/unit/test_env_head_flow.py",
+  "old": "pytest_plugins = [\"tests.unit.env_head_fixtures\"]",
+  "new": "pytest_plugins = []",
+  "tests": [
+   "tests/lint/test_plugin_modules.py::test_the_lists_are_found"
+  ],
+  "why": "the env-start file takes its two fixtures from the support module: a file that stops registering it is seen by the count of the lists"
+ },
+ {
+  "id": "fjp-annotated-plugins-binding",
+  "file": "next/tests/unit/test_flags_jobs_v.py",
+  "old": "pytest_plugins = [\"tests.unit.flags_jobs_project\", \"tests.unit.env_head_fixtures\"]",
+  "new": "pytest_plugins: list[str] = [\"tests.unit.flags_jobs_project\", \"tests.unit.test_env_head_flow\"]",
+  "tests": [
+   "tests/lint/test_plugin_modules.py::test_no_test_module_is_a_plugin"
+  ],
+  "why": "pytest reads the module attribute however it is bound: an annotated binding is another form than one plain list, and the lint names it (fix-flags-jobs-plugins-C1-2)"
+ },
+ {
+  "id": "fjp-registration-dropped",
+  "file": "next/tests/unit/test_env_head_cli.py",
+  "old": "pytest_plugins = [\"tests.unit.env_head_fixtures\"]",
+  "new": "pytest_plugins = []",
+  "tests": [
+   "tests/lint/test_plugin_modules.py::test_no_test_module_is_a_plugin"
+  ],
+  "why": "the cli file takes patches and finish from the support module: with its registration gone the file neither defines the fixtures nor gets them from a conftest, and the registration rule of the lint names it (fix-flags-jobs-plugins-C1-2)"
+ }
+]

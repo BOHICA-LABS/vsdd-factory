@@ -281,26 +281,6 @@
     "why": "The refusal list names the story's worktree, the only one whose absence refuses a start."
   },
   {
-    "id": "EH-B26",
-    "file": "next/tests/unit/test_env_head_cli.py",
-    "old": "def test_story_unchanged(tmp_path, patches, finish, home_calls_of):  # noqa: F811",
-    "new": "def test_story_unchanged(tmp_path, patches, finish, home_calls_of):",
-    "tests": [
-      "tests/unit/test_env_head_cli.py::test_ruff_clean"
-    ],
-    "why": "The fixture parameters shadow the imported fixtures by the noqa consent alone; without it ruff raises F811 against the file."
-  },
-  {
-    "id": "EH-B27",
-    "file": "next/tests/unit/test_env_head_cli.py",
-    "old": "def test_launched(tmp_path, patches, finish):  # noqa: F811",
-    "new": "def test_launched(tmp_path, patches, finish):",
-    "tests": [
-      "tests/unit/test_env_head_cli.py::test_ruff_clean"
-    ],
-    "why": "The fixture parameters shadow the imported fixtures by the noqa consent alone; without it ruff raises F811 against the file."
-  },
-  {
     "id": "EH-B28",
     "file": "next/plugins/vsdd-factory/py/vsdd/gates/env.py",
     "old": "        try:\n            _write_record(store, key, record)\n        finally:\n            os.close(ports_fd)  # the starting record naming the port is on disk",
@@ -339,5 +319,15 @@
       "tests/unit/test_env_head_flow.py::test_the_record_size_refusal_releases_ports_lock"
     ],
     "why": "The record-size refusal closes the descriptor before its return; dropped, a refused start keeps ports.lock held for the rest of the process (fix-env-head-r2-C1-1)."
+  },
+  {
+    "id": "EH-B32",
+    "file": "next/tests/unit/test_env_head_cli.py",
+    "old": "from tests.unit.test_env_head_flow import commit_file\n",
+    "new": "from tests.unit.test_env_head_flow import commit_file\nfrom tests.unit.env_head_fixtures import patches, finish\n",
+    "tests": [
+      "tests/unit/test_env_head_cli.py::test_ruff_clean"
+    ],
+    "why": "A hand import of the env-start fixtures is shadowed by the tests' parameters: ruff raises F401 and F811. One row since the round fix-flags-jobs-plugins-2, replacing EH-B26 and EH-B27, whose noqa consents the move of the fixtures to the support module made needless."
   }
 ]

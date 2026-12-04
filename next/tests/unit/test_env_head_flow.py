@@ -29,9 +29,15 @@ from tests.unit import _repo
 from tests.unit.test_env import RUN
 from vsdd.cli import dispatch
 from vsdd.gates import env, gate_wave
-from vsdd.gates.jobs import _group_alive, _lock_held, job_key, root_of, stop_products
+from vsdd.gates.jobs import _group_alive, _lock_held, job_key, root_of
 from vsdd.gates.env import start
 from vsdd.state.worktrees import set_integration
+
+# ``patches`` and ``finish`` live in a support module, registered as a plugin
+# here and in every other file that uses them. A test module is never named
+# in a ``pytest_plugins`` list: pytest reads a module's fixtures once, and
+# where the module was collected as a test file first they stay its own.
+pytest_plugins = ["tests.unit.env_head_fixtures"]
 
 #: A process that takes the flock on the file it is given and holds it for
 #: the second argument's seconds.
@@ -106,24 +112,6 @@ def _start(root: Path, subject: str, head: str | None, tmp: Path) -> tuple[int, 
     code = dispatch.main(argv, stdout=out, stderr=err, stdin_tty=True, environ={"HOME": str(tmp)})
     payload = json.loads(out.getvalue()) if out.getvalue().strip() else {}
     return code, payload
-
-
-@pytest.fixture
-def patches(monkeypatch):
-    """The timing of ``test_env.py``: the readiness look is off, the settle
-    watch short."""
-    monkeypatch.setattr(env, "SETTLE_SECONDS", 0.3)
-    monkeypatch.setattr(env, "READY_SECONDS", 0.0)
-    monkeypatch.setattr(env, "probe_tool", lambda: None)
-
-
-@pytest.fixture
-def finish():
-    """Roots whose products are stopped at the test's end."""
-    roots: list[Path] = []
-    yield roots
-    for root in roots:
-        stop_products(root, grace=1.5)
 
 
 @pytest.fixture
