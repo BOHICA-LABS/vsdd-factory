@@ -5837,3 +5837,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 01:26 the record made whole for a compaction; the cut of proof-team-2 is ready; ORCH-276 appended; cut_team_delivery.sh owes a fallback for a dropped branch. Written at 01:26.
 
 - 01:28 flags-jobs closed (sealed aba87090) and its real join with the whole suite runs; the chain's cut scripts are being mended for the dropped landed units. Written at 01:28.
+
+- flags-jobs stacked (third level, whole suite green: 9,961 passed, no failure); flags-plan in its stopped replay above it, round widen-flags-plan-r2 launched (wduzol0rt). Written at 01:36.
