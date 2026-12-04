@@ -6017,3 +6017,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - the latency ruling prepared as a seventh entry of co-last-tests-a and as ORCH-100's lines in co-spec-probes' second part; fix-job-limits' worktree dropped Written at 09:51.
 
 - origin-refusals joined onto the top; its one-pass round for three break rows launched; ORCH-367, ORCH-368 Written at 09:53.
+
+- the model server's limit measured as a level of about twenty code-writing runs; the gauge started a third time Written at 10:04.
