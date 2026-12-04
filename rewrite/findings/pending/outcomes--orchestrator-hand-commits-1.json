@@ -229,26 +229,38 @@
  },
  {
   "id": "widen-hand-commits-1-r2-C2-1",
-  "outcome": "left-for-builder",
-  "what_was_done": "LEFT FOR THE ROUND widen-hand-commits-1-r3 (the unit's third, a sync round prepared by U/.orch/hand_commits_1_r3.py, which carries it as a rider): written by the second confirmation of the round widen-hand-commits-1-r2, whose run had no pass left; a minor of the unit's own tests, off the path of ordinary use: Beside the fix of widen-hand-commits-1-r2-C1-1: refused()'s catch and the row test of 5.1 row 7. This pass's fix did not cause it; it left it where it stood. Two parts. (1) The fix put `assert data[\"ok\"] is True` under `if name == \"not utf-8\"` only. The cases \"unreadable\" (not JSON) and \"another run\" of test_another_run_s_refusal_opens_nothing still assert only `data[\"status\"] != \"blocked\"`, and that assertion also holds for a checkpoint that died. Measured in a clone of the mark a6c24575, with refused's catch changed to `except (OSError, ValueError):`: for the \"unreadable\" case the real wave checkpoint answered exit 1, ok False, status '', error '... refused.json: does not parse: ...', and ",
+  "outcome": "fixed",
+  "what_was_done": "fixed in the unit's third round widen-hand-commits-1-r3: its own outcome file is the account.",
   "where": "next/tests/unit/test_hand_commits_rows.py; next/plugins/vsdd-factory/py/vsdd/state/handcommits.py"
  },
  {
   "id": "widen-hand-commits-1-r2-C2-2",
-  "outcome": "left-for-builder",
-  "what_was_done": "LEFT FOR THE ROUND widen-hand-commits-1-r3 (the unit's third, a sync round prepared by U/.orch/hand_commits_1_r3.py, which carries it as a rider): written by the second confirmation of the round widen-hand-commits-1-r2, whose run had no pass left; a minor of the unit's own tests, off the path of ordinary use: Class not closed: the second case of widen-hand-commits-1-r2-C1-2, on the same mechanism (the source check of 5.1's 'the library holds no broad except'). The pass's fix did not cause it. The ast check now catches every spelling written at a handler: bare `except:`, `except BaseException:`, `except (OSError, BaseException):`, and `except (StoreError, Exception):`. All four were measured to fail in a clone of the mark a6c24575. But it reads only the names written in the handler, not the names they stand for. The module's own tuple _EDGES = (StoreError, GitError, ConfigError, OSError, ValueError, _Fault) is the type of six handlers: listing, review_items, unit_items, changelog, packet and failu",
+  "outcome": "fixed",
+  "what_was_done": "fixed in the unit's third round widen-hand-commits-1-r3: its own outcome file is the account.",
   "where": "next/tests/unit/test_hand_commits_list.py"
  },
  {
   "id": "ORCH-392",
-  "outcome": "left-for-builder",
-  "what_was_done": "LEFT FOR THE ROUND widen-hand-commits-1-r3 (the unit's third, a sync round in its own worktree, prepared by U/.orch/hand_commits_1_r3.py): ON EVERY TREE THAT HOLDS BOTH hand-commits-1 AND team-claims, THREE TESTS OF hand-commits-1 ARE RED AND ONE OF THEM IS A PRODUCT SEAM: A FAULT INSIDE THE SURVEY'S HAND-COMMIT NOTICE MAKES `vsdd survey` FAIL ITS OWN SCHEMA. Measured in scratch with the real unit tool on 2026-12-04 (11:43 to 11:53): the unit as continued (one commit on 7adbeb59, the tree of the round's last mark) synced with no stop (a) above team-claims as it stands, a39e4e97 on origin-refusals a926015a, and (b) above team-claims synced above origin-report on the stack's top co-tests-sweeps-owed 8dcb2909. On both trees tests/unit/test_hand_commits_rows.py gives 3 failed: test_survey (line 210) and test_survey_pr_mode (line 253) at `assert \"hand_commits\" not in data`, and test_faults (line 354) at `assert code == 0`: the survey answered exit 2 with \"vsdd survey: the survey object fails its schema: $.hand_commits: missing r",
+  "outcome": "fixed",
+  "what_was_done": "fixed in the unit's third round widen-hand-commits-1-r3: its own outcome file is the account.",
   "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hand_commits.py::_notice and ::_notice_fault (`ctx.output.pop(\"hand_commits\", None)`); next/tests/unit/test_hand_commits_rows.py (five assertions `assert \"hand_commits\" not in data`, lines 210, 253, 288, 356 and 372 on the unit as continued; the tests test_survey, test_survey_pr_mode and test_faults); next/tests/unit/hand_commits_breaks.json; against team-claims' next/plugins/vsdd-factory/schemas/survey.schema.json (`hand_commits` required, an array) and its seeds in py/vsdd/state/survey.py and py/vsdd/state/surveys/__init__.py (`\"hand_commits\": []`)"
  },
  {
   "id": "ORCH-393",
-  "outcome": "left-for-builder",
-  "what_was_done": "LEFT FOR THE ROUND widen-hand-commits-1-r3 (the unit's third, a sync round in its own worktree, prepared by U/.orch/hand_commits_1_r3.py): ON EVERY TREE THAT HOLDS BOTH hand-commits-1 AND hub-state THE PACKET NEVER SAYS ITS HUB LINE (HC-6 IS DEAD), AND THE UNIT'S TEST OF IT IS RED AT ITS FIRST REAL RUN. The unit's plan (wave-6/hand-commits-1.md, 5 and the table of what it reads; wave-6/ORDER.md's row) reads the promise `hub.is_hub`, 'imported inside; absent: no hub'. hub-state's plan gives it in 3.1 as `is_hub` of the module VH, next/plugins/vsdd-factory/py/vsdd/hub.py, which answers FROM A CONFIGURATION (`is_hub(config)`: project.layout reads hub); its py/vsdd/state/hub.py (the sites and the records) offers no such name. The unit was built before hub-state stood on any tree and wrote, in py/vsdd/state/handcommits.py::_at_hub, `from .hub import is_hub` (that is vsdd.state.hub) and `is_hub(root)`. MEASURED on a tree that holds both (scratch, the unit synced above hub-state's worktree as it stood, no stop: state/status_report",
+  "outcome": "fixed",
+  "what_was_done": "fixed in the unit's third round widen-hand-commits-1-r3: its own outcome file is the account.",
   "where": "next/plugins/vsdd-factory/py/vsdd/state/handcommits.py::_at_hub (`from .hub import is_hub`; `is_hub(root)`) and ::_packet_of; next/tests/unit/test_hand_commits_rows.py::test_the_packet_at_a_hub; next/tests/unit/hand_commits_breaks.json; against hub-state's next/plugins/vsdd-factory/py/vsdd/hub.py::is_hub(config) (its plan widen/wave-4/hub-state.md 3.1, the module VH) and its py/vsdd/state/hub.py, which offers no is_hub"
+ },
+ {
+  "id": "widen-hand-commits-1-r3-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "written by the first confirmation of the round widen-hand-commits-1-r3 (four comments and docstrings of the unit's own files still stated the old rule, that a fault leaves the key absent), given to its second fix pass and confirmed by its second confirmation (one of one): the round's outcome file widen-hand-commits-1-r3-2.json is the account.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hand_commits.py (lines 88, 120); next/tests/unit/test_hand_commits_rows.py (lines 202, 342)"
+ },
+ {
+  "id": "widen-hand-commits-1-r3-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR hand-commits (part 2 of the unit, package M4), whose plan is written from this one, AND FOR THE ORCHESTRATING SESSION, whose file it is: written by the second confirmation of the round widen-hand-commits-1-r3; it is in no file of the unit and no fixer may edit rewrite/plans/, so it reached no fixer by rule. Minor, off the path of ordinary use, words only: the plan's 5.1 row of RH (rewrite/plans/widen/wave-6/hand-commits-1.md, line 239) still reads 'the survey's answer as the base's, the key absent; the record says why', where the ruled rule (ORCH-392, held by test_notice_keeps_the_base_s_answer and the break row rh-notice-restore-dropped) is the base's own answer for the key: a seeded hand_commits stays the seed and an absent key stays absent. THE AMENDMENT: the Must cell reads 'the survey's answer as the base's: the base's own answer for the key (a seed stays the seed, an absent key stays absent); the record says why' and its Test cell gains hr::notice_keeps_the_base_s_answer; no code or test changes. The interface sentence stands in U/.orch/team-delivery-join/meeting-hand-commits-1-r3.txt for the builders of team-delivery and of part 2.",
+  "where": "rewrite/plans/widen/wave-6/hand-commits-1.md (5.1, the row of `RH`, line 239)"
  }
 ]
