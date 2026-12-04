@@ -5841,3 +5841,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - flags-jobs stacked (third level, whole suite green: 9,961 passed, no failure); flags-plan in its stopped replay above it, round widen-flags-plan-r2 launched (wduzol0rt). Written at 01:36.
 
 - Three levels landed at 01:46 (lint-first, docs-contrib, flags-jobs; suite 9,961 passed, no failure); record written; six real story legs started on the landed top; two pre-flight forks for the off-chain cuts. Written at 01:47.
+
+- The trunk pushed at 01:48 (9fc196b8, 32 signed commits, fast-forward); hosted run watched. The date measured at risk on the longest chain; one question put to the owner on the early-cut condition. Written at 01:51.

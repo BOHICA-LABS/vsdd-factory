@@ -4,9 +4,11 @@ Paste the block below after a compaction, or as the first message of a new sessi
 needed to continue the 1.0 rewrite. Refreshed on 2026-12-04 at 01:26 on the Linux worker, for a compaction
 after the landing of 00:18. Part (0.0) of the block 'RESUME HERE' in `rewrite/STATE.md` is the index of that
 moment and wins over everything older in the record; its first row under OWED BY THE ORCHESTRATING SESSION
-BEGINS WITH "THE STATE AT THE COMPACTION OF 01:26 ON 2026-12-04" (the forks and background tasks in flight,
-what to do at each return, what is owed now), followed by "THE STATE AFTER THE LANDING OF 00:18"; part (0.10)
-holds every step as one dated sentence, newest last.
+BEGINS WITH "THE STATE AFTER THE LANDING OF 01:46 ON 2026-12-04" (a second landing, of three levels, pushed at
+01:48 as `9fc196b8`; the stack is empty again; the forks and background tasks in flight, what to do at each
+return, the date at risk on the longest chain and the question put to the owner), followed by the state at the
+compaction of 01:26 and "THE STATE AFTER THE LANDING OF 00:18"; part (0.10) holds every step as one dated
+sentence, newest last. The paragraph below was written at 01:26 and is older than that row.
 
 Where things stood then: the owner's date is NOON ON SATURDAY 2026-12-05, and their five decisions of
 2026-12-03 stand in the first row of the index under WAITING ON THE USER (early cuts on the longest chain;
