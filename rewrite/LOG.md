@@ -6171,3 +6171,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - co-final-spec launched; the last rounds, the cutover's sync generator and one owner tool stand level with the review of the census; proof-green's build run ended. Written at 15:55.
 
 - fix-skill-row stacked as the eleventh level (whole suite green). Written at 16:00.
+
+- origin-report stacked as the twelfth level (whole suite green); hub-state's replay continued and its join running; the owner asked whether the toolchain application may replace init's catch-all source class (ORCH-440). Written at 16:01.
