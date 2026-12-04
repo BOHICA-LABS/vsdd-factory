@@ -4,7 +4,7 @@ name: next
 
 on:
   push:
-    branches: [rewrite/v1]
+    branches: [rewrite/v1, 'check/**']
 
 permissions:
   contents: read
@@ -131,12 +131,20 @@ jobs:
             echo "Claude Code ${have%% *} is installed, not ${{ matrix.claude }}."
             exit 1
           fi
+      # The validator runs once, and --strict turns every warning into exit 1,
+      # so the step keeps the validator's own exit in a file instead of letting
+      # it end the job: the judge (tests/lint/test_ci_validate.py) decides from
+      # the answer's content, no error and every warning a dated known one
+      # (ORCH-213).
       - name: Validate the plugin
-        run: claude plugin validate --strict plugins/vsdd-factory
+        run: |
+          set +e
+          claude plugin validate --strict --json plugins/vsdd-factory > "$RUNNER_TEMP/validate.json"
+          echo $? > "$RUNNER_TEMP/validate.exit"
+          set -e
       - name: What the plugin provides is in the roster
         run: |
-          claude plugin validate --strict --json plugins/vsdd-factory > "$RUNNER_TEMP/validate.json"
-          python3 -B tests/lint/test_ci_validate.py "$RUNNER_TEMP/validate.json"
+          python3 -B tests/lint/test_ci_validate.py "$RUNNER_TEMP/validate.json" --exit "$RUNNER_TEMP/validate.exit"
       - name: Plugin directory profile (report, non-blocking)
         continue-on-error: true
         run: claude plugin validate --strict --profile directory plugins/vsdd-factory
@@ -188,3 +196,46 @@ jobs:
         run: uv sync --frozen
       - name: The facts of team-git-facts, on the floor git
         run: uv run --no-sync pytest -q tests/gitfloor
+
+  team:
+    name: team (${{ matrix.leg }}, py${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    container: ${{ matrix.image }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        leg: [linux-git-floor, macos]
+        python: ["3.11", "3.15"]   # the `unit` job's list, one home
+        include:
+          - leg: linux-git-floor
+            os: ubuntu-latest
+            image: "ubuntu:22.04"   # git 2.34.1, the floor of team use
+          - leg: macos
+            os: macos-latest
+            image: ""
+    steps:
+      - uses: actions/checkout@v6
+      # The bare container ships no git and no sshd; the toolchain, the sshd
+      # for the team harness and the certificates first.
+      - name: Install git, sshd and the certificates
+        if: ${{ matrix.leg == 'linux-git-floor' }}
+        run: |
+          apt-get update -q
+          apt-get install -y -q --no-install-recommends git openssh-server ca-certificates curl
+          mkdir -p /run/sshd
+      - name: The git this leg measures, at the floor
+        run: |
+          have="$(git --version)"
+          case "${{ matrix.leg }}:$have" in
+            macos:* | linux-git-floor:"git version 2.34."*) echo "$have" ;;
+            *) echo "This leg must run git 2.34, the floor of team use; it has: $have"; exit 1 ;;
+          esac
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
+        with:
+          enable-cache: false
+          working-directory: next
+      - name: Install this leg's Python
+        run: uv python install "${{ matrix.python }}"
+      - name: Team harness tests
+        run: uv run --frozen --python "${{ matrix.python }}" pytest -q tests/team
