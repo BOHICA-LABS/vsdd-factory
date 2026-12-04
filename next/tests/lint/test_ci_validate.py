@@ -102,12 +102,13 @@ def _containers(report: dict) -> list:
     exhaust the interpreter's recursion, and a label is the answer's own shape
     (``manifest``, ``contents[0]``), never a path of the answered machine.  A
     list's elements are walked wherever the answer puts them, a list inside a
-    list included.  Keys named ``errors`` or ``warnings`` are themselves left
-    unwalked: their members are problems, not parts that carry problems.  A
-    present ``errors`` or ``warnings`` that is no list -- a string or an
-    object, a shape a later release may answer -- raises :class:`ReportError`
-    naming it, for the judge refuses an answer it cannot read
-    (fix-validate-strict-C1-1); ``null`` carries nothing."""
+    list included.  The members of an ``errors`` or ``warnings`` list are
+    walked like any other node too, so a problem that carries lists of its
+    own is judged and not taken on faith
+    (fix-validate-strict-C2-1).  A present ``errors`` or ``warnings`` that is
+    no list -- a string or an object, a shape a later release may answer --
+    raises :class:`ReportError` naming it, for the judge refuses an answer it
+    cannot read (fix-validate-strict-C1-1); ``null`` carries nothing."""
     found = []
     queue = [("", report)]
     while queue:
@@ -127,8 +128,6 @@ def _containers(report: dict) -> list:
                           errors if isinstance(errors, list) else [],
                           warnings if isinstance(warnings, list) else []))
         for key, value in node.items():
-            if key in ("errors", "warnings"):
-                continue
             child = f"{label}.{key}" if label else str(key)
             if isinstance(value, (list, dict)):
                 queue.append((child, value))
@@ -882,7 +881,10 @@ def test_judge_verdicts(tmp_path) -> None:
     row's path with another message, and the row's message at another path,
     are strangers on no row.  An ``errors`` or ``warnings`` that is no list --
     a string, an object -- is refused by name, and an error inside a list of
-    lists is walked like any other node (fix-validate-strict-C1-1).
+    lists is walked like any other node (fix-validate-strict-C1-1).  A
+    known warning that carries an ``errors`` list, or a ``warnings`` list of
+    its own, is judged like any container
+    (fix-validate-strict-C2-1).
     """
     import pytest
 
@@ -908,6 +910,15 @@ def test_judge_verdicts(tmp_path) -> None:
     def no_warning(answer):
         answer["contents"][0]["warnings"] = []
 
+    # fix-validate-strict-C2-1: the members of a problem list are walked like
+    # any other node, so a known warning carrying lists of its own is judged
+    def warning_with_errors_of_its_own(answer):
+        answer["contents"][0]["warnings"][0]["errors"] = ["inner"]
+
+    def warning_with_warnings_of_its_own(answer):
+        answer["contents"][0]["warnings"][0]["warnings"] = [
+            {"path": "fonts", "message": "a warning of a later release"}]
+
     rows = (
         (second_warning, "warning not on the known list", "skill-notes"),
         (message_without_its_path, "warning not on the known list", '"path": "skills"'),
@@ -915,6 +926,9 @@ def test_judge_verdicts(tmp_path) -> None:
         (manifest_error, "manifest: error:", "the manifest is broken somehow"),
         (contents_error, "contents[0]: error:", "a file of the plugin is amiss"),
         (no_warning, "the validator reported failure with no warning to explain it", "the validator"),
+        (warning_with_errors_of_its_own, "contents[0].warnings[0]: error:", "inner"),
+        (warning_with_warnings_of_its_own, "contents[0].warnings[0]: warning not on the known list",
+         '"path": "fonts"'),
     )
     for change, needle, printed in rows:
         passed, lines = judge(_mutated(LATEST_REPORT, change))

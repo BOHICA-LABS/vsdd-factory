@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-tests-late-a-C2-1",
+    "origin": "co-tests-late-a, confirmation",
+    "severity": "major",
+    "where": "next/tests/lint/test_fix_method_paths_sentences.py::_word_problems",
+    "problem": "Caused by this pass's fix of ORCH-200: no test holds the sentence half of the union, though ORCH-200's resolution asks for it ('judge each match of the key both by its sentence and by the base's window'). Measured in a clone of the mark 5eb45f98 with `        for zone in (home, text[match.start():match.end() + 140]):` made `        for zone in (text[match.start():match.end() + 140],):`: tests/lint/test_fix_method_paths_sentences.py gives '6 passed', and the breaks B3, B6, B10, B11 and B13 each still fail test_the_riders_closed_set_words_against_the_registry, held through the window alone. Only the sentence half catches a choice listed before the key: _word_problems('probe', 'verification-property', 'method', [...six words...], \"Of unit, fuzz, proof and manual, the frontmatter's `method` is `property`.\") gives \"offers a choice that misses ['model-check']\" on the mark, and [] with the sentence half dropped and on the base. Not on the path of ordinary use: a lint of method texts, and the shipped clauses are canonical today.",
+    "proposed_resolution": "In test_the_fallback_joins_the_sentence_and_the_base_window, add the before-key shape \"Of unit, fuzz, proof and manual, the frontmatter's `method` is `property`.\": exactly one problem, naming model-check. Add a break row B15 to next/tests/unit/fix_method_paths_breaks.json (file next/tests/lint/test_fix_method_paths_sentences.py; old `        for zone in (home, text[match.start():match.end() + 140]):`; new `        for zone in (text[match.start():match.end() + 140],):`; test ::test_the_fallback_joins_the_sentence_and_the_base_window). Name it in test_co_tests_late_a_round.py and show it held by run_breaks.py. If ORCH-200's change of approach removes the fallback from the lint first, the half, the probe and the row go with it.",
+    "packages": ["A2b", "close-out"],
+    "on_slice_path": false
+  }
+]

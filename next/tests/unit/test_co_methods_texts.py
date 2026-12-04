@@ -53,13 +53,21 @@ class TestTechnicalWriterSeverity(unittest.TestCase):
         first_sev = text.find("<!-- >>> stamped:severity -->")
         self.assertNotEqual(first_sev, -1, "the severity table must be stamped into the file")
         self.assertGreater(first_sev, text.find("## Severity"), "the stamps follow the heading")
+        # the layout adversary.md carries: the stamp opens the very line after
+        # the heading, so the heading is used and not only located (co-methods-C1-1)
+        self.assertEqual(lines[heading + 1], "<!-- >>> stamped:severity -->",
+                         "the severity stamp must open the line after the heading")
         self.assertIn("<!-- >>> stamped:keyrule -->", text, "the finding-key rule must be stamped too")
 
     def test_severity_heading_precedes_result(self):
         text = TECHNICAL_WRITER.read_text(encoding="utf-8")
+        lines = text.splitlines()
+        # an absent heading must fail here too, where find answers -1 and
+        # the comparison below would pass (co-methods-C1-1)
+        self.assertIn("## Severity", lines, "the agent file must carry a line exactly `## Severity`")
         self.assertLess(
-            text.find("## Severity"),
-            text.find("## Result"),
+            lines.index("## Severity"),
+            lines.index("## Result"),
             "the severity section sits with the other sections, before the Result",
         )
 

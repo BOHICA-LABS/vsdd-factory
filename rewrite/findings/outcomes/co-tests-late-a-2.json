@@ -1,0 +1,32 @@
+[
+  {
+    "id": "ORCH-200",
+    "outcome": "fixed",
+    "what_was_done": "The round's remainder made whole, tests only. _word_problems judges every match of the key both by its sentence and by the base's window (the match plus the 140 characters after it, past the sentence's end), each read with the whole-word count, and the two readings are united (a complaint the sentence and the window share is said once), so no text the base refused passes: the cross-sentence backticked shape is caught again, and the bare next-sentence shape is caught within the window as well. Weakness measured before the repair (the checker's: base 6b39ed74 red with 'offers a choice that misses [model-check]', the round-1 mark 8ea654c4 '1 passed'); after the repair the break is held. New test test_the_fallback_joins_the_sentence_and_the_base_window (both cross-sentence shapes miss model-check; the one-word fixation stays green; the complaint is not duplicated). Break row B13 in fix_method_paths_breaks.json (verification-properties' canonical clause made the cross-sentence backticked shape): run_breaks over the whole table 14 of 14 held, the twelve standing rows B1 to B12 among them. Part (2): no further patch pass -- the module docstring's open list now names the fallback's reach form (a choice whose words stand farther out than the window's 140 characters) with the canonical clause of the grammar as the settlement. No assertion deleted or weakened: the round-1 sentence reading is kept beside the restored window reading.",
+    "where": "next/tests/lint/test_fix_method_paths_sentences.py::_word_problems, next/tests/unit/fix_method_paths_breaks.json (B13)"
+  },
+  {
+    "id": "ORCH-89",
+    "outcome": "not-fixed",
+    "what_was_done": "Recorded as left-for-builder for the close-out, as the entry directs, with parts (1) and (2) standing open (part (1): vsdd/doctor/checks_hooks.py::selftest_row carries each not-blocked case's detail in its summary or a data key -- product; part (2): the spec sentence on the selftest's statuses, then the build). Tests only, made this round: the docstrings of selftest_case_records and doctor_selftest_line say the case records are of a second selftest run in the test process, not of the first answer the doctor call judged, and that parts (1) and (2) stay open. The held rows ORCH-89-delivery, ORCH-89-project and ORCH-89-repeat stay held (breaks tool over the table). Standing with the helper: the hunk in next/tests/unit/test_co_load_tests_round.py (one monkeypatch of tdh.selftest_case_records and a docstring, assertions unchanged), which the helper needs while part (1) is unbuilt -- its path line is co-tests-late-a-C1-3's subject.",
+    "where": "next/tests/hooks/test_doctor_hooks.py::selftest_case_records, ::doctor_selftest_line (docstrings only)"
+  },
+  {
+    "id": "co-tests-late-a-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "The 'only when' half of the helper's judgement is held now. New unit test test_selftest_repeat_wanted_judges_only_the_load_shape in tests/hooks/test_doctor_hooks.py: selftest_repeat_wanted answers True for the measured shape (a tests-first wrong_block with detail 'blocked as tests-first/runner_timeout instead of tests-first/no_red_evidence', every other case blocked) and False in four cases: every case blocked; a not_blocked case; a tests-first wrong_block whose detail names gate-guard's timeout ('blocked as gate-guard/runner_timeout instead of tests-first/no_red_evidence'); the measured shape beside a second, real wrong_block. Two break rows in co_load_tests_breaks.json, named in test_co_tests_late_a_round.py: C1-2-return-true-first ('return True' put first in the function) and C1-2-rule-name-dropped (f\"blocked as {one.get('rule')}/runner_timeout\" made 'blocked as '); both held -- the breaks tool over the whole table: 19 of 20 held, the one not held being the pre-existing co-load-tests-C1-1 of the recorded co-tests-late-a-C1-4 (timing, cross test, not this round's files). No assertion touched.",
+    "where": "next/tests/hooks/test_doctor_hooks.py::test_selftest_repeat_wanted_judges_only_the_load_shape, next/tests/unit/co_load_tests_breaks.json (C1-2-return-true-first, C1-2-rule-name-dropped)"
+  },
+  {
+    "id": "co-tests-late-a-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "In _kinds_under a glob's '*' directory word is read as the word being tried, through the new helper _glob_head: glob.strip().replace('.factory/specs/*/', f'.factory/specs/{word}/') -- a concrete glob is unchanged by the replace, so the concrete homes stand as they did. Measured on the tree before the change: _kinds_under('assets/') answered []; after it answers ['asset'], and _kinds_under('design-system/') answers ['design-system']. New test test_kinds_under_reads_a_star_directory_word asserts both. Break row B14 in fix_method_paths_breaks.json (the replacement taken out, the literal startswith restored) held -- in the table's 14 of 14. Named in test_co_tests_late_a_round.py.",
+    "where": "next/tests/lint/test_fix_method_paths_sentences.py::_kinds_under, next/tests/unit/fix_method_paths_breaks.json (B14)"
+  },
+  {
+    "id": "co-tests-late-a-C1-3",
+    "outcome": "not-fixed",
+    "what_was_done": "No code change, as the entry directs. The owner is the orchestrating session: before the seal it adds the line 'co-tests-late-a  hunk next/tests/unit/test_co_load_tests_round.py' to rewrite/plans/widen/wave-3/paths.txt (the file is named by no unit's lines in any wave-*/paths.txt; read 2026-12-04). The hunk stands in this worktree unchanged from the round-1 mark: one monkeypatch of tdh.selftest_case_records and a docstring, its assertions unchanged; it is needed while the ORCH-89 helper stands -- without it that test's helper runs the real selftest, which blocks every case, and the test sees one call. If the line is refused, the ORCH-89 helper change and this hunk go out together and the helper's remainder stays left-for-builder, as the entry says. The hunk is named in the ORCH-89 outcome here as well.",
+    "where": "next/tests/unit/test_co_load_tests_round.py (hunk, unchanged this round); owner of the paths.txt line: the orchestrating session"
+  }
+]

@@ -139,6 +139,18 @@ def test_an_identifiers_own_answer_stands(tmp_path):
     assert plain.returncode == 1, plain.stderr
     assert "no contract artifact BC-1.01.001 exists" in plain.stdout
     assert NO_IDENTIFIER_WORDS not in plain.stdout
+    # and the item answer keeps its own words too (fix-method-paths-C1-4):
+    # a capability whose defining file the project does not carry is answered
+    # by the item's heading sentence, not by the no-identifier refusal
+    code, payload = _path_json(root, "CAP-001")
+    assert (code, payload["ok"]) == (1, False)
+    assert payload["kind"] == "capability"
+    assert payload["file_kind"] == "domain-spec"
+    assert "detail" not in payload
+    plain = run("path", "CAP-001")
+    assert plain.returncode == 1, plain.stderr
+    assert "no capability CAP-001 is a heading of a domain-spec file" in plain.stdout
+    assert NO_IDENTIFIER_WORDS not in plain.stdout
 
 
 def test_the_closed_set_refusal_names_the_words(tmp_path):

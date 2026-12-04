@@ -59,5 +59,15 @@
       "tests/unit/test_ci2_tests_round.py::test_git_refusal_check_holds_the_recorded_wordings"
     ],
     "why": "The exit check dropped: assert_fatal_refusal no longer demands a failing exit, so an exit 0 that still carries a recorded 'fatal:' line passes as if it were no refusal, and the round's test feeding it exactly that case fails (ci2-tests-C1-1)."
+  },
+  {
+    "id": "runner-never-reached",
+    "file": "next/plugins/vsdd-factory/py/hook.py",
+    "old": "    return runner.main(argv)",
+    "new": "    return 3",
+    "tests": [
+      "tests/unit/test_ci2_tests_round.py::test_latency_launches_leave_the_bytecode_cache_written"
+    ],
+    "why": "the launch never reaches the runner: hook.py answers before `runner.main` runs, and the cache then holds no bytecode of the runner's rules package -- measured on this tree (2026-12-04): 73 cache .pyc files with vsdd/rules/__init__.*.pyc absent, against 116 with the runner reached -- so the round test's cache assertion fails."
   }
 ]

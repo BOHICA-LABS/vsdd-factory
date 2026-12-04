@@ -4,26 +4,19 @@
     "file": "next/plugins/vsdd-factory/methods/conventions.md",
     "old": "The build rules to record, each with its source, as the task gives them or read from the `CLAUDE.md` it names;",
     "new": "The build rules to record, each with its source;",
-    "tests": ["tests/unit/test_co_methods_texts.py::TestConventionsInputsQualifier::test_the_build_rules_clause_is_qualified"],
-    "why": "WR-skills-control-17: without the P1 qualifier an architect reading the clause alone may stop blocked on a typed setup 11(c); the test holds the qualifier in the clause."
-  },
-  {
-    "id": "co1-tw-heading",
-    "file": "next/plugins/vsdd-factory/agents/technical-writer.md",
-    "old": "## Severity\n<!-- >>> stamped:severity -->",
-    "new": "<!-- >>> stamped:severity -->",
     "tests": [
-      "tests/unit/test_co_methods_texts.py::TestTechnicalWriterSeverity::test_severity_heading_and_stamped_regions",
-      "tests/unit/test_co_methods_texts.py::TestTechnicalWriterSeverity::test_severity_heading_precedes_result"
+      "tests/unit/test_co_methods_texts.py::TestConventionsInputsQualifier::test_the_build_rules_clause_is_qualified"
     ],
-    "why": "WB-prelude-3: without the heading the build's is_reviewer is false and the agent is stamped with neither the severity table nor the key rule; the test holds the heading."
+    "why": "WR-skills-control-17: without the P1 qualifier an architect reading the clause alone may stop blocked on a typed setup 11(c); the test holds the qualifier in the clause."
   },
   {
     "id": "co1-tw-keyrule",
     "file": "next/plugins/vsdd-factory/agents/technical-writer.md",
     "old": "<!-- >>> stamped:keyrule -->\nThe finding key is `<category>:<path>:<symbol or clause>`: stable, so the same defect carries the same key in every pass.\n<!-- <<< stamped:keyrule -->",
     "new": "",
-    "tests": ["tests/unit/test_co_methods_texts.py::TestTechnicalWriterSeverity::test_severity_heading_and_stamped_regions"],
+    "tests": [
+      "tests/unit/test_co_methods_texts.py::TestTechnicalWriterSeverity::test_severity_heading_and_stamped_regions"
+    ],
     "why": "WB-prelude-3: the finding-key rule must be stamped into the file beside the table, as adversary.md carries it; the test holds the stamped region."
   },
   {
@@ -31,7 +24,9 @@
     "file": "next/plugins/vsdd-factory/methods/fix-findings.md",
     "old": "- Edit a test; a wrong one is `disputed`, or `test_defects` in the implement stage and in a repair.",
     "new": "- Edit a test; a wrong one is `disputed`, or `test_defects` in the implement stage.",
-    "tests": ["tests/unit/test_co_methods_texts.py::TestFixFindingsRepair::test_do_not_bullet_covers_a_repair"],
+    "tests": [
+      "tests/unit/test_co_methods_texts.py::TestFixFindingsRepair::test_do_not_bullet_covers_a_repair"
+    ],
     "why": "WB-story-rest-1: the widened repair reports frozen tests through test_defects, so the Do-not bullet must cover a repair and not only the implement stage."
   },
   {
@@ -39,7 +34,9 @@
     "file": "next/plugins/vsdd-factory/methods/fix-findings.md",
     "old": " A frozen test that must change: resolve and stage what is yours, then `blocked`, listing it in `test_defects`.",
     "new": "",
-    "tests": ["tests/unit/test_co_methods_texts.py::TestFixFindingsRepair::test_step5_lists_the_frozen_test_that_must_change"],
+    "tests": [
+      "tests/unit/test_co_methods_texts.py::TestFixFindingsRepair::test_step5_lists_the_frozen_test_that_must_change"
+    ],
     "why": "WB-story-rest-1: step 5 must say what a repair does with a frozen test the repair itself must see changed; the test holds the sentence."
   },
   {
@@ -47,7 +44,9 @@
     "file": "next/plugins/vsdd-factory/methods/test-fixes.md",
     "old": "run it as given, again while it prints state `pending` (it re-attaches to the same job), and return its final output as it is;",
     "new": "run it once and return its output as it is;",
-    "tests": ["tests/unit/test_co_methods_texts.py::TestTestFixesPendingGreen::test_step4_reruns_a_pending_green"],
+    "tests": [
+      "tests/unit/test_co_methods_texts.py::TestTestFixesPendingGreen::test_step4_reruns_a_pending_green"
+    ],
     "why": "WR-story-rest-C2-1: a method that says 'run it once' makes the test-writer return a pending answer and takeGreen finds no passing green; the test holds the re-run rule in step 4."
   },
   {
@@ -55,7 +54,9 @@
     "file": "next/plugins/vsdd-factory/methods/test-fixes.md",
     "old": "or, in a delivery round, `test-defects-r<n>` (a repairing builder's report of a frozen test a merge changed)",
     "new": "",
-    "tests": ["tests/unit/test_co_methods_texts.py::TestTestFixesPendingGreen::test_when_row_names_the_delivery_round_step"],
+    "tests": [
+      "tests/unit/test_co_methods_texts.py::TestTestFixesPendingGreen::test_when_row_names_the_delivery_round_step"
+    ],
     "why": "WB-story-rest-1: the When row must name the delivery round's test-defects-r<n> step beside the two it names; the test holds the row."
   },
   {
@@ -63,7 +64,49 @@
     "file": "next/plugins/vsdd-factory/workflows/story.js",
     "old": "If it prints state \"pending\", run the same command again. And add its output to gates.",
     "new": "Add its output to gates.",
-    "tests": ["tests/unit/test_co_methods_texts.py::TestStoryAlsoRunSentence::test_also_run_sentence_reruns_a_pending_green"],
+    "tests": [
+      "tests/unit/test_co_methods_texts.py::TestStoryAlsoRunSentence::test_also_run_sentence_reruns_a_pending_green"
+    ],
     "why": "WR-story-rest-C2-1's beside-check: the script's also-run sentence must name the pending re-run, so the task and the method keep giving one rule; the test holds the sentence."
+  },
+  {
+    "id": "co1-tw-heading-a",
+    "file": "next/plugins/vsdd-factory/agents/technical-writer.md",
+    "old": "## Severity\n<!-- >>> stamped:severity -->",
+    "new": "<!-- >>> stamped:severity -->",
+    "tests": [
+      "tests/unit/test_co_methods_texts.py::TestTechnicalWriterSeverity::test_severity_heading_and_stamped_regions"
+    ],
+    "why": "WB-prelude-3 (the split of co1-tw-heading, one entry per test): without the heading the build's is_reviewer is false and the agent is stamped with neither the severity table nor the key rule; the stamped-regions test holds the heading."
+  },
+  {
+    "id": "co1-tw-heading-b",
+    "file": "next/plugins/vsdd-factory/agents/technical-writer.md",
+    "old": "## Severity\n<!-- >>> stamped:severity -->",
+    "new": "<!-- >>> stamped:severity -->",
+    "tests": [
+      "tests/unit/test_co_methods_texts.py::TestTechnicalWriterSeverity::test_severity_heading_precedes_result"
+    ],
+    "why": "WB-prelude-3 (the split of co1-tw-heading, one entry per test): the order test now asserts the heading's presence itself, so the heading taken out fails it alone, where the windowed find of -1 passed it before (co-methods-C1-1)."
+  },
+  {
+    "id": "co1c-tw-order",
+    "file": "next/plugins/vsdd-factory/agents/technical-writer.md",
+    "old": "## Severity\n<!-- >>> stamped:severity -->\n| Severity | Definition |\n|---|---|\n| `critical` | The change breaks a stated contract in normal use, loses or corrupts data, opens an exploitable security hole, or breaks the build or the suite. |\n| `high` | A stated contract clause, acceptance criterion or listed edge case is unmet or untested, or a test cannot fail. |\n| `medium` | A real defect with a concrete consequence that no contract covers. |\n| `low` | Style, naming, wording, preference. |\n<!-- <<< stamped:severity -->\n\n<!-- >>> stamped:keyrule -->\nThe finding key is `<category>:<path>:<symbol or clause>`: stable, so the same defect carries the same key in every pass.\n<!-- <<< stamped:keyrule -->\n\n## Inputs\nA method name; the scope; the source paths; the documentation paths of the story's unit; the conventions file; for `docs-drift`, the sweep name, the tree root and the documentation paths to compare. A required input that is missing means `blocked`, not a substitute.\n\n## Method\nYour task's first line names your method and its file: read that file first and follow it. Your methods: `docs`, `docs-drift`, `claude-md`, `release-notes`, `fix-findings`. A method not in this list, or a missing file, means blocked. Dispatched without that line, read `${CLAUDE_PLUGIN_ROOT}/methods/<name>.md`.\nIf your task ends with a command to finish with, run it exactly as written and put its final JSON in `gates` unchanged.\n\n## Result",
+    "new": "<!-- >>> stamped:severity -->\n| Severity | Definition |\n|---|---|\n| `critical` | The change breaks a stated contract in normal use, loses or corrupts data, opens an exploitable security hole, or breaks the build or the suite. |\n| `high` | A stated contract clause, acceptance criterion or listed edge case is unmet or untested, or a test cannot fail. |\n| `medium` | A real defect with a concrete consequence that no contract covers. |\n| `low` | Style, naming, wording, preference. |\n<!-- <<< stamped:severity -->\n\n<!-- >>> stamped:keyrule -->\nThe finding key is `<category>:<path>:<symbol or clause>`: stable, so the same defect carries the same key in every pass.\n<!-- <<< stamped:keyrule -->\n\n## Inputs\nA method name; the scope; the source paths; the documentation paths of the story's unit; the conventions file; for `docs-drift`, the sweep name, the tree root and the documentation paths to compare. A required input that is missing means `blocked`, not a substitute.\n\n## Method\nYour task's first line names your method and its file: read that file first and follow it. Your methods: `docs`, `docs-drift`, `claude-md`, `release-notes`, `fix-findings`. A method not in this list, or a missing file, means blocked. Dispatched without that line, read `${CLAUDE_PLUGIN_ROOT}/methods/<name>.md`.\nIf your task ends with a command to finish with, run it exactly as written and put its final JSON in `gates` unchanged.\n\n## Result\n## Severity",
+    "tests": [
+      "tests/unit/test_co_methods_texts.py::TestTechnicalWriterSeverity::test_severity_heading_precedes_result"
+    ],
+    "why": "the confirmer's co1c-tw-order: the heading `## Severity` moved below `## Result` in the agent file, and the order test fails on the moved heading (co-methods-C1-1)."
+  },
+  {
+    "id": "co1c-tf-final",
+    "file": "next/plugins/vsdd-factory/methods/test-fixes.md",
+    "old": "and return its final output as it is;",
+    "new": "and return its output as it is;",
+    "tests": [
+      "tests/unit/test_co_methods_texts.py::TestTestFixesPendingGreen::test_step4_reruns_a_pending_green"
+    ],
+    "why": "the confirmer's co1c-tf-final: the word `final` dropped from step 4 of test-fixes.md, and the step-4 test fails on the returned output no longer named the final one (co-methods-C1-1)."
   }
 ]

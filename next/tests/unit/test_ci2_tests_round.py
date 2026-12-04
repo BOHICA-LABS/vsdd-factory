@@ -163,7 +163,13 @@ def test_latency_launches_leave_the_bytecode_cache_written(tmp_path):
     assert warmed.returncode in (0, 2), warmed.stderr
 
     cache = project / ".factory" / "local" / "cache"
-    assert any(cache.rglob("*")), "the launcher's cache stayed empty"
+    # the bytecode of the runner itself, and not any file: measured on this
+    # tree (2026-12-04), vsdd/hooks/main.*.pyc is written by the import in
+    # hook.py alone -- 73 cache files stand after a launch that answers
+    # before `runner.main` -- while the rules package compiles only where
+    # the launch reached the runner (116 files, then)
+    assert any((cache / "vsdd-factory" / "pycache").rglob("vsdd/rules/__init__.*.pyc")), \
+        "the launcher's cache holds no bytecode of the runner"
     assert not list(project.rglob("__pycache__")), "bytecode beside a source"
     assert not list((NEXT / "plugins").rglob("__pycache__"))
     # the tree the latency test walks is the shipped one, its two facts held

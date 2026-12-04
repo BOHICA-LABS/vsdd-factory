@@ -59,5 +59,15 @@
    "tests/lint/test_ci_validate.py::test_judge_verdicts"
   ],
   "why": "fix-validate-strict-C1-1: an errors or warnings that is no list leaves the judge nothing to read, and it refuses the answer by name (exit 2); coerced to empty instead, a manifest error carried as a string or an object passes the judge unmeasured."
+ },
+ {
+  "id": "FVS-WALK-MEMBERS",
+  "file": "next/tests/lint/test_ci_validate.py",
+  "old": "        for key, value in node.items():\n            child = f\"{label}.{key}\" if label else str(key)",
+  "new": "        for key, value in node.items():\n            if key in (\"errors\", \"warnings\"):\n                continue\n            child = f\"{label}.{key}\" if label else str(key)",
+  "tests": [
+   "tests/lint/test_ci_validate.py::test_judge_verdicts"
+  ],
+  "why": "fix-validate-strict-C2-1: the skip of the keys errors and warnings put back into _containers, a member of a problem list is no longer walked, and the two shapes of test_judge_verdicts -- a known warning carrying an errors list, and one carrying a warnings list of its own -- pass unmeasured where the judge refuses them."
  }
 ]

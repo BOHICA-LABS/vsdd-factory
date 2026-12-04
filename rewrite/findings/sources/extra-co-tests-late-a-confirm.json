@@ -1,0 +1,42 @@
+[
+  {
+    "id": "co-tests-late-a-C1-1",
+    "origin": "co-tests-late-a, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_fix_method_paths_sentences.py::_kinds_under",
+    "problem": "Caused by the fix of ORCH-131. _kinds_under compares each glob literally with startswith('.factory/specs/<word>/<span>'), so a kind whose glob has '*' for the directory word is never a home: the asset kind (glob '.factory/specs/*/assets/<name>.(svg, png, jpg, mmd, excalidraw, drawio)', no id cell) is not found under 'assets/'. Measured in a clone of the mark 8ea654c4: methods/conventions.md's sentence made '`conventions.md`, `review-rules.md` and the diagrams under `assets/` go under the architecture directory the task gives' -- a true placement (methods/diagram.md writes `assets/<name>.mmd` under the architecture directory; the kind has no identifier) -- fails test_every_method_places_a_kind_without_an_identifier_by_its_sentence with 'methods/conventions.md: the placement sentence sends files under assets/, where no kind of the registry lives'. No shipped placement sentence names `assets/` today. Not on the path of ordinary use.",
+    "proposed_resolution": "In _kinds_under, read a glob's '*' directory word as the word being tried (compare the head with glob.strip().replace('.factory/specs/*/', f'.factory/specs/{word}/')). Add a test in tests/lint/test_fix_method_paths_sentences.py that _kinds_under('assets/') holds the asset kind and _kinds_under('design-system/') the design-system kind, and a break row in next/tests/unit/fix_method_paths_breaks.json that takes the replacement out (named in test_co_tests_late_a_round.py); held.",
+    "packages": ["A2a", "A2b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-tests-late-a-C1-2",
+    "origin": "co-tests-late-a, confirmation",
+    "severity": "major",
+    "where": "next/tests/hooks/test_doctor_hooks.py::selftest_repeat_wanted",
+    "problem": "Caused by the fix of ORCH-89: the 'only when' half of the helper's judgement is held by no test (the checklist's major: no test fails for a part of a finding). selftest_repeat_wanted answers False for a real failure -- a case that did not block, or a wrong_block whose detail names another rule's timeout -- and nothing reaches those branches. Measured in a clone of the mark 8ea654c4: with 'return True' as the function's first line, tests/hooks/test_doctor_hooks.py '8 passed in 55.68s' and tests/unit/test_co_load_tests_round.py::test_doctor_hooks_helper_repeats_a_runner_timeout_once '1 passed'; with the rule's name dropped from the startswith (any 'blocked as ...' repeats) '8 passed in 63.08s' and '1 passed'. Not on the path of ordinary use (a test helper).",
+    "proposed_resolution": "A unit test of selftest_repeat_wanted in tests/hooks/test_doctor_hooks.py: True for the measured shape (tests-first wrong_block with detail 'blocked as tests-first/runner_timeout instead of tests-first/no_red_evidence', every other case blocked); False when every case is blocked, for a not_blocked case, for a tests-first wrong_block whose detail is 'blocked as gate-guard/runner_timeout instead of tests-first/no_red_evidence', and for the measured shape beside a second, real wrong_block. Two break rows in next/tests/unit/co_load_tests_breaks.json (named in test_co_tests_late_a_round.py): 'return True' put first in the function, and f\"blocked as {one.get('rule')}/runner_timeout\" made \"blocked as \"; both held.",
+    "packages": ["H9", "T1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-tests-late-a-C1-3",
+    "origin": "co-tests-late-a, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_load_tests_round.py::test_doctor_hooks_helper_repeats_a_runner_timeout_once",
+    "problem": "A file outside the round's lines is changed: git diff --name-only 6b39ed74 8ea654c4 lists next/tests/unit/test_co_load_tests_round.py (one monkeypatch of tdh.selftest_case_records and a docstring; its assertions unchanged), and no line of co-tests-late-a in rewrite/plans/widen/wave-3/paths.txt names it; the notes say such a file is named and left. The fixer named it in its account. The hunk is needed while the helper of ORCH-89 stands: without it the test's helper runs the real selftest, which blocks every case, and the test sees one call. No unit's lines in any wave-*/paths.txt name the file (read 2026-12-04).",
+    "proposed_resolution": "No code change: the orchestrating session adds 'co-tests-late-a  hunk next/tests/unit/test_co_load_tests_round.py' to rewrite/plans/widen/wave-3/paths.txt before the seal, and the fixer names it in its outcome for ORCH-89. If the line is refused, the helper change of ORCH-89 (tests/hooks/test_doctor_hooks.py) and this hunk go out together and the helper's remainder stays left-for-builder.",
+    "packages": ["close-out"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-tests-late-a-C1-4",
+    "origin": "co-tests-late-a, confirmation",
+    "severity": "minor",
+    "where": "next/tests/cross/test_gate_plan__gate_wave.py::test_move_stories_and_the_measurement_continue (the row co-load-tests-C1-1 of next/tests/unit/co_load_tests_breaks.json)",
+    "problem": "Not this round's (it changed only the layout of the row's tests field; the cross test is untouched). The break co-load-tests-C1-1 ('neither call waits out the job': wait=1 and wait=0) is held by timing: rewrite/tools/run_breaks.py over the table on the mark printed 'co-load-tests-C1-1 NOT HELD: every named test passes on the break (tests/cross/test_gate_plan__gate_wave.py::test_move_stories_and_the_measurement_continue)' and '{\"breaks\": 18, \"held\": 17, \"not_held\": 1, ...}'; applied alone, the base clone 6b39ed74 passed ('1 passed in 3.87s', not held) and the mark clone failed once ('assert [] == ['S-9.02']', held). On this idle machine the job can end inside the 1 s wait, so a call witnesses its end and the movers assertion holds under the break.",
+    "proposed_resolution": "Make the break deterministic in tests/cross/test_gate_plan__gate_wave.py: the test's job outlasts the break's 1 s wait (a job duration set in the test above the first call's wait), so with neither call waiting out the job no call witnesses its end and the movers assertion fails every time; measured held in 5 of 5 runs of the row by rewrite/tools/run_breaks.py --only co-load-tests-C1-1.",
+    "packages": ["G6a"],
+    "on_slice_path": false
+  }
+]

@@ -23,17 +23,30 @@ derived, so a later kind or method enters the walk as it lands.
   leaves empty names the key: with every word of the set when the method
   carries an ``is one (word) of`` clause, whichever wording of the clause,
   and with at least one word where it fixes the choice. In the fallback,
-  a window after the key that holds ``one of``, or two or more words of
-  the set, is a list of choices and must hold every word; only a
-  ``key: word`` span and the single backticked word after the key count
-  as a fixed value. A word of a clause the registry does not hold fails,
-  as does an optional key whose clause does not say it may stay empty.
+  a sentence that holds the key and ``one of``, or two or more words of
+  the set -- backticked or bare, counted as whole words -- is a list of
+  choices and must hold every word; only a ``key: word`` span and a
+  sentence with exactly one word of the set count as a fixed value. A
+  word of a clause the registry does not hold fails, as does an optional
+  key whose clause does not say it may stay empty.
 
 Each identifier-less kind's directory is judged too: the word the kind's
 glob carries after ``specs/`` (product, architecture, ux) must be the word
 of the nearest ``under the <word> directory`` phrase after the kind's file
 in the sentence, so a file cannot pass as placed by being listed beside a
 true clause (ORCH-131, the round's second finding).
+
+The open list of forms the walks cannot see, said here so the gap is a
+fact of the record and not an oversight: a kind named in words only --
+``the decision records`` with no ``decisions/`` span beside it -- names no
+file span, so nothing classifies it and the sentence stays green whoever
+names it that way (ORCH-131's remainder). And a choice of the rider's
+fallback whose words stand farther out than the 140 characters the
+window reads after the key -- the bare next-sentence shape
+``such as `property`. The others are unit, fuzz, proof and manual.``
+continued by a fourth sentence of choices -- is read only within the
+window's reach; the settlement is the canonical clause of the grammar,
+not more prose.
 """
 
 from __future__ import annotations
@@ -189,6 +202,45 @@ def _dir_word_of(raw_glob: str) -> str | None:
     return None
 
 
+#: The specification directories a placement sentence's spans live under,
+#: the words the kinds' globs carry after ``specs/``.
+SPEC_DIRS = ("product", "architecture", "ux")
+
+
+def _classified(span: str) -> list[str]:
+    """The kinds the registry's own classifier answers for a file span of a
+    placement sentence, over the specification directories."""
+    out: list[str] = []
+    for word in SPEC_DIRS:
+        kind_name = artifacts.kind_of(f".factory/specs/{word}/{span}")
+        if kind_name is not None and kind_name != "_unknown" and kind_name not in out:
+            out.append(kind_name)
+    return out
+
+
+def _glob_head(glob: str, word: str) -> str:
+    """The glob with a ``*`` directory word read as the word being tried:
+    the asset kind's ``.factory/specs/*/assets/...`` is a home of
+    ``assets/`` under each specification directory
+    (co-tests-late-a-C1-1)."""
+    return glob.strip().replace(".factory/specs/*/", f".factory/specs/{word}/")
+
+
+def _kinds_under(span: str) -> list:
+    """The kinds of the registry whose glob begins with the span, over the
+    specification directories: the homes of a span that ends in ``/``."""
+    out = []
+    for word in SPEC_DIRS:
+        head = f".factory/specs/{word}/{span}"
+        for kind in artifacts.registry().kinds.values():
+            if kind in out:
+                continue
+            if any(_glob_head(glob, word).startswith(head)
+                   for glob in (kind.raw_glob or "").split(",")):
+                out.append(kind)
+    return out
+
+
 def _zones_with_common_sentence(texts: dict[str, str]) -> dict[str, str]:
     zones = {}
     for name, text in texts.items():
@@ -276,25 +328,44 @@ def _word_problems(name: str, kind_name: str, key: str, cell, text: str) -> list
             )
         return problems
     mentioned: set[str] = set()
-    # a tight span (no spaces, no backtick inside): it cannot pair-shift
-    # when the window opens inside the key's own backticks
-    tight = re.compile(r"`([A-Za-z0-9._<-]+)`")
+    said: list[str] = []
+    # each match of the key is judged by its sentence AND by the base's
+    # window -- the match plus the 140 characters after it, past the
+    # sentence's end -- so a choice the base refused is refused however it
+    # is split over the sentences (ORCH-200's remainder, round 2)
+    sentences: list[tuple[int, str]] = []
+    at = 0
+    for sentence in re.split(r"(?<=\.)\s+", text):
+        at = text.find(sentence, at)
+        sentences.append((at, sentence))
+        at += len(sentence)
     for match in re.finditer(rf"\b{re.escape(key)}\b(?!:)", text):
-        window = text[match.start():match.end() + 140]
-        words = {span for span in tight.findall(window) if span in required}
-        if "one of" in window or len(words) >= 2:
-            # a window that claims a list of choices holds every word of
-            # the registry's set, not the words it happened to keep
-            missing = required - words
-            if missing:
-                problems.append(
-                    f"methods/{name}.md: {kind_name}.{key} offers a choice "
-                    f"that misses {sorted(missing)} of the registry's words"
-                )
-            mentioned |= words
-        elif words:
-            # the one backticked word after the key: a fixed value
-            mentioned |= words
+        home = next(
+            sentence for at, sentence in sentences
+            if at <= match.start() < at + len(sentence)
+        )
+        for zone in (home, text[match.start():match.end() + 140]):
+            # ORCH-200's remainder: every word of the set counts, backticked
+            # or bare, as a whole word -- a list of choices with one
+            # backticked word and the rest bare is no fixed value
+            words = {
+                word for word in required
+                if re.search(rf"(?<![\w-]){re.escape(word)}(?![\w-])", zone)
+            }
+            if "one of" in zone or len(words) >= 2:
+                # a zone that claims a list of choices holds every word of
+                # the registry's set, not the words it happened to keep
+                missing = required - words
+                if missing:
+                    said.append(
+                        f"methods/{name}.md: {kind_name}.{key} offers a choice "
+                        f"that misses {sorted(missing)} of the registry's words"
+                    )
+                mentioned |= words
+            elif words:
+                # the one word of the set in the zone: a fixed value
+                mentioned |= words
+    problems.extend(dict.fromkeys(said))
     if not mentioned and not fixed:
         problems.append(
             f"methods/{name}.md: {kind_name}.{key} is a closed set the "
@@ -367,6 +438,35 @@ def test_every_method_places_a_kind_without_an_identifier_by_its_sentence():
                     f"methods/{name}.md: the placement sentence names {span}, a file "
                     f"of {owners}, whose rows have identifiers"
                 )
+            # ORCH-131's remainder: the tokens, glob tails and prefixes above
+            # miss forms of the same fault, so every span is judged by the
+            # registry's own classifier as well. A span that ends in ``/`` is
+            # a home: every kind whose glob begins with it must be
+            # identifier-less, and one must live there.
+            if span.endswith("/"):
+                homes = _kinds_under(span)
+                if not homes:
+                    problems.append(
+                        f"methods/{name}.md: the placement sentence sends files "
+                        f"under {span}, where no kind of the registry lives"
+                    )
+                    continue
+                minted = sorted(kind.name for kind in homes if kind.id_re is not None)
+                if minted:
+                    problems.append(
+                        f"methods/{name}.md: the placement sentence names {span}, the "
+                        f"home of {minted}, whose rows have identifiers"
+                    )
+                continue
+            minted = [
+                kind_name for kind_name in _classified(span)
+                if kinds[kind_name].id_re is not None
+            ]
+            if minted:
+                problems.append(
+                    f"methods/{name}.md: the placement sentence names {span}, a file "
+                    f"of {minted}, whose rows have identifiers"
+                )
     assert problems == [], problems
 
 
@@ -414,6 +514,41 @@ def test_the_widened_enum_forms_hold_every_word():
          "opportunity", "retrospective"], two,
     )
     assert problems and any("misses" in problem for problem in problems), problems
+
+
+def test_the_fallback_joins_the_sentence_and_the_base_window():
+    """ORCH-200's remainder, round 2: a match of the key is judged by its
+    sentence AND by the base's window of 140 characters after it, so a
+    choice whose words stand in the next sentence is read as the choice it
+    is. The base 6b39ed74 refused the cross-sentence backticked shape;
+    the round-1 fallback read the sentence alone and passed it."""
+    cell = ["unit", "property", "fuzz", "model-check", "proof", "manual"]
+    for shape in (
+        "The frontmatter's `method` is a word such as `property`. "
+        "The others are `unit`, `fuzz`, `proof` and `manual`.",
+        # the same shape with the next sentence's words bare is read whole
+        # within the window as well (the whole-word count)
+        "The frontmatter's `method` is a word such as `property`. "
+        "The others are unit, fuzz, proof and manual.",
+    ):
+        problems = _word_problems(
+            "probe", "verification-property", "method", cell, shape)
+        assert problems, shape
+        assert any("model-check" in problem for problem in problems), problems
+        assert len(problems) == 1, problems  # the sentence and window agree
+    one = "The frontmatter's `method` is a word such as `property`."
+    assert _word_problems(
+        "probe", "verification-property", "method", cell, one) == []
+
+
+def test_kinds_under_reads_a_star_directory_word():
+    """co-tests-late-a-C1-1: a kind whose glob carries ``*`` for the
+    directory word is found as a home of its span, beside the kinds whose
+    glob names the directory concretely."""
+    names = [kind.name for kind in _kinds_under("assets/")]
+    assert "asset" in names, names
+    names = [kind.name for kind in _kinds_under("design-system/")]
+    assert "design-system" in names, names
 
 
 def test_the_walk_is_not_empty():

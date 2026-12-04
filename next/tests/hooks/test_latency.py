@@ -30,7 +30,7 @@ from pathlib import Path
 
 from tests.hooks import runner_helpers as helpers
 from tests.hooks._helpers import PLUGIN
-from tests.hooks.test_runner import base_env, bash_call
+from tests.hooks.test_runner import bash_call
 
 LIMIT_MS = 120.0
 HOSTED_LIMIT_MS = 400.0
@@ -104,7 +104,11 @@ def test_gate_latency(tmp_path):
     assert not list(project.rglob("__pycache__")), "bytecode beside a source"
     assert SHIPPED_PLUGIN_TREE.is_dir(), (
         "the shipped plugin tree of the bytecode walk is missing")
-    assert LAUNCH_SH.is_file(), "no launcher under the shipped plugin tree"
+    # the launcher must stand UNDER the walked tree, not merely exist:
+    # checking existence alone made the message name a place it never
+    # verified (ci2-tests-r2-C1-1)
+    assert SHIPPED_PLUGIN_TREE in LAUNCH_SH.parents and LAUNCH_SH.is_file(), \
+        "no launcher under the shipped plugin tree"
     assert not list(SHIPPED_PLUGIN_TREE.rglob("__pycache__")), (
         "bytecode beside a source")
 

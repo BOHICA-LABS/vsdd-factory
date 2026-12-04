@@ -4,7 +4,9 @@
     "file": "next/plugins/vsdd-factory/methods/architecture.md",
     "old": " The overview, the module map, the dependency list and the toolchain file have no identifier: `overview.md`, `modules.toml`, `dependencies.toml` and `toolchain.toml` go under the architecture directory the task gives, `vsdd path` is not asked for them and no identifier is made for them.",
     "new": "",
-    "tests": ["tests/lint/test_fix_method_paths_sentences.py::test_every_method_places_a_kind_without_an_identifier_by_its_sentence"],
+    "tests": [
+      "tests/lint/test_fix_method_paths_sentences.py::test_every_method_places_a_kind_without_an_identifier_by_its_sentence"
+    ],
     "why": "the placement sentence taken out of the architecture method: the lint fails naming architecture and the four kinds whose rows have no identifier"
   },
   {
@@ -23,7 +25,9 @@
     "file": "next/plugins/vsdd-factory/methods/verification-properties.md",
     "old": "`method` is one word of: unit, property, fuzz, model-check, proof, manual.",
     "new": "`method` is one word of: unit, property, fuzz, proof, manual.",
-    "tests": ["tests/lint/test_fix_method_paths_sentences.py::test_the_riders_closed_set_words_against_the_registry"],
+    "tests": [
+      "tests/lint/test_fix_method_paths_sentences.py::test_the_riders_closed_set_words_against_the_registry"
+    ],
     "why": "one word taken out of the method's clause: the clause stops holding every word of the registry's closed set"
   },
   {
@@ -31,7 +35,9 @@
     "file": "next/plugins/vsdd-factory/methods/architecture.md",
     "old": "have no identifier: `overview.md`, `modules.toml`, `dependencies.toml` and `toolchain.toml` go under",
     "new": "have no identifier: `overview.md`, `modules.toml`, `dependencies.toml`, `toolchain.toml` and `SS-<NN>.md` go under",
-    "tests": ["tests/lint/test_fix_method_paths_sentences.py::test_every_method_places_a_kind_without_an_identifier_by_its_sentence"],
+    "tests": [
+      "tests/lint/test_fix_method_paths_sentences.py::test_every_method_places_a_kind_without_an_identifier_by_its_sentence"
+    ],
     "why": "the sentence names a subsystem file beside its four files: a kind WITH an identifier named as identifier-less; the lint binds the span by the kind's glob tail and fails naming architecture and subsystem"
   },
   {
@@ -39,7 +45,9 @@
     "file": "next/plugins/vsdd-factory/methods/intake.md",
     "old": "`supplements/interfaces.md` and a domain section under `domain/` go under the product directory the task gives, and `overview.md`, `modules.toml` and the assessments under `assessments/` go under the architecture directory",
     "new": "`supplements/interfaces.md` go under the product directory the task gives, and `overview.md`, `modules.toml`, the assessments under `assessments/` and a domain section under `domain/` go under the architecture directory",
-    "tests": ["tests/lint/test_fix_method_paths_sentences.py::test_every_method_places_a_kind_without_an_identifier_by_its_sentence"],
+    "tests": [
+      "tests/lint/test_fix_method_paths_sentences.py::test_every_method_places_a_kind_without_an_identifier_by_its_sentence"
+    ],
     "why": "the domain section, a product kind by its glob, said to go under the architecture directory: the lint's directory judgement fails naming intake, domain-spec and the two words"
   },
   {
@@ -47,7 +55,89 @@
     "file": "next/plugins/vsdd-factory/methods/verification-properties.md",
     "old": "`method` is one word of: unit, property, fuzz, model-check, proof, manual.",
     "new": "`method` is one of `unit`, `property`, `fuzz`, `proof`, `manual`.",
-    "tests": ["tests/lint/test_fix_method_paths_sentences.py::test_the_riders_closed_set_words_against_the_registry"],
+    "tests": [
+      "tests/lint/test_fix_method_paths_sentences.py::test_the_riders_closed_set_words_against_the_registry"
+    ],
     "why": "the clause rewritten in the other wording of the list, with model-check missing, as the measured clone of the mark had it: the widened enum clause judges the wording and fails on the word out"
+  },
+  {
+    "id": "B7",
+    "file": "next/plugins/vsdd-factory/methods/intake.md",
+    "old": "and the assessments under `assessments/` go under the architecture directory the task gives; `vsdd path` is not asked for them",
+    "new": "and the assessments under `assessments/` and the decision records under `decisions/` go under the architecture directory the task gives; `vsdd path` is not asked for them",
+    "tests": [
+      "tests/lint/test_fix_method_paths_sentences.py::test_every_method_places_a_kind_without_an_identifier_by_its_sentence"
+    ],
+    "why": "ORCH-131's remainder, the first form: the sentence names the decision records under `decisions/`, whose only kind (adr) has an identifier; the registry's own classifier answers the directory and the lint fails naming intake and adr."
+  },
+  {
+    "id": "B8",
+    "file": "next/plugins/vsdd-factory/methods/intake.md",
+    "old": "`overview.md`, `modules.toml` and the assessments under `assessments/` go under the architecture directory the task gives; `vsdd path` is not asked for them",
+    "new": "`overview.md`, `modules.toml`, the assessments under `assessments/` and the properties under `properties/` go under the architecture directory the task gives; `vsdd path` is not asked for them",
+    "tests": [
+      "tests/lint/test_fix_method_paths_sentences.py::test_every_method_places_a_kind_without_an_identifier_by_its_sentence"
+    ],
+    "why": "ORCH-131's remainder, the second form: the sentence names the properties under `properties/`, whose only kind (verification-property) has an identifier; the directory span's home is judged and the lint fails naming intake and verification-property."
+  },
+  {
+    "id": "B9",
+    "file": "next/plugins/vsdd-factory/methods/conventions.md",
+    "old": "The conventions and the review rules have no identifier: `conventions.md` and `review-rules.md` go under the architecture directory the task gives",
+    "new": "The conventions and the review rules have no identifier: `conventions.md`, `review-rules.md` and a verification property under `properties/VP-<NNN>.md` go under the architecture directory the task gives",
+    "tests": [
+      "tests/lint/test_fix_method_paths_sentences.py::test_every_method_places_a_kind_without_an_identifier_by_its_sentence"
+    ],
+    "why": "ORCH-131's remainder, the third form (taken in conventions, whose file no run in flight holds, where the finding's architecture.md is on the lines of fix-packet-sections and fix-spec-assessments; the zone cites no verification-property skeleton, so the token and citation bindings are mute): the sentence names `properties/VP-<NNN>.md`, which the registry's own classifier answers with verification-property, a kind with an identifier, and the lint fails naming conventions and the kind."
+  },
+  {
+    "id": "B10",
+    "file": "next/plugins/vsdd-factory/methods/verification-properties.md",
+    "old": "`method` is one word of: unit, property, fuzz, model-check, proof, manual.",
+    "new": "`method` is `unit`, or else property, fuzz, proof or manual.",
+    "tests": [
+      "tests/lint/test_fix_method_paths_sentences.py::test_the_riders_closed_set_words_against_the_registry"
+    ],
+    "why": "ORCH-200's remainder: the clause said in the fallback's shape, one backticked word and the rest bare, is read as a fixed value by the old counting; with every word of the set counted, backticked or bare, the sentence is a list of choices and misses `model-check`."
+  },
+  {
+    "id": "B11",
+    "file": "next/plugins/vsdd-factory/methods/story.md",
+    "old": "`priority` is one word of: P0, P1, P2;",
+    "new": "`priority` is `P0` or P1;",
+    "tests": [
+      "tests/lint/test_fix_method_paths_sentences.py::test_the_riders_closed_set_words_against_the_registry"
+    ],
+    "why": "ORCH-200's remainder: the story's priority sentence with one backticked word and one bare, the old counting reads it as a fixed value; with every word counted the sentence is a list of choices and misses `P2`."
+  },
+  {
+    "id": "B12",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_path.py",
+    "old": "text=f\"vsdd path: no {name} {ident} is a heading of a {file_kind} file\",",
+    "new": "text=f\"vsdd path: {ident} is no identifier of an artifact kind or of an item\",",
+    "tests": [
+      "tests/unit/test_fix_method_paths_path_cmd.py::test_an_identifiers_own_answer_stands"
+    ],
+    "why": "fix-method-paths-C1-4: the item answer's heading sentence replaced by the new refusal's words, which both files answered green while the words were unguarded; the CAP-001 leg of the identifier test holds the words and fails."
+  },
+  {
+    "id": "B13",
+    "file": "next/plugins/vsdd-factory/methods/verification-properties.md",
+    "old": "The frontmatter's `method` is one word of: unit, property, fuzz, model-check, proof, manual.",
+    "new": "The frontmatter's `method` is a word such as `property`. The others are `unit`, `fuzz`, `proof` and `manual`.",
+    "tests": [
+      "tests/lint/test_fix_method_paths_sentences.py::test_the_riders_closed_set_words_against_the_registry"
+    ],
+    "why": "co-tests-late-a (ORCH-200's remainder): the choice's words split over the sentence's end, backticked, are read whole by the fallback's window again; the round-1 fallback judged the key's sentence alone and took the choice for a fixed value (red on the base 6b39ed74, green on the mark 8ea654c4)."
+  },
+  {
+    "id": "B14",
+    "file": "next/tests/lint/test_fix_method_paths_sentences.py",
+    "old": "            if any(_glob_head(glob, word).startswith(head)\n                   for glob in (kind.raw_glob or \"\").split(\",\")):",
+    "new": "            if any(glob.strip().startswith(head)\n                   for glob in (kind.raw_glob or \"\").split(\",\")):",
+    "tests": [
+      "tests/lint/test_fix_method_paths_sentences.py::test_kinds_under_reads_a_star_directory_word"
+    ],
+    "why": "co-tests-late-a-C1-1: the star directory word read literally again, so a kind whose glob carries `*` for the word after specs/ (the asset kind) is no home of its span and _kinds_under('assets/') answers nothing."
   }
 ]

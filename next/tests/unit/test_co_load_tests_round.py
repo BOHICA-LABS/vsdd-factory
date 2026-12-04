@@ -297,10 +297,12 @@ def test_check_children_write_nothing_under_the_persons_cache(tmp_path, monkeypa
 
 def test_doctor_hooks_helper_repeats_a_runner_timeout_once(monkeypatch):
     """ORCH-89 (break for the repeat): the helper of
-    test_doctor_hooks.py repeats a first answer whose failing line carries a
-    rule's own ``runner_timeout`` once and asserts on the second answer. Fed
-    one runner_timeout failure then a pass, the helper calls doctor exactly
-    twice and returns the pass."""
+    test_doctor_hooks.py repeats a first answer whose failing case records
+    carry the load's shape -- every case not blocked a wrong_block whose
+    detail begins ``blocked as <its own rule>/runner_timeout`` -- once and
+    asserts on the second answer. Fed the measured case records, one
+    runner_timeout failure then a pass, the helper calls doctor exactly twice
+    and returns the pass."""
     import tests.hooks.test_doctor_hooks as tdh
 
     def built(status, summary):
@@ -321,6 +323,11 @@ def test_doctor_hooks_helper_repeats_a_runner_timeout_once(monkeypatch):
         return next(answers)
 
     monkeypatch.setattr(tdh.sup, "doctor", fake_doctor)
+    monkeypatch.setattr(
+        tdh, "selftest_case_records",
+        lambda _home: [{"rule": "tests-first", "code": "no_red_evidence",
+                        "status": "wrong_block",
+                        "detail": "blocked as tests-first/runner_timeout"}])
     line = tdh.doctor_selftest_line(Path("/whatever/project"), Path("/whatever/home"))
     assert len(calls) == 2, f"the helper must repeat once, it called {len(calls)} times"
     assert line["status"] == "ok", line
