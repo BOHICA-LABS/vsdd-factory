@@ -5985,3 +5985,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 08:58 on 2026-12-04: hub-gates read at its first confirmation: not sealable at fix-1, waits for the fixer; a takeover paragraph prepared. Written at 08:58.
 
 - 08:59 on 2026-12-04: the roster-tier kill legs and the brownfield bare leg ended by the outage; the bare leg had played its bugfix phase (2 h 21 min, expectation held); both to be started again when the server answers. Written at 08:59.
+
+- 09:02 on 2026-12-04: no real run alive (the ingest leg and the cheap kill legs ended on the server error); the close-out sweep returned: four small rounds prepared, ORCH-261 found unheld; a second own-tools batch being prepared. Written at 09:02.

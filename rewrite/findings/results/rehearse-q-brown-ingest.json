@@ -1,0 +1,138 @@
+{
+ "result": {
+  "leg": "brown-ingest (a fresh brownfield ingest to the open spec decision, on the second rehearsal tree, which holds the repair of ORCH-300)",
+  "what": "REHEARSE_TREE=U/rehearse-q sh U/.orch/rehearse_p.sh brown-ingest --name rehearse-q-brown-ingest-1 --minutes 240, by the orchestrating session through the guard",
+  "tree": "U/rehearse-q at 998b790155580c1a7ac738eb133ff4b16b50aead",
+  "ended": "2026-12-04 09:01 CST: THE LEG'S ANSWER: NO (stop origin, no record), AND THE NO IS THE MODEL SERVER'S: the drive session that ran the ingest ended with API error 502 after 5,713 s (95 minutes), 16 agent starts and 2.60 dollars, the worker's local model server refusing every connection since 08:37:13; the driver's second drive session ended on the same error after 180 s at 0 dollars",
+  "what_it_played": "setup in three turns, the four config rows from the terminal (test, test-report, lint, lint-report), then the ingest for 95 minutes: it had NOT stopped where the first tree's ingest stopped (ORCH-300), which is the one thing this leg shows of the repair",
+  "totals": {
+   "cost_usd": 2.7752,
+   "booked_usd": 2.7752,
+   "agent_starts": 18,
+   "seconds": 6632.1,
+   "sessions": 5,
+   "denials": 0,
+   "refused_steps": 3
+  },
+  "state": "stopped",
+  "stop": {
+   "reason": "origin",
+   "detail": "no_record",
+   "resume": ""
+  },
+  "phase": "ingest",
+  "turns": [
+   {
+    "n": 1,
+    "phase": "ingest",
+    "row": "setup",
+    "act": "session",
+    "exit_code": 0,
+    "seconds": 96.4,
+    "cost_usd": 0.0382,
+    "agent_starts": 0,
+    "denials": 0,
+    "refused_steps": 0
+   },
+   {
+    "n": 2,
+    "phase": "ingest",
+    "row": "extended",
+    "act": "reply",
+    "exit_code": 0,
+    "seconds": 423.6,
+    "cost_usd": 0.0945,
+    "agent_starts": 2,
+    "denials": 0,
+    "refused_steps": 0
+   },
+   {
+    "n": 3,
+    "phase": "ingest",
+    "row": "offers",
+    "act": "reply",
+    "exit_code": 0,
+    "seconds": 218.8,
+    "cost_usd": 0.0424,
+    "agent_starts": 0,
+    "denials": 0,
+    "refused_steps": 0
+   },
+   {
+    "n": 4,
+    "phase": "ingest",
+    "row": "test",
+    "act": "terminal",
+    "exit_code": 0,
+    "seconds": 0.0,
+    "cost_usd": 0.0,
+    "agent_starts": 0,
+    "denials": 0,
+    "refused_steps": 0
+   },
+   {
+    "n": 5,
+    "phase": "ingest",
+    "row": "test-report",
+    "act": "terminal",
+    "exit_code": 0,
+    "seconds": 0.0,
+    "cost_usd": 0.0,
+    "agent_starts": 0,
+    "denials": 0,
+    "refused_steps": 0
+   },
+   {
+    "n": 6,
+    "phase": "ingest",
+    "row": "lint",
+    "act": "terminal",
+    "exit_code": 0,
+    "seconds": 0.0,
+    "cost_usd": 0.0,
+    "agent_starts": 0,
+    "denials": 0,
+    "refused_steps": 0
+   },
+   {
+    "n": 7,
+    "phase": "ingest",
+    "row": "lint-report",
+    "act": "terminal",
+    "exit_code": 0,
+    "seconds": 0.0,
+    "cost_usd": 0.0,
+    "agent_starts": 0,
+    "denials": 0,
+    "refused_steps": 0
+   },
+   {
+    "n": 8,
+    "phase": "ingest",
+    "row": "drive",
+    "act": "session",
+    "exit_code": 1,
+    "seconds": 5713.1,
+    "cost_usd": 2.6001,
+    "agent_starts": 16,
+    "denials": 0,
+    "refused_steps": 3
+   },
+   {
+    "n": 9,
+    "phase": "ingest",
+    "row": "drive",
+    "act": "session",
+    "exit_code": 1,
+    "seconds": 180.2,
+    "cost_usd": 0.0,
+    "agent_starts": 0,
+    "denials": 0,
+    "refused_steps": 0
+   }
+  ],
+  "to_read_at_the_true_end": "three refused steps of the ingest session; the origin check reads failed only because no run record was closed",
+  "resume": "when the server answers: REHEARSE_TREE=U/rehearse-q sh U/.orch/rehearse_p_resume.sh brown-ingest --name rehearse-q-brown-ingest-1 --minutes 150 (the lock of the dead session must be stale or absent; the ingest takes up the run's stored steps)"
+ },
+ "logs": []
+}
