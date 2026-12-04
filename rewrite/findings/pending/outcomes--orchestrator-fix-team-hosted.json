@@ -1,0 +1,62 @@
+[
+ {
+  "id": "ORCH-209",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed (first confirmation). One liveness reader in the harness (pid_live with _stat_state: the signal-zero probe AND, where /proc/<pid>/stat is readable, a state letter that is not Z, read after the closing bracket of the command name); Sshd.clients, Hold._count and the limit test's own loop use it, and the receive hook's alive reads the same fact in sh. A zombie of the test's own is measured (kill(pid, 0) still succeeds; the reader and the hook say gone; skipped by name without /proc). The confirmer stood in for a container whose PID 1 reaps no orphan (a subreaper): at the base test_tr_limit and test_ts_unknown_key fail as on the hosted leg, at the mark both pass and the whole of tests/team passes under it. The row TH-TS-CLIENTS of the landed team-harness's table of breaks follows the change (same id, test and intent). THE LAST WORD IS THE HOSTED LEG linux-git-floor.",
+  "where": "next/tests/team/harness.py (pid_live, _stat_state); next/tests/team/sshd.py; next/tests/team/remote.py; next/tests/team/bin/receive-hook (alive); next/tests/team/test_team_harness_run.py; next/tests/team/test_team_hosted_zombie.py; next/tests/team/team_harness_breaks.json (TH-TS-CLIENTS)"
+ },
+ {
+  "id": "ORCH-210",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed by the second confirmation. The gh double no longer needs `git merge-tree --write-tree` (absent at the floor, git 2.34): one function _trial_tree, used by the mergeable reading and by pr merge, makes the trial with merge-base, a three-way read-tree -m --aggressive into a temporary index under a scratch folder of the double's own, a content merge of unmerged paths by git merge-file, and write-tree. A test puts a git first on PATH that answers the option as 2.34.1 does (a clean pull request reads MERGEABLE and merges, a conflicting one CONFLICTING and is refused: red on the base), and a differential against the reference over five cases (the second pass made case 2 a true clean content merge and added delete against modify; each case asserts its named verdict and the merged tree). The limit that stays is named in the double's head and asserted as the one difference: no rename detection (C1-5). THE LAST WORD IS test_td_delivery ON THE HOSTED LEG UNDER git 2.34.1.",
+  "where": "next/tests/doubles/gh/gh_double.py (_trial_tree, _trial_mergeable, _h_merge); next/tests/unit/test_delivery_pr_double.py; next/tests/team/team_hosted_breaks.json"
+ },
+ {
+  "id": "ORCH-211",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed (first confirmation; its two side effects are C1-1 and C1-2, fixed in the second pass). The clock shim answers date.today() itself: a _Date subclass whose day is read from the patched local time, and a _DateTime that derives from both datetime and _Date, so every instance check of test_tk_covered stays true; the test pins the shim's class and the shifted day for whole-day skews. Measured by the report-taker with the worktree's pytest under the Pythons already on the machine, nothing installed: == 3.15.0rc3 at 21:26:43 8 passed, 3 warnings in 12.14s == 3.11.17 at 21:26:56 8 passed in 12.01s == 3.14.10 at 21:27:09 8 passed, 3 warnings in 11.55s == the BASE 775ab8eb under 3.15.0rc3 at 21:27:37 1 failed, 7 passed, 3 warnings in 13.74s. THE LAST WORD IS THE TWO-DAY CLOCK ROW ON BOTH PYTHON 3.15 LEGS.",
+  "where": "next/tests/team/clockpath/sitecustomize.py; next/tests/team/test_team_harness_clock.py"
+ },
+ {
+  "id": "ORCH-212",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed (first confirmation). The waiter that outlasts the receive hook closes every descriptor above 2 (os.closerange up to the soft limit, capped at 4096) before setsid and exec, so the pushing client's pipe (descriptor 5 under git 2.56.1) is not held open; a test hands the hook an extra pipe above 2 under an armed outlast, kills the group, and sees end of file inside ten seconds while the waiter lives (red on the base). The other outliving processes were read: the sshd daemon writes to a file and is stopped by stop(); the clock test's grandchild is communicated by its own parent. THE LAST WORD IS test_tm_hold_release_and_lost_answer ON BOTH macOS LEGS UNDER git 2.56.1.",
+  "where": "next/tests/team/bin/receive-hook (outlast_detached); next/tests/team/test_team_hosted_descriptor.py"
+ },
+ {
+  "id": "fix-team-hosted-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's minor, caused by the fix of ORCH-211: with the module's date replaced, date.min, date.max, datetime.min and datetime.max were no instances of it. Fixed in the second pass and confirmed under 3.11.17, 3.14.10 and 3.15.0rc3: the four constants are rebuilt on the shim's own classes; two instance rows in the probe; the break TH-HOSTED-DATE-CONSTANTS held.",
+  "where": "next/tests/team/clockpath/sitecustomize.py; next/tests/team/test_team_harness_clock.py; next/tests/team/team_hosted_breaks.json"
+ },
+ {
+  "id": "fix-team-hosted-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's minor: the `why` of the landed row TH-TK-ISINSTANCE said the date is not replaced. Rewritten in the second pass and confirmed (the break still holds). THE PLAN'S SENTENCE rewrite/plans/widen/wave-3/team-harness.md line 182 ('date.today follows time.time') is the orchestrating session's to amend: no round may edit a plan.",
+  "where": "next/tests/team/team_harness_breaks.json (TH-TK-ISINSTANCE)"
+ },
+ {
+  "id": "fix-team-hosted-C1-5",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's minor, caused by the fix of ORCH-210: the double's trial merge has no rename detection (a rename on one side with an edit on the other reads CONFLICTING where the reference reads MERGEABLE). Settled in the second pass as a named limit and confirmed: the double's head and _trial_tree's docstring say it with its remedy, and the differential asserts the rename case as the one named difference, exactly.",
+  "where": "next/tests/doubles/gh/gh_double.py; next/tests/unit/test_delivery_pr_double.py"
+ },
+ {
+  "id": "fix-team-hosted-C1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor, tests only, not on the path of ordinary use. The second pass fixed the case that crosses local midnight (the day of either end of the window is accepted). The class is not closed: the row still gets the expected day by calendar arithmetic, and the shim answers, rightly, the local day of the shifted moment; the two differ when a daylight-saving change lies inside the skewed span (measured by the second confirmer with the shim's own code: over 2026 in America/New_York the row fails in four one-hour windows). A rider of the light round fix-team-hosted-r2: the row compares with the local days of the shifted ends, a helper holds the rule, a test runs the shim at the measured moment under that zone (skipped by name where the zone is not installed), and the break restores the calendar arithmetic.",
+  "where": "next/tests/team/test_team_harness_clock.py (test_tk_covered, the whole-day row)"
+ },
+ {
+  "id": "fix-team-hosted-C1-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "Major by the checklist's rule only (a part of a fix that no test fails for); not on the path of ordinary use. The code is right and was measured by the second confirmer with a stand-in sed that makes the race deterministic: the hook's alive answers gone with an empty stderr; with both parts dropped it answers live and sed's line reaches the pushing client. No test fails when either part is dropped, and the comment's sentence that the race cannot be broken on purpose is false. A rider of the light round fix-team-hosted-r2: test_alive_departed_between_reads with the stand-in sed first on PATH (gone, an empty stderr; a second case: live, an empty stderr; skipped by name without /proc), two break rows (the silenced stderr dropped; the second probe dropped), and the comment names the test.",
+  "where": "next/tests/team/bin/receive-hook (alive); next/tests/team/test_team_hosted_zombie.py; next/tests/team/team_hosted_breaks.json"
+ },
+ {
+  "id": "ORCH-252",
+  "outcome": "left-for-builder",
+  "what_was_done": "The report-taker's finding, measured in containers as the hosted legs run and on the worker: the round's new test tests/team/test_team_hosted_descriptor.py::test_waiter_holds_no_client_pipe is red under CPython 3.11 and 3.12 on every tree (ValueError: flush of closed file, in the test's own leave: communicate() of those versions flushes the stdin the test closed), green under 3.14 and 3.15; the two hosted legs of the job team that run Python 3.11 would be red by it. The round's four repairs hold in the same containers (64 of 65 under 3.11 at git 2.34.1 without init and at git 2.56.1; 65 of 65 under 3.15 at git 2.34.1). THE ROUND IS NOT CLOSED: the light round fix-team-hosted-r2 takes it, tests only, the one file (the proposal: U/.orch/fth-join/py311-descriptor-proposal.patch, 3 passed under 3.11.17, 3.12.3, 3.14.10 and 3.15.0rc3 in a scratch clone), and its fixer and confirmer run the whole of tests/team under every Python of the hosted matrix that stands on the machine.",
+  "where": "next/tests/team/test_team_hosted_descriptor.py (test_waiter_holds_no_client_pipe, _leave)"
+ }
+]

@@ -2261,3 +2261,9 @@ fix-dev-fd  hunk rewrite/spec/topics/rule-model.md
 # green on the stack. Tests only: the one test file, and the round's outcome record.
 fix-maintain-readers  own  rewrite/findings/outcomes/fix-maintain-readers*.json
 fix-maintain-readers  hunk next/tests/lint/test_maintain_workflow.py
+
+# fix-team-hosted (its report, 2026-12-03): two rows of the landed team-harness's table of breaks follow the
+# round's change: TH-TS-CLIENTS (its `old` was the os.kill block of sshd.py that the one liveness reader replaces;
+# same id, test and intent on the new code) and TH-TK-ISINSTANCE (its `why` named a date that is not replaced;
+# the shim's own _Date is now a base of _DateTime). Both sides of each hunk read; the table holds 61 of 61.
+fix-team-hosted  hunk next/tests/team/team_harness_breaks.json
