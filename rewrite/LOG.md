@@ -5959,3 +5959,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 08:09 on 2026-12-04: co-tests-late-a stacked at 4188f52c (suite 10,096 passed, 0 failed): eight levels; S5P-N12 read (A1 and B1); co-tests-late-3's join runs. Written at 08:09.
 
 - 08:11 on 2026-12-04: co-tests-sweeps reported, a fork takes it; the kill leg, two joins and three proof legs read alive. Written at 08:11.
+
+- 08:14 on 2026-12-04: co-late-state stacked at 88e7ae8a (suite 10,103 passed, 0 failed): nine levels; late-state-owed cut and launched (w5u9hhwk5). Written at 08:14.

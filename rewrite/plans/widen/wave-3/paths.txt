@@ -2890,3 +2890,14 @@ fix-when-step-names  hunk next/tests/lint/test_agents_reviewers_files.py
 # round holds a path line of the file (U/.orch/sweeps/holders_of.py, 07:12 on 2026-12-04); the round
 # fix-staging-paths holds it as a row of its lint's owed list only.
 co-tests-late-a  hunk next/tests/unit/test_co_load_tests_round.py
+
+# The round late-state-owed (2026-12-04; cut from a commit that holds co-late-state): what the late round co-late-state left: co-late-state-C2-1, WR-config-set-C2-2, fix-method-paths-C1-3. The files are co-late-state's own or
+# landed files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was cut).
+late-state-owed  own  rewrite/findings/outcomes/late-state-owed*.json
+late-state-owed  hunk next/plugins/vsdd-factory/py/vsdd/state/cmd_config_set.py
+late-state-owed  hunk next/tests/unit/test_co_late_state_round.py
+late-state-owed  hunk next/tests/unit/co_late_state_breaks.json
+late-state-owed  hunk next/tests/unit/test_config_set_cmd.py
+late-state-owed  hunk next/plugins/vsdd-factory/py/vsdd/state/cmd_path.py
+late-state-owed  hunk next/tests/unit/fix_method_paths_breaks.json
+late-state-owed  hunk rewrite/spec/commands/path.md
