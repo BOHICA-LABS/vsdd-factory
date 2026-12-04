@@ -5819,3 +5819,7 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 00:51 four more late rounds launched (two of tests, one of state, one of spec pages: 55 entries); fix-run-leftovers reported and its report is being taken. Written at 00:51.
 
 - 00:54 the disk: 23.7 GiB more removed (two ended suites' temp roots, forty pytest temp folders of dead processes); a task now removes dead pytest folders every twenty minutes; 874 GiB used. Written at 00:55.
+
+- 01:04 team-claims: sealed 88a0c9b3, not closed (one on-path major); its sync stopped in one file as foreseen and its round runs in the stopped replay; ORCH-264 appended; ORCH-132 stands on the pushed trunk: a narrow round is being prepared. Written at 01:05.
+
+- 01:02 flags-lifecycle's report taken: closed, sealed 7e0f2886, joins above flags-plan with a prepared round (ORCH-266 to ORCH-268); the cuts of proof-team-3 and docs-user-3 are ready; ORCH-265 appended. Written at 01:05.

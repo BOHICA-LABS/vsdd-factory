@@ -1,0 +1,290 @@
+[
+ {
+  "id": "WR-team-claims-1",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the second fix pass and confirmed by the confirmation after it: (1) The unit that registers `claim take` is entered in the marker battery: tests/unit/test_index_wall_markers.py carries `claim take` in SKIPPED with its reason (person only, needs a terminal, refused for every caller, D33-4) — the battery is the hunk that file names for the unit, per notes [E13]. (2) test_producers_carry_the_schema_shape was rewritten whole: it validates open_brief's refusal paths (an approved brief; an unreadable brief) and its success path (a brief that opens a cycle), the real `vsdd checkpoint brief` answer on both shapes, and the real `vsdd survey story` answer with team use off and with team use on (a served story-ready pair with the caller marker), every object against the shipped schema. A break (tc-producer-brief-keys) drops the team keys from the brief producer's result and the test fails on it.",
+  "where": "next/tests/unit/test_index_wall_markers.py; next/tests/unit/test_team_claims_survey.py::test_producers_carry_the_schema_shape; next/tests/unit/team_claims_breaks.json (tc-producer-brief-keys)"
+ },
+ {
+  "id": "WR-team-claims-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Left by the second confirmation (major; not on the path of ordinary use): The product is right, and records/work-claim.md is fixed, but three legs still fail no test (whole unit set, clone of the mark). (B18) Disabling the in-place claims commit of the heads-agree branch of sync._local ('if seeded.stage or seeded.removals:' after 'claim_losses = list(seeded.lost)'). (B19) Disabling it in the only-the-remote-moved branch ('if seeded[0].stage or seeded[0].removals:'). The cited tests ride the combine branch. (B5) test_checkpoint_bind_leaves_the_in_flight_mark_to_the_sync takes no claim for its run, so the built mark's checkpoint_bind (which returned early with no held claim) passes it. tc-bind-settles is not in the table. This is row 6 (r:dead_run) of 1.4, a test gap: the product was measured right. Tests only, the product measured right by the confirmer's own probes: to the batch of late test repairs (co-tests-late), cut after the unit has landed.",
+  "where": "next/tests/unit/test_team_claims_hold.py; next/tests/unit/test_team_claims_release.py; next/tests/unit/team_claims_breaks.json"
+ },
+ {
+  "id": "WR-team-claims-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "Left by the second confirmation (major; not on the path of ordinary use): The product is right on both branches. Probe: B holds spec by a person's claim; A modifies a specs/product/prd.md the base holds. With the remote still and with the remote moved by B, the bare keeps the base version and A's copy is kept aside. Two parts still fail no test (whole unit set and the team-sync files): (a) 'plan.stage[path] = blob' in _restore_their_versions replaced by 'pass' (h:hold covers only a file the base lacks); (b) B17, Plan.set_aside's stage/take move, which is the combine branch. My probes fail on both. This is row 5 (h:hold) of 1.4, a test gap. Tests only, the product measured right by the confirmer's own probes: to the batch of late test repairs (co-tests-late), cut after the unit has landed.",
+  "where": "next/tests/unit/test_team_claims_hold.py; next/tests/unit/team_claims_breaks.json (sync._restore_their_versions; sync_combine.Plan.set_aside)"
+ },
+ {
+  "id": "WR-team-claims-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "Left by the second confirmation (major; not on the path of ordinary use): The sv battery stands, and rows 1, 2, 3, 5 and 8 were measured through bin/vsdd. Still wrong: (1) sv:adopt is not whole. It checks only that RULES has 'none', 'here' and 'elsewhere' and that decide, Verdict and AdoptionError exist. It never calls look or decide, never checks that 'here' decides as 'none' and 'elsewhere' as action 'none', and never checks AdoptionError('claim_not_built') for a claim that is no key (survey-upkeep 3.4). (2) Row 4's `gate plan --story` and `story new-fix` have no test with team use on through their commands; sv:admit is only the wave survey's admitted_by. (3) No table break names test_sv_refused_a_held_scope_ends_the_survey_exit_one, test_sv_not_held_an_unreadable_claim_ends_the_survey or test_the_join_claims_a_begun_story_in_flight. Tests only, the product measured right by the confirmer's own probes: to the batch of late test repairs (co-tests-late), cut after the unit has landed.",
+  "where": "next/tests/unit/test_team_claims_survey.py; next/tests/unit/team_claims_breaks.json"
+ },
+ {
+  "id": "WR-team-claims-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "Left by the second confirmation (major; not on the path of ordinary use): the_batch is one function for both rows, and the product is right (measured with every story built): A holds S-1.01, N=2, so B claims S-1.02 and S-1.03 with limit 2; A holds the first two, so B claims S-1.03 and S-1.04. But the differential cannot see the regression the finding measured. The break that counts a story held elsewhere among the first N (drop the 'continue' after the_batch's elsewhere entry) fails no test over the whole unit set. In two-held-three-free the held stories get no story file, so they are never built units. delivered-blocked-free calls the_batch alone, not the rows. Tests only, the product measured right by the confirmer's own probes: to the batch of late test repairs (co-tests-late), cut after the unit has landed.",
+  "where": "next/tests/unit/test_team_claims_survey.py::test_the_batch_differential_over_every_unit_case; next/tests/unit/team_claims_breaks.json"
+ },
+ {
+  "id": "WR-team-claims-6",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the second fix pass and confirmed by the confirmation after it: sv:route runs `vsdd feature route`'s measure on a pair of planning-gate projects with team use on: when another clone holds the spec claim the gate result's refusal carries claim_held's M-HELD (the holder's clone id and every way on named), and when the take's sync fails the refusal is claim_not_taken carrying the take's own error and — where the take answers one — its remedy, joined to the message (`... — vsdd sync` asserted with a stubbed take; the real no-remote run asserts the sync's own remedy words surface). Breaks tc-route-no-claim (the take dropped) and tc-route-remedy-missing (the join dropped) hold both halves.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/feature_route.py; next/tests/unit/test_team_claims_survey.py::test_sv_route_feature_route_claims_spec; next/tests/unit/team_claims_breaks.json (tc-route-no-claim, tc-route-remedy-missing)"
+ },
+ {
+  "id": "WR-team-claims-7",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the second fix pass and confirmed by the confirmation after it: test_the_person_shown_the_claim_without_a_prior_sync: A takes the spec claim; B has not synced since; a person on B (pty) runs `vsdd claim take spec -- Ada is away` — exit 0, the holder shown, the takeover published with the note in taken_from (the free answer's nine keys were already held by test_scope_claimed_in_no_cycle_answers_free_with_exit_1). Break tc-claim-sync-ignored drops the command's own sync and the test fails on it.",
+  "where": "next/tests/unit/test_team_claims_take.py; next/tests/unit/team_claims_breaks.json (tc-claim-sync-ignored)"
+ },
+ {
+  "id": "WR-team-claims-8",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the second fix pass and confirmed by the confirmation after it: claims.guard now returns at once when team_on(root) is false, before case 1 and case 2 both (the checks table's head: a check runs only while team use is on); the check inside _guard_free is folded away. s:guard_off — test_guard_case_one_stays_quiet_with_team_use_off — writes under a foreign claim with team use off and expects quiet, and case 2's test is unchanged. The existing case-1 test now turns team use on explicitly. Break tc-guard-off-fires reverts the early return and both tests fail on it.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/claims.py (guard); next/tests/unit/test_team_claims_store.py; next/tests/unit/team_claims_breaks.json (tc-guard-off-fires)"
+ },
+ {
+  "id": "WR-team-claims-9",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the first fix pass and confirmed by the confirmation after it: take measures each record against CLAIM_CAP before building and answers refused with nothing pushed; a takeover rewrites an unreadable claim (judge pends it when taken_from is given; takeover builds the taken_from entry 'an unreadable claim'), so the status remedy works. Tests s:record and the takeover rewrite, with breaks.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/claims.py (take, _judge, takeover); next/tests/unit/test_team_claims_take.py"
+ },
+ {
+  "id": "WR-team-claims-10",
+  "outcome": "left-for-builder",
+  "what_was_done": "Left by the second confirmation (major; not on the path of ordinary use): Four of five syncs now get min(remaining, DEFAULT_BUDGET), and p:budget holds the take. _opening's failure path still passes 60 s: the 'except Exception:' around function(...), about line 1290, calls run_sync(root, 'open', run='', budget=max(_budget(), DEFAULT_BUDGET)). The outcome counts three syncs in _opening; there are four. This is off the path of ordinary use: it runs only when an opening raises. It rides the sync round the unit's join owes (widen-team-claims-r2).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/claims.py (_opening)"
+ },
+ {
+  "id": "WR-team-claims-11",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the first fix pass and confirmed by the confirmation after it: _remote_unserved refuses whenever host.serves answers None, the path and file: exemptions gone (D33-18 as marked). Test h:switch: the pair's remote renamed to the bare path, the switch refuses with M-SWITCH, the named remedy (config set team.enabled false) clears it; a break restores the exemption.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py; next/tests/unit/test_team_claims_hold.py::test_the_switch_refuses_an_unserved_remote_and_the_remedy_stands"
+ },
+ {
+  "id": "WR-team-claims-12",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the second fix pass and confirmed by the confirmation after it: test_the_claim_commit_on_the_remote_carries_its_trailers reads the remote's claim commit (`git log -1 factory-artifacts -- <the claim path>` on the bare) and asserts the trailers Run: r-9, Code-Head:, Clone: and Plugin:; break tc-trailers-plain builds the commit with the bare title instead and the test fails on it. commits.state_message's docstring now names the real callers — the claims take, the opening's claim and the sync rows' in-place commit — instead of the stale 'Claims_sync's flush uses it'.",
+  "where": "next/tests/unit/test_team_claims_publish.py; next/plugins/vsdd-factory/py/vsdd/state/commits.py; next/tests/unit/team_claims_breaks.json (tc-trailers-plain)"
+ },
+ {
+  "id": "WR-team-claims-13",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the first fix pass and confirmed by the confirmation after it: claims_old_record matches the label and the person (the identity this clone would write) beside the id: another clone with another label is no longer flagged on a remade clone. Test rp:old_record with a break that restores the id-only comparison.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_claims.py; next/tests/unit/test_team_claims_report.py::test_claims_old_record_matches_the_label_and_person"
+ },
+ {
+  "id": "WR-team-claims-14",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the second fix pass and confirmed by the confirmation after it: Plan section 2's sentences are in the spec files: D4's limits of the store's two cases and the nothing-judged-with-team-use-off rule are in T-CLAIM of tables/work-claim-checks.toml; D5's full-sync case (a story claim whose story is delivered or descoped, whatever its run) is in T-RELEASE's full-sync list; D2 (the claim precedes the admission; the batch; the limit falling to the first unheld; a free story a unit and not admitted) is in topics/team-claims.md's 'A wave on a team'; records/work-claim.md's flush row is corrected (WR-team-claims-2).",
+  "where": "rewrite/spec/tables/work-claim-checks.toml; rewrite/spec/topics/team-claims.md; rewrite/spec/records/work-claim.md"
+ },
+ {
+  "id": "WR-team-claims-15",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the first fix pass and confirmed by the confirmation after it: An unreadable optional claim is judged another holder's: it lands in lost, never in held. Both lost builders (_judge, _held_answer) now carry the holder as a mapping, one shape. Test p:unreadable_optional with a break that restores the held answer.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/claims.py (_judge, _held_answer); next/tests/unit/test_team_claims_publish.py::test_an_unreadable_optional_claim_is_lost_not_held"
+ },
+ {
+  "id": "WR-team-claims-16",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the second fix pass and confirmed by the confirmation after it: Both broad handlers in cmd_claim.py are narrowed: _cycles_holding catches ClaimError (rel's own), _pushed_of catches (ConfigError, OSError, ValueError, TypeError, AttributeError). The underscore imports are gone: claims_sync reads claims.TEMPLATES, and _claim_at and _record_unknown gained public names (claims_sync.claim_at, sync.record_unused→record_unknown) that sync.py and claims.py import — which also fixes a latent ImportError: claims.take's unknown branch imported `_record_unknown` from .commits, but the function lives in sync.py. The dead aliases _RowBroken, _batch and _starts are dropped and the tests import the public names. state_message's docstring is corrected under WR-team-claims-12.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py; next/plugins/vsdd-factory/py/vsdd/state/sync.py; next/plugins/vsdd-factory/py/vsdd/state/claims.py; next/plugins/vsdd-factory/py/vsdd/state/cmd_claim.py; next/tests/unit/test_team_claims_batch.py"
+ },
+ {
+  "id": "WR-team-claims-17",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the second fix pass and confirmed by the confirmation after it: test_an_unjudged_survey_leaves_the_remote_as_it_was passes VSDD_CALLER=caller(ns.origin) in the environ, and asserts exit 1 with the three preconditions named — project_ready, hooks_alive and shipped_script (ORDER.md 6.1 row 1) — beside the unchanged remote refs and claims. The test skips until origin-refusals is on the tree, as before.",
+  "where": "next/tests/cross/test_origin_refusals__team_claims.py"
+ },
+ {
+  "id": "WR-team-claims-18",
+  "outcome": "left-for-builder",
+  "what_was_done": "Left by the second confirmation (minor; not on the path of ordinary use): The reserve assertion is fixed and the test files pass ruff. But ruff's default set still finds 2 F401 in tests/unit/_team_claims.py: line 20 `launcher`, line 22 `caller_key`. Both were in the first confirmer's list; the fixer's ruff run left that file out. It rides the sync round the unit's join owes (widen-team-claims-r2).",
+  "where": "next/tests/unit/_team_claims.py"
+ },
+ {
+  "id": "WR-team-claims-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Left by the second confirmation (major; ON THE PATH OF ORDINARY USE (M-HELD's remedy as printed, with a note, under the floor Python); MEASURED AGAIN by the report-taker with the shipped configure() (U/.orch/team-claims-join/probe_c11.py): under Python 3.11.17 the form `cycle --cycle 1.0 -- Ada is away` is refused with exit 2, under 3.12.15 and 3.14.10 it parses; the unit's own test passes under a 3.11 pytest because the command it starts runs under the tree's interpreter): nargs='*' reads --cycle after the scope only where argparse matches a '*' positional after options. Under Python 3.11.17 (the floor), the real dispatch.main refuses `claim take cycle --cycle 1.0 -- Ada is away` with exit 2: 'vsdd claim take: unrecognized arguments: -- Ada is away'. 3.12.3 (Ubuntu 24.04's python3) gives the same with the shipped configure(); 3.14.10 parses it. That is claim-take.md's synopsis `vsdd claim take <scope> [--cycle <id>] [-- note]`, M-HELD's remedy with a note, and the exact argv of test_the_remedy_as_printed_with_two_cycles_holding_the_scope. So that test passes only on newer interpreters. This is on the path of ordinary use. It rides the sync round the unit's join owes (widen-team-claims-r2).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_claim.py (configure); next/tests/unit/test_team_claims_take.py"
+ },
+ {
+  "id": "WR-team-claims-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the second fix pass and confirmed by the confirmation after it: The named hunk in team-core's test: TestPushTeam gained _team_posture, which sets delivery.mode=pr and delivery.ci=required on the clone (the team formation the switch rows ask for) and addresses the remote the way a team's host serves it — git's insteadOf rewrite putting the local origin under that address, so the push itself is still the checked-out-branch refusal the tests pin. Both tests are green in this tree (13 passed in the file) and the xfail stand-in test_team_core_push_formation_records_a_refused_switch is removed from this unit's hold file. team-sync's breaks table ran whole afterwards: 103 breaks, 103 held, 0 not held, 0 control failed — notes [2]'s 'every break still held' holds again.",
+  "where": "next/tests/unit/test_team_core_config.py; next/tests/unit/test_team_claims_hold.py (the stand-in removed); next/tests/unit/team_sync_breaks.json (rerun: 103/103 held)"
+ },
+ {
+  "id": "WR-team-claims-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Left by the second confirmation (major; not on the path of ordinary use): New, caused by the fix for WR-team-claims-16. take's branch for a lost push answer raised ImportError until this round (commits._record_unknown does not exist). The fix imports sync.record_unknown but adds no test. Measured: with sync.sync stubbed synced and push_commit answering verdict 'unknown', take answers 'unpushed' with the commit. With the old import restored, my probe fails while the publish, take and hold files still pass (42 passed). This is off the path of ordinary use. It rides the sync round the unit's join owes (widen-team-claims-r2).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/claims.py (take, 'unknown' verdict); next/tests/unit/test_team_claims_publish.py"
+ },
+ {
+  "id": "WR-team-claims-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Left by the second confirmation (minor; not on the path of ordinary use): New, caused by the fix for WR-team-claims-14. To fit D4 and D5 under spec_lint's 16 KB cap (now 16,381 of 16,384 bytes), the fix dropped four facts: T-CLAIM's 'the time the holder wrote' (M-HELD still prints 'since <at>'), the full-sync bullet's '(`held = \"run\"`)', T-RELEASE's 'Nothing else defines it.', and the head's '([[schema:claim]])' link. A spec file only (the table was cut to fit the size a page may have and four clauses went): to the spec round, which splits the table.",
+  "where": "rewrite/spec/tables/work-claim-checks.toml"
+ },
+ {
+  "id": "WR-team-claims-C2-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "Left by the second confirmation (minor; not on the path of ordinary use): New, caused by the fix for WR-team-claims-8. _guard_free's docstring still says 'It asks whether team use is on first (finding WR-team-claims-8)'. The check moved to guard, and the docstring's own last sentence says so. It rides the sync round the unit's join owes (widen-team-claims-r2).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/claims.py (_guard_free docstring)"
+ },
+ {
+  "id": "D33-32",
+  "outcome": "fixed",
+  "what_was_done": "Built by the unit and, where the review did not confirm it at the built mark, repaired by the fix passes (D33-32: WR-team-claims-5; D33-6: WR-team-claims-2; D33-18: WR-team-claims-11): The batch as the survey row's arithmetic and the scope table's `when` words it: `_batch` by D33-32's formula with the reserve read from `config.CLOSE_RESERVE`, worked by hand over tests/unit/fixtures/team_claims/batch.json (b:table) and started by the harness's own `runStories(units.filter(starts))` with a child stub (tb, tests/workflows/team_claims_batch.test.mjs); the limit falls to the first unheld unit (b:limit, _judge at the row's answer). Team use off is the quiet yes of every row (test_collect_empty_without_team_use, test_take_off_is_a_quiet_yes).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_claims.py; next/tests/unit/test_team_claims_batch.py; next/tests/workflows/team_claims_batch.test.mjs"
+ },
+ {
+  "id": "D33-4",
+  "outcome": "fixed",
+  "what_was_done": "Built by the unit and, where the review did not confirm it at the built mark, repaired by the fix passes (D33-32: WR-team-claims-5; D33-6: WR-team-claims-2; D33-18: WR-team-claims-11): This unit's part by name: `claim take` on the person-only list for every caller and `claim release` in the `[callers].author` group (g, tests/hooks/test_team_claims_callers.py), the pin of both walls' rows and of the spec copy in rewrite/spec/tables/callers.toml.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/gate_guard.py; next/plugins/vsdd-factory/py/vsdd/policy/walls.toml; next/tests/hooks/test_team_claims_callers.py"
+ },
+ {
+  "id": "D33-6",
+  "outcome": "fixed",
+  "what_was_done": "Built by the unit and, where the review did not confirm it at the built mark, repaired by the fix passes (D33-32: WR-team-claims-5; D33-6: WR-team-claims-2; D33-18: WR-team-claims-11): This unit's parts: the claim taken after the lock and before the admission (sv:wave, test_the_claim_precedes_the_admission_sv_wave), the removal before the checkpoint's flush (the `release` row after `notify`, r:checkpoint), the claim in place of the lease on the wall-table's callers, and the claim lines of `status` (rp). M3's remainder (T-HANDOFF, an unpublished settlement) stays with `team-records`.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/admission.py; next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py; next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_claims.py; next/tests/unit/test_team_claims_release.py"
+ },
+ {
+  "id": "D33-18",
+  "outcome": "fixed",
+  "what_was_done": "Built by the unit and, where the review did not confirm it at the built mark, repaired by the fix passes (D33-32: WR-team-claims-5; D33-6: WR-team-claims-2; D33-18: WR-team-claims-11): This unit's part: T-SWITCH asks `host.serves(remote.address(root, <the integration branch's remote>))` in its `switch` row, refused with M-SWITCH and the remedy `vsdd config set team.enabled false` (tests/unit/test_team_claims_publish.py::test_switch_refusal_refuses_a_hub, test_switch_refusal_names_the_causes_in_order).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py"
+ },
+ {
+  "id": "D33-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "The unit's parts are built (the work-claim schema with its fixtures, `elsewhere` in the survey object and the claim rows of every frame, the work_claims lines of the status); the remainder is the plan's: the checkpoint's three writers (sync, not_pushed, uncommitted) are team-records', the writer of hand_commits is team-delivery's; the schemas declare the fields and every producer fills them at their empty values (the seam-2 relay rule: a relayed schema's required equals its properties).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/claims.py; next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_claims.py; next/plugins/vsdd-factory/py/vsdd/state/status_claims.py; next/plugins/vsdd-factory/schemas/survey.schema.json; next/plugins/vsdd-factory/schemas/checkpoint-result.schema.json"
+ },
+ {
+  "id": "D33-26",
+  "outcome": "left-for-builder",
+  "what_was_done": "The unit's part is built (the claim's state read before the admission in admit_units; here and elsewhere in the batch). The rest was owed at the meeting with survey-upkeep and IS BUILT IN THE CLOSED ROUND fix-claims-adoption (f59d55ca: adoption.RULES with here and elsewhere, the state passed to the decision, and ORCH-132's first admission over the adoption's record), which joins directly above this unit. MEASURED AT THE REPORT (U/.orch/team-claims-join/README.txt): on the trial join without that round four of the unit's tests are red (two by the rules, two by ORCH-132); with it above, resolved as the index says, they pass with the round's own tests (50 passed).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/units.py"
+ },
+ {
+  "id": "WB-team-claims-1",
+  "outcome": "fixed",
+  "what_was_done": "The builder's finding (major, team-sync's test support): T-SWITCH's causes refused the switch the landed team-sync tests made; the pair of tests/unit/_team_sync.py now carries the team's posture (delivery by pull request, CI required, a served address through git's insteadOf). A hunk in team-sync's file: the report-taker read the diff and returned the path line.",
+  "where": "next/tests/unit/_team_sync.py"
+ },
+ {
+  "id": "WB-team-claims-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "The builder's finding (minor): RS P6's 'none of them in required' is worded over status.schema.json alone and reads as if it spared every schema the wave edits, while the seam-2 relay rule keeps every property of survey and checkpoint-result in required. One sentence, to the spec round.",
+  "where": "rewrite/plans/widen/wave-4/RESOLUTIONS-state.md"
+ },
+ {
+  "id": "WB-team-claims-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "The builder's finding (minor): the take budget is one deadline a process, so a test of another unit that takes a claim twice in one process must set it back. It is ORCH-159's ground: the rider of the sync round gives the helper that does it.",
+  "where": "next/tests/unit/_team_claims.py"
+ },
+ {
+  "id": "TC-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "The plan's TC-1, taken unchanged: M-HELD's middle way names `vsdd claim release`, which team-records builds with the sentence that names it.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/claims.py"
+ },
+ {
+  "id": "TC-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "The plan's TC-2, taken unchanged: a checkpoint that meets claim_not_held on one unit maps the others and answers partial; team-delivery owns that mapping.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_team_claims.py"
+ },
+ {
+  "id": "TC-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "The plan's TC-3, taken unchanged: the renderer orders a section's lines after the core's; the briefing topic's older sentence says after Running. One sentence, to the spec round.",
+  "where": "rewrite/spec/topics/briefing.md"
+ },
+ {
+  "id": "TC-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "The plan's TC-4, taken unchanged: T-INCOMING's report of another clone's claim changed by a third clone is unbuilt; only the departure of a claim this clone held is a loss entry. Package M1: to the close-out.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py"
+ },
+ {
+  "id": "WB-team-claims-4",
+  "outcome": "fixed",
+  "what_was_done": "The builder's finding (minor, team-sync's file by ORDER 6.4): the sync's local rows ran only in the branch that combines both heads; the unit's named hunk seeds a plan and runs the rows in the heads-equal and only-ours branches too, and the fix passes made the carried loop keep what the rows staged (WR-team-claims-2, confirmed).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py"
+ },
+ {
+  "id": "WB-team-claims-5",
+  "outcome": "fixed",
+  "what_was_done": "The builder's finding (major): the refusal answers of `checkpoint brief` lacked the new required keys (the t15 and t23 reds of survey-plan). Repaired with WR-team-claims-1: the brief checkpoint builds over the shape's empty form; green on the trial join (tests/unit/test_survey*.py: 324 passed).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/brief.py"
+ },
+ {
+  "id": "WB-team-claims-6",
+  "outcome": "left-for-builder",
+  "what_was_done": "The builder's finding (minor, team-sync's): a clone whose first team operation is a take is refused with the record's refusal. MEASURED BY THE REPORT-TAKER on the trial join: a clone that turned team use on by its own line and has not synced answers its first take 'team use is on and this clone has no record: run /vsdd-factory:status --fix' (the remedy is named); a clone that syncs first, or that joins a repository whose state branch carries team use, takes its claim. To the close-out.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py"
+ },
+ {
+  "id": "WR-team-claims-F1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "The first fixer's finding (minor): wave-4/ORDER.md 6.1 row 3 and the plan's 3.3 promise that the survey's `elsewhere` is absent with team use off; as built it is carried empty (the relay rule). The schema's description says so; the two plan texts are history. To the close-out's list of plan sentences.",
+  "where": "rewrite/plans/widen/wave-4/ORDER.md"
+ },
+ {
+  "id": "WR-team-claims-F1-2",
+  "outcome": "fixed",
+  "what_was_done": "The first fixer's finding (minor): team-core's push test met the refused switch before a record was written. Repaired by the hunk the first confirmer named (WR-team-claims-C1-2): TestPushTeam carries the team's posture; confirmed.",
+  "where": "next/tests/unit/test_team_core_config.py"
+ },
+ {
+  "id": "WR-team-claims-F1-3",
+  "outcome": "rejected",
+  "what_was_done": "Nothing to change in the unit: the leg of tests/unit/test_gate_plan_route.py::test_t21_kill_points that hid uv from the launcher on the worker is repaired on the trunk (tests/tool_path.py::with_uv); the test is red on the unit's own tree and GREEN ON THE TRIAL JOIN (U/.orch/team-claims-join/README.txt).",
+  "where": "next/tests/unit/test_gate_plan_route.py"
+ },
+ {
+  "id": "WR-team-claims-F2-1",
+  "outcome": "rejected",
+  "what_was_done": "The second fixer's finding (major, package S1; its fixer marked it blocking): on the unit's old base `vsdd init` on a clone of a repository whose state branch carries team use left no clone record, and the first take was refused. NOT REPRODUCED ON THE TRUNK: measured by the report-taker on the trial join through the real init (U/.orch/team-claims-join/probe_f21b.py): the init answers team use on, joined true, and writes the record with how `joined` and the remote's real head; the clone's first take, with no sync before it, is held. The work-around the unit's test helpers carry (a record made or a head named by hand) is no longer needed; the sync round's notes say so.",
+  "where": "next/tests/unit/_team_claims.py; next/tests/unit/test_team_claims_take.py"
+ },
+ {
+  "id": "WR-team-claims-F2-2",
+  "outcome": "rejected",
+  "what_was_done": "The second fixer's finding (major, package G5): test_t21_kill_points red on the unit's tree alone. It is the red of WR-team-claims-F1-3, of the old preview: GREEN ON THE TRIAL JOIN.",
+  "where": "next/tests/unit/test_gate_plan_route.py::test_t21_kill_points"
+ },
+ {
+  "id": "ORCH-133",
+  "outcome": "fixed",
+  "what_was_done": "`vsdd checkpoint brief` was refused in every project on the unit's built tree (the three keys made required, the brief checkpoint not writing them). Repaired by the fix passes under WR-team-claims-1 (way b: every writer of a checkpoint object writes the keys; the brief checkpoint builds over the shape's empty form; a producer test validates the real `checkpoint brief` and `survey story` answers against the shipped schemas) and confirmed by the second confirmation; green on the trial join.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/brief.py"
+ },
+ {
+  "id": "ORCH-250",
+  "outcome": "left-for-builder",
+  "what_was_done": "MEASURED AGAIN AT THE REPORT on the trial join onto the trunk's tip 75b19422: node 218 of 550 failed (eight files of the workflow units that landed after the unit's base), 18 lint tests and 16 seam tests of those units red, all by canned answers that lack the five keys the unit's schemas require; the real producers carry them. The unit's passes kept the keys required and gave them by hand to the four scenario modules of its base. With the five keys filled in the node harness, in scratch: node 550 of 550 and the 34 tests pass. An entry of the sync round: one table in the harness and a lint that holds it to the shipped schemas.",
+  "where": "next/tests/workflows/harness.mjs"
+ },
+ {
+  "id": "ORCH-159",
+  "outcome": "left-for-builder",
+  "what_was_done": "The part that is this unit's (with fix-claims-adoption-C1-1): tests/unit/test_team_claims_survey.py still takes real claims without setting the take budget back; the helper tests/unit/_team_claims.py::take does. A rider of the sync round; fix-claims-adoption's own file takes the helper at its sync.",
+  "where": "next/tests/unit/test_team_claims_survey.py"
+ },
+ {
+  "id": "ORCH-264",
+  "outcome": "left-for-builder",
+  "what_was_done": "The report-taker's finding at the trial of the join: the batch fixture's shape. Three landed cross tests (wf-wave, wf-verify, wf-feature) run for the first time and are red, and wf-maintain's passes on no case: each consumer read another shape than the unit built. An entry of the sync round: one shape, every reader brought to it.",
+  "where": "next/tests/unit/fixtures/team_claims/batch.json"
+ }
+]

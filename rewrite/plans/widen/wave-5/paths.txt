@@ -529,3 +529,19 @@ team-records  hunk next/plugins/vsdd-factory/py/vsdd/state/status_team.py
 team-records  hunk next/tests/unit/test_delivery_governed_deps.py
 team-records  hunk next/tests/unit/test_delivery_governed_need.py
 team-records  hunk next/tests/unit/test_skills_control_commands.py
+
+# flags-lifecycle, its light sync round widen-flags-lifecycle-r2 (owed in any case; read at the trials of its join on
+# 2026-12-04): flags-jobs' table of breaks holds rows that name the tests of next/tests/unit/test_flags_jobs_m.py this
+# round changes under the unit's hunk line H7 (d8-line-always-noted names test_not_fixable_meanwhile; with FL-6 in
+# the round, held-ignores-until names test_held_until): each row must still apply once and fail its test, so the
+# round may bring a row level. Rows only; flags-plan's round holds a hunk line for the same table (other rows).
+flags-lifecycle  hunk next/tests/unit/flags_jobs_breaks.json
+
+# flags-lifecycle, FL-6 (the line wave-5/paths.txt reserves as a comment: 'FL-6, conditional: removal, the set rule
+# of RESOLUTIONS-records.md P6, only if rm::one_answer fails at the cut on flags-jobs' built tree; the orchestrating
+# session adds the line then'): the review showed that example (b) of RR P6 makes TC and LC disagree
+# (WR-flags-lifecycle-6; the strict xfail rm::one_answer_approval_b marks it). OWED ONLY IF THE ORCHESTRATING SESSION
+# RULES FL-6 INTO THE ROUND widen-flags-lifecycle-r2 (the script's default; --fl6 close-out leaves it out): one hunk
+# of TC.removal and the public name of the day reader (WR-flags-lifecycle-F2-1). hub-deliver comes after it in that
+# function; flags-plan's round holds a hunk line for the same file (the heading walker, ORCH-259: other functions).
+flags-lifecycle  hunk next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py

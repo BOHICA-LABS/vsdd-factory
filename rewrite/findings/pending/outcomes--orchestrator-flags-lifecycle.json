@@ -1,0 +1,278 @@
+[
+ {
+  "id": "WR-flags-lifecycle-1",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the first fix pass and confirmed by the confirmation after it: _flags_table answers None when TOOLCHAIN_REL is not in digests.spec_file_set and on FileNotFoundError, so a project with no toolchain file gets nothing to confirm; _Unreadable kept for a file that stands and cannot be parsed or fails ST.check. M5 is printed with the '- ' bullet and the relative path (packet_spec prepends '- '). ap::no_toolchain settles a plain approve on a bare project and holds the packet silent; pk::off_same compares the packet of a project with no toolchain file with the bytes the tree builds with the flag rows blinded.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py; tests/unit/test_flags_lifecycle_ap.py::test_no_toolchain, tests/unit/test_flags_lifecycle_pk.py::test_off_same"
+ },
+ {
+  "id": "WR-flags-lifecycle-2",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the first fix pass and confirmed by the confirmation after it: approve_refusal takes flags=decline with words on the existing source alone: on another source it returns flags_needed with M1 through the new _refusal builder. ap::paths asserts decline-with-words on the named source refused flags_needed; ap::test_remedy_existing settles the existing fixture (the note keeps the words) and holds M1's two-ways text.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py (_refusal, approve_refusal); tests/unit/test_flags_lifecycle_ap.py::test_paths, ::test_remedy_existing"
+ },
+ {
+  "id": "WR-flags-lifecycle-3",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the first fix pass and confirmed by the confirmation after it: _pull_sections reads runbook and kill_switch_seconds through ST.value of the config data (the record has neither field); Feature flags is emitted only for a story with flag or flag_exempt, and the exempt story's reason is a row. pr::forms asserts 'as docs/runbook.md describes' and 'within 45 seconds'; pr::exempt (new) holds the exempt reason and the plain story's missing heading.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py (_pull_sections); tests/unit/test_flags_lifecycle_pr.py::test_forms, ::test_exempt"
+ },
+ {
+  "id": "WR-flags-lifecycle-4",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the second fix pass and confirmed by the confirmation after it: rel::rows_exact works TOP's rows by hand with the exact line each: the turned-on row with the config's runbook, the kill-switch seconds and the record's default; the removed row with the closure's merged_sha; the permanent flag with its permanent_because; the due row's words held to the met rows in the states due and not-on, a held and a removing flag in their own words (their listing left to their own rows). _view_due now filters state in ('due', 'not-on'). Five breaks hold the parts: wl-rel-turned-on-runbook-blurred, wl-rel-removed-sha-blurred, wl-rel-permanent-because-blurred, wl-view-due-held-words (and the earlier wl-view-due-only-due, retexted). Parts (1) and (4) were already held and stayed held.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py (_view_due); next/tests/unit/test_flags_lifecycle_rel.py::test_rows_exact; next/tests/unit/flags_lifecycle_breaks.json"
+ },
+ {
+  "id": "WR-flags-lifecycle-5",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the second fix pass and confirmed by the confirmation after it: (a) rm::busy holds flush.lock from a second thread through the store's own locked(), asserts the busy line of ctx.errors, no decision opened, and the question opening once the lock is free; the break wl-rm-drop-flush-lock drops the with locked(...). (b) rm::cycle_own_empty_until plants a rejected record with an EMPTY until in ctx.cycle through the store's record writer (settle refuses to store one) and holds that no second question opens; the break wl-cycle-replaceable-if-false replaces the check with if False. (c) rm::no_replace's second leg now plants the open record in c-1, the run's own cycle, as its comment says.",
+  "where": "next/tests/unit/test_flags_lifecycle_rm.py::test_busy, ::test_cycle_own_empty_until, ::test_no_replace; next/tests/unit/flags_lifecycle_breaks.json (wl-rm-drop-flush-lock, wl-cycle-replaceable-if-false)"
+ },
+ {
+  "id": "WR-flags-lifecycle-6",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the second fix pass and confirmed by the confirmation after it: FJ-6's outcome in widen-flags-lifecycle.json now reads 'fixed with the remainder FL-6' and says plainly that rm::one_answer's example (b) stands as the strict xfail until the hunk lands, so TOP's 'one answer, the two readers agree' describes the designed state, not the tree. FL-6 is written under its own id in extra-widen-flags-lifecycle.json (where it says the same for TC._fixable's line as F1-3). The xfail is strict=True: once the hunk of TC.removal lands, the test passes and the marker must go.",
+  "where": "rewrite/findings/outcomes/widen-flags-lifecycle.json (FJ-6); rewrite/findings/sources/extra-widen-flags-lifecycle.json (FL-6); next/tests/unit/test_flags_lifecycle_rm.py::test_one_answer_approval_b"
+ },
+ {
+  "id": "WR-flags-lifecycle-7",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the first fix pass and confirmed by the confirmation after it: _removal_detail prints the delivered enable story found through catalogue and decisions.story_done (D3's fact, never the record's 'story' field) and the version of the cycle whose closure holds its merged_sha ('the release that shipped that'). rm::human asserts both lines.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py (_removal_detail, _delivered_enable, _delivering_version); tests/unit/test_flags_lifecycle_rm.py::test_human"
+ },
+ {
+  "id": "WR-flags-lifecycle-8",
+  "outcome": "left-for-builder",
+  "what_was_done": "Left by the second confirmation (major; not on the path of ordinary use): Parts (a), (b) and most of (c) hold: each new fault test fails on its break, and debt() now answers the not-measured row. Two things are still wrong. (1) _flags_on still answers False on a configuration fault, which (c) named. Measured with pull_sections on a removal story (S-7.03) and factory.toml '[flags\\nbroken': the answer is ['## Rollback', 'checkout-v2 is removed: turning it off is no way back', 'Revert the commit this pull request merges as.']. The Feature flags section that stood before the fault is gone, and no line names the fault. (2) The new _removal_detail line for _delivered_enable's fault is reached by no test: removing it leaves test_flags_lifecycle_rm.py at 20 passed, 1 xfailed. Not on the path of ordinary use. It rides the light round the unit's join owes (widen-flags-lifecycle-r2).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py"
+ },
+ {
+  "id": "WR-flags-lifecycle-9",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the second fix pass and confirmed by the confirmation after it: it::odd gained the 150-byte key ('long150', writable under the 255-byte name bound) alongside the 240-byte xfail: the item is written, the source asserted cut at TEXT_MAX, and the retire leg proves the cleaned and cut source. The break wl-item-source-cleaned-uncut makes _retire_ours compare the cleaned but uncut key; the long150 leg fails under it (the long240 leg still xfails on the register's staged write, F1-1).",
+  "where": "next/tests/unit/test_flags_lifecycle_it.py::test_odd; next/tests/unit/flags_lifecycle_breaks.json (wl-item-source-cleaned-uncut)"
+ },
+ {
+  "id": "WR-flags-lifecycle-10",
+  "outcome": "left-for-builder",
+  "what_was_done": "Left by the second confirmation (major; not on the path of ordinary use): Part (a) holds: wl-item-line-under-auto fails it::unaskable_under_auto. Part (b) is still wrong. TOP's Removal now names the unaskable scope as 'a key with an upper-case letter or any character outside a-z0-9._-', but that class is incomplete. Measured with LC.unit_of: 'a..b', '..' and 'a...b' give None, because safe_segment refuses '..' anywhere; it::odd's own 'a..b' case is one of them. The scope passed for open question 1 of decisions-later-2.md has the same gap. The checklist grades a spec sentence that a finding marked fixed was about as major; this one is not on the path of ordinary use. It rides the light round the unit's join owes (widen-flags-lifecycle-r2).",
+  "where": "rewrite/spec/topics/flag-lifecycle.md"
+ },
+ {
+  "id": "WR-flags-lifecycle-11",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the second fix pass and confirmed by the confirmation after it: _write_cleanup writes through the store's write_via_tmp, which stages under .factory/local/tmp/ and unlinks a failed replace, inside the same locked(root), the next_id and the exists refusal kept. rm::no_stray_tmp raises KeyboardInterrupt between staging and replace (os.replace monkeypatched) and asserts no stray file under .factory/stories, then the next serve mints cleanly; the break wl-mint-tmp-beside-story restores the old staging-beside-story. rm::mint_second_process races a compliant second writer that holds flush.lock and mints inside its hold while the first writer's mint is entering the lock: both stories stand, one id each, no .tmp; the break wl-next-id-outside-the-lock moves next_id out of the lock and the test fails on the refusal.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py (_write_cleanup); next/tests/unit/test_flags_lifecycle_rm.py::test_no_stray_tmp, ::test_mint_second_process; next/tests/unit/flags_lifecycle_breaks.json (wl-mint-tmp-beside-story, wl-next-id-outside-the-lock)"
+ },
+ {
+  "id": "WR-flags-lifecycle-12",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the second fix pass and confirmed by the confirmation after it: (a) pr::green_counts writes the real green record through the store's evidence writer (evidence_write, the story's worktree and closure base planted) instead of a lambda on gate_evidence.evidence; its docstring's 'real' now holds. (b) it::killed plants the record written but uncommitted (a kill between the item's write and its commit), holds no item written, then the flush committing the record and the next checkpoint finishing the item. (c) it::examples plants a committed inherited record of lifetime unknown and holds written/retired/problems all empty. Each break is in the table's legs (wl-items-lock-gate's kin; the two new tests ride the existing gates by construction).",
+  "where": "next/tests/unit/test_flags_lifecycle_pr.py::test_green_counts; next/tests/unit/test_flags_lifecycle_it.py::test_killed, ::test_examples"
+ },
+ {
+  "id": "WR-flags-lifecycle-13",
+  "outcome": "left-for-builder",
+  "what_was_done": "Left by the second confirmation (major; not on the path of ordinary use): Part (1) holds: rows_after runs in module order, so flag_removals runs before maintain_batch and a breach of ORDER 6.4 would fail the test; the waiting story is planted. Part (2) departs from the promise, which is proposal(root, **keys) and approve(root, flags=\"\") (wave-3 flags-plan.md section 2). _worlds passes tmp_path as root and uses proposal's return value as the project root, which the promise does not give. test_fill_after_named and test_both_packets call FP.approve(root) with flags left at \"\". That is a plain approve with no values.flags, so by D11 `enabled` is not set and the `enabled is True` assertion fails at the meeting because of the test's own setup, though _worlds' docstring says approve settles flags=<source>. Not on the path of ordinary use. It rides the light round the unit's join owes (widen-flags-lifecycle-r2).",
+  "where": "next/tests/cross/test_flags_plan__flags_lifecycle.py"
+ },
+ {
+  "id": "WR-flags-lifecycle-14",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the first fix pass and confirmed by the confirmation after it: Under The pull request's Rollback: a story whose flag_change is remove or withdraw gets the revert alone and the line '<key> is removed: turning it off is no way back'. spec_lint: 0 problems.",
+  "where": "rewrite/spec/topics/flag-lifecycle.md; python3 -B rewrite/tools/spec_lint.py"
+ },
+ {
+  "id": "WR-flags-lifecycle-15",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the first fix pass and confirmed by the confirmation after it: The clause 'a delivered story naming the key with flag_change: enable is what \"finished\" reads' is dropped from The product under review; the paragraph ends at the pending-token rule and keeps 'The others keep their defaults...'. spec_lint: 0 problems.",
+  "where": "rewrite/spec/topics/flag-lifecycle.md; python3 -B rewrite/tools/spec_lint.py"
+ },
+ {
+  "id": "WR-flags-lifecycle-16",
+  "outcome": "left-for-builder",
+  "what_was_done": "Left by the second confirmation (minor; not on the path of ordinary use): Unchanged on the tree, and the reason holds: paths.txt gives this unit no line for tree_checks.py. TC._fixable still adds 'removal stories not built yet' before it imports lifecycle, and LC still imports TC's private _real_day. The defect is carried as WR-flags-lifecycle-F2-1 (F6), which records it as major while this finding is minor. READ ON THE TRIALS OF THE JOIN: flags-jobs' own later round already moved the line 'removal stories not built yet' into the except ImportError branch of TC._fixable (the joined tree holds that text), so the first part of this entry is gone at the join, and flags-jobs' landed test of the world without the module is then the red one (the fork's third finding); what is left is the public name for TC._real_day, which LC still imports by its private name. It rides the light round the unit's join owes (widen-flags-lifecycle-r2).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py"
+ },
+ {
+  "id": "WR-flags-lifecycle-17",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the first fix pass and confirmed by the confirmation after it: Removal names the intent: 'a change request filed with intent bug-fix' (the enhancement sentence for turning on stood under Who turns a flag on from the builder's round; the WB-flags-duties-a-1 pair is complete). spec_lint: 0 problems.",
+  "where": "rewrite/spec/topics/flag-lifecycle.md; python3 -B rewrite/tools/spec_lint.py"
+ },
+ {
+  "id": "WR-flags-lifecycle-18",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the second fix pass and confirmed by the confirmation after it: All 13 unused names removed: flags_lifecycle_project.py's dataclasses; ap.py's tomllib and its two unused record bindings; pr.py's CYCLE (re-added when test_green_counts grew a real use, then the FL import fell away legitimately) and FL; rel.py's SimpleNamespace and its unused load and none bindings; rm.py's decision_of and LC leftovers (the root walrus dropped). ruff check --no-cache over the unit's test files reports: All checks passed!",
+  "where": "next/tests/unit/flags_lifecycle_project.py, test_flags_lifecycle_ap.py, test_flags_lifecycle_pr.py, test_flags_lifecycle_rel.py, test_flags_lifecycle_rm.py"
+ },
+ {
+  "id": "WR-flags-lifecycle-19",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the first fix pass and confirmed by the confirmation after it: One home: _real_future_day reads TC._real_day (deleted _real_future_day's duplicate date logic), _delivered reads decisions.story_done instead of retyping the delivery fact (changelog, the release view and the packets go through it), and the tests read the store's lock, sweep and registry state through the project builder's public doors, not underscore names.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py (_real_future_day, _delivered); next/tests/unit/flags_lifecycle_project.py (lock, store_sweep)"
+ },
+ {
+  "id": "WR-flags-lifecycle-20",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the second fix pass and confirmed by the confirmation after it: it::test_record_day adds, removes and adds the record again in the mount's git with GIT_COMMITTER_DATE fixed per commit and asserts _record_day answers the FIRST addition's day (2026-11-01, not the re-addition's 2026-11-03); the break wl-record-day-last-commit takes days[0]'s neighbour days[-1] and the test fails.",
+  "where": "next/tests/unit/test_flags_lifecycle_it.py::test_record_day; next/tests/unit/flags_lifecycle_breaks.json (wl-record-day-last-commit)"
+ },
+ {
+  "id": "WR-flags-lifecycle-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the second fix pass and confirmed by the confirmation after it: it::two_clones commits the record with GIT_AUTHOR_DATE and GIT_COMMITTER_DATE fixed at 2026-11-01 and asserts decided: 2026-11-01 — no calendar dependence, and wl-it-decided-today still fails the test (the break answers store.now's today, which the item must not carry). rm::until's held leg is wrapped in _frozen_today('2026-12-06'), so the suite is red on no day; the after-day leg keeps its own freeze at 2026-12-11.",
+  "where": "next/tests/unit/test_flags_lifecycle_it.py::test_two_clones (_git_state grew the when keyword); next/tests/unit/test_flags_lifecycle_rm.py::test_until"
+ },
+ {
+  "id": "WR-flags-lifecycle-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the second fix pass and confirmed by the confirmation after it: _pull_sections catches the record fault at the _record call and keeps '## Rollback', the revert line and (for the Feature flags section) the '- not measured: the flag record cannot be read: ...' row; a configuration fault blurs only the kill-switch step the same way. The flags-off path is covered because the record read no longer runs first unchecked. pr::no_record's corrupt leg asserts the headings, the revert line and the fault's place (the break of record under WR-8's legs: wl-pr-flag-step-for-a-removal retexted for the elif chain). D9's 'Rollback, always' holds on every path.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py (_pull_sections); next/tests/unit/test_flags_lifecycle_pr.py::test_no_record; next/tests/unit/flags_lifecycle_breaks.json (wl-pr-flag-step-for-a-removal)"
+ },
+ {
+  "id": "WR-flags-lifecycle-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the second fix pass and confirmed by the confirmation after it: pk's pc_standin no longer puts a stand-in in sys.modules: it monkeypatch.setattr(lifecycle, '_plan_checks', lambda: module), and test_plan_without_the_module patches lambda: None the same way. When flags-plan lands, the real module's import inside _plan_checks is bypassed by the patch, not defeated by a sys.modules entry (E11).",
+  "where": "next/tests/unit/test_flags_lifecycle_pk.py (pc_standin, test_plan_without_the_module)"
+ },
+ {
+  "id": "WR-flags-lifecycle-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the second fix pass and confirmed by the confirmation after it: The statement kept and the case it is for now has a test: ap::test_outside_the_specification_set narrows digests.spec_file_set so the toolchain file stands outside the approved specification set and holds a plain approve settled, no refusal and no packet line (absence stays answered by FileNotFoundError). The break wl-ap-drop-spec-file-set removes the statement and the test fails.",
+  "where": "next/tests/unit/test_flags_lifecycle_ap.py::test_outside_the_specification_set; next/tests/unit/flags_lifecycle_breaks.json (wl-ap-drop-spec-file-set); next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py (_flags_table, unchanged)"
+ },
+ {
+  "id": "WR-flags-lifecycle-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Left by the second confirmation (minor; not on the path of ordinary use): Partly introduced by this round. Two entries make lifecycle.py fail to compile and count as held only because the module no longer imports: wl-run-lock-swallowed (this round, IndentationError at line 492) and wl-ap-flags-absent-none (round 1, invalid syntax at line 108). Their well-formed forms hold, as measured. No entry names it::killed, it::examples or pr::no_record's corrupt leg (C1-2's named break); each fails on a hand break. It rides the light round the unit's join owes (widen-flags-lifecycle-r2).",
+  "where": "next/tests/unit/flags_lifecycle_breaks.json"
+ },
+ {
+  "id": "WR-flags-lifecycle-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Left by the second confirmation (minor; not on the path of ordinary use): Caused by this round's fix of WR-10. _kept_locked reads factory.toml again, outside any except, to take `removal`, so items(root, config) raises ConfigError when the file cannot be read at the lock, against plan 3.4 ('raises nothing'). Measured: round 1's code answers a problems line; this round's raises ConfigError. keep_items still catches it, so the checkpoint row loses nothing. It rides the light round the unit's join owes (widen-flags-lifecycle-r2).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py"
+ },
+ {
+  "id": "WR-flags-lifecycle-C2-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "Left by the second confirmation (minor; not on the path of ordinary use): Beside the fix of C1-4. With the spec_file_set statement kept, an absent toolchain file never reaches the read, so _flags_table's 'except FileNotFoundError: return None' is reached by no test: dropping it leaves ap and pk at 13 passed. The account's 'absences stay answered by FileNotFoundError' is not what the code does. It rides the light round the unit's join owes (widen-flags-lifecycle-r2).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py"
+ },
+ {
+  "id": "WR-flags-lifecycle-C2-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "Left by the second confirmation (minor; not on the path of ordinary use): Introduced by this round's test. On the passing path, rm::mint_second_process waits out second_done.wait(10) while the second writer is blocked on the lock the first writer holds, so the event cannot come: 11.39 s measured. The break's failure also depends on the second writer minting within those 10 s. It rides the light round the unit's join owes (widen-flags-lifecycle-r2).",
+  "where": "next/tests/unit/test_flags_lifecycle_rm.py"
+ },
+ {
+  "id": "D31-10",
+  "outcome": "fixed",
+  "what_was_done": "Built by the unit: (1) a removal's Rollback is the revert alone, with the line that turning the flag off is no way back (LC.pull_sections, pr::forms); (2) TOP states the removal body under The pull request (fix-spec-files-adjacent: D31-10's second half).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py::pull_sections; next/tests/unit/test_flags_lifecycle_pr.py::test_forms; rewrite/spec/topics/flag-lifecycle.md, The pull request"
+ },
+ {
+  "id": "D31-4",
+  "outcome": "fixed",
+  "what_was_done": "Built by the unit: Built here (stage 1 of RR P2): settle_check with every refusal and its remedy (ap::paths, ::until, ::unreadable, ::differential); the removal decision the maintain checkpoint opens (rm::human, ::until); part 4, no wait at story deliver, no decision after a change request (rm::removing). Still owed by stage 2, flags-approve: H1 (the two KINDS cells and the SETTLE_CHECKS row), SP/tables/decision-kinds.toml, the tests through the real vsdd decide, and D7's MT.mint as _write_cleanup's first statement.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py::settle_check, approve_refusal, open_removals; next/tests/unit/test_flags_lifecycle_ap.py, test_flags_lifecycle_rm.py"
+ },
+ {
+  "id": "D31-9",
+  "outcome": "fixed",
+  "what_was_done": "Built by the unit: Built here: FS-1, the env-start rule in TOP's The product under review worded from wave-3 flags-story.md D8, and The others keep their defaults sentence kept after it.",
+  "where": "rewrite/spec/topics/flag-lifecycle.md, The product under review"
+ },
+ {
+  "id": "FJ-6",
+  "outcome": "fixed",
+  "what_was_done": "Built by the unit: TOP's Removal states the six removal states and the one-answer rule over the removal decision (rm::one_answer, ::one_answer_approval_b). Fixed with the remainder FL-6: rm::one_answer holds the two readers together for RR P6's examples (a), (c) and (e); example (b) — an approval's pick beside a rejected until-ahead — is the strict xfail rm::one_answer_approval_b, red until TC.removal reads the same pick LC.decision_of does. The hunk of TC.removal is recorded as FL-6 in extra-widen-flags-lifecycle.json and asked of the close (WR-flags-lifecycle-F1-2, F6). Until the hunk lands, TOP's sentence 'one answer, the two readers agree' describes the designed state, not the tree. THE REMAINDER IS FL-6, below (the two readers agree on every example of RR P6 but (b)).",
+  "where": "rewrite/spec/topics/flag-lifecycle.md, Removal; next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py::decision_of; next/tests/unit/test_flags_lifecycle_rm.py::test_one_answer"
+ },
+ {
+  "id": "FP-3",
+  "outcome": "fixed",
+  "what_was_done": "Built by the unit: The spec packet prints the proposal's counts and the plan packet a line a departure (packet_spec, packet_plan); until flags-plan is on the tree the lines name the promise.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py::packet_spec, packet_plan; next/tests/unit/test_flags_lifecycle_pk.py"
+ },
+ {
+  "id": "WB-flags-duties-a-1",
+  "outcome": "fixed",
+  "what_was_done": "Built by the unit: The two sentences on the lifecycle page, under Who turns a flag on and under Removal: the request is filed with intent enhancement to turn a flag on and bug-fix to remove or withdraw one, so the fast route asks for the kind F-REQUIRE needs. methods/story.md untouched.",
+  "where": "rewrite/spec/topics/flag-lifecycle.md, Who turns a flag on and Removal"
+ },
+ {
+  "id": "FL-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "The builder's finding (minor; a page of another package, S4): The page does not name the six refusal codes F-APPROVE settles with (flags_needed, note_required, flags_unasked, flags_unreadable, until_needed, until_unasked), so a reader of the command's refusals cannot find them in the tables. To a spec round: One sentence in the refusals of the spec and merge rows: the settle check's codes are the six of [[table:flag-checks]], F-APPROVE.",
+  "where": "rewrite/spec/commands/decide.md"
+ },
+ {
+  "id": "FL-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "The builder's finding (minor; a page of another package, F5): F-APPROVE's reads cell says 'The toolchain file among the decision's files', but a spec decision record holds no files (fix-spec-files), and neither page states that flags=decline needs a note or that a later approval of a confirmed record is refused one (D1's last sentence, D3). To a spec round: The reads cell becomes 'The toolchain file at its registered place, as the digest approved it, and the decision's accepted list'; flag-system-choice.md gains the decline-needs-words sentence and the confirmed-record sentence.",
+  "where": "rewrite/spec/tables/flag-checks.toml, rewrite/spec/topics/flag-system-choice.md"
+ },
+ {
+  "id": "FL-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "The builder's finding (minor; a page of another package, S6): The page's rows stop at the four closure-derived figures; the flags rows (figures of the last check, past-removal with the decision's state, the not-measured lines) and their derivation from the project's records are not written. To a spec round: One paragraph: the flags rows, read from the flags state and the records, empty while flags are off (3.5).",
+  "where": "rewrite/spec/commands/report-debt.md"
+ },
+ {
+  "id": "FL-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "The builder's finding (minor; a page of another package, F6): F-REMOVE's row does not say that a due finding is served only when the same run's sweep data holds it, and that fixable follows cleanup_ready (D6); a reader cannot tell a stale sweep's finding from a live one. To a spec round: Under F-REMOVE: 'a remove-due finding is fixable when the run's own sweep data carries it and lifecycle.cleanup_ready says so'.",
+  "where": "rewrite/spec/tables/flag-release-checks.toml"
+ },
+ {
+  "id": "FL-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "The builder's finding (minor; a page of another package, S3): The page does not state the plan packet's flag lines (a line a departure), the item's lock rule (nothing while no lock entry names the run) or the decided day's home (the record commit). To a spec round: In the checkpoint's packet section, the plan's flag line; in the items passage, the lock rule and the decided day (D5, RR L1).",
+  "where": "rewrite/spec/commands/checkpoint.md"
+ },
+ {
+  "id": "FL-6",
+  "outcome": "left-for-builder",
+  "what_was_done": "The builder's finding (major, package F6, flags-jobs' file; the plan's conditional hunk FL-6, RR P6), shown by the review's WR-flags-lifecycle-6 and marked by the strict xfail tests/unit/test_flags_lifecycle_rm.py::test_one_answer_approval_b: TC's `held` reads the stored rejected records alone, while LC.decision_of (RR P6) picks a stored approved record first: with an approval in one cycle and a rejected until-ahead in another, TC answers `held` while the pick is `approved`, so the two readers disagree and rm::one_answer's example (b) fails. TC._fixable's unconditional 'removal stories not built yet' before the lifecycle import is the same file's second line (recorded as WR-flags-lifecycle-F1-3). READ BY THE REPORT-TAKER: the state of example (b), an approval in one cycle and a rejection whose until is ahead in another, does not arise through the tool in one clone (after an approval no removal decision is opened, and a new one is opened only when the old day has passed); it arises with two clones that answered the same flag differently, or with a record written by hand: off the path of ordinary use, and the page's sentence 'one answer, the two readers agree' is untrue there. The hunk: In TC.removal, let `held` follow LC.decision_of's pick: held exactly when the picked record is `rejected` with an `until` ahead (the same _real_day reader, one home). The hunk is owed at the meeting with flags-jobs' close; until then the strict xfail rm::one_answer_approval_b marks it. It rides the light round the unit's join owes (widen-flags-lifecycle-r2).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (TC.removal, _removal_attempts)"
+ },
+ {
+  "id": "WR-flags-lifecycle-F1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "The first fixer's finding (minor, package M2, the store's file), open and marked by the xfail leg long240 of tests/unit/test_flags_lifecycle_it.py::test_odd: The staged temporary file is named from the target's name (.<name>.<pid>.<suffix>.tmp) beside the target, so a checked write of a register item whose percent stem is long (a 240-byte key: stem flag-<240 chars percent-encoded> exceeds the filesystem's 255-byte name bound) cannot write its .factory/deferred/ item; write_checked answers the OSError as a problem line and the item is never written. Measured by the long240 leg of tests/unit/test_flags_lifecycle_it.py::test_odd, marked xfail with this id. To the close-out: Stage under .factory/local/tmp/ (as write_via_tmp's docstring already says: the temporary file lives where flush never looks) with a hashed or indexed name bound by the store's own stem scheme, not the target's name.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/store.py (write_via_tmp)"
+ },
+ {
+  "id": "WR-flags-lifecycle-F1-2",
+  "outcome": "rejected",
+  "what_was_done": "A duplicate of FL-6, the builder's own entry for the same hunk of TC.removal (the first fixer wrote it again as a defect of another unit's file); FL-6 carries it.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (_removal_attempts)"
+ },
+ {
+  "id": "WR-flags-lifecycle-F2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "The second fixer's finding in flags-jobs' file (it calls it major; the reviewer's WR-flags-lifecycle-16, minor, is the same defect): Carried from fixer round 1 (WR-flags-lifecycle-F1-3, unchanged on the tree). TC._fixable adds 'removal stories not built yet' unconditionally before it imports the lifecycle module, so with LC present the line is false; it reaches the release section's unmeasured row and report debt's not-measured rows. The same file, same hunk: export _real_day under a public name so LC stops importing TC's private one (the one-home rule). paths.txt still gives this unit no line for tree_checks.py, so the fix is not made here. READ ON THE TRIALS OF THE JOIN: flags-jobs' own later round already moved the line 'removal stories not built yet' into the except ImportError branch of TC._fixable (the joined tree holds that text), so the first part of this entry is gone at the join, and flags-jobs' landed test of the world without the module is then the red one (the fork's third finding); what is left is the public name for TC._real_day, which LC still imports by its private name. It rides the light round the unit's join owes (widen-flags-lifecycle-r2).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (_fixable, _real_day)"
+ },
+ {
+  "id": "ORCH-266",
+  "outcome": "left-for-builder",
+  "what_was_done": "The report-taker's finding at the trials of the join (U/.orch/flags-lifecycle-join/README.txt): THE REPLAY OF THE UNIT ONTO THE TRUNK STOPS IN TWO FILES, one region each (both trials of the join): next/tests/unit/test_flags_jobs_m.py::test_not_fixable_meanwhile (the unit's hunk H7 against the two imports flags-jobs' later round put into the same lines) and rewrite/spec/topics/flag-lifecycle.md, 'The product under review' (the unit's sentence for FS-1 against the sentence flags-story's round landed, which names the F-KEY row as the rule's home). It rides the light round the unit's join owes (widen-flags-lifecycle-r2).",
+  "where": "next/tests/unit/test_flags_jobs_m.py; rewrite/spec/topics/flag-lifecycle.md"
+ },
+ {
+  "id": "ORCH-267",
+  "outcome": "left-for-builder",
+  "what_was_done": "The report-taker's finding at the trials of the join (U/.orch/flags-lifecycle-join/README.txt): THE UNIT'S TESTS ARE RED AT THE MEETING WITH flags-jobs AS IT CLOSED: three stand-in fixtures import names flags-jobs' round removed from its test module (23 tests error at setup), and behind them nine tests fail by their own arrangements against landed code (a tree handed to TC.removal that does not stand; the builder's settle reading a decision by its bare id after the cycle's record was rewritten; a rejected record with an empty until, which the landed check refuses to read); the product's path from a due finding to the open decision was probed and stands; on a tree without flags-plan the cross test with wf-maintain fails for want of the plan module. It rides the light round the unit's join owes (widen-flags-lifecycle-r2).",
+  "where": "next/tests/unit/test_flags_lifecycle_db.py; next/tests/unit/test_flags_lifecycle_rel.py; next/tests/unit/test_flags_lifecycle_rm.py; next/tests/cross/test_wf_maintain__flags_lifecycle.py"
+ },
+ {
+  "id": "ORCH-268",
+  "outcome": "left-for-builder",
+  "what_was_done": "The report-taker's finding at the trials of the join (U/.orch/flags-lifecycle-join/README.txt): flags-jobs' LANDED TEST OF THE WORLD WITHOUT THE LIFECYCLE MODULE IS RED THE MOMENT THE MODULE STANDS: tests/unit/test_flags_jobs_m.py::test_findings asserts the unmeasured line 'removal stories not built yet', which TC._fixable now writes only where the module cannot be imported. It rides the light round the unit's join owes (widen-flags-lifecycle-r2).",
+  "where": "next/tests/unit/test_flags_jobs_m.py (test_findings)"
+ }
+]

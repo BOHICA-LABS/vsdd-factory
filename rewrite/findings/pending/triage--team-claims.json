@@ -1,0 +1,94 @@
+[
+ {
+  "id": "WR-team-claims-2",
+  "unit": "co-tests-late"
+ },
+ {
+  "id": "WR-team-claims-3",
+  "unit": "co-tests-late"
+ },
+ {
+  "id": "WR-team-claims-4",
+  "unit": "co-tests-late"
+ },
+ {
+  "id": "WR-team-claims-5",
+  "unit": "co-tests-late"
+ },
+ {
+  "id": "WR-team-claims-10",
+  "unit": "widen-team-claims-r2"
+ },
+ {
+  "id": "WR-team-claims-18",
+  "unit": "widen-team-claims-r2"
+ },
+ {
+  "id": "WR-team-claims-C1-1",
+  "unit": "widen-team-claims-r2"
+ },
+ {
+  "id": "WR-team-claims-C2-1",
+  "unit": "widen-team-claims-r2"
+ },
+ {
+  "id": "WR-team-claims-C2-2",
+  "unit": "spec-round"
+ },
+ {
+  "id": "WR-team-claims-C2-3",
+  "unit": "widen-team-claims-r2"
+ },
+ {
+  "id": "D33-5",
+  "unit": "team-records"
+ },
+ {
+  "id": "D33-26",
+  "unit": "fix-claims-adoption"
+ },
+ {
+  "id": "WB-team-claims-2",
+  "unit": "spec-round"
+ },
+ {
+  "id": "WB-team-claims-3",
+  "unit": "widen-team-claims-r2"
+ },
+ {
+  "id": "TC-1",
+  "unit": "team-records"
+ },
+ {
+  "id": "TC-2",
+  "unit": "team-delivery"
+ },
+ {
+  "id": "TC-3",
+  "unit": "spec-round"
+ },
+ {
+  "id": "TC-4",
+  "unit": "close-out"
+ },
+ {
+  "id": "WB-team-claims-6",
+  "unit": "close-out"
+ },
+ {
+  "id": "WR-team-claims-F1-1",
+  "unit": "close-out"
+ },
+ {
+  "id": "ORCH-250",
+  "unit": "widen-team-claims-r2"
+ },
+ {
+  "id": "ORCH-159",
+  "unit": "widen-team-claims-r2"
+ },
+ {
+  "id": "ORCH-264",
+  "unit": "widen-team-claims-r2"
+ }
+]

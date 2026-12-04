@@ -635,3 +635,48 @@ origin-report  hunk next/plugins/vsdd-factory/py/vsdd/rules/script_origin.py
 origin-report  hunk rewrite/spec/commands/doctor.md
 origin-report  hunk rewrite/spec/packaging/tests-workflows.md
 origin-report  hunk rewrite/spec/rules/session-briefing.md
+
+# team-claims (its report, 2026-12-04): seventeen files outside the unit's lines, each diff read by the report-taker.
+# The producers of the two result shapes carry the five keys the unit's schema hunks declare (WR-team-claims-1: the
+# seam-2 relay rule keeps every property of a relayed schema in `required`, so every producer fills every key at its
+# empty value); one public name of the preflight for the claim store (WR-team-claims-16).
+team-claims  hunk next/plugins/vsdd-factory/py/vsdd/state/survey.py
+team-claims  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/__init__.py
+team-claims  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/brief.py
+team-claims  hunk next/plugins/vsdd-factory/py/vsdd/state/preflight.py
+# team-sync's and team-core's tests follow N1 and N2 of ORDER 6.4 (Plan.remove a method over `removals`, the parents
+# of the combine commit) and the team posture T-SWITCH asks of a pair (delivery by pull request, CI required, a
+# served address): WB-team-claims-1 and WR-team-claims-C1-2, the hunk the first confirmer named.
+team-claims  hunk next/tests/unit/_team_sync.py
+team-claims  hunk next/tests/unit/team_sync_breaks.json
+team-claims  hunk next/tests/unit/test_team_sync_breaks.py
+team-claims  hunk next/tests/unit/test_team_core_config.py
+# the marker battery's list of skipped commands gains `claim take` with its reason (person only, a terminal).
+team-claims  hunk next/tests/unit/test_index_wall_markers.py
+# the canned survey and close answers of the scenario modules that stood on the unit's base carry the five keys
+# (ORCH-250: the modules of the workflow units that landed since are the sync round's).
+team-claims  hunk next/tests/workflows/ingest_scenario.mjs
+team-claims  hunk next/tests/workflows/plan_scenario.mjs
+team-claims  hunk next/tests/workflows/plan.test.mjs
+team-claims  hunk next/tests/workflows/spec_scenario.mjs
+team-claims  hunk next/tests/workflows/spec.test.mjs
+team-claims  hunk next/tests/workflows/story_scenario.mjs
+team-claims  hunk next/tests/workflows/story.test.mjs
+team-claims  hunk next/tests/workflows/story_rest.test.mjs
+
+# team-claims, its sync round widen-team-claims-r2 (prepared at the unit's report on 2026-12-04): the hunks the round
+# makes outside the unit's lines, each named by an entry. ORCH-250: one small table in the node harness that gives a
+# canned answer the five team keys where its schema requires them (no scenario module is edited for it).
+team-claims  hunk next/tests/workflows/harness.mjs
+# the second finding of the report (the batch fixture's shape): the four landed consumers read `unit_cases`: the
+# `batch` form of four scenario modules and the four cross tests.
+team-claims  hunk next/tests/workflows/wave_scenario.mjs
+team-claims  hunk next/tests/workflows/verify_scenario.mjs
+team-claims  hunk next/tests/workflows/maintain_scenario.mjs
+team-claims  hunk next/tests/workflows/feature_scenario.mjs
+team-claims  hunk next/tests/cross/test_team_claims__wf_wave.py
+team-claims  hunk next/tests/cross/test_team_claims__wf_verify.py
+team-claims  hunk next/tests/cross/test_team_claims__wf_maintain.py
+team-claims  hunk next/tests/cross/test_team_claims__wf_feature.py
+# WR-team-claims-C1-1: `claim take` takes its words raw and splits them itself: one row of RAW_WORDS.
+team-claims  hunk next/tests/unit/test_no_abbrev_cli.py

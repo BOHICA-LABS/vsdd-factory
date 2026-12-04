@@ -191,3 +191,11 @@ docs-user-3  hunk  rewrite/spec/packaging/documentation.md
 proof-team-1  own   rewrite/spec/packaging/proof-team-run.md
 proof-team-1  hunk  rewrite/spec/registry.d/d33.toml
 proof-team-1  hunk  rewrite/spec/packaging/build-plan.md
+
+# docs-user-3 (wave 7, D2 part 3), a line owed, read at the pre-flight of its cut on 2026-12-04 on docs-user-1's
+# sealed tree (031b694e): part 1's tests/unit/test_gen_reference_pages.py::TestRefusals::test_withheld first asserts
+# that the section [team] is NOT rendered while GR.WITHHELD is the module's own constant, and only then sets
+# WITHHELD = (): once this unit makes the constant (), that first assertion fails. The plan's section 2 foresees it
+# ("if gp::withheld reads the module's constant where it must take a parameter, that one line is a hunk named in the
+# return"): it does read the constant, so the hunk is owed and so is its line.
+docs-user-3  hunk  next/tests/unit/test_gen_reference_pages.py
