@@ -266,5 +266,6 @@ the repository flags table of [[config:flags]]; its nodes are in [[schema:config
 ## Team use (decision D33; built when the build widens)
 
 Decision D33 adds one section, `[team]` ([[config:team]]), whose two defaults the example above carries,
-and the loader reads it — its keys are in [[table:team-config-keys]]. Code never writes it. Every clone
+and the loader reads it — its keys are in [[table:team-config-keys]]. After `vsdd init`, which writes
+the section with both defaults, only a person changes it ([[config:team]]). Every clone
 shares the whole file, so nothing that exists on one machine only may be a value in it.

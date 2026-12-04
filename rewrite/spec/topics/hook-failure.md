@@ -23,7 +23,7 @@ is announced at the next opportunity.
 | Hook input is not valid JSON | Block `runner_bad_input` | Fallback briefing | Logged |
 | A gate rule raises an exception, or its module cannot be imported | Block `rule_error` naming the rule and the exception type, with the restart line below; the other rules still run | n/a | n/a |
 | The runner's deadline passes | Block `runner_timeout` naming the rule that was running; the remedy names the quarantine only when the machine was not the cause (a late launch, or another call logged slow within the last minute — a busy machine's deadline instead reads "The machine is busy and the checks did not finish in time; call again.") | Fallback briefing | Logged, exit 0 |
-| Claude Code's own timeout passes, or the hook process dies before it can exit | A hook without `onFailure: "block"` is cancelled and the call runs; a wired blocking gate carries the key, which refuses the call at the deadline (probe round 8, items 74 and 83). Only a hook without the key fails open past its timeout; no watchdog is built (P3OPS-18) | Claude Code shows a hook error | Ignored |
+| Claude Code's own timeout passes, or the hook process dies before it can exit | Without `onFailure: "block"` the hook is cancelled and the call runs; a wired blocking gate carries the key, refusing the call at the deadline (probe round 8, items 74 and 83; typed command, item 91 of [[topic:platform-proven-7]]); no watchdog is built (P3OPS-18) | Claude Code shows a hook error | Ignored |
 | The event log cannot be written | The decision is unchanged; the block message is still printed | Briefing adds "event log not writable" | Ignored |
 | Project configuration is invalid | Built-in defaults (the strictest setting) | Briefing says so | Defaults |
 | A policy table is missing or invalid | Block `policy_invalid` for the rules that need it | Briefing says so | Logged |
@@ -31,7 +31,16 @@ is announced at the next opportunity.
 The wiring test holds every shipped blocking rule's wired entry to the round-8 shape: the key
 declared, never asynchronous, and a matcher that names every tool the rule reads.
 
-Both of those rows reach the launcher as uv's exit code 2. The launcher tells them apart on that failure
+The probe of P9A-3d ran the legs against a plugin's own typed command (each leg one headless
+`/p9a:nop`, the hook's `timeout: 3`): without the key, a hook that slept 30 s past its timeout and a
+hook that killed itself before exiting each left the command running in one turn; with
+`onFailure: "block"` the late hook ended the command at `num_turns` 0, the result naming the hook and
+'blocking because onFailure is "block"', a keyed hook carrying a matcher on the command's name acted
+the same, and a keyed hook that died before it could exit ended the command the same way; the quick
+keyed hook changed nothing. Headless, Linux, Claude Code 2.1.336, 2026-12-04; one session each, not
+rerun; record `rewrite/findings/results/probe-p9a-3d-1.json`.
+
+The rows "No Python 3.11 or newer" and "uv cannot run" both reach the launcher as uv's exit code 2. The launcher tells them apart on that failure
 path only, so a successful call pays nothing: it runs `uv python find --no-python-downloads '>=3.11'` with a
 cache directory of its own, so that a broken session cache cannot be mistaken for a missing interpreter. If
 that finds an interpreter the fault is uv's (code `uv_unusable`); otherwise it is the missing Python (code

@@ -43,6 +43,7 @@ relax, code, reason, fix, looked, error` — where `relax` is `locked`, `fixed` 
 `at` is `YYYY-MM-DD HH:MM:SS` UTC, and a missing field prints `(not recorded)`. Human-readable block
 explanation; nothing is written. An unknown id or no recorded block is the negative answer (exit 1);
 neither or both arguments, and an unreadable event log ("cannot read the event log at \<dir\>"), are
-usage errors (exit 2). It reads the governing project's event log through the runner's
-`events_dir_of`, newest line first, skipping every line that is not a `rule.block` object. The event
+usage errors (exit 2). It reads the governing project's event log through `events_dir_of` of
+`vsdd/events.py`, the one home to which the runner's name delegates, newest line first, skipping every
+line that is not a `rule.block` object. The event
 carries what the rule examined in `looked`, when the rule said.

@@ -112,6 +112,10 @@ again. Evidence is tied to the commit, so after a fix round the tool reports whi
 date and only those run again; a round whose head did not move after the fix round ends the run
 `partial`.
 
+A fix story's dispute has no channel at this gate in 1.0: the script claims every open finding fixed
+with the delivered story's commit, so the arbiter rules on what the reviewers still uphold and can
+dismiss nothing as disputed; a finding upheld at the cap goes to a person.
+
 Required checks by the cycle's route ([[table:routes]]): standard and first release, all that apply; a
 maintenance cycle (no route), all that apply, in delta scope; `trivial`, the suite and traceability
 (decision D40, answer 3) with no review launched, so the close is the release gate's standing at the

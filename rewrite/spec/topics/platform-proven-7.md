@@ -148,8 +148,8 @@ Proven, one session each, not rerun. Extends items 2 and 46.
   hook's command, the plugin and the original prompt.
 - **Past its timeout, with no `onFailure`** (`k3`; `timeout: 3`, the script sleeping 60 s): the
   prompt ran, in one turn and 4.6 s. The hook's log was not kept: the duration is the evidence.
-- Not shown: `onFailure: "block"` on this event (item 74: `PreToolUse` only); a scheduled prompt;
-  another session's message.
+- `onFailure: "block"` ends it late or dead. [[topic:hook-failure]]
+- Not shown: a scheduled prompt; another session's message.
 
 ## Item 92 — `CLAUDE_CODE_EXECPATH`
 

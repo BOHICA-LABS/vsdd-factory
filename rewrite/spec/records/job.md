@@ -28,6 +28,9 @@ itself re-attaches: the first call starts the job, and every call waits for it a
 or `{ok: true, state: "pending", retry: "<the same command>"}`. There is no job id to carry. A product
 started by `vsdd env start` is a job record with its port, process id and the caller's agent id, and is
 stopped by `env stop`, by the hook runner when that agent stops, and by the checkpoint for anything left.
+A product started while flags are on carries `flags`: the keys the override variable turned on
+(F-KEY of [[table:flag-story-checks]]), at most 8 named in `on`, their total in `on_n`; started with the
+flags off it carries no such key.
 
 Written by any long command, the first time it is run for that key; and by `vsdd env start`.
 

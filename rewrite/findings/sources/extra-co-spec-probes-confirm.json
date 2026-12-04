@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-spec-probes-C1-1",
+    "origin": "co-spec-probes, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/hook-failure.md",
+    "problem": "Caused by the fix of P9A-3d, part (2). The change to hook-failure.md cost two sentences their referent. (1) To keep row 26 under the lint's 400 characters, the fixer reworded the whole gate cell, not only its parenthesis, and dropped the key's name. At the base the cell began 'A hook without `onFailure: \"block\"` is cancelled and the call runs'. Now it reads 'Keyless: cancelled hook, the call runs; a wired blocking gate carries the key, ... Only the keyless hook fails open late'. The page names `onFailure: \"block\"` nowhere before line 37, so the row, and line 31's 'the key declared', speak of a key they do not name. (2) The new probe paragraph (lines 34-41) went where the round placed it, after the wiring-test paragraph. That puts it just before 'Both of those rows reach the launcher as uv's exit code 2.' (line 43), whose rows are 18 and 19 ('No Python 3.11 or newer', 'uv cannot run'). They now stand two paragraphs back, behind a probe report about hooks.",
+    "proposed_resolution": "On rewrite/spec/topics/hook-failure.md only. (1) Make row 26's gate cell: 'Without `onFailure: \"block\"` the hook is cancelled and the call runs; a wired blocking gate carries the key, refusing the call at the deadline (probe round 8, items 74 and 83; typed command, item 91 of [[topic:platform-proven-7]]); no watchdog is built (P3OPS-18)'. The dropped clause 'Only the keyless hook fails open late' only restated the first clause. In a scratch clone of the mark this made line 26 390 characters, and spec_lint reported 0 problems. (2) Begin line 43 with 'The rows \"No Python 3.11 or newer\" and \"uv cannot run\" both reach the launcher as uv's exit code 2.' in place of 'Both of those rows reach ...'. Check: python3 -B rewrite/tools/spec_lint.py reports 0 problems. These are sentences, so there is no test.",
+    "packages": ["B8"],
+    "on_slice_path": false
+  }
+]

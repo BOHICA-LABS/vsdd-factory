@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-spec-probes-C2-1",
+    "origin": "co-spec-probes, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/status.md",
+    "problem": "Caused by the fix of co-tests-late-2-C1-2. This is the referent class of co-spec-probes-C1-1, on a second page. The remedy's words went in between 'the terminal remedy' and its relative clause. The sentence now reads (lines 68-72) '... `--fix` answers `failed` with the terminal remedy `mv .factory .factory.old && git worktree prune && vsdd init`, then copy `.factory.old/local` to `.factory/local` to keep this machine's run records, which a person runs: the tool never moves a person's state directory by itself.' So 'which a person runs' now follows 'this machine's run records' and reads as if the records were what a person runs. The facts are right: the remedy is word for word status_fix.py repair_mount lines 76-80, and the two tests pass. spec_lint reports 0 problems; nothing checks a sentence's grammar.",
+    "proposed_resolution": "Change only the lines of the paragraph this entry owns (the page is bound; no other line moves). Make its last three lines: 'terminal remedy, which a person runs: `mv .factory .factory.old && git worktree prune && vsdd init`, / then copy `.factory.old/local` to `.factory/local` to keep this machine's run records. The tool never / moves a person's state directory by itself.' This was tried in a scratch clone of the mark 3a12acf7: the page is 6,177 bytes, the diff is one hunk of 3 lines inside the paragraph, and python3 -B rewrite/tools/spec_lint.py reports 0 problems. The fix is spec text only and needs no test; it is read back against status_fix.py repair_mount lines 76-80.",
+    "packages": ["S2c"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-spec-probes-C2-2",
+    "origin": "co-spec-probes, confirmation",
+    "severity": "minor",
+    "where": "rewrite/tools/spec_lint.py",
+    "problem": "The round's 13:32 rule asks the confirmer to say so when a sentence has no guard. These sentences have none: in a scratch clone of the mark 3a12acf7 each break below left python3 -B rewrite/tools/spec_lint.py at 0 problems. This unit did not cause it, and the file is not this unit's. (1) Bracket balance. With ORCH-335's unclosed parenthesis put back on topics/project-configuration.md line 270 ('([[config:team]]. Every'), the lint still gives 0. The rule that is broken: spec_lint checks that every [[kind:id]] link resolves, but not that a paragraph's parentheses and brackets close. ORCH-335's first pass shipped exactly that defect, and only a reader's eye caught it. (2) Restated code text. On commands/status.md the remedy was misspelled ('mv .factory .factory.bak && vsdd init') and also removed. The lint gives 0 either way, and tests/unit/test_co_tests_late_2_round.py plus tests/unit/test_status_fix.py still pass (35 passed), because they hold the code's words and not the page's. (3) Prose referents and restated facts. Each of these breaks also gave 0: row 26 of topics/hook-failure.md back to 'Keyless: cancelled hook ...', line 43 back to 'Both of those rows reach ...', and 'Code never writes it.' back on topics/project-configuration.md. By contrast, a link to a thing the registry does not hold, a page padded to 16,437 bytes and a table row of 431 characters were each reported (1 problem each).",
+    "proposed_resolution": "(1) In rewrite/tools/spec_lint.py, add a rule. In every Markdown file, outside fenced blocks and inline code spans (parsed as CommonMark parses them, across line breaks), the '(' and ')' and the '[' and ']' of each paragraph must balance. A paragraph that does not is reported as '<file>: paragraph at line <n> has an unclosed bracket'. Measured on the mark: a naive per-paragraph count flags one paragraph in all of rewrite/spec (topics/state-directory.md line 135), an artefact of its code spans, so the rule costs nothing today. Break: put '([[config:team]]. Every' back on topics/project-configuration.md line 270; the lint must report 1 problem naming that page. (2) and (3) No check can hold these. The 13:32 rule forbids a test that reads rewrite/spec, because such tests fail once cutover step X3 moves the tree. So they are held by reading only, and the confirmer's read-back against the code is their guard. Record that as the known limit of spec rounds in ORCHESTRATION.md section 3, beside the spec_lint line. Do not open a new test.",
+    "packages": ["close-out"],
+    "on_slice_path": false
+  }
+]

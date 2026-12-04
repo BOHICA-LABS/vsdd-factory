@@ -32,8 +32,9 @@ writes the file itself ([[topic:project-configuration]]).
   `hooks.rules.<rule>.<name>` — `scope` for `auto-allow`, `strength` or the
   rule's own key otherwise; `caps.waived` and `caps.<kind>`;
   `commands.env.<NAME>`. Anything else — the `schema` key, a section, a
-  table, a list of tables — is refused. `team.enabled` becomes settable when
-  team-core's loader row lands ([[table:team-config-keys]]); a `flags.*` key
+  table, a list of tables — is refused. `team.enabled` and `team.min_plugin`
+  are settable, as leaves of the one key list whose rows are in
+  [[table:team-config-keys]]; a `flags.*` key
   waits for flags-plan, which adds a fifth form to these four
   ([[table:flag-config-keys]]).
 - **D2. The value.** A string or a rule strength is the argument as typed.

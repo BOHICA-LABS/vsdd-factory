@@ -64,6 +64,13 @@ that no lock entry names, the run itself nor its parent, reading the lock's own 
 `dead_run` names the run a person may look at. Its `proven` row marks a verification property a
 `verify` closure lists under `proven` (survey-upkeep 3.7).
 
+A mount whose pointer `.factory/.git` alone is gone is repaired by `--fix` (the repair `mount` answers `done`
+and the condition is `ready` again); with the pointer and the worktree's administrative entry
+(`.git/worktrees/-factory`) both gone nothing is left to repair from, and `--fix` answers `failed` with the
+terminal remedy `mv .factory .factory.old && git worktree prune && vsdd init`, then copy
+`.factory.old/local` to `.factory/local` to keep this machine's run records, which a person runs: the
+tool never moves a person's state directory by itself.
+
 On the `partial` condition (broken mount) the briefing names `/vsdd-factory:status --fix`, which remounts;
 uncommitted files in the old directory are kept and reported. It reports "commands not configured" when
 `[commands]` keys are unset — "a gate with no command still never reads as a pass". It reports a waived

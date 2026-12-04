@@ -45,7 +45,8 @@ run record and in a closure (`admitted_by` this run), creates `story/<id>` [...]
 worktree with the worktree library, under the run's lock. Run again for a story it has admitted, it measures
 the gate again, admits nothing new, and returns the same unit when the story still passes" ([[record:run]],
 [[record:closure]]; CL-R3 part 3). The result's `metrics.missing` lists the needs of the stored route that
-no admitted story answers. The commit the branch is cut from,
+no admitted story answers; a passing gate plan carries the key in both forms — the whole plan's
+measure and `--story` after its admission — an empty list when nothing is left. The commit the branch is cut from,
 and where it is recorded, is the base of [[topic:worktrees]]. A parent may
 pass only a unit the tool returned to this run: "every gate and `vsdd story deliver` check that the story is
 recorded in the run they are given, that its worktree exists at the recorded path and that its branch

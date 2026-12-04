@@ -1,0 +1,14 @@
+[
+  {
+    "id": "ORCH-335",
+    "outcome": "not-fixed",
+    "what_was_done": "The fact is right and the old sentence is gone (grep -c 'Code never writes it' prints 0; measured in a scratch project: vsdd init writes '[team]', 'enabled = false', 'min_plugin = \"\"' at factory.toml lines 121-123, and vsdd config set writes both keys). But the new sentence is malformed: the page reads 'only a person changes it ([[config:team]]. Every clone' (rewrite/spec/topics/project-configuration.md line 270), its parenthesis never closed, while the outcome file quotes '([[config:team]]).' as the page's text. spec_lint does not check brackets (0 problems). To do: close the parenthesis, so that line 270 reads 'the section with both defaults, only a person changes it ([[config:team]]). Every clone' (tried in a scratch clone of the mark: 14,836 bytes, spec_lint 0 problems); change no other line.",
+    "where": "rewrite/spec/topics/project-configuration.md"
+  },
+  {
+    "id": "co-tests-late-2-C1-2",
+    "outcome": "not-fixed",
+    "what_was_done": "The two cases are now told apart, and each half of the paragraph is true of the code (status_fix.py repair_mount: _answer('mount', 'done', ...) after git worktree repair or mount_state, judged by detect() == 'ready'; the failed branch at lines 75-82; mount_state never moves .factory; test_pointer_deleted_is_mounted_again and test_pointer_and_admin_entry_gone_answers_failed: 2 passed through the queue). But the round asked that the remedy be named as the code prints it, and the paragraph says only 'with the terminal remedy, which a person runs' (rewrite/spec/commands/status.md lines 67-70). The remedy's words stand nowhere in rewrite/spec (grep -rn 'factory.old' rewrite/spec: no hit), so a reader of the page cannot learn what to run. To do: inside the same new paragraph and nowhere else on the page (it is bound), after 'the terminal remedy' give the code's words: '`mv .factory .factory.old && git worktree prune && vsdd init`, then copy `.factory.old/local` to `.factory/local` to keep this machine's run records', keeping 'which a person runs: the tool never moves a person's state directory by itself'.",
+    "where": "rewrite/spec/commands/status.md"
+  }
+]

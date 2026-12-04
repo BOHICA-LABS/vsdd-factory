@@ -59,6 +59,9 @@ baseline check passed; every earlier wave is closed; `[commands]` is configured
 - Gate: every open finding is claimed fixed; the commit is the delivered fix story's `merged_sha`,
   and empty when its fix story was not delivered — an undelivered fix story's finding comes back
   in the next round's claims.
+- A fix story's dispute has no channel at this gate in 1.0: the script claims every open finding
+  fixed with the delivered story's commit, so the arbiter rules on what the reviewers still uphold
+  and can dismiss nothing as disputed; a finding upheld at the cap goes to a person.
 
 ### close
 
