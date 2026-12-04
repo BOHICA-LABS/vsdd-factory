@@ -545,7 +545,20 @@ def frame_config(ctx) -> dict:
         "intent": ctx.texts.get("intent", ""),
         "severity": ctx.texts.get("severity", ""),
         "baseline": _frame_baseline(ctx, cycle),
+        "brief": _frame_brief(ctx),
     }
+
+
+def _frame_brief(ctx) -> str:
+    """Whether a brief stands (ORCH-236, clause 1): the artifact kind
+    ``brief``'s path, project-relative, when the file stands on disk, and
+    ``""`` when it does not. Read from the registry and the disk — never
+    from the baseline's word: a released brownfield project has a version
+    as its baseline and still no brief."""
+    from ..artifacts import registry
+
+    rel = registry().kinds["brief"].raw_glob.split(",", 1)[0].strip()
+    return rel if (Path(ctx.root) / rel).is_file() else ""
 
 
 def _frame_baseline(ctx, cycle: dict) -> str:

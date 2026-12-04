@@ -144,7 +144,9 @@ whole object in the schema's empty form ([[topic:command-conventions]]). Decisio
 - D5: the per-workflow values ride `config.frame` of the survey object, never a new schema key:
   `spec` carries `amendment`; `feature` `request`, `queued`, `route`, `amendment`, `intent`,
   `severity`, `baseline` — the cycle's stored one; `baseline_of`'s reading when the cycle stored
-  none (ORCH-198); `discover` `mode`, `sources`, `ideas_dir`; `ingest` `mode`, `source`,
+  none (ORCH-198); `brief` — the artifact kind `brief`'s path when its file stands on disk, and
+  the empty string when it does not, read from the registry and the disk, never from the
+  baseline's word (ORCH-236); `discover` `mode`, `sources`, `ideas_dir`; `ingest` `mode`, `source`,
   `inventory`; `spike` `question`.
 - D6: a `feature` request is resolved and written once `project_ready` and the marker hold, before
   any other check; the text is a `CR` id, or the body of a queued or active request, or new; with no

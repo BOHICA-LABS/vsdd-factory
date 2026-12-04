@@ -636,6 +636,25 @@ class TestReviewerAgentFiles(unittest.TestCase):
         self.assertIn("adversary: `novelty` and `challenge`.", (METHODS / "score-ideas.md").read_text(encoding="utf-8"))
         self.assertIn("score-ideas", SET["adversary"])
 
+    def test_review_specs_reads_the_request_where_there_is_no_brief(self):
+        """ORCH-236 clause 4: the brief is an input where the task names one;
+        where the task says the project has none, step 3 reads the request;
+        and an input the task named that is missing still means blocked."""
+        text = self.methods["review-specs"]
+        self.assertIn("the brief, where the task names one;", text)
+        # fix-feature-brief-C1-1: where the project has no brief the change
+        # request is the input, at the path the task gives — the reviewer has
+        # no shell and reads paths as given.
+        self.assertIn("where the task says the project has no brief, the change request at the path the task gives;", text)
+        self.assertIn("behaviour the request asks for that no contract states", text)
+        self.assertIn("A required input that is missing means `blocked`, not a substitute.", text)
+        # The on-demand reading of the brief is asserted whole: a bare 'else
+        # none' is satisfied by the Scope's reading on the same line and would
+        # miss the brief's own going.
+        self.assertIn(
+            "the brief is the brief.md Glob finds under `<project dir>/.factory/specs`, else none;",
+            text)
+
 
 class TestBrokenFilesAreNamed(unittest.TestCase):
     """t9: each check names a missing file, row or section, and gives [] on

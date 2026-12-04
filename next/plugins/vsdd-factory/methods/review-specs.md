@@ -4,14 +4,14 @@
 The spec loop of a `spec` and a `feature` run, once a review unit; the review of an `ingest`; the lens `specs` of an on-demand review.
 
 ## Inputs
-The unit's files; the contracts of the unit; the brief; the review rules; the items to account for; the claims to verify. Use paths as given. With no shell, Glob `**/<id>.md` under `<project dir>/.factory/specs`, the one state root an agent may search, for contracts only; nothing found is `blocked`. A required input that is missing means `blocked`, not a substitute.
+The unit's files; the contracts of the unit; the brief, where the task names one; where the task says the project has no brief, the change request at the path the task gives; the review rules; the items to account for; the claims to verify. Use paths as given. With no shell, Glob `**/<id>.md` under `<project dir>/.factory/specs`, the one state root an agent may search, for contracts only; nothing found is `blocked`. A required input that is missing means `blocked`, not a substitute.
 
 On an on-demand review the unit's files are what Glob finds under the Scope, else none; the contracts of the unit are what the contract Glob above finds; a cited contract that is not found stays blocked, and they are none when no contract is cited; the brief is the brief.md Glob finds under `<project dir>/.factory/specs`, else none; the claims to verify are none, as the prompt's last line declares.
 
 ## Steps
 1. Read the unit's files, the brief and the review rules. Each contract of the unit is an item to account for.
 2. Per contract: a test can decide it; one reading; no conflict with the other files of the unit.
-3. Across the unit: behaviour the brief asks for that no contract states; a contract nothing asks for; an id resolving to no file; a recovered contract against its analysis.
+3. Across the unit: behaviour the brief asks for that no contract states — where the task says the project has none, behaviour the request asks for that no contract states; a contract nothing asks for; an id resolving to no file; a recovered contract against its analysis.
 4. Per claim, read the file: `resolved`, `not_resolved` or `withdrawn`.
 5. Shape each finding: `scope` `spec`; `owner` the file's planner (`product-owner`, `architect`, `ux-designer`; `codebase-analyzer` for an analysis file); category `spec` or `traceability`; `location.path` relative to the project root, with lines and a `quote` copied from the file (a hook checks it); `spec_ref`, or `repro`, when critical or high.
 6. Per item to account for, those not yet covered first: one `coverage` entry, the item copied: `checked`, `not_checkable` with the reason, or `skipped` with a note.

@@ -281,13 +281,14 @@ test('amend::route', async () => {
   const byArg = await runFeature({ ...SCENARIOS.amendArg })
   assert.equal(clerkLines(byArg, /vsdd feature route/).length, 0)
   assert.equal(byArg.result.route, 'standard')
-  assert.ok((byArg.calls || []).some((c) => (c.prompt || '').includes('The requests are the change requests under /proj/.factory/requests')), 'the amendment Q, not a change request')
+  assert.ok((byArg.calls || []).some((c) => (c.prompt || '').includes('Amendment requests, if any, are the change requests under /proj/.factory/requests')), 'the amendment Q beside the change request')
+  assert.ok((byArg.calls || []).every((c) => !(c.prompt || '').includes('Change request .')), 'the empty change request is never spelled')
 
   // amend given but the survey marked none: the relay decides (5.1), never M6
   // (WR-wf-feature-13). The route answer runs the run to its end.
   const unmarked = await runFeature({
     args: { request: 'r', amend: true },
-    config: (c) => ({ ...c, frame: { amendment: false, baseline: 'v1.2.0' } }),
+    config: (c) => ({ ...c, frame: { amendment: false, baseline: 'v1.2.0', brief: '.factory/specs/product/brief.md' } }),
     close: [{ ok: true, error: '', status: 'done', progress: true, decisions: [], next: { kind: '' } }],
   })
   assert.notEqual(unmarked.result.summary, 'The survey named no change request (config.frame.request).')
@@ -297,7 +298,7 @@ test('amend::route', async () => {
   // amendment's requests sentence, never the empty 'Change request .'.
   const body = (c) => (c.prompt || '').split('\n').slice(1).join('\n')
   const tasks = (unmarked.calls || []).filter((c) => c.agentType !== 'vsdd-factory:clerk')
-  assert.ok(tasks.some((c) => body(c).startsWith('The requests are the change requests under /proj/.factory/requests')),
+  assert.ok(tasks.some((c) => body(c).startsWith('Amendment requests, if any, are the change requests under /proj/.factory/requests')),
     'the delta task opens with the amendment\'s requests')
   assert.ok(tasks.every((c) => !body(c).includes('Change request .')), 'no empty change request in any task')
 })

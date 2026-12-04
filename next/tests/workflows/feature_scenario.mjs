@@ -25,7 +25,7 @@ export const ROOT = path.resolve(HERE, '..', '..')
 // phase-free story: one gated step inside a try whose catch swallows the throw, no clerk call.
 export const UNIVERSAL = {
   args: { request: 'r' }, text: 'r', free: 'request',
-  survey: (s) => ({ ...s, config: surveyConfig({ ...(s.config || {}), frame: { request: 'CR-1', amendment: false, baseline: '' } }) }),
+  survey: (s) => ({ ...s, config: surveyConfig({ ...(s.config || {}), frame: { request: 'CR-1', amendment: false, baseline: '', brief: BRIEF_PATH } }) }),
   children: { 'vsdd-factory:story': UNIVERSAL_CHILD_FILE() },
 }
 
@@ -84,9 +84,18 @@ export const READY = TABLES.READY
 export const tables = () => ({ PARTS, FIXES, READY, FAST_ROUTES: TABLES.FAST_ROUTES, ROUTE: TABLES.ROUTE })
 
 // The opening lines, spelled as the script's W spells them, from the script's own table.
-const dirsLine = (parts) => `Specification directories: ${parts.map((p) => `${p} .factory/${TABLES.partDirs[p]}`).join(', ')}; the brief at .factory/specs/product/brief.md.`
+// The brief stands when the frame carries the key (ORCH-236): with it the opener names the
+// brief at the frame's path; without it the opener says there is none, in the script's own
+// ruled sentence.
+export const BRIEF_PATH = '.factory/specs/product/brief.md'
+export const NO_BRIEF_SENTENCE = 'This project has no brief: its specification was recovered from the code. The change request and the change analysis are what the specification is judged against.'
+const dirsLine = (parts, brief = BRIEF_PATH) => {
+  const dirs = `Specification directories: ${parts.map((p) => `${p} .factory/${TABLES.partDirs[p]}`).join(', ')}`
+  return brief ? `${dirs}; the brief at ${brief}.` : `${dirs}. ${NO_BRIEF_SENTENCE}`
+}
 export const OPENER = dirsLine(['product', 'architecture', 'ux'])
 export const OPENER_PRODUCT = dirsLine(['product'])
+export const OPENER_NO_BRIEF = dirsLine(['product', 'architecture', 'ux'], '')
 
 // ---------------------------------------------------------------- the shapes
 
@@ -368,7 +377,7 @@ const surveyResult = ({ sc, config }) => ({
   project_dir: '/proj', plugin_root: '/plugin', head: 'b000', preconditions: [],
   done: sc.done || [], units: sc.units === undefined ? [storyUnit('S-1.01')] : sc.units,
   elsewhere: sc.elsewhere,
-  config: config || surveyConfig({ frame: { request: 'CR-1', amendment: false, baseline: 'v1.2.0' } }),
+  config: config || surveyConfig({ frame: { request: 'CR-1', amendment: false, baseline: 'v1.2.0', brief: BRIEF_PATH } }),
   limits: sc.limits || {}, spikes_used: 0, rounds_used: sc.rounds_used || 0,
   decisions: [], waived: [], next: { kind: 'workflow', command: 'vsdd-factory:feature', args: {} },
 })
@@ -455,7 +464,7 @@ const clerkAnswer = (sc) => (prompt) => {
   if (/vsdd survey feature/.test(line)) {
     if (sc.surveySilent) return null // the clerk invents nothing: relay's fallback answers
     if (sc.surveyAnswers && sc.surveyAnswers.length) return sc.surveyAnswers.length > 1 ? sc.surveyAnswers.shift() : sc.surveyAnswers[0]
-    const config = sc.config ? sc.config(surveyConfig({ frame: { request: 'CR-1', amendment: false, baseline: 'v1.2.0' } })) : undefined
+    const config = sc.config ? sc.config(surveyConfig({ frame: { request: 'CR-1', amendment: false, baseline: 'v1.2.0', brief: BRIEF_PATH } })) : undefined
     const base = surveyResult({ sc, config })
     return sc.surveyShape ? sc.surveyShape(base) : base
   }
@@ -653,12 +662,12 @@ export const SCENARIOS = {
   },
   // Row 5: the amendment.
   amendRun: {
-    config: (c) => ({ ...c, frame: { amendment: true, baseline: 'v1.2.0' } }),
+    config: (c) => ({ ...c, frame: { amendment: true, baseline: 'v1.2.0', brief: BRIEF_PATH } }),
     close: [{ ok: true, error: '', status: 'needs_human', progress: true, decisions: [{ id: 'spec@c-1', kind: 'spec', summary: 'the amended set' }], next: { kind: 'human' } }],
   },
   amendArg: {
     args: { request: 'r', amend: true },
-    config: (c) => ({ ...c, frame: { request: 'CR-1', amendment: true, baseline: 'v1.2.0' } }),
+    config: (c) => ({ ...c, frame: { request: 'CR-1', amendment: true, baseline: 'v1.2.0', brief: BRIEF_PATH } }),
     close: [{ ok: true, error: '', status: 'needs_human', progress: true, decisions: [], next: { kind: 'human' } }],
   },
   // Row 6: resume on the standard route; a person's revise.

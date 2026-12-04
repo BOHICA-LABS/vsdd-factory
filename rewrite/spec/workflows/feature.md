@@ -54,10 +54,22 @@ ingest whose `spec` decision is approved, or an import). With `amend`: a cycle i
   the amendment's requests; only a run sent without `amend` ends blocked when the survey named no
   change request.
 - Every non-clerk task of the delta, drafting and evolve stages opens with the change request
-  (`Change request <CR>.`, or the amendment's requests directory), and, after `delta`, with the
+  (`Change request <CR>.` whenever the survey's frame names one), and, after `delta`, with the
   change analysis's path in the cycle's `feature` closure — on the fast routes too, together with
   the specification directories and the review rules, so the architect and the story-writer read
-  the same opening on either route.
+  the same opening on either route. The tasks of the review loop open the same way, the change
+  request at the path the task gives: a reviewer of an amended specification judges it against
+  what was asked. In a run the survey marks as holding
+  the amendment, or one sent with `amend`, the amendment's requests sentence stands beside the
+  request's, never in its place, worded so an empty set is no surprise: "Amendment requests, if
+  any, are the change requests under `.factory/requests` whose frontmatter holds `amendment:
+  true`, `cycle: <cycle>` and `status: active`."; a run with neither a request nor an amendment
+  keeps M6 and the relay's decision. The opener names the brief when the survey's `config.frame.brief`
+  gives its path; when it gives the empty string the opener says so in one sentence and names what
+  stands in its place — "This project has no brief: its specification was recovered from the code.
+  The change request and the change analysis are what the specification is judged against." — and
+  the amendment's sentence reads "change what the request and the direction ask"; a frame without
+  the `brief` key reads as the empty string.
 - Produces: delta record and delta data — intent, severity, contracts changed and added, modules,
   whether any is critical, UI, cross-repository, estimated files. The route and its `readiness` are
   [[command:feature-route]]; the readiness rows are the chore stories the project still needs, in

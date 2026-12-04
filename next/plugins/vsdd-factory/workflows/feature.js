@@ -4644,20 +4644,38 @@ try {
   // analysis the delta step wrote, the specification directories and review rules,
   // the amendment mark, and the person's word (WS 3.3's W).
   const DR = `${RUN.dir}/.factory/cycles/${safe(s.cycle)}/units/feature.json`
-  // Q's amendment form follows the argument (plan 3.3 'with amend',
-  // WR-wf-feature-C1-1): a run the person sent with amend that the survey did
-  // not mark opens its tasks with the amendment's requests, never an empty
-  // change request.
+  // Q names the cycle's own request whenever the survey gives one, and the
+  // amendment's requests sentence stands beside it, never in its place,
+  // worded so an empty set is no surprise (ORCH-237, the ruling's rider).
+  // The amendment form still follows the argument (plan 3.3 'with amend',
+  // WR-wf-feature-C1-1): a run the person sent with amend that the survey
+  // did not mark opens its tasks with the amendment's sentence; a run with
+  // neither a request nor an amendment keeps M6 and the relay (R4, R6).
   const Q = (amendMark || amend)
-    ? `The requests are the change requests under ${RUN.dir}/.factory/requests whose frontmatter holds amendment: true, cycle: ${safe(s.cycle)} and status: active.`
+    ? `${CR ? `Change request ${CR}. ` : ''}Amendment requests, if any, are the change requests under ${RUN.dir}/.factory/requests whose frontmatter holds amendment: true, cycle: ${safe(s.cycle)} and status: active.`
     : `Change request ${CR}.`
+  // The review loop's reviewers have no shell and read paths as given
+  // (their method says so): the request is named at the path it stands at,
+  // whenever the survey gives one (ORCH-236 clause 3; the confirmed gap
+  // fix-feature-brief-C1-1 — a reviewer left with the id alone reports it
+  // as an id resolving to no file).
+  const RP = CR ? ` The change request is at ${RUN.dir}/.factory/requests/${CR}.md.` : ''
   const HOLDOUT = 'Holdout directory: .factory/holdout.'
+  // The opener names the brief only when the survey's frame says one stands
+  // (config.frame.brief, ORCH-236 clause 1, read from the registry and the
+  // disk); a frame without the key is read as no brief — the tool that
+  // ships with the script always writes the key.
+  const BRIEF = typeof frame.brief === 'string' && frame.brief ? frame.brief : ''
+  const NO_BRIEF = 'This project has no brief: its specification was recovered from the code. The change request and the change analysis are what the specification is judged against.'
+  const dirsOf = (dirs) => (dirs && dirs.length ? dirs : PARTS.filter(([p]) => p !== 'scenarios').map(([p]) => p))
+    .map((p) => `${p} .factory/${partDirs[p]}`).join(', ')
   const W = (extra, dirs) => [
-    `Specification directories: ${(dirs && dirs.length ? dirs : PARTS.filter(([p]) => p !== 'scenarios').map(([p]) => p))
-      .map((p) => `${p} .factory/${partDirs[p]}`).join(', ')}; the brief at .factory/specs/product/brief.md.`,
+    BRIEF
+      ? `Specification directories: ${dirsOf(dirs)}; the brief at ${BRIEF}.`
+      : `Specification directories: ${dirsOf(dirs)}. ${NO_BRIEF}`,
     typeof config.review_rules === 'string' && config.review_rules ? `Review rules: ${config.review_rules}.` : '',
     amendMark
-      ? 'This run amends an approved specification: change what the brief and the direction ask; retire, never delete.'
+      ? `This run amends an approved specification: change what ${BRIEF ? 'the brief' : 'the request'} and the direction ask; retire, never delete.`
       : '',
     guidanceText ? `Direction from the person: ${guidanceText}.` : '',
     revise && typeof revise.note === 'string' && revise.note ? `Direction from the person: ${revise.note}.` : '',
@@ -4968,7 +4986,11 @@ try {
         const gapsOf = (p) => gaps.filter((item) => itemsOfPart(p).includes(item))
         const jobsHere = []
         for (const { name, part, ui } of desk) {
-          const task = W(ui
+          // Every task of the review loop names the cycle's change request
+          // and the change analysis's path, with or without a brief
+          // (ORCH-236 clause 3): a reviewer of an amended specification
+          // judges it against what was asked.
+          const task = `${Q}${RP} The change analysis is at ${DR}. ` + W(ui
             ? `Review the UX specification under .factory/specs/ux with the heuristics lens. Review items: ${itemsOfPart('ux').join(', ') || 'nothing'}. `
               + `The commit under review: ${set.sha}. Name the owner of each finding as your method directs. `
               + `Claims to verify from the last pass: ${JSON.stringify(claimsByName.get(name))}. Not yet covered: ${gapsOf('ux').join(', ') || 'nothing'}.`
