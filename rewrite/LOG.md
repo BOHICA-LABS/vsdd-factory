@@ -6053,3 +6053,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - the kill legs' NOs read: my launch flag put twelve minutes on every attempt; ORCH-376; the rerun waits for a free place Written at 11:07.
 
 - e2e-smoke's third round closed; the unit sealed, its join running; gen_next_yml repaired for the unit's workflow; ORCH-377 to ORCH-379 Written at 11:15.
+
+- fix-upkeep-riders closed after its second pass, sealed e8b385f9, joining; fix-route-toolchain launches at its stacking Written at 11:19.
