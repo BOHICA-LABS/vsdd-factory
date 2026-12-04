@@ -128,12 +128,20 @@ jobs:
             echo "Claude Code ${have%% *} is installed, not ${{ matrix.claude }}."
             exit 1
           fi
+      # The validator runs once, and --strict turns every warning into exit 1,
+      # so the step keeps the validator's own exit in a file instead of letting
+      # it end the job: the judge (tests/lint/test_ci_validate.py) decides from
+      # the answer's content, no error and every warning a dated known one
+      # (ORCH-213).
       - name: Validate the plugin
-        run: claude plugin validate --strict plugins/vsdd-factory
+        run: |
+          set +e
+          claude plugin validate --strict --json plugins/vsdd-factory > "$RUNNER_TEMP/validate.json"
+          echo $? > "$RUNNER_TEMP/validate.exit"
+          set -e
       - name: What the plugin provides is in the roster
         run: |
-          claude plugin validate --strict --json plugins/vsdd-factory > "$RUNNER_TEMP/validate.json"
-          python3 -B tests/lint/test_ci_validate.py "$RUNNER_TEMP/validate.json"
+          python3 -B tests/lint/test_ci_validate.py "$RUNNER_TEMP/validate.json" --exit "$RUNNER_TEMP/validate.exit"
       - name: Plugin directory profile (report, non-blocking)
         continue-on-error: true
         run: claude plugin validate --strict --profile directory plugins/vsdd-factory

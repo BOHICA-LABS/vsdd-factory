@@ -1,0 +1,14 @@
+[
+ {
+  "id": "fix-validate-strict-C2-1",
+  "origin": "fix-validate-strict, confirmation",
+  "severity": "major",
+  "where": "next/tests/lint/test_ci_validate.py",
+  "problem": "Class not closed. This is the class of fix-validate-strict-C1-1, in the same function: the walk of _containers does not read part of the answer. The judge passes an answer that holds a non-empty errors list it never reads. When _containers walks a node it skips the keys 'errors' and 'warnings' (`if key in (\"errors\", \"warnings\"): continue`), so it never walks a member of a problem list. A known warning that carries an errors list, or a warnings list of its own, is accepted by its path and prefix, and nothing it carries is judged. rewrite/spec/packaging/ci.md says the script judges 'every `errors` list of it empty', and ruling C of the round says the leg fails 'when any `errors` list of the answer is not empty' and that the judge walks 'any other object that carries them'. Measured on the worktree with `python3 -B tests/lint/test_ci_validate.py <answer> --exit <a file holding 1>`, using LATEST_REPORT with one part changed: (1) contents[0].warnings[0] given \"errors\": [\"inner\"] gives exit 0 and 'ok: 20 agents, 13 skills, 10 workflows provided, all in the roster'; (2) contents[0].warnings[0] given \"warnings\": [{\"path\": \"fonts\", \"message\": \"a warning of a later release\"}] gives exit 0 and the same line. The old strict exit failed both. The first fix pass (204c379a) wrote the skip and the second kept it. The second pass closed the two shapes C1-1 named (a value that is no list, a list inside a list), not the rule. This is not on the path of ordinary use: 2.1.336 answers flat warnings of the form {path, message, code}.",
+  "proposed_resolution": "Change of approach: one walk under one rule. In _containers (next/tests/lint/test_ci_validate.py), remove the skip of the keys 'errors' and 'warnings'. Every node of the answer is then walked, the members of the problem lists among them, and a member that carries an errors or warnings list is judged as a container of its own, labelled for example contents[0].warnings[0]. Measured in a clone of the last mark: with the two lines removed, case (1) gives exit 1 with 'contents[0].warnings[0]: error: inner', case (2) gives exit 1 with 'contents[0].warnings[0]: warning not on the known list: {\"message\": \"a warning of a later release\", \"path\": \"fonts\"}', and the validate tests of test_ci_validate.py and test_ci_workflow.py stay green (15 passed, 1 skipped). Add both cases as rows of test_judge_verdicts (T18), each refused with its line printed. Add a breaks row FVS-WALK-MEMBERS to next/tests/lint/fix_validate_strict_breaks.json that puts the skip back; it must be held. Update the docstring of _containers, which says 'Keys named errors or warnings are themselves left unwalked'.",
+  "packages": [
+   "CI"
+  ],
+  "on_slice_path": false
+ }
+]

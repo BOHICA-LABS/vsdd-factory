@@ -137,4 +137,9 @@ bundled one, and with which options, is probe 33 of [[doc:platform]]. Third, for
 bundled server needs a one-time approval per project.
 
 Package versions are pinned exactly; a lint test rejects `@latest`. Lint L-MAN checks the manifest fields
-([[table:lint-checks]]); `claude plugin validate --strict` is clean at package B1.
+([[table:lint-checks]]); `claude plugin validate --strict` is clean at package B1 but for the known warnings of the
+validate job's judge ([[packaging:ci]]), each named with the date it was accepted. The first of them — accepted on
+2026-12-03, first given by Claude Code 2.1.336 — says that the catalog of claude.ai refuses a plugin with files in its
+`bin/` folder, though Claude Code loads it: the plugin keeps `bin/vsdd`, for the design puts the command on a session's
+PATH through it and every skill, agent and hook text calls `vsdd` by name, so publishing to that catalog — the command
+moved out of `bin/` and called by path everywhere — is a decision of its own, not a correction.

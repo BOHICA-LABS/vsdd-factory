@@ -1,0 +1,63 @@
+[
+ {
+  "id": "FVS-KNOWN-ROW",
+  "file": "next/tests/lint/test_ci_validate.py",
+  "old": "KNOWN_WARNINGS = (\n    {\n        \"path\": \"bin\",\n        \"prefix\": \"claude.ai refuses a plugin with files in its bin/ folder\",\n        \"accepted\": \"2026-12-03\",\n        \"release\": \"2.1.336\",\n        \"reason\": (\"the plugin puts vsdd on a session's PATH through bin/; Claude Code loads\"\n                   \" it; the catalog of claude.ai would refuse the plugin\"),\n    },\n)",
+  "new": "KNOWN_WARNINGS = ()",
+  "tests": [
+   "tests/lint/test_ci_validate.py::test_judge_accepts_the_stored_answer",
+   "tests/lint/test_ci_validate.py::test_judge_reports_the_row_that_did_not_come"
+  ],
+  "why": "ORCH-213 row 1 of 3: the table is the judge's verdict, so with the known row dropped the stored 2.1.336 answer is refused and no row is reported unseen; a test that stands is not guarding the list."
+ },
+ {
+  "id": "FVS-WALK-NARROW",
+  "file": "next/tests/lint/test_ci_validate.py",
+  "old": "    queue = [(\"\", report)]",
+  "new": "    queue = [(\"\", report.get(\"manifest\", {}))]",
+  "tests": [
+   "tests/lint/test_ci_validate.py::test_judge_verdicts"
+  ],
+  "why": "ORCH-213 row 2 of 3: the judge walks every errors and warnings list of the answer, the manifest and each element of contents alike; narrowed to the manifest, an error in contents is let through."
+ },
+ {
+  "id": "FVS-EXIT-IGNORED",
+  "file": "next/tests/lint/test_ci_validate.py",
+  "old": "    if status not in ACCEPTED_EXITS:",
+  "new": "    if False and status not in ACCEPTED_EXITS:",
+  "tests": [
+   "tests/lint/test_ci_validate.py::test_exit_status_refused_by_name"
+  ],
+  "why": "ORCH-213 row 3 of 3: the validator's own exit is judged, so that a crash (an exit that is neither 0 nor the strict failure 1) fails the leg by name and not by silence; ignored, exit 2 passes."
+ },
+ {
+  "id": "FVS-MATCH-PATH",
+  "file": "next/tests/lint/test_ci_validate.py",
+  "old": "        if warning.get(\"path\") == row[\"path\"] and warning[\"message\"].startswith(row[\"prefix\"]):",
+  "new": "        if warning[\"message\"].startswith(row[\"prefix\"]):",
+  "tests": [
+   "tests/lint/test_ci_validate.py::test_judge_verdicts"
+  ],
+  "why": "ORCH-213 part 2, the path half of _matching_row: the row matches by the warning's path and the first words of its message; with the path half dropped, the bin row accepts its message from any path, and the bin message carried at another path passes the judge."
+ },
+ {
+  "id": "FVS-MATCH-PREFIX",
+  "file": "next/tests/lint/test_ci_validate.py",
+  "old": "        if warning.get(\"path\") == row[\"path\"] and warning[\"message\"].startswith(row[\"prefix\"]):",
+  "new": "        if warning.get(\"path\") == row[\"path\"]:",
+  "tests": [
+   "tests/lint/test_ci_validate.py::test_judge_verdicts"
+  ],
+  "why": "ORCH-213 part 2, the message half of _matching_row: with the prefix half dropped, any message at the row's path is accepted, and a stranger wearing the bin path passes the judge."
+ },
+ {
+  "id": "FVS-SHAPE-COERCED",
+  "file": "next/tests/lint/test_ci_validate.py",
+  "old": "        for name, value in ((\"errors\", errors), (\"warnings\", warnings)):\n            if value is not None and not isinstance(value, list):\n                where = f\"{label}.{name}\" if label else name\n                raise ReportError(f\"{where} is not a list\")",
+  "new": "        errors = errors if isinstance(errors, list) else []\n        warnings = warnings if isinstance(warnings, list) else []",
+  "tests": [
+   "tests/lint/test_ci_validate.py::test_judge_verdicts"
+  ],
+  "why": "fix-validate-strict-C1-1: an errors or warnings that is no list leaves the judge nothing to read, and it refuses the answer by name (exit 2); coerced to empty instead, a manifest error carried as a string or an object passes the judge unmeasured."
+ }
+]

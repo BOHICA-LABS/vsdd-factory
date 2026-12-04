@@ -29,6 +29,7 @@ from __future__ import annotations
 import copy
 import glob
 import itertools
+import json
 import os
 import re
 import shlex
@@ -41,7 +42,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from test_ci_validate import ROSTER_PATH  # one home for the roster's path (WR-ci-12)
+from test_ci_validate import KNOWN_WARNINGS, LATEST_REPORT, ROSTER_PATH
 
 NEXT = Path(__file__).resolve().parents[2]
 CI_PATH = NEXT / ".github" / "workflows" / "ci.yml"
@@ -1527,7 +1528,10 @@ def test_validate_steps_live(tmp_path: Path) -> None:
     """T11: U5 against the installed Claude Code. Opt-in: D11 (CI_LIVE_VALIDATE=1).
 
     All three steps are taken by name from ci.yml (WR-ci-4), so a misspelt
-    option in the file fails here too.
+    option in the file fails here too.  ORCH-213: the first step keeps the
+    validator's own exit instead of ending the job, so without ``claude`` the
+    step stands -- exit 127 kept in the exit file -- and its judge refuses the
+    answer by name, that nothing skips.
     """
     claude = shutil.which("claude")
     assert claude, "CI_LIVE_VALIDATE=1 is set but claude is not on PATH"
@@ -1558,29 +1562,54 @@ def test_validate_steps_live(tmp_path: Path) -> None:
     print(profile.stdout + profile.stderr)
     assert profile.returncode in (0, 1), "the profile step is a report: it may warn (1) but not crash"
 
-    # Set, but claude gone: a failure that names the tool, never a skip.
+    # Set, but claude gone: the first step keeps the validator's exit (127,
+    # command not found) and stands; its judge then fails by name on the exit
+    # it cannot accept.  RUNNER_TEMP is set: the steps write the report and the
+    # exit file the judge reads.
     env_without = child_env(tmp_path, "bash", "python3")
     env_without["CLAUDE_CONFIG_DIR"] = str(config)
+    env_without["RUNNER_TEMP"] = str(runner_temp)
     lost = run_step(_step_text(doc, "validate", "Validate the plugin"),
                     matrix={}, cwd=NEXT, env=env_without, script_home=tmp_path)
-    assert lost.returncode != 0, "without claude the step fails"
+    print(lost.stdout + lost.stderr)
+    assert lost.returncode == 0, "the step keeps the validator's exit, claude or no claude"
+
+    judged = run_step(_step_text(doc, "validate", "What the plugin provides is in the roster"),
+                      matrix={}, cwd=NEXT, env=env_without, script_home=tmp_path)
+    print(judged.stdout + judged.stderr)
+    assert judged.returncode != 0, "the judge accepts no answer without the validator"
+    assert "cannot measure: the validator exited 127" in judged.stdout + judged.stderr, \
+        judged.stdout + judged.stderr
 
 
 def test_validate_step_texts(tmp_path: Path) -> None:
-    """The validate steps as written call --strict on the plugin, and the leg check holds.
+    """The validate steps as written run the validator once and judge its answer.
 
     Not opt-in (WR-ci-4): T11 runs only under CI_LIVE_VALIDATE=1, but these
     hold from the text alone.  The leg check is run with a stub ``claude``
-    against D8's contract.
+    against D8's contract.  ORCH-213: the validator's exit no longer ends the
+    job -- ``--strict`` treats every warning as an error -- so the first step
+    keeps the exit in a file and the second step's judge decides from the
+    answer's content.
     """
     doc = load_ci()
     strict = _step_text(doc, "validate", "Validate the plugin")
     compared = _step_text(doc, "validate", "What the plugin provides is in the roster")
-    assert strict.strip() == "claude plugin validate --strict plugins/vsdd-factory", strict
-    assert "claude plugin validate --strict --json plugins/vsdd-factory" in compared, compared
-    for text in (strict, compared):
-        assert "--strict" in text, "a blocking step validates strictly"
-        assert "plugins/vsdd-factory" in text, "a blocking step names the plugin directory"
+    # The strict step pinned by equality (ORCH-213, ruling G): one validator
+    # line, nothing silenced, its exit kept, the step never dying with it -- a
+    # second run of the validator or a redirect of its complaints would pass a
+    # looser pin and still answer the leg wrong.
+    assert strict.strip() == (
+        "set +e\n"
+        "claude plugin validate --strict --json plugins/vsdd-factory > \"$RUNNER_TEMP/validate.json\"\n"
+        "echo $? > \"$RUNNER_TEMP/validate.exit\"\n"
+        "set -e"
+    ), strict
+    # Containment for the roster step: `lint-close` (6) extends its script call
+    # with --complete, so the step's parts are held singly, not as a whole.
+    assert "claude" not in compared, "the validator runs once; the roster step only judges the answer"
+    assert 'tests/lint/test_ci_validate.py "$RUNNER_TEMP/validate.json"' in compared, compared
+    assert '--exit "$RUNNER_TEMP/validate.exit"' in compared, compared
 
     leg = _step_text(doc, "validate", "The installed Claude Code is this leg's")
     stubs = tmp_path / "bin"
@@ -1606,6 +1635,66 @@ def test_validate_step_texts(tmp_path: Path) -> None:
     assert exact.returncode == 0, "the leg check passes the floor leg"
     newest = leg_exit_for("2.1.999 (Claude Code)", {"claude": "latest"})
     assert newest.returncode == 0, "the leg check does not hold the latest leg to a version"
+
+
+def test_validate_leg_judges_a_red_strict_answer(tmp_path: Path) -> None:
+    """The 2.1.336 leg through the two steps' own texts, with a stand-in ``claude``.
+
+    ORCH-213: the stored answer of this tree (LATEST_REPORT, the judge file
+    keeps it) has `success` false -- what --strict answers when it warns -- so
+    the validator's exit is 1 and the old step died with it.  Here the first
+    step stands although the stand-in exits 1, and the second step's judge
+    passes the answer with the known warning's line printed.  An answer with a
+    warning on no row of KNOWN_WARNINGS, or an exit neither 0 nor the strict
+    failure, fails that step by name.
+    """
+    doc = load_ci()
+    strict = _step_text(doc, "validate", "Validate the plugin")
+    compared = _step_text(doc, "validate", "What the plugin provides is in the roster")
+    runner_temp = tmp_path / "runner-temp"
+    runner_temp.mkdir()
+    stubs = tmp_path / "bin"
+    stubs.mkdir()
+
+    def stub_with(answer: dict, exit_status: int) -> None:
+        stub = stubs / "claude"
+        stub.write_text("#!/bin/sh\nprintf '%s\\n' " + shlex.quote(json.dumps(answer))
+                        + f"\nexit {exit_status}\n", encoding="utf-8")
+        stub.chmod(0o755)
+
+    env = child_env(tmp_path, "bash", "python3", first=str(stubs))
+    env["RUNNER_TEMP"] = str(runner_temp)
+    report = runner_temp / "validate.json"
+
+    def judged_step():
+        return run_step(compared, matrix={}, cwd=NEXT, env=env, script_home=tmp_path)
+
+    stub_with(LATEST_REPORT, 1)
+    done = run_step(strict, matrix={"claude": "latest"}, cwd=NEXT, env=env, script_home=tmp_path)
+    assert done.returncode == 0, f"the validator's exit 1 no longer ends the step: {done.stdout}{done.stderr}"
+    assert json.loads(report.read_text(encoding="utf-8"))["success"] is False, report.read_text(encoding="utf-8")
+
+    done = judged_step()
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert done.stdout.startswith("ok: 20 agents, 13 skills, 10 workflows"), done.stdout
+    assert KNOWN_WARNINGS[0]["prefix"] in done.stdout, done.stdout
+
+    # A warning on no row of the judge's table still fails the leg, its words printed.
+    stranger = copy.deepcopy(LATEST_REPORT)
+    stranger["contents"][0]["warnings"].append(
+        {"path": "fonts", "message": "a warning of a later release", "code": None})
+    stub_with(stranger, 1)
+    assert run_step(strict, matrix={"claude": "latest"}, cwd=NEXT, env=env, script_home=tmp_path).returncode == 0
+    done = judged_step()
+    assert done.returncode != 0, done.stdout + done.stderr
+    assert "warning not on the known list" in done.stdout and "fonts" in done.stdout, done.stdout
+
+    # An exit neither 0 nor the strict failure is refused by name.
+    stub_with(LATEST_REPORT, 2)
+    assert run_step(strict, matrix={"claude": "latest"}, cwd=NEXT, env=env, script_home=tmp_path).returncode == 0
+    done = judged_step()
+    assert done.returncode != 0, done.stdout + done.stderr
+    assert "cannot measure: the validator exited 2, not 0 or the strict failure 1" in done.stdout, done.stdout
 
 
 def core_fresh_checkout(doc: dict) -> None:

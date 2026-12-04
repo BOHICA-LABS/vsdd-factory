@@ -1,0 +1,12 @@
+[
+ {
+  "id": "fix-validate-strict-C1-1",
+  "origin": "fix-validate-strict, confirmation",
+  "severity": "major",
+  "where": "next/tests/lint/test_ci_validate.py (_containers, judge)",
+  "problem": "Caused by the fix. The judge passes an answer whose errors or warnings it cannot read. _containers keeps an 'errors' or 'warnings' value only when it is a list: any other value (a string, an object) is read as empty, and the key is also left out of the walk, so nothing under it is seen. It also does not walk a list held inside a list. So an answer whose errors come in another shape passes the leg. A later release that changes the shape is exactly what the judge exists to catch, and the bin warning that explains success false is always present from 2.1.336 on. Measured with the worktree's script on LATEST_REPORT changed one part at a time: manifest.errors = 'the manifest is broken' gives judge True and evaluate exit 0 ('ok: 20 agents, 13 skills, 10 workflows provided, all in the roster'); manifest.errors = {'items': ['broken']} gives exit 0; contents = [[{'errors': ['x'], 'warnings': []}], <the bin element>] gives exit 0. The old step failed on any error, because the validator's strict exit was the verdict. This is a check that passes when it cannot measure.",
+  "proposed_resolution": "In _containers: an 'errors' or 'warnings' key whose value is present and not a list (None may stand for absent) raises ReportError naming the label, e.g. 'cannot measure: manifest.errors is not a list', which is exit 2. A list element that is itself a list is walked like any other node, with the label '<child>[i][j]'. Tests in test_judge_verdicts or a new T18 test: errors as a string, errors as an object, warnings as an object, and an error inside a list of lists, each refused (exit 2 'cannot measure', or exit 1 with the error line printed). Add a row to next/tests/lint/fix_validate_strict_breaks.json that restores 'errors if isinstance(errors, list) else []' and is held.",
+  "packages": ["CI"],
+  "on_slice_path": false
+ }
+]

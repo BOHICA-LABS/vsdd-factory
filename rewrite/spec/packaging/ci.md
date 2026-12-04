@@ -17,7 +17,7 @@ plugin, the story tier at each release and weekly.
 | `static` | Ubuntu | Node from `.nvmrc` (the lint suite starts it), then `uv sync --frozen` and `uv run --no-sync python tools/check.py static`; the command and what its tiers run [[packaging:check-command]] holds. | under 1 min |
 | `unit` | Ubuntu on the Python floor and the newest stable CPython, macOS on the floor | four parts: `tests/unit/test_[!e-z]*.py`, `tests/unit/test_[e-i]*.py`, `tests/unit/test_[j-z]*.py`, `tests/hooks tests/conformance tests/cross`; a leg runs `uv run --frozen --python <v> pytest -q <the part's words>` under `failglob` and `LC_ALL=C` | twelve legs, each expected inside 30 min, limit 45 |
 | `workflows` | Ubuntu, Node from `.nvmrc` | `node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs` under `failglob`: Node 24 fails on a directory argument and passes a pattern that matches nothing. | under 1 min |
-| `validate` | Ubuntu, Claude Code at the floor and at latest | `claude plugin validate --strict plugins/vsdd-factory`, then the roster comparison described below. `--profile directory` runs as a non-blocking report. | under 1 min |
+| `validate` | Ubuntu, Claude Code at the floor and at latest | the validator runs once, `claude plugin validate --strict --json plugins/vsdd-factory`, its own exit kept in a file instead of ending the job, and the roster step judges the answer's content as described below. `--profile directory` runs as a non-blocking report. | under 1 min |
 | `e2e-smoke` | Ubuntu, after the four above, only when the changed paths call for it | The smoke tier ([[packaging:tests-e2e]]). Needs the `ANTHROPIC_API_KEY` secret. On a fork, where there is no secret, it is skipped with a visible notice. In this repository a missing secret fails the job. | 5 to 10 min |
 
 The `unit` job's pytest runs four parts (`tests/unit/test_[!e-z]*.py`, `tests/unit/test_[e-i]*.py`,
@@ -35,9 +35,17 @@ leg over 30 minutes, its part splits: one more include row, one more name in the
 nothing else. Where the third pattern would be cut, measured on Ubuntu: j to s about 10.0 minutes, t to z about
 3.1, of 12.9 measured for j to z.
 
-The comparison of the `validate` job runs `tests/lint/test_ci_validate.py <report>` on what the validator says
+The comparison of the `validate` job runs `tests/lint/test_ci_validate.py <report> --exit <exit-file>` on what the validator says
 the plugin provides (`--json`): nothing the plugin provides is missing from the roster ([[table:roster]]);
-`--complete` adds the other half when every package is built. The floor is installed by version and checked.
+`--complete` adds the other half when every package is built. The leg's verdict is the answer's content, never the
+validator's exit status alone: `--strict` treats every warning as an error, and since Claude Code 2.1.336 the tool
+warns about the plugin's `bin` folder, so the exit of a clean-for-its-release run is the strict failure. The script
+judges the answer — every `errors` list of it empty, every warning one of the dated rows of `KNOWN_WARNINGS` in that
+file, a `success` of false explained by a warning of the answer — and an error, a warning on no row, an unexplained
+`success` of false, an exit that is neither 0 nor the strict failure, or an answer that is no JSON fails the leg with
+its words printed; a known warning that no longer comes is reported and does not fail, so the list cannot rot. A new
+warning of a later release still fails the leg. The provides of a judged answer are compared whether `success` stood
+true or the judge passed it. The floor is installed by version and checked.
 
 `e2e.yml` holds the story and conformance tiers, on a weekly schedule and on manual dispatch, and is callable from
 the release workflow ([[packaging:e2e-story-tier]], [[packaging:plugin-release]]). It runs the story tier as one
