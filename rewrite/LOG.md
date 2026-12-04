@@ -5807,3 +5807,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 00:33 the late test repairs launched as two rounds (co-tests-late-a and -b, eight entries each); sixteen entries dropped to the units that hold their files; the latency bound is the owner's. Written at 00:33.
 
 - 00:33 lint-first is the first level of the new stack: the whole suite of its tree green without one failure (9,833 passed); docs-contrib's suite runs beside it. Written at 00:34.
+
+- 00:35 docs-contrib is the second level of the new stack (9,898 passed; one order-dependent failure that is a landed fixture's, ORCH-263, a rider of origin-refusals). Written at 00:36.
