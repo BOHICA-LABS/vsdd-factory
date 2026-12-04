@@ -1,0 +1,12 @@
+[
+  {
+    "id": "fix-upkeep-riders-C2-1",
+    "origin": "fix-upkeep-riders, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/route.py; next/plugins/vsdd-factory/py/vsdd/state/status_report.py",
+    "problem": "Caused by the first pass's fix of ORCH-197 (one home, K8). route.py::_live_lock_answer (line 297) and status_report.py::_locks_part (line 498) both run `from .locks import _stale_at, lock_entries, lock_is_stale`: two modules import another module's underscore name. At the base ece0b396 neither imported it (`from .locks import lock_entries, lock_is_stale` in both). The arithmetic stays in one home, as the launch asked, but the one home is reached through a private name. Not on the path of ordinary use: the answers are right (measured: the reason and the lock row carry the same stale_at).",
+    "proposed_resolution": "state/locks.py is records-locks' (wave 1, landed), so this goes to close-out: give locks.py a public name for the function, `stale_at(project, holder)` (keep `_stale_at` as an alias while landed tests import it, or bring those tests along), and import the public name in route.py::_live_lock_answer and status_report.py::_locks_part. Afterwards a search of next/plugins for `import.*_stale_at` finds none. The class (cross-module underscore imports, nine more in state/: admission, cmd_checkpoint, preconditions, status_survey_build, unit_outcome, checkpoint, evaluations, verdicts, status_checks) is a lint for lint-close if one is wanted; no test needed for the rename beyond the existing fix_upkeep_riders tests staying green.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  }
+]

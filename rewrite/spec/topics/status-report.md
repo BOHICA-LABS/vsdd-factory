@@ -57,7 +57,7 @@ The object holds only what the briefing prints and what the hook rules test.
 | `driver` | Whether the driver is `on`, `paused` (and at which decision) or `off`, and in which session | |
 | `condition` | The project's condition, one of the five of [[topic:state-directory]] | |
 | `running` | The live run the first non-stale lock entry holds: run, workflow, subject, started, session; `null` with none | One |
-| `locks` | Every entry of the run lock, each with `stale` computed | |
+| `locks` | Every entry of the run lock, each with `stale` and `stale_at` computed | |
 | `stories` | The open wave's stories with their positions from the story ladder | 30 listed, then a count |
 | `problems` | What is wrong, each with the command that fixes it: an unreadable record, a section that raised (`section_failed`), a stored state push that is not quiet (`off`, `no_remote`, `synced`, `team`), and the checks' findings | Each carries `code`, `text`, `fix`; a problem may carry `detail` (a subprocess fault's full text) and `rule` (the rule-errors row's rule id) |
 | `decisions_more`, `stories_more`, `problems_more` | The entries `_fit` dropped when the object passed its byte bound: stories first, then problems, then decisions | |

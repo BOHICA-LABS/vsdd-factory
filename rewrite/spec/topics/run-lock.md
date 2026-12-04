@@ -66,7 +66,12 @@ The run lock is `.factory/local/lock.json` ([[record:lock]]).
   `vsdd status` then say which session holds it, when it was last seen, and what a person runs if they know
   that session is gone: `/vsdd-factory:status --fix` in a session, which releases a stale lock, or
   `vsdd lock release` ([[command:lock-release]]), which also releases a lock the caller's own session
-  holds. `vsdd status` shows the lock at any time; there is no separate `lock status` command.
+  holds. The route's wait reason and the status report's lock row carry `stale_at`, the moment the lock
+  goes stale — the reason takes its stamp and workflow from the first live entry, the one the report's
+  `running` names; the reason says that a run that stopped in this session continues when its command is
+  typed again, names the person's `vsdd lock release --force`, the form that frees a live lock
+  of a session that is gone, and the held workflow's command, typed again once the lock is stale, which
+  takes the run over. `vsdd status` shows the lock at any time; there is no separate `lock status` command.
 
 The state tests hold the re-entry rule with two cases: a run interrupted straight after its survey, and one
 interrupted after its first step; in both, the same command run again in the same session continues the

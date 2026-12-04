@@ -1,0 +1,20 @@
+[
+  {
+    "id": "fix-upkeep-riders-C1-1",
+    "outcome": "not-fixed",
+    "what_was_done": "Measured again at the mark de2363bd: rewrite/spec/tables/routes.toml row 2 (line 66) still reads 'human: wait, or inspect the run; a run that stopped in this session continues when its command is run again, and vsdd lock release frees its lock'. The real `vsdd status --json` beside another session's live lock answers next.args.reason 'a run lock is held by a live run: wait until 2026-12-04T17:17:20Z; a run that stopped in this session continues when its command is typed again; once the lock is stale, /vsdd-factory:spec typed again takes it over; to free it by hand: vsdd lock release --force'. The row has no stale_at, no workflow command and the plain release that refuses another session's live lock (measured: exit 1, 'another session's live run holds the lock'). Left by the orchestrating session's ruling: the row is hub-state's by a hunk line. Not on the path of ordinary use (the table is not shipped and no test reads its text). Owner: hub-state, at its join: rewrite row 2's next to 'human: wait until the lock's stale_at; a run that stopped in this session continues when its command is typed again; once the lock is stale, the held workflow's command typed again takes it over; to free it by hand: vsdd lock release --force', read it back against route.py::_live_lock_answer, and run spec_lint.py (0 problems).",
+    "where": "rewrite/spec/tables/routes.toml"
+  },
+  {
+    "id": "fix-upkeep-riders-C1-4",
+    "outcome": "not-fixed",
+    "what_was_done": "Measured again: the real `vsdd survey maintain --json` on a project whose [commands] is empty answers frame.report_only true, report_only_reason '[commands] holds no test or no test_report command' and report_only_lines \"the lines to add to factory.toml: [commands] test = <the project's test command> and test_report = <the project's test_report command>\"; a search of next/plugins/vsdd-factory/workflows/ finds no reader of report_only_reason or report_only_lines, so the run's summary and report still do not say why no fix story was written. Left by the ruling: maintain.js is fix-run-leftovers' by a hunk line. Owner: fix-run-leftovers (W11's file), else close-out: in maintain.js, when out.report_only came from frame.report_only and frame.report_only_lines is not empty, add the reason and the lines to the summary; a scenario in tests/workflows/maintain*.test.mjs (frame report_only true, lines set; the summary holds the lines) whose break drops that clause. Optionally surveys/maintain.py::_closure_step (S3) appends the same line to the closure report, tested through `vsdd checkpoint maintain`.",
+    "where": "next/plugins/vsdd-factory/workflows/maintain.js; next/plugins/vsdd-factory/py/vsdd/state/surveys/maintain.py"
+  },
+  {
+    "id": "fix-upkeep-riders-C1-5",
+    "outcome": "not-fixed",
+    "what_was_done": "Measured again: _report_only_state still reads ctx.root/.factory/factory.toml, while row_maintain.frame_row reads ctx.site.config when the site's name is set (row_maintain.py lines 253-256); no product code sets ctx.site at this base (search for 'ctx.site =' in next/plugins finds none), so nothing is wrong today. Left by the ruling: it needs hub-state on the tree. Owner: hub-state, at the join: _report_only_state reads ctx.site.config when the site's name is set and the root's configuration otherwise, running where ctx.site is already set or moving into the frame row; tests at a hub (root [commands] empty with the member's set gives report_only false; the reverse gives true); the break reads the root's configuration.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/maintain.py"
+  }
+]

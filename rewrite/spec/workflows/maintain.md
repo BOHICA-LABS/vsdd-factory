@@ -12,6 +12,9 @@ Runs maintenance sweeps and delivers the fixes that are mechanical.
 Arguments: `sweeps` is the main argument: sweep names, the headings below in lower case with
 hyphens for spaces; `report_only` is `true` or `false`; `repo`. Preconditions: none beyond the
 common one. `maintain` runs report-only while a product cycle is open ([[table:preconditions]]).
+It runs report-only too while the configuration's `[commands]` holds no `test` or no `test_report`,
+the frame then carrying the reason and the lines to add to factory.toml in the route's words
+([[table:routes]]), so that no fix story is written that cannot pass its green gate.
 Sweeps run in parallel. A name asked for that is none of the headings is refused with the list of
 them, before any call.
 

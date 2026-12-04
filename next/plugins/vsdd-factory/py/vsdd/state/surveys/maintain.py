@@ -1,10 +1,12 @@
 """The ``maintain`` frame (plan widen/wave-3/survey-build.md 3.1, 3.2; RS
 P9 c, P3 d).
 
-``--report-only`` — asked, or implied while a cycle of another kind is open
-— runs the survey with no lock. The close reads the run's sweep facts: a
-done record valid as sweep-data, or ``gate_sweep.sweep_data`` non-empty
-(RS P9 c; the gate-sweep promise stood in by the cross test until
+``--report-only`` — asked, implied while a cycle of another kind is open,
+or true while ``[commands]`` of the configuration the run reads holds no
+``test`` or no ``test_report`` (ORCH-305: a fix story would stop at the
+green gate) — runs the survey with no lock. The close reads the run's sweep
+facts: a done record valid as sweep-data, or ``gate_sweep.sweep_data``
+non-empty (RS P9 c; the gate-sweep promise stood in by the cross test until
 ``gate-sweep`` lands). The close writes the closure's ``report``, opens
 ``finding.maintain`` for a critical finding no ``fixable`` list holds, and
 drops the run's sweep data. Each waiting story of the run gets its own
@@ -20,16 +22,46 @@ __all__: list[str] = []
 from . import Frame  # noqa: E402
 
 
-def report_only(ctx) -> bool:
-    """Asked with ``--report-only``, or implied while a cycle of another
-    kind than ``maintenance`` is open."""
-    asked = bool(getattr(ctx.args, "report_only", False))
-    if asked:
-        return True
+def _report_only_state(ctx) -> tuple[bool, str, str]:
+    """``(report_only, reason, lines)`` in one read. Asked with
+    ``--report-only``; a cycle of another kind than ``maintenance`` open;
+    or ``[commands]`` of the configuration the run reads holding no
+    ``test`` or no ``test_report`` — the lines to add to factory.toml
+    riding in the route row's own words, from the one home
+    :func:`state.route.missing_commands_line` keeps (ORCH-305). An
+    explicit ``--report-only`` and the open cycle of another kind keep
+    their own reasons. A configuration that does not load is no reason
+    here: the loader's ``ConfigError`` (a file it cannot read or TOML that
+    does not parse) and a non-UTF-8 file answer ``(False, "", "")`` — the
+    run is not report-only, and the fault surfaces where the run reads the
+    configuration."""
+    if bool(getattr(ctx.args, "report_only", False)):
+        return True, "the run was asked with --report-only", ""
     from .steps import open_cycles
 
-    return any(record.get("kind", "") != "maintenance"
-               for record in open_cycles(ctx.root))
+    if any(record.get("kind", "") != "maintenance"
+           for record in open_cycles(ctx.root)):
+        return True, "a cycle of another kind than maintenance is open", ""
+    from ...config import ConfigError, load
+    from ..route import missing_commands_line
+
+    try:
+        config = load(ctx.root / ".factory" / "factory.toml")
+    except (ConfigError, UnicodeDecodeError):
+        return False, "", ""
+    lines = missing_commands_line(config)
+    if lines:
+        return True, "[commands] holds no test or no test_report command", lines
+    return False, "", ""
+
+
+def report_only(ctx) -> bool:
+    """Asked with ``--report-only``, implied while a cycle of another kind
+    than ``maintenance`` is open, or true while ``[commands]`` of the
+    configuration the run reads holds no ``test`` or no ``test_report``
+    (ORCH-305). The reason is :func:`_report_only_state`'s."""
+    asked, _reason, _lines = _report_only_state(ctx)
+    return asked
 
 
 def survey_request(ctx) -> None:
@@ -47,7 +79,16 @@ def survey_request(ctx) -> None:
 
 
 def frame_config(ctx) -> dict:
-    return {"report_only": bool(ctx.texts.get("report_only"))}
+    """The frame the script reads: ``report_only`` and — beside it
+    (ORCH-305) — the reason the run is report-only, and, when
+    ``[commands]`` holds no ``test`` or no ``test_report``, the lines to
+    add to factory.toml in the route row's words."""
+    report, reason, lines = _report_only_state(ctx)
+    return {
+        "report_only": report,
+        "report_only_reason": reason,
+        "report_only_lines": lines,
+    }
 
 
 def _begin(ctx) -> None:

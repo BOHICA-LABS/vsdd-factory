@@ -1,0 +1,52 @@
+[
+  {
+    "id": "fix-upkeep-riders-C1-1",
+    "origin": "fix-upkeep-riders, confirmation",
+    "severity": "major",
+    "where": "rewrite/spec/tables/routes.toml",
+    "problem": "CAUSED BY THE FIX OF ORCH-197: the spec table that owns the route's answers still gives the old wait answer. Row 2 (condition 'A run lock is held by a live run', line 66) says next = 'human: wait, or inspect the run; a run that stopped in this session continues when its command is run again, and vsdd lock release frees its lock': no stale_at, no workflow command, and the plain `vsdd lock release` that ORCH-197 is about (it refuses another session's live lock; cmd_lock.py answers 'vsdd lock release --force releases it when you know that session is gone'). The code now answers 'a run lock is held by a live run: wait until <stale_at>; once the lock is stale, /vsdd-factory:<workflow> typed again takes it over; to free it by hand: vsdd lock release --force' (measured through the real launcher: `vsdd status --json` beside a live lock of another session). The fixer brought topics/run-lock.md and topics/status-report.md to the new text but not this row. A stale spec sentence about the subject of a finding marked fixed (major by the checklist); not on the path of ordinary use, since the table is not shipped and no test reads its text.",
+    "proposed_resolution": "Rewrite the `next` of row 2 of rewrite/spec/tables/routes.toml to the answer route.py::_live_lock_answer builds (with what fix-upkeep-riders-C1-2 settles): 'human: wait until the lock's stale_at; once it is stale, the held workflow's command typed again takes the run over; a run that stopped in this session continues when its command is typed again; to free it by hand: vsdd lock release --force'. Check by read-back against route.py and `python3 -B rewrite/tools/spec_lint.py` (0 problems).",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-upkeep-riders-C1-2",
+    "origin": "fix-upkeep-riders, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "problem": "CAUSED BY THE FIX OF ORCH-197, in route.py::_live_lock_answer. (1) The new reason dropped the old clause 'a run that stopped in this session continues when its command is run again'. next_step(root) cannot tell whose session asks, so the one reason must serve both readers, and it now tells every reader to wait until stale_at. Measured on a scratch project: run_begin(workflow='spec', session='this-session') then next_step -> 'a run lock is held by a live run: wait until 2026-12-04T14:44:27Z; once the lock is stale, /vsdd-factory:spec typed again takes it over; to free it by hand: vsdd lock release --force'; the same run_begin from the same session at once -> ok True, entered 'reentered'; from another session -> ok False, stale_at '2026-12-04T14:44:27Z'. So a person whose own run stopped in a session that stays open (rewrite/spec/topics/run-lock.md, Liveness, and the re-entry rule) is told to wait up to state.lock_stale_minutes when typing the command again would go on at once. The remedies the message names still work. (2) With more than one live entry (scopes are repository:branch) the reason pairs the earliest stale_at of all live entries (sorted strings) with the workflow of the first live entry that has one. These can belong to different entries, and the wait lasts until the last of them goes stale. The status report's `running` takes the first live entry. No test has two entries. (3) The fallbacks 'wait' (no stamp) and 'the workflow's command' (no workflow) are reached by no test.",
+    "proposed_resolution": "In route.py::_live_lock_answer, the decorator and the def line of next_step untouched: (1) keep the same-session clause, e.g. '...: wait until <stale_at>; a run that stopped in this session continues when its command is typed again; once the lock is stale, /vsdd-factory:<workflow> typed again takes it over; to free it by hand: vsdd lock release --force'; (2) take stale_at and workflow from one entry, the first live entry, the one the status report's `running` names, so the reason and that row agree; (3) test the fallbacks or drop them. Tests in next/tests/unit/test_fix_upkeep_riders.py: the reason names the same-session continuation; with two live entries of different scopes, the reason's stale_at and workflow are the first live entry's. Breaks: drop the clause; pick the stamp from another entry.",
+    "packages": ["S3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "fix-upkeep-riders-C1-3",
+    "origin": "fix-upkeep-riders, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "problem": "CAUSED BY THE FIX OF ORCH-197: route.py::_live_lock (lines 286-292) has no caller left. next_step now calls _live_lock_answer, and a search of next/plugins, next/tests and next/tools for `_live_lock` finds only its definition (cmd_cycle.py::_live_lock_error and commits.py::_live_lock_run are other functions). This is dead code, kept as a second reading of 'a live lock stands'.",
+    "proposed_resolution": "At the join with hub-state, which changes route.py's walk: remove route.py::_live_lock if the hub's walk does not call it, or make it the predicate _live_lock_answer uses, so that one function reads a live lock. A search for `_live_lock(` in next/ shows one reader or none.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-upkeep-riders-C1-4",
+    "origin": "fix-upkeep-riders, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/workflows/maintain.js; next/plugins/vsdd-factory/py/vsdd/state/surveys/maintain.py",
+    "problem": "THE REST OF ORCH-305, WITH NO OWNER. The proposed fix asked that the report and summary say the run is report-only, with the lines to add. The launch ruled this round to the survey's side only, and the fixer's outcome names no package for the rest. The frame now carries report_only_reason and report_only_lines (measured through the real launcher: `vsdd survey maintain --json` with [commands] empty answers report_only true, reason '[commands] holds no test or no test_report command', and the row-13 lines). But no shipped script reads either key: a search of next/plugins/vsdd-factory/workflows/*.js for report_only_reason and report_only_lines finds nothing. maintain.js ends with 'Maintenance: N of M sweeps ran, ...; 0 fix stories delivered, 0 waiting, 0 stopped.', and surveys/maintain.py::_closure_step writes only the findings into the closure's report. A person whose project has no test command sees that no fix story was written, but not why, and not the lines to add.",
+    "proposed_resolution": "maintain.js (W11): when out.report_only comes from frame.report_only and frame.report_only_lines is not empty, the summary carries the reason and the lines. Add a scenario in next/tests/workflows/maintain*.test.mjs with a frame whose report_only is true and whose lines are set, asserting the summary holds the lines; the break drops the clause. Optionally, surveys/maintain.py::_closure_step (S3) appends the same line to the closure's report for a report-only run, with a test through `vsdd checkpoint maintain`.",
+    "packages": ["W11", "S3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "fix-upkeep-riders-C1-5",
+    "origin": "fix-upkeep-riders, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/maintain.py",
+    "problem": "A SEAM WITH hub-state, AT THE JOIN. surveys/maintain.py::_report_only_state reads [commands] from ctx.root/.factory/factory.toml. At a hub, `survey maintain` needs --repo (hub-state plan 3.6, M3), ctx.site is then the member's Site, and row_maintain.frame_row already computes the due sweeps over ctx.site.config when site.name is set. Once hub-state lands, the report-only rule would therefore weigh the hub root's [commands] and not the member's: 'the configuration the run reads' in the ruling is the member's. Nothing sets ctx.site at this base, so there is no defect today.",
+    "proposed_resolution": "At the join of hub-state and fix-upkeep-riders: _report_only_state reads getattr(ctx, 'site', None).config when the site's name is set, as row_maintain.frame_row does, and the root's configuration otherwise. It is read where ctx.site is already set, or the rule moves to the frame row. Tests at a hub: root [commands] empty and the member's set gives report_only false; the reverse gives true. Break: read the root's configuration.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

@@ -46,7 +46,7 @@ beyond_common = "None beyond the common one"
 
 [[precondition]]
 workflow = "maintain"
-beyond_common = "None beyond the common one. maintain runs report-only while a product cycle is open"
+beyond_common = "None beyond the common one. maintain runs report-only while a product cycle is open, and while [commands] holds no test or no test_report command"
 
 [[precondition]]
 workflow = "multi"

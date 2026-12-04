@@ -51,12 +51,9 @@ def next_step(root) -> dict:
     if not _initialised(root):
         return _human("the project is not initialised; run /vsdd-factory:setup",
                       command="/vsdd-factory:setup")
-    if _live_lock(root):
-        return _human(
-            "a run lock is held by a live run: wait, or inspect the run; a run that "
-            "stopped in this session continues when its command is run again, and "
-            "vsdd lock release frees its lock"
-        )
+    answer = _live_lock_answer(root)
+    if answer is not None:
+        return answer
     from .surveys.routes import second_cycle
 
     config = _config(root)
@@ -131,14 +128,9 @@ def next_step(root) -> dict:
         # Row 13: the specification is approved and [commands] has no test
         # or test_report.
         if _spec_ok(root):
-            missing = _missing_commands(config)
-            if missing:
-                return _human(
-                    "the lines to add to factory.toml: [commands] "
-                    + " and ".join(
-                        f"{key} = <the project's {key} command>" for key in missing
-                    )
-                )
+            line = missing_commands_line(config)
+            if line:
+                return _human(line)
             # The R4 region, in the table's order (WR-survey-story-1): row
             # 10, then the plan row (row 14), then the spike line and rows
             # 15 and 16.
@@ -291,13 +283,37 @@ def _initialised(root) -> bool:
     return (root / ".factory" / "factory.toml").is_file()
 
 
-def _live_lock(root) -> bool:
-    from .locks import lock_entries, lock_is_stale
+def _live_lock_answer(root) -> dict | None:
+    """The human answer while a live run lock stands (ORCH-197): the reason
+    says until when the wait lasts — ``stale_at``, computed by the one
+    function of state/locks.py that computes it — that a run stopped in
+    this session continues when its command is typed again, that the held
+    workflow's command typed again once the lock is stale takes it over,
+    and the person's ``vsdd lock release --force``. The stamp and the
+    workflow are the FIRST live entry's — the entry the status report's
+    ``running`` names — not the earliest stamp over all entries
+    (fix-upkeep-riders-C1-2). ``None`` when no live entry stands any more
+    (the lock was freed as the answer was built): the walk goes on."""
+    from .locks import _stale_at, lock_entries, lock_is_stale
 
     try:
-        return any(not lock_is_stale(root, entry) for entry in lock_entries(root))
+        live = [entry for entry in lock_entries(root)
+                if not lock_is_stale(root, entry)]
     except Exception:
-        return False
+        live = []
+    if not live:
+        return None
+    first = live[0]
+    at = str(_stale_at(root, first) or "")
+    workflow = str(first.get("workflow", ""))
+    when = f"wait until {at}" if at else "wait"
+    return _human(
+        f"a run lock is held by a live run: {when}; "
+        "a run that stopped in this session continues when its command is "
+        "typed again; once the lock is stale, "
+        f"/vsdd-factory:{workflow} typed again takes it over; "
+        "to free it by hand: vsdd lock release --force"
+    )
 
 
 def _config(root):
@@ -385,6 +401,21 @@ def _spec_ok(root) -> bool:
 def _missing_commands(config) -> list[str]:
     commands = config.data.get("commands", {}) if hasattr(config, "data") else {}
     return [key for key in ("test", "test_report") if not commands.get(key)]
+
+
+def missing_commands_line(config) -> str:
+    """Row 13's line, the one home of the wording (ORCH-305): the route's
+    human answer and the maintain survey's report-only frame say the lines
+    to add to factory.toml alike. ``""`` when nothing is missing."""
+    missing = _missing_commands(config)
+    if not missing:
+        return ""
+    return (
+        "the lines to add to factory.toml: [commands] "
+        + " and ".join(
+            f"{key} = <the project's {key} command>" for key in missing
+        )
+    )
 
 
 def _plan_closed(root, cycle: str) -> bool:

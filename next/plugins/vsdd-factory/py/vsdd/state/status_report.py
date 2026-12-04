@@ -495,7 +495,7 @@ def _driver_part(obj: dict, root: Path, problems: list[dict]) -> None:
 
 
 def _locks_part(obj: dict, root: Path, problems: list[dict], *, now) -> None:
-    from .locks import lock_entries, lock_is_stale
+    from .locks import _stale_at, lock_entries, lock_is_stale
     from . import runs as runs_store
     from .store import StoreCorrupt
 
@@ -508,8 +508,10 @@ def _locks_part(obj: dict, root: Path, problems: list[dict], *, now) -> None:
     for entry in entries:
         try:
             stale = lock_is_stale(root, entry, now=now)
+            stale_at = str(_stale_at(root, entry) or "")
         except Exception:
             stale = False
+            stale_at = ""
         rows.append(
             {
                 "scope": str(entry.get("scope", "")),
@@ -520,6 +522,7 @@ def _locks_part(obj: dict, root: Path, problems: list[dict], *, now) -> None:
                 "taken": str(entry.get("taken", "")),
                 "seen": str(entry.get("seen", "")),
                 "stale": bool(stale),
+                "stale_at": stale_at,
             }
         )
     obj["locks"] = rows
