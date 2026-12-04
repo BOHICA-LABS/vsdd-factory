@@ -5695,3 +5695,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - fix-import-unkeyed joined as the 32nd level (291816f2); fix-method-paths synced above it (56e604eb), its checks running. Written at 19:53.
 
 - The whole suite of the 32-level top: three red, two new (ORCH-240: wf-release's seam tests meet release's helper); a fork prepares fix-release-seam; the second continuation of B-R4 started after the person's direction (rehearse-b-r4-cont3). Written at 19:57.
+
+- fix-feature-brief cut from the top and launched (wghi56m07): the blocker ORCH-236 and ORCH-237. Written at 20:00.

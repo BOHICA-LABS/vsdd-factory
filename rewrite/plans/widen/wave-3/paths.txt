@@ -2198,3 +2198,28 @@ fix-packet-sections  hunk rewrite/spec/topics/human-stops.md
 fix-method-paths  hunk next/plugins/vsdd-factory/methods/discovery.md
 fix-method-paths  hunk next/plugins/vsdd-factory/methods/market-intel.md
 fix-method-paths  hunk next/plugins/vsdd-factory/methods/research.md
+
+# The round fix-feature-brief (2026-12-03; ORCH-236, a blocker of a real run, with the rider ORCH-237), cut from
+# the stack's top: a feature run on a project without a brief (an ingest or an import) no longer names one: the
+# survey says whether a brief stands (config.frame.brief), the opener of feature.js and the tasks of its review
+# loop name the change request and the change analysis, and the method review-specs reads the request where the
+# task says there is no brief. feature.js: the lines of Q, of the opener W and of the review loop's tasks only
+# (fix-spec-assessments holds the prelude's stamped text and the evolve tasks). commands/survey.md: D5's
+# `feature` clause only. The second of fix-feature-brief and fix-spec-assessments to join meets the other.
+fix-feature-brief  own  rewrite/findings/outcomes/fix-feature-brief*.json
+fix-feature-brief  own  next/tests/unit/test_fix_feature_brief*.py
+fix-feature-brief  own  next/tests/unit/fix_feature_brief_breaks.json
+fix-feature-brief  own  next/tests/workflows/feature_brief.test.mjs
+fix-feature-brief  hunk next/plugins/vsdd-factory/workflows/feature.js
+fix-feature-brief  hunk next/plugins/vsdd-factory/methods/review-specs.md
+fix-feature-brief  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py
+fix-feature-brief  hunk rewrite/spec/workflows/feature.md
+fix-feature-brief  hunk rewrite/spec/commands/survey.md
+fix-feature-brief  hunk next/tests/workflows/feature_scenario.mjs
+fix-feature-brief  hunk next/tests/workflows/feature.test.mjs
+fix-feature-brief  hunk next/tests/lint/test_feature_workflow.py
+fix-feature-brief  hunk next/tests/lint/test_agents_reviewers_files.py
+fix-feature-brief  hunk next/tests/unit/wf_feature_breaks.json
+fix-feature-brief  hunk next/tests/unit/test_survey_plan_frame.py
+fix-feature-brief  hunk next/tests/unit/test_survey_build_frames.py
+fix-feature-brief  hunk next/tests/unit/test_fix_feature_baseline_resurvey.py
