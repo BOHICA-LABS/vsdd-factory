@@ -14,6 +14,7 @@ parts share. Every planning gate answers one object valid against
 from __future__ import annotations
 
 import functools
+import re
 import subprocess
 from pathlib import Path
 
@@ -413,23 +414,93 @@ def _tracked_at(head_files: set[str], globs: list[str]) -> list[str]:
     return [rel for rel in head_files if any(p.fullmatch(rel) for p in patterns)]
 
 
+#: What a document is, for the lack ``scaffold`` (ORCH-373): a lower-cased
+#: name that ends one of the suffixes, or whose part before the first ``.``
+#: or ``-`` is one of the stems. The brief's notes, a README, a licence or
+#: a changelog are documents, so a repository that holds only them keeps
+#: its scaffold chore. The list is short on purpose: a name it does not
+#: name counts as a source file of the product.
+_DOCUMENTS = (
+    # the suffixes, each with its separating dot
+    (".md", ".markdown", ".txt", ".rst", ".adoc"),
+    # the stems of the document names, before any ``.`` or ``-`` tail:
+    # licences and notices, a readme, a changelog, credits, contribution
+    # guides
+    ("license", "licence", "copying", "notice",
+     "readme", "changelog", "authors", "contributing"),
+)
+
+#: The root configuration files that are never a source file of the
+#: product, whatever init found: the names the detection itself classes as
+#: repo-config (state/detection.py) plus ``.gitattributes``, which init
+#: leaves to ``[paths].repo_config``. A ``.gitignore`` committed after
+#: init is of the class source by fall-through and would otherwise be read
+#: as the product's first source file.
+_ROOT_CONFIG = (
+    ".gitignore", ".editorconfig", ".flake8", "rustfmt.toml", "clippy.toml",
+    ".gitattributes",
+)
+
+
+def _is_document(rel: str) -> bool:
+    """Whether the tracked file ``rel`` is a document: its lower-cased name
+    ends one of the document suffixes, or the part of it before the first
+    ``.`` or ``-`` is one of the document stems (``NOTES.MD``, ``LICENSE``,
+    ``LICENSE-MIT``, ``COPYING.LESSER``, ``README``)."""
+    suffixes, stems = _DOCUMENTS
+    name = rel.rsplit("/", 1)[-1].lower()
+    stem, dot, suffix = name.rpartition(".")
+    if dot and stem and "." + suffix in suffixes:
+        return True
+    return re.split("[.-]", name, maxsplit=1)[0] in stems
+
+
+def _is_root_config(rel: str) -> bool:
+    """Whether the tracked file ``rel`` is a root configuration file of the
+    repository (``.gitignore``, ``.gitattributes`` and their neighbours):
+    no product source, whatever init found."""
+    return "/" not in rel and rel.lower() in _ROOT_CONFIG
+
+
+def _has_source_file(root: Path, config, head_files: set[str],
+                     source_globs: list[str]) -> bool:
+    """Whether one tracked file at the head is a source file of the
+    product: it matches ``[paths].source``, its one class by the product's
+    classifier is ``source`` (a README is docs, a manifest init found is
+    manifests, a .gitignore init found is repo-config), and it is neither a
+    document nor a root configuration file. Sorted order, and the first
+    source file answers: a large repository pays one classification, not
+    one a file."""
+    from ..project import path_class
+
+    for rel in sorted(_tracked_at(head_files, source_globs)):
+        if _is_document(rel):
+            continue
+        if _is_root_config(rel):
+            continue
+        if path_class(root / rel, root=root, config=config) == "source":
+            return True
+    return False
+
+
 def lacks(project, config, *, measured_suite: str = "", ci_available: bool | None = None) -> list[str]:
     """What the project still needs, in D9's order (plan gate-plan.md D9):
-    ``scaffold`` when ``[paths].source`` is set and no source file exists at
-    the local integration head; ``harness`` when there is no test command, no
-    ``junit:`` report path, no ``tests`` file, or the measured suite is
-    ``none`` or ``no_report``; ``ci`` when a remote exists and CI is not
-    arranged (P11's ``ci_required`` when delivery-pr is on the stack, else
-    ``delivery.ci = "none"`` alone, plan 5.1). A ``[paths].source`` with no
-    glob, and an integration branch with no commit, cannot be measured
-    (5.1): the error says so."""
+    ``scaffold`` when ``[paths].source`` is set and no tracked file at the
+    local integration head is a source file of the product (its one class
+    is ``source`` and it is no document); ``harness`` when there is no test
+    command, no ``junit:`` report path, no ``tests`` file, or the measured
+    suite is ``none`` or ``no_report``; ``ci`` when a remote exists and CI
+    is not arranged (P11's ``ci_required`` when delivery-pr is on the
+    stack, else ``delivery.ci = "none"`` alone, plan 5.1). A
+    ``[paths].source`` with no glob, and an integration branch with no
+    commit, cannot be measured (5.1): the error says so."""
     root = Path(project)
     source_globs = [str(one) for one in (config.get("paths", "source") or [])]
     if not source_globs:
         raise PlanRefused("paths_source_unset", _CANNOT_TELL_EMPTY)
     head_files = _head_files(root)
     found: list[str] = []
-    if not _tracked_at(head_files, source_globs):
+    if not _has_source_file(root, config, head_files, source_globs):
         found.append("scaffold")
     test_command = str(config.command("test") or "")
     report = _report_relative(config)

@@ -84,7 +84,14 @@ cycle is open; the specification is approved ([[table:preconditions]]).
 No agent writes product files in this workflow. The plan gate requires `chore` stories in `E-0` for
 what the project lacks, and devops builds them through the story playbook: the project scaffold for
 an empty repository; a test harness with a JUnit report when the project has no suite; the CI
-pipeline when `delivery.ci = "none"` and there is a remote. `vsdd plan schedule` puts the scaffold
+pipeline when `delivery.ci = "none"` and there is a remote. An empty repository, for the scaffold: a
+repository where no tracked file at the integration head is a source file of the product, that is a
+file of the class `source` that is neither a document nor a root configuration file. A document is a
+name that ends `.md`, `.markdown`, `.txt`, `.rst` or `.adoc`, or whose part before the first `.` or
+`-` names a licence, notice, readme, changelog, authors or contributing file; a root configuration
+file is a root `.gitignore`, `.editorconfig`, `.flake8`, `rustfmt.toml`, `clippy.toml` or
+`.gitattributes`, whatever init found. The brief's notes, a README or a licence leave the repository
+empty. `vsdd plan schedule` puts the scaffold
 story alone in the first wave, so every other story starts after the build and test commands exist.
 The scaffold's green gate is the first run of the commands that the approved toolchain file wrote
 into `factory.toml`, and a wrong command shows there as a `blocked` decision with the reason

@@ -1,0 +1,14 @@
+[
+  {
+    "id": "fix-scaffold-lack-C1-2",
+    "outcome": "not-fixed",
+    "what_was_done": "Re-measured at the mark b63a31c3 through the real `vsdd init` launcher (one commit, then init, source [\"**\"]): README; README.md+LICENSE-MIT+LICENSE-APACHE; README.md+COPYING.LESSER; README.md+CHANGELOG; README.md+.gitattributes; notes/tally.md with a .gitignore committed after init each answer ['scaffold', 'harness'], and the breaks fsl-stem-whole-name and fsl-root-config-dropped each fail a test. Still wrong: (1) the finding's input notes/idea answers ['harness'] (the unit's test pins that answer), and notes/brief does the same; the plan.md `## Readiness` sentence 'The brief's notes, a README or a licence leave the repository empty' is false for them; the sentence names the stems as kinds ('names a licence, notice, readme, changelog, authors or contributing file') and not the spellings the code reads (copying is unnamed; CONTRIBUTORS and CREDITS read as source), and it does not say that the comparison is in lower case. (2) The class is not closed. With README.md beside each, .pre-commit-config.yaml, logs/.gitkeep, .nvmrc, .python-version, .vscode/settings.json and NEWS each answer ['harness']: the name lists covered the examples and not the class.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py (_DOCUMENTS, _is_document, _ROOT_CONFIG, _is_root_config); rewrite/spec/workflows/plan.md (## Readiness)"
+  },
+  {
+    "id": "fix-scaffold-lack-C1-3",
+    "outcome": "not-fixed",
+    "what_was_done": "Not fixed, as the fixer says. Reproduced at the mark: a hub (project.layout = \"hub\", one [[repo]] app at repos/app holding app.py, repos/ in .git/info/exclude) whose head tracks README.md alone answers ['scaffold', 'harness']. planlib.lacks reads neither the layout nor [[repo]]. The fixer's reason for leaving it holds: the unit hub-gates (wave-4/hub-gates.md) builds gate plan at a hub. It is left for that unit, on the round-2 planlib.py.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py (lacks, at a hub)"
+  }
+]

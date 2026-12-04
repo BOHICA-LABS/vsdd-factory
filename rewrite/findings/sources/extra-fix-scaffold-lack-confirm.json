@@ -1,0 +1,32 @@
+[
+  {
+    "id": "fix-scaffold-lack-C1-1",
+    "origin": "fix-scaffold-lack, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_fix_scaffold_lack.py",
+    "problem": "No test fails when the reader counts a file of the class docs as a source file. Every docs-class file in the round's cases also carries a document suffix (README.md, docs/notes.md), so `_is_document` skips it before the classifier is read, and the classifier's docs precedence is never reached. Break measured in a scratch clone of the mark 0e99259a: in planlib.py::_has_source_file, `path_class(root / rel, root=root, config=config) == \"source\"` -> `path_class(root / rel, root=root, config=config) in (\"source\", \"docs\")`: tests/unit/test_fix_scaffold_lack.py answers 10 passed. The product is right without the break: a repository of `docs/conf.py` and `docs/index.rst` (init finds docs/, so both are of the class docs) answers ['scaffold', 'harness'].",
+    "proposed_resolution": "Add a case to test_which_repositories_lack_the_scaffold: a repository of `docs/conf.py` and `docs/index.rst` (the real init finds docs/, so conf.py is of the class docs and has no document suffix) lacks the scaffold. Add a row to fix_scaffold_lack_breaks.json, `fsl-docs-counted`: old `        if path_class(root / rel, root=root, config=config) == \"source\":`, new the same line with `in (\"source\", \"docs\")`, failing that case.",
+    "packages": ["G5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-scaffold-lack-C1-2",
+    "origin": "fix-scaffold-lack, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
+    "problem": "Open list for G5, the document names of the lack `scaffold` (`_DOCUMENTS`, `_is_document`; the ruling keeps the list short on purpose). Each repository was made as one commit of the named files, then the real init (source [\"**\"]), then `lacks`. Each case is no product source, yet the scaffold is not found: ['README'] -> ['harness']; ['README.md', 'LICENSE-MIT', 'LICENSE-APACHE'] -> ['harness']; ['README.md', 'COPYING.LESSER'] -> ['harness']; ['README.md', 'CHANGELOG'] -> ['harness']; ['notes/idea'] -> ['harness']; ['README.md', '.gitattributes'] -> ['harness']; ['notes/tally.md'] then `.gitignore` committed AFTER init, with [paths].repo_config still [] -> ['harness'] (it answers ['scaffold', 'harness'] once repo_config names .gitignore, as the test's toolchain file supplies it at `survey plan`). Controls that work: ['README.md', '.editorconfig'] (init finds it as repo-config) -> ['scaffold', 'harness']; LICENSE, Licence.txt, NOTES.MD are documents. The sentence the round added to rewrite/spec/workflows/plan.md `## Readiness`, 'the brief's notes, a README or a licence leave the repository empty', is false for the spellings `README`, `LICENSE-MIT` and `COPYING.LESSER`.",
+    "proposed_resolution": "Close the class by matching the stem and not the whole name. In planlib.py::_is_document, a lower-cased name is a document when it has a document suffix, or when the part before its first `.` or `-` is one of a stem list that adds `readme`, `changelog`, `authors` and `contributing` to license, licence, copying and notice (LICENSE-MIT, COPYING.LESSER, README). Root dotfiles the classifier leaves as source (`.gitignore`, `.gitattributes`, `.editorconfig`) are no source file of the product either, whatever init found: reuse detection's repo-config names (state/detection.py) and add `.gitattributes`. Name the list in the plan.md sentence, or narrow the sentence to the spellings the code reads. Tests: one parametrized case for each input above, all lacking, plus the controls `license.py` and `notes.md.py` still source. Breaks: the stem compared on the whole name (LICENSE-MIT fails); the dotfile branch dropped (.gitattributes fails).",
+    "packages": ["G5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-scaffold-lack-C1-3",
+    "origin": "fix-scaffold-lack, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
+    "problem": "At a hub, `lacks` measures the hub's own integration head, not its members' heads, and this round changes the hub's answer. Its members are cloned under repos/<name>/ and excluded through .git/info/exclude, so a hub tracks only its own files, usually README.md alone. Measured in a scratch clone: the hub had one commit of README.md, `project.layout = \"hub\"` and one [[repo]] entry `repos/app`, and the member held app.py. `lacks` answered ['harness'] on the base 8dcb2909 and ['scaffold', 'harness'] at the mark 0e99259a. So once `gate plan` runs at a hub (hub-gates, wave-4/hub-gates.md 3.2), P-READY asks for a repo-setup chore at the hub root even when every member holds code. On the base the answer was wrong the other way: an empty member got no scaffold. On this tree nothing reaches it: init has no --hub, and `feature route` refuses a hub.",
+    "proposed_resolution": "For hub-gates, the unit that builds `gate plan` at a hub. At a hub, planlib.py::lacks (or gate_plan.py::_p_ready through it) measures `scaffold` and `harness` per [[repo]] entry: that member's head and its own `paths` and `commands` overrides. A lack names its member, and the chore that meets it carries `repo:`. Test: a hub with README.md and a member holding app.py -> no scaffold; a member with notes only -> scaffold for that member. Break: the measure run at the hub root.",
+    "packages": ["G5"],
+    "on_slice_path": false
+  }
+]
