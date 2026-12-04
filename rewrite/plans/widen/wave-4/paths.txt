@@ -619,3 +619,7 @@ origin-refusals  hunk rewrite/spec/commands/checkpoint.md
 # release (its report, 2026-12-03): the marker battery's SKIPPED map gains the row of the command `release`
 # (the battery walks the command registry; a registered command needs a marker or a reason): one added line.
 release  hunk next/tests/unit/test_index_wall_markers.py
+
+# e2e-smoke (its report, 2026-12-03): the page of the CI workflows says that e2e.yml holds the smoke tier's weekly
+# job on macOS, `smoke-macos`, beside the story and conformance tiers: one sentence that follows the unit's own job.
+e2e-smoke  hunk rewrite/spec/packaging/ci.md

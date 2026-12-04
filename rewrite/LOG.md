@@ -5705,3 +5705,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - fix-validate-strict reported; a fork takes the report. Written at 20:18.
 
 - fix-release-seam cut from the top and launched (wqpde3u9a): ORCH-240, ORCH-241, ORCH-242. Written at 20:24.
+
+- e2e-smoke sealed not closed (dab0240c), synced onto the stack (0c09748d); widen-e2e-smoke-r2 launched (wv2b49tb4); ORCH-243 (a confirmer's new entries reached no fixer: both workflow scripts repaired), ORCH-244, ORCH-245 entered; origin-report reported. Written at 20:28.

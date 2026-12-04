@@ -1,0 +1,94 @@
+[
+ {
+  "id": "WR-e2e-smoke-6",
+  "unit": "widen-e2e-smoke-r2"
+ },
+ {
+  "id": "WR-e2e-smoke-7",
+  "unit": "widen-e2e-smoke-r2"
+ },
+ {
+  "id": "WR-e2e-smoke-12",
+  "unit": "widen-e2e-smoke-r2"
+ },
+ {
+  "id": "WR-e2e-smoke-C2-1",
+  "unit": "widen-e2e-smoke-r2"
+ },
+ {
+  "id": "WR-e2e-smoke-C2-2",
+  "unit": "widen-e2e-smoke-r2"
+ },
+ {
+  "id": "WR-e2e-smoke-C1-1",
+  "unit": "widen-e2e-smoke-r2"
+ },
+ {
+  "id": "WR-e2e-smoke-C1-2",
+  "unit": "widen-e2e-smoke-r2"
+ },
+ {
+  "id": "WR-e2e-smoke-C1-3",
+  "unit": "widen-e2e-smoke-r2"
+ },
+ {
+  "id": "WR-e2e-smoke-C1-4",
+  "unit": "widen-e2e-smoke-r2"
+ },
+ {
+  "id": "WR-e2e-smoke-C1-5",
+  "unit": "widen-e2e-smoke-r2"
+ },
+ {
+  "id": "WR-e2e-smoke-21",
+  "unit": "close-out"
+ },
+ {
+  "id": "WR-e2e-smoke-2",
+  "unit": "co-tests-late"
+ },
+ {
+  "id": "WR-e2e-smoke-F1-1",
+  "unit": "close-out"
+ },
+ {
+  "id": "WR-e2e-smoke-F1-2",
+  "unit": "close-out"
+ },
+ {
+  "id": "WR-e2e-smoke-F2-1",
+  "unit": "close-out"
+ },
+ {
+  "id": "WR-e2e-smoke-F2-2",
+  "unit": "close-out"
+ },
+ {
+  "id": "WB-e2e-smoke-1",
+  "unit": "spec-round"
+ },
+ {
+  "id": "WB-e2e-smoke-2",
+  "unit": "close-out"
+ },
+ {
+  "id": "WB-e2e-smoke-3",
+  "unit": "close-out"
+ },
+ {
+  "id": "E1-1",
+  "unit": "spec-round"
+ },
+ {
+  "id": "ORCH-219",
+  "unit": "widen-e2e-smoke-r2 or origin-refusals (the one that joins second)"
+ },
+ {
+  "id": "ORCH-244",
+  "unit": "widen-e2e-smoke-r2"
+ },
+ {
+  "id": "ORCH-245",
+  "unit": "close-out"
+ }
+]
