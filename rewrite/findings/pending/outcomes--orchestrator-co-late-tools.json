@@ -1,0 +1,80 @@
+[
+ {
+  "id": "ORCH-214",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed (the first confirmation, 7 of 7; measured in process and in a container whose PID 1 reaps nothing: an ended orphan read True from jobs._pid_alive, jobs._group_alive and doctor.pid_alive on the base and False from all three on the mark; a group whose leader is a zombie and which holds a live member stays live). ONE RULE, in doctor/proc.py: proc_state reads the state character of /proc/<pid>/stat, group_has_live_member walks /proc for a member of the group that is no zombie; a pid is live when the signal-zero probe succeeds and its state is not Z, a group is live when one member is; each reader keeps its own mapping of the probe's exceptions; without /proc (macOS) the probe's answer stands and the tests skip by name. The export engine's read of its own child (_still_ours: running or a zombie, observed, never reaped) is left as it is, by its contract, with the reason recorded. An observation of the confirmer, no finding: the group walk reads every /proc/<pid>/stat (about 33 ms with 2,000 processes) and runs only where killpg succeeds; its one caller in the product is the read of an env record. The round's line as the report's taker ran it whole on the last mark: 508 passed, 9 skipped in 795.37s (0:13:15). The table of breaks, run whole by the report's taker: 17 of 17 held. THE TRIAL JOIN ONTO THE PUSHED TRUNK, by the report's taker: the sealed commit 661a85bb85fb807d8a0bf99748b17f3016c13ccd replays onto the trunk as pushed at 05:52 on 2026-12-04 (ece0b39673dd9a46f4bee29e312cc003eb852a4c) with the real unit tool in a scratch clone WITHOUT A STOP: no level landed since the round's base changes one of its ten files under next (fix-retire-physical changed state/registers.py, the product's `vsdd retire`, not tools/cutover.py). On the joined tree: the trial line through the queue as ten processes over 227 test files (the round's own line, every test file that names one of its modules or helpers, fix-retire-physical's test file, tests/cross and tests/lint whole, run by the tree's interpreter so that ruff's own tests run): 2,801 passed, 54 skipped, 2 xfailed, NOT ONE FAILURE; none of the skips is the round's (they wait for origin-proof, hub-state, e2e-smoke and team-claims, or name a locale, a case-folding disk, the real export engines or a platform condition). The round's table of breaks: 17 of 17 held; fix-retire-physical's table: 10 of 10 held; release-tools' table: 50 of 53 held and its three rows of co-late-tools-C2-2 CANNOT APPLY, none not held. tools/check.py static: 30 of 30; tools/build.py --check: all generated copies are current; the node suites: 552 of 552; the spec lint: 0 problems; no bytecode under next/plugins after the runs. THE HOSTED PART AS THE WORKFLOW WRITES IT, on the trial join, one process a Python: unit-1 (tests/unit/test_[!e-z]*.py, the part that holds the round's two new test files) under Python 3.11.17: 1 failed, 1018 passed, 2 skipped in 1713.26s; under Python 3.15.0rc3: 1 failed, 1018 passed, 2 skipped in 1694.94s; the one failure under both is tests/unit/test_co_tests_small_1.py::test_gate_evidence_test_file_is_ruff_clean, this worker's own red (row 1 of U/.orch/ci_parts_known_reds.txt: `-m ruff` under an interpreter given as a version); the ten-level top gave 1009 passed in the same part, so the nine tests of the round's two files are the difference and all pass; the two new files and the two landed test files the round changes (tests/unit/test_release_tools_cutover.py of unit-3, tests/unit/test_fix_list_forms_refusal_forms.py of unit-2), alone under each Python: 76 passed and 1 failed, tests/unit/test_release_tools_cutover.py::test_the_cutover_test_file_is_ruff_clean, the same known red of this worker, which passes under the tree's own interpreter in the trial line; ruff's default set over the round's nine files: All checks passed. THE ROUND IS CLOSED by the stop rule. Joined on the stack as 34498aaf4c4c7d5d2c4ec6a1593973c30bead380.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/doctor/proc.py; next/plugins/vsdd-factory/py/vsdd/gates/jobs.py; next/tests/unit/test_co_late_tools_plugin.py; next/tests/unit/co_late_tools_breaks.json"
+ },
+ {
+  "id": "WR-jobs-rest-9",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed. The one sentence of cut_log's docstring, word for word as WHAT IS LEFT gives it (`bytes appended while the tail was being read are copied back behind the payload`); documentation only; rewrite/spec/records/job.md already states the residual.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/jobs.py"
+ },
+ {
+  "id": "WR-release-tools-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed through main with the double. (2) The rerun of a retire whose project held no settings file answers already, exit 0, with the four RETIRE_STEPS each did:false and the residue (the base refused it, exit 2); after the second pass the rule has ONE home, _retire_finished, which refuses a settings file that stands without its backup, and main's fallback is `args.retire and typed.is_dir() and _is_repository(typed) and _retire_finished(typed)`; the by-name remedy after a finished retire reads `after a finished retire the record lists nothing: give the project's absolute path`. (3) _read_back's _same_path is held by a test with a slashed projectPath and its break. ONE ASSERTION WAS TURNED BY THE ENTRY'S OWN RULING and is not a weakening: in test_retire_refuses_a_plain_directory_and_a_backupless_repository the unlisted repository with no settings file went from refused to already (on disk the state a settings-less retire leaves), and the same test gained the truly backupless repository (settings without a backup: refused, exit 2, the remedy's words, no backup made, the tree untouched). KEPT AS RULED, THE ORCHESTRATING SESSION'S TO OVERRULE: an unlisted git repository that never had the plugin and holds no settings file therefore answers already under --retire; the retire writes no record of its own to tell the two apart.",
+  "where": "next/tools/cutover.py; next/tests/unit/test_release_tools_cutover.py; next/tests/unit/test_co_late_tools_release.py; next/tests/unit/co_late_tools_breaks.json"
+ },
+ {
+  "id": "WR-release-tools-C2-4",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed, tests only: the conversion in _git was made already and held; the guard around _is_repository in row() is now reached by a second case of the timeout test (a hung `git rev-parse`: plan --json exits 1 with the row printed), with its break.",
+  "where": "next/tests/unit/test_release_tools_cutover.py; next/tests/unit/test_co_late_tools_release.py; next/tests/unit/co_late_tools_breaks.json"
+ },
+ {
+  "id": "widen-release-tools-r3-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed: row() reads the settings document once (agent_of reads and hands it on, residue_of takes it, or an empty one when the agent's read failed), so a settings file that is no JSON object is named once (twice on the base); test_row_done_false_when_the_settings_are_no_object counts the line; the break co-late-tools-B17 holds `done` standing down on the agent reader's failure.",
+  "where": "next/tools/cutover.py; next/tests/unit/test_release_tools_cutover.py; next/tests/unit/co_late_tools_breaks.json"
+ },
+ {
+  "id": "co-support-cmds-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed: cmd_hooks._with_root walks lists and tuples in one branch (a tuple sent as a list, as the serialised payload carries it) and keeps the substitution of dict keys; no shipped self-test case holds a tuple or a {root} key (the fixer's scan and the confirmer's own).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_hooks.py; next/tests/unit/test_co_late_tools_plugin.py; next/tests/unit/co_late_tools_breaks.json"
+ },
+ {
+  "id": "fix-list-forms-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed: frontmatter._reads_as_number meets _ANY_INT_RE on the stripped value, so `0_1`, `01_000` and `-0_5` get the number words (the underscore words on the base); `0_1.5`, `1_000`, `snake_case`, `v1_2` and `0_x` read as before; the three spellings joined NUMBER_SPELLINGS of the landed test, and the break is in the round's own table.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/frontmatter.py; next/tests/unit/test_fix_list_forms_refusal_forms.py; next/tests/unit/co_late_tools_breaks.json"
+ },
+ {
+  "id": "co-late-tools-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second pass: the unused `import pytest` is gone from test_co_late_tools_release.py; ruff's default set over the round's nine files prints All checks passed (the report's taker ran it again on the last mark).",
+  "where": "next/tests/unit/test_co_late_tools_release.py"
+ },
+ {
+  "id": "co-late-tools-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second pass (major, a test gap with a doubled clause; not on the path): main's added clause `(backup.exists() or not settings_file.is_file())` and its two locals are gone, _retire_finished is the rule's one home, main's comment says what the code does; the landed test holds the truly backupless refusal again; the break co-late-tools-B15 (the first check of _retire_finished removed) is held by the tool and by the confirmer's hand break.",
+  "where": "next/tools/cutover.py; next/tests/unit/test_release_tools_cutover.py; next/tests/unit/co_late_tools_breaks.json"
+ },
+ {
+  "id": "co-late-tools-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed in the second pass for the part on the round's lines: the successor rows co-late-tools-B16 and -B17 are added and held, -B10 and -B9 re-spelled to the new text and held. Its remainder, the three stale rows of release-tools' own table, is co-late-tools-C2-2.",
+  "where": "next/tests/unit/co_late_tools_breaks.json"
+ },
+ {
+  "id": "co-late-tools-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR close-out (minor, comment text only, not on the path; no fixer met it: it is the second confirmation's). The words `answered from the record of the retire` still stand in the comment of test_retire_refuses_a_plain_directory_and_a_backupless_repository and in the docstring of test_retire_rerun_without_a_settings_file_is_answered_from_the_record, while no record of the retire is read: the installs record no longer lists the project and _retire_finished finds no settings file. THE CHANGE: both reworded to main's comment; both test names kept (the rows co-late-tools-B9 and -B15 name them). Reword the two texts to match main's comment, for example 'it answers already: the installs record no longer lists it and _retire_finished finds no settings file, so there is no backup to wait for'. Keep the test names, because break rows co-late-tools-B9 and co-late-tools-B15 name them. Comment only, so no break row is needed.",
+  "where": "next/tests/unit/test_release_tools_cutover.py; next/tests/unit/test_co_late_tools_release.py"
+ },
+ {
+  "id": "co-late-tools-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR close-out (minor, a table of breaks, not on the path; in the second confirmer's sources file only, so it reached no fixer and no still_open: ORCH-243 is met by this row). Three rows of next/tests/unit/release_tools_breaks.json (rt-cu-already-on-no-entry, rt-cu-retire-fallback-conditions, rt-cu-done-from-blank-agent) name an old text that stands 0 times in next/tools/cutover.py since this round: a run of that table answers CANNOT APPLY for them; no test reads the table, so nothing is red; the guards are held on the new text by co-late-tools-B10, -B16 and -B17. THE CHANGE, in a round that holds that file: the three rows re-spelled to the landed text or retired in favour of the three successors, then the table run whole with every row held. At the landing of co-late-tools, the orchestrating session either re-spells the three rows' old texts to the landed text or retires them in favour of B10, B16 and B17. The new old texts are: the condition `            if (args.retire and typed.is_dir() and _is_repository(typed)\\n                    and _retire_finished(typed)):` and `    answer[\"done\"] = \"agent\" not in failed and bool(`. Then run run_breaks.py over release_tools_breaks.json; every row must be held.",
+  "where": "next/tests/unit/release_tools_breaks.json; next/tests/unit/co_late_tools_breaks.json"
+ },
+ {
+  "id": "ORCH-331",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR close-out. THE REPORT'S TAKER, WORD FOR WORD: UNDER `apply <path> --retire` ANY GIT REPOSITORY THE INSTALLS RECORD DOES NOT LIST AND THAT HOLDS NO SETTINGS FILE ANSWERS `already`, EXIT 0, A PROJECT THAT NEVER HAD THE PLUGIN INCLUDED. It follows from the ruling of WR-release-tools-C2-2 that the round co-late-tools built (the rerun of a retire whose project held no settings file is answered, not refused for want of a backup): on disk a project retired while it held no .claude/settings.local.json and a repository that was never installed are the same state, and the retire writes no record of its own that could tell them apart. Measured on the trial join with the tool's own test helpers and the double: a directory holding nothing but `.git`, made by `git init`, not in the installs record: `apply <its absolute path> --retire` gave state already, exit 0, the four steps backup, keys, uninstall and read-back each did:false, no problem line, and the directory unchanged; the same path without --retire is refused, exit 2, `no install of '<path>': tools/cutover.py plan lists them`. On the round's base the --retire form refused it too, and the third round of release-tools had confirmed that refusal. Nothing is changed by the answer and a settings file that stands without its backup is still refused, so no state is lost; what a person loses is the refusal that told them a mistyped path names no install. The spec page rewrite/spec/packaging/cutover-projects.md says what --retire does and nothing of a rerun or of a path the record does not list, so the answer is promised nowhere. Not on the path of ordinary use (the tool is run once a project at the cutover). PROPOSED: A ruling of the orchestrating session, then one small change. EITHER keep the answer as the entry WR-release-tools-C2-2 ruled it and say it where a person reads it: one sentence in rewrite/spec/packaging/cutover-projects.md after the paragraph of `apply <project> --retire` (a rerun answers already with the four steps each did:false; a path the installs record no longer lists answers the same when it is a git repository whose settings file is absent, or stands with its backup and holds no old key: the tool cannot tell a project retired without a settings file from one that never had the plugin, and changes nothing in either), and one problem line in the reply for that case (`the installs record does not list this path: nothing was there to retire`), with its test in next/tests/unit/test_co_late_tools_release.py and a break; OR overrule it: the retire leaves a mark of its own (the spec does not provide one today) and only a path that carries it answers already, every other unlisted path being refused as before. The first way is the smaller one and loses nothing: it goes to the close-out's last pass of release-tools' own files with co-late-tools-C2-1 and co-late-tools-C2-2, the sentence to the spec pass.",
+  "where": "next/tools/cutover.py (main's --retire fallback; _retire_finished); rewrite/spec/packaging/cutover-projects.md (the paragraph of `apply <project> --retire`)"
+ }
+]

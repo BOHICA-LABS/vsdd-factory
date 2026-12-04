@@ -5935,3 +5935,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - the second rehearsal tree; the greenfield leg and a fresh brown-ingest started; fix-staging-paths and fix-job-limits launched; co-spec-late joined; co-late-tools' suite runs; flags-approve sealed, not stackable yet; ORCH-331 to ORCH-334; three more reports with forks Written at 07:12.
 
 - the clean-up after the landing: about 40 GiB of temp roots removed, thirteen landed worktrees dropped; the disk at 44 per cent Written at 07:18.
+
+- co-spec-late and co-late-tools stacked (suite 10,071 passed, 0 failed); co-spec-riders launched Written at 07:23.

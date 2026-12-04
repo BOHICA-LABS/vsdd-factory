@@ -2850,3 +2850,17 @@ fix-job-limits  hunk next/tests/lint/test_ci_legs_split.py
 fix-job-limits  hunk next/tests/design/fill.py
 fix-job-limits  hunk next/tools/release.py
 fix-job-limits  hunk rewrite/spec/packaging/plugin-release.md
+
+# The small spec round co-spec-riders (2026-12-04; cut from a commit that holds co-spec-late): PAGES OF rewrite/spec ONLY.
+# 8 entries: co-spec-late-C2-1 (minor), E2S-4 (minor), AU-P2-03 (minor), PR8-4 (minor), GR-6 (minor), PR9-agents-2 (minor), AU-P2-17 (minor), ORCH-320 (major).
+# Every page is one that co-spec-late changed or that nobody holds (holders_of.py, read when the round was cut).
+co-spec-riders  own  rewrite/findings/outcomes/co-spec-riders*.json
+co-spec-riders  hunk rewrite/spec/commands/export-pdf.md
+co-spec-riders  hunk rewrite/spec/packaging/cutover-steps.md
+co-spec-riders  hunk rewrite/spec/platform.md
+co-spec-riders  hunk rewrite/spec/schemas/evidence-record.schema.json
+co-spec-riders  hunk rewrite/spec/skills/export-pdf.md
+co-spec-riders  hunk rewrite/spec/topics/command-conventions.md
+co-spec-riders  hunk rewrite/spec/topics/event-log.md
+co-spec-riders  hunk rewrite/spec/topics/platform-proven-9.md
+co-spec-riders  hunk rewrite/spec/topics/research-and-browser-tools.md
