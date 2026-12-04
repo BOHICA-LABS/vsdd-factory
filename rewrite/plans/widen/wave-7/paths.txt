@@ -183,3 +183,11 @@ docs-user-3  hunk  next/tests/unit/docs_user_1_breaks.json
 docs-user-3  hunk  next/README.md
 # The bullet for docs/team.md.
 docs-user-3  hunk  rewrite/spec/packaging/documentation.md
+
+# proof-team-1 (its report, 2026-12-03): the page packaging/proof-team.md outgrew the size a spec page may have
+# (16,384 bytes; it stands at 15,337 with the unit's sentences), so its two last sections, the one run through
+# the platform and what the proof gates, moved to a page of their own (WB-proof-team-1-2); the registry row of
+# that page and the one link of build-plan.md that pointed at the moved section follow it. Each diff was read.
+proof-team-1  own   rewrite/spec/packaging/proof-team-run.md
+proof-team-1  hunk  rewrite/spec/registry.d/d33.toml
+proof-team-1  hunk  rewrite/spec/packaging/build-plan.md

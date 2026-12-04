@@ -5745,3 +5745,7 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - hand-commits-1 built (30e43a1b); the cut script of team-delivery, the chain's fifth link, is being written. Written at 22:03.
 
 - flags-story closed and synced onto the top with fix-commit-made above it; their whole suite runs before they enter STACK; flags-jobs synced above them; the record made whole for a compaction at 22:05. Written at 22:05.
+
+- 22:13 flags-story and fix-commit-made entered the stack (37 levels) after the whole suite of their tree showed only the five known reds (9,643 passed); 22:15 the sync round widen-flags-jobs-r3 launched (ORCH-233 and a rider). Written at 22:17.
+
+- 22:12 proof-team-1's report taken: closed by the stop rule, sealed b6c31e7c; ORCH-253 and ORCH-254 appended; scenario 22 is red by the product (a local/ path in an arriving commit is not refused): the round fix-sync-local-arrive is being prepared and joins before the unit. Written at 22:17.
