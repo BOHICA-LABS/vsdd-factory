@@ -5941,3 +5941,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - co-late-hooks-gates stacked (5187481d; suite 10,077 passed, 0 failed): five levels; three forks started: the reserved rounds WW-2 and WW-3, my own tools on copies, three owed probes Written at 07:34.
 
 - co-spec-sweeps stacked (b11d1a82): six levels; ORCH-335 numbered Written at 07:37.
+
+- the story tier's kill legs failed by my guard (a stopped session is killed before its end hooks run); both tier runs stopped; a fork repairs the guard on a copy; co-tests-late-b sealed (2972827d), its join runs; ORCH-336, ORCH-337 Written at 07:42.
