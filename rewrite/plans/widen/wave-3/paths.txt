@@ -3046,3 +3046,10 @@ co-last-tests-b  hunk next/tests/lint/test_discover_workflow.py
 co-last-tests-b  hunk next/tests/unit/wf_spike_discover_breaks.json
 co-last-tests-b  hunk next/tests/unit/test_hook_core_events.py
 co-last-tests-b  hunk next/tests/unit/co_hook_core_breaks.json
+
+# fix-run-leftovers, its fourth round: the landed test that pins a whole flush committing an unrecorded analysis
+# file (the fourth finding of the third round's report): one test of the file, nothing else of it
+fix-run-leftovers  hunk next/tests/unit/test_catalogue_validate.py
+# fix-run-leftovers, its fourth round: the passage on `leftovers` moves off commands/survey.md (the page's cap)
+fix-run-leftovers  own  rewrite/spec/topics/survey-leftovers.md
+fix-run-leftovers  hunk rewrite/spec/registry.toml
