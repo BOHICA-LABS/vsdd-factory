@@ -6045,3 +6045,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - team-claims' round closed clean; the unit joined; fix-claims-adoption-r2 launched; the team line ahead of origin-report Written at 10:53.
 
 - origin-refusals stacked (10,289 passed); the cheap tier's kill legs: ciwait and gate11 no, by their time bound Written at 10:56.
+
+- the brownfield bare leg: no, a blocked feature decision; a fork reads the home rule's 933 paths first; co-spec-probes resumed; co-last-tests-a launched Written at 11:00.

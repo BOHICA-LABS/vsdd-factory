@@ -2959,3 +2959,17 @@ fix-job-limits-owed  own  rewrite/findings/outcomes/fix-job-limits-owed*.json
 fix-job-limits-owed  hunk next/tests/lint/test_fix_job_limits.py
 fix-job-limits-owed  hunk next/tests/lint/fix_job_limits_breaks.json
 fix-job-limits-owed  hunk next/tests/design/fill.py
+
+# The round co-last-tests-a (2026-12-04; a small round of the close-out's leftovers, cut from the stack's top): what four late rounds of 2026-12-04 left in their own test files and tables: one test that skips a case root could run, two rows of breaks their records claim, four stale sentences, one test that leaves bytecode beside a source; and the latency test's bound by system, as ruled on 2026-12-04 (Linux 250 ms).
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was cut).
+co-last-tests-a  own  rewrite/findings/outcomes/co-last-tests-a*.json
+co-last-tests-a  hunk next/tests/unit/test_co_late_hooks_gates_1.py
+co-last-tests-a  hunk next/tests/unit/co_late_hooks_gates_breaks.json
+co-last-tests-a  hunk next/tests/unit/test_co_tests_late_2_round.py
+co-last-tests-a  hunk next/tests/unit/test_spawn_bytecode_environ.py
+co-last-tests-a  hunk next/tests/unit/spawn_bytecode_breaks.json
+co-last-tests-a  hunk next/tests/unit/test_co_late_tools_release.py
+co-last-tests-a  hunk next/tests/unit/fix_flags_core_breaks.json
+co-last-tests-a  hunk next/tests/hooks/test_latency.py
+co-last-tests-a  hunk next/tests/unit/test_ci_tests_round.py
+co-last-tests-a  hunk next/tests/unit/ci_tests_breaks.json
