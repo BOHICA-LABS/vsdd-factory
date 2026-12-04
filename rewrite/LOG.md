@@ -5989,3 +5989,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 09:02 on 2026-12-04: no real run alive (the ingest leg and the cheap kill legs ended on the server error); the close-out sweep returned: four small rounds prepared, ORCH-261 found unheld; a second own-tools batch being prepared. Written at 09:02.
 
 - 09:03 on 2026-12-04: co-tests-sweeps sealed 0a7471f1, its join runs (blbl9n1mr); ORCH-346, ORCH-347; sweep-b-spec dropped. Written at 09:03.
+
+- 09:08 on 2026-12-04: the model server answers since 09:04; seventeen runs resumed (the chain first), eight wait for their forks' verdicts; fix-job-limits closed at its first pass, sealed cc7df32b; the real runs started again; the greenfield leg stops needs_person (commands unset): a fork reads it. Written at 09:08.
