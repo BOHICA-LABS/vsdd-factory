@@ -5667,3 +5667,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - flags-jobs sealed, not closed (9389d7b6); widen-flags-jobs-r2 launched (wr706tnwl); ORCH-233 entered (a blocker at its join). Written at 19:02.
 
 - flags-approve cut at 73070762 and launched (wri8wwdop); the cut of team-mint stopped on one unread red (bytecode left under next/plugins: ORCH-234), entered, and goes on. Written at 19:11.
+
+- team-mint cut at team-handoff's built mark and launched (w8jtwzqpc). Written at 19:12.
