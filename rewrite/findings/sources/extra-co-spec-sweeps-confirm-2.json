@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-spec-sweeps-C2-1",
+    "origin": "co-spec-sweeps, confirmation",
+    "severity": "minor",
+    "where": "rewrite/findings/outcomes/co-spec-sweeps.json",
+    "problem": "Caused by the fix of co-spec-sweeps-C1-1. The entry WR-survey-build-F1-6 in rewrite/findings/outcomes/co-spec-sweeps.json is the one the ledger keeps for that id, since no later file names it. Its what_was_done gives as the sentence made '(a baseline exists — [[record:baseline]]; its late parts are taken by every survey that runs after settle)'. It says the baseline_take docstring 'is what the short clause says', and it gives 'Page 4,967 -> 5,059 bytes'. Round 2 struck that clause. On the tree, step 1 (rewrite/spec/topics/story-life.md 32-33) reads 'The tool checks preconditions (a baseline exists — [[record:baseline]]), opens a run record and the cycle, takes the run lock and returns what is already done.' and the page is 4,991 bytes. The outcome fixed stays true: grep -c 'record:baseline' prints 1. But the account quotes a sentence the page does not hold, and the clause it quotes was shown false (row_baseline._records serves only the baseline names ingest and import). Repro: python3 -c \"import json; print([e['what_was_done'] for e in json.load(open('rewrite/findings/outcomes/co-spec-sweeps.json')) if e['id']=='WR-survey-build-F1-6'][0])\" prints 'late parts', while grep -c 'late parts' rewrite/spec/topics/story-life.md prints 0.",
+    "proposed_resolution": "Change the record only, no page. Either rewrite WR-survey-build-F1-6's what_was_done in rewrite/findings/outcomes/co-spec-sweeps.json, or let the orchestrating session's record for the round state it. It should quote step 1 as it stands ('The tool checks preconditions (a baseline exists — [[record:baseline]]), opens a run record and the cycle, ...'), drop 'which is what the short clause says', give the size 4,967 -> 4,991, and say that round 2 struck the clause as co-spec-sweeps-C1-1, because py/vsdd/state/surveys/row_baseline.py _records returns nothing for a baseline that names a release version and records/baseline.md '## Written by' owns when the parts are taken. The outcome stays fixed. Check that the file parses as a JSON array, and that the account's quoted sentence is found in rewrite/spec/topics/story-life.md by grep -F.",
+    "packages": ["S4"],
+    "on_slice_path": false
+  }
+]

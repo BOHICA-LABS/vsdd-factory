@@ -29,8 +29,8 @@ case after a first release or an ingest.
 
 1. A person types `/vsdd-factory:feature "CSV export drops the last row"`. The workflow's first step
    is a clerk running `vsdd survey feature`, with the request passed as a percent-encoded argument.
-   The tool checks preconditions (a baseline exists), opens a run record and the cycle, takes the run
-   lock and returns what is already done.
+   The tool checks preconditions (a baseline exists — [[record:baseline]]), opens a run record and the
+   cycle, takes the run lock and returns what is already done.
 2. The architect analyses the change against the approved specification and finishes with
    `vsdd feature route`. The tool derives the route from the stored analysis and records it in
    `cycle.json`. Here the request is a bug, and an existing contract already says the export contains

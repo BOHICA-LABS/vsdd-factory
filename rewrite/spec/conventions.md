@@ -124,9 +124,8 @@ tier and role tables in the workflow prelude from it. Every workflow step sets b
 generated table, because it is unverified that a step inherits the agent file's effort.
 
 One marked override exists, as decision D5 allows. `[overrides]` in the roster lists the steps that run off
-their agent's tier. The build generates an `OVERRIDE` table from it, `step()` consults that table by workflow
-and stage, lint rejects any override the roster does not list, and a harness test asserts the tier those two
-stages use.
+their agent's tier; [[topic:model-tiers]] holds what the build, `step()`, the lint and the harness test then
+do with those rows.
 
 Workflow phase metadata names no model, so the step's own model and effort are the only setting. The models are
 aliases (`fable`, `sonnet`, `opus`). The weekly conformance job records the model ID behind each alias and runs

@@ -19,7 +19,7 @@ Explains one block by its id, or the most recent block in the project.
 
 ```text
 $ vsdd explain b-7f3a2c
-Blocked: Edit of .worktrees/S-1.02/src/lib.rs by vsdd-factory:implementer at 21:40:03
+Blocked: Edit of .worktrees/S-1.02/src/lib.rs by vsdd-factory:implementer at 2026-11-24 21:40:03 UTC
 Rule:    tests-first (gate, can be relaxed in [hooks.rules.tests-first])
 Why:     no failing test run is recorded for story S-1.02
 Fix:     write the failing test, then run the red gate: vsdd gate red --story S-1.02

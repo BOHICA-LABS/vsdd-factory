@@ -1,0 +1,14 @@
+[
+  {
+    "id": "AU-P2-03",
+    "outcome": "not-fixed",
+    "what_was_done": "The two parts made here hold: commands/explain.md lines 22-26 equal, byte for byte, what the real `vsdd explain b-7f3a2c` prints for a rule.block event of the example's fields (my scratch project; diff of the page lines with the output: none), and equal topics/event-log.md lines 72-76; conventions.md 126-128 keeps the two sentences and links [[topic:model-tiers]], whose '## One marked override' (31-34) holds the four facts. STILL WRONG: rewrite/findings/outcomes/co-spec-sweeps.json records the entry as \"outcome\": \"fixed\", while the round's ruling was 'RECORD THE ENTRY AS left-for-builder' and a part stands: topics/event-log.md 70-77 still carries its own copy of the example (co-spec-late's page). An outcome `fixed` with a part standing is the error the sweep's confirmation named. TO DO: set the entry's outcome in rewrite/findings/outcomes/co-spec-sweeps.json to left-for-builder, keeping what_was_done and the remainder as written ('LEFT FOR the next round of co-spec-late: topics/event-log.md takes the link [[command:explain]] in place of its copy of the example'), which is exactly what remains on the tree.",
+    "where": "rewrite/findings/outcomes/co-spec-sweeps.json (entry AU-P2-03)"
+  },
+  {
+    "id": "AU-S2-09",
+    "outcome": "not-fixed",
+    "what_was_done": "Part (b) made here holds: topics/compaction-and-cold-start.md 46-47 names `state.lock_stale_minutes` with [[config:state]] and keeps [[topic:run-lock]], no number of its own; true of py/vsdd/state/locks.py lock_stale_minutes and lock_is_stale and of tables/config-keys.toml 564-568. STILL WRONG: rewrite/findings/outcomes/co-spec-sweeps.json records the entry as \"outcome\": \"fixed\", while the round's ruling was 'RECORD THE ENTRY AS left-for-builder' and four copies stand on the tree exactly where the remainder says: commands/status.md 71 ('lapses after 20 minutes'), workflows/story.md 58 (the exempt kinds), topics/spikes.md 27-30 and rules/spike-bounds.md 49 and 158-159. The sweep's confirmation said 'the record's fixed would be major'. TO DO: set the entry's outcome in rewrite/findings/outcomes/co-spec-sweeps.json to left-for-builder, keeping what_was_done and the remainder 'LEFT FOR the holders of the pages: ...' as written.",
+    "where": "rewrite/findings/outcomes/co-spec-sweeps.json (entry AU-S2-09)"
+  }
+]

@@ -265,7 +265,6 @@ the repository flags table of [[config:flags]]; its nodes are in [[schema:config
 
 ## Team use (decision D33; built when the build widens)
 
-Decision D33 adds one section, `[team]` ([[config:team]]), whose two defaults the example above carries.
-Until package M6 adds the loader's row ([[table:team-config-keys]]), the loader rejects the section as an
-unknown key. Code never writes it. Every clone shares the whole file, so nothing that exists on one machine
-only may be a value in it.
+Decision D33 adds one section, `[team]` ([[config:team]]), whose two defaults the example above carries,
+and the loader reads it — its keys are in [[table:team-config-keys]]. Code never writes it. Every clone
+shares the whole file, so nothing that exists on one machine only may be a value in it.

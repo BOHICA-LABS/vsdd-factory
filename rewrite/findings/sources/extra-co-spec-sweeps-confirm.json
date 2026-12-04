@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-spec-sweeps-C1-1",
+    "origin": "co-spec-sweeps, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/story-life.md",
+    "problem": "Caused by the fix of WR-survey-build-F1-6. Step 1 now reads '(a baseline exists — [[record:baseline]]; its late parts are taken by every survey that runs after settle)'. The added clause is not true whole and contradicts the page that owns the fact. The code: py/vsdd/state/surveys/row_baseline.py, _records returns without a record unless the frame is locked and the cycle's `baseline` is `ingest` or `import`, and baseline_take then takes only the parts that read `none` and whose command is now set. A cycle whose baseline is a release version, the first half of this page's case ('after a first release or an ingest'), has no part taken by any survey. records/baseline.md ('## Written by') says so: 'while that row serves only the names ingest and import — WB-release-9, S3's to land — a cycle whose baseline names the release version reads the parts as none'. The clause also states a second time a fact that records/baseline.md owns, which is the class this round removes, and 'every survey that runs after settle' places the survey after settle when settle is a step of the survey. Repro: grep -n 'late parts' rewrite/spec/topics/story-life.md prints line 32. Compare it with records/baseline.md 'Written by' and with row_baseline._records.",
+    "proposed_resolution": "Strike the clause and keep the link: step 1 reads 'The tool checks preconditions (a baseline exists — [[record:baseline]]), opens a run record and the cycle, takes the run lock and returns what is already done.' records/baseline.md 'Written by' stays the one statement of when the parts are taken. The page shrinks, from 5,059 bytes to about 4,990. Check with python3 -B rewrite/tools/spec_lint.py: 0 problems. grep -c 'record:baseline' rewrite/spec/topics/story-life.md must still print 1. No test reads the page.",
+    "packages": ["S4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-spec-sweeps-C1-2",
+    "origin": "co-spec-sweeps, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/config-set.md",
+    "problem": "This unit did not cause it. The confirmer met it while it grepped the subject of D33-1's sentence ('the loader reads [team]') across rewrite/spec. D1 of the command page still says '`team.enabled` becomes settable when team-core's loader row lands ([[table:team-config-keys]])', and that row has landed. py/vsdd/config.py SPECS holds 'team': _sec(enabled=(False, BOOL), min_plugin=('', STR)) (line 254). In my scratch project (vsdd init, then under a pseudo-terminal) `vsdd config set team.enabled false --json` printed ok true, state set, previous true, and `vsdd config set team.min_plugin 1.0.0 --json` printed ok true, state set. Both team keys are settable today. The page says the first is not settable yet and does not name the second. WR-config-set-9 wrote the sentence as a forecast, at a time when the row was still to come.",
+    "proposed_resolution": "In the next spec round that may write commands/config-set.md (the page is S1's; no unit in flight holds a path line for it), D1 says that `team.enabled` and `team.min_plugin` are settable now, as leaves of the one key list whose rows are in [[table:team-config-keys]], and keeps the flags.* sentence as it stands. Read py/vsdd/config.py SPECS and py/vsdd/config_edit.py (the leaf forms) before writing. Check with python3 -B rewrite/tools/spec_lint.py: 0 problems.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  }
+]

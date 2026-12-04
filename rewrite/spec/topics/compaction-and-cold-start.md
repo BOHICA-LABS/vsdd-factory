@@ -43,7 +43,8 @@ driver was active, and tells the main session to continue it and how.
 step; closures up to the last checkpoint; story branches and worktrees. What happens: the next briefing
 says a run started and did not finish. If the old session ended normally its lock is already released.
 After a hard crash the briefing names `/vsdd-factory:status --fix` (and, for a terminal, `vsdd lock
-release`), or the lock lapses after 20 minutes ([[topic:run-lock]]). The same command then starts a new
+release`), or the lock lapses after the minutes `state.lock_stale_minutes` sets ([[config:state]],
+[[topic:run-lock]]). The same command then starts a new
 run; its survey skips what is done, continues each story from its position, and re-attaches to any gate or
 delivery job the dead session left running, because a job is keyed by its command, subject and commit and
 so is never started twice.
