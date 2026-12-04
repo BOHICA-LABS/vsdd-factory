@@ -5961,3 +5961,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 08:11 on 2026-12-04: co-tests-sweeps reported, a fork takes it; the kill leg, two joins and three proof legs read alive. Written at 08:11.
 
 - 08:14 on 2026-12-04: co-late-state stacked at 88e7ae8a (suite 10,103 passed, 0 failed): nine levels; late-state-owed cut and launched (w5u9hhwk5). Written at 08:14.
+
+- 08:17 on 2026-12-04: co-tests-late-2 sealed 61ae745b; ORCH-342 and ORCH-343 appended; way A ruled for the mount question; its join runs (bwvoiv9fh). Written at 08:17.
