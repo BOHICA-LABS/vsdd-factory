@@ -5885,3 +5885,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - sweep-a-open sealed (1dc7b6c9); rulings: ORCH-87 way A (round fix-spike-increment being prepared), ORCH-138 the third way, PR9-agents-2 the flag stays; fix-admission-first sealed (19a0a9d6) Written at 04:56.
 
 - fix-flags-core stacked (0b342ec9; suite 10,024 passed, 0 failed); sweep-a-open stacked (5ba7c98a); fix-admission-first's join and suite started Written at 04:58.
+
+- hub-run's early signal (04:58); snapshot early-1 6b9f1f92; the early cut of hub-deliver started Written at 04:59.
