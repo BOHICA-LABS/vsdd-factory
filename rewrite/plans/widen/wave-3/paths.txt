@@ -2191,3 +2191,10 @@ fix-packet-sections  hunk rewrite/spec/tables/artifacts.toml
 fix-packet-sections  hunk rewrite/spec/artifacts/toolchain.md
 fix-packet-sections  hunk rewrite/spec/commands/validate.md
 fix-packet-sections  hunk rewrite/spec/topics/human-stops.md
+
+# fix-method-paths (its report, 2026-12-03): the second pass widened ORCH-200's rule to every method whose
+# skeleton leaves a closed frontmatter set empty; three research methods now name the seven words of the
+# research report's `kind`, each keeping its own narrowing (one changed line a method; both sides of the hunk read).
+fix-method-paths  hunk next/plugins/vsdd-factory/methods/discovery.md
+fix-method-paths  hunk next/plugins/vsdd-factory/methods/market-intel.md
+fix-method-paths  hunk next/plugins/vsdd-factory/methods/research.md

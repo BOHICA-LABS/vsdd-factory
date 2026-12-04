@@ -5687,3 +5687,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - The unit e2e-smoke reported; a fork takes the report. Written at 19:44.
 
 - fix-import-unkeyed closed (2008ffa3) and synced onto the top (291816f2); its line running before it enters STACK. Written at 19:46.
+
+- fix-method-paths closed, sealed as e1eb88d0; three path lines added; it joins after fix-import-unkeyed. Written at 19:50.
