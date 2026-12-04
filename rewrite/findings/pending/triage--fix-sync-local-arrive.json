@@ -10,5 +10,13 @@
  {
   "id": "fix-sync-local-arrive-C2-2",
   "unit": "close-out"
+ },
+ {
+  "id": "ORCH-277",
+  "unit": "close-out"
+ },
+ {
+  "id": "ORCH-278",
+  "unit": "close-out"
  }
 ]
