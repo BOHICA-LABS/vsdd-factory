@@ -5957,3 +5957,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 08:08 on 2026-12-04: co-tests-late-3 sealed a3637c48; ORCH-339 to ORCH-341 appended; its join waits for a free check tree. Written at 08:08.
 
 - 08:09 on 2026-12-04: co-tests-late-a stacked at 4188f52c (suite 10,096 passed, 0 failed): eight levels; S5P-N12 read (A1 and B1); co-tests-late-3's join runs. Written at 08:09.
+
+- 08:11 on 2026-12-04: co-tests-sweeps reported, a fork takes it; the kill leg, two joins and three proof legs read alive. Written at 08:11.
