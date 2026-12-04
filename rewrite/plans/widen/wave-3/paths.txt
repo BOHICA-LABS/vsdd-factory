@@ -3033,3 +3033,16 @@ fix-skill-row  hunk rewrite/spec/rules/auto-allow.md
 fix-skill-row  hunk rewrite/spec/tables/events.toml
 fix-skill-row  hunk rewrite/spec/tables/rules.toml
 fix-skill-row  hunk rewrite/spec/topics/hook-wiring.md
+
+# The round co-last-tests-b (2026-12-04; a small round of the close-out's leftovers, cut from the stack's top): four gaps of landed tests: a probe marked xfail that can never pass, a docstring and a name that say other than the table, a low bound no test feeds, and a fold of the planted secret names no test holds.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was cut).
+co-last-tests-b  own  rewrite/findings/outcomes/co-last-tests-b*.json
+co-last-tests-b  own  next/tests/unit/test_co_last_tests_b_round.py
+co-last-tests-b  own  next/tests/unit/co_last_tests_b_breaks.json
+co-last-tests-b  hunk next/tests/unit/test_wf_verify_seam.py
+co-last-tests-b  hunk next/tests/unit/test_importer_cmd.py
+co-last-tests-b  hunk next/tests/workflows/discover.test.mjs
+co-last-tests-b  hunk next/tests/lint/test_discover_workflow.py
+co-last-tests-b  hunk next/tests/unit/wf_spike_discover_breaks.json
+co-last-tests-b  hunk next/tests/unit/test_hook_core_events.py
+co-last-tests-b  hunk next/tests/unit/co_hook_core_breaks.json
