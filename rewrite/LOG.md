@@ -5901,3 +5901,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - at the director's word: two paused rounds resumed (none is paused now), the smoke tier's first real run, two roster-tier story legs, forks for D-R1's evidence, a cutover rehearsal and the install probe Written at 05:30.
 
 - the brownfield legs read: ingest 2 h 15 to the spec decision; ORCH-300 (major) stops an ingest; brown-bare resumed; ORCH-300 to ORCH-302 numbered; the owner told Written at 05:38.
+
+- D-R1's evidence read: ORCH-303 to ORCH-308 (two majors: the status after a maintain run; fix stories without a test command); the owner told that the leg delivered nothing Written at 05:44.
