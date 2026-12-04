@@ -40,9 +40,13 @@ shapes, as fixture overlays:
 - the package with no tests and no CI (E4);
 - two small repositories under a hub (E4).
 
-Pull requests go through `tests/e2e/fakebin/gh`, a Python stand-in for the `gh` commands the pipeline uses, backed
+Pull requests go through `tests/doubles/gh`, a Python stand-in for the `gh` commands the pipeline uses, backed
 by that bare repository and a JSON file. A command it does not implement fails with "unsupported in the test double"
 and is logged, so a gap shows up as a clear failure.
+
+The smoke tier builds `bare`, `ready` and `holdout` (the `story-ready` fixture with one hidden scenario laid over
+it by the loader's `extra`); the other four shapes come with the proofs' drivers. A project of an unattended run
+lies under `$HOME`: under Claude Code's temporary tree its `CLAUDE.md` is not loaded (`PR3-1`).
 
 ## The fresh-copy script
 
@@ -75,8 +79,9 @@ regenerating the fixture cannot untrack the file unseen. The overlay's files:
   that cannot measure fails, and the oracle lives outside the project so no agent reads it).
 
 `tests/e2e/fixtures/load.py <overlay> <directory> --local` builds the project: the fresh-copy script with `-n`;
-`vsdd init` in process, which must answer `state: ready`; the sample's own `factory.toml` with five keys set —
-`--local` is the only form built, and a call without it is refused before anything is created. With it
+`vsdd init` in process, which must answer `state: ready`; the sample's own `factory.toml` with five keys set.
+The loader has two forms, `--local` and `--remote <dir>`, and a call with neither or both is refused before
+anything is created (E2S-1). With `--local`
 `delivery.mode = "local"`, `delivery.ci = "none"` and `state.push = false`, because there is no remote (VSA-15;
 the sample's shipped `delivery.mode = "pr"` is what a remote-bearing form would keep); always
 `spikes.per_step = 0` and `spikes.per_run = 0`, the limits at which agents start no spikes (decision D34); the
@@ -89,7 +94,9 @@ name: `artifacts.check_paths` finds nothing, `spec_approved` holds, every precon
 the checkout is on `main` with an empty `git status --porcelain`. It prints `{ok, directory, story, cycle,
 branch, base, state_commit, spec_digest, mode}`. It refuses before anything is created (exit 2) for an unknown
 overlay, a missing `--local`, and a directory that is not empty, lies inside a git work tree, or carries a
-character outside `A-Za-z0-9_@%+=:,./-` — the hook approves `vsdd -C <dir>` only for such words (ORCH-2). A step
+character the loader's `REFUSED_CHARACTERS` refuses (an apostrophe, until fix-hook-caller closes, a control
+character or DEL, and nothing else; the hook marks the call with `shlex.quote`, so a space and accented
+letters are carried). A step
 that fails is one line `load: <step>: <reason>` on standard error, the directory left for reading.
 
 Each fact the overlay names a value a test asserts, so its test is red against a stub; tests named `ac<N>` give the

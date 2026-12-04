@@ -4,7 +4,7 @@ Every job of ``next/.github/workflows/ci.yml`` starts from a fresh checkout
 (ORCH-9 part 3), runs one of the check commands, and is written so that a later
 unit can append a job below the marker line without editing this file
 (``general_problems`` is the law it must keep, T3).  The check names are the
-required checks of the repository settings: twelve, from the two matrices and
+required checks of the repository settings: eighteen, from the two matrices and
 the unit split (CI-10: the ``unit`` job's legs are the product of its three
 axes less the one exclude row, each leg one part of the suite).
 
@@ -818,7 +818,7 @@ def test_triggers(tmp_path: Path) -> None:
 
 
 def _expected_check_names(doc: dict) -> list[str]:
-    """3.1's twelve names plus static, workflows and validate, closed, not
+    """3.1's eighteen names plus static, workflows and validate, closed, not
     derived wholesale from the document.
 
     ``static`` and ``workflows`` are literals: the required-check list of 3.1
@@ -932,7 +932,7 @@ def core_check_names(doc: dict) -> None:
 
 
 def test_check_names() -> None:
-    """T2: the check names of section 3.1 — the twelve unit legs and the
+    """T2: the check names of section 3.1 — the eighteen unit legs and the
     singles — derived from the matrices and the roster."""
     core_check_names(load_ci())
 
@@ -1218,14 +1218,15 @@ def test_coverage_loopholes(tmp_path: Path) -> None:
             with pytest.raises(AssertionError, match="unreadable pytest line"):
                 checker(doc_wild, pyproject_testpaths())
 
-    # (10c, CI-10, ci-legs-C1-1) the three patterns the workflow's own include
+    # (10c, CI-10, ci-legs-C1-1) the five patterns the workflow's own include
     # rows hold are still read, each entered under the testpaths directory it
     # names: a later job over one of the unit's own words runs tests/unit a
     # second time, in both checkers.  (The pattern word itself is also counted
     # by T7's stranger clause, so the two checkers' full lists carry the word's
     # own twice-run line beside the directory's; the two agree.)
-    for word in ("tests/unit/test_[!e-z]*.py", "tests/unit/test_[e-i]*.py",
-                 "tests/unit/test_[j-z]*.py"):
+    for word in ("tests/unit/test_[!e-z]*.py", "tests/unit/test_[e-f]*.py",
+                 "tests/unit/test_[g-i]*.py", "tests/unit/test_[j-r]*.py",
+                 "tests/unit/test_[s-z]*.py"):
         doc_pat = load_ci()
         doc_pat["jobs"]["later-part"] = {"name": "later-part", "runs-on": "ubuntu-latest",
                                          "timeout-minutes": 10,

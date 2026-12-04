@@ -1,0 +1,26 @@
+[
+ {
+  "id": "widen-e2e-smoke-r2-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "Both open parts closed. (1) The stray truthiness assert is gone from test_shared_dir: the test keeps only the guarded checks -- every absolute path in report.json's left_outside exists, and the shared directory's second session (smoke-identity-second) is not named -- and passes in the line and alone; with it green, the six formerly CONTROL FAILED rows (e2e-smoke-start-at-once, -stop-early, -one-budget, -last-attempt-read, -row-attempt-unwritten, -left-per-attempt) are held again. (2) test_resume_shared_directory_costs plants both sessions' records (smoke-share-one/ and .jsonl, smoke-share-two/ and .jsonl, and memory/) under one slug folder in its planted shared run directory, whose command.json already names the claude home; after the resume it asserts that every absolute path in left_outside exists, that memory is named, and that no smoke-share-two path is named (the directory's second removal takes it). A new break row, e2e-smoke-resume-left-per-attempt, restores the per-attempt extension in _close_after_kill (left = _left_of(run_dir, attempt_dir, smoke, strict=False) plus the old smoke.setdefault(\"left_outside\", []).extend(left)) in place of _left_of(...) and _touched_folder(...); run_breaks holds it against that test (the closed try then names smoke-share-two, whose records the next removal took).",
+  "where": "next/tests/unit/test_e2e_smoke_runner.py (test_shared_dir, test_resume_shared_directory_costs); next/tests/unit/e2e_smoke_breaks.json (row e2e-smoke-resume-left-per-attempt)"
+ },
+ {
+  "id": "widen-e2e-smoke-r2-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Part 4 closed. test_interrupt_shared_rows's child script now inserts NEXT/plugins/vsdd-factory/py on sys.path beside next/, so the probe's start condition (_second_started -> vsdd.state.locks) imports and the shared directory's second leg starts; the test is green in the line and alone ('the shared directory's second attempt never started' gone). The table's row e2e-smoke-row-attempt-unwritten is narrowed to drop only the trial-row write (unit.trial[\"legs\"][leg.name][\"attempt\"] = mine_n), the job's number kept; dropped alone the test fails with KeyError 'attempt' while test_shared_dir still passes, and run_breaks holds the row. Parts 3 and 5 stand as the confirmation found them (e2e-smoke-taken-n-dropped, e2e-smoke-spare-books-never-spawned held).",
+  "where": "next/tests/unit/test_e2e_smoke_runner.py (test_interrupt_shared_rows); next/tests/unit/e2e_smoke_breaks.json (row e2e-smoke-row-attempt-unwritten)"
+ },
+ {
+  "id": "widen-e2e-smoke-r3-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "run._leg_booked is removed: its live successor _leg_entry (which answers the entry and whether the row recorded an attempt) is what _close_after_kill reads, and grep finds no dead definition. The row e2e-smoke-last-entry-books is re-aimed at _close_after_kill's live line -- leg[\"cost_usd\"] = float(entry.get(\"cost_usd\") or 0.0) if entry else 0.0 becomes ... if entry else float(leg.get(\"cost_usd\") or 0.0) -- with test test_resume_shared_directory_costs (assert 0.2 == 0.0 on the break). The row e2e-smoke-named-literal names its test as tests/unit/test_e2e_smoke_scripted.py::test_identity_uuid_session, relative to next/ as a row's tests are. The whole table run through run_breaks.py from the main checkout, from this worktree as the working directory: 91 breaks, 91 held, 0 not held, 0 control failed, 0 cannot apply (81 before the round); the ci_legs table the same way: 20 held.",
+  "where": "next/tests/e2e/smoke/run.py; next/tests/unit/e2e_smoke_breaks.json (rows e2e-smoke-last-entry-books, e2e-smoke-named-literal)"
+ },
+ {
+  "id": "widen-e2e-smoke-r3-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The table row of the job `unit` in packaging/ci.md again says what a leg runs -- 'a leg runs `uv run --frozen --python <v> pytest -q <the part's words>` under `failglob` and `LC_ALL=C`', which is the command ci.yml's step runs -- and says 'eighteen legs, each expected inside 30 min, limit 45'. The paragraph on the parts says the minute expectations' standing: 'No hosted run of the six-part shape has ended yet: those four seconds are projections from the worker's proportions, until the next hosted run's macOS legs measure them.' (the four being 1,160 s e to f, 1,045 g to i, 1,120 j to r, 1,085 s to z). No code and no test change; rewrite/tools/spec_lint.py: 0 problem(s).",
+  "where": "rewrite/spec/packaging/ci.md (the table row of the job `unit`; the paragraph on the parts)"
+ }
+]

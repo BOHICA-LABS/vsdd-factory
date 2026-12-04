@@ -1,0 +1,22 @@
+[
+  {
+    "id": "widen-e2e-smoke-r3-C1-1",
+    "origin": "widen-e2e-smoke-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/e2e/smoke/run.py (_leg_booked); next/tests/unit/e2e_smoke_breaks.json (rows e2e-smoke-last-entry-books, e2e-smoke-named-literal)",
+    "problem": "Caused by this round's fix. The unit's table of breaks has two rows that measure nothing, and the fix left a dead function. (1) run._leg_booked is called by nothing any more: _close_after_kill reads _leg_entry directly (grep over next/tests, next/plugins, next/tools finds only its definition). The row e2e-smoke-last-entry-books was moved onto it, so run_breaks answers NOT HELD for it ('every named test passes on the break'). The guard itself is held: the same break on the live line of _close_after_kill (`leg[\"cost_usd\"] = float(entry.get(\"cost_usd\") or 0.0) if entry else 0.0` -> `... else float(leg.get(\"cost_usd\") or 0.0)`) fails test_resume_shared_directory_costs ('assert 0.2 == 0.0'). (2) The row e2e-smoke-named-literal names its test as `next/tests/unit/test_e2e_smoke_scripted.py::test_identity_uuid_session`, but a row's tests are relative to next/: run_breaks answers CONTROL FAILED, exit 4, 'file or directory not found'. Run with the path `tests/unit/...` the break is held (test_identity_uuid_session fails). Measured: the 14 rows this round added or changed gave held 10, not held 1, control failed 3; the other 76 gave held 72, control failed 4 (the four on the red test_shared_dir).",
+    "proposed_resolution": "Remove run._leg_booked. Re-aim e2e-smoke-last-entry-books at the live line of _close_after_kill as above, tests test_resume_shared_directory_costs. Write e2e-smoke-named-literal's test as tests/unit/test_e2e_smoke_scripted.py::test_identity_uuid_session. Then run the whole table with run_breaks.py: every row held.",
+    "packages": ["E1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-e2e-smoke-r3-C1-2",
+    "origin": "widen-e2e-smoke-r3, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/packaging/ci.md (the table row of the job `unit`; the paragraph on the parts)",
+    "problem": "Caused by ORCH-275's page edit. The row of `unit` no longer says what a leg runs: 'a leg runs `uv run --frozen --python <v> pytest -q <the part's words>`' became 'the leg's pytest line', but ci.yml's step still runs exactly that command, and the page states it nowhere else (grep of rewrite/spec/packaging/). The row also changed 'each expected inside 30 min' to 'each inside 30 min', and the paragraph dropped 'The minutes above are an expectation, no run of this shape has ended on the hosted runners yet'. No hosted run of the six-part shape has ended yet: the paragraph's macOS seconds for the new parts (1,160, 1,045, 1,120, 1,085) are projections from worker proportions.",
+    "proposed_resolution": "Put back in the row: 'a leg runs `uv run --frozen --python <v> pytest -q <the part's words>` under `failglob` and `LC_ALL=C`' and 'each expected inside 30 min'. Say in the paragraph that the four new parts' seconds are projected and that the next hosted run's macOS legs measure them. No code or test change; spec_lint 0.",
+    "packages": ["CI"],
+    "on_slice_path": false
+  }
+]

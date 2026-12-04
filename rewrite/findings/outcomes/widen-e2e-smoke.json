@@ -1,0 +1,38 @@
+[
+  {
+    "id": "E1-1",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: parts 1 and 4. Part 1: tests-e2e.md's command block is as built (no --no-session-persistence, --allowedTools only where a leg names tools, --strict-mcp-config stays) and the copy under ~/.cache/vsdd-factory/e2e/ is stated. Part 4: tests/e2e/fakebin/gh is named tests/doubles/gh in sample-project.md. Part 4's taker is package E1 (this unit), not B0. Remainder for B0 and the owner of tests-python.md: ES-2 (repo-layout.md line 49: 'e2e/ the smoke tier (smoke/), the story driver, sample-project/, fixtures/', taker B0) and ES-3 (tests-python.md line 15: '(tests/doubles/gh, shared with layer 4)', taker the tests-python.md owner), not parts of this unit's package E1.",
+    "where": "rewrite/spec/packaging/tests-e2e.md, rewrite/spec/packaging/sample-project.md"
+  },
+  {
+    "id": "AU-P2-14",
+    "outcome": "fixed",
+    "what_was_done": "Part 1: the cost table in tests-e2e.md (smoke 'a few dollars, 30 a run at most', story a link to e2e-story-tier.md as the figure's one home, conformance about a dollar). Part 2: the booked figures are in report.json's probes/legs (cost_usd per leg from the driver's booked attempt, test_e2e_smoke_runner.py::test_total asserts the stop books its cap and test_paths the keys).",
+    "where": "rewrite/spec/packaging/tests-e2e.md; next/tests/unit/test_e2e_smoke_runner.py::test_total, ::test_paths"
+  },
+  {
+    "id": "SL1-29",
+    "outcome": "fixed",
+    "what_was_done": "The sentence is in sample-project.md at the base; the bare recipe builds through make_sample_repo.sh (never a copy), held by pj::recipes which runs the built bare project's git log.",
+    "where": "next/tests/e2e/smoke/projects.py; next/tests/unit/test_e2e_smoke_projects.py::test_recipes"
+  },
+  {
+    "id": "D36-18",
+    "outcome": "fixed",
+    "what_was_done": "Parts 1 to 5. 1: no file under tests/e2e/ spells --no-session-persistence or CLAUDE_CODE_SKIP_PROMPT_HISTORY (rn::paths holds the command lines and the recorded environment; discover refuses a leg that sets the variable). 2: the removal of a judged try's session records, rn::remove holds each proof. 3: probes 7 and 10 start the shipped workflows by their typed commands on story-ready (pr::shipped_only). 4: probe 8 unchanged, its survey refused (sc::liveness). 5: the spec section of tests-e2e.md as built.",
+    "where": "next/tests/e2e/smoke/; next/tests/unit/test_e2e_smoke_runner.py; next/tests/unit/test_e2e_smoke_probes.py; next/tests/unit/test_e2e_smoke_scripted.py; rewrite/spec/packaging/tests-e2e.md"
+  },
+  {
+    "id": "PR3-1",
+    "outcome": "fixed",
+    "what_was_done": "The part of package E1: the tier directory lies under $HOME/.cache/vsdd-factory/e2e/ (never under a temporary tree), stated in tests-e2e.md and sample-project.md and built in run.py's _tier_directory; the note is in sample-project.md.",
+    "where": "next/tests/e2e/smoke/run.py; rewrite/spec/packaging/tests-e2e.md; rewrite/spec/packaging/sample-project.md"
+  },
+  {
+    "id": "E2S-1",
+    "outcome": "fixed",
+    "what_was_done": "The sentence claimed from e2e-story and edited: sample-project.md now states the loader's two forms, --local and --remote <dir>, with a call with neither or both refused before anything is created.",
+    "where": "rewrite/spec/packaging/sample-project.md"
+  }
+]

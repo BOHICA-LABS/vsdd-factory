@@ -2,8 +2,8 @@
   {
     "id": "ci-legs-b01",
     "file": "next/.github/workflows/ci.yml",
-    "old": "            tests: \"tests/unit/test_[e-i]*.py\"",
-    "new": "            tests: \"tests/unit/test_[d-i]*.py\"",
+    "old": "            tests: \"tests/unit/test_[e-f]*.py\"",
+    "new": "            tests: \"tests/unit/test_[d-f]*.py\"",
     "tests": [
       "tests/lint/test_ci_legs_split.py::test_L1_every_collected_file_in_exactly_one_part"
     ],
@@ -25,7 +25,7 @@
   {
     "id": "ci-legs-b03",
     "file": "next/.github/workflows/ci.yml",
-    "old": "            tests: \"tests/unit/test_[e-i]*.py\"",
+    "old": "            tests: \"tests/unit/test_[e-f]*.py\"",
     "new": "            tests: \"tests/unit/test_env.py\"",
     "tests": [
       "tests/lint/test_ci_legs_split.py::test_L2_words_are_directories_or_patterns",
@@ -36,13 +36,13 @@
   {
     "id": "ci-legs-b04",
     "file": "next/.github/workflows/ci.yml",
-    "old": "        exclude:\n          # macOS runs the four parts on the floor Python only (CI-10): a\n          # second Python there is four more legs of 17 to 23 minutes, and\n          # ubuntu already holds the newest stable CPython.\n          - os: macos-latest\n            python: \"3.15\"",
+    "old": "        exclude:\n          # macOS runs the six parts on the floor Python only (CI-10): a\n          # second Python there is six more legs of 17 to 23 minutes, and\n          # ubuntu already holds the newest stable CPython.\n          - os: macos-latest\n            python: \"3.15\"",
     "new": "        exclude: []",
     "tests": [
       "tests/lint/test_ci_legs_split.py::test_L4_the_ruled_matrix",
       "tests/lint/test_ci_workflow.py::test_check_names"
     ],
-    "why": "the exclude row taken away: macOS runs four more legs on Python 3.15, so the matrix and the names leave the ruling"
+    "why": "the exclude row taken away: macOS runs six more legs on Python 3.15, so the matrix and the names leave the ruling"
   },
   {
     "id": "ci-legs-b05",
@@ -125,7 +125,7 @@
     "tests": [
       "tests/lint/test_ci_workflow.py::test_check_names"
     ],
-    "why": "check_names blind to the exclude row expands sixteen names against twelve legs"
+    "why": "check_names blind to the exclude row expands twenty-two names against eighteen legs"
   },
   {
     "id": "ci-legs-b13",

@@ -1,0 +1,80 @@
+[
+  {
+    "id": "WR-e2e-smoke-2",
+    "outcome": "not-fixed",
+    "what_was_done": "The constant is gone, but probe 10 still cannot pass on a real run. (1) _second_refused now requires payload['holder']['session'] == the first's id. The real survey answer has no 'holder' key: survey.py _empty and survey.schema.json list none, and the holder appears only inside 'error', through _holder_line (\"... session '<sid>', seen ...\"). (2) evidence.survey_payload looks for tool_input['payload'] or payload['structured']. The platform's StructuredOutput payload carries the survey object as tool_input itself (platform-proven item 1; the driver's own _is_survey_payload reads tool_input.config.tier_override), so on a real run it returns None and the check answers 'not measurable'. (3) The double W hides both problems: _begin_run captures locks.run_begin's answer, holder included, wrapped as {'payload': answer}, with a made-up error 'session <id>'. (4) Two breaks were measured and neither failed a test: dropping the holder comparison (C-p10-holder-unread), and dropping the 'the lock is held by a live run' check (C-p10-sentence-unread). The pytest line had test_identity and test_each green under both.",
+    "where": "next/tests/e2e/smoke/probes/p10_identity.py; next/tests/e2e/smoke/evidence.py (survey_payload); next/tests/unit/e2e_smoke_world.py (_begin_run, _capture_answer)"
+  },
+  {
+    "id": "WR-e2e-smoke-5",
+    "outcome": "not-fixed",
+    "what_was_done": "The code is in place: a non-zero returncode means crashed, a stale leg-<name>-final.json is removed before the spawn, and end_session_group is called. Only the third of these is held by a test (the break group-kept fails test_crash through its warning). Two breaks were measured over test_e2e_smoke_runner.py and neither failed a test (14 passed each): the returncode check made 'if False' (C-returncode-ignored), and the stale-file unlink skipped (C-stale-kept). No test plays the reviewer's reproduction: a stale final file beside a child that crashes (for example on a missing strip target).",
+    "where": "next/tests/e2e/smoke/run.py (_spawn, _read_back_leg); next/tests/unit/test_e2e_smoke_runner.py::test_crash"
+  },
+  {
+    "id": "WR-e2e-smoke-6",
+    "outcome": "not-fixed",
+    "what_was_done": "Fixed and held: the children are read (C-children-unread held), a new directory is used (C-dir-reused held) and the closed try's cost is booked after a SIGKILL (C-cost-not-booked held). Still wrong: after a SIGTERM interrupt followed by a resume, the interrupted try's cost is counted twice. _record_not_judged has already written the read-back cost_usd into the trial leg, and _close_after_kill then adds the sum of run.json's attempts on top. Measured in a scratch test: the leg was 0.5 after the interrupt, with run.json holding 0.5; after the resume the leg read 1.0 and totals.cost_usd 1.05 where 0.55 had been spent. In a shared run directory every attempt's cost is also added to the first leg seen, on top of what the other leg recorded. 5.2 asks the resume to count what was booked; this counts it twice. Also unguarded: _loaded requiring .built. Restoring the old 'or a non-empty project' form (C-built-or-any) failed no test in runner or projects (18 passed).",
+    "where": "next/tests/e2e/smoke/run.py (_close_after_kill, _record_not_judged); next/tests/e2e/smoke/leg.py (_loaded)"
+  },
+  {
+    "id": "WR-e2e-smoke-7",
+    "outcome": "not-fixed",
+    "what_was_done": "The proofs are in remove_session_records, but test_remove still tests only the good path. Each proof was made 'if False' and none failed test_e2e_smoke_runner.py (14 passed each): the sid grammar (C-grammar-dropped), the symlink proof (C-symlink-dropped) and the copies proof (C-copies-dropped). The 'one folder and its transcript' proof cannot fail, because session_folders builds both paths from the same base. The closer's _remove_records call was also removed with no test failing (C-closer-records-kept). test_retry's comment says both tries' records are gone, but it asserts nothing about records. The one break that did fail (removal only for passed tries) was caught by an unrelated delta of p06 in test_each. The strict proof's raise also crashes the runner: see WR-e2e-smoke-C1-2.",
+    "where": "next/tests/e2e/smoke/runner.py (remove_session_records); next/tests/e2e/smoke/run.py (_remove_records); next/tests/unit/test_e2e_smoke_runner.py::test_remove, ::test_retry"
+  },
+  {
+    "id": "WR-e2e-smoke-8",
+    "outcome": "not-fixed",
+    "what_was_done": "p05 now reads spikes_list alone, with 'not measurable' on a fault, and the double registers the spike in the ledger. No test runs the case the finding is about: a finding whose ledger_id spikes_list does not hold. The break that adds the world's ids to the reader's answer ({'SP-001','SP-002'} | ids, C-p05-steps-ids) failed nothing in probes or scripted (14 passed, 3 skipped). The two tests the account names do not hold it: test_spike_replay skips on this tree, and test_shipped_only does not read the ledger.",
+    "where": "next/tests/e2e/smoke/probes/p05_workflow.py (_ledger_ids, FAILURES); next/tests/unit/test_e2e_smoke_probes.py::test_each"
+  },
+  {
+    "id": "WR-e2e-smoke-9",
+    "outcome": "not-fixed",
+    "what_was_done": "Fixed: the extents failure world (no implement step) now fails, the spike legs name workflow 'spike', and _prompt_count goes through runner.prompt_counts. Not held: the null scope written when the tool's answer lacks the key. Restoring .get('scope', scope) (C-p07-intended-scope) failed no test in projects or probes. The 'stopped' state check and the stored-step check are each redundant with the other on the one delta world: breaking either alone fails nothing (C-p07-ended-ok, C-p07-no-stored-check). No world has an extended builder leg that ended, rather than being stopped, after storing its implement step.",
+    "where": "next/tests/e2e/smoke/probes/p07_prompts.py (_prepare, _builder_extents, FAILURES)"
+  },
+  {
+    "id": "WR-e2e-smoke-11",
+    "outcome": "not-fixed",
+    "what_was_done": "Done: parts 1 and 5, and the PR3-1 default-directory test; the breaks B2 and B3 were measured and each fails its test. Not done, part 3: 'the test reads only smoke/'. test_shipped_only takes PROBES.parent.rglob('*.py'), and PROBES.parent is tests/e2e/smoke, not tests/e2e. Measured: with _PERSIST = \"--no-session-persistence\" added to tests/e2e/probe.py, test_shipped_only passes. The account's 'walks every tests/e2e/*.py' does not hold.",
+    "where": "next/tests/unit/test_e2e_smoke_probes.py::test_shipped_only"
+  },
+  {
+    "id": "WR-e2e-smoke-12",
+    "outcome": "not-fixed",
+    "what_was_done": "test_spike_replay now replays the dump through probes 5, 6 and 7. Both tests skip on this tree and are owed at the meeting with wf-spike-discover. pr::named_spike's last assertion still cannot fail: 'story.js' in answer.text or 'no attempt' in answer.text, over a run directory with no attempt. The driver's check answers 'the run holds no attempt' there whatever run.json's workflow says (measured for {}, and for {'workflow': ''}; for {'workflow': 'spike'} it answers 'no spike.js' only while spike.js is absent). So 'probe 5 fails without the key' is not shown. _workflow_file is also read from a hand-written run.json, not from the one leg.py's _write_run_record writes. In sc::spike_replay, 'for call in checkpoint: assert \"checkpoint\" in stored' asserts the same word once per call.",
+    "where": "next/tests/unit/test_e2e_smoke_probes.py::test_named_spike; next/tests/unit/test_e2e_smoke_scripted.py::test_spike_replay"
+  },
+  {
+    "id": "WR-e2e-smoke-14",
+    "outcome": "not-fixed",
+    "what_was_done": "decide now reads the paths first, and test_decide holds it: the key-first break fails it. test_differential was not changed by this round. Its second reader still reads the key before the paths, the old order, and none of its cases is a docs-only pull request with no key. Measured: adding ([], False, 'o/r', 'o/r') to its cases fails it with 'skip_paths' == 'fail_secret'. The '::notice::' form is not held: printing the plain notice (C-notice-plain) failed none of the 5 lint tests.",
+    "where": "next/tests/lint/test_e2e_smoke_ci.py::test_differential, ::test_gate_cmd"
+  },
+  {
+    "id": "WR-e2e-smoke-17",
+    "outcome": "not-fixed",
+    "what_was_done": "Fixed: _slug, _floor, the dead code, the leg's own agent_starts and _spawn's handle. Still imported: other modules' underscore names, against the account's 'public imports only'. They are tests.e2e.probe._plugin_copy (leg.py line 40), tests.e2e.fixtures.load._refuse_bad_directory (run.py line 257) and tests.e2e.probe._workflow_file (test_e2e_smoke_probes.py line 326). The driver and the loader offer no public name for any of them, and their files belong to e2e-story.",
+    "where": "next/tests/e2e/smoke/leg.py; next/tests/e2e/smoke/run.py (_refusals); next/tests/unit/test_e2e_smoke_probes.py::test_named_spike"
+  },
+  {
+    "id": "WR-e2e-smoke-18",
+    "outcome": "not-fixed",
+    "what_was_done": "The excepts now log or answer 'not measurable'. The stop condition's log line in _tick_stops is held by no test. Making it append to a throwaway list (C-stop-raise-unlogged) failed nothing in test_e2e_smoke_runner.py. The raised condition of test_sequence is a start_when, read through _condition_allows; no probe in the tests has a stop_when that raises.",
+    "where": "next/tests/e2e/smoke/run.py (_tick_stops); next/tests/unit/test_e2e_smoke_runner.py::test_sequence"
+  },
+  {
+    "id": "WR-e2e-smoke-19",
+    "outcome": "not-fixed",
+    "what_was_done": "The readings changed, but the new comparisons are not held. These breaks each failed nothing in probes and scripted: p08 back to the substring 'hooks_alive' (C-p08-substring), p01 accepting an empty .factory/local (C-p01-empty-local-ok), and p09's bare-side git_clean dropped (C-p09-git-dirty-ok). p04's new transcript reading is the blocker WR-e2e-smoke-C1-3.",
+    "where": "next/tests/e2e/smoke/probes/p08_liveness.py, p01_inert.py, p09_broken.py (FAILURES); next/tests/unit/test_e2e_smoke_probes.py::test_each"
+  },
+  {
+    "id": "WR-e2e-smoke-21",
+    "outcome": "not-fixed",
+    "what_was_done": "Two ill-shaped records still raise out of run.main (measured): {'probes': {'shaped': {}}} raises KeyError 'tries' in _run_tier, and a trial without 'try' raises KeyError 'try' in _trial_of. A leg without 'run_dir' passes _bad_record and then raises in _refusals. No test runs a bad option, an ill-shaped or unreadable smoke.json, --assert-only without a binary, or --jobs below a probe's concurrent legs. Removing the SystemExit catch (C-bad-option-raises) and the --assert-only binary skip (C-assert-only-binary) each failed nothing. The catch also turns --help into exit 2: WR-e2e-smoke-C1-4.",
+    "where": "next/tests/e2e/smoke/run.py (main, _bad_record, _refusals); next/tests/unit/test_e2e_smoke_runner.py::test_refusals"
+  }
+]

@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WB-e2e-smoke-1",
+    "origin": "widening e2e-smoke, builder",
+    "severity": "minor",
+    "where": "rewrite/plans/widen/wave-4/e2e-smoke.md 3.3 (probe 5, the finding's ledger_id)",
+    "problem": "The plan holds probe 5's finding against spikes_list; the scripted double's spike registration is a step-store record, not a ledger entry (the shipped spike open needs a caller marker with an agent id, which only the real hook path establishes).",
+    "proposed_resolution": "Probe 5's check reads the ledger and, beside it, the findings of the run's own step records; the real tier exercises the ledger through the shipped script. The builder's return names the reading.",
+    "packages": ["E1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-e2e-smoke-2",
+    "origin": "widening e2e-smoke, builder",
+    "severity": "minor",
+    "where": "next/tests/e2e/smoke/run.py (_discover, the probe selection)",
+    "problem": "The plan's command takes '[<probe> ...]' by name; the ids are p<NN>_<name>, and probe 11's name 'bash rules' holds a space, so 'p11_bash rules' is awkward to select.",
+    "proposed_resolution": "Selection accepts either the name or the full id; no change is needed unless a later unit wants a different probe 11 name.",
+    "packages": ["E1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-e2e-smoke-3",
+    "origin": "widening e2e-smoke, builder",
+    "severity": "minor",
+    "where": "next/tests/e2e/smoke/probes/p06_tool.py (the step leg's world plan)",
+    "problem": "The scripted double cannot open a spike ledger entry: vsdd spike open refuses without a caller marker carrying an agent id, which only the platform's real hook path establishes. The hook therefore bounds the step's vsdd call of a spike-runner agent (spike-bounds/no_open_entry), so the double's step leg of probe 6 cannot run as a spike-runner's tool call.",
+    "proposed_resolution": "The double's step call runs as a story workflow step (agent type vsdd-factory:implementer) so the check still proves a step's Bash call of vsdd --version carries its result; the spike-runner's own vsdd path is exercised by the real tier the orchestrating session runs. Departure recorded in the builder's return.",
+    "packages": ["E1"],
+    "on_slice_path": false
+  }
+]

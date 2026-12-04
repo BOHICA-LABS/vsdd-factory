@@ -1,0 +1,8 @@
+[
+ {
+  "id": "widen-e2e-smoke-r2-C1-2",
+  "outcome": "not-fixed",
+  "what_was_done": "Parts 1 and 2 are fixed and held. In a clone of the mark, each of these breaks fails a test: e2e-smoke-last-entry-books fails test_resume_shared_directory_costs; e2e-smoke-last-attempt-read and e2e-smoke-row-attempt-unwritten each fail test_shared_dir. Still open: (3) Part 3 of the entry was not done. The taken check of _leg_booked's own-n lookup ('and one.get(\"n\") not in taken') is still held by no test. With it dropped, test_resume_shared_directory_costs, test_resume_cost_after_interrupt, test_resume, test_shared_dir, test_interrupt and test_resume_killed_first_try_still_gets_two all pass (6 passed). (4) _spawn's write of the attempt into the trial's leg row ('unit.trial[\"legs\"][leg.name][\"attempt\"] = mine_n') is held by no test. That row is the one key the change of approach puts into smoke.json for a kill. Dropped alone, with the job's number kept, the same 6 pass: _judge copies the number back after judging, and the resume test plants its rows by hand. (5) A row with no recorded n and no final entry (a leg that never spawned) still goes through the older lookups. The spare lookup books the directory's last untaken entry. Measured with run._close_after_kill: run.json [{n 1, 0.2}], leg-one-final n 1, rows one {attempt 1} and two {no attempt}. In the order (two, one) the result is two 0.2, one 0.0; in the order (one, two) it is one 0.2, two 0.0. The sum holds either way; the never-spawned leg books the other leg's spend.",
+  "where": "next/tests/e2e/smoke/run.py (_leg_booked, _spawn); next/tests/unit/test_e2e_smoke_runner.py"
+ }
+]

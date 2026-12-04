@@ -1,0 +1,22 @@
+[
+  {
+    "id": "WR-e2e-smoke-C2-1",
+    "origin": "widening e2e-smoke, confirmation",
+    "severity": "major",
+    "where": "next/tests/e2e/smoke/probes/p05_workflow.py",
+    "problem": "Probe 5's check _workflow_ran answers under two names. Its not-measurable branches answer Result('workflow_ran', 'probe', ...). When the run's plugin copy holds workflows/spike.js, it returns check_named_workflow_ran's Result unchanged, named 'named_workflow_ran' with group ''. pr::each keys its deltas by the empty world's names ('workflow_ran'), so once spike.js is on the tree it fails. Measured in a clone of the mark with a stand-in spike.js: test_each fails with 'p05_workflow.workflow_ran: the delta failed [named_workflow_ran, result_nine_keys, run_ended]', and test_named_spike fails too (WR-e2e-smoke-12). Neither test is in the OWED AT THE MEETING list as waiting on this. The cause predates fix-2: p05's _workflow_ran is unchanged since fix-1.",
+    "proposed_resolution": "In p05_workflow._workflow_ran, return Result('workflow_ran', 'probe', result.ok, result.text) built from the driver's answer, so the check has one name in every branch. Measure it now: a pr test plants a stand-in workflows/spike.js in the run's plugin copy, or in a monkeypatched plugin source, and runs pr::each's probe-5 deltas and test_named_spike's tier segment. Break: return the driver's Result unchanged.",
+    "packages": ["E1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-e2e-smoke-C2-2",
+    "origin": "widening e2e-smoke, confirmation",
+    "severity": "major",
+    "where": "next/tests/e2e/smoke/probes/p05_workflow.py",
+    "problem": "Two parts of probe 5's result_nine_keys are held by no test. Measured in clones of the mark over test_e2e_smoke_probes.py and test_e2e_smoke_scripted.py: with 'ok = not missing and done and in_ledger' changed to 'ok = done and in_ledger', both files stay green (17 passed, 3 skipped); with 'done = True', both files stay green too. The same nine-keys break was not held at fix-1 either (test_each 1 passed): the old delta {'workflow_result': {'status': 'done'}} is deep-merged into the pass world and drops no key. fix-2 changed this table, but the gap predates it.",
+    "proposed_resolution": "Add part worlds for result_nine_keys, as p10's PART_FAILURES does: one whose workflow_result lacks one of the nine keys (for example counts) while its ledger_id is registered, and one with the nine keys and a registered id but status 'failed'. The test must build each workflow_result whole, because _deep_merge cannot remove a key. A pr test asserts that result_nine_keys fails in each. Breaks: 'ok = done and in_ledger'; 'done = True'.",
+    "packages": ["E1"],
+    "on_slice_path": false
+  }
+]

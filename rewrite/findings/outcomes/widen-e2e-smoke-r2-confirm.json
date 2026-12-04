@@ -1,0 +1,14 @@
+[
+ {
+  "id": "WR-e2e-smoke-7",
+  "outcome": "not-fixed",
+  "what_was_done": "The code part holds: runner.session_folders checks SESSION_ID_GRAMMAR.fullmatch on the recorded session id before any path is built; measured, a run.json session id '../../../victim/abcdefgh-1234' with a victim folder and its .jsonl outside <home>/projects/<slug>/ gives ProbeError \"... is no session's: the records stay\" and both victim paths stay. The test part is missing: the account says test_remove_proofs plants the '../' id with a victim folder and transcript, but it plants only 'short', the two symlinks, the missing copies and the missing home; no '../' and no victim stand in test_e2e_smoke_runner.py. Breaks in a clone of the mark: the grammar read on folder.name again (the notes' break) leaves test_remove_proofs, test_remove_weak_session and test_remove_records_skip_and_refusal green (3 passed); that break plus the old pair proof put back in place of the containment loop (the WR-7 defect whole) leaves those and test_remove_at_closer green (4 passed). The containment proof's resolved half (path.parent.resolve() != base.resolve(), where path.parent == base already holds) cannot fail on its own. The change of what runner.session_folders answers (it now raises ProbeError for a session id outside the grammar) is in no INTERFACE line of the account or of the outcome record (ruling 6).",
+  "where": "next/tests/unit/test_e2e_smoke_runner.py (test_remove_proofs); next/tests/e2e/smoke/runner.py (remove_session_records)"
+ },
+ {
+  "id": "WR-e2e-smoke-C1-5",
+  "outcome": "not-fixed",
+  "what_was_done": "The spawn record serves the case tested (test_crash_group_proofs' shared segment; the break e2e-smoke-group-other-attempt held). But run._end_session_group still falls back to max(attempts) when the leg's recorded attempt directory does not exist, which is the case of a leg child that crashed before its driver made its attempt, and in probe 10's shared run directory that attempt is the other leg's. Measured: a run directory holding only attempt-1, its pid a live process whose command line carries --plugin-dir <run dir>/plugin; jobs {'second': {'attempt': 2}}; _end_session_group ended attempt-1's process (alive afterwards: False) and logged 'the crashed leg p10_identity.second: its session group in attempt-1: ended'. The entry asks that the leg's own attempt's group, and only that one, is ended.",
+  "where": "next/tests/e2e/smoke/run.py (_end_session_group)"
+ }
+]

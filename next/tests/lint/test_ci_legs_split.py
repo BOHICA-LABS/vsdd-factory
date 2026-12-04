@@ -157,7 +157,7 @@ def test_L5_bash_expands_patterns_as_fnmatch(tmp_path) -> None:
     patterns = [word for word in words if any(ch in word for ch in "*?[")]
     assert patterns, "the table of parts has patterns"
     script = tmp_path / "step.sh"
-    for pattern in patterns + ["tests/unit/test_[e-i]*.zzz"]:  # the last matches nothing
+    for pattern in patterns + ["tests/unit/test_[e-f]*.zzz"]:  # the last matches nothing
         script.write_text(
             "shopt -s failglob\nLC_ALL=C\nprintf '%s\\n' " + pattern + "\n", encoding="utf-8"
         )

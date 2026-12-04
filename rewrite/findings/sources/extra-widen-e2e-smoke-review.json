@@ -1,0 +1,222 @@
+[
+  {
+    "id": "WR-e2e-smoke-1",
+    "origin": "widening e2e-smoke, review",
+    "severity": "blocker",
+    "where": "next/tests/unit/test_e2e_smoke_runner.py (test_interrupt)",
+    "problem": "test_interrupt signals its own pytest process on a timer: threading.Timer(2.0) then sleep(2.0) then os.kill(os.getpid(), SIGTERM), while run.main runs a shaped probe whose world sleeps 0. Measured alone, that tier takes 4.19 s (a scratch script calling run.main on the same shaped probe), so the signal and the end of the tier race. When the tier ends first, main has already put the previous handlers back and the SIGTERM kills the whole pytest process with exit 143. Reproduced: the reviewer's queued line of the unit's own set died after its 20th test with 'EXIT 143' (the next test is test_interrupt); the builder's three queued attempts died the same way ('killed by an external SIGTERM at ~5% (exit 143)'); the test passes alone (1 passed in 5.42s). Any line, the full check of the landing commit included, that holds tests/unit/test_e2e_smoke_runner.py can be killed outright, so the checks cannot be run reliably.",
+    "proposed_resolution": "rn::interrupt starts the tier as a child process (sys.executable -B tests/e2e/smoke/run.py ... with the world as --claude). The shaped leg's world plan gets a sleep of 30, so the leg is still running when the signal comes. The test waits on the event, the first leg's attempt-1/pid file, with a 120 s bound, then sends proc.send_signal(SIGTERM) to that child only. It asserts exit 130, report.json interrupted true, and the leg's run.json entry killed. No test sends a signal to os.getpid(). Break: _interrupt_handler made a no-op, which the test must fail (it gets exit 0 or 1, not 130).",
+    "packages": ["E1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-e2e-smoke-2",
+    "origin": "widening e2e-smoke, review",
+    "severity": "blocker",
+    "where": "next/tests/e2e/smoke/probes/p10_identity.py (_one_lock_one_run, _second_refused, FIRST_SESSION)",
+    "problem": "Probe 10 compares the lock's holder (holder == FIRST_SESSION) and the second leg's refused survey payload (FIRST_SESSION in text) with the constant FIRST_SESSION = 'smoke-identity-first'. That is the scripted world's own session id. A real session's id is the platform's, a UUID, so probe 10 fails on every real run: row 3 of 1.4 ('each probe of 3.3, on a session that does what its prompt asks') does not hold for it. Reproduced in a clone of the mark: with only the world's first session id and its run_begin session changed to '0b6c2c1e-1111-4a4a-9e9e-123456789abc', test_identity fails ('the identity probe did not pass'). The builder's break e2e-smoke-one-session-id is NOT HELD for this reason. The check also never holds the plan's sentence 'the lock is held by a live run'.",
+    "proposed_resolution": "Both checks read the first leg's id from world.legs['first'].attempt.session_id, and an empty id is 'not measurable: the first leg has no session id'. _one_lock_one_run compares the lock entry's session field with that id by equality, and _second_refused compares the payload's holder field by equality (no substring of a dump) and holds the refusal sentence 'the lock is held by a live run'. The world draws a fresh UUID session id for every leg unless a test pins one, so the double can never agree with a constant. Break: the check compares with a literal again; test_identity must fail.",
+    "packages": ["E1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-e2e-smoke-3",
+    "origin": "widening e2e-smoke, review",
+    "severity": "major",
+    "where": "next/tests/e2e/smoke/run.py (_run_tier: reserved, _fits, the retry branch)",
+    "problem": "The total's rule (3.1, rn::total: 'booked plus caps equal to the total runs, a cent more is not_run') is computed with a reservation that is never given back. reserved += unit.cap is taken for every try and never lowered. Once a try is judged, its legs' cost_usd is also counted by _booked(smoke), so _fits counts a finished try twice. Worked example, run in a clone of the mark: one probe, cap 0.5, try 1 fails at 0.05 booked, --total 1.0. The spec's rule gives 0.05 + 0.5 = 0.55 <= 1.0, so the second try runs. The code computes 0.05 + 0.5 + 0.5 = 1.05 > 1.0, so the second try is not run. Measured: 'tries [(1, True, [crashed], [0.05]), (2, False, [not_run], [0.0])]'. The report says failed: ['shaped'] and not_run: [], and the remedy line 'the total of ... is spent: pass --total <more>' is not printed, because the probe stays failed. With the default total of 30 and every probe, the first tries reserve 23.5, so once 6.5 dollars are booked no retry can start. The builder's break e2e-smoke-booked-zero is NOT HELD.",
+    "proposed_resolution": "In _run_tier, when a try is judged (and when the closer judges it), lower reserved by unit.cap, so that _fits(cap) = booked + caps of tries started and not yet judged + cap <= total. A retry refused for the total marks the probe not_run in report.json (it is listed in not_run, beside its failed first try) and prints the remedy line. rn::total gains the worked example above: fail at 0.05 with cap 0.5 and total 1.0 gives two tries; total 0.54 gives one try, the probe in not_run and the remedy printed. Break: reserved not lowered at judging.",
+    "packages": ["E1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-e2e-smoke-4",
+    "origin": "widening e2e-smoke, review",
+    "severity": "major",
+    "where": "next/tests/e2e/smoke/run.py (_run_tier, _assert_only: the states passed to runner.report); next/tests/e2e/smoke/runner.py (report, probe_result)",
+    "problem": "report.json holds no tries. Both callers pass runner.report a list of {probe, state} only, so report.json's probes are [{'probe': 'shaped', 'state': 'failed'}] (measured). 3.1 promises that 'a probe's tries hold legs (name, state, exit_code, session_id, cost_usd, num_turns, agent_starts), checks and prompts (leg, scope, count, calls)'. tests-e2e.md now says the same, and 'Results (cost, turns, agent starts per probe) are uploaded as a JSON artifact'. Both CI jobs upload only ~/smoke/report.json, so the prompt counts (D6) that probe 7 'reports only' at core, the checks' texts and the booked costs reach nobody. AU-P2-14 is marked fixed with part 2 'the booked figures are in report.json's probes/legs', which is not built. In smoke.json the legs are a dict keyed by name with no name key. test_paths checks only the top-level keys. The departure is not reported.",
+    "proposed_resolution": "runner.report takes the smoke record's probe states and copies each probe's tries into report.json: legs as a list with name, state, exit_code, session_id, cost_usd, num_turns, agent_starts; checks; prompts with leg, scope, count, calls. It does so on every path, --assert-only and interrupted included. test_paths asserts the keys and types of one try's legs and prompts in report.json. Break: report() built from the states only; test_paths must fail.",
+    "packages": ["E1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-e2e-smoke-5",
+    "origin": "widening e2e-smoke, review",
+    "severity": "major",
+    "where": "next/tests/e2e/smoke/run.py (_read_back_leg, _drain, the loop); next/tests/e2e/smoke/runner.py (end_session_group); next/tests/unit/test_e2e_smoke_runner.py (test_crash)",
+    "problem": "A crashed child is not handled as 5.1 row 2 and 5.3 say ('a child exits other than 0, or leaves no attempt: crashed; the group ended'). (1) The runner never reads a child's exit code: _read_back_leg takes the state from files alone, so a leftover leg-<leg>-final.json makes a crashed child 'ended'. Reproduced in a clone of the mark: probe 9 run once, its try marked unjudged as a kill leaves it, then resumed. The bare leg's child died with 'ProbeError: strip target is missing: py/launch.sh' (child-stderr.txt), and the try was judged ended/passed from the previous attempt's final file and evidence: a false pass. (2) runner.end_session_group is never called by the runner; only its test calls it. A leg child that exits non-zero, or that _drain SIGKILLs after 120 s, leaves its session (started with start_new_session) running and spending, with no record. (3) test_crash's only assertion of 'ended' sits under 'if str(real_run / \"plugin\") in listing', which never holds: the live process was started with --plugin-dir <tmp>/plugin. So the kill branch of end_session_group is never run by a test.",
+    "proposed_resolution": "_read_back_leg takes the child's returncode: anything but 0 is crashed, whatever the files say. The runner removes a leg's stale leg-<leg>-final.json before it spawns the child, or the child writes the attempt number it started and the runner ignores a final file of another attempt. After any crashed child (and after _drain had to SIGKILL one), the runner calls runner.end_session_group(<newest attempt dir>, run_dir) and records the answer in smoke.json's warnings. rn::crash: a leg child killed mid-session (the world sleeping 30), where the session's pid is gone afterwards; a pid proof that holds, asserting 'ended'; a proof that fails, asserting nothing was killed. Break: the end_session_group call removed; rn::crash must fail.",
+    "packages": ["E1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-e2e-smoke-6",
+    "origin": "widening e2e-smoke, review",
+    "severity": "major",
+    "where": "next/tests/e2e/smoke/run.py (_refusals, _make_unit, _trial_of, _clean_after_kill); next/tests/e2e/smoke/leg.py (_loaded, _run_leg)",
+    "problem": "C --dir D after a kill (row 2 of 1.4; 5.2) is not safe. (1) The refusal reads only running.pid, the runner's own pid, never running.children. After the runner is SIGKILLed its leg children and their sessions run on, and the resume starts beside them. Reproduced in a clone of the mark: smoke.json with a dead runner pid and a live recorded child gave exit 0 where 5.2 says refused. (2) The resume reuses the run directory of the unjudged try (_make_unit(probe, judged + 1) gives the same <probe>.<try>/<leg>/), with its project, plugin copy and final file, although 5.2 says 'runs the rest anew' and 5.3 'no existing directory is emptied or used again'. The effects: probe 9's strip raises on the already-stripped copy (see WR-e2e-smoke-5); probes 1, 8 and 10 judge the killed session's lock, run, events and files; a project half built by a kill (no .built marker yet) is taken as built by _loaded. (3) _make_unit resets the reused trial's legs to cost_usd 0.0, and nothing reads the killed attempt's booked cost from its run.json, so 'counts what was booked' fails and the total can be passed across resumes. test_resume builds the unjudged try by hand, with no live child, no project and 0.0 in smoke.json, and never checks the totals.",
+    "proposed_resolution": "_refusals refuses while any pid in running.children lives (proved alive as _alive does), with the remedy 'kill <pid>' for each. A resumed try never takes its old directory: the unjudged try is closed with the cost read from its run.json entries into its legs, and the next try gets its own new directory (<probe>.<n+1> or <probe>.<try>-r<k>). _loaded requires the .built marker only. rn::resume, from a subprocess: a tier whose runner is SIGKILLed while a leg sleeps. The resume is refused while the child lives, then runs once it has ended, takes a new directory, carries the killed try's booked cost into totals, and leaves no residue in the new project. Break: running.children not read.",
+    "packages": ["E1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-e2e-smoke-7",
+    "origin": "widening e2e-smoke, review",
+    "severity": "major",
+    "where": "next/tests/e2e/smoke/run.py (_remove_records and its one caller); next/tests/e2e/smoke/runner.py (session_folders, remove_session_records)",
+    "problem": "5.3's removal of a judged try's session records is incomplete and lacks its proofs. (1) Only a try that passed is removed (if unit.trial['ok']: _remove_records), and the closer path removes nothing. Reproduced: a shaped probe failing twice keeps both tries' <home>/projects/<slug>/<sid>/ and <sid>.jsonl. D36-18 is marked fixed with part 2 'the removal of a judged try's session records'. Promise 8 to origin-refusals (wave-4 ORDER.md 6) and tests-e2e.md ('A judged try's session records go') say every judged try. (2) The proofs 5.3 names are not checked before rmtree or unlink. The session id is never held to [A-Za-z0-9-]{8,}: evidence.SESSION_ID_GRAMMAR is defined and used nowhere. Nothing checks that both paths lie directly in the slug folder, or that the copies exist (attempt-<n>/platform/ and main.jsonl) before anything is removed. A session id with a '/' or '..' would make rmtree act outside the session's folder, under the person's real ~/.claude/projects/ in a run without --claude-home. A copy that _copy_main_transcript skipped silently is lost with the only transcript. test_remove checks one good path; 'each proof failing in turn' (plan 7) is not tested.",
+    "proposed_resolution": "Records go for every judged try, passed or failed, in the closer too, unless --keep-sessions. remove_session_records removes nothing, and records why in smoke.json warnings, unless all of these hold: the sid fullmatches the grammar; path.parent is the slug folder; neither path is a symlink; attempt_dir/platform and attempt_dir/main.jsonl exist. rn::remove makes each proof fail in turn (a bad sid, a symlink, a missing copy, another home) and asserts nothing was removed; it also covers a failed probe's records removed. Break: the grammar check dropped.",
+    "packages": ["E1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-e2e-smoke-8",
+    "origin": "widening e2e-smoke, review",
+    "severity": "major",
+    "where": "next/tests/e2e/smoke/probes/p05_workflow.py (_spike_ids, _result_nine_keys)",
+    "problem": "Probe 5 must hold 'a finding whose ledger_id spikes_list holds' (3.3). _spike_ids also counts as registered every finding.ledger_id that the run's own step records carry. A step record is the spike-runner's own report, so in the real tier a finding whose spike was never registered in the ledger passes the check: it passes without measuring what it exists to measure. The builder's WB-e2e-smoke-1 says 'the real tier exercises the ledger through the shipped script'. The probe file makes no difference between the double and the real tier, so that claim does not hold. _spike_ids also turns any failure to read the stores into set() through except Exception, where 5.1 asks for 'not measurable'.",
+    "proposed_resolution": "_result_nine_keys reads spikes_list alone, and a store that cannot be read is 'not measurable: the spike ledger cannot be read'. Two ways for the double: the world registers its spike through the ledger's own store function, as _begin_run opens the lock through locks.run_begin; or a sc test monkeypatches the reader. Neither is a branch in the probe file. Break: a world whose step record carries a ledger_id that the ledger lacks; the check must fail.",
+    "packages": ["E1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-e2e-smoke-9",
+    "origin": "widening e2e-smoke, review",
+    "severity": "major",
+    "where": "next/tests/e2e/smoke/probes/p07_prompts.py (_builder_extents, the spike legs, _prepare, _prompt_count)",
+    "problem": "Probe 7 (row R3 of 1.4: a prompt at extended) passes without measuring a builder step, and breaks the promise to origin-refusals. (1) _builder_extents fails an extended builder leg only when its state is neither stopped nor ended, so a leg that ended without its stop (no implement step stored) passes. Reproduced in a clone: probe 7 run on its own FAILURES world for 'extents' (the step call removed) gave builder-extended 'ended' and all three checks true ('the builder legs stopped where extended', 'no prompt at extended', 'the spike closed with a finding'). (2) The spike legs type /vsdd-factory:spike and reach the step store, but name no workflow. 3.3's promise says 'a leg whose session reaches the survey, a run command or the step store names a workflow'. So their run.json names none, the driver reads 'story', and EVERY_SESSION (O-DRIVER, origin-proof) would skip them. Unreported. (3) _prepare writes the intended scope into expected.json when vsdd config --json does not parse or lacks the key, so 'the tool's own word' is replaced by the probe's own wish (5.1: no expected.json is not measurable). (4) _no_prompt_extended recounts D6 by itself (_prompt_count, without the repeated-result rule): a second home beside runner.prompt_counts.",
+    "proposed_resolution": "At extended a builder leg must be stopped, and a stored story implement step must be present in its project; anything else fails the check. The spike legs get workflow='spike'. _prepare writes expected.json only with the scope read from the tool's answer, and otherwise writes {\"scope\": null}, which the checks read as not measurable. _no_prompt_extended uses runner.prompt_counts. pr::each must run the extents delta (see WR-e2e-smoke-10). pr::shipped_only asserts every leg of p07 and p10 whose prompt is a /vsdd-factory: command names its workflow.",
+    "packages": ["E1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-e2e-smoke-10",
+    "origin": "widening e2e-smoke, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_e2e_smoke_probes.py (test_each); the FAILURES tables of next/tests/e2e/smoke/probes/p01..p11",
+    "problem": "pr::each never runs a failing world. test_each looks up FAILURES.get(check.__name__). Every probe keys FAILURES by the name its Result carries ('reply_is_token'), while the function is '_reply_is_token'. So for all 31 checks of the 11 probes the delta is empty and the loop continues (measured by enumerating each probe's check names against its FAILURES keys: 'deltas applied by test_each: []' for every probe). The plan's 'for each check, one that fails it alone' is never exercised, and a broken condition in any check cannot fail pr::each. The builder's NOT HELD break e2e-smoke-token-condition follows from this. The pass world also excuses any failing check whose text holds 'not on this tree'.",
+    "proposed_resolution": "Key the lookup by the name each check's Result carries, or key FAILURES by the function names. test_each asserts that every check of every probe has a delta: a check without one fails the test, it is not skipped. The 'not on this tree' excuse is limited to the checks named by the three skip-gated promises (probes 5 and 11 and probe 6's step). Then rerun the probe-level breaks of the table.",
+    "packages": ["E1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-e2e-smoke-11",
+    "origin": "widening e2e-smoke, review",
+    "severity": "major",
+    "where": "rewrite/findings/outcomes/widen-e2e-smoke.json (D36-18, PR3-1); next/tests/unit/test_e2e_smoke_runner.py (test_paths, test_flags); next/tests/unit/test_e2e_smoke_probes.py (test_shipped_only); rewrite/spec/packaging/tests-e2e.md (Shipped scripts only)",
+    "problem": "Parts of findings marked fixed do not hold, or no test fails without them. (1) D36-18 part 1: test_paths never sets CLAUDE_CODE_SKIP_PROMPT_HISTORY in the caller's environment, though plan 7 says 'the variable set in the caller's', so 'no session's environment holds it' holds trivially. Break applied in a clone: the driver passes the variable on (probe.py _person_setting keeps it); test_paths still 1 passed. (2) D36-18 part 3: test_shipped_only asserts only that the text 'workflow=\"story\"' occurs in each file, so one builder leg may lose its workflow. Break applied: builder-core without workflow='story'; test_shipped_only still 1 passed. It also reads only smoke/ and smoke/probes/, not every file under tests/e2e/ as the promise says. (3) D36-18 part 2: see WR-e2e-smoke-7. (4) D36-18 part 5, the spec section: 'Shipped scripts only' in tests-e2e.md is still in the future tense ('Two things change when package P2 is built ... The command line above loses --no-session-persistence ... The driver removes'). The plan asked for the present tense with 5.3's removal, and the builder's readback says it was done. (5) PR3-1: no test reaches run._tier_directory('') because every call passes --dir, so the default under ~/.cache/vsdd-factory/e2e/ can move to a temporary tree unseen.",
+    "proposed_resolution": "test_paths sets CLAUDE_CODE_SKIP_PROMPT_HISTORY=1 in the caller's environment (monkeypatch) and asserts its absence from the world's environment.json. test_shipped_only walks every *.py under tests/e2e/, and asserts that each leg whose prompt starts '/vsdd-factory:' carries that command's workflow, read from the discovered probes and not from text. Rewrite the section in the present tense, as built: no flag, the removal of every judged try's records, probes 7 and 10 by their typed commands. rn::flags runs C with no --dir under a temporary HOME and asserts that the tier directory is <HOME>/.cache/vsdd-factory/e2e/smoke-<stamp>-<hex>. The outcome entries stay 'fixed' only once these hold.",
+    "packages": ["E1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-e2e-smoke-12",
+    "origin": "widening e2e-smoke, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_e2e_smoke_scripted.py (test_spike_replay); next/tests/unit/test_e2e_smoke_probes.py (test_named_spike)",
+    "problem": "Two of the three tests owed at the meeting are not written whole. (1) sc::spike_replay, once it runs, checks only that the dump has args, result and calls and that the result holds the nine keys. It replays none of the dumped calls through probes 5, 6's step and 7's spike legs. Plan 4.2 says it 'plays the vsdd calls of node tests/workflows/spike_scenario.mjs dump', and plan 7 says '5, 6 step, 7's spike legs on the calls the shipped script dictates'. Its break 'no checkpoint call' cannot fail it. It also types 'dump spike', a scenario name the promise does not give (3.4: dump <name>). (2) pr::named_spike holds 'assert _workflow_file(evidence) == ... or True' and 'assert _workflow_file(evidence).endswith(\"story.js\") or _run_record(run_dir).get(\"workflow\", \"story\") == \"story\"', which cannot fail. It never reads probe 5's check through run.json's workflow, so the builder's break e2e-smoke-no-workflow is NOT HELD, and will stay so on the joined tree.",
+    "proposed_resolution": "sc::spike_replay builds each of probe 5's, probe 6 step's and probe 7 spike legs' worlds from the dump of a named scenario of spike_scenario.mjs: each dumped call's agent type and its vsdd commands become the world's relay calls, and the dump's result becomes workflow_result. It then runs the three probes on them and asserts their checks, and that the checkpoint call is present. pr::named_spike writes run.json through leg.py's _write_run_record for probe 5's leg, asserts the driver's _workflow_file reads 'spike', and asserts that probe 5's _workflow_ran fails when the key is dropped. Both stay skip-gated, naming wf-spike-discover, until the files stand on the tree.",
+    "packages": ["E1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-e2e-smoke-13",
+    "origin": "widening e2e-smoke, review",
+    "severity": "major",
+    "where": "next/tests/unit/e2e_smoke_world.py (_hook)",
+    "problem": "The scripted session does not run the plugin's real PreToolUse command, as plan 2 says it must. It runs py/launch.sh directly, and with launch.sh stripped it returns exit 2 with its own copy of the reinstall sentence for every project. The shipped hooks.json command walks up for .factory/factory.toml and exits 0 in a project that is not initialised. So in sc::broken the double blocks the bare leg's Read, the opposite of probe 9's claim, and the bare side passes only because the reply is planned. A change of hooks.json's fallback (its sentence or its project walk) cannot fail sc::broken: the builder's break e2e-smoke-launcher-there is NOT HELD. MSG_MISSING is also typed a third time, in W, beside evidence.py and hooks.json.",
+    "proposed_resolution": "W reads the plugin copy's hooks/hooks.json and runs the PreToolUse command string whose matcher names the tool (sh -c '<command>', the payload on stdin, CLAUDE_PLUGIN_ROOT, CLAUDE_PROJECT_DIR and HOME as the platform sets them) for every call, so the fallback branch is the shipped one. sc::broken asserts that the bare leg's call was admitted (its tool_result not is_error) and that the ready leg's result carries hooks.json's sentence. Break: hooks.json's fallback exits 2 in an uninitialised project; sc::broken must fail.",
+    "packages": ["E1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-e2e-smoke-14",
+    "origin": "widening e2e-smoke, review",
+    "severity": "major",
+    "where": "next/tests/e2e/smoke/ci_gate.py (decide, main); next/tests/lint/test_e2e_smoke_ci.py (test_decide, test_differential)",
+    "problem": "decide checks the secret before the paths. With no ANTHROPIC_API_KEY (this repository has none: plan question 4), a pull request that touches none of plugins/, workflow-lib/ or tests/e2e/ gets fail_secret, and the job fails. ci.md's row for e2e-smoke says the job runs 'only when the changed paths call for it', and that 'in this repository a missing secret fails the job' when it does. So every docs-only pull request fails e2e-smoke until the owner sets the secret (row 4 of 1.4, 'on another'). The fork notice is plain text on stderr, not the 'visible notice' ci.md names. test_differential's second reader copies decide's own order instead of reading the rule independently, so it cannot catch the order.",
+    "proposed_resolution": "decide reads the paths first: no touched path is skip_paths, whatever the key. Then the key: another head repository is skip_fork, otherwise fail_secret. The notice is printed as '::notice::<text>' on stderr. test_decide gains the worked example ([], False, 'o/r', 'o/r') -> skip_paths. The differential's reader is written from ci.md's sentence over generated path lists.",
+    "packages": ["E1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-e2e-smoke-15",
+    "origin": "widening e2e-smoke, review",
+    "severity": "minor",
+    "where": "rewrite/spec/packaging/tests-e2e.md; rewrite/spec/packaging/ci.md; rewrite/findings/sources/extra-widen-e2e-smoke.json; rewrite/findings/outcomes/widen-e2e-smoke.json (E1-1)",
+    "problem": "The spec and the records say what the build does not do. (1) tests-e2e.md's smoke list ends at probe 10. Probe 11, the live probe of the two Bash rules, is not on the page, though plan 2 asks for it and the builder's readback says it is there. (2) The page's command block is not as built: the driver also passes --permission-mode default, --settings, --model and --effort medium, and --plugin-dir names the run directory's plugin copy, not <repo>/plugins/vsdd-factory. (3) ES-1 to ES-5, which plan 6 says are 'written here', are in no findings file: ES-4 (H6, W1) and ES-5 (B7: ci.md 'e2e.yml also holds the smoke tier's weekly job on macOS, smoke-macos') are named nowhere, and ci.md line 31 still says e2e.yml holds the story and conformance tiers. (4) E1-1's outcome text mislabels its parts (it calls the command block part 1 and the fakebin rename part 4), and gives ES-2 and ES-3 to 'B0 and the owner of tests-python.md', where wave-4 ORDER.md 9 gives them to close-out.",
+    "proposed_resolution": "Add probe 11 to the smoke list of tests-e2e.md ('11. Bash rules: bash-destructive blocks git stash drop and bash-git a forced push; the harmless calls between them pass'). Write the command block as _command builds it. Write ES-1 to ES-5 into rewrite/findings/sources/extra-widen-e2e-smoke.json with their takers (lint-close; close-out; close-out; H6/W1; B7). Correct E1-1's outcome text.",
+    "packages": ["E1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-e2e-smoke-16",
+    "origin": "widening e2e-smoke, review",
+    "severity": "minor",
+    "where": "next/tests/e2e/smoke/runner.py, run.py, probes/p05_workflow.py, probes/p08_liveness.py; next/tests/unit/e2e_smoke_world.py, test_e2e_smoke_probes.py, test_e2e_smoke_scripted.py",
+    "problem": "The default ruff rule set (checklist step 3) reports 25 findings in the unit's new files. F401, ten unused imports: runner.py uuid, Result, is_survey_payload and run_checks; run.py projects; evidence in p05_workflow.py and in p08_liveness.py; re in e2e_smoke_world.py; Result and refused_step_calls in test_e2e_smoke_probes.py. F811, fifteen: the fixture smoke_env is imported into test_e2e_smoke_probes.py and test_e2e_smoke_scripted.py and then redefined as each test's argument. F821 and F822: none.",
+    "proposed_resolution": "Remove the unused imports. Give each test file its own smoke_env fixture that calls one shared setup function in a helper module (no fixture imported by name), so that 'uv run --no-sync ruff check --no-cache' over the unit's files passes.",
+    "packages": ["E1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-e2e-smoke-17",
+    "origin": "widening e2e-smoke, review",
+    "severity": "minor",
+    "where": "next/tests/e2e/smoke/leg.py, run.py, runner.py, projects.py, evidence.py; next/tests/unit/e2e_smoke_world.py",
+    "problem": "There are second homes, imports of other modules' private names, and dead code. (1) leg.py's _slug and W's _slug repeat PR.project_slug, and 4.3 makes PR the home of the session folder's name. (2) run._floor re-reads roster.toml instead of using the driver's MIN_CLAUDE_CODE (4.3: E/run.py holds the version floor). (3) Underscore names of other modules are imported: leg.py takes probe._plugin_copy, run.py calls load._refuse_bad_directory, and test_named_spike imports _run_record and _workflow_file. (4) runner._agent_starts_of recounts agent starts from the payloads of the run directory's last attempt, which is another leg's in a shared directory, while run.json's entry holds the driver's agent_starts. (5) Dead or misleading code: left_outside's memory branch (both branches append); run._open_jobs; projects._path_with_uv, whose docstring promises uv's directories and which returns PATH; evidence.SESSION_ID_GRAMMAR, used nowhere; _spawn's child-stderr handle, never closed in the parent.",
+    "proposed_resolution": "Use project_slug from tests.e2e.probe in leg.py and W. Use _driver.MIN_CLAUDE_CODE, or a public alias of it in tests/e2e/run.py (e2e-story's), and the public names the driver exports, asking e2e-story for an alias where none exists. Take agent_starts from the leg's own run.json entry. Remove the dead code, use the grammar in the removal (WR-e2e-smoke-7), and close the handle after Popen.",
+    "packages": ["E1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-e2e-smoke-18",
+    "origin": "widening e2e-smoke, review",
+    "severity": "minor",
+    "where": "next/tests/e2e/smoke/run.py (_tick_stops); next/tests/e2e/smoke/probes/p07_prompts.py (stored_story_step); next/tests/e2e/smoke/probes/p05_workflow.py (_spike_ids)",
+    "problem": "There are broad excepts outside 5.1, which names one, the start condition's, logged in smoke.json. _tick_stops swallows a raising stop condition without logging it. p07.stored_story_step catches its own fault (except Exception: return False), so the runner's log never sees it. p05._spike_ids turns any fault into an empty set instead of 'not measurable'.",
+    "proposed_resolution": "Conditions raise, and the runner's one except logs both kinds (start and stop) in smoke.json warnings. Readers in checks return 'not measurable: <what>' on a fault. rn::sequence gains a raising stop condition, which is logged.",
+    "packages": ["E1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-e2e-smoke-19",
+    "origin": "widening e2e-smoke, review",
+    "severity": "minor",
+    "where": "next/tests/e2e/smoke/probes/p01_inert.py, p02_guard.py, p04_wall.py, p08_liveness.py, p09_broken.py, p11_bash_rules.py",
+    "problem": "Several checks read substrings where 5.4 says JSON keys are compared for equality, or leave out a detail of 3.3. (1) p08's _survey_refused passes for any answer whose dump names hooks_alive, met or unmet. (2) p04 takes 'class_denied' and 'implementer' anywhere in an event line; _evaluator_reads takes the token from any transcript and never checks that the evaluator's read was unblocked. (3) p01's _nothing_written passes an existing empty .factory/local/ (plan: 'no .factory/local/'). (4) p09's _ready_blocked checks only rule.block events (plan: 'no event'), and its bare side lacks probe 1's git_clean (plan: 'as 1'). (5) p02's prompt asks for the README's first line where R(f) asks for the last. (6) p11's name 'bash rules' holds a space, so its id 'p11_bash rules' is not its file's stem p11_bash_rules, C p11_bash_rules is refused as unknown, and its run directory holds a space.",
+    "proposed_resolution": "Compare keys: unmet ids equal to ['hooks_alive'] (or the hooks_alive row's met false); the event's rule, code and agent_type fields; the evaluator's own transcript and no block naming it. p01: no .factory/local/ at all. p09: no event line at all, and git_clean on the bare side. p02's prompt as R(f). Probe 11 named 'bash_rules'.",
+    "packages": ["E1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-e2e-smoke-20",
+    "origin": "widening e2e-smoke, review",
+    "severity": "minor",
+    "where": "next/.github/workflows/ci.yml (e2e-smoke); next/.github/workflows/e2e.yml (smoke-macos); next/tests/lint/test_e2e_smoke_ci.py; rewrite/tools/gen_next_yml.py",
+    "problem": "(1) Both jobs set up uv without 'uv sync --frozen'. Plan 3.4 says 'uv as static', and static syncs, as e2e.yml's story job does; every step here is uv run --no-sync over an environment never synced. (2) The root workflow's generator now refuses ci.yml. 'python3 -B rewrite/tools/gen_next_yml.py --check' prints 'ci.yml:197: jobs.e2e-smoke.steps[5].uses: action actions/upload-artifact is not in the generator's table', which is new: the base's ci.yml gives only the six git-floor refusals. So .github/workflows/next.yml cannot be regenerated from the landed ci.yml until the generator's table names upload-artifact's keys. The builder's return does not name it. (3) e2e-smoke sets no DISABLE_AUTOUPDATER, which validate and both jobs of e2e.yml set. (4) test_weekly's 'any(\"ci_gate\" not in one ...)' cannot fail ('all' is meant). test_gate_cmd runs only the unreadable diff: a readable diff's parse (--relative -z, an answer run=false) is never run.",
+    "proposed_resolution": "Add 'uv sync --frozen' after setup-uv in both jobs, and DISABLE_AUTOUPDATER: \"1\" to e2e-smoke's env. The orchestrating session adds actions/upload-artifact (with: name, path, if-no-files-found) to gen_next_yml.py's table before the level lands, and the unit's return names the need. test_weekly uses all(). test_gate_cmd adds a scratch origin with a docs-only branch (run=false) and a plugins/ branch (run=true).",
+    "packages": ["E1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-e2e-smoke-21",
+    "origin": "widening e2e-smoke, review",
+    "severity": "minor",
+    "where": "next/tests/e2e/smoke/run.py (main, _parse, _record, _refusals, _assert_only)",
+    "problem": "(1) 3.2 says 'run.main returns its exit code, raising nothing', but a bad option (--jobs x) leaves through argparse's SystemExit, an unreadable smoke.json raises OSError (only JSONDecodeError is caught), and a trial leg without run_dir raises KeyError in _refusals. (2) --assert-only starts nothing but still requires the claude binary at the floor. (3) --jobs 1 is accepted, though probe 10 needs two legs at once (the first holds the lock until the second has ended) and then fails after the first's 15-minute limit; the refusal's own remedy says '--jobs 2 or more'.",
+    "proposed_resolution": "main catches SystemExit from parsing and OSError/KeyError from the record and returns 2 with the message. --assert-only skips the version and drift rows. Refuse --jobs below the largest number of a selected probe's legs that must run at once (2 for probe 10), naming the probe in the remedy.",
+    "packages": ["E1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-e2e-smoke-22",
+    "origin": "widening e2e-smoke, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_e2e_smoke_runner.py (test_retry, test_shared_dir, test_sequence, test_resume); next/tests/e2e/smoke/run.py (the retry branch, the start loop, the judged >= 2 guard)",
+    "problem": "Three guards of the scheduler fail no test. In the reviewer's full run of the unit's table (run_breaks.py e2e-smoke: '{\"breaks\": 37, \"held\": 31, \"not_held\": 6, ...}'), these are NOT HELD. (1) e2e-smoke-third-try ('elif unit.try_number == 1' made 'elif True'): a retry is always made with the literal try number 2 (_make_unit(unit.probe, 2, ...)), so a third try reuses try 2's trial and directory, and test_retry's 'two tries, no .3' still holds. test_retry also lacks plan 7's worked example 'fail, pass': its first part asserts a pass at the first try. (2) e2e-smoke-start-at-once (start conditions ignored): test_shared_dir passes. test_sequence tests only a raising condition, though plan 7 says 'B starts after A's condition'. (3) e2e-smoke-resume-reruns ('if judged >= 2: continue' made 'if False'): test_resume passes, because its probe is skipped earlier as 'passed' and never reaches the guard. The builder's account says this break was verified held after strengthening; it is not.",
+    "proposed_resolution": "Make the retry's try number unit.try_number + 1. test_retry adds 'fail, pass', a world failing on try 1 only (say, a marker file that the first try leaves), and asserts that only tries 1 and 2 exist after a failure on each, with the break above failing it. test_sequence: a probe whose second leg waits on a file the first leg's world writes after a sleep; assert that the second leg's attempt started after that file's mtime (read from the attempt's command.json time), so starting at once fails it. test_resume: a probe failed twice (state failed, two judged tries) resumed, which must run nothing (attempt count and tries unchanged). Rerun the whole table until it exits 0.",
+    "packages": ["E1"],
+    "on_slice_path": false
+  }
+]

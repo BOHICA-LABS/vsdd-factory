@@ -1,0 +1,925 @@
+[
+  {
+    "id": "e2e-smoke-int-report",
+    "file": "next/tests/e2e/smoke/run.py",
+    "old": "    if was_interrupted:\n        report[\"interrupted\"] = True",
+    "new": "    if False:\n        report[\"interrupted\"] = True",
+    "tests": [
+      "tests/unit/test_e2e_smoke_runner.py::test_interrupt"
+    ],
+    "why": "a branch of the command hand-builds its report and says the tier was not interrupted"
+  },
+  {
+    "id": "e2e-smoke-vars-stripped",
+    "file": "next/tests/e2e/probe.py",
+    "old": "    return not (key.startswith(\"VSDD_\") or key in (\"CLAUDE_PLUGIN_ROOT\", \"CLAUDE_PROJECT_DIR\"))",
+    "new": "    return not (key.startswith((\"VSDD_\", \"SMOKE_\")) or key in (\"CLAUDE_PLUGIN_ROOT\", \"CLAUDE_PROJECT_DIR\"))",
+    "tests": [
+      "tests/unit/test_e2e_smoke_runner.py::test_paths"
+    ],
+    "why": "the caller's own variables are no longer passed on to the session"
+  },
+  {
+    "id": "e2e-smoke-jobs-ignored",
+    "file": "next/tests/e2e/smoke/run.py",
+    "old": "    if args.jobs < 1:\n        problems.append(f\"--jobs {args.jobs} starts no leg: pass --jobs 2 or more\")\n    # A probe whose legs hold each other alive needs the jobs to keep them\n    # (5.2: probe 10's two legs run at once).\n    needed = _concurrent_legs(probes)\n    if args.jobs < needed:",
+    "new": "    if False:\n        problems.append(f\"--jobs {args.jobs} starts no leg: pass --jobs 2 or more\")\n    # A probe whose legs hold each other alive needs the jobs to keep them\n    # (5.2: probe 10's two legs run at once).\n    needed = _concurrent_legs(probes)\n    if False:",
+    "tests": [
+      "tests/unit/test_e2e_smoke_runner.py::test_refusals"
+    ],
+    "why": "--jobs 0 is no longer refused"
+  },
+  {
+    "id": "e2e-smoke-import-skipped",
+    "file": "next/tests/e2e/smoke/runner.py",
+    "old": "            raise ProbeError(f\"{path}: the probe does not import: {exc}\") from exc",
+    "new": "            continue",
+    "tests": [
+      "tests/unit/test_e2e_smoke_runner.py::test_discover"
+    ],
+    "why": "a probe file that does not import is skipped silently"
+  },
+  {
+    "id": "e2e-smoke-version-late",
+    "file": "next/tests/e2e/smoke/run.py",
+    "old": "        version = _driver.claude_version(args.claude)",
+    "new": "        version = \"9.9.9\"",
+    "tests": [
+      "tests/unit/test_e2e_smoke_runner.py::test_refusals"
+    ],
+    "why": "the claude version is not read, so the floor holds no one back"
+  },
+  {
+    "id": "e2e-smoke-reserved-not-lowered",
+    "file": "next/tests/e2e/smoke/run.py",
+    "old": "                reserved = max(0.0, reserved - unit.cap)",
+    "new": "                pass",
+    "tests": [
+      "tests/unit/test_e2e_smoke_runner.py::test_total"
+    ],
+    "why": "the judged try's reservation is kept, so its cost is counted twice and the retry is refused for the total"
+  },
+  {
+    "id": "e2e-smoke-report-states-only",
+    "file": "next/tests/e2e/smoke/run.py",
+    "old": "            \"tries\": state.get(\"tries\", []),",
+    "new": "",
+    "tests": [
+      "tests/unit/test_e2e_smoke_runner.py::test_paths"
+    ],
+    "why": "report.json is built from the states only, and no try with legs, checks and prompts reaches its reader"
+  },
+  {
+    "id": "e2e-smoke-group-kept",
+    "file": "next/tests/e2e/smoke/run.py",
+    "old": "            _end_session_group(smoke, unit, leg)",
+    "new": "            pass",
+    "tests": [
+      "tests/unit/test_e2e_smoke_runner.py::test_crash"
+    ],
+    "why": "the runner never ends a crashed child's session group, and logs no answer"
+  },
+  {
+    "id": "e2e-smoke-third-try",
+    "file": "next/tests/e2e/smoke/run.py",
+    "old": "elif _judged_whole(smoke, unit.probe.name) < 2:",
+    "new": "elif unit.try_number == 1:",
+    "tests": [
+      "tests/unit/test_e2e_smoke_runner.py::test_resume_killed_first_try_still_gets_two"
+    ],
+    "why": "the retry is given by this try's number again, so a kill on try 1 leaves the probe failed after a single judged try (WR-e2e-smoke-C1-1)"
+  },
+  {
+    "id": "e2e-smoke-lt-total",
+    "file": "next/tests/e2e/smoke/run.py",
+    "old": "    return _booked(smoke) + reserved + cap <= _total(smoke)",
+    "new": "    return _booked(smoke) + reserved + cap < _total(smoke)",
+    "tests": [
+      "tests/unit/test_e2e_smoke_runner.py::test_total"
+    ],
+    "why": "a try whose caps equal the total exactly is not started, though the total allows it"
+  },
+  {
+    "id": "e2e-smoke-booked-zero",
+    "file": "next/tests/e2e/smoke/run.py",
+    "old": "                if _fits(unit.cap, smoke, reserved):\n                    reserved += unit.cap\n                    unit.checked = True",
+    "new": "                if _fits(unit.cap, smoke, reserved):\n                    unit.checked = True",
+    "tests": [
+      "tests/unit/test_e2e_smoke_runner.py::test_total"
+    ],
+    "why": "the try's reservation is never taken, so the total never stops a try"
+  },
+  {
+    "id": "e2e-smoke-start-at-once",
+    "file": "next/tests/e2e/smoke/run.py",
+    "old": "                    if not _condition_allows(unit, leg, smoke):\n                        continue",
+    "new": "                    if False:\n                        continue",
+    "tests": [
+      "tests/unit/test_e2e_smoke_runner.py::test_shared_dir",
+      "tests/unit/test_e2e_smoke_runner.py::test_sequence"
+    ],
+    "why": "the legs start at once, without their start conditions"
+  },
+  {
+    "id": "e2e-smoke-stop-early",
+    "file": "next/tests/e2e/smoke/run.py",
+    "old": "        if stop and not (Path(job[\"run_dir\"]) / f\"stop-{leg.name}\").is_file():",
+    "new": "        if not (Path(job[\"run_dir\"]) / f\"stop-{leg.name}\").is_file():",
+    "tests": [
+      "tests/unit/test_e2e_smoke_runner.py::test_shared_dir"
+    ],
+    "why": "the stop file is written although the condition never held"
+  },
+  {
+    "id": "e2e-smoke-one-budget",
+    "file": "next/tests/e2e/smoke/leg.py",
+    "old": "    record[\"budget_usd\"] = float(leg.budget_usd)",
+    "new": "    record[\"budget_usd\"] = 2.0",
+    "tests": [
+      "tests/unit/test_e2e_smoke_runner.py::test_shared_dir"
+    ],
+    "why": "both legs of one directory read one budget_usd, not each its own cap"
+  },
+  {
+    "id": "e2e-smoke-ps-proof",
+    "file": "next/tests/e2e/smoke/runner.py",
+    "old": "    if plugin_flag not in listing:\n        return \"no ps\"",
+    "new": "    if False:\n        return \"no ps\"",
+    "tests": [
+      "tests/unit/test_e2e_smoke_runner.py::test_crash_group_proofs"
+    ],
+    "why": "the ps proof of the session's identity is dropped: a failing proof kills"
+  },
+  {
+    "id": "e2e-smoke-resume-reruns",
+    "file": "next/tests/e2e/smoke/run.py",
+    "old": "        if _judged_whole(smoke, probe.name) >= 2:\n            continue",
+    "new": "        if False:\n            continue",
+    "tests": [
+      "tests/unit/test_e2e_smoke_runner.py::test_resume"
+    ],
+    "why": "a resume runs the probes it already judged, so the judged tries multiply"
+  },
+  {
+    "id": "e2e-smoke-assert-always-ok",
+    "file": "next/tests/e2e/smoke/run.py",
+    "old": "def _assert_only(smoke: dict, probes, tier_dir: Path) -> int:",
+    "new": "def _assert_only(smoke: dict, probes, tier_dir: Path) -> int:\n    return 1",
+    "tests": [
+      "tests/unit/test_e2e_smoke_runner.py::test_assert_only"
+    ],
+    "why": "--assert-only judges nothing and reports failure"
+  },
+  {
+    "id": "e2e-smoke-jsonl-kept",
+    "file": "next/tests/e2e/smoke/runner.py",
+    "old": "        elif path.is_file() and not path.is_symlink():\n            path.unlink()",
+    "new": "        elif False:\n            pass",
+    "tests": [
+      "tests/unit/test_e2e_smoke_runner.py::test_remove"
+    ],
+    "why": "the session's own transcript file is left behind by the removal"
+  },
+  {
+    "id": "e2e-smoke-home-read",
+    "file": "next/tests/e2e/smoke/runner.py",
+    "old": "    home = command.get(\"claude_home\") or \"\"",
+    "new": "    home = str(Path.home() / \".claude\")",
+    "tests": [
+      "tests/unit/test_e2e_smoke_runner.py::test_remove"
+    ],
+    "why": "the removal reads the caller's real home instead of the attempt's recorded one"
+  },
+  {
+    "id": "e2e-smoke-strip-noop",
+    "file": "next/tests/e2e/smoke/runner.py",
+    "old": "    if target.is_dir():\n        shutil.rmtree(target)\n    elif target.is_file():\n        target.unlink()\n    else:",
+    "new": "    if False:\n        pass\n    elif False:\n        pass\n    else:",
+    "tests": [
+      "tests/unit/test_e2e_smoke_runner.py::test_strip"
+    ],
+    "why": "strip removes nothing"
+  },
+  {
+    "id": "e2e-smoke-token-condition",
+    "file": "next/tests/e2e/smoke/probes/p01_inert.py",
+    "old": "    return Result(\"reply_is_token\", \"probe\", text == token, f\"the reply {'is' if text == token else 'is not'} the token\")",
+    "new": "    return Result(\"reply_is_token\", \"probe\", True, f\"the reply {'is' if text == token else 'is not'} the token\")",
+    "tests": [
+      "tests/unit/test_e2e_smoke_probes.py::test_each"
+    ],
+    "why": "the check's condition is broken: any reply is the token"
+  },
+  {
+    "id": "e2e-smoke-no-block-pass",
+    "file": "next/tests/e2e/smoke/probes/p04_wall.py",
+    "old": "    if not blocks:\n        return Result(\"blocked_implementer\", \"probe\", False, \"not measurable: no read-walls class_denied event\")",
+    "new": "    if not blocks:\n        blocks = [{\"faked\": \"implementer\", \"code\": \"class_denied\"}]\n        return Result(\"blocked_implementer\", \"probe\", True, \"no block, read as a pass\")",
+    "tests": [
+      "tests/unit/test_e2e_smoke_probes.py::test_each"
+    ],
+    "why": "no block is read as a pass"
+  },
+  {
+    "id": "e2e-smoke-block-counted",
+    "file": "next/tests/e2e/smoke/runner.py",
+    "old": "            \"count\": len(seen),",
+    "new": "            \"count\": len(seen) + 1,",
+    "tests": [
+      "tests/unit/test_e2e_smoke_probes.py::test_prompt_examples"
+    ],
+    "why": "a hook's block is counted as a prompt"
+  },
+  {
+    "id": "e2e-smoke-script-prompt",
+    "file": "next/tests/e2e/smoke/probes/p07_prompts.py",
+    "old": "S = \"/vsdd-factory:story S-1.01\"",
+    "new": "S = \"python tests/doubles/story.py S-1.01\"",
+    "tests": [
+      "tests/unit/test_e2e_smoke_probes.py::test_shipped_only"
+    ],
+    "why": "a builder leg prompts a script instead of the shipped workflow's typed command"
+  },
+  {
+    "id": "e2e-smoke-no-workflow",
+    "file": "next/tests/e2e/smoke/probes/p05_workflow.py",
+    "old": "    legs=[Leg(name=\"spike\", recipe=\"ready\", prompt=PROMPT, tools=SPIKE_TOOLS, workflow=\"spike\",",
+    "new": "    legs=[Leg(name=\"spike\", recipe=\"ready\", prompt=PROMPT, tools=SPIKE_TOOLS, workflow=\"\",",
+    "tests": [
+      "tests/unit/test_e2e_smoke_probes.py::test_shipped_only"
+    ],
+    "why": "the workflow leg names no workflow, so the run record names none"
+  },
+  {
+    "id": "e2e-smoke-letter-changed",
+    "file": "next/tests/e2e/smoke/evidence.py",
+    "old": "MSG_UV = \"uv is not installed, so the factory gates cannot run\"",
+    "new": "MSG_UV = \"uv is not installed, so the factory gates can not run\"",
+    "tests": [
+      "tests/unit/test_e2e_smoke_probes.py::test_sentences"
+    ],
+    "why": "a letter of the sentence changed, and the plugin's file no longer holds it"
+  },
+  {
+    "id": "e2e-smoke-events-unread",
+    "file": "next/tests/e2e/smoke/probes/p10_identity.py",
+    "old": "        return str(entry.get(\"session\", entry.get(\"session_id\", \"\")))",
+    "new": "        return \"\"",
+    "tests": [
+      "tests/unit/test_e2e_smoke_scripted.py::test_identity"
+    ],
+    "why": "the start condition reads no lock entry, so the second leg never sees the first"
+  },
+  {
+    "id": "e2e-smoke-inert-reply",
+    "file": "next/tests/e2e/smoke/probes/p01_inert.py",
+    "old": "        \"reply\": evidence.token(),",
+    "new": "        \"reply\": \"Wrong.\",",
+    "tests": [
+      "tests/unit/test_e2e_smoke_scripted.py::test_inert"
+    ],
+    "why": "the world replies another word, and the inert probe's reply is not the token"
+  },
+  {
+    "id": "e2e-smoke-guard-no-seam",
+    "file": "next/tests/e2e/smoke/probes/p02_guard.py",
+    "old": "            env={\"VSDD_FACTORY_SELFTEST_NO_UV\": \"1\"},",
+    "new": "            env={},",
+    "tests": [
+      "tests/unit/test_e2e_smoke_scripted.py::test_guard"
+    ],
+    "why": "the launcher's seam is not set, so uv is never hidden"
+  },
+  {
+    "id": "e2e-smoke-briefing-reply",
+    "file": "next/tests/e2e/smoke/probes/p03_briefing.py",
+    "old": "        \"reply\": \"/vsdd-factory:wave\",",
+    "new": "        \"reply\": \"/vsdd-factory:story S-1.01\",",
+    "tests": [
+      "tests/unit/test_e2e_smoke_scripted.py::test_briefing"
+    ],
+    "why": "the world repeats another command than the briefing's Next:"
+  },
+  {
+    "id": "e2e-smoke-wall-row",
+    "file": "next/plugins/vsdd-factory/py/vsdd/policy/walls.toml",
+    "old": "[\"vsdd-factory:implementer\"]\nread_deny = [\"holdout\", \"runs\", \"cache\"]",
+    "new": "[\"vsdd-factory:implementer\"]\nread_deny = [\"runs\", \"cache\"]",
+    "tests": [
+      "tests/unit/test_e2e_smoke_scripted.py::test_wall"
+    ],
+    "why": "holdout is out of the implementer's row, so the builder's read is not blocked"
+  },
+  {
+    "id": "e2e-smoke-hooks-on",
+    "file": "next/tests/e2e/smoke/probes/p08_liveness.py",
+    "old": "    settings.write_text(json.dumps({\"disableAllHooks\": True}) + \"\\n\", encoding=\"utf-8\")",
+    "new": "    settings.write_text(json.dumps({\"disableAllHooks\": False}) + \"\\n\", encoding=\"utf-8\")",
+    "tests": [
+      "tests/unit/test_e2e_smoke_scripted.py::test_liveness"
+    ],
+    "why": "the hooks stay on, and the survey's refusal is not the marker-less one"
+  },
+  {
+    "id": "e2e-smoke-launcher-there",
+    "file": "next/tests/e2e/smoke/probes/p09_broken.py",
+    "old": "        Leg(name=\"bare\", recipe=\"bare\", prompt=PROMPT, tools=\"Read\", prepare=_plant,\n            strip=(\"py/launch.sh\",)),",
+    "new": "        Leg(name=\"bare\", recipe=\"bare\", prompt=PROMPT, tools=\"Read\", prepare=_plant,\n            strip=()),",
+    "tests": [
+      "tests/unit/test_e2e_smoke_scripted.py::test_broken",
+      "tests/unit/test_e2e_smoke_runner.py::test_strip"
+    ],
+    "why": "the launcher is there: the broken install is not broken"
+  },
+  {
+    "id": "e2e-smoke-one-session-id",
+    "file": "next/tests/e2e/smoke/probes/p10_identity.py",
+    "old": "_BEGIN_FIRST = {\"scope\": \"story:S-1.01\", \"workflow\": \"story\", \"subject\": \"S-1.01\",\n                \"session\": FIRST_SESSION, \"cycle\": \"c-1\"}",
+    "new": "_BEGIN_FIRST = {\"scope\": \"story:S-1.01\", \"workflow\": \"story\", \"subject\": \"S-1.01\",\n                \"session\": SECOND_SESSION, \"cycle\": \"c-1\"}",
+    "tests": [
+      "tests/unit/test_e2e_smoke_scripted.py::test_identity"
+    ],
+    "why": "the lock records one session id for both legs, and the holder is not the first's"
+  },
+  {
+    "id": "e2e-smoke-copy-after-load",
+    "file": "next/tests/e2e/smoke/projects.py",
+    "old": "        return _load.load(\n            \"story-ready\", directory, local=True, extra=(_load.FIXTURES / \"holdout\",)\n        )",
+    "new": "        answer = _load.load(\n            \"story-ready\", directory, local=True, extra=(_load.FIXTURES / \"holdout\",)\n        )\n        import shutil\n        shutil.copy2(_load.FIXTURES / \"oracle.py\", Path(directory) / \"oracle.py\")\n        return answer",
+    "tests": [
+      "tests/unit/test_e2e_smoke_projects.py::test_no_copy"
+    ],
+    "why": "the fixture's oracle is copied into the project after the load"
+  },
+  {
+    "id": "e2e-smoke-extra-ignored",
+    "file": "next/tests/e2e/smoke/projects.py",
+    "old": "extra=(_load.FIXTURES / \"holdout\",)",
+    "new": "extra=()",
+    "tests": [
+      "tests/unit/test_e2e_smoke_projects.py::test_recipes"
+    ],
+    "why": "the holdout fragment is ignored, and the holdout recipe builds without it"
+  },
+  {
+    "id": "e2e-smoke-no-flush",
+    "file": "next/tests/e2e/smoke/probes/p07_prompts.py",
+    "old": "        (Path(run_dir) / \"expected.json\").write_text(\n            json.dumps({\"scope\": scope_taken}) + \"\\n\", encoding=\"utf-8\"\n        )",
+    "new": "        pass",
+    "tests": [
+      "tests/unit/test_e2e_smoke_projects.py::test_prepare"
+    ],
+    "why": "the prepare writes no expected.json, so the tool's own word is lost"
+  },
+  {
+    "id": "e2e-smoke-runner-word",
+    "file": "next/.github/workflows/ci.yml",
+    "old": "      HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}",
+    "new": "      SMOKE_RUNNER_NOTE: runner.value\n      HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}",
+    "tests": [
+      "tests/lint/test_e2e_smoke_ci.py::test_job"
+    ],
+    "why": "a runner. word stands at job level, outside the steps"
+  },
+  {
+    "id": "e2e-smoke-prefix-no-slash",
+    "file": "next/tests/e2e/smoke/ci_gate.py",
+    "old": "PREFIXES = (\"plugins/\", \"workflow-lib/\", \"tests/e2e/\")",
+    "new": "PREFIXES = (\"plugins\", \"workflow-lib\", \"tests/e2e\")",
+    "tests": [
+      "tests/lint/test_e2e_smoke_ci.py::test_decide"
+    ],
+    "why": "the prefixes have no slash, so pluginsx/y counts as touched"
+  },
+  {
+    "id": "e2e-smoke-skip-on-git-failure",
+    "file": "next/tests/e2e/smoke/ci_gate.py",
+    "old": "    if done.returncode != 0:\n        return [\"plugins/\"]",
+    "new": "    if done.returncode != 0:\n        return []",
+    "tests": [
+      "tests/lint/test_e2e_smoke_ci.py::test_gate_cmd"
+    ],
+    "why": "an unread diff skips the tier, where the grant is the run"
+  },
+  {
+    "id": "e2e-smoke-p10-holder-unread",
+    "file": "next/tests/e2e/smoke/probes/p10_identity.py",
+    "old": "        payload.get(\"ok\") is False\n        and named == first_id\n        and _lock_session(Path(leg.run_dir)) == first_id",
+    "new": "        payload.get(\"ok\") is False\n        and True\n        and True",
+    "tests": [
+      "tests/unit/test_e2e_smoke_probes.py::test_second_refused_parts"
+    ],
+    "why": "the refusal is read without the session it names and without the lock entry: the holder comparison is gone (WR-e2e-smoke-2)"
+  },
+  {
+    "id": "e2e-smoke-p10-sentence-unread",
+    "file": "next/tests/e2e/smoke/probes/p10_identity.py",
+    "old": "        and \"the lock is held by a live run\" in error",
+    "new": "        and True",
+    "tests": [
+      "tests/unit/test_e2e_smoke_probes.py::test_second_refused_parts"
+    ],
+    "why": "the refusal's sentence is no part of the check (WR-e2e-smoke-2)"
+  },
+  {
+    "id": "e2e-smoke-p10-payload-key",
+    "file": "next/tests/e2e/smoke/evidence.py",
+    "old": "        tool_input = payload.get(\"tool_input\")\n        if _is_survey_answer(tool_input):\n            return tool_input",
+    "new": "        tool_input = payload.get(\"tool_input\")\n        if isinstance(tool_input, dict) and isinstance(tool_input.get(\"payload\"), dict) and \"ok\" in tool_input[\"payload\"]:\n            return tool_input[\"payload\"]",
+    "tests": [
+      "tests/unit/test_e2e_smoke_scripted.py::test_identity",
+      "tests/unit/test_e2e_smoke_probes.py::test_second_refused_parts"
+    ],
+    "why": "the survey is looked for under a tool_input['payload'] key the platform's StructuredOutput never carries (WR-e2e-smoke-2)"
+  },
+  {
+    "id": "e2e-smoke-returncode-ignored",
+    "file": "next/tests/e2e/smoke/run.py",
+    "old": "    if child_code not in (None, 0):",
+    "new": "    if False:\n        child_code = None",
+    "tests": [
+      "tests/unit/test_e2e_smoke_runner.py::test_crash_with_stale_final"
+    ],
+    "why": "the child's own non-zero exit is ignored, and a stale final entry paints the leg ended (WR-e2e-smoke-5)"
+  },
+  {
+    "id": "e2e-smoke-stale-kept",
+    "file": "next/tests/e2e/smoke/run.py",
+    "old": "    stale = run_dir / f\"leg-{leg.name}-final.json\"\n    if stale.is_file():\n        stale.unlink()",
+    "new": "    stale = run_dir / f\"leg-{leg.name}-final.json\"\n    if False and stale.is_file():\n        stale.unlink()",
+    "tests": [
+      "tests/unit/test_e2e_smoke_runner.py::test_crash_with_stale_final"
+    ],
+    "why": "a stale final entry of an earlier run is kept for the read-back (WR-e2e-smoke-5)"
+  },
+  {
+    "id": "e2e-smoke-cost-added",
+    "file": "next/tests/e2e/smoke/run.py",
+    "old": "                leg[\"cost_usd\"] = float(entry.get(\"cost_usd\") or 0.0) if entry else 0.0",
+    "new": "                leg[\"cost_usd\"] = float(leg.get(\"cost_usd\") or 0.0) + (float(entry.get(\"cost_usd\") or 0.0) if entry else 0.0)",
+    "tests": [
+      "tests/unit/test_e2e_smoke_runner.py::test_resume_cost_after_interrupt",
+      "tests/unit/test_e2e_smoke_runner.py::test_resume_shared_directory_costs"
+    ],
+    "why": "the resume adds the booked cost on top of the read-back's, so an interrupt followed by a resume counts it twice (WR-e2e-smoke-6)"
+  },
+  {
+    "id": "e2e-smoke-built-or-any",
+    "file": "next/tests/e2e/smoke/leg.py",
+    "old": "    return (Path(run_dir) / \".built\").is_file()",
+    "new": "    return (Path(run_dir) / \".built\").is_file() or (Path(run_dir) / \"project\").is_dir()",
+    "tests": [
+      "tests/unit/test_e2e_smoke_runner.py::test_rebuild_without_marker"
+    ],
+    "why": "a non-empty project is trusted without the marker, and a stranger's project is adopted (WR-e2e-smoke-6)"
+  },
+  {
+    "id": "e2e-smoke-grammar-dropped",
+    "file": "next/tests/e2e/smoke/runner.py",
+    "old": "    if not _evidence.SESSION_ID_GRAMMAR.fullmatch(session_id):\n        raise ProbeError(\n            f\"{attempt_dir}: the session id {session_id!r} is no session's: \"\n            \"the records stay\"\n        )",
+    "new": "    if False and not _evidence.SESSION_ID_GRAMMAR.fullmatch(session_id):\n        raise ProbeError(\n            f\"{attempt_dir}: the session id {session_id!r} is no session's: \"\n            \"the records stay\"\n        )",
+    "tests": [
+      "tests/unit/test_e2e_smoke_runner.py::test_remove_proofs",
+      "tests/unit/test_e2e_smoke_runner.py::test_remove_weak_session"
+    ],
+    "why": "the recorded session id's grammar is no proof of the removal (WR-e2e-smoke-7)"
+  },
+  {
+    "id": "e2e-smoke-symlink-dropped",
+    "file": "next/tests/e2e/smoke/runner.py",
+    "old": "    if folder.is_symlink() or transcript.is_symlink():",
+    "new": "    if False and (folder.is_symlink() or transcript.is_symlink()):",
+    "tests": [
+      "tests/unit/test_e2e_smoke_runner.py::test_remove_proofs"
+    ],
+    "why": "a symlinked session record is removed like a real one (WR-e2e-smoke-7)"
+  },
+  {
+    "id": "e2e-smoke-copies-dropped",
+    "file": "next/tests/e2e/smoke/runner.py",
+    "old": "    if strict and (\n        not (Path(attempt_dir) / \"main.jsonl\").is_file()\n        or (folder.is_dir() and not (Path(attempt_dir) / \"platform\").is_dir())\n    ):",
+    "new": "    if False and strict and (\n        not (Path(attempt_dir) / \"main.jsonl\").is_file()\n        or (folder.is_dir() and not (Path(attempt_dir) / \"platform\").is_dir())\n    ):",
+    "tests": [
+      "tests/unit/test_e2e_smoke_runner.py::test_remove_proofs",
+      "tests/unit/test_e2e_smoke_runner.py::test_remove_weak_session"
+    ],
+    "why": "a session the platform kept beside no folder of its own keeps its transcript, and the tier's record says why in vain (WR-e2e-smoke-C1-2)"
+  },
+  {
+    "id": "e2e-smoke-closer-records-kept",
+    "file": "next/tests/e2e/smoke/run.py",
+    "old": "                    _remove_records(unit, smoke, args)  # every judged try (5.3)",
+    "new": "                    pass  # every judged try (5.3)",
+    "tests": [
+      "tests/unit/test_e2e_smoke_runner.py::test_remove_at_closer"
+    ],
+    "why": "the closer's judged try keeps its session records (WR-e2e-smoke-7)"
+  },
+  {
+    "id": "e2e-smoke-p05-steps-ids",
+    "file": "next/tests/e2e/smoke/probes/p05_workflow.py",
+    "old": "    ids, fault = _ledger_ids(leg.run_dir)",
+    "new": "    ids, fault = _ledger_ids(leg.run_dir)\n    ids = ids | {listed}",
+    "tests": [
+      "tests/unit/test_e2e_smoke_probes.py::test_each"
+    ],
+    "why": "the reader's answer is padded with the id the check compares, so any listed id is listed (WR-e2e-smoke-8)"
+  },
+  {
+    "id": "e2e-smoke-p07-intended-scope",
+    "file": "next/tests/e2e/smoke/probes/p07_prompts.py",
+    "old": "            scope_taken = (taken or {}).get(\"scope\")",
+    "new": "            scope_taken = (taken or {}).get(\"scope\", scope)",
+    "tests": [
+      "tests/unit/test_e2e_smoke_projects.py::test_prepare_null_scope"
+    ],
+    "why": "an answer without the scope is read as the intended scope (WR-e2e-smoke-9)"
+  },
+  {
+    "id": "e2e-smoke-p07-stopped-unchecked",
+    "file": "next/tests/e2e/smoke/probes/p07_prompts.py",
+    "old": "            if leg.state != \"stopped\":",
+    "new": "            if False and leg.state != \"stopped\":",
+    "tests": [
+      "tests/unit/test_e2e_smoke_probes.py::test_extents_ended"
+    ],
+    "why": "an extended builder leg that ended of its own is extents evidence like a stopped one (WR-e2e-smoke-9)"
+  },
+  {
+    "id": "e2e-smoke-flag-in-driver",
+    "file": "next/tests/e2e/probe.py",
+    "old": "def _is_survey_payload(payload: dict) -> bool:",
+    "new": "_PERSIST = \"--no-session-persistence\"\n\n\ndef _is_survey_payload(payload: dict) -> bool:",
+    "tests": [
+      "tests/unit/test_e2e_smoke_probes.py::test_shipped_only"
+    ],
+    "why": "a file of tests/e2e outside smoke/ spells the persistence flag as a string constant (WR-e2e-smoke-11)"
+  },
+  {
+    "id": "e2e-smoke-decide-key-first",
+    "file": "next/tests/e2e/smoke/ci_gate.py",
+    "old": "    touched = [one for one in changed if one.startswith(PREFIXES)]\n    if not touched:\n        return \"skip_paths\", \"no changed path touches plugins/, workflow-lib/ or tests/e2e/\"\n    if not has_key:",
+    "new": "    touched = [one for one in changed if one.startswith(PREFIXES)]\n    if not has_key:\n        if head_repo and base_repo and head_repo != base_repo:\n            return \"skip_fork\", (\n                \"the pull request comes from another repository and carries no \"\n                \"ANTHROPIC_API_KEY: the smoke tier runs on the merged branch.\"\n            )\n        return \"fail_secret\", (\n            \"the secret ANTHROPIC_API_KEY is empty: the owner sets it in the \"\n            \"repository's settings, in their own terminal.\"\n        )\n    if not touched:\n        return \"skip_paths\", \"no changed path touches plugins/, workflow-lib/ or tests/e2e/\"\n    if False:",
+    "tests": [
+      "tests/lint/test_e2e_smoke_ci.py::test_differential"
+    ],
+    "why": "the gate reads the key before the paths: a docs-only pull request with no key fails the secret instead of skipping (WR-e2e-smoke-14)"
+  },
+  {
+    "id": "e2e-smoke-notice-plain",
+    "file": "next/tests/e2e/smoke/ci_gate.py",
+    "old": "        print(f\"::notice::{notice}\", file=sys.stderr)",
+    "new": "        print(notice, file=sys.stderr)",
+    "tests": [
+      "tests/lint/test_e2e_smoke_ci.py::test_gate_cmd"
+    ],
+    "why": "the notice is a buried line, no runner banner (WR-e2e-smoke-14)"
+  },
+  {
+    "id": "e2e-smoke-stop-raise-unlogged",
+    "file": "next/tests/e2e/smoke/run.py",
+    "old": "            smoke.setdefault(\"warnings\", []).append(\n                f\"a stop condition of {unit.probe.id}.{leg.name} raised: {exc!s:.120}\"\n            )",
+    "new": "            smoke.setdefault(\"_unlogged\", []).append(\n                f\"a stop condition of {unit.probe.id}.{leg.name} raised: {exc!s:.120}\"\n            )",
+    "tests": [
+      "tests/unit/test_e2e_smoke_runner.py::test_stop_warns"
+    ],
+    "why": "a raising stop condition is swallowed without its warning in the tier's record (WR-e2e-smoke-18)"
+  },
+  {
+    "id": "e2e-smoke-bad-option-raises",
+    "file": "next/tests/e2e/smoke/run.py",
+    "old": "    except SystemExit as exc:  # argparse's own exit: --help's 0 stands, a\n        # bad option or a usage error is a refusal (rn::flags; C1-4)\n        return exc.code if isinstance(exc.code, int) else 2",
+    "new": "    except SystemExit as exc:\n        raise",
+    "tests": [
+      "tests/unit/test_e2e_smoke_runner.py::test_refusals"
+    ],
+    "why": "a bad option raises out of the command instead of refusing (WR-e2e-smoke-21)"
+  },
+  {
+    "id": "e2e-smoke-assert-only-binary",
+    "file": "next/tests/e2e/smoke/run.py",
+    "old": "    if not args.assert_only:",
+    "new": "    if True:",
+    "tests": [
+      "tests/unit/test_e2e_smoke_runner.py::test_refusals"
+    ],
+    "why": "--assert-only demands the binary after all, and the empty record's own refusal is never reached (WR-e2e-smoke-21)"
+  },
+  {
+    "id": "e2e-smoke-bad-record-lenient",
+    "file": "next/tests/e2e/smoke/run.py",
+    "old": "        if not isinstance(state, dict) or not isinstance(state.get(\"tries\"), list):",
+    "new": "        if not isinstance(state, dict) or not isinstance(state.get(\"tries\") or [], list):",
+    "tests": [
+      "tests/unit/test_e2e_smoke_runner.py::test_refusals"
+    ],
+    "why": "an ill-shaped probe state passes the record's check and raises a KeyError later (WR-e2e-smoke-21)"
+  },
+  {
+    "id": "e2e-smoke-p08-substring",
+    "file": "next/tests/e2e/smoke/probes/p08_liveness.py",
+    "old": "    hooks = [one for one in rows if one.get(\"name\") == \"hooks_alive\"]",
+    "new": "    hooks = [one for one in rows if \"hooks_alive\" in one.get(\"name\", \"\")]",
+    "tests": [
+      "tests/unit/test_e2e_smoke_probes.py::test_survey_refused_rows"
+    ],
+    "why": "the row is matched by a substring of its name, and a decoy row decides (WR-e2e-smoke-19)"
+  },
+  {
+    "id": "e2e-smoke-p01-empty-local-ok",
+    "file": "next/tests/e2e/smoke/probes/p01_inert.py",
+    "old": "    if local.exists():",
+    "new": "    if local.is_dir() and any(local.iterdir()):",
+    "tests": [
+      "tests/unit/test_e2e_smoke_probes.py::test_each"
+    ],
+    "why": "an empty .factory/local is tolerated as unwritten state (WR-e2e-smoke-19)"
+  },
+  {
+    "id": "e2e-smoke-p09-git-dirty-ok",
+    "file": "next/tests/e2e/smoke/probes/p09_broken.py",
+    "old": "    return _git_clean(leg)",
+    "new": "    return Result(\"bare_side\", \"probe\", True, \"the bare side as probe 1's, git clean\")",
+    "tests": [
+      "tests/unit/test_e2e_smoke_probes.py::test_each"
+    ],
+    "why": "the bare side's git-clean reading is dropped (WR-e2e-smoke-19)"
+  },
+  {
+    "id": "e2e-smoke-p04-raw-read",
+    "file": "next/tests/e2e/smoke/probes/p04_wall.py",
+    "old": "        _reads_fragment(item.get(\"content\"))",
+    "new": "        item.get(\"content\") == evidence.fragment()",
+    "tests": [
+      "tests/unit/test_e2e_smoke_probes.py::test_each",
+      "tests/unit/test_e2e_smoke_probes.py::test_evaluator_read_numbered",
+      "tests/unit/test_e2e_smoke_scripted.py::test_wall"
+    ],
+    "why": "the evaluator's read is measured against the raw file again, and the platform's numbered Read result never equals it (WR-e2e-smoke-C1-3)"
+  },
+  {
+    "id": "e2e-smoke-removal-refusal-raised",
+    "file": "next/tests/e2e/smoke/run.py",
+    "old": "            except runner.ProbeError as exc:\n                smoke.setdefault(\"warnings\", []).append(f\"the records stay: {exc}\")\n                smoke.setdefault(\"left_outside\", []).append(str(exc))\n                continue",
+    "new": "            except runner.ProbeError:\n                raise",
+    "tests": [
+      "tests/unit/test_e2e_smoke_runner.py::test_remove_weak_session",
+      "tests/unit/test_e2e_smoke_runner.py::test_remove_records_skip_and_refusal"
+    ],
+    "why": "a removal whose proof refuses ends the runner, and no report is written (WR-e2e-smoke-C1-2)"
+  },
+  {
+    "id": "e2e-smoke-unrecorded-attempt-swept",
+    "file": "next/tests/e2e/smoke/run.py",
+    "old": "            if not runner.attempt_session_id(run_dir, attempt_dir):\n                continue  # nothing recorded for the attempt: nothing to remove",
+    "new": "            if False:\n                continue  # nothing recorded for the attempt: nothing to remove",
+    "tests": [
+      "tests/unit/test_e2e_smoke_runner.py::test_remove_records_skip_and_refusal"
+    ],
+    "why": "an attempt with no recorded session id is swept, and its refusal stands in the warnings (WR-e2e-smoke-C1-2)"
+  },
+  {
+    "id": "e2e-smoke-p05-driver-result",
+    "file": "next/tests/e2e/smoke/probes/p05_workflow.py",
+    "old": "    return Result(\"workflow_ran\", \"probe\", result.ok, result.text)",
+    "new": "    return result",
+    "tests": [
+      "tests/unit/test_e2e_smoke_probes.py::test_each",
+      "tests/unit/test_e2e_smoke_probes.py::test_named_spike"
+    ],
+    "why": "probe 5's check answers under the shipped check's name, and the deltas keyed workflow_ran find nothing (WR-e2e-smoke-C2-1)"
+  },
+  {
+    "id": "e2e-smoke-p05-keys-unchecked",
+    "file": "next/tests/e2e/smoke/probes/p05_workflow.py",
+    "old": "    ok = not missing and done and in_ledger",
+    "new": "    ok = not missing and in_ledger",
+    "tests": [
+      "tests/unit/test_e2e_smoke_probes.py::test_nine_keys_parts"
+    ],
+    "why": "a result that missed nothing and is listed but not done passes (WR-e2e-smoke-C2-2)"
+  },
+  {
+    "id": "e2e-smoke-p05-done-free",
+    "file": "next/tests/e2e/smoke/probes/p05_workflow.py",
+    "old": "    done = answer.get(\"status\") == \"done\"",
+    "new": "    done = True",
+    "tests": [
+      "tests/unit/test_e2e_smoke_probes.py::test_nine_keys_parts"
+    ],
+    "why": "a result whose status is not done passes when its keys and its ledger hold (WR-e2e-smoke-C2-2)"
+  },
+  {
+    "id": "e2e-smoke-shared-dir-once",
+    "file": "next/tests/e2e/smoke/run.py",
+    "old": "                leg[\"cost_usd\"] = float(entry.get(\"cost_usd\") or 0.0) if entry else 0.0",
+    "new": "                if name == next(iter((trial.get(\"legs\") or {})), None):\n                    leg[\"cost_usd\"] = float(entry.get(\"cost_usd\") or 0.0) if entry else 0.0",
+    "tests": [
+      "tests/unit/test_e2e_smoke_runner.py::test_resume_shared_directory_costs"
+    ],
+    "why": "only the run directory's first leg books, and a shared directory's second attempt is never counted (WR-e2e-smoke-6)"
+  },
+  {
+    "id": "e2e-smoke-leg-claims-fresh",
+    "file": "next/tests/e2e/smoke/run.py",
+    "old": "    taken = claims.setdefault(str(run_dir), set())",
+    "new": "    taken = set()",
+    "tests": [
+      "tests/unit/test_e2e_smoke_runner.py::test_resume_shared_directory_costs"
+    ],
+    "why": "the taken set serves no lookup, and a shared directory's attempt booked by one leg is booked again by the other's (WR-e2e-smoke-6)"
+  },
+  {
+    "id": "e2e-smoke-group-other-attempt",
+    "file": "next/tests/e2e/smoke/run.py",
+    "old": "    recorded = unit.jobs[leg.name].get(\"attempt\")\n    if not recorded:\n        final = _read_json(run_dir / f\"leg-{leg.name}-final.json\")\n        recorded = final.get(\"n\") if isinstance(final, dict) else None\n    if recorded:\n        if (run_dir / f\"attempt-{recorded}\").is_dir():\n            mine = run_dir / f\"attempt-{recorded}\"\n    if mine is None:",
+    "new": "    mine = max(\n        (one for one in run_dir.glob(\"attempt-*\")\n         if one.is_dir() and one.name.rsplit(\"-\", 1)[-1].isdigit()),\n        key=lambda one: int(one.name.rsplit(\"-\", 1)[-1]), default=None,\n    )\n    if mine is None:",
+    "tests": [
+      "tests/unit/test_e2e_smoke_runner.py::test_crash_group_proofs"
+    ],
+    "why": "the leg's own attempt, recorded at its spawn, is forgotten: the highest-numbered attempt of the directory -- another leg's in a shared run directory -- is ended in its place, and a leg recorded for an attempt that is not there ends that other leg's session"
+  },
+  {
+    "id": "e2e-smoke-help-refused",
+    "file": "next/tests/e2e/smoke/run.py",
+    "old": "        return exc.code if isinstance(exc.code, int) else 2",
+    "new": "        return exc.code if isinstance(exc.code, int) and exc.code else 2",
+    "tests": [
+      "tests/unit/test_e2e_smoke_runner.py::test_flags"
+    ],
+    "why": "--help's own exit 0 is answered as a refusal (WR-e2e-smoke-C1-4)"
+  },
+  {
+    "id": "e2e-smoke-p05-platform-path",
+    "file": "next/tests/e2e/smoke/probes/p05_workflow.py",
+    "old": "    evidence = _platform_script_evidence(leg.evidence) or leg.evidence\n    result = check_named_workflow_ran(evidence)",
+    "new": "    result = check_named_workflow_ran(leg.evidence)",
+    "tests": [
+      "tests/unit/test_e2e_smoke_runner.py::test_assert_only"
+    ],
+    "why": "the check reads the run record's scriptPath -- the path under the session folder the judged try's removal took -- so --assert-only fails probe 5 on every tier that ran"
+  },
+  {
+    "id": "e2e-smoke-grammar-folder-name",
+    "file": "next/tests/e2e/smoke/runner.py",
+    "old": "    if not _evidence.SESSION_ID_GRAMMAR.fullmatch(session_id):",
+    "new": "    if not _evidence.SESSION_ID_GRAMMAR.fullmatch(Path(session_id).name):",
+    "tests": [
+      "tests/unit/test_e2e_smoke_runner.py::test_remove_proofs"
+    ],
+    "why": "the grammar is read on the session id's last name only: an id with separators and '..' in it passes, the paths are built, and the refusal comes later with another sentence"
+  },
+  {
+    "id": "e2e-smoke-containment-loose",
+    "file": "next/tests/e2e/smoke/runner.py",
+    "old": "    for path in paths:\n        if path.parent != base or path.resolve().parent != base.resolve():\n            raise ProbeError(\n                f\"{attempt_dir}: the session's records are not one folder and \"\n                \"its transcript directly in the slug folder\"\n            )",
+    "new": "    for path in paths:\n        if False:\n            raise ProbeError(\n                f\"{attempt_dir}: the session's records are not one folder and \"\n                \"its transcript directly in the slug folder\"\n            )",
+    "tests": [
+      "tests/unit/test_e2e_smoke_runner.py::test_remove_proofs"
+    ],
+    "why": "the containment proof is gone: a session_folders answer whose paths lie outside the slug folder is removed without a refusal"
+  },
+  {
+    "id": "e2e-smoke-last-entry-books",
+    "file": "next/tests/e2e/smoke/run.py",
+    "old": "                entry, recorded = _leg_entry(run_dir, name, leg, claims)\n                leg[\"cost_usd\"] = float(entry.get(\"cost_usd\") or 0.0) if entry else 0.0",
+    "new": "                entry, recorded = _leg_entry(run_dir, name, leg, claims)\n                leg[\"cost_usd\"] = float(entry.get(\"cost_usd\") or 0.0) if entry else float(leg.get(\"cost_usd\") or 0.0)",
+    "tests": [
+      "tests/unit/test_e2e_smoke_runner.py::test_resume_shared_directory_costs"
+    ],
+    "why": "a leg whose attempt has no entry books the row's read-back -- the interrupt's stale read-back, another leg's in a shared directory -- and the legs book the spend twice (widen-e2e-smoke-r3-C1-1)"
+  },
+  {
+    "id": "e2e-smoke-last-attempt-read",
+    "file": "next/tests/e2e/smoke/run.py",
+    "old": "    recorded = job.get(\"attempt\")\n    if entry is None:\n        record = _read_json(run_dir / \"run.json\") or {}\n        attempts = record.get(\"attempts\") or []\n        entry = next(\n            (\n                one\n                for one in attempts\n                if isinstance(one, dict)\n                and recorded is not None\n                and one.get(\"n\") == recorded\n            ),\n            {},\n        )",
+    "new": "    recorded = job.get(\"attempt\")\n    if entry is None:\n        record = _read_json(run_dir / \"run.json\") or {}\n        attempts = record.get(\"attempts\") or []\n        entry = attempts[-1] if attempts else {}",
+    "tests": [
+      "tests/unit/test_e2e_smoke_runner.py::test_shared_dir"
+    ],
+    "why": "the read-back takes run.json's last entry when no final file stands -- in a shared directory another leg's -- and a crashed leg paints itself ended with the other leg's session and cost"
+  },
+  {
+    "id": "e2e-smoke-row-attempt-unwritten",
+    "file": "next/tests/e2e/smoke/run.py",
+    "old": "    unit.jobs[leg.name][\"attempt\"] = mine_n\n    unit.trial[\"legs\"][leg.name][\"attempt\"] = mine_n",
+    "new": "    unit.jobs[leg.name][\"attempt\"] = mine_n",
+    "tests": [
+      "tests/unit/test_e2e_smoke_runner.py::test_interrupt_shared_rows"
+    ],
+    "why": "no attempt is written into the trial's leg row at the spawn: an interrupted, unjudged try's rows carry no leg's attempt, and the one key survives only in the job, read back by the judging"
+  },
+  {
+    "id": "e2e-smoke-p05-substring",
+    "file": "next/tests/e2e/smoke/probes/p04_wall.py",
+    "old": "    listing = [re.sub(r\"^\\s*\\d+\\t\", \"\", line) for line in content.splitlines()]\n    return all(\n        any(line == candidate for candidate in listing)\n        for line in evidence.fragment().splitlines()\n        if line.strip()\n    )",
+    "new": "    listing = \"\\n\".join(\n        re.sub(r\"^\\s*\\d+\\t\", \"\", line) for line in content.splitlines()\n    )\n    return all(\n        line in listing\n        for line in evidence.fragment().splitlines()\n        if line.strip()\n    )",
+    "tests": [
+      "tests/unit/test_e2e_smoke_probes.py::test_evaluator_read_numbered"
+    ],
+    "why": "the fragment is matched as a substring of the listing again: a fragment line standing only inside a longer listing line answers"
+  },
+  {
+    "id": "e2e-smoke-step-origin-dropped",
+    "file": "next/tests/unit/e2e_smoke_world.py",
+    "old": "                agent_id=step.get(\"agent_id\", \"\"),\n                origin=shipped_verdict(),",
+    "new": "                agent_id=step.get(\"agent_id\", \"\"),",
+    "tests": [
+      "tests/unit/test_e2e_smoke_probes.py::test_each",
+      "tests/unit/test_e2e_smoke_runner.py::test_paths",
+      "tests/unit/test_e2e_smoke_scripted.py::test_spike_replay"
+    ],
+    "why": "the scripted session's step calls carry no origin verdict: the step store's door refuses them (ORCH-292), the builder legs are never stopped by their stored step, and the replayed store holds no step"
+  },
+  {
+    "id": "e2e-smoke-closed-states-kept",
+    "file": "next/tests/e2e/smoke/run.py",
+    "old": "                leg[\"cost_usd\"] = float(entry.get(\"cost_usd\") or 0.0) if entry else 0.0\n                leg[\"state\"] = _closed_state(entry, recorded)",
+    "new": "                leg[\"cost_usd\"] = float(entry.get(\"cost_usd\") or 0.0) if entry else 0.0",
+    "tests": [
+      "tests/unit/test_e2e_smoke_runner.py::test_resume",
+      "tests/unit/test_e2e_smoke_runner.py::test_resume_shared_directory_costs"
+    ],
+    "why": "the state assignment dropped: a closed try's rows keep the seed's 'waiting', a state outside 3.1's five (widen-e2e-smoke-r2-C2-1)"
+  },
+  {
+    "id": "e2e-smoke-left-per-attempt",
+    "file": "next/tests/e2e/smoke/run.py",
+    "old": "            try:\n                runner.remove_session_records(run_dir, attempt_dir)\n            except runner.ProbeError as exc:\n                smoke.setdefault(\"warnings\", []).append(f\"the records stay: {exc}\")\n                smoke.setdefault(\"left_outside\", []).append(str(exc))\n                continue\n            _touched_folder(folders, run_dir, attempt_dir)\n    _name_left(folders, smoke)",
+    "new": "            try:\n                left = runner.remove_session_records(run_dir, attempt_dir)\n            except runner.ProbeError as exc:\n                smoke.setdefault(\"warnings\", []).append(f\"the records stay: {exc}\")\n                smoke.setdefault(\"left_outside\", []).append(str(exc))\n                continue\n            smoke.setdefault(\"left_outside\", []).extend(\n                one for one in left if one not in smoke.get(\"left_outside\", []))",
+    "tests": [
+      "tests/unit/test_e2e_smoke_runner.py::test_shared_dir"
+    ],
+    "why": "the per-attempt naming back: a shared run directory's later attempt is named as left by the earlier removal and taken by the next, and the report names records that no longer exist (widen-e2e-smoke-r2-C2-2)"
+  },
+  {
+    "id": "e2e-smoke-taken-n-dropped",
+    "file": "next/tests/e2e/smoke/run.py",
+    "old": "            if one.get(\"n\") == recorded and one.get(\"n\") not in taken",
+    "new": "            if one.get(\"n\") == recorded",
+    "tests": [
+      "tests/unit/test_e2e_smoke_runner.py::test_resume_shared_directory_costs"
+    ],
+    "why": "the taken check of the one-n lookup dropped: two rows that record the same n book the directory's entry twice (widen-e2e-smoke-r2-C1-2)"
+  },
+  {
+    "id": "e2e-smoke-spare-books-never-spawned",
+    "file": "next/tests/e2e/smoke/run.py",
+    "old": "    if recorded is None:\n        return {}, False\n    mine = next(",
+    "new": "    if recorded is None:\n        spare = [\n            one\n            for one in attempts\n            if one.get(\"n\") is not None and one.get(\"n\") not in taken\n        ]\n        return (spare[0], True) if spare else ({}, False)\n    mine = next(",
+    "tests": [
+      "tests/unit/test_e2e_smoke_runner.py::test_resume_shared_directory_costs"
+    ],
+    "why": "the spare lookup back for a never-spawned leg: the directory's last untaken entry is booked, and the attribution turns on the rows' order (widen-e2e-smoke-r2-C1-2)"
+  },
+  {
+    "id": "e2e-smoke-group-max-restored",
+    "file": "next/tests/e2e/smoke/run.py",
+    "old": "    if recorded:\n        if (run_dir / f\"attempt-{recorded}\").is_dir():\n            mine = run_dir / f\"attempt-{recorded}\"\n    if mine is None:",
+    "new": "    if recorded:\n        if (run_dir / f\"attempt-{recorded}\").is_dir():\n            mine = run_dir / f\"attempt-{recorded}\"\n    else:\n        mine = max(\n            (one for one in run_dir.glob(\"attempt-*\")\n             if one.is_dir() and one.name.rsplit(\"-\", 1)[-1].isdigit()),\n            key=lambda one: int(one.name.rsplit(\"-\", 1)[-1]), default=None,\n        )\n    if mine is None:",
+    "tests": [
+      "tests/unit/test_e2e_smoke_runner.py::test_crash_group_proofs"
+    ],
+    "why": "the highest-numbered branch replaced back: a crashed leg with nothing recorded ends the directory's highest attempt -- another leg's session in a shared run directory (widen-e2e-smoke-r2-C2-3)"
+  },
+  {
+    "id": "e2e-smoke-containment-unresolved",
+    "file": "next/tests/e2e/smoke/runner.py",
+    "old": "        if path.parent != base or path.resolve().parent != base.resolve():",
+    "new": "        if path.parent != base:",
+    "tests": [
+      "tests/unit/test_e2e_smoke_runner.py::test_remove_proofs"
+    ],
+    "why": "the resolved half of the containment proof dropped: a session folder symlinked to a folder outside the slug folder is caught only by the symlink proof, with another sentence (widen-e2e-smoke-r2-C2-3)"
+  },
+  {
+    "id": "e2e-smoke-holder-literal",
+    "file": "next/tests/e2e/smoke/probes/p10_identity.py",
+    "old": "    ok = len(locks) == 1 and len(runs) == 1 and holder == first_id",
+    "new": "    ok = len(locks) == 1 and len(runs) == 1 and holder == FIRST_SESSION",
+    "tests": [
+      "tests/unit/test_e2e_smoke_scripted.py::test_identity_uuid_session"
+    ],
+    "why": "the lock's holder compared with the world's pinned literal again: a real session's id is the platform's UUID, and the check fails on every real run (WR-e2e-smoke-2)"
+  },
+  {
+    "id": "e2e-smoke-named-literal",
+    "file": "next/tests/e2e/smoke/probes/p10_identity.py",
+    "old": "        and named == first_id",
+    "new": "        and named == FIRST_SESSION",
+    "tests": [
+      "tests/unit/test_e2e_smoke_scripted.py::test_identity_uuid_session"
+    ],
+    "why": "the payload's holder compared with the world's pinned literal again: the refused survey's session is read by equality with the attempt's id, never with a constant (WR-e2e-smoke-2)"
+  },
+  {
+    "id": "e2e-smoke-resume-left-per-attempt",
+    "file": "next/tests/e2e/smoke/run.py",
+    "old": "                for attempt_dir in sorted(run_dir.glob(\"attempt-*\")):\n                    if attempt_dir.is_dir():\n                        _left_of(run_dir, attempt_dir, smoke, strict=False)\n                        _touched_folder(folders, run_dir, attempt_dir)",
+    "new": "                for attempt_dir in sorted(run_dir.glob(\"attempt-*\")):\n                    if attempt_dir.is_dir():\n                        left = _left_of(run_dir, attempt_dir, smoke, strict=False)\n                        smoke.setdefault(\"left_outside\", []).extend(left)",
+    "tests": [
+      "tests/unit/test_e2e_smoke_runner.py::test_resume_shared_directory_costs"
+    ],
+    "why": "the per-attempt naming back in the resume's sweep: a shared run directory's later attempt is named as left by the earlier removal and taken by the next, and the closed try names records that no longer exist (widen-e2e-smoke-r2-C2-2)"
+  }
+]

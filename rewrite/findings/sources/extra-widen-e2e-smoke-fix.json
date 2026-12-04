@@ -1,0 +1,22 @@
+[
+  {
+    "id": "WR-e2e-smoke-F1-1",
+    "origin": "widening e2e-smoke, fixer round 1",
+    "severity": "minor",
+    "where": "rewrite/tools/gen_next_yml.py",
+    "problem": "The generator's action table knows actions/checkout, astral-sh/setup-uv, actions/setup-node and actions/upload-artifact's with-keys partially: regenerating the root next.yml from the landed next/.github/workflows/ci.yml (whose e2e-smoke job adds 'uv sync --frozen' and 'DISABLE_AUTOUPDATER: \"1\"' and uploads ~/smoke/report.json with if: always()) reports refusals for with:-keys or actions it does not list, so the root next.yml cannot be regenerated without first extending the table. Recorded here so the next regeneration does not surprise B7's owner.",
+    "proposed_resolution": "Add the e2e-smoke job's rows to the generator's ACTIONS table (actions/upload-artifact with {name, path, if}, and re-check setup-uv's enable-cache row) and regenerate.",
+    "packages": ["B7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-e2e-smoke-F1-2",
+    "origin": "widening e2e-smoke, fixer round 1",
+    "severity": "minor",
+    "where": "next/tests/e2e/smoke/projects.py",
+    "problem": "projects._bare runs make_sample_repo.sh with HOME pointed at the caller's real home (env HOME: str(Path.home())) while the lint's session hook fails a run that wrote under the person's real cache/config folders; the script itself writes only inside its target directory, but a git configuration the caller's home holds (global hooks, insteadOf) can leak into the built bare project's log, which test_recipes then reads. The runner-side tests pin GIT_CONFIG_GLOBAL, the recipe builder cannot.",
+    "proposed_resolution": "Take HOME from the caller's environment chain like PATH, or document that the bare recipe trusts the caller's HOME; a test of the built project's independence from the caller's global git configuration would hold it.",
+    "packages": ["E2"],
+    "on_slice_path": true
+  }
+]

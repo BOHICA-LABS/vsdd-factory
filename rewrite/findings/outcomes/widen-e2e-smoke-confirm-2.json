@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WR-e2e-smoke-6",
+    "outcome": "not-fixed",
+    "what_was_done": "The SIGTERM double count is gone (break e2e-smoke-cost-added held by rn::test_resume_cost_after_interrupt; rn::test_rebuild_without_marker holds _loaded, break e2e-smoke-built-or-any held). The shared-directory part is not fixed, and the fix made it wrong in a new way. _close_after_kill calls _leg_booked only for the first leg of each run directory (the seen_dirs guard), so the claims set never serves a second leg and the docstring's 'each leg reads its own attempt' is not built. Measured with run._close_after_kill on probe 10's record as a SIGKILL of the runner leaves it (rows written at spawn with cost 0; run.json holds attempts n=1 0.2 and n=2 0.3; each leg's final file): fix-2 gives {first: 0.3, second: 0.0}, booked 0.3 where 0.5 was spent. fix-1's code gave 0.5 there (it was wrong only after SIGTERM: 1.0). So 1.4 row 2 ('C --dir D after a kill') and 5.2 ('counts what was booked') fail for probe 10, and no test has a shared-directory resume. The session-id lookup in _leg_booked also ignores the taken set, so a second leg whose read-back came from run.json's last entry would count the first leg's attempt again.",
+    "where": "next/tests/e2e/smoke/run.py"
+  },
+  {
+    "id": "WR-e2e-smoke-7",
+    "outcome": "not-fixed",
+    "what_was_done": "The new tests hold four proofs (breaks grammar-dropped, symlink-dropped, copies-dropped and closer-records-kept all held), and test_retry now asserts that both tries' records are gone. Two things are still wrong. (1) The outcome says 'the tautological proof removed', but runner.py did not change between fix-1 and fix-2 (git diff --stat 24e494ac1 e57f33f6b -- next/tests/e2e/smoke/runner.py is empty). The proof 'transcript.parent != folder.parent or transcript.stem != sid' still stands at runner.py:353-358, and it cannot fail. (2) The grammar is read on folder.name and not on the session id that was recorded. A run.json whose session id is '../../../victim/abcdefgh-1234' passes every proof, and remove_session_records then removed a folder and a .jsonl outside <home>/projects/<slug>/. This was measured on this tree: no refusal; the victim folder and the victim transcript were both gone. 5.3 says 'sid ... matching [A-Za-z0-9-]{8,}; both paths lie directly in that folder'.",
+    "where": "next/tests/e2e/smoke/runner.py"
+  },
+  {
+    "id": "WR-e2e-smoke-12",
+    "outcome": "not-fixed",
+    "what_was_done": "Both tests still skip on this tree. I ran test_named_spike in a clone of the mark with a stand-in workflows/spike.js, and it FAILS: 'assert named and not named[0][\"ok\"]' finds no check named 'workflow_ran'. When the plugin copy holds spike.js, probe 5's _workflow_ran returns the driver's Result, whose name is 'named_workflow_ran' and whose group is '' (checks seen: named_workflow_ran 'attempt-1: 0 run record(s), expected 1', result_nine_keys, run_ended). So the rewritten test goes red at the meeting with wf-spike-discover; see WR-e2e-smoke-C2-1 for the root cause. In sc::spike_replay the new assertion passes when any two string leaves of a dumped call appear anywhere in json.dumps(steps_list(...)). That is still a substring test over the whole store, not 'each dumped checkpoint call by its arguments'. It cannot be measured until spike_scenario.mjs lands.",
+    "where": "next/tests/unit/test_e2e_smoke_probes.py"
+  },
+  {
+    "id": "WR-e2e-smoke-21",
+    "outcome": "not-fixed",
+    "what_was_done": "The fix covers the keys the finding named: tries, try and run_dir (breaks bad-record-lenient, bad-option-raises and assert-only-binary are all held). But the class is not closed: an ill-shaped smoke.json can still raise instead of refusing with exit 2. Measured through run.main([... '--assert-only', '--dir', D]): a trial without 'legs' ({'try': 1}) raised KeyError 'legs' in _assert_probe, and a trial whose 'legs' is [] raised AttributeError ('list' object has no attribute 'items'). _bad_record reads 'trial.get(\"legs\") or {}', so legs is optional and an empty list passes, although its docstring says a trial's legs are required. _make_unit also indexes trial['legs'] on a kept trial.",
+    "where": "next/tests/e2e/smoke/run.py"
+  },
+  {
+    "id": "WR-e2e-smoke-2",
+    "outcome": "not-fixed",
+    "what_was_done": "The blocker is gone. survey_payload finds the survey object as the StructuredOutput's tool_input (survey.schema.json is the only schema with ok, error and workflow), the error's named session is compared by equality, the sentence is kept, and W captures empty_of('survey') with an error in _holder_line's form. All three listed breaks are held. One part the finding asked for has no test of its own: I removed only 'and _lock_session(Path(leg.run_dir)) == first_id' from _second_refused in a clone, and test_e2e_smoke_probes.py plus test_e2e_smoke_scripted.py stayed green (17 passed, 3 skipped). PART_FAILURES has no world in which the error names the first leg but the lock entry does not. The comparison repeats one_lock_one_run's holder check, so dropping it changes no verdict of probe 10.",
+    "where": "next/tests/e2e/smoke/probes/p10_identity.py"
+  }
+]

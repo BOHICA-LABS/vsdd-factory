@@ -1,0 +1,22 @@
+[
+  {
+    "id": "WR-e2e-smoke-F2-1",
+    "origin": "widening e2e-smoke, fixer round 2",
+    "severity": "minor",
+    "where": "next/tests/e2e/probe.py",
+    "problem": "The smoke unit's files must import two of this module's names and only their underscore spellings exist: tests/e2e/smoke/leg.py line 40 imports _plugin_copy (it makes the run directory's plugin copy, D2) and tests/unit/test_e2e_smoke_probes.py imports _workflow_file (the C4 reader of the run record's workflow key). Against the account's public-imports rule, and a departure of WR-e2e-smoke-17 recorded in the fix-2 outcomes.",
+    "proposed_resolution": "Export plugin_copy and workflow_file as public names of tests.e2e.probe (an alias line each, as is_survey_payload already is), and the smoke unit's files import those at their replay.",
+    "packages": ["E1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-e2e-smoke-F2-2",
+    "origin": "widening e2e-smoke, fixer round 2",
+    "severity": "minor",
+    "where": "next/tests/e2e/fixtures/load.py",
+    "problem": "tests/e2e/smoke/run.py line 257 imports _refuse_bad_directory of this module (the R1 refusal of a --dir the loader refuses) and only the underscore spelling exists. Against the account's public-imports rule, and a departure of WR-e2e-smoke-17 recorded in the fix-2 outcomes.",
+    "proposed_resolution": "Export refuse_bad_directory as a public name of tests.e2e.fixtures.load (an alias line, as LoadRefused and LoadFailed are), and the smoke unit's run.py imports it at its replay.",
+    "packages": ["E1"],
+    "on_slice_path": true
+  }
+]

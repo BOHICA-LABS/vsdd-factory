@@ -15,13 +15,14 @@ plugin, the story tier at each release and weekly.
 | Job | Runner | Does | Time |
 |---|---|---|---|
 | `static` | Ubuntu | Node from `.nvmrc` (the lint suite starts it), then `uv sync --frozen` and `uv run --no-sync python tools/check.py static`; the command and what its tiers run [[packaging:check-command]] holds. | under 1 min |
-| `unit` | Ubuntu on the Python floor and the newest stable CPython, macOS on the floor | four parts: `tests/unit/test_[!e-z]*.py`, `tests/unit/test_[e-i]*.py`, `tests/unit/test_[j-z]*.py`, `tests/hooks tests/conformance tests/cross`; a leg runs `uv run --frozen --python <v> pytest -q <the part's words>` under `failglob` and `LC_ALL=C` | twelve legs, each expected inside 30 min, limit 45 |
+| `unit` | Ubuntu on the floor Python and newest stable CPython, macOS on the floor | six parts: `test_[!e-z]*.py`, `test_[e-f]*.py`, `test_[g-i]*.py`, `test_[j-r]*.py`, `test_[s-z]*.py`; then `tests/hooks tests/conformance tests/cross`; a leg runs `uv run --frozen --python <v> pytest -q <the part's words>` under `failglob` and `LC_ALL=C` | eighteen legs, each expected inside 30 min, limit 45 |
 | `workflows` | Ubuntu, Node from `.nvmrc` | `node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs` under `failglob`: Node 24 fails on a directory argument and passes a pattern that matches nothing. | under 1 min |
 | `validate` | Ubuntu, Claude Code at the floor and at latest | the validator runs once, `claude plugin validate --strict --json plugins/vsdd-factory`, its own exit kept in a file instead of ending the job, and the roster step judges the answer's content as described below. `--profile directory` runs as a non-blocking report. | under 1 min |
 | `e2e-smoke` | Ubuntu, after the four above, only when the changed paths call for it | The smoke tier ([[packaging:tests-e2e]]). Needs the `ANTHROPIC_API_KEY` secret. On a fork, where there is no secret, it is skipped with a visible notice. In this repository a missing secret fails the job. | 5 to 10 min |
 
-The `unit` job's pytest runs four parts (`tests/unit/test_[!e-z]*.py`, `tests/unit/test_[e-i]*.py`,
-`tests/unit/test_[j-z]*.py`, and `tests/hooks tests/conformance tests/cross`), so the legs together run every
+The `unit` job's pytest runs six parts (`tests/unit/test_[!e-z]*.py`, `tests/unit/test_[e-f]*.py`,
+`tests/unit/test_[g-i]*.py`, `tests/unit/test_[j-r]*.py`, `tests/unit/test_[s-z]*.py`, and
+`tests/hooks tests/conformance tests/cross`), so the legs together run every
 directory of `testpaths` but the lint suite, and the conformance and cross tests run here. A part's words are
 testpaths directories or patterns of file names in one, never a plain file name: a new `test_*.py` under a
 directory a part runs falls in exactly one part by its name, with no edit of the workflow, while a new directory
@@ -29,11 +30,21 @@ of `testpaths` is run by no leg until a part gains a word, and the workflow's li
 (`tests/lint/test_ci_legs_split.py` holds the split). The step sets `failglob`, so a pattern that matches nothing
 fails its leg, and `LC_ALL=C`, so a character range has the same members on every runner. A step before the
 pytest line fails the leg unless the launcher's own flags select the leg's Python. The newest stable CPython is
-written in the matrix and moved by hand; macOS runs the floor Python only, by the matrix's one exclude row. The
-minutes above are an expectation, no run of this shape has ended on the hosted runners yet. Should a run show a
-leg over 30 minutes, its part splits: one more include row, one more name in the part list and one changed range,
-nothing else. Where the third pattern would be cut, measured on Ubuntu: j to s about 10.0 minutes, t to z about
-3.1, of 12.9 measured for j to z.
+written in the matrix and moved by hand; macOS runs the floor Python only, by the matrix's one exclude row.
+Should a run show a leg over 30 minutes, its part splits: one more include row, one more name in the part list
+and one changed range, nothing else. The split of 2026-12-04 (ORCH-275) answered two macOS legs over the rule's
+30 minutes: on the hosted runs of that day the job `unit`'s `unit-2` part (e to i then) ran 2,206 and 1,778
+seconds and its `unit-3` part (j to z) 2,202 and 2,197 seconds, of the job's limit of 2,700, while `unit-1` and
+`hooks` stayed at 1,232 to 1,370; the cut's halves were measured on the worker, every letter's files as one
+pytest process side by side under a load of 120 to 160, so only the proportions are used: e to f 53 per cent of
+the e to i time and g to i 47, j to r 51 per cent of the j to z time and s to z 49. At the hosted seconds of the
+slower run the four new macOS legs come to about 1,160 seconds (e to f), 1,045 (g to i), 1,120 (j to r) and
+1,085 (s to z), with the first part and `hooks` at 21 to 23 minutes. No hosted run of the six-part shape has
+ended yet: those four seconds are projections from the worker's proportions, until the next hosted run's
+macOS legs measure them. The matrix grew from twelve legs to
+eighteen, macOS from four to six. The units still to land add files that begin with t (team) and w (workflows)
+to the last part and with h (hub, hand) to the third: the rule splits a part again when a run shows its leg over
+30 minutes.
 
 The comparison of the `validate` job runs `tests/lint/test_ci_validate.py <report> --exit <exit-file>` on what the validator says
 the plugin provides (`--json`): nothing the plugin provides is missing from the roster ([[table:roster]]);
@@ -47,7 +58,8 @@ its words printed; a known warning that no longer comes is reported and does not
 warning of a later release still fails the leg. The provides of a judged answer are compared whether `success` stood
 true or the judge passed it. The floor is installed by version and checked.
 
-`e2e.yml` holds the story and conformance tiers, on a weekly schedule and on manual dispatch, and is callable from
+`e2e.yml` holds the story and conformance tiers, the smoke tier's weekly job on macOS, `smoke-macos`, on a weekly
+schedule and on manual dispatch, and is callable from
 the release workflow ([[packaging:e2e-story-tier]], [[packaging:plugin-release]]). It runs the story tier as one
 job a leg, `story (<leg>)`, with the secret `ANTHROPIC_API_KEY`; each uploads `e2e-story-<leg>`.
 
@@ -71,7 +83,7 @@ with M5). Neither needs a secret, and each runs a directory of `tests/` that is 
 A human step at cutover: if branch protection names the old jobs as required checks, the required list must be
 changed to the check names `static`; `unit (<os>, py<v>, <part>)` for each leg of the `unit` matrix, which is each
 of its operating systems, Pythons and parts less its exclude row; `workflows`; and `validate (claude <v>)` for
-each version of the `validate` matrix — sixteen names as the workflow stands, the count `check_names` of
+each version of the `validate` matrix — twenty-two names as the workflow stands, the count `check_names` of
 `tests/lint/test_ci_workflow.py` computes over the four jobs of the package — whose concrete values live in
 `next/.github/workflows/ci.yml` (risk 13, [[topic:risks-packaging]]).
 The job `team` adds four names to that list: `team (<leg>, py<v>)` for each leg and Python of the `team` matrix.

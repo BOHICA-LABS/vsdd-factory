@@ -1,0 +1,32 @@
+[
+ {
+  "id": "widen-e2e-smoke-r2-C2-1",
+  "origin": "widen-e2e-smoke-r2, confirmation",
+  "severity": "major",
+  "where": "next/tests/e2e/smoke/run.py",
+  "problem": "Row 2 of 1.4 (`C --dir D` after a kill) closes the killed try with each leg's state still as the record held it at spawn: 'waiting'. That is none of 3.1's five states (ended, stopped, timed_out, crashed, not_run), and report.json carries it. Measured through the real entry point, with the scripted session as --claude and HOME, CLAUDE_CONFIG_DIR and --claude-home in a scratch root: `C identity --dir T` was killed with SIGKILL once both legs had spawned (smoke.json rows first and second: state waiting, attempts 1 and 2). Both children ended on their own (run.json n 2 and n 1, 0.05 each). Then `C identity --dir T`: exit 0, try 2 passed, and try 1 closed with 0.05 + 0.05 booked (the spend, once). But report.json's try 1 shows legs [('first', 'waiting'), ('second', 'waiting')] and no checks. run._close_after_kill on a planted record leaves 'waiting' the same way. _close_after_kill sets cost_usd, ok, judged and closed, never a leg's state. The runner writes a row's state only when it judges, or on an interrupt through _record_not_judged. No test asserts a closed try's leg states: rn::resume asserts judged, closed and the cost. Not caused by this round's fix: it has stood since the resume was built.",
+  "proposed_resolution": "In run._close_after_kill, set each closed leg's state, exit_code and session_id from the entry its one key names: the row's attempt n, else the leg's final entry (the lookup _leg_booked uses). The states: killed with kill 'stopped' gives stopped; timed_out gives timed_out; exit_code 0 gives ended; any other entry gives crashed; a row with an n and no entry gives crashed; a row with no attempt (never spawned) gives not_run. Tests: rn::resume asserts every closed try's legs carry one of 3.1's five states (the planted killed leg 'stopped'). rn::resume_shared_directory_costs's one-attempt record gives one 'ended' and two 'crashed'. Break: the state assignment dropped, so the record's 'waiting' is kept.",
+  "packages": ["E1"],
+  "on_slice_path": true
+ },
+ {
+  "id": "widen-e2e-smoke-r2-C2-2",
+  "origin": "widen-e2e-smoke-r2, confirmation",
+  "severity": "minor",
+  "where": "next/tests/e2e/smoke/run.py",
+  "problem": "report.json's left_outside names session records that a later removal in the same shared run directory took. In probe 10's shared directory, run._remove_records removes each attempt's records in turn and adds runner.left_outside(<slug folder>) after each removal. So attempt-2's records, which the next removal takes, are already named as left. Measured through the real entry point (`C --dir T --jobs 6`, scripted session): report.json left_outside holds <claude home>/projects/<...-p10_identity-1-first-project>/smoke-identity-second and smoke-identity-second.jsonl, while that slug folder is empty on disk. The resume's sweep (_close_after_kill, then _left_of) does the same: after `C identity --dir T` was killed and resumed, left_outside names smoke-identity-second and its .jsonl for both tries, and both slug folders are empty. 5.3 and tests-e2e.md say the report names what stays (memory/). With the person's own Claude home, the report says the tier left session records there when it did not. Not caused by this round's fix.",
+  "proposed_resolution": "Name what stays once per slug folder, after the run directory's last removal. In run._remove_records and run._close_after_kill, collect the slug folders the removals touched (the parent of runner.session_folders' first path). After the loop over the directory's attempts, extend left_outside with runner.left_outside(folder) for each. Alternatively, drop from left_outside every path that no longer exists before the report is written. Test: rn::shared_dir asserts every path report.json's left_outside names exists, and that the shared directory's two session records are not among them; rn::resume asserts the same after the sweep. Break: the per-attempt extension back.",
+  "packages": ["E1"],
+  "on_slice_path": true
+ },
+ {
+  "id": "widen-e2e-smoke-r2-C2-3",
+  "origin": "widen-e2e-smoke-r2, confirmation",
+  "severity": "minor",
+  "where": "next/tests/e2e/smoke/runner.py",
+  "problem": "Cleanups in the functions this round changed. (1) The resolved half of runner.remove_session_records' containment proof (path.resolve().parent != base.resolve()) can now fail on its own: measured, a <sid>/ symlinked to a folder outside the slug folder is refused with the containment sentence. But no test holds it. Dropped in a clone of the mark, test_remove_proofs, test_remove, test_remove_at_closer, test_remove_weak_session and test_remove_records_skip_and_refusal all pass (5 passed), because the symlink proof that follows refuses the same plant. (2) run._end_session_group's max(attempts) branch, for a leg with nothing recorded, is reached by no test and by no path of the command: _spawn records the attempt of every leg it starts, and only a started leg reads back crashed. With 'mine = None' in its place, test_crash, test_crash_with_stale_final, test_crash_group_proofs, test_shared_dir and test_interrupt all pass (5 passed). (3) The 'not str(_home)' test in p05_workflow._platform_script_evidence is never true. session_folders answers Path(\"\") when no home is recorded, and str(Path(\"\")) is '.', so the 'not folders' beside it does the refusing. The same dead test stands, older, in runner.remove_session_records.",
+  "proposed_resolution": "(1) Add a case to rn::remove_proofs: <sid>/ a symlink to a folder outside the slug folder. Assert ProbeError matching 'directly in the slug folder', and that the outside folder stands. Break: the resolved half dropped. Alternatively, drop the half and say in the comment that the symlink proof covers it. (2) Remove the branch, so a crashed leg with no recorded attempt ends nothing and is logged. Or test it by calling _end_session_group with a job that records no attempt; break: the branch replaced. (3) In both places, compare _home with Path(\"\") or rely on 'not folders' / 'len(paths) != 2' alone.",
+  "packages": ["E1"],
+  "on_slice_path": false
+ }
+]

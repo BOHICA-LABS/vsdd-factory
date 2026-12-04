@@ -1,0 +1,12 @@
+[
+  {
+    "id": "widen-e2e-smoke-r3-C2-1",
+    "origin": "widen-e2e-smoke-r3, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/packaging/ci.md (line 18, the table row of the job `unit`)",
+    "problem": "Caused by ORCH-275's edit of the row in pass 1, and kept when pass 2 rewrote the same row for widen-e2e-smoke-r3-C1-2. The row names five of the six parts without their directory: 'six parts: `test_[!e-z]*.py`, `test_[e-f]*.py`, `test_[g-i]*.py`, `test_[j-r]*.py`, `test_[s-z]*.py`; then `tests/hooks tests/conformance tests/cross`', and in the same cell says 'a leg runs `uv run --frozen --python <v> pytest -q <the part's words>`'. Read together, the row gives the command `pytest -q test_[!e-z]*.py`. Run from next/ under the step's `failglob`, that pattern matches nothing and the leg fails. ci.yml's include rows (`tests: \"tests/unit/test_[e-f]*.py\"` and the others) and the page's own paragraph at line 23 give the words with `tests/unit/`. The row at the base (391d4a38) did too: 'four parts: `tests/unit/test_[!e-z]*.py`, `tests/unit/test_[e-i]*.py`, `tests/unit/test_[j-z]*.py`, ...'. The same edit of the same row dropped three facts. widen-e2e-smoke-r3-C1-2 named two of them (the command, and 'expected'). This is the third.",
+    "proposed_resolution": "In rewrite/spec/packaging/ci.md line 18, write each unit part as ci.yml's include rows write it: `tests/unit/test_[!e-z]*.py`, `tests/unit/test_[e-f]*.py`, `tests/unit/test_[g-i]*.py`, `tests/unit/test_[j-r]*.py`, `tests/unit/test_[s-z]*.py`, then `tests/hooks tests/conformance tests/cross`. To stop another fact going missing, start from the base row's text and change only the part count, the ranges and the leg count, as the page's own rule for a split says. No code or test change. No test reads the row. The check is spec_lint at 0 problems and a read of the row against ci.yml's include rows.",
+    "packages": ["CI"],
+    "on_slice_path": false
+  }
+]

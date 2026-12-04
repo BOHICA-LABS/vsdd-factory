@@ -1,0 +1,52 @@
+[
+  {
+    "id": "WR-e2e-smoke-C1-1",
+    "origin": "widening e2e-smoke, confirmation",
+    "severity": "major",
+    "where": "next/tests/e2e/smoke/run.py",
+    "problem": "Caused by the fixes of WR-6 and WR-22. After a kill during a probe's first try, the resume numbers the next try len(tries)+1 = 2. The retry is still given only on 'elif unit.try_number == 1', so a failing try 2 gets no retry, and the probe ends failed after a single judged try. Measured: SIGTERM during try 1, then a resume with every try failing, gives exit 1 and tries [(1, judged, closed), (2, judged, failed)], with no try 3. R2 and 3.1 say exit 1 only for a probe that failed twice, and 5.2 says the resume runs the unjudged try anew. After a kill on try 2 the probe does get its second judged try (test_resume), so the two kill points disagree.",
+    "proposed_resolution": "In _run_tier, give one more try while the probe's judged, not closed, tries number fewer than two, counted from smoke['probes'][name]['tries'], not from unit.try_number. Add to rn::resume a kill during try 1, a resume whose try 2 fails, and assert that try 3 runs. Break: the condition put back to 'unit.try_number == 1'.",
+    "packages": ["E1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-e2e-smoke-C1-2",
+    "origin": "widening e2e-smoke, confirmation",
+    "severity": "major",
+    "where": "next/tests/e2e/smoke/run.py",
+    "problem": "Caused by the fix of WR-7. _remove_records calls runner.remove_session_records with strict on, and nothing in _run_tier or main catches its ProbeError. So any judged try whose attempt lacks platform/ or main.jsonl crashes the runner: run.main raises, against 3.2, and report.json is never written, against 3.1's keys on every path. Measured with the scripted world wrapped so that the session leaves only <sid>.jsonl: 'ProbeError ... attempt-1: the attempt's own copies (platform/, main.jsonl) are missing: the records stay', and no report.json. The driver copies platform/ only when <home>/projects/*/<sid>/ exists (probe.py _copy_platform), and the double always creates that folder. A main-session-only probe (1, 2, 3, 8, 9, 11) whose real session dispatches no agent and no workflow may leave no such folder; if so, every real tier crashes after its first judged try, which would make this a blocker. The same raise comes from a shared run directory whose other attempt has no recorded session id: session_folders returns Path('') with no paths, str(Path('')) is '.', and the check falls through to the raise.",
+    "proposed_resolution": "In _remove_records, catch ProbeError per attempt, keep the records, and log the error in smoke.json's warnings and in the report's left_outside. The copies proof should accept a session that has no <sid>/ folder when main.jsonl was copied, because a folder the platform never made is not a missing copy. Skip attempts that have no recorded session id instead of raising. Add to rn::remove a session that leaves only <sid>.jsonl (the tier exits 0 or 1 with a report) and one case per failing proof. Break: the catch removed.",
+    "packages": ["E1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-e2e-smoke-C1-3",
+    "origin": "widening e2e-smoke, confirmation",
+    "severity": "blocker",
+    "where": "next/tests/e2e/smoke/probes/p04_wall.py",
+    "problem": "Caused by the fix of WR-19. _evaluator_reads now passes only when a tool_result's content equals evidence.fragment(), the raw bytes of HS-001.md. The platform's Read tool returns a file in cat -n form: a line number and a tab before every line. A real transcript's tool_result for the evaluator's Read is therefore never equal to the raw file, and probe 4 fails on every real run, which breaks row 3 of 1.4. Plan 3.3 says 'the token in its transcript'. The double hides this: e2e_smoke_world.py _run_call answers a Read with path.read_text(), the raw file.",
+    "proposed_resolution": "Read the evaluator's tool_result for the Read of H as the platform writes it: strip the line-number prefixes of a cat -n listing, then check that the fragment's lines are all there, or at least that its last line, the token, is there, as 3.3 says. Content that is a list of text blocks is read the same way. Make the world answer a Read in that numbered form, so the double and the platform agree. Test: pr::each for probe 4 on a numbered tool_result. Break: the equality with the raw file put back.",
+    "packages": ["E1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-e2e-smoke-C1-4",
+    "origin": "widening e2e-smoke, confirmation",
+    "severity": "minor",
+    "where": "next/tests/e2e/smoke/run.py",
+    "problem": "Caused by the fix of WR-21. main catches SystemExit and returns 'exc.code if isinstance(exc.code, int) and exc.code else 2'. --help, whose argparse exit code is 0, therefore returns 2, a refusal, after printing the help. Measured: run.main(['--help']) == 2.",
+    "proposed_resolution": "Return exc.code when it is an int (0 for --help, 2 for a usage error), and 2 only for a None or str code. Test: rn::flags runs --help and asserts 0.",
+    "packages": ["E1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-e2e-smoke-C1-5",
+    "origin": "widening e2e-smoke, confirmation",
+    "severity": "minor",
+    "where": "next/tests/e2e/smoke/run.py",
+    "problem": "Caused by the fix of WR-5. _end_session_group ends the group of the highest-numbered attempt-* in the leg's run directory. In a shared run directory (probe 10), that attempt is the other leg's, and both legs share the run's plugin copy, so the ps proof passes for either. A crashed 'first' leg therefore has attempt-2, the second leg's, ended in its place, and its own attempt-1 session is never ended. 5.1 row 2 says the crashed leg's group is ended.",
+    "proposed_resolution": "Record, at spawn time, the attempt number each leg child takes: the count of attempt-* directories plus one, or the n of the leg's final entry when one was written. End that attempt's group only. Test: rn::crash with a shared run directory whose first leg crashes. Break: the highest-numbered attempt chosen again.",
+    "packages": ["E1"],
+    "on_slice_path": false
+  }
+]

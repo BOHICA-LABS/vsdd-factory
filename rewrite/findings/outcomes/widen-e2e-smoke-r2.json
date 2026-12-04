@@ -1,0 +1,68 @@
+[
+  {
+    "id": "ORCH-244",
+    "outcome": "fixed",
+    "what_was_done": "The three join-red tests are green, no assertion loosened, all three shown red on this tree first (tests/unit/test_e2e_smoke_probes.py::test_each, ::test_named_spike, tests/unit/test_e2e_smoke_scripted.py::test_spike_replay: 3 failed before the round). (1) probe 5's _workflow_ran answers Result('workflow_ran', 'probe', result.ok, result.text) from the driver's answer (WR-e2e-smoke-C2-1). (2) test_named_spike looks the check up by its one name 'workflow_ran' and runs its tier segment on this tree, spike.js being on it. (3) test_spike_replay replays the dump as the world's own step calls (_replayed_calls: the run opened as the pass world opens it, each dumped call's agent and answer as the step's record), the spike step's record carries the finding the dump's result names so the ledger holds SP-001, and each dumped checkpoint call is found in the store by its step identity (workflow, subject, name, attempt) with status and summary compared by equality.",
+    "where": "next/tests/e2e/smoke/probes/p05_workflow.py; next/tests/unit/test_e2e_smoke_probes.py (test_named_spike); next/tests/unit/test_e2e_smoke_scripted.py (test_spike_replay, _replayed_calls, _step_identity, _step_name); held by test_each, test_named_spike, test_spike_replay, test_nine_keys_parts"
+  },
+  {
+    "id": "WR-e2e-smoke-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "The evaluator's tool_result for the Read of HS-001.md is read as the platform writes a Read result: p04_wall._reads_fragment strips the line-number prefixes (a number and a tab before every line) from content as one string or as a list of text blocks, then requires every fragment line in the listing. The scripted double answers a Read in that numbered cat -n form, so the double and the platform agree. Break: the equality with the raw file put back - test_each, test_evaluator_read_numbered and test_wall all fail on the numbered world answer.",
+    "where": "next/tests/e2e/smoke/probes/p04_wall.py (_reads_fragment, _evaluator_reads); next/tests/unit/e2e_smoke_world.py (_run_call); next/tests/unit/test_e2e_smoke_probes.py (test_evaluator_read_numbered); break entry e2e-smoke-p04-raw-read"
+  },
+  {
+    "id": "WR-e2e-smoke-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "The removal's ProbeError never ends the runner: _remove_records catches it per attempt, the records stay, and the sentence stands in smoke.json's warnings and in the report's left_outside. An attempt the run record names no session id for is passed over (_attempt_session_id), with no refusal logged. The copies proof accepts a session the platform kept beside no <sid>/ folder of its own when main.jsonl was copied (main.jsonl required; platform/ required only when the home had the session folder). report.json is written on every path. rn::remove gains the tier run whose session leaves only <sid>.jsonl (the tier exits 0 with its report and the transcript gone), the grammar-failing session id whose records stay with the refusal in warnings and left_outside, and the direct pass-over and refusal cases.",
+    "where": "next/tests/e2e/smoke/run.py (_remove_records, _attempt_session_id); next/tests/e2e/smoke/runner.py (the copies proof); next/tests/unit/e2e_smoke_world.py (the no_session_folder knob); next/tests/unit/test_e2e_smoke_runner.py (test_remove_weak_session, test_remove_records_skip_and_refusal); break entries e2e-smoke-removal-refusal-raised, e2e-smoke-unrecorded-attempt-swept, e2e-smoke-copies-dropped"
+  },
+  {
+    "id": "WR-e2e-smoke-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "The retry is granted while the probe's judged, not closed, tries number fewer than two, counted from smoke['probes'][name]['tries'] (_judged_whole), not from unit.try_number: after a kill on try 1 a resume whose try 2 fails still gets try 3, and a probe ends failed only after two judged tries. rn::resume gains the kill during try 1 with a resume whose try 2 fails, asserting try 3 runs and exit 1. Break: the condition back to 'unit.try_number == 1' - the new test fails with tries [1, 2].",
+    "where": "next/tests/e2e/smoke/run.py (_run_tier's retry branch, _judged_whole); next/tests/unit/test_e2e_smoke_runner.py (test_resume_killed_first_try_still_gets_two); break entry e2e-smoke-third-try rewritten to the new line"
+  },
+  {
+    "id": "WR-e2e-smoke-6",
+    "outcome": "fixed",
+    "what_was_done": "The seen_dirs guard is gone: _close_after_kill books EVERY leg. In _leg_booked every lookup - the final entry's n, the session id, the last unclaimed attempt - skips an attempt already in the directory's taken set, so the legs of one shared run directory sum to its run.json's spend exactly once. rn::resume gains the two probe-10 segments: a shared-directory record as a SIGKILL leaves it (rows at 0, two attempts, two final entries: the legs book 0.2 and 0.3, summing to the 0.5 spent) and one as a SIGTERM leaves it (the second leg's read-back is the first leg's entry; its session id names attempt 1, taken, so it books attempt 2) - each asserting the closed legs' sum equals the run record's spend. Breaks: the seen_dirs guard back (only the directory's first leg books) and the taken set dropped (claims.setdefault as a fresh set) - each fails the shared-directory test.",
+    "where": "next/tests/e2e/smoke/run.py (_close_after_kill, _leg_booked); next/tests/unit/test_e2e_smoke_runner.py (test_resume_shared_directory_costs); break entries e2e-smoke-shared-dir-once, e2e-smoke-leg-claims-fresh, e2e-smoke-cost-added rewritten to the new line"
+  },
+  {
+    "id": "WR-e2e-smoke-7",
+    "outcome": "fixed",
+    "what_was_done": "The recorded session id is checked against SESSION_ID_GRAMMAR in session_folders BEFORE any path is built - a session id with a path separator or '..' raises ProbeError and nothing is removed. The tautological pair proof is replaced by a containment proof: each record path's parent, unresolved and resolved, equals <home>/projects/<the slug of the run's project>. rn::remove_proofs plants the '../' session id with a victim folder and transcript outside the slug folder and asserts ProbeError with both left standing. Break: the grammar check dropped from session_folders (the old break entry now targets the moved line).",
+    "where": "next/tests/e2e/smoke/runner.py (session_folders, remove_session_records); next/tests/unit/test_e2e_smoke_runner.py (test_remove_proofs's planted traversal case); break entry e2e-smoke-grammar-dropped rewritten to the moved line"
+  },
+  {
+    "id": "WR-e2e-smoke-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "Probe 5's _workflow_ran returns Result('workflow_ran', 'probe', result.ok, result.text) from the driver's answer, under its one name, in the measurable branch too. test_each keys probe 5's deltas by 'workflow_ran' and passes on the joined tree, and test_named_spike's lookup hits.",
+    "where": "next/tests/e2e/smoke/probes/p05_workflow.py (_workflow_ran); break entry e2e-smoke-p05-driver-result, held by test_each and test_named_spike"
+  },
+  {
+    "id": "WR-e2e-smoke-12",
+    "outcome": "fixed",
+    "what_was_done": "test_named_spike looks the check up by its one name and runs on this tree without skipping (spike.js is on it). In test_spike_replay the store is read by the dumped checkpoint call's step identity - workflow, subject, name and attempt of the call itself, its name taken from its own vsdd command - and the stored record's status and summary are compared by equality, where the old assertion passed on any two string leaves anywhere in the dump of the store. Break: a replayed store that holds another step with the same workflow and status (the dump's survey and spike steps) does not satisfy the identity find.",
+    "where": "next/tests/unit/test_e2e_smoke_probes.py (test_named_spike); next/tests/unit/test_e2e_smoke_scripted.py (test_spike_replay's store loop, _step_identity, _step_name, _replayed_call)"
+  },
+  {
+    "id": "WR-e2e-smoke-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "p05 gains PART_FAILURES, part worlds as p10's: a workflow_result built whole without one of the nine keys while the finding's ledger_id is registered, and one with the nine keys and the registered id but status 'failed'. The pr test test_nine_keys_parts asserts result_nine_keys fails in each. Breaks: 'ok = not missing and done and in_ledger' weakened to the keys and the ledger only, and 'done = True' - each leaves a part world passing and fails the test.",
+    "where": "next/tests/e2e/smoke/probes/p05_workflow.py (PART_FAILURES); next/tests/unit/test_e2e_smoke_probes.py (test_nine_keys_parts); break entries e2e-smoke-p05-keys-unchecked, e2e-smoke-p05-done-free"
+  },
+  {
+    "id": "WR-e2e-smoke-C1-4",
+    "outcome": "fixed",
+    "what_was_done": "main returns exc.code whenever it is an int: 0 for --help, 2 for a usage error; only a None or str code becomes 2. rn::flags runs --help and asserts 0. Break: the old conjunction back - test_flags fails.",
+    "where": "next/tests/e2e/smoke/run.py (main); next/tests/unit/test_e2e_smoke_runner.py (test_flags); break entry e2e-smoke-help-refused"
+  },
+  {
+    "id": "WR-e2e-smoke-C1-5",
+    "outcome": "fixed",
+    "what_was_done": "At spawn time the leg child's attempt number is recorded in the job (the count of the run directory's attempt-* directories plus one, the leg's final entry's n serving when no number was recorded), and _end_session_group ends THAT attempt's group only - in a shared run directory the highest-numbered attempt is the other leg's. The tier-level warning names the attempt. test_crash_group_proofs plants a shared run directory whose first leg's group is ended through the recorded attempt: its own session is ended and the other leg's session lives. Break: the highest-numbered attempt chosen again - the test fails (the other leg's session dies, its own lives).",
+    "where": "next/tests/e2e/smoke/run.py (_spawn, _end_session_group); next/tests/unit/test_e2e_smoke_runner.py (test_crash_group_proofs's own-attempt segment); break entry e2e-smoke-group-other-attempt"
+  }
+]
