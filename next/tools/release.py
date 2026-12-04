@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """The release tool (package R1; spec packaging/plugin-release.md).
 
-    cd next && uv run --no-sync python tools/release.py prepare <x.y.z>
-    cd next && uv run --no-sync python tools/release.py status [--github-output FILE]
-    cd next && uv run --no-sync python tools/release.py notes [<x.y.z>] [--out FILE]
+    from the tree's root: uv run --no-sync python tools/release.py prepare <x.y.z>
+    from the tree's root: uv run --no-sync python tools/release.py status [--github-output FILE]
+    from the tree's root: uv run --no-sync python tools/release.py notes [<x.y.z>] [--out FILE]
 
 Every subcommand takes ``--root DIR`` (the repository the tool works on: the
 checkout that stages ``next/`` before the promotion, the repository root

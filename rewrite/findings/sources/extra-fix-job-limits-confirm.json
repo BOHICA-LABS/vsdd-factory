@@ -1,0 +1,22 @@
+[
+  {
+    "id": "fix-job-limits-C1-1",
+    "origin": "fix-job-limits, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_fix_job_limits.py",
+    "problem": "Caused by this round's fix. test_breaks_rows_stand_exactly_once resolves each row's file as ROOT / row['file'] with ROOT = NEXT.parent, so 'next/.github/workflows/ci.yml' is reached through the staging folder; the round's notes ruled that this test 'resolves the row's file by the tree's own root, not through the staging folder', and its docstring says it does. In the promoted tree it fails. Measured: from a scratch clone of the mark, `python -B tests/unit/release_tools_layout.py <dir>` laid the X3 tree out; `python -B -m pytest -q -p no:cacheprovider tests/lint/test_fix_job_limits.py` there gave '1 failed, 11 passed', FileNotFoundError: '/tmp/fix-job-limits.YPmnxD/next/.github/workflows/ci.yml'. The other eleven tests of the file pass in that tree.",
+    "proposed_resolution": "In next/tests/lint/test_fix_job_limits.py::test_breaks_rows_stand_exactly_once, resolve NEXT / row['file'].removeprefix('next/'), as tests/unit/test_ci_tests_round.py does with split('/', 1), so the test holds before and after the promotion. Check: the file passes in a tree laid out by tests/unit/release_tools_layout.py and in the worktree. Break: ROOT / row['file'] put back makes it fail in the laid-out tree.",
+    "packages": ["CO2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-job-limits-C1-2",
+    "origin": "fix-job-limits, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_dated_tests_table.py",
+    "problem": "Not this unit's file, and this round did not cause it; met while measuring fix-job-limits-C1-1. ROOT = Path(__file__).resolve().parents[3] reaches the table's 'next/...' files through the staging folder, so in the tree laid out by tests/unit/release_tools_layout.py three tests fail: test_every_named_file_exists, test_old_stands_exactly_once_and_differs_from_new, test_every_test_id_names_an_existing_test ('3 failed, 7 passed' together with tests/unit/test_ci_tests_round.py, which strips 'next/' and passes). The round fix-staging-paths holds a hunk of this file in wave-3/paths.txt, so this may already be its row.",
+    "proposed_resolution": "Resolve each entry's file as the tree's own root plus the entry's file without its leading 'next/' (as tests/unit/test_ci_tests_round.py does), in next/tests/unit/test_dated_tests_table.py; check: the file passes in a tree laid out by tests/unit/release_tools_layout.py; break: parents[3] put back makes it fail there. If fix-staging-paths already carries it, merge into that row.",
+    "packages": ["CO2"],
+    "on_slice_path": false
+  }
+]

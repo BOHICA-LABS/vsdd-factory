@@ -221,12 +221,21 @@ def general_problems(doc: dict) -> list[str]:
             problems.append(f"G1: {where}: the job is not a mapping")
             continue
 
-        # G1: runs-on, and an integer timeout-minutes of at most 60.
+        # G1: runs-on, and an integer timeout-minutes of at most the job's
+        # ceiling. Sixty for every job but two, held by job id (the ruling of
+        # 2026-12-04): `unit` runs the suite's parts, whose macOS legs were
+        # cancelled at 45 minutes (ORCH-325), and `verify` of release.yml
+        # runs the whole check in one job, 55 to 58 minutes hosted (ORCH-319).
+        ceilings = {
+            "unit": 75,     # ORCH-325, a stopgap until the parts are split.
+            "verify": 120,  # ORCH-319, the release's whole-check job.
+        }
+        ceiling = ceilings.get(job_id, 60)
         if not str(job.get("runs-on", "")).strip():
             problems.append(f"G1: {where}: no runs-on")
         timeout = job.get("timeout-minutes")
-        if not isinstance(timeout, int) or isinstance(timeout, bool) or not 0 < timeout <= 60:
-            problems.append(f"G1: {where}: timeout-minutes is not an integer of at most 60: {timeout!r}")
+        if not isinstance(timeout, int) or isinstance(timeout, bool) or not 0 < timeout <= ceiling:
+            problems.append(f"G1: {where}: timeout-minutes is not an integer of at most {ceiling}: {timeout!r}")
 
         # G4, job level: no blanket continue-on-error.
         if job.get("continue-on-error"):

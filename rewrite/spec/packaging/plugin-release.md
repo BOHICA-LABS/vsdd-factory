@@ -60,6 +60,9 @@ Properties:
   (R6: update Claude Code).
 - With `CLAUDE_MP_PAT` empty the job warns, names that command and skips: the release is made and the catalogue
   keeps the previous pin. A token that is present but dead fails its checkout.
+- `verify` runs the whole check in one job under a limit of 120 minutes; on 2026-12-04 the check took 55 to 58
+  minutes on a hosted Linux runner (the four unit legs 625, 843, 903 and 1,015 seconds, the static job 119, the
+  node job 15). Splitting `verify` into the parts the `unit` legs have is a minor for after 1.0.
 
 The install check that guards step 3 is [[packaging:install-check]].
 

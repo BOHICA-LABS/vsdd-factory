@@ -8,13 +8,15 @@ tool makes the copy and holds it to its source; between X3 and X8 it is
 what ``ds::real`` answers ``unfilled`` on, and ``x3`` uses to prove the
 reads on a copy.
 
-    cd next && uv run --no-sync python -B tests/design/fill.py --write
-    cd next && uv run --no-sync python -B tests/design/fill.py --check
+    from the tree's root: uv run --no-sync python -B tests/design/fill.py --write
+    from the tree's root: uv run --no-sync python -B tests/design/fill.py --check
 
 States: ``filled`` (the copy is the source's, or the source is gone and the
-copy stands), ``unfilled`` (no copy yet; not an error), ``partial`` (a copy
-that differs from its source: exit 1, the remedy printed) and ``unmeasured``
-(a refusal: exit 2, nothing written or removed). Standard library only.
+copy stands), ``unfilled`` (no copy yet, a source stands; not an error),
+``lost`` (neither the spec nor a copy stands: exit 1, the remedy names the
+commit that last held the spec), ``partial`` (a copy that differs from its
+source: exit 1, the remedy printed) and ``unmeasured`` (a refusal: exit 2,
+nothing written or removed). Standard library only.
 """
 
 from __future__ import annotations
@@ -32,6 +34,11 @@ DS = NEXT / "tests" / "design"
 MANIFEST = DS / "MANIFEST.toml"
 
 REMEDY = "run: uv run --no-sync python -B tests/design/fill.py --write"
+LOST_REMEDY = (
+    "neither rewrite/spec nor the copy under tests/design stands: take the spec from the commit"
+    " that last held it -- git log -1 --format=%H -- rewrite/spec names the commit -- with"
+    " git checkout <that commit> -- rewrite/spec"
+)
 
 
 def _check_tool():
@@ -132,6 +139,10 @@ def check(source: Path | None, dest: Path, dirs: list[str] | None = None) -> dic
                 return {"state": "unmeasured", "dirs": dirs, "problems": [nested]}
     present = [name for name in dirs if (dest / name).is_dir()]
     if not present:
+        if source is None:
+            # Neither home stands (ORCH-323): the one state that cannot be
+            # repaired from the tree, so it is named and not left `unfilled`.
+            return {"state": "lost", "dirs": dirs, "problems": []}
         return {"state": "unfilled", "dirs": dirs, "problems": []}
     if len(present) != len(dirs):
         missing = [name for name in dirs if name not in present]
@@ -196,7 +207,9 @@ def main(argv: list[str] | None = None) -> int:
     print(f"fill: {result['state']}")
     if result["state"] == "partial":
         print(REMEDY)
-    return {"filled": 0, "unfilled": 0, "partial": 1, "unmeasured": 2}[result["state"]]
+    if result["state"] == "lost":
+        print(LOST_REMEDY)
+    return {"filled": 0, "unfilled": 0, "lost": 1, "partial": 1, "unmeasured": 2}[result["state"]]
 
 
 if __name__ == "__main__":

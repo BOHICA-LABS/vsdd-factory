@@ -15,7 +15,7 @@ round's proof that the break reddens the rule's test):
 - L4  the matrix is the ruled one: the two systems, the Python list over the
       roster's floor, the parts, one exclude row that names macos-latest with
       the last Python of the list, one include row a part, and the legs that
-      follow; the limit of 45 minutes, fail-fast false;
+      follow; the limit of 75 minutes, fail-fast false;
 - L5  bash expands every pattern to the files fnmatch gives it, run as the
       step runs it (failglob, LC_ALL=C), and a pattern that matches nothing
       exits non-zero;
@@ -126,7 +126,7 @@ def test_L4_the_ruled_matrix() -> None:
     include row a part — and the legs that follow from it."""
     job = unit_job()
     matrix = job["strategy"]["matrix"]
-    assert job["timeout-minutes"] == 45, "the limit of 45 minutes is kept"
+    assert job["timeout-minutes"] == 75, "the limit of 75 minutes is kept"
     assert job["strategy"]["fail-fast"] is False
     assert list(matrix["os"]) == ["ubuntu-latest", "macos-latest"]
     pythons = [str(v) for v in matrix["python"]]

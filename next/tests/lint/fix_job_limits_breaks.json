@@ -1,0 +1,62 @@
+[
+  {
+    "id": "FJL-UNIT-LIMIT",
+    "file": "next/.github/workflows/ci.yml",
+    "old": "timeout-minutes: 75",
+    "new": "timeout-minutes: 45",
+    "tests": [
+      "tests/lint/test_fix_job_limits.py::test_unit_limit_is_75"
+    ],
+    "why": "ORCH-325 break 1 of 2: the line back at 45, the limit whose expiry cancelled the hosted macOS leg at 89 per cent of its tests; the test that pins the limit must fail."
+  },
+  {
+    "id": "FJL-UNIT-CEILING",
+    "file": "next/tests/lint/test_ci_workflow.py",
+    "old": "\"unit\": 75,     # ORCH-325, a stopgap until the parts are split.",
+    "new": "\"units\": 75,    # ORCH-325, a stopgap until the parts are split.",
+    "tests": [
+      "tests/lint/test_fix_job_limits.py::test_real_workflows_lint_clean"
+    ],
+    "why": "ORCH-325 break 2 of 2: with the mapping's `unit` row keyed wrongly, the job falls to the ceiling of 60 and the real ci.yml at 75 minutes is refused by G1."
+  },
+  {
+    "id": "FJL-VERIFY-LIMIT",
+    "file": "next/.github/workflows/release.yml",
+    "old": "timeout-minutes: 120",
+    "new": "timeout-minutes: 60",
+    "tests": [
+      "tests/lint/test_fix_job_limits.py::test_verify_limit_is_120"
+    ],
+    "why": "ORCH-319 break 1 of 2: the line back at 60, a limit the whole check reaches on a hosted runner (55 to 58 minutes on 2026-12-04), so the first release could die at verify; the test that pins the limit must fail."
+  },
+  {
+    "id": "FJL-VERIFY-CEILING",
+    "file": "next/tests/lint/test_ci_workflow.py",
+    "old": "\"verify\": 120,  # ORCH-319, the release's whole-check job.",
+    "new": "\"verified\": 120,  # ORCH-319, the release's whole-check job.",
+    "tests": [
+      "tests/lint/test_release_tools_workflow.py::test_general"
+    ],
+    "why": "ORCH-319 break 2 of 2: with the mapping's `verify` row keyed wrongly, the job falls to the ceiling of 60 and the real release.yml at 120 minutes is refused by G1."
+  },
+  {
+    "id": "FJL-LOST",
+    "file": "next/tests/design/fill.py",
+    "old": "            return {\"state\": \"lost\", \"dirs\": dirs, \"problems\": []}",
+    "new": "            return {\"state\": \"unfilled\", \"dirs\": dirs, \"problems\": []}",
+    "tests": [
+      "tests/lint/test_fix_job_limits.py::test_lost_state_neither_home_stands"
+    ],
+    "why": "ORCH-323 break 1 of 2: `lost` answered as `unfilled` again hides the one state that cannot be repaired from the tree; the test that demands `lost`, exit 1 and the remedy must fail."
+  },
+  {
+    "id": "FJL-USAGE",
+    "file": "next/tools/release.py",
+    "old": "    from the tree's root: uv run --no-sync python tools/release.py prepare <x.y.z>",
+    "new": "    cd next && uv run --no-sync python tools/release.py prepare <x.y.z>",
+    "tests": [
+      "tests/lint/test_fix_job_limits.py::test_usage_lines_do_not_name_the_staging_folder"
+    ],
+    "why": "ORCH-323 break 2 of 2: `cd next &&` put back in a usage line names the staging folder, which holds before the promotion only; the test over the usage lines must fail."
+  }
+]

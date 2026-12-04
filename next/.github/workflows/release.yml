@@ -50,7 +50,7 @@ jobs:
     needs: check
     if: needs.check.outputs.mode == 'full'
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v6
       # The set-up is ci.yml's static job's (RP WG5-proof-13): the pinned
