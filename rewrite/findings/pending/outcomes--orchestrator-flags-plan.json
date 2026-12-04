@@ -1,0 +1,284 @@
+[
+ {
+  "id": "WR-flags-plan-1",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the first fix pass and confirmed by the confirmation after it: plan() no longer returns early with ran=['F-REQUIRE'] while flags are not on and --story is given: the early return is gone and _require_off runs over the judged set (the one story), so F-REQUIRE's flag_key_off fires in the story scope and the gate refuses (exit 1). Break 'q4-off-return-restored' in the table.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py (plan); next/tests/unit/test_flags_plan_require.py::test_q4_off_case_through_bin_vsdd"
+ },
+ {
+  "id": "WR-flags-plan-2",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the first fix pass and confirmed by the confirmation after it: _judged_records keeps, under --story, only the records the story owns or names (its flag). Owners are looked up among all cycle story artifacts with a load_artifact fallback: absent is no_story, dropped is dropped_owner, not behind the flag is the new not_behind. The judged set is no longer the owner lookup. Tests: delivered owner, dropped owner, owner not behind, --story beside another story's record, each with its break ('q4-records-unscoped', 'r1-owner-lookup-blind').",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py (_judged_records, _record_clauses); next/tests/unit/test_flags_plan_record.py::test_r1_owner_among_all_story_artifacts"
+ },
+ {
+  "id": "WR-flags-plan-3",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the second fix pass and confirmed by the confirmation after it: q3 written in test_flags_plan_require.py: a memory with refused set gives the F-REQUIRE unmeasured line, its finding and the gate's exit 1 (whole plan and --story); flags.runbook and flags.interface empty give M3's lines as F-READY:unmeasured findings; project.layout = \"hub\" makes plan fail with 'hub layout is not built yet'; a real repository whose .git/HEAD is corrupt makes integration_head raise GitError (rev-parse exit 128) while an unborn branch answers ''. All four named breaks are in the table.",
+  "where": "next/tests/unit/test_flags_plan_require.py (test_q3_refused_memory_leaves_the_plan_unmeasured, test_q3_required_keys_empty_are_unmeasured, test_q3_hub_layout_fails_the_plan, test_q3_integration_head_raises_on_a_broken_repository); next/tests/unit/flags_plan_breaks.json (q3-pass-after-a-refused-fill, c7-q3-pass-with-runbook-empty, q3-integration-head-answers-empty)"
+ },
+ {
+  "id": "WR-flags-plan-4",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the first fix pass and confirmed by the confirmation after it: After the write the configuration is reloaded and state_on = ST.state(flags) == 'on' through the public flags_state; the values.get('state') trap is gone. f2 gained the person true and false cases with the break 'f2-state-off-the-table'.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/fill.py (_fill); next/tests/unit/test_flags_plan_fill.py::test_f2_state_follows_the_loader"
+ },
+ {
+  "id": "WR-flags-plan-5",
+  "outcome": "left-for-builder",
+  "what_was_done": "Left by the second confirmation (major; not on the path of ordinary use): The code is right, but the test is not the generated differential the finding asks for. _render_value renders bare only on a round trip through frontmatter.parse. Measured through FL.fill over 242 captured fallback texts: all recorded, all read back as captured. f4 gained one case, flag(\"num7\", 7). The break `and (_reads_back_bare(text) or (text[:1].isdigit() and not text.isdigit()))` leaves all 83 tests green, though 0.5, 0x10, 1e3 and 1_000 are then skipped. Not on the path of ordinary use. It rides the light round the unit's join owes (widen-flags-plan-r2).",
+  "where": "next/tests/unit/test_flags_plan_fill.py"
+ },
+ {
+  "id": "WR-flags-plan-6",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the first fix pass and confirmed by the confirmation after it: _fill answers _result('none') and writes nothing when decisions.spec_approved(root) is false, per plan 3.2's first row. f1 gained the case with factory.toml byte-identical; break 'f1-no-approval-copies'. The refused-fill test f5 now approves first, as the refusal it exercises is the proposal's.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/fill.py (_fill); next/tests/unit/test_flags_plan_fill.py (test_f1_no_approval_writes_nothing, test_f5_refused_memory_announces)"
+ },
+ {
+  "id": "WR-flags-plan-7",
+  "outcome": "left-for-builder",
+  "what_was_done": "Left by the second confirmation (major; not on the path of ordinary use): The code is right, but y1 does not guard the chain cases. The rule matches the F-READY row of the table, and the break 'let the story itself count' fails three y1 tests. Measured with neither interface nor runbook on the head: a behind story whose chain mate (feature, security: true) cites BC-1.01.001 gets no interface_lacking; a docs chain story citing kill_switch quiets runbook_lacking; a feature chain story citing it does not; a flag_change story gets no F-READY clause. Four breaks in a clone of the mark each leave all 83 tests green: (a) the interface clause ignores the chain; (b) the runbook clause ignores the chain; (c) the chain story's docs condition is dropped; (d) behind = bool(flag) in _ready_clauses. test_y1_chain_and_clauses asserts nothing about S-1.01 after its chain mate cites the contract, and its ring is made of stories not behind a flag. Not on the path of ordinary use It rides the light round the unit's join owes (widen-flags-plan-r2).",
+  "where": "next/tests/unit/test_flags_plan_ready.py"
+ },
+ {
+  "id": "WR-flags-plan-8",
+  "outcome": "left-for-builder",
+  "what_was_done": "Left by the second confirmation (minor; not on the path of ordinary use): The cases are built and guarded: level 3, fences, the sub-heading cases, and the second reader over 200 bodies. The 'one reader' part remains. _text_under takes its heading list from A.headings, but its own walk finds heading lines again with a copy of _headings' predicate, which agrees today. A break that makes the walk disagree ('#x' is no heading in the walk while A.headings keeps it) leaves all 83 tests green. Neither the generated bodies nor the regex reader ever write a heading form on which the two readers differ. It rides the light round the unit's join owes (widen-flags-plan-r2).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py"
+ },
+ {
+  "id": "WR-flags-plan-9",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the second fix pass and confirmed by the confirmation after it: The c7/c2 cases written: an ingested project whose toolchain file is absent and one whose file lacks [flags] each give F-CHOICE:no_detected and exit 1 through bin/vsdd; a toolchain file that is not TOML gives the unmeasured finding naming .factory/specs/architecture/toolchain.toml and exit 1; --only flags keeps no_detected with no nothing-to-check (the C1-2 pairing) and ran ['F-CHOICE']. Breaks 'c7-ingested-no-table-passes' and 'c7-toml-error-passes' added.",
+  "where": "next/tests/unit/test_flags_plan_choice.py::test_c7_and_c2_ingested_through_bin_vsdd; next/tests/unit/flags_plan_breaks.json (c7-ingested-no-table-passes, c7-toml-error-passes)"
+ },
+ {
+  "id": "WR-flags-plan-10",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the second fix pass and confirmed by the confirmation after it: q2 gains the missing legs: a delivered fix story with flag_change: remove makes RC.removed true and record_removed fires on the story behind the flag (the break that kept record_removed from ever firing is caught), and a flag_change: enable story with flag set draws none of no_flag_off, not_boolean, owner_not_reached, encoded_collision or change_without_flag (the break that runs the behind-only clauses for every story with flag is caught).",
+  "where": "next/tests/unit/test_flags_plan_require.py (test_q2_removed_record_fires_record_removed, test_q2_change_enable_draws_no_behind_clause); next/tests/unit/flags_plan_breaks.json (q2-record-removed-never-fires, q2-change-enable-runs-behind-clauses)"
+ },
+ {
+  "id": "WR-flags-plan-11",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the first fix pass and confirmed by the confirmation after it: _record_clauses resolves a temporary record's after: id as an artifact: absent is after_unknown, a dropped story after_dropped, and an epic whose group directory holds only dropped stories after_epic_dropped; remove_when still checks the grammar only. r2 gained the five cases (a live story, an unknown id, a dropped story, an epic with one live story, an epic all dropped) and the break lives in the r1/r2 rows.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py (_record_clauses, _after_state); next/tests/unit/test_flags_plan_record.py::test_r2_after_resolved"
+ },
+ {
+  "id": "WR-flags-plan-12",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the second fix pass and confirmed by the confirmation after it: test_c1_evidence_record_carries_flags_on_both_gates reads the evidence record of gate_plan.measure (whole plan), gate_plan.measure_story (--story, over an open story run) and gate_spec --only architecture, and compares each record's metrics.flags with PC.evidence_form of the result's metrics. Breaks 'c12-evidence-metrics-none-whole-plan', 'c12-evidence-metrics-none-story' and 'c12-evidence-metrics-none-spec' set each evidence_metrics argument to None.",
+  "where": "next/tests/unit/test_flags_plan_choice.py::test_c1_evidence_record_carries_flags_on_both_gates; next/tests/unit/flags_plan_breaks.json (the three c12 entries)"
+ },
+ {
+  "id": "WR-flags-plan-13",
+  "outcome": "left-for-builder",
+  "what_was_done": "Left by the second confirmation (major; not on the path of ordinary use): Most of the finding is done: q3 exists, rows 1, 3, 4, 5, 8 and 9 run through bin/vsdd, and run_breaks.py exits 0 over 58 held breaks. Three parts remain. (1) No test runs row 2, `gate spec --only flags`, through the tool: c8 and c7_and_c2 call gate_spec.measure(only=\"flags\") in process. Run by hand, the row holds. (2) The module-level _run (dispatch.run) the finding names is still defined and never called. (3) The plan()-hub-branch break (WR-3's fourth) has no table entry; test_q3_hub_layout_fails_the_plan holds it. Not on the path of ordinary use. It rides the light round the unit's join owes (widen-flags-plan-r2).",
+  "where": "next/tests/unit/test_flags_plan_choice.py"
+ },
+ {
+  "id": "WR-flags-plan-14",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the first fix pass and confirmed by the confirmation after it: Recorded as the foreign defect WR-flags-plan-F1-1 for flags-story (F2), whose file story_checks.py this unit does not own and paths.txt gives no hunk in. The unit's own symptom (the gate passing while a staged file makes the scan unmeasured) is cured by WR-flags-plan-3's fix; the counts and the inherited records running short remain F2's to repair. THE REST IS HANDED ON as WR-flags-plan-F1-1 (flags-story's file): the scan's file list at a commit.",
+  "where": "rewrite/findings/sources/extra-widen-flags-plan-fix.json"
+ },
+ {
+  "id": "WR-flags-plan-15",
+  "outcome": "left-for-builder",
+  "what_was_done": "Left by the second confirmation (major; not on the path of ordinary use): Everything is built and guarded except 'a pattern with U+007F is refused'. Guarded: the lost line on the real write path, the target mismatch, the repo header, and the expected-parse differential over CRLF, quoted names, dotted and inline approved; breaks held. Both new U+007F tests put a raw DEL into the old factory.toml, which is 5.1's 'FT invalid' case. A proposal pattern holding U+007F, written \\u007f in the toolchain file, is refused ('the new factory.toml does not parse') with factory.toml untouched, but no test asserts it. test_f3_destructive_proof's docstring names the case; its body does not test it. Not on the path of ordinary use. It rides the light round the unit's join owes (widen-flags-plan-r2).",
+  "where": "next/tests/unit/test_flags_plan_fill.py"
+ },
+ {
+  "id": "WR-flags-plan-16",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the second fix pass and confirmed by the confirmation after it: x2's _status_project presses the core object to _fit's floor beside both keys: 30 open unit decisions overflow the decisions listing, so the fitter cuts and decisions_more stands above zero, asserted beside the whole under 8,192 bytes; the docstring now says stories_more 13, the measured number.",
+  "where": "next/tests/cross/test_team_sync__flags_plan.py (module docstring, _status_project, the decisions_more assertion in test_x2_one_object_both_keys_under_the_budget)"
+ },
+ {
+  "id": "WR-flags-plan-17",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the first fix pass and confirmed by the confirmation after it: The doubled flags_plan_project imports are gone, unused imports and the unused root/text assignments removed, and the l1 tests now use their project (the file loads and reads the flags values). ruff reports 0 findings over the unit's files (checked with ruff check over tests/unit/test_flags_plan_*, flags_plan_project.py and the two cross tests).",
+  "where": "next/tests/unit/test_flags_plan_*.py; next/tests/cross/test_team_sync__flags_plan.py"
+ },
+ {
+  "id": "WR-flags-plan-18",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the first fix pass and confirmed by the confirmation after it: The hunk is named for the orchestrating session to sanction or hand to S1: rewrite/spec/topics/state-layout.md was changed for FP-1 (the sentence listing local/flags.json, F-FILL's memory, as launch note [3] asks). The return also names: gate_spec.py's flag statements at lines 146 (_f_choice), 163 (the CHECKS row), 196-206 (--only flags' files), 213 and 261 (_add_flags_metrics), 264-273 (the nothing-to-check), 281-306 (_flags_files); gate_plan.py's at 552-563 (_flags_outcome), 571-583 (_f_record/_f_require/_f_ready), 604-606 (the PLAN_CHECKS rows), 695 and 925 (metrics['flags']), 809-818 and 875-884 (the evidence stamps); planlib.py holds no flag statement of its own (the rows are gate_plan's, exposed as PL.PLAN_CHECKS at gate_plan.py 983); plan_checks.py's required_empty at 258, remove_when at 275, and state/artifacts.py's headings = _headings at 1322.",
+  "where": "rewrite/spec/topics/state-layout.md; next/plugins/vsdd-factory/py/vsdd/{gates/gate_spec.py,gates/gate_plan.py,flags/plan_checks.py,state/artifacts.py}"
+ },
+ {
+  "id": "WR-flags-plan-19",
+  "outcome": "left-for-builder",
+  "what_was_done": "Left by the second confirmation (minor; not on the path of ordinary use): The ConfigError part is done: departures, choice and plan raise ConfigError, and the break fails test_q3_config_error_leaves_choice_and_plan. fill._head's GitError gives a refused fill. Two parts remain. (1) No test covers _judged_stories' new unmeasured line for a fault reading a unit decision: `if un_rows is not None:` -> `if False:` leaves 83 green. (2) departures still answers [] for every other fault, and status_flags._key catches every Exception from it as no departures. A store or git fault there is never the status's unreadable. It rides the light round the unit's join owes (widen-flags-plan-r2).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py"
+ },
+ {
+  "id": "WR-flags-plan-20",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the first fix pass and confirmed by the confirmation after it: evidence_form's unmeasured_n adds more.get('unmeasured', 0): the probe in the test gives 45 lines and expects unmeasured_n 45 (a further 5 parked in more make 50); the break 'c1-evidence-unmeasured-total' guards it.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py (evidence_form); next/tests/unit/test_flags_plan_choice.py::test_c1_evidence_unmeasured_total_counts_the_more"
+ },
+ {
+  "id": "WR-flags-plan-21",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the second fix pass and confirmed by the confirmation after it: fill.py's second, shadowing _load_config is deleted; the one home delegates to PC.load_config. The three test-file copies of _record are gone: flag_record lives in tests/unit/flags_plan_project.py and test_flags_plan_require, test_flags_plan_ready and test_flags_plan_record delegate to it.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/fill.py (_load_config); next/tests/unit/flags_plan_project.py (flag_record); next/tests/unit/test_flags_plan_require.py, test_flags_plan_ready.py, test_flags_plan_record.py"
+ },
+ {
+  "id": "WR-flags-plan-22",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the second fix pass and confirmed by the confirmation after it: f5 gains the busy cases: a second process holding flush.lock makes the fill answer refused with the busy error while the memory's refused stays unwritten (the ready-marker harness), and an injected StoreBusy on the factory's lock — where the memory write would succeed — fails any fill that remembers its refusal (test_f5_injected_busy_lock_never_remembers). The row test makes lock_entries raise StoreError: the step adds the note to ctx.errors and raises nothing. Breaks 'f5-busy-lock-remembered' and 'f5-row-store-error-raises' added.",
+  "where": "next/tests/unit/test_flags_plan_fill.py (test_f5_busy_lock_refuses_and_remembers_nothing, test_f5_injected_busy_lock_never_remembers, test_f5_row_notes_a_store_fault_reading_the_locks); next/tests/unit/flags_plan_breaks.json (f5-busy-lock-remembered, f5-row-store-error-raises)"
+ },
+ {
+  "id": "WR-flags-plan-23",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the second fix pass and confirmed by the confirmation after it: FC-6's outcome corrected: it states what the command prints for a proposal's key ('flags.decision is not a key that can be set', exit 2) and names the existing tests test_l1_set_and_load_through_the_command, test_l1_every_person_key_sets_and_loads and test_l2_refusals_are_exit_2 — 'the editor the remedy' and the phantom test_l1_set_and_load_through_the_loader are gone.",
+  "where": "rewrite/findings/outcomes/widen-flags-plan.json (the FC-6 entry)"
+ },
+ {
+  "id": "WR-flags-plan-24",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the first fix pass and confirmed by the confirmation after it: x1 drives bin/vsdd survey story through survey-build's own project (sbp.make, story_ready.run_vsdd) over an approved proposal and asserts the memory the fill writes is on the tree after the run, with the announce carrying the approved proposal; flags_fill is asserted among the rows after settle, not first. The break 'fill in discover' is honoured by the row's own lock rule (a discover run holds no lock and the row does nothing), which the row's step guards.",
+  "where": "next/tests/cross/test_survey_build__flags_plan.py::test_x1_the_story_frame_runs_the_flags_fill_row"
+ },
+ {
+  "id": "WR-flags-plan-25",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the first fix pass and confirmed by the confirmation after it: Handed back to S1 with the reason: WR-config-set-C2-2's fix lives in cmd_config_set.py's _value_argument and WR-config-set-C2-1's three texts in config_schema_parity.py and test_config_set_edit.py — none of them is a file this unit's paths.txt owns or holds a hunk in, so building them here would break the path rules. Outcome entries for the two ledger ids stand in this outcomes file for the orchestrating session to route. This unit's own list keys are unaffected by the C2-2 branch: the flags person keys are text or leaf kinds and their refusals carry the remedy. THE TWO ENTRIES OF config-set it names (WR-config-set-C2-1, -C2-2) are handed back to S1 below.",
+  "where": "rewrite/findings/outcomes/widen-flags-plan-fix.json (the entries for WR-config-set-C2-1 and WR-config-set-C2-2)"
+ },
+ {
+  "id": "WR-flags-plan-26",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the first fix pass and confirmed by the confirmation after it: Recorded as the foreign defect WR-flags-plan-F1-2 for wf-ingest (W9), whose test file this unit does not own. The stray ignored file next/.factory/local/events/2026-12-02.jsonl is left for the orchestrating session to remove, as the finding says. THE DEFECT ITSELF is wf-ingest's (WR-flags-plan-F1-2 below).",
+  "where": "rewrite/findings/sources/extra-widen-flags-plan-fix.json"
+ },
+ {
+  "id": "WR-flags-plan-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the second fix pass and confirmed by the confirmation after it: contract_security refuses unless front.get(\"security\") is True, the boolean the frontmatter reader gives and the form gate_wave and gate_release read; the feature story with security: true citing a flag contract draws no finding (the passing twin in y1) and the break 'y1-str-security' mounts the string comparison again. Measured on 1.4 row 3's shape: a feature story with security: true covering the contracts passes the plan gate through bin/vsdd (test_c1_rows_1_and_3_through_bin_vsdd).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py (_ready_clauses); next/tests/unit/test_flags_plan_ready.py::test_y1_security_true_passes; next/tests/unit/test_flags_plan_choice.py::test_c1_rows_1_and_3_through_bin_vsdd; next/tests/unit/flags_plan_breaks.json (y1-str-security)"
+ },
+ {
+  "id": "WR-flags-plan-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in the second fix pass and confirmed by the confirmation after it: choice() carries ran = ['F-CHOICE'] on every path that yields a finding or an unmeasured line (the configuration fault, the hub, the ingested no-table case, the not-TOML case), and gate_spec's nothing-to-check branch is taken only while the outcome has no findings besides the empty ran and unmeasured, so the architect's fix round keeps F-CHOICE:no_detected under --only flags. c8 gains the ingested case under --only flags. Break 'c12-ran-empty-on-no-detected' answers ran [] on the no_detected path; the c8-nothing-to-check break keeps its anchor.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py (choice); next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py (the nothing-to-check condition); next/tests/unit/test_flags_plan_choice.py::test_c7_and_c2_ingested_through_bin_vsdd; next/tests/unit/flags_plan_breaks.json (c12-ran-empty-on-no-detected)"
+ },
+ {
+  "id": "WR-flags-plan-C1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "Left by the second confirmation (minor; not on the path of ordinary use): The filing is built: tagged rows go under their own check, located at the named file. Guarded for M3 (F-READY), the refused fill (F-REQUIRE) and the not-TOML location; those breaks hold. Three parts remain. (1) No test files a record's unmeasured line under F-RECORD, or the head fault under F-READY: changing either check leaves 83 green. (2) _record_clauses.owner_state's and _after_state's 'the story <id> cannot be read' lines carry no rel. They are located at .factory/factory.toml. (3) The table has no checks-and-locations break. It rides the light round the unit's join owes (widen-flags-plan-r2).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py"
+ },
+ {
+  "id": "WR-flags-plan-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Left by the second confirmation (minor; not on the path of ordinary use): New; caused by the fix of WR-19. A GitError from _head rises to fill()'s catch-all, which answers refused without _remember_refused. So the memory's refused stays None and status shows no flags_fill_refused. 5.1's fill row and RS P12 ask for a note, the memory and a status problem. Measured with PC.integration_head raising GitError: fill refused; memory refused None; status_flags.problems []. The plan gate still fails closed through F-READY's own head read. It rides the light round the unit's join owes (widen-flags-plan-r2).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/fill.py"
+ },
+ {
+  "id": "WR-flags-plan-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Left by the second confirmation (major; not on the path of ordinary use): New; made by this fix round. The fixer changed gate-plan's test test_t21_kill_points: PATH now starts with uv's directory, and stdout must begin with '{'. The change answers no finding and no outcome of the round reports it. The launch notes list this test as red off the trunk and repaired on the trunk by a round that reaches this unit at its replay. The fallback Path(sys.executable).parent.parent names .venv, not its bin directory. The test passes alone. Not on the path of ordinary use. It rides the light round the unit's join owes (widen-flags-plan-r2).",
+  "where": "next/tests/unit/test_gate_plan_route.py"
+ },
+ {
+  "id": "WR-flags-plan-C2-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "Left by the second confirmation (minor; not on the path of ordinary use): New text of the WR-16 fix. _status_project's docstring says 30 open unit decisions; the loop opens 24 (range(1, 25)), and the account says 25. x2 passes, measured at 23 decisions kept with decisions_more 1 from the fitter, problems emptied, compact whole 8,150 bytes. It rides the light round the unit's join owes (widen-flags-plan-r2).",
+  "where": "next/tests/cross/test_team_sync__flags_plan.py"
+ },
+ {
+  "id": "FC-6",
+  "outcome": "fixed",
+  "what_was_done": "Built by the unit: All three parts. (1) config.leaf answers for a person's flags key: a fifth form of leaf, flags.<k> for k in ST.PERSON_KEYS, the Leaf built from ST.KEYS's kind (bool, int, str, list kinds and choices); any other flags.* spelling, a proposal's key included, stays None. (2) vsdd config set writes the key and the loader takes it (test_flags_plan_leaf.py::test_l1_set_and_load_through_the_command). (3) Any other flags.* key is refused: for a proposal's key the command prints 'flags.decision is not a key that can be set' with exit 2 (test_flags_plan_leaf.py::test_l1_every_person_key_sets_and_loads, test_l2_refusals_are_exit_2).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/config.py (leaf's fifth form); next/tests/unit/test_config_keys.py::test_leaf_table (flags.require, flags.enabled, flags.decision); next/tests/unit/test_flags_plan_leaf.py"
+ },
+ {
+  "id": "WB-flags-core-5",
+  "outcome": "fixed",
+  "what_was_done": "Built by the unit: The leaf form flags.<k> the finding asked for stands (this unit's part of the finding flags-core handed on); the cross test through the real loader is next/tests/unit/test_flags_plan_leaf.py::test_l1_set_and_load_through_the_loader, which loads a factory.toml whose [flags] holds a person's key and reads the values back through config.loads.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/config.py; next/tests/unit/test_flags_plan_leaf.py"
+ },
+ {
+  "id": "the rev keyword",
+  "outcome": "fixed",
+  "what_was_done": "Built by the unit: SC.scan gained the keyword rev (the commit the bytes come from), files_at answers a commit's regular files, and the worker reads the blobs by id from one git cat-file --batch child; SCK's reads and bypasses hand a rev on, and D6's counts run with rev the head. Tests: test_flags_plan_scan.py (n1, n2).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/scanner.py; next/plugins/vsdd-factory/py/vsdd/state/gitrun.py (cat_file_batch); next/tests/unit/test_flags_plan_scan.py"
+ },
+ {
+  "id": "FP-1",
+  "outcome": "fixed",
+  "what_was_done": "The builder's finding (minor, the plan's FP-1), fixed in the unit: rewrite/spec/topics/state-layout.md names local/flags.json, the fill's memory of the last scan, with the link to the flag-checks table. The file is outside the unit's lines: the report-taker read the diff (one clause added to D31's sentence) and returned the path line (a hunk); the orchestrating session sanctions it by adding the line.",
+  "where": "rewrite/spec/topics/state-layout.md"
+ },
+ {
+  "id": "FP-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "The builder's finding (minor, package S2c): the pages topics/briefing.md and topics/status-report.md do not name the lines of the flags section the unit builds (at most three lines in the briefing's slot problems; the state, the overrides and one line a story in the report). Not this unit's pages: to a spec round.",
+  "where": "rewrite/spec/topics/briefing.md; rewrite/spec/topics/status-report.md"
+ },
+ {
+  "id": "FP-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "The builder's finding (minor, packages F3 and G5): the plan packet does not print PC.departures and the spec packet does not print metrics.flags.counts; the data side is built here and the packets are flags-lifecycle's (in flight); the page commands/gate-spec.md carries no sentence that --only flags runs F-CHOICE alone (FP-5).",
+  "where": "rewrite/spec/commands/gate-spec.md; the plan and spec packets"
+ },
+ {
+  "id": "FP-6",
+  "outcome": "left-for-builder",
+  "what_was_done": "The builder's finding (minor, package S3), the declared limit: in a project whose project.layout is hub, F-CHOICE and F-REQUIRE's plan answer the unmeasured line 'hub layout is not built yet' (the gate exits 1) and F-FILL copies the approved table and scans nothing. The builder names hub-state; READ AT THE REPORT: it is hub-gates (in flight) whose worktree gives the plan's flag checks the member reading (integration_head and _head_class_files take a repo), on flags-plan AS BUILT: at its sync it replaces these answers and brings test_q3_hub_layout_fails_the_plan and its break row level.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py; next/plugins/vsdd-factory/py/vsdd/flags/fill.py"
+ },
+ {
+  "id": "WB-flags-plan-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "The builder's finding (minor): the unmeasured cell of F-CHOICE's row in tables/flag-checks.toml does not say that a contract file that cannot be read is unmeasured, never a pass; the code answers so. One sentence, to a spec round.",
+  "where": "rewrite/spec/tables/flag-checks.toml"
+ },
+ {
+  "id": "WB-flags-plan-2",
+  "outcome": "rejected",
+  "what_was_done": "Nothing to change in the unit: the cross test x1 proves that the row flags_fill is registered in the table the story frame runs and that the real fill fills; a whole `vsdd survey story` to the settle step needs a live run frame, which is the orchestrating session's real story run on a project with flags on.",
+  "where": "next/tests/cross/test_survey_build__flags_plan.py"
+ },
+ {
+  "id": "WB-flags-plan-3",
+  "outcome": "rejected",
+  "what_was_done": "Nothing to change: the unit reads the three flags states at the parse's top level, where they stand; recorded for a later reader of the values map.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_flags.py"
+ },
+ {
+  "id": "WR-flags-plan-F1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "The first fixer's finding (major, package F2, flags-story's file; the reviewer's WR-flags-plan-14), open: SCK._scan with rev takes its file list from tracked_of_class, the checkout's git ls-files, not from the commit: a file staged in the checkout but absent at the head makes the scan unmeasured with no word, and a head-only file the checkout does not track is never scanned, so counts and inherited records come up short. The reviewer's WR-flags-plan-14; this unit's SC.files_at exists for the purpose and nothing calls it. The unit's own symptom is eased by the fix of WR-flags-plan-3 (every unmeasured line is a finding, so the gate no longer passes), but the counts and the inherited records still run short. MEASURED BY THE REPORT-TAKER ON THE TRIAL JOIN (flags-plan above the stack's flags-story as it closed; U/.orch/flags-plan-join/README.txt): with one new source file staged and not committed in the root checkout, which is the person's own, and the integration head moved by one commit, the fill answers refused ('cannot measure: src/new.py cannot be read') and remembers it, and from then on the plan gate carries F-REQUIRE:unmeasured ('the last fill was refused') for the whole plan and for one story, so no story is admitted until the person commits or unstages the file: loud and wrong, since a file that is not at the head is no fault; with the root checkout on a branch that lacks a file the integration head holds, the fill answers filled, scanned true, and the key that file reads gets no inherited record: silent. A PROJECT WITH FLAGS ON MEETS THE FIRST IN ORDINARY USE whenever its person keeps staged work or a branch of their own in the root checkout (the fixer marked it on the path). To widen-flags-plan-r2: with rev, the scan lists SC.files_at(tree, rev) classed by path_class in place of tracked_of_class, with a test of a staged file and of a head-only file and the break 'tracked_of_class under rev'.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py (_scan)"
+ },
+ {
+  "id": "WR-flags-plan-F1-2",
+  "outcome": "rejected",
+  "what_was_done": "A duplicate of WR-flags-story-F1-1, which stands triaged to the close-out: wf-ingest's cross test tests/cross/test_survey_build__wf_ingest.py writes an event log under the repository's own next/.factory (an ignored file; three more events were written during this unit's lines).",
+  "where": "next/tests/cross/test_survey_build__wf_ingest.py"
+ },
+ {
+  "id": "WR-config-set-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "An entry of config-set (S1) that the launch notes handed this unit and that it handed back with the reason: Handed back to S1 by WR-flags-plan-25's resolution: the three stale texts live in tests/unit/config_schema_parity.py and tests/unit/test_config_set_edit.py and the fourth sentence in config.py above DEFAULT_STRENGTH, outside this unit's paths. Reason: a hunk here would exceed the unit's sanctioned lines. The unit's own list keys do not take that branch.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_config_set.py; next/tests/unit/config_schema_parity.py; next/tests/unit/test_config_set_edit.py"
+ },
+ {
+  "id": "WR-config-set-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "An entry of config-set (S1) that the launch notes handed this unit and that it handed back with the reason: Handed back to S1 by WR-flags-plan-25's resolution: the repair is _value_argument's non-text branch in next/plugins/vsdd-factory/py/vsdd/state/cmd_config_set.py and the T19 row beside it, neither of which this unit's paths cover. Reason: a hunk here would exceed the unit's sanctioned lines. The unit's own list keys do not take that branch.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_config_set.py; next/tests/unit/config_schema_parity.py; next/tests/unit/test_config_set_edit.py"
+ },
+ {
+  "id": "ORCH-259",
+  "outcome": "left-for-builder",
+  "what_was_done": "The report-taker's finding at the second trial of the join, open: on a tree that holds flags-jobs and flags-plan, flags-jobs' test tests/unit/test_flags_jobs_b.py::test_headings_real, which skips until artifacts.headings stands, runs for the first time and fails (TypeError: list indices must be integers or slices, not tuple): it expects the public walker to answer line indices, and flags-plan's alias answers (level, text) pairs as its plan says; flags-jobs' stand-in of the plan module is owed away at the same meeting.",
+  "where": "next/tests/unit/test_flags_jobs_b.py; next/plugins/vsdd-factory/py/vsdd/state/artifacts.py; next/tests/unit/flags_jobs_project.py"
+ }
+]

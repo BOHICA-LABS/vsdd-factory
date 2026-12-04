@@ -5781,3 +5781,11 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 23:36 fix-dev-fd closed at its first confirmation by my ruling (ORCH-145 confirmed; its second pass for two minors stopped, nothing changed); a fork takes its report; the landing follows its join. Written at 23:36.
 
 - 23:38 flags-approve built (9b37ea01); the cut of flags-duties is being made by a fork. Written at 23:38.
+
+- 00:01 fix-dev-fd joined onto the forty-level top as 7c7d2f62 (closed at its first confirmation, ORCH-145 fixed, sealed 8f322a6d); the whole suite runs; the landing needs it green. Written at 00:05.
+
+- 23:52 flags-plan's report taken: closed, sealed dd0abea2; it joins above flags-jobs; its stopped-replay round is prepared with WR-flags-plan-F1-1 and ORCH-259 ruled in. Written at 00:05.
+
+- 23:53 the second continuation of B-R4 read: no; a new blocker ORCH-256 (specification reviews of feature and spec stored with review data the tool does not count); ORCH-257 and ORCH-258; the round fix-review-data is being prepared. Written at 00:05.
+
+- 00:03 fix-team-hosted's report taken: closed, sealed df0b2fbe, tests/team green under Python 3.11 and 3.15; it joins before the landing; fix-spec-assessments reported; team-mint built. Written at 00:05.

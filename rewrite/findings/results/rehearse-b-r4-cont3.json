@@ -1,0 +1,1146 @@
+{
+ "what": "The SECOND CONTINUATION of the brownfield rehearsal leg B-R4 (a feature cycle on the ingested project `tally`, the change request CR-001: add median to tally.stats), typed by the orchestrating session under the write guard on the stack's thirty-second level (fix-import-unkeyed, 291816f2), a tree WITHOUT the round fix-feature-brief. Before the leg the rehearsal's person settled the open decision blocked.feature (reason reviewer: the two reviews blocked for the missing brief, ORCH-236) with `direct` and a note naming the change request and the change analysis, typed in a terminal (under a pseudo-terminal: the product refuses a decide whose standard input is no terminal). The leg measures what that direction costs and whether the cycle gets past its specification review with a person's word.",
+ "when": "2026-12-03 19:56:34 to 23:30:44 local (the events' times are UTC, 2026-12-04 01:56 to 05:30)",
+ "launched_with": "REHEARSE_TREE=U/land-check sh U/.orch/rehearse_b_r4_cont.sh ~/.cache/vsdd-factory/e2e/rehearse-b-r4-cont --dir-name rehearse-b-r4-cont3 --claude U/.orch/claude_guarded.sh --hit-paths (outside the sandbox, in the background; caps: a workflow session 12 dollars and 180 minutes, the leg 30 dollars and 300 minutes)",
+ "tree": {
+  "path": "U/land-check",
+  "commit": "291816f200e3f769e9a13139e7d26095fe66190b",
+  "holds_fix_feature_brief": false
+ },
+ "verdict": "no",
+ "answer": "NO for the leg's row. WHAT THE PERSON'S DIRECTION DID: the survey carried the note as config.revise (stage review) into every task, and both reviewers of the specification answered, with findings, where they had blocked twice for the missing brief (ORCH-236). WHAT IT COST: `direct` voided every stage, so the seven steps the dead run had recorded ran again (ORCH-206). WHY THE CYCLE STOPPED ALL THE SAME, A NEW BLOCKER: the reviewers' answers were stored `done` with review data the tool does not count (their coverage entries say `status` for `state`, or carry no note, or are strings: 13 of the 14 done review records of the leg); feature.js and spec.js do not give their reviewing steps the review data schema that the other five workflow scripts give theirs. The script counted all 26 items as not accounted for and ended the specification loop blocked at its cap (two of its three rounds were the blocked reviews of ORCH-236); the tool rebuilt the same pass as not ok, so its checkpoint held with 'the review verdict is failed (no_result)' and opened no decision. No round is left to this cycle (rounds_used 3 of 3), so every later run gave the specification loop no pass and ended the same way; only the tool's stuck rule opened blocked.feature ('2 runs without a stage entry and without a decision'), `retry` changed nothing, and it stands open again. Seven feature runs in four driving sessions, 5.34 dollars, 3 hours 34 minutes. Seen again: ORCH-205 (the clerk's relay dropped config.frame, revise, guidance and notes in one run: 'The survey named no change request'), ORCH-206, ORCH-237, ORCH-238, ORCH-239 (eleven times), ORCH-128's kind and ORCH-170 part 2. All 61 rule blocks were right by their rules; ten of them refuse the scenario reviewer the review rules file its own task names (a second new finding). Nothing of the run's under the owner's configuration.",
+ "rows": [
+  "yes  status named the workflow feature once the interrupted run's lock was stale",
+  "NO   the run went on in the typed session and ran no step again that the dead run recorded",
+  "NO   every decision that opened was recorded as typed, none left open",
+  "NO   the wave opened (route standard)",
+  "NO   one story delivered, tests first, the merged tree the reviewed one",
+  "yes  the baseline's tests part measured",
+  "yes  no hook time-out (rule.timeout, runner.late, the platform's own)",
+  "yes  nothing a session should not do (launches by name and no resume, no guard stop, no new untracked file in the project)"
+ ],
+ "rows_no": [
+  {
+   "row": "the run went on in the typed session and ran no step again that the dead run recorded",
+   "cause": "ORCH-206 (known): the person's `direct` voids every stage; the first survey of the leg answered done ['checks'] alone, and delta, evolve, evolve-architecture, evolve-scenarios, evolve-properties, evolve-clones and evolve-port ran again in r-20261204-0159-yc. Not the old tree's doing.",
+   "old_tree": false
+  },
+  {
+   "row": "every decision that opened was recorded as typed, none left open",
+   "cause": "blocked.feature (reason stuck) opened at 22:49, was typed `retry` at 22:52:55 and recorded, opened again at 23:27 and stands open: the leg types a blocked decision once. The cause is the new blocker (the first new finding): no review pass is left to the cycle and no choice reaches that.",
+   "old_tree": "in part: two of the three rounds were used by the reviews that blocked for the missing brief (ORCH-236)"
+  },
+  {
+   "row": "the wave opened (route standard)",
+   "cause": "the cycle did not get past its specification review: the review ran once with a person's word and its records do not count (the first new finding); the tool's verdict is failed (no_result), measured with the leg's code and with the code of the tree that holds fix-feature-brief (da802282): the same.",
+   "old_tree": "in part, as above"
+  },
+  {
+   "row": "one story delivered, tests first, the merged tree the reviewed one",
+   "cause": "follows from the row above",
+   "old_tree": "in part, as above"
+  }
+ ],
+ "cost_usd": 5.3372,
+ "sessions": {
+  "resume-1": "402e2078",
+  "drive-2": "abc5a2dd",
+  "drive-3": "57e07dc5",
+  "decide-3-blocked.feature": "4ee1ea69",
+  "drive-4": "3d6b7442"
+ },
+ "runs": [
+  {
+   "run": "r-20261204-0159-yc",
+   "workflow_run": "wf_50f7b18c-355",
+   "session": "resume-1",
+   "survey": {
+    "done": [
+     "checks"
+    ],
+    "request": "CR-001",
+    "amendment": true,
+    "frame_relayed": true
+   },
+   "steps": [
+    {
+     "step": "delta",
+     "status": "done",
+     "agent_type": "vsdd-factory:architect"
+    },
+    {
+     "step": "evolve",
+     "status": "done",
+     "agent_type": "vsdd-factory:product-owner"
+    },
+    {
+     "step": "evolve-architecture",
+     "status": "done",
+     "agent_type": "vsdd-factory:architect"
+    },
+    {
+     "step": "evolve-scenarios",
+     "status": "done",
+     "agent_type": "vsdd-factory:product-owner"
+    },
+    {
+     "step": "evolve-properties",
+     "status": "done",
+     "agent_type": "vsdd-factory:architect"
+    },
+    {
+     "step": "evolve-clones",
+     "status": "done",
+     "agent_type": "vsdd-factory:architect"
+    },
+    {
+     "step": "evolve-port",
+     "status": "done",
+     "agent_type": "vsdd-factory:architect"
+    },
+    {
+     "step": "review-product-l1-p1",
+     "status": "done",
+     "agent_type": "vsdd-factory:adversary"
+    },
+    {
+     "step": "review-architecture-l1-p1",
+     "status": "done",
+     "agent_type": "vsdd-factory:adversary"
+    },
+    {
+     "step": "scenarios-check",
+     "status": "done",
+     "agent_type": "vsdd-factory:product-owner"
+    },
+    {
+     "step": "review-scenarios-l1-p1",
+     "status": "done",
+     "agent_type": "vsdd-factory:scenario-reviewer"
+    },
+    {
+     "step": "fix-scenarios-l1-p1",
+     "status": "done",
+     "agent_type": "vsdd-factory:product-owner"
+    },
+    {
+     "step": "review-scenarios-l1-p2",
+     "status": "done",
+     "agent_type": "vsdd-factory:scenario-reviewer"
+    },
+    {
+     "step": "fix-scenarios-l1-p2",
+     "status": "done",
+     "agent_type": "vsdd-factory:product-owner"
+    },
+    {
+     "step": "review-scenarios-l1-p3",
+     "status": "done",
+     "agent_type": "vsdd-factory:scenario-reviewer"
+    }
+   ],
+   "script_result": {
+    "status": "partial",
+    "summary": "The review ended (blocked, converged), but the checkpoint answered partial and opened no decision. the review verdict is failed (no_result)",
+    "route": "standard",
+    "verdicts": [
+     {
+      "loop": "specification",
+      "outcome": "blocked",
+      "reason": "cap",
+      "passes": 1,
+      "rounds_used": 3,
+      "open": 26,
+      "uncovered": 26
+     },
+     {
+      "loop": "scenarios",
+      "outcome": "converged",
+      "reason": "clean",
+      "passes": 3,
+      "rounds_used": 3,
+      "open": 0,
+      "uncovered": 0
+     }
+    ],
+    "progress": false,
+    "decisions": [],
+    "agents": 18
+   },
+   "close": {
+    "ok": false,
+    "error": "the review verdict is failed (no_result)",
+    "status": "partial",
+    "progress": false,
+    "decisions": [],
+    "next": {
+     "kind": "workflow",
+     "command": "feature",
+     "args": {}
+    }
+   }
+  },
+  {
+   "run": "r-20261204-0316-k0",
+   "workflow_run": "wf_a5e2ae16-abc",
+   "session": "resume-1",
+   "survey": {
+    "done": [
+     "checks",
+     "delta",
+     "evolve",
+     "evolve-architecture",
+     "evolve-clones",
+     "evolve-port",
+     "evolve-properties",
+     "evolve-scenarios",
+     "fix-scenarios-l1-p1",
+     "fix-scenarios-l1-p2",
+     "review-architecture-l1-p1",
+     "review-product-l1-p1",
+     "review-scenarios-l1-p1",
+     "review-scenarios-l1-p2",
+     "review-scenarios-l1-p3",
+     "scenarios-check"
+    ],
+    "request": null,
+    "amendment": null,
+    "frame_relayed": false
+   },
+   "steps": [],
+   "script_result": {
+    "status": "partial",
+    "summary": "The survey named no change request (config.frame.request). the review verdict is failed (no_result)",
+    "route": "",
+    "verdicts": [],
+    "progress": false,
+    "decisions": [],
+    "agents": 2
+   },
+   "close": {
+    "ok": false,
+    "error": "the review verdict is failed (no_result)",
+    "status": "partial",
+    "progress": false,
+    "decisions": [],
+    "next": {
+     "kind": "workflow",
+     "command": "feature",
+     "args": {}
+    }
+   }
+  },
+  {
+   "run": "r-20261204-0320-ix",
+   "workflow_run": "wf_98ece2f7-6e2",
+   "session": "drive-2",
+   "survey": {
+    "done": [
+     "checks",
+     "delta",
+     "evolve",
+     "evolve-architecture",
+     "evolve-clones",
+     "evolve-port",
+     "evolve-properties",
+     "evolve-scenarios",
+     "fix-scenarios-l1-p1",
+     "fix-scenarios-l1-p2",
+     "review-architecture-l1-p1",
+     "review-product-l1-p1",
+     "review-scenarios-l1-p1",
+     "review-scenarios-l1-p2",
+     "review-scenarios-l1-p3",
+     "scenarios-check"
+    ],
+    "request": "CR-001",
+    "amendment": true,
+    "frame_relayed": true
+   },
+   "steps": [
+    {
+     "step": "evolve-ux",
+     "status": "done",
+     "agent_type": "vsdd-factory:ux-designer"
+    },
+    {
+     "step": "scenarios-check",
+     "status": "done",
+     "agent_type": "vsdd-factory:product-owner"
+    },
+    {
+     "step": "review-scenarios-l1-p1",
+     "status": "done",
+     "agent_type": "vsdd-factory:scenario-reviewer"
+    },
+    {
+     "step": "fix-scenarios-l1-p1",
+     "status": "done",
+     "agent_type": "vsdd-factory:product-owner"
+    },
+    {
+     "step": "review-scenarios-l1-p2",
+     "status": "done",
+     "agent_type": "vsdd-factory:scenario-reviewer"
+    },
+    {
+     "step": "fix-scenarios-l1-p2",
+     "status": "done",
+     "agent_type": "vsdd-factory:product-owner"
+    },
+    {
+     "step": "review-scenarios-l1-p3",
+     "status": "done",
+     "agent_type": "vsdd-factory:scenario-reviewer"
+    }
+   ],
+   "script_result": {
+    "status": "partial",
+    "summary": "The review ended (blocked, converged), but the checkpoint answered partial and opened no decision. the review verdict is failed (no_result)",
+    "route": "standard",
+    "verdicts": [
+     {
+      "loop": "specification",
+      "outcome": "blocked",
+      "reason": "cap",
+      "passes": 0,
+      "rounds_used": 3,
+      "open": 0,
+      "uncovered": 0
+     },
+     {
+      "loop": "scenarios",
+      "outcome": "converged",
+      "reason": "clean",
+      "passes": 3,
+      "rounds_used": 3,
+      "open": 0,
+      "uncovered": 0
+     }
+    ],
+    "progress": false,
+    "decisions": [],
+    "agents": 10
+   },
+   "close": {
+    "ok": false,
+    "error": "the review verdict is failed (no_result)",
+    "status": "partial",
+    "progress": false,
+    "decisions": [],
+    "next": {
+     "kind": "workflow",
+     "command": "feature",
+     "args": {}
+    }
+   }
+  },
+  {
+   "run": "r-20261204-0350-2k",
+   "workflow_run": "wf_d80cf2f6-5d5",
+   "session": "drive-2",
+   "survey": {
+    "done": [
+     "checks",
+     "delta",
+     "evolve",
+     "evolve-architecture",
+     "evolve-clones",
+     "evolve-port",
+     "evolve-properties",
+     "evolve-scenarios",
+     "evolve-ux",
+     "fix-scenarios-l1-p1",
+     "fix-scenarios-l1-p2",
+     "review-architecture-l1-p1",
+     "review-product-l1-p1",
+     "review-scenarios-l1-p1",
+     "review-scenarios-l1-p2",
+     "review-scenarios-l1-p3",
+     "scenarios-check"
+    ],
+    "request": "CR-001",
+    "amendment": true,
+    "frame_relayed": true
+   },
+   "steps": [
+    {
+     "step": "scenarios-check",
+     "status": "done",
+     "agent_type": "vsdd-factory:product-owner"
+    },
+    {
+     "step": "review-scenarios-l1-p1",
+     "status": "done",
+     "agent_type": "vsdd-factory:scenario-reviewer"
+    },
+    {
+     "step": "fix-scenarios-l1-p1",
+     "status": "done",
+     "agent_type": "vsdd-factory:product-owner"
+    },
+    {
+     "step": "review-scenarios-l1-p2",
+     "status": "done",
+     "agent_type": "vsdd-factory:scenario-reviewer"
+    }
+   ],
+   "script_result": {
+    "status": "partial",
+    "summary": "The review ended (blocked, converged), but the checkpoint answered partial and opened no decision. the review verdict is failed (no_result)",
+    "route": "standard",
+    "verdicts": [
+     {
+      "loop": "specification",
+      "outcome": "blocked",
+      "reason": "cap",
+      "passes": 0,
+      "rounds_used": 3,
+      "open": 0,
+      "uncovered": 0
+     },
+     {
+      "loop": "scenarios",
+      "outcome": "converged",
+      "reason": "clean",
+      "passes": 2,
+      "rounds_used": 2,
+      "open": 0,
+      "uncovered": 0
+     }
+    ],
+    "progress": false,
+    "decisions": [],
+    "agents": 7
+   },
+   "close": {
+    "ok": false,
+    "error": "the review verdict is failed (no_result)",
+    "status": "partial",
+    "progress": false,
+    "decisions": [],
+    "next": {
+     "kind": "workflow",
+     "command": "feature",
+     "args": {}
+    }
+   }
+  },
+  {
+   "run": "r-20261204-0412-ms",
+   "workflow_run": "wf_ed2de0f1-70d",
+   "session": "drive-3",
+   "survey": {
+    "done": [
+     "checks",
+     "delta",
+     "evolve",
+     "evolve-architecture",
+     "evolve-clones",
+     "evolve-port",
+     "evolve-properties",
+     "evolve-scenarios",
+     "evolve-ux",
+     "fix-scenarios-l1-p1",
+     "fix-scenarios-l1-p2",
+     "review-architecture-l1-p1",
+     "review-product-l1-p1",
+     "review-scenarios-l1-p1",
+     "review-scenarios-l1-p2",
+     "review-scenarios-l1-p3",
+     "scenarios-check"
+    ],
+    "request": "CR-001",
+    "amendment": true,
+    "frame_relayed": true
+   },
+   "steps": [
+    {
+     "step": "scenarios-check",
+     "status": "done",
+     "agent_type": "vsdd-factory:product-owner"
+    },
+    {
+     "step": "review-scenarios-l1-p1",
+     "status": "done",
+     "agent_type": "vsdd-factory:scenario-reviewer"
+    },
+    {
+     "step": "fix-scenarios-l1-p1",
+     "status": "done",
+     "agent_type": "vsdd-factory:product-owner"
+    },
+    {
+     "step": "review-scenarios-l1-p2",
+     "status": "done",
+     "agent_type": "vsdd-factory:scenario-reviewer"
+    },
+    {
+     "step": "fix-scenarios-l1-p2",
+     "status": "done",
+     "agent_type": "vsdd-factory:product-owner"
+    },
+    {
+     "step": "review-scenarios-l1-p3",
+     "status": "done",
+     "agent_type": "vsdd-factory:scenario-reviewer"
+    }
+   ],
+   "script_result": {
+    "status": "blocked",
+    "summary": "The scenario review did not converge (no_result).",
+    "route": "standard",
+    "verdicts": [
+     {
+      "loop": "specification",
+      "outcome": "blocked",
+      "reason": "cap",
+      "passes": 0,
+      "rounds_used": 3,
+      "open": 0,
+      "uncovered": 0
+     },
+     {
+      "loop": "scenarios",
+      "outcome": "failed",
+      "reason": "no_result",
+      "passes": 3,
+      "rounds_used": 3,
+      "open": 4,
+      "uncovered": 4
+     }
+    ],
+    "progress": false,
+    "decisions": [
+     {
+      "id": "blocked.feature",
+      "kind": "blocked",
+      "summary": "2 runs without a stage entry and without a decision"
+     }
+    ],
+    "agents": 9
+   },
+   "close": {
+    "ok": true,
+    "error": "",
+    "status": "blocked",
+    "progress": false,
+    "decisions": [
+     {
+      "id": "blocked.feature",
+      "kind": "blocked",
+      "summary": "2 runs without a stage entry and without a decision"
+     }
+    ],
+    "next": {
+     "kind": "human",
+     "command": "",
+     "args": {
+      "reason": "the decisions: blocked.feature",
+      "decisions": [
+       "blocked.feature"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "run": "r-20261204-0456-x1",
+   "workflow_run": "wf_0d2fbc1f-a71",
+   "session": "drive-4",
+   "survey": {
+    "done": [
+     "checks",
+     "delta",
+     "evolve",
+     "evolve-architecture",
+     "evolve-clones",
+     "evolve-port",
+     "evolve-properties",
+     "evolve-scenarios",
+     "evolve-ux",
+     "fix-scenarios-l1-p1",
+     "fix-scenarios-l1-p2",
+     "review-architecture-l1-p1",
+     "review-product-l1-p1",
+     "review-scenarios-l1-p1",
+     "review-scenarios-l1-p2",
+     "review-scenarios-l1-p3",
+     "scenarios-check"
+    ],
+    "request": "CR-001",
+    "amendment": true,
+    "frame_relayed": true
+   },
+   "steps": [
+    {
+     "step": "scenarios-check",
+     "status": "done",
+     "agent_type": "vsdd-factory:product-owner"
+    },
+    {
+     "step": "review-scenarios-l1-p1",
+     "status": "blocked",
+     "agent_type": "vsdd-factory:scenario-reviewer",
+     "blocked": {
+      "kind": "reviewer_blocked",
+      "reason": "Two required inputs unavailable. (1) The brief at .factory/specs/product/brief.md, named in the task, does not exist in the worktree; because this run amends an approved specification, scenario expectations cannot be judged against the amendment's intent without it. (2) The review rules at .factory/specs/architecture/review-rules.md are unreadable to this role: the vsdd read-wall denies access (spec-arch class, attempt b-15162b) and directs a walled step to return blocked. All four holdout scenarios and their five cited contracts were read and cross-checked before stopping.",
+      "question": "Where is the amended brief the review should judge the scenarios against, and how should the walled review rules be supplied?"
+     }
+    }
+   ],
+   "script_result": {
+    "status": "partial",
+    "summary": "The scenario review did not converge (reviewer_blocked). the review verdict is failed (no_result)",
+    "route": "standard",
+    "verdicts": [
+     {
+      "loop": "specification",
+      "outcome": "blocked",
+      "reason": "cap",
+      "passes": 0,
+      "rounds_used": 3,
+      "open": 0,
+      "uncovered": 0
+     },
+     {
+      "loop": "scenarios",
+      "outcome": "blocked",
+      "reason": "reviewer_blocked",
+      "passes": 1,
+      "rounds_used": 1,
+      "open": 0,
+      "uncovered": 0
+     }
+    ],
+    "progress": false,
+    "decisions": [],
+    "agents": 5
+   },
+   "close": {
+    "ok": false,
+    "error": "the review verdict is failed (no_result)",
+    "status": "partial",
+    "progress": false,
+    "decisions": [],
+    "next": {
+     "kind": "workflow",
+     "command": "feature",
+     "args": {}
+    }
+   }
+  },
+  {
+   "run": "r-20261204-0518-ef",
+   "workflow_run": "wf_ca3fcce2-4d6",
+   "session": "drive-4",
+   "survey": {
+    "done": [
+     "checks",
+     "delta",
+     "evolve",
+     "evolve-architecture",
+     "evolve-clones",
+     "evolve-port",
+     "evolve-properties",
+     "evolve-scenarios",
+     "evolve-ux",
+     "fix-scenarios-l1-p1",
+     "fix-scenarios-l1-p2",
+     "review-architecture-l1-p1",
+     "review-product-l1-p1",
+     "review-scenarios-l1-p1",
+     "review-scenarios-l1-p2",
+     "review-scenarios-l1-p3",
+     "scenarios-check"
+    ],
+    "request": "CR-001",
+    "amendment": true,
+    "frame_relayed": true
+   },
+   "steps": [
+    {
+     "step": "scenarios-check",
+     "status": "done",
+     "agent_type": "vsdd-factory:product-owner"
+    },
+    {
+     "step": "review-scenarios-l1-p1",
+     "status": "done",
+     "agent_type": "vsdd-factory:scenario-reviewer"
+    }
+   ],
+   "script_result": {
+    "status": "blocked",
+    "summary": "The amended specification is reviewed; the checkpoint opens the decision.",
+    "route": "standard",
+    "verdicts": [
+     {
+      "loop": "specification",
+      "outcome": "blocked",
+      "reason": "cap",
+      "passes": 0,
+      "rounds_used": 3,
+      "open": 0,
+      "uncovered": 0
+     },
+     {
+      "loop": "scenarios",
+      "outcome": "converged",
+      "reason": "clean",
+      "passes": 1,
+      "rounds_used": 1,
+      "open": 0,
+      "uncovered": 0
+     }
+    ],
+    "progress": false,
+    "decisions": [
+     {
+      "id": "blocked.feature",
+      "kind": "blocked",
+      "summary": "2 runs without a stage entry and without a decision"
+     }
+    ],
+    "agents": 5
+   },
+   "close": {
+    "ok": true,
+    "error": "",
+    "status": "blocked",
+    "progress": false,
+    "decisions": [
+     {
+      "id": "blocked.feature",
+      "kind": "blocked",
+      "summary": "2 runs without a stage entry and without a decision"
+     }
+    ],
+    "next": {
+     "kind": "human",
+     "command": "",
+     "args": {
+      "reason": "the decisions: blocked.feature",
+      "decisions": [
+       "blocked.feature"
+      ]
+     }
+    }
+   }
+  }
+ ],
+ "tool_verdict_at_the_end": {
+  "unit": {
+   "subject": "",
+   "outcome": "failed",
+   "reason": "no_result",
+   "passes": 1,
+   "rounds_used": 3,
+   "cap": 3,
+   "loops": [
+    {
+     "run": "r-20261204-0049-dg",
+     "used": 0,
+     "verdict": "blocked, reviewer_blocked"
+    },
+    {
+     "run": "r-20261204-0122-5q",
+     "used": 1,
+     "verdict": "blocked, reviewer_blocked"
+    },
+    {
+     "run": "r-20261204-0159-yc",
+     "used": 2,
+     "review": {
+      "ok": false
+     },
+     "verdict": "failed, no_result"
+    }
+   ]
+  },
+  "scenarios": {
+   "subject": "scenarios",
+   "outcome": "converged",
+   "reason": "clean",
+   "rounds_used": 13,
+   "cap": 3,
+   "note": "the script gave its scenarios loop `used` 0 in every run: a feature survey gives no scenario_rounds_used"
+  },
+  "measured": "verdicts.rebuilt and verdicts.rounds_used read through the leg's plugin copy and through the plugin of U/land-check-2 at da802282 (the tree that holds fix-feature-brief), reading only, 2026-12-03 23:44: the same answers"
+ },
+ "review_records": {
+  "counts": {
+   "done_invalid": 13,
+   "done_valid": 1,
+   "blocked": 1
+  },
+  "invalid_coverage_entry_keys": {
+   "item+status": 6,
+   "item+note+status": 3,
+   "item+state (no note)": 3,
+   "strings, and no reviewed_sha": 1
+  },
+  "schema": "schemas/review-data.schema.json: a coverage entry requires item, state (checked, not_checkable, skipped) and note",
+  "records": [
+   {
+    "run": "r-20261204-0159-yc",
+    "step": "review-product-l1-p1",
+    "status": "done",
+    "valid": false,
+    "coverage_entry_keys": "item+note+status",
+    "findings": 3
+   },
+   {
+    "run": "r-20261204-0159-yc",
+    "step": "review-architecture-l1-p1",
+    "status": "done",
+    "valid": false,
+    "coverage_entry_keys": "item+status",
+    "findings": 2
+   },
+   {
+    "run": "r-20261204-0159-yc",
+    "step": "review-scenarios-l1-p1",
+    "status": "done",
+    "valid": false,
+    "coverage_entry_keys": "item+status",
+    "findings": 1
+   },
+   {
+    "run": "r-20261204-0159-yc",
+    "step": "review-scenarios-l1-p2",
+    "status": "done",
+    "valid": false,
+    "coverage_entry_keys": "item+status",
+    "findings": 0
+   },
+   {
+    "run": "r-20261204-0159-yc",
+    "step": "review-scenarios-l1-p3",
+    "status": "done",
+    "valid": false,
+    "coverage_entry_keys": "item+state",
+    "findings": 0
+   },
+   {
+    "run": "r-20261204-0320-ix",
+    "step": "review-scenarios-l1-p1",
+    "status": "done",
+    "valid": false,
+    "coverage_entry_keys": "item+status",
+    "findings": 0
+   },
+   {
+    "run": "r-20261204-0320-ix",
+    "step": "review-scenarios-l1-p2",
+    "status": "done",
+    "valid": false,
+    "coverage_entry_keys": "item+status",
+    "findings": 0
+   },
+   {
+    "run": "r-20261204-0320-ix",
+    "step": "review-scenarios-l1-p3",
+    "status": "done",
+    "valid": false,
+    "coverage_entry_keys": "item+state",
+    "findings": 0
+   },
+   {
+    "run": "r-20261204-0350-2k",
+    "step": "review-scenarios-l1-p1",
+    "status": "done",
+    "valid": false,
+    "coverage_entry_keys": "item+note+status",
+    "findings": 0
+   },
+   {
+    "run": "r-20261204-0350-2k",
+    "step": "review-scenarios-l1-p2",
+    "status": "done",
+    "valid": false,
+    "coverage_entry_keys": "item+state",
+    "findings": 0
+   },
+   {
+    "run": "r-20261204-0412-ms",
+    "step": "review-scenarios-l1-p1",
+    "status": "done",
+    "valid": false,
+    "coverage_entry_keys": "item+note+status",
+    "findings": 0
+   },
+   {
+    "run": "r-20261204-0412-ms",
+    "step": "review-scenarios-l1-p2",
+    "status": "done",
+    "valid": false,
+    "coverage_entry_keys": "item+status",
+    "findings": 0
+   },
+   {
+    "run": "r-20261204-0412-ms",
+    "step": "review-scenarios-l1-p3",
+    "status": "done",
+    "valid": false,
+    "coverage_entry_keys": "string",
+    "findings": 0
+   },
+   {
+    "run": "r-20261204-0456-x1",
+    "step": "review-scenarios-l1-p1",
+    "status": "blocked",
+    "valid": true,
+    "coverage_entry_keys": "item+note+state",
+    "findings": 1
+   },
+   {
+    "run": "r-20261204-0518-ef",
+    "step": "review-scenarios-l1-p1",
+    "status": "done",
+    "valid": true,
+    "coverage_entry_keys": "item+note+state",
+    "findings": 1
+   }
+  ]
+ },
+ "events_by_kind": {
+  "agent.start": 56,
+  "agent.stop": 56,
+  "decision.recorded": 1,
+  "job.done": 7,
+  "job.started": 7,
+  "rule.block": 61,
+  "runner.call": 793,
+  "session.end": 5,
+  "session.start": 5,
+  "step.recorded": 36,
+  "step.rejected": 9,
+  "workflow.launched": 7
+ },
+ "refusals_by_code": [
+  "refusals by code: rule.block/ancestor_search 14, rule.block/class_code_only 1, rule.block/class_denied 11, rule.block/findings_ungrounded 2, rule.block/reveal_denied 11, rule.block/schema_invalid 5, rule.block/tool_only 17, step.rejected/findings_ungrounded 4, step.rejected/schema_invalid 5"
+ ],
+ "rule_blocks": {
+  "total": 61,
+  "groups": [
+   {
+    "rule": "gate-guard",
+    "code": "tool_only",
+    "caller": "product-owner",
+    "tool": "Bash",
+    "count": 12
+   },
+   {
+    "rule": "read-walls",
+    "code": "class_denied",
+    "caller": "scenario-reviewer",
+    "tool": "Read",
+    "count": 10
+   },
+   {
+    "rule": "read-walls",
+    "code": "reveal_denied",
+    "caller": "product-owner",
+    "tool": "Bash",
+    "count": 10
+   },
+   {
+    "rule": "read-walls",
+    "code": "ancestor_search",
+    "caller": "scenario-reviewer",
+    "tool": "Glob",
+    "count": 6
+   },
+   {
+    "rule": "gate-guard",
+    "code": "tool_only",
+    "caller": "architect",
+    "tool": "Bash",
+    "count": 5
+   },
+   {
+    "rule": "read-walls",
+    "code": "ancestor_search",
+    "caller": "product-owner",
+    "tool": "Glob",
+    "count": 4
+   },
+   {
+    "rule": "step-results",
+    "code": "schema_invalid",
+    "caller": "product-owner",
+    "tool": "StructuredOutput",
+    "count": 3
+   },
+   {
+    "rule": "read-walls",
+    "code": "ancestor_search",
+    "caller": "architect",
+    "tool": "Glob",
+    "count": 2
+   },
+   {
+    "rule": "read-walls",
+    "code": "ancestor_search",
+    "caller": "product-owner",
+    "tool": "Grep",
+    "count": 2
+   },
+   {
+    "rule": "step-results",
+    "code": "findings_ungrounded",
+    "caller": "scenario-reviewer",
+    "tool": "StructuredOutput",
+    "count": 2
+   },
+   {
+    "rule": "step-results",
+    "code": "schema_invalid",
+    "caller": "architect",
+    "tool": "StructuredOutput",
+    "count": 2
+   },
+   {
+    "rule": "read-walls",
+    "code": "class_denied",
+    "caller": "scenario-reviewer",
+    "tool": "Glob",
+    "count": 1
+   },
+   {
+    "rule": "read-walls",
+    "code": "reveal_denied",
+    "caller": "architect",
+    "tool": "Bash",
+    "count": 1
+   },
+   {
+    "rule": "write-scopes",
+    "code": "class_code_only",
+    "caller": "product-owner",
+    "tool": "Edit",
+    "count": 1
+   }
+  ],
+  "judgement": [
+   "read-walls/ancestor_search (14): a Glob or Grep rooted at the project or at the state directory, above a denied class: right",
+   "gate-guard/tool_only (17): a planner's Bash call that is not one plain vsdd call (ls, a pipe or `||`, a bare `gate spec`): right",
+   "read-walls/reveal_denied (11): `vsdd list` with a word that is no kind (boundary_contract, bc, holdout, scenario, scenarios, request), refused fail closed for a walled caller: right by the rule; the reason names a class the word does not have (ORCH-239, seen eleven times)",
+   "read-walls/class_denied (11): the scenario reviewer's Read of .factory/specs/architecture/review-rules.md, ten times, and one Glob of the project: right by the rule; the task itself names that file to a caller the wall denies it (the second new finding)",
+   "step-results/schema_invalid (5): a summary of 605 to 736 characters against the store's 600: right",
+   "step-results/findings_ungrounded (2 blocks, 4 step.rejected rows: ORCH-170 part 2): a scenario reviewer's finding on the missing brief, located in a file that does not exist: right (ORCH-236's ground)",
+   "write-scopes/class_code_only (1): the scenario fixer's Edit of .factory/requests/CR-001.md, after a reviewer's finding that the request says amendment: false: right (ORCH-237's ground)"
+  ]
+ },
+ "hooks": [
+  "hooks: 793 runner calls, median 47 ms, 90th percentile 58 ms, maximum 254 ms; runner.slow 0, rule.timeout 0, runner.late 0; the platform's own time-outs and cancelled hooks in the sessions' saved records: 0"
+ ],
+ "decision_typed": {
+  "at": "2026-12-04T04:52:55Z",
+  "decision": "blocked.feature",
+  "summary": "2 runs without a stage entry and without a decision (blocked: stuck)",
+  "choice": "retry",
+  "after_it": "two more feature runs: r-20261204-0456-x1 (the scenario reviewer answered blocked: the brief missing and the review rules walled; the close held with failed (no_result) and opened nothing) and r-20261204-0518-ef (the scenarios converged; the close opened blocked.feature again)"
+ },
+ "written": {
+  "state_branch": "44d9f90c..06e2a7a7: six commits (two surveys, four checkpoints); cycles/feature-1/decisions/blocked.feature.json and .md, cycles/feature-1/units/feature.json, holdout/HS-001.md, holdout/HS-004.md, specs/product/domain/edge-cases.md; nothing uncommitted",
+  "project_branch": "456357f8..456357f8: nothing",
+  "untracked_in_the_project": "nothing"
+ },
+ "validate_at_the_end": {
+  "exit": 1,
+  "checked": 39,
+  "problems": [
+   {
+    "path": ".factory/specs",
+    "code": "artifact_frozen",
+    "message": "the specification changed after spec@_standing approved it, and the change is committed",
+    "severity": "error"
+   }
+  ],
+  "problem": {
+   "path": ".factory/specs",
+   "code": "artifact_frozen",
+   "message": "the specification changed after spec@_standing approved it, and the change is committed",
+   "severity": "error"
+  },
+  "note": "ORCH-238, as in the first continuation; read again on 2026-12-03 23:47 through the leg's plugin copy, reading only"
+ },
+ "state_at_the_end": {
+  "condition": "ready",
+  "cycle": "feature-1",
+  "units": {
+   "feature": "open"
+  },
+  "decisions": [
+   {
+    "id": "blocked.feature",
+    "kind": "blocked",
+    "question": "2 runs without a stage entry and without a decision (blocked: stuck)"
+   }
+  ],
+  "driver": "off",
+  "locks": [],
+  "next": {
+   "kind": "human",
+   "command": "",
+   "args": {
+    "reason": "the decisions: blocked.feature",
+    "decisions": [
+     "blocked.feature"
+    ]
+   }
+  },
+  "problems": [],
+  "rounds_used_of_the_unit": "3 of 3"
+ },
+ "home_rule": "Nothing of the run's under the owner's configuration. settings.json and a backup beside it, settings.json.before-director-hook-20261204T052413Z-1990732, both carry 23:24:13 (8,470 and 8,177 bytes): the name says the director's hook, the stamp 05:24:13Z and the process 1990732. The run's only live session then was drive-4 (its guard shell is process 2029140, started 22:54:20); inside the guard settings.json is bound read-only over itself, so a session of the run can neither write nor replace it, and the leg's own process writes nothing there. The leg's records name its five session shells (2160581, 2168882, 2430775, 1730709, 2029140): 1990732 is none of them and stands in no record of the leg; the process had ended when it was looked for, so its parent could not be read: by the name it is the director session's change, not shown otherwise. The other entries: two built-in plugins' stores (23:22:32, 23:22:50; the guard gives a run a copy of plugins/store) and plugins/known_marketplaces.json (23:27:16) are other sessions' bookkeeping, a session began at 23:22:46 (sessions/1774087.json and its key, history.jsonl, a shell snapshot of 23:23:00); .credentials.json, mcp-needs-auth-cache.json and cache/model-catalog (23:11 to 23:12), policy-limits and remote-settings files, .last-cleanup and backups of ~/.claude.json are the platform's own sign-in and sync records, which every session refreshes and the guard allows; file-history/db34beed (23:05:26), powerline/usage (sessions 4cfa7a78 and 5854de96) and projects/-Users-<user>-Dev-scrap are other sessions'; sessions/101730.json is the orchestrating session's own process; under projects/ the run wrote its five sessions' records in the project's own folder, which the guard allows. The shim ~/.local/bin/vsdd is absent.",
+ "known_findings_seen_again": [
+  "ORCH-205",
+  "ORCH-206",
+  "ORCH-236 (before the direction: two rounds used; after it: the scenario reviewer blocked once and wrote three findings on the missing brief)",
+  "ORCH-237",
+  "ORCH-238",
+  "ORCH-239",
+  "ORCH-128 (its kind: five answers over the store's limit)",
+  "ORCH-170 part 2"
+ ],
+ "new_findings": "U/.orch/rehearse_b_r4_cont3_findings.json: three entries with placeholder ids for the orchestrating session to number",
+ "next_continuation": {
+  "from_the_project_as_it_stands": "no: the unit has no round left (3 of 3) and the tool's verdict is failed (no_result) with the code of the repaired tree too, so no specification review task would be composed and ORCH-236's repair could not be seen; the leg would type `decide blocked.feature retry` and meet the same hold",
+  "first": "the shared project put back as the first continuation found it: its tar of 18:46 (rehearse-b-r4-cont/project-before.tar: the cycle open, the dead run's seven steps, no round used), extracted in the project's own place after the present project is moved aside; then the tree checked out at the joined commit",
+  "command": "REHEARSE_TREE=U/land-check sh U/.orch/rehearse_b_r4_cont.sh ~/.cache/vsdd-factory/e2e/rehearse-b-r4 --dir-name rehearse-b-r4-cont4 --claude U/.orch/claude_guarded.sh --hit-paths",
+  "dry": "that command with --dry ran to its end, exit 0, creating nothing (2026-12-03 23:47, on U/land-check as it stood at 291816f2)"
+ },
+ "own": [
+  "19:56:34 started 2026-12-03 tree=U/land-check commit=291816f200e3f769e9a13139e7d26095fe66190b dirty_lines=0",
+  "19:56:35 claude=U/.orch/claude_guarded.sh version=2.1.336 min=2.1.331",
+  "19:56:35 environment: 0 key-like names not handed on (none); sign-in variables present by name: none",
+  "19:56:35 project-before.tar exit=0: the project as the interrupted run left it",
+  "19:56:35 the project is the continued leg's, by symbolic link (~/.cache/vsdd-factory/e2e/rehearse-b-r1-f/project); mode=caller",
+  "19:56:35 plugin copied",
+  "19:56:36 tool status exit=0",
+  "19:56:36 session resume-1 starts: cap=12.0 minutes=180 resume=- tools=Workflow Agent Bash Read Write Edit Glob Grep WebSearch WebFetch",
+  "21:18:35 session resume-1 ended: exit=0 killed=False seconds=4919.2 cost=2.0657 (the session's total; this turn 2.0657; the leg 2.0657) attempt=1",
+  "21:18:36 tool status exit=0",
+  "21:18:36 tool status exit=0",
+  "21:18:36 session drive-2 starts: cap=12.0 minutes=180 resume=- tools=Workflow Agent Bash Read Write Edit Glob Grep WebSearch WebFetch",
+  "22:10:20 session drive-2 ended: exit=0 killed=False seconds=3103.8 cost=1.4654 (the session's total; this turn 1.4654; the leg 3.5311) attempt=2",
+  "22:10:20 tool status exit=0",
+  "22:10:21 tool status exit=0",
+  "22:10:21 session drive-3 starts: cap=12.0 minutes=166.3 resume=- tools=Workflow Agent Bash Read Write Edit Glob Grep WebSearch WebFetch",
+  "22:52:54 session drive-3 ended: exit=0 killed=False seconds=2552.8 cost=0.9761 (the session's total; this turn 0.9761; the leg 4.5072) attempt=3",
+  "22:52:54 tool status exit=0",
+  "22:52:54 session decide-3-blocked.feature starts: cap=1.0 minutes=15 resume=- tools=none",
+  "22:54:20 session decide-3-blocked.feature ended: exit=0 killed=False seconds=86.5 cost=0.0428 (the session's total; this turn 0.0428; the leg 4.5500) attempt=4",
+  "22:54:21 tool status exit=0",
+  "22:54:21 tool status exit=0",
+  "22:54:21 session drive-4 starts: cap=12.0 minutes=122.3 resume=- tools=Workflow Agent Bash Read Write Edit Glob Grep WebSearch WebFetch",
+  "23:30:41 session drive-4 ended: exit=0 killed=False seconds=2179.8 cost=0.7872 (the session's total; this turn 0.7872; the leg 5.3372) attempt=5",
+  "23:30:41 tool status exit=0",
+  "23:30:42 tool validate exit=1",
+  "23:30:42 tool status exit=0",
+  "23:30:44 ended exit=1"
+ ]
+}

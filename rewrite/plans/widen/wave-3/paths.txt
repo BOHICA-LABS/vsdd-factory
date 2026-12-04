@@ -2292,3 +2292,23 @@ fix-retire-physical  own  next/tests/unit/test_fix_retire_physical*.py
 fix-retire-physical  own  next/tests/unit/fix_retire_physical_breaks.json
 fix-retire-physical  hunk next/plugins/vsdd-factory/py/vsdd/state/registers.py
 fix-retire-physical  hunk rewrite/spec/commands/retire.md
+
+# flags-plan (its report, 2026-12-03): the plan's FP-1 asks that the state layout names local/flags.json, the
+# memory of the fill (F-FILL); the unit added one clause to D31's sentence of topics/state-layout.md, with the link
+# to the flag-checks table. The diff was read: that clause and no other line. flags-core holds a hunk line of the
+# same page in wave 2.
+flags-plan  hunk rewrite/spec/topics/state-layout.md
+
+# flags-plan, a line owed ONLY FOR ITS SYNC ROUND widen-flags-plan-r2 (U/.orch/flags_plan_r2.py) and only if the
+# orchestrating session rules WR-flags-plan-F1-1 into it (the default of that script; --f1-1 close-out leaves it
+# out): a scan at a commit lists that commit's files: one function of flags-story's module, _scan (flags-story is
+# closed and on the stack; flags-plan joins above it and gives SC.files_at).
+flags-plan  hunk next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py
+
+# flags-plan, lines owed ONLY FOR ITS SYNC ROUND widen-flags-plan-r2 and only when flags-jobs stands below it at the
+# sync (the meeting, the fork's finding numbered by the orchestrating session): one public heading walker in
+# state/artifacts.py (the unit's hunk line stands); flags-jobs' copy of it goes, and its reader, its test of the
+# public walker and the rows of its table of breaks that name the copy follow.
+flags-plan  hunk next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py
+flags-plan  hunk next/tests/unit/test_flags_jobs_b.py
+flags-plan  hunk next/tests/unit/flags_jobs_breaks.json

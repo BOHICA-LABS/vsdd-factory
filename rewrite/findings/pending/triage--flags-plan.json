@@ -1,0 +1,74 @@
+[
+ {
+  "id": "WR-flags-plan-5",
+  "unit": "widen-flags-plan-r2"
+ },
+ {
+  "id": "WR-flags-plan-7",
+  "unit": "widen-flags-plan-r2"
+ },
+ {
+  "id": "WR-flags-plan-8",
+  "unit": "widen-flags-plan-r2"
+ },
+ {
+  "id": "WR-flags-plan-13",
+  "unit": "widen-flags-plan-r2"
+ },
+ {
+  "id": "WR-flags-plan-15",
+  "unit": "widen-flags-plan-r2"
+ },
+ {
+  "id": "WR-flags-plan-19",
+  "unit": "widen-flags-plan-r2"
+ },
+ {
+  "id": "WR-flags-plan-C1-3",
+  "unit": "widen-flags-plan-r2"
+ },
+ {
+  "id": "WR-flags-plan-C2-1",
+  "unit": "widen-flags-plan-r2"
+ },
+ {
+  "id": "WR-flags-plan-C2-2",
+  "unit": "widen-flags-plan-r2"
+ },
+ {
+  "id": "WR-flags-plan-C2-3",
+  "unit": "widen-flags-plan-r2"
+ },
+ {
+  "id": "FP-2",
+  "unit": "spec-round"
+ },
+ {
+  "id": "FP-3",
+  "unit": "flags-lifecycle"
+ },
+ {
+  "id": "FP-6",
+  "unit": "hub-gates"
+ },
+ {
+  "id": "WB-flags-plan-1",
+  "unit": "spec-round"
+ },
+ {
+  "id": "WR-flags-plan-F1-1",
+  "unit": "widen-flags-plan-r2"
+ },
+ {
+  "id": "WR-config-set-C2-1",
+  "unit": "close-out"
+ },
+ {
+  "id": "WR-config-set-C2-2",
+  "unit": "close-out"
+ },
+ {
+  "id": "ORCH-259",
+  "unit": "widen-flags-plan-r2"
+ }
+]
