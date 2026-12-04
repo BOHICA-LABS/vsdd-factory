@@ -6039,3 +6039,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - the greenfield leg stopped again: a blocked decision on its first story; a fork reads it Written at 10:37.
 
 - the director's second ask answered; late-state-owed resumed; seven lanes held for the model server Written at 10:39.
+
+- origin-refusals' small round closed clean; the unit and origin-report joined, suites running Written at 10:48.
