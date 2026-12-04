@@ -6031,3 +6031,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - the hosted run of the trunk: 21 of 21 green; co-collect-stop closed clean, sealed and joining Written at 10:13.
 
 - co-collect-stop stacked (10,220 passed); widen-docs-user-1-r3 resumed by the gauge Written at 10:20.
+
+- the brownfield ingest leg read: yes at open=spec; ORCH-370 to ORCH-372; not played on Written at 10:21.

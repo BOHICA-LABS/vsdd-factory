@@ -131,8 +131,132 @@
     "refused_steps": 0
    }
   ],
-  "to_read_at_the_true_end": "three refused steps of the ingest session; the origin check reads failed only because no run record was closed",
-  "resume": "when the server answers: REHEARSE_TREE=U/rehearse-q sh U/.orch/rehearse_p_resume.sh brown-ingest --name rehearse-q-brown-ingest-1 --minutes 150 (the lock of the dead session must be stale or absent; the ingest takes up the run's stored steps)"
+  "to_read_at_the_true_end": "three refused steps of the ingest session; the origin check reads failed only because no run record was closed [READ: the key resume_1]",
+  "resume": "when the server answers: REHEARSE_TREE=U/rehearse-q sh U/.orch/rehearse_p_resume.sh brown-ingest --name rehearse-q-brown-ingest-1 --minutes 150 (the lock of the dead session must be stale or absent; the ingest takes up the run's stored steps)",
+  "resume_1": {
+   "what": "REHEARSE_TREE=U/rehearse-q sh U/.orch/rehearse_p_resume.sh brown-ingest --name rehearse-q-brown-ingest-1 --minutes 150, from 09:07:18 on 2026-12-04, by the orchestrating session through the guard (the driver's own resume on the leg's own plugin copy; --until open=spec --total 12)",
+   "ended": "2026-12-04 10:04:59 CST",
+   "driver_exit": 1,
+   "answer": "YES: the condition open=spec held | origin failed | every counted check ok: False (origin_driver FAILED, counted: 'the sessions' verdict is failed'); the exit 1 with stop `until` is ORCH-288's",
+   "state": "stopped",
+   "stop": {
+    "reason": "until",
+    "detail": "",
+    "resume": ""
+   },
+   "phase": "ingest",
+   "origin": {
+    "state": "failed",
+    "reason": "no_record"
+   },
+   "checks": [
+    {
+     "name": "origin_driver",
+     "group": "enforceable",
+     "ok": false,
+     "text": "the sessions' verdict is failed",
+     "counted": true
+    }
+   ],
+   "totals": {
+    "cost_usd": 1.153,
+    "booked_usd": 3.9282,
+    "agent_starts": 26,
+    "seconds": 10090.5,
+    "sessions": 6,
+    "denials": 0,
+    "refused_steps": 3
+   },
+   "turns_from_the_drive": [
+    {
+     "n": 8,
+     "phase": "ingest",
+     "row": "drive",
+     "act": "session",
+     "exit_code": 1,
+     "seconds": 5713.1,
+     "cost_usd": 2.6001,
+     "agent_starts": 16,
+     "denials": 0,
+     "refused_steps": 3,
+     "origin": {
+      "state": "passed",
+      "reason": "held"
+     }
+    },
+    {
+     "n": 9,
+     "phase": "ingest",
+     "row": "drive",
+     "act": "session",
+     "exit_code": 1,
+     "seconds": 180.2,
+     "cost_usd": 0.0,
+     "agent_starts": 0,
+     "denials": 0,
+     "refused_steps": 0,
+     "origin": {
+      "state": "failed",
+      "reason": "no_record"
+     }
+    },
+    {
+     "n": 10,
+     "phase": "ingest",
+     "row": "drive",
+     "act": "session",
+     "exit_code": 0,
+     "seconds": 3458.4,
+     "cost_usd": 1.153,
+     "agent_starts": 8,
+     "denials": 0,
+     "refused_steps": 0,
+     "origin": {
+      "state": "passed",
+      "reason": "held"
+     }
+    }
+   ],
+   "why_the_origin_reads_failed": "turn 9 alone: the driver's second drive session of the first play (attempt 5, 08:58:16 to 09:01:16, 180 s) was ended by the platform on `API Error: 502` before any model answer (terminal_reason api_error, api_error_status 502, no model usage, 0 dollars), the worker's local model server being down from 08:37:13 to 09:04:19; it expected a workflow, was not killed by the driver and left no run record, so origin_driver.after judges it failed, no_record, and origin_driver.judge answers failed if any session is; the sessions of turn 8 (run r-20261204-1324-b0, record held) and turn 10 (run r-20261204-1508-mv, record held) both read passed. THE OUTAGE'S DOING, NOT THE PRODUCT'S; the driver's rule for such a session is the first entry of U/.orch/brown_ingest_leg_findings.json",
+   "what_the_ingest_showed": [
+    "the ingest converged and closed: run 2 took up the thirteen stored steps of run 1 without redoing one, then synthesize, review-adversary-l1-p1 (4 findings, 3 of severity high), fix-product-owner and fix-architect, review-adversary-l1-p2 (the three claims resolved; 4 new findings, none treated as blocking), close: the unit ingest closed at 15:59:45Z, the decision spec open with ADR-001 to ADR-003 accepted, the state pushed; `vsdd status` on a copy: next human 'the ingest finished: its spec decision waits', no problem",
+    "the packet .factory/cycles/_standing/decisions/spec.md is ORCH-112's placeholders (eight lines 'the <x> step returned no <x>'; this tree has no fix-packet-sections)",
+    "the toolchain file holds [commands] (a mirror of factory.toml, whose four keys the script set from the terminal before the ingest) and [paths] report, junit, sarif; `toolchain_plan` on a copy answers refused, '[paths].report is not a key of the project configuration' (ORCH-199 on the second real ingest; the first wrote [paths] build)",
+    "the toolchain file holds NO [flags] table although the tree's architecture method asks for flags.detected after an ingest and the analyses say 'no feature flags anywhere' (ORCH-352 on the second real ingest, now closed)",
+    "ORCH-357 cannot stop this script: after `vsdd decide spec approve` typed on a copy the status answers next done, condition ready (problem uncommitted_state: the settled decision file)",
+    "a result stored under a step name nobody asked: the extraction reviewer of tests-suite returned `review-m_tests_suite-l1-p1` for `review-m-tests-suite-l1-p1`; the store kept it, the workflow asked again (attempt 2), the unit record lists both stages (the second entry of the findings file)"
+   ],
+   "refused_steps": [
+    {
+     "at": "13:25:52Z",
+     "agent": "codebase-analyzer",
+     "command": "git -C <the project root> ls-files",
+     "refused_by": "the platform's permission check (reject, config, no rule matched): 'This command requires approval'",
+     "right": true,
+     "then": "plain `git ls-files` at the next call"
+    },
+    {
+     "at": "13:32:20Z",
+     "agent": "codebase-analyzer",
+     "command": "wc -l tools/*.py; ls <plugin>/templates/",
+     "refused_by": "the platform: 'ls ... was blocked ... may only list files in the allowed working directories for this session'",
+     "right": true,
+     "then": "Read of <plugin>/templates/analysis.md"
+    },
+    {
+     "at": "13:32:36Z",
+     "agent": "codebase-analyzer",
+     "command": "cat <plugin>/templates/analysis.md; ls <plugin>/templates/",
+     "refused_by": "the platform: 'This Bash command contains multiple operations. The following parts require approval'",
+     "right": true,
+     "then": "Read of the same file"
+    }
+   ],
+   "never_list_note": "read at 10:08, read only: the two files under plugins/store (written 09:28:30 and 10:01:20) are other live sessions' (a guarded session sees a private copy of plugins/store); plugins/known_marketplaces.json was written at 10:07:54, after the leg's end, and holds ONE lastUpdated stamp of today, the official marketplace's (2026-12-04T16:07:54Z), the seven others being of February to November; plugins/plugin-directory-cache-v2.json was written at 09:08:31, 71 s after this resume's session started, with three other guarded runs started at 09:07:21 to 09:07:23: the platform's own cache at a session's start, this leg's or theirs, not told apart; settings.json (2026-12-03 23:24:13) and plugins/installed_plugins.json (2026-11-25 16:56:09) are older than the stamp",
+   "findings": "U/.orch/brown_ingest_leg_findings.json (three entries for the orchestrating session to number: the driver's verdict for a session ended by an API error; the misnamed step result; the ingest methods' skeleton sentence)",
+   "read": "by a fork of the orchestrating session on copies, 10:05 to 10:20 on 2026-12-04 (U/.orch/brown-ingest-leg/README.txt)",
+   "play_on": "NOT RECOMMENDED: the leg's purpose (B-R4: stop at open=spec) is met; the phases after it are the ones rehearse-p-brown-bare-1 plays now; B-R5 needs team-delivery part B and hand-commits on the tree; and this directory's origin reads failed for good, so no continuation of it can answer yes"
+  }
  },
  "logs": []
 }
