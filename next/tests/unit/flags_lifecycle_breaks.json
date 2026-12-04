@@ -1,0 +1,638 @@
+[
+ {
+  "id": "wl-h2-sections-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py",
+  "old": "    lines.extend(_more(root, story))  # H2: the flag sections (D9)\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_flags_lifecycle_pr.py::test_off_and_trailer",
+   "tests/unit/test_flags_lifecycle_pr.py::test_forms"
+  ],
+  "why": "H2 removed: the pull request's body loses the flag sections, the story-path test that holds the addition fails"
+ },
+ {
+  "id": "wl-h3-branch-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/delivery/newfix.py",
+  "old": "            other = _other_writer(root, cycle, run_id, finding)  # H3 (D7)\n            if other is not None:\n                served_keys.add(key)\n                units.extend(other[0])\n                lines.extend(other[1])\n                continue\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_flags_lifecycle_rm.py::test_story_and_tie",
+   "tests/unit/test_flags_lifecycle_rm.py::test_auto_unaskable"
+  ],
+  "why": "H3's branch removed: the removal finding falls to the generic fix writer, whose story carries no flag keys and answers no unaskable line, so the shape tests fail (test_human's own units-and-fixes assertions are held by the generic writer on the joined tree)"
+ },
+ {
+  "id": "wl-h4-kind-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+  "old": "    detail = {**detail, \"_kind\": kind, \"_unit\": unit}  # H4 (D10)\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_flags_lifecycle_pk.py::test_kinds"
+  ],
+  "why": "H4 removed: the packet rows see no _kind, the spec packet's flag lines vanish, the kinds test fails on their place"
+ },
+ {
+  "id": "wl-h5-row-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/release_files.py",
+  "old": "    SectionRow(\"flags\", \"vsdd.flags.lifecycle:changelog\"),\n",
+  "new": "",
+  "tests": [
+   "tests/unit/test_flags_lifecycle_rel.py::test_changelog"
+  ],
+  "why": "H5's row removed: the release reader builds no flags lines, the changelog test fails"
+ },
+ {
+  "id": "wl-h6-root-read-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/registers.py",
+  "old": "        result[key] = function(root) if key in ROOT_ROWS else function(closures)",
+  "new": "        result[key] = function(closures)",
+  "tests": [
+   "tests/unit/test_flags_lifecycle_db.py::test_rows_and_figure"
+  ],
+  "why": "the flags row fed the closures again: the debt report's flags answer is built on the wrong input and disagrees with LC.debt"
+ },
+ {
+  "id": "wl-ap-count-any-approved",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "    if _already_confirmed(root, decision):\n        return Confirm(False, source, decision, \"\")",
+  "new": "",
+  "tests": [
+   "tests/unit/test_flags_lifecycle_ap.py::test_examples"
+  ],
+  "why": "the second confirmation count gone: an approved decision's later approval needs flags again, D1's example test fails"
+ },
+ {
+  "id": "wl-ap-any-source-accepted",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "        given = str(stored.get(\"flags\", \"\") or \"\")\n        if given == conf.source:\n            return None",
+  "new": "        given = str(stored.get(\"flags\", \"\") or \"\")\n        if given:\n            return None",
+  "tests": [
+   "tests/unit/test_flags_lifecycle_ap.py::test_paths"
+  ],
+  "why": "any source accepted: approving with a wrong flags value settles, the refusal test that holds R1's second clause fails"
+ },
+ {
+  "id": "wl-ap-decline-any-source",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "        if given == \"decline\":\n            if conf.source != \"existing\":\n                return _refusal(ident, conf.decision, conf.source,\n                                \"flags_needed\")",
+  "new": "        if given == \"decline\":\n            if False:\n                return _refusal(ident, conf.decision, conf.source,\n                                \"flags_needed\")",
+  "tests": [
+   "tests/unit/test_flags_lifecycle_ap.py::test_paths"
+  ],
+  "why": "a decline taken on any source: words on the named source settle, the path test holding 'decline on another source -> flags_needed' fails (WR-flags-lifecycle-2)"
+ },
+ {
+  "id": "wl-ap-flags-absent-none",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "    if TOOLCHAIN_REL not in spec_file_set(root):\n        return None\n    path = Path(root) / TOOLCHAIN_REL\n    try:\n        data = tomllib.loads(path.read_text(encoding=\"utf-8\"))\n    except FileNotFoundError:\n        return None",
+  "new": "    path = Path(root) / TOOLCHAIN_REL\n    try:\n        data = tomllib.loads(path.read_text(encoding=\"utf-8\"))\n    except (OSError, tomllib.TOMLDecodeError, UnicodeDecodeError) as exc:\n        raise _Unreadable(f\"{TOOLCHAIN_REL}: cannot be read: {exc}\")",
+  "tests": [
+   "tests/unit/test_flags_lifecycle_ap.py::test_no_toolchain",
+   "tests/unit/test_flags_lifecycle_pk.py::test_spec"
+  ],
+  "why": "an absent toolchain file raised and answered unreadable instead of nothing to confirm: the no-toolchain test and the packet's no-fault leg fail (WR-flags-lifecycle-1)"
+ },
+ {
+  "id": "wl-ap-invalid-table-nothing-to-confirm",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "    try:\n        st_check(table, \"approved\", where=\"[flags]\")\n    except ConfigError as exc:\n        raise _Unreadable(f\"{TOOLCHAIN_REL}: {exc}\")",
+  "new": "    st_check(table, \"approved\", where=\"[flags]\")",
+  "tests": [
+   "tests/unit/test_flags_lifecycle_ap.py::test_unreadable",
+   "tests/unit/test_flags_lifecycle_ap.py::test_differential"
+  ],
+  "why": "an invalid table judged as nothing to confirm: an enable with a broken key set is no refusal, the 5.1 unreadable test and the differential's second reader fail"
+ },
+ {
+  "id": "wl-m1-existing-branch",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "    if source == \"existing\":\n        text += f\" or `{ident} approve flags=decline -- <why>`\"",
+  "new": "",
+  "tests": [
+   "tests/unit/test_flags_lifecycle_ap.py::test_remedy_existing"
+  ],
+  "why": "M1's existing branch gone: the remedy on an existing source names one way where the table grants two, the existing-branch test fails (WR-flags-lifecycle-12)"
+ },
+ {
+  "id": "wl-ap-until-greater-or-equal",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "    return _dt.date.fromisoformat(day) > _dt.date.fromisoformat(today)",
+  "new": "    return _dt.date.fromisoformat(day) >= _dt.date.fromisoformat(today)",
+  "tests": [
+   "tests/unit/test_flags_lifecycle_ap.py::test_until"
+  ],
+  "why": ">= for >: a rejection until today is taken, the test that holds 'a day after today' fails"
+ },
+ {
+  "id": "wl-ap-until-any-merge",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "        rid = str(record.get(\"id\", \"\") or \"\")\n        removal = rid.startswith(\"merge.flag-\") or \\\n            str(record.get(\"subject\", \"\") or \"\").startswith(\"flag-\")",
+  "new": "        rid = str(record.get(\"id\", \"\") or \"\")\n        removal = True",
+  "tests": [
+   "tests/unit/test_flags_lifecycle_ap.py::test_until"
+  ],
+  "why": "until taken on any merge: the story merge's reject carries until, the test holding R2's second clause fails"
+ },
+ {
+  "id": "wl-it-planned-written",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "    if str(record.get(\"status\", \"\")) != \"active\":\n        return False\n    if str(record.get(\"lifetime\", \"\")) != \"temporary\":\n        return False",
+  "new": "    if str(record.get(\"lifetime\", \"\")) != \"temporary\":\n        return False",
+  "tests": [
+   "tests/unit/test_flags_lifecycle_it.py::test_retired"
+  ],
+  "why": "the writer's active rule gone: a planned flag's item is written, the examples test fails"
+ },
+ {
+  "id": "wl-retire-by-name-alone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "        if str(front.get(\"source\", \"\")) != _item_source(key):\n            continue  # not ours by 5.3's proof",
+  "new": "",
+  "tests": [
+   "tests/unit/test_flags_lifecycle_it.py::test_not_ours"
+  ],
+  "why": "the retire proof dropped: a person's own flag-*.md is retired, the 5.3 test fails"
+ },
+ {
+  "id": "wl-item-source-whole-key",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "        if str(front.get(\"source\", \"\")) != _item_source(key):",
+  "new": "        if str(front.get(\"source\", \"\")) != f\"flag:{key}\":",
+  "tests": [
+   "tests/unit/test_flags_lifecycle_it.py::test_odd[tab]"
+  ],
+  "why": "the retire proof compared with the uncut key while the item carries the cleaned one: the tab key's item is never retired, the five-key test's tab leg fails (WR-flags-lifecycle-9)"
+ },
+ {
+  "id": "wl-it-decided-today",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "    out = git(Path(root) / \".factory\", \"log\", \"--diff-filter=A\",\n              \"--format=%cs\", \"--\", inner)",
+  "new": "    out = git(Path(root) / \".factory\", \"log\", \"--diff-filter=A\",\n              \"--format=%cs\", \"--\", inner)\n    from ..state.store import now as _now\n\n    return _now()[:10]",
+  "tests": [
+   "tests/unit/test_flags_lifecycle_it.py::test_two_clones"
+  ],
+  "why": "the item's day is the reader's today, not the record commit's: the clones run on two days and their items drift apart, the byte-equality fails"
+ },
+ {
+  "id": "wl-items-lock-gate",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "    try:\n        if not _run_is_locked(ctx.root, getattr(ctx, \"run_id\", \"\")):\n            return",
+  "new": "    try:\n        if False:\n            return",
+  "tests": [
+   "tests/unit/test_flags_lifecycle_it.py::test_written"
+  ],
+  "why": "the row's gate on the lock entry gone: a run no entry names writes its item, the both-ways gate test fails (WR-flags-lifecycle-12)"
+ },
+ {
+  "id": "wl-rm-open-while-one-open",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "            record = decision_of(root, key)\n            if record is not None and _still_waiting(record, today):\n                continue",
+  "new": "",
+  "tests": [
+   "tests/unit/test_flags_lifecycle_rm.py::test_human"
+  ],
+  "why": "the readiness read gone: a decision is opened while one is open, the second checkpoint fails on two opened records"
+ },
+ {
+  "id": "wl-open-frame-not-maintain",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "    frame = getattr(ctx, \"frame\", None)\n    if str(getattr(frame, \"workflow\", \"\") or \"\") != \"maintain\":\n        return []",
+  "new": "",
+  "tests": [
+   "tests/unit/test_flags_lifecycle_rm.py::test_human"
+  ],
+  "why": "the frame check gone: a story frame's checkpoint asks the removal question, the story-frame leg fails (WR-flags-lifecycle-20)"
+ },
+ {
+  "id": "wl-open-lock-gate",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "    if not _run_is_locked(root, getattr(ctx, \"run_id\", \"\")):\n        return []",
+  "new": "",
+  "tests": [
+   "tests/unit/test_flags_lifecycle_rm.py::test_human"
+  ],
+  "why": "the row's gate on the lock entry gone: a run no entry names opens the question, the unlocked-run leg fails (WR-flags-lifecycle-12)"
+ },
+ {
+  "id": "wl-rm-order-by-opened",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "            rank = _until_rank(until)",
+  "new": "            rank = (0, str(record.get(\"opened\", \"\") or \"\"))",
+  "tests": [
+   "tests/unit/test_flags_lifecycle_rm.py::test_ready_examples"
+  ],
+  "why": "the pick ordered by a record's own opened time instead of the greatest real until: P6's example (a) picks the later cycle's shorter day, the worked-examples test fails"
+ },
+ {
+  "id": "wl-rm-skip-due",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "    due_keys = {row[\"key\"] for row in due(root, run)}\n    if key not in due_keys:",
+  "new": "    due_keys = {row[\"key\"] for row in due(root, run)}\n    if key not in due_keys and False:",
+  "tests": [
+   "tests/unit/test_flags_lifecycle_rm.py::test_unmeasured_due"
+  ],
+  "why": "the run's own sweep no longer gates the story: another run's finding writes a cleanup story, the R3 test fails"
+ },
+ {
+  "id": "wl-rm-drop-flag-change",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "        if str(front.get(\"flag_change\", \"\")) != \"remove\":\n            continue\n        if str(front.get(\"cycle\", \"\")) != cycle:",
+  "new": "        if str(front.get(\"cycle\", \"\")) != cycle:",
+  "tests": [
+   "tests/unit/test_flags_lifecycle_rm.py::test_story_and_tie"
+  ],
+  "why": "the draft found without its flag_change: an enable story of the flag is served as the removal, the story test fails"
+ },
+ {
+  "id": "wl-cleanup-unit-first",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "    if not cleanup_ready(root, key):\n        if unit is None:\n            return _served(finding, [], [f\"finding {fkey}: {_UNASKABLE}\"])\n        return _served(finding, [], [_M4.format(fkey=fkey, flag=key, unit=unit)])",
+  "new": "    if unit_of(key) is None:\n        return _served(finding, [], [f\"finding {fkey}: {_UNASKABLE}\"])\n    if not cleanup_ready(root, key):\n        return _served(finding, [], [_M4.format(fkey=fkey, flag=key, unit=unit)])",
+  "tests": [
+   "tests/unit/test_flags_lifecycle_rm.py::test_auto_unaskable"
+  ],
+  "why": "the unit check first: an auto flag whose key gives no decision id never gets its cleanup story, the auto-unaskable test fails (WR-flags-lifecycle-10)"
+ },
+ {
+  "id": "wl-mint-no-exists-refusal",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "        if target.exists():\n            raise ArtifactError(\n                f\"{rel} exists: another writer minted {ident}; mint again\")",
+  "new": "",
+  "tests": [
+   "tests/unit/test_flags_lifecycle_rm.py::test_mint_race"
+  ],
+  "why": "the existing path not refused: another writer's story is silently overwritten, the mint-race test fails (WR-flags-lifecycle-11)"
+ },
+ {
+  "id": "wl-pr-flag-step-for-a-removal",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "    elif record is not None and not removes:\n        runbook = str(ST.value(data, \"runbook\") or \"the runbook\")",
+  "new": "    elif record is not None:\n        runbook = str(ST.value(data, \"runbook\") or \"the runbook\")",
+  "tests": [
+   "tests/unit/test_flags_lifecycle_pr.py::test_forms"
+  ],
+  "why": "the removal's Rollback step kept: a removal story shows the kill-switch line D9 gives a flag's story, the forms test fails"
+ },
+ {
+  "id": "wl-pr-heading-for-every-story",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "    if not key and not front.get(\"flag_exempt\"):\n        return lines  # D9: the section is for a flag or an exempt story",
+  "new": "",
+  "tests": [
+   "tests/unit/test_flags_lifecycle_pr.py::test_exempt"
+  ],
+  "why": "the heading emitted for every story: a plain story's pull request carries an empty Feature flags section, the exempt test's plain leg fails (WR-flags-lifecycle-3)"
+ },
+ {
+  "id": "wl-rel-turned-on-listed-new",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "        and str(record.get(\"story\", \"\")) in subjects",
+  "new": "",
+  "tests": [
+   "tests/unit/test_flags_lifecycle_rel.py::test_new_rows"
+  ],
+  "why": "the owning story's delivery dropped from the new row: a flag no delivered story owns ships new, the new-rows test fails (WR-flags-lifecycle-4)"
+ },
+ {
+  "id": "wl-view-due-only-due",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "        for row in view[\"removal\"]\n        if row[\"met\"] and row[\"state\"] in (\"due\", \"not-on\")",
+  "new": "        for row in view[\"removal\"]\n        if row[\"met\"] and row[\"state\"] == \"due\"",
+  "tests": [
+   "tests/unit/test_flags_lifecycle_rel.py::test_not_on_row"
+  ],
+  "why": "the met not-on rows dropped: a flag past its condition but off is never listed, the not-on row test fails (WR-flags-lifecycle-4)"
+ },
+ {
+  "id": "wl-debt-only-due",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "                if not row[\"met\"]:\n                    continue",
+  "new": "                if not row[\"met\"] or row[\"state\"] != \"due\":\n                    continue",
+  "tests": [
+   "tests/unit/test_flags_lifecycle_db.py::test_rows_and_figure"
+  ],
+  "why": "the debt's past-removal rows keep only the due rows: a met flag that is not on vanishes, the db rows test fails (WR-flags-lifecycle-4)"
+ },
+ {
+  "id": "wl-unmeasured-swallowed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "        except _faults() as exc:\n            view[\"record\"] = None\n            view[\"unmeasured\"].append(\n                f\"not measured: the last flags check cannot be read: {exc}\")",
+  "new": "        except _faults():\n            view[\"record\"] = None",
+  "tests": [
+   "tests/unit/test_flags_lifecycle_rel.py::test_unmeasured"
+  ],
+  "why": "the corrupt memory's fault swallowed: the section says not recorded and no line names the fault, the unmeasured test fails (WR-flags-lifecycle-8)"
+ },
+ {
+  "id": "wl-pk-counts-line",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "    return [f\"- the proposal's counts: {listed}\"]",
+  "new": "    return [\"- the proposal's counts:\"]",
+  "tests": [
+   "tests/unit/test_flags_lifecycle_pk.py::test_spec"
+  ],
+  "why": "the counts line printed its numbers no more: the spec packet test over the stand-in PC fails (WR-flags-lifecycle-12, FP-3's counts)"
+ },
+ {
+  "id": "wl-rel-turned-on-runbook-blurred",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "        lines.append(\n            f\"the flag {key} is turned on ({subject}); roll it back as \"\n            f\"{runbook} describes under \\\"Kill switch\\\" (within \"\n            f\"{seconds if seconds is not None else '?'} seconds), the \"\n            \"product falls back to \"\n            f\"{fallback if fallback is not None else 'its default'}\")",
+  "new": "        lines.append(f\"the flag {key} is turned on ({subject})\")",
+  "tests": [
+   "tests/unit/test_flags_lifecycle_rel.py::test_rows_exact"
+  ],
+  "why": "the rolled-back-how clause gone: the turned-on row names no runbook, no seconds and no fallback, the exact-rows test fails (WR-flags-lifecycle-4)"
+ },
+ {
+  "id": "wl-rel-removed-sha-blurred",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "            lines.append(f\"the flag {key} is removed by {subject}: \"\n                         \"the default stays\"\n                         + (f\"; a rollback reverts {merged}\" if merged else \"\"))",
+  "new": "            lines.append(f\"the flag {key} is removed by {subject}: \"\n                         \"the default stays\")",
+  "tests": [
+   "tests/unit/test_flags_lifecycle_rel.py::test_rows_exact"
+  ],
+  "why": "the reverted-commit clause gone: the removed row names no sha, the exact-rows test fails (WR-flags-lifecycle-4)"
+ },
+ {
+  "id": "wl-rel-permanent-because-blurred",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "        f\"the flag {key} is permanent\"\n        + (f\" ({record['permanent_because']})\"\n           if str(record.get(\"permanent_because\", \"\") or \"\") else \"\")",
+  "new": "        f\"the flag {key} is permanent\"",
+  "tests": [
+   "tests/unit/test_flags_lifecycle_rel.py::test_rows_exact"
+  ],
+  "why": "the because clause gone: the permanent flag's reason is unnamed, the exact-rows test fails (WR-flags-lifecycle-4)"
+ },
+ {
+  "id": "wl-view-due-held-words",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "        for row in view[\"removal\"]\n        if row[\"met\"] and row[\"state\"] in (\"due\", \"not-on\")",
+  "new": "        for row in view[\"removal\"] if row[\"met\"]",
+  "tests": [
+   "tests/unit/test_flags_lifecycle_rel.py::test_rows_exact"
+  ],
+  "why": "the held and removing states listed as due again: a held flag prints 'is due for removal', the due-words test fails (WR-flags-lifecycle-4)"
+ },
+ {
+  "id": "wl-rel-records-swallowed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "        try:\n            view[\"records\"] = SCK.records(view[\"root\"])\n        except _faults() as exc:\n            view[\"records\"] = {}\n            view[\"unmeasured\"].append(\n                f\"not measured: the flag records cannot be read: {exc}\")",
+  "new": "        try:\n            view[\"records\"] = SCK.records(view[\"root\"])\n        except _faults():\n            view[\"records\"] = {}",
+  "tests": [
+   "tests/unit/test_flags_lifecycle_rel.py::test_records_fault"
+  ],
+  "why": "the unreadable record set swallowed: the section is silent about the fault, the records-fault test fails (WR-flags-lifecycle-8)"
+ },
+ {
+  "id": "wl-run-lock-swallowed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "    if not run:\n        return False\n    return any(str(one.get(\"run\", \"\")) == str(run)\n               for one in lock_entries(root))",
+  "new": "    if not run:\n        return False\n    try:\n        return any(str(one.get(\"run\", \"\")) == str(run)\n                   for one in lock_entries(root))\n    except Exception:\n        return False",
+  "tests": [
+   "tests/unit/test_flags_lifecycle_it.py::test_faults",
+   "tests/unit/test_flags_lifecycle_rm.py::test_unreadable_lock"
+  ],
+  "why": "an unreadable lock.json answered False in silence: neither row names the fault, the it and rm lock tests fail (WR-flags-lifecycle-8)"
+ },
+ {
+  "id": "wl-flag-row-green-swallowed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "    try:\n        metrics = _green_metrics(root, story)\n    except _faults() as exc:\n        metrics = {}\n        parts.append(f\"not measured: {exc}\")",
+  "new": "    try:\n        metrics = _green_metrics(root, story)\n    except _faults():\n        metrics = {}",
+  "tests": [
+   "tests/unit/test_flags_lifecycle_pr.py::test_green_unmeasured"
+  ],
+  "why": "the unreadable green record answered 'not recorded': the row does not name the fault, the green-unmeasured test fails (WR-flags-lifecycle-8)"
+ },
+ {
+  "id": "wl-changelog-story-skipped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "        except (FrontmatterError, ValueError, UnicodeDecodeError) as exc:\n            lines.append(f\"- not measured: the story {subject} cannot be \"\n                         f\"read: {exc}\")\n            continue",
+  "new": "        except (FrontmatterError, ValueError, UnicodeDecodeError):\n            continue",
+  "tests": [
+   "tests/unit/test_flags_lifecycle_rel.py::test_changelog"
+  ],
+  "why": "the unreadable story skipped in silence: the change log prints no line naming it, the changelog test fails (WR-flags-lifecycle-8)"
+ },
+ {
+  "id": "wl-debt-config-silent",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "    except _faults() as exc:\n        # 5.1 row 2: a configuration that cannot be read is a row, never a\n        # silent nothing (WR-flags-lifecycle-8)\n        return [{\"what\": \"not-measured\",\n                 \"why\": f\"not measured: the flags configuration cannot be \"\n                        f\"read: {exc}\"}]",
+  "new": "    except _faults():\n        return []",
+  "tests": [
+   "tests/unit/test_flags_lifecycle_db.py::test_configuration_fault"
+  ],
+  "why": "the unreadable configuration answered []: the debt report's flags key is empty with no word, the configuration-fault test fails (WR-flags-lifecycle-8)"
+ },
+ {
+  "id": "wl-item-source-cleaned-uncut",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "        if str(front.get(\"source\", \"\")) != _item_source(key):",
+  "new": "        if str(front.get(\"source\", \"\")) != \"\".join(\n                ch for ch in f\"flag:{key}\" if ch.isprintable()):",
+  "tests": [
+   "tests/unit/test_flags_lifecycle_it.py::test_odd[long150]"
+  ],
+  "why": "the retire proof compared with the cleaned but uncut key: the 150-byte key's item is never retired, the long150 leg fails (WR-flags-lifecycle-9)"
+ },
+ {
+  "id": "wl-item-line-under-auto",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "    if removal == \"human\" and unit_of(key) is None:",
+  "new": "    if unit_of(key) is None:",
+  "tests": [
+   "tests/unit/test_flags_lifecycle_it.py::test_unaskable_under_auto"
+  ],
+  "why": "D4's line written under auto too: the auto flag's item names ways out the mode never takes, the auto-leg test fails (WR-flags-lifecycle-10)"
+ },
+ {
+  "id": "wl-mint-tmp-beside-story",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "        write_via_tmp(target, text.encode(\"utf-8\"))",
+  "new": "        import os\n        staging = target.with_name(target.name + f\".cleanup-{os.getpid()}.tmp\")\n        staging.write_text(text, encoding=\"utf-8\")\n        os.replace(staging, target)",
+  "tests": [
+   "tests/unit/test_flags_lifecycle_rm.py::test_no_stray_tmp"
+  ],
+  "why": "the staging file beside the story again: a kill between the staging write and the replace leaves a .tmp the flush commits, the stray test fails (WR-flags-lifecycle-11)"
+ },
+ {
+  "id": "wl-next-id-outside-the-lock",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "    root = root_of(root)\n    with locked(root):\n        ident = next_id(root, \"story\", \"0\")",
+  "new": "    root = root_of(root)\n    ident = next_id(root, \"story\", \"0\")\n    with locked(root):",
+  "tests": [
+   "tests/unit/test_flags_lifecycle_rm.py::test_mint_second_process"
+  ],
+  "why": "the id minted outside the lock: the second process's mint is not seen, the two writers take one id, the race test fails (WR-flags-lifecycle-11)"
+ },
+ {
+  "id": "wl-rm-drop-flush-lock",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "    with locked(root, \"flush.lock\", 3):\n        for row in due(root, getattr(ctx, \"run_id\", \"\")):",
+  "new": "    if True:\n        for row in due(root, getattr(ctx, \"run_id\", \"\")):",
+  "tests": [
+   "tests/unit/test_flags_lifecycle_rm.py::test_busy"
+  ],
+  "why": "the pick and the open read in the open: a held flush.lock is no busy fault, the question opens while another process holds the lock, the busy test fails (WR-flags-lifecycle-5)"
+ },
+ {
+  "id": "wl-cycle-replaceable-if-false",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "            if not _cycle_replaceable(root, ctx.cycle, f\"merge.{unit}\", today):\n                continue  # 5.3: the cycle's own record is not a passed one",
+  "new": "            if False:\n                continue  # 5.3: the cycle's own record is not a passed one",
+  "tests": [
+   "tests/unit/test_flags_lifecycle_rm.py::test_cycle_own_empty_until"
+  ],
+  "why": "the refusing branch gone: a rejected record whose until is unreadable is replaced, the empty-until test fails (WR-flags-lifecycle-5)"
+ },
+ {
+  "id": "wl-record-day-last-commit",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "    days = [line.strip() for line in out.splitlines() if line.strip()]\n    return days[-1] if days else \"\"",
+  "new": "    days = [line.strip() for line in out.splitlines() if line.strip()]\n    return days[0] if days else \"\"",
+  "tests": [
+   "tests/unit/test_flags_lifecycle_it.py::test_record_day"
+  ],
+  "why": "the day taken from the last commit's line: a record added, removed and added again reads the second addition, the record-day test fails (WR-flags-lifecycle-20)"
+ },
+ {
+  "id": "wl-ap-drop-spec-file-set",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "    if TOOLCHAIN_REL not in spec_file_set(root):\n        return None",
+  "new": "",
+  "tests": [
+   "tests/unit/test_flags_lifecycle_ap.py::test_outside_the_specification_set"
+  ],
+  "why": "the approved-set gate dropped: a toolchain file outside the approved specification set is read and judged, the outside-the-set test fails (WR-flags-lifecycle-C1-4)"
+ },
+ {
+  "id": "wl-fl6-rejected-records-alone",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py",
+  "old": "    pick = decision_of(root_of(root), key)\n    if pick is None or str(pick.get(\"status\", \"\")) != \"rejected\":",
+  "new": "    from ..state.decisions import decisions_list\n\n    pick = None\n    for _ident, one in decisions_list(root_of(root), kind=\"merge\"):\n        if str(one.get(\"id\", \"\")) == f\"merge.flag-{key}\" and str(\n                one.get(\"status\", \"\")) == \"rejected\":\n            pick = one\n    if pick is None or str(pick.get(\"status\", \"\")) != \"rejected\":",
+  "tests": [
+   "tests/unit/test_flags_lifecycle_rm.py::test_one_answer_approval_b"
+  ],
+  "why": "the rejected records read alone again (FL-6 back): an approval in one cycle and a rejected until ahead in another hold the flag while the pick is approved, the two readers disagree, example (b) fails"
+ },
+ {
+  "id": "wl-duty-fixes-array",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "    row[\"fixes\"] = [fkey]  # an array of the key: the story-unit schema's cell",
+  "new": "    row[\"fixes\"] = fkey",
+  "tests": [
+   "tests/unit/test_flags_lifecycle_rm.py::test_cleanup_fixes_array"
+  ],
+  "why": "the bare string back (WR-flags-duties-b-C1-2): the unit's fixes is no array, the shipped story-unit schema refuses the real answer, the array test fails"
+ },
+ {
+  "id": "wl-packet-plan-narrow-faults",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "    except (GitError, ValueError, *_faults()) as exc:",
+  "new": "    except _faults() as exc:",
+  "tests": [
+   "tests/unit/test_flags_lifecycle_pk.py::test_plan_departure_faults"
+  ],
+  "why": "the catch back to 5.1's tuple alone (ORCH-353): a GitError or a ValueError out of PC.departures leaves the survey row unprinted, the fault test fails"
+ },
+ {
+  "id": "wl-orch360-boolean-cell",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "    if ftype == \"boolean\":\n        return _boolean_of(default) is not None",
+  "new": "    if ftype == \"boolean\":\n        return isinstance(default, bool)",
+  "tests": [
+   "tests/cross/test_flags_plan__flags_lifecycle.py::test_record_default_is_text"
+  ],
+  "why": "_parses_as reads a typed boolean again (ORCH-360): the judged text default 'false' does not parse, F-RECORD's default_type fires, the text-through-the-judge test fails"
+ },
+ {
+  "id": "wl-orch360-temporary-clause",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "            if lifetime == \"temporary\" and (ftype != \"boolean\"\n                                            or _boolean_of(default) is not False):",
+  "new": "            if lifetime == \"temporary\" and (ftype != \"boolean\"\n                                            or default is not False):",
+  "tests": [
+   "tests/cross/test_flags_plan__flags_lifecycle.py::test_record_default_is_text"
+  ],
+  "why": "temporary_false compares the typed value again (ORCH-360): a temporary record's text 'false' is not the boolean False, the clause fires, the text-through-the-judge test fails"
+ },
+ {
+  "id": "wl-pr-config-fault-silent",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "    on = data_fault is not None or ST.state(data) == \"on\"",
+  "new": "    from .settings import state as _flags_state\n\n    try:\n        on = _flags_state(_config_of(root).data[\"flags\"]) == \"on\"\n    except _faults():\n        on = False",
+  "tests": [
+   "tests/unit/test_flags_lifecycle_pr.py::test_no_record"
+  ],
+  "why": "the silent second read restored (WR-flags-lifecycle-8's break): a configuration broken after the sections' reads turns the Feature flags section off in silence, the removal-story leg fails"
+ },
+ {
+  "id": "wl-rm-detail-catalogue-swallowed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "    except _faults() as exc:\n        enabled_by = \"\"\n        decided.append(f\"not measured: the story that turned flag {key} on \"\n                       f\"cannot be read: {exc}\")",
+  "new": "    except _faults() as exc:\n        enabled_by = \"\"",
+  "tests": [
+   "tests/unit/test_flags_lifecycle_rm.py::test_removal_detail_catalogue_fault"
+  ],
+  "why": "the decided.append dropped (WR-flags-lifecycle-8's break): the removal packet names no unreadable enable story, the catalogue-fault test fails"
+ },
+ {
+  "id": "wl-items-config-second-read",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "    removal = str(flags_value(config.data[\"flags\"], \"removal\")\n                  or \"human\")",
+  "new": "    removal = str(flags_value(_config_of(root).data[\"flags\"], \"removal\")\n                  or \"human\")",
+  "tests": [
+   "tests/unit/test_flags_lifecycle_it.py::test_config_broken_after_the_load"
+  ],
+  "why": "the re-read outside the except back (WR-flags-lifecycle-C2-2): a factory.toml broken after the caller's load raises out of the row, the after-the-load test fails"
+ },
+ {
+  "id": "wl-it-uncommitted-item",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "            day = _record_day(root, record_rel)\n            if not day:\n                continue  # no commit holds the record yet: the next checkpoint",
+  "new": "            day = _record_day(root, record_rel) or \"2026-12-31\"",
+  "tests": [
+   "tests/unit/test_flags_lifecycle_it.py::test_killed"
+  ],
+  "why": "the stateless skip gone (5.2, WR-flags-lifecycle-12): a record no commit holds yet gets its item, the kill test's first leg fails"
+ },
+ {
+  "id": "wl-it-lifetime-unchecked",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "    from . import records as RC\n\n    if str(record.get(\"status\", \"\")) != \"active\":\n        return False\n    if str(record.get(\"lifetime\", \"\")) != \"temporary\":\n        return False\n    try:\n        return RC.state(root, record) == \"live\"",
+  "new": "    from . import records as RC\n\n    if str(record.get(\"status\", \"\")) != \"active\":\n        return False\n    try:\n        return RC.state(root, record) == \"live\"",
+  "tests": [
+   "tests/unit/test_flags_lifecycle_it.py::test_examples"
+  ],
+  "why": "the lifetime check gone (3.4, WR-flags-lifecycle-12): a committed inherited record of no temporary lifetime writes an item, the examples test fails"
+ },
+ {
+  "id": "wl-pr-record-fault-leaves",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "        try:\n            record = _record(root, key)\n        except _faults() as exc:\n            record_fault = exc\n",
+  "new": "        record = _record(root, key)\n",
+  "tests": [
+   "tests/unit/test_flags_lifecycle_pr.py::test_no_record"
+  ],
+  "why": "C1-2's break: the record fault leaves _pull_sections and the Rollback section is lost"
+ },
+ {
+  "id": "wl-ap-absent-file-unreadable",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "    except FileNotFoundError:\n        return None\n    except (OSError, tomllib.TOMLDecodeError, UnicodeDecodeError) as exc:",
+  "new": "    except (OSError, tomllib.TOMLDecodeError, UnicodeDecodeError) as exc:",
+  "tests": [
+   "tests/unit/test_flags_lifecycle_ap.py::test_absent_file_named_by_the_set"
+  ],
+  "why": "C2-3's break: a file removed between the walk and the read answers unreadable"
+ },
+ {
+  "id": "wl-integration-tree-not-there-yet",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+  "old": "    if tree is None or Path(tree).is_dir():",
+  "new": "    if True:",
+  "tests": [
+   "tests/unit/test_flags_lifecycle_db.py::test_rows_and_figure",
+   "tests/unit/test_flags_lifecycle_rel.py::test_not_on_row"
+  ],
+  "why": "the is_dir check gone (widen-flags-lifecycle-r2-C1-1): a project before its first sweep answers git's complaint at the missing worktree instead of the way on, both legs fail"
+ }
+]

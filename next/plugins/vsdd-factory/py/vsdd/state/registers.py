@@ -238,6 +238,11 @@ def _as_dicts(problems) -> list[dict]:
     ]
 
 
+#: The checked write other units' writers call (H6): the flag register's
+#: item is written through it, as the deferred register's own.
+write_checked = _write_checked
+
+
 # ------------------------------------------------------------------ defer ---
 
 
@@ -919,14 +924,26 @@ def _baseline_rows(closures) -> list[dict]:
     return rows
 
 
-#: The rows of the debt report, in print order: ``(key, function(closures))``.
-#: Flag debt (decision D31) adds one more row when the flags build.
+def _flag_rows(root) -> list[dict]:
+    """The ``flags`` rows of the debt report (H6, 3.5): the lifecycle's
+    derivation, over the flags state and the records, not the closures."""
+    from ..flags.lifecycle import debt
+
+    return debt(root)
+
+
+#: The rows of the debt report, in print order: ``(key, function)``; a key
+#: of :data:`ROOT_ROWS` takes the project root, the rest the closures.
 DEBT_ROWS = (
     ("waivers", _waiver_rows),
     ("advisories", _advisory_rows),
     ("flaky", _flaky_rows),
     ("baselines", _baseline_rows),
+    ("flags", _flag_rows),
 )
+
+#: The debt rows read the project root instead of the closure records (H6).
+ROOT_ROWS = frozenset({"flags"})
 
 
 def debt_report(project) -> dict:
@@ -953,7 +970,7 @@ def debt_report(project) -> dict:
                 closures.append((entry.name, record))
     result = {"ok": True, "units_read": len(closures)}
     for key, function in DEBT_ROWS:
-        result[key] = function(closures)
+        result[key] = function(root) if key in ROOT_ROWS else function(closures)
     return result
 
 

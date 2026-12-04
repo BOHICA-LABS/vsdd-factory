@@ -262,6 +262,12 @@ def _serve(root, cycle: str, run_id: str, origin: str, findings: list,
                 lines.append(f"finding {key}: the fix stories of the run "
                              "are at maintain.fixes_per_run")
                 continue
+            other = _other_writer(root, cycle, run_id, finding)  # H3 (D7)
+            if other is not None:
+                served_keys.add(key)
+                units.extend(other[0])
+                lines.extend(other[1])
+                continue
             try:
                 served, served_lines = fixstories.fix_units(
                     root, cycle=cycle, run=run_id, origin=origin,
@@ -292,6 +298,17 @@ def _budget(root) -> int:
                                                                       "fixes_per_run"))
     except (AttributeError, KeyError, TypeError, ValueError):
         return 10
+
+
+def _other_writer(root, cycle: str, run_id: str, finding: dict, repo: str = ""):
+    """The other writer of a finding's story (H3, D7): a ``remove-due``
+    finding whose path is a flag record's is served by the lifecycle's
+    cleanup, the story written, checked and admitted there; any other
+    finding is ``None`` and the base's writer takes it."""
+    from ..flags import lifecycle
+
+    return lifecycle.cleanup(root, cycle=cycle, run=run_id, finding=finding,
+                             repo=repo)
 
 
 def _admitted_sources(root, cycle: str, run_id: str) -> set:

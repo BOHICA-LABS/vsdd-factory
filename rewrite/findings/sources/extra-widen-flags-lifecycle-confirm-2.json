@@ -1,0 +1,42 @@
+[
+  {
+    "id": "WR-flags-lifecycle-C2-1",
+    "origin": "widening flags-lifecycle, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/flags_lifecycle_breaks.json",
+    "problem": "Two entries of the breaks table measure nothing, and three breaks are missing. (1) wl-run-lock-swallowed (added this round) and (2) wl-ap-flags-absent-none (from round 1) each make lifecycle.py a syntax error. Compiling the broken file gives 'expected an indented block after if statement on line 491' and 'invalid syntax, line 108'. They count as held only because the module no longer imports: running wl-run-lock-swallowed, both its tests fail with IndentationError. Well-formed forms of both hold, as measured: the try/except form of _run_is_locked fails it::faults and rm::unreadable_lock; dropping the spec_file_set statement together with the FileNotFoundError catch fails ap::no_toolchain and pk::spec. (3) No entry names it::killed, it::examples or pr::no_record's corrupt leg; the last is C1-2's named break 'let the fault leave _pull_sections'. Each fails on a hand break: 'day = \"2026-12-04\"' when no commit holds the record; _item_wanted's lifetime check dropped; _record called outside its try.",
+    "proposed_resolution": "Replace the two NEW texts with the well-formed forms above. Add the entries wl-it-item-for-uncommitted-record (it::test_killed), wl-it-item-for-unknown-lifetime (it::test_examples) and wl-pr-record-fault-leaves (pr::test_no_record). Before the table is run, check that every broken Python file compiles (python3 -B -c 'compile(...)' over each entry's applied text): a break that does not compile proves nothing.",
+    "packages": ["F3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-lifecycle-C2-2",
+    "origin": "widening flags-lifecycle, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py (_kept_locked)",
+    "problem": "Caused by this round's fix of WR-flags-lifecycle-10. _kept_locked reads factory.toml again, outside any except, to take `removal`. So items(root, config) raises ConfigError when the file cannot be read at the moment of the lock, against plan 3.4 ('items(root, config) -> dict raises nothing'). Measured: config loaded, the record committed, then factory.toml written as '[flags\\nbroken'. Round 1's code (fe5cd758) answers {'problems': ['the item of flag checkout-v2 could not be written: ...invalid TOML...']}; this round's code raises ConfigError. keep_items still catches it as a ctx.errors line, so the checkpoint row loses nothing.",
+    "proposed_resolution": "Pass the caller's config to _kept_locked and read removal from config.data['flags'] through settings.value, with no second read; or move the read inside the existing except. Add an it::faults leg that loads the config, breaks factory.toml and calls items, asserting a problems line and no raise, with the break 'the re-read outside the except'.",
+    "packages": ["F3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-lifecycle-C2-3",
+    "origin": "widening flags-lifecycle, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py (_flags_table)",
+    "problem": "Beside the fix of C1-4: the fixer kept the statement 'if TOOLCHAIN_REL not in spec_file_set(root): return None'. With it in place, an absent toolchain file never reaches the read, so `except FileNotFoundError: return None` is reached by no test: dropping that except leaves test_flags_lifecycle_ap.py and test_flags_lifecycle_pk.py at 13 passed. The account's sentence 'absences stay answered by FileNotFoundError' is not what the code does; the statement answers them.",
+    "proposed_resolution": "Either drop the except, so that a file removed between the walk and the read is the unreadable line, and say so in the docstring; or test that race with a stand-in spec_file_set that lists an absent toolchain file, asserting needed False and no error, with the break 'drop the except FileNotFoundError'.",
+    "packages": ["F3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-lifecycle-C2-4",
+    "origin": "widening flags-lifecycle, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_flags_lifecycle_rm.py (test_mint_second_process)",
+    "problem": "Introduced by this round's test. On the passing path, spying_next_id waits on second_done.wait(10) while the first writer holds flush.lock. The second writer is blocked on that lock, so the event cannot come, and every run waits out the limit: 11.39 s measured, against about 1.3 s for its neighbours. The break's failure also depends on the second writer minting within those 10 s, so the break can pass on a slow machine.",
+    "proposed_resolution": "Have the second writer try locked(t.root, 'flush.lock', 0) once: it records StoreBusy against the fixed code, or mints against the break, and sets an event on both paths. spying_next_id waits on that event, which always comes. Assert 'busy' on the fixed code, and keep wl-next-id-outside-the-lock failing the test.",
+    "packages": ["F3"],
+    "on_slice_path": false
+  }
+]

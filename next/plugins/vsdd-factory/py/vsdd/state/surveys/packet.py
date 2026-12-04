@@ -48,6 +48,7 @@ def open_unit_decision(root, *, cycle: str, kind: str, unit: str = "", detail: d
     summary = str(detail.get("summary") or _default_summary(kind, unit))
     if len(summary) > _SUMMARY_CAP:  # the head's summary cap, as render's
         summary = summary[: _SUMMARY_CAP - 1].rstrip() + "…"
+    detail = {**detail, "_kind": kind, "_unit": unit}  # H4 (D10)
     lines: list[str] = []
     for name in _SECTIONS:
         held = detail.get(name)

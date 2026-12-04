@@ -232,9 +232,14 @@ def flag_record(root: Path, key: str, **fields) -> Path:
         elif isinstance(value, bool):
             lines.append(f"{name}: {'true' if value else 'false'}")
         elif isinstance(value, str):
+            # the default rides as the judged text (ORCH-360 part 2: the
+            # judge refuses the bare boolean, so the records the tests
+            # write carry `default: "false"`); the other bare texts are
             # quoted unless the bare text is one of the subset's own
             # spellings: a bare 'off' would make the record unreadable
-            if value in ("true", "false", "null"):
+            if name == "default" and value in ("true", "false"):
+                lines.append(f"{name}: {_json.dumps(value)}")
+            elif value in ("true", "false", "null"):
                 lines.append(f"{name}: {value}")
             else:
                 lines.append(f"{name}: {_json.dumps(value, ensure_ascii=False)}")

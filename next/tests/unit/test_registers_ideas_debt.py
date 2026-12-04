@@ -16,9 +16,10 @@ def test_examples(tmp_path):
     root = project(tmp_path)
 
     empty = registers.debt_report(root)
-    assert set(empty) == {"ok", "units_read", "waivers", "advisories", "flaky", "baselines"}
+    assert set(empty) == {"ok", "units_read"} | {key for key, _ in registers.DEBT_ROWS}
     assert empty["ok"] and empty["units_read"] == 0
     assert empty["waivers"] == [] and empty["advisories"] == []
+    assert empty["flags"] == []  # H7: flags off, the row is empty (3.5)
 
     # A closure with zero counts: no row, but counted as read.
     closure(root, "C1", "verify", "", verdict={"outcome": "converged", "waived": 0, "advisory": 0})
@@ -84,7 +85,7 @@ def test_paths(tmp_path):
 
     code, payload, _err = vsdd(root, "report", "debt")
     assert (code, payload["ok"]) == (0, True)
-    assert set(payload) == {"ok", "units_read", "waivers", "advisories", "flaky", "baselines"}
+    assert set(payload) == {"ok", "units_read"} | {key for key, _ in registers.DEBT_ROWS}
     assert payload["waivers"] == [{"cycle": "C1", "unit": "verify", "count": 4}]
     valid = sorted((root / ".factory/cycles/C1/units").glob("*.json"))[0]
 

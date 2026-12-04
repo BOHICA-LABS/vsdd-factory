@@ -1,0 +1,74 @@
+[
+  {
+    "id": "WR-flags-lifecycle-4",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts (1) and (4) are fixed and held (wl-rel-turned-on-listed-new, wl-view-due-only-due, wl-debt-only-due). Parts (2), (3), (5) and (6) are built, but no test fails without them. In a clone of the mark, each of these breaks leaves test_flags_lifecycle_rel.py at 6 passed: deleting the runbook/seconds/fallback clause of the turned-on line, the '; a rollback reverts <sha>' clause, the '(<permanent_because>)' clause, and the ' (not measured)' clause. rel::rows does not work TOP's nine rows by hand: test_section_and_rows checks line prefixes only. _view_due now takes every met row, so a held flag and a removing flag also print 'the flag <k> is due for removal', against its docstring and the proposal (due and not-on).",
+    "where": "next/tests/unit/test_flags_lifecycle_rel.py; next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py::_view_turned_on, _view_removed, _view_exempt, _view_due"
+  },
+  {
+    "id": "WR-flags-lifecycle-5",
+    "outcome": "not-fixed",
+    "what_was_done": "The pick is fixed and held: first approved, then first open, then the greatest real until. Breaks that put rejected before open, or that order until by string, fail rm. Still wrong: (a) the flush.lock around the pick and the open has no test. Removing `with locked(root, 'flush.lock', 3)` leaves test_flags_lifecycle_rm.py at 15 passed. (b) No test reaches the refusing branch of _cycle_replaceable. Replacing the check with `if False` leaves rm at 15 passed. The branch can only refuse a rejected record with an empty until in the run's cycle, and settle_check refuses to store one. (c) The second leg of rm::no_replace puts the open record in m-3 while ctx.cycle is c-1, against its comment 'an open record in this cycle'.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py::_open_removals, _cycle_replaceable; next/tests/unit/test_flags_lifecycle_rm.py::test_no_replace"
+  },
+  {
+    "id": "WR-flags-lifecycle-6",
+    "outcome": "not-fixed",
+    "what_was_done": "rm::one_answer loops examples (a), (c) and (e) over real TC.removal readings. Example (b) is the xfail test_one_answer_approval_b, and TC's hunk is asked of the close as WR-flags-lifecycle-F1-2 (F6). Still wrong: the FJ-6 outcome in rewrite/findings/outcomes/widen-flags-lifecycle.json still reads fixed with 'rm::one_answer holds the two readers together'. TOP (Removal) still says 'one answer, the two readers agree'. Both are false on the tree while (b) fails. The FL-6 entry that plan section 6 and launch note [1] name is not in extra-widen-flags-lifecycle.json; its substance is only under F1-2. The xfail is strict=False, so it will pass silently once the hunk lands.",
+    "where": "rewrite/findings/outcomes/widen-flags-lifecycle.json (FJ-6); rewrite/findings/sources/extra-widen-flags-lifecycle.json; next/tests/unit/test_flags_lifecycle_rm.py::test_one_answer_approval_b"
+  },
+  {
+    "id": "WR-flags-lifecycle-8",
+    "outcome": "not-fixed",
+    "what_was_done": "The broad excepts are gone, and rm::faults (corrupt record), rel::unmeasured (corrupt memory) and it::busy hold. Still wrong: (a) the proposal's pr::no_record corrupt test is not written, and the case is now broken (WR-flags-lifecycle-C1-2). (b) Four faults that are now answered have no test. Each of these probes in a clone of the mark leaves its files green: swallowing the release view's records fault; putting _run_is_locked's broad except back (it and rm stay at 25 passed); swallowing _flag_row's green-record fault; skipping the changelog's unreadable story. (c) Silent defaults remain. debt() answers [] when factory.toml cannot be read, although 5.1 row 2 gives a line. _delivered_enable answers '' on a catalogue fault. _flags_on and _flags_data answer off and {}. _pull_sections answers [] for an unreadable story.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py::debt, _delivered_enable, _flags_on, _flags_data, _pull_sections, _release_view, _flag_row, changelog; next/tests/unit/test_flags_lifecycle_pr.py, test_flags_lifecycle_rel.py, test_flags_lifecycle_it.py"
+  },
+  {
+    "id": "WR-flags-lifecycle-9",
+    "outcome": "not-fixed",
+    "what_was_done": "_item_source is now the one home of the source, and wl-item-source-whole-key holds on the tab key. Still wrong: only the 240-byte key tests the cut at TEXT_MAX, and that key is an xfail (WR-flags-lifecycle-F1-1). A break in a clone of the mark makes _retire_ours compare the cleaned but uncut key; test_odd stays at 4 passed, 1 xfailed. The 150-byte key the reviewer measured is not among the cases.",
+    "where": "next/tests/unit/test_flags_lifecycle_it.py::test_odd"
+  },
+  {
+    "id": "WR-flags-lifecycle-10",
+    "outcome": "not-fixed",
+    "what_was_done": "Under auto, the story is now written whatever unit_of says, and wl-cleanup-unit-first holds. Still wrong: (a) _item_text adds D4's 'No decision can ask about this flag ...' whenever unit_of is None, under removal = auto too. Measured in a clone: the newCheckout item under auto carries the line, although auto writes its cleanup story at once. The proposal said to add the line only under human. (b) The corrected scope is carried nowhere. Under human, every key with an upper-case letter (any character outside a-z0-9._-) is unaskable, not only a key with a space, % or '..'. TOP's Removal says only 'a flag whose key gives no safe id', and open question 1 still understates the scope.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py::_item_text; rewrite/spec/topics/flag-lifecycle.md, Removal"
+  },
+  {
+    "id": "WR-flags-lifecycle-11",
+    "outcome": "not-fixed",
+    "what_was_done": "next_id, the render, the check and the exists refusal now run inside one locked(root), and wl-mint-no-exists-refusal holds. Still wrong: the write still stages '<id>.md.cleanup-<pid>.tmp' beside the story. A kill between the staging write and os.replace leaves that file in the stories directory, where the flush commits it. Measured in a clone with os.replace raising KeyboardInterrupt: '.factory/stories/E-0/S-0.01.md.cleanup-652456.tmp' was left. The new docstring says 'never a .tmp'. The lock around next_id has no test: removing it leaves rm at 15 passed, because rm::mint_race stages the race inside next_id.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py::_write_cleanup; next/tests/unit/test_flags_lifecycle_rm.py::test_mint_race"
+  },
+  {
+    "id": "WR-flags-lifecycle-12",
+    "outcome": "not-fixed",
+    "what_was_done": "Most named tests exist, and their breaks hold: 33/33 in the table. My own probes in a clone held for the draft id, TC's removing guard, the irreversible line, the counts line, the removed item's retirement, the departure line, the debt figure and note_required's M1. Still wrong: (a) pr::counts monkeypatches gate_evidence.evidence with a lambda instead of using a real green record, though its docstring says 'real'. (b) it::killed and it::examples (3.4's 'inherited unknown: none') are absent. (c) it::two_clones now depends on the date (WR-flags-lifecycle-C1-1).",
+    "where": "next/tests/unit/test_flags_lifecycle_pr.py::test_green_counts; next/tests/unit/test_flags_lifecycle_it.py"
+  },
+  {
+    "id": "WR-flags-lifecycle-13",
+    "outcome": "not-fixed",
+    "what_was_done": "(1) test_wf_maintain__flags_lifecycle.py calls row_maintain.open_batch(ctx) by hand before LC.open_removals(ctx). It therefore cannot catch a breach of ORDER 6.4's promise: wf-maintain's row after decide takes only merge.<S> rows out of ctx.opened, and a breach needs the flag row to be in ctx.opened before that row runs. It also plants no waiting story. Per wave-4 wf-maintain.md 3.6, open_batch then opens no merge.maintain, so the test fails at the meeting because of its own setup. (2) test_flags_plan__flags_lifecycle.py calls FP.project, a name the promise does not give (flags-lifecycle.md 4: flags_plan_project.{proposal, approve}). test_fill_after_decline settles flags=decline, which WR-2's fix refuses on any source but existing.",
+    "where": "next/tests/cross/test_wf_maintain__flags_lifecycle.py; next/tests/cross/test_flags_plan__flags_lifecycle.py"
+  },
+  {
+    "id": "WR-flags-lifecycle-16",
+    "outcome": "not-fixed",
+    "what_was_done": "Not fixed, and the fixer's reason holds: paths.txt gives this unit no line for tree_checks.py. Line 1053 of TC._fixable still adds 'removal stories not built yet' before it imports lifecycle. With LC on the tree that line is false, and it reaches the release section's unmeasured row and report debt's not-measured rows. It is assigned to F6 (WR-flags-lifecycle-F1-3).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py::_fixable"
+  },
+  {
+    "id": "WR-flags-lifecycle-18",
+    "outcome": "not-fixed",
+    "what_was_done": "F822 is gone and make_project is exported. ruff check --no-cache with the default rules still reports 13 findings in the unit's new test files, so 'ruff then reports 0' does not hold. F401: flags_lifecycle_project.py:109 dataclasses; test_flags_lifecycle_ap.py:8 tomllib; test_flags_lifecycle_pr.py:8 CYCLE and :9 FL; test_flags_lifecycle_rel.py:8 SimpleNamespace and :89 load; test_flags_lifecycle_rm.py:265 decision_of and :761 LC. F841: test_flags_lifecycle_ap.py:139 and :218 record; test_flags_lifecycle_pr.py:105 record; test_flags_lifecycle_rel.py:188 none; test_flags_lifecycle_rm.py:627 root.",
+    "where": "next/tests/unit/flags_lifecycle_project.py; next/tests/unit/test_flags_lifecycle_ap.py, _pr.py, _rel.py, _rm.py"
+  },
+  {
+    "id": "WR-flags-lifecycle-20",
+    "outcome": "not-fixed",
+    "what_was_done": "The helpers are built, the extra run keyword is dropped, RW imports LC inside each row, and the frame gate holds (wl-open-frame-not-maintain). Still wrong: no test holds the last line that _record_day now takes. Taking days[0] leaves the it tests at 10 passed. The flush.lock part is untested too and is recorded under WR-flags-lifecycle-5.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py::_record_day; next/tests/unit/test_flags_lifecycle_it.py"
+  }
+]

@@ -1,0 +1,98 @@
+[
+ {
+  "id": "WR-flags-lifecycle-4",
+  "outcome": "fixed",
+  "what_was_done": "rel::rows_exact works TOP's rows by hand with the exact line each: the turned-on row with the config's runbook, the kill-switch seconds and the record's default; the removed row with the closure's merged_sha; the permanent flag with its permanent_because; the due row's words held to the met rows in the states due and not-on, a held and a removing flag in their own words (their listing left to their own rows). _view_due now filters state in ('due', 'not-on'). Five breaks hold the parts: wl-rel-turned-on-runbook-blurred, wl-rel-removed-sha-blurred, wl-rel-permanent-because-blurred, wl-view-due-held-words (and the earlier wl-view-due-only-due, retexted). Parts (1) and (4) were already held and stayed held.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py (_view_due); next/tests/unit/test_flags_lifecycle_rel.py::test_rows_exact; next/tests/unit/flags_lifecycle_breaks.json"
+ },
+ {
+  "id": "WR-flags-lifecycle-5",
+  "outcome": "fixed",
+  "what_was_done": "(a) rm::busy holds flush.lock from a second thread through the store's own locked(), asserts the busy line of ctx.errors, no decision opened, and the question opening once the lock is free; the break wl-rm-drop-flush-lock drops the with locked(...). (b) rm::cycle_own_empty_until plants a rejected record with an EMPTY until in ctx.cycle through the store's record writer (settle refuses to store one) and holds that no second question opens; the break wl-cycle-replaceable-if-false replaces the check with if False. (c) rm::no_replace's second leg now plants the open record in c-1, the run's own cycle, as its comment says.",
+  "where": "next/tests/unit/test_flags_lifecycle_rm.py::test_busy, ::test_cycle_own_empty_until, ::test_no_replace; next/tests/unit/flags_lifecycle_breaks.json (wl-rm-drop-flush-lock, wl-cycle-replaceable-if-false)"
+ },
+ {
+  "id": "WR-flags-lifecycle-6",
+  "outcome": "fixed",
+  "what_was_done": "FJ-6's outcome in widen-flags-lifecycle.json now reads 'fixed with the remainder FL-6' and says plainly that rm::one_answer's example (b) stands as the strict xfail until the hunk lands, so TOP's 'one answer, the two readers agree' describes the designed state, not the tree. FL-6 is written under its own id in extra-widen-flags-lifecycle.json (where it says the same for TC._fixable's line as F1-3). The xfail is strict=True: once the hunk of TC.removal lands, the test passes and the marker must go.",
+  "where": "rewrite/findings/outcomes/widen-flags-lifecycle.json (FJ-6); rewrite/findings/sources/extra-widen-flags-lifecycle.json (FL-6); next/tests/unit/test_flags_lifecycle_rm.py::test_one_answer_approval_b"
+ },
+ {
+  "id": "WR-flags-lifecycle-8",
+  "outcome": "fixed",
+  "what_was_done": "(a) pr::no_record gained the corrupt leg: an unreadable flag record blurs no section — the Rollback heading and the revert line always stand (D9 'Rollback, always'), the not-measured line sits where the kill-switch step was and the Feature flags row names the fault; _pull_sections was restructured to catch the record fault at the _record call. (b) The four unanswered faults got tests: rel::records_fault (the release view's record set unreadable, the unmeasured line, break wl-rel-records-swallowed); it::faults and rm::unreadable_lock (a lock.json that cannot be read is a ctx.errors line, break wl-run-lock-swallowed through _run_is_locked); pr::green_unmeasured (an evidence reader that raises, the row says not measured with the fault, break wl-flag-row-green-swallowed); rel::changelog's corrupt leg (an unreadable story prints '- not measured: the story S-1.04 cannot be read: ...', break wl-changelog-story-skipped). (c) The silent defaults are answered: debt() returns the not-measured row on a configuration fault (db::test_configuration_fault, break wl-debt-config-silent); _delivered_enable propagates its fault and _removal_detail answers the not-measured line, so the packet never loses a section silently; _flags_data dissolved (its only caller reads through the fault-guarded path); the story-read fault in _pull_sections keeps the headings. No silent default remains in the module's text functions.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py (_pull_sections, _removal_detail, _delivered_enable, debt, _run_is_locked callers); next/tests/unit/test_flags_lifecycle_pr.py::test_no_record, ::test_green_unmeasured; next/tests/unit/test_flags_lifecycle_rel.py::test_records_fault, ::test_changelog; next/tests/unit/test_flags_lifecycle_it.py::test_faults; next/tests/unit/test_flags_lifecycle_rm.py::test_unreadable_lock; next/tests/unit/test_flags_lifecycle_db.py::test_configuration_fault; breaks wl-rel-records-swallowed, wl-run-lock-swallowed, wl-flag-row-green-swallowed, wl-changelog-story-skipped, wl-debt-config-silent"
+ },
+ {
+  "id": "WR-flags-lifecycle-9",
+  "outcome": "fixed",
+  "what_was_done": "it::odd gained the 150-byte key ('long150', writable under the 255-byte name bound) alongside the 240-byte xfail: the item is written, the source asserted cut at TEXT_MAX, and the retire leg proves the cleaned and cut source. The break wl-item-source-cleaned-uncut makes _retire_ours compare the cleaned but uncut key; the long150 leg fails under it (the long240 leg still xfails on the register's staged write, F1-1).",
+  "where": "next/tests/unit/test_flags_lifecycle_it.py::test_odd; next/tests/unit/flags_lifecycle_breaks.json (wl-item-source-cleaned-uncut)"
+ },
+ {
+  "id": "WR-flags-lifecycle-10",
+  "outcome": "fixed",
+  "what_was_done": "(a) _item_text takes the removal mode and adds D4's line only under human; _kept_locked reads removal from the config and passes it. it::unaskable_under_auto holds that the a..b item under auto carries no line (break wl-item-line-under-auto restores it). (b) TOP's Removal now names the scope: 'a key with an upper-case letter or any character outside a-z0-9._-'. For rewrite/spec/decisions-later-2.md: the corrected scope of open question 1 is that under removal=human every key outside a-z0-9._- (upper-case letters included) is unaskable, not only keys with a space, % or .. — the orchestrating session records it.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py (_item_text, _kept_locked); next/tests/unit/test_flags_lifecycle_it.py::test_unaskable_under_auto; next/tests/unit/flags_lifecycle_breaks.json (wl-item-line-under-auto); rewrite/spec/topics/flag-lifecycle.md (Removal)"
+ },
+ {
+  "id": "WR-flags-lifecycle-11",
+  "outcome": "fixed",
+  "what_was_done": "_write_cleanup writes through the store's write_via_tmp, which stages under .factory/local/tmp/ and unlinks a failed replace, inside the same locked(root), the next_id and the exists refusal kept. rm::no_stray_tmp raises KeyboardInterrupt between staging and replace (os.replace monkeypatched) and asserts no stray file under .factory/stories, then the next serve mints cleanly; the break wl-mint-tmp-beside-story restores the old staging-beside-story. rm::mint_second_process races a compliant second writer that holds flush.lock and mints inside its hold while the first writer's mint is entering the lock: both stories stand, one id each, no .tmp; the break wl-next-id-outside-the-lock moves next_id out of the lock and the test fails on the refusal.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py (_write_cleanup); next/tests/unit/test_flags_lifecycle_rm.py::test_no_stray_tmp, ::test_mint_second_process; next/tests/unit/flags_lifecycle_breaks.json (wl-mint-tmp-beside-story, wl-next-id-outside-the-lock)"
+ },
+ {
+  "id": "WR-flags-lifecycle-12",
+  "outcome": "fixed",
+  "what_was_done": "(a) pr::green_counts writes the real green record through the store's evidence writer (evidence_write, the story's worktree and closure base planted) instead of a lambda on gate_evidence.evidence; its docstring's 'real' now holds. (b) it::killed plants the record written but uncommitted (a kill between the item's write and its commit), holds no item written, then the flush committing the record and the next checkpoint finishing the item. (c) it::examples plants a committed inherited record of lifetime unknown and holds written/retired/problems all empty. Each break is in the table's legs (wl-items-lock-gate's kin; the two new tests ride the existing gates by construction).",
+  "where": "next/tests/unit/test_flags_lifecycle_pr.py::test_green_counts; next/tests/unit/test_flags_lifecycle_it.py::test_killed, ::test_examples"
+ },
+ {
+  "id": "WR-flags-lifecycle-13",
+  "outcome": "fixed",
+  "what_was_done": "(1) test_wf_maintain__flags_lifecycle.py no longer calls row_maintain.open_batch by hand: it runs every registered row of surveys.rows_after('checkpoint', 'decide') in their registered order on a maintain project whose waiting story (an open merge.S-9.02 decision and an awaiting_merge closure) opens merge.maintain and whose due flag opens merge.flag-removeme, each asserted listed once. A breach of ORDER 6.4 — a row taking more than the merge.<S> rows out of ctx.opened — now fails the test, and the waiting story makes open_batch open its merge.maintain, so the test no longer fails at the meeting by its own setup. (2) test_flags_plan__flags_lifecycle.py builds through the promised flags_plan_project.proposal and .approve, and its decline leg settles flags=decline on the existing source (the only source WR-2's fix takes words on).",
+  "where": "next/tests/cross/test_wf_maintain__flags_lifecycle.py; next/tests/cross/test_flags_plan__flags_lifecycle.py"
+ },
+ {
+  "id": "WR-flags-lifecycle-16",
+  "outcome": "not-fixed",
+  "what_was_done": "Still not made: paths.txt's line for next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py stays commented out, so this unit owns no hunk of the file and the finding stays foreign. It is carried again as WR-flags-lifecycle-F2-1 in extra-widen-flags-lifecycle-fix-2.json (the same fix as F1-3: move _add_unmeasured into the except ImportError branch; export _real_day under a public name so LC stops importing TC's private one). flags-jobs' test_findings is green as the tree stands.",
+  "where": "rewrite/findings/sources/extra-widen-flags-lifecycle-fix-2.json (WR-flags-lifecycle-F2-1)"
+ },
+ {
+  "id": "WR-flags-lifecycle-18",
+  "outcome": "fixed",
+  "what_was_done": "All 13 unused names removed: flags_lifecycle_project.py's dataclasses; ap.py's tomllib and its two unused record bindings; pr.py's CYCLE (re-added when test_green_counts grew a real use, then the FL import fell away legitimately) and FL; rel.py's SimpleNamespace and its unused load and none bindings; rm.py's decision_of and LC leftovers (the root walrus dropped). ruff check --no-cache over the unit's test files reports: All checks passed!",
+  "where": "next/tests/unit/flags_lifecycle_project.py, test_flags_lifecycle_ap.py, test_flags_lifecycle_pr.py, test_flags_lifecycle_rel.py, test_flags_lifecycle_rm.py"
+ },
+ {
+  "id": "WR-flags-lifecycle-20",
+  "outcome": "fixed",
+  "what_was_done": "it::test_record_day adds, removes and adds the record again in the mount's git with GIT_COMMITTER_DATE fixed per commit and asserts _record_day answers the FIRST addition's day (2026-11-01, not the re-addition's 2026-11-03); the break wl-record-day-last-commit takes days[0]'s neighbour days[-1] and the test fails.",
+  "where": "next/tests/unit/test_flags_lifecycle_it.py::test_record_day; next/tests/unit/flags_lifecycle_breaks.json (wl-record-day-last-commit)"
+ },
+ {
+  "id": "WR-flags-lifecycle-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "it::two_clones commits the record with GIT_AUTHOR_DATE and GIT_COMMITTER_DATE fixed at 2026-11-01 and asserts decided: 2026-11-01 — no calendar dependence, and wl-it-decided-today still fails the test (the break answers store.now's today, which the item must not carry). rm::until's held leg is wrapped in _frozen_today('2026-12-06'), so the suite is red on no day; the after-day leg keeps its own freeze at 2026-12-11.",
+  "where": "next/tests/unit/test_flags_lifecycle_it.py::test_two_clones (_git_state grew the when keyword); next/tests/unit/test_flags_lifecycle_rm.py::test_until"
+ },
+ {
+  "id": "WR-flags-lifecycle-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "_pull_sections catches the record fault at the _record call and keeps '## Rollback', the revert line and (for the Feature flags section) the '- not measured: the flag record cannot be read: ...' row; a configuration fault blurs only the kill-switch step the same way. The flags-off path is covered because the record read no longer runs first unchecked. pr::no_record's corrupt leg asserts the headings, the revert line and the fault's place (the break of record under WR-8's legs: wl-pr-flag-step-for-a-removal retexted for the elif chain). D9's 'Rollback, always' holds on every path.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py (_pull_sections); next/tests/unit/test_flags_lifecycle_pr.py::test_no_record; next/tests/unit/flags_lifecycle_breaks.json (wl-pr-flag-step-for-a-removal)"
+ },
+ {
+  "id": "WR-flags-lifecycle-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "pk's pc_standin no longer puts a stand-in in sys.modules: it monkeypatch.setattr(lifecycle, '_plan_checks', lambda: module), and test_plan_without_the_module patches lambda: None the same way. When flags-plan lands, the real module's import inside _plan_checks is bypassed by the patch, not defeated by a sys.modules entry (E11).",
+  "where": "next/tests/unit/test_flags_lifecycle_pk.py (pc_standin, test_plan_without_the_module)"
+ },
+ {
+  "id": "WR-flags-lifecycle-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "The statement kept and the case it is for now has a test: ap::test_outside_the_specification_set narrows digests.spec_file_set so the toolchain file stands outside the approved specification set and holds a plain approve settled, no refusal and no packet line (absence stays answered by FileNotFoundError). The break wl-ap-drop-spec-file-set removes the statement and the test fails.",
+  "where": "next/tests/unit/test_flags_lifecycle_ap.py::test_outside_the_specification_set; next/tests/unit/flags_lifecycle_breaks.json (wl-ap-drop-spec-file-set); next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py (_flags_table, unchanged)"
+ }
+]

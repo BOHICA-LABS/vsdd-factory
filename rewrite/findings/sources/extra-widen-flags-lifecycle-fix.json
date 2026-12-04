@@ -1,0 +1,22 @@
+[
+ {
+  "id": "WR-flags-lifecycle-F1-1",
+  "origin": "widening flags-lifecycle, fixer round 1",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/store.py, write_via_tmp",
+  "problem": "The staged temporary file is named from the target's name (.<name>.<pid>.<suffix>.tmp) beside the target, so a checked write of a register item whose percent stem is long (a 240-byte key: stem flag-<240 chars percent-encoded> exceeds the filesystem's 255-byte name bound) cannot write its .factory/deferred/ item; write_checked answers the OSError as a problem line and the item is never written. Measured by the long240 leg of tests/unit/test_flags_lifecycle_it.py::test_odd, marked xfail with this id.",
+  "proposed_resolution": "Stage under .factory/local/tmp/ (as write_via_tmp's docstring already says: the temporary file lives where flush never looks) with a hashed or indexed name bound by the store's own stem scheme, not the target's name.",
+  "packages": ["M2"],
+  "on_slice_path": true
+ },
+ {
+  "id": "WR-flags-lifecycle-F1-2",
+  "origin": "widening flags-lifecycle, fixer round 1",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py, _removal_attempts (FL-6)",
+  "problem": "TC's held answers from the rejected records alone: with an approved pick and a rejected record whose until is ahead, TC reads held while the pick is approved, so 'the two readers agree' is false and no remove-due finding is ever emitted for a flag the store answers approved. rr::one_answer example (b) proves it (tests/unit/test_flags_lifecycle_rm.py::test_one_answer_approval_b, xfail).",
+  "proposed_resolution": "A hunk of TC.removal (FL-6) in which held follows LC.decision_of's pick: the record the pick returns is a rejected one with until ahead. The paths comment in wave-5/paths.txt reserves the line; the orchestrating session adds it at the sync.",
+  "packages": ["F6"],
+  "on_slice_path": true
+ }
+]

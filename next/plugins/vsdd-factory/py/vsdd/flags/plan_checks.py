@@ -1279,7 +1279,8 @@ def _record_clauses(root, records, judged, all_stories, cycle, story, findings,
                     "F-RECORD", "default_type", key,
                     f"the record {key!r}'s default {default!r} does not parse "
                     f"as {ftype}", _STORY_WRITER, rel=entry.rel))
-            if lifetime == "temporary" and (ftype != "boolean" or default is not False):
+            if lifetime == "temporary" and (ftype != "boolean"
+                                            or _boolean_of(default) is not False):
                 findings.append(_finding(
                     "F-RECORD", "temporary_false", key,
                     f"the record {key!r}: a temporary flag is boolean with the "
@@ -1382,12 +1383,32 @@ def _after_state(root, key: str, ident: str, findings, unmeasured) -> None:
                 _STORY_WRITER, rel=f"{ident}"))
 
 
+def _boolean_of(default):
+    """ORCH-360: the boolean a record's ``default`` cell carries, read the
+    way the record's other readers read it (D7): a parsed boolean is
+    itself, and the text ``true`` or ``false`` — the two words D7 names, in
+    that spelling, which is what the record's writers emit and the
+    landed readers (:mod:`flags.story_checks`, :mod:`flags.tree_checks`)
+    compare against — is its value; anything else reads as no boolean
+    (``None``). The cell is text of one grammar (``str?``): a flag has
+    four types and one cell, so the default rides as text and is parsed
+    here, never typed by the cell."""
+    if isinstance(default, bool):
+        return default
+    if default == "true":
+        return True
+    if default == "false":
+        return False
+    return None
+
+
 def _parses_as(ftype: str, default) -> bool:
     """D7: ``boolean`` (``true``, ``false``), ``number`` (``float()``
     takes it), ``structure`` (``json.loads`` gives an object or a list) or
-    ``string`` (any text)."""
+    ``string`` (any text). The parsed value or the text of the two words
+    parses (ORCH-360: the record's default is text)."""
     if ftype == "boolean":
-        return isinstance(default, bool)
+        return _boolean_of(default) is not None
     if ftype == "number":
         try:
             float(default)

@@ -1188,5 +1188,15 @@ def body(root, story: str) -> str:
         lines.append("")
         lines.extend(f"- {one}" for one in criteria)
         lines.append("")
+    lines.extend(_more(root, story))  # H2: the flag sections (D9)
     lines.append(checks.trailer_line(story))
     return "\n".join(lines)
+
+
+def _more(root, story: str) -> list[str]:
+    """The pull request's flag sections (H2, D9): the body of
+    :func:`vsdd.flags.lifecycle.pull_sections`, the trailer staying the
+    caller's. A fault of a source is that function's line."""
+    from ..flags import lifecycle
+
+    return lifecycle.pull_sections(root, story)

@@ -1,0 +1,42 @@
+[
+  {
+    "id": "WR-flags-lifecycle-C1-1",
+    "origin": "widening flags-lifecycle, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_flags_lifecycle_it.py::test_two_clones; next/tests/unit/test_flags_lifecycle_rm.py::test_until",
+    "problem": "Two tests of the unit read the real clock against fixed days. (1) it::two_clones was added by this round's fix of WR-flags-lifecycle-12 part 1. It commits the flag record on the real clock and asserts that day_a is not in ('2026-12-04', '2026-12-05'). Measured in a clone of the mark with GIT_COMMITTER_DATE=2026-12-04T12:00:00+0000, it fails with \"assert '2026-12-04' not in ('2026-12-04', '2026-12-05')\"; with 2026-11-20 it passes. So the test is red whenever the suite runs on 2026-12-04 or 2026-12-05, including the full check of the commit that lands. (2) rm::until's held leg was written by the builder. It runs open_removals on the real clock against until=2026-12-10. Measured with the row's now frozen at 2026-12-10, it fails: a decision is opened. So it is red from 2026-12-10 on.",
+    "proposed_resolution": "it::two_clones: commit the record with a fixed GIT_COMMITTER_DATE (e.g. 2026-11-01T12:00:00+0000) passed to the git calls, or derive the two clone days from day_a (day_a + 1 and day_a + 2). rm::until: wrap the held leg in _frozen_today('2026-12-06'). Then grep the unit's tests for a fixed day compared with the real clock. Break: the item's decided read from now() (wl-it-decided-today) still fails two_clones.",
+    "packages": ["F3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-lifecycle-C1-2",
+    "origin": "widening flags-lifecycle, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py::pull_sections, _pull_sections, _record",
+    "problem": "When the flag record cannot be read (5.1 row 2), pull_sections answers a single line '- not measured: <text>' in place of both sections. The pull request then loses '## Rollback' and 'Revert the commit this pull request merges as.', against D9 ('Rollback, always') and TOP ('in every pull request of every project, whatever its flag state'). Measured with delivery.pr.body on a story naming checkout-v2 whose record is '---\\nnope\\n'. The body read 'Story / ## Criteria / - AC-1 / - not measured: .factory/stories/flags/checkout-v2.md: the flag record does not parse (...) / Factory-Story: S-7.01', with no Rollback section. With the record readable, the body held Rollback, the kill-switch step, the revert and Feature flags. The fix of WR-flags-lifecycle-8 caused this: _record now lets the fault through, and the single except in pull_sections answers for the whole body. The same holds with flags off, because the record is read before the flags state.",
+    "proposed_resolution": "In _pull_sections, catch the record's fault (_faults()) at the _record call. Always keep '## Rollback' and the revert line. Put '- not measured: <text>' in place of the kill-switch step and, while on, in place of the Feature flags row. pr::no_record gets a corrupt-record leg that asserts both headings, the revert line and the not-measured line, with the break 'let the fault leave _pull_sections' in flags_lifecycle_breaks.json.",
+    "packages": ["F3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-flags-lifecycle-C1-3",
+    "origin": "widening flags-lifecycle, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_flags_lifecycle_pk.py::pc_standin, test_plan_without_the_module",
+    "problem": "This round added pk's pc_standin for WR-flags-lifecycle-12 part 9. It puts a stand-in for vsdd.flags.plan_checks into sys.modules, against E11 ('A test never replaces a whole module in sys.modules') and plan section 4 ('pk::* patch it (monkeypatch.setattr)', i.e. LC._plan_checks). When flags-plan lands, the stand-in replaces the real module. Once the real module has been imported in the process, `from ..flags import plan_checks` returns the package attribute and bypasses the stand-in. Shown with a two-file package: after the real import and a sys.modules stand-in, `from pkg import sub` sees 'real'. pk::spec's counts assertion would then read the real PC.choice, and the result depends on test order.",
+    "proposed_resolution": "In pk, monkeypatch.setattr(lifecycle, '_plan_checks', lambda: stand_in), and in test_plan_without_the_module monkeypatch.setattr(lifecycle, '_plan_checks', lambda: None), as plan section 4 gives. No sys.modules entry.",
+    "packages": ["F3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-lifecycle-C1-4",
+    "origin": "widening flags-lifecycle, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py::_flags_table",
+    "problem": "The fix of WR-flags-lifecycle-1 added a first statement, `if TOOLCHAIN_REL not in spec_file_set(root): return None`. No test reaches what it does: removing it leaves test_flags_lifecycle_ap.py and test_flags_lifecycle_pk.py at 12 passed. The absent file is already answered by the FileNotFoundError branch, and spec_file_set walks the whole .factory tree on every confirmation.",
+    "proposed_resolution": "Either drop the statement, since FileNotFoundError answers absence, or add the case it exists for: a toolchain file at TOOLCHAIN_REL that stands outside the approved specification set. In that case, assert nothing to confirm in ap, with the break 'drop the statement' in the table.",
+    "packages": ["F3"],
+    "on_slice_path": false
+  }
+]

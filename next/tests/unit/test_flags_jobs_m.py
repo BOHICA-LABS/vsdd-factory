@@ -288,15 +288,23 @@ def test_on_examples(tmp_path, pc_standin, monkeypatch):
 
 
 def test_findings(tmp_path, pc_standin, monkeypatch):
-    """m::findings — F-REMOVE's row: with no lifecycle module nothing is
-    fixable and `unmeasured` says so; the real `story new-fix --maintain`
-    over real sweep data writes the bypass's story, none for the due flag
-    (D8)."""
+    """m::findings — F-REMOVE's row: with the lifecycle module
+    unimportable nothing is fixable and `unmeasured` says so; with the
+    module on the tree the D8 line is gone and the due flag's key is
+    fixable exactly when `cleanup_ready` says so; the real `story new-fix
+    --maintain` over real sweep data writes the bypass's story, none for
+    the due flag (D8; ORCH-268)."""
+    import sys
+
     t = F.tree(tmp_path, gate="sweep", records={
         "due_flag": {"story": "S-9.01", "remove_when": "date:2026-01-01"}},
         stories=["S-9.01"], files={
             "lib/bypass_due.py": 'OVERRIDES["fixme_bypass_key"] = True\n'})
     _enable(t.root, "due_flag")
+
+    # the world the leg names: the lifecycle module made unimportable, the
+    # from-import in TC._fixable raising ImportError
+    monkeypatch.setitem(sys.modules, "vsdd.flags.lifecycle", None)
     outcome = TC.measure(t.scope)
     due = [f for f in outcome.findings if f["spec_ref"] == "remove-due"]
     assert due, outcome.findings
@@ -308,6 +316,21 @@ def test_findings(tmp_path, pc_standin, monkeypatch):
     # the bypass is fixable
     bypass = [f for f in outcome.findings if f["spec_ref"].startswith("F-INTERFACE")]
     assert bypass and bypass[0]["key"] in outcome.fixable
+
+    # the tree as it stands: the module imports, the line is not written,
+    # and the due key is fixable exactly when cleanup_ready says so
+    monkeypatch.undo()
+    outcome = TC.measure(t.scope)
+    due = [f for f in outcome.findings if f["spec_ref"] == "remove-due"]
+    assert due, outcome.findings
+    ev = outcome.evidence
+    assert not any("removal stories not built yet" in one
+                   for one in ev["unmeasured"]), ev["unmeasured"]
+    assert outcome.fixable is not None
+    from vsdd.flags.lifecycle import cleanup_ready
+
+    ready = cleanup_ready(t.root, due[0]["key"])
+    assert (due[0]["key"] in outcome.fixable) is bool(ready)
     _real_newfix_writes_the_bypass(t, outcome, monkeypatch)
 
 
@@ -342,14 +365,12 @@ def _real_newfix_writes_the_bypass(t, outcome, monkeypatch) -> None:
 
 
 def test_not_fixable_meanwhile(tmp_path, pc_standin, monkeypatch):
-    """m::not_fixable_meanwhile — with the lifecycle module stood in and
-    `cleanup_ready` true, the due flag's key is fixable."""
-    import sys
-    import types
+    """m::not_fixable_meanwhile — with `cleanup_ready` true, the due flag's
+    key is fixable (H7: the module is on the tree; the test patches the
+    function, not a stand-in module)."""
+    from vsdd.flags import lifecycle
 
-    module = types.ModuleType("vsdd.flags.lifecycle")
-    module.cleanup_ready = lambda project, key: True
-    monkeypatch.setitem(sys.modules, "vsdd.flags.lifecycle", module)
+    monkeypatch.setattr(lifecycle, "cleanup_ready", lambda project, key: True)
     t = F.tree(tmp_path, gate="sweep", records={
         "due_flag": {"story": "S-9.01", "remove_when": "date:2026-01-01"}},
         stories=["S-9.01"])

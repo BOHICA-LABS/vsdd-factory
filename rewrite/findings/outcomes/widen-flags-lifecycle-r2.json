@@ -1,0 +1,92 @@
+[
+ {
+  "id": "ORCH-266",
+  "outcome": "fixed",
+  "what_was_done": "Both stopped regions resolved by hand, the replay itself left untouched. (1) next/tests/unit/test_flags_jobs_m.py::test_not_fixable_meanwhile: the unit's text stands (the from-import of the real lifecycle module, monkeypatch.setattr of cleanup_ready), flags-jobs' import sys/import types and the stand-in module went with the stand-in they served, the docstring names H7; nothing else of the test changed. (2) rewrite/spec/topics/flag-lifecycle.md 'The product under review': ONE HOME — flags-story's landed sentence stands with its [[table:flag-story-checks]] link; of the unit's sentence two clauses are kept, each read against the F-KEY row first: the story case 'with a `flag` that is no removal' (the row's own words) and the log line's form '# vsdd flags: on <keys>; left <key (why)>'. Every rule clause the row states differently (live, temporary, boolean, finished; the descoped and pending-token answers) stayed with the row. spec_lint 0 problems; the page 11,772 bytes (under 16,384); the file carries no conflict marker.",
+  "where": "next/tests/unit/test_flags_jobs_m.py (test_not_fixable_meanwhile); rewrite/spec/topics/flag-lifecycle.md"
+ },
+ {
+  "id": "ORCH-267",
+  "outcome": "fixed",
+  "what_was_done": "Measurement first, through the real commands in a scratch project (probe runs of registers.debt_report, LC.packet_release, LC.open_removals and TC.measure with and without the integration worktree and with a rejected until that is no day): LC's rows answer as the pages allow — the debt report and the release packet print the not-measured line naming the definitions read, the sweep gives no remove-due where the tree cannot be read, and the 5.3 refusal reaches the checkpoint as a silent nothing-opens, which is the promised row. No product line of LC needed a change for this finding; the nine reds were all the tests' own arrangements on a flags-jobs-as-BUILT basis. THEN the tests: the three pc_standin fixtures (db, rel, rm) are gone — flags-plan stands below the unit, the real vsdd.flags.plan_checks answers, and no stand-in or private import of another unit's test module is left. The tree handed to TC.removal now stands: rel::test_not_on_row and db::test_rows_and_figure mount the integration worktree at the head the test built through worktrees.set_integration; the direct TC.removal calls in rm::test_one_answer (examples a, c, e) and rm::test_one_answer_approval_b hand the tree the test built. The builder's settle reads the decision as the landed store gives it: flags_lifecycle_project.settle qualifies the bare id with the cycle that holds the record (the landed store seeks a bare id in the open cycles, this builder's cycle is closed), so the five settle-raising tests (rm::test_human, test_until, test_not_ready_and_remedy, test_no_replace, test_faults_and_killed) are green. rm::test_cycle_own_empty_until plants the empty until after the measurement and the sweep data, so what it is about — 5.3's refusing branch, the cycle's own rejected record with an unreadable until replacing nothing — is still what it reaches, and the measurement happens while the cycle is closed with a version. No assertion deleted or weakened; the whole table of breaks re-run (60 rows, see the run's output).",
+  "where": "next/tests/unit/test_flags_lifecycle_db.py, test_flags_lifecycle_rel.py, test_flags_lifecycle_rm.py, flags_lifecycle_project.py"
+ },
+ {
+  "id": "ORCH-268",
+  "outcome": "fixed",
+  "what_was_done": "test_findings keeps both worlds apart. Leg 1 arranges the world the test's text names: sys.modules['vsdd.flags.lifecycle'] = None through monkeypatch, so TC._fixable's from-import raises ImportError; every present assertion stands (the D8 line in unmeasured, the due key not fixable, the bypass fixable, and the real story new-fix --maintain helper). Leg 2 undoes the stand-in and measures the tree as it stands: the D8 line is NOT in unmeasured, and the due key is fixable exactly when LC.cleanup_ready answers (asserted as equality of the two booleans). The helper then runs on the second measurement. flags_jobs_breaks' d8-line-always-noted row: run through the breaks tool, held.",
+  "where": "next/tests/unit/test_flags_jobs_m.py (test_findings)"
+ },
+ {
+  "id": "WR-flags-lifecycle-13",
+  "outcome": "fixed",
+  "what_was_done": "The cross test repaired to the promise (wave-3 flags-plan.md section 2). _worlds builds the root with the builder flags_plan_project itself is built on (FP.project), calls FP.proposal(root, source=...) without using its return, and re-binds the open spec decision's digest and accepted list to the tree as the proposal now stands (the promise's own store door, the same write FP.approve does). The two named legs call FP.approve(root, flags='named'); the decline leg keeps its settle of 'spec approve' with flags=decline on the existing source, taken on a fresh open spec decision (the planning-gate project's own spec decision ships settled approved, so the decline opens its own over the same digest). test_both_packets reads both packets over cycle c-1 and plants one flagged story the plan's own way for the real departure. All three fail-in-setup tests are green, and flags-plan's own test_flags_plan_*.py runs whole beside them (108 passed with the flags_jobs file).",
+  "where": "next/tests/cross/test_flags_plan__flags_lifecycle.py"
+ },
+ {
+  "id": "FL-6",
+  "outcome": "fixed",
+  "what_was_done": "In tree_checks.py the hunk the plan reserved: TC's held follows LC.decision_of's pick — _removal_rows asks the new _hold_until(root, key), which reads the picked record and answers held exactly when it is rejected with an until ahead, through the one reader of a day (the day reader's public name, see WR-flags-lifecycle-F2-1); a picked record whose until is no day is still 5.1's fourth row (CheckFault with the WR-flags-jobs-13 wording), and where the lifecycle module is absent the hold reads as nothing and _fixable's unmeasured line is the sweep's word. The rejected-records-alone reader (_removal_attempts) is gone, so the non-picked records' days answer nothing — RR P6's one answer. The strict xfail on rm::test_one_answer_approval_b is removed (the test passes plain, example (b) asserted); rm::test_one_answer runs examples (a), (c) and (e) with the pick-based reading; flags-jobs' test_held_until stays green and its break row held-ignores-until was run through the breaks tool and held; a row of flags_lifecycle_breaks.json (wl-fl6-rejected-records-alone) puts the rejected-records-alone reading back and the test fails on it. Red first: runxfail on the pre-hunk tree fell inside the round's first measured run (the finding's own measurement); the post-hunk test runs plain and green.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (_hold_until, _removal_rows); next/tests/unit/test_flags_lifecycle_rm.py"
+ },
+ {
+  "id": "WR-flags-lifecycle-F2-1",
+  "outcome": "fixed",
+  "what_was_done": "In the same hunk of tree_checks.py: the day reader is def real_day, with _real_day kept as its alias for flags-jobs' own callers; lifecycle.py imports the public name in both its until readers (_real_future_day, _until_rank); no behaviour change. ruff over both files is clean. The first part of the entry (the unconditional 'removal stories not built yet') was already made on the joined tree by flags-jobs' own round and ORCH-268's test now pins it.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py, next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py"
+ },
+ {
+  "id": "WR-flags-lifecycle-8",
+  "outcome": "fixed",
+  "what_was_done": "Part (1): _pull_sections takes `on` from the data already read (on = the configuration fault stands or ST.state(data) == 'on'); on a data fault the Feature flags section stands for a story with a flag or flag_exempt and carries '- not measured: the flags configuration cannot be read: <text>'; the silent _flags_on is gone (no except left). New pr::no_record leg: a removal story whose factory.toml breaks, asserting the Rollback heading, the revert, and the named not-measured line; break row wl-pr-config-fault-silent restores the silent second read and the test fails on it (red witnessed before the product change). Part (2): new rm test test_removal_detail_catalogue_fault monkeypatches vsdd.state.catalogue.index to raise OSError and asserts one merge.flag-removeme opens whose packet carries 'not measured: the story that turned flag removeme on cannot be read: the catalogue is unreadable', no error line; break row wl-rm-detail-catalogue-swallowed drops the decided.append and the test fails on it. Measured before the change: removing the _removal_detail line had left rm at 20 passed, 1 xfailed — the new test now reaches it.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py (_pull_sections); next/tests/unit/test_flags_lifecycle_pr.py, test_flags_lifecycle_rm.py"
+ },
+ {
+  "id": "WR-flags-lifecycle-10",
+  "outcome": "fixed",
+  "what_was_done": "TOP's Removal (rewrite/spec/topics/flag-lifecycle.md) names the unaskable scope now as 'a key with an upper-case letter, any character outside a-z0.9._-, or two dots in a row' — safe_segment's refusal of '..' anywhere is covered, among it it::odd's own a..b case. spec_lint: 0 problems. THE CORRECTED SCOPE FOR OPEN QUESTION 1 OF rewrite/spec/decisions-later-2.md (not this tree's file), word for word: a key with an upper-case letter, any character outside a-z0.9._-, or two dots in a row.",
+  "where": "rewrite/spec/topics/flag-lifecycle.md (Removal, the human clause)"
+ },
+ {
+  "id": "WR-flags-lifecycle-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "The two ill-formed rows are well-formed breaks now (each applied, compiled with ast, and anchoring on the current source): wl-run-lock-swallowed's new text is the try/except-Exception swallow of lock_entries, indented to the function; wl-ap-flags-absent-none's new text folds the gate away and answers absence through the OSError branch as _Unreadable, so the trailing except clauses still follow a try. Three entries added, each a row whose break fails its test: wl-it-uncommitted-item (it::test_killed: the stateless no-commit-no-item skip restored as a break), wl-it-lifetime-unchecked (it::test_examples: the lifetime check of _item_wanted dropped), wl-pr-config-fault-silent (pr::test_no_record: the silent configuration read restored). Every row of the table compiles; the whole table was run with the breaks tool (output in the round's summary).",
+  "where": "next/tests/unit/flags_lifecycle_breaks.json"
+ },
+ {
+  "id": "WR-flags-lifecycle-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "_kept_locked takes the caller's config (items passes it) and reads removal from config.data['flags']; the write_checked call inside the loop takes the same config, so no second read of factory.toml remains anywhere in the row (plan 3.4: raises nothing). New it test test_config_broken_after_the_load: the configuration is loaded, factory.toml is broken after the load, items answers written with the item and problems empty — red first (ConfigError out of the row witnessed before the change). Break row wl-items-config-second-read puts the re-read outside the except back and the test fails on it.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py (_kept_locked, items); next/tests/unit/test_flags_lifecycle_it.py"
+ },
+ {
+  "id": "WR-flags-lifecycle-C2-3",
+  "outcome": "fixed",
+  "what_was_done": "Taken the second way the entry offers: the except FileNotFoundError stays, and a new ap test test_absent_file_named_by_the_set stands in spec_file_set to list the absent toolchain file (a file removed between the walk and the read) and asserts nothing to confirm with no error — absence stays answered by the FileNotFoundError branch, not by the unreadable line. The break 'drop the except FileNotFoundError' is carried by the reworked wl-ap-flags-absent-none row (absence answered unreadable) and the test fails on it; the row's other named test (pk::test_spec's bare leg) fails on it too.",
+  "where": "next/tests/unit/test_flags_lifecycle_ap.py; next/tests/unit/flags_lifecycle_breaks.json (wl-ap-flags-absent-none)"
+ },
+ {
+  "id": "WR-flags-lifecycle-C2-4",
+  "outcome": "fixed",
+  "what_was_done": "rm::test_mint_second_process rewritten: the second writer tries locked(t.root, 'flush.lock', 0) once and answers on both paths — StoreBusy recorded against the fixed code, a mint against the break — and sets its event in a finally, so spying_next_id waits on the event, never on a hold it must time out of (the 11.39 s wait is gone). The test asserts the busy answer and that the second writer minted nothing; the break wl-next-id-outside-the-lock (the id minted outside the lock) still fails the test: with the lock free the second writer's try-0 acquires it and mints, and the busy assertion falls.",
+  "where": "next/tests/unit/test_flags_lifecycle_rm.py (test_mint_second_process)"
+ },
+ {
+  "id": "WR-flags-duties-b-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The one statement: lifecycle.cleanup sets row['fixes'] = [fkey] (the array of the finding's key). New rm test test_cleanup_fixes_array: the real answer of the maintain new-fix over the removal world — newfix._serve's unit — validates against the shipped schemas/story-unit.schema.json through vsdd.schema.validate with no problem, asserts the array and its one key, and asserts the shipped cell's type is array (the schema read from the plugin). Red first: the test ran against the bare-string code and failed. Break row wl-duty-fixes-array puts the bare string back and the test fails on it. test_human's pin of the string was brought level (units[0]['fixes'] == [finding['key']]); no other test of this unit pinned the bare string. flags-duties-b's twin test is not on this tree and turns green at that unit's sync, as the notes say.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py (cleanup); next/tests/unit/test_flags_lifecycle_rm.py"
+ },
+ {
+  "id": "ORCH-353",
+  "outcome": "fixed",
+  "what_was_done": "Measured first: nothing of this unit already makes PC.departures raise a GitError or a ValueError (no recorded input; by reading, no call on departures' own path raises a GitError). Choice made: packet_plan catches (GitError, ValueError, *_faults()) around PC.departures — NOT _faults extended, because _faults is the shared 5.1 tuple of every row and text function of the module and giving it the two would widen fifteen other excepts; only the plan packet's flag line takes the store's and the code's own two new classes. New pk test test_plan_departure_faults makes PC.departures raise each (a patch of the function) and reads the line '- the flag departures cannot be read: ...'; red first (TypeError/GitError escaped before the change). Break row wl-packet-plan-narrow-faults puts the catch back to _faults() alone and the test fails on it. flags-plan's own callers in state/status_flags.py were not touched (not this unit's file).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py (packet_plan); next/tests/unit/test_flags_lifecycle_pk.py"
+ },
+ {
+  "id": "ORCH-360",
+  "outcome": "fixed",
+  "what_was_done": "Part (1), the two statements in flags/plan_checks.py, inside the owned regions only: a helper _boolean_of directly above _parses_as — a parsed boolean is itself, the text 'true' or 'false' is its value, anything else None (the docstring says why no other case parses: D7 names the two words in that spelling, the record's writers emit them so, and the landed readers — story_checks.normal, tree_checks' str(default) — compare against the same two words); _parses_as('boolean', d) is _boolean_of(d) is not None; the temporary_false clause asks _boolean_of(default) is not False. The cell stays str? — policy/artifacts.toml untouched. The new cross test test_record_default_is_text passes the record's text through the write judge (state.artifacts.check_text answers no problem for default: \"false\") and then runs plan_checks.plan over the project holding that very text (no F-RECORD and no F-REQUIRE finding), with the bare boolean beside it refused by the judge in the judge's words ('default must be a string'); planted the way flags-plan's own record tests plant records (committed through the state tree's door, on an on_project world). Red first: F-RECORD:default_type and F-RECORD:temporary_false witnessed before the change. Two rows of the table of breaks: wl-orch360-boolean-cell (_parses_as' boolean branch back to isinstance) and wl-orch360-temporary-clause (temporary_false back to default is not False), each failing that test. Part (2) taken: tests/unit/flags_plan_project.flag_record now renders a text default quoted (the judged form), and the whole line's flags_plan tests and flags_jobs tests run green with it (108 passed) — no red outside the line. flags-duties' two tests are not on this tree; hub-gates' other regions of plan_checks.py untouched (the change is inside _parses_as, the helper above it and the one clause).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py; next/tests/cross/test_flags_plan__flags_lifecycle.py; next/tests/unit/flags_plan_project.py; next/tests/unit/flags_lifecycle_breaks.json"
+ }
+]

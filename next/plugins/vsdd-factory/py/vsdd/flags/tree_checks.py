@@ -742,7 +742,6 @@ def _removal_rows(scope, *, today: str = "", scans=None) -> list[dict]:
         known = scans.records() if scans is not None else SCK.records(root)
     except StoreCorrupt as exc:
         raise CheckFault("F-REMOVE", [f"the records cannot be read: {exc}"])
-    attempts = _removal_attempts(root)
     rows: list[dict] = []
     for key, record in sorted(known.items()):
         if str(record.get("status", "")) == "dropped":
@@ -783,8 +782,8 @@ def _removal_rows(scope, *, today: str = "", scans=None) -> list[dict]:
         if not is_on:
             rows.append(_row(key, rel, "not-on", met=True, on=False, measured=measured))
             continue
-        until = attempts.get(key)
-        if until is not None and until > day:
+        until = _hold_until(root, key)
+        if until > day:
             rows.append(_row(key, rel, "held", met=True, on=True, measured=measured))
             continue
         if _open_removal_story(root, key):
@@ -830,12 +829,18 @@ def _unreadable(raw: str, key: str) -> str:
             "reads: write date:<yyyy-mm-dd> or after:<story or epic id>")
 
 
-def _real_day(text: str) -> bool:
+def real_day(text: str) -> bool:
+    """Whether ``text`` is a ``yyyy-mm-dd`` day (one home; WR-flags-
+    lifecycle-F2-1: the lifecycle module reads this public name)."""
     try:
         datetime.date.fromisoformat(text)
     except ValueError:
         return False
     return True
+
+
+#: The reader's former private name, kept for the callers flags-jobs grew.
+_real_day = real_day
 
 
 def _is_known_subject(ident: str) -> bool:
@@ -877,34 +882,35 @@ def _epic_released(scope, ident: str) -> bool:
     return all(story_released(root, str(entry.id)) for entry in lived)
 
 
-def _removal_attempts(root) -> dict[str, str]:
-    """Per key, the latest still-ahead ``until`` day of a rejected removal
-    decision (``merge.flag-<stem>``, the record's third clause). A ``until``
-    that is no ``yyyy-mm-dd`` day is 5.1's fourth row, never a silent skip
-    (WR-flags-jobs-13); the days are compared as days, not as texts."""
-    from ..state.decisions import decisions_list
+def _hold_until(root, key: str) -> str:
+    """The day the flag's removal is held until, ``""`` when no record
+    holds it: FL-6 (RR P6), the pick of :func:`lifecycle.decision_of` is
+    the one answer the two readers agree on — held exactly when the picked
+    record is ``rejected`` with an ``until`` ahead, read through the one
+    reader of a day. An ``until`` that is no ``yyyy-mm-dd`` day is 5.1's
+    fourth row, never a silent skip (WR-flags-jobs-13)."""
+    from ..state.store import root_of
 
-    out: dict[str, str] = {}
-    rows = decisions_list(root, kind="merge")
-    for _ident, record in rows:
-        if str(record.get("status", "")) != "rejected":
-            continue
-        name = str(record.get("id", ""))
-        if not name.startswith("merge.flag-"):
-            continue
-        key = name[len("merge.flag-"):].split("@", 1)[0]
-        until = str((record.get("values") or {}).get("until", "") or "")
-        if not UNTIL_RE.fullmatch(until) or not _real_day(until):
-            raise CheckFault(
-                "F-REMOVE",
-                [f"flags: {key}: the rejected removal {name} holds until "
-                 f"{until!r}, which is no day: write the decision's until as "
-                 "yyyy-mm-dd"])
-        day = datetime.date.fromisoformat(until)
-        earlier = out.get(key)
-        if earlier is None or day > datetime.date.fromisoformat(earlier):
-            out[key] = until
-    return out
+    try:
+        from .lifecycle import decision_of
+    except ImportError:
+        # the lifecycle module is not on the tree (or ships nothing): no
+        # record is picked, nothing is held — the sweep's word for it is
+        # _fixable's unmeasured line (WR-flags-jobs-3)
+        return ""
+
+    pick = decision_of(root_of(root), key)
+    if pick is None or str(pick.get("status", "")) != "rejected":
+        return ""
+    until = str((pick.get("values") or {}).get("until", "") or "")
+    if not UNTIL_RE.fullmatch(until) or not real_day(until):
+        name = str(pick.get("id", "merge.flag-" + key))
+        raise CheckFault(
+            "F-REMOVE",
+            [f"flags: {key}: the rejected removal {name} holds until "
+             f"{until!r}, which is no day: write the decision's until as "
+             "yyyy-mm-dd"])
+    return until
 
 
 def _open_removal_story(root, key: str) -> bool:

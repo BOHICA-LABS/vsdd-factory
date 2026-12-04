@@ -1,0 +1,38 @@
+[
+  {
+    "id": "D31-10",
+    "outcome": "fixed",
+    "what_was_done": "(1) a removal's Rollback is the revert alone, with the line that turning the flag off is no way back (LC.pull_sections, pr::forms); (2) TOP states the removal body under The pull request (fix-spec-files-adjacent: D31-10's second half).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py::pull_sections; next/tests/unit/test_flags_lifecycle_pr.py::test_forms; rewrite/spec/topics/flag-lifecycle.md, The pull request"
+  },
+  {
+    "id": "D31-4",
+    "outcome": "fixed",
+    "what_was_done": "Built here (stage 1 of RR P2): settle_check with every refusal and its remedy (ap::paths, ::until, ::unreadable, ::differential); the removal decision the maintain checkpoint opens (rm::human, ::until); part 4, no wait at story deliver, no decision after a change request (rm::removing). Still owed by stage 2, flags-approve: H1 (the two KINDS cells and the SETTLE_CHECKS row), SP/tables/decision-kinds.toml, the tests through the real vsdd decide, and D7's MT.mint as _write_cleanup's first statement.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py::settle_check, approve_refusal, open_removals; next/tests/unit/test_flags_lifecycle_ap.py, test_flags_lifecycle_rm.py"
+  },
+  {
+    "id": "D31-9",
+    "outcome": "fixed",
+    "what_was_done": "Built here: FS-1, the env-start rule in TOP's The product under review worded from wave-3 flags-story.md D8, and The others keep their defaults sentence kept after it.",
+    "where": "rewrite/spec/topics/flag-lifecycle.md, The product under review"
+  },
+  {
+    "id": "FP-3",
+    "outcome": "fixed",
+    "what_was_done": "The spec packet prints the proposal's counts and the plan packet a line a departure (packet_spec, packet_plan); until flags-plan is on the tree the lines name the promise.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py::packet_spec, packet_plan; next/tests/unit/test_flags_lifecycle_pk.py"
+  },
+  {
+    "id": "FJ-6",
+    "outcome": "fixed",
+    "what_was_done": "TOP's Removal states the six removal states and the one-answer rule over the removal decision (rm::one_answer, ::one_answer_approval_b). Fixed with the remainder FL-6: rm::one_answer holds the two readers together for RR P6's examples (a), (c) and (e); example (b) \u2014 an approval's pick beside a rejected until-ahead \u2014 is the strict xfail rm::one_answer_approval_b, red until TC.removal reads the same pick LC.decision_of does. The hunk of TC.removal is recorded as FL-6 in extra-widen-flags-lifecycle.json and asked of the close (WR-flags-lifecycle-F1-2, F6). Until the hunk lands, TOP's sentence 'one answer, the two readers agree' describes the designed state, not the tree.",
+    "where": "rewrite/spec/topics/flag-lifecycle.md, Removal; next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py::decision_of; next/tests/unit/test_flags_lifecycle_rm.py::test_one_answer"
+  },
+  {
+    "id": "WB-flags-duties-a-1",
+    "outcome": "fixed",
+    "what_was_done": "The two sentences on the lifecycle page, under Who turns a flag on and under Removal: the request is filed with intent enhancement to turn a flag on and bug-fix to remove or withdraw one, so the fast route asks for the kind F-REQUIRE needs. methods/story.md untouched.",
+    "where": "rewrite/spec/topics/flag-lifecycle.md, Who turns a flag on and Removal"
+  }
+]

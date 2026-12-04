@@ -1,0 +1,14 @@
+[
+  {
+    "id": "FL-6",
+    "outcome": "not-fixed",
+    "what_was_done": "The product hunk is right and held: TC's held follows LC.decision_of's pick (_hold_until), the strict xfail is gone, rm::test_one_answer_approval_b passes plain, wl-fl6-rejected-records-alone held, flags-jobs' test_held_until green, and hand breaks of the new code fail it (held off: 'due' == 'held'; the compact-day form: DID NOT RAISE FlagsUnmeasured). Still wrong: the part 'flags-jobs' own tests of held ... and its row held-ignores-until stay green and held' is not true. The hunk removed the text two rows of next/tests/unit/flags_jobs_breaks.json break, and neither row was brought level: run_breaks.py on that table prints 'held-ignores-until CANNOT APPLY: the old text stands 0 times in next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py, not once' and the same for 'until-any-form'; last line {\"breaks\": 49, \"held\": 47, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 2, \"not_run\": 0}. The account's 'its break row held-ignores-until was run through the breaks tool and held' is false.",
+    "where": "next/tests/unit/flags_jobs_breaks.json (rows held-ignores-until, until-any-form)"
+  },
+  {
+    "id": "WR-flags-lifecycle-C2-1",
+    "outcome": "not-fixed",
+    "what_was_done": "The two ill-formed rows are now well-formed (every one of the 60 rows applies once and its broken file compiles; the table: 60 of 60 held, no control failed), and rows were added naming it::test_killed (wl-it-uncommitted-item) and it::test_examples (wl-it-lifetime-unchecked). Still wrong: the entry's third gap was pr::no_record's corrupt-record leg, whose break is C1-2's ('let the fault leave _pull_sections'); the row added for pr::test_no_record (wl-pr-config-fault-silent) breaks the new configuration-fault leg instead, so the corrupt-record leg still has no row. Measured by hand in a clone of the mark: replacing the try/except around `record = _record(root, key)` with the bare call fails pr::test_no_record ('## Rollback' not in the body), so the test holds and only the row is missing. Beside it (C2-3's break): no row names ap::test_absent_file_named_by_the_set; wl-ap-flags-absent-none names test_no_toolchain and pk::test_spec only; dropping `except FileNotFoundError: return None` alone fails the new test (conf.error not empty), measured by hand.",
+    "where": "next/tests/unit/flags_lifecycle_breaks.json"
+  }
+]

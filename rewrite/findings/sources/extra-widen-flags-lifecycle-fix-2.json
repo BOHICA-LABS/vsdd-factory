@@ -1,0 +1,12 @@
+[
+ {
+  "id": "WR-flags-lifecycle-F2-1",
+  "origin": "widening flags-lifecycle, fixer round 2",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (_fixable, around line 1053)",
+  "problem": "Carried from fixer round 1 (WR-flags-lifecycle-F1-3, unchanged on the tree). TC._fixable adds 'removal stories not built yet' unconditionally before it imports the lifecycle module, so with LC present the line is false; it reaches the release section's unmeasured row and report debt's not-measured rows. The same file, same hunk: export _real_day under a public name so LC stops importing TC's private one (the one-home rule). paths.txt still gives this unit no line for tree_checks.py, so the fix is not made here.",
+  "proposed_resolution": "At flags-jobs' close, or in a hunk the orchestrating session grants: move _add_unmeasured into the except ImportError branch, and export _real_day as a public name (TC.real_day) with LC's import and TC's callers updated. flags-jobs' test_findings then needs the row's not-built answer asserted only in the ImportError leg.",
+  "packages": ["F6"],
+  "on_slice_path": true
+ }
+]

@@ -1,0 +1,74 @@
+[
+  {
+    "id": "FL-1",
+    "origin": "widening flags-lifecycle, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/decide.md",
+    "problem": "The page does not name the six refusal codes F-APPROVE settles with (flags_needed, note_required, flags_unasked, flags_unreadable, until_needed, until_unasked), so a reader of the command's refusals cannot find them in the tables.",
+    "proposed_resolution": "One sentence in the refusals of the spec and merge rows: the settle check's codes are the six of [[table:flag-checks]], F-APPROVE.",
+    "packages": [
+      "S4"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "FL-2",
+    "origin": "widening flags-lifecycle, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/tables/flag-checks.toml, rewrite/spec/topics/flag-system-choice.md",
+    "problem": "F-APPROVE's reads cell says 'The toolchain file among the decision's files', but a spec decision record holds no files (fix-spec-files), and neither page states that flags=decline needs a note or that a later approval of a confirmed record is refused one (D1's last sentence, D3).",
+    "proposed_resolution": "The reads cell becomes 'The toolchain file at its registered place, as the digest approved it, and the decision's accepted list'; flag-system-choice.md gains the decline-needs-words sentence and the confirmed-record sentence.",
+    "packages": [
+      "F5"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "FL-3",
+    "origin": "widening flags-lifecycle, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/report-debt.md",
+    "problem": "The page's rows stop at the four closure-derived figures; the flags rows (figures of the last check, past-removal with the decision's state, the not-measured lines) and their derivation from the project's records are not written.",
+    "proposed_resolution": "One paragraph: the flags rows, read from the flags state and the records, empty while flags are off (3.5).",
+    "packages": [
+      "S6"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "FL-4",
+    "origin": "widening flags-lifecycle, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/tables/flag-release-checks.toml",
+    "problem": "F-REMOVE's row does not say that a due finding is served only when the same run's sweep data holds it, and that fixable follows cleanup_ready (D6); a reader cannot tell a stale sweep's finding from a live one.",
+    "proposed_resolution": "Under F-REMOVE: 'a remove-due finding is fixable when the run's own sweep data carries it and lifecycle.cleanup_ready says so'.",
+    "packages": [
+      "F6"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "FL-5",
+    "origin": "widening flags-lifecycle, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/checkpoint.md",
+    "problem": "The page does not state the plan packet's flag lines (a line a departure), the item's lock rule (nothing while no lock entry names the run) or the decided day's home (the record commit).",
+    "proposed_resolution": "In the checkpoint's packet section, the plan's flag line; in the items passage, the lock rule and the decided day (D5, RR L1).",
+    "packages": [
+      "S3"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "FL-6",
+    "origin": "widening flags-lifecycle (plan section 6; WR-flags-lifecycle-6)",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py (TC.removal)",
+    "problem": "TC's `held` reads the stored rejected records alone, while LC.decision_of (RR P6) picks a stored approved record first: with an approval in one cycle and a rejected until-ahead in another, TC answers `held` while the pick is `approved`, so the two readers disagree and rm::one_answer's example (b) fails. TC._fixable's unconditional 'removal stories not built yet' before the lifecycle import is the same file's second line (recorded as WR-flags-lifecycle-F1-3).",
+    "proposed_resolution": "In TC.removal, let `held` follow LC.decision_of's pick: held exactly when the picked record is `rejected` with an `until` ahead (the same _real_day reader, one home). The hunk is owed at the meeting with flags-jobs' close; until then the strict xfail rm::one_answer_approval_b marks it.",
+    "packages": [
+      "F6"
+    ],
+    "on_slice_path": true
+  }
+]

@@ -1,0 +1,12 @@
+[
+  {
+    "id": "widen-flags-lifecycle-r2-C1-1",
+    "origin": "widen-flags-lifecycle-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py (debt, _release_view)",
+    "problem": "Not caused by this round's fix; it is the answer to ORCH-267's own first question, measured through the real command. LC.debt and LC._release_view hand TC.removal worktrees.integration_path(root) without checking that the integration worktree stands (integration_path only builds the path, so the `except (WorktreeError, ...)` around it never fires for a missing worktree). Where the project holds no integration worktree yet, `vsdd -C <root> report debt --json` (exit 0) answers the flags row [{\"what\": \"not-measured\", \"why\": \"not measured: cannot measure: the definitions files cannot be listed (git is not available: [Errno 2] No such file or directory: '<root>/.worktrees/_integration')\"}] and the release packet prints the same line under '### Feature flags'. git is available; what is missing is the integration worktree, and the line names no way on. With the worktree stood up (worktrees.set_integration at the head) the same command answers the two past-removal rows. The sweep stands the worktree up itself (gatelib.integration_under_lock), so the case is a project before its first sweep or wave gate: off the path of ordinary use.",
+    "proposed_resolution": "In lifecycle.debt and lifecycle._release_view, when `tree` is not a directory, append in place of the TC.removal call the line 'not measured: the integration worktree is not there yet (<path>): the next sweep or wave gate makes it'. Test: a leg of db::test_rows_and_figure and of rel::test_not_on_row on the same tree before set_integration, asserting that line and no 'git is not available'. Break row in flags_lifecycle_breaks.json: drop the is_dir check, and the legs fail.",
+    "packages": ["F3"],
+    "on_slice_path": false
+  }
+]

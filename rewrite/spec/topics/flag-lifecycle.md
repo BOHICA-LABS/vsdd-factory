@@ -28,10 +28,11 @@ applies to a story behind a flag as to any other ([[topic:governed-delivery]]).
 
 `vsdd env start` ([[command:env-start]]) starts the product as F-KEY starts every command, so the wiring
 takes its flag values from the override variable and connects to no flag source. What the variable holds
-is decided here. For a story (a demo, a UI review) it turns that story's flag on. For a wave or a
-release (hidden scenarios, a UI review) it turns every live temporary flag on by D8's rule, as the
-F-KEY row states it in [[table:flag-story-checks]] — which stories behind a finished flag run on, and
-that the others keep their defaults, with the product's log naming both. The job record names
+is decided here. For a story (a demo, a UI review) with a `flag` that is no removal, it turns that
+story's flag on. For a wave or a release (hidden scenarios, a UI review) it turns every live temporary
+flag on by D8's rule, as the F-KEY row states it in [[table:flag-story-checks]] — which stories behind a
+finished flag run on, and that the others keep their defaults, with the product's log naming both —
+the line `# vsdd flags: on <keys>; left <key (why)>` names what was set and what was left. The job record names
 what was set ([[record:job]]). The state with those flags off is not evaluated a second time there: it is the
 behaviour the baseline already has, and the suite is compared against the baseline, with no flag set, at
 every green gate, every wave gate and the release baseline check.
@@ -41,8 +42,11 @@ every green gate, every wave gate and the release baseline check.
 Each temporary flag has one deferred item while it is live ([[artifact:deferred-item]]). The rule is
 stateless, so any checkpoint repairs it: `vsdd checkpoint` writes `deferred/flag-<stem>.md`, with the
 stem of the flag's record, for every live temporary flag that has none (`title: Remove flag <key>`,
-`target: unscheduled`, `source: flag:<key>`, `decided` the day it is written), and retires the item of
+`target: unscheduled`, `source: flag:<key>` cut at 100 characters, `decided` the day the flag's record
+was committed, which every clone reads alike), and retires the item of
 every flag that is removed, dropped or made permanent ([[command:checkpoint]], [[command:retire]]). The
+item's path is its identity: the checkpoint retires an item only when its record asks it and the item's
+`source` names that flag, so a person's own `flag-*.md` stays. The
 item holds no copy of the removal condition; that stays in the record. The register's limit and its
 warning in `vsdd status` therefore also show when temporary flags pile up.
 
@@ -62,20 +66,27 @@ A person, in one of two places, and the factory acts in only one of them.
 The fallback in the code is not a way to turn a flag on. It stays the default until the flag is removed,
 so the product stays in its old behaviour whenever the flag source cannot be reached.
 
+The request is filed with intent `enhancement` to turn a flag on and `bug-fix` to remove or withdraw
+one: the fast route then asks for the kind F-REQUIRE needs.
+
 ## The pull request
 
 `vsdd story deliver` renders the body from the story and its evidence ([[command:story-deliver]]).
 Package F3 adds two sections to it.
 
 - **Rollback**, in every pull request of every project, whatever its flag state: the revert of the merge
-  commit. For a story that names a flag, a step comes before it: turn the flag off as the runbook's
+  commit. For a story behind a flag that it does not remove or withdraw, a step comes before it: turn the
+  flag off as the runbook's
   heading "Kill switch" describes, which takes effect within `flags.kill_switch_seconds`, then check as
   its heading "Verify a rollback" describes. For a story with `flag_irreversible` the section prints that
-  line, because turning the flag off does not then restore the earlier state.
+  line, because turning the flag off does not then restore the earlier state. A story whose `flag_change`
+  is `remove` or `withdraw` gets the revert alone, and the line "`<key>` is removed: turning it off is no
+  way back".
 - **Feature flags**, for a story that names a flag: one row per flag with its key, what it controls (the
   record's `title`) and its default; under it the number of passing tests in each of the three states,
   the existing tests the story moved, each by name with its token, and the result of the run with the
-  flag on, from the green evidence. A story with `flag_exempt` gets the reason here.
+  flag on, from the green evidence — without one, "not recorded". A story with `flag_exempt` gets the
+  reason here.
 
 ## The release
 
@@ -96,9 +107,14 @@ section ([[config:flags]]). In the state on it lists:
   fallbacks disagree, and inherited flags whose type or lifetime is unknown;
 - every item the cycle's gates reported as not measured (`metrics.flags.unmeasured`).
 
+At most eight lines a row are printed, then one line "(and <n> more)"; a source a row cannot read is
+that row's line "- not measured: <text>", never a shorter section.
+
 The change log `vsdd release` renders gets one line for each flag turned on and each flag removed
 ([[command:release]]). `vsdd report debt` lists the debt figures above and the live temporary flags past
-their removal condition ([[command:report-debt]]).
+their removal condition, with the flag's key, whether it is on and the state of its removal decision;
+the not-measured lines the cycle's gates reported stand between them, and the rows are derived from the
+project's records, never copied from the closure records ([[command:report-debt]]).
 
 ## Reads the code already had
 
@@ -112,15 +128,25 @@ source behind the interface, is planned as stories from the decision record
 ## Removal
 
 The sweep finds a temporary flag that is due (F-REMOVE, [[command:gate-sweep]]): its removal condition is
-met and it is on. A flag that has not been turned on in the repository's definitions is never proposed
+met and it is on. What is due is what the run's own measured sweep found: the `remove-due` findings of
+that run's sweep data, each naming the flag's record. A flag that has not been turned on in the
+repository's definitions is never proposed
 for removal; the sweep reports it, and a person turns it on, asks for its removal or changes its
 condition.
 
 Whether a flag is on for everyone in production is a fact the factory cannot measure, so the project
-says who answers it, in `flags.removal` ([[table:flag-config-keys]]).
+says who answers it, in `flags.removal` ([[table:flag-config-keys]]). The `flags` check reads each live
+temporary flag one state of `waiting`, `not-on`, `held`, `removing`, `due` or `unknown`, from the record
+and the repository; a rejection whose `until` is ahead is `held`, and the removal decision the same
+record picks answers it — one answer, the two readers agree.
 
 - `human`: the question goes to a person once, before anything is written. The checkpoint of `maintain`
-  opens a `merge` decision named for the flag, `merge.flag-<stem>` ([[topic:human-stops]]). Its packet
+  opens a `merge` decision named for the flag, `merge.flag-<stem>` ([[topic:human-stops]]) — the stem
+  the record's scheme gives, when the store takes it as a path segment; a flag whose key gives no safe
+  id — a key with an upper-case letter, any character outside `a-z0-9._-`, or two dots in a row — is
+  never asked about, and
+  its deferred item says so: remove it with a change request, or make it
+  permanent with `/vsdd-factory:author flag`. Its packet
   gives the flag's
   title and lifetime, its removal condition, the story that turned it on and the release that shipped
   that, and asks whether this is a release flag that is now on for everyone. `approve`: the next
@@ -139,7 +165,8 @@ state reached (F-ITEMS),
 and it merges as `delivery.merge` says. When it is delivered the checkpoint retires the deferred item;
 the record is `removed` and frozen, and its key is never used again.
 
-A person can ask for a removal at any time with a change request. The request is the answer, so the
+A person can ask for a removal at any time with a change request filed with intent `bug-fix`: the fast
+route then asks for the kind F-REQUIRE needs. The request is the answer, so the
 story waits for no decision, and it says which behaviour stays: the story-writer writes
 `flag_change: remove` or `flag_change: withdraw` from it ([[artifact:flag]]). A withdrawal has the first
 three criteria above, with no test still named for the flag at all, and no regression test. Where the

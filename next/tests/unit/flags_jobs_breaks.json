@@ -223,8 +223,8 @@
   {
     "id": "held-ignores-until",
     "file": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py",
-    "old": "        until = attempts.get(key)\n        if until is not None and until > day:",
-    "new": "        until = attempts.get(key)\n        if False:",
+    "old": "        until = _hold_until(root, key)\n        if until > day:",
+    "new": "        until = _hold_until(root, key)\n        if False:",
     "tests": [
       "tests/unit/test_flags_jobs_m.py::test_held_until"
     ],
@@ -233,8 +233,8 @@
   {
     "id": "until-any-form",
     "file": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py",
-    "old": "        if not UNTIL_RE.fullmatch(until) or not _real_day(until):",
-    "new": "        if not _real_day(until):",
+    "old": "    if not UNTIL_RE.fullmatch(until) or not real_day(until):",
+    "new": "    if not real_day(until):",
     "tests": [
       "tests/unit/test_flags_jobs_m.py::test_held_until"
     ],

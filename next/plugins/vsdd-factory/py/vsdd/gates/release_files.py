@@ -253,6 +253,7 @@ class SectionRow:
 # >>> release sections
 SECTIONS: tuple[SectionRow, ...] = (
     SectionRow("stories", "vsdd.gates.release_files:stories"),
+    SectionRow("flags", "vsdd.flags.lifecycle:changelog"),
 )
 # <<< release sections
 

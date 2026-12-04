@@ -239,8 +239,8 @@ def test_debt_examples(tmp_path):
     ns = sp.project(tmp_path, spec=False)
     root = ns.root
     empty = debt.figure({})
-    assert empty == {"units_read": 0, "waivers": 0, "advisories": 0,
-                     "flaky": 0, "baselines": 0}
+    assert empty == {"units_read": 0,
+                     **{key: 0 for key, _reader in registers.DEBT_ROWS}}
     start = debt.figure(registers.debt_report(root))
 
     _verdict_closure(root, stamp="u-1", waived=2, advisory=1)

@@ -1,0 +1,202 @@
+[
+  {
+    "id": "WR-flags-lifecycle-1",
+    "origin": "widening flags-lifecycle, review",
+    "severity": "blocker",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+    "problem": "An absent toolchain file is treated as an unreadable one. _flags_table raises _Unreadable on any OSError, FileNotFoundError included, so confirmation() returns error. The base treats absence as nothing to confirm: state/toolchain.py::_evaluate answers 'none' when TOOLCHAIN_REL is not in spec_file_set. (1) packet_spec, which is wired now as the packet row flags_spec, prints M5 in every spec packet of a project that has no .factory/specs/architecture/toolchain.toml. Measured through packet.open_unit_decision(root, cycle='product-1', kind='spec', detail={'summary': 'ready'}) on a fresh state_fixtures.make_project: after 'the toolchain step returned no toolchain' the packet carries 'the flag proposal in .factory/specs/architecture/toolchain.toml cannot be read (... [Errno 2] No such file or directory: '/tmp/.../proj/.factory/...'): vsdd gate spec --only flags names the fault'. That is an absolute path, and the line has no '- ' bullet. (2) approve_refusal(root, spec_record, 'approve', {}, '', '2026-12-05') on the same project answers ('flags_unreadable', M5). Once flags-approve enters the SETTLE_CHECKS row, every plain 'vsdd decide spec approve' on a project without a toolchain file is refused. That is row 2 of 1.4 ('a plain approval with nothing to confirm') and row 3 ('no [flags]: the base's packet'). (3) M5's remedy names no fault: with no [flags] in the toolchain file, PC.choice runs nothing (flags-plan 3.1, 'no [flags] in TC: ran []'). pk::off_same and pk::spec never test a project without the file.",
+    "proposed_resolution": "In LC._flags_table, return None (nothing to confirm) when TOOLCHAIN_REL is not in digests.spec_file_set(root) or the file does not exist. Read it only then, as toolchain._evaluate does, and keep _Unreadable for a file that exists and cannot be read or parsed. Print M5 in packet_spec with the '- ' bullet and the project-relative path only. Tests: pk::off_same opens the spec decision through open_unit_decision on a project with no toolchain file and compares the packet with the one the same call builds on the tree with H4 removed (the launch notes' rule, never a literal). ap::paths settles a plain approve on such a project through the helper. Break: raise _Unreadable on FileNotFoundError.",
+    "packages": ["F3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-flags-lifecycle-2",
+    "origin": "widening flags-lifecycle, review",
+    "severity": "blocker",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+    "problem": "flags=decline is accepted on every source, but the spec allows it only where the source is 'existing'. approve_refusal returns None for given == 'decline' with a note, whatever conf.source is. The plan's 3.2 table says 'Needed: ... decline on another source -> flags_needed', 1.4 R1 says 'Refused ...: decline elsewhere', and SP/topics/flag-system-choice.md line 118 says 'approve flags=decline -- <words>, for an existing system only'. So does the F-APPROVE row of flag-checks.toml: 'or flags=decline where the source is existing'. Measured: FL.project(tmp) (source 'named'), approve_refusal(root, record, 'approve', {'flags': 'decline'}, 'we decline', '2026-12-05') -> None. The test enshrines the error: ap::paths settles {'flags': 'decline'} with a note on the 'named' fixture and asserts it settled. A grant exists to make the person confirm the named source, and here a plain decline gets through.",
+    "proposed_resolution": "In approve_refusal: if given == 'decline' and conf.source != 'existing', return ('flags_needed', M1). Only on 'existing' does a wordless decline give 'note_required'. Rewrite ap::paths: decline with words on 'named' is refused flags_needed with M1; on an 'existing' fixture (toolchain_text(source='existing')) it settles and the note keeps the words. M1's 'or ... flags=decline' branch is asserted there too. Break: accept decline on any source.",
+    "packages": ["F3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-flags-lifecycle-3",
+    "origin": "widening flags-lifecycle, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+    "problem": "The pull request's sections (D9; row 5 of 1.4) read the wrong sources and skip the stories they are for. (1) _pull_sections reads record.get('runbook') and record.get('kill_switch_seconds') from the flag record. The flag record has neither field (policy/artifacts.toml [flag.frontmatter]). Both are config keys, flags.runbook and flags.kill_switch_seconds, read through ST.value, and TOP says the step 'takes effect within flags.kill_switch_seconds'. Measured with [flags.approved] runbook = \"docs/runbook.md\" and kill_switch_seconds = 30: 'Turn the flag checkout-v2 off as the runbook describes under \"Kill switch\" (within ? seconds), ...'. Every flagged pull request prints this. (2) Feature flags, while on, is for 'a story with flag or flag_exempt' (D9; TOP: 'A story with flag_exempt gets the reason here'). A story with flag_exempt and no flag gets the heading '## Feature flags' with no row, and its reason is never printed. A story with neither key gets an empty '## Feature flags' heading in every pull request of a project with flags on (measured on S-7.03 and S-7.04).",
+    "proposed_resolution": "_pull_sections reads runbook and kill_switch_seconds with ST.value(config.data['flags'], ...). With no runbook, the line names flags.runbook as unset, never 'the runbook ... ?'. The Feature flags section is emitted only for a story with flag or flag_exempt, and an exempt story gets the row '- exempt: <reason>'. Tests: pr::forms asserts 'as docs/runbook.md describes' and 'within 30 seconds', and a plain story's body has no 'Feature flags' heading. A new pr::exempt asserts the reason. Breaks: read the record's runbook; emit the heading for every story.",
+    "packages": ["F3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-flags-lifecycle-4",
+    "origin": "widening flags-lifecycle, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+    "problem": "The release section (D8, TOP 'The release'; row 6 of 1.4) and the debt rows do not print what TOP lists. (1) _view_new lists records whose RC.state is 'planned', meaning their owning story is not delivered, so they do not ship. A flag whose owning story was delivered in this cycle is not listed. Measured: record shipped-a owned by S-1.01, delivered in the cycle, and record unshipped-b owned by S-9.09, not delivered. The section printed '- the flag unshipped-b ships new, off' and nothing for shipped-a. (2) _view_turned_on prints 'roll it back as the runbook's kill switch describes'. It lacks 'how soon it takes effect' (flags.kill_switch_seconds) and 'the value the product then falls back to' (the record's default). (3) _view_removed prints 'the default stays'. It lacks 'the behaviour that stays and the commit a rollback would revert' (the closure's delivery.merged_sha). (4) _view_due keeps only rows in state 'due', which are always on, so its '(not on)' branch is dead. TOP's 'live temporary flags whose removal condition is met, and whether each is on' also covers TC's 'not-on' rows (met=True, on=False). debt() drops the same rows from past-removal, and its 'on' is always True. (5) _view_exempt lists permanent flags without 'their reasons' (permanent_because, default_because). (6) The row functions ignore TC.removal's 'measured', so a reading that was not measured prints as measured.",
+    "proposed_resolution": "_view_new: the records whose owning story is among view['stories'] (delivered in the cycle) and that no enable story of the cycle turned on. _view_turned_on adds ST.value(kill_switch_seconds) and the record's default. _view_removed adds the closure's merged_sha. _view_due and debt take the rows with met true (due and not-on), print '(not on)' for on false and 'not measured' for measured false. _view_exempt prints the permanent flag's permanent_because. Tests: rel::rows gives each of TOP's nine rows a story or record by hand, with the expected line. db::rows plants a TC memory entry and a due and a not-on flag and asserts the figure rows and the past-removal rows. Breaks: list planned flags as new; drop not-on rows.",
+    "packages": ["F3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-flags-lifecycle-5",
+    "origin": "widening flags-lifecycle, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+    "problem": "decision_of does not follow RR P6's rule (approved, else open, else the rejected record with the greatest until, an unreadable until counting as the earliest), and open_removals then replaces records 5.3 protects. (1) An open record that comes before a rejected one in decisions_list's order (cycle name, then id) is overwritten as the pick: the 'rejected' branch sets pick without checking that an open record was seen. Measured: open merge.flag-k in m-1 and a rejected one in m-2 (until 2026-12-02 passed, or 2027-01-01 ahead) both give pick status 'rejected'. RR P6 gives 'open'. Cycle names sort lexically, so this arises in ordinary use (m-10 sorts before m-9). (2) An unreadable until wins: the comparison is 'until > rejected_until' on strings. Measured: a rejected record until 2027-03-01 in m-1 and one settled with until 'never' in m-2 give pick until 'never'. (3) The effect through open_removals (decision_of patched only for due and the lock): with the run's cycle m-1 holding the open question and m-2 a passed rejection, the row opened merge.flag-k@m-1 again. The open record was replaced ('opened' moved from 2026-12-01T00:00:00Z to now). 5.3 allows only a record read as rejected with until passed to be replaced, and an open question must get no second one. rm::ready_examples orders every example so that the defect cannot show.",
+    "proposed_resolution": "decision_of: keep separate firsts (the first approved returns; the first open is remembered; among rejected records keep the greatest until that _real_future_day's grammar reads as a date, an unreadable one counting as ''), then return approved or open or rejected. open_removals replaces only when the record in ctx.cycle is itself rejected with until passed. Take decision_of and open_unit_decision under locked(root, 'flush.lock', 3), as 5.2 says. Tests: rm::ready_examples adds (e), open in m-1 and rejected in m-2 gives open, and (f), until 'never' beside a real day gives the real day. rm::no_replace asserts an open record in the run's cycle keeps its 'opened'. Break: drop the open-before-rejected guard.",
+    "packages": ["F3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-flags-lifecycle-6",
+    "origin": "widening flags-lifecycle, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_flags_lifecycle_rm.py",
+    "problem": "rm::one_answer runs one rejection and none of RR P6's examples. The account's conclusion, 'rm::one_answer passes on flags-jobs' built code, so FL-6's hunk is not owed', therefore rests on nothing. RR P6 requires the assertion 'over the examples below' that held is given exactly when the pick is rejected with until ahead. TC._removal_attempts (tree_checks.py:727) takes the greatest until of every rejected merge.flag-* record and ignores approved and open ones. Measured on example (b), an approval in m-1 and a rejection until 2027-01-10 in m-2 opened later: LC.decision_of picks 'approved' (ready), while TC reads attempts {'k': '2027-01-10'}, held true, so no remove-due finding is ever emitted. The two readers disagree. TOP's Removal now says 'the removal decision the same record picks answers it — one answer, the two readers agree', which the code does not do. FJ-6 is recorded 'fixed' on that sentence and that test.",
+    "proposed_resolution": "rm::one_answer loops over examples (a), (b) and (c) of RR P6, plus WR-flags-lifecycle-5's (e), through TC.removal and LC.decision_of. It fails today on (b). FL-6 is owed: a hunk of TC.removal (flags-jobs' file, F6) in which _removal_attempts gives way to LC.decision_of's pick (held when the pick is rejected with until ahead), asked of the close, plus the FL-6 entry in extra-widen-flags-lifecycle.json. TOP's sentence stands once the hunk lands. Break: TC reads the greatest until ignoring an approval.",
+    "packages": ["F6", "F3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-lifecycle-7",
+    "origin": "widening flags-lifecycle, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+    "problem": "The removal decision's packet (row 7; TOP Removal: 'the story that turned it on and the release that shipped that') carries the wrong story and never the release. _removal_detail prints 'the story that turned it on: <record['story']>'. The record's story is the owning story, the one that delivered the flag off (artifacts.toml: 'the owning story: the one that introduces the flag'), not the delivered story with flag_change: enable (SCK.turned_on). The variable 'released' is initialised to '' and never set, so 'the release that shipped that' is never printed. The person answering 'is it on for everyone?' is shown the story that shipped it off. 'the flag <key> (<title>) is temporary, lifetime temporary' repeats itself.",
+    "proposed_resolution": "_removal_detail takes the delivered enable story of the key (the catalogue's story with flag == key and flag_change == 'enable' that decisions.story_done reports) and the version of the cycle record whose closure holds that story's merged_sha (TC.story_released's walk). With neither, it prints 'not turned on in the definitions' or 'not released'. rm::human asserts both lines in the packet. Break: print record['story'].",
+    "packages": ["F3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-flags-lifecycle-8",
+    "origin": "widening flags-lifecycle, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+    "problem": "5.1 says 'One except a row and a text function, for StoreError, ArtifactError, ConfigError, OSError, SCK.FlagsUnmeasured; ... none broad'. The module has sixteen 'except Exception', and several return a default that hides a fault. (1) _record (line 545) turns a corrupt record into None, so cleanup returns None and the base's writer serves the remove-due finding. Measured: with a record '---\\nnope: [' cleanup(...) returned None. pull_sections drops the kill-switch step and prints '- checkout-v2: not recorded'. 5.1 asks for 'cleanup: a line, no story. Text: not measured'. (2) _records (line 1208) gives {} and _state_of (line 1221) gives 'planned' on any fault, so the release section silently loses rows or lists a flag as 'ships new'. (3) _run_is_locked (line 433) turns an unreadable lock file into 'no holder', and both checkpoint rows then do nothing without a line. (4) TC.last (lines 1040, 1299) and _green_metrics (line 1452) turn StoreCorrupt into 'not recorded' or no figure, where 5.1 asks for 'not measured'. (5) unit_of (line 268), _record_title (918) and the _plan_checks imports (927, 959) catch everything. (6) items() is promised 'raises nothing', but locked(root, 'flush.lock', 3) raises StoreBusy out of it. (7) changelog silently skips a story it cannot read ('continue'), although RF's own rule is 'the change log is never written short'. (8) _faults() lacks SCK.FlagsUnmeasured, the class RR P5 and P10 say a hub raises.",
+    "proposed_resolution": "Name the classes: _faults() gains SCK.FlagsUnmeasured. Each broad except becomes _faults() (plus ImportError for _plan_checks) and is answered by a line: _record raises to its callers, cleanup answers 'finding <key>: <text>', pull_sections '- not measured: <text>', the release rows 'not measured: <text>', _run_is_locked a line of ctx.errors. items catches StoreBusy into problems. changelog prints '- not measured: the story <id> cannot be read: <text>'. Tests: rm::faults with a corrupt flag record (a line, no story, fix_units not called), pr::no_record with a corrupt record (not measured), rel::unmeasured with a corrupt TC memory, it::faults with the flush lock held by another process. Break: catch Exception and return the default.",
+    "packages": ["F3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-lifecycle-9",
+    "origin": "widening flags-lifecycle, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+    "problem": "The item of a key longer than TEXT_MAX, or holding a control character, is never retired, and no problem line says so. _item_text writes source 'flag:<key without control characters, cut at 100>' (D5), but _retire_ours compares the item's source with f'flag:{key}', the whole key. Measured: key 'k'*150 and key 'tab\\there', each written ('deferred/flag-kkkk....md', 'deferred/flag-tab%09here.md'), then made permanent. items() answered retired [] and problems [], and the item was still there. it::odd covers only 'Legacy Flag é', not the 240-byte, tab, a/b and a..b keys of 5.1's row 3.",
+    "proposed_resolution": "One function builds D5's source, _item_source(key), and both _item_text and _retire_ours use it. it::odd runs the five keys of 5.1 row 3: each item is written at its stem, then retired when its record turns permanent. Break: compare with the uncut key.",
+    "packages": ["F3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-lifecycle-10",
+    "origin": "widening flags-lifecycle, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+    "problem": "D4's limit (no decision id, so no question) also stops removal = \"auto\", which needs no decision. _cleanup returns the _UNASKABLE line when unit_of(key) is None, before cleanup_ready is read. Under auto, cleanup_ready is True and TC marks the finding fixable, yet no cleanup story is ever written, against row 7 'auto: the story at once'. The item of such a flag says 'No decision can ask about this flag ...' under auto too. The scale is larger than open question 1 assumes ('a space, % or .. in an inherited key'). The record's stem percent-encodes every character outside a-z0-9._- (policy/artifacts.toml [flag] stem), so every key with an upper-case letter is unaskable. Measured: unit_of('newCheckout') -> None (stem 'new%43heckout'), unit_of('CHECKOUT') -> None. camelCase keys are common, so under auto none of them is ever removed.",
+    "proposed_resolution": "In _cleanup, read cleanup_ready first. Under auto, write the story whatever unit_of says. Under human with no unit, return the _UNASKABLE line. _item_text adds D4's line only when removal is human. The orchestrating session carries the corrected scope (any upper-case letter) to open question 1 in rewrite/spec/decisions-later-2.md. Test rm::auto_unaskable: key 'newCheckout' under auto, and new-fix writes its cleanup story. Break: the unit_of check before cleanup_ready.",
+    "packages": ["F3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-flags-lifecycle-11",
+    "origin": "widening flags-lifecycle, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+    "problem": "_write_cleanup takes the story id with next_id(root, 'story', '0') before 'with locked(root)', then os.replace()s the file under the lock with no check that the path is free. The docstring says what D7 and RR P3 ask: the id and the file under one locked(root). fixstories._write_story does that: it takes next_id inside the lock and refuses when 'path.exists()' ('the minted path never exists (5.3)'). A story minted by another writer between LC's next_id and its lock (fixstories, vsdd new) is silently overwritten. A kill between the staging write and the replace leaves '<id>.md.cleanup-<pid>.tmp' in the stories directory instead of the store's temporary directory.",
+    "proposed_resolution": "Inside 'with locked(root):', take next_id, render, run check_text, refuse 'exists already' when the path exists, and write by store.write_via_tmp, as fixstories._write_story does. Test rm::mint_race: a fix story written by fixstories between a patched next_id and the lock keeps its bytes, and the cleanup story takes the next id. Break: next_id outside the lock.",
+    "packages": ["F3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-lifecycle-12",
+    "origin": "widening flags-lifecycle, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_flags_lifecycle_*.py, next/tests/unit/flags_lifecycle_breaks.json",
+    "problem": "Guards and paths with no test that fails. I applied each break below alone in a clone of refs/widen/flags-lifecycle/last, and each one left the named tests passing (NOT HELD). (1) 'decided today', the plan's break for it::two_clones, returning now()[:10] in _record_day: it::two_clones and it::written pass. RR L1 asks for clone A on one day and clone B on the next, and the test runs both on the same day. The table's 'wl-it-decided-today' returns a fixed '2030-06-15' instead of today. (2) The table's 'wl-rm-order-by-opened' is not 'order by opened': it assigns a tuple and empties the record. A real order-by-opened break does fail rm::ready_examples. (3) Skipping _draft (a second story after a kill): rm::faults_and_killed passes, because it never compares units[0]['id'] with the draft's ident, and ruff reports ident as unused. (4) Removing TC's open-removal-story guard: rm::removing passes. It runs an empty sweep, so D31-4 part 4 ('an open removal story: no question'), recorded fixed, has no test. (5) Dropping the flag_irreversible line, and (6) dropping the green record's counts: pr::forms, ::off and ::no_record pass. No test reads 'the counts of a real green record' (plan 7). (7) Never retiring a removed flag's item: the it tests pass, so row 4's 'after the removal: retired' is untested (it works when run). (8) Removing the lock gate of keep_items or of open_removals: every test passes. 3.3 and 3.4 say 'no lock entry names the run: nothing', and it::examples is absent. (9) Dropping the spec packet's counts line or the plan packet's departure lines: pk passes. The pk tests patch no PC, as the plan's EARLY CUT row asks, so FP-3, recorded fixed, has no test. (10) Dropping the debt figure rows or the past-removal rows: db passes. db::rows asserts only report['flags'] == LC.debt(root) on a project with no memory. (11) Dropping the release row 'new' or the unmeasured lines: rel passes. Only three of the nine rows are asserted. (12) note_required's M1 text, and M1's 'existing' branch: ap passes. (13) ap::differential is eight chosen tables with no second reader and no seeds, where the plan asks for 'a second reader from D1's sentence, 300 seeded tables'. pk::off_same compares no packet bytes. it::killed, it::examples and it::unaskable are absent.",
+    "proposed_resolution": "Write the missing tests and put their breaks in the table. it::two_clones gives each clone its own clock (store.now patched, or GIT_COMMITTER_DATE) on two days, with the real 'decided today' break. Correct wl-rm-order-by-opened to compare 'opened'. rm::killed asserts the admitted id equals the draft and that the story count is unchanged. rm::removing plants an undelivered remove story and a measured due finding: no question, and cleanup answers no second story. pr::forms asserts the irreversible line, and pr::counts reads a green record from flags_story_project. it::retired adds a delivered removal story. it::examples covers off, no lock and inherited unknown. rm::human covers no lock. pk::spec and pk::plan monkeypatch LC._plan_checks with counts and departures. db::rows and rel::rows work their rows by hand. ap::differential writes a second reader from D1's sentence over 300 seeded tables. Each of the 13 parts gets one break in flags_lifecycle_breaks.json.",
+    "packages": ["F3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-flags-lifecycle-13",
+    "origin": "widening flags-lifecycle, review",
+    "severity": "major",
+    "where": "next/tests/cross/test_wf_maintain__flags_lifecycle.py, next/tests/cross/test_flags_plan__flags_lifecycle.py",
+    "problem": "Neither cross test is coded against the promise it names. (1) test_wf_maintain__flags_lifecycle importorskips 'vsdd.state.surveys.row_maintain_orders' and calls its 'orders(ctx)'. wf-maintain's plan 3.6 promises 'FR/row_maintain.py' with Row('checkpoint', 'decide', 'maintain_batch', open_batch), so the test skips forever, even after wf-maintain lands. Its body could not fail anyway. It appends {'id': 'merge.flag-example'} to ctx.opened by hand and runs LC.open_removals on tmp_path, which is no project (the row errors and opens nothing), so it never shows 'one checkpoint opens merge.maintain and a removal decision, each listed once', nor whether wf-maintain's row, running after decide beside flag_removals, takes merge.flag-* rows out. (2) test_flags_plan__flags_lifecycle calls PC.fill(root) on vsdd.flags.plan_checks. flags-plan builds fill in FL = vsdd/flags/fill.py, as 'fill(root, *, now=None) -> dict' (wave-3/flags-plan.md 3.2), so once flags-plan lands the import succeeds and the test fails with AttributeError. It also does not use flags_plan_project.{proposal, approve}, which section 4 names. test_both_packets asserts only the absence of the placeholder line, not the counts or departures.",
+    "proposed_resolution": "(1) importorskip 'vsdd.state.surveys.row_maintain'. Build a real maintain project (flags_jobs_project.tree, a story awaiting merge, a due flag, the lock and the sweep data) and run the real checkpoint rows after decide in table order. Assert that ctx.opened holds merge.maintain once and merge.flag-<stem> once. (2) importorskip 'vsdd.flags.fill' with the reason 'waits for flags-plan: FL.fill'. Call fill(root) on a flags_plan_project.proposal tree settled through FL.settle, and assert the approved table fill writes. test_both_packets asserts the counts line and one departure line.",
+    "packages": ["F3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-lifecycle-14",
+    "origin": "widening flags-lifecycle, review",
+    "severity": "major",
+    "where": "rewrite/spec/topics/flag-lifecycle.md",
+    "problem": "The outcome file records D31-10 as fixed with part (2): 'TOP states the removal body under The pull request'. The page holds no such sentence: a grep for 'no way back', 'revert alone' and 'is removed:' finds nothing. The Pull request section still says 'For a story that names a flag, a step comes before it: turn the flag off ...', and Feature flags is 'for a story that names a flag'. A removal or withdrawal story names a flag, so the page contradicts the code (pr::forms) and D31-10's resolution ('leave out the line about turning the flag off').",
+    "proposed_resolution": "Under 'The pull request', Rollback: 'For a story with flag_change: remove or withdraw the section is the revert alone, with the line \"<key> is removed: turning it off is no way back\"; the turn-off step is for any other story that names a flag.' Then run spec_lint, and record D31-10 fixed only with that line.",
+    "packages": ["F3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-lifecycle-15",
+    "origin": "widening flags-lifecycle, review",
+    "severity": "major",
+    "where": "rewrite/spec/topics/flag-lifecycle.md",
+    "problem": "FS-1, which closes D31-9 and is recorded 'Built here', added a sentence the code does not do: 'a delivered story naming the key with flag_change: enable is what \"finished\" reads'. In flags-story D8, 'finished' means every story behind the flag that is not dropped is delivered, and no tests file holds its pending token. turned_on ('a delivered story names the key with flag_change: enable') is a separate primitive that D9 uses for s8. SCK.finished (flags/story_checks.py:286) does not read turned_on. It skips stories with any flag_change. A stale spec sentence about a finding marked fixed is major.",
+    "proposed_resolution": "Drop the clause. FS-1 is D8's first two sentences, then 'The others keep their defaults, and the product's log names both.'",
+    "packages": ["F3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-lifecycle-16",
+    "origin": "widening flags-lifecycle, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py",
+    "problem": "TC._fixable (tree_checks.py:1047) always adds 'removal stories not built yet' to the evidence's unmeasured lines, before it tries to import vsdd.flags.lifecycle. With this unit on the tree the line is false. It still reaches every sweep's TC memory, and through it the release packet's ninth row (_view_unmeasured) and the not-measured rows of 'vsdd report debt'. flags-jobs' test_findings ('with no lifecycle module nothing is fixable and unmeasured says so') passes only because the line is unconditional, and its premise is now false.",
+    "proposed_resolution": "In TC._fixable, add the unmeasured line only in the 'except ImportError' branch. test_findings patches lifecycle.cleanup_ready to False for its 'meanwhile' leg and drops the unmeasured assertion. This is a hunk of flags-jobs' file at the meeting, named for paths.txt.",
+    "packages": ["F6"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-flags-lifecycle-17",
+    "origin": "widening flags-lifecycle, review",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/flag-lifecycle.md",
+    "problem": "WB-flags-duties-a-1: the launch notes ask for the sentences 'under those two headings', and the outcome's 'where' says 'Who turns a flag on and Removal'. The sentence stands only under 'Who turns a flag on' (line 71). The Removal section's 'A person can ask for a removal at any time with a change request' names no intent. The problem itself is closed, because the page now names the intents once.",
+    "proposed_resolution": "In Removal, after 'with a change request', add '(filed with intent bug-fix, as \"Who turns a flag on\" says)'. Correct the outcome's 'where'.",
+    "packages": ["F3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-lifecycle-18",
+    "origin": "widening flags-lifecycle, review",
+    "severity": "minor",
+    "where": "next/tests/unit/flags_lifecycle_project.py, next/tests/unit/test_flags_lifecycle_*.py, next/tests/cross/test_flags_plan__flags_lifecycle.py",
+    "problem": "ruff over the unit's new files reports the following. (1) F822: 'make_project' is in __all__ of flags_lifecycle_project.py, but the module imports it as _make_project, so FL.make_project and 'from ... import *' fail. (2) 31 findings of the default rule set in new files. These are F401 unused imports (tomllib, dataclasses, Confirm, CYCLE, SimpleNamespace, load, pytest, decision_read, decision_status, decision_of, lifecycle, plan_checks), F811 for pc_standin, which is imported and also a parameter in 13 tests, and F841 for none (rel), root and ident (rm). The unused ident in test_faults_and_killed is why its draft leg cannot fail (WR-flags-lifecycle-12, part 3). lifecycle.py and row_flags_life.py are clean.",
+    "proposed_resolution": "Export make_project under its name. Remove the unused names. Use the pc_standin fixture through conftest or usefixtures instead of the import. Assert ident in rm::killed. ruff check --no-cache over the unit's files then reports 0.",
+    "packages": ["F3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-lifecycle-19",
+    "origin": "widening flags-lifecycle, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py",
+    "problem": "One home [K8]. (1) _real_future_day (_UNTIL_RE plus fromisoformat) is a second definition of 'a real until day' beside TC._real_day, which TC's held reading uses. (2) _delivered(closure) (merged_sha, or state 'closed', or position 'delivered') retypes the delivery fact decisions.story_done reads ('the one fact S3's five delivery readers read, read here rather than retyped (decision D3)'), and accepts more than it. changelog and the release rows use it. (3) The tests import other modules' underscore names: locks._write_entries, DEC._normalise, gate_sweep._data_directory and LC._h1_cells.",
+    "proposed_resolution": "Share one reader of the until day between TC and LC. In hub-deliver or FL-6's hunk, TC imports LC's or LC imports TC's. Use decisions.story_done(root, subject) in changelog and the release view. The tests write lock entries and sweep data through the doors the gates use (locks.lock_take, gate_sweep's writer) or a builder of the unit's project module.",
+    "packages": ["F3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-flags-lifecycle-20",
+    "origin": "widening flags-lifecycle, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/lifecycle.py, next/plugins/vsdd-factory/py/vsdd/state/surveys/row_flags_life.py",
+    "problem": "Departures from the plan that the account does not report. (1) There are no _refusal, _served or _kept builders (3.2, 3.3, 3.4: '_refusal builds every pair', '_served builds every pair', '_kept building {written, retired, problems} on every path'). The pairs and dicts are built inline. (2) items() takes an extra keyword, '*, run'. (3) RW imports LC at module level, where section 2 says the fn of each row 'imports LC inside'. (4) _record_day returns git log's first line, while RR L1 and its own docstring say 'the last line'. A record added twice, for example by a rename read with rename detection off, gets the newest add day. (5) open_removals reads and writes outside flush.lock (5.2: 'items and open_removals read, decide and write under locked(root, \"flush.lock\", 3)'). (6) open_removals does not check that the frame is maintain ('In a maintain run that a lock entry names'). It relies on other frames' runs having no sweep data.",
+    "proposed_resolution": "Build the three helpers, or record the departures in the account so that hub-deliver and flags-approve code against what stands. Take the last non-empty line in _record_day. Take flush.lock in _open_removals around the pick and the open. Return at once unless ctx.frame.workflow == 'maintain'. Tests: rm::killed for (5). rm::human runs the row in a story frame's ctx and asserts that nothing opens.",
+    "packages": ["F3"],
+    "on_slice_path": false
+  }
+]
