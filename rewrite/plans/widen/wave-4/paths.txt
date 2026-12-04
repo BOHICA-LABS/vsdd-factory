@@ -729,3 +729,44 @@ fix-flags-jobs-plugins  hunk next/tests/unit/test_env_head_cli.py
 e2e-smoke  hunk next/tests/lint/test_ci_workflow.py
 e2e-smoke  hunk next/tests/unit/ci_legs_breaks.json
 e2e-smoke  hunk next/tests/lint/test_ci_legs_split.py
+
+# The unit hub-state, its report of 2026-12-04: eight files its build and its two fix passes changed outside its
+# lines, each read by the report's taker. cmd_survey.py: the parser's --repo help and the option --stage of the
+# multi survey (WR-hub-state-21; refused outside the frames that take it; nobody else holds the file). Four landed
+# test files brought level with what the unit builds: test_registers_spikes_named.py (three stand-ins of
+# create_spike gain repo=""), test_status_fix.py (the listing of status --fix gains hub_members),
+# test_survey_plan_frame.py (the list of built frames gains multi, twice; origin-refusals holds a hunk of the file
+# and meets it at its sync), test_merge_guard.py (a docstring of three lines, the close-out entry
+# fix-git-forms-r3-C2-1; rules-bash and fix-walls-paths hold hunks of the file). test_project.py: one new test class
+# for the close-out entry widen-importer-r4-C1-1 (the project-root finder on a state directory it may not search).
+# Two spec pages for two close-out entries granted to the unit: artifacts/toolchain.md (WB-cycles-2: the section
+# Applying the toolchain, fifteen lines; fix-packet-sections holds a hunk of the page) and commands/gate-red.md
+# (WR-doctor-F1-4: two lines; hub-gates holds a hunk of the page).
+hub-state  hunk next/plugins/vsdd-factory/py/vsdd/state/cmd_survey.py
+hub-state  hunk next/tests/unit/test_registers_spikes_named.py
+hub-state  hunk next/tests/unit/test_status_fix.py
+hub-state  hunk next/tests/unit/test_survey_plan_frame.py
+hub-state  hunk next/tests/hooks/test_merge_guard.py
+hub-state  hunk next/tests/unit/test_project.py
+hub-state  hunk rewrite/spec/artifacts/toolchain.md
+hub-state  hunk rewrite/spec/commands/gate-red.md
+# The round widen-hub-state-r2 (the unit's second round, in the stopped replay onto the pushed trunk): seven lines.
+# survey-at-a-hub.md: a NEW topic page: the unit's section At a hub of commands/survey.md moves there, because that page
+# is over the spec lint's 16 KB limit on the unit's join (16,740 bytes) and five other units add to it. maintain.md:
+# one sentence for ORCH-305 (the frame is report-only while [commands] holds no test). row_maintain.py: wf-maintain's
+# landed row, which asks for a member's integration worktree at `survey maintain --repo <member>`: its handler of
+# _unit_tree alone, if the round settles the meeting on that side. run-lock.md and status-report.md: ORCH-197's
+# sentences (stale_at and the person's `lock release --force`); fix-claims-adoption holds a hunk of run-lock.md.
+# (Those two pages are edited only when ORCH-197 rides this round, --riders here; by default it is the light round
+# fix-upkeep-riders', whose own lines name them.) The cross tests test_hub_state__wf_*.py: the seam tests of five
+# landed workflow units (feature, maintain, release, verify, wave), written before the unit's builder stood: they call
+# hub_project.make, .hub and .single, which it does not have: brought level here if the round does not give the
+# builder those names. test_status_cmd.py: the landed test of the condition unmounted, red on the unit's own tree
+# since its second fix pass: read, and its fixture touched only if the round's ruling is overturned.
+hub-state  own  rewrite/spec/topics/survey-at-a-hub.md
+hub-state  hunk rewrite/spec/workflows/maintain.md
+hub-state  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/row_maintain.py
+hub-state  hunk rewrite/spec/topics/run-lock.md
+hub-state  hunk rewrite/spec/topics/status-report.md
+hub-state  hunk next/tests/cross/test_hub_state__wf_*.py
+hub-state  hunk next/tests/unit/test_status_cmd.py

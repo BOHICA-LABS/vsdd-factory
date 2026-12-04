@@ -2778,3 +2778,20 @@ co-late-texts-owed  hunk next/plugins/vsdd-factory/methods/port-assessment.md
 co-late-texts-owed  hunk next/plugins/vsdd-factory/methods/verification-properties.md
 co-late-texts-owed  hunk next/tests/unit/test_co_late_plugin_texts_methods.py
 co-late-texts-owed  hunk next/tests/unit/co_late_plugin_texts_breaks.json
+
+# The light round fix-upkeep-riders (2026-12-04; cut from the pushed trunk; two riders split off hub-state's second round
+# so that they run beside it): ORCH-305, the survey's side (the maintain frame is report-only while [commands] holds no
+# test or no test_report) and ORCH-197, parts one and two (stale_at and the person's `lock release --force` in the lock
+# row and in the route's wait reason). hub-state changes the four product files and the table in small hunks elsewhere
+# and meets this round at whichever joins second; fix-claims-adoption holds a hunk of run-lock.md.
+fix-upkeep-riders  own  rewrite/findings/outcomes/fix-upkeep-riders*.json
+fix-upkeep-riders  own  next/tests/unit/test_fix_upkeep_riders.py
+fix-upkeep-riders  own  next/tests/unit/fix_upkeep_riders_breaks.json
+fix-upkeep-riders  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/maintain.py
+fix-upkeep-riders  hunk next/plugins/vsdd-factory/py/vsdd/state/route.py
+fix-upkeep-riders  hunk next/plugins/vsdd-factory/py/vsdd/state/status_report.py
+fix-upkeep-riders  hunk next/plugins/vsdd-factory/py/vsdd/state/status_checks.py
+fix-upkeep-riders  hunk rewrite/spec/tables/preconditions.toml
+fix-upkeep-riders  hunk rewrite/spec/workflows/maintain.md
+fix-upkeep-riders  hunk rewrite/spec/topics/run-lock.md
+fix-upkeep-riders  hunk rewrite/spec/topics/status-report.md
