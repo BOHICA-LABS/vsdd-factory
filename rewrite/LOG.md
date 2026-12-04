@@ -6111,3 +6111,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 13:50 on 2026-12-04: flags-plan's fourth round closed clean, the unit joining onto the trunk; co-spec-more sealed; docs-user-2 cut from the landed trunk and its build launched at the gauge's room. Written at 13:50.
 
 - 13:51 on 2026-12-04: the closed flags units' trial join ahead returned (ORCH-407 to ORCH-410); three sync rounds ready, a rider for the team line's join written; the disk back at 926 GiB used. Written at 13:51.
+
+- 13:52 on 2026-12-04: co-spec-probes ended (two passes); its report with the fork of the two other spec rounds. Written at 13:52.
