@@ -1,34 +1,36 @@
 # Warm-up prompt
 
 Paste the block below after a compaction, or as the first message of a new session, to reload what is
-needed to continue the 1.0 rewrite. Refreshed on 2026-12-04 at 04:45 on the Linux worker, for a compaction
+needed to continue the 1.0 rewrite. Refreshed on 2026-12-04 at 07:47 on the Linux worker, for a compaction
 asked by the director. Part (0.0) of the block 'RESUME HERE' in `rewrite/STATE.md` is the index of that
 moment and wins over everything older in the record; its first row under OWED BY THE ORCHESTRATING SESSION
-BEGINS WITH "THE STATE AT THE COMPACTION OF 04:45 ON 2026-12-04" (ten numbered points: the trunk, the stack
-and the next landing with its steps, the units in their sync rounds, the forks, the background tasks, the
-model server's rule, the greenfield leg, the next finding id, what waits on the owner, my errors of the
-stretch); its LAST owed row begins "THE MODEL SERVER IS THE MEASURED LIMIT" and rules what may be started;
-part (0.10) holds every step as one dated sentence, newest last.
+BEGINS WITH "THE STATE AT THE COMPACTION OF 07:47 ON 2026-12-04" (fourteen numbered points: the trunk, the
+stack and the next landing with its steps, the longest chain, the units closed and not stacked, the rounds
+launched, the forks, the background tasks, my guard, the model server's rule, the rehearsals read and the
+riders to hand on, the generators that wait, the next finding id, what waits on the owner, my errors of the
+stretch); the older text of that row follows it for its detail; its LAST owed row begins "THE MODEL SERVER
+IS THE MEASURED LIMIT" and ends with the corrected measure; part (0.10) holds every step as one dated
+sentence, newest last.
 
 Where things stood then: the owner's date is NOON ON SATURDAY 2026-12-05, and their five decisions of
-2026-12-03 stand in the first row of the index under WAITING ON THE USER. Two landings were made on
-2026-12-04: forty-two levels at 00:18 (pushed 00:24) and three at 01:46 (pushed 01:48 as `9fc196b8`); the
-hosted run of the second ended 17 of 21 green: the known macOS leg (ORCH-274, repaired by fix-x3-shell-lint,
-which is on the stack) and three legs red by one test file of flags-jobs (ORCH-290, the round
-fix-flags-jobs-plugins runs). The stack for the next landing holds ten levels: four product repairs
-(fix-sync-local-arrive, fix-spec-assessments, fix-retire-physical, fix-x3-shell-lint) and six record-only
-sweeps. THE DATE IS AT RISK and the owner is told: the longest chain's builders need five hours and more a
-link (hub-run's builder is at its last file after eight hours), and the proofs' real runs on the one final
-commit need most of a day by the measured steps; three questions wait for the owner (an earlier cut of the
-chain's links; a long proof starting on the first landed commit that holds what it plays; lint-close and
-docs-user-2 cut from the stack's top). THE MODEL SERVER, NOT THE WORKER, IS THE LIMIT OF PARALLEL WORK: it
-serves 32 requests at a time for every session on this machine, and each lane of mine beyond its share
-slows the chain's builder: lanes off the chain are paused at step boundaries and resumed a few at a time
-while that builder waits under 40 seconds an answer (`U/.orch/model_wait.py`, `U/.orch/pause_round.py`).
-A level's admission and every landing also run the hosted job's parts as the workflow writes them
-(`U/.orch/ci_parts_at.sh`, ORCH-291). The first real runs of the proof driver are in flight on the rehearsal
-tree `U/rehearse-p`. The branch `check/1` still stands on the remote: the owner permitted its deletion in
-words, the permission system denied the call twice, and it is not retried.
+2026-12-03 stand in the first row of the index under WAITING ON THE USER, with their word of 06:16 on
+2026-12-04 that this project and Vestigo come first on the worker. Three landings were made on 2026-12-04:
+forty-two levels at 00:18, three at 01:46, thirteen at 05:50 (pushed 05:52 as `ece0b396`); the hosted run of
+the third ended 18 of 21 green: two Ubuntu legs red by one test file of flags-jobs (ORCH-290) and the macOS
+leg unit-2 cancelled at the job's limit of 45 minutes (ORCH-325; a stopgap round runs). The new stack holds
+six levels, with the repair of the defect that stopped a brownfield ingest (ORCH-300) among them. THE DATE
+IS AT RISK and the owner is told: the chain's third link builds since 05:26 (each link has taken five to
+eight hours), hub-state, the unit the chain stands on, is in a second round after a review of three
+blockers, the brownfield proof's first step alone takes two and a quarter hours, and THE CUTOVER IS BLOCKED
+AS THE TRUNK STANDS (its rehearsal: 81 tests build paths through the staging folder; two rounds repair it and
+a last one follows; two repository secrets and three to four hours of the owner's presence are theirs).
+THE MODEL SERVER'S MEASURE IS THE LOWER QUARTILE OF THE WAIT OVER ALL RUNS (`U/.orch/model_wait_all.py`:
+under 10 s lanes start, over 20 s lanes off the chain are paused); no round is paused. Three real proof
+legs run through the guard (the first brownfield leg played on to its proof's end; the greenfield leg; a
+fresh brownfield ingest on a second rehearsal tree `U/rehearse-q`). MY GUARD HAS A FAULT FOUND AT 07:40: a
+stopped session is killed before its end hooks run, which failed the story tier's kill legs; a fork repairs
+it on a copy. The branch `check/1` still stands on the remote: the owner permitted its deletion in words,
+the permission system denied the call twice, and it is not retried.
 
 ```
 We are continuing the vsdd-factory 1.0 rewrite on branch rewrite/v1, on the Linux worker claude-01.
@@ -70,7 +72,16 @@ Warm up before doing anything else. R is /Users/jmagady/dev2/vsdd-factory, U is
      ci_parts_known_reds.txt (the hosted job's parts, each as one process), sweeps/sweep_owner.py and
      sweeps/holders_of.py (the sweeps' owner records; who holds or has changed a file), rehearse_p.sh and
      rehearse_p_tree.sh (the proof driver's legs on the rehearsal tree), cut_proof_checks.sh,
-     cut_lint_close.sh, cut_docs_user_2.sh (the cuts off the chain); for the longest chain:
+     cut_lint_close.sh, cut_docs_user_2.sh (the cuts off the chain); since the compaction of 07:47:
+     model_wait_all.py (THE measure of the model server: the lower quartile over every run and fork),
+     rehearse_p_resume.sh (a stopped leg resumed; --until none plays it to the proof's end),
+     rehearse_q_tree.sh with rehearse-q/README.txt (the second rehearsal tree), probe_o_install.sh (the
+     model of a probe I run), save_tier.py (<name>/tier <name> "<launched with>"), the generators a fork
+     leaves for a round (hub_state_r2.py, hand_commits_1_r2.py, team_handoff_r2.py, flags_approve_r2.py,
+     fix_spike_finding_path.py, co_spec_riders.py: each refuses until its base stands), own-tools/ (my own
+     tools repaired on copies, put in place by one cp and one mv), cutover-rehearsal/ (the checklist,
+     the owed list, promote_and_run.sh), <unit>-join/ (meeting sentences and riders for a report-taker);
+     for the longest chain:
      early_signal.py, watch_early.sh, early_mark.sh and the cut
      scripts cut_<unit>.sh (cut_hub_run.sh --early <mark> is the model), with cut_lib.sh, cut_reds.py and
      cut_known_reds.json; cut_hub_deliver.sh and cut_team_delivery_a.sh (the third and fourth links, rehearsed;
@@ -129,7 +140,13 @@ proofs' units are never paused, everything else runs in the places they leave (t
 index); a sweep's level changes no product file and joins without a suite of its own; a clean one-pass round
 may be taken from its journal without a fork; one whole suite at a time in a check tree that no parts run
 uses; a loop is written for `sh -c`, never for the interactive shell; a tool is tried on a copy, never on
-live launch files; a watcher must be able to end.
+live launch files; a watcher must be able to end. Since 07:47 on 2026-12-04: a spec-only or record-only
+level joins by join_one.sh on the lint tier its fork measured on that very top; a parts run's temp root
+is removed in the same command line; a real run's evidence is read by a fork before it is called the
+tree's (the kill legs failed by my guard); before a folder is removed, what uses it is read by working
+directory and temp root, never by a search that finds its own command line; an owner tool is never given
+--help; a fork's path report that is not added is moved out of U/.orch's top folder, where the holders
+tool reads every *-paths*.txt.
 
 Rules that always apply: Fable at extra-high effort plans, Sonnet at extra-high effort writes code, Opus at
 extra-high effort reviews; use a workflow whenever one applies; commit locally at each step boundary and

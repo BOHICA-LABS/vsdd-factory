@@ -5943,3 +5943,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - co-spec-sweeps stacked (b11d1a82): six levels; ORCH-335 numbered Written at 07:37.
 
 - the story tier's kill legs failed by my guard (a stopped session is killed before its end hooks run); both tier runs stopped; a fork repairs the guard on a copy; co-tests-late-b sealed (2972827d), its join runs; ORCH-336, ORCH-337 Written at 07:42.
+
+- the record made whole for a compaction at 07:47 Written at 07:48.
