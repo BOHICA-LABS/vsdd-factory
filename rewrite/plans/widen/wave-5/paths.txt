@@ -115,6 +115,24 @@ hub-gates  hunk next/tests/unit/test_hub_state_trees.py
 hub-gates  hunk rewrite/spec/commands/env-start.md
 hub-gates  hunk rewrite/spec/commands/gate-red.md
 hub-gates  hunk rewrite/spec/commands/gate-green.md
+# hub-gates at its report (2026-12-04; U/.orch/hub-gates-join/README-report.txt): eleven files its build and its two fix passes changed
+# outside the lines the unit was cut with, each read by the report-taker. The four command files carry --repo and the one exit mapping
+# of the hub refusals (plan 5.1: --repo on every gate command; WR-hub-gates-12); gate_spec.py runs the flags proposal once a member at a
+# hub (WR-hub-gates-13; flags-plan and fix-packet-sections hold hunks of the file: the trial join merges it); three tables of breaks of
+# other units have rows whose `old` the link's text changed, brought level (WR-hub-gates-8; flags_plan_breaks.json: ONE row,
+# c1-counts-when-not-scanned, re-pointed again on flags-plan's sealed text at the join); three pages say the hub form (the ingest gate
+# at a hub, a member's baseline record, the ingest workflow's prompts at a hub; fix-packet-sections holds a hunk of workflows/ingest.md).
+hub-gates  hunk next/plugins/vsdd-factory/py/vsdd/gates/cmd_gate_ingest.py
+hub-gates  hunk next/plugins/vsdd-factory/py/vsdd/gates/cmd_gate_release.py
+hub-gates  hunk next/plugins/vsdd-factory/py/vsdd/gates/cmd_gate_sweep.py
+hub-gates  hunk next/plugins/vsdd-factory/py/vsdd/gates/cmd_gate_wave.py
+hub-gates  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py
+hub-gates  hunk next/tests/unit/env_head_breaks.json
+hub-gates  hunk next/tests/unit/flags_plan_breaks.json
+hub-gates  hunk next/tests/unit/gate_release_breaks.json
+hub-gates  hunk rewrite/spec/commands/gate-ingest.md
+hub-gates  hunk rewrite/spec/records/baseline.md
+hub-gates  hunk rewrite/spec/workflows/ingest.md
 
 # hub-run (stage 1 of the Hub group's plan). Cut when the builder of hub-gates is done, from its
 # tree, with the batch co-skills-control-tests on it.

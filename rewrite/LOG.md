@@ -6157,3 +6157,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - The four later chain cuts read against the repository and two cut scripts repaired; the ten landed units dropped; the owner told what of the team proof cannot be placed before noon. Written at 15:14.
 
 - fix-scaffold-lack stacked as the ninth level (whole suite green); the net narrowed to this session's own processes after the director's fact; the kill legs' rerun started; the census of homeless findings returned. Written at 15:17.
+
+- hub-gates' report taken: sealed, not closed; its round on its own base launched (three majors on the path of ordinary use first); the sync round waits for team-claims and hub-state on the stack. Written at 15:23.

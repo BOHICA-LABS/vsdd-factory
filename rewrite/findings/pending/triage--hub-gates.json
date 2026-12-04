@@ -1,0 +1,70 @@
+[
+ {
+  "id": "WR-hub-gates-12",
+  "unit": "hub-gates"
+ },
+ {
+  "id": "WR-hub-gates-C2-1",
+  "unit": "hub-gates"
+ },
+ {
+  "id": "WR-hub-gates-C2-2",
+  "unit": "hub-gates"
+ },
+ {
+  "id": "WR-hub-gates-10",
+  "unit": "hub-gates"
+ },
+ {
+  "id": "WR-hub-gates-4",
+  "unit": "hub-gates"
+ },
+ {
+  "id": "WR-hub-gates-17",
+  "unit": "hub-gates"
+ },
+ {
+  "id": "WR-hub-gates-C1-1",
+  "unit": "hub-gates"
+ },
+ {
+  "id": "WR-hub-gates-C2-3",
+  "unit": "hub-gates"
+ },
+ {
+  "id": "WR-hub-gates-C2-4",
+  "unit": "hub-run"
+ },
+ {
+  "id": "WR-hub-gates-C2-5",
+  "unit": "hub-gates"
+ },
+ {
+  "id": "WR-hub-gates-TRIAL-1",
+  "unit": "hub-gates"
+ },
+ {
+  "id": "WR-hub-gates-C1-6",
+  "unit": "hub-gates"
+ },
+ {
+  "id": "WR-hub-gates-F1-1",
+  "unit": "hub-state"
+ },
+ {
+  "id": "WR-hub-gates-F1-2",
+  "unit": "hub-state"
+ },
+ {
+  "id": "WR-hub-gates-F2-1",
+  "unit": "hub-state"
+ },
+ {
+  "id": "P3REQ-05",
+  "unit": "hub-deliver"
+ },
+ {
+  "id": "ORCH-406",
+  "unit": "hub-gates"
+ }
+]
