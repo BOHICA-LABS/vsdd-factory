@@ -1,0 +1,135 @@
+{
+ "logs": [
+  "sweep-b-design, round 1: 18 of 23 fixes confirmed, 5 still open."
+ ],
+ "result": {
+  "name": "sweep-b-design",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/sweep-b-design",
+  "base": "ae9b6575057b9ecc58a568c52a78e640824c5184",
+  "given": 23,
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "SWEEP ROUND, READ AND RECORD ONLY: all 23 open design entries measured on the trunk as landed (ae9b6575) and given one outcome each; 16 fixed, 7 left-for-builder. NO blocker still stands: the round's first entry P3SEAM-01 (blocker, the feature route's missing delta input) is measured fixed in every part \u2014 the command takes --delta-file, stores it in the cycle's feature closure, hands the path to the story-writer, and the spec pages carry the packet and plan-in-delta-scope readers. No MAJOR that a person meets in ordinary use still stands either: the largest residues are spec-prose edit rounds (AU-S2-06, AU-P2-17, P3BLD-24: one depends_on line, a missing not-built-commands list, two duplicated passages) and four minor leftovers parked with named destinations (WB-survey-build-1, P3COV-08, P3OPS-22, WB-skills-authoring-2). Process note: the worktree already held this round's finished work from the prior instance of this role, stopped before returning; per the notes I read it, checked it against the task, and went on from it instead of starting over \u2014 the outcome file on disk is byte-identical to the blob in the mark commit 01a8486f, which holds exactly that one file. My own re-verification this pass: (1) every load-bearing claim of P3SEAM-01 grepped on the tree (cmd_feature_route.py:14 --delta-file; feature_route.py:384 and :377; feature.js:4646; rewrite/spec/commands/feature-route.md:14; rewrite/spec/workflows/feature.md:44); (2) the measurement tests the outcome file cites, re-run by me through the queue in one batch \u2014 134 pytest tests over test_gate_plan_route, test_delivery_pr_update, test_survey_build_units, test_baseline_findings, test_baseline_green, test_status_cmd, test_survey_upkeep_spikes, tests/hooks/test_walls_read_corpus, test_records_locks_push, test_spike_walled_ledger ('134 passed in 262.35s'), plus tests/cross/test_survey_build__wf_spec.py::test_stage_done_reading ('1 passed') \u2014 135 passed, 0 failed; none of the five known load-flaky tests appeared. Checks per ruling 7: (a) git status --short lists exactly the round's record file rewrite/findings/outcomes/sweep-b-design.json and nothing else; (b) the outcome file parses as an array of 23 objects whose ids equal the launch file's list, each once, outcomes {fixed, left-for-builder}; (c) spec_lint.py: '0 problem(s)' (registry unchanged: 20 agent ... 12 workflow); (d) tools/build.py --check: 'all generated copies are current'. Housekeeping: my own temp root /tmp/sweep-b-design.lCWD7g8g removed by its exact path; find next/plugins -name __pycache__ returned nothing. Structured-return mapping per ruling 5: the seven outcomes the file calls left-for-builder are returned here as not-fixed with the same text; each such what_was_done begins LEFT FOR &lt;destination&gt;. Sweep discipline held: no product, test or spec file was changed; the round's only file is its own record under rewrite/findings.",
+     "mark": "01a8486f972f55717021b3d4dd20557f9f578d47",
+     "tests_passed": 135,
+     "tests_failed": 0,
+     "checks": "(a) git -C /Users/jmagady/dev2/vsdd-factory-units/sweep-b-design --no-optional-locks status --short: exactly one line, '?? rewrite/findings/outcomes/sweep-b-design.json' \u2014 the round's record file and nothing else. (b) Outcome-file check: '23 outcomes; the ids are the ones given, each once: True ; [fixed, left-for-builder]'. (c) python3 -B rewrite/tools/spec_lint.py: 'registry: 20 agent, 32 artifact, 65 command, 26 config, 6 doc, 91 package, 36 packaging, 18 record, 18 rule, 51 schema, 13 skill, 36 table, 109 topic, 12 workflow' / '0 problem(s)'. (d) cd next && uv run --no-sync python tools/build.py --check: 'build --check: all generated copies are current'. Measurement runs (through rewrite/tools/test_slot.py, own temp root /tmp/sweep-b-design.lCWD7g8g as TMPDIR): pytest batch of ten cited test files \u2014 '134 passed in 262.35s' (slot taken at once, no queue wait); tests/cross/test_survey_build__wf_spec.py::test_stage_done_reading \u2014 '1 passed in 1.58s'. Bytecode look after the last test line: find next/plugins -name __pycache__ returned nothing. Cleanup: /tmp/sweep-b-design.lCWD7g8g removed by its exact mktemp-printed path. Mark: sh rewrite/tools/unit.sh mark sweep-b-design sweep-b-design-1 printed 01a8486f972f55717021b3d4dd20557f9f578d47 (refs/widen/sweep-b-design/sweep-b-design-1 and /last updated; onto remains ae9b6575057b9ecc58a568c52a78e640824c5184); the marked tree differs from the mark commit by the untracked outcome file only, byte-identical to the commit's blob. Note on this run's provenance: the worktree already held the round's completed measurement from the prior instance of this role, stopped before it could return; per the notes I read it, checked it against the task, re-verified the blocker and the cited tests myself, and went on from it.",
+     "not_fixed": [
+      {
+       "id": "AU-S2-06",
+       "outcome": "not-fixed",
+       "what_was_done": "LEFT FOR spec-round: the define-or-link split holds for three of five pairs (records/caller-marker.md links [[topic:caller-identity]]; records/config-fingerprint.md linked from topics/rule-tuning.md; topics/tool-call-approval.md defers to [[rule:auto-allow]]) and still fails for two: topics/run-lock.md 'Taking and releasing' restates records/lock.md near word for word, and topics/resume.md states the done test twice. Spec prose, measured by reading; severity reads minor now, not the record's major.",
+       "test": "none: spec prose measured by reading; quotes in the outcome file"
+      },
+      {
+       "id": "WB-survey-build-1",
+       "outcome": "not-fixed",
+       "what_was_done": "LEFT FOR the orchestrating session: no code change was ever needed, and the plan text still does not name the frames' cycle source. The landed Frame carries the steps replacement (surveys/__init__.py, preconditions_step is the one implementation every frame points its steps at), but wave-2/survey-plan.md section 3.4 still describes the interface without the steps field, and grep of rewrite/plans/** for preconditions_step is empty. The sentence belongs in the plan file, which this round may not edit. Severity reads minor.",
+       "test": "none: grep of rewrite/plans/** for preconditions_step is empty; plan text measured by reading"
+      },
+      {
+       "id": "AU-P2-17",
+       "outcome": "not-fixed",
+       "what_was_done": "LEFT FOR spec-round: the code half is settled as the last outcome left it (no vsdd step record command; the rule stores through the hook, rules/step-results.md 106-110), but the finding's list of not-built commands (vsdd flush, stale, review verdict/diff/path, job wait/status, step record, each with its reason) is still absent from topics/command-conventions.md (52 lines, no such list; the commands remain unregistered in the dispatcher). Spec prose, measured by reading; severity minor.",
+       "test": "none: spec prose measured by reading (grep for 'vsdd flush', 'job wait' empty)"
+      },
+      {
+       "id": "P3BLD-24",
+       "outcome": "not-fixed",
+       "what_was_done": "LEFT FOR spec-round: three of four items settled ([reveals] owned by no generator by design, build-step.md 21/28; the shared agent block stamped by agent-shared.md; design-system/ shipped with its lint test), one still stands: packages/H7.md depends_on: [H1, S2a, S4] lacks S3 although the rule reads unit_tree from the state API S3 owns (rules/step-results.md:55) \u2014 the exact brief edit step4-rules-fix recorded as its remainder. One package-brief line; severity minor.",
+       "test": "none: reading of the two spec pages quoted in the outcome file"
+      },
+      {
+       "id": "P3COV-08",
+       "outcome": "not-fixed",
+       "what_was_done": "LEFT FOR the orchestrating session's next probe round: part 1 built (claiming at the question-file entrance, admissions.py D5; spikes.py::_admission_types pairs the asker and refuses no_asker), part 2 rejected for D2 as recorded. Part 3 still stands: probe 35's ordering case (real Agent-tool dispatch whose async SubagentStart record races the runner's first vsdd spike open, registry.py:110 is_async=True) is a platform probe of package B8 and no such probe exists in the tree (next/tests/e2e/probes/ holds story.py alone; no probe 35 line in rewrite/STATE.md). Only the platform ordering measurement is owed; severity minor.",
+       "test": "none: ls of next/tests/e2e/probes/ and grep of rewrite/STATE.md show no probe 35"
+      },
+      {
+       "id": "P3OPS-22",
+       "outcome": "not-fixed",
+       "what_was_done": "LEFT FOR WW-2 (wave-4/ORDER.md; wf-wave and story-rest both landed): the child result carries the disputed keys and the arbiter honours only a disputed, non-critical/non-security finding (wave.js 4212-4277, P3SEAM-14), but the wave's fix() does not map the disputed keys to the claim \u2014 the test pins today's behaviour: 'The claims are unchanged: resolution fixed ...; WW-2 maps the dispute in the round cut for it' (wave.test.mjs 911-941). ORDER.md 287 and 440 hold the destination. Severity minor.",
+       "test": "node --test tests/workflows/wave.test.mjs (test stamped child.disputed, '65 pass, 0 fail' over feature and wave at the landing)"
+      },
+      {
+       "id": "WB-skills-authoring-2",
+       "outcome": "not-fixed",
+       "what_was_done": "LEFT FOR the orchestrating session's ruling: the entry is the user's unanswered question Q2 and the shipped default stands as recorded \u2014 technical-writer story_only=true (policy/walls.toml 144-150), the doc row still takes a story id (spec/skills/author.md:39), outside a story worktree the skill answers M2 and nothing is written (D7's default). No answer has arrived and nothing has loosened the row; tracked as item 32 of 'Waiting on the user'. Severity minor.",
+       "test": "none: reading of walls.toml and author.md; decision is the user's"
+      }
+     ]
+    },
+    "confirm": {
+     "checks_rerun": "FIRST: P3SEAM-01 still stands in part: the first agent's 'fixed: no part stands' is wrong. The route command, its --delta-file input and the story-writer's path are built. Nothing reads the stored change analysis into the standard route's 'decision spec with the delta packet' (rewrite/spec/workflows/feature.md 139). The residue is a major on the ordinary path, not a blocker; it belongs to fix-packet-sections (in flight).\n\nThe checks, as the round's rulings give them (ruling 7 of the launch notes holds over the task text):\n- (a) git -C /Users/jmagady/dev2/vsdd-factory-units/sweep-b-design --no-optional-locks status --short lists '?? rewrite/findings/outcomes/sweep-b-design-confirm.json' and '?? rewrite/findings/outcomes/sweep-b-design.json', the round's two record files and nothing else.\n- (b) The first agent's file: '23 outcomes; the ids are the ones given, each once: True ; ['fixed', 'left-for-builder']'. Mine parses as an array of 23 ('23 entries; ['fixed', 'left-for-builder']').\n- (c) python3 -B rewrite/tools/spec_lint.py: '0 problem(s)', run before and after writing.\n- (d) cd next && uv run --no-sync python tools/build.py --check: 'build --check: all generated copies are current', run before and after.\n- pytest --collect-only tests/lint: '1066 tests collected in 2.86s'.\n\nNot run, as ruling 7 says: tools/check.py static, the node suites as checks, the ruff lines, and the rows of 1.4. This round changed no code, and there is no plan file rewrite/plans/widen/wave-*/sweep-b-design.md, so it has no rows of 1.4. tools/build.py was not run without --check. I made no mark: the mark belongs to builders and fixers, and this round's return has no mark field.\n\nMeasurements, each a single command:\n- Through the queue (test_slot.py, TMPDIR my own mktemp root): pytest -q -p no:cacheprovider -rfs on test_gate_plan_route, test_delivery_pr_update, test_verdicts_rest_red, tests/cross/test_survey_build__wf_spec.py, test_survey_build_units, test_baseline_findings, test_baseline_green, test_spike_walled_ledger, test_survey_upkeep_spikes, test_status_cmd, test_records_locks_push and tests/hooks/test_walls_read_corpus. Result: '146 passed in 172.32s (0:02:52)', with no skips and no failures.\n- node --test on tests/workflows/{universal,feature,wave,verify}.test.mjs: 'tests 118 pass 118 fail 0'.\n\nBreaks, made in my own clone of refs/widen/sweep-b-design/last (01a8486f) under /tmp, run with the worktree's .venv python -B; each file restored afterwards:\n- Fail as they should: P3SEAM-01 (test_t18_the_four_writes), VSA-01 part 1 (test_repair_descendant_after_failed_rebase_build), VSA-01 part 2 (test_verdicts_rest_red::test_examples), WS-4 review and WS-4 checks (test_stage_done_reading; the checks half has two homes, done.py and row_stages.py, so both had to be broken), P3OPS-11 identity (test_identity), P3OPS-12 part 1 (test_none_mode_is_quiet), P3OPS-12 part 3 (test_fixed_then_regressed), P3REQ-09 part 2 (test_places), P3REQ-09 part 4 (test_cache_examples), P3REQ-13 (test_conditions_unmounted), WR-records-locks-F1-5 (test_remote_choice).\n- Fail nothing: removing the survey's admit() call in surveys/units.py::admit_units gives 9 passed, and 116 passed over the survey-build unit files and two cross tests. A probe test in the clone shows the run record really is lost under that break. Replacing the spikes.retain_days read with the interim constant 30 gives 9 passed.\n\nCounts: all 23 entries measured; 18 outcomes right, 5 wrong or not shown. P3OPS-11's chore remainder was ruled to close-out (wave-2/ORDER.md 569; RESOLUTIONS-gates.md 227) and is not built (planlib.READINESS has only scaffold, harness and ci).\n\nWrong citations where the outcome itself holds:\n- VSA-01 cites worktrees.md 70, which is the hand-commit rule, not the base re-recording.\n- WS-4 cites _review_verdict; the review done reading is _stages_row 147-150.\n- P3OPS-12 cites closure.md 38, which is the flaky list; no closure list of fixed tests exists, and D4's base-report reference stands in for it.\n\nHousekeeping: nothing failed that is not this round's, so no foreign defects are written. No new ids, so there is no extra sources file. No __pycache__ under next/plugins after my runs (0 found). I removed only my own two scratch directories, by their exact paths, and every process I started has ended.",
+     "checked": 23,
+     "confirmed": 18,
+     "still_open": 5
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "P3SEAM-01",
+    "severity": "major",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py; next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py (_close_detail 807-821); next/plugins/vsdd-factory/py/vsdd/state/surveys/packet.py",
+    "problem": "The outcome 'fixed: no part stands' is wrong. The remainder the record left for S3, the packet's reader, still stands. Parts 1 and 2 are built and held: the --delta-file input, validated and stored as the feature closure's delta; my break of _delta_of fails test_t18_the_four_writes. The story-writer is also given the path (feature.js 4646). But the standard route closes with 'decision spec with the delta packet' (rewrite/spec/workflows/feature.md 139), and nothing puts the change analysis into that packet. surveys/feature.py has no close_detail, so steps._close_detail supplies only digest, files, accepted, issues and recommended. Neither packet.py, row_packets.py nor state/packets.py reads 'delta'. The packet's 'changed' section therefore prints 'the changed step returned no changed' (packet._field_lines 143) for every standard-route feature. Related: workflows/plan.js gives its story-writer no change-analysis path, though topics/amendments.md 21 says plan in delta scope re-traces 'the stories the change analysis names'. This is on the ordinary path (the person deciding a standard-route spec decision) but is not a blocker: the route has its input.",
+    "proposed_fix": "Correct the record to left-for-builder: 'LEFT FOR fix-packet-sections', which is in flight and holds hunks of surveys/packet.py, surveys/steps.py and surveys/feature.py (wave-3/paths.txt 2160, 2165, 2672). Add surveys/feature.py::close_detail. It reads planlib.stored_delta(root, cycle) and fills the packet's 'changed' section with the analysis's intent, severity, contracts_changed, contracts_added, modules and ui, then the default detail. Test: a standard-route feature checkpoint whose spec packet lists the stored delta's contracts_changed. Break: return the default detail, and the packet then prints 'returned no changed'. The plan.js delta-scope path is to be judged by the same round or recorded where it belongs.",
+    "packages": [
+     "S3"
+    ]
+   },
+   {
+    "id": "P3OPS-11",
+    "severity": "major",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py (READINESS line 40, lacks 412-440)",
+    "problem": "The outcome 'fixed' is wrong in part 3. The record's last outcome kept 'the chore of part 3 for G5', and the plans hand it to close-out: wave-2/baseline.md 278 ('the chore: close-out'), wave-2/ORDER.md 569 and RESOLUTIONS-gates.md 227 ('P3OPS-11 part 3 (a readiness chore when lint has only an exit status)'). It is not built: READINESS = {scaffold, harness, ci}, and lacks() names no need for a lint, format or scan part that has a command but no *_report. Parts 2 and 4 and the announcement are built: my break of the line hash fails test_identity, and test_exit_mode_note holds the announcement. The report keys are in config-keys.toml 184-202. The residue is minor and off the ordinary path, because exit mode already keeps an inherited lint failure from failing a gate; it is listed as major because a 'fixed' outcome that is not fixed in one part is major by the checklist.",
+    "proposed_fix": "Correct the record to left-for-builder: 'LEFT FOR close-out: P3OPS-11 part 3, the readiness chore'. In gates/planlib.py add the need to READINESS, READINESS_ORDER and lacks(): commands.lint, format or scan is set and its *_report is unset, mapped to a chore method. If 1.0 ships without the chore, write that limit into records/baseline.md instead. Test: a project with commands.lint set and no commands.lint_report lists the need in gate plan's metrics.lacks. Break: drop the row.",
+    "packages": [
+     "G5"
+    ]
+   },
+   {
+    "id": "P3OPS-07",
+    "severity": "major",
+    "file": "next/tests/unit/test_survey_build_units.py::test_readmit_into_a_new_run",
+    "problem": "The outcome 'fixed' rests on a test that does not hold the part it is cited for. The survey's re-admission records the story in the calling run at state/surveys/units.py::admit_units 167 (admit(..., run=run, ...)), and the code is right. test_readmit_into_a_new_run asserts only the returned unit ids (84, 88). Removing that admit call in my clone fails nothing: test_survey_build_units.py '9 passed'; the survey-build unit files plus tests/cross/test_{survey_build__delivery_governed,delivery_governed__survey_build}.py '116 passed'. A probe asserting STORY in run_read(root, run_id)['stories'] after `survey wave` passes unbroken and fails with the break, so the break really loses the record and no test sees it. Not on the ordinary path, since the behaviour is right today.",
+    "proposed_fix": "Correct the record to left-for-builder: 'LEFT FOR co-tests-late'. In test_readmit_into_a_new_run, after each of the two surveys, add `from vsdd.state.runs import run_read` and `assert STORY in run_read(root, json.loads(out)['run_id'])['stories']`. Break: `admit(root, cycle=cycle, story=story, run=run, admitted_by=by)` -> `pass` in surveys/units.py::admit_units; the test must then fail.",
+    "packages": [
+     "S3"
+    ]
+   },
+   {
+    "id": "P3REQ-07",
+    "severity": "major",
+    "file": "next/tests/unit/test_survey_build_units.py::test_readmit_into_a_new_run",
+    "problem": "Part 1, 'records each in the new run' for the story-calling workflows' surveys, is built at surveys/units.py::admit_units 167 but no test holds it. This is the same gap as P3OPS-07: the cited test asserts only the units, and removing the admit call passes all 116 survey-build tests I ran. Confirmed built and held: part 2 (test_gate_plan_judges_a_story_again_for_a_new_run asserts run_two's stories), part 6 (tests/unit/test_survey.py::test_survey_records_unit_in_run), part 3 (feature.js 4712-4727) and part 5's harness scenario (node 'resume::units, ::killed, by hand' passed). Not on the ordinary path.",
+    "proposed_fix": "Correct the record to left-for-builder: 'LEFT FOR co-tests-late', the same assertion and break as P3OPS-07. One change to test_readmit_into_a_new_run settles both.",
+    "packages": [
+     "S3"
+    ]
+   },
+   {
+    "id": "WB-status-1",
+    "severity": "minor",
+    "file": "next/tests/unit/test_survey_upkeep_spikes.py::test_prune_window",
+    "problem": "The code is built: config.py 204-210 spikes.retain_days = 14, read by state/status_fix.py::_spike_retain_days 454-467, and no SPIKE_RETAIN_DAYS remains. But the cited test does not hold the move. test_prune_window seeds 13 and 45 days (126-138) while its docstring says '13, 14, 15 days'. Replacing the config read with the old interim constant 30 in my clone passes the whole file ('9 passed').",
+    "proposed_fix": "Correct the record to left-for-builder: 'LEFT FOR co-tests-late'. Make test_prune_window seed 14 and 15 days, as its docstring says, so 14 is removed. Alternatively, set spikes.retain_days in the fixture's factory.toml and seed one day either side of it. Break: `int(config.get(\"spikes\", \"retain_days\"))` -> `30` in status_fix._spike_retain_days; the test must then fail.",
+    "packages": [
+     "S6"
+    ]
+   }
+  ],
+  "marks": {
+   "sweep-b-design-1": "01a8486f972f55717021b3d4dd20557f9f578d47"
+  },
+  "record_files": {
+   "outcomes": [
+    "sweep-b-design.json",
+    "sweep-b-design-confirm.json"
+   ],
+   "sources": []
+  }
+ }
+}

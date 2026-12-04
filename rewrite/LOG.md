@@ -5915,3 +5915,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - hub-state reported (review: 3 blockers, 16 majors); a fork takes its report and prepares its next round Written at 06:09.
 
 - the install-variable probe read: '' and 2 as unset, ' 1' and true as 1; a rider for origin-proof's next round Written at 06:11.
+
+- sweep-b-design is the first level of the new stack (d40e5e20); co-tests-sweeps launched; ORCH-309 numbered; ruling on WB-skills-authoring-2 Written at 06:24.

@@ -2717,3 +2717,14 @@ fix-spike-increment  hunk rewrite/spec/topics/named-spikes.md
 # copies), records/spike-admission.md and the fixture valid_noted.json are no longer the round's.
 fix-spike-increment  hunk next/plugins/vsdd-factory/py/vsdd/state/spikes.py
 fix-spike-increment  hunk rewrite/spec/artifacts/spike-ledger-entry.md
+
+# The late round co-tests-sweeps (2026-12-04; cut from the pushed trunk): TESTS ONLY. Three minors the confirmations of
+# the sweeps left standing, each in a landed test file that no unit or round in flight holds a path line for AND
+# that none has changed in its worktree (read on 2026-12-04 by U/.orch/sweeps/holders_of.py; the table is
+# U/.orch/sweeps/co_tests_sweeps.py).
+co-tests-sweeps  own  rewrite/findings/outcomes/co-tests-sweeps*.json
+co-tests-sweeps  own  next/tests/unit/co_tests_sweeps_breaks.json
+co-tests-sweeps  own  next/tests/unit/test_co_tests_sweeps_round.py
+co-tests-sweeps  hunk next/tests/lint/test_ingest_workflow.py
+co-tests-sweeps  hunk next/tests/cross/test_hook_core__team_core.py
+co-tests-sweeps  hunk next/tests/unit/test_survey_upkeep_spikes.py
