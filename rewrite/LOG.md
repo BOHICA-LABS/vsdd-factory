@@ -5765,3 +5765,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 23:03 fix-maintain-readers' report taken (closed, ORCH-251 fixed, sealed a9382542) and its real join made onto fix-release-seam; the whole suite of the joined tree runs. Written at 23:04.
 
 - 23:13 fix-maintain-readers entered the stack (39 levels): 9,650 passed, one red left on the stack (ORCH-145, the round fix-dev-fd in its second pass). Written at 23:13.
+
+- 23:14 fix-dev-fd and widen-flags-jobs-r3 stopped and started again by their run ids after 21 and 20 minutes on one model answer (three runs fell silent in the same two minutes). Written at 23:14.
