@@ -5897,3 +5897,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - both brownfield driver legs ended at the 150-minute bound in ingest (answer NO); a fork reads them Written at 05:19.
 
 - hub-deliver cut early (base a570a42a) and launched; the third link of the chain builds Written at 05:26.
+
+- at the director's word: two paused rounds resumed (none is paused now), the smoke tier's first real run, two roster-tier story legs, forks for D-R1's evidence, a cutover rehearsal and the install probe Written at 05:30.
