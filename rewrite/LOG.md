@@ -6779,3 +6779,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - origin-proof stacked, the third level (12,953 passed, none failed); proof-team-3 built. Written at 14:03.
 
 - docs-user-3, the ninth and last link, cut and its build launched; every unit of the chain is cut or built. Written at 14:04.
+
+- Proof tree 11 cut (U/rehearse-z) and two greenfield legs started on it through the hardened guard; the record made whole for a compaction. Written at 14:08.

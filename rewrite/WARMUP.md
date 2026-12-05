@@ -1,28 +1,30 @@
 # Warm-up prompt
 
 Paste the block below after a compaction, or as the first message of a new session, to reload what is
-needed to continue the 1.0 rewrite. Refreshed on 2026-12-05 at 11:56 on the Linux worker, for a compaction asked
+needed to continue the 1.0 rewrite. Refreshed on 2026-12-05 at 14:08 on the Linux worker, for a compaction asked
 by the director. Part (0.0) of the block 'RESUME HERE' in `rewrite/STATE.md` is the index of that
 moment and wins over everything older in the record; its first row under OWED BY THE ORCHESTRATING SESSION
 BEGINS WITH "THE STATE AT THE COMPACTION OF" and that hour (twelve numbered points: the trunk and the two
 confirmations of the push that are owed to the owner, the new stack, the units sealed and not stacked, the
 chain, how a run's report is taken and the stop rule, the forks, the background tasks, the proofs, my
-rulings, what waits on the owner, what I owe in order, my errors); the statements of 11:28 and 09:28 and the
+rulings, what waits on the owner, what I owe in order, my errors); the statements of 11:56, 11:28 and 09:28 and the
 older ones follow it in the same row and are read for a command, not for the state; the newest rows at the end
 of OWED hold the commands of each waiting round; part (0.10) holds every step as one dated sentence, newest last.
 
-Where things stood at 11:56 on 2026-12-05, at a compaction asked by the director: THE FIRST OWED ROW OF THE INDEX
-BEGINS WITH "THE STATE AT THE COMPACTION OF 11:56 ON 2026-12-05" (twelve points) AND WINS OVER EVERYTHING OLDER. The
-owner's date was NOON ON SATURDAY 2026-12-05. THE LANDING WAS MADE AND PUSHED BEFORE IT: the remote's `rewrite/v1`
-stands at `e0d71713` since 11:23 (thirty-seven levels; row 52 tells the owner; the long checks were read on a
-candidate tree, which the row says). THE LEAVE TO PUSH ENDED AT NOON AND STANDS AGAIN SINCE 12:32 (the director's answer on the owner's behalf at row 51 of the index's
-USER list, with the owner's two sentences quoted): after a landing whose checks end green here I may push `rewrite/v1`
-as a plain fast-forward, on the terms of the leave before noon, and tell the owner in a row of its own; nothing else is covered.
-Two confirmations of the push are owed to the owner in a row 53: the hosted run 47547581203 and the landed top's own
-long checks. The new stack holds hub-gates and co-final-product-4; co-final-product-6 is joined and its suite runs.
-Three builds and twenty-one rounds rows stand in the index; five forks take a report or cut a round; seven real legs
-run, three of them on proof tree 10 (U/rehearse-y). NO PROOF IS PASSED: the legs of this morning ended on product gaps
-numbered ORCH-577 to ORCH-601, each in a round or waiting for one. The next free finding id is in the index.
+Where things stood at 14:08 on 2026-12-05, at a compaction asked by the director: THE FIRST OWED ROW OF THE INDEX
+BEGINS WITH "THE STATE AT THE COMPACTION OF 14:08 ON 2026-12-05" (twelve points) AND WINS OVER EVERYTHING OLDER. The owner's
+date was NOON ON SATURDAY 2026-12-05; the planned work was not complete by it. THE TRUNK WAS PUSHED TWICE TODAY: at 11:23
+(thirty-seven levels) and at 13:11 as `d2626eba` (hub-gates, co-final-product-4, co-final-product-6; row 55 tells the owner and
+still owes the hosted run's result). THE LEAVE TO PUSH STANDS by the director's answers on the owner's behalf: `rewrite/v1`
+after a landing whose checks end green on the landed commit (row 51), and a throwaway `check/<n>` branch where a hosted leg
+reads what this worker cannot (row 54); nothing else is covered. The new stack holds hub-run, fix-story-owner-sentence and
+origin-proof; a chain of joins runs behind them; team-handoff is joined and not stacked (its fifth round runs). Every unit of
+the longest chain is cut or built; lint-close waits for team-handoff. NO PROOF IS PASSED. Proof tree 11 (`U/rehearse-z`) holds two
+fresh greenfield legs, the first through the hardened guard: in the first team rehearsal the session under test rewrote the
+wave gate through a shell variable past two walls (ORCH-616, a blocker by the orchestrating session's ruling); the guard now
+binds the factory's trees read-only for a session and the launchers compare the plugin played with the plugin copied. Rows 51,
+54, 56, 58 and 59 are answered by the director on the owner's behalf, never the owner's own words. The next free finding id is
+in the index.
 
 ```
 We are continuing the vsdd-factory 1.0 rewrite on branch rewrite/v1, on the Linux worker claude-01.
