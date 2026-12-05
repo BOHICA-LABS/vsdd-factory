@@ -3663,3 +3663,9 @@ fix-delta-module-map  hunk next/tests/lint/test_agents_architect_files.py
 # the rule and the confirmer (fix-git-write-rows-C1-5) had the sentence brought level. No unit that stands or is to be cut holds a
 # line of the page (U/.orch/sweeps/holders_of.py).
 fix-git-write-rows  hunk rewrite/spec/decisions.md
+
+# The second sync round of fix-staging-paths (fix-staging-paths-r3, 2026-12-05): ONE NEW FILE of the round's first
+# pass that no line named: the copy of the old destructive-guard suite's 124 test names that
+# tests/hooks/test_rules_bash_rows.py reads through tests.tree.ROOT (ORCH-452, way (a): the old plugin's own test
+# folder is deleted by cutover step X3, this copy is not). The seal's scope names it OUTSIDE until this line is in.
+fix-staging-paths  own  next/tests/hooks/cases/destructive-guard-old-tests.txt
