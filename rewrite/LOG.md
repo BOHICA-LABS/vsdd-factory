@@ -6865,3 +6865,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - co-final-product-7 r2 closed, sealed and joining; fix-fast-route-child-stories not closed (ruling (b), ORCH-665, ORCH-666); a fifth check tree; the riders' sweep. Written at 17:44.
 
 - co-final-product-9 closed and sealed; ORCH-667 numbered; the worker is full (18 percent idle) with the early checks and suites. Written at 17:45.
+
+- x-green-1 played the script to its end (no proof); y-brown-ingest-1's release under pull-request delivery recorded no stage; both with forks. Written at 17:56.
