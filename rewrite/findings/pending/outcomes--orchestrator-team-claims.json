@@ -56,7 +56,7 @@
  {
   "id": "WR-team-claims-10",
   "outcome": "fixed",
-  "what_was_done": "Open at the unit's report; fixed and confirmed in the sync round widen-team-claims-r2, whose own outcome file is the account. Joined as a39e4e97418b31980b841938d2356a3472d5ba3e. Before it: Left by the second confirmation (major; not on the path of ordinary use): Four of five syncs now get min(remaining, DEFAULT_BUDGET), and p:budget holds the take. _opening's failure path still passes 60 s: the 'except Exception:' around function(...), about line 1290, calls run_sync(root, 'open', run='', budget=max(_budget(), DEFAULT_BUDGET)). The outcome counts three syncs in _opening; there are four. This is off the path of ordinary use: it runs only when an opening raises. It rides the sync ro",
+  "what_was_done": "Open at the unit's report; fixed and confirmed in the sync round widen-team-claims-r2, whose own outcome file is the account. Joined as 1c6991e211453cdef0157db0e992c6d2d4037bff. Before it: Left by the second confirmation (major; not on the path of ordinary use): Four of five syncs now get min(remaining, DEFAULT_BUDGET), and p:budget holds the take. _opening's failure path still passes 60 s: the 'except Exception:' around function(...), about line 1290, calls run_sync(root, 'open', run='', budget=max(_budget(), DEFAULT_BUDGET)). The outcome counts three syncs in _opening; there are four. This is off the path of ordinary use: it runs only when an opening raises. It rides the sync ro",
   "where": "next/plugins/vsdd-factory/py/vsdd/state/claims.py (_opening)"
  },
  {
@@ -104,13 +104,13 @@
  {
   "id": "WR-team-claims-18",
   "outcome": "fixed",
-  "what_was_done": "Open at the unit's report; fixed and confirmed in the sync round widen-team-claims-r2, whose own outcome file is the account. Joined as a39e4e97418b31980b841938d2356a3472d5ba3e. Before it: Left by the second confirmation (minor; not on the path of ordinary use): The reserve assertion is fixed and the test files pass ruff. But ruff's default set still finds 2 F401 in tests/unit/_team_claims.py: line 20 `launcher`, line 22 `caller_key`. Both were in the first confirmer's list; the fixer's ruff run left that file out. It rides the sync round the unit's join owes (widen-team-claims-r2).",
+  "what_was_done": "Open at the unit's report; fixed and confirmed in the sync round widen-team-claims-r2, whose own outcome file is the account. Joined as 1c6991e211453cdef0157db0e992c6d2d4037bff. Before it: Left by the second confirmation (minor; not on the path of ordinary use): The reserve assertion is fixed and the test files pass ruff. But ruff's default set still finds 2 F401 in tests/unit/_team_claims.py: line 20 `launcher`, line 22 `caller_key`. Both were in the first confirmer's list; the fixer's ruff run left that file out. It rides the sync round the unit's join owes (widen-team-claims-r2).",
   "where": "next/tests/unit/_team_claims.py"
  },
  {
   "id": "WR-team-claims-C1-1",
   "outcome": "fixed",
-  "what_was_done": "Open at the unit's report; fixed and confirmed in the sync round widen-team-claims-r2, whose own outcome file is the account. Joined as a39e4e97418b31980b841938d2356a3472d5ba3e. Before it: Left by the second confirmation (major; ON THE PATH OF ORDINARY USE (M-HELD's remedy as printed, with a note, under the floor Python); MEASURED AGAIN by the report-taker with the shipped configure() (U/.orch/team-claims-join/probe_c11.py): under Python 3.11.17 the form `cycle --cycle 1.0 -- Ada is away` is refused with exit 2, under 3.12.15 and 3.14.10 it parses; the unit's own test passes under a 3.11 pytest because the command it starts runs under the tree's interpreter): nargs='*' reads --cyc",
+  "what_was_done": "Open at the unit's report; fixed and confirmed in the sync round widen-team-claims-r2, whose own outcome file is the account. Joined as 1c6991e211453cdef0157db0e992c6d2d4037bff. Before it: Left by the second confirmation (major; ON THE PATH OF ORDINARY USE (M-HELD's remedy as printed, with a note, under the floor Python); MEASURED AGAIN by the report-taker with the shipped configure() (U/.orch/team-claims-join/probe_c11.py): under Python 3.11.17 the form `cycle --cycle 1.0 -- Ada is away` is refused with exit 2, under 3.12.15 and 3.14.10 it parses; the unit's own test passes under a 3.11 pytest because the command it starts runs under the tree's interpreter): nargs='*' reads --cyc",
   "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_claim.py (configure); next/tests/unit/test_team_claims_take.py"
  },
  {
@@ -122,7 +122,7 @@
  {
   "id": "WR-team-claims-C2-1",
   "outcome": "fixed",
-  "what_was_done": "Open at the unit's report; fixed and confirmed in the sync round widen-team-claims-r2, whose own outcome file is the account. Joined as a39e4e97418b31980b841938d2356a3472d5ba3e. Before it: Left by the second confirmation (major; not on the path of ordinary use): New, caused by the fix for WR-team-claims-16. take's branch for a lost push answer raised ImportError until this round (commits._record_unknown does not exist). The fix imports sync.record_unknown but adds no test. Measured: with sync.sync stubbed synced and push_commit answering verdict 'unknown', take answers 'unpushed' with the commit. With the old import restored, my probe fails while the publish, take and hold files s",
+  "what_was_done": "Open at the unit's report; fixed and confirmed in the sync round widen-team-claims-r2, whose own outcome file is the account. Joined as 1c6991e211453cdef0157db0e992c6d2d4037bff. Before it: Left by the second confirmation (major; not on the path of ordinary use): New, caused by the fix for WR-team-claims-16. take's branch for a lost push answer raised ImportError until this round (commits._record_unknown does not exist). The fix imports sync.record_unknown but adds no test. Measured: with sync.sync stubbed synced and push_commit answering verdict 'unknown', take answers 'unpushed' with the commit. With the old import restored, my probe fails while the publish, take and hold files s",
   "where": "next/plugins/vsdd-factory/py/vsdd/state/claims.py (take, 'unknown' verdict); next/tests/unit/test_team_claims_publish.py"
  },
  {
@@ -134,7 +134,7 @@
  {
   "id": "WR-team-claims-C2-3",
   "outcome": "fixed",
-  "what_was_done": "Open at the unit's report; fixed and confirmed in the sync round widen-team-claims-r2, whose own outcome file is the account. Joined as a39e4e97418b31980b841938d2356a3472d5ba3e. Before it: Left by the second confirmation (minor; not on the path of ordinary use): New, caused by the fix for WR-team-claims-8. _guard_free's docstring still says 'It asks whether team use is on first (finding WR-team-claims-8)'. The check moved to guard, and the docstring's own last sentence says so. It rides the sync round the unit's join owes (widen-team-claims-r2).",
+  "what_was_done": "Open at the unit's report; fixed and confirmed in the sync round widen-team-claims-r2, whose own outcome file is the account. Joined as 1c6991e211453cdef0157db0e992c6d2d4037bff. Before it: Left by the second confirmation (minor; not on the path of ordinary use): New, caused by the fix for WR-team-claims-8. _guard_free's docstring still says 'It asks whether team use is on first (finding WR-team-claims-8)'. The check moved to guard, and the docstring's own last sentence says so. It rides the sync round the unit's join owes (widen-team-claims-r2).",
   "where": "next/plugins/vsdd-factory/py/vsdd/state/claims.py (_guard_free docstring)"
  },
  {
@@ -188,7 +188,7 @@
  {
   "id": "WB-team-claims-3",
   "outcome": "fixed",
-  "what_was_done": "Open at the unit's report; fixed and confirmed in the sync round widen-team-claims-r2, whose own outcome file is the account. Joined as a39e4e97418b31980b841938d2356a3472d5ba3e. Before it: The builder's finding (minor): the take budget is one deadline a process, so a test of another unit that takes a claim twice in one process must set it back. It is ORCH-159's ground: the rider of the sync round gives the helper that does it.",
+  "what_was_done": "Open at the unit's report; fixed and confirmed in the sync round widen-team-claims-r2, whose own outcome file is the account. Joined as 1c6991e211453cdef0157db0e992c6d2d4037bff. Before it: The builder's finding (minor): the take budget is one deadline a process, so a test of another unit that takes a claim twice in one process must set it back. It is ORCH-159's ground: the rider of the sync round gives the helper that does it.",
   "where": "next/tests/unit/_team_claims.py"
  },
  {
@@ -272,19 +272,19 @@
  {
   "id": "ORCH-250",
   "outcome": "fixed",
-  "what_was_done": "Open at the unit's report; fixed and confirmed in the sync round widen-team-claims-r2, whose own outcome file is the account. Joined as a39e4e97418b31980b841938d2356a3472d5ba3e. Before it: MEASURED AGAIN AT THE REPORT on the trial join onto the trunk's tip 75b19422: node 218 of 550 failed (eight files of the workflow units that landed after the unit's base), 18 lint tests and 16 seam tests of those units red, all by canned answers that lack the five keys the unit's schemas require; the real producers carry them. The unit's passes kept the keys required and gave them by hand to the four scenario modules of its base. With the five keys filled in the node harness, in scratch: node 55",
+  "what_was_done": "Open at the unit's report; fixed and confirmed in the sync round widen-team-claims-r2, whose own outcome file is the account. Joined as 1c6991e211453cdef0157db0e992c6d2d4037bff. Before it: MEASURED AGAIN AT THE REPORT on the trial join onto the trunk's tip 75b19422: node 218 of 550 failed (eight files of the workflow units that landed after the unit's base), 18 lint tests and 16 seam tests of those units red, all by canned answers that lack the five keys the unit's schemas require; the real producers carry them. The unit's passes kept the keys required and gave them by hand to the four scenario modules of its base. With the five keys filled in the node harness, in scratch: node 55",
   "where": "next/tests/workflows/harness.mjs"
  },
  {
   "id": "ORCH-159",
   "outcome": "fixed",
-  "what_was_done": "Open at the unit's report; fixed and confirmed in the sync round widen-team-claims-r2, whose own outcome file is the account. Joined as a39e4e97418b31980b841938d2356a3472d5ba3e. Before it: The part that is this unit's (with fix-claims-adoption-C1-1): tests/unit/test_team_claims_survey.py still takes real claims without setting the take budget back; the helper tests/unit/_team_claims.py::take does. A rider of the sync round; fix-claims-adoption's own file takes the helper at its sync.",
+  "what_was_done": "Open at the unit's report; fixed and confirmed in the sync round widen-team-claims-r2, whose own outcome file is the account. Joined as 1c6991e211453cdef0157db0e992c6d2d4037bff. Before it: The part that is this unit's (with fix-claims-adoption-C1-1): tests/unit/test_team_claims_survey.py still takes real claims without setting the take budget back; the helper tests/unit/_team_claims.py::take does. A rider of the sync round; fix-claims-adoption's own file takes the helper at its sync.",
   "where": "next/tests/unit/test_team_claims_survey.py"
  },
  {
   "id": "ORCH-264",
   "outcome": "fixed",
-  "what_was_done": "Open at the unit's report; fixed and confirmed in the sync round widen-team-claims-r2, whose own outcome file is the account. Joined as a39e4e97418b31980b841938d2356a3472d5ba3e. Before it: The report-taker's finding at the trial of the join: the batch fixture's shape. Three landed cross tests (wf-wave, wf-verify, wf-feature) run for the first time and are red, and wf-maintain's passes on no case: each consumer read another shape than the unit built. An entry of the sync round: one shape, every reader brought to it.",
+  "what_was_done": "Open at the unit's report; fixed and confirmed in the sync round widen-team-claims-r2, whose own outcome file is the account. Joined as 1c6991e211453cdef0157db0e992c6d2d4037bff. Before it: The report-taker's finding at the trial of the join: the batch fixture's shape. Three landed cross tests (wf-wave, wf-verify, wf-feature) run for the first time and are red, and wf-maintain's passes on no case: each consumer read another shape than the unit built. An entry of the sync round: one shape, every reader brought to it.",
   "where": "next/tests/unit/fixtures/team_claims/batch.json"
  },
  {
@@ -308,7 +308,7 @@
  {
   "id": "widen-team-claims-r2-C1-2",
   "outcome": "fixed",
-  "what_was_done": "Parts (1) to (3) fixed in the round's second pass (the command reads its words through the shipped path, the parse tests run that path over the five forms under the tree's Python and 3.11, a usage fault is a Refuse with argparse's reason); what its second confirmation left (the limit of `--help` outside a mounted project, written on the page and pinned; the why of one break row) rode the second sync round widen-team-claims-r3 and was confirmed there. Joined as a39e4e97418b31980b841938d2356a3472d5ba3e.",
+  "what_was_done": "Parts (1) to (3) fixed in the round's second pass (the command reads its words through the shipped path, the parse tests run that path over the five forms under the tree's Python and 3.11, a usage fault is a Refuse with argparse's reason); what its second confirmation left (the limit of `--help` outside a mounted project, written on the page and pinned; the why of one break row) rode the second sync round widen-team-claims-r3 and was confirmed there. Joined as 1c6991e211453cdef0157db0e992c6d2d4037bff.",
   "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_claim.py (run, COMMANDS); rewrite/spec/commands/claim-take.md; next/tests/unit/team_claims_breaks.json (tc-claim-take-parse-remainder)"
  },
  {
@@ -326,25 +326,25 @@
  {
   "id": "team-claims-join-2",
   "outcome": "fixed",
-  "what_was_done": "Fixed and confirmed in the second sync round widen-team-claims-r3, whose own outcome file is the account. Joined as a39e4e97418b31980b841938d2356a3472d5ba3e. Before it: the unit's second sync, onto the stack's top, stops in six files, seven regions, every one the meeting with the landed fix-spec-assessments (29656e53: the survey's `config` of seven members, the architecture step's two lists): the shipped survey schema, two survey fixtures, the spec scenario module and its test, the spec's pointer copy; both sides hold in each (the trial's resolution: U/.orch/team-claims-join/resolve_second_sync_trial.py).",
+  "what_was_done": "Fixed and confirmed in the second sync round widen-team-claims-r3, whose own outcome file is the account. Joined as 1c6991e211453cdef0157db0e992c6d2d4037bff. Before it: the unit's second sync, onto the stack's top, stops in six files, seven regions, every one the meeting with the landed fix-spec-assessments (29656e53: the survey's `config` of seven members, the architecture step's two lists): the shipped survey schema, two survey fixtures, the spec scenario module and its test, the spec's pointer copy; both sides hold in each (the trial's resolution: U/.orch/team-claims-join/resolve_second_sync_trial.py).",
   "where": "next/plugins/vsdd-factory/schemas/survey.schema.json; next/tests/workflows/spec_scenario.mjs"
  },
  {
   "id": "ORCH-344",
   "outcome": "fixed",
-  "what_was_done": "Fixed and confirmed in the second sync round widen-team-claims-r3, whose own outcome file is the account. Joined as a39e4e97418b31980b841938d2356a3472d5ba3e. Before it: the report-taker's finding at the trial of the second sync: the unit's own line in the feature scenario gives the canned survey `elsewhere` undefined, and the stack's relay check (ORCH-205) reads it as lost: 30 node tests and four Python tests red on the join; one line (`sc.elsewhere || []`) gives node 553 of 553 in scratch.",
+  "what_was_done": "Fixed and confirmed in the second sync round widen-team-claims-r3, whose own outcome file is the account. Joined as 1c6991e211453cdef0157db0e992c6d2d4037bff. Before it: the report-taker's finding at the trial of the second sync: the unit's own line in the feature scenario gives the canned survey `elsewhere` undefined, and the stack's relay check (ORCH-205) reads it as lost: 30 node tests and four Python tests red on the join; one line (`sc.elsewhere || []`) gives node 553 of 553 in scratch.",
   "where": "next/tests/workflows/feature_scenario.mjs"
  },
  {
   "id": "ORCH-345",
   "outcome": "fixed",
-  "what_was_done": "Fixed and confirmed in the second sync round widen-team-claims-r3, whose own outcome file is the account. Joined as a39e4e97418b31980b841938d2356a3472d5ba3e. Before it: the report-taker's finding at the trial of the second sync: the unit's fixture survey/valid_team_claims.json holds a `config` of three members where the stack requires seven: two schema tests and the repository check red on the join; the four members added give 341 passed over the seven files in scratch.",
+  "what_was_done": "Fixed and confirmed in the second sync round widen-team-claims-r3, whose own outcome file is the account. Joined as 1c6991e211453cdef0157db0e992c6d2d4037bff. Before it: the report-taker's finding at the trial of the second sync: the unit's fixture survey/valid_team_claims.json holds a `config` of three members where the stack requires seven: two schema tests and the repository check red on the join; the four members added give 341 passed over the seven files in scratch.",
   "where": "next/tests/unit/fixtures/schemas/survey/valid_team_claims.json"
  },
  {
   "id": "ORCH-261",
   "outcome": "fixed",
-  "what_was_done": "Fixed and confirmed in the second sync round widen-team-claims-r3, whose own outcome file is the account. Joined as a39e4e97418b31980b841938d2356a3472d5ba3e. Before it: the orchestrating session's finding (carried by no run until the sweep of 2026-12-04 found it): the unit's own cross test with origin-report has two of its three tests red where both units stand; measured again by the report-taker on a scratch tree that holds both (U/.check/team-claims-r2-joined-orch-261.txt): 2 failed, 1 passed: the object's `condition` is the schema's empty string, and the fit test reads the return of a fitter that works in place over an object under its bound; with the repair in scratch 3 passed, and P7 holds as origin-report built it.",
+  "what_was_done": "Fixed and confirmed in the second sync round widen-team-claims-r3, whose own outcome file is the account. Joined as 1c6991e211453cdef0157db0e992c6d2d4037bff. Before it: the orchestrating session's finding (carried by no run until the sweep of 2026-12-04 found it): the unit's own cross test with origin-report has two of its three tests red where both units stand; measured again by the report-taker on a scratch tree that holds both (U/.check/team-claims-r2-joined-orch-261.txt): 2 failed, 1 passed: the object's `condition` is the schema's empty string, and the fit test reads the return of a fitter that works in place over an object under its bound; with the repair in scratch 3 passed, and P7 holds as origin-report built it.",
   "where": "next/tests/cross/test_origin_report__team_claims.py"
  }
 ]
