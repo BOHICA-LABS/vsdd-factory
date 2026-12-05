@@ -6365,3 +6365,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 23:20 on 2026-12-04: launched fix-harness-grant (ORCH-480), fix-entry-empty-spec-r2 (ORCH-489) and fix-staging-paths-r3 (its own lint red at the join, as foreseen); hub-run's first round taken: sealed, its sync round waits for hub-gates. Written at 23:20.
 
 - 23:28 on 2026-12-04: the sweep of the cutover's layout found one more unit with ORCH-489's fault (fix-plan-delta-base): its notes say so; a generic head on reading design pages is on the notes of twelve rounds at work. Written at 23:28.
+
+- 23:42 on 2026-12-04: e2e-smoke-owed ended; a fork takes its report; fix-origin-riders' sync round follows its stacking. Written at 23:42.
