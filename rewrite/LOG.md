@@ -6373,3 +6373,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 23:45 on 2026-12-04: widen-proof-drivers-r3 ended; a fork takes its report and reads the fresh greenfield leg's tree dry. Written at 23:45.
 
 - 00:06 on 2026-12-05: fix-entry-empty-spec-r2 closed clean in one pass (ORCH-489); taken from its journal, sealed and joined again above the top; its suite runs. Written at 00:06.
+
+- 00:15 on 2026-12-05: e2e-smoke-owed taken by a fork: sealed, fit to stack; ORCH-313's remainder to a new unit; ORCH-491 numbered; a waiter joins it behind fix-entry-empty-spec. Written at 00:15.

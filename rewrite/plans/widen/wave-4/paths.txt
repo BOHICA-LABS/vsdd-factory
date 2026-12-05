@@ -915,3 +915,12 @@ fix-origin-riders  hunk next/tests/unit/test_e2e_smoke_probes.py
 fix-origin-riders  hunk next/tests/unit/test_e2e_smoke_scripted.py
 fix-origin-riders  hunk next/tests/unit/test_origin_report_cli.py
 fix-origin-riders  hunk next/tests/unit/test_origin_report_lines.py
+
+# e2e-smoke-owed, one test-tier file outside its lines that its first pass changed and both confirmers kept (the report of
+# 2026-12-04, U/.orch/e2e-smoke-owed-join/README-report.txt; e2e-smoke-owed-C1-5: THE ORCHESTRATING SESSION'S RULING IS ASKED: keep
+# the change and add this line, or have it reverted): next/tests/e2e/smoke/probes/p05_workflow.py::_platform_script_evidence
+# reads the relative part of the recorded scriptPath from the path itself, the segment under the session id (ORCH-310: the
+# session's folder is gone after the judged try's removal; --assert-only would fail probe 5 without it; test_assert_only holds
+# it). Nobody else holds the file (holders_of.py, 23:43 on 2026-12-04).
+# For `python3 -B U/.orch/add_paths.py 4 U/.orch/e2e-smoke-owed-join/report-path-line.txt`, ONCE, before the unit lands.
+e2e-smoke-owed  hunk next/tests/e2e/smoke/probes/p05_workflow.py
