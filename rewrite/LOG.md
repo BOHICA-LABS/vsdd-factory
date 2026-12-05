@@ -6391,3 +6391,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 00:52 on 2026-12-05: the hook-allow probe read: the platform performs a Write outside the project on a hook's allow, in the main session and in a subagent, and refuses it without one; way (A) of ORCH-493 stands. Written at 00:52.
 
 - 00:58 on 2026-12-05: a scout of the greenfield feature cycle started on the stopped third rehearsal (Write allowed by flag; not a proof; the leg's evidence snapshotted first). Written at 00:58.
+
+- 00:59 on 2026-12-05: the light round widen-hand-commits-1-r4 launched (ORCH-496). Written at 00:59.
