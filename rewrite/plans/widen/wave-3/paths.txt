@@ -3589,3 +3589,22 @@ co-final-product-3  own  next/tests/unit/co_final_product_3_breaks.json
 co-final-product-3  hunk next/tests/e2e/fixtures/story-ready/oracle.py
 co-final-product-3  hunk next/tests/hooks/test_team_records_callers.py
 co-final-product-3  hunk next/tests/unit/team_records_breaks.json
+
+# The round fix-feature-dead-end (2026-12-05; a new fix unit cut from the stack's top): ORCH-504, a major
+# on the path of ordinary use: a fast-route feature cycle whose story cannot be delivered was a dead end:
+# the descope of blocked.feature was stored and never read, the cycle could not close without a release and
+# every later request queued behind it. The feature survey acts on the rejected decision (the story
+# decision's own descope), the rule of a cycle that closes with no version (D39, cycles.cycle_dropped) gains
+# one clause, four page sentences follow; a test file and a table of breaks of its own. No schema, no script,
+# no decision kind: units.py, outcome.py, decisions.py and feature.js are NOT on its lines
+# (U/.orch/fix-feature-dead-end-join/README-ahead.txt).
+fix-feature-dead-end  own  rewrite/findings/outcomes/fix-feature-dead-end*.json
+fix-feature-dead-end  own  next/tests/unit/test_fix_feature_dead_end.py
+fix-feature-dead-end  own  next/tests/unit/fix_feature_dead_end_breaks.json
+fix-feature-dead-end  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py
+fix-feature-dead-end  hunk next/plugins/vsdd-factory/py/vsdd/state/cycles.py
+fix-feature-dead-end  hunk next/plugins/vsdd-factory/py/vsdd/state/cmd_cycle.py
+fix-feature-dead-end  hunk rewrite/spec/commands/cycle-close.md
+fix-feature-dead-end  hunk rewrite/spec/topics/cycles.md
+fix-feature-dead-end  hunk rewrite/spec/artifacts/change-request.md
+fix-feature-dead-end  hunk rewrite/spec/workflows/feature.md

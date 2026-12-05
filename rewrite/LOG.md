@@ -6435,3 +6435,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 02:31 on 2026-12-05: fix-hosted-7 taken from its journal (closed by the stop rule), sealed, folded and joined above the top; its suite runs. Written at 02:31.
 
 - 02:36 on 2026-12-05: two more real legs started (a fresh brownfield ingest leg with ORCH-476's repair; a fresh greenfield leg to its first release); ORCH-506 numbered; proof-green's third round ended not closed and its fourth is being written with my ruling on hooks_healthy. Written at 02:36.
+
+- 02:41 on 2026-12-05: fix-feature-dead-end launched (ORCH-504; the design's D39 already holds a cycle closed with no version); docs-user-2's sync round ended clean and is taken; its join waits for fix-hosted-7's green. Written at 02:41.
