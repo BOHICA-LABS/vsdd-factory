@@ -6589,3 +6589,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 06:50 the hosted shape read early on the twenty-three-level top: a third hosted-only red under Python 3.11 (ORCH-544, the conftest guard's walk); a fork cuts its round; one time-bound test red under 3.15 Written at 06:50.
 
 - 06:56 the hosted run on check/4 ended: the three hooks legs red by ORCH-499, ORCH-524 and ORCH-544 alone, as the local check showed; every other leg green Written at 06:56.
+
+- 06:57 fix-red-gate-skip clean, taken from its journal, sealed; its join waits behind fix-feature-dead-end's suite Written at 06:57.
