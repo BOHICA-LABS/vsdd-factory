@@ -6795,3 +6795,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - widen-proof-drivers-r7 launched (ORCH-624); ORCH-632 and ORCH-633 numbered; row 61 asked (a member's delivery mode at a hub) Written at 14:53.
 
 - rehearse-y-brown-ingest-1 read: the plan's cap on ORCH-615 (third sighting); ORCH-634 numbered; the leg resumed (notagap); co-final-spec-4 sealed f9799180 and its join runs Written at 14:56.
+
+- rehearse-x-green-2 read: the first greenfield leg to reach its release without a rescue; stopped in the feature cycle on a false gap; ORCH-635 to ORCH-638 numbered; resumed (direction) Written at 15:00.
