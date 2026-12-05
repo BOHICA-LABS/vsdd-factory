@@ -1,0 +1,42 @@
+[
+  {
+    "id": "widen-hub-gates-r1-C1-1",
+    "origin": "widen-hub-gates-r1, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_hub_gates.py",
+    "problem": "Caused by this round's WR-hub-gates-C2-3 test. The tag leg of test_ingest holds nothing. It runs `_git(hub / API, 'tag', 'main', f'{api_tip}~1')`, but at that point the api member has one commit (make_hub's seed; measured: `git rev-list --count HEAD` answers 1, and `git tag main HEAD~1` fails 'Failed to resolve HEAD~1'). `_git` uses check=False, so no tag is made and `tagged['sha'] == api_tip` passes whatever member_head reads. Measured: with member_head set back to the bare `rev-parse <branch>` (hg-44's break), test_ingest passes and only test_wave fails ('1 failed, 1 passed'). The shared function is held by test_wave. The gate-ingest half of the finding's test is not.",
+    "proposed_resolution": "In test_ingest, make a member commit on api before the tag, as test_wave does (`_member_commit(hub / API, ...)`). Make the tag with check=True, or assert `_git(hub / API, 'rev-parse', 'refs/tags/main').strip() != api_tip`, before the measure. Break: hg-44 with tests ['tests/unit/test_hub_gates.py::test_ingest'] alone must fail.",
+    "packages": ["G1", "G2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-hub-gates-r1-C1-2",
+    "origin": "widen-hub-gates-r1, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_hub_gates.py",
+    "problem": "Caused by this round's WR-hub-gates-4 change, which broke the rule of the notes that no assertion is deleted or weakened. test_ingest lost its dispatcher leg `vsdd gate ingest --run <run_web> --repo web --json` (exit 0, repo 'web'), along with the direct `gate_ingest.measure(hub, '', run_web, repo='web')`. Both were replaced by no-repo calls. Row 3 of 1.4 ('later --repo web') is now run through the dispatcher only as a refusal (test_missing, web removed, exit 1) and never as a successful member measurement. The behaviour is right: I played it through bin/vsdd and `gate ingest --run <new run> --repo web --json --wait 180` exits 0 with repo 'web'.",
+    "proposed_resolution": "Restore beside the new no-repo legs, in test_ingest: a run with no repository measured through `vsdd gate ingest --run <run> --repo web --json` with key=caller(hub): exit 0, repo 'web', and metrics with no 'repos' key, because one member is measured and nothing is joined. Keep the no-repo legs WR-hub-gates-4 asked for.",
+    "packages": ["G1", "G2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-hub-gates-r1-C1-3",
+    "origin": "widen-hub-gates-r1, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/gate-ingest.md",
+    "problem": "A spec sentence this round's WR-hub-gates-12 fix made stale, in the unit's own hunk of the spec. The Refusals section says 'a wrong or unknown `--repo` ... each is not attempted: `ok false`, exit 1.' Measured through bin/vsdd: `--repo api` in a single project exits 2 ('--repo api: this project is not a hub', this round). test_refused holds `--repo nope` at a hub at exit 2 (M6, since the build's earlier pass). The plan's 5.1 row gives exit 2 for both (M6, M1, repo_needed). The code and the plan agree; the spec does not.",
+    "proposed_resolution": "Split the Refusals sentence of rewrite/spec/commands/gate-ingest.md. `--repo` in a single project, `--repo` of no entry, and no `--repo` with no members are usage errors, exit 2 (M1, M6, repo_needed). A member not cloned, no local integration branch, an approved specification, and an unknown, ended or wrong run stay not attempted, exit 1. Run rewrite/tools/spec_lint.py: 0 problems.",
+    "packages": ["G1", "G2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-hub-gates-r1-C1-4",
+    "origin": "widen-hub-gates-r1, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "problem": "Caused by this round's WR-hub-gates-C2-2 fix. The notes ruled that _baseline_prepare keeps the base's call shape in a single project. The reload does: a two-argument load when spec has no repo. The take does not: `_bl.take(..., parts=risable, repo=str(spec.get('repo', '')))` passes `repo=''` in a single project. The base's call is `_bl.take(ctx, record.name, spec['base'], config=..., outputs=[], parts=risable)`. hub-state's baseline.take (refs/heads/widen/hub-state) has no repo keyword. Only this unit's own baseline.py hunk adds it. This is the seam the ruling guards against: TRIAL-1 settled the same seam for plan_checks._head_safe.",
+    "proposed_resolution": "In gatelib._baseline_prepare, pass repo only at a member: `_bl.take(..., parts=risable, repo=spec['repo']) if spec.get('repo') else _bl.take(..., parts=risable)`, as the reload already does. Tests: test_story (member) and tests/unit/test_gate_green.py plus test_baseline_green.py (single project) stay green. hg-38's `old` must follow the new text.",
+    "packages": ["G1", "G2"],
+    "on_slice_path": false
+  }
+]

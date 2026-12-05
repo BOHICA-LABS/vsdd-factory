@@ -107,11 +107,16 @@ ROUTES = {
 
 _ALL_REVIEWS = ("security", "ui", "scenarios")
 
-#: Errors a caller causes; the command answers them with exit 2 (R2).
+#: Errors a caller causes; the command answers them with exit 2 (R2). A
+#: member's own state (M4) is exit 1, mapped from the carried hub code (the
+#: widening's WR-hub-gates-12); no text match here turns it into a usage
+#: error.
 USAGE_ERRORS = (
     "the configuration could not be loaded:",
     "the project layout is a hub",
     "is not a check of the release gate",
+    "--repo ",
+    "at a hub needs --repo",
 )
 
 def _table(route: str) -> tuple:
@@ -197,47 +202,137 @@ class _Refused(Exception):
 
 
 def measure(project, subject: str, run: str, *, wait=None, retry: str = "",
-            only: str = "", session_id=None) -> dict:
+            only: str = "", session_id=None, repo: str = "") -> dict:
     """The one path to a release result: refuse what a caller causes (path
     B), serve a standing record at the head (path F) and otherwise attach
     the gate's job (path D, then the worker's E, G or H). ``subject`` is the
-    caller's and is ignored (D1): the run's cycle is the subject. Raises for
-    nothing a caller causes."""
+    caller's and is ignored (D1): the run's cycle is the subject. At a hub
+    (the widening's hub-gates) ``repo`` may name one member; with neither,
+    every member with a story in the cycle is measured, one after another,
+    and the one joined answer is :func:`hubgate.joined` over them. Raises
+    for nothing a caller causes."""
     root = root_of(project)
     try:
         return _measure(root, run, wait=wait, retry=retry, only=str(only or ""),
-                        session_id=session_id)
+                        session_id=session_id, repo=str(repo or ""))
     except _Refused as exc:
         return exc.args[0]
 
 
-def _measure(root, run: str, *, wait, retry, only, session_id) -> dict:
+def _measure(root, run: str, *, wait, retry, only, session_id, repo="") -> dict:
+    from ..hub import HubError, is_hub
+    from . import hubgate
+
     config = _configuration(root)
-    _no_hub(config)
+    at_hub = is_hub(config)
     if only and only not in _ROWFUL:
+        # the base's guard, restored (the widening's WR-hub-gates-C2-1): a
+        # caller's wrong --only is a usage error, exit 2 — never a
+        # measurement that writes evidence under <cycle>.<no check>
         raise _Refused(_not_attempted(
             "", f"--only {only!r} is not a check of the release gate"))
+    if not at_hub and repo:
+        # a --repo in a single project is refused: M1, exit 2 (the widening's
+        # WR-hub-gates-C1-4) — never a measurement that ignores the option
+        raise _Refused(hubgate.carry(
+            _not_attempted("", f"--repo {repo}: this project is not a hub"),
+            "not_hub"))
+    if at_hub:
+        # one run over every member with a story in the cycle — one member
+        # too, for the joined answer's sha is the hub head over every
+        # member (wave-5 ORDER.md 9.5, RESOLUTIONS-hub.md P1); the sites are
+        # resolved once, before anything is measured
+        try:
+            sites = hubgate.sites(root, run, repo=repo, every=True, config=config)
+        except HubError as exc:
+            if exc.code == "repo_needed":
+                raise _Refused(hubgate.carry(_not_attempted(
+                    "", hubgate.repo_refusal(COMMAND_WORDS, root)), exc.code)) from exc
+            raise _Refused(hubgate.carry(
+                _not_attempted("", exc.message), exc.code)) from exc
+        if not repo:
+            return _measure_joined(root, run, sites, wait=wait, retry=retry,
+                                   only=only, session_id=session_id)
+        repo = sites[0].name
+    return _measure_one(root, run, wait=wait, retry=retry, only=only,
+                        session_id=session_id, repo=repo)
+
+
+def _measure_joined(root, run: str, sites: list, *, wait, retry, only, session_id) -> dict:
+    """One run over every member with one joined answer (the plan's 3.1):
+    each member's single measurement in ``GH.sites``' order, one after
+    another (5.2), then :func:`hubgate.joined` over their results at
+    ``SH.head``'s hub head — one statement, which ``hub-deliver`` replaces
+    whole with ``GH.joined_release``."""
+    from . import hubgate
+
+    results = []
+    for site in sites:
+        try:
+            answer = _measure_one(root, run, wait=wait, retry=retry, only=only,
+                                  session_id=session_id, repo=site.name)
+        except _Refused as exc:
+            answer = exc.args[0]
+        except Exception as exc:  # a member that raises: named, never a pass (5.1)
+            answer = _not_attempted(site.name, str(exc))
+        answer = dict(answer)
+        answer["repo"] = site.name
+        results.append(answer)
+    joined = hubgate.joined(results, hubgate.hub_head(root))
+    joined["gate"] = "release"
     cycle = _cycle_of(root, run)
+    joined["subject"] = cycle
+    # the joined evidence names a record that stands: the first member's, at
+    # the member's own head — until hub-deliver's GH.joined_release writes
+    # the joined record at the hub head, a path named here and written by
+    # nobody (the widening's WR-hub-gates-C1-5)
+    joined["evidence"] = next((str(one.get("evidence") or "") for one in results
+                               if one.get("evidence")), "")
+    joined.setdefault("error", "")
+    joined.setdefault("state", "")
+    return joined
+
+
+def _measure_one(root, run: str, *, wait, retry, only, session_id, repo="") -> dict:
+    """The single-project measurement (D3): at ``repo`` — the member's view
+    governs, its integration worktree is the tree and its branch's tip the
+    head; the member's head is read in the member's own repository (F2);
+    only the member's stories are judged and the measurement stands under
+    ``VH.unit_subject``'s name ``<cycle>.<repo>`` (the widening's
+    WR-hub-gates-2)."""
+    config = _configuration(root)
+    cycle = _cycle_of(root, run)
+    site = None
+    if repo:
+        from ..hub import unit_subject
+        from ..state import hub as SH
+
+        site = SH.site(root, repo)
+        config = site.config
+        cycle_for_subject = unit_subject(cycle, repo)
+    else:
+        cycle_for_subject = cycle
     record_cycles = _cycle_record(root, cycle)
     route = str(record_cycles.get("route", "") or "")
     require_commands(config)
-    branch, head = _target(root, config, record_cycles)
-    base = _base_of(root, cycle, head)
-    stories = _delivered_units(root, cycle)
-    scope = _scope(root, config, cycle, base, head, stories)
+    branch, head = _target(root, config, record_cycles, site)
+    base = _base_of(root, cycle, head, site, repo=repo)
+    stories = _delivered_units(root, cycle, repo=repo)
+    scope = _scope(root, config, cycle, base, head, stories, repo=repo)
     selected = _selected(route, only)
     try:
         _table(route)  # a broken row is path H here (5.1 h)
     except treejob.TreeJobError as exc:
-        raise _Refused(_not_attempted(cycle, str(exc), sha=head))
+        raise _Refused(_not_attempted(cycle_for_subject, str(exc), sha=head))
     dues = _dues(scope, route)
     stamps = {check: _stamp(dues, route, check, scope) for check in selected}
-    stored = _record_at(root, cycle, head)
+    stored = _record_at(root, cycle_for_subject, head)
     stands = _stands_of(stored, selected, stamps)
     if all(stands.values()):
-        output = _served(root, cycle, route, head, base, selected, stored, only)
+        output = _served(root, cycle_for_subject, route, head, base, selected, stored, only)
     else:
-        spec = _spec(cycle, run, head, base, only, session_id)
+        spec = _spec(cycle_for_subject, run, head, base, only, session_id,
+                     repo=repo, cycle=cycle)
         if not retry:
             retry = f"vsdd {COMMAND_WORDS}{' --only ' + only if only else ''} --run {run}"
         from .jobs import attach
@@ -246,7 +341,7 @@ def _measure(root, run: str, *, wait, retry, only, session_id) -> dict:
             outcome = attach(root, spec, wait=wait, retry=retry)
         except ValueError as exc:  # a malformed spec: nothing written (5.1 f)
             raise _Refused(_not_attempted(
-                cycle, f"the gate job cannot start: {exc}", sha=head))
+                cycle_for_subject, f"the gate job cannot start: {exc}", sha=head))
         if outcome.pending:
             return dict(outcome.output)
         output = gatelib.serve_own_run(root, spec, outcome.output, run, wait=wait,
@@ -257,8 +352,9 @@ def _measure(root, run: str, *, wait, retry, only, session_id) -> dict:
                 and "passed" not in output:
             # A job-layer failure (limit, crash, lost twice): the gate shape (H).
             error = str(output.get("error", "the gate job failed"))
-            raise _Refused(_not_attempted(cycle, error, sha=head))
-    return _finish(root, cycle, route, run, head, base, output, selected, only)
+            raise _Refused(_not_attempted(cycle_for_subject, error, sha=head))
+    return _finish(root, cycle, route, run, head, base, output, selected, only,
+                   site, part=cycle_for_subject)
 
 
 def _cycle_of(root, run: str) -> str:
@@ -294,16 +390,6 @@ def _configuration(root):
         raise _Refused(_not_attempted("", f"the configuration could not be loaded: {exc}"))
 
 
-def _no_hub(config) -> None:
-    data = getattr(config, "data", config)
-    layout = (data or {}).get("project", {}).get("layout", "single") \
-        if isinstance(data, dict) else "single"
-    if layout == "hub":
-        raise _Refused(_not_attempted(
-            "", "the project layout is a hub; the release gate is per repository "
-            "and a hub's repositories are not built yet"))
-
-
 def require_commands(config) -> None:
     """``commands.test`` and a ``junit:`` report path, as ``gate_wave``
     checks them (3.1 (3)): not a CLI usage error but path B."""
@@ -315,13 +401,22 @@ def require_commands(config) -> None:
             "", "commands.test_report must be junit:<path inside the worktree>"))
 
 
-def _target(root, config, cycle_record: dict) -> tuple:
+def _target(root, config, cycle_record: dict, site=None) -> tuple:
     """The branch and head a cycle's stories are delivered to (Q2): survey
     3.5's ``target_of`` when the state module has it; otherwise the
     integration branch's head, and for a hotfix cycle path B — the
-    integration branch is never measured for one."""
+    integration branch is never measured for one. At a member, the branch
+    tip is read in the member's own repository (the widening's hub-gates)."""
     from ..state import worktrees
 
+    if site is not None and site.name:
+        from ..state.gitrun import GitError
+        from . import hubgate
+
+        try:
+            return site.branch, hubgate.member_head(site)
+        except GitError as exc:
+            raise _Refused(_not_attempted(str(cycle_record.get("id", "")), str(exc)))
     ident = str(cycle_record.get("id", ""))
     target_of = getattr(worktrees, "target_of", None)
     if target_of is not None:
@@ -338,48 +433,76 @@ def _target(root, config, cycle_record: dict) -> tuple:
         raise _Refused(_not_attempted(ident, str(exc)))
 
 
-def _base_of(root, cycle: str, head: str) -> str:
+def _base_of(root, cycle: str, head: str, site=None, repo: str = "") -> str:
     """The cycle's base (D7): the ``delivery.base`` among the cycle's story
     closures with a ``merged_sha`` that is an ancestor of all the others;
-    with none, the head. Two diverged bases are refused (5.1 c). It reads no
-    closure: ``_delivered_closures`` read them once each."""
-    from ..state import worktrees
+    with none, the head. Two diverged bases are refused (5.1 c). At a
+    member, only that member's stories' bases count, and the ancestry is
+    read in the member's own repository (the widening's WR-hub-gates-2). It
+    reads no closure twice: ``_delivered_closures`` reads them once each."""
+    from ..state.gitrun import GitError
 
     bases = []
-    for _story, closure in _delivered_closures(root, cycle):
+    for _story, closure in _delivered_closures(root, cycle, repo=repo):
         value = (closure.get("delivery") or {}).get("base", "")
         if value:
             bases.append(value)
     unique = sorted(set(bases))
     if not unique:
         return head
-    base = ""
-    for candidate in unique:
-        if all(one == candidate or worktrees.is_ancestor(root, candidate, one)
-               for one in unique):
-            base = candidate
-            break
-    if not base:
-        raise _Refused(_not_attempted(
-            cycle, "no base of the cycle's stories is an ancestor of the others: "
-            + ", ".join(one[:12] for one in unique)))
-    if not worktrees.is_ancestor(root, base, head):
-        raise _Refused(_not_attempted(
-            cycle, f"the head {head[:12]} is not a descendant of the base {base[:12]}"))
-    return base
+    git_at = site.git if (site is not None and site.name) else root
+    at_member = site is not None and bool(site.name)
+    try:
+        base = ""
+        for candidate in unique:
+            if all(one == candidate or _ancestor(git_at, candidate, one, at_member)
+                   for one in unique):
+                base = candidate
+                break
+        if not base:
+            raise _Refused(_not_attempted(
+                cycle, "no base of the cycle's stories is an ancestor of the others: "
+                + ", ".join(one[:12] for one in unique)))
+        if not _ancestor(git_at, base, head, at_member):
+            raise _Refused(_not_attempted(
+                cycle, f"the head {head[:12]} is not a descendant of the base {base[:12]}"))
+        return base
+    except GitError as exc:  # a git fault is a refusal, never a False (WR-hub-gates-18)
+        raise _Refused(_not_attempted(cycle, str(exc)))
 
 
-def _delivered_closures(root, cycle: str) -> list:
+def _ancestor(git_at, a: str, b: str, member: bool = False) -> bool:
+    """``is_ancestor`` in the repository the commits belong to: a member's
+    commit is an invalid reference in the hub's own repository (F2), so at a
+    member the read is :func:`hubgate.is_ancestor`, one home beside the wave
+    gate's; ``GitError`` rises and the caller answers it as a refusal (the
+    widening's WR-hub-gates-18). In a single project the read is the base's
+    :func:`vsdd.state.worktrees.is_ancestor`, which answers a git fault with
+    ``False`` (the widening's WR-hub-gates-C1-1)."""
+    if member:
+        from . import hubgate
+
+        return hubgate.is_ancestor(git_at, a, b)
+    from ..state import worktrees as _wt
+
+    return _wt.is_ancestor(git_at, a, b)
+
+
+def _delivered_closures(root, cycle: str, repo: str = "") -> list:
     """The cycle's delivered stories as (id, closure) pairs: each story
-    closure is read once, here and nowhere else. A closure file that does
-    not load is refused naming the file the store names — never a raw
-    StoreCorrupt through ``measure`` (5.1 b)."""
+    closure is read once, here and nowhere else. At a member, that member's
+    stories alone, by the story file's ``repo`` frontmatter (the widening's
+    WR-hub-gates-2). A closure file that does not load is refused naming the
+    file the store names — never a raw StoreCorrupt through ``measure``
+    (5.1 b)."""
     from ..state.cycles import closure_read
     from ..state.store import StoreCorrupt
     from .planlib import stories_of
 
     out = []
     for story in stories_of(root, cycle):
+        if repo and str((story.get("meta") or {}).get("repo", "") or "") != repo:
+            continue
         try:
             closure = closure_read(root, cycle, "story", story["id"]) or {}
         except StoreCorrupt as exc:
@@ -390,22 +513,23 @@ def _delivered_closures(root, cycle: str) -> list:
     return out
 
 
-def _delivered_ids(root, cycle: str) -> list:
+def _delivered_ids(root, cycle: str, repo: str = "") -> list:
     """The delivered stories' ids; a closure file that does not load is
     refused naming the file the store names — never a raw StoreCorrupt
     through ``measure`` (5.1 b)."""
-    return [story for story, _closure in _delivered_closures(root, cycle)]
+    return [story for story, _closure in _delivered_closures(root, cycle, repo=repo)]
 
 
-def _delivered_units(root, cycle: str) -> list:
-    """The delivered stories as units (3.1 (4)); a story file that does not
-    load is refused with its name — a store fault is answered with the file
-    the store names, a file fault with the story (5.1 b)."""
+def _delivered_units(root, cycle: str, repo: str = "") -> list:
+    """The delivered stories as units (3.1 (4)); at a member, that member's
+    stories alone. A story file that does not load is refused with its
+    name — a store fault is answered with the file the store names, a file
+    fault with the story (5.1 b)."""
     from ..state import story_unit
     from ..state.store import StoreError
 
     units = []
-    for story in _delivered_ids(root, cycle):
+    for story in _delivered_ids(root, cycle, repo=repo):
         try:
             units.append(story_unit.build(root, cycle, story))
         except StoreError as exc:
@@ -416,7 +540,8 @@ def _delivered_units(root, cycle: str) -> list:
     return units
 
 
-def _scope(root, config, cycle: str, base: str, head: str, stories: list) -> Scope:
+def _scope(root, config, cycle: str, base: str, head: str, stories: list,
+           repo: str = "") -> Scope:
     from ..state import worktrees
 
     return Scope(
@@ -426,10 +551,11 @@ def _scope(root, config, cycle: str, base: str, head: str, stories: list) -> Sco
         cycle=cycle,
         base=base,
         head=head,
-        tree=worktrees.integration_path(root),
+        tree=worktrees.integration_path(root, repo),
         config=config,
         stories=stories,
         key="",
+        repo=repo,
     )
 
 
@@ -535,17 +661,22 @@ def _served(root, cycle, route, head, base, selected, stored, only="") -> dict:
     )
 
 
-def _spec(cycle, run, head, base, only, session_id):
+def _spec(subject, run, head, base, only, session_id, repo="", cycle=""):
+    """The job: ``subject`` is the name the measurement stands under — the
+    cycle in a single project, ``VH.unit_subject``'s ``<cycle>.<repo>`` at a
+    member (the widening's WR-hub-gates-2) — while ``args.cycle`` keeps the
+    cycle the worker reads the records of."""
     from .jobs import JobSpec
 
     words = COMMAND_WORDS + (f" --only {only}" if only else "")
     return JobSpec(
         command=words,
-        subject=cycle,
+        subject=subject,
         commit=head,
         work="vsdd.gates.gate_release:work",
-        args={"cycle": cycle, "run": run, "head": head, "base": base, "only": only},
-        error_shape={"gate": GATE, "subject": cycle},
+        args={"cycle": cycle or subject, "run": run, "head": head, "base": base,
+              "only": only, "repo": repo},
+        error_shape={"gate": GATE, "subject": subject},
         session_id=session_id,
     )
 
@@ -554,24 +685,29 @@ def _spec(cycle, run, head, base, only, session_id):
 # The command's part: the Q4 record, the rotation and the round (Q1)
 
 
-def _finish(root, cycle, route, run, head, base, output, selected, only) -> dict:
+def _finish(root, cycle, route, run, head, base, output, selected, only,
+            site=None, part=None) -> dict:
     """The command's part of a measured or served answer (Q4, Q1): the
-    sub-record, the ``needs`` and holdout metrics, the round. An ok-false
-    answer (paths B and H) is returned unchanged — the round speaks only of
-    a call the gate answered."""
+    sub-record, the ``needs`` and holdout metrics, the round. ``part`` is
+    the subject the measurement stands under (the widening's
+    WR-hub-gates-2). An ok-false answer (paths B and H) is returned
+    unchanged — the round speaks only of a call the gate answered."""
     if not isinstance(output, dict) or not output.get("ok") \
             or "metrics" not in output:
         return output
     from ..state.store import StoreBusy, StoreCorrupt, StoreRefused
 
+    subject = part or cycle
+    repo = site.name if site is not None else ""
     try:
-        _ensure_q4(root, cycle, route, head, base, selected, only)
-        st = standing(root, cycle, head=head)
+        _ensure_q4(root, subject, route, head, base, selected, only)
+        st = standing(root, cycle, head=head, repo=repo)
         if not st.get("ok"):
             # the round cannot be judged where the gate cannot read the
             # cycle: the cannot-be-written case of Q1, path H
             raise _RotationBroken(st.get("error") or "the gate cannot read the cycle")
-        needs = _needs_of(root, cycle, route)
+        needs = _needs_of(root, cycle, route,
+                          repo=site.name if site is not None else "")
         if output.get("passed") is True:
             holdout, batches = _rotation(root, cycle, head)
         else:
@@ -667,7 +803,7 @@ def _rotation(root, cycle, head):
         raise _RotationBroken(str(exc))
 
 
-def _needs_of(root, cycle: str, route: str) -> dict:
+def _needs_of(root, cycle: str, route: str, repo: str = "") -> dict:
     """Q1's ``needs``: the reviews the route asks, and for ``security`` on
     ``bugfix`` gate-wave's rule (a story is critical, high or security).
     ``ui`` is the ``ui`` row's own due rule (3.6) — one predicate, never
@@ -677,12 +813,12 @@ def _needs_of(root, cycle: str, route: str) -> dict:
     if security and route == "bugfix":
         security = any(unit.get("criticality") in ("critical", "high")
                        or unit.get("security") is True
-                       for unit in _delivered_units(root, cycle))
-    ui = "ui" in rev and _ui_due(root, cycle)
+                       for unit in _delivered_units(root, cycle, repo=repo))
+    ui = "ui" in rev and _ui_due(root, cycle, repo=repo)
     return {"security": security, "ui": ui}
 
 
-def _ui_due(root, cycle: str) -> bool:
+def _ui_due(root, cycle: str, repo: str = "") -> bool:
     """The ``ui`` row's due rule over a scope of the cycle (F1: the row of
     ``ROWS``, ``release_rows.UI``, is the one predicate)."""
     from ..config import ConfigError, load
@@ -694,13 +830,18 @@ def _ui_due(root, cycle: str) -> bool:
     except ConfigError:
         return False
     try:
-        stories = _delivered_units(root, cycle)
+        stories = _delivered_units(root, cycle, repo=repo)
     except _Refused:
         return False
+    tree = worktrees.integration_path(root, repo)
+    if repo:  # the member's view governs the ui row's due rule
+        from ..state import hub as SH
+
+        config = SH.site(root, repo).config
     scope = Scope(
         root=root, gate=GATE, subject=cycle, cycle=cycle, base="", head="",
-        tree=worktrees.integration_path(root), config=config, stories=stories,
-        key="",
+        tree=tree, config=config, stories=stories,
+        key="", repo=repo,
     )
     return not release_rows.UI.due(scope)
 
@@ -723,6 +864,7 @@ def work(ctx) -> dict:
         wait = LOCK_WAIT
     with gatelib.integration_under_lock(
         ctx.root, str(ctx.args.get("head", "")), wait=wait,
+        repo=str(ctx.args.get("repo", "")),
     ) as (_tree, refused):
         if refused:
             return _not_attempted(
@@ -739,6 +881,7 @@ def _measured(ctx) -> dict:
     cycle, run = str(args["cycle"]), str(args["run"])
     head, base = str(args["head"]), str(args["base"])
     only = str(args.get("only", ""))
+    repo = str(args.get("repo", ""))
     from ..state.cycles import cycle_read
     from . import gate_wave
 
@@ -749,13 +892,24 @@ def _measured(ctx) -> dict:
         table = _table(route)
     except treejob.TreeJobError as exc:
         return _not_attempted(cycle, str(exc), sha=head)
-    stories = _delivered_units(root, cycle)
-    scope = _scope(root, ctx.config, cycle, base, head, stories)
+    stories = _delivered_units(root, cycle, repo=repo)
+    config = ctx.config
+    subject_record = cycle
+    if repo:  # the member's view governs the rows (the widening's D3)
+        from ..hub import unit_subject
+        from ..state import hub as SH
+
+        site = SH.site(root, repo)
+        config = site.config
+        # the member's records stand under unit_subject's name (the
+        # widening's WR-hub-gates-2)
+        subject_record = unit_subject(cycle, repo)
+    scope = _scope(root, config, cycle, base, head, stories, repo=repo)
     scope.key = ctx.key
     dues = _dues(scope, route)
     selected = _selected(route, only)
     stamps = {check: _stamp(dues, route, check, scope) for check in selected}
-    record = _record_at(root, cycle, head)
+    record = _record_at(root, subject_record, head)
     to_measure = [check for check in selected
                   if not _stands_of(record, (check,), stamps)[check]]
     findings: list = []
@@ -791,7 +945,8 @@ def _measured(ctx) -> dict:
         skipped[check] = reason
         # D8: the reason stands in the entry's rows, so the served repeat
         # answers it and the record shows why no row ran
-        _merge(ctx, cycle, run, head, base, route, check, None, dues, scope,
+        _merge(ctx, subject_record, run, head, base, route, check, None,
+               dues, scope,
                rows_extra={row: reason for row in CHECKS_TABLE.get(check, ())})
     to_measure = [one for one in to_measure if _in_route(one)]
     measured: list = []
@@ -802,7 +957,8 @@ def _measured(ctx) -> dict:
         check_of.update(answer.check_of)
         _defaults(answer)
         measured.append("baseline")
-        _merge(ctx, cycle, run, head, base, route, "baseline", answer, dues, scope)
+        _merge(ctx, subject_record, run, head, base, route, "baseline", answer,
+               dues, scope)
         baseline_failed = not answer.passed
         to_measure = [one for one in to_measure if one != "baseline"]
     if "baseline" in selected and baseline_failed:
@@ -829,32 +985,33 @@ def _measured(ctx) -> dict:
             # the phase's log is appended once, with its first merge: the
             # same answer merges once per check (the confirmation's finding
             # C1-2), and a merge that appends nothing writes the log kept
-            _merge(ctx, cycle, run, head, base, route, check, answer, dues,
+            _merge(ctx, subject_record, run, head, base, route, check, answer,
+                           dues,
                    scope, append_log=index == 0)
     for check in selected:
         reasons = _skip_reasons({row: value for row, value in rows.items()
                                  if _ROW_CHECKS.get(row) == check})
         if reasons:
             skipped[check] = "; ".join(reasons)
-    st = standing(root, cycle, head=head)
+    st = standing(root, cycle, head=head, repo=repo)
     passed_complete = bool(st.get("ok") and st.get("complete"))
     seconds = round(time.monotonic() - started, 3)
-    record = _record_at(root, cycle, head) or {}
+    record = _record_at(root, subject_record, head) or {}
     if only:
-        _write_sub_record(root, cycle, head, only, route, base, record)
+        _write_sub_record(root, subject_record, head, only, route, base, record)
         entries = (record or {}).get("checks") or {}
         passed = (entries.get(only) or {}).get("passed") is True
-        subject = f"{cycle}.{only}"
+        subject = f"{subject_record}.{only}"
     else:
         passed = passed_complete
-        subject = cycle
+        subject = subject_record
     return result(
         subject,
         ok=True,
         passed=passed,
         sha=head,
         evidence=gatelib.absolute(gatelib.record_path(root, subject, GATE, head)),
-        test_output=_log_of(root, cycle, head),
+        test_output=_log_of(root, subject_record, head),
         flaky=sorted(set(flaky)),
         findings=findings[:RESULT_FINDINGS],
         error=failures[0] if failures else "",
@@ -1066,17 +1223,28 @@ def _log_of(root, cycle, head) -> str:
 # Standing (3.5), and the rounds (Q1)
 
 
-def standing(project, cycle: str, *, head: str = "") -> dict:
+def standing(project, cycle: str, *, head: str = "", repo: str = "") -> dict:
     """The one reader for a grant (3.5): what is out of date at the cycle's
     head. It runs no project command and never raises; ``head=''`` reads
-    ``_target``."""
-    out = {
-        "ok": False, "error": "", "cycle": cycle, "sha": "", "base": "", "route": "",
-        "required": [], "checks": {}, "out_of_date": [], "complete": False,
-        "proven": [], "flaky": [],
-    }
+    ``_target``. At a member, ``repo`` scopes the read to the member's site;
+    at a hub with no ``repo``, the answer is the join over every member with
+    a story in the cycle, at the hub head ``SH.head`` gives (the widening's
+    hub-gates, RESOLUTIONS-hub.md P1: the caller passes that hub head as
+    ``head``)."""
+    if not repo:
+        from ..hub import is_hub
+        from ..state.store import root_of as _root
+
+        try:
+            if is_hub(_configuration(_root(project))):
+                return _standing_joined(project, cycle, head)
+        except _Refused:
+            pass
+        except Exception as exc:  # a grant reader is never crashed by the gate
+            return dict(_EMPTY_STANDING, error=str(exc), cycle=cycle)
+    out = dict(_EMPTY_STANDING, cycle=cycle)  # one shape, filled here too
     try:
-        return _standing(project, cycle, head, out)
+        return _standing(project, cycle, head, out, repo=repo)
     except _Refused as exc:
         refused = exc.args[0]
         out["error"] = str(refused.get("error", "the gate cannot answer"))
@@ -1088,7 +1256,70 @@ def standing(project, cycle: str, *, head: str = "") -> dict:
         return out
 
 
-def _standing(project, cycle, head, out) -> dict:
+# The blank answer of the reader (one shape, filled in on every path).
+_EMPTY_STANDING = {
+    "ok": False, "error": "", "cycle": "", "sha": "", "base": "", "route": "",
+    "required": [], "checks": {}, "out_of_date": [], "complete": False,
+    "proven": [], "flaky": [],
+}
+
+
+def _standing_joined(project, cycle: str, head: str) -> dict:
+    """The standing answer at a hub (the widening's hub-gates): one entry a
+    member with a story in the cycle under ``metrics.repos``, the checks'
+    states joined — a check reads ``passed`` only where every member's
+    does — and ``complete`` when no member owes anything. Each member is
+    read at its own head, its records standing there (the widening's
+    WR-hub-gates-6); the ``head`` argument stays the hub head the caller
+    passes (P1), and without one it is ``SH.head`` over the members read
+    here. The top level is ok false, naming the member, when a member's
+    read fails."""
+    from . import hubgate
+
+    members = hubgate.members_of_cycle(project, cycle)
+    if not members:
+        raise _Refused(_not_attempted(
+            cycle, hubgate.repo_refusal(f"the release standing of {cycle}", project)))
+    sites = []
+    for name in members:
+        from ..state import hub as SH
+
+        sites.append(SH.site(project, name))
+    if not head:
+        head = hubgate.hub_head(project)
+    rows = []
+    out_of_date: list[str] = []
+    flaky: list[str] = []
+    broken: list[str] = []
+    for site in sites:
+        one = standing(project, cycle, repo=site.name)
+        ok = one.get("ok") is True
+        if not ok:
+            broken.append(f"{site.name}: {one.get('error', 'the gate cannot answer')}")
+        rows.append({"repo": site.name, "ok": ok,
+                     "checks": one.get("checks", {}),
+                     "out_of_date": one.get("out_of_date", []),
+                     "complete": one.get("complete")})
+        out_of_date.extend(one.get("out_of_date") or [])
+        flaky.extend(one.get("flaky") or [])
+    checks: dict = {}
+    for row in rows:
+        for check, state in (row["checks"] or {}).items():
+            held = checks.setdefault(check, state)
+            if held != state:
+                checks[check] = "due" if "due" in (held, state) else held
+    complete = all(row["complete"] for row in rows) and not broken
+    return {
+        "ok": not broken, "error": "; ".join(broken), "cycle": cycle,
+        "sha": head, "base": "", "route": "",
+        "required": sorted(checks), "checks": checks,
+        "out_of_date": sorted(set(out_of_date)), "complete": complete,
+        "proven": [], "flaky": sorted(set(flaky)),
+        "metrics": {"repos": rows},
+    }
+
+
+def _standing(project, cycle, head, out, repo: str = "") -> dict:
     from ..config import load
     from ..state.cycles import cycle_read
 
@@ -1098,16 +1329,27 @@ def _standing(project, cycle, head, out) -> dict:
         raise _Refused(_not_attempted(cycle, f"the cycle {cycle!r} is unknown"))
     route = str(record_cycles.get("route", "") or "")
     config = load(root / ".factory" / "factory.toml")
+    site = None
+    subject = cycle
+    if repo:
+        from ..hub import unit_subject
+        from ..state import hub as SH
+
+        site = SH.site(root, repo)
+        config = site.config
+        subject = unit_subject(cycle, repo)
     if head:
         sha = head
     else:
-        _branch, sha = _target(root, config, record_cycles)
-    base = _base_of(root, cycle, sha)
-    stories = _delivered_units(root, cycle)
-    scope = _scope(root, config, cycle, base, sha, stories)
+        _branch, sha = _target(root, config, record_cycles, site)
+    base = _base_of(root, cycle, sha, site, repo=repo)
+    stories = _delivered_units(root, cycle, repo=repo)
+    scope = _scope(root, config, cycle, base, sha, stories, repo=repo)
     dues = _dues(scope, route)
     required_checks = required(route)
-    stored = _record_at(root, cycle, sha)
+    # the member's records stand under unit_subject's name (the widening's
+    # WR-hub-gates-2); the member is read at its own head (WR-hub-gates-6)
+    stored = _record_at(root, subject, sha)
     entries = (stored or {}).get("checks") or {}
     statuses: dict = {}
     for check in required_checks:

@@ -12,9 +12,11 @@ and UI.
 
 ## Syntax
 
-`vsdd gate wave --wave <id> [--settle] --run <id>`. A job command
-([[topic:long-commands]]). There is no `--only` and no `--repo` on this command: its whole check table
-runs, and in a hub the wave gate is per repository.
+`vsdd gate wave --wave <id> [--settle] [--repo <name>] --run <id>`. A job command
+([[topic:long-commands]]). There is no `--only`: its whole check table runs. At a hub `--repo <name>`
+names the member whose part of the wave the gate measures, else the run's repository; a name that is no
+`[[repo]]` entry is refused, exit 2. In a single project `--repo` is refused, exit 2,
+`--repo <name>: this project is not a hub`.
 
 ## What it does
 

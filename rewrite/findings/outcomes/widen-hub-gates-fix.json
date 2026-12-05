@@ -1,0 +1,122 @@
+[
+ {
+  "id": "WR-hub-gates-1",
+  "outcome": "fixed",
+  "what_was_done": "_wave_fixed imports root_of from ..state.store (the import was missing, so every call raised NameError); ruff --select F821 is clean over the unit's files (the only F821s were this one and gate_release's, both gone). The seven landed tests run green at the fix round.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/schedule.py; tests/unit/test_gate_plan_schedule.py::test_p4_move_stories, ::test_t23_delivered_dependency_layers, ::test_t23_fixed_wave_is_copied_as_stored, ::test_t25_plan_edited_under_the_job, tests/unit/test_gate_plan_checks.py::test_t13_waves_current_and_stale, ::test_t14_scenarios, ::test_two_subjects_two_findings_two_keys"
+ },
+ {
+  "id": "WR-hub-gates-2",
+  "outcome": "fixed",
+  "what_was_done": "_measure_joined imports hubgate; every hub call without --repo takes the joined path (one member with a story too), its sha GH.hub_head over EVERY [[repo]] member (wave-5 ORDER.md 9.5, P1); _measure_one filters the cycle's stories to the site's member by the story file's repo frontmatter (_delivered_closures/_delivered_ids/_delivered_units take repo; _base_of and _needs_of/_ui_due pass it); the member's measurement and its records stand under VH.unit_subject's name <cycle>.<repo> (evidence record, job spec, served path, sub-records), and standing reads the part subject at the member's own head. Tests through gate_release.measure with stories in api only and in both members.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py; next/tests/cross/test_gate_release__hub_gates.py::test_release_joined_single_member, next/tests/unit/test_hub_gates.py::test_release; breaks hg-10, hg-13, hg-14"
+ },
+ {
+  "id": "WR-hub-gates-3",
+  "outcome": "fixed",
+  "what_was_done": "Every page reader takes the member: _pages_of matches _page_name(name, repo) in its regex, and _read_part_items, _read_contract_items and read pass repo through; create writes the member's contracts pages under the member's subject; _write_facts_maybe passes repo to _write_facts, so the facts reach the member's record and no stray top-level ingest record is made; _drop_pages_beyond's docstring stands above its statement. g::ingest reads the member's baseline whole (facts set, contracts pages rewritten and read back) and holds that no top-level record exists.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py; next/tests/unit/test_hub_gates.py::test_ingest; breaks hg-15, hg-16"
+ },
+ {
+  "id": "WR-hub-gates-4",
+  "outcome": "fixed",
+  "what_was_done": "cmd_gate_ingest grows --repo and passes it; without it the run's own repository measures that member (the refusal's remedy is typable); a pending member's answer is returned at once instead of being joined; the joined answer carries an evidence path and a relay record at the hub head (step-results is backed); the coverage keys (share, threshold, uncited under member-path prefixes, uncited_total) ride beside metrics.repos, gathered over the members' answers; the joined failures no longer repeat a member's error line beside its failures.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_ingest.py, cmd_gate_ingest.py, hubgate.py (joined); next/tests/unit/test_hub_gates.py::test_ingest"
+ },
+ {
+  "id": "WR-hub-gates-5",
+  "outcome": "fixed",
+  "what_was_done": "One member filter (_member_filter) is used by _pending, _delivered_units (in _measure's answer, _measured and _cached) and _wave_base; a story file that does not load is refused, not silently dropped. g::wave measures through the real gate: the api part answers in the member's _integration/api, is recorded as W-01.api, judges api's stories alone (web's undelivered story is not named before delivery, is absent from the answer after it).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py; next/tests/unit/test_hub_gates.py::test_wave; break hg-11 (the root as site.git), hg-1 (no repo on the scope, kept)"
+ },
+ {
+  "id": "WR-hub-gates-6",
+  "outcome": "fixed",
+  "what_was_done": "_standing_joined reads each member at its own head (the member's records stand there) and keeps the passed-in hub head as the joined sha; the top level answers ok false and names the member in error when a member's read fails; complete requires every member's read to hold. standing's member read takes the part subject.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py; next/tests/unit/test_hub_gates.py::test_release, next/tests/cross/test_gate_release__hub_gates.py (break hg-10 holds the every-member head)"
+ },
+ {
+  "id": "WR-hub-gates-7",
+  "outcome": "fixed",
+  "what_was_done": "The configuration is read first, with the base's refusal, in gate wave (its _configuration), gate sweep (its _configuration) and env start (_load_config_or_none, a configuration it cannot read treated as a single project, so R10 keeps its skip); GH.sites takes config= and reads no second one. test_env_head_flow is green at the fix round (test_config_none_skips_branch_check included), as are the wave and sweep configuration refusals.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py, gate_sweep.py, env.py, hubgate.py; tests/unit/test_env_head_flow.py, tests/unit/test_gate_wave_cli.py::test_bad_config, tests/unit/test_gate_sweep_cli.py::test_configuration_refused"
+ },
+ {
+  "id": "WR-hub-gates-8",
+  "outcome": "fixed",
+  "what_was_done": "The single-project call shapes are kept: repo and config are passed only when they are not empty -- the home's set_integration and integration_is_ours, env's integration_under_lock and _launch_locked(config=), and the four bl.load calls of the wave gate and gatelib; the 22 landed tests that were red at the mark are green at the fix round (test_env_head_flow 13, test_gate_wave_job minus the base's one red, test_gate_release_job::test_cannot_measure, hub-state's test_f_ingest and test_env_head_cli::test_break_table_is_honest).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py, env.py, gate_wave.py; the named test files"
+ },
+ {
+  "id": "WR-hub-gates-9",
+  "outcome": "fixed",
+  "what_was_done": "ingest.js reads the members from the survey frame: hub() is true when CONFIG.frame.members is a non-empty list, and the open sentence names every member's path (<path> (<name>)); the toolchain ask names the members. A node test runs a hub survey and asserts the prompt lines, and the single-project prompt stands without them. Owed at the meeting: the ingest frame itself (state/surveys' ingest frame_config, hub-state's file) must put members [{name, path}] into config.frame -- that file is not in this unit's lines, so the JS reads the key and the frame side is a hunk for the orchestrating session to sanction.",
+  "where": "next/plugins/vsdd-factory/workflows/ingest.js (+ its generated copies, build.py run); next/tests/workflows/ingest.test.mjs (open::survey at a hub)"
+ },
+ {
+  "id": "WR-hub-gates-10",
+  "outcome": "fixed",
+  "what_was_done": "Section 7's tests are written: g::wave and g::sweep through the real gates on hub stories in both members (the member's tree, subject and head asserted; Scope.repo's shape in g::scope), g::release joined over both members and a named member alone, g::cross_hold through the route context (H-REPO's outside-delta row through the real plan context and the flag checks' member loop). g::env gives the api member its own commands.run override and asserts the member's product, not the hub's. The untested items are held: the dispatcher exits (g::refused, g::missing, with the suite's caller markers) and H-REPO's outside delta.",
+  "where": "next/tests/unit/test_hub_gates.py (test_wave, test_sweep, test_release, test_cross_hold, test_env, test_refused, test_missing); next/tests/unit/hub_gates_breaks.json (hg-11 to hg-16 added)"
+ },
+ {
+  "id": "WR-hub-gates-11",
+  "outcome": "fixed",
+  "what_was_done": "g::ingest's member commit runs with the fixture's identity flags and check=True (_member_commit), so a dropped source file is really committed and the old head can no longer be measured silently.",
+  "where": "next/tests/unit/test_hub_gates.py (_member_commit, test_ingest)"
+ },
+ {
+  "id": "WR-hub-gates-12",
+  "outcome": "fixed",
+  "what_was_done": "One mapping: the gates carry the HubError code on the not-attempted result under the private _hub key (hubgate.carry), and the three commands read it through hubgate.exit_code and strip it before the schema check -- exit 2 for not_hub, bad_name, unknown_repo, repo_needed; exit 1 for member_missing and not_a_repository. The 'member ' substring left the three USAGE_ERRORS tables, so a member's state is never a usage error. g::refused asserts repo_needed's exit 2 through the dispatcher and runs the typed remedy; g::missing asserts member_missing's exit 1.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/hubgate.py, cmd_gate_wave.py, cmd_gate_release.py, cmd_gate_sweep.py, gate_wave.py, gate_release.py, gate_sweep.py; next/tests/unit/test_hub_gates.py::test_refused, ::test_missing"
+ },
+ {
+  "id": "WR-hub-gates-13",
+  "outcome": "fixed",
+  "what_was_done": "Cycle-level gate plan at a hub loops the members (VH.names): PC.plan runs once a member over site.git and each finding's title carries the member; gate_spec's F-CHOICE loops the same way. F-FILL is named with its reason: it is the survey's fill step (flags/fill.py, the row the survey registers after settle), driven by the survey frame's members -- no plan_checks row of it exists to loop, and the frames are the survey side's (hub-run/survey-build), so the plan gate settles F-CHOICE, F-RECORD, F-REQUIRE and F-READY a member. Hunk named for the orchestrating session: gates/gate_spec.py is not in wave-5 paths.txt; the edit is made and sanctioned here as a hunk.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py (_flags_outcome, _hub_names), gate_spec.py (_f_choice, _hub_names); next/tests/unit/test_hub_gates.py::test_cross_hold, next/tests/cross/test_flags_plan__hub_gates.py"
+ },
+ {
+  "id": "WR-hub-gates-14",
+  "outcome": "fixed",
+  "what_was_done": "At a hub _wave_fixed holds when ANY member's part in SH.wave_parts holds a closure (an in-progress wave is laid out afresh); in a single project the wave closure's existence, as at the base. The test stores a schedule whose closed W-01.api part keeps W-01's stories, and a stored wave with no part closure laid out afresh.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/schedule.py; next/tests/unit/test_hub_gates.py::test_wave_fixed_holds_a_partially_closed_wave"
+ },
+ {
+  "id": "WR-hub-gates-15",
+  "outcome": "fixed",
+  "what_was_done": "The account is squared with the tree. Files changed beyond the letter of paths.txt, each as a hunk with its reason: cmd_gate_wave.py, cmd_gate_release.py, cmd_gate_sweep.py and cmd_gate_ingest.py (the carried-code exit mapping, WR-hub-gates-12, and --repo for ingest per plan 1.1); gates/gate_spec.py (WR-hub-gates-13's loop); hooks/workflow-scripts.toml (generated by tools/build.py after the ingest.js edit, per the plan's Generated row); spec/commands/gate-ingest.md, spec/commands/env-start.md and spec/records/baseline.md (HS-1, WR-hub-gates-19); and, named at the second fix pass as the account's omission (WR-hub-gates-15), spec/workflows/ingest.md (the HS-2 prompt citing <member path>/<file> and one [[repo]] table a member, changed against the base outside paths.txt, its stamped region regenerated by tools/build.py). The nine break entries the WR-8 repair rewrote against the mark's text — env_head EH-B1, EH-B2, EH-B3, EH-B10, EH-B12 and EH-B19; flags_plan c1-counts-when-not-scanned; gate_release gr5-prepare-after-set-integration and gr5-proof-skipped — are hunks of those tables: each old/new now matches the product text of this tree, which is why the base's tables could not be kept byte for byte (the widening's WR-hub-gates-8; flags_plan_breaks.json keeps the base's bytes beyond that one row's text). The X hunks the reviewer's WR-8 and WR-10 name are answered by this round's edits, not by edits to those files.",
+  "where": "the named files; this record and rewrite/findings/outcomes/widen-hub-gates-fix.json are the account"
+ },
+ {
+  "id": "WR-hub-gates-16",
+  "outcome": "fixed",
+  "what_was_done": "The outcome record names hub-deliver for WV-7 and for FJ-7 (wave-5 launch notes [1] and [4]), and, the mark now bearing WR-2, -3 and -4 fixed, each built part cites the test its break fails: g::story (the top-level configuration), g::ingest (the bare page name, the facts without the member, one member measured alone) and X/test_gate_release__hub_gates.py with g::release (the head over the members with stories alone, an unjoined single member, no story filter); 'findings_fixed' is not claimed for the left-for-builder parts.",
+  "where": "rewrite/findings/outcomes/widen-hub-gates.json"
+ },
+ {
+  "id": "WR-hub-gates-17",
+  "outcome": "fixed",
+  "what_was_done": "Every ruff finding in this unit's files is removed: env.py's unused root_of, feature_route.py's unused known, gate_ingest.py's HubError and git, gate_release.py's _store and worktrees imports and the unused names (the F821s with them), gate_wave.py's git import. ruff is clean over the unit's files; the findings that remain over the tree stand in state/hub.py and state/surveys/multi.py, which are hub-state's files and no hunk of this unit's -- filed as WR-hub-gates-F1-1 and -F1-2 in extra-widen-hub-gates-fix.json.",
+  "where": "the named files; rewrite/findings/sources/extra-widen-hub-gates-fix.json"
+ },
+ {
+  "id": "WR-hub-gates-18",
+  "outcome": "fixed",
+  "what_was_done": "The broad excepts are gone: GH.is_ancestor raises GitError (git's exit-1 answer read as False, every other fault risen) and GH.member_head reads the member's tip, both answered as refusals in the wave and release gates (_wave_base and _base_of wrap their ancestry reads; _target answers the head read); _story_repo lets ArtifactError rise and the member filter refuses, instead of dropping a story silently; the two gates share the one hubgate helpers' home, the private worktrees._git_root is read through the public hubgate.git_root, and _site_of is per module as the base's shapes require. The prod testproves it: g::wave and g::release measure through the member's git, and a member whose git fails is answered, not crashed.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/hubgate.py, gate_wave.py, gate_release.py; next/tests/unit/test_hub_gates.py::test_wave, ::test_release, ::test_missing"
+ },
+ {
+  "id": "WR-hub-gates-19",
+  "outcome": "fixed",
+  "what_was_done": "gate-ingest.md: the duplicated sentence and its broken [[workflow:ingest] link are one clean sentence again; 'every member with a story in the cycle' is now 'every [[repo]] entry' (a baseline precedes the first cycle and names no story) with the run's repository named; the --repo syntax stands (the command grew the option). env-start.md's syntax line carries --repo <name>. baseline.md re-read after WR-3: its page naming -- subject <name>.<repo>-<part>-<NNN> at a member -- is what the readers now read, and the summary's workflow/subject line matches the built form.",
+  "where": "rewrite/spec/commands/gate-ingest.md, rewrite/spec/commands/env-start.md, rewrite/spec/records/baseline.md"
+ },
+ {
+  "id": "WR-hub-gates-20",
+  "outcome": "fixed",
+  "what_was_done": "The plan's message discipline holds: repo_needed is raised carrying M3's generic text (the gates substitute the command's own); joined's error is the first failure line, the member named, and no line is doubled; the not-ours line in the home names the worktree it met (the member's _integration/<repo> path, not the bare .worktrees/_integration); H-REPO judges the story scope's story alone when a --story context carries one; the dead head_of is gone (hub_head is the one home) and the doubled repo check in GH.sites collapsed; integration_under_lock's WorktreeError branch releases the lock explicitly before it answers, so no context manager is left for garbage collection to free (probe P9's fault).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/hubgate.py, gatelib.py; next/tests/unit/test_hub_gates.py::test_proofs, ::test_refused, ::test_joined"
+ }
+]

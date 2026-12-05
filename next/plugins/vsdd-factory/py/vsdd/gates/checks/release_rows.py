@@ -94,8 +94,12 @@ def _mutation_judge(scope, ran) -> treejob.Outcome:
     answer = mutation.CHECK.judge(scope, ran)
     if not answer.failures:
         return answer
+    # at a member the baseline is the member's (the widening's
+    # WR-hub-gates-SO-1); the base shape stands in a single project
+    repo = str(getattr(scope, "repo", "") or "")
     try:
-        record = bl.load(_root(scope.root), scope.cycle)
+        record = bl.load(_root(scope.root), scope.cycle, repo=repo) if repo \
+            else bl.load(_root(scope.root), scope.cycle)
     except bl.BaselineError:
         record = None
     part = record.parts.get("mutation") if record is not None else None

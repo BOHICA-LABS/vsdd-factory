@@ -1,0 +1,22 @@
+[
+  {
+    "id": "WR-hub-gates-F1-1",
+    "origin": "widening hub-gates, fixer round 1",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/hub.py",
+    "problem": "Two unused imports stand in hub-state's own file at the fix round: line 20 `from ..hub import CODES` (F401, imported for re-export but named nowhere) and line 146 `from ..hub import member_dir` inside `scopes` (F401, unused since the scopes rewrite). They are two of the findings `tools/check.py static`'s ruff step reports over the fix tree, so tests/lint/test_lint_check_cmd.py::TestRuffExamples::test_known_table_is_current stays red until they are removed or RUFF_KNOWN is grown -- but state/hub.py is hub-state's, and no hunk of wave-5 paths.txt gives the fixer the edit.",
+    "proposed_resolution": "Drop the unused names (or add the re-export to `__all__` and mark it `# noqa: F401` deliberately), at hub-state's next sync.",
+    "packages": ["S1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-hub-gates-F1-2",
+    "origin": "widening hub-gates, fixer round 1",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/multi.py",
+    "problem": "Three unused imports stand in the multi-frame module at the fix round: line 18 `.Stop` (F401), line 108 `.steps.config_of` (F401), and a module-level F401 the ruff step names for the file. They keep tests/lint/test_lint_check_cmd.py::TestRuffExamples::test_known_table_is_current red on every tree that carries the file, but state/surveys/multi.py belongs to a unit below and no hunk of wave-5 paths.txt gives the fixer the edit.",
+    "proposed_resolution": "Remove the three unused imports at the owning unit's next sync.",
+    "packages": ["S1", "S3"],
+    "on_slice_path": true
+  }
+]

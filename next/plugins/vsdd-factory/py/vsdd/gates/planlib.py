@@ -387,11 +387,14 @@ def _plan_scope(project, cycle: str) -> str:
 # The readiness lacks (D9)
 
 
-def _head_files(root: Path) -> set[str]:
-    """Every file tracked at the integration branch's head, worktree-relative."""
+def _head_files(root: Path, config) -> set[str]:
+    """Every file tracked at the integration branch's head, worktree-relative.
+    The configuration in force is the caller's: at a hub the measure runs
+    once a ``[[repo]]`` entry, over the member's view and its own head,
+    where no ``.factory/factory.toml`` of the member's own is there to load
+    (fix-scaffold-lack-C1-3, the widening's ORCH-428)."""
     from ..state.worktrees import WorktreeError, target_head
 
-    config = _integration_config(root)
     try:
         _, head = target_head(root, config)
     except WorktreeError as exc:
@@ -533,7 +536,7 @@ def lacks(project, config, *, measured_suite: str = "", ci_available: bool | Non
     source_globs = [str(one) for one in (config.get("paths", "source") or [])]
     if not source_globs:
         raise PlanRefused("paths_source_unset", _CANNOT_TELL_EMPTY)
-    head_files = _head_files(root)
+    head_files = _head_files(root, config)
     found: list[str] = []
     if not _has_source_file(root, config, head_files, source_globs) and not _scaffold_done(root):
         found.append("scaffold")
@@ -583,12 +586,6 @@ def _ci_required(root, config) -> bool:
         delivery = data.get("delivery", {}) if isinstance(data, dict) else {}
         return delivery.get("ci", "") != "none"
     return bool(ci_required(root, config))
-
-
-def _integration_config(root: Path):
-    from ..config import load
-
-    return load(Path(root) / ".factory" / "factory.toml")
 
 
 # late imports the refusal families need ----------------------------------

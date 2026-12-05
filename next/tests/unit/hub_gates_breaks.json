@@ -1,0 +1,657 @@
+[
+  {
+    "id": "hg-1",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/treejob.py",
+    "old": "    repo: str = \"\"",
+    "new": "    repo: str = \"never\"",
+    "tests": [
+      "tests/unit/test_hub_gates.py::test_scope"
+    ],
+    "why": "g::scope: the member's name is the scope's last field, empty at the hub level"
+  },
+  {
+    "id": "hg-2",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/hubgate.py",
+    "old": "        \"passed\": all(one[\"passed\"] for one in rows) if rows else False,",
+    "new": "        \"passed\": True,",
+    "tests": [
+      "tests/unit/test_hub_gates.py::test_joined"
+    ],
+    "why": "g::joined: the join passes only when every member does"
+  },
+  {
+    "id": "hg-3",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/hubgate.py",
+    "old": "        \"ok\": all(oks) if oks else False,",
+    "new": "        \"ok\": True,",
+    "tests": [
+      "tests/unit/test_hub_gates.py::test_joined"
+    ],
+    "why": "g::joined: a member that raised answers ok false, the member named"
+  },
+  {
+    "id": "hg-4",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+    "old": "        message, code = refusal\n        raise _Refused(hubgate.carry(_not_attempted(subject, message), code))",
+    "new": "        message, code = refusal\n        raise _Refused(hubgate.carry(\n            _not_attempted(subject, \"the wave gate needs a member\"), code))",
+    "tests": [
+      "tests/unit/test_hub_gates.py::test_refused"
+    ],
+    "why": "g::refused: the repo_needed text names the command and the members (M3's form)"
+  },
+  {
+    "id": "hg-5",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_ingest.py",
+    "old": "    return [SH.site(root, name) for name in members]",
+    "new": "    return [SH.site(root, members[0])]",
+    "tests": [
+      "tests/unit/test_hub_gates.py::test_ingest"
+    ],
+    "why": "g::ingest: one run measures every member, a baseline a member"
+  },
+  {
+    "id": "hg-6",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/env.py",
+    "old": "            if _layout_is_hub(probe.config):\n                # raised, not returned: the caller's usage error, exit 2\n                # (the widening's WR-hub-gates-12); a member's own state\n                # keeps its answer line, exit 1\n                raise HubError(\"repo_needed\", hubgate.repo_refusal(\"env start\", root))",
+    "new": "            if _layout_is_hub(probe.config):\n                raise HubError(\"repo_needed\", \"give --repo\")",
+    "tests": [
+      "tests/unit/test_hub_gates.py::test_env"
+    ],
+    "why": "g::env: the refusal names the command and the members"
+  },
+  {
+    "id": "hg-7",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "            _worktrees.set_integration(root, head, repo)",
+    "new": "            _worktrees.set_integration(root, head)",
+    "tests": [
+      "tests/unit/test_hub_gates.py::test_proofs"
+    ],
+    "why": "g::proofs: the member's integration worktree is set at the member, through the home's repo"
+  },
+  {
+    "id": "hg-8",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/hubgate.py",
+    "old": "        if member_entry(config, repo) is None:\n            findings.append(finding(",
+    "new": "        if False:\n            findings.append(finding(",
+    "tests": [
+      "tests/unit/test_hub_gates.py::test_route"
+    ],
+    "why": "g::route: H-REPO holds a story naming no entry and one outside the delta's"
+  },
+  {
+    "id": "hg-9",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "    spec[\"repo\"] = site.name\n    spec[\"config\"] = site.config",
+    "new": "    spec[\"repo\"] = \"\"\n    spec[\"config\"] = (__import__(\"vsdd.config\", fromlist=[\"load\"]).load(Path(root) / \".factory\" / \"factory.toml\"))",
+    "tests": [
+      "tests/unit/test_hub_gates.py::test_story"
+    ],
+    "why": "g::story: a story of a member resolves the member's site -- its repo and its view, never the top level's configuration"
+  },
+  {
+    "id": "hg-10",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/hubgate.py",
+    "old": "    return SH.head([SH.site(root, name) for name in names(config)])",
+    "new": "    return SH.head([SH.site(root, name) for name in names(config)[:1]])",
+    "tests": [
+      "tests/cross/test_gate_release__hub_gates.py::test_release_joined_and_head_over_every_member"
+    ],
+    "why": "the joined answer's sha is the hub head over every member (P1)"
+  },
+  {
+    "id": "hg-11",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+    "old": "        tree = _worktrees.integration_path(root, repo)",
+    "new": "        tree = _worktrees.integration_path(root)",
+    "tests": [
+      "tests/unit/test_hub_gates.py::test_wave"
+    ],
+    "why": "g::wave: the part is measured in the member's integration worktree, not the root's"
+  },
+  {
+    "id": "hg-12",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/env.py",
+    "old": "            return SH.unit_site(root, \"\", subject)",
+    "new": "            return SH.site(root, \"\")",
+    "tests": [
+      "tests/unit/test_hub_gates.py::test_env"
+    ],
+    "why": "g::env: a story of a member runs the member's commands.run in the member's tree, not the hub's"
+  },
+  {
+    "id": "hg-13",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+    "old": "        if not repo:\n            return _measure_joined(root, run, sites, wait=wait, retry=retry,\n                                   only=only, session_id=session_id)",
+    "new": "        if not repo and len(sites) > 1:\n            return _measure_joined(root, run, sites, wait=wait, retry=retry,\n                                   only=only, session_id=session_id)",
+    "tests": [
+      "tests/cross/test_gate_release__hub_gates.py",
+      "tests/unit/test_hub_gates.py::test_release"
+    ],
+    "why": "the joined answer is the hub path for every call without --repo, one member too, its sha the hub head (P1)"
+  },
+  {
+    "id": "hg-14",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+    "old": "    for story in stories_of(root, cycle):\n        if repo and str((story.get(\"meta\") or {}).get(\"repo\", \"\") or \"\") != repo:\n            continue",
+    "new": "    for story in stories_of(root, cycle):\n        if False and repo and str((story.get(\"meta\") or {}).get(\"repo\", \"\") or \"\") != repo:\n            continue",
+    "tests": [
+      "tests/unit/test_hub_gates.py::test_release"
+    ],
+    "why": "the cycle's stories are filtered to the site's member: another member's bases are no base of this member's"
+  },
+  {
+    "id": "hg-15",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+    "old": "    pages = _pages_of(root, name, \"contracts\", repo=repo)[: max(int(contracts.get(\"pages\", 0)), 0)]",
+    "new": "    pages = _pages_of(root, name, \"contracts\")[: max(int(contracts.get(\"pages\", 0)), 0)]",
+    "tests": [
+      "tests/unit/test_hub_gates.py::test_ingest"
+    ],
+    "why": "g::ingest: the member's pages are read under the member's subject, never the bare name"
+  },
+  {
+    "id": "hg-16",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+    "old": "        _write_facts(root, name, facts, repo=repo)",
+    "new": "        _write_facts(root, name, facts)",
+    "tests": [
+      "tests/unit/test_hub_gates.py::test_ingest"
+    ],
+    "why": "g::ingest: the facts travel to the member's record, not to a stray top-level one"
+  },
+  {
+    "id": "hg-17",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_ingest.py",
+    "old": "    except HubError as exc:  # a hub refusal: carried for the exit mapping\n        from . import hubgate\n\n        return hubgate.carry(not_attempted(\"ingest\", \"ingest\", exc.message), exc.code)",
+    "new": "    except HubError as exc:\n        return not_attempted(\"ingest\", \"ingest\", str(exc))",
+    "tests": [
+      "tests/unit/test_hub_gates.py::test_refused"
+    ],
+    "why": "the ingest gate's hub refusal carries its code for the command's exit mapping: without it a caller-caused fault answers exit 1 (the widening's WR-hub-gates-12)"
+  },
+  {
+    "id": "hg-18",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "            yield path, (\n                f\"{path.relative_to(root_of(root)).as_posix()} is not the tool's worktree ({what})\"\n            )",
+    "new": "            yield path, f\"{path} is not the tool's worktree ({what})\"",
+    "tests": [
+      "tests/unit/test_hub_gates.py::test_proofs",
+      "tests/unit/test_gate_sweep_job.py::test_cm_refusal_matches_the_proof",
+      "tests/unit/test_fix_gate_release_shapes.py::test_refusal_word_for_word_against_the_base"
+    ],
+    "why": "the not-ours line names the tree relative to the root: the base's words in a single project, .worktrees/_integration/<repo> at a member (the widening's WR-hub-gates-C1-1)"
+  },
+  {
+    "id": "hg-19",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+    "old": "    if member:\n        from . import hubgate\n\n        return hubgate.is_ancestor(git_at, a, b)",
+    "new": "    if True:\n        from . import hubgate\n\n        return hubgate.is_ancestor(git_at, a, b)",
+    "tests": [
+      "tests/unit/test_hub_gates.py::test_ancestor_git_fault_rises"
+    ],
+    "why": "in a single project the ancestry read is the base's, which answers a git fault with False; the member's read is the one that lets GitError rise (the widening's WR-hub-gates-C1-1)"
+  },
+  {
+    "id": "hg-20",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/hubgate.py",
+    "old": "    for one in results:\n        if one.get(\"state\") == \"pending\":\n            return dict(one)  # the pending member's answer, retry included",
+    "new": "    for one in results:\n        if False:\n            return dict(one)",
+    "tests": [
+      "tests/unit/test_hub_gates.py::test_joined",
+      "tests/unit/test_hub_gates.py::test_release"
+    ],
+    "why": "a member whose job still runs is the joined answer whole, with its retry: the join never folds a pending member into a finished one (the widening's WR-hub-gates-C1-3)"
+  },
+  {
+    "id": "hg-21",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+    "old": "    if not at_hub and repo:\n        # a --repo in a single project is refused: M1, exit 2 (the widening's\n        # WR-hub-gates-C1-4) — never a measurement that ignores the option\n        raise _Refused(hubgate.carry(\n            _not_attempted(\"\", f\"--repo {repo}: this project is not a hub\"),\n            \"not_hub\"))",
+    "new": "    if not at_hub and repo:\n        repo = \"\"",
+    "tests": [
+      "tests/unit/test_hub_gates.py::test_refused"
+    ],
+    "why": "a --repo in a single project is refused M1, exit 2 — never a measurement that ignores the option (the widening's WR-hub-gates-C1-4)"
+  },
+  {
+    "id": "hg-22",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+    "old": "        stories=stories,\n        key=ctx.key,\n        repo=repo,\n    )",
+    "new": "        stories=stories,\n        key=ctx.key,\n    )",
+    "tests": [
+      "tests/unit/test_hub_gates.py::test_wave"
+    ],
+    "why": "the wave part's scope carries the member's name: scope.repo is what makes the gate read the member's baseline ingest.<repo> (the plan's break; the widening's WR-hub-gates-5)"
+  },
+  {
+    "id": "hg-23",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+    "old": "        one = standing(project, cycle, repo=site.name)",
+    "new": "        one = standing(project, cycle, head=head, repo=site.name)",
+    "tests": [
+      "tests/unit/test_hub_gates.py::test_release"
+    ],
+    "why": "each member's standing is read at its own head; at the hub head no member's records stand (the widening's WR-hub-gates-6)"
+  },
+  {
+    "id": "hg-24",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+    "old": "    complete = all(row[\"complete\"] for row in rows) and not broken",
+    "new": "    complete = True",
+    "tests": [
+      "tests/unit/test_hub_gates.py::test_release"
+    ],
+    "why": "the joined standing is complete only when every member's read holds and none is broken (the widening's WR-hub-gates-6)"
+  },
+  {
+    "id": "hg-25",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+    "old": "        \"ok\": not broken, \"error\": \"; \".join(broken), \"cycle\": cycle,",
+    "new": "        \"ok\": True, \"error\": \"\", \"cycle\": cycle,",
+    "tests": [
+      "tests/unit/test_hub_gates.py::test_release"
+    ],
+    "why": "the joined standing is ok false and names the member when a member's read fails (the widening's WR-hub-gates-6)"
+  },
+  {
+    "id": "hg-26",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+    "old": "        site = SH.site(root, repo)\n        config = site.config\n        cycle_for_subject = unit_subject(cycle, repo)",
+    "new": "        site = SH.site(root, repo)\n        config = site.config\n        cycle_for_subject = cycle",
+    "tests": [
+      "tests/unit/test_hub_gates.py::test_release"
+    ],
+    "why": "the member's measurement and its served records stand under <cycle>.<repo>: at the bare cycle the repeat call finds no record to serve (the widening's WR-hub-gates-2)"
+  },
+  {
+    "id": "hg-27",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+    "old": "    stories = _delivered_units(root, cycle, repo=repo)\n    scope = _scope(root, config, cycle, base, head, stories, repo=repo)",
+    "new": "    stories = _delivered_units(root, cycle)\n    scope = _scope(root, config, cycle, base, head, stories, repo=repo)",
+    "tests": [
+      "tests/unit/test_hub_gates.py::test_release"
+    ],
+    "why": "the worker's unit filter: the member's part judges that member's stories alone (the widening's WR-hub-gates-2)"
+  },
+  {
+    "id": "hg-28",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+    "old": "        for name in members:\n            one = PC.plan(ctx[\"root\"], ctx[\"cycle\"], repo=name)",
+    "new": "        for name in members[:1]:\n            one = PC.plan(ctx[\"root\"], ctx[\"cycle\"])",
+    "tests": [
+      "tests/unit/test_hub_gates.py::test_member_loop_names_the_member"
+    ],
+    "why": "the plan's flag checks measure once a member at a hub, each finding named for it; one hub-level call measures no member (the widening's WR-hub-gates-13)"
+  },
+  {
+    "id": "hg-29",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py",
+    "old": "    for name in names:\n        one = PC.choice(scope[\"root\"], repo=name)",
+    "new": "    for name in names[:1]:\n        one = PC.choice(scope[\"root\"])",
+    "tests": [
+      "tests/unit/test_hub_gates.py::test_member_loop_names_the_member"
+    ],
+    "why": "the spec's F-CHOICE measures once a member at a hub, the finding titled for it; one hub-level call names no member (the widening's WR-hub-gates-13)"
+  },
+  {
+    "id": "hg-30",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/schedule.py",
+    "old": "        return any(part is not None\n                   for _name, part in SH.wave_parts(root, cycle, str(wave)))",
+    "new": "        return any(part is not None and part.get(\"state\") == \"closed\"\n                   for _name, part in SH.wave_parts(root, cycle, str(wave)))",
+    "tests": [
+      "tests/unit/test_hub_gates.py::test_wave_fixed_holds_a_partially_closed_wave"
+    ],
+    "why": "a part that holds a closure fixes the wave whoever its state is: the rule cannot tell 'a closure exists' from 'the part is closed' (the widening's WR-hub-gates-14)"
+  },
+  {
+    "id": "hg-31",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/hubgate.py",
+    "old": "    except gitrun.GitError as exc:\n        if exc.returncode == 1:\n            return False\n        raise",
+    "new": "    except gitrun.GitError:\n        return False",
+    "tests": [
+      "tests/unit/test_hub_gates.py::test_ancestor_git_fault_rises"
+    ],
+    "why": "exit 1 is git's 'not an ancestor'; every other GitError rises to the caller's refusal, answered as a fault there (the widening's WR-hub-gates-18)"
+  },
+  {
+    "id": "hg-32",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/hubgate.py",
+    "old": "    stories = [story] if story else (ctx.get(\"cycle_stories\")\n                                     or ctx.get(\"stories\") or [])",
+    "new": "    stories = ctx.get(\"cycle_stories\") or ctx.get(\"stories\") or (\n        [story] if story else [])",
+    "tests": [
+      "tests/unit/test_hub_gates.py::test_route"
+    ],
+    "why": "a --story gate judges the named story alone: a sibling naming no entry stays unjudged (the widening's WR-hub-gates-20)"
+  },
+  {
+    "id": "hg-33",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/hubgate.py",
+    "old": "    raise HubError(_NO_REPO, repo_refusal(\"the gate\", root))",
+    "new": "    raise HubError(_NO_REPO, \"\")",
+    "tests": [
+      "tests/unit/test_hub_gates.py::test_refused"
+    ],
+    "why": "the resolution's own repo_needed text names the command and the members, M3's form (the widening's WR-hub-gates-20)"
+  },
+  {
+    "id": "hg-34",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/hubgate.py",
+    "old": "        \"error\": failures[0] if failures else \"\",",
+    "new": "        \"error\": \"\",",
+    "tests": [
+      "tests/unit/test_hub_gates.py::test_joined"
+    ],
+    "why": "the joined error is the first failure line (the widening's WR-hub-gates-20)"
+  },
+  {
+    "id": "hg-35",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+    "old": "    joined[\"evidence\"] = next((str(one.get(\"evidence\") or \"\") for one in results\n                               if one.get(\"evidence\")), \"\")",
+    "new": "    joined[\"evidence\"] = gatelib.record_path(root, cycle, GATE, str(joined[\"sha\"]))",
+    "tests": [
+      "tests/unit/test_hub_gates.py::test_release"
+    ],
+    "why": "the joined evidence names a record that stands — the first member's — until hub-deliver writes the joined record (the widening's WR-hub-gates-C1-5)"
+  },
+  {
+    "id": "hg-36",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py",
+    "old": "    try:\n        if str(getattr(scope, \"repo\", \"\") or \"\"):\n            return \"in a hub\"",
+    "new": "    try:\n        if str(getattr(scope, \"repo\", \"\") or \"\"):\n            return \"\"\n",
+    "tests": [
+      "tests/cross/test_flags_jobs__hub_gates.py::test_the_three_gates_flags_row_fails_in_a_hub"
+    ],
+    "why": "the flags row fails 'cannot measure: in a hub' on a per-member run: silenced, it passes at a hub (the plan's break; FJ-7's seam)"
+  },
+  {
+    "id": "hg-37",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+    "old": "        # the base-case read at a member runs the member's own git: without\n        # it the hub-level delivery promise answers the reference (the\n        # widening's WR-hub-gates-5)\n        \"repo\": getattr(scope, \"repo\", \"\"),",
+    "new": "        # the base-case read at a member runs the member's own git: without\n        # it the hub-level delivery promise answers the reference (the\n        # widening's WR-hub-gates-5)",
+    "tests": [
+      "tests/unit/test_hub_gates.py::test_wave"
+    ],
+    "why": "the member's base-case reference carries the member's name: without it the base-case read runs the hub's git and the reference fails (the widening's WR-hub-gates-C2-5)"
+  },
+  {
+    "id": "hg-38",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "                _bl.take(ctx, record.name, spec[\"base\"], config=spec[\"config\"],\n                         outputs=[], parts=risable, repo=spec[\"repo\"])",
+    "new": "                _bl.take(ctx, record.name, spec[\"base\"], config=spec[\"config\"],\n                         outputs=[], parts=risable)",
+    "tests": [
+      "tests/unit/test_hub_gates.py::test_story"
+    ],
+    "why": "the take reads and writes the member's record ingest.<repo>: without repo it reads the hub's top-level record, which does not exist (the widening's WR-hub-gates-C2-2); the single project keeps the base's two-argument call (WR-hub-gates-r1-C1-4)"
+  },
+  {
+    "id": "hg-39",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_sweep.py",
+    "old": "        key=ctx.key,\n        repo=repo,\n    )",
+    "new": "        key=ctx.key,\n    )",
+    "tests": [
+      "tests/unit/test_hub_gates.py::test_sweep"
+    ],
+    "why": "the sweep's scope carries the member's name: the rows key off it (the widening's WR-hub-gates-10)"
+  },
+  {
+    "id": "hg-40",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+    "old": "        stories=stories,\n        key=\"\",\n        repo=repo,\n    )",
+    "new": "        stories=stories,\n        key=\"\",\n    )",
+    "tests": [
+      "tests/unit/test_hub_gates.py::test_release"
+    ],
+    "why": "the release scope carries the member's name: the unit filter and the rows key off it (the widening's WR-hub-gates-10)"
+  },
+  {
+    "id": "hg-41",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_ingest.py",
+    "old": "    if repository:\n        return [SH.site(root, repository)]",
+    "new": "    if False:\n        return [SH.site(root, repository)]",
+    "tests": [
+      "tests/unit/test_hub_gates.py::test_ingest"
+    ],
+    "why": "a run begun with repository=<name> measures that member alone without --repo (the widening's WR-hub-gates-4)"
+  },
+  {
+    "id": "hg-42",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/hubgate.py",
+    "old": "        if not ok and error and error not in (one.get(\"failures\") or []):",
+    "new": "        if not ok and error:",
+    "tests": [
+      "tests/unit/test_hub_gates.py::test_joined"
+    ],
+    "why": "the join's failure line is not doubled when the member's error its failures already carry (the widening's WR-hub-gates-4)"
+  },
+  {
+    "id": "hg-43",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+    "old": "    if member:\n        from . import hubgate\n\n        return hubgate.is_ancestor(git_at, a, b)",
+    "new": "    if True:\n        from . import hubgate\n\n        return hubgate.is_ancestor(git_at, a, b)",
+    "tests": [
+      "tests/unit/test_hub_gates.py::test_ancestor_git_fault_rises"
+    ],
+    "why": "in a single project the release's ancestry read is the base's, which answers a git fault with False; the member's read raises (the widening's WR-hub-gates-C1-1)"
+  },
+  {
+    "id": "hg-44",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/hubgate.py",
+    "old": "    return gitrun.git(site.git, \"rev-parse\", \"--verify\",\n                      f\"refs/heads/{site.branch}^{{commit}}\").strip()",
+    "new": "    return gitrun.git(site.git, \"rev-parse\", site.branch).strip()",
+    "tests": [
+      "tests/unit/test_hub_gates.py::test_ingest",
+      "tests/unit/test_hub_gates.py::test_wave"
+    ],
+    "why": "the member's head is the branch's verified ref: a tag of the branch's name resolves first under a bare name (the widening's WR-hub-gates-C2-3)"
+  },
+  {
+    "id": "hg-45",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_ingest.py",
+    "old": "        except HubError as exc:  # a member's own state: carried likewise\n            from . import hubgate\n\n            answer = hubgate.carry(not_attempted(\"ingest\", \"ingest\", exc.message),\n                                   exc.code)",
+    "new": "        except HubError as exc:\n            raise",
+    "tests": [
+      "tests/unit/test_hub_gates.py::test_missing"
+    ],
+    "why": "a member's own HubError inside the ingest loop is carried for the exit mapping, never a raw raise (the widening's WR-hub-gates-12)"
+  },
+  {
+    "id": "hg-46",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+    "old": "    if only and only not in _ROWFUL:\n        # the base's guard, restored (the widening's WR-hub-gates-C2-1): a\n        # caller's wrong --only is a usage error, exit 2 — never a\n        # measurement that writes evidence under <cycle>.<no check>\n        raise _Refused(_not_attempted(\n            \"\", f\"--only {only!r} is not a check of the release gate\"))",
+    "new": "",
+    "tests": [
+      "tests/unit/test_hub_gates.py::test_refused"
+    ],
+    "why": "the base's guard: a caller's --only of no check of the release gate is a usage error, exit 2, before the hub branch and before anything is measured or written (the widening's WR-hub-gates-C2-1)"
+  },
+  {
+    "id": "hg-47",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hub.py",
+    "old": "    repos = delta.get(\"cross_repo\") if isinstance(delta, dict) else None\n    if not isinstance(repos, list):\n        return",
+    "new": "    repos = delta.get(\"cross_repo\") if isinstance(delta, dict) else None\n    if True:\n        return",
+    "tests": [
+      "tests/unit/test_hub_gates.py::test_cross_hold"
+    ],
+    "why": "the feature close holds while a member of delta.cross_repo has no admitted story: silenced, the checkpoint's assess keeps no hold (the widening's WR-hub-gates-10); the row runs on the breaks tool's copy alone"
+  },
+  {
+    "id": "hg-48",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hub.py",
+    "old": "    waiting = [str(name) for name in repos if not _has_admitted_story(ctx, str(name))]",
+    "new": "    waiting = [str(name) for name in repos]",
+    "tests": [
+      "tests/unit/test_hub_gates.py::test_cross_hold"
+    ],
+    "why": "the widening's WR-hub-gates-10: every named member is held, the admission never releases the close; the row is on a file outside the unit's lines, like hg-47, sanctioned by the orchestrating session"
+  },
+  {
+    "id": "hg-49",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_ingest.py",
+    "old": "        raise HubError(\"repo_needed\", hubgate.repo_refusal(\"gate ingest\", root))",
+    "new": "        raise Refused(hubgate.repo_refusal(\"gate ingest\", root))",
+    "tests": [
+      "tests/unit/test_hub_gates.py::test_refused"
+    ],
+    "why": "the widening's widen-hub-gates-r1-C2-1: the site resolution's last refusal leaves the one exit mapping, and the command answers exit 1 where the 5.1 row says exit 2"
+  },
+  {
+    "id": "hg-50",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_ingest.py",
+    "old": "    if repo:\n        return [SH.site(root, repo)]",
+    "new": "    if repo:\n        SH.site(root, repo)",
+    "tests": [
+      "tests/unit/test_hub_gates.py::test_ingest"
+    ],
+    "why": "the widening's widen-hub-gates-r1-C1-2: the name is checked but the member never measured alone, and --repo of a run with no repository answers the joined join"
+  },
+  {
+    "id": "hg-51",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+    "old": "        except HubError as exc:\n            raise PL.PlanRefused(\"member_path\", exc.message) from None",
+    "new": "        except HubError as exc:\n            raise",
+    "tests": [
+      "tests/unit/test_gate_plan_route.py::test_t20_escaping_member_designed"
+    ],
+    "why": "the widening's ORCH-428: a member path that leaves the project escapes the measure as a raw HubError, where the designed answer is a PlanRefused naming the path (brought level by widen-hub-gates-r2-2: every site fault of a named entry raises the designed PlanRefused now)"
+  },
+  {
+    "id": "hg-52",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+    "old": "    from ..state import hub as SH\n\n    found: list[str] = []\n    for entry in entries(config):\n        name = str(entry.get(\"name\", \"\"))\n        try:\n            site = SH.site(root, name, config=config)\n        except HubError as exc:\n            raise PL.PlanRefused(\"member_path\", exc.message) from None\n        found.extend(f\"{name}: {one}\"\n                     for one in PL.lacks(site.git, site.config,\n                                         measured_suite=measured_suite))\n    return found",
+    "new": "    return PL.lacks(root, config, measured_suite=measured_suite)",
+    "tests": [
+      "tests/unit/test_gate_plan_route.py::test_t20_member_lacks_measured_once_a_member"
+    ],
+    "why": "the widening's fix-scaffold-lack-C1-3: the readiness lacks are measured at the hub's own root, where the hub's head hides that the measure is the wrong level (its old brought level by widen-hub-gates-r2-2, by its text alone)"
+  },
+  {
+    "id": "hg-53",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py",
+    "old": "    if not ref:\n        members = _frame_members(ctx)\n        if members is not None:\n            frame[\"members\"] = members\n    return frame",
+    "new": "    return frame",
+    "tests": [
+      "tests/unit/test_hub_state_frames.py::test_f_ingest"
+    ],
+    "why": "the widening's WR-hub-gates-C1-6: the frame carries no members, and the hub sentence of ingest.js's prompts never fires in a real run"
+  },
+  {
+    "id": "hg-54",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/checks/traceability.py",
+    "old": "    repo = str(getattr(scope, \"repo\", \"\") or \"\")\n    try:\n        record = bl.load(root, scope.cycle, repo=repo) if repo \\\n            else bl.load(root, scope.cycle)",
+    "new": "    try:\n        record = bl.load(root, scope.cycle)",
+    "tests": [
+      "tests/cross/test_gate_release__hub_gates.py::test_release_member_reads_the_member_baseline"
+    ],
+    "why": "the widening's WR-hub-gates-SO-1: the traceability part reads the hub's own record at a member and judges strict"
+  },
+  {
+    "id": "hg-55",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/checks/release_rows.py",
+    "old": "    repo = str(getattr(scope, \"repo\", \"\") or \"\")\n    try:\n        record = bl.load(_root(scope.root), scope.cycle, repo=repo) if repo \\\n            else bl.load(_root(scope.root), scope.cycle)",
+    "new": "    try:\n        record = bl.load(_root(scope.root), scope.cycle)",
+    "tests": [
+      "tests/cross/test_gate_release__hub_gates.py::test_release_member_reads_the_member_baseline"
+    ],
+    "why": "the widening's WR-hub-gates-SO-1: the mutation part reads the hub's own record at a member and judges strict"
+  },
+  {
+    "id": "hg-56",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/checks/scan.py",
+    "old": "    repo = str(getattr(scope, \"repo\", \"\") or \"\")\n    try:\n        record = bl.load(root_of(scope.root), scope.cycle, repo=repo) if repo \\\n            else bl.load(root_of(scope.root), scope.cycle)",
+    "new": "    try:\n        record = bl.load(root_of(scope.root), scope.cycle)",
+    "tests": [
+      "tests/cross/test_gate_release__hub_gates.py::test_release_member_reads_the_member_baseline"
+    ],
+    "why": "the widening's WR-hub-gates-SO-1: the scan part reads the hub's own record at a member and judges strict"
+  },
+  {
+    "id": "hg-57",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+    "old": "        if member and str(meta.get(\"repo\", \"\")) != member:\n            continue\n        if str(meta.get(\"cycle\", \"\")) == ctx[\"cycle\"] or story_done(ctx[\"root\"], story_id):",
+    "new": "        if str(meta.get(\"cycle\", \"\")) == ctx[\"cycle\"] or story_done(ctx[\"root\"], story_id):",
+    "tests": [
+      "tests/unit/test_gate_plan_route.py::test_t20_readiness_items_at_a_hub_are_schema_clean"
+    ],
+    "why": "the widening's fix-scaffold-lack-C1-3: without the member check a chore of another member, or with no repo:, meets a member's readiness lack unseen"
+  },
+  {
+    "id": "hg-58",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/feature_route.py",
+    "old": "        items.append({\"need\": bare, \"kind\": \"chore\", \"method\": PL.READINESS[bare],\n                      \"repo\": member, \"depends_on\": []})",
+    "new": "        items.append({\"need\": bare, \"kind\": \"chore\", \"method\": PL.READINESS[bare],\n                      \"repo\": \"\", \"depends_on\": []})",
+    "tests": [
+      "tests/unit/test_gate_plan_route.py::test_t20_readiness_items_at_a_hub_are_schema_clean"
+    ],
+    "why": "the widening's fix-scaffold-lack-C1-3: the item's repo names the member the chore must carry; emptied, the plan gate cannot bind the chore to its member"
+  },
+  {
+    "id": "hg-59",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+    "old": "        try:\n            site = SH.site(root, name, config=config)\n        except HubError as exc:\n            raise PL.PlanRefused(\"member_path\", exc.message) from None",
+    "new": "        try:\n            site = SH.site(root, name, config=config)\n        except HubError as exc:\n            if exc.code == \"bad_path\":\n                raise PL.PlanRefused(\"member_path\", exc.message) from None\n            continue",
+    "tests": [
+      "tests/unit/test_gate_plan_route.py::test_t20_member_not_cloned_unmeasurable"
+    ],
+    "why": "the widening's widen-hub-gates-r2-C1-2: a member not cloned or no repository is a designed refusal naming the member, never a pass that measures the entry's lacks away (plan 5.1 row 1)"
+  },
+  {
+    "id": "hg-60",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+    "old": "            every_file = files_at(_git_at(root, repo), head)",
+    "new": "            every_file = files_at(root, head)",
+    "tests": [
+      "tests/unit/test_hub_gates.py::test_flag_choice_member_threading"
+    ],
+    "why": "the widening's widen-hub-gates-r2-C1-4: F-CHOICE's glob clauses are judged over the member's own head files; read at the hub's tree the member's commit is not a tree object and the answer dies unmeasured"
+  },
+  {
+    "id": "hg-61",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+    "old": "        found = SCK.reads(root, proposal_config, repo=repo, rev=head)\n        bypassed = SCK.bypasses(root, proposal_config, repo=repo, rev=head)",
+    "new": "        found = SCK.reads(root, proposal_config, rev=head)\n        bypassed = SCK.bypasses(root, proposal_config, rev=head)",
+    "tests": [
+      "tests/unit/test_hub_gates.py::test_flag_choice_member_threading"
+    ],
+    "why": "the widening's widen-hub-gates-r2-C1-4: the scan readers are asked per member — the repo threading the link put in, with the per-member patterns it selects"
+  },
+  {
+    "id": "hg-62",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py",
+    "old": "    names = _hub_names(scope)",
+    "new": "    names = None",
+    "tests": [
+      "tests/cross/test_flags_plan__hub_gates.py::test_gates_run_the_checks_once_a_member"
+    ],
+    "why": "the widening's ORCH-406 (i): gate spec --only flags at a hub runs F-CHOICE once a member; at the hub level the guard answers and the members' findings are gone"
+  },
+  {
+    "id": "hg-wave-single-project-repo-refusal",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/cmd_gate_wave.py",
+    "old": "        raise Refuse(error)",
+    "new": "        return Reply.of(result, 0)",
+    "tests": [
+      "tests/unit/test_gate_wave_cli.py::test_usage_refusals"
+    ],
+    "why": "the single project's --repo refusal must reach the caller as the gate's exit 2 refusal, not as an answered result"
+  },
+  {
+    "id": "hg-ingest-hub-clause-out",
+    "file": "next/plugins/vsdd-factory/workflows/ingest.js",
+    "old": "        `Scope: recovered. Architecture directory: ${ARCH}.` +\n        (hub() ? ` In ${ARCH}/toolchain.toml ask one [[repo]] table a member (${memberNames().join(', ')}), each naming the member's paths overrides.` : '')],",
+    "new": "        `Scope: recovered. Architecture directory: ${ARCH}.`],",
+    "tests": [
+      "tests/cross/test_wf_ingest__hub_gates.py::test_prompts_cite_members_and_one_repo_table_a_member"
+    ],
+    "why": "the widening's ORCH-573: the hub's clause is the only place the architecture row asks one [[repo]] table a member; the cross reader of the row must fail with it gone, the row still closing at the directory's sentence"
+  },
+  {
+    "id": "hg-ingest-toolchain-sentence-out",
+    "file": "next/plugins/vsdd-factory/workflows/ingest.js",
+    "old": "        `The toolchain file holds [commands] with the loader's keys, [paths] with the loader's classes as lists, and [flags], the flag settings and the proposal the apply leaves to the flags' own application, and nothing else; after an ingest it always carries [flags] with detected = true or detected = false, from the per-module analyses (with detected = true, enabled beside it), and the spec gate's F-CHOICE refuses an ingested project without it; methods/architecture.md names them, and the apply refuses another key whole. ` +\n",
+    "new": "",
+    "tests": [
+      "tests/lint/test_packet_sections_architecture.py::test_the_ingest_task_carries_the_generated_sentence"
+    ],
+    "why": "the widening's ORCH-573: the toolchain sentence is generated from the loader's keys (ORCH-199) and the landed lint holds it against the shipped tables; the architecture row must carry it whole"
+  }
+]

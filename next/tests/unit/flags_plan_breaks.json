@@ -2,8 +2,8 @@
  {
   "id": "c1-counts-when-not-scanned",
   "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
-  "old": "    if not findings and not unmeasured:\n        counts = _scan_counts(root, config, head, detected, cleaned, findings, unmeasured)\n    else:\n        counts = None",
-  "new": "    if not findings and not unmeasured:\n        counts = _scan_counts(root, config, head, detected, cleaned, findings, unmeasured)\n    else:\n        counts = {\"keyed\": 0, \"unkeyed\": 0, \"bypasses\": 0}",
+  "old": "    if not findings and not unmeasured:\n        counts = _scan_counts(root, config, head, detected, cleaned, findings,\n                              unmeasured, repo=repo)\n    else:\n        counts = None",
+  "new": "    if not findings and not unmeasured:\n        counts = _scan_counts(root, config, head, detected, cleaned, findings,\n                              unmeasured, repo=repo)\n    else:\n        counts = {\"keyed\": 0, \"unkeyed\": 0, \"bypasses\": 0}",
   "tests": [
    "tests/unit/test_flags_plan_choice.py::test_c7_unmeasured_never_passes"
   ],
@@ -709,7 +709,7 @@
  {
   "id": "c1-3-head-fault-under-f-record",
   "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
-  "old": "    head = _head_safe(root, config, unmeasured, check=\"F-READY\")",
+  "old": "    head = _head_safe(root, config, unmeasured, check=\"F-READY\", repo=repo)",
   "new": "    head = _head_safe(root, config, unmeasured, check=\"F-RECORD\")",
   "tests": [
    "tests/unit/test_flags_plan_require.py::test_q3_record_unmeasured_under_f_record_and_head_fault_under_f_ready"

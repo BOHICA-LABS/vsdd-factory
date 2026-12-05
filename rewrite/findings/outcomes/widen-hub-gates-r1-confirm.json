@@ -1,0 +1,20 @@
+[
+  {
+    "id": "WR-hub-gates-C2-1",
+    "outcome": "not-fixed",
+    "what_was_done": "The product line is right: the guard stands again in gate_release._measure, before the hub branch (after _configuration). Played through bin/vsdd in a single project with a caller's key: `vsdd gate release --only nosuch --run <run> --json` exits 2 with error \"--only 'nosuch' is not a check of the release gate\" and nothing named nosuch is written. But no test holds it, and the account's test does not exist: test_hub_gates.py has no `--only` call at all, and no row of hub_gates_breaks.json or gate_release_breaks.json removes the guard. Break measured in a clone of the mark (guard removed): tests/unit/test_hub_gates.py and tests/cross/test_gate_release__hub_gates.py stay green (18 passed); tests/unit/test_gate_release_cli.py::test_usage passes its `--only nosuch` assertion under the break too (it calls without a caller key, so the origin refusal answers exit 2 first) and fails only later for the base's origin refusals; the same call through bin/vsdd then answers exit 1 'the cycle record of c-1 does not exist' instead of exit 2.",
+    "where": "next/tests/unit/test_hub_gates.py (test_refused); next/tests/unit/hub_gates_breaks.json"
+  },
+  {
+    "id": "WR-hub-gates-10",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 1, 3, 4 and 5 are fixed and held (part 1 by hg-9 and by a narrower break of my own, only resolve_story's config set to the top level: test_story fails 'the test command wrote no JUnit report'; part 3 by hg-36; part 4 by the new sha assertion in test_t_hub_refused; part 5 by hg-39 and hg-40). Part 2 is not done: test_cross_hold is unchanged since `since`: its feature run still begins with amendment=True, it runs no `vsdd checkpoint feature`, shows no hold and no release of the hold, and its delta assertion (`delta is None or 'web' in ...`) still passes either way. The account's 'held at the row's seam the cross test names' names no test: no test under next/tests reaches state/surveys/row_hub.py's cross-repo hold ('the cross-repo story of <name> is not admitted') with a hub fixture.",
+    "where": "next/tests/unit/test_hub_gates.py (test_cross_hold)"
+  },
+  {
+    "id": "WR-hub-gates-SO-1",
+    "outcome": "not-fixed",
+    "what_was_done": "Still open as the fixer recorded it (not the unit's lines). Measured again by me on a scratch hub after a member's `gate ingest --repo api` and `gate green`: BL.load(hub, 'c-1') raises BaselineError 'the cycle names ingest, and no record is there' while BL.load(hub, 'c-1', repo='api') serves ingest.api; checks/traceability.py:50, checks/release_rows.py:98 and checks/scan.py:160 make the first read, so at a member they judge strict.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/checks/traceability.py, next/plugins/vsdd-factory/py/vsdd/gates/checks/release_rows.py, next/plugins/vsdd-factory/py/vsdd/gates/checks/scan.py"
+  }
+]

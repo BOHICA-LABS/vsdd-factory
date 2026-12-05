@@ -338,7 +338,8 @@ def test_cached_keeps_skipped_reasons(tmp_path):
 
 def test_usage_refusals(tmp_path):
     ns = _ready(tmp_path, delivered=False)
-    # no --only, no --repo: the syntax gives none (D11, row 9)
+    # no --only: the syntax gives none (D11, row 9); --repo is the hub's,
+    # and in a single project the gate itself refuses it (M1)
     import io
 
     o, e = io.StringIO(), io.StringIO()
@@ -349,11 +350,41 @@ def test_usage_refusals(tmp_path):
     o.seek(0)
     payload = json.loads(o.getvalue())
     assert payload["ok"] is False and payload["gate"] == "wave" and payload["error"]
+    # the --repo call carries a caller's key (widen-hub-gates-r3), so the
+    # parser passes it and the script-origin door lets it through: what the
+    # test holds is the wave gate's own refusal of a single project's
+    # --repo, measured through the dispatcher (exit 2 and its sentence) —
+    # neither the parser's usage error nor an origin refusal stands in for it
+    from tests.unit import story_ready
+
+    env = {"HOME": str(tmp_path), "VSDD_CALLER": story_ready.write_caller(ns.root)}
     o, e = io.StringIO(), io.StringIO()
     code = dispatch.main(["-C", str(ns.root), "gate", "wave", "--wave", ns.wave,
                           "--run", ns.run, "--repo", "x", "--json"],
-                         stdout=o, stderr=e, stdin_tty=True, environ={"HOME": str(tmp_path)})
+                         stdout=o, stderr=e, stdin_tty=True, environ=env)
     assert code == 2
+    payload = json.loads(o.getvalue())
+    assert payload["ok"] is False and payload["gate"] == "wave"
+    assert payload["error"].startswith("--repo ")
+    assert "this project is not a hub" in payload["error"]
+
+    def _origin_refusals(root):
+        for path in root.rglob("*.jsonl"):
+            try:
+                lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+            except OSError:
+                continue
+            for line in lines:
+                try:
+                    event = json.loads(line)
+                except ValueError:
+                    continue
+                if isinstance(event, dict) and event.get("type") == "origin.refused":
+                    yield path
+
+    # the keyed call meets no door: the project holds no origin.refused
+    # event (the same walk the teardown guard reads)
+    assert not list(_origin_refusals(tmp_path))
 
 
 def test_bad_config_and_no_test_command(tmp_path):

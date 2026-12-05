@@ -254,6 +254,23 @@ def _reason(name: str, delta: dict, critical: set) -> str:
 # The measurement
 
 
+def _cross_repo_problems(root, config, cross) -> list[str]:
+    """Why the delta's ``cross_repo`` cannot stand as given (3.2): in a
+    single project any name is M1; at a hub a name that is no ``[[repo]]``
+    entry is a failure of the route."""
+    from ..hub import is_hub, member_entry
+
+    if not is_hub(config):
+        return [
+            "this project is not a hub, and the delta names repositories: "
+            "--repo " + ", ".join(str(one) for one in cross)
+        ]
+    return [
+        f"the delta's cross-repo change names {one}, and it is no [[repo]] entry"
+        for one in cross if not member_entry(config, str(one))
+    ] or []
+
+
 def _measure(project, subject: str, run: str, *, wait=None, retry="",
              delta_file="") -> dict:
     del wait, retry
@@ -274,12 +291,6 @@ def _measure(project, subject: str, run: str, *, wait=None, retry="",
     opens_cycle = (str(cycle_record.get("request", "")) == request
                    and str(cycle_record.get("kind", "")) in ("feature", "hotfix"))
     config = load(root / ".factory" / "factory.toml")
-    hub = getattr(config, "data", {}).get("repo")
-    if hub:
-        raise PL.PlanRefused(
-            "hub", "the project is a hub: its repositories take the route in their own "
-            "clones, and there is no single cycle.json to write"
-        )
 
     story_items: list[dict] = []
     readiness: list[dict] = []
@@ -300,13 +311,12 @@ def _measure(project, subject: str, run: str, *, wait=None, retry="",
         )
 
     if delta.get("cross_repo"):
-        # a hub is hub-state's to build; until then a distributed change
-        # is refused before anything is written, on every path — the
-        # amendment's too (plan 1.3, WR-gate-plan-12)
-        raise PL.PlanRefused(
-            "hub", "hub layout is not built yet; the repositories a "
-            "cross-repo change touches take their route in their own clones"
-        )
+        # a cross-repo change is a hub's (the widening's hub-gates): the
+        # delta's members must name [[repo]] entries, else a failure of the
+        # route; in a single project there is no member to name (M1)
+        problems = _cross_repo_problems(root, config, delta.get("cross_repo"))
+        if problems:
+            raise PL.PlanRefused("cross_repo", "; ".join(problems))
     if amendment_held:
         # CL-R1: the amendment run answers standard and leaves cycle.json.
         route, reasons = "standard", ["the run holds the amendment: the route is standard"]
@@ -324,7 +334,7 @@ def _measure(project, subject: str, run: str, *, wait=None, retry="",
                 # 5.1: a map that cannot be read — and D12's second sentence,
                 # a delta module with no row — is "not trivial, with the reason"
                 route = "standard"
-        lacks = PL.lacks(root, config)
+        lacks = _planned_lacks(root, config)
         if route in ("trivial", "bugfix", "hotfix"):
             readiness = _readiness(route, lacks, delta)
         if route == "standard":
@@ -477,17 +487,34 @@ def _critical_modules(root, delta: dict) -> tuple[set, list]:
     return critical, notes
 
 
+def _planned_lacks(root, config) -> list:
+    """The readiness lacks of the route's measure, through the plan gate's
+    one place: at a hub measured once a ``[[repo]]`` entry, the lack named
+    for its member, a member path that leaves the project a designed
+    :class:`PL.PlanRefused` (the widening's ORCH-428,
+    fix-scaffold-lack-C1-3)."""
+    from . import gate_plan as GP
+
+    return GP.planned_lacks(root, config)
+
+
 def _readiness(route: str, lacks: list, delta: dict | None = None) -> list[dict]:
     """A fast route lists its own work as one ``story`` need and a readiness
     need per lack; ``standard`` lists none (the planner carries it). The
     story's kind is the route's (bugfix and hotfix write a ``fix``, trivial a
     ``feature``), or the kind the intent names when the shipped kind table
-    has it — the kind P-ROUTE admits (3.3, WR-gate-plan-10)."""
+    has it — the kind P-ROUTE admits (3.3, WR-gate-plan-10). A member's
+    lack (``api: scaffold``) carries the bare lack in ``need`` — the shipped
+    [[schema:route-data]] types ``need``, so a member-named value would fail
+    it (the widening's widen-hub-gates-r2-C1-1) — and the member in the
+    item's ``repo`` (fix-scaffold-lack-C1-3)."""
+    from . import gate_plan as GP
+
     items: list[dict] = []
     for lack in lacks:
-        method = PL.READINESS[lack]
-        items.append({"need": lack, "kind": "chore", "method": method, "repo": "",
-                      "depends_on": []})
+        member, bare = GP.lack_of(lack)
+        items.append({"need": bare, "kind": "chore", "method": PL.READINESS[bare],
+                      "repo": member, "depends_on": []})
     items.append({"need": "story", "kind": _story_kind(route, delta or {}),
                   "method": "", "repo": "", "depends_on": []})
     return items

@@ -1,0 +1,20 @@
+[
+  {
+    "id": "widen-hub-gates-r2-C1-1",
+    "outcome": "not-fixed",
+    "what_was_done": "The unit's code holds. feature_route._readiness writes the bare lack in `need` and the member in `repo`. gate_plan._missing and _admitted_chore match the item's repo. The spec pages say so. test_t20_readiness_items_at_a_hub_are_schema_clean validates the route against route-data with zero errors. Three parts are still open. (a) The W6 leg was not built, and the outcome 'fixed' does not say that. feature.js lines 4868-4874 still write one readiness chore per bare need under todo(`readiness-${need}`) and name no repo to the story-writer. At the suite's own hub (make_hub) both api and web lack harness and ci: the gate plan answers four P-READY:no_chore findings, one per member and need, each asking for `repo: <member>`. So a fast route writes one chore for each need, and the other member's lack stands. The plan's P-READY then stands for that member, and E4 holds the story-draft step (its `each` pass) on metrics.missing ('the route still needs: harness, ci'), so the run ends blocked: 1.4 row 5. This is read from the code; it was not played as a workflow run. (b) The entry prescribed two break rows: `need: lack` restored, and _admitted_chore's repo check dropped. Neither is a row of hub_gates_breaks.json. Applied by hand in a clone of the mark, each fails test_t20_readiness_items_at_a_hub_are_schema_clean, so the guard exists but the table does not hold it. The outcome's 'hg-58 doubles as this finding's break' is not so: hg-58 empties `repo` and leaves `need` alone. (c) At a hub, metrics.missing lists a bare need once per member, with no member named ('scaffold', 'scaffold'). E4's line cannot say which member still needs it.",
+    "where": "next/plugins/vsdd-factory/workflows/feature.js (W6, the fast-route readiness loop); next/tests/unit/hub_gates_breaks.json; next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py::_missing"
+  },
+  {
+    "id": "fix-scaffold-lack-C1-3",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts (a) and (b) hold, by hg-57 and hg-58 (both held). One case of (a) is untested. The finding says a chore with no repo: must not meet a member's lack, and its proposed test asks for that case first. The new test writes chores with repo: api and repo: twin only. Measured in a clone of the mark: _met_chore's `if member and str(meta.get(\"repo\", \"\")) != member:` made `if member and meta.get(\"repo\") and str(meta.get(\"repo\")) != member:` lets a draft chore with no repo: meet any member's lack. That break fails nothing: 46 passed over test_gate_plan_route.py, test_gate_plan_checks.py and test_fix_scaffold_lack.py, and 36 passed over test_hub_gates.py, test_flags_plan__hub_gates.py and test_gate_plan_route.py. The outcome says 'a chore of another member, or with no repo:, meets nothing'. The second half is not tested.",
+    "where": "next/tests/unit/test_gate_plan_route.py::test_t20_readiness_items_at_a_hub_are_schema_clean; next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py::_met_chore"
+  },
+  {
+    "id": "widen-hub-gates-r2-C1-3",
+    "outcome": "not-fixed",
+    "what_was_done": "The outcome's ground is false. It says the line 'hub-gates  hunk next/plugins/vsdd-factory/py/vsdd/gates/planlib.py' stands in the main checkout's rewrite/plans/widen/wave-5/paths.txt, between the r2 lines. It does not. grep planlib over every wave-*/paths.txt of the main checkout finds lines for fix-gate-plan, gate-plan, flags-plan, fix-scaffold-lack, co-final-product and co-final-product-2, and none for hub-gates. The r2 lines (wave-5 688-705) name test_hub_state_frames.py, surveys/ingest.py, hub_state_breaks.json, traceability.py, release_rows.py and scan.py. The hunk itself stands in the worktree: _head_files(root, config), and _integration_config removed. Nothing else calls either.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py::_head_files; rewrite/plans/widen/wave-5/paths.txt (main checkout; the orchestrating session's)"
+  }
+]

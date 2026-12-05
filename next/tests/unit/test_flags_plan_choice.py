@@ -525,8 +525,10 @@ def test_c7_git_failure_is_unmeasured(tmp_path, monkeypatch):
 
 
 def test_c7_hub_layout_is_unmeasured(tmp_path):
-    """5.1: a hub layout is 'hub layout is not built yet' in choice and in
-    plan, a finding of both gates (finding WR-flags-plan-3); the fill
+    """5.1: a hub at the choice level is unmeasured, the sentence naming the
+    member remedy — at a hub the flag checks run once a member — in choice
+    and in plan, a finding of both gates (finding WR-flags-plan-3; the
+    widening's hub-gates rules the sentence, its round r2 leg c); the fill
     copies but scans nothing (finding WR-flags-plan-3, FP-6)."""
     from tests.unit._repo import set_keys
 
@@ -536,7 +538,7 @@ def test_c7_hub_layout_is_unmeasured(tmp_path):
     fp.approve(root, flags="named")
     set_keys(root, "project", layout="hub")
     outcome = PC.choice(root)
-    assert any("hub layout is not built yet" in one["observed"]
+    assert any("at a hub the flag checks run once a member" in one["observed"]
                for one in outcome.findings), outcome.findings
     result = gate_spec.measure(str(root), "", "")
     assert result["passed"] is False

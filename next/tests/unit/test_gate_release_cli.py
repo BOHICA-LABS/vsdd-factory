@@ -156,7 +156,7 @@ def test_usage(tmp_path):
                          environ={"HOME": str(Path(tmp_path).parents[0] if (Path(tmp_path) / "proj").exists() else tmp_path),
                                   "VSDD_CALLER": story_ready.write_caller(ns.root)})
     assert code == 2
-    assert "not built" in e.getvalue()
+    assert "not a hub" in e.getvalue()
     o, e = io(), io()
     code = dispatch.main(["-C", str(ns.root), "gate", "release", "--json"],
                          stdout=o, stderr=e, stdin_tty=True,

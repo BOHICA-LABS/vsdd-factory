@@ -24,6 +24,13 @@ departure from plan D2's `blocked`, which kept the run from deriving the root); 
 it is the project directory, and a project survey that answers no project directory and no frame
 source stops the run `blocked` before any step.
 
+## At a hub
+
+At a hub the prompts cite each source file as `<member path>/<file>` — the member's directory under the
+project root, then the file's path inside it — and the architecture step's toolchain prompt asks one
+`[[repo]]` table a member in `.factory/specs/architecture/toolchain.toml`. Nothing else of the script
+changes.
+
 ## Stages in order
 
 ### survey

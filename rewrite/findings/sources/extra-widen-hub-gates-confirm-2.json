@@ -1,0 +1,62 @@
+[
+  {
+    "id": "WR-hub-gates-C2-1",
+    "origin": "widening hub-gates, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py (_measure)",
+    "problem": "Caused by the unit's build, not by this fix round. gate_release._measure lost the base's guard `if only and only not in _ROWFUL: raise _Refused(_not_attempted('', f\"--only {only!r} is not a check of the release gate\"))`: present at the base 45d1efb8, absent at the built mark 8c8bd858 and at every mark since; USAGE_ERRORS still lists the text. Measured with a caller key on release_project's single project: on the mark `vsdd gate release --only nosuch --run R --json` exits 0 with ok true, metrics.checks {nosuch: passed}, and writes the evidence record .factory/local/evidence/c-1.nosuch/release.<head>.json; on the base the same call exits 2 with \"--only 'nosuch' is not a check of the release gate\". A base row in a single project changed (row 7, R2), and a check that passes when it cannot measure. tests/unit/test_gate_release_cli.py::test_usage would catch it but is red at the base by origin refusals (its calls carry no caller key). The orchestrating session's 13:46 note counts this test among those that need the joined tree; this leg does not: it is this unit's.",
+    "proposed_resolution": "Put the guard back at the head of gate_release._measure, before the single-project and hub branches, so the joined and the member paths refuse too: when only is set and not in _ROWFUL, raise _Refused(_not_attempted('', f\"--only {only!r} is not a check of the release gate\")), exit 2 through USAGE_ERRORS. Test: g::refused runs `vsdd gate release --only nosuch --run R --json` with key=caller in a single project and at the hub: exit 2, that text, nothing written under <cycle>.nosuch. Break: the guard removed.",
+    "packages": ["G6b"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-hub-gates-C2-2",
+    "origin": "widening hub-gates, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py (_baseline_prepare)",
+    "problem": "Caused by the unit's build. gatelib._baseline_prepare reads the member's record with repo but takes and re-reads without it: `_bl.take(ctx, record.name, spec['base'], config=spec['config'], outputs=[], parts=risable)` and `return _bl.load(ctx.root, spec['cycle'])`. At a member, whenever a part is risable today (a lint, format or scan command and report configured after the member's baseline, or a tests part in exit with a kept report), the take reads the top-level record, which a hub does not have, and fails. Measured in g::story's arrangement with commands.lint and commands.lint_report set after `gate ingest --repo api`: `vsdd gate green --story S-1.01` exits 1 with metrics {baseline: 'not applied', baseline_error: 'no baseline record for ingest'} and failures ['failed: c::the-one', 'the cycle has a baseline, and the comparison is not built: every failure counts']: the inherited case counts as a failure. Without the two lint lines the same gate passes with inherited 1. Row 1 (a story of api, its baseline ingest.api). By reading only, not measured: gates/checks/traceability.py:50, gates/checks/release_rows.py:98 and gates/checks/scan.py:160 call bl.load(root, scope.cycle) without scope.repo, so in a member's part they read the top-level record too.",
+    "proposed_resolution": "In _baseline_prepare pass the site's member to both calls when spec['repo'] is set, the base's call shape otherwise (as WR-hub-gates-8 kept it): _bl.take(..., parts=risable, repo=spec['repo']) and _bl.load(ctx.root, spec['cycle'], repo=spec['repo']). Test: g::story sets a lint command and report after the member baseline; gate green passes with metrics.baseline 'applied' and inherited 1, and BL.read(hub, 'ingest', repo='api').parts['lint'] is measured. Break: the take without repo. The three check modules read with getattr(scope, 'repo', '') in the same way, each with a member case in its own test.",
+    "packages": ["G2", "G7"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-hub-gates-C2-3",
+    "origin": "widening hub-gates, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/hubgate.py (member_head)",
+    "problem": "Caused by this round's WR-hub-gates-18 change in gate ingest. hubgate.member_head reads `git rev-parse <branch>`, a bare name, where the gate_ingest read it replaced was `rev-parse --verify refs/heads/<branch>` (gate_ingest._integration_head and plan_checks.integration_head still read it that way). git resolves refs/tags/<name> before refs/heads/<name>. Measured on git 2.43 in a scratch repository with a tag 'main' at the first commit and branch main one commit later: `git rev-parse main` answers the tag's commit (with 'warning: refname main is ambiguous'), while `--verify refs/heads/main` answers the branch tip. A member with a tag named like its integration branch is measured at the tag by gate ingest, gate wave, gate release and gate sweep.",
+    "proposed_resolution": "hubgate.member_head reads `rev-parse --verify refs/heads/<branch>^{commit}` in site.git, and GitError rises as now. Test: a member with a tag named like its integration branch at an older commit; gate ingest --repo api and gate wave answer sha == the branch tip. Break: the bare name.",
+    "packages": ["G7", "G6a", "G6b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hub-gates-C2-4",
+    "origin": "widening hub-gates, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py (_finish); next/tests/unit/test_hub_gates.py (test_wave)",
+    "problem": "Caused by this round, and part of no finding's fix. gate_wave._finish now wraps the failing path's `fixstories.fix_units(...)` call in `try/except HubError` (`fix_units, lines = [], [exc.message]`), and test_wave gains a failing leg that asserts 'names no member' in its failures. Launch note [2] says to leave that call as it is and that g::wave holds a passing gate only. paths.txt and wave-5 ORDER.md 6 give hub-run one argument of that same statement after hub-gates, and hub-run adds HubError to fixstories._one's except. So the re-indented statement stops hub-run's sync, and test_wave's leg pins a meanwhile that hub-run changes. The round's account does not name the change. The wrapper is held: with it made to catch nothing, test_wave fails on the HubError.",
+    "proposed_resolution": "Default: return the statement to the base's form and drop test_wave's failing leg (launch note [2]). Otherwise the account names the wrapper and the leg as a hunk on hub-run's statement, and hub-run's sync removes both once _one catches HubError and the fix story carries repo. The orchestrating session chooses.",
+    "packages": ["G6a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hub-gates-C2-5",
+    "origin": "widening hub-gates, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py (_reference_of); next/tests/unit/test_hub_gates.py (test_foreign_f401_hub_state_files)",
+    "problem": "Caused by this round: two additions hold nothing. (1) gate_wave._reference_of's new spec key `\"repo\": getattr(scope, \"repo\", \"\")`, added under WR-hub-gates-5: removing it leaves test_wave green (1 passed), so no test shows that the member's base-case read needs it. (2) test_hub_gates.py::test_foreign_f401_hub_state_files is a non-strict xfail that shells out to `uv run --no-sync python -B -m ruff` over hub-state's two files, from the test's working directory. It passes or fails silently either way and pins another unit's files. The foreign finding is already recorded as WR-hub-gates-F2-1.",
+    "proposed_resolution": "(1) g::wave asserts what the key changes: the reference is measured in the member's git, the scope's reference holds the member's base case, and removing the key is the break. Otherwise the key is dropped. (2) Delete the xfail test; WR-hub-gates-F2-1 stays in the sources file for hub-state.",
+    "packages": ["G6a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hub-gates-TRIAL-1",
+    "origin": "widening hub-gates, confirmation (the orchestrating session's trial-ahead note of 13:46 on 2026-12-04)",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py (_head_safe); next/tests/unit/test_hub_state_trees.py (test_t_hub_refused)",
+    "problem": "Neither seam the note gives this run is repaired at the mark e62a55c9. (1) flags/plan_checks.py::_head_safe still calls `integration_head(root, config, repo=repo)` with the keyword in a single project too (line 474). flags-plan's later test replaces integration_head with a two-argument stand-in, which dies of a TypeError at the join. (2) tests/unit/test_hub_state_trees.py::test_t_hub_refused calls `vsdd(` (line 174) through the module import of line 15. hub-state's later passes change that import to `from tests.unit.hub_project import SESSION, make_hub`, so the name is undefined at the join (F821).",
+    "proposed_resolution": "(1) In _head_safe: `integration_head(root, config, repo=repo) if repo else integration_head(root, config)`. (2) Import the helper inside test_t_hub_refused: `from tests.unit.hub_project import vsdd`. Checked on this base by tests/unit/test_hub_gates*.py, tests/cross/test_*__hub_gates.py, tests/unit/test_flags_plan_*.py and tests/unit/test_hub_state_trees.py still passing.",
+    "packages": ["F5", "G2"],
+    "on_slice_path": false
+  }
+]

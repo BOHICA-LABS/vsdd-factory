@@ -172,6 +172,27 @@ test('open::survey: the re-ask, the repo pass-through, and the guidance segment'
   assert.ok(CLERK_LINES(withRepo).some((l) => /--repo origin/.test(l)))
 })
 
+test('open::survey at a hub: the frame\'s members name every member\'s path in the prompts', async () => {
+  // The survey's frame gives members [{name, path}] (the widening's
+  // WR-hub-gates-9); the open sentence names each member's path, and the
+  // toolchain ask names the members.
+  const hubRun = await runIngest({
+    frame: {
+      mode: 'project', source: '/proj', inventory: [],
+      members: [{ name: 'api', path: 'repos/api' }, { name: 'web', path: 'repos/web é' }],
+    },
+  })
+  const architecture = PROMPT_OF(hubRun, 'architecture')
+  assert.match(architecture, /The project is a hub of 2 members/)
+  assert.match(architecture, /repos\/api \(api\)/)
+  assert.match(architecture, /repos\/web é \(web\)/)
+  assert.match(architecture, /<member path>\/<file>/)
+  assert.match(architecture, /ask one \[\[repo\]\] table a member/)
+  // no frame members: no hub sentence, the single-project prompt stands
+  const single = await runIngest({})
+  assert.doesNotMatch(PROMPT_OF(single, 'architecture'), /The project is a hub of/)
+})
+
 test('args::forms: text and object agree; a foreign word is guidance; no doubled stop', async () => {
   const text = await runIngest({ args: 'keep the names' })
   const object = await runIngest({ args: { guidance: 'keep the names' } })
@@ -1014,4 +1035,43 @@ test('scenario::background_sentences: the tie to the shipped clerk file', async 
   // clerk file, and the contract would fail did the file lose it.
   assert.match(BACKGROUND_SENTENCES, /moved to the background/)
   assert.match(BACKGROUND_SENTENCES, /it re-attaches\. Otherwise wait for it, as the notice says\.$/)
+})
+
+test('cov::joined: the hub’s joined metrics drive the coverage step (the widening’s WR-hub-gates-4)', async () => {
+  // The joined answer rides the relay like one member's: its coverage keys
+  // are read, a pass closes the run, and a failed join opens the gap chain
+  // on the member-path prefixed names.
+  const joinedPass = {
+    ok: true, error: '', gate: 'ingest', subject: 'ingest', passed: true,
+    state: 'joined', sha: 'h0', evidence: 'e', failures: [],
+    metrics: {
+      repos: [
+        { repo: 'api', passed: true, sha: 'a', failures: 0 },
+        { repo: 'web', passed: true, sha: 'b', failures: 0 },
+      ],
+      share: 1, threshold: 0.8, uncited: [], uncited_total: 0,
+    },
+  }
+  const pass = await runIngest({ ...SCENARIOS.clean, gates: [joinedPass] })
+  assert.equal(pass.error, null, String(pass.error))
+  assert.deepEqual(pass.problems, [])
+  assert.equal(pass.result.coverage.threshold, 0.8)
+  const joinedFail = {
+    ...joinedPass,
+    passed: false,
+    sha: 'h1',
+    failures: ['api: the cited share is 0.5 (1 of 2)'],
+    metrics: {
+      ...joinedPass.metrics,
+      repos: [{ repo: 'api', passed: false, sha: 'a', failures: 1 }],
+      share: 0.5,
+      uncited: ['repos/api/app.py', 'repos/web é/lib.py'],
+      uncited_total: 2,
+    },
+  }
+  const run = await runIngest({ ...SCENARIOS.clean, gates: [joinedFail, joinedPass] })
+  assert.equal(run.error, null, String(run.error))
+  assert.deepEqual(run.problems, [])
+  assert.equal(run.result.coverage.rounds, 1, run.result.summary)
+  assert.match(PROMPT_OF(run, 'analyze-g-r1-c1'), /repos\/api\/app\.py/)
 })

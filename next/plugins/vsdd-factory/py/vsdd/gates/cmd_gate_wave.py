@@ -11,7 +11,7 @@ person. There is no ``--only`` (D11): its syntax gives none.
 from __future__ import annotations
 
 from ..cli.dispatch import Command, Refuse, Reply
-from . import gate_wave
+from . import gate_wave, hubgate
 
 _SUMMARY = "run every due wave check on the integration head as one job; write the round and the fix units"
 
@@ -21,6 +21,11 @@ _COMMAND = "wave"
 def _configure(parser) -> None:
     parser.add_argument("--wave", required=True, help="the wave id (W-<n>)")
     parser.add_argument("--run", required=True, help="the run the caller works in")
+    parser.add_argument(
+        "--repo",
+        default="",
+        help="the member whose part of the wave the gate measures, at a hub",
+    )
     parser.add_argument(
         "--settle",
         action="store_true",
@@ -59,9 +64,16 @@ def _run(inv, args) -> Reply:
         retry=inv.retry_command(),
         settle=bool(args.settle),
         session_id=session_id,
+        repo=str(getattr(args, "repo", "") or ""),
     )
+    # the hub refusals' exit code comes from the code the gate carries, in
+    # one home (5.1; the widening's WR-hub-gates-12): exit 2 for a
+    # caller-caused hub fault, exit 1 for a member's own state
+    hub_exit = hubgate.exit_code(result)
+    result = hubgate.strip(result)
     error = str(result.get("error", "") or "")
-    if not result.get("ok") and error.startswith(gate_wave.USAGE_ERRORS):
+    if hub_exit == 2 or (hub_exit is None and not result.get("ok")
+                         and error.startswith(gate_wave.USAGE_ERRORS)):
         # A caller-caused fault: exit 2, naming the key (5.1 a, row 9).
         raise Refuse(error)
     if result.get("state") != "pending":

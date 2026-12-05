@@ -195,8 +195,21 @@ def layer_now(root, cycle: str) -> dict[str, list[str]]:
 
 
 def _wave_fixed(root, cycle: str, wave: str) -> bool:
+    """Whether the wave's layer stands (the widening's hub-gates): at a hub
+    a member's part of the wave holds a closure — ``SH.wave_parts``, so an
+    in-progress wave is laid out afresh; in a single project the wave
+    closure's own existence."""
+    from ..config import load
+    from ..hub import is_hub
     from ..state.cycles import closure_read
+    from ..state.store import root_of
 
+    root = root_of(root)
+    if is_hub(load(root / ".factory" / "factory.toml")):
+        from ..state import hub as SH
+
+        return any(part is not None
+                   for _name, part in SH.wave_parts(root, cycle, str(wave)))
     return closure_read(root, cycle, "wave", str(wave)) is not None
 
 

@@ -279,7 +279,7 @@ def test_usage(tmp_path):
     assert code == 2
     code, result, err = _run(ns, "--run", ns.run, "--repo", "x")
     assert code == 2
-    assert "--repo is not built" in result["error"]
+    assert "--repo x: this project is not a hub" in result["error"]
     code, result, err = _run(ns, "--run", ns.run, "--only", "nosuch")
     assert code == 2
     assert result["error"] == ("unknown check nosuch; the checks of gate sweep "
@@ -297,7 +297,7 @@ def test_hub_refused(tmp_path):
     set_keys(ns.root, "project", layout="hub")
     code, result, err = _run(ns, "--run", ns.run)
     assert code == 2, (result, err)
-    assert result["error"] == "gate sweep is not built for a hub"
+    assert result["error"].startswith("gate sweep at a hub needs --repo <name>")
     assert result["gate"] == "sweep" and result["subject"] == "sweep"
 
 

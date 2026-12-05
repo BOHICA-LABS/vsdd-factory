@@ -9,9 +9,16 @@ sources: [BLUEPRINT.md#4.9, state.md#2.16]
 
 Starts the product on its own port for a demo, a UI review or scenario evaluation, recorded with the caller.
 
+## At a hub
+
+At a hub a story's product runs in the story's worktree and the member's `commands.run`; a subject that
+is no story id runs in the named member's integration worktree — `--repo <name>` is required at a hub
+(the refusal names the command and the members), and `--head <commit>` with it. The head is checked
+against the member's git and the member's integration branch.
+
 ## Syntax
 
-`vsdd env start --subject <id> [--head <commit>]`
+`vsdd env start --subject <id> [--head <commit>]`; `--repo <name>` at a hub.
 
 ## What it does
 

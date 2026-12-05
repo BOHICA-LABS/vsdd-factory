@@ -338,11 +338,228 @@ def test_t20_hub_refusal(tmp_path):
     set_keys(root, "project", layout="hub")
     hub = _Path(root) / ".factory" / "factory.toml"
     hub.write_text(hub.read_text(encoding="utf-8")
+                   + '\n[[repo]]\nname = "twin"\npath = "repos/twin"\n'
+                     'url = "https://x.test/t"\n', encoding="utf-8")
+    _seed_member(root, "twin", {"README.md": "# twin\n"})
+    with gp.surveys_installed():
+        result = FR.measure(root, "", run, delta_file=str(gp.delta_file(root)))
+    # at a hub the route runs (the widening's hub-gates): the delta's
+    # cross_repo names members, so the route answers on the hub's cycle
+    assert result["ok"] is True, result
+    crossing = gp.delta_file(
+        root, intent="enhancement", files_estimate=4, contracts_changed=[],
+        contracts_added=[], cross_repo=["nope", "twin"])
+    with gp.modules_installed([("app", ["app/**"], "low")]):
+        with gp.surveys_installed():
+            refused = FR.measure(root, "", run, delta_file=str(crossing))
+    assert refused["ok"] is False
+    assert "no [[repo]] entry" in " ".join(refused["failures"]), refused
+
+
+def test_t20_escaping_member_designed(tmp_path):
+    """A hub whose ``[[repo]]`` entry names a path outside the project gets
+    a designed answer, not an escaping HubError (the widening's ORCH-428):
+    the route answers ``ok`` false naming the member's path, and the plan
+    gate answers ``P-READY:unmeasurable`` with the same sentence."""
+    from pathlib import Path as _Path
+    from tests.unit._repo import set_keys
+
+    root = gp.project(tmp_path)
+    run = gp.feature_run(root, "trivial")
+    set_keys(root, "project", layout="hub")
+    hub = _Path(root) / ".factory" / "factory.toml"
+    hub.write_text(hub.read_text(encoding="utf-8")
                    + '\n[[repo]]\nname = "twin"\npath = "../twin"\n'
                      'url = "https://x.test/t"\n', encoding="utf-8")
     with gp.surveys_installed():
-        result = FR.measure(root, "", run, delta_file=str(gp.delta_file(root)))
-    assert result["ok"] is False and "hub" in result["error"]
+        refused = FR.measure(root, "", run, delta_file=str(gp.delta_file(root)))
+    assert refused["ok"] is False, refused
+    assert "the member path ../twin is not a relative path inside the project" \
+        in json.dumps(refused), refused
+    findings = gate_plan._p_ready({
+        "root": root, "config": gate_plan._config(root), "cycle": "c-feat-1",
+    })
+    unmeasured = [one for one in findings
+                  if one.get("key", "").startswith("P-READY:unmeasurable")]
+    assert unmeasured, findings
+    assert any("../twin" in one["title"] for one in unmeasured), unmeasured
+
+
+def test_t20_member_lacks_measured_once_a_member(tmp_path):
+    """At a hub the readiness lacks are measured once a ``[[repo]]`` entry,
+    with the member's own head, paths and commands
+    (fix-scaffold-lack-C1-3): a member holding app.py lacks no scaffold
+    though the hub's own head tracks README.md alone, and a member holding
+    notes alone lacks the scaffold named for it — the chore that meets it
+    carries ``repo:``."""
+    from tests.unit.hub_project import make_hub
+    from vsdd.config import load as _load
+    from vsdd.state import hub as SH
+
+    hub = make_hub(tmp_path)
+    config = _load(hub / ".factory" / "factory.toml")
+    assert SH.site(hub, "api", config=config).git != hub
+    lacks = gate_plan.planned_lacks(hub, config)
+    assert not any(one.endswith(": scaffold") for one in lacks), lacks
+    assert "scaffold" not in lacks, lacks
+    # web's checkout holds notes alone: the scaffold lack is web's, named,
+    # while api's app.py keeps api clear of it
+    web = hub / "repos" / "web é"
+    (web / "app.py").unlink()
+    (web / "notes.md").write_text("# notes\n", encoding="utf-8")
+    _member_commit(web, "notes alone")
+    lacks = gate_plan.planned_lacks(hub, config)
+    assert "web: scaffold" in lacks, lacks
+    assert "api: scaffold" not in lacks, lacks
+    # the plan gate's finding names the member and asks the chore for repo:
+    findings = gate_plan._p_ready({"root": hub, "config": config,
+                                   "cycle": "c-1"})
+    member_findings = [one for one in findings
+                       if "lack: web: scaffold" in str(one.get("key", ""))]
+    assert member_findings, findings
+    assert "repo: web" in member_findings[0]["title"], member_findings
+    assert not any(str(one.get("key", "")).endswith("lack: scaffold")
+                   for one in findings), findings
+
+
+def _seed_member(root, name: str, files: dict) -> None:
+    """One member checkout inside the project's hub, on the hub's
+    integration branch (a member has no state tree of its own): a git
+    repository of its own seeded with ``files``. The checkout alone stands
+    — no remote, so the identity rides on the commit and never on a push."""
+    import subprocess
+
+    directory = root / "repos" / name
+    directory.mkdir(parents=True)
+    subprocess.run(["git", "init", "-q", "-b", "develop"], cwd=directory,
+                   check=True, capture_output=True)
+    for rel, text in files.items():
+        path = directory / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+    identity = ["-c", "user.email=factory@example.test",
+                "-c", "user.name=Factory Test"]
+    subprocess.run(["git", *identity, "add", "-A"], cwd=directory,
+                   check=True, capture_output=True)
+    subprocess.run(["git", *identity, "commit", "-qm", f"seed {name}"],
+                   cwd=directory, check=True, capture_output=True)
+    return directory
+
+
+def _chore_md(story: str, repo: str) -> str:
+    """One readiness chore of the method ``repo-setup``, its ``repo:`` the
+    member the finding asks for."""
+    return "\n".join([
+        "---", f"id: {story}", "title: The readiness chore", "status: draft",
+        "cycle: c-feat-1", "kind: chore", "priority: P1",
+        "criticality: medium", f"repo: {repo}",
+        "impl_method: repo-setup", "contracts: [BC-1.01.001]",
+        "---", "", "## Acceptance criteria", "", "### AC-1 (BC-1.01.001)",
+        "The chore is done.", "",
+    ])
+
+
+def _trivial_delta(root):
+    """The trivial delta: the grammar's nine keys with no contract change."""
+    return gp.delta_file(root, contracts_changed=[], contracts_added=[])
+
+
+def test_t20_readiness_items_at_a_hub_are_schema_clean(tmp_path):
+    """A trivial route at a hub whose member holds a README alone: the
+    readiness item carries the bare lack in ``need`` and the member in
+    ``repo``, so the shipped route-data schema answers nothing (the
+    widening's widen-hub-gates-r2-C1-1); the plan gate's ``_missing`` lists
+    the need until a chore with the member's ``repo:`` is admitted, and a
+    chore of another member meets nothing (fix-scaffold-lack-C1-3)."""
+    from tests.unit._repo import set_keys
+
+    root = gp.project(tmp_path)
+    run = gp.feature_run(root, "trivial")
+    set_keys(root, "project", layout="hub")
+    hub = root / ".factory" / "factory.toml"
+    hub.write_text(hub.read_text(encoding="utf-8")
+                   + '\n[[repo]]\nname = "twin"\npath = "repos/twin"\n'
+                     'url = "https://x.test/t"\n'
+                   + '\n[[repo]]\nname = "api"\npath = "repos/api"\n'
+                     'url = "https://x.test/a"\n', encoding="utf-8")
+    _seed_member(root, "twin", {"README.md": "# twin\n"})
+    _seed_member(root, "api", {"app.py": "VALUE = 1\n", "README.md": "# api\n"})
+    with gp.surveys_installed(), gp.modules_installed([("app", ["app/**"], "low")]):
+        result = FR.measure(root, "", run, delta_file=str(_trivial_delta(root)))
+    assert result["ok"] is True, result
+    assert result["route"] == "trivial", result
+    assert validate(result, schema_of("route-data"), _registry()) == []
+    scaffold = [one for one in result["readiness"]
+                if one["need"] == "scaffold" and one["repo"] == "twin"]
+    assert scaffold == [{"need": "scaffold", "kind": "chore",
+                         "method": "repo-setup", "repo": "twin",
+                         "depends_on": []}], result["readiness"]
+    # P-CL-R3: each member-named item is listed until the chore with its
+    # member's repo: is admitted — two scaffold items stand, api's is met
+    # by the api chore, twin's by the twin chore
+    missing = gate_plan._missing(root, "c-feat-1")
+    assert missing.count("scaffold") == 2, missing
+    gp.write_story(root, "S-0.01", _chore_md("S-0.01", "api"))
+    gp.admit_story(root, run, "S-0.01")
+    # the plan gate's finding stands while no chore of the member's repo:
+    # meets it (fix-scaffold-lack-C1-3)
+    ctx = {"root": root, "config": gate_plan._config(root), "cycle": "c-feat-1"}
+    ready = [one for one in gate_plan._p_ready(ctx)
+             if "lack: twin: scaffold" in str(one.get("key", ""))]
+    assert ready, gate_plan._p_ready(ctx)
+    missing = gate_plan._missing(root, "c-feat-1")
+    assert missing.count("scaffold") == 1, missing
+    gp.write_story(root, "S-0.02", _chore_md("S-0.02", "twin"))
+    gp.admit_story(root, run, "S-0.02")
+    assert "scaffold" not in gate_plan._missing(root, "c-feat-1")
+    ready = [one for one in gate_plan._p_ready(ctx)
+             if "lack: twin: scaffold" in str(one.get("key", ""))]
+    assert not ready, gate_plan._p_ready(ctx)
+
+
+def test_t20_member_not_cloned_unmeasurable(tmp_path):
+    """A member not cloned is a designed refusal, never a pass that
+    measures the entry's lacks away (the widening's
+    widen-hub-gates-r2-C1-2; plan 5.1 row 1): the plan gate answers
+    ``P-READY:unmeasurable`` naming the member, and the route answers
+    ``ok`` false with the site's M4 sentence."""
+    from tests.unit._repo import set_keys
+
+    root = gp.project(tmp_path)
+    run = gp.feature_run(root, "trivial")
+    set_keys(root, "project", layout="hub")
+    hub = root / ".factory" / "factory.toml"
+    hub.write_text(hub.read_text(encoding="utf-8")
+                   + '\n[[repo]]\nname = "twin"\npath = "repos/twin"\n'
+                     'url = "https://x.test/t"\n', encoding="utf-8")
+    member = _seed_member(root, "twin", {"README.md": "# twin\n"})
+    member.rename(root / "repos" / "twin-held")
+    ctx = {"root": root, "config": gate_plan._config(root), "cycle": "c-feat-1"}
+    findings = gate_plan._p_ready(ctx)
+    unmeasured = [one for one in findings
+                  if str(one.get("key", "")).startswith("P-READY:unmeasurable")]
+    assert unmeasured, findings
+    assert any("twin" in one["title"] for one in unmeasured), findings
+    with gp.surveys_installed(), gp.modules_installed([("app", ["app/**"], "low")]):
+        refused = FR.measure(root, "", run, delta_file=str(_trivial_delta(root)))
+    assert refused["ok"] is False, refused
+    assert "twin" in json.dumps(refused), refused
+
+
+def _member_commit(root, message: str) -> None:
+    """One member commit with the fixture's identity, loud (the widening's
+    WR-hub-gates-11): pr mode's target head is the remote's, so the push
+    rides with the commit."""
+    import subprocess
+
+    identity = ["-c", "user.email=factory@example.test",
+                "-c", "user.name=Factory Test"]
+    subprocess.run(["git", *identity, "add", "-A"], cwd=root, check=True,
+                   capture_output=True)
+    subprocess.run(["git", *identity, "commit", "-qm", message], cwd=root,
+                   check=True, capture_output=True)
+    subprocess.run(["git", "push", "-q", "origin", "HEAD:main"], cwd=root,
+                   check=True, capture_output=True)
 
 
 def test_t20_cross_repo_refused_before_anything_is_written(tmp_path):
@@ -359,7 +576,7 @@ def test_t20_cross_repo_refused_before_anything_is_written(tmp_path):
         with gp.surveys_installed():
             refused = FR.measure(root, "", run, delta_file=str(crossing))
     assert refused["ok"] is False
-    assert "hub layout is not built yet" in refused["error"], refused["error"]
+    assert "this project is not a hub" in refused["error"], refused["error"]
     stored = closure_read(root, "c-feat-1", "feature", "") or {}
     assert stored["delta"]["digest"] == "0123456789abcdef"  # the seed, not ours
     assert cycle_read(root, "c-feat-1")["route"] == "standard"
@@ -587,7 +804,7 @@ def test_t20_cross_repo_refused_on_the_amendment_path(tmp_path):
     with gp.surveys_installed():
         refused = FR.measure(root, "", run, delta_file=str(crossing))
     assert refused["ok"] is False
-    assert "hub layout is not built yet" in refused["error"], refused["error"]
+    assert "this project is not a hub" in refused["error"], refused["error"]
     stored = closure_read(root, "c-feat-1", "feature", "") or {}
     assert stored["delta"]["digest"] == "0123456789abcdef"  # the seed, not ours
 

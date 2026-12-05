@@ -1,0 +1,337 @@
+"""The gates at a hub (plan widen/wave-4/hub-gates.md 3.1, packages G1, G2).
+
+One home of the per-member join: :func:`sites` resolves the sites a gate
+measures — the named member, the run's repository, or every member with a
+story in the cycle — and :func:`joined` is the one result over their
+measurements (D3: a member's measurement is the single-project gate given
+the member's view; what joins is this function). :func:`plan_rows` is the
+plan gate's H-REPO row, and :func:`repo_refusal` the ``repo_needed`` text
+the gates answer (wave-5 ORDER.md 9.5, M3's form).
+
+Nothing here writes: a member's measurement makes the single-project
+gate's own writes, under the names of ``VH.unit_subject`` (5.2).
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+__all__: list[str] = []
+
+_NO_REPO = "repo_needed"
+
+
+def _root(project) -> Path:
+    from ..state.store import root_of
+
+    return Path(root_of(project))
+
+
+def _config(root: Path):
+    from ..config import load
+
+    return load(root / ".factory" / "factory.toml")
+
+
+def sites(root, run, *, repo: str = "", every: bool = False, config=None) -> list:
+    """The sites a gate measures, in measure order (3.1): the named member;
+    else the run's ``repository``; else, with ``every``, every member with a
+    story in the run's cycle, in ``[[repo]]`` file order; else
+    ``HubError("repo_needed")``. ``--repo`` in a single project and ``--repo``
+    of no entry are ``HubError`` from :func:`vsdd.state.hub.site` itself
+    (M1, M6); a member not cloned is ``member_missing`` (M4). ``config``, the
+    configuration the caller read first (the widening's WR-hub-gates-7),
+    saves the reload whose ``ConfigError`` would bury the base's refusal.
+
+    The site's ``root`` is the hub's root and its ``git`` the member's
+    directory; ``config`` is the member's view, whose ``layout`` reads
+    ``single`` (D3)."""
+    from ..hub import HubError, is_hub
+    from ..state import hub as SH
+    from ..state.runs import run_require
+
+    root = _root(root)
+    if not is_hub(config if config is not None else _config(root)):
+        if repo:
+            return [SH.site(root, repo, config=config)]
+        return [SH.site(root, "", config=config)]
+    if repo:
+        return [SH.site(root, repo, config=config)]
+    record = run_require(root, run)
+    name = str(record.get("repository", "") or "")
+    if name:
+        return [SH.site(root, name, config=config)]
+    if every:
+        members = members_of_cycle(root, str(record.get("cycle", "") or ""))
+        if members:
+            return [SH.site(root, one, config=config) for one in members]
+    raise HubError(_NO_REPO, repo_refusal("the gate", root))
+
+
+
+def site_or_refusal(root, run: str, repo: str, command: str, config=None):
+    """The gate's site and its refusal, one home (the widening's
+    WR-hub-gates-18, where ``gate_wave._site_of`` and ``gate_sweep._site_of``
+    were the same function twice): a pair, the first site of the run or,
+    when the hub refuses, ``(message, code)`` — ``command`` named in the
+    ``repo_needed`` text, the hub code riding to the command's exit mapping
+    through :func:`carry` (the widening's WR-hub-gates-12). The subject of
+    the not-attempted answer stays each gate's own: the wave gate's names a
+    subject, the sweep's does not."""
+    from ..hub import HubError
+
+    try:
+        return sites(root, run, repo=repo, config=config)[0], None
+    except HubError as exc:
+        message = repo_refusal(command, root) if exc.code == "repo_needed" else exc.message
+        return None, (message, exc.code)
+
+
+def members_of_cycle(root, cycle: str) -> list:
+    """The members with a story in ``cycle``, in ``[[repo]]`` file order:
+    each story's ``repo`` frontmatter, validated — a story naming a member
+    that is no entry is ``HubError("unknown_repo")``. A story of no member
+    (frontmatter without ``repo``) holds no member here."""
+    from ..hub import is_hub, member_entry, names
+    from ..gates.planlib import stories_of
+
+    root = _root(root)
+    config = _config(root)
+    if not is_hub(config):
+        return []
+    known = names(config)
+    found: list[str] = []
+    for story in stories_of(root, cycle):
+        repo = str((story.get("meta") or {}).get("repo", "") or "")
+        if not repo:
+            continue
+        if member_entry(config, repo) is None:
+            from ..hub import HubError
+
+            raise HubError("unknown_repo", f"the story's repo {repo} is no [[repo]] entry")
+        if repo in known and repo not in found:
+            found.append(repo)
+    return found
+
+
+def hub_head(root) -> str:
+    """The hub head over EVERY ``[[repo]]`` member (the `head` of the gates'
+    hub path, the `sha` of the joined answer and the `head` a caller gives
+    ``GR.standing``): the string ``SH.head`` gives for all of them, the one
+    a hub-level survey holds as its ``head``. In a single project the
+    hub-level site's own head, which is the head of the project."""
+    from ..hub import is_hub, names
+    from ..state import hub as SH
+
+    root = _root(root)
+    config = _config(root)
+    if not is_hub(config):
+        return SH.head([SH.site(root, "")])
+    return SH.head([SH.site(root, name) for name in names(config)])
+
+
+def joined(results: list, head: str) -> dict:
+    """The one result over every member (3.1): ``passed`` when all are,
+    ``sha`` ``SH.head``, ``metrics.repos``, every failure line prefixed
+    ``<repo>: ``. Each element of ``results`` is one member's gate result
+    with the member's name under ``"repo"``. A member whose job still runs
+    — a ``pending`` answer — is the answer whole, with its retry remedy:
+    the join never folds a pending member into a finished one (the
+    widening's WR-hub-gates-C1-3). A member's ``error`` that its
+    ``failures`` already carry is not repeated (the widening's
+    WR-hub-gates-4); when the join is not ok, ``error`` names the first
+    failing member (the widening's WR-hub-gates-20). None of the keys a
+    joined release answer owes ``verify.js`` (WV-7: ``required``, ``needs``,
+    ``holdout``, ``holdout_batches``, ``base``, ``diff_patch``) stands
+    here: those are ``hub-run``'s to add (the plan's 1.3)."""
+    for one in results:
+        if one.get("state") == "pending":
+            return dict(one)  # the pending member's answer, retry included
+    rows: list[dict] = []
+    failures: list[str] = []
+    oks: list[bool] = []
+    for one in results:
+        name = str(one.get("repo", "") or "")
+        ok = one.get("ok", True) is not False
+        oks.append(ok)
+        rows.append({
+            "repo": name,
+            "passed": one.get("passed") is True,
+            "sha": str(one.get("sha", "") or ""),
+            "failures": len(one.get("failures") or []),
+        })
+        failures.extend(f"{name}: {line}" for line in (one.get("failures") or []))
+        error = str(one.get("error", "") or "")
+        if not ok and error and error not in (one.get("failures") or []):
+            failures.append(f"{name}: {error}")
+    return {
+        "ok": all(oks) if oks else False,
+        "passed": all(one["passed"] for one in rows) if rows else False,
+        "sha": str(head),
+        "state": "joined",
+        "error": failures[0] if failures else "",
+        "failures": failures,
+        "metrics": {"repos": rows},
+    }
+
+
+def repo_refusal(command: str, root) -> str:
+    """The ``repo_needed`` text of a gate (M3's form, wave-5 ORDER.md 9.5):
+    it names the command that was run and the members."""
+    from ..hub import names
+
+    members = ", ".join(names(_config(_root(root))))
+    return f"{command} at a hub needs --repo <name> (members: {members})"
+
+
+def plan_rows(ctx) -> list[dict]:
+    """The plan gate's H-REPO row (3.2), last in :data:`gate_plan.PLAN_CHECKS`:
+    at a hub each story of the cycle names an entry and, on a fast route
+    with a ``cross_repo`` delta, one of the delta's members. Nothing in a
+    single project."""
+    from ..hub import is_hub, member_entry
+
+    root = ctx["root"]
+    config = ctx.get("config") or _config(_root(root))
+    if not is_hub(config):
+        return []
+    from ..gates.planlib import finding
+
+    owner = _owner()
+    findings: list[dict] = []
+    fast = str(ctx.get("route", "")) in ("trivial", "bugfix", "hotfix")
+    cross = [str(one) for one in (ctx.get("cross_repo") or [])]
+    story = ctx.get("story")
+    stories = [story] if story else (ctx.get("cycle_stories")
+                                     or ctx.get("stories") or [])
+    for story in stories:
+        meta = story.get("meta") or {}
+        repo = str(meta.get("repo", "") or "")
+        if not repo:
+            findings.append(finding(
+                story.get("rel", ""), "H-REPO:no_member",
+                f"{story['id']} names no member: set repo = "
+                f"{' | '.join(str(one) for one in member_list(ctx))} in its frontmatter",
+                owner, category="traceability"))
+            continue
+        if member_entry(config, repo) is None:
+            findings.append(finding(
+                story.get("rel", ""), "H-REPO:no_entry",
+                f"{story['id']}'s repo {repo} is no [[repo]] entry", owner,
+                category="traceability"))
+            continue
+        if fast and cross and repo not in cross:
+            findings.append(finding(
+                story.get("rel", ""), "H-REPO:outside_delta",
+                f"{story['id']} touches {repo}, and the delta's cross-repo change "
+                f"names {', '.join(cross)}", owner, category="traceability"))
+    return findings
+
+
+def member_list(ctx) -> list:
+    from ..hub import names
+
+    return list(names(_config(_root(ctx["root"]))))
+
+
+# ---------------------------------------------------------------------------
+# The exit codes of the hub refusals (the widening's WR-hub-gates-12): one
+# home, mapped from the HubError code the gates carry on their not-attempted
+# results under the private ``_hub`` key.
+
+#: The codes 5.1 answers with exit 2 — what a caller causes.
+EXIT_TWO = frozenset({"not_hub", "bad_name", "unknown_repo", "repo_needed"})
+
+#: The codes 5.1 answers with exit 1 — a member's own state, not the
+#: caller's fault and never a usage error.
+EXIT_ONE = frozenset({"member_missing", "not_a_repository"})
+
+
+def carry(result: dict, code: str) -> dict:
+    """Record a hub refusal's code on a not-attempted result; the command
+    reads it through :func:`exit_code` and strips it with :func:`strip`
+    before its schema check."""
+    result["_hub"] = code
+    return result
+
+
+def exit_code(result: dict) -> int | None:
+    """The exit code 5.1 gives the carried code: 2 for a caller-caused hub
+    refusal, 1 for a member's own state, ``None`` for anything else."""
+    code = result.get("_hub")
+    if code in EXIT_TWO:
+        return 2
+    if code in EXIT_ONE:
+        return 1
+    return None
+
+
+def strip(result: dict) -> dict:
+    """Take the private ``_hub`` key off again."""
+    result.pop("_hub", None)
+    return result
+
+
+# ---------------------------------------------------------------------------
+# The git reads a member's part needs, raising (the widening's
+# WR-hub-gates-18): the caller answers a GitError as a refusal, and no broad
+# except turns a git fault into a measured answer.
+
+
+def member_head(site) -> str:
+    """The tip of the site's integration branch, read in the member's own
+    repository (F2: a member's commit is an invalid reference in the hub's
+    own). The reference is the branch's own ref, verified — a bare name
+    resolves a tag of the same name first (the widening's WR-hub-gates-C2-3).
+    ``GitError`` rises to the caller."""
+    from ..state import gitrun
+
+    return gitrun.git(site.git, "rev-parse", "--verify",
+                      f"refs/heads/{site.branch}^{{commit}}").strip()
+
+
+def is_ancestor(git_at, a: str, b: str) -> bool:
+    """Whether ``a`` is an ancestor of ``b``, read in the repository the
+    commits belong to. Exit 1 is git's answer "not an ancestor"; every other
+    ``GitError`` rises to the caller, answered as a refusal there (the
+    widening's WR-hub-gates-18)."""
+    from ..state import gitrun
+
+    try:
+        gitrun.git(git_at, "merge-base", "--is-ancestor", a, b)
+    except gitrun.GitError as exc:
+        if exc.returncode == 1:
+            return False
+        raise
+    return True
+
+
+def git_root(root, repo: str, path):
+    """The repository a worktree at ``path`` is registered with — the
+    member's own when ``repo`` names one (F2). The public reader of
+    :func:`vsdd.state.worktrees._git_root`, here because no unit edits
+    another's state file."""
+    from ..state.worktrees import _git_root
+
+    return _git_root(root, repo, path)
+
+
+def member_prefix(root, name: str) -> str:
+    """The member's directory under the project root, with the slash — the
+    prefix of the ``<member path>/<file>`` citation form (3.3). Empty at the
+    hub level or for an unknown member."""
+    from ..hub import is_hub, member_dir, member_entry
+
+    hub_config = _config(_root(root))
+    if not is_hub(hub_config):
+        return ""
+    entry = member_entry(hub_config, name)
+    if entry is None:
+        return ""
+    return f"{member_dir(_root(root), entry).relative_to(_root(root))}/"
+
+
+def _owner() -> str:
+    from ..gates import planlib as PL
+
+    return PL.owner_of("stories")

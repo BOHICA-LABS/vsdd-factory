@@ -50,6 +50,10 @@ Two parts of the condition, made exact:
 
 The worktree must be clean, as for every story gate ([[topic:gates]]).
 
+At a hub the story's member measures (the widening's hub-gates): the configuration is the member's view,
+the story's worktree is a worktree of the member's repository, and the cycle's baseline is the member's
+`ingest.<repo>` ([[record:baseline]]).
+
 ## Who may call it
 
 "The story's builder, `clerk`."

@@ -37,12 +37,15 @@ _LINE_RANGE_RE = re.compile(r"^(.+?):\d+(?:-\d+)?$")
 
 
 def measure(project, subject: str, run: str, *, wait: int | None = None, retry: str = "",
-            session_id: str | None = None) -> dict:
+            session_id: str | None = None, repo: str = "") -> dict:
     """The ingest gate's measurement (plan ``wave-2/baseline.md`` 3.4): the
     coverage in this process, the baseline through its job. The subject given
     is ignored — the gate answers and records under ``ingest`` (D11).
-    ``wait=0`` answers pending at once; ``None`` is the default 100
-    seconds."""
+    At a hub (the widening's hub-gates) one run measures every member with
+    the joined answer, or the member ``repo`` names alone; a member's
+    baseline is D4's ``ingest.<repo>``. ``wait=0`` answers pending at once;
+    ``None`` is the default 100 seconds."""
+    from ..hub import HubError
     from ..state import runs
     from ..state.store import StoreRefused, root_of as _root
 
@@ -55,14 +58,144 @@ def measure(project, subject: str, run: str, *, wait: int | None = None, retry: 
                 f"run {run!r} is a {record.get('workflow') or '?'} run, not an ingest run"
             )
         config = _project_config(root)
-        _refuse_hub(config)
         _refuse_approved(root)
-        head = _integration_head(root, config)
+        sites = _sites(root, config, repo,
+                       repository=str(record.get("repository", "") or ""))
     except Refused as exc:
         return not_attempted("ingest", "ingest", str(exc))
     except StoreRefused as exc:  # the run's store refusing
         return not_attempted("ingest", "ingest", str(exc))
-    cov = coverage(root, head)
+    except HubError as exc:  # a hub refusal: carried for the exit mapping
+        from . import hubgate
+
+        return hubgate.carry(not_attempted("ingest", "ingest", exc.message), exc.code)
+    results = []
+    for site in sites:
+        try:
+            answer = _measure_one(root, run, site, wait=wait, retry=retry,
+                                  session_id=session_id)
+        except (Refused, StoreRefused) as exc:
+            answer = not_attempted("ingest", "ingest", str(exc))
+        except HubError as exc:  # a member's own state: carried likewise
+            from . import hubgate
+
+            answer = hubgate.carry(not_attempted("ingest", "ingest", exc.message),
+                                   exc.code)
+        answer["repo"] = site.name
+        results.append(answer)
+    if len(sites) == 1 and not sites[0].name:
+        return results[0]
+    if len(results) == 1:
+        return results[0]
+    return _joined(root, results)
+
+
+def _joined(root, results: list) -> dict:
+    """The joined ingest answer (the plan's 3.1): one evidence record at the
+    hub head — the relay the step-results rule reads, which a joined answer
+    owed and lacked (the widening's WR-hub-gates-4) — and the coverage keys
+    beside ``metrics.repos``, so ``ingest.js``'s coverage step reads the
+    join as it reads one member's."""
+    from . import hubgate
+
+    head = hubgate.hub_head(root)
+    joined = hubgate.joined(results, head)
+    joined["gate"] = "ingest"
+    joined["subject"] = "ingest"
+    if joined.get("state") == "pending":
+        # a member whose baseline job still runs: its answer, retry
+        # included, is the run's answer — no evidence named and no relay
+        # written for a measurement that has not happened (the widening's
+        # WR-hub-gates-C1-3)
+        return joined
+    joined["evidence"] = record_path(root, "ingest", "ingest", head)
+    joined["metrics"].update(_coverage_keys(root, results))
+    from ..state.store import StoreRefused as _refused_of
+
+    try:
+        _relay(root, head, bool(joined["passed"]))
+    except _refused_of as exc:
+        # a refused relay record is no pass: the step-results rule would
+        # refuse the result behind the gate's back (the review's finding 15)
+        return not_attempted("ingest", "ingest",
+                             f"the relay record was refused: {exc.code}", sha=head)
+    return joined
+
+
+def _coverage_keys(root, results: list) -> dict:
+    """The coverage keys of the joined answer (the widening's WR-hub-gates-4):
+    the strictest share, and every uncited file under its member-path prefix."""
+    from . import hubgate
+
+    share = None
+    uncited: list[str] = []
+    total = 0
+    for one in results:
+        metrics = one.get("metrics") or {}
+        if "share" not in metrics:
+            continue
+        value = float(metrics["share"])
+        share = value if share is None else min(share, value)
+        prefix = hubgate.member_prefix(root, str(one.get("repo", "")))
+        uncited.extend(f"{prefix}{name}" for name in (metrics.get("uncited") or []))
+        total += int(metrics.get("uncited_total", 0) or 0)
+    if share is None:
+        return {}
+    uncited.sort()
+    return {"share": share, "threshold": COVERAGE_MIN,
+            "uncited": uncited[:200], "uncited_total": total}
+
+
+def _sites(root, config, repo: str, repository: str = "") -> list:
+    """The sites the run measures (the plan's 3.1): in a single project the
+    project's own; at a hub the named member, else the run's repository —
+    the refusal's own remedy, typed (the widening's WR-hub-gates-4) — else
+    one run over every member, the ``[[repo]]`` entries in file order, for a
+    baseline precedes the first cycle and names no story."""
+    from ..hub import HubError, is_hub, names
+    from ..state import hub as SH
+    from . import hubgate
+
+    if not is_hub(config):
+        if repo:
+            # a caller-caused fault: carried for the exit mapping, exit 2
+            # (the widening's WR-hub-gates-12) — never a bare Refused, which
+            # answered exit 1 outside the one mapping
+            raise HubError("not_hub", f"--repo {repo}: this project is not a hub")
+        return [SH.site(root, "")]
+    if repo:
+        return [SH.site(root, repo)]
+    if repository:
+        return [SH.site(root, repository)]
+    members = list(names(config))
+    if not members:
+        # at a hub every refusal of the site resolution is a HubError, so
+        # the command's one exit mapping holds it (the widening's
+        # WR-hub-gates-12; the round's widen-hub-gates-r1-C2-1): a bare
+        # Refused here answered exit 1 outside the mapping
+        raise HubError("repo_needed", hubgate.repo_refusal("gate ingest", root))
+    return [SH.site(root, name) for name in members]
+
+
+def _measure_one(root, run: str, site, *, wait, retry, session_id) -> dict:
+    """One site's measurement (D3): the single-project ingest given the
+    site — at a member, the coverage counts the member's tree and the head
+    is the member's integration branch's tip, read in the member."""
+    if site.name:
+        from ..state.gitrun import GitError
+        from . import hubgate
+
+        try:
+            head = hubgate.member_head(site)
+        except GitError as exc:
+            raise Refused(
+                f"no local integration branch {site.branch!r} of {site.name} to "
+                f"measure: {exc}") from exc
+        prefix = hubgate.member_prefix(root, site.name)
+        cov = coverage(root, head, git_at=site.git, cite_prefix=prefix)
+    else:
+        head = _integration_head(root, site.config)
+        cov = coverage(root, head)
     _texts, unreadable = _analysis_texts(root)
     passed = not unreadable and cov["share"] >= COVERAGE_MIN
     failures: list[str] = []
@@ -70,7 +203,7 @@ def measure(project, subject: str, run: str, *, wait: int | None = None, retry: 
         failures = ([f"an analysis file cannot be read: {unreadable[0]}"] if unreadable
                     else [_share_failure(cov)])
     outcome = _baseline_attach(root, run, head, wait=wait, retry=retry,
-                               session_id=session_id)
+                               session_id=session_id, repo=site.name)
     if outcome.pending:
         return dict(outcome.output)  # the pending object alone
     taken, error = _baseline_answer(head, outcome.output)
@@ -80,9 +213,11 @@ def measure(project, subject: str, run: str, *, wait: int | None = None, retry: 
         **cov,
         "baseline": taken,
     }
+    from ..state.store import StoreRefused as _refused_of
+
     try:
         _relay(root, head, passed)
-    except StoreRefused as exc:
+    except _refused_of as exc:
         # a refused relay record is no pass: the step-results rule would
         # refuse the result behind the gate's back (the review's finding 15)
         return not_attempted("ingest", "ingest",
@@ -121,12 +256,7 @@ def _project_config(root):
         raise Refused(f"the configuration is invalid: {exc}") from exc
 
 
-def _refuse_hub(config) -> None:
-    if config.get("project", "layout") == "hub":
-        raise Refused(
-            "the project is a hub: gate ingest measures one repository, so it runs in "
-            "a repository's own checkout, never at the hub"
-        )
+
 
 
 def _refuse_approved(root) -> None:
@@ -154,14 +284,24 @@ def _integration_head(root, config) -> str:
 # The coverage (D9)
 
 
-def coverage(root, head: str) -> dict:
+def coverage(root, head: str, git_at=None, cite_prefix: str = "") -> dict:
     """The cited share of the source files at ``head`` (D9): total, the files
     of ``git ls-tree -r -z --name-only <head>`` in class ``source``; cited,
     those a citation names in a ``*.md`` directly under :data:`ANALYSIS_DIR`.
     ``uncited`` is cut to 200 names, ``uncited_total`` is the whole count."""
 
-    listed = _source_files(root, head)
-    cited = citations(root, set(listed))
+    listed = _source_files(root, head, git_at=git_at)
+    matchable = set(listed)
+    if cite_prefix:
+        # the widening's <member path>/<file> citation form (3.3): a
+        # citation of the member's path under the project root names the
+        # member's file too
+        matchable |= {f"{cite_prefix}{one}" for one in listed}
+    cited_raw = citations(root, matchable)
+    cited = {
+        one[len(cite_prefix):] if cite_prefix and one.startswith(cite_prefix) else one
+        for one in cited_raw
+    }
     total = len(listed)
     uncited = sorted(set(listed) - cited)
     return {
@@ -174,13 +314,16 @@ def coverage(root, head: str) -> dict:
     }
 
 
-def _source_files(root, head: str) -> list[str]:
+def _source_files(root, head: str, git_at=None) -> list[str]:
     """Every path of the commit in class ``source``, exactly as ``git
-    ls-tree -z`` prints it (a path may hold spaces and non-ASCII)."""
+    ls-tree -z`` prints it (a path may hold spaces and non-ASCII); the git
+    runs at ``git_at`` — a member's own repository — while the classes are
+    the project's (the widening's hub-gates)."""
     from .. import project as project_mod
     from ..state.store import git
 
-    raw = git(root, "ls-tree", "-r", "-z", "--name-only", head)
+    raw = git(git_at if git_at is not None else root, "ls-tree", "-r", "-z",
+              "--name-only", head)
     names = [one for one in raw.split("\0") if one]
     if not names:
         return []
@@ -250,8 +393,10 @@ def _analysis_texts(root) -> tuple[list[str], list[str]]:
 # The baseline job
 
 
-def _baseline_attach(root, run: str, head: str, *, wait, retry, session_id):
-    """Attach to the ``baseline take`` job keyed by the head (3.4)."""
+def _baseline_attach(root, run: str, head: str, *, wait, retry, session_id,
+                     repo: str = ""):
+    """Attach to the ``baseline take`` job keyed by the head (3.4); at a
+    member, ``repo`` names it and the record is D4's ``ingest.<repo>``."""
     from . import jobs
 
     job = jobs.JobSpec(
@@ -259,7 +404,7 @@ def _baseline_attach(root, run: str, head: str, *, wait, retry, session_id):
         subject="ingest",
         commit=head,
         work="vsdd.gates.baseline:take_work",
-        args={"name": "ingest", "commit": head},
+        args={"name": "ingest", "commit": head, "repo": repo},
         error_shape={"gate": "ingest"},
         session_id=session_id,
     )

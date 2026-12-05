@@ -7,14 +7,16 @@ sources: [BLUEPRINT.md#4.13, state.md#2.8, pipeline.md#2.9.8]
 
 # Baseline
 
-The baseline is the closure record of an ingest, an import or a release:
+The baseline is the closure record of an ingest, an import or a release; at a hub a member's baseline is workflow `ingest`, subject `<repo>` (D4), read by the member's stories' gates.
 `cycles/_standing/units/ingest.json` (or `import.json`, `release.json`), a closure record with a `baseline`
 object (fields in [[schema:baseline]]). Tracked. A cycle's `cycle.json` names its baseline; the name is
 `ingest` or `import`, and any value that is neither — the version [[command:release]] writes, or the tag
 the hotfix opening writes — names the standing `release` record ([`cycle.json`'s `baseline`](#read)). Its
 lists are too long for one closure record, which is
 capped at 16,000 bytes, so each list is cut into page records — closures of workflow `baseline-page`,
-subject `<name>-<part>-<NNN>`, closure state `baseline-page` — written before the summary and read only
+subject `<name>-<part>-<NNN>` — at a member `subject <name>.<repo>-<part>-<NNN>`, for the member's
+records sit beside the single project's — closure state `baseline-page` — written before the summary and
+read only
 when the summary counts them; a page beyond the summary's count is not counted.
 A kill between pages, or between the pages and the summary, leaves such pages, and the next measure
 writes pages 1 to n again. A record at a page's path that is no baseline page refuses the write

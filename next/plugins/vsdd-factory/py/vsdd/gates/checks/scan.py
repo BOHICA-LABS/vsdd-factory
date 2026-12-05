@@ -156,8 +156,12 @@ def _tracked(scope, report) -> bool:
 
 
 def _part(scope):
+    # at a member the baseline is the member's (the widening's
+    # WR-hub-gates-SO-1); the base shape stands in a single project
+    repo = str(getattr(scope, "repo", "") or "")
     try:
-        record = bl.load(root_of(scope.root), scope.cycle)
+        record = bl.load(root_of(scope.root), scope.cycle, repo=repo) if repo \
+            else bl.load(root_of(scope.root), scope.cycle)
     except bl.BaselineError:
         return None  # strict: each severe result fails (D9's rule, D11)
     if record is None:

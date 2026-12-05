@@ -1,0 +1,98 @@
+[
+  {
+    "id": "WR-hub-gates-2",
+    "outcome": "not-fixed",
+    "what_was_done": "Minor remainder only; the blocker's five parts are gone. Measured: F821 clean; `vsdd gate release --run R --json` at the hub answers exit 0, state joined, sha = hubgate.hub_head over every member; hg-10, hg-13, hg-14 and a break of the worker's subject (unit_subject -> cycle) each fail a test. Still untested: (a) the worker's unit filter, `_measured`'s `_delivered_units(root, cycle, repo=repo)` -> without repo, fails no test (3 passed); (b) the served path under `<cycle>.<repo>`, `_measure_one`'s `cycle_for_subject = unit_subject(cycle, repo)` -> `cycle`, fails no test (the repeat call in g::release re-measures and still passes). A pending member swallowed by the join is the new class entry WR-hub-gates-C1-3.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py; next/tests/unit/test_hub_gates.py::test_release"
+  },
+  {
+    "id": "WR-hub-gates-3",
+    "outcome": "not-fixed",
+    "what_was_done": "The behaviour is fixed: probe with a member suite holding one failing case gives exit 0, each member's BL.read(..., repo=) reads tests ('ids', 1) with facts {suite, junit} set, and BL.read(hub, 'ingest') is None; the docstring is first. The tests part is not done: hg-15 (contracts reader) and hg-16 (facts) hold, but the parts' page reader, read()'s `_read_part_items(root, name, part_name, row, repo=repo)` -> without repo, fails no test (1 passed), because g::ingest's member suite has no failing case. The finding's test (a failing case, then BL.read(..., repo='api') holds that id, then a story gate of api reads the member record) is not written.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py; next/tests/unit/test_hub_gates.py::test_ingest"
+  },
+  {
+    "id": "WR-hub-gates-4",
+    "outcome": "not-fixed",
+    "what_was_done": "Behaviour fixed and measured: `vsdd gate ingest --run R --json` at the hub exits 0 (state joined, evidence named, schema valid), `--repo web` exits 0; the pending return, the relay and the coverage keys each fail g::ingest on their break. Not tested: the command's --repo (cmd_gate_ingest passes repo=\"\" -> 14 passed), the run's repository (`if repository:` -> `if False:` -> 14 passed), the failure line not doubled (hubgate.joined back to `if not ok and error:` -> 16 passed); no test goes through the dispatcher or a node test of ingest.js's coverage step, as the finding asked. The new --repo's unknown entry crashes as an internal error: under WR-hub-gates-12.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_ingest.py, cmd_gate_ingest.py, hubgate.py; next/tests/unit/test_hub_gates.py::test_ingest"
+  },
+  {
+    "id": "WR-hub-gates-5",
+    "outcome": "not-fixed",
+    "what_was_done": "The member filter is built and held (its removal and the root as site.git each fail g::wave; hg-11 holds). The finding's own break `no repo on the scope` (gate_wave._measured's `repo=repo,` dropped from treejob.Scope) fails no test: 14 passed. scope.repo is what makes the wave gate read the member's baseline ingest.<repo>; no test of a member's part has a baseline.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py::_measured; next/tests/unit/test_hub_gates.py::test_wave"
+  },
+  {
+    "id": "WR-hub-gates-6",
+    "outcome": "not-fixed",
+    "what_was_done": "The behaviour is fixed (probe: after a joined release, GR.standing(hub, 'c-1', head=hub_head) answers ok true, complete true, sha the hub head). No test runs standing at a hub: the finding's breaks each fail nothing: the hub head passed to the member reads (16 passed), complete forced True (16 passed), ok forced True with the error dropped (16 passed). The fixer's cited tests (g::release, the X test, hg-10) never call standing.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py::_standing_joined; next/tests/unit/test_hub_gates.py"
+  },
+  {
+    "id": "WR-hub-gates-7",
+    "outcome": "not-fixed",
+    "what_was_done": "The behaviour is fixed (probe, single project, broken factory.toml: gate_wave.measure and gate_sweep.measure answer 'the configuration could not be loaded: ...'; env's R10 skip held by test_env_head_flow.py::test_config_none_skips_branch_check, whose break fails it). The cited wave and sweep tests cannot hold it: test_gate_wave_cli.py::test_bad_config_and_no_test_command and test_gate_sweep_cli.py::test_configuration_refused fail at the base and at the mark on '[origin/unjudged]' before the configuration is read; with the site read first again in either gate the unit's tests stay green (14 passed). The finding's direct-call test is not written for gate wave and gate sweep.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py::_measure, gate_sweep.py::_measure"
+  },
+  {
+    "id": "WR-hub-gates-8",
+    "outcome": "not-fixed",
+    "what_was_done": "The stand-in tests are green (test_env_head_flow, test_gate_release_job::test_cannot_measure, test_hub_state_trees). Still red at the mark and green at the base: tests/unit/test_env_head_cli.py::test_break_table_is_honest (AssertionError: EH-B1, 0 == 1). The nine break entries of the units below still match nothing at the mark and matched once at the base: env_head EH-B1, EH-B2, EH-B3, EH-B10, EH-B12, EH-B19; flags_plan c1-counts-when-not-scanned; gate_release gr5-prepare-after-set-integration, gr5-proof-skipped. The account's 'test_env_head_cli::test_break_table_is_honest green' is not true of the mark.",
+    "where": "next/tests/unit/env_head_breaks.json, flags_plan_breaks.json, gate_release_breaks.json; next/plugins/vsdd-factory/py/vsdd/gates/env.py, gatelib.py, flags/plan_checks.py"
+  },
+  {
+    "id": "WR-hub-gates-10",
+    "outcome": "not-fixed",
+    "what_was_done": "g::wave, g::sweep and g::release now run the real gates. Still as the review found: g::story calls gatelib.resolve_story only (no gate red or green runs; no worktree or baseline ingest.api is checked); g::cross_hold calls gate_plan._h_repo and _hub_names by hand, not feature route --delta-file, gate plan --story or the hold of checkpoint feature; X/test_gate_sweep__hub_gates.py runs no member's sweep, X/test_flags_jobs__hub_gates.py builds a Scope by hand, X/test_flags_plan__hub_gates.py ends with `assert Path` (all three unchanged); test_hub_state_trees.py::test_t_hub_refused still asserts only `\"gate\" in text`. The plan's break `no repo on the scope` is not held (see WR-hub-gates-5).",
+    "where": "next/tests/unit/test_hub_gates.py; next/tests/cross/test_gate_sweep__hub_gates.py, test_flags_jobs__hub_gates.py, test_flags_plan__hub_gates.py; next/tests/unit/test_hub_state_trees.py"
+  },
+  {
+    "id": "WR-hub-gates-12",
+    "outcome": "not-fixed",
+    "what_was_done": "Class not closed. gate wave, gate sweep and gate release now map the carried code (probes: repo_needed and --repo nope exit 2, member missing exit 1; c27/c28 breaks fail g::missing and g::refused). Two commands are outside the one mapping: (1) env start's repo_needed exits 1 (`vsdd env start --subject cycle-x --head <sha> --json` at the hub: exit 1, 'env start at a hub needs --repo <name> (members: api, web)'), because env._site_of returns hubgate.repo_refusal's string; g::env pins `code == 1`. (2) gate ingest catches no HubError: `vsdd gate ingest --run R --repo nope` answers exit 2 'internal error: HubError: --repo nope is no [[repo]] entry', and a member not cloned in the joined run answers exit 2 'internal error: HubError: member web is not cloned at ...' where 5.1 gives M4 exit 1. The --repo of (2) was made reachable by this round's WR-4 fix.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/env.py::_site_of, gate_ingest.py::measure/_sites, cmd_gate_ingest.py; next/tests/unit/test_hub_gates.py::test_env"
+  },
+  {
+    "id": "WR-hub-gates-13",
+    "outcome": "not-fixed",
+    "what_was_done": "The loop is built (probe: a cycle-level _flags_outcome at a hub with flags on runs PC.plan once a member, metrics.members ['api', 'web']); F-FILL is named with its reason. No test fails for it: gate_plan's `members = _hub_names(ctx)` -> `None` and gate_spec's `names = _hub_names(scope)` -> `None` each leave test_hub_gates.py and X/test_flags_plan__hub_gates.py green (15 passed). g::cross_hold only asserts _hub_names' list. The finding asked for a test through the gates.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py::_flags_outcome, gate_spec.py::_f_choice; next/tests/unit/test_hub_gates.py::test_cross_hold"
+  },
+  {
+    "id": "WR-hub-gates-14",
+    "outcome": "not-fixed",
+    "what_was_done": "The rule is built as the finding proposed (fixed when any part of SH.wave_parts holds a closure). The test cannot tell 'a closure exists' from 'the part is closed': it writes W-01.api with state closed. A break to `any(part is not None and part.get('state') == 'closed' ...)` fails nothing (1 passed); reverting to SH.wave_closed fails only by an ArtifactError (the test's S-1.01 has no story file), not by the rule. The finding's test, an OPEN W-01.api part keeping W-01's stories, is not written.",
+    "where": "next/tests/unit/test_hub_gates.py::test_wave_fixed_holds_a_partially_closed_wave; next/plugins/vsdd-factory/py/vsdd/gates/schedule.py::_wave_fixed"
+  },
+  {
+    "id": "WR-hub-gates-15",
+    "outcome": "not-fixed",
+    "what_was_done": "Minor remainder: the account names cmd_gate_*.py, gate_spec.py, workflow-scripts.toml, gate-ingest.md, env-start.md and records/baseline.md as hunks, but not rewrite/spec/workflows/ingest.md (HS-2, changed against the base and outside paths.txt); and WR-8's table hunks are said to be 'answered by this round's edits' while the nine break entries are still stale (WR-hub-gates-8), so those hunks are still owed.",
+    "where": "rewrite/findings/outcomes/widen-hub-gates-fix.json"
+  },
+  {
+    "id": "WR-hub-gates-16",
+    "outcome": "not-fixed",
+    "what_was_done": "hub-deliver is named for WV-7 and FJ-7 and findings_fixed is not claimed. One citation is not true of the tests: part 2 'a baseline a member, read by its stories' gates' is said to be held by g::story, which runs no story gate and reads no baseline (it calls resolve_story; hg-9 breaks the configuration, not the baseline read).",
+    "where": "rewrite/findings/outcomes/widen-hub-gates.json"
+  },
+  {
+    "id": "WR-hub-gates-17",
+    "outcome": "not-fixed",
+    "what_was_done": "The account says feature_route.py's `known` and gate_wave.py's git import were removed; both stand at the mark: feature_route.py:268 F841 `known`, gate_wave.py:591 F401 `..state.gitrun.git` (0 findings in each at the base). tools/check.py static's ruff leg lists them first among its 6 findings outside RUFF_KNOWN, and test_known_table_is_current now fails on feature_route.py. Test files also hold new ones: test_hub_gates.py:343 F841 `run`, :540 and :541 F401; test_flags_jobs__hub_gates.py:7 and :9 F401; test_flags_plan__hub_gates.py:8 F401.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/feature_route.py:268, gate_wave.py:591; next/tests/unit/test_hub_gates.py; next/tests/cross/test_flags_jobs__hub_gates.py, test_flags_plan__hub_gates.py"
+  },
+  {
+    "id": "WR-hub-gates-18",
+    "outcome": "not-fixed",
+    "what_was_done": "Minor remainder. Done: one is_ancestor (hubgate), _story_repo lets ArtifactError rise, one git_root reader. Left: gate_ingest._measure_one reads the member's branch tip itself (rev-parse --verify refs/heads/<branch>) beside hubgate.member_head, and computes the member prefix inline beside hubgate.member_prefix; gate_wave._site_of and gate_sweep._site_of are one function twice; gate_release's `out = {...}` literal stands beside _EMPTY_STANDING. No test fails when is_ancestor answers False for every GitError (14 passed).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_ingest.py, gate_wave.py, gate_sweep.py, gate_release.py, hubgate.py"
+  },
+  {
+    "id": "WR-hub-gates-20",
+    "outcome": "not-fixed",
+    "what_was_done": "Minor remainder. The texts and the lock release are changed, but no test fails for three of them: hubgate.sites' M3 text replaced by \"\" (14 passed), joined.error back to \"\" (14 passed), plan_rows judging every story in a --story gate (14 passed). The not-ours line change broke the single project's text: new entry WR-hub-gates-C1-1.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/hubgate.py; next/tests/unit/test_hub_gates.py"
+  }
+]

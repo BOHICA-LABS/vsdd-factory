@@ -4783,13 +4783,25 @@ try {
   // person's direction (SP/workflows/ingest.md, the step table). A direction that already ends
   // in a full stop is not given two.
   const sentence = (t) => `${String(t).trim().replace(/\.+$/, '')}.`
+
+  // The hub's members (the widening's hub-gates, 3.3): the [[repo]] entries
+  // as the survey's frame gives them, each a name and its path under the
+  // project root (the widening's WR-hub-gates-9: CONFIG.frame.members).
+  const hubMembers = () => ((CONFIG && CONFIG.frame && Array.isArray(CONFIG.frame.members))
+    ? CONFIG.frame.members.filter((one) => one && typeof one === 'object') : [])
+  const hub = () => hubMembers().length > 0
+  const memberNames = () => hubMembers().map((one) => String(one.name || ''))
+  const memberPaths = () => hubMembers().map((one) =>
+    `${String(one.path || '')} (${String(one.name || '')})`)
   const open = [
     `Codebase root: ${SRC}.`,
     `Scope: ${SCOPE}.`,
     `Analysis directory: ${DIR}.`,
     guidance() ? `Direction from the person: ${sentence(guidance())}` : '',
     reviseNote() ? `Direction from the revise: ${sentence(reviseNote())}` : '',
+    hub() ? `The project is a hub of ${memberNames().length} members (${memberPaths().join(', ')}): every source file you cite is cited as <member path>/<file> - the member's directory under the project root, then the file's path inside it.` : '',
   ].filter(Boolean).join(' ') + ' '
+
 
   // ------------------------------------------------------------ chains (D5)
   // One chain per module of the map, and one per gap chunk of a coverage round. Each chain is
@@ -5050,7 +5062,8 @@ try {
         open + `Recover the architecture of the codebase: the recovered architecture, the criticality of each ` +
         `module, conventions, review rules, dependencies and toolchain. ` +
         `The toolchain file holds [commands] with the loader's keys, [paths] with the loader's classes as lists, and [flags], the flag settings and the proposal the apply leaves to the flags' own application, and nothing else; after an ingest it always carries [flags] with detected = true or detected = false, from the per-module analyses (with detected = true, enabled beside it), and the spec gate's F-CHOICE refuses an ingested project without it; methods/architecture.md names them, and the apply refuses another key whole. ` +
-        `Scope: recovered. Architecture directory: ${ARCH}.`],
+        `Scope: recovered. Architecture directory: ${ARCH}.` +
+        (hub() ? ` In ${ARCH}/toolchain.toml ask one [[repo]] table a member (${memberNames().join(', ')}), each naming the member's paths overrides.` : '')],
       ['verification', 'architect', 'verification-assessment',
         open + `Assess the verification the codebase has today. Architecture directory: ${ARCH}.` +
         ' The measured baseline: ' +

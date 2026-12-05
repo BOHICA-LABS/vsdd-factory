@@ -493,9 +493,10 @@ def test_f_ingest(tmp_path):
     """Row 7 through the real command: every member's inventory rows, the
     member's path in the prefix (3.6), `--repo web` alone keyed by the
     member's name (WR-hub-state-C1-2), the gated stage reported not done
-    with its reason (WR-hub-state-4), and the amendment held once the
-    specification is approved. Breaks: listing the hub's own directories,
-    dropping the prefix, `subject = ''`."""
+    by the ingest gate's own joined answer — the widening's hub-gates
+    measures the gate at a hub, so the old hold note is gone — and the
+    amendment held once the specification is approved. Breaks: listing the
+    hub's own directories, dropping the prefix, `subject = ''`."""
     hub = make_hub(tmp_path)
     key = write_caller(hub, session_id=SESSION)
     from tests.unit.story_ready import run_vsdd
@@ -521,6 +522,11 @@ def test_f_ingest(tmp_path):
     assert code == 0, data
     frame = data["config"]["frame"]
     assert frame["mode"] == "project"
+    # the frame's members: every [[repo]] entry a name and its path under
+    # the root (the widening's WR-hub-gates-C1-6), the hub sentence of
+    # ingest.js's prompts fed by the real survey
+    assert frame["members"] == [{"name": "api", "path": "repos/api"},
+                                {"name": "web", "path": "repos/web é"}], frame
     assert data["subject"] == ""  # no reference subject: the member run is project
     dirs = [row["dir"] for row in frame["inventory"]]
     assert dirs, frame
@@ -528,8 +534,20 @@ def test_f_ingest(tmp_path):
                for row in dirs), dirs
     # the gated coverage stage is not done, its reason named, ok answers
     assert "coverage" not in data["done"]
-    assert any("the project is a hub" in note
-               for note in data["config"]["notes"]), data["config"]["notes"]
+    # since the widening's hub-gates the ingest gate measures at a hub —
+    # once a member, the answers joined — so the hub refusal that fed the
+    # survey's hold note (WR-hub-state-4) is gone; a failure the gate
+    # measured is no note, and the stage stays undone by the gate's own
+    # joined answer, its failures named for the members
+    assert data["config"]["notes"] == [], data["config"]["notes"]
+    _gate_code, gate_out, _gate_err = vsdd(hub, "gate", "ingest", "--run",
+                                           data["run_id"], "--json", key=key,
+                                           tmp=tmp_path)
+    gate_data = _data(gate_out)
+    assert gate_data["state"] == "joined", gate_data
+    assert gate_data["passed"] is False, gate_data
+    assert any(one.startswith("api: ") for one in gate_data["failures"]), gate_data
+    assert any(one.startswith("web: ") for one in gate_data["failures"]), gate_data
     release_previous(data["run_id"])
 
     # --repo web alone: the web rows, no reference clone in the arrangement,

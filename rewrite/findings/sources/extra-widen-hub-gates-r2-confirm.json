@@ -1,0 +1,62 @@
+[
+  {
+    "id": "widen-hub-gates-r2-C1-1",
+    "origin": "widen-hub-gates-r2, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/feature_route.py::_readiness; next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py::_missing, _admitted_chore",
+    "problem": "This round's fix of fix-scaffold-lack-C1-3 caused it. At a hub, the member-named lack now goes into the `need` field of the route's readiness items.\n\nfeature_route._readiness (line 514) writes `need: lack`, where the lack is 'api: harness'. The shipped schema route-data, the copy feature.js relays with (line 4548) and commands/feature-route.md all allow `need` to be only story, scaffold, harness or ci.\n\nMeasured in a clone of the mark:\n- gate_plan.planned_lacks(make_hub) answers ['api: harness', 'api: ci', 'web: harness', 'web: ci']. So every fast route at the suite's own hub lists member-named needs.\n- FR.measure on a trivial route at a hub whose member repos/twin holds only README.md gives readiness need 'twin: scaffold' and 'twin: harness'.\n- vsdd.schema.validate against route-data answers \"$.readiness[0].need: value 'twin: scaffold' is not one of ['story', 'scaffold', 'harness', 'ci']\", and the same for [1].\n\nThe feature workflow's check (feature.js line 4859, `READY.some(([need]) => need === one.need)`) fails on such an item, so the run ends blocked. That is 1.4 row 5, the route at a hub.\n\nAlso, gate_plan._missing (P-CL-R3, line 936, `if need not in PL.READINESS: continue`) skips every member-named need. metrics.missing never lists one, and 'no story is delivered while one is missing' does not hold at a hub.\n\nBefore the round the needs were bare and schema-valid, though measured at the hub's head. No test runs a fast route at a hub against the schema. test_t18's `validate(...)` call discards its result.",
+    "proposed_resolution": "Code:\n- In feature_route._readiness, write the bare lack as `need` (gate_plan.lack_of(lack)[1]) and the member in `repo`. The schema already has the key.\n- Make gate_plan._missing and _admitted_chore match a stored item's `repo` against the chore's `repo:`. Only a member's own chore meets its need.\n- feature.js (W6) writes one readiness chore per (need, repo) item, naming the repo to the story-writer. Today it writes one per need, under todo(`readiness-${need}`).\n\nSpec:\n- commands/feature-route.md: write the hub sentence (a readiness item a member, `repo` naming it). Drop 'a hub' from its refusals, which has been stale since the link.\n- commands/gate-plan.md: P-READY at a hub is measured once a member.\n\nTest: in tests/unit/test_gate_plan_route.py, FR.measure on a trivial route at a hub whose member holds only README.md. Assert that `validate(result, schema_of('route-data'), _registry()) == []` and that the item is need 'scaffold' with repo 'twin'. Also assert that gate_plan._missing lists the need until a chore with repo: twin is admitted.\n\nBreaks: `need: lack` put back (the test fails), and the repo check of _admitted_chore dropped.",
+    "packages": ["G1", "G2", "W6"],
+    "on_slice_path": true
+  },
+  {
+    "id": "widen-hub-gates-r2-C1-2",
+    "origin": "widen-hub-gates-r2, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py::planned_lacks",
+    "problem": "This round's fix caused it. planned_lacks turns an entry whose checkout is not standing into a `continue` (line 465): HubError member_missing or not_a_repository. Its lacks are never measured and no finding says so, which makes P-READY a pass that cannot measure.\n\nMeasured in a clone of the mark: on make_hub with repos/api moved away, planned_lacks answers ['web: harness', 'web: ci']. gate_plan._p_ready lists web's two findings and nothing for api.\n\nThis breaks the plan's 5.1 row 1 ('A member missing or no repository, in a gate ... M4 with the cause') and 1.4 row 8 ('a member not cloned ... never a pass'). The other gates refuse the same input: gate ingest and gate release --repo api exit 1, in g::refused. The docstring cites WR-hub-state-7, which rules only that path classification skips a bad entry.",
+    "proposed_resolution": "Code: in gate_plan.planned_lacks, a member_missing or not_a_repository HubError raises PL.PlanRefused naming the member, with the site's M4 text, as bad_path does now. The plan gate then answers P-READY:unmeasurable, the route ok false, and metrics.lacks stays [] through _lacks_safe.\n\nTest: in test_gate_plan_route.py, make_hub with repos/api moved away. gate_plan._p_ready holds a P-READY:unmeasurable finding naming api, and FR.measure answers ok false naming api.\n\nBreak: the `continue` put back.",
+    "packages": ["G1", "G2"],
+    "on_slice_path": true
+  },
+  {
+    "id": "widen-hub-gates-r2-C1-3",
+    "origin": "widen-hub-gates-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py::_head_files",
+    "problem": "The round changed planlib.py, which is on none of hub-gates' lines in rewrite/plans/widen/wave-5/paths.txt. The launch notes said 'planlib.py is not on your lines: leave it'.\n\nThe change:\n- _head_files(root) became _head_files(root, config) and uses the caller's configuration.\n- _integration_config was removed.\n\nThe fixer reported it as named for the seal. The measure once a member needs it: a member has no .factory/factory.toml of its own to load.\n\nIn a single project the answer is unchanged. test_fix_scaffold_lack.py and the gate-plan tests pass, and tests/cross/test_delivery_pr__gate_plan.py passes.",
+    "proposed_resolution": "The orchestrating session sanctions the hunk with a path line `hub-gates hunk next/plugins/vsdd-factory/py/vsdd/gates/planlib.py` in wave 5 before the seal, or the round's change of planlib.py goes to a fix-<name> round of G5. Nothing else is to change.",
+    "packages": ["G1", "G2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-hub-gates-r2-C1-4",
+    "origin": "widen-hub-gates-r2, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py::_judge_globs, _scan_counts",
+    "problem": "The link threads `repo` through F-CHOICE. No test fails when that threading is lost: the join keeps it in text only.\n\nMeasured in a clone of the mark, each break against the flags-plan unit tests, the two cross tests of test_flags_plan__hub_gates.py, g::member_loop_names_the_member and g::route:\n- _judge_globs (line 757): `files_at(_git_at(root, repo), head)` made `files_at(root, head)`. 56 passed.\n- _scan_counts (line 819): `repo=repo` dropped from SCK.reads and SCK.bypasses. 57 passed.\n\nThe cause: no test runs PC.choice at a member with a toolchain [flags] table. g::member_loop spies choice at a hub with no toolchain file, so choice returns before _judge_choice. The F-READY threading is held (my breaks K6 and K8 fail g::member_loop).",
+    "proposed_resolution": "Test: in tests/unit/test_hub_gates.py, a hub whose .factory/specs/architecture/toolchain.toml holds a [flags] proposal (detected, enabled, interface ['interface/i.py']). The interface file is committed in api's checkout only. Then:\n- PC.choice(hub, repo='web') holds the glob_class finding for interface/i.py.\n- PC.choice(hub, repo='api') does not.\n- the scan counts read each member's own head.\n\nBreak rows on plan_checks.py: the two breaks above.\n\nThe same fixture serves the gate spec leg of ORCH-406 (i).",
+    "packages": ["G1", "G2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-hub-gates-r2-C1-5",
+    "origin": "widen-hub-gates-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py::plan, _scan_counts",
+    "problem": "Two of flags-plan's fault regions have no test that fails on their break, on the stack's base c971873c and on the joined tree alike. The join did not cause it: the line's text is kept.\n\nMeasured in scratch clones, each break against tests/unit/test_flags_plan_{choice,require,ready,record,scan}.py:\n- plan()'s configuration load, `except _faults()` narrowed to `except KeyError`: base 53 passed, joined tree 56 passed.\n- _scan_counts' `except _faults()` after SCK.bypasses narrowed to `except KeyError`: base 53 passed, joined tree 56 passed.\n\nA GitError, StoreError or OSError there would escape the check where 5.1 says unmeasured.",
+    "proposed_resolution": "Code: none.\n\nTests, in tests/unit/test_flags_plan_require.py and test_flags_plan_scan.py:\n- PC.plan with _load replaced by a stand-in that raises OSError answers an F-REQUIRE unmeasured finding.\n- PC.choice with SCK.reads replaced by one that raises GitError answers an F-CHOICE unmeasured 'the scan cannot run' finding.\n\nTwo rows in flags_plan_breaks.json: the catches narrowed.",
+    "packages": ["F5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-hub-gates-r2-C1-6",
+    "origin": "widen-hub-gates-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_gate_plan_route.py::test_t18_the_four_writes",
+    "problem": "test_t18_the_four_writes calls `validate(code_result, schema_of('route-data'), _registry())` and discards the answer. vsdd.schema.validate returns its problems as a list and raises nothing, so the route's schema is never asserted.\n\nThis is gate-plan's line, not caused by this unit. It is why no route test would notice an item outside the schema, such as widen-hub-gates-r2-C1-1.",
+    "proposed_resolution": "Make the line `assert validate(code_result, schema_of('route-data'), _registry()) == []`, and the same wherever a test calls validate without asserting. Break: a readiness need outside the enum in feature_route._readiness (the test fails).",
+    "packages": ["G5"],
+    "on_slice_path": false
+  }
+]

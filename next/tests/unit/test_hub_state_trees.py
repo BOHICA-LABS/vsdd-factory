@@ -12,7 +12,7 @@ import subprocess
 
 import pytest
 
-from tests.unit.hub_project import SESSION, make_hub
+from tests.unit.hub_project import SESSION, make_hub, vsdd
 from tests.unit.story_ready import write_caller
 
 API = "repos/api"
@@ -68,6 +68,14 @@ def test_t_trees_hub_level_roots(tmp_path):
     with pytest.raises(WT.WorktreeError) as excinfo:
         WT.integration_path(hub, "")
     assert excinfo.value.code == "hub"
+    # the M8 refusal whole: delivery at a hub — the worktree library's
+    # member-less call — keeps its own sentence
+    # (hs-deliver-m8-text pins it by its text)
+    head = _git(hub / API, "rev-parse", "HEAD").strip()
+    with pytest.raises(WT.WorktreeError) as excinfo:
+        WT.create_story(hub, "S-1.01", "story/S-1.01", head, "")
+    assert excinfo.value.code == "hub"
+    assert str(excinfo.value) == "delivery at a hub is not built in this release"
 
 
 def test_t_proof_stranger_linked(tmp_path):
@@ -285,21 +293,53 @@ def _passing_records(hub) -> str:
 
 
 def test_t_hub_refused(tmp_path):
-    """M8 from ``gate red`` through ``bin/vsdd``: not attempted, the hub
-    code — its job's base measure runs ``WT.detached`` with no ``repo``
-    (3.4's changed promises) — and no ref moved."""
+    """Since the widening's hub-gates, ``gate red`` at a hub measures the
+    member (the story gate's half is ``g::story`` of test_hub_gates.py): the
+    command answers a gate result for the member's story, never the M8
+    not-attempted the base answered — exit 0, the gate named, the story the
+    subject, and the member's worktree the tree the answer's tree names
+    (the widening's WR-hub-gates-10)."""
     hub = make_hub(tmp_path)
     key = write_caller(hub, session_id=SESSION)
     run_id = _admitted(hub, tmp_path)
+    # the story branch adds its own failing test, so red freezes it and
+    # passes: the same command at the base writes no report (the file is not
+    # there), the base set is empty, and the case is new
+    cfg_code, cfg_out, cfg_err = vsdd(
+        hub, "config", "set", "commands.test", "python3 test_new.py",
+        tmp=tmp_path,
+    )
+    assert cfg_code == 0, (cfg_out, cfg_err)
+    tree = hub / ".worktrees" / "S-1.01"
+    (tree / "test_new.py").write_text(
+        "import sys\n"
+        "open('report.xml', 'w').write('<testsuite><testcase name=\"new-one\""
+        " classname=\"c\"><failure message=\"y\"/></testcase></testsuite>')\n"
+        "sys.exit(1)\n",
+        encoding="utf-8",
+    )
+    _git(tree, "add", "-A")
+    _git(tree, "commit", "-qm", "the story's failing test")
     code, out, err = _bin_vsdd(
         hub, "gate", "red", "--story", "S-1.01", "--run", run_id,
         "--json", caller=key, home=tmp_path,
     )
-    assert code == 1, (out, err)
     text = out + err
-    # the M8 text pinned whole (WR-hub-state-13): the red gate's base
-    # measure ends not attempted with the M8 wording
-    assert "delivery at a hub is not built in this release" in text, text
+    assert "not attempted" not in text and "not built in this release" not in text
+    assert '"gate"' in text or "gate" in text
+    import json
+
+    result = json.loads(out)
+    assert code == 0, (out, err)
+    assert result["gate"] == "red"
+    assert result["subject"] == "S-1.01"
+    assert result["passed"] is True, result
+    # the member's worktree under the hub is the tree the gate measured: the
+    # answer's sha is that worktree's HEAD, the member's own commit (the
+    # widening's WR-hub-gates-10)
+    assert (hub / ".worktrees" / "S-1.01").is_dir()
+    member_head = _git(hub / ".worktrees" / "S-1.01", "rev-parse", "HEAD").strip()
+    assert result["sha"] == member_head, result
 
 
 def test_t_hub_green(tmp_path):

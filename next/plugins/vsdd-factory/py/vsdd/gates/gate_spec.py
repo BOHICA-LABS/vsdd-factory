@@ -171,14 +171,50 @@ def _s_items(scope: dict) -> list:
 def _f_choice(scope: dict) -> list:
     """F-CHOICE (tables/flag-checks.toml): the toolchain file's ``[flags]``
     proposal judged. Runs over the whole scope, or alone under
-    ``--only flags``; a class part runs it not (plan flags-plan 3.1)."""
+    ``--only flags``; a class part runs it not (plan flags-plan 3.1). At a
+    hub the proposal is judged once a member, each finding named for it (the
+    widening's WR-hub-gates-13), and the members' outcome is merged into the
+    scope as the guard's is — ``metrics.flags`` then shows the members
+    measured, and the flag part's nothing-to-check yields to their findings
+    (the widening's widen-hub-gates-r2-C1-1, ORCH-406 (i))."""
     if not scope.get("run_flags", True):
         return []
     from ..flags import plan_checks as PC
 
-    outcome = PC.choice(scope["root"])
+    names = _hub_names(scope)
+    if not names:
+        outcome = PC.choice(scope["root"])
+        scope["flags_outcome"] = outcome
+        return list(outcome.findings)
+    from ..flags.plan_checks import Outcome
+
+    findings: list = []
+    ran: set = set()
+    unmeasured: list = []
+    for name in names:
+        one = PC.choice(scope["root"], repo=name)
+        findings.extend(dict(row, title=f"{name}: {row.get('title', '')}")
+                        for row in one.findings)
+        ran |= set(one.metrics.get("ran") or ())
+        unmeasured.extend(one.metrics.get("unmeasured") or ())
+    metrics = dict(one.metrics, ran=sorted(ran), unmeasured=unmeasured,
+                   members=list(names))
+    outcome = Outcome(tuple(findings), metrics)
     scope["flags_outcome"] = outcome
-    return list(outcome.findings)
+    return list(findings)
+
+
+def _hub_names(scope: dict) -> list | None:
+    """The members of a hub, ``None`` in a single project (the widening's
+    WR-hub-gates-13)."""
+    from ..hub import is_hub, names
+
+    config = scope.get("config")
+    if config is None:
+        return None
+    if not is_hub(config):
+        return None
+    return list(names(config))
 
 
 #: Ordered ``(id, fn(scope) -> problems)`` (plan gate-plan.md 3.2): every

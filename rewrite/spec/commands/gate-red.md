@@ -59,6 +59,10 @@ in a file classed as `source` does not count." (Story kinds without a red gate: 
 
 The worktree must be clean, as for every story gate ([[topic:gates]]).
 
+At a hub the story's member measures (the widening's hub-gates): the configuration is the member's view,
+the story's worktree is a worktree of the member's repository, and the cycle's baseline is the member's
+`ingest.<repo>` ([[record:baseline]]).
+
 ## Red at a recorded commit
 
 `--at <commit>` measures the red rule at a commit between the base and the head — never with

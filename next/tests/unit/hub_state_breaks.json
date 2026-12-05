@@ -355,9 +355,9 @@
   "old": "        raise WorktreeError(\n            \"hub\",\n            \"delivery at a hub is not built in this release\",\n        )",
   "new": "        raise WorktreeError(\n            \"hub\",\n            \"the hub refusal\",\n        )",
   "tests": [
-   "tests/unit/test_hub_state_trees.py::test_t_hub_refused"
+   "tests/unit/test_hub_state_trees.py::test_t_trees_hub_level_roots"
   ],
-  "why": "WR-hub-state-13: t::hub_refused pins the M8 text whole through bin/vsdd gate red; a generic message fails it."
+  "why": "WR-hub-state-13: the M8 text whole is pinned by test_t_trees_hub_level_roots (the link's test_t_hub_refused asserts the text absent, the member's gate result present); a generic message fails the pinned one"
  },
  {
   "id": "hs-guard-union",
@@ -442,12 +442,12 @@
  {
   "id": "hs-join-local-check",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py",
-  "old": "        tracked_local = _local_paths(names)\n        if tracked_local:",
-  "new": "        tracked_local = _local_paths(names)\n        if False and tracked_local:",
+  "old": "        tracked = tracked_local(root, tip)\n        if tracked:",
+  "new": "        tracked = tracked_local(root, tip)\n        if False and tracked:",
   "tests": [
    "tests/unit/test_hub_state_init.py::test_i_join_refuses_local_paths_on_the_state_branch"
   ],
-  "why": "fix-sync-local-arrive-C1-4: the join judges the tree of the state branch about to be mounted with T-LOCAL before the mount takes the remote's head whole; the judge dropped, a hand commit of local/ paths is mounted and the store refuses later."
+  "why": "fix-sync-local-arrive-C1-4: the join judges the tree of the state branch about to be mounted with T-LOCAL before the mount takes the remote's head whole; the judge dropped, a hand commit of local/ paths is mounted and the store refuses later. Brought level by the joining round widen-hub-gates-r2, by its text alone: the joined cmd_init names the check tracked (fix-sync-local-arrive-C1-4's landing above the unit's base)."
  },
  {
   "id": "hs-C1-3-member-problem",

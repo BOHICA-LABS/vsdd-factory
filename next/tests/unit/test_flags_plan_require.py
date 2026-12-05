@@ -337,14 +337,16 @@ def test_q3_required_keys_empty_are_unmeasured(tmp_path):
 
 
 def test_q3_hub_layout_fails_the_plan(tmp_path):
-    """A hub is refused in ``plan`` with 'hub layout is not built yet'
-    (finding WR-flags-plan-3, the break that removes plan's hub branch)."""
+    """A hub is refused in ``plan``, the sentence naming the member remedy
+    — at a hub the flag checks run once a member (finding WR-flags-plan-3,
+    the break that removes plan's hub branch; the widening's hub-gates
+    rules the sentence, its round r2 leg c)."""
     from tests.unit._repo import set_keys
 
     root = _root(tmp_path)
     set_keys(root, "project", layout="hub")
     outcome = PC.plan(root, "c-1")
-    assert any("hub layout is not built yet" in one["observed"]
+    assert any("at a hub the flag checks run once a member" in one["observed"]
                for one in outcome.findings), outcome.findings
     from vsdd.gates import gate_plan
 

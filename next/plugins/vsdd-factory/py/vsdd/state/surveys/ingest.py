@@ -55,11 +55,33 @@ PACKET_AFTER = "After approve: start work with /vsdd-factory:feature <what you w
 
 def frame_config(ctx) -> dict:
     ref = _is_reference(ctx)
-    return {
+    frame = {
         "mode": "reference" if ref else "project",
         "source": _source(ctx) if ref else "",
         "inventory": [] if ref else _hub_inventory(ctx),
     }
+    if not ref:
+        members = _frame_members(ctx)
+        if members is not None:
+            frame["members"] = members
+    return frame
+
+
+def _frame_members(ctx) -> list[dict] | None:
+    """At a hub the ``[{name, path}]`` of the ``[[repo]]`` entries, the
+    member's directory relative to the root (the widening's
+    WR-hub-gates-C1-6): the hub sentence of ``workflows/ingest.js`` reads
+    ``frame.members``, so the hub prompts fire in a real run. A single
+    project holds no key."""
+    from ... import hub as vh
+    from .steps import config_of
+
+    config = config_of(ctx.root)
+    if config is None or not vh.is_hub(config):
+        return None
+    return [{"name": str(entry.get("name", "")),
+             "path": str(entry.get("path", ""))}
+            for entry in vh.entries(config)]
 
 
 def _is_reference(ctx) -> bool:

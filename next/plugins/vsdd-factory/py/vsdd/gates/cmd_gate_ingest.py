@@ -8,6 +8,7 @@ job. The gate answers under the subject ``ingest`` whatever the caller passes
 from __future__ import annotations
 
 from ..cli.dispatch import Command, Refuse, Reply
+from . import hubgate
 from .gate_ingest import measure
 
 
@@ -21,6 +22,9 @@ def _marker_of(inv) -> dict | None:
 
 def _configure(parser) -> None:
     parser.add_argument("--run", required=True, help="the ingest run the caller works in")
+    parser.add_argument(
+        "--repo", default="", help="the member the ingest gate measures, at a hub"
+    )
 
 
 def _run(inv, args) -> Reply:
@@ -29,8 +33,17 @@ def _run(inv, args) -> Reply:
     result = measure(
         inv.root, "", args.run, wait=inv.wait, retry=inv.retry_command(),
         session_id=session_id,
+        repo=str(getattr(args, "repo", "") or ""),
     )
     result.pop("run", None)
+    # the hub refusals' exit code comes from the code the gate carries, in
+    # one home (5.1; the widening's WR-hub-gates-12): exit 2 for a
+    # caller-caused hub fault, exit 1 for a member's own state
+    hub_exit = hubgate.exit_code(result)
+    result = hubgate.strip(result)
+    if hub_exit == 2:
+        # A caller-caused fault: exit 2, naming the key (R2).
+        raise Refuse(str(result.get("error", "")))
     if result.get("state") != "pending":
         _validate(result)
     if result.get("state") == "pending" or (result.get("ok") and result.get("passed")):

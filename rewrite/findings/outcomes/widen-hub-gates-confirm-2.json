@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WR-hub-gates-12",
+    "outcome": "not-fixed",
+    "what_was_done": "The env half is fixed and held: env._site_of raises repo_needed, and with the raise turned back into a returned string g::env fails (DID NOT RAISE ValueError). gate ingest is still outside the shared exit mapping in three parts. (1) In a single project `vsdd gate ingest --run R --repo api --json` exits 1 with '--repo api: this project is not a hub' (measured), where 5.1 gives exit 2 (M1) and gate wave, gate sweep and gate release exit 2 on the same call (measured): gate_ingest._sites raises Refused, which carries no hub code. (2) The --repo nope test does not hold the catch: with measure's `except HubError` removed the dispatcher answers exit 2 with error 'internal error: HubError: --repo nope is no [[repo]] entry', which g::refused's `code == 2` and substring check accept (break run: 1 passed). (3) The account's 'g::missing (a removed member: exit 1, M4)' for gate ingest does not exist: test_missing runs gate wave only, and with _measure_one's `except HubError` removed test_hub_gates.py stays green (16 passed, 1 xfailed). The behaviour of (3) is right (probe: exit 1, 'member web is not cloned at ...: run vsdd status --fix', joined and with --repo web). env.start's comment 'the repo_needed refusal line' over `isinstance(site, str)` is stale. To do: carry 'not_hub' from gate_ingest._sites (exit 2); g::refused asserts the exact error (no 'internal error') and the single-project exit 2; g::missing adds gate ingest through the dispatcher with web removed (exit 1, M4); breaks for both catches.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_ingest.py; next/tests/unit/test_hub_gates.py (test_refused, test_missing)"
+  },
+  {
+    "id": "WR-hub-gates-C1-1",
+    "outcome": "not-fixed",
+    "what_was_done": "Part 1 is fixed and held: hg-18 (the absolute path) fails g::proofs, test_cm_refusal_matches_the_proof and test_refusal_word_for_word_against_the_base, and those 12 landed cases are green at the mark. Part 2's code is right in both gates, but only the wave's single-project read is held (hg-19): gate_release._ancestor forced to hubgate.is_ancestor in a single project (`if member:` -> `if True:`) leaves test_ancestor_git_fault_rises and test_release green (2 passed). To do: test_ancestor_git_fault_rises asserts gate_release._ancestor(single, '0'*40, head, False) is False and the member read raises GitError; break the `if member:` of gate_release._ancestor.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py (_ancestor); next/tests/unit/test_hub_gates.py (test_ancestor_git_fault_rises)"
+  },
+  {
+    "id": "WR-hub-gates-17",
+    "outcome": "not-fixed",
+    "what_was_done": "The two product lines are gone, and the static check's ruff step names hub-state's files alone (state/hub.py :20 and :146, state/surveys/multi.py :18 and :108; WR-hub-gates-F2-1). The account's 'ruff check --no-cache over the unit's Python files: all clean' is false: `uv run --no-sync ruff check --no-cache` over the unit's files answers 2 F401, both added this round in next/tests/unit/test_hub_gates.py: line 814 `shutil` (test_release) and line 962 `vsdd.state.cycles.closure_update` (test_member_loop_names_the_member). To do: delete both imports and run ruff over the unit's files again.",
+    "where": "next/tests/unit/test_hub_gates.py"
+  },
+  {
+    "id": "WR-hub-gates-10",
+    "outcome": "not-fixed",
+    "what_was_done": "g::story now runs gate red and gate green through the dispatcher and reads ingest.api (hg-9, and the part reader without repo, both fail it). Still wrong: (1) 'the member's commands' is not held: commands.test is set at the hub's top level and the member's view inherits it; resolve_story's `spec[\"config\"] = site.config` replaced by the top-level configuration, repo kept, leaves test_story green (1 passed). (2) g::cross_hold runs no `checkpoint feature` and shows no hold: its feature run holds the amendment, and an amendment route stores no delta (feature_route skips _store_delta), so after `feature route --delta-file` with cross_repo [web] the feature closure's delta and cycle.json's are both null (probe) and hub_cross_hold has nothing to read; the assertion `get('delta') is None or ...` passes either way. The account's 'checkpoint feature's hold' is not in the test. (3) X/test_flags_jobs__hub_gates.py still builds the Scope by hand and calls tree_checks.measure; none of the three gates runs (only the site comes from hubgate.sites). (4) test_t_hub_refused asserts no head of the member worktree; its `.worktrees/S-1.01 is_dir()` holds before the gate runs. (5) The plan's break 'no repo on the scope' is held for the wave only (hg-22): repo=repo removed from gate_sweep's Scope (test_sweep and the sweep X test: 2 passed) or from gate_release._scope (test_release and the release X test: 3 passed) fails nothing.",
+    "where": "next/tests/unit/test_hub_gates.py (test_story, test_cross_hold, test_sweep, test_release); next/tests/cross/test_flags_jobs__hub_gates.py; next/tests/unit/test_hub_state_trees.py::test_t_hub_refused; next/tests/unit/hub_gates_breaks.json"
+  },
+  {
+    "id": "WR-hub-gates-4",
+    "outcome": "not-fixed",
+    "what_was_done": "The dispatcher legs and the node test are written and held (cmd_gate_ingest passing repo='' fails test_ingest with KeyError 'repo'; tests/workflows/ingest.test.mjs 'cov::joined' passes). Two parts the account calls done are not: (1) 'a run begun with repository=web measures web alone' is not tested: test_ingest passes repo='web' in both calls, and with _sites' `if repository:` set to `if False:` test_hub_gates.py stays green (16 passed, 1 xfailed); the behaviour is right (probe: gate_ingest.measure(hub, '', run_web) without repo answers repo 'web'). (2) The failure line not doubled is not tested: test_joined's failing member carries an error and no failures, and test_release's uniqueness check runs on a passing join; with `error not in (one.get('failures') or [])` dropped from hubgate.joined test_hub_gates.py stays green (16 passed, 1 xfailed). The account's breaks for this finding (hg-4, hg-5, hg-6) are the wave's text, one member measured and env's text, none of these two parts.",
+    "where": "next/tests/unit/test_hub_gates.py (test_ingest, test_joined); next/plugins/vsdd-factory/py/vsdd/gates/gate_ingest.py (_sites), hubgate.py (joined)"
+  }
+]

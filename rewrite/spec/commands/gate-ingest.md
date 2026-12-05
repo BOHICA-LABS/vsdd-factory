@@ -11,7 +11,18 @@ Measures ingest coverage and the baseline record of an existing codebase.
 
 ## Syntax
 
-`vsdd gate ingest --run <id>`. A job command ([[topic:long-commands]]); no `--only`.
+`vsdd gate ingest --run <id>`; `--repo <name>` at a hub. A job command ([[topic:long-commands]]; no
+`--only`).
+
+## At a hub
+
+One run measures every `[[repo]]` entry, one after another in file order — a baseline precedes the
+first cycle and names no story — and answers one joined result: `passed` when all are, `sha` the hub
+head, `metrics.repos` a row a member, every failure prefixed `<repo>: `. The run's own repository
+measures that member alone when no `--repo` is given. `--repo <name>` measures that member alone; a
+member's baseline is D4's `ingest.<repo>` ([[record:baseline]]), and the joined answer carries an
+evidence record at the hub head and the coverage keys beside `metrics.repos`. The `flags` row makes no per-member row here: the
+per-repository form is FJ-7's, and until it is built a hub with flags on passes no gate, loudly.
 
 ## What it does
 
@@ -25,7 +36,9 @@ source files of the head, at least 0.8. The total is every file of `git ls-tree 
 in class `source`; cited are those a citation names in a `*.md` directly under
 `.factory/analysis/codebase`. A citation is the text between two backticks on one line, holding no
 backtick, less one suffix `:<digits>` or `:<digits>-<digits>`, equal to a listed path; nothing else
-cites. Not met, no source file, or an analysis file unreadable: the gate fails, `failures[0]` says which.
+cites. At a hub a member's files are listed from the member's head and a citation names the bare path
+inside the member or the `<member path>/<file>` form the ingest prompts ask for
+([[workflow:ingest]]). Not met, no source file, or an analysis file unreadable: the gate fails, `failures[0]` says which.
 
 The coverage is counted in the calling process at every call. The baseline itself is measured by one job
 (`baseline take`), keyed by the integration head, whose work creates the record for a first measure and
@@ -48,9 +61,10 @@ The baseline record for `ingest` — the closure record in
 
 ## Refusals
 
-A run that is unknown, ended or not an `ingest` run; an invalid configuration; a hub (the gate measures
-one repository); no local integration branch; an approved specification — each is not attempted:
-`ok false`, exit 1.
+Usage errors, `ok false`, exit 2: `--repo` in a single project (M1); `--repo` of no `[[repo]]` entry
+(M6); no `--repo` at a hub and no member of the run (`repo_needed`). Not attempted, `ok false`, exit
+1: an invalid configuration; a member not cloned; no local integration branch; an approved
+specification; a run that is unknown, ended or not an `ingest` run.
 
 ## Output and failure cases
 

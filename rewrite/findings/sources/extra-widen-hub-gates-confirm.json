@@ -1,0 +1,62 @@
+[
+  {
+    "id": "WR-hub-gates-C1-1",
+    "origin": "widening hub-gates, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py::integration_under_lock",
+    "problem": "Caused by this round's fixes (WR-hub-gates-20, -18): single-project refusal texts changed. (1) The not-ours line became f\"{path} is not the tool's worktree ({what})\" with the absolute path, where the base and its landed tests give '.worktrees/_integration is not the tool's worktree (...)'. Red at the mark, green at the base: tests/unit/test_gate_sweep_job.py::test_cm_refusal_matches_the_proof (4 cases: plain directory, branch worktree, unregistered .git, git list refused) and tests/unit/test_fix_gate_release_shapes.py::test_refusal_word_for_word_against_the_base (8 cases, wave and release). Row 7 of the plan's 1.4 (every row of the base in a single project unchanged) fails. (2) In a single project gate_wave._wave_base and gate_release._base_of now answer a git fault of the ancestry read with git's own text, where the base's worktrees.is_ancestor answered False ('not a descendant'); no test pins it.",
+    "proposed_resolution": "Keep the base's words in a single project and name the member's own tree at a hub: yield path, f\"{path.relative_to(root_of(root)).as_posix()} is not the tool's worktree ({what})\" (single project: '.worktrees/_integration', member: '.worktrees/_integration/<repo>'). Read the ancestry with worktrees.is_ancestor when site has no name, hubgate.is_ancestor at a member. Test: the 12 landed cases green; g::proofs asserts '.worktrees/_integration/api is not the tool's worktree' for a stranger repository at the member's path. Break: the absolute path.",
+    "packages": ["G6a", "G6b"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-hub-gates-C1-2",
+    "origin": "widening hub-gates, confirmation",
+    "severity": "major",
+    "where": "rewrite/spec/commands/env-start.md",
+    "problem": "Caused by this round's WR-hub-gates-19 fix: the Syntax line became '`vsdd env start --subject <id> [--head <commit>] [--repo <name>]`', and the landed tests/unit/test_env_head_cli.py::test_spec (env-head's) asserts the substring '`vsdd env start --subject <id> [--head <commit>]`'. Red at the mark, green at the base and at the built mark.",
+    "proposed_resolution": "Write the line as gate-ingest.md does: '`vsdd env start --subject <id> [--head <commit>]`; `--repo <name>` at a hub.', which keeps the asserted substring; no hunk in test_env_head_cli.py is then needed. Test: test_env_head_cli.py::test_spec green; spec_lint 0 problems.",
+    "packages": ["G1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hub-gates-C1-3",
+    "origin": "widening hub-gates, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py::_measure_joined; next/plugins/vsdd-factory/py/vsdd/gates/hubgate.py::joined",
+    "problem": "Class not closed (WR-hub-gates-4's pending part, fixed for gate ingest only): the release join swallows a pending member. Probe on the two-member hub, both stories delivered: `vsdd gate release --run R --json --wait 0` answers exit 1, {ok: true, passed: false, state: 'joined', failures: [], error: ''}: no pending state, no retry remedy, a fail with no reason. Any release whose member job outlasts the wait reads so, on row 4 of the plan's 1.4. Not caused by this round's fix: the builder's loop; the fix fixed the same class in gate_ingest by an early return of its own.",
+    "proposed_resolution": "One rule in one home: hubgate.joined returns the first member answer whose state is 'pending' (with its retry) before joining, and gate_ingest's own early return goes. Test: g::joined by hand with a pending member answer; g::release through the dispatcher at --wait 0 answers state pending, exit 0, a retry naming gate release. Break: the pending rule removed from hubgate.joined.",
+    "packages": ["G6b", "G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hub-gates-C1-4",
+    "origin": "widening hub-gates, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py::_measure",
+    "problem": "Met in a function the fixer changed, not caused by the fix: in a single project `gate release --repo <x>` measures the project and passes, ignoring --repo (`if not at_hub and repo: return _measure_one(..., repo=\"\")`). Probe: release_project, gate_release.measure(root, '', run, repo='hub') -> {ok: true, passed: true, subject: 'c-1'}; gate wave and gate sweep answer '--repo hub: this project is not a hub'. 5.1 and row 8 of the plan's 1.4 give M1, exit 2, never a pass. The landed tests/unit/test_gate_release_cli.py::test_usage asserts exit 2 and 'not a hub', but is red at the base on '[origin/unjudged]' (ORCH-172) before it gets there, which hides this.",
+    "proposed_resolution": "In _measure, a --repo in a single project raises _Refused(hubgate.carry(_not_attempted('', '--repo <x>: this project is not a hub'), 'not_hub')) (or SH.site(root, repo) raising HubError('not_hub')), so the command maps it to exit 2. Test: g::refused calls gate_release.measure on a single project with repo='api' and asserts the M1 text, and the dispatcher's exit 2. Break: the base's pass-through.",
+    "packages": ["G6b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hub-gates-C1-5",
+    "origin": "widening hub-gates, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py::_measure_joined",
+    "problem": "Caused by this round's fix: the joined release answer's `evidence` names `.factory/local/evidence/<cycle>/release.<hub head>.json`, a record nothing writes (g::release itself asserts evidence_read(hub, 'c-1', 'release', hub_head) is None while asserting the evidence is named). The schema is met with a path to nothing.",
+    "proposed_resolution": "hub-deliver's GH.joined_release writes the joined record at the hub head and its evidence names it; until then the joined answer names the first member's evidence record. Test: evidence_read at the named path is not None. Break: the path of the unwritten record.",
+    "packages": ["G6b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hub-gates-C1-6",
+    "origin": "widening hub-gates, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py::frame_config",
+    "problem": "Not this unit's file (hub-state's), and not caused by this unit: the ingest survey's frame gives {mode, source, inventory} and no members, while ingest.js's hub prompts (plan 3.3, WR-hub-gates-9) now read CONFIG.frame.members [{name, path}]. In a real ingest run at a hub the hub sentence never fires. The fixer recorded it only as owed at the meeting in its outcome file.",
+    "proposed_resolution": "frame_config adds, at a hub, `members: [{name, path}]` from vsdd.hub.entries with the member directory relative to the root (single project: no key). Test: a survey ingest at hub_project holds frame.members for api and web; ingest.test.mjs's 'open::survey at a hub' then holds end to end. Break: the key dropped.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

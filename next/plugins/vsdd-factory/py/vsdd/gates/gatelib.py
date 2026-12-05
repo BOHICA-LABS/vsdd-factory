@@ -250,16 +250,22 @@ def resolve_since(tree, since: str, head: str) -> str:
 
 def resolve_story(root, subject: str, run: str) -> dict:
     """``require_story`` plus the configuration, raising :class:`Refused` for
-    anything a caller can cause."""
-    from ..config import load
+    anything a caller can cause. The configuration is the story's site's
+    (D3, the widening's hub-gates): a story of a member measures in the
+    member's view, under ``spec["repo"]``."""
+    from ..hub import HubError
+    from ..state import hub as SH
     from ..state.admission import AdmissionError, require_story
 
     try:
         spec = require_story(root, run, subject)
-    except (AdmissionError, WorktreeError) as exc:
-        raise Refused(f"admission refused: {exc.message}") from exc
+        site = SH.unit_site(root, "", subject)
+    except (AdmissionError, WorktreeError, HubError) as exc:
+        message = getattr(exc, "message", "") or str(exc)
+        raise Refused(f"admission refused: {message}") from exc
     spec["story"] = subject
-    spec["config"] = load(root / ".factory" / "factory.toml")
+    spec["repo"] = site.name
+    spec["config"] = site.config
     return spec
 
 
@@ -360,7 +366,8 @@ def work_context_at(ctx) -> dict:
         return _with_run(args, not_attempted("red", args["story"], str(exc)))
     at = args["at"]
     with locked(ctx.root, f"gate-{args['story']}.lock", wait=max(ctx.remaining(), 0.0)):
-        with _worktrees.detached(ctx.root, at, f"red-{ctx.key}") as tmp:
+        with _worktrees.detached(ctx.root, at, f"red-{ctx.key}",
+                                 repo=str(spec.get("repo", ""))) as tmp:
             at_spec = dict(spec)
             at_spec["worktree"] = str(tmp)
             at_spec["head"] = at
@@ -763,7 +770,8 @@ def _base_cases(ctx, spec: dict, report_rel: str, outputs: list[str]) -> dict:
             outputs.append(f"# base report reused from local/evidence/_base/{base[:12]}.xml")
             return cases
     name = f"base-{ctx.key}"  # D6: the base report runs in _tmp-base-<job key>
-    with _worktrees.detached(ctx.root, base, name) as tmp:
+    with _worktrees.detached(ctx.root, base, name,
+                             repo=str(spec.get("repo", ""))) as tmp:
         report = Path(tmp) / report_rel
         try:
             report.unlink()
@@ -1124,16 +1132,28 @@ def _baseline_prepare(ctx, spec: dict, metrics: dict):
     from . import baseline as _bl
 
     try:
-        record = _bl.load(ctx.root, spec["cycle"])
+        record = (_bl.load(ctx.root, spec["cycle"], repo=str(spec.get("repo", "")))
+                  if spec.get("repo")
+                  else _bl.load(ctx.root, spec["cycle"]))  # the base shape (WR-hub-gates-8)
         if record is None:
             return None
         risable = _bl.story_parts(
             _bl.risable_parts(ctx.root, record, spec["config"], spec["base"],
                               tests_need_kept_report=True))
         if risable:
-            _bl.take(ctx, record.name, spec["base"], config=spec["config"],
-                     outputs=[], parts=risable)
-            return _bl.load(ctx.root, spec["cycle"])
+            if spec.get("repo"):
+                # the member's record ingest.<repo> (the widening's
+                # WR-hub-gates-C2-2)
+                _bl.take(ctx, record.name, spec["base"], config=spec["config"],
+                         outputs=[], parts=risable, repo=spec["repo"])
+            else:
+                # the base's call shape in a single project (the widening's
+                # WR-hub-gates-r1-C1-4): hub-state's take knows no repo
+                _bl.take(ctx, record.name, spec["base"], config=spec["config"],
+                         outputs=[], parts=risable)
+            return (_bl.load(ctx.root, spec["cycle"], repo=str(spec.get("repo", "")))
+                    if spec.get("repo")
+                    else _bl.load(ctx.root, spec["cycle"]))
         return record
     except _bl.BaselineError as exc:
         metrics["baseline_error"] = str(exc)
@@ -1442,7 +1462,7 @@ REPORT_PLACEHOLDER = "{report}"
 
 
 @contextmanager
-def integration_under_lock(root, head: str, *, wait: float, prepare=None):
+def integration_under_lock(root, head: str, *, wait: float, prepare=None, repo: str = ""):
     """The integration worktree under the delivery lock (GR-5): the one home
     of the wave gate's prepare sequence. Takes
     :data:`vsdd.delivery.local.LOCK` — waiting ``wait`` seconds, a busy lock
@@ -1455,13 +1475,15 @@ def integration_under_lock(root, head: str, *, wait: float, prepare=None):
     or the worktree error's text. ``prepare``, when given, runs once between
     the proof and the forcing, still under the lock — the wave gate's
     stale-tree drop (fix-gate-release's one keyword); without it the sequence
-    is the one the sweep runs. The lock is released when the body leaves,
-    whatever it does with the refusal."""
+    is the one the sweep runs. With ``repo`` — the widening's hub-gates —
+    the worktree is the member's own ``_integration/<repo>/``: the proof, the
+    forcing and the path all take the member. The lock is released when the
+    body leaves, whatever it does with the refusal."""
     from ..delivery.local import LOCK
     from ..state.store import StoreBusy
     from . import gate_wave
 
-    path = _worktrees.integration_path(root)
+    path = _worktrees.integration_path(root, repo)
     lock = locked(root, LOCK, wait=max(float(wait), 0.0))
     try:
         lock.__enter__()
@@ -1472,14 +1494,40 @@ def integration_under_lock(root, head: str, *, wait: float, prepare=None):
         )
         return
     try:
-        own, what = gate_wave.integration_is_ours(root)
+        if repo:
+            own, what = gate_wave.integration_is_ours(root, repo=repo)
+        else:
+            own, what = gate_wave.integration_is_ours(root)
+    except WorktreeError as exc:
+        # a stranger repository at the member's path is answered, never a
+        # crash: the proof's own text carries the remedy (5.3); the lock is
+        # released here, not by the garbage collection of an abandoned
+        # context manager (the widening's WR-hub-gates-20)
+        lock.__exit__(None, None, None)
+        yield path, str(exc)
+        return
+    try:
         if not own:
-            yield path, f".worktrees/_integration is not the tool's worktree ({what})"
+            # the answer names the worktree it met, the member's own at a
+            # hub (the widening's WR-hub-gates-20): the tree named relative
+            # to the root, the base's words in a single project and
+            # `.worktrees/_integration/<repo>` at a member (the widening's
+            # WR-hub-gates-C1-1)
+            lock.__exit__(None, None, None)
+            yield path, (
+                f"{path.relative_to(root_of(root)).as_posix()} is not the tool's worktree ({what})"
+            )
             return
         if prepare is not None:
             prepare()
         try:
-            _worktrees.set_integration(root, head)
+            if repo:
+                # the member's own integration worktree; the single-project
+                # call shape is kept for the stand-ins of the tests (the
+                # widening's WR-hub-gates-8)
+                _worktrees.set_integration(root, head, repo)
+            else:
+                _worktrees.set_integration(root, head)
         except WorktreeError as exc:
             # the proof stood and git still refused the preparation (5.1 d):
             # the refusal carries the worktree error's text, as the wave

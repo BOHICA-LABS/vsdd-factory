@@ -33,6 +33,12 @@ def _configure_start(parser: argparse.ArgumentParser) -> None:
         help="the subject the product serves (a story id, or the integration worktree)",
     )
     parser.add_argument(
+        "--repo",
+        default="",
+        metavar="<name>",
+        help="the member whose product env start serves, at a hub",
+    )
+    parser.add_argument(
         "--head",
         default=None,
         metavar="<commit>",
@@ -61,7 +67,8 @@ def _run_start(inv, args: argparse.Namespace) -> Reply:
     who = _caller_of(inv)
     try:
         env.require_head(args.subject, args.head)
-        return Reply.of(*env.start(inv.root, args.subject, who, head=args.head))
+        return Reply.of(*env.start(inv.root, args.subject, who, head=args.head,
+                                   repo=str(getattr(args, "repo", "") or "")))
     except ValueError as error:  # a malformed subject or head: a usage error, exit 2
         raise Refuse(str(error)) from error
 

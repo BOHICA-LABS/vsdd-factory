@@ -77,6 +77,8 @@ USAGE_ERRORS = (
     "the configuration could not be loaded:",
     "gate sweep is not built for a hub",
     "unknown check ",
+    "--repo ",
+    "at a hub needs --repo",
 )
 
 #: The checks the design names for the sweep, in report order: the six of
@@ -177,21 +179,27 @@ def measure(
     retry: str = "",
     only: str = "",
     session_id=None,
+    repo: str = "",
 ) -> dict:
     """The one path to a sweep result: refuse what a caller causes (path B),
     attach the sweep's job (path D) and answer what it measured (E, G or H).
-    Ignores the ``subject`` and raises for nothing a caller causes."""
+    At a hub ``repo`` names the member (the widening's hub-gates): the sweep
+    measures the run's member in its own integration worktree. Ignores the
+    ``subject`` and raises for nothing a caller causes."""
     root = root_of(project)
     try:
         return _measure(root, str(run), wait=wait, retry=retry,
-                        only=str(only or ""), session_id=session_id)
+                        only=str(only or ""), session_id=session_id,
+                        repo=str(repo or ""))
     except _Refused as exc:
         return exc.output
 
 
-def _measure(root, run: str, *, wait, retry, only, session_id) -> dict:
+def _measure(root, run: str, *, wait, retry, only, session_id, repo="") -> dict:
+    # the configuration is read first, with the base's refusal (the
+    # widening's WR-hub-gates-7); the site reads no second one
     config = _configuration(root)
-    _no_hub(config)
+    site = _site_of(root, run, repo, config=config)
     if only and only not in DESIGN_CHECKS:  # 3.5: the remedy names the checks
         raise _Refused(_not_attempted(
             f"unknown check {only}; the checks of gate sweep are "
@@ -205,16 +213,26 @@ def _measure(root, run: str, *, wait, retry, only, session_id) -> dict:
         run_require(root, run)
     except StoreRefused as exc:
         raise _Refused(_not_attempted(f"the run cannot be used: {exc}"))
-    try:
-        head = worktrees.target_head(root, config)[1]
-    except worktrees.WorktreeError as exc:
-        raise _Refused(_not_attempted(str(exc)))
+    if site.name:
+        from ..state import gitrun
+
+        from . import hubgate
+
+        try:
+            head = hubgate.member_head(site)  # read in the member (F2)
+        except gitrun.GitError as exc:
+            raise _Refused(_not_attempted(str(exc)))
+    else:
+        try:
+            head = worktrees.target_head(root, config)[1]
+        except worktrees.WorktreeError as exc:
+            raise _Refused(_not_attempted(str(exc)))
     spec = jobs.JobSpec(
         command=COMMAND_WORDS + (f" --only {only}" if only else ""),
         subject=run,
         commit=head,
         work="vsdd.gates.gate_sweep:work",
-        args={"run": run, "head": head, "only": only},
+        args={"run": run, "head": head, "only": only, "repo": site.name},
         error_shape={"gate": GATE, "subject": GATE},
         session_id=session_id,
     )
@@ -245,12 +263,21 @@ def _configuration(root):
         raise _Refused(_not_attempted(f"the configuration could not be loaded: {exc}"))
 
 
-def _no_hub(config) -> None:
-    data = getattr(config, "data", config)
-    layout = (data or {}).get("project", {}).get("layout", "single") \
-        if isinstance(data, dict) else "single"
-    if layout == "hub":
-        raise _Refused(_not_attempted("gate sweep is not built for a hub"))
+def _site_of(root, run: str, repo: str, config=None):
+    """The site the run measures (the widening's hub-gates): the named
+    member, else the run's repository, else the hub level. At a hub with
+    neither, ``repo_needed`` names the command and the members (wave-5
+    ORDER.md 9.5); a wrong or unknown ``--repo`` is M1 or M6. The resolution
+    and its translation are :func:`hubgate.site_or_refusal`'s, one home
+    beside the wave gate's (the widening's WR-hub-gates-18)."""
+    from . import hubgate
+
+    site, refusal = hubgate.site_or_refusal(root, run, repo, COMMAND_WORDS,
+                                            config=config)
+    if refusal is not None:
+        message, code = refusal
+        raise _Refused(hubgate.carry(_not_attempted(message), code))
+    return site
 
 
 def _has_row(name: str) -> bool:
@@ -291,7 +318,10 @@ def work(ctx) -> dict:
         except AttributeError:
             wait = gate_wave.LOCK_WAIT
         try:
-            with gatelib.integration_under_lock(ctx.root, head, wait=wait) as (tree, refused):
+            with gatelib.integration_under_lock(
+                ctx.root, head, wait=wait,
+                repo=str(args.get("repo", ""))
+            ) as (tree, refused):
                 if refused:
                     return _not_attempted(refused, sha=head)
                 scope.tree = tree
@@ -309,6 +339,15 @@ def work(ctx) -> dict:
 def _scope_of(ctx, worktrees, head: str):
     from .treejob import Scope
 
+    repo = str(ctx.args.get("repo", ""))
+    tree = worktrees.integration_path(ctx.root, repo)
+    config = ctx.config
+    if repo:  # a member's sweep: the member's view governs (the widening's D3)
+        from ..state import hub as SH
+
+        site = SH.site(ctx.root, repo)
+        config = site.config
+        tree = worktrees.integration_path(ctx.root, repo)
     scope = Scope(
         root=ctx.root,
         gate=GATE,
@@ -316,9 +355,10 @@ def _scope_of(ctx, worktrees, head: str):
         cycle="",  # D2: a sweep answers for a moment, not for a cycle
         base=head,  # base == head: no regression is judged here (Q5)
         head=head,
-        tree=worktrees.integration_path(ctx.root),
-        config=ctx.config,
+        tree=tree,
+        config=config,
         key=ctx.key,
+        repo=repo,
     )
     # The row for the spec gate measures this run (N3): ``gate_spec.measure``
     # takes the run's cycle and falls back to the open cycles only without

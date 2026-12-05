@@ -1,0 +1,12 @@
+[
+  {
+    "id": "WR-hub-gates-F2-1",
+    "origin": "widening hub-gates, fixer round 2",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/hub.py:20, :146 and next/plugins/vsdd-factory/py/vsdd/state/surveys/multi.py:18 (four F401 findings: '..hub.CODES' and '..hub.member_dir' unused in hub.py, '.Stop' and '.steps.config_of' unused in multi.py)",
+    "problem": "Four unused imports stand in hub-state's product files, present at this unit's base commit 45d1efb8 (verified by ruff on the base blobs) and not introduced by hub-gates. They fail the static check's ruff step ('ruff: 4 finding(s) outside RUFF_KNOWN': neither file is in RUFF_KNOWN) and tests/lint/test_lint_check_cmd.py::TestRuffExamples::test_known_table_is_current, which the corrections of the cut already list as red at the base as hub-state's own. hub-gates cannot bring tools/check.py static to green: the files are outside its paths.txt lines and the RUFF_KNOWN table in next/tools/check.py is not this unit's to edit.",
+    "proposed_resolution": "hub-state (at its second fix pass) deletes the four unused imports — hub.py's `from ..hub import CODES` (line 20) and `member_dir` (line 146), multi.py's `.Stop` (line 18) and `.steps.config_of` — or, should any be kept deliberately, enters the file-and-code pair into RUFF_KNOWN in next/tools/check.py. Either repair turns the static check's ruff step and the lint test green on this tree.",
+    "packages": ["S1", "S2a", "S3"],
+    "on_slice_path": false
+  }
+]

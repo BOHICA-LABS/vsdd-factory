@@ -11,7 +11,10 @@ Runs every measured maintenance sweep that is due as one job.
 
 ## Syntax
 
-`vsdd gate sweep [--only <check>] --run <id>`. A job command ([[topic:long-commands]]).
+`vsdd gate sweep [--only <check>] [--repo <name>] --run <id>`. A job command ([[topic:long-commands]]).
+At a hub `--repo <name>` names the member whose part of the sweep the gate measures, else the run's
+repository; a name that is no `[[repo]]` entry is refused, exit 2. In a single project `--repo` is
+refused, exit 2, `--repo <name>: this project is not a hub`.
 
 ## What it does
 

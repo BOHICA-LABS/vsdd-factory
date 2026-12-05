@@ -1,0 +1,20 @@
+[
+  {
+    "id": "WR-hub-gates-10",
+    "outcome": "not-fixed",
+    "what_was_done": "Part 2 is half done. The hold is shown: test_cross_hold now opens the cycle with its feature run, the route stores delta.cross_repo ['web'] in the feature closure, and the first `vsdd checkpoint feature` answers 'the cross-repo story of web is not admitted' (exit 1). Silencing the hold in a clone fails the test, and hg-47 holds. The release of the hold is not shown. The first checkpoint's exit 1 ends the run (run_read gives ended '2026-12-05T02:54:36Z'), so the second checkpoint on the same run answers from the closures (exit 0, ok true, status partial) and never reaches assess. Measured in a clone of the mark: with the admission of S-2.01 removed from the test, test_cross_hold passes, and the second answer is ok true with no error. With row_hub.hub_cross_hold's `waiting` set to every named member (the hold never released), test_cross_hold also passes. The assertion that the hold is gone passes whether or not web has an admitted story.",
+    "where": "next/tests/unit/test_hub_gates.py"
+  },
+  {
+    "id": "WR-hub-gates-SO-1",
+    "outcome": "not-fixed",
+    "what_was_done": "Unchanged, as the notes order: these are not the unit's lines. checks/traceability.py:50, checks/release_rows.py:98 and checks/scan.py:160 still read bl.load(<root>, scope.cycle) with no repo, and next/plugins/vsdd-factory/py/vsdd/gates/checks/ has no change against the base. Measured again on a scratch hub: after a member's `gate ingest --repo api`, a story of api admitted and cycle c-1 naming baseline 'ingest', BL.load(hub, 'c-1') raises BaselineError 'the cycle names ingest, and no record is there', while BL.load(hub, 'c-1', repo='api') serves 'ingest'.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/checks/traceability.py"
+  },
+  {
+    "id": "widen-hub-gates-r1-C1-2",
+    "outcome": "not-fixed",
+    "what_was_done": "The lost leg is back as it stood at ccfed5db: `vsdd gate ingest --run <run_web> --repo web --json` with key=caller(hub), exit 0, repo 'web', and no metrics.repos. But run_web was begun with repository='web', so --repo adds nothing the leg measures. The finding asked for a run with no repository. Measured in a clone of the mark: with gate_ingest._sites' `return [SH.site(root, repo)]` changed to `SH.site(root, repo)` (the name checked, but the member never measured alone), test_hub_gates.py passes whole. test_baseline_ingest.py fails only test_launcher_round, which is red on the base. The behaviour on the unbroken tree is right, played through bin/vsdd: a hub run with no repository, `gate ingest --run R --repo web --wait 180 --json` answers exit 0, repo web, no metrics.repos.",
+    "where": "next/tests/unit/test_hub_gates.py"
+  }
+]

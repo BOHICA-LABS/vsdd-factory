@@ -1,0 +1,44 @@
+[
+  {
+    "id": "WR-hub-gates-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "The guard's test now stands. g::refused gained the two dispatcher legs with a caller's key: `vsdd gate release --only nosuch --run <run> --json` in the single project (key=caller(single), the live single_run) and at the hub (key=caller(hub), the live wave run); each asserts exit 2 and the exact error \"--only 'nosuch' is not a check of the release gate\", and after both nothing under .factory/local/evidence of either project names nosuch. The guard's break is row hg-46 of hub_gates_breaks.json: it removes the `if only and only not in _ROWFUL:` block (six lines with the comment) at the head of gate_release._measure, tests ['tests/unit/test_hub_gates.py::test_refused']; under it the single project falls through to the cycle read (exit 1) and the hub to the joined measure, so the code==2 assertions fail. Table run whole: 47 of 47 held, hg-46 among them.",
+    "where": "next/tests/unit/test_hub_gates.py (test_refused); next/tests/unit/hub_gates_breaks.json (hg-46)"
+  },
+  {
+    "id": "WR-hub-gates-10",
+    "outcome": "fixed",
+    "what_was_done": "Part 2 done. test_cross_hold now begins a feature run that OPENS the cycle: the cycle record's kind set to 'feature' and the run begun with the cycle's own request and no amendment, so `vsdd feature route --delta-file` (real command, caller key) derives the route and stores the delta. Assertions: the feature closure's delta.cross_repo == ['web']; `vsdd checkpoint feature --run <run> --json` answers 'the cross-repo story of web is not admitted' while web holds no admitted story (the hold travels to the answer's output through surveys' held()); then admitted_story(..., story='S-2.01', repo='web'), and the second `vsdd checkpoint feature` answers without the hold, the closure's delta still naming web. The plan legs of the test are unchanged and ran before the feature legs. Break row hg-47 on state/surveys/row_hub.py's hub_cross_hold (the `if not isinstance(repos, list): return` set to `if True: return`) silences the hold; tests ['tests/unit/test_hub_gates.py::test_cross_hold']; it is applied by the breaks tool on its scratch copy alone (row_hub.py is not on the unit's lines — the row was asked of the orchestrating session by this outcome; the precedent is hg-36, whose row targets flags/tree_checks.py the same way). Table run whole: 47 of 47 held, hg-47 among it (control green, 1 failed under the break). Parts 1, 3, 4 and 5 stood as the first pass left them (hg-9, hg-36, the sha assertion, hg-39, hg-40).",
+    "where": "next/tests/unit/test_hub_gates.py (test_cross_hold); next/tests/unit/hub_gates_breaks.json (hg-47, on next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hub.py's copy)"
+  },
+  {
+    "id": "WR-hub-gates-SO-1",
+    "outcome": "not-fixed",
+    "what_was_done": "Not this unit's lines, unchanged, as the first pass recorded and the check repeats. next/plugins/vsdd-factory/py/vsdd/gates/checks/traceability.py:50, checks/release_rows.py:98 and checks/scan.py:160 read `bl.load(<root>, scope.cycle)` with no repo; at a member that read answers BaselineError 'the cycle names ingest, and no record is there' while bl.load(<root>, scope.cycle, repo='api') serves ingest.api, so at a member the release gate's traceability and scan parts judge strict and the mutation part falls back strict. Owner: the release/baseline unit that owns gates/checks/* (G6b) or a fix-<name> round. The change its owner makes, per the finding: in each of the three places read `repo = str(getattr(scope, 'repo', '') or '')` and call `bl.load(root, scope.cycle, repo=repo) if repo else bl.load(root, scope.cycle)`; then the test the finding sketches (hub fixture, ingest.api with a held contract and a severe scan result, `gate release --repo api`) can stand in this unit's test file.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/checks/traceability.py:50, next/plugins/vsdd-factory/py/vsdd/gates/checks/release_rows.py:98, next/plugins/vsdd-factory/py/vsdd/gates/checks/scan.py:160 (all unchanged; owner G6b)"
+  },
+  {
+    "id": "widen-hub-gates-r1-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "In test_ingest, the tag leg now makes a member commit first, as test_wave does: tag-note.txt written into repos/api and _member_commit(hub/repos/api, 'the tagged past') before api_tip is read, so the tag 'main' hangs at a commit that exists. The tag is created with a checked subprocess call (check=True), and before measuring the test asserts `rev-parse refs/tags/main` differs from api_tip — the tag resolves at the older commit. The litter is removed in the following run_bad leg so that leg's tree (and its 'no source file' failure) is what it was. Under hg-44's break (the bare `rev-parse <branch>`) run with tests ['tests/unit/test_hub_gates.py::test_ingest'] alone the test now fails — measured by the table's control-and-break run: hg-44 held, and the whole-table run had test_ingest in hg-44's tests both failing under the break and passing restored.",
+    "where": "next/tests/unit/test_hub_gates.py (test_ingest, tag leg and run_bad leg)"
+  },
+  {
+    "id": "widen-hub-gates-r1-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "test_ingest regained the successful --repo dispatcher leg beside the no-repo legs, which stand: `vsdd gate ingest --run <run_web> --repo web --json` with key=caller(hub) is asserted exit 0, json repo == 'web', and no 'repos' key under metrics (one member measured, nothing joined). The no-repo legs of WR-hub-gates-4 (direct and dispatcher) are untouched.",
+    "where": "next/tests/unit/test_hub_gates.py (test_ingest, after the no-repo dispatcher leg)"
+  },
+  {
+    "id": "widen-hub-gates-r1-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "The Refusals section of rewrite/spec/commands/gate-ingest.md is split the way the finding rules: usage errors, `ok false`, exit 2 — `--repo` in a single project (M1), `--repo` of no `[[repo]]` entry (M6), no `--repo` at a hub and no member of the run (`repo_needed`); not attempted, `ok false`, exit 1 — an invalid configuration, a member not cloned, no local integration branch, an approved specification, a run unknown, ended or not an `ingest` run. spec_lint from the worktree root: 0 problem(s).",
+    "where": "rewrite/spec/commands/gate-ingest.md (Refusals)"
+  },
+  {
+    "id": "widen-hub-gates-r1-C1-4",
+    "outcome": "fixed",
+    "what_was_done": "gatelib._baseline_prepare passes repo to the take only at a member: `if spec.get('repo'): _bl.take(..., repo=spec['repo']) else: _bl.take(...)` — the else branch is the base's two-call-shape verbatim, the seam TRIAL-1 settled for plan_checks._head_safe. The reload keeps the member/single split it had. hg-38's `old` follows the new text (the member take's two lines), new = the take without repo; verified to occur exactly once in gatelib.py; the table run whole held hg-38 (test_story fails under it) with controls green. test_story, tests/unit/test_gate_green.py, tests/unit/test_baseline_green.py and the hub_gates table stay green.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py (_baseline_prepare); next/tests/unit/hub_gates_breaks.json (hg-38 old/new)"
+  }
+]

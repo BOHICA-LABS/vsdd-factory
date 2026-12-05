@@ -112,6 +112,7 @@ start the product for --subject &lt;id> on its own port
 
 - needs: initialised
 - `--subject <<id>>` (required): the subject the product serves (a story id, or the integration worktree)
+- `--repo <<name>>`: the member whose product env start serves, at a hub
 - `--head <<commit>>`: the commit the product runs, for a subject that is no story id
 
 ## vsdd env stop
@@ -283,6 +284,7 @@ measure the ingest coverage and the baseline record of the codebase
 - needs: mounted
 - output: gate-result
 - `--run <RUN>` (required): the ingest run the caller works in
+- `--repo <REPO>`: the member the ingest gate measures, at a hub
 
 ## vsdd gate plan
 
@@ -312,7 +314,7 @@ run the release checks on the cycle's delivery head as one job; the baseline fir
 - output: gate-result
 - `--only <ONLY>`: one check of the release gate
 - `--run <RUN>` (required): the run the caller works in
-- `--repo <REPO>`: refused: the release gate is per repository
+- `--repo <REPO>`: the member the release gate measures, at a hub
 
 ## vsdd gate spec
 
@@ -332,7 +334,7 @@ run every measured maintenance sweep that is due as one job: audit, bench, fidel
 - output: gate-result
 - `--only <ONLY>`: one check of the sweep
 - `--run <RUN>` (required): the run the caller works in
-- `--repo <REPO>`: refused: the sweep is per repository
+- `--repo <REPO>`: the member the sweep measures, at a hub
 
 ## vsdd gate wave
 
@@ -342,6 +344,7 @@ run every due wave check on the integration head as one job; write the round and
 - output: wave-gate-data
 - `--wave <WAVE>` (required): the wave id (W-&lt;n>)
 - `--run <RUN>` (required): the run the caller works in
+- `--repo <REPO>`: the member whose part of the wave the gate measures, at a hub
 - `--settle`: move the stories that wait on a person to the next wave, with their dependents
 
 ## vsdd hooks selftest

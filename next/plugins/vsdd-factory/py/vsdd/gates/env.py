@@ -120,16 +120,77 @@ def _answers(tool: str, port: int) -> int | None:
     return done.returncode
 
 
-def _worktree_dir(root: Path, subject: str) -> Path:
+def _worktree_dir(root: Path, subject: str, site=None) -> Path:
     """Where the product runs (D17): the story worktree, else the integration one.
 
     Only a story id runs in its own worktree; anything else, a named spike
-    included, runs in the integration worktree.
+    included, runs in the integration worktree. At a member (the widening's
+    hub-gates) the non-story product runs in the member's own
+    ``_integration/<repo>/``; the hub level names no integration worktree of
+    its own.
     """
     worktree = classify_worktree(subject)
     if worktree is None or worktree.kind != "story":
+        if site is not None and site.name:
+            from ..state import worktrees as WT
+
+            return WT.integration_path(root, site.name)
         worktree = classify_worktree("_integration")
     return root / worktree.path
+
+
+def _site_of(root: Path, subject: str, repo: str):
+    """The site the product runs in (the widening's hub-gates): a story's
+    member through its frontmatter — its ``commands.run`` and its worktree
+    the member's; a non-story start the named member's; at a hub with neither,
+    the ``repo_needed`` line, which the caller answers as a refusal. The
+    configuration is read first, with the base's ``_load_config_or_none``:
+    one it cannot read is a single project, so R10 keeps its skip and the
+    launch answers the empty command from there (the widening's
+    WR-hub-gates-7)."""
+    from ..hub import HubError
+    from ..state import hub as SH
+    from . import hubgate
+
+    config = _load_config_or_none(root)
+    try:
+        if config is None:
+            # unreadable: the project is its own single one; the launch's
+            # own answer names the command it could not read
+            return SH.Site("", Path(root), Path(root), None, "develop")
+        if _is_story(subject):
+            if repo:
+                site = SH.site(root, repo, config=config)
+                named = SH.unit_site(root, "", subject)
+                if named.name and named.name != site.name:
+                    raise ValueError(
+                        f"--repo {repo} is not the story's member ({named.name})")
+                return named
+            return SH.unit_site(root, "", subject)
+        if not repo:
+            probe = SH.site(root, "", config=config)
+            if _layout_is_hub(probe.config):
+                # raised, not returned: the caller's usage error, exit 2
+                # (the widening's WR-hub-gates-12); a member's own state
+                # keeps its answer line, exit 1
+                raise HubError("repo_needed", hubgate.repo_refusal("env start", root))
+            return probe
+        return SH.site(root, repo, config=config)
+    except HubError as exc:
+        if exc.code in ("not_hub", "unknown_repo", "bad_name", "repo_needed"):
+            raise ValueError(exc.message) from exc  # a usage error: exit 2
+        return exc.message
+
+
+def _is_story(subject: str) -> bool:
+    worktree = classify_worktree(subject)
+    return worktree is not None and worktree.kind == "story"
+
+
+def _layout_is_hub(config) -> bool:
+    from ..hub import is_hub
+
+    return is_hub(config)
 
 
 def in_integration(subject: str) -> bool:
@@ -158,7 +219,7 @@ def require_head(subject: str, head: str | None) -> None:
         )
 
 
-def _head_refused(root: Path, head: str) -> str:
+def _head_refused(root: Path, head: str, site=None) -> str:
     """The refusal line of a head this clone cannot launch at, else ``""``.
 
     Git runs it as ``_head`` runs its git, before any lock (behaviour row 5):
@@ -166,13 +227,16 @@ def _head_refused(root: Path, head: str) -> str:
     configuration - unless the commit is on the history of the integration
     branch or of a hotfix branch, as ``refs/heads`` and the remote-tracking
     refs hold them. Nothing is fetched: the start reads this clone's refs
-    only. A hotfix cycle's gate measures ``hotfix/<v>`` (``GR._target``, with
-    ``survey-build``'s ``target_of``); the start reads no cycle record and
-    never calls ``target_of``, which makes the branch.
+    only. At a member (the widening's hub-gates) the git is the member's and
+    the branch the member's view's. A hotfix cycle's gate measures
+    ``hotfix/<v>`` (``GR._target``, with ``survey-build``'s ``target_of``);
+    the start reads no cycle record and never calls ``target_of``, which
+    makes the branch.
     """
+    git_at = site.git if site is not None else root
     try:
         check = subprocess.run(
-            ["git", "-C", str(root), "cat-file", "-e", f"{head}^{{commit}}"],
+            ["git", "-C", str(git_at), "cat-file", "-e", f"{head}^{{commit}}"],
             capture_output=True,
             text=True,
             timeout=10,
@@ -182,16 +246,19 @@ def _head_refused(root: Path, head: str) -> str:
         return f"--head {head} is not a commit of this repository"
     if check.returncode != 0:
         return f"--head {head} is not a commit of this repository"
-    config = _load_config_or_none(root)
+    config = site.config if site is not None else _load_config_or_none(root)
     if config is None:
         return ""
     from ..hooks.gitcmd import HOTFIX_PREFIX
 
-    branch = config.get("branches", "integration")
+    data = getattr(config, "data", config)
+    branches = data.get("branches", {}) if isinstance(data, dict) else {}
+    branch = str(branches.get("integration", "develop")
+                 or "develop") if isinstance(branches, dict) else "develop"
     prefix = HOTFIX_PREFIX
     try:
         listed = subprocess.run(
-            ["git", "-C", str(root), "for-each-ref", "--contains", head,
+            ["git", "-C", str(git_at), "for-each-ref", "--contains", head,
              "--format=%(refname)",
              f"refs/heads/{branch}", f"refs/remotes/*/{branch}",
              f"refs/heads/{prefix}*", f"refs/remotes/*/{prefix}*"],
@@ -223,6 +290,7 @@ def _launch_at(
     head: str,
     lock_fd: int,
     log_path: Path,
+    repo: str = "",
 ) -> tuple[dict, int]:
     """Launch the product with the integration worktree forced to ``head``.
 
@@ -237,12 +305,26 @@ def _launch_at(
     from . import gate_wave, gatelib
     from ..state.worktrees import WorktreeError
 
+    if repo:
+        home = gatelib.integration_under_lock(
+            root, head, wait=gate_wave.LOCK_WAIT, repo=repo)
+    else:
+        # the single-project call shape (the widening's WR-hub-gates-8)
+        home = gatelib.integration_under_lock(root, head, wait=gate_wave.LOCK_WAIT)
     try:
-        with gatelib.integration_under_lock(
-            root, head, wait=gate_wave.LOCK_WAIT
-        ) as (tree, refused):
+        with home as (tree, refused):
             if refused:
                 return _refusal(refused, log_path)
+            config = None
+            if repo:
+                from ..state import hub as SH
+
+                config = SH.site(root, repo).config
+            if config is not None:
+                # the member's view; the single-project call shape otherwise
+                # (the widening's WR-hub-gates-8)
+                return _launch_locked(root, key, subject, caller, tree, head,
+                                      lock_fd, config=config)
             return _launch_locked(root, key, subject, caller, tree, head, lock_fd)
     except WorktreeError as exc:
         return _refusal(str(exc), log_path)
@@ -482,6 +564,7 @@ def _launch_locked(
     worktree: Path,
     head: str,
     lock_fd: int,
+    config=None,
 ) -> tuple[dict, int]:
     """Start the product holding the product lock; hand the lock to it (D3).
 
@@ -493,7 +576,8 @@ def _launch_locked(
     """
     store = store_of(root)
     log_path = store / f"{key}.log"
-    config = _load_config_or_none(root)
+    if config is None:
+        config = _load_config_or_none(root)
     run_command = config.command("run") if config is not None else ""
     if not run_command:
         return _refusal("commands.run is empty: set it in factory.toml", log_path)
@@ -631,7 +715,8 @@ def _watch(process: subprocess.Popen, record: dict, tool: str | None, log_path: 
         time.sleep(_SETTLE_POLL)
 
 
-def start(root: object, subject: str, caller, head: str | None = None) -> tuple[dict, int]:
+def start(root: object, subject: str, caller, head: str | None = None,
+          repo: str = "") -> tuple[dict, int]:
     """Handle ``vsdd env start --subject <id> [--head <commit>]``; return
     ``(output, exit code)``.
 
@@ -663,10 +748,17 @@ def start(root: object, subject: str, caller, head: str | None = None) -> tuple[
     store = store_of(root)
     store.mkdir(parents=True, exist_ok=True)
     prune(root)
-    worktree = _worktree_dir(root, subject)
+    # The site the product runs in (the widening's hub-gates): a story's own
+    # member through its frontmatter, else the named member. A hub-level
+    # non-story start is refused: ``repo_needed`` names the command and the
+    # members (wave-5 ORDER.md 9.5).
+    site = _site_of(root, subject, repo)
+    if isinstance(site, str):  # a member's own state: exit 1 (the widening's WR-hub-gates-12)
+        return _refusal(site, store / f"{job_key('env', subject, '')}.log")
     key = job_key("env", subject, "")
     lock_path = store / f"{key}.lock"
     log_path = store / f"{key}.log"
+    worktree = _worktree_dir(root, subject, site)
     given = head is not None
     if not given:
         if not worktree.is_dir():
@@ -675,7 +767,7 @@ def start(root: object, subject: str, caller, head: str | None = None) -> tuple[
     else:
         # Row 5: before any lock. The tree may be absent or foreign - the
         # home is what makes or forces it, after the head is proven.
-        line = _head_refused(root, head)
+        line = _head_refused(root, head, site)
         if line:
             return _refusal(line, log_path)
     settle_path = store / f"{key}.settle.lock"
@@ -702,8 +794,17 @@ def start(root: object, subject: str, caller, head: str | None = None) -> tuple[
                     # under the delivery lock (row 6).
                     _clear(store, key)
                     if not given:
-                        return _launch_locked(root, key, subject, caller, worktree, head, lock_fd)
-                    result, code = _launch_at(root, key, subject, caller, head, lock_fd, log_path)
+                        if site.name and site.config is not None:
+                            # the member's view governs the launch; the
+                            # single-project call shape is kept otherwise
+                            # (the widening's WR-hub-gates-8)
+                            return _launch_locked(root, key, subject, caller,
+                                                  worktree, head, lock_fd,
+                                                  config=site.config)
+                        return _launch_locked(root, key, subject, caller, worktree,
+                                              head, lock_fd)
+                    result, code = _launch_at(root, key, subject, caller, head,
+                                              lock_fd, log_path, repo=site.name)
                     if code == 0:
                         result["head"] = head
                         _validated(result, log_path)
@@ -716,7 +817,7 @@ def start(root: object, subject: str, caller, head: str | None = None) -> tuple[
                 state = record.get("state")
                 nonce = record.get("nonce")
                 alive = _group_alive(record.get("pid"))
-                at_head = record.get("commit") == head and (not given or _head(worktree) == head)
+                at_head = record.get("commit") == head and (not given or _head(worktree) == head)  # noqa: E501
                 if state == "running" and alive and at_head:
                     # Row 2: the holder's product is the answer. Readiness is
                     # not stored - one look now (D3). With a head, the

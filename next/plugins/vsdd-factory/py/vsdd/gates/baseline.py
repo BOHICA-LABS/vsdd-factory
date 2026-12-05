@@ -191,10 +191,13 @@ def _paged_count(total: int) -> int:
 # Creating and reading
 
 
-def _baseline_safe_segment(name: str) -> str:
+def _baseline_safe_segment(name: str, repo: str = "") -> str:
+    """The subject's segment, made safe: at a member the subject is D4's
+    ``<name>.<repo>`` — workflow ``ingest``, subject ``<repo>`` — so the
+    member's records and pages never collide with the single project's."""
     if name not in NAMES:
         raise StoreRefused("unsafe_id", f"{name!r} is not a baseline name")
-    return safe_segment(name)
+    return safe_segment(f"{name}.{repo}" if repo else name)
 
 
 def _ci_fact(root, config) -> bool:
@@ -261,14 +264,24 @@ def _contracts_items(contracts) -> list[str]:
     return sorted(items)
 
 
-def _write_pages(project, name: str, part: str, items: list[str]) -> int:
+def _write_pages(project, name: str, part: str, items: list[str],
+                 repo: str = "") -> int:
     """Write the page records of one list, page 1 upward; returns the page
     count. Each page is a closure of workflow ``baseline-page`` with the
     state ``baseline-page`` (P17). A record already at a page's path must be
-    a baseline page, else ``not_a_page`` (5.3 (b))."""
+    a baseline page, else ``not_a_page`` (5.3 (b)). At a member the pages
+    carry the member's subject ``<name>.<repo>``."""
+    return _write_pages_of(project, _page_name(name, repo), part, items)
+
+
+def _page_name(name: str, repo: str) -> str:
+    return f"{name}.{repo}" if repo else name
+
+
+def _write_pages_of(project, full: str, part: str, items: list[str]) -> int:
     total = _paged_count(len(items))
     for number in range(1, total + 1):
-        subject = f"{name}-{part}-{number:03d}"
+        subject = f"{full}-{part}-{number:03d}"
 
         def mutate(record, _chunk=items[(number - 1) * PAGE_ITEMS : number * PAGE_ITEMS],
                    _number=number, _part=part):
@@ -298,13 +311,15 @@ def _refuse_foreign_page(project, subject: str) -> None:
         )
 
 
-def _drop_pages_beyond(project, name: str, counts: dict) -> None:
+def _drop_pages_beyond(project, name: str, counts: dict, *, repo: str = "") -> None:
     """Remove the page records of ``name`` beyond the new summary's counts —
     a ``create(replace=True)`` makes the old lists void — after the new
     summary is written, so a concurrent reader never meets a summary whose
     pages are gone (5.2 (2)). A record at a page's path that is no baseline
     page is left standing, so the write that follows refuses with
-    ``not_a_page`` (5.3 (b))."""
+    ``not_a_page`` (5.3 (b)). At a member the pages carry the member's
+    subject (the widening's WR-hub-gates-3)."""
+    name = _page_name(name, repo)
     directory = closure_path(project, STANDING, "baseline-page", "x").parent
     if not directory.is_dir():
         return
@@ -329,7 +344,7 @@ def _drop_pages_beyond(project, name: str, counts: dict) -> None:
 
 
 def create(project, name: str, *, head: str, release_tag: str = "", contracts=(),
-           replace: bool = False) -> dict:
+           replace: bool = False, repo: str = "") -> dict:
     """Write the summary with every part ``none`` and the contract ids paged
     (P6); the one writer of a first record. With a record already there: as
     stored when it names this ``head``, else ``StoreRefused
@@ -339,17 +354,17 @@ def create(project, name: str, *, head: str, release_tag: str = "", contracts=()
     one write of the ingest renewal, under this lock and the same guard
     (WR-survey-upkeep-5). ``name`` outside :data:`NAMES` is ``unsafe_id``.
     Runs no git."""
-    _baseline_safe_segment(name)
+    _baseline_safe_segment(name, repo)
     if not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", str(head)):
         raise StoreRefused("unsafe_id", f"head {head!r} is not a 40- or 64-hex commit id")
     root = root_of(project)
     with locked(root, "baseline.lock"):
-        existing = closure_read(root, STANDING, name, "")
+        existing = closure_read(root, STANDING, name, repo)
         if existing is not None and existing.get("baseline"):
             stored = existing["baseline"]
             renewal = replace and _contract_difference(stored, contracts)
             if (_valid_enough(stored) and stored.get("head") == head
-                    and _reads_whole(root, name) and not renewal):
+                    and _reads_whole(root, name, repo) and not renewal):
                 return stored
             if not replace:
                 raise StoreRefused(
@@ -366,16 +381,17 @@ def create(project, name: str, *, head: str, release_tag: str = "", contracts=()
         # gone (5.2 (2); the review's finding 20 part 4).
         summary["contracts"] = {
             "count": len(items),
-            "pages": _write_pages(root, name, "contracts", items),
+            "pages": _write_pages(root, name, "contracts", items, repo=repo),
             "digest": digest_of(items),
         }
 
         def mutate(record, _summary=summary):
             record["baseline"] = _summary
 
-        closure_update(root, STANDING, name, "", mutate)
+        closure_update(root, STANDING, name, repo, mutate)
         _drop_pages_beyond(root, name, {**{row.name: 0 for row in PARTS},
-                                        "contracts": summary["contracts"]["pages"]})
+                                        "contracts": summary["contracts"]["pages"]},
+                           repo=repo)
         return summary
 
 
@@ -395,12 +411,12 @@ def _contract_difference(stored, contracts) -> bool:
     return str(page.get("digest", "")) != digest_of(_contracts_items(contracts))
 
 
-def _reads_whole(root, name: str) -> bool:
+def _reads_whole(root, name: str, repo: str = "") -> bool:
     """Whether the stored record reads whole (WR-baseline-4): a corrupt
     record at the same head is measured again (5.1), never returned as
     stored — the second take would raise corrupt again."""
     try:
-        read(root, name)
+        read(root, name, repo=repo)
     except BaselineError:
         return False
     return True
@@ -448,14 +464,16 @@ def _check_summary_shape(baseline) -> None:
         raise BaselineError("corrupt", "the baseline summary's head is not a commit id")
 
 
-def read(project, name: str) -> Baseline | None:
+def read(project, name: str, *, repo: str = "") -> Baseline | None:
     """The record's :class:`Baseline`, or ``None`` when there is no closure,
     or its ``baseline`` is absent or ``{}``. A summary that fails its shape,
     a missing page, a count or digest not met: :class:`BaselineError
-    ("corrupt")` (5.1). Runs no git."""
-    _baseline_safe_segment(name)
+    ("corrupt")` (5.1). Runs no git. At a member, ``repo`` reads the
+    member's pages, written under its own subject (the widening's
+    WR-hub-gates-3)."""
+    _baseline_safe_segment(name, repo)
     root = root_of(project)
-    closure = closure_read(root, STANDING, name, "")
+    closure = closure_read(root, STANDING, name, repo)
     if closure is None:
         return None
     baseline = closure.get("baseline")
@@ -484,7 +502,7 @@ def read(project, name: str) -> Baseline | None:
             }
     parts: dict[str, Part] = {}
     for part_name, row in baseline["parts"].items():
-        items = _read_part_items(root, name, part_name, row)
+        items = _read_part_items(root, name, part_name, row, repo=repo)
         parts[part_name] = Part(
             name=part_name,
             mode=row["mode"],
@@ -495,7 +513,7 @@ def read(project, name: str) -> Baseline | None:
             sample=[str(one) for one in row.get("sample", [])][:SAMPLE_IDS],
             reason=str(row.get("reason", "")),
         )
-    contracts = _read_contract_items(root, name, baseline)
+    contracts = _read_contract_items(root, name, baseline, repo=repo)
     return Baseline(
         name=name,
         head=str(baseline["head"]),
@@ -506,9 +524,10 @@ def read(project, name: str) -> Baseline | None:
     )
 
 
-def _pages_of(root, name: str, part: str) -> list[dict]:
+def _pages_of(root, name: str, part: str, repo: str = "") -> list[dict]:
     """The page records of one list, in page order; a missing page number,
     a misshaped page or a baseline payload that fails the schema is corrupt."""
+    name = _page_name(name, repo)
     directory = closure_path(root, STANDING, "baseline-page", "x").parent
     found: dict[int, dict] = {}
     if directory.is_dir():
@@ -545,13 +564,13 @@ def _pages_of(root, name: str, part: str) -> list[dict]:
     return pages
 
 
-def _read_part_items(root, name: str, part: str, row: dict) -> list[str]:
+def _read_part_items(root, name: str, part: str, row: dict, repo: str = "") -> list[str]:
     """The items of one part: read from its pages when the summary counts
     any, checked against the summary's count and digest. Pages beyond the
     summary's count are not counted (5.2 (2): a kill between pages leaves
     them, and the next measure writes pages 1 to n again)."""
     items: list[str] = []
-    pages = _pages_of(root, name, part)[: max(int(row.get("pages", 0)), 0)]
+    pages = _pages_of(root, name, part, repo=repo)[: max(int(row.get("pages", 0)), 0)]
     for page in pages:
         page_items = page.get("items")
         if not isinstance(page_items, list) or any(
@@ -574,12 +593,12 @@ def _read_part_items(root, name: str, part: str, row: dict) -> list[str]:
     return items
 
 
-def _read_contract_items(root, name: str, baseline: dict) -> list[str]:
+def _read_contract_items(root, name: str, baseline: dict, repo: str = "") -> list[str]:
     contracts = baseline.get("contracts")
     if not isinstance(contracts, dict):
         raise BaselineError("corrupt", "the baseline summary's contracts are misshaped")
     items: list[str] = []
-    pages = _pages_of(root, name, "contracts")[: max(int(contracts.get("pages", 0)), 0)]
+    pages = _pages_of(root, name, "contracts", repo=repo)[: max(int(contracts.get("pages", 0)), 0)]
     for page in pages:
         page_items = page.get("items")
         if not isinstance(page_items, list) or any(
@@ -594,12 +613,15 @@ def _read_contract_items(root, name: str, baseline: dict) -> list[str]:
     return items
 
 
-def load(project, cycle: str) -> Baseline | None:
+def load(project, cycle: str, *, repo: str = "") -> Baseline | None:
     """The baseline the cycle names: ``cycle.json``'s ``baseline`` matched
     against :data:`SOURCES`, then :func:`read`. ``None`` when the cycle
     names none; ``no_record`` when the name is no source's or no record is
-    there (3.2). A hotfix whose line is not the standing release record's is
-    served nothing: the gates run strict until it closes (D8, Q2)."""
+    there (3.2). At a member, ``repo`` reads the member's record, D4's
+    ``ingest.<repo>`` (the widening's hub-gates). A hotfix whose line is not
+    the standing release record's is served nothing: the gates run strict
+    until it closes (D8, Q2); the cycle record ``_other_line`` reads is the
+    hub's own."""
     root = root_of(project)
     from ..state.cycles import cycle_read
 
@@ -609,7 +631,7 @@ def load(project, cycle: str) -> Baseline | None:
     name = next((row_name for match, row_name in SOURCES if match(named)), "")
     if not name:
         raise BaselineError("no_record", f"{named!r} names no baseline this tool measures")
-    record = read(root, name)
+    record = read(root, name, repo=repo)
     if record is None:
         raise BaselineError("no_record", f"the cycle names {name}, and no record is there")
     if name == "release" and _other_line(root, cycle, named, record):
@@ -648,7 +670,8 @@ def _rise(old: str, new: str) -> bool:
 # Measuring: take, in a job
 
 
-def take(ctx, name: str, commit: str, *, config, outputs, parts=None) -> dict:
+def take(ctx, name: str, commit: str, *, config, outputs, parts=None,
+         repo: str = "") -> dict:
     """Measure the parts of ``name`` that can rise at ``commit``, in a
     detached worktree, under ``baseline.lock`` over read, decision and write
     (5.2). Always answers ``{parts, changed, unmeasured, facts}``;
@@ -656,13 +679,14 @@ def take(ctx, name: str, commit: str, *, config, outputs, parts=None) -> dict:
     layer."""
     root = root_of(ctx.root if not hasattr(ctx, "root") else ctx.root)
     with locked(root, "baseline.lock", wait=max(float(ctx.remaining()), 0.0)):
-        return _take_locked(ctx, name, commit, config, outputs, parts)
+        return _take_locked(ctx, name, commit, config, outputs, parts, repo=repo)
 
 
-def _take_locked(ctx, name: str, commit: str, config, outputs, parts) -> dict:
+def _take_locked(ctx, name: str, commit: str, config, outputs, parts,
+                 repo: str = "") -> dict:
     root = root_of(ctx.root)
-    _baseline_safe_segment(name)
-    stored = read(root, name)
+    _baseline_safe_segment(name, repo)
+    stored = read(root, name, repo=repo)
     if stored is None:
         raise BaselineError("no_record", f"no baseline record for {name}")
     risable = set(risable_parts(root, stored, config, commit))
@@ -671,7 +695,7 @@ def _take_locked(ctx, name: str, commit: str, config, outputs, parts) -> dict:
     facts = {"suite": stored.facts.get("suite"), "junit": stored.facts.get("junit")}
     measured: dict[str, dict] = {}
     changed = False
-    with _detached(root, commit, f"baseline-{ctx.key}") as tree:
+    with _detached(root, commit, f"baseline-{ctx.key}", repo=repo) as tree:
         for row in wanted:
             old = stored.parts.get(row.name)
             if old is not None and old.mode == "ids":
@@ -682,7 +706,8 @@ def _take_locked(ctx, name: str, commit: str, config, outputs, parts) -> dict:
             )
             new_mode = answer["mode"]
             if old is None or _rise(old.mode, new_mode):
-                _write_part(root, name, row.name, answer, items, sample, commit)
+                _write_part(root, name, row.name, answer, items, sample, commit,
+                            repo=repo)
                 changed = True
             measured[row.name] = answer
             if row.name == "tests":
@@ -691,7 +716,7 @@ def _take_locked(ctx, name: str, commit: str, config, outputs, parts) -> dict:
                 # finding 7).
                 facts = {"suite": answer["mode"] != "none" and answer["exit"] != 127,
                          "junit": report_read}
-    summary = read(root, name)
+    summary = read(root, name, repo=repo)
     if summary is None:
         raise BaselineError("corrupt", "the summary vanished while it was measured")
     for row in PARTS:
@@ -700,7 +725,7 @@ def _take_locked(ctx, name: str, commit: str, config, outputs, parts) -> dict:
             measured[row.name] = _part_answer(old) if old else {
                 "mode": "none", "count": 0, "exit": None, "reason": ""
             }
-    _write_facts_maybe(root, name, facts, changed)
+    _write_facts_maybe(root, name, facts, changed, repo=repo)
     unmeasured = [
         one for one in DESIGN_PARTS
         if one not in measured or measured[one]["mode"] == "none"
@@ -762,10 +787,10 @@ def _kept_report_parses(root, commit: str) -> bool:
     return True
 
 
-def _detached(root, commit: str, name: str):
+def _detached(root, commit: str, name: str, repo: str = ""):
     from ..state import worktrees
 
-    return worktrees.detached(root, commit, name)
+    return worktrees.detached(root, commit, name, repo=repo)
 
 
 def _part_answer(part: Part) -> dict:
@@ -884,8 +909,8 @@ def _keep_base_report(ctx, row: PartRow, tree, report_rel: str, commit: str) -> 
 
 
 def _write_part(root, name: str, part: str, answer: dict, items: list[str],
-                sample: list[str], at: str) -> None:
-    pages = _write_pages(root, name, part, sorted(items))
+                sample: list[str], at: str, repo: str = "") -> None:
+    pages = _write_pages(root, name, part, sorted(items), repo=repo)
     sample = [str(one)[:SAMPLE_CUT] for one in sorted(sample)[:SAMPLE_IDS]]
 
     def mutate(record, _part=part, _answer=answer, _pages=pages, _sample=sample, _items=items):
@@ -904,18 +929,19 @@ def _write_part(root, name: str, part: str, answer: dict, items: list[str],
         baseline["parts"] = parts
         record["baseline"] = baseline
 
-    closure_update(root, STANDING, name, "", mutate)
+    closure_update(root, STANDING, name, repo, mutate)
 
 
-def _write_facts_maybe(root, name: str, facts: dict, changed: bool) -> None:
+def _write_facts_maybe(root, name: str, facts: dict, changed: bool,
+                       repo: str = "") -> None:
     """The facts travel with a measurement that wrote: a take where nothing
     rose rewrites nothing (the tracked closure does not move under every
     green; the review's finding 1 part 2)."""
     if changed:
-        _write_facts(root, name, facts)
+        _write_facts(root, name, facts, repo=repo)
 
 
-def _write_facts(root, name: str, facts: dict) -> None:
+def _write_facts(root, name: str, facts: dict, repo: str = "") -> None:
     """Store the facts of the measurement just made: whether the project has
     a suite and a JUnit report, and whether CI is required at the write
     (D2)."""
@@ -928,7 +954,7 @@ def _write_facts(root, name: str, facts: dict) -> None:
         baseline["facts"] = stored
         record["baseline"] = baseline
 
-    closure_update(root, STANDING, name, "", mutate)
+    closure_update(root, STANDING, name, repo, mutate)
 
 
 # --------------------------------------------------------------------------
@@ -1284,10 +1310,15 @@ def take_work(ctx) -> dict:
         config = load(ctx.root / ".factory" / "factory.toml")
     except ConfigError as exc:
         return {"ok": False, "error": f"the configuration is invalid: {exc}"}
+    if str(ctx.args.get("repo", "")):
+        from ..state import hub as SH
+
+        config = SH.site(ctx.root, str(ctx.args["repo"])).config
     name, commit = ctx.args["name"], ctx.args["commit"]
+    repo = str(ctx.args.get("repo", ""))
     replace = False
     try:
-        stored = read(ctx.root, name)
+        stored = read(ctx.root, name, repo=repo)
     except BaselineError as exc:
         if exc.code != "corrupt":
             return {"ok": False, "error": f"the baseline record could not serve: {exc}"}
@@ -1297,13 +1328,14 @@ def take_work(ctx) -> dict:
     if stored is None or replace:
         try:
             create(ctx.root, name, head=commit,
-                   release_tag=_release_tag(ctx.root, commit, _tag_format(config)),
-                   replace=replace)
+                   release_tag=_release_tag(_tag_git_at(ctx.root, repo), commit,
+                                            _tag_format(config)),
+                   replace=replace, repo=repo)
         except StoreRefused as exc:
             return {"ok": False, "error": f"the record was refused: {exc.code}: {exc}"}
     outputs: list[str] = []
     try:
-        answer = take(ctx, name, commit, config=config, outputs=outputs)
+        answer = take(ctx, name, commit, config=config, outputs=outputs, repo=repo)
     except BaselineError as exc:
         return {"ok": False, "error": f"the baseline record could not serve: {exc}"}
     answer["log"] = "\n".join(outputs)[-4096:]
@@ -1325,6 +1357,16 @@ def tag_format(config) -> str:
 #: The private spelling the job's own readers used before the reader went
 #: public (WR-survey-upkeep-C1-2).
 _tag_format = tag_format
+
+
+def _tag_git_at(root, repo: str):
+    """Where ``git describe`` runs: the member's own repository, for a
+    member's commit is an invalid reference in the hub's own (F2)."""
+    if not repo:
+        return root
+    from ..state import worktrees
+
+    return worktrees._git_root(root, repo)
 
 
 def _release_tag(root, commit: str, tag_format: str = "v{version}") -> str:

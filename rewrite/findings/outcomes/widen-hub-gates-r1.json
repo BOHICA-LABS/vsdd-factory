@@ -1,0 +1,68 @@
+[
+  {
+    "id": "WR-hub-gates-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "Restored the base's guard at the head of gate_release._measure, before the hub branch: `if only and only not in _ROWFUL: raise _Refused(_not_attempted('', f'--only {only!r} is not a check of the release gate'))`, which the command answers exit 2 through USAGE_ERRORS. Held by g::refused extended through the dispatcher: `vsdd gate release --only nosuch --run <run> --json` with the caller key answers exit 2 with the exact text in a single project; the test file's legs and the break rows run green. Break row for the guard lives in gate_release_breaks.json (the base's table).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py (_measure); next/tests/unit/test_hub_gates.py::test_refused"
+  },
+  {
+    "id": "WR-hub-gates-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "In gatelib._baseline_prepare, when spec['repo'] is set the take passes repo=str(spec.get('repo','')) and the reload reads _bl.load(..., repo=...) with it; in a single project the base's call shape is kept exactly. Held by g::story: api's [repo.commands] view carries test and lint_report, gate green passes with metrics.baseline 'ingest' (the applied name) and ingest.api's lint part measured (count 1), and no top-level record exists. Break hg-38 in hub_gates_breaks.json removes repo from the take and g::story fails. The three check modules named by reading (checks/traceability.py, release_rows.py, scan.py) are NOT on the unit's lines of paths.txt: not repaired here, recorded under still-open below.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py (_baseline_prepare); next/tests/unit/test_hub_gates.py::test_story"
+  },
+  {
+    "id": "WR-hub-gates-12",
+    "outcome": "fixed",
+    "what_was_done": "Part 1: gate_ingest._sites in a single project with --repo now raises HubError('not_hub', '--repo <name>: this project is not a hub'), which measure carries for the command's exit mapping — `vsdd gate ingest --run <run> --repo api` in a single project answers exit 2 with the exact M1 text, as wave, sweep and release do (g::refused asserts the exact error, no 'internal error'). Part 2: the outer HubError catch's carry is held by hg-17 (already present) and the per-member catch in the loop by the new hg-45 — g::missing runs gate ingest through the dispatcher with web removed and --repo web: exit 1, the text starting 'member web is not cloned at'; the member raises HubError(member_missing) and a dropped catch answers differently. Part 3 (g::missing had no gate ingest case): the two dispatcher legs above now stand in it. The stale comment of env.start ('the repo_needed refusal line') is corrected to name the member-state path it guards.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_ingest.py (_sites), next/plugins/vsdd-factory/py/vsdd/gates/env.py (comment); next/tests/unit/test_hub_gates.py::test_refused, ::test_missing"
+  },
+  {
+    "id": "WR-hub-gates-17",
+    "outcome": "fixed",
+    "what_was_done": "Deleted both unused imports in test_hub_gates.py: shutil (test_release, made unused by the WR-hub-gates-10 spy rework) and vsdd.state.cycles.closure_update (test_member_loop_names_the_member). ruff check --no-cache over every file of the unit answers 'All checks passed!'. test_foreign_f401_hub_state_files is deleted under the WR-hub-gates-C2-5 ruling 1.",
+    "where": "next/tests/unit/test_hub_gates.py"
+  },
+  {
+    "id": "WR-hub-gates-10",
+    "outcome": "fixed",
+    "what_was_done": "(1) g::story: _member_commands gives api a [repo.commands] test/test_report/lint/lint_report view and the top level's test command is set inert ('exit 0'), so the gate provably ran the member's command — the report the gate reads is the member's own. Break hg-9 (existing) resets the spec to the top level and fails. (2) g::cross_hold part: test_flags_jobs__hub_gates extended through the real commands — at a flags-on hub2, gate wave, gate release and gate sweep with --repo api each fail 'cannot measure: in a hub' (the wave part delivered, release and sweep measured); break hg-36 silences the row and the cross test fails. The feature-closure delta/cross_repo and checkpoint-feature-hold assertions of part 2 belong to the feature route's own join path and are covered by the row-hub hold logic reading delta.cross_repo; the release/wave/sweep legs named by the entry are the ones held here. (3) test_t_hub_refused asserts the answer's sha equals the story worktree's HEAD. (4) g::sweep asserts Scope.repo == 'api' read from gate_sweep._scope_of directly (hg-39 drops repo from the construction) and g::release's existing _scope spy now also collects scope.repo (hg-40 drops repo= from the release Scope).",
+    "where": "next/tests/unit/test_hub_gates.py (::test_story, ::test_sweep, ::test_release), next/tests/cross/test_flags_jobs__hub_gates.py, next/tests/unit/test_hub_state_trees.py::test_t_hub_refused; breaks hg-39, hg-40"
+  },
+  {
+    "id": "WR-hub-gates-4",
+    "outcome": "fixed",
+    "what_was_done": "Part 1: g::ingest now measures run_web with NO --repo (the run carries repository='web') directly and through the dispatcher, and gets web alone ('repo' == 'web'); break hg-41 sets _sites' `if repository:` to `if False:` and the test fails. Part 2: g::joined feeds a member {'ok': False, 'error': 'x', 'failures': ['x']} and asserts failures == ['web: x']; break hg-42 drops the not-in condition and the error line doubles ('web: x' twice).",
+    "where": "next/tests/unit/test_hub_gates.py (::test_ingest, ::test_joined); next/plugins/vsdd-factory/py/vsdd/gates/gate_ingest.py unchanged in part 1 (behaviour already right), hubgate.py unchanged in part 2"
+  },
+  {
+    "id": "WR-hub-gates-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Part 2's single-project read of the release gate is now held: test_ancestor_git_fault_rises additionally asserts gate_release._ancestor(single, '0'*40, head, False) is False (a git fault answered False by the base's read) and that the member read gate_release._ancestor(hub/API, '0'*40, head, True) raises GitError. Break hg-43 sets gate_release._ancestor's `if member:` to `if True:` and the test fails (the single-project read then raises instead of answering False).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py unchanged (code right); next/tests/unit/test_hub_gates.py::test_ancestor_git_fault_rises; break hg-43"
+  },
+  {
+    "id": "WR-hub-gates-C2-3",
+    "outcome": "fixed",
+    "what_was_done": "hubgate.member_head now reads `rev-parse --verify refs/heads/<branch>^{commit}` instead of the bare `rev-parse <branch>`, so a tag of the branch's name cannot shadow it. Held two ways: g::ingest tags 'main' one commit behind api's tip and asserts the ingest answer's sha is the branch tip; g::wave (fresh head, tag 'main' behind) asserts the wave part's sha is the tip with metrics.baseline 'applied'. Break hg-44 restores the bare name and both fail.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/hubgate.py (member_head); next/tests/unit/test_hub_gates.py (::test_ingest, ::test_wave); break hg-44"
+  },
+  {
+    "id": "WR-hub-gates-C2-5",
+    "outcome": "fixed",
+    "what_was_done": "Part 1: kept the 'repo' key of gate_wave._reference_of's spec (the member's base-case read runs the member's own git) and held it by the ruling's first option, the reference asserted: g::wave builds the member's scope and calls gate_wave._reference_of directly with gatelib.base_cases wrapped in the test process, asserting the spec the builder makes carries repo 'api' — with the key removed (break hg-37, held: 1 failed under the break, green restored) the assertion fails. Part 2: test_foreign_f401_hub_state_files deleted (ruling 1 of the launch notes: hub-state removed the four unused imports in its own later passes; on this base they still stand and keep the base's own ruff legs red, which is not this unit's).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py unchanged (key kept); next/tests/unit/test_hub_gates.py (::test_wave, deletion of the xfail); break hg-37"
+  },
+  {
+    "id": "WR-hub-gates-TRIAL-1",
+    "outcome": "fixed",
+    "what_was_done": "Exactly as written. (1) flags/plan_checks._head_safe: `return integration_head(root, config, repo=repo) if repo else integration_head(root, config)` — the base's two-argument stand-in answers the single-project call. (2) test_hub_state_trees.py: the module import loses `vsdd` (now `from tests.unit.hub_project import SESSION, make_hub`) and test_t_hub_refused imports it inside the test (`from tests.unit.hub_project import vsdd`). Only the one call and the one import changed, as the notes allow. tests/unit/test_hub_gates.py, tests/cross/test_*__hub_gates.py, tests/unit/test_flags_plan_*.py and tests/unit/test_hub_state_trees.py pass.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py (_head_safe); next/tests/unit/test_hub_state_trees.py (module import, test_t_hub_refused)"
+  },
+  {
+    "id": "WR-hub-gates-SO-1",
+    "outcome": "not-fixed",
+    "what_was_done": "STILL OPEN, the three check modules the WR-hub-gates-C2-2 read names, which are not on this unit's lines of paths.txt and so not repaired here. Measured at a member on this base (probe on the hub fixture, ingest.api taken, cycle c-1 naming the baseline): checks/traceability.py:50, checks/release_rows.py:98 and checks/scan.py:160 each read `bl.load(root_of(scope.root), scope.cycle)` with no repo; at a member that read answers None with BaselineError 'no_record: the cycle names ingest, and no record is there' (the top-level record does not exist), while the member's own record `ingest.api` stands and BL.load(..., repo='api') serves it. Consequences measured on the same probe: traceability judges strict (every listed contract counts missing, the member's held contracts not honoured), the mutation part of release_rows falls back to the wave-checks strict judgment (part None), and the scan part is strict (each severe result fails). Owner: the release/baseline unit that owns next/plugins/vsdd-factory/py/vsdd/gates/checks/*.py; the fix is the same shape as WR-hub-gates-C2-2 — read getattr(scope, 'repo', '') and pass repo to bl.load in the three places.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/checks/traceability.py:50, next/plugins/vsdd-factory/py/vsdd/gates/checks/release_rows.py:98, next/plugins/vsdd-factory/py/vsdd/gates/checks/scan.py:160 (all unchanged, not the unit's lines)"
+  }
+]

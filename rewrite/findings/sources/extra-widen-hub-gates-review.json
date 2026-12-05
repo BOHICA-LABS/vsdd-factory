@@ -1,0 +1,202 @@
+[
+  {
+    "id": "WR-hub-gates-1",
+    "origin": "widening hub-gates, review",
+    "severity": "blocker",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/schedule.py",
+    "problem": "schedule._wave_fixed calls root_of, which is not imported in that function or at module level (ruff F821, schedule.py:205). Every call raises NameError, in a single project as at a hub. layer_now calls it for each stored wave, so re-layering a cycle that has a stored schedule crashes, and so do the plan gate's wave checks. Measured: seven landed single-project tests are red at the mark and green at the base: test_gate_plan_schedule.py::test_p4_move_stories, ::test_t23_delivered_dependency_layers, ::test_t23_fixed_wave_is_copied_as_stored, ::test_t25_plan_edited_under_the_job; test_gate_plan_checks.py::test_t13_waves_current_and_stale, ::test_t14_scenarios, ::test_two_subjects_two_findings_two_keys. Each fails with 'NameError: name root_of is not defined' at schedule.py:205. Smallest reproduction: schedule._wave_fixed(<a single project made by make_project>, 'c-1', 'W-01') raises NameError. The account's 'no new red' does not hold.",
+    "proposed_resolution": "In schedule._wave_fixed import root_of from ..state.store, as layer_now does, or drop the call, since layer_now already passes a Path. Run uv run --no-sync ruff check --select F821 over the unit's files until it is clean. The seven landed tests above are the test. Break: delete the import; they fail with NameError.",
+    "packages": ["G5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-hub-gates-2",
+    "origin": "widening hub-gates, review",
+    "severity": "blocker",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+    "problem": "gate release at a hub (row 4; promise 3.1) has five gaps. (1) _measure_joined calls hubgate.joined and hubgate.hub_head, but hubgate is imported only inside _measure (ruff F821, gate_release.py:267). A hub cycle whose stories name two or more members raises NameError: probe P2 (api and web stories in c-1, a hub-level verify run, gate_release.measure) gives 'NameError: name hubgate is not defined'. (2) When only one member has stories, the code does not join: `if not repo and len(sites) > 1` sends that case to _measure_one, which answers with the member's own head as sha. Launch note [3] requires the hub head over every member, on exactly a hub where web has no story. (3) _measure_one passes the member's site but reads every story of the cycle: _delivered_units(root, cycle) and _base_of -> _delivered_closures. Another member's delivery.base is then tested as an ancestor in this member's git, which fails, so the gate answers 'no base of the cycle's stories is an ancestor of the others'. The scope's stories also hold the other member's stories. gate_wave filters its base by _story_repo; release does not. (4) Each member is measured and recorded under the cycle as subject, not under VH.unit_subject's names as 3.1 promises, so the rounds of both members go into one closure. (5) No test runs gate release at a hub: X/test_gate_release__hub_gates.py calls only hub_head and sites, and its last assertion is isinstance(<str>, str).",
+    "proposed_resolution": "Import hubgate in _measure_joined. Join whenever the hub path measures without --repo, one member included, with the sha GH.hub_head over every [[repo]] entry. Filter _delivered_units and _delivered_closures to the stories whose repo is the site's name. Measure each member under VH.unit_subject(cycle, name). Write X/test_gate_release__hub_gates.py through gate_release.measure on hub_project, with stories in api only and with stories in both members: the joined answer, its sha the hub head, metrics.repos, and a failing member named. Breaks: hub_head over the members with stories only; one member's answer returned unjoined; the story filter removed.",
+    "packages": ["G6b"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-hub-gates-3",
+    "origin": "widening hub-gates, review",
+    "severity": "blocker",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+    "problem": "A member's baseline (D4, ingest.<repo>; part 2 of P3REQ-05) cannot be read back once it holds an item, and its facts go to the wrong record. (1) _write_pages writes the pages under _page_name(name, repo), giving baseline-page.ingest.api-tests-001. read(), _read_part_items, _read_contract_items and _pages_of look only under the bare name ('ingest-tests-NNN'), so every member part with a count above zero reads corrupt. Probe P3: create a member record, _write_part with two ids, then read gives 'BaselineError corrupt: the ingest tests count is 2, items 0'. End to end, probe Q4 (a member suite with one failing case, the very thing a baseline records): gate ingest at a hub answers ok false with 'api: the baseline record could not serve: the ingest tests count is 1, items 0' for each member. A story gate at a member therefore cannot be served its baseline. (2) _write_facts_maybe takes repo but calls _write_facts(root, name, facts) without it. Probe Q3, a real hub ingest, leaves a stray top-level standing record 'ingest' whose baseline holds only facts ({suite: true, junit: true}), and the members' records keep facts {suite: null, junit: null}. (3) In _drop_pages_beyond the statement name = _page_name(...) stands above the docstring, so the function loses its docstring. (4) No test reads a member's baseline: g::story calls resolve_story only. My break B9 (the story gates' _bl.load without repo) fails no test.",
+    "proposed_resolution": "Make one helper, _page_name(name, repo), the subject of every page reader and writer: _pages_of, _read_part_items and _read_contract_items take repo, and read() passes it. Pass repo in _write_facts_maybe. Put the docstring first in _drop_pages_beyond. Test: through gate_ingest at hub_project with a member suite that has a failing case, then BL.read(hub, 'ingest', repo='api') holds that id, the member's facts are set, and closure_read(hub, STANDING, 'ingest', '') is None. Then a story gate of api reads the member record. Breaks: the readers use the bare name; _write_facts drops repo.",
+    "packages": ["G7", "G2"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-hub-gates-4",
+    "origin": "widening hub-gates, review",
+    "severity": "blocker",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_ingest.py",
+    "problem": "gate ingest at a hub (row 3), through its real command and workflow, never completes. (1) GH.joined's object is not a gate result: it has no evidence, which schemas/gate-result.schema.json requires. Probe Q1 sends the joined answer of a two-member hub through cmd_gate_ingest._validate and gets 'Refuse: the gate result fails its schema: $.evidence: missing required property evidence', exit 2. cmd_gate_release._validate refuses the same object. (2) ingest.js (lines 4736 to 4741) runs `vsdd gate ingest --run <id> --wait 540 --json` and stops blocked unless metrics.uncited is a list. The joined metrics hold only repos (probe Q1: metrics.uncited is a list = False), so /vsdd-factory:ingest at a hub stops at Coverage. (3) No evidence record stands at the joined sha, the hub head (probe Q1 reads None there). The step-results rule (_gate_blocks) would therefore block a passed joined result as gate_result_mismatch. (4) A member's pending answer is absorbed into the join: wait=0 gives ok true, passed false, state 'joined', no retry and no failure (probe P11), so the workflow cannot wait for it. (5) The command has no --repo (probe P6: 'vsdd gate ingest: unrecognized arguments: --repo web', exit 2). _sites also ignores the run's repository: probe P6, a run begun with repository web, measured both members. 'A later member by --repo' (row 3) cannot be done, and the refusal 'gate ingest at a hub needs --repo <name>' names a remedy the command rejects. (6) Each failing member's line appears twice (probe Q4), because joined adds both failures[0] and error, which hold the same text.",
+    "proposed_resolution": "In gate_ingest's hub path: add --repo to cmd_gate_ingest and pass it; take the run's repository when --repo is absent (GH.sites' order); return a pending member's object at once, as the single path does. Give the joined answer an evidence path and write the relay record at the hub head, so step-results finds it. Carry the coverage keys beside metrics.repos (share over the summed counts, threshold, uncited with each member's path prefix, uncited_total). Let joined add the error line only when it is not already among the failures. Keep GH.joined's signature. Tests: through the dispatcher at hub_project, `gate ingest --run R` validates and exits 0 or 1; `--repo web` measures web alone; wait=0 answers pending; a node test of ingest.js's coverage step over a joined answer. Breaks: drop evidence; drop uncited; join a pending answer.",
+    "packages": ["G7", "W9"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-hub-gates-5",
+    "origin": "widening hub-gates, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+    "problem": "A member's part of a wave (row 2; D1, D3) is judged over every story of the wave. _measure's _pending(root, cycle, subject) and _measured's and _cached's _delivered_units(root, cycle, <plain wave>) take every story of the wave, whichever member it names; only _wave_base filters by _story_repo. So in a wave with stories in both members, `gate wave --repo api` answers pending 'stories not yet delivered: <web's story>' until web delivers. Once it measures, its scope.stories and needs hold web's stories. This contradicts SH.wave_closed's rule that each member closes its own part. No test measures a member's part: my breaks B3 (the member's head read at the hub root), B5 (no repo on the wave scope) and B8 (the base's member filter removed) fail no test. The first two are the plan's own breaks for g::wave.",
+    "proposed_resolution": "One member filter, a helper beside _members_of (e.g. _part_members(root, cycle, wave, site)), used by _pending, _delivered_units, _cached and _wave_base. Add g::wave to tests/unit/test_hub_gates.py: a wave with stories of api and web, api's stories delivered; `gate wave --wave W --repo api` measures in .worktrees/_integration/api, writes W-NN.api, and is not held by web's story; then web's part. Breaks: the root as site.git; no repo on the scope; the filter removed.",
+    "packages": ["G6a"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-hub-gates-6",
+    "origin": "widening hub-gates, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+    "problem": "GR.standing at a hub (promise 3.1: standing(..., head=) takes SH.head, and the verify close reads it) cannot measure. _standing_joined calls standing(project, cycle, head=<hub head>, repo=member) for each member. _standing then looks up _record_at(root, cycle, <hub head>), but _measure_one writes each member's record at the member's own head, so the hub reading finds none. It also asks _base_of whether a base is an ancestor of the hub head, which is not a commit, so the read is refused whenever a story has a base. The joined standing still answers ok true and drops each member's ok and error from its top level: probe P10 gives ok true, complete false, every check due. A hub's release standing therefore never reads complete, and the failures stay silent. My break B12 (complete = True) fails no test.",
+    "proposed_resolution": "_standing_joined reads each member at that member's own head (site.git, site.branch) and keeps the hub head only as the joined sha. Or the per-member records are written where the joined reader looks; one rule, stated in GH. The top-level ok is false, with the member named in error, when any member's read fails. Test: after a joined gate release at hub_project, standing(hub, cycle, head=GH.hub_head(hub)) reads complete with metrics.repos per member. Breaks: pass the hub head to the member reads; force complete true.",
+    "packages": ["G6b"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-hub-gates-7",
+    "origin": "widening hub-gates, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+    "problem": "A single project's configuration refusal (row 7; 5.1 a) is lost, because the new site lookup runs before the configuration is read. (1) gate wave and gate sweep: _site_of -> hubgate.sites -> _config(root) -> config.load raises ConfigError, and only HubError is caught. Probe P8, a single project whose factory.toml does not parse: the mark raises ConfigError from gate_wave.measure and gate_sweep.measure. The base answers 'the configuration could not be loaded: ...', the usage refusal of exit 2. The landed tests that hold this row (test_gate_wave_cli.py::test_bad_config_and_no_test_command, test_gate_sweep_cli.py::test_configuration_refused) are red at the base for ORCH-172, which hides the regression. (2) env start: _site_of -> SH.site(root, '') raises ConfigError on an unreadable factory.toml, which replaces R10's skip. test_env_head_flow.py::test_config_none_skips_branch_check is red at the mark and green at the base: it answers the TOML error instead of 'commands.run is empty: set it in factory.toml'.",
+    "proposed_resolution": "gate wave and gate sweep read the configuration first, with the base's _configuration, which answers the refusal; GH.sites takes config= so it loads nothing of its own. env._site_of reads _load_config_or_none and treats None as a single project, as R10 asks. Tests: the two landed rows once ORCH-172 is repaired, and now a direct call of gate_wave.measure and gate_sweep.measure on a project with a broken factory.toml, answering the refusal. Break: call _site_of before _configuration.",
+    "packages": ["G6a", "G7", "G1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-hub-gates-8",
+    "origin": "widening hub-gates, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "problem": "The new call shapes turn landed single-project tests red, and they disarm other units' breaks (row 7; rule E5). The account's 'comm of final reds against base reds is EMPTY' does not hold. I ran 66 landed test files around the unit at the mark and at the base (one process each): 72 failed at the mark, 50 at the base, 22 new, none fixed. Besides the seven of WR-hub-gates-1 and the one of WR-hub-gates-7: (1) Stand-ins with the base's signature now receive the new keywords. test_env_head_flow.py::test_absent_made, ::test_already_running, ::test_head_refusals, ::test_home_refusals, ::test_stale_set and ::test_worktree_error_refused fail because the integration_under_lock and _launch_locked spies get repo= and config=. test_gate_wave_job.py::test_baseline_reference, ::test_baseline_stand_in and ::test_rerun_report fail because their bl.load stub gets repo=. test_gate_wave_job.py::test_busy_inside, ::test_sandbox and test_gate_release_job.py::test_cannot_measure fail because set_integration stand-ins of two parameters get set_integration(root, head, repo) positionally. (2) test_hub_state_frames.py::test_f_ingest (hub-state's) asserts gate ingest's hub refusal, which this unit removed. (3) test_env_head_cli.py::test_break_table_is_honest fails on EH-B1. Nine break entries of units below no longer match their file once (count 0 at the mark, 1 at the base): env_head EH-B1, EH-B2, EH-B3, EH-B10, EH-B12, EH-B19; flags_plan c1-counts-when-not-scanned; gate_release gr5-prepare-after-set-integration, gr5-proof-skipped. Those guards go unmeasured, and the builder did not run those units' tables after its hunks. The return names none of these as a hunk.",
+    "proposed_resolution": "Keep the single-project call shapes as they were: pass repo and config only when they are not empty, e.g. `_worktrees.set_integration(root, head, repo) if repo else _worktrees.set_integration(root, head)`, and the same for the integration_under_lock, _launch_locked and bl.load calls. Or edit each landed test and each break entry as a named hunk, sanctioned by the orchestrating session. Edit hub-state's test_f_ingest at the meeting. Run every table of a unit below whose file this unit changed (env_head, flags_plan, gate_release, gate_sweep, hub_state, release) and the 66 files above. Done when no test is red at the mark that is green at the base.",
+    "packages": ["G1", "G6a", "G6b", "G7", "F5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-hub-gates-9",
+    "origin": "widening hub-gates, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/workflows/ingest.js",
+    "problem": "ingest.js's hub prompts (3.3; HS-2) never appear in a real run. hub() reads CONFIG.repo, and CONFIG is the survey's config object, built in state/surveys/steps.py:324 with tier_override, review_rules, holdout, notes, revise, guidance and frame: there is no repo key and no writer of one. At a hub the prompts are therefore the single project's, and the architecture step asks no [[repo]] table. The prompt also names the members but not their paths, although the citation the gate counts is the member's path ('repos/web é/', not 'web/'). Its only test, X/test_wf_ingest__hub_gates.py::test_prompts_cite_members_and_one_repo_table_a_member, searches the script's text, so it cannot fail on behaviour. The plan's edit of ingest.test.mjs open::survey was not made.",
+    "proposed_resolution": "The ingest frame gives the members as [{name, path}] in config.frame at a hub (state/surveys/ingest.py::frame_config, hub-state's, as a hunk or at the meeting), and ingest.js reads that list and writes each member's path into the prompt. A node test in tests/workflows/ingest.test.mjs runs a hub survey through the scenario stubs and asserts the two prompt lines with the paths; a single-project survey asserts their absence. Break: hub() answers false.",
+    "packages": ["W9", "S3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-hub-gates-10",
+    "origin": "widening hub-gates, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_hub_gates.py",
+    "problem": "Section 7's tests are missing or cannot fail, so most of the unit's behaviour has no test. (1) g::wave, g::sweep, g::release and g::cross_hold do not exist in test_hub_gates.py. (2) X/test_gate_release__hub_gates.py runs neither gate release nor standing. X/test_gate_sweep__hub_gates.py runs no member's sweep. X/test_flags_jobs__hub_gates.py builds a Scope by hand instead of running the three gates through GH.sites as plan 4 requires, and imports Path and vsdd unused. X/test_flags_plan__hub_gates.py ends with `assert Path`. (3) g::story calls resolve_story only: no red or green gate runs, and no worktree or baseline is checked (row 1: its worktree, its baseline ingest.api). (4) test_hub_state_trees.py::test_t_hub_refused now asserts only `'gate' in text`, which any output meets. My probe shows gate red at a hub answers a real result (exit 1, gate red, subject S-1.01, 'no new tests'), and nothing pins that. (5) g::route never reaches H-REPO's outside-delta row: B7, which silences it, fails no test. (6) My breaks beyond the table, each applied alone in a clone of the mark: 2 of 16 held. Not held: B1 the hub's commands.run (the plan's g::env break; the member view inherits the same command), B3, B4, B5, B6, B7, B8, B9, B10, B11, B12, B13, B14, B15 (env accepts a --repo that is not the story's member). Held: B16, B17.",
+    "proposed_resolution": "Write g::wave, g::sweep, g::release and g::cross_hold through the real gates on hub_project, with stories in both members. g::story runs gate red and gate green for an api story and asserts the worktree and the baseline ingest.api read. g::env gives the member a commands.run different from the top level's. g::route adds an api story outside a delta that names only web. test_t_hub_refused asserts exit, gate, subject and the member worktree's head. Bring the plan's breaks into tests/unit/hub_gates_breaks.json: the root as site.git; no repo on the scope; the hub's commands.run; and one break for each item above.",
+    "packages": ["G1", "G2", "G6a", "G6b", "G7"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-hub-gates-11",
+    "origin": "widening hub-gates, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_hub_gates.py",
+    "problem": "test_ingest passes only where a global git identity is configured. With GIT_CONFIG_GLOBAL=/dev/null alone it fails at line 225 (`assert result['passed'] is False`, 'assert True is False'). Its _git helper runs `git commit` in the member clone, which has no identity of its own, with check=False, so the commit fails silently. The gate then measures the old head, which still holds the sources. The test's 'a member whose measurement raises' case therefore measures nothing on a clean machine.",
+    "proposed_resolution": "Commit with hub_project's identity flags (hub_project._git, IDENTITY) and check=True in test_hub_gates._git. Add GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 to the unit's environment run.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hub-gates-12",
+    "origin": "widening hub-gates, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/cmd_gate_wave.py",
+    "problem": "The hub refusals' exit codes differ from 5.1 (repo_needed, M1 and M6 exit 2; M4 exit 1) and from one command to the next. Probe Q2 over the USAGE_ERRORS tuples: repo_needed exits 1 from gate wave, because cmd_gate_wave matches with startswith and 'gate wave at a hub needs --repo' does not start with 'at a hub needs --repo'. It exits 2 from gate sweep and gate release, which match by substring, and 1 from env start (asserted in g::env). M4, 'member web is not cloned at ...', exits 2 in all three gates through the word 'member ', where 5.1 gives exit 1. With substring matching, any not-attempted error of gate sweep or gate release that contains 'member ' or '--repo ' anywhere becomes a usage error.",
+    "proposed_resolution": "Classify by the HubError code, not by text: the gates' hub path carries the code in the not-attempted object, and one helper of GH maps not_hub, bad_name, unknown_repo and repo_needed to exit 2, and member_missing and not_a_repository to exit 1. env start uses the same helper. g::refused runs each refusal through the dispatcher and asserts its exit, and runs each remedy as typed.",
+    "packages": ["G6a", "G6b", "G7", "G1"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-hub-gates-13",
+    "origin": "widening hub-gates, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+    "problem": "'F-CHOICE, F-READY, F-FILL once a member, over site.git' (3.2; FP-6; wave-5 ORDER.md section 3) is built only as a parameter. gate plan at the cycle level passes no member (_member_of reads only the --story's repo), so at a hub it measures the hub's own configuration and tree. F-CHOICE's one caller, gate_spec.py:154 PC.choice(scope['root']), passes no repo. F-FILL (flags/fill.py) is unchanged. My break B13 (gate plan drops the member) fails no test. X/test_flags_plan__hub_gates.py calls PC.plan with repo='api' by hand.",
+    "proposed_resolution": "At a hub, the cycle-level gate plan and gate spec run F-RECORD, F-REQUIRE, F-READY and F-CHOICE once for each VH.names entry, over that member's site, and prefix each finding with the member. F-FILL reads per member, or the return names it as hub-deliver's with the reason (9.3). X/test_flags_plan__hub_gates.py goes through gate plan and gate spec at hub_project. Break: no member loop.",
+    "packages": ["F5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-hub-gates-14",
+    "origin": "widening hub-gates, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/schedule.py",
+    "problem": "At a hub, _wave_fixed means something other than in a single project, and other than the plan says. The single project fixes a wave once its wave closure exists, that is, once the gate has begun it. The hub branch returns SH.wave_closed: every member with a story has its part closed, and a wave with no listed story counts as closed. So a wave whose api part is being measured (part closure there, not closed) is laid out afresh and its stories may move. Plan 3.2 says it reads SH.wave_parts. The account reports wave_closed without a reason. No test exists: my break B14 (the hub branch returns False) fails nothing.",
+    "proposed_resolution": "At a hub, a wave is fixed when any (name, closure) of SH.wave_parts(root, cycle, wave) has a closure, which is the single-project rule per member. Test: at hub_project, a stored schedule whose W-01.api closure exists and is not closed keeps W-01's stories on re-layering, and a wave with no part closure is laid out afresh. Break: wave_closed.",
+    "packages": ["G5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-hub-gates-15",
+    "origin": "widening hub-gates, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/cmd_gate_release.py",
+    "problem": "The unit changed files outside its lines in wave-5/paths.txt, and its return says 'Edits confined to my paths.txt lines'. From git diff 45d1efb8..8c8bd858: next/plugins/vsdd-factory/py/vsdd/gates/cmd_gate_wave.py, cmd_gate_release.py and cmd_gate_sweep.py (--repo; other units' command modules); rewrite/spec/commands/gate-ingest.md, rewrite/spec/records/baseline.md (release's hunk in wave 4) and rewrite/spec/workflows/ingest.md (the plan's section 6, HS-1 and HS-2, names them, but paths.txt has no line). Add the other units' test and break-table hunks that WR-hub-gates-8 shows are owed and not named.",
+    "proposed_resolution": "The return names each of these as a hunk with its reason: the command modules carry --repo (plan 1.1); the spec files are HS-1 and HS-2. The orchestrating session adds the lines before the seal. Nothing else is changed outside the lines.",
+    "packages": ["G6a", "G6b", "G7", "W9"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hub-gates-16",
+    "origin": "widening hub-gates, review",
+    "severity": "minor",
+    "where": "rewrite/findings/outcomes/widen-hub-gates.json",
+    "problem": "P3REQ-05's outcome entry does not hold for the tree. (1) Its remainder names hub-run for WV-7's keys on the joined release answer. Launch notes [1] and [4] and wave-5 ORDER.md section 3 give WV-7 and FJ-7 to hub-deliver, which adds GH.joined_release. The account's findings_left names hub-run for both too. (2) 'Built here: 2 and the gate halves of 1, 5, 7' is not true of the mark: a member's baseline cannot be read back (WR-hub-gates-3); gate ingest at a hub does not complete (WR-hub-gates-4); gate release at a hub raises NameError (WR-hub-gates-2). (3) The account's findings_fixed: 1 contradicts the outcome left-for-builder.",
+    "proposed_resolution": "After WR-hub-gates-2, -3 and -4: the entry's remainder names hub-deliver for WV-7 and FJ-7, and hub-run for the survey halves (G7, W9, W12: HS-1 to HS-3) and E4's part 9, and the built parts each cite the test that fails on its break.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hub-gates-17",
+    "origin": "widening hub-gates, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py",
+    "problem": "ruff over the unit's files reports 17 findings at the mark; 16 are new (only test_hub_state_trees.py:15 stands at the base). The three F821 are WR-hub-gates-1 and -2. The others: env.py:160 F401 root_of; feature_route.py:268 F841 known; gate_ingest.py:92 F401 HubError, :112 F401 git; gate_release.py:253 F401 store, :412 F401 worktrees, :1220 F841 names; gate_wave.py:556 F401 git; tests: test_flags_jobs__hub_gates.py F401 Path and vsdd, test_flags_plan__hub_gates.py F401 vsdd, test_hub_gates.py F401 json and :269 F841 run. tools/check.py static now fails test_known_table_is_current on this unit's env.py first ('plugins/vsdd-factory/py/vsdd/gates/env.py: F401 arrived'), behind hub-state's red of the same test.",
+    "proposed_resolution": "Remove each unused import and variable; ruff check --no-cache over the unit's files is clean except the base's one line.",
+    "packages": ["G1", "G5", "G6a", "G6b", "G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hub-gates-18",
+    "origin": "widening hub-gates, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+    "problem": "Broad handlers were added where the plan says 'No broad except is added', and several facts now have more than one home. (1) gate_wave._ancestor and gate_release._ancestor catch Exception, so any git fault (git missing, an unreadable member, a bad object) is answered as 'the head ... is not a descendant of the base'. gate_wave._story_repo catches Exception, so an unreadable story silently drops out of the member's base set and a later base may be chosen. (2) One home: _ancestor is written twice. The member's branch-tip read appears four times (gate_wave._target, gate_release._target, gate_sweep._measure, gate_ingest._measure_one, the last with another rev-parse form). _site_of is written twice (gate_wave, gate_sweep). worktrees._git_root, another module's underscore name, is imported in gate_wave.integration_is_ours and baseline._tag_git_at. _EMPTY_STANDING repeats the literal out dict in standing.",
+    "proposed_resolution": "GH gains member_head(site) and is_ancestor(site, a, b), which raise GitError; each gate answers a not-attempted refusal with git's text. _story_repo lets ArtifactError rise to the gate's 'does not load' refusal. One _site_of in GH, taking the command words. WT exposes a public reader for _git_root. standing builds out from _EMPTY_STANDING.",
+    "packages": ["G6a", "G6b", "G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hub-gates-19",
+    "origin": "widening hub-gates, review",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/gate-ingest.md",
+    "problem": "Spec read-back. (1) gate-ingest.md repeats the sentence 'At a hub a member's files are listed from the member's head ...' twice, the first copy with a broken link '([[workflow:ingest])'. (2) It says 'One run measures every member with a story in the cycle', while _sites measures every [[repo]] entry, because a baseline precedes the first cycle. (3) Its Syntax gives `--repo <name>`, which the command does not take (WR-hub-gates-4). (4) env-start.md's Syntax line still reads `vsdd env start --subject <id> [--head <commit>]`, without --repo, and its 'At a hub' does not state the refusal's exit code. (5) records/baseline.md describes the member's pages as '<name>.<repo>-<part>-<NNN>', which the readers do not read (WR-hub-gates-3).",
+    "proposed_resolution": "Remove the repeated sentence and mend the link. Say 'every [[repo]] entry, in file order'. Give env start's syntax with [--repo <name>] and the exit codes of WR-hub-gates-12. Re-read baseline.md once WR-hub-gates-3 is fixed.",
+    "packages": ["G7", "G1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hub-gates-20",
+    "origin": "widening hub-gates, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/hubgate.py",
+    "problem": "Smaller gaps against the plan. (1) 'Messages. None new' is not kept: feature route in a single project answers 'this project is not a hub, and the delta names repositories: --repo a, b' instead of M1's text; env answers '--repo X is not the story's member (Y)'; integration_under_lock's not-ours line names '.worktrees/_integration' for a member's .worktrees/_integration/<repo>/ (probe P9's text). (2) GH.sites raises HubError('repo_needed', '') with an empty message, so a later caller that prints exc.message (hub-run) prints nothing. (3) joined answers ok false with error ''. (4) H-REPO in a --story gate judges ctx['cycle_stories'] before ctx['stories'], so a sibling story's missing repo fails another story's gate. (5) Dead or doubled code: head_of is unused; members_of_cycle's 'repo in known' repeats member_entry; member_list is public and unplanned. (6) The WorktreeError branch of integration_under_lock yields and returns outside the try/finally that releases the delivery lock. The lock is freed only when the generator is collected (probe P9: free after the block, under CPython).",
+    "proposed_resolution": "Use HubError's own texts (M1, M6) and name the member's path in the not-ours line; GH.sites gives repo_needed the M3 text without the command, and the callers prefix it; joined names the first failing member in error; H-REPO judges ctx['stories'] in a --story gate; remove head_of, the doubled check and member_list's public name; move the WorktreeError branch inside the try whose finally releases the lock.",
+    "packages": ["G6a", "G6b", "G5", "G1"],
+    "on_slice_path": false
+  }
+]

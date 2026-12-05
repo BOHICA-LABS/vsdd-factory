@@ -451,23 +451,72 @@ def _skeleton_lines() -> tuple[str, ...]:
     return _SKELETON_LINES
 
 
+def lack_of(lack: str) -> tuple[str, str]:
+    """A lack's member and bare name: ``api: scaffold`` names the member
+    ``api`` (fix-scaffold-lack-C1-3), a plain lack names no member."""
+    member, sep, bare = str(lack).partition(": ")
+    if sep and bare:
+        return member, bare
+    return "", str(lack)
+
+
+def planned_lacks(root, config, measured_suite: str = "") -> list[str]:
+    """The readiness lacks of one measure (D9), the one place the route's
+    ``_measure``, the plan gate's ``_p_ready`` and the metrics' ``lacks``
+    read them. At a hub they are measured once a ``[[repo]]`` entry — with
+    the member's own root, head, paths and commands
+    (fix-scaffold-lack-C1-3) — and a lack is named for its member
+    (``api: scaffold``), the chore that meets it carrying ``repo:``. An
+    entry the measure cannot read — a member whose path leaves the project
+    (the widening's ORCH-428), one not cloned (``member_missing``, M4) and
+    one that is no checkout (``not_a_repository``) — raises the designed
+    :class:`PL.PlanRefused` naming the member, never a pass that measures
+    the entry's lacks away: the plan gate answers
+    ``P-READY:unmeasurable``, the route ``ok`` false (the widening's
+    widen-hub-gates-r2-C1-2)."""
+    from ..hub import HubError, entries, is_hub
+
+    if not is_hub(config) or not entries(config):
+        return PL.lacks(root, config, measured_suite=measured_suite)
+    from ..state import hub as SH
+
+    found: list[str] = []
+    for entry in entries(config):
+        name = str(entry.get("name", ""))
+        try:
+            site = SH.site(root, name, config=config)
+        except HubError as exc:
+            raise PL.PlanRefused("member_path", exc.message) from None
+        found.extend(f"{name}: {one}"
+                     for one in PL.lacks(site.git, site.config,
+                                         measured_suite=measured_suite))
+    return found
+
+
 def _p_ready(ctx) -> list[dict]:
     findings: list[dict] = []
     try:
-        wanted = PL.lacks(ctx["root"], ctx["config"],
-                          measured_suite=ctx.get("measured_suite", ""))
+        wanted = planned_lacks(ctx["root"], ctx["config"],
+                               measured_suite=ctx.get("measured_suite", ""))
     except PL.PlanRefused as exc:
         return [PL.finding(".factory/stories", "P-READY:unmeasurable", str(exc),
                            PL.owner_of("stories"), category="traceability")]
     for lack in wanted:
         if not _met_chore(ctx, lack):
             # the finding's key carries the lack, so two lacks read as two
-            # findings by whoever keys on the key (WR-gate-plan-26)
-            findings.append(PL.finding(
-                f"lack: {lack}", "P-READY:no_chore",
+            # findings by whoever keys on the key (WR-gate-plan-26); a
+            # member's lack names the member and asks the chore for repo:
+            # (fix-scaffold-lack-C1-3)
+            member, bare = lack_of(lack)
+            where = (
+                f"the member {member} lacks {bare}: add a chore story in E-0 "
+                f"with impl_method: {PL.READINESS[bare]} and repo: {member}"
+                if member else
                 f"the project lacks {lack}: add a chore story in E-0 with "
-                f"impl_method: {PL.READINESS[lack]}", PL.owner_of("stories"),
-                category="traceability"))
+                f"impl_method: {PL.READINESS[bare]}")
+            findings.append(PL.finding(
+                f"lack: {lack}", "P-READY:no_chore", where,
+                PL.owner_of("stories"), category="traceability"))
     return findings
 
 
@@ -478,12 +527,15 @@ def _met_chore(ctx, lack: str) -> bool:
     (``S-0.NN`` — the pattern is the shipped registry's) or sit under
     ``.factory/stories/E-0/``. A chore of this cycle counts draft or done;
     a chore of an earlier cycle counts when it is done
-    (``decisions.story_done``)."""
+    (``decisions.story_done``). A member's lack (``api: scaffold``,
+    fix-scaffold-lack-C1-3) is met only by a chore that carries ``repo:``
+    with the member's name."""
     import re
 
     from ..state.catalogue import entries
     from ..state.decisions import story_done
 
+    member, bare = lack_of(lack)
     pattern = None
     row = _registry_story_row()
     raw = row.get("id", "") if isinstance(row, dict) else ""
@@ -504,7 +556,9 @@ def _met_chore(ctx, lack: str) -> bool:
             continue
         if str(meta.get("kind", "")) != "chore":
             continue
-        if PL.impl_method(meta) != PL.READINESS[lack]:
+        if PL.impl_method(meta) != PL.READINESS[bare]:
+            continue
+        if member and str(meta.get("repo", "")) != member:
             continue
         if str(meta.get("cycle", "")) == ctx["cycle"] or story_done(ctx["root"], story_id):
             return True
@@ -622,18 +676,88 @@ def _unique_findings(findings: list[dict]) -> list[dict]:
     return out
 
 
+def _h_repo(ctx) -> list[dict]:
+    """H-REPO (the widening's hub-gates, 3.2): at a hub each story names an
+    entry and, on a fast route, one of the delta's members."""
+    from . import hubgate
+
+    return hubgate.plan_rows(ctx)
+
+
+def _cross_repo(root, cycle: str) -> list[str]:
+    """The ``cross_repo`` members of the cycle's routed delta, as the
+    ``feature`` closure holds them; ``[]`` without one."""
+    from ..state.cycles import closure_read
+
+    closure = closure_read(root, cycle, "feature", "") or {}
+    delta = closure.get("delta") or {}
+    cross = delta.get("cross_repo") if isinstance(delta, dict) else []
+    return [str(one) for one in cross] if isinstance(cross, list) else []
+
+
 def _flags_outcome(ctx) -> object:
     """The flag checks' one Outcome for this context, measured once (plan
     widen/wave-3/flags-plan.md 3.1). ``--story`` judges that story and the
-    records it owns or names (plan D8)."""
+    records it owns or names (plan D8). At a hub the flag checks measure
+    once a member — the story's, over ``site.git``; a cycle-level plan at a
+    hub measures every member, each finding named for it (the widening's
+    hub-gates, 3.2, WR-hub-gates-13)."""
     if "flags_outcome" not in ctx:
         from ..flags import plan_checks as PC
 
         story = ctx.get("story")
-        ctx["flags_outcome"] = PC.plan(
-            ctx["root"], ctx["cycle"],
-            story=str(story["id"]) if story else "")
+        member = _member_of(ctx)
+        if story or member:
+            ctx["flags_outcome"] = PC.plan(
+                ctx["root"], ctx["cycle"],
+                story=str(story["id"]) if story else "", repo=member)
+            return ctx["flags_outcome"]
+        members = _hub_names(ctx)
+        if members is None:
+            ctx["flags_outcome"] = PC.plan(ctx["root"], ctx["cycle"])
+            return ctx["flags_outcome"]
+        from ..flags.plan_checks import Outcome
+
+        findings: list = []
+        metrics: dict = {}
+        for name in members:
+            one = PC.plan(ctx["root"], ctx["cycle"], repo=name)
+            findings.extend(dict(row, title=f"{name}: {row.get('title', '')}")
+                            for row in one.findings)
+            ran = set(metrics.get("ran") or ()) | set(one.metrics.get("ran") or ())
+            metrics.update(dict(one.metrics, ran=sorted(ran)))
+        metrics["members"] = list(members)
+        ctx["flags_outcome"] = Outcome(tuple(findings), metrics)
     return ctx["flags_outcome"]
+
+
+def _hub_names(ctx) -> list | None:
+    """The members of a hub, ``None`` in a single project — the flag checks
+    once a member (the widening's WR-hub-gates-13)."""
+    from ..hub import is_hub, names
+
+    root = ctx.get("root")
+    config = ctx.get("config")
+    if config is None:
+        from pathlib import Path
+
+        from ..config import ConfigError, load as _load
+
+        try:
+            config = _load(Path(root) / ".factory" / "factory.toml")
+        except (ConfigError, OSError):
+            return None
+    if not is_hub(config):
+        return None
+    return list(names(config))
+
+
+def _member_of(ctx) -> str:
+    """The member the plan measures once (the story's ``repo``) at a hub."""
+    story = ctx.get("story")
+    if story is None:
+        return ""
+    return str((story.get("meta") or {}).get("repo", "") or "")
 
 
 def _flags_rows(ctx, check: str) -> list[dict]:
@@ -679,6 +803,7 @@ PLAN_CHECKS: tuple = (
     ("F-RECORD", ("both",), _f_record),
     ("F-REQUIRE", ("both",), _f_require),
     ("F-READY", ("both",), _f_ready),
+    ("H-REPO", ("both",), _h_repo),
 )
 
 
@@ -773,7 +898,7 @@ def evaluate(project, cycle: str, *, for_schedule: bool = False,
 
 def _lacks_safe(root, config, *, measured_suite: str = "") -> list[str]:
     try:
-        return PL.lacks(root, config, measured_suite=measured_suite)
+        return planned_lacks(root, config, measured_suite=measured_suite)
     except PL.PlanRefused:
         return []
 
@@ -841,7 +966,11 @@ def _count_waves(layer_rows: dict, root, limit: int) -> int:
 
 
 def _missing(root, cycle: str) -> list[str]:
-    """P-CL-R3: the needs of the stored route that no admitted story answers."""
+    """P-CL-R3: the needs of the stored route that no admitted story answers.
+    A member's item (its ``repo`` naming the member, the widening's
+    widen-hub-gates-r2-C1-1) is met by an admitted chore that carries the
+    member's ``repo:``; a bare need keeps the base rule — any admitted
+    chore of the lack's method."""
     delta = PL.stored_delta(root, cycle)
     readiness = delta.get("readiness")
     if not isinstance(readiness, list):
@@ -853,16 +982,19 @@ def _missing(root, cycle: str) -> list[str]:
         need = str(item.get("need", ""))
         if need not in PL.READINESS:
             continue
-        if not _admitted_chore(root, cycle, need):
+        repo = str(item.get("repo", "") or "")
+        if not _admitted_chore(root, cycle, need, repo):
             missing.append(need)
     return missing
 
 
-def _admitted_chore(root, cycle: str, lack: str) -> bool:
+def _admitted_chore(root, cycle: str, lack: str, repo: str = "") -> bool:
     for story in PL.stories_of(root, cycle):
         if str(story["meta"].get("kind", "")) != "chore":
             continue
         if PL.impl_method(story["meta"]) != PL.READINESS[lack]:
+            continue
+        if repo and str(story["meta"].get("repo", "")) != repo:
             continue
         if PL.admitted_by(root, cycle, story["id"]):
             return True
@@ -1003,6 +1135,7 @@ def _evaluate_story(root, cycle: str, chosen: dict, run_record: dict) -> tuple:
         "story": chosen,
         "for_schedule": False,
         "measured_suite": "",
+        "cross_repo": _cross_repo(root, cycle),
     }
     findings, failures = _run_checks(ctx, ("both",))
     if str(run_record.get("workflow", "")) == "feature" and route in _FAST_ROUTES:

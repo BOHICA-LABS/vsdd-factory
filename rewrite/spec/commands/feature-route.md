@@ -66,7 +66,10 @@ cycle" ([[record:cycle]]).
 JUnit report path, a `tests` file and a measured suite; CI when a remote exists and CI is not
 arranged, `delivery.ci = "none"` alone while delivery-pr is not on the stack), each met by a chore
 whose resolved method the lack's; and one `story` need of the kind the route tells the story-writer
-to write: `fix` on `bugfix` and `hotfix`, `feature` on `trivial`. `standard` lists no readiness."
+to write: `fix` on `bugfix` and `hotfix`, `feature` on `trivial`. `standard` lists no readiness. At
+a hub the readiness lacks are measured once a `[[repo]]` entry: the item's `need` carries the bare
+lack and its `repo` names the member, so the chore that meets the lack carries `repo:` with the
+member's name."
 
 On a project with a baseline, a part measured there only as an exit status, and that failed there,
 is announced by the measured gates: the notes of the gate's result say that it cannot fail the gate
@@ -84,7 +87,7 @@ The `route-data` shape: the `gate-result` keys (`ok`, `gate` `route`, `subject` 
 no feature run or that neither opened the cycle nor holds the amendment; a change analysis that is
 absent, not a file, over 16,000 bytes, not UTF-8, not JSON, or no JSON object; no stored analysis
 and no `--delta-file`
-("no stored change analysis for run \<id\>; give --delta-file \<path\>"); a hub, or a `cross_repo`
+("no stored change analysis for run \<id\>; give --delta-file \<path\>"); a `cross_repo`
 change before hub-state. The file failing its grammar is `passed: false` with each problem a failure
 line, nothing written.
 

@@ -114,6 +114,9 @@ class Scope:
     stories: list = field(default_factory=list)
     key: str = ""
     run: Callable | None = None
+    #: The member's name (G2): ``""`` in a single project and at the hub
+    #: level; in a member's run ``root`` stays the hub's root.
+    repo: str = ""
 
 
 @dataclass(frozen=True)

@@ -46,8 +46,12 @@ def _judge(scope, ran) -> treejob.Outcome:
     view = catalogue.coverage(root, include_walled=False)
     listed = _scope_contracts(scope)
     judged = list(listed)
+    # at a member the baseline is the member's (the widening's
+    # WR-hub-gates-SO-1); the base shape stands in a single project
+    repo = str(getattr(scope, "repo", "") or "")
     try:
-        record = bl.load(root, scope.cycle)
+        record = bl.load(root, scope.cycle, repo=repo) if repo \
+            else bl.load(root, scope.cycle)
     except bl.BaselineError:
         record = None  # strict: every listed contract counts
     if record is not None:

@@ -110,6 +110,16 @@ def _hub(config) -> bool:
     return str(project.get("layout", "single")) == "hub"
 
 
+def _hub_guard(config) -> str:
+    """The hub guard's sentence (FP-6, the widening's hub-gates 3.2): a
+    call of the checks at the hub level alone is never a quiet pass — at a
+    hub they run once a member, and the members are named for the remedy."""
+    from ..hub import names
+
+    members = ", ".join(names(config)) or "(no members)"
+    return f"at a hub the flag checks run once a member: name one of {members}"
+
+
 #: Public names for the one home of each helper (finding WR-flags-plan-21):
 #: the fill and the gates read these, never this module's underscores.
 
@@ -237,15 +247,21 @@ def _flags_state(config) -> tuple[str, dict]:
     return ST.state(flags), flags
 
 
-def integration_head(project, config) -> str:
+def integration_head(project, config, repo: str = "") -> str:
     """The local branch ``[branches].integration``, never fetched (plan
     D5, fact 3): its commit id, ``""`` for an absent or unborn branch. A
     git fault that is not the branch's absence raises
     :class:`~vsdd.state.gitrun.GitError`: the caller makes it
-    ``unmeasured`` (finding WR-flags-plan-3)."""
+    ``unmeasured`` (finding WR-flags-plan-3). At a
+    member the git is the member's own (the widening's hub-gates, 3.2: the
+    flag checks of the plan read over ``site.git``)."""
     from ..state.gitrun import GitError, git
 
     root = Path(project)
+    if repo:
+        from ..state import hub as SH
+
+        root = SH.site(root, repo).git
     data = getattr(config, "data", config)
     branches = data.get("branches", {}) if isinstance(data, dict) else {}
     integration = "develop"
@@ -356,16 +372,47 @@ tc_table = _tc_table
 hub_layout = _hub
 
 
-def _head_class_files(root: Path, head: str, config, class_name: str) -> list[str]:
+def _member_config(root: Path, repo: str):
+    """The member's view of the configuration at ``repo``, ``None`` without
+    one or at a project that is no hub (the widening's hub-gates)."""
+    if not repo:
+        return None
+    from ..hub import is_hub
+    from ..hub import view as vh_view
+
+    config = _load(root)
+    if config is None or not is_hub(config):
+        return None
+    return vh_view(config, repo)
+
+
+def _git_at(root: Path, repo: str) -> Path:
+    """The directory the git of one flags read runs at: the member's own at
+    a member (F2: a member's commit is an invalid reference in the hub's)."""
+    if not repo:
+        return root
+    from ..state import hub as SH
+
+    return SH.site(root, repo).git
+
+
+def _head_class_files(root: Path, head: str, config, class_name: str,
+                      repo: str = "") -> list[str]:
     """The head's files of one path class, judged at themselves (plan D3):
-    the class is :func:`path_class` under the paths in force."""
+    the class is :func:`path_class` under the paths in force. At a member
+    the files are the member's, read in its own repository."""
     from ..project import path_class
 
     data = getattr(config, "data", config)
     from .scanner import files_at
 
+    git_at = root
+    if repo:
+        from ..state import hub as SH
+
+        git_at = SH.site(root, repo).git
     return [
-        name for name in files_at(root, head)
+        name for name in files_at(git_at, head)
         if path_class(root / name, root=root, config=data) == class_name
     ]
 
@@ -406,14 +453,16 @@ def _glob_problem(glob: str, class_files: list[str], source_files: set[str],
 # ----------------------------------------------------------------- F-CHOICE ---
 
 
-def choice(project) -> Outcome:
+def choice(project, repo: str = "") -> Outcome:
     """F-CHOICE (tables/flag-checks.toml): the ``[flags]`` table of the
-    toolchain file judged, and, ``enabled = true``, the head scanned."""
+    toolchain file judged, and, ``enabled = true``, the head scanned. At a
+    member, ``repo`` gives the member's view and git (the widening's
+    hub-gates)."""
     root = Path(project)
     from ..config import ConfigError
 
     try:
-        config = _load(root)
+        config = _member_config(root, repo) or _load(root)
     except ConfigError:
         raise  # 3.1: the project configuration's own error leaves
     except _faults() as exc:
@@ -433,7 +482,7 @@ def choice(project) -> Outcome:
     un_rows: list[tuple[str, str, str, str]] = []
     if _hub(config):
         # FP-6: a hub layout is hub-state's to build; never a quiet pass
-        _say(un_rows, "F-CHOICE", "hub layout is not built yet",
+        _say(un_rows, "F-CHOICE", _hub_guard(config),
              subject="hub layout")
         return Outcome(tuple(_rows_as_findings(un_rows)),
                        _metrics(state, ["F-CHOICE"], unmeasured=_lines(un_rows)))
@@ -458,7 +507,7 @@ def choice(project) -> Outcome:
             return Outcome(tuple(_rows_as_findings(un_rows)),
                            _metrics(state, ["F-CHOICE"], unmeasured=_lines(un_rows)))
         return Outcome((), _metrics(state, []))
-    return _judge_choice(root, config, state, table, tc_rel, ingested)
+    return _judge_choice(root, config, state, table, tc_rel, ingested, repo=repo)
 
 
 def _lines(rows: list) -> list[str]:
@@ -466,7 +515,8 @@ def _lines(rows: list) -> list[str]:
     return [str(row[3]) for row in rows]
 
 
-def _judge_choice(root, config, state, table, tc_rel, ingested) -> Outcome:
+def _judge_choice(root, config, state, table, tc_rel, ingested,
+                  repo: str = "") -> Outcome:
     findings: list[dict] = []
     unmeasured: list[str] = []
     ran = ["F-CHOICE"]
@@ -519,7 +569,7 @@ def _judge_choice(root, config, state, table, tc_rel, ingested) -> Outcome:
                 _OWNER, rel=tc_rel))
     if enabled is not True:
         return Outcome(tuple(findings), _metrics(state, ran))
-    head = _head_safe(root, config, unmeasured)
+    head = _head_safe(root, config, unmeasured, repo=repo)
     missing = required_empty({"flags": {"values": cleaned}}, CHOICE_REQUIRED)
     for key in missing:
         findings.append(_finding(
@@ -530,9 +580,10 @@ def _judge_choice(root, config, state, table, tc_rel, ingested) -> Outcome:
     _judge_contracts(root, cleaned, findings)
     _judge_decision_record(root, cleaned, detected, findings, unmeasured)
     _judge_patterns(cleaned, findings, unmeasured)
-    _judge_globs(root, config, cleaned, head, findings, unmeasured)
+    _judge_globs(root, config, cleaned, head, findings, unmeasured, repo=repo)
     if not findings and not unmeasured:
-        counts = _scan_counts(root, config, head, detected, cleaned, findings, unmeasured)
+        counts = _scan_counts(root, config, head, detected, cleaned, findings,
+                              unmeasured, repo=repo)
     else:
         counts = None
     # cannot measure is a failure: every unmeasured line is a finding too
@@ -542,11 +593,15 @@ def _judge_choice(root, config, state, table, tc_rel, ingested) -> Outcome:
 
 
 def _head_safe(root, config, unmeasured: list, check: str = "F-CHOICE",
-               subject: str = "the integration head") -> str:
+               subject: str = "the integration head",
+               repo: str = "") -> str:
     """The head's commit id; a git fault that is not the branch's absence
     is an unmeasured line under ``check`` (finding WR-flags-plan-C1-3)."""
     try:
-        return integration_head(root, config)
+        # the base's two-argument call in a single project: flags-plan's
+        # stand-in answers it (the widening's WR-hub-gates-TRIAL-1)
+        return integration_head(root, config, repo=repo) if repo \
+            else integration_head(root, config)
     except _faults() as exc:
         _say(unmeasured, check, f"the integration head cannot be read: {exc}",
              subject=subject)
@@ -684,7 +739,8 @@ def _judge_patterns(cleaned, findings, unmeasured) -> None:
                     _OWNER, rel=".factory/specs/architecture/toolchain.toml"))
 
 
-def _judge_globs(root, config, cleaned, head, findings, unmeasured) -> None:
+def _judge_globs(root, config, cleaned, head, findings, unmeasured,
+                 repo: str = "") -> None:
     """The glob clauses of D3 — the sample check runs with or without a
     head — and the runbook clause: the runbook is judged by its path class
     always and must exist on the head when there is one (finding
@@ -698,7 +754,7 @@ def _judge_globs(root, config, cleaned, head, findings, unmeasured) -> None:
         try:
             from .scanner import files_at
 
-            every_file = files_at(root, head)
+            every_file = files_at(_git_at(root, repo), head)
             source_files = {
                 name for name in every_file
                 if path_class(root / name, root=root, config=data) == "source"
@@ -748,7 +804,8 @@ class _ProposalConfig:
         self.data = base
 
 
-def _scan_counts(root, config, head, detected: bool, cleaned, findings, unmeasured):
+def _scan_counts(root, config, head, detected: bool, cleaned, findings, unmeasured,
+                 repo: str = ""):
     """D6: the counts over the head's ``source`` files, keyed and unkeyed
     from ``SCK.reads``, ``bypasses`` from ``SCK.bypasses``, each with
     ``rev`` the head. The patterns are the proposal's (plan 5.4.1: the
@@ -759,8 +816,8 @@ def _scan_counts(root, config, head, detected: bool, cleaned, findings, unmeasur
         return {"keyed": 0, "unkeyed": 0, "bypasses": 0}
     proposal_config = _ProposalConfig(config, cleaned)
     try:
-        found = SCK.reads(root, proposal_config, rev=head)
-        bypassed = SCK.bypasses(root, proposal_config, rev=head)
+        found = SCK.reads(root, proposal_config, repo=repo, rev=head)
+        bypassed = SCK.bypasses(root, proposal_config, repo=repo, rev=head)
     except _faults() as exc:
         _say(unmeasured, "F-CHOICE", f"the scan cannot run: {exc}",
              subject="the scan")
@@ -854,9 +911,11 @@ def _judged_records(root, stories: list[dict],
     return kept, unmeasured
 
 
-def plan(project, cycle: str, *, story: str = "") -> Outcome:
+def plan(project, cycle: str, *, story: str = "", repo: str = "") -> Outcome:
     """F-RECORD's plan part, F-REQUIRE and F-READY over the whole plan or,
-    with ``story``, that story and the records it owns or names (plan D8)."""
+    with ``story``, that story and the records it owns or names (plan D8).
+    At a member, ``repo`` measures once a member: the member's view governs
+    and the git reads run over ``site.git`` (the widening's hub-gates)."""
     root = Path(project)
     # tagged unmeasured rows: (check, subject, rel, line), one row under the
     # check that could not measure, located at the file the line names
@@ -865,7 +924,7 @@ def plan(project, cycle: str, *, story: str = "") -> Outcome:
     from ..config import ConfigError
 
     try:
-        config = _load(root)
+        config = _member_config(root, repo) or _load(root)
     except ConfigError:
         raise  # 3.1: the project configuration's own error leaves
     except _faults() as exc:
@@ -888,7 +947,7 @@ def plan(project, cycle: str, *, story: str = "") -> Outcome:
     if _hub(config):
         # FP-6: a hub layout is hub-state's to build; never a quiet pass
         ran = ["F-REQUIRE"]
-        _say(un_rows, "F-REQUIRE", "hub layout is not built yet",
+        _say(un_rows, "F-REQUIRE", _hub_guard(config),
              subject="hub layout")
         findings.extend(_rows_as_findings(un_rows))
         return Outcome(tuple(findings), _metrics(
@@ -921,7 +980,8 @@ def plan(project, cycle: str, *, story: str = "") -> Outcome:
     _require_on(root, config, cycle, judged, story, findings, exempt, un_rows)
     if "F-READY" not in ran:
         ran.append("F-READY")
-    _ready_clauses(root, config, cycle, judged, story, findings, un_rows)
+    _ready_clauses(root, config, cycle, judged, story, findings, un_rows,
+                   repo=repo)
     # cannot measure is a failure: every unmeasured line is a finding too,
     # under its own check (finding WR-flags-plan-C1-3)
     findings.extend(_rows_as_findings(un_rows))
@@ -1430,7 +1490,8 @@ def _parses_as(ftype: str, default) -> bool:
     return False
 
 
-def _ready_clauses(root, config, cycle, judged, story, findings, unmeasured) -> None:
+def _ready_clauses(root, config, cycle, judged, story, findings, unmeasured,
+                   repo: str = "") -> None:
     """F-READY: the chain reaches what the integration head still lacks.
     For every story behind a flag: where no head file matches
     ``flags.interface``, the clause is refused unless a story of the story's
@@ -1461,13 +1522,13 @@ def _ready_clauses(root, config, cycle, judged, story, findings, unmeasured) -> 
                  "[flags]", subject=f"flags.{name}")
     from ..globs import glob_regex
 
-    head = _head_safe(root, config, unmeasured, check="F-READY")
+    head = _head_safe(root, config, unmeasured, check="F-READY", repo=repo)
     head_files: set[str] = set()
     if head:
         try:
             from .scanner import files_at
 
-            head_files = set(files_at(root, head))
+            head_files = set(files_at(_git_at(root, repo), head))
         except _faults() as exc:
             _say(unmeasured, "F-READY",
                  f"the integration head cannot be listed: {exc}",

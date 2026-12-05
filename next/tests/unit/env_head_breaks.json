@@ -2,8 +2,8 @@
   {
     "id": "EH-B1",
     "file": "next/plugins/vsdd-factory/py/vsdd/gates/env.py",
-    "old": "        with gatelib.integration_under_lock(\n            root, head, wait=gate_wave.LOCK_WAIT\n        ) as (tree, refused):\n            if refused:\n                return _refusal(refused, log_path)\n            return _launch_locked(root, key, subject, caller, tree, head, lock_fd)",
-    "new": "        return _launch_locked(root, key, subject, caller, _worktree_dir(root, subject), head, lock_fd)",
+    "old": "    if repo:\n        home = gatelib.integration_under_lock(\n            root, head, wait=gate_wave.LOCK_WAIT, repo=repo)\n    else:\n        # the single-project call shape (the widening's WR-hub-gates-8)\n        home = gatelib.integration_under_lock(root, head, wait=gate_wave.LOCK_WAIT)\n    try:\n        with home as (tree, refused):\n            if refused:\n                return _refusal(refused, log_path)\n            config = None\n            if repo:\n                from ..state import hub as SH\n\n                config = SH.site(root, repo).config\n            if config is not None:\n                # the member's view; the single-project call shape otherwise\n                # (the widening's WR-hub-gates-8)\n                return _launch_locked(root, key, subject, caller, tree, head,\n                                      lock_fd, config=config)\n            return _launch_locked(root, key, subject, caller, tree, head, lock_fd)\n    except WorktreeError as exc:\n        return _refusal(str(exc), log_path)",
+    "new": "    return _launch_locked(root, key, subject, caller, _worktree_dir(root, subject), head, lock_fd, config=None)",
     "tests": [
       "tests/unit/test_env_head_flow.py::test_stale_set",
       "tests/unit/test_env_head_flow.py::test_absent_made",
@@ -15,8 +15,8 @@
   {
     "id": "EH-B2",
     "file": "next/plugins/vsdd-factory/py/vsdd/gates/env.py",
-    "old": "        with gatelib.integration_under_lock(\n            root, head, wait=gate_wave.LOCK_WAIT\n        ) as (tree, refused):\n            if refused:\n                return _refusal(refused, log_path)\n            return _launch_locked(root, key, subject, caller, tree, head, lock_fd)",
-    "new": "        with gatelib.integration_under_lock(\n            root, head, wait=gate_wave.LOCK_WAIT\n        ) as (tree, refused):\n            if refused:\n                return _refusal(refused, log_path)\n        return _launch_locked(root, key, subject, caller, tree, head, lock_fd)",
+    "old": "    if repo:\n        home = gatelib.integration_under_lock(\n            root, head, wait=gate_wave.LOCK_WAIT, repo=repo)\n    else:\n        # the single-project call shape (the widening's WR-hub-gates-8)\n        home = gatelib.integration_under_lock(root, head, wait=gate_wave.LOCK_WAIT)\n    try:\n        with home as (tree, refused):\n            if refused:\n                return _refusal(refused, log_path)\n            config = None\n            if repo:\n                from ..state import hub as SH\n\n                config = SH.site(root, repo).config\n            if config is not None:\n                # the member's view; the single-project call shape otherwise\n                # (the widening's WR-hub-gates-8)\n                return _launch_locked(root, key, subject, caller, tree, head,\n                                      lock_fd, config=config)\n            return _launch_locked(root, key, subject, caller, tree, head, lock_fd)\n    except WorktreeError as exc:\n        return _refusal(str(exc), log_path)",
+    "new": "    try:\n        with home as (tree, refused):\n            if refused:\n                return _refusal(refused, log_path)\n    except WorktreeError as exc:\n        return _refusal(str(exc), log_path)\n    config = None\n    return _launch_locked(root, key, subject, caller, tree, head, lock_fd)",
     "tests": [
       "tests/unit/test_env_head_flow.py::test_stale_set",
       "tests/unit/test_env_head_flow.py::test_absent_made",
@@ -27,8 +27,8 @@
   {
     "id": "EH-B3",
     "file": "next/plugins/vsdd-factory/py/vsdd/gates/cmd_env.py",
-    "old": "        return Reply.of(*env.start(inv.root, args.subject, who, head=args.head))",
-    "new": "        return Reply.of(*env.start(inv.root, args.subject, who))",
+    "old": "        return Reply.of(*env.start(inv.root, args.subject, who, head=args.head,\n                                   repo=str(getattr(args, \"repo\", \"\") or \"\")))",
+    "new": "        return Reply.of(*env.start(inv.root, args.subject, who,\n                                   repo=str(getattr(args, \"repo\", \"\") or \"\")))",
     "tests": [
       "tests/unit/test_env_head_flow.py::test_stale_set",
       "tests/unit/test_env_head_cli.py::test_launched"
@@ -101,8 +101,8 @@
   {
     "id": "EH-B10",
     "file": "next/plugins/vsdd-factory/py/vsdd/gates/env.py",
-    "old": "        line = _head_refused(root, head)\n        if line:\n            return _refusal(line, log_path)",
-    "new": "        line = \"\"",
+    "old": "        line = _head_refused(root, head, site)\n        if line:\n            return _refusal(line, log_path)",
+    "new": "        line = \"\"\n        if line:\n            return _refusal(line, log_path)",
     "tests": [
       "tests/unit/test_env_head_flow.py::test_head_refusals"
     ],
@@ -121,8 +121,8 @@
   {
     "id": "EH-B12",
     "file": "next/plugins/vsdd-factory/py/vsdd/gates/env.py",
-    "old": "                    if not given:\n                        return _launch_locked(root, key, subject, caller, worktree, head, lock_fd)\n                    result, code = _launch_at(root, key, subject, caller, head, lock_fd, log_path)\n                    if code == 0:\n                        result[\"head\"] = head",
-    "new": "                    result, code = (\n                        _launch_locked(root, key, subject, caller, worktree, head, lock_fd)\n                        if not given\n                        else _launch_at(root, key, subject, caller, head, lock_fd, log_path)\n                    )\n                    if code == 0:\n                        result[\"head\"] = head or _head(worktree)",
+    "old": "                    if not given:\n                        if site.name and site.config is not None:\n                            # the member's view governs the launch; the\n                            # single-project call shape is kept otherwise\n                            # (the widening's WR-hub-gates-8)\n                            return _launch_locked(root, key, subject, caller,\n                                                  worktree, head, lock_fd,\n                                                  config=site.config)\n                        return _launch_locked(root, key, subject, caller, worktree,\n                                              head, lock_fd)\n                    result, code = _launch_at(root, key, subject, caller, head,\n                                              lock_fd, log_path, repo=site.name)\n                    if code == 0:\n                        result[\"head\"] = head",
+    "new": "                    result, code = (\n                        _launch_locked(root, key, subject, caller, worktree, head,\n                                       lock_fd, config=site.config)\n                        if not given\n                        else _launch_at(root, key, subject, caller, head,\n                                        lock_fd, log_path, repo=site.name)\n                    )\n                    if code == 0:\n                        result[\"head\"] = head or _head(worktree)",
     "tests": [
       "tests/unit/test_env_head_cli.py::test_story_unchanged"
     ],
@@ -212,8 +212,8 @@
   {
     "id": "EH-B19",
     "file": "next/plugins/vsdd-factory/py/vsdd/gates/env.py",
-    "old": "    config = _load_config_or_none(root)\n    if config is None:\n        return \"\"",
-    "new": "    config = _load_config_or_none(root)\n    if config is None:\n        return (\n            f\"--head {head} is on the history of neither the integration branch \"\n            \"develop nor a hotfix branch: run the gate again and start at the \"\n            \"commit it answers\"\n        )",
+    "old": "    config = site.config if site is not None else _load_config_or_none(root)\n    if config is None:\n        return \"\"",
+    "new": "    config = site.config if site is not None else _load_config_or_none(root)\n    if config is None:\n        return (\n            f\"--head {head} is on the history of neither the integration branch \"\n            \"develop nor a hotfix branch: run the gate again and start at the \"\n            \"commit it answers\"\n        )",
     "tests": [
       "tests/unit/test_env_head_flow.py::test_config_none_skips_branch_check"
     ],
@@ -221,13 +221,13 @@
   },
   {
     "id": "EH-B20",
-    "file": "next/plugins/vsdd-factory/py/vsdd/gates/env.py",
-    "old": "    except WorktreeError as exc:\n        return _refusal(str(exc), log_path)",
-    "new": "    except WorktreeError as exc:\n        raise",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "    except WorktreeError as exc:\n        # a stranger repository at the member's path is answered, never a\n        # crash: the proof's own text carries the remedy (5.3); the lock is\n        # released here, not by the garbage collection of an abandoned\n        # context manager (the widening's WR-hub-gates-20)\n        lock.__exit__(None, None, None)\n        yield path, str(exc)\n        return",
+    "new": "    except WorktreeError as exc:\n        lock.__exit__(None, None, None)\n        yield path, \"the integration worktree could not be proven\"\n        return",
     "tests": [
       "tests/unit/test_env_head_flow.py::test_worktree_error_refused"
     ],
-    "why": "A WorktreeError out of the home is the refusal answer, exit 1; raised, it crashes the start instead of answering."
+    "why": "A WorktreeError out of the proof is the refusal answer, exit 1 with the error's text. Since the widening's WR-hub-gates-20 the conversion sits in gatelib's home and env.py's handler answers a raise the same way, so the break is the text: the answer must carry the worktree error's own words, not a stand-in (rewritten at the second fix pass; the widening's WR-hub-gates-8)."
   },
   {
     "id": "EH-B21",

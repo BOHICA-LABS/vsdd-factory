@@ -65,10 +65,19 @@ COMMAND_WORDS = "gate wave"
 
 #: Errors a caller can cause; the command answers them with exit 2 (5.1 a).
 #: A missing ``commands.test`` or report path is not here: it is path B,
-#: exit 1, with the green gate's line (5.1 a).
+#: exit 1, with the green gate's line (5.1 a). ``--repo `` opens the hub
+#: refusals of a wrong or unknown member (M1, M6); ``at a hub needs
+#: --repo`` is ``repo_needed`` (M3's form, wave-5 ORDER.md 9.5). A member
+#: that is not cloned is ``member_missing`` (M4): 5.1 answers it, as every
+#: member-state refusal, with exit 1 — the code the gates carry and the
+#: command maps through :func:`hubgate.exit_code` (the widening's
+#: WR-hub-gates-12); no text match of this table turns it into a usage
+#: error.
 USAGE_ERRORS = (
     "the configuration could not be loaded:",
     "the project layout is a hub",
+    "--repo ",
+    "at a hub needs --repo",
 )
 
 #: The check rows, one line a row, in report order (P2). Loaded by
@@ -152,32 +161,40 @@ def measure(
     retry: str = "",
     settle: bool = False,
     session_id=None,
+    repo: str = "",
 ) -> dict:
     """The one path to a wave result: refuse what a caller causes (path B),
     move waiting stories when ``settle``, answer ``pending`` without
     measuring (path C), serve a passing record at the head (path F) and
     otherwise attach the gate's job (path D, then the worker's E, G or H).
-    Raises for nothing a caller causes."""
+    At a hub ``repo`` names the member (the widening's hub-gates): the part
+    is measured in the member's integration worktree and recorded under D1's
+    subject ``W-NN.<repo>``. Raises for nothing a caller causes."""
     root = root_of(project)
     try:
         return _measure(root, subject, run, wait=wait, retry=retry, settle=settle,
-                        session_id=session_id)
+                        session_id=session_id, repo=str(repo or ""))
     except _Refused as exc:
         return exc.output
 
 
-def _measure(root, subject, run, *, wait, retry, settle, session_id) -> dict:
+def _measure(root, subject, run, *, wait, retry, settle, session_id, repo="") -> dict:
+    # the configuration is read first, with the base's refusal (the
+    # widening's WR-hub-gates-7): the site reads no second one
     config = _configuration(root, subject)
-    _no_hub(config, subject)
-    cycle = _run_cycle(root, subject, run)
+    site = _site_of(root, run, repo, subject, config=config)
+    if site.name:
+        config = site.config  # the member's view governs the measurement (D3)
+    part = _part_subject(subject, site)
+    cycle = _run_cycle(root, part, run)
     _check_wave(root, cycle, subject)
-    _require_commands(config, subject)
+    _require_commands(config, part)
     moved = _settle(root, cycle, subject, settle)
-    pending = _pending(root, cycle, subject)
+    pending = _pending(root, cycle, subject, repo=site.name)
     if pending:
         error = "stories not yet delivered: " + ", ".join(pending)
         return result(
-            subject,
+            part,
             ok=True,
             passed=False,
             error=error,
@@ -185,28 +202,30 @@ def _measure(root, subject, run, *, wait, retry, settle, session_id) -> dict:
             pending=pending,
             metrics={"moved": moved},
         )
-    branch, head = _target(root, config, subject)
-    base = _wave_base(root, cycle, subject, head)
+    branch, head = _target(root, config, part, site)
+    base = _wave_base(root, cycle, subject, head, part=part, site=site)
     try:
         _table()  # a broken row is path H here, before anything is measured
-        cached = _cached(root, cycle, subject, run, head, base, moved)
+        cached = _cached(root, cycle, part, run, head, base, moved)
     except treejob.TreeJobError as exc:  # a broken row: path H (5.1 h)
-        raise _Refused(_not_attempted(subject, str(exc), sha=head))
+        raise _Refused(_not_attempted(part, str(exc), sha=head))
     if cached is not None:
         return cached
     spec = JobSpec(
         command=COMMAND_WORDS,
-        subject=subject,
+        subject=part,
         commit=head,
         work="vsdd.gates.gate_wave:work",
         args={
             "wave": subject,
+            "part": part,
             "cycle": cycle,
             "run": run,
             "head": head,
             "base": base,
             "branch": branch,
             "moved": moved,
+            "repo": site.name,
         },
         error_shape={"gate": "wave"},
         session_id=session_id,
@@ -216,7 +235,7 @@ def _measure(root, subject, run, *, wait, retry, settle, session_id) -> dict:
     try:
         outcome = attach(root, spec, wait=wait, retry=retry)
     except ValueError as exc:  # a malformed spec: nothing written (5.1 f)
-        raise _Refused(_not_attempted(subject, f"the gate job cannot start: {exc}", sha=head))
+        raise _Refused(_not_attempted(part, f"the gate job cannot start: {exc}", sha=head))
     if outcome.pending:
         return dict(outcome.output)
     output = gatelib.serve_own_run(root, spec, outcome.output, run, wait=wait, retry=retry)
@@ -225,8 +244,8 @@ def _measure(root, subject, run, *, wait, retry, settle, session_id) -> dict:
     if isinstance(output, dict) and output.get("ok") is False and "passed" not in output:
         # A job-layer failure (limit, crash, lost twice): the gate shape (H).
         error = str(output.get("error", "the gate job failed"))
-        raise _Refused(_not_attempted(subject, error, sha=head))
-    return _finish(root, cycle, subject, run, head, output)
+        raise _Refused(_not_attempted(part, error, sha=head))
+    return _finish(root, cycle, part, run, head, output)
 
 
 def _finish(root, cycle, subject, run, head, output: dict) -> dict:
@@ -239,7 +258,8 @@ def _finish(root, cycle, subject, run, head, output: dict) -> dict:
     checks = _table()
     metrics = output.get("metrics") or {}
     if output.get("passed") is True and metrics.get("cached") is not True:
-        holdout, batches = _rotation(root, cycle, subject, head, int(metrics.get("round", 0)))
+        holdout, batches = _rotation(root, cycle, subject, head,
+                                     int(metrics.get("round", 0)), part=subject)
         output["holdout"] = holdout
         output["holdout_batches"] = batches
         _store_holdout(root, cycle, subject, run, head, holdout, len(batches))
@@ -250,9 +270,18 @@ def _finish(root, cycle, subject, run, head, output: dict) -> dict:
         criticality = _highest_criticality(root, stories)
         from . import fixstories
 
-        fix_units, lines = fixstories.fix_units(
-            root, cycle=cycle, run=run, origin=subject, groups=groups,
-            criticality=criticality)
+        from ..hub import HubError
+
+        try:
+            fix_units, lines = fixstories.fix_units(
+                root, cycle=cycle, run=run, origin=subject, groups=groups,
+                criticality=criticality)
+        except HubError as exc:
+            # a generated fix story names no member at a hub: the refusal
+            # line is the loud meanwhile, never a crash out of measure
+            # (wave-5 launch notes, correction 2; hub-run adds repo to a
+            # fix story's frontmatter)
+            fix_units, lines = [], [str(exc.message)]
         output["fix_units"] = fix_units
         if lines:
             output["failures"] = list(output.get("failures") or []) + lines
@@ -323,13 +352,34 @@ def _configuration(root, subject: str):
         raise _Refused(_not_attempted(subject, f"the configuration could not be loaded: {exc}"))
 
 
-def _no_hub(config, subject: str) -> None:
-    data = getattr(config, "data", config)
-    layout = (data or {}).get("project", {}).get("layout", "single") if isinstance(data, dict) else "single"
-    if layout == "hub":
-        raise _Refused(_not_attempted(
-            subject, "the project layout is a hub; the wave gate is per repository "
-            "and a hub's repositories are not built yet"))
+def _site_of(root, run: str, repo: str, subject: str, config=None):
+    """The site the run measures (the widening's hub-gates): the named
+    member, else the run's repository, else the hub level. At a hub with
+    neither, the ``repo_needed`` text names the command and the members
+    (wave-5 ORDER.md 9.5); a wrong or unknown ``--repo`` and a single
+    project's ``--repo`` are the M1 and M6 refusals. The refusal's hub code
+    rides on the result under the private ``_hub`` key, for the command's
+    exit mapping (the widening's WR-hub-gates-12). The resolution and its
+    translation are :func:`hubgate.site_or_refusal`'s, one home beside the
+    sweep gate's (the widening's WR-hub-gates-18)."""
+    from . import hubgate
+
+    site, refusal = hubgate.site_or_refusal(root, run, repo, COMMAND_WORDS,
+                                            config=config)
+    if refusal is not None:
+        message, code = refusal
+        raise _Refused(hubgate.carry(_not_attempted(subject, message), code))
+    return site
+
+
+def _part_subject(subject: str, site) -> str:
+    """D1's subject of a wave's part: ``W-NN.<repo>`` at a member, the wave
+    id at the hub level and in a single project."""
+    if not site.name:
+        return subject
+    from ..hub import unit_subject
+
+    return unit_subject(subject, site.name)
 
 
 def _run_cycle(root, subject: str, run: str) -> str:
@@ -495,13 +545,14 @@ def _settle(root, cycle: str, wave: str, settle: bool) -> list[str]:
     return movers
 
 
-def _pending(root, cycle: str, wave: str) -> list[str]:
-    """Every member left whose position is not ``delivered`` (D10)."""
+def _pending(root, cycle: str, wave: str, repo: str = "") -> list[str]:
+    """Every member left whose position is not ``delivered`` (D10); at a
+    member, that member's stories alone (the widening's WR-hub-gates-5)."""
     from ..state.artifacts import ArtifactError
     from ..state.story_unit import position
 
     answer = []
-    for one in _members_of(root, cycle, wave):
+    for one in _member_filter(root, _members_of(root, cycle, wave), repo, wave):
         try:
             state = position(root, cycle, one)
         except ArtifactError as exc:
@@ -511,54 +562,128 @@ def _pending(root, cycle: str, wave: str) -> list[str]:
     return answer
 
 
-def _target(root, config, subject: str) -> tuple[str, str]:
+def _member_filter(root, members: list[str], repo: str, wave: str) -> list[str]:
+    """The stories of the wave a measurement judges (the widening's
+    WR-hub-gates-5): at a member only that member's stories — the hub level
+    and the single project keep every story. A story file that does not
+    load is refused, never silently without its repo."""
+    if not repo:
+        return members
+    from ..state.artifacts import ArtifactError
+
+    kept = []
+    for one in members:
+        try:
+            name = _story_repo(root, one)
+        except ArtifactError as exc:
+            raise _Refused(_not_attempted(wave, f"the story {one} does not load: {exc}"))
+        if name == repo:
+            kept.append(one)
+    return kept
+
+
+def _target(root, config, subject: str, site=None) -> tuple[str, str]:
+    if site is not None and site.name:
+        # a member's branch tip is read in the member's own repository (F2);
+        # a git fault is a refusal, not a crash (the widening's
+        # WR-hub-gates-18)
+        from ..state.gitrun import GitError
+        from . import hubgate
+
+        try:
+            return site.branch, hubgate.member_head(site)
+        except GitError as exc:
+            raise _Refused(_not_attempted(subject, str(exc)))
     try:
         return _worktrees.target_head(root, config)
     except _worktrees.WorktreeError as exc:
         raise _Refused(_not_attempted(subject, str(exc)))
 
 
-def _wave_base(root, cycle: str, wave: str, head: str) -> str:
+def _wave_base(root, cycle: str, wave: str, head: str, part=None, site=None) -> str:
     """The wave's base (plan 3.5): the stored one; else the ``delivery.base``
     of the wave's stories that is an ancestor of all the others; with no
-    story, the head."""
+    story, the head. At a member (the widening's hub-gates) only that
+    member's stories count, and the ancestry is read in the member's own
+    repository (F2); the base read is the part's own closure's."""
     from ..state.cycles import closure_read
 
-    wave_closure = closure_read(root, cycle, "wave", wave) or {}
+    part = part or wave
+    wave_closure = closure_read(root, cycle, "wave", part) or {}
     stored = (wave_closure.get("delivery") or {}).get("base", "")
-    if stored:
-        base = stored
-    else:
-        bases = []
-        for story in _members_of(root, cycle, wave):
-            closure = closure_read(root, cycle, "story", story) or {}
-            value = (closure.get("delivery") or {}).get("base", "")
-            if value:
-                bases.append(value)
-        unique = sorted(set(bases))
-        if not unique:
-            return head
-        base = ""
-        for candidate in unique:
-            if all(
-                one == candidate or _worktrees.is_ancestor(root, candidate, one)
-                for one in unique
-            ):
-                base = candidate
-                break
-        if not base:
+    git_at = site.git if (site is not None and site.name) else root
+    at_member = site is not None and bool(site.name)
+    stories = _member_filter(root, _members_of(root, cycle, wave),
+                             site.name if site is not None else "", part)
+    from ..state.gitrun import GitError
+
+    try:
+        if stored:
+            base = stored
+        else:
+            bases = []
+            for story in stories:
+                closure = closure_read(root, cycle, "story", story) or {}
+                value = (closure.get("delivery") or {}).get("base", "")
+                if value:
+                    bases.append(value)
+            unique = sorted(set(bases))
+            if not unique:
+                return head
+            base = ""
+            for candidate in unique:
+                if all(
+                    one == candidate or _ancestor(git_at, candidate, one, at_member)
+                    for one in unique
+                ):
+                    base = candidate
+                    break
+            if not base:
+                raise _Refused(_not_attempted(
+                    part, "no base of the wave's stories is an ancestor of the others: "
+                    + ", ".join(one[:12] for one in unique)))
+        if not _ancestor(git_at, base, head, at_member):
             raise _Refused(_not_attempted(
-                wave, "no base of the wave's stories is an ancestor of the others: "
-                + ", ".join(one[:12] for one in unique)))
-    if not _worktrees.is_ancestor(root, base, head):
-        raise _Refused(_not_attempted(
-            wave, f"the head {head[:12]} is not a descendant of the base {base[:12]}"))
-    return base
+                part, f"the head {head[:12]} is not a descendant of the base {base[:12]}"))
+        return base
+    except GitError as exc:  # a git fault is a refusal, never a False (WR-hub-gates-18)
+        raise _Refused(_not_attempted(part, str(exc)))
+
+
+def _ancestor(git_at, a: str, b: str, member: bool = False) -> bool:
+    """``is_ancestor`` in the repository the commits belong to: a member's
+    commit is an invalid reference in the hub's own repository (F2), so at a
+    member the read is :func:`hubgate.is_ancestor`, whose ``GitError`` rises
+    to the caller's refusal — no broad except reads a fault as ``False``
+    (the widening's WR-hub-gates-18). In a single project the read is the
+    base's :func:`vsdd.state.worktrees.is_ancestor`, which answers a git
+    fault with ``False`` (the widening's WR-hub-gates-C1-1)."""
+    if member:
+        from . import hubgate
+
+        return hubgate.is_ancestor(git_at, a, b)
+    from ..state import worktrees as _wt
+
+    return _wt.is_ancestor(git_at, a, b)
+
+
+def _story_repo(root, story: str) -> str:
+    """The story's ``repo`` frontmatter; ``""`` without one. An unreadable
+    story file raises: the caller refuses, and no filter drops a story
+    silently (the widening's WR-hub-gates-18)."""
+    from ..state.artifacts import load_artifact
+
+    return str(load_artifact(root, story).frontmatter.get("repo", "") or "")
 
 
 def _cached(root, cycle: str, wave: str, run: str, head: str, base: str, moved) -> dict | None:
     """A passing record at the head whose table is today's (D2, path F): the
-    round written first when this run has none at the head."""
+    round written first when this run has none at the head. ``wave`` is the
+    part's subject: the record read, the served subject and the round are
+    the part's (D1); only the plan's story list reads the plain wave id."""
+    from ..hub import split_subject
+
+    plain, _repo = split_subject(wave)
     record = evidence_read(root, wave, "wave", head)
     if record is None or not record.get("passed"):
         return None
@@ -566,7 +691,7 @@ def _cached(root, cycle: str, wave: str, run: str, head: str, base: str, moved) 
     names = [one.name for one in _table()]
     if sorted(str(one) for one in table) != sorted(names):
         return None
-    stories = _delivered_units(root, cycle, wave)
+    stories = _delivered_units(root, cycle, plain, repo=_repo)
     needs = _needs_of(root, [one["id"] for one in stories])
     metrics_checks = dict(record.get("checks") or {})
     stored_skipped = dict(record.get("skipped") or {})
@@ -579,7 +704,7 @@ def _cached(root, cycle: str, wave: str, run: str, head: str, base: str, moved) 
         evidence=gatelib.record_path(root, wave, "wave", head),
         diff_patch=str(record.get("diff_patch", "") or ""),
         test_output=str(evidence_dir(root, wave) / f"wave.{str(head)[:12]}.log"),
-        worktree=str(_worktrees.integration_path(root)),
+        worktree=str(_worktrees.integration_path(root, repo=_repo)),
         base=str(record.get("base", "") or base),
         flaky=list(record.get("flaky") or []),
         stories=stories,
@@ -600,7 +725,7 @@ def _cached(root, cycle: str, wave: str, run: str, head: str, base: str, moved) 
     # (5.1 d): a served record is not served mute. The rotation is drawn
     # first, so the round and its holdout go into the closure under one
     # closure_update and one trim (P7).
-    holdout, batches = _rotation(root, cycle, wave, head, 0)
+    holdout, batches = _rotation(root, cycle, plain, head, 0, part=wave)
     output["holdout"] = holdout
     output["holdout_batches"] = batches
     with _round_refused_is_h(wave, head):  # path F refuses loud, like path E
@@ -631,7 +756,7 @@ def work(ctx) -> dict:
     except AttributeError:
         wait = LOCK_WAIT
     with gatelib.integration_under_lock(
-        ctx.root, head, wait=wait,
+        ctx.root, head, wait=wait, repo=str(ctx.args.get("repo", "")),
         prepare=lambda: _drop_stale_trees(ctx.root, ctx.key),
     ) as (_tree, refused):
         if refused:
@@ -641,19 +766,30 @@ def work(ctx) -> dict:
 
 def _measured(ctx) -> dict:
     root, args = ctx.root, ctx.args
-    subject = str(args["wave"])
+    subject = str(args.get("part") or args["wave"])
     head, base = str(args["head"]), str(args["base"])
     cycle, run = str(args["cycle"]), str(args["run"])
+    repo = str(args.get("repo", ""))
     from ..config import load
 
     config = load(root / ".factory" / "factory.toml")
-    tree = _worktrees.integration_path(root)
+    tree = None
+    if repo:
+        # a member's part: the member's view governs and the tree is the
+        # member's own integration worktree (D3)
+        from ..state import hub as SH
+
+        site = SH.site(root, repo)
+        config = site.config
+        tree = _worktrees.integration_path(root, repo)
+    else:
+        tree = _worktrees.integration_path(root)
     started = time.monotonic()
     try:
         checks = _table()
     except treejob.TreeJobError as exc:
         return _not_attempted(subject, str(exc), sha=head)
-    stories = _delivered_units(root, cycle, subject)
+    stories = _delivered_units(root, cycle, str(args["wave"]), repo=repo)
     needs = _needs_of(root, [one["id"] for one in stories])
     scope = treejob.Scope(
         root=root,
@@ -666,6 +802,7 @@ def _measured(ctx) -> dict:
         config=config,
         stories=stories,
         key=ctx.key,
+        repo=repo,
     )
     scope.run = treejob._runner(ctx, scope)  # the baseline reference runs one
     _prime_baseline(ctx, scope)  # command in the shared tree before the lanes (P3)
@@ -790,16 +927,20 @@ def _drop_stale_trees(root, key: str) -> None:
         pass
 
 
-def integration_is_ours(root) -> tuple[bool, str]:
+def integration_is_ours(root, repo: str = "") -> tuple[bool, str]:
     """D12: ``IT`` is the tool's when it is absent, or a registered worktree
     of this repository on a detached head. Otherwise ``(False, <what>)``,
     where ``what`` names the shape and carries the remedy that fits it
     (3.6): a directory that git does not register is moved out of
     ``.worktrees/`` (``git worktree remove`` would refuse it); a registered
-    worktree is removed with ``git worktree remove --force``."""
+    worktree is removed with ``git worktree remove --force``. With ``repo``
+    (the widening's hub-gates), the worktree proved is the member's
+    ``_integration/<repo>/``, and the registration is read in the member's
+    own repository."""
     from ..state.store import git
+    from . import hubgate
 
-    path = _worktrees.integration_path(root)
+    path = _worktrees.integration_path(root, repo)
     if not (path / ".git").exists():
         if path.exists():
             return False, (
@@ -807,8 +948,9 @@ def integration_is_ours(root) -> tuple[bool, str]:
                 ".worktrees/ and runs the gate again"
             )
         return True, ""
+    git_at = hubgate.git_root(root, repo, path)
     try:
-        listing = git(root, "worktree", "list", "--porcelain")
+        listing = git(git_at, "worktree", "list", "--porcelain")
     except StoreRefused as exc:
         return False, f"git cannot list the worktrees ({exc})"
     for block in listing.split("\n\n"):
@@ -836,11 +978,13 @@ def _with_remove_remedy(what: str) -> str:
             ".worktrees/_integration) and runs the gate again")
 
 
-def _delivered_units(root, cycle: str, wave: str) -> list[dict]:
+def _delivered_units(root, cycle: str, wave: str, repo: str = "") -> list[dict]:
+    """The wave's delivered stories as units; at a member, that member's
+    stories alone (the widening's WR-hub-gates-5)."""
     from ..state.story_unit import build, position
 
     units = []
-    for story in _members_of(root, cycle, wave):
+    for story in _member_filter(root, _members_of(root, cycle, wave), repo, wave):
         if position(root, cycle, story) == "delivered":
             units.append(build(root, cycle, story))
     return units
@@ -1330,19 +1474,25 @@ def _wave_scenarios(root, cycle: str, wave: str) -> list[str]:
         raise _Refused(_not_attempted(wave, f"the schedule is not built: {exc}"))
 
 
-def _rotation(root, cycle: str, wave: str, head: str, round_number: int):
+def _rotation(root, cycle: str, wave: str, head: str, round_number: int, part=None):
     """The holdout answer of one measurement (D9): batches of the sample and
     the ``holdout`` object. ``[]`` only when an earlier done round at another
     head scored every scenario of the sample and no source-class file changed
-    since."""
-    picked, seed, contracts = sample(root, cycle, wave, head)
+    since. ``wave`` is the plain wave id the sample reads; ``part`` — the
+    part's subject ``W-NN.<repo>`` when given — owns the rounds and steps
+    the covered-by-scores read (D1)."""
+    part = part or wave
+    from ..hub import split_subject
+
+    plain, _unused = split_subject(wave)
+    picked, seed, contracts = sample(root, cycle, plain, head)
     if not picked:
         return {"seed": seed, "contracts": {}}, []
     from ..config import load
 
     config = load(root / ".factory" / "factory.toml")
     size = int(config.get("holdout", "batch"))
-    if _covered_by_scores(root, cycle, wave, head, picked):
+    if _covered_by_scores(root, cycle, part, head, picked):
         return {"seed": seed, "contracts": contracts}, []
     return {"seed": seed, "contracts": contracts}, batches_of(picked, size)
 
@@ -1597,7 +1747,9 @@ def _prime_baseline(ctx, scope) -> None:
     except ImportError:
         return  # the judge answers absent
     try:
-        record = bl.load(scope.root, scope.cycle)
+        record = (bl.load(scope.root, scope.cycle, repo=getattr(scope, "repo", ""))
+                  if getattr(scope, "repo", "")
+                  else bl.load(scope.root, scope.cycle))  # the base shape (WR-hub-gates-8)
         if record is None:
             return
         scope.own = _own_of(scope)
@@ -1617,6 +1769,10 @@ def _reference_of(ctx, scope):
         "base": scope.base,
         "config": scope.config,
         "worktree": str(scope.tree),
+        # the base-case read at a member runs the member's own git: without
+        # it the hub-level delivery promise answers the reference (the
+        # widening's WR-hub-gates-5)
+        "repo": getattr(scope, "repo", ""),
     }
     outputs: list[str] = []
     relative = gatelib.report_relative(scope.config)
@@ -1660,7 +1816,9 @@ def _suite_baseline(scope, ran, cases: dict, metrics: dict) -> tuple:
         metrics["baseline_error"] = reference_error
         return "error", [f"the baseline could not be applied: {reference_error}"], []
     try:
-        record = bl.load(scope.root, scope.cycle)
+        record = (bl.load(scope.root, scope.cycle, repo=getattr(scope, "repo", ""))
+                  if getattr(scope, "repo", "")
+                  else bl.load(scope.root, scope.cycle))  # the base shape (WR-hub-gates-8)
         if record is None:
             return "no-record", [], []
         # P3's terms: judge_tests takes the identities of the failing cases
@@ -1719,7 +1877,9 @@ def _lint_baseline(scope, ran, metrics: dict) -> tuple:
             "the cycle has a baseline, and the comparison is not built: every failure counts"
         ]
     try:
-        record = bl.load(scope.root, scope.cycle)
+        record = (bl.load(scope.root, scope.cycle, repo=getattr(scope, "repo", ""))
+                  if getattr(scope, "repo", "")
+                  else bl.load(scope.root, scope.cycle))  # the base shape (WR-hub-gates-8)
         if record is None:
             return "no-record", []
         now = _lint_identities(scope)

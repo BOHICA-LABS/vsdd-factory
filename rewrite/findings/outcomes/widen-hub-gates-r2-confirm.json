@@ -1,0 +1,14 @@
+[
+  {
+    "id": "ORCH-406",
+    "outcome": "not-fixed",
+    "what_was_done": "Holds on the joined tree: the three stopped files keep both sides as the notes rule them. No markers. No `except Exception` in plan_checks.py. _head_safe has the two-line form. The import line names vsdd. The legs (a), (b), (d), (e) and (f) are green in the unit's pytest line (1782 passed, 13 skipped). My own breaks on plan_checks.py K1, K3, K6, K7 and K8 are held. hub_gates 56/56, flags_plan 75/75, env_head 30/30, gate_release 14/14 and gate_sweep 17/17 are held.\n\nTwo parts are still open. Both are test gaps, not on the path of ordinary use.\n\n(i) Leg (c)'s test tests/cross/test_flags_plan__hub_gates.py::test_gates_run_the_checks_once_a_member measures nothing in its gate spec half. Measured through bin/vsdd at a scratch hub: `vsdd gate spec --only flags` exits 1 with 'nothing to check: no file in the full scope of flags'. The hub has no toolchain file, so gate_spec._flags_files is empty and F-CHOICE never runs. The test's `spec_choices` is empty and its all() is vacuous. In a clone of the mark, with gate_spec._f_choice's `names = _hub_names(scope)` made `names = None` (the hub-level call that meets the guard), the file still passes: 2 passed.\n\n(ii) hub-state's table is 52 of 53 held. Row hs-deliver-m8-text is NOT HELD: test_t_hub_refused no longer pins the M8 text, and no test pins 'delivery at a hub is not built in this release' whole. grep finds only the negative assertion at test_hub_state_trees.py:320. The row was left in the table, unheld.",
+    "where": "next/tests/cross/test_flags_plan__hub_gates.py; next/tests/unit/hub_state_breaks.json"
+  },
+  {
+    "id": "fix-scaffold-lack-C1-3",
+    "outcome": "not-fixed",
+    "what_was_done": "Holds: the lacks are measured once a [[repo]] entry through gate_plan.planned_lacks. hg-52 is held, and test_t20_member_lacks_measured_once_a_member passes.\n\nStill wrong: two parts of the entry have no test that fails on their break. Both were measured in a clone of the mark.\n\n(a) Removing gate_plan._met_chore's `if member and str(meta.get(\"repo\", \"\")) != member: continue` fails nothing. test_gate_plan_route.py, test_gate_plan_checks.py and test_fix_scaffold_lack.py give 44 passed. A chore with no repo:, or another member's repo:, meets a member's lack unseen.\n\n(b) feature_route._readiness's `\"repo\": member` made `\"repo\": \"\"` fails nothing. The route, t18-t21, route and cross_hold tests give 17 passed.\n\nThe fix also gave the item a `need` the shipped schema refuses: widen-hub-gates-r2-C1-1.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py::_met_chore; next/plugins/vsdd-factory/py/vsdd/gates/feature_route.py::_readiness"
+  }
+]
