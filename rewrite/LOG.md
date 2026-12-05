@@ -6593,3 +6593,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 06:57 fix-red-gate-skip clean, taken from its journal, sealed; its join waits behind fix-feature-dead-end's suite Written at 06:57.
 
 - 06:58 widen-proof-green-r4 ended after two passes; a fork takes it and plays the judge on the night's legs Written at 06:58.
+
+- 06:58 fix-feature-dead-end stacked, the twenty-fourth level (suite green without one failure, 12,411 passed) Written at 06:58.
