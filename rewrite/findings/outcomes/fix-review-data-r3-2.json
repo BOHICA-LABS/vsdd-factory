@@ -1,0 +1,26 @@
+[
+  {
+    "id": "fix-review-data-join-1",
+    "outcome": "fixed",
+    "what_was_done": "Found resolved on the worktree by this round's first pass (uncommitted, the replay still stopped): the tree's three lines of live_refusal kept, then the unit's one line _review_data_refusal(result), the unit's copy of the old inline liveness check gone, no marker left. Verified in this pass against U/.orch/rehearse-q/known_region_steps.py's BOTH: the joined region is line for line that text (ours: refusal = live_refusal(project, run_id); if refusal is not None: raise StoreRefused(\"run_not_live\", refusal) — then theirs' one surviving line). git diff 417256e7 on the file shows 14 deletions and no insertion: nothing of origin-refusals' taken away, nothing else of the file touched. tools/build.py's output was rewritten by the first pass and build --check passes in this pass; the generated workflow-scripts.toml is the tool's, no hand edit. The joint tree holds both sides and the file imports (the whole pytest line of this round runs green).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/steps.py::store_step; the generated next/plugins/vsdd-factory/py/vsdd/hooks/workflow-scripts.toml; held by next/tests/unit/test_fix_review_data.py and next/tests/hooks/test_step_results.py"
+  },
+  {
+    "id": "ORCH-411",
+    "outcome": "fixed",
+    "what_was_done": "Found repaired on the worktree by this round's first pass and verified in this pass on the joined tree: one helper _entries() in next/tests/unit/test_fix_review_data.py (importing SHIPPED_ROW from tests.hooks.origin_steps and returning (SHIPPED_ROW, _step_results_row())), and entries=_entries() at all 7 call sites of the old form (entries=(_step_results_row(),) count 0, checked by grep); no assertion changed, no test skipped, no other edit of the file. The first pass showed the red first (7 failed, 3 passed, every refusal step-results/not_shipped_run, '[origin/unjudged] This call carried no verdict on which script it belongs to'); in this pass the file gives 11 passed (10 of the first pass + the order test of fix-review-data-r3-C1-1). One break row of the finding, entries-shipped-row-dropped, stands in next/tests/unit/fix_review_data_breaks.json and names the seven tests that go through the hook runner; the round's table of breaks holds every row of it.",
+    "where": "next/tests/unit/test_fix_review_data.py::_entries (helper and 7 call sites); next/tests/unit/fix_review_data_breaks.json::entries-shipped-row-dropped"
+  },
+  {
+    "id": "fix-review-data-r2-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "Found repaired on the worktree by this round's first pass and verified in this pass: rewrite/findings/outcomes/fix-review-data-r2.json parses (json.load gives 10 rows; it failed at mark 35e1a6c0), on line 53 the four inner double quotes of the fix-review-data-C1-5 row are escaped as \\\" (return f\\\"the records that did not count cannot be read: {exc}\\\" and return \\\"\\\"), and the row's where no longer says '(hold-unnamed)' alone — it names uncounted-fault-silent and says hold-unnamed guards _review_verdict. Part 1 needed nothing: break row uncounted-fault-silent stands in the table and test_uncounted_names_a_read_fault holds it. No code or test changes.",
+    "where": "rewrite/findings/outcomes/fix-review-data-r2.json (fix-review-data-C1-5 row, line 53 and its where); held by next/tests/unit/fix_review_data_breaks.json::uncounted-fault-silent and next/tests/unit/test_fix_review_data.py::test_uncounted_names_a_read_fault"
+  },
+  {
+    "id": "fix-review-data-r3-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Part 1: the direct order test test_store_refuses_run_not_live_before_the_review_data added to next/tests/unit/test_fix_review_data.py — it calls vsdd.state.steps.store_step with an admitted (shipped) origin verdict from tests.unit.caller_markers.shipped(), on a run that has ended (opened and ended through state_fixtures.make_project and runs.run_open/run_end), with a done review-method record whose data is {} (workflow feature, method review-specs), and asserts StoreRefused.code == 'run_not_live' and not schema_invalid. The test is green on the joined tree (the order of the region is as ORCH-170 asks) and the break row review-data-before-liveness fails it by moving the unit's line above the three live_refusal lines. Part 2: the join-1 row of rewrite/findings/outcomes/fix-review-data-r3.json corrected — test_fix_review_data.py's '10 passed' held the fails-review-data refusals and no run_not_live ones; the run_not_live refusals are held by tests/hooks/test_step_results.py and tests/unit/test_state_steps.py, and the where field of the row says so now.",
+    "where": "next/tests/unit/test_fix_review_data.py::test_store_refuses_run_not_live_before_the_review_data; next/tests/unit/fix_review_data_breaks.json::review-data-before-liveness; correction in rewrite/findings/outcomes/fix-review-data-r3.json (join-1 row)"
+  }
+]

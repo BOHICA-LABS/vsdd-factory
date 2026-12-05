@@ -4730,11 +4730,14 @@ try {
   const NO_BRIEF = 'This project has no brief: its specification was recovered from the code. The change request and the change analysis are what the specification is judged against.'
   const dirsOf = (dirs) => (dirs && dirs.length ? dirs : PARTS.filter(([p]) => p !== 'scenarios').map(([p]) => p))
     .map((p) => `${p} .factory/${partDirs[p]}`).join(', ')
-  const W = (extra, dirs) => [
+  // The scenario-reviewer's wall denies the spec-arch class the review rules
+  // live in (policy/walls.toml), so its task is built with rules false and
+  // names no review rules (ORCH-257).
+  const W = (extra, dirs, rules = true) => [
     BRIEF
       ? `Specification directories: ${dirsOf(dirs)}; the brief at ${BRIEF}.`
       : `Specification directories: ${dirsOf(dirs)}. ${NO_BRIEF}`,
-    typeof config.review_rules === 'string' && config.review_rules ? `Review rules: ${config.review_rules}.` : '',
+    rules && typeof config.review_rules === 'string' && config.review_rules ? `Review rules: ${config.review_rules}.` : '',
     amendMark
       ? `This run amends an approved specification: change what ${BRIEF ? 'the brief' : 'the request'} and the direction ask; retire, never delete.`
       : '',
@@ -5071,10 +5074,10 @@ try {
               + `Not yet covered: ${gapsOf(part).join(', ') || 'nothing'}.`)
           if (ui) {
             jobsHere.push(() => step('ui-reviewer', `review-ui-l1-p${pass}`, UNIT, task,
-              { phase: 'Review', method: 'ui-review', loop: 1, pass }))
+              { phase: 'Review', method: 'ui-review', data: S_REVIEW_DATA, loop: 1, pass }))
           } else {
             jobsHere.push(() => step('adversary', `review-${part}-l1-p${pass}`, UNIT, task,
-              { phase: 'Review', method: 'review-specs', loop: 1, pass }))
+              { phase: 'Review', method: 'review-specs', data: S_REVIEW_DATA, loop: 1, pass }))
           }
         }
         const rs = await parallel(jobsHere)
@@ -5184,8 +5187,8 @@ try {
           const r = await step('scenario-reviewer', `review-scenarios-l1-p${pass}`, 'scenarios',
             W(`Review the hidden scenarios under .factory/holdout against the product specifications under .factory/specs/product. `
               + `${HOLDOUT} Review items: ${scen.items.join(', ') || 'nothing'}. The commit under review: ${scen.sha}. `
-              + `Claims to verify from the last pass: ${JSON.stringify(claims)}. Not yet covered: ${gaps.join(', ') || 'nothing'}.`, ['product']),
-            { phase: 'Review', method: 'review-scenarios', loop: 1, pass })
+              + `Claims to verify from the last pass: ${JSON.stringify(claims)}. Not yet covered: ${gaps.join(', ') || 'nothing'}.`, ['product'], false),
+            { phase: 'Review', method: 'review-scenarios', data: S_REVIEW_DATA, loop: 1, pass })
           if (r && r.status === 'blocked') return { ok: false, blocked: true }
           if (!r || r.status !== 'done' || ((r.data || {}).reviewed_sha) !== scen.sha) return { ok: false }
           for (const f of (r.data || {}).findings || []) raisedBy.set(f.key, `review-scenarios-l1-p${pass}`)

@@ -175,7 +175,11 @@ def test_refusals(tmp_path):
         )
     assert exc.value.code == "unsafe_id"
 
-    # Over the cap: a walled finding padded beyond 24,000 bytes.
+    # Over the cap: several walled findings, every string inside the caps of
+    # the finding schema (key 200, title 160, repro 800, observed 600,
+    # expected 600), that together pass the evaluation's 24,000-byte cap.
+    # One finding with a padded title would be refused by the store's
+    # review-data rule before the evaluation is asked.
     run_two = runs.run_open(
         root, workflow="story", cycle="c-1", session="sess", subject=SUBJECT
     )["id"]
@@ -184,12 +188,14 @@ def test_refusals(tmp_path):
         method="review-story-diff", agent_type="vsdd-factory:scenario-reviewer",
         findings=[
             {
-                "key": "holdout/big.md#1: padded",
-                "title": "Padded " + "x" * 25_000,
+                "key": f"holdout/big.md#{n}: padded",
+                "title": "Padded " + "x" * 150,
                 "severity": "high", "category": "code", "scope": "unit",
                 "owner": "product-owner", "location": {"path": ".factory/holdout/big.md"},
-                "spec_ref": "", "repro": "", "observed": "o", "expected": "e",
+                "spec_ref": "", "repro": "r" * 800,
+                "observed": "o" * 600, "expected": "e" * 600,
             }
+            for n in range(1, 16)
         ],
     )
     with pytest.raises(StoreRefused) as exc:

@@ -1,0 +1,72 @@
+[
+  {
+    "id": "fix-review-data-C1-1",
+    "origin": "fix-review-data, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_fix_review_data.py (test_clamp_revise_on_spec_grants_one_pass_then_none line 404; test_clamp_direct_on_blocked_grants_and_retry_does_not line 449); next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py::_person_pass_stands (line 419: started >= newest)",
+    "problem": "Caused by the fix. The two clamp tests fail from time to time. In a clone of the last mark, paired runs failed 2 of 8, 1 of 16 and 1 of 20 times with 'assert 3 == 2' at line 449, and once at line 404. Instrumenting the code showed the cause: the run counted as spending the grant was the run that had opened the settled decision, and its start equalled the settlement time to the second ('SPENT-BY run=r-20261204-1150-y2 start=2026-12-04T11:50:56Z settled=2026-12-04T11:50:56Z'). The tests open the cycle, store the passes, close and settle within one second. _person_pass_stands compares whole-second stamps with >=, so the opening run reads as started at or after the settlement, and the grant reads as spent. In a real run the opening run starts minutes before a person settles, so the product answers correctly. The tests do not, and the landing check will turn red at random. The round's full pytest line happened to pass once (867 passed, 28 skipped).",
+    "proposed_resolution": "In row_stages.py::_person_pass_stands, never count as a spender the run that the settled decision names as its opener (the decision record's run, written by open_unit_decision(..., run=...)); keep >= for every other run. In the tests, also make the settlement at least one second later than the opening run's start. Add a test whose settlement stamp equals the opening run's start and still answers rounds_used 2. Add a break row that removes the opener exclusion.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-review-data-C1-2",
+    "origin": "fix-review-data, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/workflows/feature.md (lines 150 to 155)",
+    "problem": "Caused by the fix. The new clause was inserted inside the sentence 'A `config.tier_override` the survey answers unusable is refused ...'. The page now reads 'A\\nA person's answer that sends the unit back ...(ORCH-256).\\n`config.tier_override` the survey answers unusable is refused ...'. One sentence has a doubled article and the next has lost its own. The clause also points at the spec page in plain text ('as workflows/spec.md, Where it stops for a person, rules') instead of the link form.",
+    "proposed_resolution": "Move the clause so that it follows '... with its reason after the summary.' and ends before 'A `config.tier_override` ...', which keeps its article. Write the pointer as [[workflow:spec]]. Run spec_lint.",
+    "packages": ["W6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-review-data-C1-3",
+    "origin": "fix-review-data, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/workflows/spec.md (lines 177 to 179, the ruled sentence on retry)",
+    "problem": "The page says that after `retry` a run that starts at the cap makes no pass and 'its close opens the `spec` decision with the open issues'. This was measured false for a blocked decision, through the real launcher, bin/vsdd, and `vsdd decide` run in a terminal. Setup: three passes at the cap, the third answered blocked (reviewer_blocked), and the checkpoint opened blocked.feature. After `vsdd decide blocked.feature retry`, the survey answered rounds_used 3 (no pass, as ruled). The at-cap run's checkpoint then answered exit 1, status blocked, 'the review verdict holds (reviewer_blocked): settle blocked.feature', so it reopened blocked.feature and did not open spec. The tool's verdict is still the earlier run's. By the same reading a stuck unit (failed, no_result) gets the hold again. The person is not stuck, because direct on the reopened blocked decision grants the pass (measured). Only the sentence is wrong for these cases.",
+    "proposed_resolution": "Amend the sentence in spec.md, and the clause in feature.md that points at it, so that the close opens the decision the tool's verdict names: `spec` with the open issues for a blocked cap; `blocked` again when the last counted pass was a reviewer's blocked answer; the stuck rule's `blocked` after a failed verdict. In each case `revise` on spec or `direct` on blocked is the person's way to one more pass. Alternatively, if the orchestrating session wants `spec` in every case, the checkpoint (S3) maps an at-cap run that made no pass to spec, with a test. The orchestrating session rules which; the first is proposed.",
+    "packages": ["W4", "S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-review-data-C1-4",
+    "origin": "fix-review-data, confirmation",
+    "severity": "minor",
+    "where": "next/tests/workflows/fix_review_data.test.mjs; rewrite/findings/outcomes/fix-review-data.json (ORCH-258's account)",
+    "problem": "The notes ask the rider to 'say what the close then does and hold it by a test'. No test runs a feature cycle's scenarios loop at its cap. Measured in the harness with frame.scenario_rounds_used 3: no scenario-reviewer call is made, and the scenarios verdict is blocked, cap, passes 0, open 0. The run then goes on to its close with 'The specification is evolved and reviewed; the checkpoint opens the decision.' The account says 'the close judges that verdict as the specification perimeter's - a blocked cap closes (verdict_closes)'. That is not what the code does: the feature close judges no scenarios verdict, because row_stages.py reads verdicts.verdict(..., 'scenarios', ...) for the frame spec alone (line 156).",
+    "proposed_resolution": "Add a node scenario to fix_review_data.test.mjs with scenario_rounds_used 3 that asserts: no scenario-reviewer call; the scenarios verdict blocked, cap, passes 0; the close is called. Add a break row for the `used:` line of feature.js's scenarios converge. Correct the account. Add one line to feature.md saying that the feature close judges the scenarios loop only by the script's verdict.",
+    "packages": ["W6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-review-data-C1-5",
+    "origin": "fix-review-data, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py::_uncounted (lines 262 to 265)",
+    "problem": "Caused by the fix. `except Exception: return \"\"` swallows any fault of verdicts.rebuilt. The hold then says 'failed (no_result)' with no record named, which is what ruling (b) forbids. No test reaches the branch. The verdict call just before it already raises StoreError and ValueError to the caller's own handler, so the only faults that can reach this branch are programming errors.",
+    "proposed_resolution": "Remove the handler, or catch (StoreError, ValueError) as _review_verdict does and name the fault in the hold line ('the records that did not count cannot be read: <why>'). Add a test that monkeypatches verdicts.rebuilt to raise StoreError and reads the hold.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-review-data-C1-6",
+    "origin": "fix-review-data, confirmation",
+    "severity": "minor",
+    "where": "next/tests/conformance/cases/r12-invalid-review-data.json; next/tests/unit/test_unit_outcome.py",
+    "problem": "Two changed files lie outside fix-review-data's lines in wave-3/paths.txt: `unit.sh scope fix-review-data` prints OUTSIDE for both. The account names both. The conformance case r12 was rewritten whole from two-space to one-space indent, and its expectation flipped from 'is not skipped' (skipped []) to skipped [{step review-a-l1-p1.1, why invalid}]. That flip comes from the verdicts.py change that lists invalid winners in skipped, not from 'the stricter store' as the account says. It also changes what `vsdd review show` prints under skipped, and what delivery/checks.py counts as 'results not counted'.",
+    "proposed_resolution": "The orchestrating session adds both files to fix-review-data's lines in wave-3/paths.txt, or rules that G3 owns the r12 expectation. Restore r12's original two-space indent so that its diff is the expectation alone. Correct the account so it says why r12 changed.",
+    "packages": ["G3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-review-data-C1-F1",
+    "origin": "fix-review-data, confirmation",
+    "severity": "minor",
+    "where": "vsdd checkpoint feature, the answer's decisions list (state/surveys and the checkpoint)",
+    "problem": "Already on the base and not caused by this round: measured the same on da802282 in a clone. When a review loop's last pass is a reviewer's blocked answer, the feature checkpoint's answer lists the same decision twice: decisions ['blocked.feature', 'blocked.feature'].",
+    "proposed_resolution": "The checkpoint lists each opened decision once, deduplicated by id. Add a test that closes a feature run whose last review pass is blocked (reviewer_blocked) and asserts one blocked.feature entry.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

@@ -1,0 +1,8 @@
+[
+  {
+    "id": "ORCH-256",
+    "outcome": "not-fixed",
+    "what_was_done": "The behaviour is fixed and was measured so: no wrong review answer is taken in the node harness and no fix round starts on one; through the real launcher every wrong shape is refused with schema_invalid and the failing path named, and nothing is stored; the schema's form is stored and the checkpoint opens spec; a hand-written invalid done record makes the hold name it; the clamp gives one pass after a revise on spec and one after a direct on blocked, none after a retry, and none after the granted pass, for the frame feature and for the frame spec. Three parts have no test that fails when they are broken (measured in a clone of refs/widen/fix-review-data/last). (1) Clause (c) for the frame spec: with row_stages.py line 323 cut to (\"feature\",) and line 359 put back to the bare verdicts.rounds_used, 147 tests pass (test_fix_review_data.py, test_survey_plan_frame.py, test_survey_build_frames.py, test_spec_workflow.py). (2) Clause (b)'s exemption for blocked results: with steps.py line 208 changed so that blocked results are held too, 136 tests pass, three runs. (3) Clause (a)'s node scenario 'feature::wrong_shapes_refused_no_fix_round' still passes with all six data: S_REVIEW_DATA removed, so for feature's specification reviewers only the lint guards the schema.",
+    "where": "next/tests/unit/test_fix_review_data.py; next/tests/workflows/fix_review_data.test.mjs; next/tests/unit/fix_review_data_breaks.json; next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py (lines 323, 359); next/plugins/vsdd-factory/py/vsdd/state/steps.py (line 208)"
+  }
+]

@@ -58,6 +58,10 @@ claims carry different subjects.
 - The tool validates each record against its schema and honours the stored grounding mark before it
   counts the record: a finding stored with ``grounded: false`` is counted as the mark says, and no
   grounding check runs at count time (see Grounding below).
+- What the store takes and what the tool judges are one judgement: the store refuses a `done` review
+  record whose data fails `review-data` (rules/step-results.md), and a hold line that says the
+  verdict is `failed (no_result)` names the record of the run that did not count and why — the
+  rebuild's skipped entries and invalid winners give it (ORCH-256).
 
 ## What the tool rebuilds
 

@@ -668,6 +668,12 @@ def _rebuild(classified, *, subject, cap, waived, acs, changed, row=None, rounds
             winners = [groups[key] for key in groups if key[2] == pass_no]
             winners = [w for w in winners if w is not None]
             winners.sort(key=lambda w: list(row.methods).index(w["method"]))
+            # A winner whose data is not review-data made its pass not ok; the
+            # hold names it (ORCH-256 b), so it is listed beside the skipped
+            # entries, with its own why.
+            for w in winners:
+                if w["state"] == "invalid":
+                    skipped.append({"run": run, "step": w["step"], "why": "invalid"})
             blocked = any(w["state"] == "blocked" for w in winners)
             invalid = any(w["state"] == "invalid" for w in winners)
             valid = [w for w in winners if w["state"] == "ok"]

@@ -154,7 +154,15 @@ the step names, and the result's summary is the script's own when the review did
 A close the checkpoint refuses is an answer: the run ends `failed` and the summary keeps the
 checkpoint's reason whole, naming the run's work finished when it is. A close the checkpoint
 holds returns the checkpoint's status with its reason after the summary. A
-`config.tier_override` the survey answers unusable is refused at the agent call by the survey's
+person's answer that sends the unit back to its review buys exactly one more pass, as
+[[workflow:spec]], Where it stops for a person, rules: the survey clamps `rounds_used` and the
+scenario loop's count while the settled `revise` on the unit's `spec` decision or the settled
+`direct` on its `blocked` decision stands unspent; `retry` grants no pass, and the at-cap run's
+close opens the decision the tool's verdict names — `spec` for a blocked cap, the unit's
+`blocked` decision again for a reviewer's blocked last pass, the stuck rule's `blocked` for a
+failed verdict (ORCH-256). The feature close judges the scenarios loop by the script's verdict
+alone; the tool's checkpoint reads a scenarios verdict for the `spec` frame only.
+A `config.tier_override` the survey answers unusable is refused at the agent call by the survey's
 typed schema, so the script codes no tier half of its own. The return value is a workflow result
 ([[schema:workflow-result]]).
 

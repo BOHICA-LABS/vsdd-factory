@@ -4640,10 +4640,12 @@ try {
   // What every non-clerk task opens with (3.3): the directories, the review rules, the
   // amendment mark, and the person's word. dirs names the parts whose directories the
   // opener lists; the scenario-reviewer is told no other directory but the product's (3.3).
-  const W = (extra, dirs) => [
+  // The scenario-reviewer's wall denies the spec-arch class the review rules live in
+  // (policy/walls.toml), so its task is built with rules false and names none (ORCH-257).
+  const W = (extra, dirs, rules = true) => [
     `Specification directories: ${(dirs && dirs.length ? dirs : PARTS.filter(([p]) => p !== 'scenarios').map(([p]) => p))
       .map((p) => `${p} .factory/${partDirs[p]}`).join(', ')}; the brief at .factory/specs/product/brief.md.`,
-    typeof config.review_rules === 'string' && config.review_rules ? `Review rules: ${config.review_rules}.` : '',
+    rules && typeof config.review_rules === 'string' && config.review_rules ? `Review rules: ${config.review_rules}.` : '',
     frame && frame.amendment === true
       ? 'This run amends an approved specification: change what the brief and the direction ask; retire, never delete.'
       : '',
@@ -4982,10 +4984,10 @@ try {
               + `Not yet covered: ${gapsOf(part).join(', ') || 'nothing'}.`)
           if (ui) {
             jobsHere.push(() => step('ui-reviewer', `review-ui-l1-p${pass}`, UNIT, task,
-              { phase: 'Review', method: 'ui-review', loop: 1, pass }))
+              { phase: 'Review', method: 'ui-review', data: S_REVIEW_DATA, loop: 1, pass }))
           } else {
             jobsHere.push(() => step('adversary', `review-${part}-l1-p${pass}`, UNIT, task,
-              { phase: 'Review', method: 'review-specs', loop: 1, pass }))
+              { phase: 'Review', method: 'review-specs', data: S_REVIEW_DATA, loop: 1, pass }))
           }
         }
         const rs = await parallel(jobsHere)
@@ -5087,8 +5089,8 @@ try {
         const r = await step('scenario-reviewer', `review-scenarios-l1-p${pass}`, 'scenarios',
           W(`Review the hidden scenarios under .factory/holdout against the product specifications under .factory/specs/product. `
             + `Holdout directory: .factory/holdout. Review items: ${scen.items.join(', ') || 'nothing'}. The commit under review: ${scen.sha}. `
-            + `Claims to verify from the last pass: ${JSON.stringify(claims)}. Not yet covered: ${gaps.join(', ') || 'nothing'}.`, ['product']),
-          { phase: 'Review', method: 'review-scenarios', loop: 1, pass })
+            + `Claims to verify from the last pass: ${JSON.stringify(claims)}. Not yet covered: ${gaps.join(', ') || 'nothing'}.`, ['product'], false),
+          { phase: 'Review', method: 'review-scenarios', data: S_REVIEW_DATA, loop: 1, pass })
         if (r && r.status === 'blocked') return { ok: false, blocked: true }
         if (!r || r.status !== 'done' || ((r.data || {}).reviewed_sha) !== scen.sha) return { ok: false }
         for (const f of (r.data || {}).findings || []) raisedBy.set(f.key, `review-scenarios-l1-p${pass}`)

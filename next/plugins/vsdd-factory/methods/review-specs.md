@@ -14,7 +14,7 @@ On an on-demand review the unit's files are what Glob finds under the Scope, els
 3. Across the unit: behaviour the brief asks for that no contract states — where the task says the project has none, behaviour the request asks for that no contract states; a contract nothing asks for; an id resolving to no file; a recovered contract against its analysis.
 4. Per claim, read the file: `resolved`, `not_resolved` or `withdrawn`.
 5. Shape each finding: `scope` `spec`; `owner` the file's planner (`product-owner`, `architect`, `ux-designer`; `codebase-analyzer` for an analysis file); category `spec` or `traceability`; `location.path` relative to the project root, with lines and a `quote` copied from the file (a hook checks it); `spec_ref`, or `repro`, when critical or high.
-6. Per item to account for, those not yet covered first: one `coverage` entry, the item copied: `checked`, `not_checkable` with the reason, or `skipped` with a note.
+6. Per item to account for, those not yet covered first: one `coverage` entry, `item` the item copied, `state` `checked`, `not_checkable` with the reason in `note`, or `skipped` with the reason in `note`. The store refuses a `coverage` entry without the three keys.
 7. Only when the task gives a report path (an on-demand review): Write the report there, once, as a new file: frontmatter with the one key `commit`, the commit reviewed; then one section a finding, the most severe first; at most 16,000 bytes.
 
 ## Feature flags

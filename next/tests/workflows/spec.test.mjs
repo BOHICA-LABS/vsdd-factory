@@ -765,12 +765,18 @@ test('end::precondition, ::survey_lost, ::not_on_path, ::tier, ::limit, ::close_
   assert.ok(!/The review ended/.test(blockedPartial.result.summary), 'M4 overrode a non-review end')
   assert.match(blockedPartial.result.summary, /corrupt/)
   // The amendment mark and the review rules ride the configured prompts, each with its row's
-  // opener (the scenario-reviewer hears the product directory only; WF wf-spec-9).
+  // opener (the scenario-reviewer hears the product directory only; WF wf-spec-9). The
+  // scenario-reviewer's task alone names no review rules: its wall denies the file
+  // (ORCH-257; was: every non-clerk prompt held `Review rules: rr.md`).
   const amend = await runSpec(SCENARIOS.amendment)
   for (const call of amend.calls) {
     if (call.agentType === 'vsdd-factory:clerk') continue
     assert.ok(call.prompt.includes(AMENDMENT), `${call.label}: no amendment mark`)
-    assert.match(call.prompt, /Review rules: rr\.md/)
+    if (call.agentType === 'vsdd-factory:scenario-reviewer') {
+      assert.doesNotMatch(call.prompt, /Review rules:/, `${call.label}: the scenario-reviewer heard the review rules`)
+    } else {
+      assert.match(call.prompt, /Review rules: rr\.md/)
+    }
     assert.match(call.prompt, /Direction from the person: mind the deadline/)
   }
   assert.equal(contract(amend).length, 0, contract(amend).join('; '))

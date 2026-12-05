@@ -98,7 +98,10 @@ evidence record (blocked); one whose commit differs from its record's (blocked);
 
 The rule does not re-validate the whole result against its JSON Schema: the store validates the step
 record it writes, and the rule surfaces the store's `schema_invalid` refusal when the result is
-invalid — the hook sees the result before the platform's own schema check. It reads only the fields
+invalid — the hook sees the result before the platform's own schema check. Before it writes, the
+store refuses a `done` result of a review method of the verdict rows' perimeter whose `data` fails
+`review-data`, with the failing key named, so the agent answers again and no `done` review record
+that the tool would judge invalid can stand; a `blocked` result is not held to it (ORCH-256). It reads only the fields
 it uses, whose names come from `<plugin>/schemas/step-result.schema.json` and
 `finding.schema.json`.
 

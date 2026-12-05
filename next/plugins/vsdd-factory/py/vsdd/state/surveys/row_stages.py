@@ -164,19 +164,36 @@ def _stages_row(ctx) -> None:
                 done.append("scenarios")
 
 
+# The stages a done intake step may claim, by the step's name — the claiming
+# agent's scope (co-spec-late-C1-8): the product-owner's ``intake`` its three
+# stages, the architect's ``intake-retry1`` its two; an intake step of any
+# other name claims nothing. The script keeps the same names in its CLAIMABLE
+# table (workflows/spec.js, read by readCovers); the test
+# test_intake_scope_ties_spec_claimable ties the two tables row for row.
+INTAKE_SCOPE = {
+    "intake": ("domain", "contracts", "scenarios"),
+    "intake-retry1": ("architecture", "assessments"),
+}
+
+
 def _intake_covers(root, run_id: str) -> list:
+    """The stages a done intake step claimed, a name kept only within the
+    claiming agent's scope (``INTAKE_SCOPE``): a claim outside it is ignored,
+    as the script's ``readCovers`` ignores it, so an out-of-scope claim
+    stored in one run cannot skip a stage of the other agent when the run is
+    resumed and the done list is read back."""
     from ..steps import steps_list
 
     covers: list = []
     for record in steps_list(root, run_id):
         name = str((record.get("step") or {}).get("name", ""))
-        base = name.split("-retry", 1)[0]
-        if base != "intake" or record.get("status", "") != "done":
+        scope = INTAKE_SCOPE.get(name)
+        if scope is None or record.get("status", "") != "done":
             continue
         data = record.get("data") or {}
         values = data.get("covers")
         if isinstance(values, list):
-            covers.extend(str(item) for item in values)
+            covers.extend(item for item in map(str, values) if item in scope)
     return covers
 
 
@@ -241,11 +258,48 @@ def _review_verdict(ctx) -> None:
         )
         return
     problems = "; ".join(str(problem) for problem in verdict.get("problems", []))
+    uncounted = _uncounted(ctx.root, read_at, ctx.frame.workflow)
     ctx.hold.append(
         f"the review verdict is {verdict.get('outcome', '')} "
         f"({reason or 'no_result'})"
+        + (f": {uncounted}" if uncounted else "")
         + (f": {problems}" if problems else "")
     )
+
+
+def _uncounted(root, subject: str, workflow: str) -> str:
+    """The records of the run the verdict came from that did not count, and
+    why — the hold names them (ORCH-256 b: a hold never ends ``failed
+    (no_result)`` without telling which record did not count). A fault of
+    the read is named in the hold, never swallowed (fix-review-data-C1-5).
+    The last loop's run is the one the outcome came from; a skipped entry
+    whose why is ``attempt`` lost a ranking and is no miss. At most three
+    are named, the 600 characters a summary may have kept."""
+    from .. import verdicts
+    from ..store import StoreError
+
+    try:
+        rebuilt_ = verdicts.rebuilt(root, subject, workflow=workflow)
+    except (StoreError, ValueError) as exc:  # 5.1: named, never silent
+        return f"the records that did not count cannot be read: {exc}"
+    loops = rebuilt_.get("loops") or []
+    last_run = str((loops[-1] or {}).get("run", "")) if loops else ""
+    entries = [
+        one
+        for one in rebuilt_.get("skipped", [])
+        if one.get("why") != "attempt"
+        and (not last_run or str(one.get("run", "")) == last_run)
+    ]
+    if not entries:
+        return ""
+    named = "; ".join(
+        f"step {one.get('step', '?')} of run {one.get('run', '?')} "
+        f"({one.get('why', '?')})"
+        for one in entries[:3]
+    )
+    if len(entries) > 3:
+        named += f"; and {len(entries) - 3} more"
+    return f"these records did not count: {named}"
 
 
 def _finding_lines(verdict: dict) -> list:
@@ -286,6 +340,13 @@ def _counters_row(ctx) -> None:
                 # (the one clamp a story's survey uses).
                 rounds = verdicts.granted_rounds(
                     rounds, verdicts.cap_of(ctx.root, ctx.frame.workflow))
+            elif ctx.frame.workflow in ("spec", "feature") and _person_pass_stands(ctx):
+                # ORCH-256 (c): the person's answer that sends the unit back
+                # to its review buys exactly one more pass; while it stands
+                # and no run has yet spent it, the counter is capped at the
+                # cap less one, as the wave's direct is.
+                rounds = verdicts.granted_rounds(
+                    rounds, verdicts.cap_of(ctx.root, ctx.frame.workflow))
             output["rounds_used"] = rounds
         except (StoreRefused, ValueError):
             pass  # the counter is not worth a fault
@@ -319,8 +380,17 @@ def _counters_row(ctx) -> None:
     if ctx.frame.workflow == "spec":
         config_frame["ui"] = _project_ui(ctx.root)
         try:
-            config_frame["scenario_rounds_used"] = verdicts.rounds_used(
-                ctx.root, "scenarios", workflow="spec")
+            config_frame["scenario_rounds_used"] = _scenario_rounds(ctx, "spec")
+        except (StoreRefused, ValueError):
+            config_frame["scenario_rounds_used"] = 0
+    elif ctx.frame.workflow == "feature":
+        # ORCH-258: the feature frame's survey writes the scenarios loop's
+        # count as the spec frame's does — the one reading,
+        # ``rounds_used`` at the subject scenarios with the workflow
+        # feature — so a feature cycle's scenarios loop ends at its cap
+        # across runs instead of starting at zero every run.
+        try:
+            config_frame["scenario_rounds_used"] = _scenario_rounds(ctx, "feature")
         except (StoreRefused, ValueError):
             config_frame["scenario_rounds_used"] = 0
     ctx.output["config"]["frame"] = config_frame
@@ -386,6 +456,55 @@ def _direct_stands(ctx) -> bool:
     return bool(revise_records(
         ctx.root, ctx.cycle, ctx.subject or ctx.frame.workflow,
         ctx.frame.workflow, ctx.frame.decision))
+
+
+def _person_pass_stands(ctx) -> bool:
+    """Whether the person's answer that buys the unit one more pass still has
+    the pass to buy (ORCH-256 c). What stands is what ``_direct_stands``
+    reads: a settled ``revise`` on the unit's ``spec`` decision — the
+    approval decision's ``revise [stage=<name>] -- <guidance>`` choice — or
+    a settled ``direct`` on its ``blocked`` decision, either spelling the
+    revise family's ``revise`` choice. It stands until a run other than this
+    one, of the same workflow and subject, started at or after the answer was
+    settled — the stamps are whole seconds, and the run that spends the grant
+    is the one the survey after the settlement created — so a further run
+    without a new answer of the person gets none. ``retry`` is an approved
+    settlement, not the revise family, and grants no pass."""
+    if not ctx.cycle:
+        return False
+    from .done import revise_point
+    from ..runs import run_read
+    from ..steps import steps_list
+
+    newest = revise_point(
+        ctx.root, ctx.cycle, ctx.subject or ctx.frame.workflow,
+        ctx.frame.workflow, ctx.frame.decision)
+    if not newest:
+        return False
+    read_at, _waivers_at = _judge_subject(ctx)
+    this_run = str(getattr(ctx, "run_id", "") or "")
+    run_ids = {
+        str((one.get("step") or {}).get("run", ""))
+        for one in steps_list(ctx.root, workflow=ctx.frame.workflow, subject=read_at)
+    }
+    for run_id in run_ids:
+        if not run_id or run_id == this_run:
+            continue  # this very run is the grant's beneficiary, not its spender
+        started = str((run_read(ctx.root, run_id) or {}).get("start", "") or "")
+        if started and started >= newest:
+            return False
+    return True
+
+
+def _scenario_rounds(ctx, workflow: str) -> int:
+    """The scenarios loop's count across runs (ORCH-258), the person's
+    granted pass applied to it as to ``rounds_used`` (ORCH-256 c)."""
+    from .. import verdicts
+
+    rounds = verdicts.rounds_used(ctx.root, "scenarios", workflow=workflow)
+    if _person_pass_stands(ctx):
+        return verdicts.granted_rounds(rounds, verdicts.cap_of(ctx.root, workflow))
+    return rounds
 
 
 def _project_ui(root) -> bool:

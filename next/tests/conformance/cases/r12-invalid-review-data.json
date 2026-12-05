@@ -1,6 +1,6 @@
 {
   "name": "r12-invalid-review-data",
-  "about": "Invalid review data makes the pass not ok and is not skipped.",
+  "about": "Invalid review data makes the pass not ok; the winner is named in skipped with why 'invalid' (ORCH-256 b).",
   "kind": "records",
   "input": {
     "subject": "S-9.01",
@@ -58,7 +58,12 @@
         "reason": "no_result"
       }
     ],
-    "skipped": [],
+    "skipped": [
+      {
+        "step": "review-a-l1-p1.1",
+        "why": "invalid"
+      }
+    ],
     "chain": false,
     "passes_used": 1
   }

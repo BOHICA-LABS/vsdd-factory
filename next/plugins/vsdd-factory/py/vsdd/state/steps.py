@@ -201,6 +201,7 @@ def store_step(project, result: dict, agent_type: str, head: str, *, agent_id: s
     refusal = live_refusal(project, run_id)
     if refusal is not None:
         raise StoreRefused("run_not_live", refusal)
+    _review_data_refusal(result)
     record = dict(result)
     record["agent_type"] = agent_type
     record["worktree_head"] = head
@@ -220,6 +221,46 @@ def store_step(project, result: dict, agent_type: str, head: str, *, agent_id: s
         )
     write_record(path, record, cap=STEP_CAP, schema="step-record")
     return record
+
+
+def _review_data_refusal(record: dict) -> None:
+    """A ``done`` result of a review method whose data fails review-data is
+    refused, the failing key named, and the agent answers again (ORCH-256 b):
+    what the store takes and what the checkpoint judges are one judgement
+    with the script's, whose reviewing steps hold their answers to the same
+    schema. The review methods are the verdict module's own rows, typed
+    nowhere twice; a ``blocked`` result is not held to it — a reviewer that
+    answers blocked carries no counted coverage. The refusal order of the
+    store stands (ORCH-170, part 1): the identity and the run are judged
+    before this content check, as the caller's placement shows."""
+    from . import verdicts
+
+    step = record.get("step") if isinstance(record, dict) else None
+    if not isinstance(step, dict):
+        return
+    perimeter = verdicts.WORKFLOW_PERIMETER.get(str(step.get("workflow", "") or ""))
+    if perimeter is None:
+        return
+    row = verdicts.PERIMETERS[perimeter]
+    method = str(step.get("method", "") or "")
+    if method not in row.methods or str(record.get("status", "")) != "done":
+        return
+    data = record.get("data")
+    if not isinstance(data, dict):
+        raise StoreRefused(
+            "schema_invalid",
+            f"{step.get('name', '')}.json: fails review-data: expected an object",
+        )
+    from ..schema import validate
+    from .store import _registry, schema_of
+
+    problems = validate(data, schema_of("review-data"), _registry())
+    if problems:
+        detail = "; ".join(str(problem) for problem in problems[:5])
+        raise StoreRefused(
+            "schema_invalid",
+            f"{step.get('name', '')}.json: fails review-data: {detail}",
+        )
 
 
 def _replace_ok(stored: dict, fresh: dict, agent_id: str) -> bool:

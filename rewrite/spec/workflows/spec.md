@@ -176,7 +176,16 @@ service-clone creation move to `plan` and to ordinary stories.
 Ends: decision `spec` — a routine human stop ([[topic:human-stops]]). The checkpoint opens the
 decision and returns the workflow result ([[schema:workflow-result]]); the next survey commits the
 settled record. `revise [stage=<name>]` runs `spec` again from that stage (by default from the review
-stage) with the guidance.
+stage) with the guidance. A person's answer that sends a unit judged at the specification perimeter
+back to its review buys exactly one more pass, as a `direct` does at the wave: while a settled
+`revise` on the unit's `spec` decision or a settled `direct` on its `blocked` decision stands, the
+survey answers `rounds_used` (and the scenario loop's count) at most the cap less one, and it stands
+until a run other than the granted one has started since the answer was settled (ORCH-256).
+`retry` grants no pass: a run that starts with the count at the cap makes no pass and ends
+`blocked`, `cap`, and its close opens the decision the tool's verdict names — the `spec` decision,
+with the open issues, for a blocked cap; the unit's `blocked` decision again for a reviewer's
+blocked last pass; the stuck rule's `blocked` for a failed verdict — where `revise` on the one or
+`direct` on the other is the person's way to one more pass (ORCH-256).
 
 ## Feature flags (decision D31; built when the build widens)
 

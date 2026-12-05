@@ -1,0 +1,314 @@
+[
+  {
+    "id": "feat-ui-data",
+    "file": "next/plugins/vsdd-factory/workflows/feature.js",
+    "old": "              { phase: 'Review', method: 'ui-review', data: S_REVIEW_DATA, loop: 1, pass }))",
+    "new": "              { phase: 'Review', method: 'ui-review', loop: 1, pass }))",
+    "tests": [
+      "tests/lint/test_fix_review_data_scripts.py"
+    ],
+    "why": "Without the schema the ui-reviewer's wrong coverage shape is taken at the step and stored as done (ORCH-256 a)."
+  },
+  {
+    "id": "feat-adv-data",
+    "file": "next/plugins/vsdd-factory/workflows/feature.js",
+    "old": "              { phase: 'Review', method: 'review-specs', data: S_REVIEW_DATA, loop: 1, pass }))",
+    "new": "              { phase: 'Review', method: 'review-specs', loop: 1, pass }))",
+    "tests": [
+      "tests/lint/test_fix_review_data_scripts.py"
+    ],
+    "why": "Without the schema the adversary's wrong coverage shape is taken and a fix round runs on it (ORCH-256 a)."
+  },
+  {
+    "id": "feat-scen-data",
+    "file": "next/plugins/vsdd-factory/workflows/feature.js",
+    "old": "            { phase: 'Review', method: 'review-scenarios', data: S_REVIEW_DATA, loop: 1, pass })",
+    "new": "            { phase: 'Review', method: 'review-scenarios', loop: 1, pass })",
+    "tests": [
+      "tests/lint/test_fix_review_data_scripts.py"
+    ],
+    "why": "Without the schema the scenario-reviewer's wrong coverage shape is taken and the loop ends failed at a later pass (ORCH-256 a)."
+  },
+  {
+    "id": "feat-open-rules",
+    "file": "next/plugins/vsdd-factory/workflows/feature.js",
+    "old": "}.`, ['product'], false),",
+    "new": "}.`, ['product']),",
+    "tests": [
+      "tests/workflows/fix_review_data.test.mjs"
+    ],
+    "runner": "node",
+    "why": "With the rules restored the scenario-reviewer's task names a file its wall denies (ORCH-257)."
+  },
+  {
+    "id": "feat-adv-data-node",
+    "file": "next/plugins/vsdd-factory/workflows/feature.js",
+    "old": "              { phase: 'Review', method: 'review-specs', data: S_REVIEW_DATA, loop: 1, pass }))",
+    "new": "              { phase: 'Review', method: 'review-specs', loop: 1, pass }))",
+    "tests": [
+      "tests/workflows/fix_review_data.test.mjs"
+    ],
+    "runner": "node",
+    "why": "Without the schema the adversary's wrong shape in its own run is taken (ORCH-256 a, part 3)."
+  },
+  {
+    "id": "feat-ui-data-node",
+    "file": "next/plugins/vsdd-factory/workflows/feature.js",
+    "old": "              { phase: 'Review', method: 'ui-review', data: S_REVIEW_DATA, loop: 1, pass }))",
+    "new": "              { phase: 'Review', method: 'ui-review', loop: 1, pass }))",
+    "tests": [
+      "tests/workflows/fix_review_data.test.mjs"
+    ],
+    "runner": "node",
+    "why": "Without the schema the ui-reviewer's wrong shape in its own run is taken (ORCH-256 a, part 3)."
+  },
+  {
+    "id": "feat-scen-data-node",
+    "file": "next/plugins/vsdd-factory/workflows/feature.js",
+    "old": "            { phase: 'Review', method: 'review-scenarios', data: S_REVIEW_DATA, loop: 1, pass })",
+    "new": "            { phase: 'Review', method: 'review-scenarios', loop: 1, pass })",
+    "tests": [
+      "tests/workflows/fix_review_data.test.mjs"
+    ],
+    "runner": "node",
+    "why": "Without the schema the scenario-reviewer's step carries no review-data schema (ORCH-256 a)."
+  },
+  {
+    "id": "rider-used",
+    "file": "next/plugins/vsdd-factory/workflows/feature.js",
+    "old": "        used: frame && typeof frame.scenario_rounds_used === 'number' ? frame.scenario_rounds_used : 0,",
+    "new": "        used: 0,",
+    "tests": [
+      "tests/workflows/fix_review_data.test.mjs"
+    ],
+    "runner": "node",
+    "why": "Without the survey's count the scenarios loop ignores the cap across runs: the at-cap run calls the scenario-reviewer again (fix-review-data-C1-4)."
+  },
+  {
+    "id": "spec-frame-clamp",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+    "old": "            elif ctx.frame.workflow in (\"spec\", \"feature\") and _person_pass_stands(ctx):",
+    "new": "            elif ctx.frame.workflow in (\"feature\",) and _person_pass_stands(ctx):",
+    "tests": [
+      "tests/unit/test_fix_review_data.py::test_clamp_through_survey_spec_grants_one_pass_then_none"
+    ],
+    "why": "Without the clamp for the frame spec the spec survey answers the whole count and the person's granted pass fits no more (ORCH-256 c)."
+  },
+  {
+    "id": "spec-scenario-clamp",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+    "old": "            config_frame[\"scenario_rounds_used\"] = _scenario_rounds(ctx, \"spec\")",
+    "new": "            config_frame[\"scenario_rounds_used\"] = verdicts.rounds_used(ctx.root, \"scenarios\", workflow=\"spec\")",
+    "tests": [
+      "tests/unit/test_fix_review_data.py::test_clamp_through_survey_spec_grants_one_pass_then_none"
+    ],
+    "why": "The spec frame's scenario count is the bare reading again: the person's granted pass no longer rides it (ORCH-256 c)."
+  },
+  {
+    "id": "store-blocked-held",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/steps.py",
+    "old": "    if method not in row.methods or str(record.get(\"status\", \"\")) != \"done\":",
+    "new": "    if method not in row.methods or str(record.get(\"status\", \"\")) not in (\"done\", \"blocked\"):",
+    "tests": [
+      "tests/unit/test_fix_review_data.py::test_blocked_review_result_carries_no_review_data"
+    ],
+    "why": "The store must not hold a reviewer's blocked result to the review data schema (ORCH-256 b's blocked exemption)."
+  },
+  {
+    "id": "settle-wait-off",
+    "file": "next/tests/unit/test_fix_review_data.py",
+    "old": "        if now >= goal:\n            return now\n        sleep(goal - now)",
+    "new": "        if now >= goal:\n            return now\n        break  # the wait taken out",
+    "tests": [
+      "tests/unit/test_fix_review_data.py::test_settle_waits_out_the_openers_second"
+    ],
+    "why": "Without the wait the settlement lands in the opener's own second and the whole-second stamps read the opener as the spender (ORCH-348)."
+  },
+  {
+    "id": "settle-stamp-ahead",
+    "file": "next/tests/unit/test_fix_review_data.py",
+    "old": "        if now >= goal:\n            return now",
+    "new": "        if now >= goal:\n            return now + 1.0  # the stamp a second ahead of the clock again",
+    "tests": [
+      "tests/unit/test_fix_review_data.py::test_settle_waits_out_the_openers_second"
+    ],
+    "why": "A settlement stamp written ahead of the wall clock outruns the granted run the survey creates after it, and the grant never reads as spent (ORCH-348)."
+  },
+  {
+    "id": "spec-ui-data",
+    "file": "next/plugins/vsdd-factory/workflows/spec.js",
+    "old": "              { phase: 'Review', method: 'ui-review', data: S_REVIEW_DATA, loop: 1, pass }))",
+    "new": "              { phase: 'Review', method: 'ui-review', loop: 1, pass }))",
+    "tests": [
+      "tests/lint/test_fix_review_data_scripts.py"
+    ],
+    "why": "Without the schema the ui-reviewer's wrong coverage shape is taken at the step (ORCH-256 a)."
+  },
+  {
+    "id": "spec-adv-data",
+    "file": "next/plugins/vsdd-factory/workflows/spec.js",
+    "old": "              { phase: 'Review', method: 'review-specs', data: S_REVIEW_DATA, loop: 1, pass }))",
+    "new": "              { phase: 'Review', method: 'review-specs', loop: 1, pass }))",
+    "tests": [
+      "tests/lint/test_fix_review_data_scripts.py"
+    ],
+    "why": "Without the schema the adversary's wrong coverage shape is taken and a fix round runs on it (ORCH-256 a)."
+  },
+  {
+    "id": "spec-scen-data",
+    "file": "next/plugins/vsdd-factory/workflows/spec.js",
+    "old": "          { phase: 'Review', method: 'review-scenarios', data: S_REVIEW_DATA, loop: 1, pass })",
+    "new": "          { phase: 'Review', method: 'review-scenarios', loop: 1, pass })",
+    "tests": [
+      "tests/lint/test_fix_review_data_scripts.py"
+    ],
+    "why": "Without the schema the scenario-reviewer's wrong coverage shape is taken (ORCH-256 a)."
+  },
+  {
+    "id": "spec-open-rules",
+    "file": "next/plugins/vsdd-factory/workflows/spec.js",
+    "old": "}.`, ['product'], false),",
+    "new": "}.`, ['product']),",
+    "tests": [
+      "tests/workflows/fix_review_data.test.mjs"
+    ],
+    "runner": "node",
+    "why": "With the rules restored the scenario-reviewer's task names a file its wall denies (ORCH-257)."
+  },
+  {
+    "id": "store-takes-invalid",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/steps.py",
+    "old": "    _review_data_refusal(result)",
+    "new": "    pass  # the store takes a done review record of any data",
+    "tests": [
+      "tests/unit/test_fix_review_data.py::test_store_refuses_wrong_review_data_and_takes_the_schema"
+    ],
+    "why": "The store must refuse a done review record whose data fails review-data, the failing key named (ORCH-256 b)."
+  },
+  {
+    "id": "hold-unnamed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+    "old": "        + (f\": {uncounted}\" if uncounted else \"\")",
+    "new": "        + \"\"",
+    "tests": [
+      "tests/unit/test_fix_review_data.py::test_hold_names_the_record_that_did_not_count"
+    ],
+    "why": "The hold must name the record that did not count and why; without it the hold is silent (ORCH-256 b)."
+  },
+  {
+    "id": "clamp-off",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+    "old": "            elif ctx.frame.workflow in (\"spec\", \"feature\") and _person_pass_stands(ctx):",
+    "new": "            elif False and ctx.frame.workflow in (\"spec\", \"feature\") and _person_pass_stands(ctx):",
+    "tests": [
+      "tests/unit/test_fix_review_data.py::test_clamp_revise_on_spec_grants_one_pass_then_none"
+    ],
+    "why": "Without the clamp the survey answers the whole count and the person's granted pass fits no more (ORCH-256 c)."
+  },
+  {
+    "id": "rider-line",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+    "old": "    elif ctx.frame.workflow == \"feature\":",
+    "new": "    elif False:",
+    "tests": [
+      "tests/unit/test_fix_review_data.py::test_clamp_revise_on_spec_grants_one_pass_then_none"
+    ],
+    "why": "Without the rider the feature survey carries no scenario count and the scenarios loop starts at zero every run (ORCH-258)."
+  },
+  {
+    "id": "rider-clamp",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+    "old": "    if _person_pass_stands(ctx):",
+    "new": "    if False and _person_pass_stands(ctx):",
+    "tests": [
+      "tests/unit/test_fix_review_data.py::test_clamp_revise_on_spec_grants_one_pass_then_none"
+    ],
+    "why": "The scenario count answers the cap less one only while the person's answer stands unspent (ORCH-256 c)."
+  },
+  {
+    "id": "method-specs-keys",
+    "file": "next/plugins/vsdd-factory/methods/review-specs.md",
+    "old": "6. Per item to account for, those not yet covered first: one `coverage` entry, `item` the item copied, `state` `checked`, `not_checkable` with the reason in `note`, or `skipped` with the reason in `note`. The store refuses a `coverage` entry without the three keys.",
+    "new": "6. Per item to account for, those not yet covered first: one `coverage` entry, the item copied: `checked`, `not_checkable` with the reason, or `skipped` with a note.",
+    "tests": [
+      "tests/lint/test_fix_review_data_scripts.py"
+    ],
+    "why": "The method must name the entry's keys; the reviewer that follows the old sentence writes the entries the store refuses (ORCH-256, part 2)."
+  },
+  {
+    "id": "method-scenarios-keys",
+    "file": "next/plugins/vsdd-factory/methods/review-scenarios.md",
+    "old": "6. Per item to account for, those not yet covered first: one `coverage` entry, `item` the item copied, `state` `checked`, `not_checkable` with the reason in `note`, or `skipped` with the reason in `note`. The store refuses a `coverage` entry without the three keys.",
+    "new": "6. Per item to account for, those not yet covered first: one `coverage` entry, the item copied: `checked`, `not_checkable` with the reason, or `skipped` with a note.",
+    "tests": [
+      "tests/lint/test_fix_review_data_scripts.py"
+    ],
+    "why": "The method must name the entry's keys (ORCH-256, part 2)."
+  },
+  {
+    "id": "method-ui-keys",
+    "file": "next/plugins/vsdd-factory/methods/ui-review.md",
+    "old": "5. Per item to account for, those not yet covered first: one `coverage` entry, `item` the item copied, `state` `checked`, `not_checkable` with the reason in `note`, or `skipped` with the reason in `note`. The store refuses a `coverage` entry without the three keys.",
+    "new": "5. Per item to account for, those not yet covered first: one `coverage` entry, the item copied: `checked`, `not_checkable` with the reason, or `skipped` with a note.",
+    "tests": [
+      "tests/lint/test_fix_review_data_scripts.py"
+    ],
+    "why": "The method must name the entry's keys (ORCH-256, part 2)."
+  },
+  {
+    "id": "intake-scope",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+    "old": "        if isinstance(values, list):\n            covers.extend(item for item in map(str, values) if item in scope)",
+    "new": "        if isinstance(values, list):\n            covers.extend(map(str, values))",
+    "tests": [
+      "tests/unit/test_fix_review_data.py::test_intake_covers_keep_the_agents_scope"
+    ],
+    "why": "Without the scope a done intake's covers ride the done list whatever the claiming agent's scope, and an out-of-scope claim skips that stage when the run is resumed (co-spec-late-C1-8)."
+  },
+  {
+    "id": "settle-call-off",
+    "file": "next/tests/unit/test_fix_review_data.py",
+    "old": "        if started:\n            stamp = _past_opens_second(started, clock=clock, sleep=sleep)",
+    "new": "        if started:\n            pass  # the settlement's wait is out of _settle",
+    "tests": [
+      "tests/unit/test_fix_review_data.py::test_settle_waits_out_the_openers_second"
+    ],
+    "why": "Without the call _settle throws the helper's stamp away and settles at settle_decision's own clock: the counted-clock test holds a value nothing uses (fix-review-data-r2-C1-1)."
+  },
+  {
+    "id": "uncounted-fault-silent",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py",
+    "old": "        return f\"the records that did not count cannot be read: {exc}\"",
+    "new": "        return \"\"",
+    "tests": [
+      "tests/unit/test_fix_review_data.py::test_uncounted_names_a_read_fault"
+    ],
+    "why": "The handler must name the read fault of the rebuild in the hold; emptied, the hold loses the naming the rule asks for (fix-review-data-C1-5, held by fix-review-data-r2-C1-2)."
+  },
+  {
+    "id": "entries-shipped-row-dropped",
+    "file": "next/tests/unit/test_fix_review_data.py",
+    "old": "    return (SHIPPED_ROW, _step_results_row())",
+    "new": "    return (_step_results_row(),)  # the stand-in row dropped",
+    "tests": [
+      "tests/unit/test_fix_review_data.py::test_store_refuses_wrong_review_data_and_takes_the_schema",
+      "tests/unit/test_fix_review_data.py::test_hold_names_the_record_that_did_not_count",
+      "tests/unit/test_fix_review_data.py::test_clamp_revise_on_spec_grants_one_pass_then_none",
+      "tests/unit/test_fix_review_data.py::test_clamp_direct_on_blocked_grants_and_retry_does_not",
+      "tests/unit/test_fix_review_data.py::test_clamp_through_survey_spec_grants_one_pass_then_none",
+      "tests/unit/test_fix_review_data.py::test_blocked_review_result_carries_no_review_data",
+      "tests/unit/test_fix_review_data.py::test_intake_covers_keep_the_agents_scope"
+    ],
+    "why": "Without the stand-in row SHIPPED_ROW every call through the hook runner carries no verdict on which script it belongs to and is refused [origin/unjudged] step-results/not_shipped_run before the store's own checks are reached (ORCH-411)."
+  },
+  {
+    "id": "review-data-before-liveness",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/steps.py",
+    "old": "    refusal = live_refusal(project, run_id)\n    if refusal is not None:\n        raise StoreRefused(\"run_not_live\", refusal)\n    _review_data_refusal(result)",
+    "new": "    _review_data_refusal(result)\n    refusal = live_refusal(project, run_id)\n    if refusal is not None:\n        raise StoreRefused(\"run_not_live\", refusal)",
+    "tests": [
+      "tests/unit/test_fix_review_data.py::test_store_refuses_run_not_live_before_the_review_data"
+    ],
+    "why": "ORCH-170's order in store_step: the review-data check stands after the liveness check; moved above it, a done review-method record of wrong data on an ended or unknown run is answered schema_invalid before run_not_live (fix-review-data-r3-C1-1)."
+  }
+]

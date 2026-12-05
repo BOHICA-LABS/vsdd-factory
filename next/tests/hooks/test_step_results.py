@@ -502,7 +502,12 @@ def _review_result(p, **step_changes):
         p,
         name="review-adversary-l1-p1",
         method="review-story-diff",
-        data={"reviewed_sha": head_sha(p.worktree), "findings": []},
+        data={
+            "reviewed_sha": head_sha(p.worktree),
+            "findings": [],
+            "claim_checks": [],
+            "coverage": [],
+        },
         **fields,
     )
 

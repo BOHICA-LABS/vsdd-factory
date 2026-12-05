@@ -1,0 +1,8 @@
+[
+  {
+    "id": "fix-review-data-r2-C1-2",
+    "outcome": "not-fixed",
+    "what_was_done": "Part 1 holds: the break row uncounted-fault-silent stands in next/tests/unit/fix_review_data_breaks.json and test_uncounted_names_a_read_fault fails on it (clone of mark 35e1a6c0: '1 failed in 0.37s', assert 'cannot be read' in ''; the table's whole run judged it held, 28 of 28, no control failure); with hold-unnamed applied the test still passes ('1 passed in 0.33s'), as the corrected sentence says. Part 2 is not fixed, and the fix caused the main defect: the corrected what_was_done of the fix-review-data-C1-5 row puts bare double quotes inside a JSON string (`return f\"the records that did not count cannot be read: {exc}\"` to `return \"\"`, written unescaped), so rewrite/findings/outcomes/fix-review-data-r2.json no longer parses: python3 json.load answers 'Expecting , delimiter: line 53 column 652 (char 12695)' on the mark 35e1a6c0 and on the worktree, while the same file at d7ba8d4e parses (10 rows). rewrite/tools/findings.py reads every outcome file with json.loads and catches nothing, so the ledger build stops on this file and the round's ten outcome rows cannot be read. The row's `where` field also still ends '(hold-unnamed)' where the row now guarding _uncounted's handler is uncounted-fault-silent. Fix: escape the four inner quotes on line 53 (`return f\\\"...{exc}\\\"` and `return \\\"\\\"`; measured in memory, the file then parses with 10 rows), change '(hold-unnamed)' in that row's `where` to '(uncounted-fault-silent; hold-unnamed guards _review_verdict)', and check with python3 -B -c 'import json; json.load(open(\"rewrite/findings/outcomes/fix-review-data-r2.json\"))'.",
+    "where": "rewrite/findings/outcomes/fix-review-data-r2.json"
+  }
+]

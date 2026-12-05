@@ -12,7 +12,7 @@ The scenario paths; the contract paths they cite; the items to account for; the 
 3. Per contract given: some scenario exercises it.
 4. Per claim, read the file: `resolved`, `not_resolved` or `withdrawn`.
 5. Shape each finding: `scope` `spec`; `owner` `product-owner`; category `spec` or `traceability`; `location.path` relative to the project root, the scenario file, with lines and a `quote` copied from it (a hook checks it); `spec_ref` is the clause, or `repro`, when critical or high.
-6. Per item to account for, those not yet covered first: one `coverage` entry, the item copied: `checked`, `not_checkable` with the reason, or `skipped` with a note.
+6. Per item to account for, those not yet covered first: one `coverage` entry, `item` the item copied, `state` `checked`, `not_checkable` with the reason in `note`, or `skipped` with the reason in `note`. The store refuses a `coverage` entry without the three keys.
 
 ## Do not
 - Decide pass or fail: that is the workflow's arithmetic.

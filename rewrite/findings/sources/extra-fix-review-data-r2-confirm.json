@@ -1,0 +1,32 @@
+[
+  {
+    "id": "fix-review-data-r2-C1-1",
+    "origin": "fix-review-data-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_fix_review_data.py::_past_opens_second, _settle, test_settle_waits_out_the_openers_second; next/tests/unit/fix_review_data_breaks.json (settle-stamp-ahead)",
+    "problem": "Not caused by the product; a gap in ORCH-348's test arrangement. The ruling asked for a counted-clock test that holds 'the stamp it settles with'. _past_opens_second returns a stamp, but _settle throws that value away and settles through settle_decision at that function's own clock. So the new test checks a value nothing uses. The break row settle-stamp-ahead (`return now + 1.0`) breaks only that unused value. The old bug's real form is a stamp ahead passed to the settlement in _settle. Measured in a clone of the mark d7ba8d4e: with `now=time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(time.time() + 1))` passed to settle_decision in _settle, test_settle_waits_out_the_openers_second still passes ('1 passed'). Only the timing-dependent clamp tests catch it ('2 failed, 1 passed' four times and '1 failed, 2 passed' once in 5 runs of -k clamp). Removing the `_past_opens_second(started)` call from _settle also leaves the counted-clock test green ('1 passed').",
+    "proposed_resolution": "In next/tests/unit/test_fix_review_data.py, make _settle settle with the second the helper returns: pass it to settle_decision as `now=`, written in the store's whole-second stamp form. Then the stamp the counted-clock test holds is the stamp the settlement carries, and the row settle-stamp-ahead breaks a value that is used. A second way: give _settle the clock and sleep parameters, and let the counted-clock test call _settle on a stored decision and read the settled record's stamp. Add one break row that removes the `_past_opens_second(started)` call from _settle, and check that the counted-clock test fails on it.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-review-data-r2-C1-2",
+    "origin": "fix-review-data-r2, confirmation",
+    "severity": "minor",
+    "where": "rewrite/findings/outcomes/fix-review-data-r2.json (row fix-review-data-C1-5); next/tests/unit/fix_review_data_breaks.json",
+    "problem": "The outcome row of fix-review-data-C1-5 says 'break row hold-unnamed strips the naming and fails it' about test_uncounted_names_a_read_fault. That is not true. The row hold-unnamed changes `+ (f\": {uncounted}\" if uncounted else \"\")` in _review_verdict and names test_hold_names_the_record_that_did_not_count. With that row applied in a clone of d7ba8d4e, test_uncounted_names_a_read_fault passes ('1 passed in 0.39s'). No row of the table guards _uncounted's handler. The test itself does fail on that break: with `return f\"the records that did not count cannot be read: {exc}\"` changed to `return \"\"` it reports '1 failed in 0.47s'.",
+    "proposed_resolution": "Add a row to next/tests/unit/fix_review_data_breaks.json. id uncounted-fault-silent; file next/plugins/vsdd-factory/py/vsdd/state/surveys/row_stages.py; old `        return f\"the records that did not count cannot be read: {exc}\"`; new `        return \"\"`; tests tests/unit/test_fix_review_data.py::test_uncounted_names_a_read_fault. Correct the sentence of the fix-review-data-C1-5 row so it names that row.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-review-data-r2-C1-3",
+    "origin": "fix-review-data-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/done.py::_covers (read by final_stages)",
+    "problem": "This file belongs to another unit (survey-plan's file, not on fix-review-data's lines); this unit's change did not cause the problem. A second reader of intake covers ignores the agent's scope. co-spec-late-C1-8 scoped row_stages.py::_intake_covers, but done.py::_covers adds every grammar-valid name of the `intake` step's data.covers to the run's final stages, whatever the scope. rewrite/spec/workflows/spec.md (intake) says `covers` is accepted only over the claiming agent's scope. The setup, through the real commands on a clone of d7ba8d4e: survey_plan_project.make; `vsdd survey spec`; then a done `intake` record of vsdd-factory:product-owner with covers ['domain', 'contracts', 'architecture'], stored through the real hook runner. _intake_covers now answers ['domain', 'contracts']. The next real `vsdd survey spec` still answers done ['architecture', 'contracts', 'domain', 'intake']. That is the same list the fixer measured before its change. spec.js's todo() skips a stage that is in the survey's done list, so on a resumed run the product-owner's out-of-scope 'architecture' claim still skips the architecture stage.",
+    "proposed_resolution": "In done.py::_covers (or in final_stages where it calls _covers), keep a covers name only within the scope of the step's name. Read the table from row_stages.INTAKE_SCOPE so it has one home, or move that table to a module both files import. Today the `intake` step's scope is domain, contracts and scenarios; `intake-retry1`'s is architecture and assessments. Test it through the real `vsdd survey spec`: store the product-owner intake above, then assert that 'architecture' is not in the done list and 'domain' and 'contracts' are. Add a break row that drops the scope test, and check that the test fails on it.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

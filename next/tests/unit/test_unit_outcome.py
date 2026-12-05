@@ -131,9 +131,13 @@ def test_direct_kept_when_no_pass_ran(tmp_path, monkeypatch):
     assert assessed["decision"] is None
     assert assessed["pointer"] == "finding.S-9.01"
 
-    # A pass ran in this run: the verdict row applies again.
+    # A pass ran in this run: the verdict row applies again. The review's
+    # data is schema-valid — the store refuses a done review record whose
+    # data fails review-data (ORCH-256 b).
     story_progress.step(root, run_id, "review-a", method="review-story-diff",
-                        agent_type="vsdd-factory:adversary", loop_no=2, pass_no=1)
+                        agent_type="vsdd-factory:adversary", loop_no=2, pass_no=1,
+                        data={"reviewed_sha": "h1", "findings": [],
+                              "claim_checks": [], "coverage": []})
     assert _assess(root, run_id)["decision"]["kind"] == "finding"
 
 
