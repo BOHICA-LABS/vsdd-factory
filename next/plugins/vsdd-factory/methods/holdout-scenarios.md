@@ -1,7 +1,7 @@
 # holdout-scenarios
 
 ## When
-The `scenarios` step of a `spec` run; a `feature` run's `evolve` step, when the delta needs new hidden scenarios; the scenario review loop, fixing.
+The `scenarios` step of a `spec` run; a `feature` run's `evolve` step, when the delta needs new hidden scenarios; the scenario review loop, fixing; a `plan` run's schedule fix, when the plan gate names a wave with no hidden scenario.
 
 ## Inputs
 The contract paths; in the scenario loop, that loop's findings and claims. Use paths as given. An id becomes a path with `vsdd -C <project dir> path <id>`, which prints the path alone; run it as the whole command of its own Bash call, a path with a space in single quotes; a double-quoted argument is refused. A required input that is missing means `blocked`, not a substitute.

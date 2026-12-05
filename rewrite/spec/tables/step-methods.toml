@@ -171,9 +171,13 @@ note = "As spec; as spec"
 [[step]]
 workflow = "plan"
 stage = "outline; write and fixes"
-agents = ["story-writer"]
-methods = ["decompose", "story"]
-note = "decompose outlines; story writes, one step per epic"
+agents = ["story-writer", "product-owner", "architect"]
+methods = ["decompose", "story", "holdout-scenarios", "arbitrate"]
+note = [
+  "decompose outlines; story writes, one step per epic. The schedule's fixes go to their owner (ORCH-482): the story-writer amends the stories it can cure (method story, step schedule-fix-<k>),",
+  "the product-owner writes the hidden scenario a wave lacks (method holdout-scenarios, step schedule-scenarios-<k>, closing gate spec --only scenarios --cycle <cycle>); the product-owner's step runs first.",
+  "A finding whose owner has no fix step (the architect's) is sent no step; at the cap one reporting step, schedule-report-<owner>, goes to the first open finding's owner by its own method for the blocked word (kind spec_gap)",
+]
 
 [[step]]
 workflow = "verify"

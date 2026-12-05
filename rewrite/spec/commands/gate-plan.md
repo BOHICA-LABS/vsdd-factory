@@ -45,7 +45,10 @@ toolchain file the plan's survey applied included — is a finding for the story
 it, D9), P-ROUTE and P-ORDER (one
 story on a fast route: a `fix` or `chore` kind on `bugfix` and `hotfix`, the story's cycle the
 run's, the cycle's `repo-setup` and `toolchain` chores delivered first), P-WAVES and P-SCEN (the
-stored waves are current, D11, and every wave has scenarios or a reason, D13). On a fast route it
+stored waves are current, D11, and every wave has scenarios or a reason, D13: the P-SCEN:uncovered
+finding names a wave with no hidden scenario — no scenario covers the wave and no later wave's
+scenario cites one of its contracts — and its repair is the scenario the product-owner writes for
+the wave's uncovered contracts, named by id in the finding). On a fast route it
 refuses "a story whose criteria cite a contract outside the approved set", and the green gate fails
 a `trivial`-route story whose diff touches a critical module.
 

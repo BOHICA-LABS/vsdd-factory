@@ -1,0 +1,22 @@
+[
+  {
+    "id": "fix-plan-owner-C1-1",
+    "origin": "fix-plan-owner, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/workflows/plan.js",
+    "problem": "Class not closed: a plan-gate finding can still go to an agent that cannot cure it. The rule of ORCH-482 is 'a schedule finding is sent to its owner; the story-writer is not sent for a finding it cannot cure'. chase routes only the owner product-owner. Others() sends every other finding to the story-writer. The plan gate also gives the owner architect: the flag rows F-RECORD, F-REQUIRE and F-READY run in the plan gate (gate_plan.py PLAN_CHECKS, through _flags_rows), and their unmeasured findings are built by flags/plan_checks.py::_rows_as_findings (lines 117-125) with _OWNER = 'architect'. plan_checks.py's plan() adds them at lines 874, 893, 900 and 927. Such a finding reaches a schedule-fix step. The story-writer may write the stories class only (policy/walls.toml), so it spends both fix rounds without a cure: the symptom ORCH-482 measured, for another owner. For this owner the behaviour was there on the base. The round's comment at plan.js:4762 ('every other check's the story-writer') and the plan.md sentence 'every other finding ... by a story-writer step' now state it as the design. The owners the plan gate gives, read: story-writer (every P-* check but P-SCEN, most F-* findings), product-owner (P-SCEN:uncovered only; F-CHOICE's product-owner finding is not a plan-gate row), architect (F-*:unmeasured).",
+    "proposed_resolution": "In plan.js chase, route by one owner table: product-owner to schedule-scenarios-<k>, story-writer to schedule-fix-<k>. A finding whose owner has no fix step in the plan run (architect) is never sent to the story-writer. Either it reaches a step of its owner with that owner's method, or the loop ends at once, without spending a round, through the cap's stop of ORCH-482 part 2, which names the finding and its owner. Correct the comment and the plan.md sentence. Test: a node case in plan_owner.test.mjs whose schedule fails with one finding {key 'F-REQUIRE:unmeasured:x', owner 'architect'} sends no schedule-fix step and ends naming 'F-REQUIRE:unmeasured:x (owner architect)'. Break: Others() back to every non-product-owner finding fails it.",
+    "packages": ["W6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-plan-owner-C1-2",
+    "origin": "fix-plan-owner, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/workflows/plan.js",
+    "problem": "Caused by the fix: the product-owner's new step closes with 'gate spec --only scenarios' and no cycle. With several cycles open, vsdd gate spec refuses: gates/planlib.py::cycle_of lines 232-235 say 'several cycles are open (...); add --cycle <id>'. That is why spec.js:4844 and feature.js:4898 build the same closing as gatePart('scenarios'), with ' --cycle ${safe(s.cycle)}'. In a plan run with a second open cycle, the product-owner's closing command is refused. The method then has it answer blocked, kind other, which opens no decision at the checkpoint (unit_outcome._BLOCK_KINDS holds spec_gap, reviewer_blocked and environment only). The run ends blocked with no decision, so it closes partial as the base did.",
+    "proposed_resolution": "In plan.js chase, use closing: `gate spec --only scenarios${safe(s.cycle) ? ` --cycle ${safe(s.cycle)}` : ''}`, as spec.js and feature.js do. The step-methods note and the plan.md sentence follow. Test: a node case asserting that the schedule-scenarios-1 prompt's closing line is 'vsdd -C /proj gate spec --only scenarios --cycle C-1 --wait 540 --json' (C-1 is the stand-in survey's cycle). Break: dropping the suffix fails it.",
+    "packages": ["W6"],
+    "on_slice_path": false
+  }
+]

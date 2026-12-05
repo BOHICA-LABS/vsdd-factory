@@ -4758,19 +4758,86 @@ try {
   // D5: at most 2 fix rounds a run, counted across the schedule stage and the review's re-measures,
   // so the run ends. `ok` false is "could not measure": never a fix round, never a pass.
   const M3 = (failureText) => `The plan gate still fails after 2 fix rounds: ${failureText}`
+  // ORCH-482: a schedule finding goes to its owner. The plan gate's findings carry `owner`:
+  // P-SCEN:uncovered's is the product-owner, the flag rows' unmeasured findings' (F-*:unmeasured)
+  // the architect, every other check's the story-writer. A finding is sent to the agent that can
+  // cure it: the product-owner's reach a product-owner step with the method holdout-scenarios,
+  // the story-writer's a story-writer step, and a step is not sent when the measure left nothing
+  // for it; a finding whose owner has no fix step in the plan run (the architect's) is never sent
+  // to the story-writer — it ends the loop at once, without spending a round, through the close
+  // at the cap below. One fix round holds both steps, the product-owner's first (a new scenario
+  // moves the assignment), and one measure; the cap of 2 counts rounds, not steps. On the round
+  // that may be the run's last the step is asked to return blocked, naming the finding and its
+  // owner, so the checkpoint opens its decision for a blocked step and a person is asked once.
+  // When the loop leaves at the cap with no step having stopped, one reporting step named
+  // schedule-report-<owner> goes to the first open finding's owner for the blocked word; the
+  // close's sentence says what stood, never "the review verdict is failed (no_result)".
+  const OWNED = (f) => `${f && f.key ? f.key : '?'} (owner ${f && f.owner ? f.owner : '?'})`
+  const Owner = (findings, owner) => (findings || []).filter((f) => f && f.owner === owner)
+  const Others = (findings) => (findings || []).filter((f) => !f || !f.owner || f.owner === 'story-writer')
+  const Stranded = (findings) => (findings || []).filter((f) => f && f.owner && f.owner !== 'story-writer' && f.owner !== 'product-owner')
+  const openOwned = (findings) => {
+    const named = (findings || []).slice(0, 10).map(OWNED).join(', ')
+    return named ? `the open findings: ${named}` : ''
+  }
+  // The report step does no curing work: each owner is reached by its own plan
+  // method, the one the step table already gives the workflow.
+  const REPORT_METHOD = { 'product-owner': 'holdout-scenarios', 'story-writer': 'story', architect: 'arbitrate' }
   const chase = async (m) => {
     while (!m.ok && !m.stop && fixRounds.n < 2) {
+      const scen = Owner(m.findings, 'product-owner')
+      const stories = Others(m.findings)
+      // A finding whose owner has no fix step in the plan run spends no round:
+      // the close at the cap reports it, naming the finding and its owner.
+      if (!scen.length && !stories.length && Stranded(m.findings).length) break
       fixRounds.n += 1
-      const f = await step('story-writer', `schedule-fix-${fixRounds.n}`, '',
-        `${where} The plan gate failed: ${JSON.stringify(m.failures || [])}. ` +
-          `The gate's findings: ${JSON.stringify((m.findings || []).slice(0, 20))}. ` +
-          'Amend the story files it names so the gate passes.',
-        { phase: 'Schedule', method: 'story', data: S_FIX_DATA, closing: `gate plan --story <id> --run ${RUN.id}`, each: 'story you changed' })
-      if (f.status !== 'done') return { stop: f.status === 'failed' ? 'failed' : 'blocked', why: f.summary }
+      const failures = `The plan gate failed: ${JSON.stringify(m.failures || [])}.`
+      const stopAsk = fixRounds.n >= 2
+        ? ' This is the run\'s second and last fix round: when the finding named for you would still stand after your work, answer blocked (kind spec_gap), the reason naming the finding\'s key and its owner.'
+        : ''
+      const stoppedOn = (f) => ({
+        stop: f.status === 'failed' ? 'failed' : 'blocked',
+        // A blocked step's summary names the finding and its owner only if the
+        // agent wrote them: the open findings ride beside it either way.
+        why: f.status === 'blocked' ? [f.summary, openOwned(m.findings)].filter(Boolean).join('; ') : f.summary,
+      })
+      if (scen.length) {
+        const f = await step('product-owner', `schedule-scenarios-${fixRounds.n}`, '',
+          `${where} ${failures} ` +
+            `The gate's findings: ${JSON.stringify(scen.slice(0, 20))}. ` +
+            'Write the hidden scenario the wave lacks, under .factory/holdout, citing the wave\'s contracts by id.' +
+            stopAsk,
+          { phase: 'Schedule', method: 'holdout-scenarios', data: S_FIX_DATA, closing: `gate spec --only scenarios${safe(s.cycle) ? ` --cycle ${safe(s.cycle)}` : ''}` })
+        if (f.status !== 'done') return stoppedOn(f)
+      }
+      // The story-writer stands down only when the measure named findings and
+      // none is its: a measure with no findings at all may still name its
+      // stories in the failure lines.
+      if (stories.length || !(m.findings || []).length) {
+        const f = await step('story-writer', `schedule-fix-${fixRounds.n}`, '',
+          `${where} ${failures} ` +
+            `The gate's findings: ${JSON.stringify(stories.slice(0, 20))}. ` +
+            'Amend the story files it names so the gate passes.' + stopAsk,
+          { phase: 'Schedule', method: 'story', data: S_FIX_DATA, closing: `gate plan --story <id> --run ${RUN.id}`, each: 'story you changed' })
+        if (f.status !== 'done') return stoppedOn(f)
+      }
       m = await measure()
     }
     if (m.stop) return m
-    if (!m.ok) return { stop: 'blocked', why: M3((m.failures || []).join('; ')) }
+    if (!m.ok) {
+      const why = M3([(m.failures || []).join('; '), openOwned(m.findings)].filter(Boolean).join('; '))
+      const first = (m.findings || []).find((f) => f && f.owner)
+      const who = (first && first.owner) || 'story-writer'
+      // No fix step has returned blocked, so the run's records hold no blocked
+      // step and the checkpoint opens its decision from a step's own record
+      // alone: one reporting step asks the first open finding's owner for the
+      // blocked word, naming each finding and its owner, so a person is asked
+      // once and the run cannot close twice as partial with no decision.
+      await step(who, `schedule-report-${who}`, '',
+        `${where} ${why} No other work is asked: answer blocked (kind spec_gap), the reason naming each open finding's key and its owner.`,
+        { phase: 'Schedule', method: REPORT_METHOD[who] || 'story' })
+      return { stop: 'blocked', why }
+    }
     return m
   }
 

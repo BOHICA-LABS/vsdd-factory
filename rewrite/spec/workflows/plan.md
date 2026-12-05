@@ -51,9 +51,25 @@ cycle is open; the specification is approved ([[table:preconditions]]).
 - Produces: the wave schedule, the scenario assignment, the plan gate result, the baseline check and
   the estimate, as [[command:plan-schedule]] defines them.
 - The clerk's step is repeated after each fix round and each fix of the review; at most 2 fix rounds
-  a run; a result with `ok` false ends the run unfixed. A fix round is a story-writer step named
+  a run; a result with `ok` false ends the run unfixed. A fix round's findings go to their owners
+  (ORCH-482): a finding the plan gate gives the product-owner — `P-SCEN:uncovered`, a wave with no
+  hidden scenario — is worked by a product-owner step named `schedule-scenarios-<k>`, method
+  `holdout-scenarios`, ending with `vsdd gate spec --only scenarios --cycle <cycle>` (the cycle the
+  survey named; gate spec refuses without it when several cycles are open); the story-writer's own
+  findings, and a measure whose findings name no owner, by a story-writer step named
   `schedule-fix-<k>`, `k` 1 or 2 over the run, each of its steps ending with
-  `vsdd gate plan --story <id>` for the stories it changed.
+  `vsdd gate plan --story <id>` for the stories it changed. A finding whose owner has no fix step in
+  the plan run — the architect's, the flag rows' `F-*:unmeasured` findings — is sent to no fix step:
+  it ends the loop at once, without spending a round, through the close at the cap. A round holds
+  both steps when both owners have findings, the product-owner's first, and one measure; the cap
+  counts rounds, not steps. On the run's second round the step is asked to return `blocked` (kind
+  `spec_gap`) naming the open finding's key and its owner when the finding would still stand, so the
+  checkpoint opens its decision for a blocked step and a person is asked once. When the loop leaves
+  at the cap with every fix step done, one reporting step named `schedule-report-<owner>` goes to
+  the first open finding's owner (by that agent's own method) with no work but the same blocked
+  answer, so the decision stands open for a person whatever the fixers answered. The run's reason
+  then names the open findings by key with their owners, beside the gate's failure lines — the
+  close's sentence says what stood, never "the review verdict is failed (no_result)".
 - Gate: `gate.passed`. A pass names `sha` and, in `metrics.waves`, the story ids of every wave; a
   pass without a usable sha or waves is unusable and the run ends `failed`, never reviewed.
 

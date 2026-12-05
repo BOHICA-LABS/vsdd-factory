@@ -1,0 +1,97 @@
+[
+  {
+    "id": "PO-BRANCH-OUT",
+    "file": "next/plugins/vsdd-factory/workflows/plan.js",
+    "old": "      const scen = Owner(m.findings, 'product-owner')\n      const stories = Others(m.findings)",
+    "new": "      const scen = []\n      const stories = Others(m.findings)",
+    "tests": ["tests/workflows/plan_owner.test.mjs"],
+    "runner": "node",
+    "why": "The product-owner's branch of chase taken out: the P-SCEN finding reaches no product-owner step and the first node case fails."
+  },
+  {
+    "id": "STORY-WRITER-ROUTED-ANYWAY",
+    "file": "next/plugins/vsdd-factory/workflows/plan.js",
+    "old": "      const stories = Others(m.findings)",
+    "new": "      const stories = (m.findings || [])",
+    "tests": ["tests/workflows/plan_owner.test.mjs"],
+    "runner": "node",
+    "why": "The story-writer sent for a P-SCEN finding again: the owner filter dropped, so a schedule-fix step runs for a measure it cannot cure and the first node case fails."
+  },
+  {
+    "id": "CAP-COUNTS-STEPS",
+    "file": "next/plugins/vsdd-factory/workflows/plan.js",
+    "old": "      if (!scen.length && !stories.length && Stranded(m.findings).length) break\n      fixRounds.n += 1",
+    "new": "      if (!scen.length && !stories.length && Stranded(m.findings).length) break\n      fixRounds.n += 1\n      fixRounds.n += Owner(m.findings, 'product-owner').length ? 1 : 0",
+    "tests": ["tests/workflows/plan_owner.test.mjs"],
+    "runner": "node",
+    "why": "The cap counts steps instead of rounds: a round with both owners' steps spends the cap in one round, and the cap-rounds case fails for the missing second round."
+  },
+  {
+    "id": "CAP-REASON-UNNAMED",
+    "file": "next/plugins/vsdd-factory/workflows/plan.js",
+    "old": "      const why = M3([(m.failures || []).join('; '), openOwned(m.findings)].filter(Boolean).join('; '))",
+    "new": "      const why = M3([(m.failures || []).join('; ')].filter(Boolean).join('; '))",
+    "tests": ["tests/workflows/plan_owner.test.mjs"],
+    "runner": "node",
+    "why": "The cap's reason no longer names the finding and its owner: the cap-summary case fails on the summary that keeps only the failure lines."
+  },
+  {
+    "id": "CAP-REPORT-DROPPED",
+    "file": "next/plugins/vsdd-factory/workflows/plan.js",
+    "old": "      await step(who, `schedule-report-${who}`, '',\n        `${where} ${why} No other work is asked: answer blocked (kind spec_gap), the reason naming each open finding's key and its owner.`,\n        { phase: 'Schedule', method: REPORT_METHOD[who] || 'story' })",
+    "new": "      void who; void why",
+    "tests": ["tests/workflows/plan_owner.test.mjs"],
+    "runner": "node",
+    "why": "The reporting step at the cap dropped: with every fix step done no blocked record stands, and the cap-report case fails for the step that never ran."
+  },
+  {
+    "id": "OTHERS-PUT-BACK",
+    "file": "next/plugins/vsdd-factory/workflows/plan.js",
+    "old": "  const Others = (findings) => (findings || []).filter((f) => !f || !f.owner || f.owner === 'story-writer')",
+    "new": "  const Others = (findings) => (findings || []).filter((f) => !f || f.owner !== 'product-owner')",
+    "tests": ["tests/workflows/plan_owner.test.mjs"],
+    "runner": "node",
+    "why": "Routing by owner dropped: the architect's finding is sent to the story-writer again, and the architect-stranded case fails for the schedule-fix step and the spent rounds."
+  },
+  {
+    "id": "CYCLE-SUFFIX-DROPPED",
+    "file": "next/plugins/vsdd-factory/workflows/plan.js",
+    "old": "          { phase: 'Schedule', method: 'holdout-scenarios', data: S_FIX_DATA, closing: `gate spec --only scenarios${safe(s.cycle) ? ` --cycle ${safe(s.cycle)}` : ''}` })",
+    "new": "          { phase: 'Schedule', method: 'holdout-scenarios', data: S_FIX_DATA, closing: `gate spec --only scenarios` })",
+    "tests": ["tests/workflows/plan_owner.test.mjs"],
+    "runner": "node",
+    "why": "The closing's cycle suffix dropped: gate spec refuses with \"add --cycle <id>\" when several cycles are open, and the po-routed case fails on the closing it reads."
+  },
+  {
+    "id": "METHOD-WHEN-CLAUSE-DROPPED",
+    "file": "next/plugins/vsdd-factory/methods/holdout-scenarios.md",
+    "old": "the scenario review loop, fixing; a `plan` run's schedule fix, when the plan gate names a wave with no hidden scenario.",
+    "new": "the scenario review loop, fixing.",
+    "tests": ["tests/unit/test_fix_plan_owner.py::test_method_when_line_carries_the_plan_clause"],
+    "why": "The method's When clause for the plan run's schedule fix dropped: its test fails."
+  },
+  {
+    "id": "TABLE-PRODUCT-OWNER-DROPPED",
+    "file": "rewrite/spec/tables/step-methods.toml",
+    "old": "agents = [\"story-writer\", \"product-owner\", \"architect\"]\nmethods = [\"decompose\", \"story\", \"holdout-scenarios\", \"arbitrate\"]",
+    "new": "agents = [\"story-writer\"]\nmethods = [\"decompose\", \"story\"]",
+    "tests": ["tests/unit/test_fix_plan_owner.py::test_step_table_plan_rows_name_both_owners"],
+    "why": "The step table's plan row loses the product-owner, the architect and their methods: its test fails."
+  },
+  {
+    "id": "GATE-SENTENCE-PUT-BACK",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+    "old": "            f\"the wave {wave} has no hidden scenario; {_scen_repair(ctx, wave)} \"\n            \"(no scenario covers the wave, and no later wave's scenario \"\n            \"cites one of its contracts)\", \"product-owner\", category=\"coverage\",",
+    "new": "            f\"the wave {wave} cites a contract that no scenario covers; \"\n            \"the product-owner writes one\", \"product-owner\", category=\"coverage\",",
+    "tests": ["tests/unit/test_fix_plan_owner.py::test_p_scen_sentence_says_the_wave_has_no_hidden_scenario"],
+    "why": "The gate's sentence put back to the every-contract reading: its test fails."
+  },
+  {
+    "id": "GATE-IDS-DROPPED",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+    "old": "            f\"the wave {wave} has no hidden scenario; {_scen_repair(ctx, wave)} \"",
+    "new": "            f\"the wave {wave} has no hidden scenario; the product-owner writes one \"",
+    "tests": ["tests/unit/test_fix_plan_owner.py::test_p_scen_sentence_names_the_wave_contracts"],
+    "why": "The ids dropped from the message: the finding no longer names the wave's uncovered contracts, and its test fails."
+  }
+]

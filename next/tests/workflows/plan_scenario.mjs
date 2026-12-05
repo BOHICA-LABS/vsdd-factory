@@ -103,6 +103,29 @@ export const finding = (extra = {}) => ({
   ...extra,
 })
 
+// The plan gate's P-SCEN:uncovered finding (ORCH-482): the wave named in the
+// subject has no hidden scenario, the owner is the product-owner, and the
+// message names the wave's uncovered contracts by id, as gate_plan.py's
+// _p_scen writes it — the ids a fixing product-owner writes a scenario for.
+export const psenFinding = (wave) => finding({
+  key: `P-SCEN:uncovered:.factory/holdout:${wave}`,
+  title: `the wave ${wave} has no hidden scenario; the product-owner writes one for BC-1.01.003`,
+  severity: 'high', category: 'coverage', scope: 'spec', owner: 'product-owner',
+  location: { path: '.factory/holdout', line_start: 1, line_end: 1 },
+  spec_ref: 'BC-1.01.003', repro: 'vsdd gate plan', expected: 'a scenario covers the wave',
+  observed: `the wave ${wave} has no hidden scenario; the product-owner writes one for `
+    + "BC-1.01.003 (no scenario covers the wave, and no later wave's scenario cites "
+    + 'one of its contracts)',
+})
+
+// A failing plan schedule relay with ONE finding, the gate's P-SCEN:uncovered,
+// owner product-owner, subject the wave (ORCH-482's measured finding).
+export const psenGate = (n = 1, wave = 'W-04') => gate(n, {
+  passed: false,
+  failures: [`P-SCEN:uncovered: the wave ${wave} has no hidden scenario`],
+  findings: [psenFinding(wave)],
+})
+
 // ---------------------------------------------------------------- the step table of plan 3.4
 
 // One row per step the script may dispatch: name pattern, agent and method. A clerk relay is a
@@ -114,6 +137,12 @@ const stepRows = [
   { re: /^write-(\d+)(-retry\d+)?$/, agent: 'story-writer', method: 'story', gate: 'plan', each: true },
   { re: /^schedule-(\d+)$/, agent: 'clerk', relay: true },
   { re: /^schedule-fix-(\d+)(-retry\d+)?$/, agent: 'story-writer', method: 'story', gate: 'plan', each: true },
+  // ORCH-482: the schedule's scenario fix, the product-owner's own step.
+  { re: /^schedule-scenarios-(\d+)(-retry\d+)?$/, agent: 'product-owner', method: 'holdout-scenarios', gate: 'spec' },
+  // ORCH-482: at the cap one reporting step goes to the first open finding's
+  // owner for the blocked word, so the checkpoint opens its decision; the
+  // owner rides in the name, and the method is the agent's own plan method.
+  { re: /^schedule-report-([a-z-]+)$/, agent: (name) => /^schedule-report-([a-z-]+)$/.exec(name)[1] },
   { re: /^review-adversary-l(\d+)-p(\d+)(-retry\d+)?$/, agent: 'adversary', method: 'review-stories', review: true, looped: true, passFromName: true },
   { re: /^fix-story-writer-l(\d+)-p(\d+)(-retry\d+)?$/, agent: 'story-writer', method: 'story', gate: 'plan', each: true, looped: true, passFromName: true },
   { re: /^arbitrate-l1$/, agent: 'architect', method: 'arbitrate', looped: true, passFromName: false },
@@ -160,7 +189,8 @@ export function contract(run, override = null) {
       continue
     }
     const agent = call.agentType.slice('vsdd-factory:'.length)
-    if (agent !== row.agent) problems.push(`${at}: agent ${agent} is not the row's ${row.agent}`)
+    const rowAgent = typeof row.agent === 'function' ? row.agent(name) : row.agent
+    if (agent !== rowAgent) problems.push(`${at}: agent ${agent} is not the row's ${rowAgent}`)
     // Tier: the roster's, or the override for every step after the survey (the survey excepted).
     const want = row.survey ? tiers[agents[agent]] || tiers.clerk : override || tiers[agents[agent]]
     if (want && (call.model !== want.model || call.effort !== want.effort)) {
@@ -483,6 +513,21 @@ export const SCENARIOS = {
   scheduleUnsafeId: {
     close: FAILED_CLOSE,
     schedules: [gate(1, { metrics: { waves: { 'W-01': ['S-1.01'], 'W-02': ['a story with spaces'] }, estimate: { agents: 2 } } })],
+  },
+  // ORCH-482: every fix step answers done and the measure fails three times; the
+  // run's report step answers blocked naming the finding and its owner, so the real
+  // checkpoint opens spec-gap.plan (tests/unit/test_fix_plan_owner.py stores these
+  // records through the real store_step and asks the real checkpoint).
+  capReportBlocked: {
+    close: BLOCKED_CLOSE,
+    schedules: [psenGate(1), psenGate(2), psenGate(3)],
+    steps: {
+      'schedule-report-product-owner': (r) => ({
+        ...r, status: 'blocked', head: '', gates: [],
+        summary: 'the wave W-04 still has no hidden scenario after 2 fix rounds',
+        blocked: { kind: 'spec_gap', reason: 'P-SCEN:uncovered (owner product-owner): the wave W-04 has no hidden scenario' },
+      }),
+    },
   },
   // j8: the review fixes a story; the plan is measured again on the new sha and items.
   reviewFixed: {

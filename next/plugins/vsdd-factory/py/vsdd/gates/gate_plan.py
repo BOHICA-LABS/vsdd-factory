@@ -546,6 +546,23 @@ def _p_waves(ctx) -> list[dict]:
     )]
 
 
+def _scen_repair(ctx, wave: str) -> str:
+    """The repair clause of P-SCEN:uncovered: the scenario the product-owner
+    writes, named for the contracts the wave's stories cite, sorted ids —
+    the ids a fixing product-owner writes a scenario for. Always at least
+    one: a wave citing no contract at all is self-sufficient and never
+    reaches the sentence (D13, ``_wave_self_sufficient``)."""
+    stories = {story["id"] for story in ctx["stories_by_wave"].get(wave, [])}
+    cited = sorted({
+        str(one)
+        for story in ctx["stories"]
+        if story["id"] in stories
+        for one in (story["meta"].get("contracts") or ())
+    })
+    named = ", ".join(cited) or "the wave's contracts"
+    return f"the product-owner writes one for {named}"
+
+
 def _p_scen(ctx) -> list[dict]:
     from .schedule import nothing_to_start
 
@@ -566,8 +583,9 @@ def _p_scen(ctx) -> list[dict]:
             continue
         findings.append(PL.finding(
             ".factory/holdout", "P-SCEN:uncovered",
-            f"the wave {wave} cites a contract that no scenario covers; "
-            "the product-owner writes one", "product-owner", category="coverage",
+            f"the wave {wave} has no hidden scenario; {_scen_repair(ctx, wave)} "
+            "(no scenario covers the wave, and no later wave's scenario "
+            "cites one of its contracts)", "product-owner", category="coverage",
             subject=wave))
     return findings
 
