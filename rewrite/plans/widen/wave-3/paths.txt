@@ -3580,3 +3580,12 @@ co-final-spec-3  hunk rewrite/spec/rules/bash-destructive.md
 co-final-spec-3  hunk rewrite/spec/platform.md
 co-final-spec-3  hunk rewrite/spec/topics/briefing.md
 co-final-spec-3  hunk rewrite/spec/rules/decisions.md
+
+# The round co-final-product-3 (2026-12-05; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-3  own  rewrite/findings/outcomes/co-final-product-3*.json
+co-final-product-3  own  next/tests/unit/test_co_final_product_3_round.py
+co-final-product-3  own  next/tests/unit/co_final_product_3_breaks.json
+co-final-product-3  hunk next/tests/e2e/fixtures/story-ready/oracle.py
+co-final-product-3  hunk next/tests/hooks/test_team_records_callers.py
+co-final-product-3  hunk next/tests/unit/team_records_breaks.json

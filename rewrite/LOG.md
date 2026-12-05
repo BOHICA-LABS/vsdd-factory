@@ -6409,3 +6409,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 01:22 on 2026-12-05: widen-flags-duties-b-r2 ended with three open off the path (no third round by the stop rule); a fork takes it. Written at 01:22.
 
 - 01:26 on 2026-12-05: fix-hosted-8 (ORCH-499, on the push's path) and the spec round co-final-spec-3 (nine entries; ORCH-500 numbered) launched. Written at 01:26.
+
+- 01:27 on 2026-12-05: co-final-product-3 launched with the three free entries of the close-out (62 of 80 are held by units in flight); the bash reader's three majors ruled to a bounded repair after co-final-spec-3. Written at 01:27.
