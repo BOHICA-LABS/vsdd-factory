@@ -6805,3 +6805,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - the cutover's proof B2 on the pushed head d2626eba: the seven known reds green in both promoted layouts, ORCH-603's test the only red, nothing new Written at 15:08.
 
 - hand-commits closed and sealed 8e995bcd (ORCH-639 for team-delivery-a's sync round); the hung leg rehearse-y-green-1 stopped (ORCH-640); the queue at 33.6 s Written at 15:19.
+
+- fix-commit-trailer-spellings not closed (twelve rows wider than ruled: ORCH-641); its second round launched; row 62 asked (a session link in a commit message) Written at 15:22.

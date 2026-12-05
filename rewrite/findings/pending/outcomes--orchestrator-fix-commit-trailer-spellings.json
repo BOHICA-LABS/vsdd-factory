@@ -1,0 +1,44 @@
+[
+ {
+  "id": "ORCH-542",
+  "outcome": "fixed",
+  "what_was_done": "Fixed by the unit's first round and confirmed twice for its own class: a commit's, merge's or tag's --trailer value is split as git splits it (its first `:` or `=`, the blanks dropped, the token's case folded); a key of the patterns in git's other spellings answers as the colon form answers, with the same codes; a key the check cannot resolve is judged by its value with the one new code ai_attribution_trailer. MEASURED AGAINST THE BASE BY THE REPORT-TAKER on the final mark (U/.check/fix-commit-trailer-spellings-report-measure.txt): of 106 rows through the real hook runner, three callers, 51 moved from pass to refusal and NONE from refusal to pass; no call without --trailer, no -m or -F text, no rebase and no person's trailer of the 27 controls changed its answer. NOT CLOSED: twelve of the rows stand wider than ruling (c) (the value is searched for a vendor's name as a word anywhere): ORCH-641, the unit's second round. Read on the sealed commit 8ef3f40460db85ebc5457785235be3c432944ef6.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py::_scan_trailers, ::_trailer_hit, ::_split_trailer; next/tests/hooks/test_fix_commit_trailer_spellings.py; next/tests/hooks/fix_commit_trailer_spellings_breaks.json; rewrite/spec/rules/bash-git.md"
+ },
+ {
+  "id": "fix-commit-trailer-spellings-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's minor, fixed by the second pass and confirmed: an AI's name is held only as a word of the value's text before its first `<` (a person's address at a vendor's domain and a hyphenated person pass). The second round narrows the same reading further, for a key that is not empty.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py::_names_the_ai; rewrite/findings/sources/extra-fix-commit-trailer-spellings-confirm.json"
+ },
+ {
+  "id": "fix-commit-trailer-spellings-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "The first confirmer's major (off the path of ordinary use; not caused by the fix): its three rows (a value with no key: the configured separator alone, the value alone, the blank key) are fixed and confirmed; THE CLASS IS LEFT to the close-out by the stop rule: with a separator set of the configuration (`-c trailer.separators=:#` and a later `:` in the value; `:9`) git writes the AI co-author line and the rule passes, and a value git writes whole as a key passes (measured again by the report-taker: the rows s30, s36, s37, s38). Rider: U/.orch/leftovers/rider-fix-commit-trailer-spellings-c1-1-configured-separators.txt.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py::_split_trailer; rewrite/findings/sources/extra-fix-commit-trailer-spellings-confirm.json"
+ },
+ {
+  "id": "fix-commit-trailer-spellings-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "The second confirmer's minor (the dead last line of _names_the_ai); it reached no fixer (the run ended at its second pass): an entry of the unit's second round, on the lines that round changes (python3 -B U/.orch/fix_commit_trailer_spellings_r2.py).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py; next/tests/hooks/fix_commit_trailer_spellings_breaks.json; next/tests/hooks/test_fix_commit_trailer_spellings.py; rewrite/spec/rules/bash-git.md; rewrite/findings/sources/extra-fix-commit-trailer-spellings-confirm-2.json"
+ },
+ {
+  "id": "fix-commit-trailer-spellings-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "The second confirmer's minor (the round's records: a break row that names tests it does not turn red, no row for the word start, a docstring, the page's sentence); it reached no fixer (the run ended at its second pass): an entry of the unit's second round, on the lines that round changes (python3 -B U/.orch/fix_commit_trailer_spellings_r2.py).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py; next/tests/hooks/fix_commit_trailer_spellings_breaks.json; next/tests/hooks/test_fix_commit_trailer_spellings.py; rewrite/spec/rules/bash-git.md; rewrite/findings/sources/extra-fix-commit-trailer-spellings-confirm-2.json"
+ },
+ {
+  "id": "fix-commit-trailer-spellings-C2-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "The second confirmer's minor (the open list of the value reading (a reference and a session link refused)); it reached no fixer (the run ended at its second pass): an entry of the unit's second round, on the lines that round changes (python3 -B U/.orch/fix_commit_trailer_spellings_r2.py).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py; next/tests/hooks/fix_commit_trailer_spellings_breaks.json; next/tests/hooks/test_fix_commit_trailer_spellings.py; rewrite/spec/rules/bash-git.md; rewrite/findings/sources/extra-fix-commit-trailer-spellings-confirm-2.json"
+ },
+ {
+  "id": "ORCH-641",
+  "outcome": "left-for-builder",
+  "what_was_done": "The report-taker's finding of the measure against the base (major: a guard wider than its ruling: a reference, a person and an honest alias are refused under a key the check cannot resolve): the first entry of the unit's second round; the unit is not stacked before it.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py::_trailer_hit, ::_names_the_ai; U/.check/fix-commit-trailer-spellings-report-measure.txt"
+ }
+]
