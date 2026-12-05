@@ -6245,3 +6245,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 19:01 on 2026-12-04: the gauge said room: the brownfield ingest leg resumed; two real legs play. Written at 19:01.
 
 - 19:06 on 2026-12-04: fix-builder-sentence stacked as the twentieth level (whole suite green); ORCH-468 numbered and ruled (a permit row for the temporary directory, a round beside the two that wait for rules-bash). Written at 19:06.
+
+- 19:09 on 2026-12-04: room at the gauge: a fourth rehearsal tree is being made for a third greenfield rehearsal that plays the greenfield minimum and the brief's tools sentence before the fresh leg depends on them. Written at 19:09.
