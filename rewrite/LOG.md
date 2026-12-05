@@ -6761,3 +6761,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - hub-run stacked, the first level of the new stack (12,820 passed, none failed). Written at 13:26.
 
 - The director answered row 56 on the owner's behalf: amendments stay out of fast-route cycles in 1.0. Written at 13:28.
+
+- team-handoff's join above hub-run is red by two meetings and a light round is prepared; the chain goes on without it; ORCH-613 to ORCH-615 numbered; docs-user-3's cut runs; early long checks on hub-run and a B2 replay started. Written at 13:38.
