@@ -6815,3 +6815,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - the owner's two rule changes for the push: hosted Opus writes code when the local server is full; a fork may write small test-only repairs; originals saved; team-delivery sealed b07d25c2; proof tree 12 and two brownfield legs Written at 15:56.
 
 - widen-team-delivery-ahead launched, the first round with a hosted writer, on team-delivery as sealed b07d25c2 Written at 16:00.
+
+- rows 61 and 62 answered by the director; the greenfield leg played the proof's whole script with one rescue; ORCH-643 and ORCH-644 numbered; row 63 asked (the judge and merge decisions) Written at 16:04.

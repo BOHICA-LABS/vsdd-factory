@@ -1,0 +1,50 @@
+[
+ {
+  "id": "ORCH-577",
+  "outcome": "fixed",
+  "what_was_done": "Fixed by the first round and confirmed: the outline's and the write steps' tasks carry the gate's own sentence of what meets each lack (the title of the readiness relay's P-READY:no_chore finding); where the relay's answer holds no such finding the bare words stand as on the base. NOT CURED ON THE PATH OF ONE REAL LEG: when the relay's answer comes back without `metrics` and without `findings` (rehearse-y-green-2) the tasks still read 'none yet' (measured on the sealed tree): ORCH-614, an entry of the unit's second round, fix-plan-schedule-loop-r2 (rewrite/plans/widen/launch/fix-plan-schedule-loop-r2.json). The report-taker's run before the seal: the unit's table 17 of 17 held, fix-plan-owner's 11 of 11; the plan gate and the story gate played on copies of eight real legs' projects, base against the sealed commit: 54 cells, none differs but for metrics.plan_findings (U/.check/fix-plan-schedule-loop-report-measure.txt). Read on the sealed commit 7423b3f07d937a16f09cdc7ff07513f62126fd0a; the unit is not joined.",
+  "where": "next/plugins/vsdd-factory/workflows/plan.js (the readiness sentence); next/tests/workflows/plan_schedule_loop.test.mjs"
+ },
+ {
+  "id": "ORCH-578",
+  "outcome": "fixed",
+  "what_was_done": "Fixed by the first round and confirmed: a schedule fix step is told to cure each finding as its text says, to add the story a finding asks for and never to change a story that meets another finding, is told what the story-writer's earlier fix rounds of the run answered, and reads in its closing gate's answer the whole-plan findings that still stand (ONE advisory metric of the --story measure, plan_findings; findings the wall holds are left out; the gate's verdicts are the base's in every cell). ITS WORST FORM IS NOT CURED BY THIS ROUND ALONE: the brownfield ingest leg's two fix steps answered fixed and changed no file, because the finding they were handed (P-COVER) names the contract's file and no form: ORCH-615, an entry of the unit's second round, fix-plan-schedule-loop-r2 (rewrite/plans/widen/launch/fix-plan-schedule-loop-r2.json). The report-taker's run before the seal: the unit's table 17 of 17 held, fix-plan-owner's 11 of 11; the plan gate and the story gate played on copies of eight real legs' projects, base against the sealed commit: 54 cells, none differs but for metrics.plan_findings (U/.check/fix-plan-schedule-loop-report-measure.txt). Read on the sealed commit 7423b3f07d937a16f09cdc7ff07513f62126fd0a; the unit is not joined.",
+  "where": "next/plugins/vsdd-factory/workflows/plan.js (the fix step's task, fixMemory); next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py::_evaluate_story (metrics.plan_findings)"
+ },
+ {
+  "id": "ORCH-579",
+  "outcome": "left-for-builder",
+  "what_was_done": "THE PRODUCT'S PART IS MADE AND CONFIRMED TWICE: at the cap the reporting step may answer done when the tree cures the findings and the plan is then measured once more (a pass goes on to the review and no decision opens; a fail ends the run blocked by that measure's own words; a measure that cannot run ends it by its own stop; a failed report ends the run failed); the reporting step is asked at most once a run. LEFT, TESTS ONLY, NOT ON THE PATH OF ORDINARY USE: the stop WORD of the two error paths is read by no test (the cases read the canned close's word): the last confirmation's entry, taken by the unit's second round, fix-plan-schedule-loop-r2 (rewrite/plans/widen/launch/fix-plan-schedule-loop-r2.json). The report-taker's run before the seal: the unit's table 17 of 17 held, fix-plan-owner's 11 of 11; the plan gate and the story gate played on copies of eight real legs' projects, base against the sealed commit: 54 cells, none differs but for metrics.plan_findings (U/.check/fix-plan-schedule-loop-report-measure.txt). Read on the sealed commit 7423b3f07d937a16f09cdc7ff07513f62126fd0a; the unit is not joined.",
+  "where": "next/plugins/vsdd-factory/workflows/plan.js::chase; next/tests/workflows/plan_schedule_loop.test.mjs; next/tests/unit/fix_plan_schedule_loop_breaks.json"
+ },
+ {
+  "id": "fix-plan-schedule-loop-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's minor, caused by the fix: the reporting step could be asked twice with one identity. Fixed in the second pass (a counter beside fixRounds) and confirmed; the case cap-reported-once and the row REPORT-ONCE-DROPPED hold it.",
+  "where": "next/plugins/vsdd-factory/workflows/plan.js::chase"
+ },
+ {
+  "id": "fix-plan-schedule-loop-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "The first confirmer's minor, in two halves. THE GATE'S HALF IS MADE AND CONFIRMED: findings the wall holds are left out of plan_findings. THE METHOD'S HALF IS LEFT (methods/story.md is not this unit's): the closing sentence says that a --story answer's metrics.plan_findings and metrics.lacks are advisory, that a step cures only the findings its task sends it, and that P-WAVES and P-SCEN entries there belong to the schedule and the product-owner; with a lint. Rider: U/.orch/fix-story-kind-words-join/rider-fix-plan-schedule-loop-c1-2-plan-findings-are-advisory.txt.",
+  "where": "next/plugins/vsdd-factory/methods/story.md (the closing sentence)"
+ },
+ {
+  "id": "fix-plan-schedule-loop-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's minor: the row GATE-PLAN-FINDINGS-FAIL-THE-STORY names the landed admission tests beside the round's file. Fixed in the second pass and confirmed.",
+  "where": "next/tests/unit/fix_plan_schedule_loop_breaks.json"
+ },
+ {
+  "id": "fix-plan-schedule-loop-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "The second confirmer's minor, caused by the fix: the plan page stands 32 bytes over the round's own bound, holds three short lines and does not say what a later cap after a done report does. Taken by the unit's second round, fix-plan-schedule-loop-r2 (rewrite/plans/widen/launch/fix-plan-schedule-loop-r2.json).",
+  "where": "rewrite/spec/workflows/plan.md"
+ },
+ {
+  "id": "fix-plan-schedule-loop-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "The second confirmer's minor, caused by the fix of C1-2: a second definition of the holdout-path predicate (a nested _visible of thirteen lines) that disagrees with state/steps.py::under_holdout on a path with a prefix; one statement with under_holdout takes its place. Advisory metric only: no verdict rests on it. Taken by the unit's second round, fix-plan-schedule-loop-r2 (rewrite/plans/widen/launch/fix-plan-schedule-loop-r2.json).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py::_evaluate_story"
+ }
+]
