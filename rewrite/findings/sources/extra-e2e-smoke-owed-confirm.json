@@ -1,0 +1,62 @@
+[
+  {
+    "id": "e2e-smoke-owed-C1-1",
+    "origin": "e2e-smoke-owed, confirmation",
+    "severity": "major",
+    "where": "next/tests/e2e/smoke/runner.py (lines 30-34, the _REFUSED_STEP_CALLS block)",
+    "problem": "Caused by the fix of ORCH-316. The new block '_REFUSED_STEP_CALLS = refused_step_calls' and its comment stand one blank line above the EVERY_SESSION comment, which origin-proof's join rewrites; the round's notes kept every change three unchanged lines from origin-proof's places in runner.py, and the account does not report it. Measured: origin-proof's own EVERY_SESSION hunk (git diff 7945e7b2d refs/widen/origin-proof/last -- next/tests/e2e/smoke/runner.py, hunk 2) passes git apply --check on the base 8dcb2909 and fails on this round's mark b7cb61b8 ('patch failed: next/tests/e2e/smoke/runner.py:31'); a three-way merge conflicts there. The alias is dead code: nothing reads _REFUSED_STEP_CALLS, it only keeps the head import of refused_step_calls in use.",
+    "proposed_resolution": "Take the block out from between the head imports and EVERY_SESSION; keep the head import in use by a reference at least three unchanged lines from EVERY_SESSION's comment (the alias moved below class ProbeError, say), leaving origin-proof's lines exactly as on the base; check: origin-proof's EVERY_SESSION hunk passes git apply --check in a scratch clone of the next mark, and ruff (default rules, F401 included) stays clean.",
+    "packages": ["E1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "e2e-smoke-owed-C1-2",
+    "origin": "e2e-smoke-owed, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/e2e_smoke_breaks.json (rows e2e-smoke-left-per-attempt, e2e-smoke-resume-left-per-attempt)",
+    "problem": "Caused by the fix of ORCH-310. The two rows were re-pointed to another break than their 'why' (the per-attempt naming back, widen-e2e-smoke-r2-C2-2): their 'new' now only drops the _touched_folder call, and the first row's test moved from test_shared_dir to test_remove. Measured in a clone of the mark: the faithful re-point on the current lines (in _remove_records the _touched_folder line dropped, 'left = runner.remove_session_records(run_dir, attempt_dir)' and, after the try, smoke.setdefault('left_outside', []).extend(one for one in left if one not in smoke.get('left_outside', [])); in _close_after_kill the _touched_folder line dropped and 'left = _left_of(...)' extended into left_outside) is still held by test_shared_dir and by test_resume_shared_directory_costs; test_remove does not catch it. The table no longer applies the break these rows exist for.",
+    "proposed_resolution": "Set each row's 'new' to the per-attempt naming on the current lines as above, and the first row's test back to tests/unit/test_e2e_smoke_runner.py::test_shared_dir; the dropped-naming break may stand as a row of its own with test_remove.",
+    "packages": ["E1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "e2e-smoke-owed-C1-3",
+    "origin": "e2e-smoke-owed, confirmation",
+    "severity": "minor",
+    "where": "next/tests/e2e/smoke/run.py (_parse, --slow); next/tests/e2e/smoke/leg.py (_seconds)",
+    "problem": "Caused by the fix of ORCH-315 (c). --slow takes any float. Measured through the entry point with the scripted session: 'run.py inert --slow=0' ran the leg with no time cap at all (leg.py passes timeout_seconds 0.0 and the driver reads 0 as none: 'deadline = time.monotonic() + limit if limit else None'), and 'run.py inert --slow=-1' timed every leg out at once, both tries booked at the cap (0.5 each), exit 1. --jobs 0 is refused (plan 1.4 R1); --slow 0 and a negative factor are not.",
+    "proposed_resolution": "run.py::_parse refuses a factor that is not a positive finite number, exit 2 and nothing made, the line naming --slow, beside the R1 refusals; test in rn::refusals for 0, -1 and nan; row: the refusal dropped.",
+    "packages": ["E1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "e2e-smoke-owed-C1-4",
+    "origin": "e2e-smoke-owed, confirmation",
+    "severity": "minor",
+    "where": "next/tests/e2e/smoke/runner.py (session_folders); next/tests/e2e/smoke/run.py (_left_of)",
+    "problem": "Caused by the fix of ORCH-310. session_folders finds a session's records only by <sid>.jsonl, so a <sid>/ folder with no transcript beside it is neither removed nor named in report.json's left_outside (the resume's sweep puts the refusal in smoke.json's warnings only). The scripted world makes the folder at a session's start and writes the transcript at its end, so a kill leaves exactly that. Measured through the entry point: the full scripted tier killed by SIGTERM at 3 s, then 'run.py --dir D': the closed wall try's projects/-...-p04-wall-1-wall-project/smoke-wall-00001/ stayed (warning: 'stand in no project folder'), report.json's left_outside named only memory/, and wall's try 2 failed (evaluator_reads: not measurable) because the world's pinned id reached the next try's platform copy (probe.py::_copy_platform globs projects/*/<sid>/); a third try passed. The same steps on the base 8dcb2909 removed the folder and wall passed at try 2. test_resume now deletes the world's orphan records in its setup (the 'superseded' block), which hides this.",
+    "proposed_resolution": "runner.py::session_folders takes the parents of projects/*/<sid>.jsonl and of projects/*/<sid>/ together, exactly one parent (more than one: the loud refusal naming both), and returns the pair under it; run.py::_left_of's courteous refusal is named in left_outside as the judged path's is; test: a closed try whose session made its folder and no transcript has it removed by the resume; row: the folder glob dropped.",
+    "packages": ["E1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "e2e-smoke-owed-C1-5",
+    "origin": "e2e-smoke-owed, confirmation",
+    "severity": "minor",
+    "where": "next/tests/e2e/smoke/probes/p05_workflow.py (_platform_script_evidence)",
+    "problem": "A file outside this round's lines (wave-4/paths.txt has no e2e-smoke-owed line for it) was changed; the round's notes say a file an entry turns out to need is named in the return and left. The fixer named it, with its reason (after a removal session_folders finds no folder, so --assert-only would fail probe 5), and changed it: the recorded scriptPath is now cut at the session-id segment. The change works: --assert-only over the removed scripted tier re-judged probe 5 passed in the confirmer's run of plan 1.4 row 2.",
+    "proposed_resolution": "The orchestrating session rules: add 'e2e-smoke-owed hunk next/tests/e2e/smoke/probes/p05_workflow.py' to wave-4/paths.txt and keep the change, or revert it and carry it to E1's next round as a finding of its own.",
+    "packages": ["E1"],
+    "on_slice_path": false
+  },
+  {
+    "id": "e2e-smoke-owed-C1-6",
+    "origin": "e2e-smoke-owed, confirmation",
+    "severity": "minor",
+    "where": "next/tests/e2e/smoke/runner.py (session_records, session_folders); next/tests/e2e/probe.py (platform_slug); next/tests/unit/e2e_smoke_world.py (_slug); next/tests/e2e/smoke/evidence.py (survey_payload)",
+    "problem": "Second homes and dead code the round added. (1) runner.session_records and the glob inside session_folders are two lookups of the same records with different rules: session_folders keeps a symlinked transcript for the removal's proofs to refuse, session_records follows it, so leg.py copies a symlink's target into main.jsonl. (2) probe.py::platform_slug and e2e_smoke_world.py::_slug spell the same rule twice; platform_slug has no reader outside the tests. (3) evidence.survey_payload has no reader left in the tier since probe 10 reads files, and is kept by its own new test and by row e2e-smoke-p10-payload-key re-pointed to that test.",
+    "proposed_resolution": "One lookup: session_folders and leg.py::_copy_main_transcript both read session_records, with the removal's symlink rule (a symlinked transcript found, never followed); the world imports probe.py::platform_slug, or platform_slug goes and the tests import the world's; survey_payload becomes the reader of the form ORCH-313's next ruling gives, or goes with its test and its row.",
+    "packages": ["E1"],
+    "on_slice_path": false
+  }
+]

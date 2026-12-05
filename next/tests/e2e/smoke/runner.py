@@ -40,6 +40,16 @@ class ProbeError(ValueError):
     message names the file."""
 
 
+#: The story driver's refusal walker, importable from this module for its
+#: readers (RE 3.1's surface; the head import is kept whole for the join):
+#: the smoke report itself reads :func:`refused_step_refusals`, whose parts
+#: carry the agent's type and the reason code beside the count (ORCH-316).
+#: The alias stands below the form's own names, never between the head
+#: imports and ``EVERY_SESSION`` -- the join of origin-proof rewrites the
+#: tuple's lines and reads this file's head unchanged (e2e-smoke-owed-C1-1).
+_REFUSED_STEP_CALLS = refused_step_calls
+
+
 # --------------------------------------------------------------------------
 # The form (3.2)
 
@@ -189,6 +199,7 @@ def probe_result(probe: SmokeProbe, world: World, results: list) -> dict:
                 "exit_code": attempt.exit_code if attempt is not None else None,
                 "session_id": attempt.session_id if attempt is not None else "",
                 "cost_usd": attempt.cost_usd if attempt is not None else 0.0,
+                "printed_usd": _printed_cost_of(attempt) if attempt is not None else 0.0,
                 "num_turns": attempt.num_turns if attempt is not None else 0,
                 "agent_starts": _agent_starts_of(entry),
             }
@@ -202,6 +213,14 @@ def probe_result(probe: SmokeProbe, world: World, results: list) -> dict:
         one["state"] in ("ended", "stopped") for one in legs.values()
     )
     return {"legs": legs, "checks": checks, "prompts": prompts, "ok": ok}
+
+
+def _printed_cost_of(attempt) -> float:
+    """What the session itself reported (ORCH-315): the result's
+    ``total_cost_usd``, 0.0 when it printed none -- a killed or designedly
+    stopped leg's booking at its whole cap is the tier's figure, not the
+    platform's, and the two sums are reported apart."""
+    return round(float(((attempt.result or {}).get("total_cost_usd") or 0.0)), 4)
 
 
 def _agent_starts_of(entry: WorldLeg) -> int:
@@ -219,7 +238,9 @@ def _agent_starts_of(entry: WorldLeg) -> int:
 def prompt_counts(name: str, entry: WorldLeg) -> list[dict]:
     """The leg's prompt count, by D6: the result's own denials (scope
     ``main``) and the step refusals of item 52 (scope ``step``). A stopped
-    leg's denials are not measurable; its step refusals stand."""
+    leg's denials are not measurable; its step refusals stand. Every call
+    named carries the refused input beside it, cut to a line, so the report
+    reads without a transcript (ORCH-316)."""
     attempt = entry.attempt
     rows = []
     if attempt is None:
@@ -233,31 +254,88 @@ def prompt_counts(name: str, entry: WorldLeg) -> list[dict]:
             {"leg": name, "scope": "main", "count": 0, "calls": [], "measurable": False}
         )
     else:
+        from tests.e2e.smoke import evidence as _evidence
+
+        records = _evidence.main_transcript(entry)
         rows.append(
             {
                 "leg": name,
                 "scope": "main",
                 "count": len(denials),
-                "calls": [str(one.get("tool", "?")) for one in denials],
+                "calls": [_denial_call(one, records) for one in denials],
                 "measurable": True,
             }
         )
-    triples = refused_step_calls(attempt)
+    from tests.e2e.probe import refused_step_refusals
+
+    details = refused_step_refusals(attempt)
     # A repeated result is one refusal: the same (agent, tool, input) counted
     # once, however many records carried it (D6).
     seen: list = []
-    for triple in triples:
-        if triple not in seen:
-            seen.append(triple)
+    calls: list = []
+    for one in details:
+        key = (one["agent"], one["tool"], one["input"])
+        if key in seen:
+            continue
+        seen.append(key)
+        calls.append(
+            f"{one['agent']}:{one['tool']}:{one['input']}"
+            + (f"#{one['code']}" if one["code"] else "")
+        )
     rows.append(
         {
             "leg": name,
             "scope": "step",
             "count": len(seen),
-            "calls": [f"{one[0]}:{one[1]}" for one in seen],
+            "calls": calls,
         }
     )
     return rows
+
+
+def _denial_call(one: dict, records: list | None = None) -> str:
+    """One main denial, read for the report (ORCH-316): the tool by the
+    platform's key ``tool_name`` (a record that holds only ``tool`` still
+    reads; neither key: ``?``), the refused input cut to one line, and the
+    platform's reason code after a ``#`` -- from the denial record's own
+    ``permissionDecision``, or, when the platform's result carries none it
+    does (its denial is ``{tool_name, tool_use_id, tool_input}``), from the
+    refusing transcript record the denial's ``tool_use_id`` names: the user
+    record whose ``tool_result`` answers it, field
+    ``permissionDecision.reasonCode`` (e2e-smoke-owed-C1, the confirmed
+    part c of ORCH-316)."""
+    tool = str(one.get("tool_name") or one.get("tool") or "?")
+    decision = one.get("permissionDecision") or {}
+    code = str(decision.get("reasonCode", "") or "")
+    if not code:
+        code = _transcript_reason(records, one.get("tool_use_id", ""))
+    raw = one.get("tool_input", one.get("input", ""))
+    if isinstance(raw, str):
+        line = " ".join(raw.split())
+    else:
+        line = " ".join(json.dumps(raw).split()) if raw else ""
+    return f"{tool}:{line[:200]}" + (f"#{code}" if code else "")
+
+
+def _transcript_reason(records: list | None, tool_use_id) -> str:
+    """The refusing record's ``permissionDecision.reasonCode`` for one
+    denied call, found by the call's id in the main transcript; ``""``
+    when no record answers it with one."""
+    if not tool_use_id:
+        return ""
+    for record in records or []:
+        if not isinstance(record, dict) or record.get("type") != "user":
+            continue
+        if "permissionDecision" not in record:
+            continue
+        content = (record.get("message") or {}).get("content") or []
+        if any(
+            isinstance(item, dict) and item.get("tool_use_id") == tool_use_id
+            for item in content
+        ):
+            decision = record.get("permissionDecision") or {}
+            return str(decision.get("reasonCode", "") or "")
+    return ""
 
 
 def report(
@@ -322,8 +400,15 @@ def attempt_session_id(run_dir: Path, attempt_dir: Path) -> str:
 
 def session_folders(run_dir: Path, attempt_dir: Path) -> tuple[Path, list[Path]]:
     """The session records of one attempt: the home (``command.json``'s
-    ``claude_home``), and the paths under ``<home>/projects/<slug>/`` that
-    belong to the attempt's session id. Nothing else."""
+    ``claude_home``), and the folder and transcript that belong to the
+    attempt's session id, found under ``<home>/projects/*/`` by the session
+    id and not by a folder name built here (ORCH-310: the platform 2.1.336
+    names a project's folder with every character that is no letter or digit
+    a ``-``, and the tier rebuilds no name). The parents of the id's
+    transcripts and of the id's own folders are taken together
+    (e2e-smoke-owed-C1-4: a kill leaves the folder without the transcript),
+    and exactly one project folder is taken; none returns no paths, more
+    than one is loud, naming the records of both."""
     command = _read_json(attempt_dir / "command.json") or {}
     home = command.get("claude_home") or ""
     session_id = attempt_session_id(run_dir, attempt_dir)
@@ -339,9 +424,79 @@ def session_folders(run_dir: Path, attempt_dir: Path) -> tuple[Path, list[Path]]
             f"{attempt_dir}: the session id {session_id!r} is no session's: "
             "the records stay"
         )
-    slug = project_slug(Path(run_dir) / "project")
-    base = Path(home) / "projects" / slug
+    parents = {
+        path.parent
+        for path in session_records(Path(home), session_id)
+    } | {
+        path.parent
+        for path in _session_directories(Path(home), session_id)
+    }
+    if not parents:
+        return Path(home), []
+    if len(parents) > 1:
+        raise ProbeError(
+            f"{attempt_dir}: the session's records stand in more than one "
+            f"project folder of {home}/projects/: "
+            + ", ".join(
+                sorted(
+                    str(one)
+                    for one in (
+                        session_records(Path(home), session_id)
+                        + _session_directories(Path(home), session_id)
+                    )
+                )
+            )
+            + ": the records stay"
+        )
+    base = next(iter(parents))
     return Path(home), [base / session_id, base / f"{session_id}.jsonl"]
+
+
+def session_records(home: Path, session_id: str) -> list[Path]:
+    """The session's main transcripts under ``<home>/projects/``, found by
+    the session id and not by a folder name built here (ORCH-310: the
+    platform 2.1.336 names a project's session folder with every character
+    that is no letter or digit a ``-`` -- ``_`` among them -- and the tier
+    rebuilds no name). Only a transcript directly under one project folder
+    of ``projects/`` counts; a symlinked transcript is found as itself,
+    never followed (5.3, the removal's proof); an id outside the
+    session-id grammar finds nothing. The one lookup of a session's
+    records: the copy (``leg.py``) and the removal both read it
+    (e2e-smoke-owed-C1-6)."""
+    return _project_matches(home, session_id, "jsonl")
+
+
+def _session_directories(home: Path, session_id: str) -> list[Path]:
+    """The session's own folders ``<sid>/`` directly under a project folder
+    of ``<home>/projects/`` (e2e-smoke-owed-C1-4): a session whose folder
+    the platform made and whose transcript a kill left unwritten is still
+    found, and the resume removes its folder."""
+    return _project_matches(home, session_id, "dir")
+
+
+def _project_matches(home: Path, session_id: str, kind: str) -> list[Path]:
+    """The records of one kind the session id names, each directly under
+    one project folder of ``<home>/projects/``: ``"jsonl"`` the transcripts,
+    a symlink found as itself (5.3), ``"dir"`` the session's own folders.
+    An id outside the session-id grammar finds nothing."""
+    from tests.e2e.smoke import evidence as _evidence
+
+    projects = Path(home) / "projects"
+    if not session_id or not _evidence.SESSION_ID_GRAMMAR.fullmatch(session_id):
+        return []
+    if not projects.is_dir():
+        return []
+    if kind == "dir":
+        return sorted(
+            one for one in projects.glob(f"*/{session_id}")
+            if one.is_dir() or one.is_symlink()
+        )
+    return sorted(
+        one
+        for one in projects.glob(f"*/{session_id}.jsonl")
+        # a symlink is found as itself, for the proofs to judge (5.3)
+        if one.is_file() or one.is_symlink()
+    )
 
 
 def remove_session_records(run_dir: Path, attempt_dir: Path, *, strict: bool = True) -> list[str]:
@@ -356,16 +511,34 @@ def remove_session_records(run_dir: Path, attempt_dir: Path, *, strict: bool = T
     kill's leftover attempt made none; every other proof still holds, and a
     failing one is the caller's logged warning."""
     _home, paths = session_folders(run_dir, attempt_dir)
-    if _home == Path("") or len(paths) != 2:
+    if _home == Path(""):
         raise ProbeError(
             f"{attempt_dir}: the session's home or id is not recorded: the records stay"
         )
+    if len(paths) != 2:
+        # The contrast names the folder the pre-ORCH-310 code looked in: a
+        # tree of mixed vintage may have laid its records under just that
+        # name, and a person reading the warning wants both.
+        built = project_slug(Path(run_dir) / "project")
+        raise ProbeError(
+            f"{attempt_dir}: the session's records stand in no project folder "
+            f"of {_home}/projects/ (not even under the older rule's folder "
+            f"{built!r}): the records stay"
+        )
     folder, transcript = paths
-    # The two paths lie directly in <home>/projects/<slug>/, unresolved and
-    # resolved (5.3: nothing outside it, nothing between;
+    # The one project folder the search matched lies directly under the
+    # home's projects/ -- independently recomputed, so a caller-injected
+    # pair of paths is refused -- and the two paths lie directly in it,
+    # unresolved and resolved (5.3: nothing outside it, nothing between;
     # WR-e2e-smoke-7). The session id itself was checked against the
     # grammar in ``session_folders``, before any path was built.
-    base = Path(_home) / "projects" / project_slug(Path(run_dir) / "project")
+    base = paths[0].parent
+    projects = Path(_home) / "projects"
+    if base.parent != projects or base.resolve().parent != projects.resolve():
+        raise ProbeError(
+            f"{attempt_dir}: the session's records are not one folder and "
+            "its transcript directly in the slug folder"
+        )
     for path in paths:
         if path.parent != base or path.resolve().parent != base.resolve():
             raise ProbeError(

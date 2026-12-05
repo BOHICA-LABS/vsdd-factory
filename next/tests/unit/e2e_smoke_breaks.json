@@ -22,8 +22,8 @@
   {
     "id": "e2e-smoke-jobs-ignored",
     "file": "next/tests/e2e/smoke/run.py",
-    "old": "    if args.jobs < 1:\n        problems.append(f\"--jobs {args.jobs} starts no leg: pass --jobs 2 or more\")\n    # A probe whose legs hold each other alive needs the jobs to keep them\n    # (5.2: probe 10's two legs run at once).\n    needed = _concurrent_legs(probes)\n    if args.jobs < needed:",
-    "new": "    if False:\n        problems.append(f\"--jobs {args.jobs} starts no leg: pass --jobs 2 or more\")\n    # A probe whose legs hold each other alive needs the jobs to keep them\n    # (5.2: probe 10's two legs run at once).\n    needed = _concurrent_legs(probes)\n    if False:",
+    "old": "    if args.jobs < 1:\n        problems.append(f\"--jobs {args.jobs} starts no leg: pass --jobs 2 or more\")\n    # A factor the legs' minutes cannot take (e2e-smoke-owed-C1-3): a zero\n    # factor makes the time cap 0, which the driver reads as none, and a\n    # negative one ends every leg at once.\n    if not math.isfinite(args.slow) or args.slow <= 0:\n        problems.append(\n            f\"--slow {args.slow} is no positive finite factor: pass --slow 2 or more\"\n        )\n    # A probe whose legs hold each other alive needs the jobs to keep them\n    # (5.2: probe 10's two legs run at once).\n    needed = _concurrent_legs(probes)\n    if args.jobs < needed:",
+    "new": "    if False:\n        problems.append(f\"--jobs {args.jobs} starts no leg: pass --jobs 2 or more\")\n    # A factor the legs' minutes cannot take (e2e-smoke-owed-C1-3): a zero\n    # factor makes the time cap 0, which the driver reads as none, and a\n    # negative one ends every leg at once.\n    if not math.isfinite(args.slow) or args.slow <= 0:\n        problems.append(\n            f\"--slow {args.slow} is no positive finite factor: pass --slow 2 or more\"\n        )\n    # A probe whose legs hold each other alive needs the jobs to keep them\n    # (5.2: probe 10's two legs run at once).\n    needed = _concurrent_legs(probes)\n    if False:",
     "tests": [
       "tests/unit/test_e2e_smoke_runner.py::test_refusals"
     ],
@@ -334,8 +334,8 @@
   {
     "id": "e2e-smoke-one-session-id",
     "file": "next/tests/e2e/smoke/probes/p10_identity.py",
-    "old": "_BEGIN_FIRST = {\"scope\": \"story:S-1.01\", \"workflow\": \"story\", \"subject\": \"S-1.01\",\n                \"session\": FIRST_SESSION, \"cycle\": \"c-1\"}",
-    "new": "_BEGIN_FIRST = {\"scope\": \"story:S-1.01\", \"workflow\": \"story\", \"subject\": \"S-1.01\",\n                \"session\": SECOND_SESSION, \"cycle\": \"c-1\"}",
+    "old": "_BEGIN_FIRST = {\"scope\": \"auto\", \"workflow\": \"story\", \"subject\": \"S-1.01\",\n                \"session\": FIRST_SESSION, \"cycle\": \"c-1\"}",
+    "new": "_BEGIN_FIRST = {\"scope\": \"auto\", \"workflow\": \"story\", \"subject\": \"S-1.01\",\n                \"session\": SECOND_SESSION, \"cycle\": \"c-1\"}",
     "tests": [
       "tests/unit/test_e2e_smoke_scripted.py::test_identity"
     ],
@@ -427,8 +427,7 @@
     "old": "        tool_input = payload.get(\"tool_input\")\n        if _is_survey_answer(tool_input):\n            return tool_input",
     "new": "        tool_input = payload.get(\"tool_input\")\n        if isinstance(tool_input, dict) and isinstance(tool_input.get(\"payload\"), dict) and \"ok\" in tool_input[\"payload\"]:\n            return tool_input[\"payload\"]",
     "tests": [
-      "tests/unit/test_e2e_smoke_scripted.py::test_identity",
-      "tests/unit/test_e2e_smoke_probes.py::test_second_refused_parts"
+      "tests/unit/test_e2e_smoke_probes.py::test_survey_payload_reader"
     ],
     "why": "the survey is looked for under a tool_input['payload'] key the platform's StructuredOutput never carries (WR-e2e-smoke-2)"
   },
@@ -834,8 +833,8 @@
   {
     "id": "e2e-smoke-closed-states-kept",
     "file": "next/tests/e2e/smoke/run.py",
-    "old": "                leg[\"cost_usd\"] = float(entry.get(\"cost_usd\") or 0.0) if entry else 0.0\n                leg[\"state\"] = _closed_state(entry, recorded)",
-    "new": "                leg[\"cost_usd\"] = float(entry.get(\"cost_usd\") or 0.0) if entry else 0.0",
+    "old": "                leg[\"cost_usd\"] = float(entry.get(\"cost_usd\") or 0.0) if entry else 0.0\n                leg[\"printed_usd\"] = _printed_of_attempt(run_dir, recorded)\n                leg[\"state\"] = _closed_state(entry, bool(recorded))",
+    "new": "                leg[\"cost_usd\"] = float(entry.get(\"cost_usd\") or 0.0) if entry else 0.0\n                leg[\"printed_usd\"] = _printed_of_attempt(run_dir, recorded)",
     "tests": [
       "tests/unit/test_e2e_smoke_runner.py::test_resume",
       "tests/unit/test_e2e_smoke_runner.py::test_resume_shared_directory_costs"
@@ -845,8 +844,8 @@
   {
     "id": "e2e-smoke-left-per-attempt",
     "file": "next/tests/e2e/smoke/run.py",
-    "old": "            try:\n                runner.remove_session_records(run_dir, attempt_dir)\n            except runner.ProbeError as exc:\n                smoke.setdefault(\"warnings\", []).append(f\"the records stay: {exc}\")\n                smoke.setdefault(\"left_outside\", []).append(str(exc))\n                continue\n            _touched_folder(folders, run_dir, attempt_dir)\n    _name_left(folders, smoke)",
-    "new": "            try:\n                left = runner.remove_session_records(run_dir, attempt_dir)\n            except runner.ProbeError as exc:\n                smoke.setdefault(\"warnings\", []).append(f\"the records stay: {exc}\")\n                smoke.setdefault(\"left_outside\", []).append(str(exc))\n                continue\n            smoke.setdefault(\"left_outside\", []).extend(\n                one for one in left if one not in smoke.get(\"left_outside\", []))",
+    "old": "            # The slug folder is recorded before the removal: afterwards the\n            # transcript is gone, and the by-session-id lookup would find\n            # nothing to name the folder by (ORCH-310).\n            _touched_folder(folders, run_dir, attempt_dir)\n            try:\n                runner.remove_session_records(run_dir, attempt_dir)\n            except runner.ProbeError as exc:\n                smoke.setdefault(\"warnings\", []).append(f\"the records stay: {exc}\")\n                smoke.setdefault(\"left_outside\", []).append(str(exc))\n                continue",
+    "new": "            try:\n                left = runner.remove_session_records(run_dir, attempt_dir)\n            except runner.ProbeError as exc:\n                smoke.setdefault(\"warnings\", []).append(f\"the records stay: {exc}\")\n                smoke.setdefault(\"left_outside\", []).append(str(exc))\n                continue\n            smoke.setdefault(\"left_outside\", []).extend(left)",
     "tests": [
       "tests/unit/test_e2e_smoke_runner.py::test_shared_dir"
     ],
@@ -865,8 +864,8 @@
   {
     "id": "e2e-smoke-spare-books-never-spawned",
     "file": "next/tests/e2e/smoke/run.py",
-    "old": "    if recorded is None:\n        return {}, False\n    mine = next(",
-    "new": "    if recorded is None:\n        spare = [\n            one\n            for one in attempts\n            if one.get(\"n\") is not None and one.get(\"n\") not in taken\n        ]\n        return (spare[0], True) if spare else ({}, False)\n    mine = next(",
+    "old": "    if recorded is None:\n        return {}, None\n    mine = next(",
+    "new": "    if recorded is None:\n        spare = [\n            one\n            for one in attempts\n            if one.get(\"n\") is not None and one.get(\"n\") not in taken\n        ]\n        return (spare[0], None) if spare else ({}, None)\n    mine = next(",
     "tests": [
       "tests/unit/test_e2e_smoke_runner.py::test_resume_shared_directory_costs"
     ],
@@ -915,11 +914,171 @@
   {
     "id": "e2e-smoke-resume-left-per-attempt",
     "file": "next/tests/e2e/smoke/run.py",
-    "old": "                for attempt_dir in sorted(run_dir.glob(\"attempt-*\")):\n                    if attempt_dir.is_dir():\n                        _left_of(run_dir, attempt_dir, smoke, strict=False)\n                        _touched_folder(folders, run_dir, attempt_dir)",
-    "new": "                for attempt_dir in sorted(run_dir.glob(\"attempt-*\")):\n                    if attempt_dir.is_dir():\n                        left = _left_of(run_dir, attempt_dir, smoke, strict=False)\n                        smoke.setdefault(\"left_outside\", []).extend(left)",
+    "old": "                        # the folder named before the removal, whose\n                        # transcript the removal may take (ORCH-310)\n                        _touched_folder(folders, run_dir, attempt_dir)\n                        _left_of(run_dir, attempt_dir, smoke, strict=False)",
+    "new": "                        left = _left_of(run_dir, attempt_dir, smoke, strict=False)\n                        smoke.setdefault(\"left_outside\", []).extend(left)",
     "tests": [
       "tests/unit/test_e2e_smoke_runner.py::test_resume_shared_directory_costs"
     ],
     "why": "the per-attempt naming back in the resume's sweep: a shared run directory's later attempt is named as left by the earlier removal and taken by the next, and the closed try names records that no longer exist (widen-e2e-smoke-r2-C2-2)"
+  },
+  {
+    "id": "e2e-smoke-session-tools-allowed",
+    "file": "next/tests/e2e/probe.py",
+    "old": "        *(\"--disallowedTools\", \",\".join(SESSION_TOOLS)),\n",
+    "new": "",
+    "tests": [
+      "tests/unit/test_e2e_probe.py::test_session_tools_are_disallowed"
+    ],
+    "why": "the pair dropped from the argv: a test session may read the machine's other sessions and try to message them (ORCH-314)"
+  },
+  {
+    "id": "e2e-smoke-records-by-slug",
+    "file": "next/tests/e2e/smoke/runner.py",
+    "old": "    parents = {\n        path.parent\n        for path in session_records(Path(home), session_id)\n    } | {\n        path.parent\n        for path in _session_directories(Path(home), session_id)\n    }",
+    "new": "    parents = {\n        Path(home) / \"projects\" / project_slug(Path(run_dir) / \"project\")\n    }",
+    "tests": [
+      "tests/unit/test_e2e_smoke_runner.py::test_records_found_by_session_id"
+    ],
+    "why": "the search built from the folder name again: an underscore or a dot in the run directory's path and the records are never found (ORCH-310)"
+  },
+  {
+    "id": "e2e-smoke-many-folders-guess",
+    "file": "next/tests/e2e/smoke/runner.py",
+    "old": "    if len(parents) > 1:",
+    "new": "    if False:",
+    "tests": [
+      "tests/unit/test_e2e_smoke_runner.py::test_two_project_folders_refuse_removal"
+    ],
+    "why": "the exactly-one rule dropped: the removal guesses between the project folders that hold the same session id (ORCH-310)"
+  },
+  {
+    "id": "e2e-smoke-p10-missing-file-passes",
+    "file": "next/tests/e2e/smoke/probes/p10_identity.py",
+    "old": "    payload = evidence.survey_payload(leg)\n    if payload is None:\n        return Result(\"second_refused\", \"probe\", False,\n                      \"not measurable: no captured survey answer\")",
+    "new": "    payload = evidence.survey_payload(leg)\n    if payload is None:\n        return Result(\"second_refused\", \"probe\", True,\n                      \"not measurable: no captured survey answer\")",
+    "tests": [
+      "tests/unit/test_e2e_smoke_probes.py::test_second_refused_missing_answer"
+    ],
+    "why": "the check passes on a missing captured answer (ORCH-313)"
+  },
+  {
+    "id": "e2e-smoke-p10-typed-command",
+    "file": "next/tests/e2e/smoke/probes/p10_identity.py",
+    "old": "            {\"tool\": \"Bash\", \"agent\": \"survey\", \"agent_type\": \"vsdd-factory:clerk\",\n             \"input\": {\"command\": SURVEY}, \"capture_survey\": True},",
+    "new": "            {\"tool\": \"Bash\", \"input\": {\"command\": S}},",
+    "tests": [
+      "tests/unit/test_e2e_smoke_probes.py::test_each"
+    ],
+    "why": "the second leg's survey put back to the typed story command: no survey is asked through the hook and the check fails (ORCH-313)"
+  },
+  {
+    "id": "e2e-smoke-printed-is-booked",
+    "file": "next/tests/e2e/smoke/run.py",
+    "old": "        smoke[\"totals\"] = {\"cost_usd\": _booked(smoke), \"printed_usd\": _printed(smoke)}",
+    "new": "        smoke[\"totals\"] = {\"cost_usd\": _booked(smoke), \"printed_usd\": _booked(smoke)}",
+    "tests": [
+      "tests/unit/test_e2e_smoke_runner.py::test_totals_carry_both_sums"
+    ],
+    "why": "the booked sum reported as the printed one: the caps of killed legs read as what the sessions spent (ORCH-315)"
+  },
+  {
+    "id": "e2e-smoke-default-total-thirty",
+    "file": "next/tests/e2e/smoke/run.py",
+    "old": "    smoke.setdefault(\"total_usd\", _two_tries_total(probes))",
+    "new": "    smoke.setdefault(\"total_usd\", DEFAULT_TOTAL_USD)",
+    "tests": [
+      "tests/unit/test_e2e_smoke_runner.py::test_default_total_sizes_two_tries"
+    ],
+    "why": "the default total put back to a constant of 30: a probe's second try does not fit (ORCH-315)"
+  },
+  {
+    "id": "e2e-smoke-slow-hits-cap",
+    "file": "next/tests/e2e/smoke/leg.py",
+    "old": "        \"budget_usd\": leg.budget_usd,  # booked for a killed attempt (RE 3.1)",
+    "new": "        \"budget_usd\": leg.budget_usd * args.slow,  # booked for a killed attempt (RE 3.1)",
+    "tests": [
+      "tests/unit/test_e2e_smoke_runner.py::test_slow_stretches_minutes_only"
+    ],
+    "why": "the factor applied to a dollar cap: --slow inflates the booking as well as the minutes (ORCH-315)"
+  },
+  {
+    "id": "e2e-smoke-tool-key-read",
+    "file": "next/tests/e2e/smoke/runner.py",
+    "old": "    tool = str(one.get(\"tool_name\") or one.get(\"tool\") or \"?\")",
+    "new": "    tool = str(one.get(\"tool\", \"?\"))",
+    "tests": [
+      "tests/unit/test_e2e_smoke_probes.py::test_prompt_example_tool_name_key"
+    ],
+    "why": "the key read put back to `tool`: a denial in the platform's own shape reads '?' (ORCH-316)"
+  },
+  {
+    "id": "e2e-smoke-meta-type-unread",
+    "file": "next/tests/e2e/probe.py",
+    "old": "        if not agent_type:\n            agent_type = _meta_agent_type(attempt, agent_id)",
+    "new": "        if False:\n            agent_type = _meta_agent_type(attempt, agent_id)",
+    "tests": [
+      "tests/unit/test_e2e_smoke_probes.py::test_step_agent_type_from_the_meta_file"
+    ],
+    "why": "the meta file not read: a step refusal on a real run is reported under '?' (ORCH-316)"
+  },
+  {
+    "id": "e2e-smoke-p10-code-part-untested",
+    "file": "next/tests/e2e/smoke/probes/p10_identity.py",
+    "old": "        and code == \"1\"",
+    "new": "        and True",
+    "tests": [
+      "tests/unit/test_e2e_smoke_probes.py::test_second_refused_parts"
+    ],
+    "why": "the captured answer's exit code is no part of the check (ORCH-313)"
+  },
+  {
+    "id": "e2e-smoke-slow-refusal-dropped",
+    "file": "next/tests/e2e/smoke/run.py",
+    "old": "    if not math.isfinite(args.slow) or args.slow <= 0:\n        problems.append(\n            f\"--slow {args.slow} is no positive finite factor: pass --slow 2 or more\"\n        )\n",
+    "new": "",
+    "tests": [
+      "tests/unit/test_e2e_smoke_runner.py::test_refusals"
+    ],
+    "why": "--slow takes a factor that is no positive finite number (e2e-smoke-owed-C1-3)"
+  },
+  {
+    "id": "e2e-smoke-folder-glob-dropped",
+    "file": "next/tests/e2e/smoke/runner.py",
+    "old": "    parents = {\n        path.parent\n        for path in session_records(Path(home), session_id)\n    } | {\n        path.parent\n        for path in _session_directories(Path(home), session_id)\n    }\n",
+    "new": "    parents = {\n        path.parent\n        for path in session_records(Path(home), session_id)\n    }\n",
+    "tests": [
+      "tests/unit/test_e2e_smoke_runner.py::test_session_folder_removed_without_transcript"
+    ],
+    "why": "a session's folder with no transcript is neither removed nor named (e2e-smoke-owed-C1-4)"
+  },
+  {
+    "id": "e2e-smoke-copy-first-of-two",
+    "file": "next/tests/e2e/smoke/leg.py",
+    "old": "    if len(found) > 1:\n        warning = (\n            \"the main transcript stands in more than one project folder of \"",
+    "new": "    if False:\n        warning = (\n            \"the main transcript stands in more than one project folder of \"",
+    "tests": [
+      "tests/unit/test_e2e_smoke_runner.py::test_two_project_folders_warn_in_the_tier"
+    ],
+    "why": "the copy takes found[0] of two folders instead of refusing both (ORCH-310)"
+  },
+  {
+    "id": "e2e-smoke-step-code-unread",
+    "file": "next/tests/e2e/smoke/runner.py",
+    "old": "            f\"{one['agent']}:{one['tool']}:{one['input']}\"\n            + (f\"#{one['code']}\" if one[\"code\"] else \"\")",
+    "new": "            f\"{one['agent']}:{one['tool']}:{one['input']}\"",
+    "tests": [
+      "tests/unit/test_e2e_smoke_probes.py::test_step_refusal_carries_the_reason_code"
+    ],
+    "why": "the step refusal's '#<code>' suffix is gone (ORCH-316)"
+  },
+  {
+    "id": "e2e-smoke-not-run-sentence-names-both-sums",
+    "file": "next/tests/e2e/smoke/run.py",
+    "old": "        print(\n            f\"the total of {spent} dollars is booked ({printed} printed by the \"\n            \"sessions): pass --total <more>\",\n            file=sys.stderr,\n        )",
+    "new": "        print(\n            f\"the total of {spent} dollars is spent: pass --total <more>\",\n            file=sys.stderr,\n        )",
+    "tests": [
+      "tests/unit/test_e2e_smoke_runner.py::test_not_run_sentence_names_both_sums"
+    ],
+    "why": "the closing sentence loses the printed sum (ORCH-315)"
   }
 ]

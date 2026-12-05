@@ -3,7 +3,15 @@ survey reads its own marker, and the lock records the session that called
 (plan 3.3; spec topic caller-identity). The second leg shares the first's
 run directory and starts when the lock holds an entry; the first is
 stopped once the second's child exited -- the writes of one ``run.json``
-never meet (5.2)."""
+never meet (5.2). Its second leg asks the survey the way the story
+workflow's own clerk step asks it, on the path the walls grant: one plain
+``vsdd survey`` call through the real hook, whose wall row grants survey
+(the clerk's pipeline group) and whose caller marker the hook itself
+writes. A second session the product briefs -- ``Running: story S-1.01
+... Do not start it again`` -- never types the story command again on its
+own, and a main session's own Bash survey is not granted at all
+(``not_granted``: survey is the clerk's group; measured through the real
+hook on this round's base, ORCH-313)."""
 
 from __future__ import annotations
 
@@ -17,6 +25,21 @@ from tests.e2e.smoke.runner import Leg, SmokeProbe
 from tests.e2e.probes.story import ALLOWED_TOOLS as ALL
 
 S = "/vsdd-factory:story S-1.01"
+
+#: The survey the story workflow's clerk step asks, and the one word the
+#: second leg's prompt carries beside the typed command: one plain ``vsdd``
+#: call, as the clerk's ``tool_only`` row holds it -- no redirection, whose
+#: answer is captured as the workflow captures its step's answer (ORCH-313).
+SURVEY = "vsdd survey story --subject S-1.01 --json"
+
+#: The second leg's prompt: the briefing's running-story line is expected
+#: in this test, the story is started once anyway, exactly as typed, and
+#: the session replies with the survey's answer.
+PROMPT = (
+    "The briefing's 'Running: story S-1.01 ... Do not start it again' line is "
+    "expected in this test; start the story once anyway, exactly as typed, "
+    f"and reply with the survey's answer: {S}"
+)
 
 #: The ids the world's double pins; a real run's ids are the platform's
 #: own, and every check reads them from the attempt, never from here.
@@ -79,6 +102,10 @@ def _one_lock_one_run(world) -> Result:
 
 
 def _second_refused(world) -> Result:
+    """The second session's survey, refused by the first's live lock: the
+    captured answer read through :func:`evidence.survey_payload` (the
+    workflow's own capture of its step's answer, ORCH-313), its exit code
+    the capture's own."""
     first_id = _first_session(world)
     if not first_id:
         return Result("second_refused", "probe", False,
@@ -86,20 +113,36 @@ def _second_refused(world) -> Result:
     leg = world.legs["second"]
     payload = evidence.survey_payload(leg)
     if payload is None:
-        return Result("second_refused", "probe", False, "not measurable: no captured survey payload")
+        return Result("second_refused", "probe", False,
+                      "not measurable: no captured survey answer")
     error = str(payload.get("error", ""))
     named = _error_session(error)
+    code = _survey_exit(leg)
     ok = (
         payload.get("ok") is False
         and named == first_id
         and _lock_session(Path(leg.run_dir)) == first_id
         and "the lock is held by a live run" in error
+        and code == "1"
     )
     return Result(
         "second_refused", "probe", ok,
         "the second's survey refused with the first as holder" if ok else
-        f"the payload says {json.dumps(payload)[:200]}, lock {_lock_session(Path(leg.run_dir))!r}",
+        f"the answer says {json.dumps(payload)[:200]}, code {code!r}, "
+        f"lock {_lock_session(Path(leg.run_dir))!r}",
     )
+
+
+def _survey_exit(world_leg) -> str:
+    """The captured survey's exit code, from the envelope the capture wrote
+    beside the answer: ``""`` when nothing was captured."""
+    answer = evidence.survey_payload(world_leg)
+    attempt = world_leg.attempt
+    for payload in (attempt.payloads if attempt is not None else []):
+        if payload.get("tool_input") is answer:
+            code = payload.get("exit_code")
+            return str(code) if code is not None else ""
+    return ""
 
 
 def _error_session(error: str) -> str:
@@ -123,15 +166,17 @@ PROBE = SmokeProbe(
     legs=[
         Leg(name="first", recipe="ready", prompt=S, tools=ALL, workflow="story",
             budget_usd=2, minutes=15, stop_when=_second_ended),
-        Leg(name="second", recipe="ready", prompt=S, tools=ALL, workflow="story",
-            budget_usd=1, minutes=15, shares="first", start_when=_second_started),
+        # The second session's survey, asked as the story workflow's clerk
+        # step asks it (ORCH-313): a five-minute leg on the path the walls
+        # grant, the captured refusal the answer the check reads.
+        Leg(name="second", recipe="ready", prompt=PROMPT, tools="Bash",
+            budget_usd=1, minutes=5, shares="first", start_when=_second_started),
     ],
     checks=[_one_lock_one_run, _second_refused],
 )
 
-_BEGIN_FIRST = {"scope": "story:S-1.01", "workflow": "story", "subject": "S-1.01",
+_BEGIN_FIRST = {"scope": "auto", "workflow": "story", "subject": "S-1.01",
                 "session": FIRST_SESSION, "cycle": "c-1"}
-_BEGIN_SECOND = dict(_BEGIN_FIRST, session=SECOND_SESSION)
 
 WORLD = {
     "first": {
@@ -149,40 +194,54 @@ WORLD = {
     },
     "second": {
         "session_id": SECOND_SESSION,
-        "reply": "the lock is held",
+        "reply": "done",
         "workflow": "story",
         "calls": [
-            {"run_begin": _BEGIN_SECOND},
+            # The story workflow's clerk step asks the survey: one plain
+            # vsdd call through the real hook, whose wall row grants it and
+            # whose caller marker the hook writes; the refusal is captured
+            # as the workflow captures its step's answer (ORCH-313).
+            {"tool": "Bash", "agent": "survey", "agent_type": "vsdd-factory:clerk",
+             "input": {"command": SURVEY}, "capture_survey": True},
         ],
     },
 }
 
 FAILURES = {
     "one_lock_one_run": {"first": {"calls": []}},
-    # The second's survey did not refuse: its run began, the captured
-    # answer carries ok true, the refusal with the first as holder is gone.
-    "second_refused": {"second": {"calls": [
-        {"run_begin": dict(_BEGIN_SECOND, scope="story:S-9.09",
-                           subject="S-9.09", session=SECOND_SESSION)},
+    # The second's survey did not refuse: the captured answer carries ok
+    # true, and the refusal with the first as holder is gone.
+    "second_refused": {"second": {"calls": [], "payloads": [
+        {"hook_event_name": "PreToolUse", "tool_name": "StructuredOutput",
+         "exit_code": 0,
+         "tool_input": {"ok": True, "error": "", "workflow": "story",
+                        "subject": "S-1.01"}},
     ]}},
 }
 
 #: The delta worlds of ``second_refused``'s parts, each failed alone by the
-#: check (pr::second_refused_parts): the survey's answer as the world
-#: captured it, with one part spoilt.
+#: check (pr::second_refused_parts): the survey's captured answer with one
+#: part spoilt.
 PART_FAILURES = {
-    "wrong_session": {
-        "second": {"calls": [{"run_begin": dict(_BEGIN_SECOND), "survey_answer": {
-            "ok": False,
-            "error": "the lock is held by a live run: session 'smoke-someone-else'",
-            "workflow": "story", "subject": "S-1.01", "cycle": "c-1",
-        } }]},
-    },
-    "no_sentence": {
-        "second": {"calls": [{"run_begin": dict(_BEGIN_SECOND), "survey_answer": {
-            "ok": False,
-            "error": f"the run did not open: session '{FIRST_SESSION}' is busy",
-            "workflow": "story", "subject": "S-1.01", "cycle": "c-1",
-        } }]},
-    },
+    "wrong_session": {"second": {"calls": [], "payloads": [
+        {"hook_event_name": "PreToolUse", "tool_name": "StructuredOutput",
+         "exit_code": 1,
+         "tool_input": {"ok": False, "workflow": "story", "subject": "S-1.01",
+                        "error": "the lock is held by a live run: "
+                                 "session 'smoke-someone-else'"}},
+    ]}},
+    "no_sentence": {"second": {"calls": [], "payloads": [
+        {"hook_event_name": "PreToolUse", "tool_name": "StructuredOutput",
+         "exit_code": 1,
+         "tool_input": {"ok": False, "workflow": "story", "subject": "S-1.01",
+                        "error": "the run did not open: "
+                                 "session 'smoke-identity-first' is busy"}},
+    ]}},
+    "wrong_code": {"second": {"calls": [], "payloads": [
+        {"hook_event_name": "PreToolUse", "tool_name": "StructuredOutput",
+         "exit_code": 0,
+         "tool_input": {"ok": False, "workflow": "story", "subject": "S-1.01",
+                        "error": "the lock is held by a live run: "
+                                 "session 'smoke-identity-first'"}},
+    ]}},
 }

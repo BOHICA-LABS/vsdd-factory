@@ -15,6 +15,7 @@ claude -p "<prompt>" \
   --plugin-dir <the run's copy of plugins/vsdd-factory> \
   --permission-mode default \
   [--allowedTools <the leg's tools, when it names any>] \
+  --disallowedTools <the platform's session tools> \
   --settings <the session settings, JSON> \
   --output-format json \
   --model <the tier's model> \
@@ -46,8 +47,11 @@ tree: a project file under Claude Code's temporary tree is not loaded into a hea
 driver's run directories; `report.json` carries `tier`, `ok`, `failed`, `not_run`, `interrupted`, `claude_version`,
 `totals`, `left_outside` and `probes`, and a probe's tries hold `legs`, `checks` and `prompts` — the prompt count
 (D6): the session result's own permission denials plus the step refusals of item 52, a hook's block and a call cut
-off by the budget among them not prompts at all. A judged try's session records go: `<home>/projects/<slug>/<sid>/`
-and `<sid>.jsonl` only, `memory/` staying, named in the report.
+off by the budget among them not prompts at all. A judged try's session records go: the session's folder
+`<home>/projects/*/<sid>/` and its `<sid>.jsonl`, found by the session id under one of the
+project folders of the home and never by a folder name built here — the platform 2.1.336 names
+such a folder with every character that is no letter or digit a `-`, `memory/` staying; what a
+removal left is named in the report.
 
 All probes run on cheap models through `VSDD_TEST_TIER`, which `vsdd survey` turns into a tier override
 ([[doc:conventions]]).
@@ -72,16 +76,18 @@ weekly on macOS as the job `smoke-macos` of `e2e.yml`:
 9. Inert with a broken install: with the launcher file removed, a guarded tool call in a project that is not
    initialised is allowed and prints nothing, and the same call in an initialised project is blocked with the
    reinstall message.
-10. Caller identity: two sessions in one project; each session's `vsdd survey` reads its own marker, and the lock
-    records the session that called ([[topic:caller-identity]]).
+10. Caller identity: two sessions in one project; the first holds the run's lock, and the second's survey -- asked
+    the way the story workflow's own clerk step asks it, on the path the walls grant -- is refused with the first as
+    holder, its own marker read ([[topic:caller-identity]]).
 11. Bash rules: `bash-destructive` blocks the discard of a stash, `bash-git` blocks a forced push, and the harmless
     calls between them are captured, unblocked (the live probe of the two rules).
 
 **Story** (package E2, on demand, weekly and in the release workflow) — the story tier, with its kills, its
 eleven-minute gate and its budgets: [[packaging:e2e-story-tier]].
 
-The smoke tier's costs (finding `AU-P2-14`): a few dollars, 30 a run at most. The story tier's cost has one home,
-[[packaging:e2e-story-tier]]; the conformance tier's is about a dollar.
+The smoke tier's costs (finding `AU-P2-14`): a few dollars. The default total is sized for two tries of every
+selected probe at its legs' caps -- 47 dollars for the eleven probes -- and `--total` overrides it. The story tier's
+cost has one home, [[packaging:e2e-story-tier]]; the conformance tier's is about a dollar.
 
 **Conformance** (built from the spike plugin; weekly, against the newest Claude Code) — tiny workflows that assert,
 on the real platform, each row of the harness table ([[packaging:tests-workflows]]), plus the items not yet proven
@@ -116,7 +122,8 @@ Not on the thin slice path. The two things below are built this way (ledger entr
   steps from the `story` workflow on the `story-ready` fixture, stopped by the driver once the
   implement step has returned, and its experiment from the `spike` workflow started by its command.
   Probe 10 starts the `story` workflow on the same fixture in two sessions, the second once the first
-  holds the lock: the second is refused with the first as holder, and the driver then stops the first.
+  holds the lock: the second is briefed not to start the run again and starts it once anyway; its survey, asked as
+  the workflow's own clerk step asks it, is refused with the first as holder, and the driver then stops the first.
   Probe 8 is unchanged: with the hooks off its survey has no marker, and `hooks_alive` refuses.
 
 Two more come with package P3 ([[packaging:proof-script-origin]]).

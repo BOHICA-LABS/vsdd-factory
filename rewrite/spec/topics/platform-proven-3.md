@@ -189,8 +189,8 @@ section 2 (C).
 **Finding the folder.** It is `<claude home>/projects/<a name made from the project path>/<session id>/`,
 and every hook payload's `transcript_path` is that folder's path plus `.jsonl` (the main transcript beside
 it). A reader takes `transcript_path` without `.jsonl`, or globs `projects/*/<session id>/`: no naming rule
-is needed. Of the name, only this was shown: each `/` and each `.` of the absolute project path is
-replaced by `-`. No probed path held any other character outside letters, digits and `-`.
+is needed. Each `/`, `.` and `_` became a `-` (2.1.336, Linux; ORCH-310); no probed path held another
+outside letters, digits and `-`; the tier reads them by session id ([[packaging:tests-e2e]]).
 
 **In the folder.**
 

@@ -192,6 +192,7 @@ def _attempt(result: dict | None, transcript: list | None = None):
 
     attempt = _A()
     attempt.result = result
+    attempt.platform = Path("platform-absent")
     attempt.transcripts = {"a1": transcript or []}
     attempt.payloads = []
     attempt.records = []
@@ -416,7 +417,8 @@ def test_evaluator_read_numbered():
     # listing, never the raw file
     holdout = (evidence.E2E / "fixtures" / "holdout" / "factory" / "holdout"
                / "HS-001.md")
-    answer = world_module._run_call("Read", {"file_path": str(holdout)}, Path("."))
+    answer, code = world_module._run_call("Read", {"file_path": str(holdout)}, Path("."))
+    assert code == 0
     assert answer != fragment
     assert _reads_fragment(answer)
 
@@ -547,3 +549,174 @@ def test_survey_refused_rows(tmp_path):
     }), encoding="utf-8")
     answer = _survey_refused(world)
     assert not answer.ok, answer.text
+
+
+# --------------------------------------------------------------------------
+# ORCH-316: the names, the refused command and the reason code in the report
+
+def test_prompt_example_tool_name_key():
+    """A denial record in the platform's own shape -- ``tool_name`` with the
+    call's id and input -- is counted under its name, its refused input in
+    the printed line, its ``permissionDecision.reasonCode`` after a ``#``
+    when the record carries one (ORCH-316); a record with only ``tool``
+    still reads; neither key reads ``?``."""
+    import tests.e2e.smoke.runner as runner_module
+
+    record = {"tool_name": "Bash", "tool_use_id": "t-9",
+              "tool_input": {"command": "sudo rm -rf /"},
+              "permissionDecision": {"decision": "reject", "source": "configuration",
+                                     "reasonCode": "needsApproval"}}
+    leg = _leg("ended", {"permission_denials": [record]}, [])
+    main = next(one for one in runner_module.prompt_counts(leg.name, leg)
+                if one["scope"] == "main")
+    assert main["count"] == 1
+    assert main["calls"] == ['Bash:{"command": "sudo rm -rf /"}#needsApproval']
+    bare = {"tool": "Read", "input": "a file"}
+    leg = _leg("ended", {"permission_denials": [bare]}, [])
+    main = next(one for one in runner_module.prompt_counts(leg.name, leg)
+                if one["scope"] == "main")
+    assert main["calls"] == ["Read:a file"]
+    neither = {"tool_use_id": "t"}
+    leg = _leg("ended", {"permission_denials": [neither]}, [])
+    main = next(one for one in runner_module.prompt_counts(leg.name, leg)
+                if one["scope"] == "main")
+    assert main["calls"] == ["?:"]
+
+
+def test_step_agent_type_from_the_meta_file(tmp_path):
+    """A step refusal whose progress records name no agent type is reported
+    under the type the ``agent-<id>.meta.json`` beside the agent's
+    transcript names (ORCH-316); no meta file: ``?``, never an empty word;
+    the printed line holds the refused command and the reason code."""
+    import tests.e2e.smoke.runner as runner_module
+    from tests.e2e.probe import _refused_step_calls
+
+    attempt = _attempt(None, _STEP_TRANSCRIPT)
+    attempt.directory = tmp_path
+    attempt.transcripts = {"clerk-1": _STEP_TRANSCRIPT}
+    meta = (tmp_path / "platform" / "subagents" / "workflows" / "wf")
+    meta.mkdir(parents=True)
+    (meta / "agent-clerk-1.meta.json").write_text(json.dumps(
+        {"agentId": "clerk-1", "agentType": "vsdd-factory:clerk"}), encoding="utf-8")
+    refused = _refused_step_calls(attempt)
+    assert [(one[0], one[1]) for one in refused] == [("vsdd-factory:clerk", "Edit")]
+    rows = runner_module.prompt_counts("one", _wrap(attempt))
+    step = next(one for one in rows if one["scope"] == "step")
+    assert step["count"] == 1
+    assert step["calls"][0].startswith("vsdd-factory:clerk:Edit:")
+    # no meta file, no progress record: the question mark
+    attempt.directory = tmp_path / "elsewhere"
+    attempt.transcripts = {"lonely": _STEP_TRANSCRIPT}
+    refused = _refused_step_calls(attempt)
+    assert refused[0][0] == "?"
+
+
+def _wrap(attempt):
+    class _L:
+        pass
+
+    _L.name = "one"
+    _L.state = "ended"
+    _L.run_dir = Path(".")
+    _L.evidence = None
+    _L.attempt = attempt
+    return _L
+
+
+def test_second_refused_missing_answer(smoke_env, tmp_path, monkeypatch):
+    """Probe 10 with a second leg that captured no survey answer: the check
+    fails naming it, never passes on a missing answer (ORCH-313; the break
+    e2e-smoke-p10-missing-file-passes is the same branch answering True)."""
+    probe, module = _probe_module("identity")
+    delta = {"second": {"calls": [], "payloads": []}}
+    code, tier = _run_probe(smoke_env, tmp_path, monkeypatch, probe, world=delta,
+                            name="missing-answer")
+    assert code == 1, read_json(tier / "smoke.json")["probes"]["identity"]["tries"][-1]
+    checks = read_json(tier / "smoke.json")["probes"]["identity"]["tries"][-1]["checks"]
+    named = [one for one in checks if one["name"] == "second_refused"]
+    assert named and not named[0]["ok"], checks
+    assert "no captured survey answer" in named[0]["text"], named[0]["text"]
+
+
+def test_denial_reason_from_the_transcript(tmp_path):
+    """A main denial in the platform's own shape -- no
+    ``permissionDecision`` on the record, the reason only in the refusing
+    transcript record the denial's ``tool_use_id`` names -- is printed with
+    its ``reasonCode`` after the ``#`` (ORCH-316, the confirmed part c)."""
+    import tests.e2e.smoke.runner as runner_module
+
+    record = {"tool_name": "Bash", "tool_use_id": "t-7",
+              "tool_input": {"command": "git push --force"}}
+    transcript = [
+        {"type": "assistant", "message": {"content": [
+            {"type": "tool_use", "id": "t-7", "name": "Bash",
+             "input": {"command": "git push --force"}}]}},
+        {"permissionDecision": {"decision": "reject", "source": "configuration",
+                                "reasonCode": "needsApproval"},
+         "type": "user", "message": {"content": [
+             {"type": "tool_result", "tool_use_id": "t-7", "is_error": True,
+              "content": "the call requires approval"}]}},
+    ]
+    attempt = _attempt({"permission_denials": [record]}, [])
+    attempt.directory = tmp_path
+    (tmp_path / "main.jsonl").write_text(
+        "\n".join(json.dumps(one) for one in transcript) + "\n", encoding="utf-8")
+    main = next(one for one in runner_module.prompt_counts("one", _wrap(attempt))
+                if one["scope"] == "main")
+    assert main["calls"] == ['Bash:{"command": "git push --force"}#needsApproval'], main
+    # no transcript record answers the id: no code is printed
+    (tmp_path / "main.jsonl").write_text(
+        json.dumps(transcript[0]) + "\n", encoding="utf-8")
+    main = next(one for one in runner_module.prompt_counts("one", _wrap(attempt))
+                if one["scope"] == "main")
+    assert main["calls"] == ['Bash:{"command": "git push --force"}'], main
+
+
+def test_step_refusal_carries_the_reason_code():
+    """A step refusal whose record carries ``reasonCode`` is printed with
+    the ``#<code>`` suffix (ORCH-316): the code the report names without a
+    transcript."""
+    import tests.e2e.smoke.runner as runner_module
+
+    transcript = [
+        {"type": "assistant", "message": {"content": [
+            {"type": "tool_use", "id": "t1", "name": "Bash",
+             "input": {"command": "make"}}]}},
+        {"permissionDecision": {"decision": "reject", "source": "configuration",
+                                "reasonCode": "needsApproval"},
+         "type": "user", "message": {"content": [
+             {"type": "tool_result", "tool_use_id": "t1", "is_error": True,
+              "content": "requires approval"}]}},
+    ]
+    leg = _leg("ended", {}, transcript)
+    step = next(one for one in runner_module.prompt_counts(leg.name, leg)
+                if one["scope"] == "step")
+    assert step["count"] == 1
+    assert step["calls"][0].startswith("?:Bash:") and step["calls"][0].endswith(
+        "#needsApproval"), step["calls"]
+
+
+def test_survey_payload_reader():
+    """``evidence.survey_payload`` reads the captured survey answer under the
+    platform's ``tool_input`` key (item 1: the whole StructuredOutput call as
+    the hook sees it), by name and not by the ``payload`` wrapping of a relay
+    (WR-e2e-smoke-2). Probe 10's check reads the captured answer through
+    this reader (ORCH-313): the one home of the captured-shape promise."""
+    from tests.e2e.smoke import evidence
+
+    answer = {"ok": False, "error": "the lock is held by a live run: session 'x'",
+              "workflow": "story"}
+    attempt = _attempt({"permission_denials": []}, [])
+    attempt.payloads = [{
+        "hook_event_name": "PreToolUse", "tool_name": "StructuredOutput",
+        "tool_input": answer,
+    }]
+    leg = _wrap(attempt)
+    got = evidence.survey_payload(leg)
+    assert got == answer, got
+    # a relay's payload-wrapped record is no survey answer: none is read
+    attempt.payloads = [{
+        "hook_event_name": "PostToolUse", "tool_name": "StructuredOutput",
+        "tool_input": {"payload": {"ok": True}, "command": "vsdd status"},
+    }]
+    assert evidence.survey_payload(leg) is None

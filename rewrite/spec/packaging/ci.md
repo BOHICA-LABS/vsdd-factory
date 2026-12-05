@@ -2,12 +2,12 @@
 kind: packaging
 id: ci
 package: B7
-sources: [packaging.md#2.7, BLUEPRINT.md#2.3]
+sources: [packaging.md#2.7, decisions.md]
 ---
 
 # Continuous integration
 
-Decision D26 in `BLUEPRINT.md#2.3`: pay for end-to-end tests in CI — the smoke tier on pull requests that touch the
+Decision D26 in [[doc:decisions]]: pay for end-to-end tests in CI — the smoke tier on pull requests that touch the
 plugin, the story tier at each release and weekly.
 
 `ci.yml` runs on pushes to the integration branch (`main`, and `develop` until cutover step X6) and on pull requests. All jobs except the last need no secret.
@@ -15,12 +15,13 @@ plugin, the story tier at each release and weekly.
 | Job | Runner | Does | Time |
 |---|---|---|---|
 | `static` | Ubuntu | Node from `.nvmrc` (the lint suite starts it), then `uv sync --frozen` and `uv run --no-sync python tools/check.py static`; the command and what its tiers run [[packaging:check-command]] holds. | under 1 min |
-| `unit` | Ubuntu on the floor Python and newest stable CPython, macOS on the floor | six parts: `test_[!e-z]*.py`, `test_[e-f]*.py`, `test_[g-i]*.py`, `test_[j-r]*.py`, `test_[s-z]*.py`; then `tests/hooks tests/conformance tests/cross`; a leg runs `uv run --frozen --python <v> pytest -q <the part's words>` under `failglob` and `LC_ALL=C` | eighteen legs, each expected inside 30 min, limit 45 |
+| `unit` | Ubuntu on the floor Python and newest stable CPython, macOS on the floor | six parts: five of `tests/unit/test_*.py` and `tests/hooks tests/conformance tests/cross`, each spelled with its directory under the table; a leg runs `pytest -q <the part's words>` under `failglob` and `LC_ALL=C` | eighteen legs, each expected inside 30 min, limit 75 (a stopgap, ORCH-325) |
 | `workflows` | Ubuntu, Node from `.nvmrc` | `node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs` under `failglob`: Node 24 fails on a directory argument and passes a pattern that matches nothing. | under 1 min |
 | `validate` | Ubuntu, Claude Code at the floor and at latest | the validator runs once, `claude plugin validate --strict --json plugins/vsdd-factory`, its own exit kept in a file instead of ending the job, and the roster step judges the answer's content as described below. `--profile directory` runs as a non-blocking report. | under 1 min |
 | `e2e-smoke` | Ubuntu, after the four above, only when the changed paths call for it | The smoke tier ([[packaging:tests-e2e]]). Needs the `ANTHROPIC_API_KEY` secret. On a fork, where there is no secret, it is skipped with a visible notice. In this repository a missing secret fails the job. | 5 to 10 min |
 
-The `unit` job's pytest runs six parts (`tests/unit/test_[!e-z]*.py`, `tests/unit/test_[e-f]*.py`,
+The leg's command is `uv run --frozen --python <v> pytest -q <the part's words>`: frozen,
+on the leg's own interpreter. The `unit` job's pytest runs six parts (`tests/unit/test_[!e-z]*.py`, `tests/unit/test_[e-f]*.py`,
 `tests/unit/test_[g-i]*.py`, `tests/unit/test_[j-r]*.py`, `tests/unit/test_[s-z]*.py`, and
 `tests/hooks tests/conformance tests/cross`), so the legs together run every
 directory of `testpaths` but the lint suite, and the conformance and cross tests run here. A part's words are
@@ -34,7 +35,7 @@ written in the matrix and moved by hand; macOS runs the floor Python only, by th
 Should a run show a leg over 30 minutes, its part splits: one more include row, one more name in the part list
 and one changed range, nothing else. The split of 2026-12-04 (ORCH-275) answered two macOS legs over the rule's
 30 minutes: on the hosted runs of that day the job `unit`'s `unit-2` part (e to i then) ran 2,206 and 1,778
-seconds and its `unit-3` part (j to z) 2,202 and 2,197 seconds, of the job's limit of 2,700, while `unit-1` and
+seconds and its `unit-3` part (j to z) 2,202 and 2,197 seconds, of the limit of that day, 2,700, while `unit-1` and
 `hooks` stayed at 1,232 to 1,370; the cut's halves were measured on the worker, every letter's files as one
 pytest process side by side under a load of 120 to 160, so only the proportions are used: e to f 53 per cent of
 the e to i time and g to i 47, j to r 51 per cent of the j to z time and s to z 49. At the hosted seconds of the
@@ -42,7 +43,9 @@ slower run the four new macOS legs come to about 1,160 seconds (e to f), 1,045 (
 1,085 (s to z), with the first part and `hooks` at 21 to 23 minutes. No hosted run of the six-part shape has
 ended yet: those four seconds are projections from the worker's proportions, until the next hosted run's
 macOS legs measure them. The matrix grew from twelve legs to
-eighteen, macOS from four to six. The units still to land add files that begin with t (team) and w (workflows)
+eighteen, macOS from four to six. The limit of 75 is the stopgap of 2026-12-04 (ORCH-325): it returns to what the six parts
+need once a hosted run has measured the six macOS legs.
+The units still to land add files that begin with t (team) and w (workflows)
 to the last part and with h (hub, hand) to the third: the rule splits a part again when a run shows its leg over
 30 minutes.
 

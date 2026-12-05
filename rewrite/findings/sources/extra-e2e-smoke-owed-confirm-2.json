@@ -1,0 +1,12 @@
+[
+  {
+    "id": "e2e-smoke-owed-C2-1",
+    "origin": "e2e-smoke-owed, confirmation",
+    "severity": "minor",
+    "where": "next/tests/e2e/smoke/run.py",
+    "problem": "Caused by the fix of e2e-smoke-owed-C1-4. run.py::_left_of now appends every refusal of the courteous sweep to left_outside. That includes runner.remove_session_records's 'the session's records stand in no project folder of <home>/projects/ (not even under the older rule's folder ...): the records stay', which is raised when the session id is known and no record of it exists. So report.json's left_outside, the person's list of what stays in their Claude home (the third round's rule: only surviving paths), now names an attempt that left nothing. Measured through run.py with the scripted session: the tier was killed at 2 s, and find showed no folder or transcript for p07 builder-core. After the resume with --dir, left_outside held '<tier>/p07_prompts.1/builder-core/attempt-1: the session's records stand in no project folder ...: the records stay', and the Claude home held only memory/. On the base 8dcb2909 this sentence went only to the warnings.",
+    "proposed_resolution": "Leave the refusals that mean a record does stay (a symlink, a containment proof, two project folders) in left_outside. In the courteous sweep (strict off), treat 'no project folder holds the id' as nothing to remove: run.py::_left_of returns [] for it, or remove_session_records returns [] when strict is off and no record stands. The warning may keep it. Test in tests/unit/test_e2e_smoke_runner.py: a closed try whose leg recorded a session id and made no record. After the resume, left_outside names only surviving paths. Row: the no-folder case appended to left_outside again.",
+    "packages": ["E1"],
+    "on_slice_path": false
+  }
+]

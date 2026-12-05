@@ -1,0 +1,74 @@
+[
+  {
+    "id": "ORCH-313",
+    "outcome": "fixed",
+    "what_was_done": "Confirmed parts 1 to 4. (1) The second leg asks the survey on the path the walls grant, the way the story workflow's own clerk step asks it: its prompt no longer types the story command (the first leg's S stands only in the first leg); one plain `vsdd survey story --subject S-1.01 --json` call, with the Bash tool, played through the real hook -- gate-guard's row for the clerk agent grants survey, the hook writes the caller marker and its rewrite (updatedInput) is the command the world runs -- and the shipped `script-origin` verdict comes out `shipped` for the call, so the lock's refusal is reached: ok false, the sentence 'the lock is held by a live run', the holder named, exit code 1. The world plays the leg's call through _hook (no run_begin/answer_files shortcut for a Bash call: that whole affordance is gone), runs the hook's rewritten command, and captures the survey's answer as the workflow's StructuredOutput payload through the recorder's own launch line (launches.append/origin.launch_line) and the real transcript path; _second_refused reads the answer through evidence.survey_payload and the exit code beside it. The world's session folders are named by the driver's platform_slug and the second leg's lock opens under the project's real lock_scope (locks.lock_scope), so the collision with the first leg's run is the product's own. (2) The missing-answer branch fails: row e2e-smoke-p10-missing-file-passes rewritten as the valid break (the branch answering True), held by test_second_refused_missing_answer. (3) The exit-code part is held: PART_FAILURES gains wrong_code (code 0 with a refusing answer), each part fails second_refused alone (test_second_refused_parts). (4) tests-e2e.md's probe-10 sentences (items 10 and D36's paragraph) are level with the form. Tests: test_identity and test_identity_uuid_session through the tier; the checks pass with the real hook, walls and origin verdict in the loop.",
+    "where": "next/tests/e2e/smoke/probes/p10_identity.py (PROMPT, SURVEY, the second Leg, _second_refused, WORLD, FAILURES, PART_FAILURES); next/tests/unit/e2e_smoke_world.py (_hook replay, updatedInput, _launch_record, _capture_survey, lock_scope); next/tests/e2e/smoke/evidence.py (reader, unchanged); tests tests/unit/test_e2e_smoke_scripted.py, tests/unit/test_e2e_smoke_probes.py; break rows e2e-smoke-p10-missing-file-passes, e2e-smoke-p10-typed-command"
+  },
+  {
+    "id": "ORCH-315",
+    "outcome": "fixed",
+    "what_was_done": "All three confirmed parts. (1) run.py::_close_after_kill passes the leg's attempt number -- the number _leg_entry now answers (the row's recorded attempt, the final entry's n; None when the leg made no attempt) -- to _printed_of_attempt, not the bool, so a closed leg's printed_usd is read from its attempt-n/result.json; _closed_state takes bool(recorded) explicitly. Test: test_resume plants attempt-1/result.json total_cost_usd 0.07 and asserts the closed leg's printed_usd is 0.07. (2) The not_run sentence carries both sums: 'the total of <booked> dollars is booked (<printed> printed by the sessions): pass --total <more>'; test_not_run_sentence_names_both_sums holds both on stderr, and the row e2e-smoke-printed-is-booked's neighbour e2e-smoke-not-run-sentence-names-both-sums is new. (3) tests-e2e.md's costs sentence now derives the default total (two tries of the selected probes' leg caps, 47 for the eleven) and names --total as the override.",
+    "where": "next/tests/e2e/smoke/run.py (_leg_entry, _close_after_kill, the closing sentence); rewrite/spec/packaging/tests-e2e.md; tests tests/unit/test_e2e_smoke_runner.py (test_resume, test_not_run_sentence_names_both_sums); break row e2e-smoke-closed-states-kept re-pointed"
+  },
+  {
+    "id": "ORCH-310",
+    "outcome": "fixed",
+    "what_was_done": "Both confirmed parts. (1) The copy's exactly-one rule is tested end to end: test_two_project_folders_warn_in_the_tier plants the session id under two project folders of the home, runs the tier, and holds that no attempt-1/main.jsonl is made and the reason naming both paths reaches smoke.json's warnings -- the leg child's warning now rides its final entry (transcript_warning) and the runner surfaces it in the record; break row e2e-smoke-copy-first-of-two. leg.py::_copy_main_transcript returns the warning instead of only printing it, and one lookup (session_records, C1-6) serves copy and removal alike, a symlinked transcript found as itself and never copied (test_transcript_symlink_found_not_followed). (2) platform-proven-3.md item 55 states the measured rule: each '/', '.' and '_' became a '-' (2.1.336, Linux; ORCH-310), no probed path held another character outside letters, digits and '-', and the tier reads the records by the session id ([[packaging:tests-e2e]]) -- the dropped 'no probed path held any other character' sentence restored and the over-broad 'every character but a letter or digit' corrected; spec lint 0.",
+    "where": "next/tests/e2e/smoke/leg.py (_copy_main_transcript, the final entry), next/tests/e2e/smoke/run.py (_read_back_leg surfacing), rewrite/spec/topics/platform-proven-3.md item 55; tests tests/unit/test_e2e_smoke_runner.py, tests/unit/test_e2e_smoke_probes.py; break row e2e-smoke-copy-first-of-two"
+  },
+  {
+    "id": "ORCH-316",
+    "outcome": "fixed",
+    "what_was_done": "Both confirmed parts. (1) A main denial's reason code is read from the main transcript's refusing record when the denial record itself carries no permissionDecision: runner.prompt_counts passes the leg's main transcript, and _denial_call's _transcript_reason finds the user record whose tool_result answers the denial's tool_use_id and takes its permissionDecision.reasonCode; the denial record's own key stays the first reading. Test test_denial_reason_from_the_transcript: a platform-shaped denial {tool_name, tool_use_id, tool_input} with the refusing record carrying reasonCode needsApproval prints 'Bash:{...}#needsApproval', and with no answering record prints no code. (2) The step refusal's '#<code>' suffix is held by test_step_refusal_carries_the_reason_code: a record carrying reasonCode is reported with the suffix; break row e2e-smoke-step-code-unread drops it. prompt_counts reads the transcript through evidence.main_transcript (the attempt's platform-copy fallback included).",
+    "where": "next/tests/e2e/smoke/runner.py (_denial_call, _transcript_reason, prompt_counts); tests tests/unit/test_e2e_smoke_probes.py (test_denial_reason_from_the_transcript, test_step_refusal_carries_the_reason_code); break row e2e-smoke-step-code-unread"
+  },
+  {
+    "id": "ORCH-314",
+    "outcome": "fixed",
+    "what_was_done": "All three confirmed parts. (1) test_e2e_probe.py::test_session_tools_are_disallowed holds the ruled names by name: ListAgents and SendMessage asserted members of SESSION_TOOLS, so a name dropped from the constant is a red. (2) test_the_world_refuses_a_session_tool tells the world's disallowed branch apart: the shaped leg's tools are 'Read,ListAgents', so ListAgents is admitted by --allowedTools and only --disallowedTools can refuse it; the test holds the denial record's tool_name/tool_use_id/tool_input AND the refusing transcript record's permissionDecision.reasonCode 'disallowedTool' on the main transcript; break row e2e-smoke-session-tools-allowed (the pair dropped) stays held. (3) tests-e2e.md's command block gains the line '--disallowedTools <the platform's session tools>'.",
+    "where": "next/tests/unit/test_e2e_probe.py (the names held by name), next/tests/unit/test_e2e_smoke_runner.py (test_the_world_refuses_a_session_tool reshaped, the tools knob of the shaped probe), rewrite/spec/packaging/tests-e2e.md (the command block)"
+  },
+  {
+    "id": "widen-e2e-smoke-r3-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "Part 1's new wrong count corrected: the row of the job `unit` reads 'six parts: five of tests/unit/test_*.py and tests/hooks tests/conformance tests/cross, each spelled with its directory under the table' -- six, the five unit parts and the fourth directory group of next/.github/workflows/ci.yml's include rows (unit-1 to unit-5 and hooks). Parts 2 and 3 stand as the confirm pass left them (the limit 75 named a stopgap of 2026-12-04, ORCH-325; 'the limit of that day, 2,700' in the split paragraph; [[doc:decisions]] for both BLUEPRINT.md#2.3 pointers). Check: spec_lint 0 problems and the row read against ci.yml's include rows.",
+    "where": "rewrite/spec/packaging/ci.md (the row of the job unit)"
+  },
+  {
+    "id": "e2e-smoke-owed-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "The '_REFUSED_STEP_CALLS = refused_step_calls' block is out from between the head imports and EVERY_SESSION: it stands below class ProbeError, with the comment that says why (the join of origin-proof rewrites EVERY_SESSION's lines and reads the head unchanged). The head import stays in use by the alias, at least three unchanged lines from EVERY_SESSION's comment. Check: origin-proof's EVERY_SESSION hunk (git diff 7945e7b2d refs/widen/origin-proof/last -- next/tests/e2e/smoke/runner.py, hunk 2 of 2) passes `git apply --check` against this mark's runner.py in a scratch clone; ruff with the default rules and --select F821,F822 clean over every changed file.",
+    "where": "next/tests/e2e/smoke/runner.py (the alias moved below ProbeError); check git apply --check in a scratch clone of the mark"
+  },
+  {
+    "id": "e2e-smoke-owed-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "Rows e2e-smoke-left-per-attempt and e2e-smoke-resume-left-per-attempt are re-pointed to the per-attempt naming their 'why' names (widen-e2e-smoke-r2-C2-2), on the current lines: the judged path assigns 'left = runner.remove_session_records(...)' and extends left_outside with it after the try; the resume's sweep assigns 'left = _left_of(...)' and extends likewise; the first row's test is back to tests/unit/test_e2e_smoke_runner.py::test_shared_dir, the second's stays test_resume_shared_directory_costs. The dropped-naming break stays as a row of its own (e2e-smoke-left-per-attempt now IS the naming removed; the _touched_folder call's loss is covered by the same rows' mechanics and by e2e-smoke-folder-glob-dropped for the lookup). Both held by the breaks tool.",
+    "where": "next/tests/unit/e2e_smoke_breaks.json (the two rows re-pointed); held by test_shared_dir and test_resume_shared_directory_costs"
+  },
+  {
+    "id": "e2e-smoke-owed-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "run.py::_refusals refuses a --slow factor that is no positive finite number: `not math.isfinite(args.slow) or args.slow <= 0` -- exit 2, nothing made, the message naming --slow, alongside the R1 refusals ('--slow 0 is no positive finite factor: pass --slow 2 or more'). Test: test_refusals runs --slow 0, -1 and nan, each refused with exit 2 and the message, and nothing made; break row e2e-smoke-slow-refusal-dropped (the refusal dropped) held by test_refusals.",
+    "where": "next/tests/e2e/smoke/run.py (_refusals, the --slow guard); tests tests/unit/test_e2e_smoke_runner.py::test_refusals; break row e2e-smoke-slow-refusal-dropped"
+  },
+  {
+    "id": "e2e-smoke-owed-C1-4",
+    "outcome": "fixed",
+    "what_was_done": "runner.session_folders takes the parents of the session's transcripts (session_records) and of the session's own folders (the new _session_directories, projects/*/<sid>/ direct children, a symlink found as itself) together; exactly one parent is required, more than one gives the loud refusal naming the records of both. run.py::_left_of names a courteous refusal in left_outside as the judged path does (the warnings plus left_outside), so the resume's sweep names what it could not take. Test: test_session_folder_removed_without_transcript -- a closed try whose session made its folder and no transcript has the folder removed by the resume's sweep (strict off), memory/ named; break row e2e-smoke-folder-glob-dropped (the folder glob dropped from the lookup) held by that test.",
+    "where": "next/tests/e2e/smoke/runner.py (session_folders, _session_directories, _project_matches), next/tests/e2e/smoke/run.py (_left_of); test tests/unit/test_e2e_smoke_runner.py::test_session_folder_removed_without_transcript; break row e2e-smoke-folder-glob-dropped"
+  },
+  {
+    "id": "e2e-smoke-owed-C1-5",
+    "outcome": "not-fixed",
+    "what_was_done": "The finding's own proposed_fix gives the ruling to the orchestrating session: either add the p05_workflow.py line to wave-4/paths.txt and keep the change, or revert it and carry it to E1's next round. Neither branch is mine to execute: rewrite/plans/ is barred to this round ('Do not edit anything under ... rewrite/plans/'; the notes: 'read it there; never edit that file'), and the revert branch would break the existing test tests/unit/test_e2e_smoke_runner.py::test_assert_only, whose 'the attempt's own copy stands' assertion (widen-e2e-smoke-r2-C1-1, D4) the change is what makes true after a judged try's removal took the session folder -- the base's reader went through session_folders, which after a removal finds nothing. The change stands as the fixer left it (cutting the recorded scriptPath at the session-id segment, --assert-only re-judging probe 5 as passed), named here for the orchestrating session's ruling and for the paths.txt line its keeper owes if the change is kept.",
+    "where": "next/tests/e2e/smoke/probes/p05_workflow.py (unchanged this round); owner: the orchestrating session (the paths.txt line or the revert)"
+  },
+  {
+    "id": "e2e-smoke-owed-C1-6",
+    "outcome": "fixed",
+    "what_was_done": "All three parts. (1) One lookup: runner.session_records is the tier's only search for a session's transcripts -- leg.py::_copy_main_transcript and runner.session_folders both read it -- with the removal's symlink rule in it (a symlinked transcript is found, never followed: the copy declines one, the removal's proof refuses one; test_transcript_symlink_found_not_followed). (2) One spelling of the slug: the world's _slug imports tests.e2e.probe.platform_slug (the measured rule's one home) instead of restating the regex; probe.py::platform_slug keeps no duplicate reader beyond the world's import and the tests'. (3) evidence.survey_payload is the reader of the form ORCH-313's ruling gives -- probe 10's _second_refused reads the captured answer through it -- and its row e2e-smoke-p10-payload-key stays held by test_survey_payload_reader, whose docstring says so.",
+    "where": "next/tests/e2e/smoke/runner.py (session_records the one lookup), next/tests/e2e/smoke/leg.py (the copy reads it), next/tests/unit/e2e_smoke_world.py (_slug imports platform_slug), next/tests/e2e/smoke/probes/p10_identity.py (_second_refused reads evidence.survey_payload); test tests/unit/test_e2e_smoke_probes.py::test_survey_payload_reader"
+  }
+]

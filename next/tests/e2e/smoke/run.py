@@ -5,9 +5,9 @@ failed probe once more, caps the cost and reports (plan
 widen/wave-4/e2e-smoke.md 3.1, D1 to D3, 5.2; spec packaging/tests-e2e.md).
 
     cd next && uv run --no-sync python -B tests/e2e/smoke/run.py \\
-        [<probe> ...] [--dir D] [--jobs N] [--total USD] [--plugin DIR]
-        [--claude BIN] [--claude-home H] [--assert-only] [--keep-sessions]
-        [--list]
+        [<probe> ...] [--dir D] [--jobs N] [--total USD] [--slow FACTOR]
+        [--plugin DIR] [--claude BIN] [--claude-home H] [--assert-only]
+        [--keep-sessions] [--list]
 
 Exit 0: every probe passed, at its first or second try, or was judged again
 under ``--assert-only``. Exit 1: a probe failed twice, or its try was not
@@ -26,6 +26,7 @@ started; a leg whose ``stop_when`` holds is stopped through the stop file
 from __future__ import annotations
 
 import json
+import math
 import os
 import secrets
 import signal
@@ -130,6 +131,14 @@ def _parse(argv):
     parser.add_argument("--dir", default="")
     parser.add_argument("--jobs", type=int, default=DEFAULT_JOBS)
     parser.add_argument("--total", type=float, default=None)
+    # ORCH-315: on a loaded model server a leg's answers take longer than the
+    # cap assumes; the factor stretches every leg's minutes and touches no
+    # dollar cap.
+    parser.add_argument(
+        "--slow", type=float, default=1.0,
+        help="stretch every leg's minutes by this factor for a loaded model "
+             "server (default 1; it changes no dollar cap)",
+    )
     parser.add_argument("--plugin", default="")
     parser.add_argument("--claude", default="claude")
     parser.add_argument("--claude-home", default="")
@@ -221,6 +230,13 @@ def _refusals(args, tier_dir: Path, smoke: dict, probes, fresh: bool) -> list[st
     problems: list[str] = []
     if args.jobs < 1:
         problems.append(f"--jobs {args.jobs} starts no leg: pass --jobs 2 or more")
+    # A factor the legs' minutes cannot take (e2e-smoke-owed-C1-3): a zero
+    # factor makes the time cap 0, which the driver reads as none, and a
+    # negative one ends every leg at once.
+    if not math.isfinite(args.slow) or args.slow <= 0:
+        problems.append(
+            f"--slow {args.slow} is no positive finite factor: pass --slow 2 or more"
+        )
     # A probe whose legs hold each other alive needs the jobs to keep them
     # (5.2: probe 10's two legs run at once).
     needed = _concurrent_legs(probes)
@@ -339,7 +355,11 @@ def _run_tier(args, probes, tier_dir: Path, smoke_path: Path, smoke: dict) -> in
     tier_dir.mkdir(parents=True, exist_ok=True)
     if args.total is not None:
         smoke["total_usd"] = float(args.total)
-    smoke.setdefault("total_usd", DEFAULT_TOTAL_USD)
+    # The default total is sized for two tries of every probe at their legs'
+    # caps (ORCH-315: a probe's retry fits without a larger --total), never a
+    # constant typed beside the probes it must cover.
+    smoke.setdefault("total_usd", _two_tries_total(probes))
+    smoke["slow"] = float(args.slow)
     if smoke_path.is_file():
         _close_after_kill(smoke)  # a resume: the unjudged try closed, its records gone
     units: list[_Unit] = []
@@ -462,11 +482,15 @@ def _run_tier(args, probes, tier_dir: Path, smoke_path: Path, smoke: dict) -> in
         _terminate(children)
         _drain(children)
         for unit in units:
-            _read_back(unit)
+            _read_back(unit, smoke)
             _record_not_judged(unit, smoke, args)
     finally:
         smoke["running"] = {}
-        smoke["totals"] = {"cost_usd": _booked(smoke)}
+        # Two sums, named apart (ORCH-315): what the sessions themselves
+        # reported, and what the tier booked against its total -- a killed or
+        # designedly stopped leg is booked at its whole cap, because its real
+        # cost is unknown. The total is judged against the booked sum.
+        smoke["totals"] = {"cost_usd": _booked(smoke), "printed_usd": _printed(smoke)}
         _atomic_json(smoke_path, smoke)
 
     states = _probe_states(smoke, probes)
@@ -480,9 +504,11 @@ def _run_tier(args, probes, tier_dir: Path, smoke_path: Path, smoke: dict) -> in
         report["interrupted"] = True
     _atomic_json(tier_dir / REPORT_JSON, report)
     spent = _booked(smoke)
+    printed = _printed(smoke)
     if any(one["state"] == "not_run" for one in states) and spent > 0:
         print(
-            f"the total of {spent} dollars is spent: pass --total <more>",
+            f"the total of {spent} dollars is booked ({printed} printed by the "
+            "sessions): pass --total <more>",
             file=sys.stderr,
         )
     if was_interrupted:
@@ -549,6 +575,7 @@ def _make_unit(probe, try_number: int, tier_dir: Path, smoke: dict) -> _Unit:
             "exit_code": None,
             "session_id": "",
             "cost_usd": 0.0,
+            "printed_usd": 0.0,
             "num_turns": 0,
             "agent_starts": 0,
         }
@@ -652,6 +679,9 @@ def _spawn(leg_module, unit: _Unit, leg, args) -> subprocess.Popen:
     ]
     if args.claude_home:
         command += ["--claude-home", args.claude_home]
+    # ORCH-315: a loaded model server's stretch, carried to the leg's child
+    # (it is the child that caps the session's time).
+    command += ["--slow", str(args.slow)]
     run_dir = Path(unit.jobs[leg.name]["run_dir"])
     run_dir.mkdir(parents=True, exist_ok=True)
     # A stale final entry of a dead child is not this leg's evidence (5.1).
@@ -685,7 +715,7 @@ def _judge(unit: _Unit, smoke: dict, args) -> None:
     """One complete try: the children's states, the checks, the prompt
     counts (D6), the probe's state."""
     for leg in unit.probe.legs:
-        _read_back_leg(unit, leg)
+        _read_back_leg(unit, leg, smoke)
     for leg in unit.probe.legs:
         if unit.jobs[leg.name]["state"] == "crashed":
             _end_session_group(smoke, unit, leg)
@@ -710,14 +740,14 @@ def _judge(unit: _Unit, smoke: dict, args) -> None:
     state["state"] = "passed" if judged["ok"] else "failed"
 
 
-def _read_back(unit: _Unit) -> None:
+def _read_back(unit: _Unit, smoke: dict | None = None) -> None:
     for leg in unit.probe.legs:
         job = unit.jobs[leg.name]
         if job["process"] is not None and job["process"].poll() is not None:
-            _read_back_leg(unit, leg)
+            _read_back_leg(unit, leg, smoke)
 
 
-def _read_back_leg(unit: _Unit, leg) -> None:
+def _read_back_leg(unit: _Unit, leg, smoke: dict | None = None) -> None:
     job = unit.jobs[leg.name]
     if job["process"] is None:
         # The leg never started (the closer marked it not_run): no read-back,
@@ -763,6 +793,11 @@ def _read_back_leg(unit: _Unit, leg) -> None:
     job["exit_code"] = entry.get("exit_code")
     job["session_id"] = str(entry.get("session_id") or "")
     job["cost_usd"] = float(entry.get("cost_usd") or 0.0)
+    # The leg child's word about the main transcript it could not copy:
+    # surfaced in the tier's record, where the report's reader reads it
+    # (ORCH-310: the reason names both project folders when two hold the id).
+    if smoke is not None and entry.get("transcript_warning"):
+        smoke.setdefault("warnings", []).append(str(entry["transcript_warning"]))
 
 
 def _end_session_group(smoke: dict, unit: _Unit, leg) -> None:
@@ -806,6 +841,9 @@ def _record_not_judged(unit: _Unit, smoke: dict, args) -> None:
         trial_leg["exit_code"] = job["exit_code"]
         trial_leg["session_id"] = job["session_id"]
         trial_leg["cost_usd"] = job["cost_usd"]
+        trial_leg["printed_usd"] = _printed_of_attempt(
+            Path(trial_leg["run_dir"]), trial_leg.get("attempt")
+        )
     if not unit.trial.get("judged"):
         unit.trial["interrupted"] = True
 
@@ -822,6 +860,10 @@ def _remove_records(unit: _Unit, smoke: dict, args) -> None:
     if args.keep_sessions:
         return
     folders: dict[str, Path] = {}
+    # One removal per attempt: a shared run directory is walked once per
+    # leg, and an attempt whose records the first pass removed must not be
+    # looked up again (ORCH-310: the lookup reads what stands).
+    processed: set[tuple[str, str]] = set()
     for leg in unit.probe.legs:
         if not unit.jobs[leg.name]["session_id"]:
             continue
@@ -829,15 +871,22 @@ def _remove_records(unit: _Unit, smoke: dict, args) -> None:
         for attempt_dir in sorted(run_dir.glob("attempt-*")):
             if not attempt_dir.is_dir():
                 continue
+            key = (str(run_dir), attempt_dir.name)
+            if key in processed:
+                continue
             if not runner.attempt_session_id(run_dir, attempt_dir):
                 continue  # nothing recorded for the attempt: nothing to remove
+            processed.add(key)
+            # The slug folder is recorded before the removal: afterwards the
+            # transcript is gone, and the by-session-id lookup would find
+            # nothing to name the folder by (ORCH-310).
+            _touched_folder(folders, run_dir, attempt_dir)
             try:
                 runner.remove_session_records(run_dir, attempt_dir)
             except runner.ProbeError as exc:
                 smoke.setdefault("warnings", []).append(f"the records stay: {exc}")
                 smoke.setdefault("left_outside", []).append(str(exc))
                 continue
-            _touched_folder(folders, run_dir, attempt_dir)
     _name_left(folders, smoke)
 
 
@@ -882,15 +931,23 @@ def _close_after_kill(smoke: dict) -> None:
                 continue
             claims: dict = {}
             folders: dict[str, Path] = {}
+            swept: set[tuple[str, str]] = set()
             for name, leg in (trial.get("legs") or {}).items():
                 run_dir = Path(leg.get("run_dir", ""))
                 for attempt_dir in sorted(run_dir.glob("attempt-*")):
                     if attempt_dir.is_dir():
-                        _left_of(run_dir, attempt_dir, smoke, strict=False)
+                        key = (str(run_dir), attempt_dir.name)
+                        if key in swept:
+                            continue
+                        swept.add(key)
+                        # the folder named before the removal, whose
+                        # transcript the removal may take (ORCH-310)
                         _touched_folder(folders, run_dir, attempt_dir)
+                        _left_of(run_dir, attempt_dir, smoke, strict=False)
                 entry, recorded = _leg_entry(run_dir, name, leg, claims)
                 leg["cost_usd"] = float(entry.get("cost_usd") or 0.0) if entry else 0.0
-                leg["state"] = _closed_state(entry, recorded)
+                leg["printed_usd"] = _printed_of_attempt(run_dir, recorded)
+                leg["state"] = _closed_state(entry, bool(recorded))
                 if entry:
                     leg["exit_code"] = entry.get("exit_code")
                     leg["session_id"] = str(entry.get("session_id") or "")
@@ -914,8 +971,9 @@ def _leg_entry(run_dir: Path, name: str, leg: dict, claims: dict) -> tuple[dict,
     with no recorded n is a leg that made no attempt, and books nothing --
     every leg the runner starts gets its n at spawn, so no spare lookup
     reads a last entry that may be another leg's
-    (widen-e2e-smoke-r2-C1-2). Answers the entry and whether the row
-    recorded an attempt of its own."""
+    (widen-e2e-smoke-r2-C1-2). Answers the entry and the attempt's own
+    number, ``None`` when the row recorded no attempt of its own -- the
+    number the leg's printed cost reads its attempt's result by (ORCH-315)."""
     record = _read_json(run_dir / "run.json") or {}
     attempts = [one for one in record.get("attempts") or [] if isinstance(one, dict)]
     taken = claims.setdefault(str(run_dir), set())
@@ -924,7 +982,7 @@ def _leg_entry(run_dir: Path, name: str, leg: dict, claims: dict) -> tuple[dict,
         final = _read_json(run_dir / f"leg-{name}-final.json")
         recorded = final.get("n") if isinstance(final, dict) else None
     if recorded is None:
-        return {}, False
+        return {}, None
     mine = next(
         (
             one
@@ -934,9 +992,9 @@ def _leg_entry(run_dir: Path, name: str, leg: dict, claims: dict) -> tuple[dict,
         None,
     )
     if mine is None:
-        return {}, True
+        return {}, recorded
     taken.add(mine.get("n"))
-    return mine, True
+    return mine, recorded
 
 
 def _closed_state(entry: dict, recorded: bool) -> str:
@@ -957,15 +1015,16 @@ def _closed_state(entry: dict, recorded: bool) -> str:
 def _left_of(run_dir: Path, attempt_dir: Path, smoke: dict, *, strict: bool) -> list[str]:
     """The session records of one attempt, removed; a proof that fails is
     logged in the tier's record when the removal is a courteous one (a
-    resume's leftovers), and a loud ProbeError when the try is judged."""
+    resume's leftovers), in the warnings and in left_outside, as the judged
+    path logs it, and a loud ProbeError when the try is judged."""
     try:
         return runner.remove_session_records(run_dir, attempt_dir, strict=strict)
     except runner.ProbeError as exc:
         if not strict:
             smoke.setdefault("warnings", []).append(f"the records stay: {exc}")
+            smoke.setdefault("left_outside", []).append(str(exc))
             return []
         raise
-
 
 def _mark_not_run(unit: _Unit, smoke: dict) -> None:
     unit.trial["ok"] = False
@@ -974,6 +1033,16 @@ def _mark_not_run(unit: _Unit, smoke: dict) -> None:
         state["state"] = "not_run"
     for leg_name in unit.trial["legs"]:
         unit.trial["legs"][leg_name]["state"] = "not_run"
+
+
+def _two_tries_total(probes) -> float:
+    """The default total, sized for two tries of every probe at its legs'
+    caps (ORCH-315): the eleven probes' caps sum to 23.50 dollars a try, so
+    the default was 47.00 on the base -- probe 7's second try, a reservation
+    of 12.00, fits. ``--total`` overrides it."""
+    return round(
+        sum(float(leg.budget_usd) for probe in probes for leg in probe.legs) * 2, 4
+    )
 
 
 def _fits(cap: float, smoke: dict, reserved: float) -> bool:
@@ -992,6 +1061,28 @@ def _booked(smoke: dict) -> float:
             for leg in (trial.get("legs") or {}).values():
                 total += float(leg.get("cost_usd") or 0.0)
     return round(total, 4)
+
+
+def _printed(smoke: dict) -> float:
+    """The second sum (ORCH-315): what the sessions themselves reported,
+    apart from the booking -- a leg killed or stopped by design books its
+    whole cap, whose amount the platform never printed."""
+    total = 0.0
+    for state in smoke.get("probes", {}).values():
+        for trial in state.get("tries", []):
+            for leg in (trial.get("legs") or {}).values():
+                total += float(leg.get("printed_usd") or 0.0)
+    return round(total, 4)
+
+
+def _printed_of_attempt(run_dir: Path, attempt_n) -> float:
+    """One attempt's printed cost, from its own result record; 0.0 when the
+    attempt printed none (a kill before the result) or no number is
+    recorded."""
+    if not attempt_n:
+        return 0.0
+    data = _read_json(Path(run_dir) / f"attempt-{attempt_n}" / "result.json") or {}
+    return round(float(data.get("total_cost_usd") or 0.0), 4)
 
 
 def _terminate(children: list[subprocess.Popen]) -> None:

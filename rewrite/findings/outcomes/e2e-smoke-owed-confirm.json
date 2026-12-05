@@ -1,0 +1,38 @@
+[
+  {
+    "id": "ORCH-313",
+    "outcome": "not-fixed",
+    "what_was_done": "Not fixed for the real run it exists for. (1) The second leg's own command, run by the MAIN session with Bash, is blocked by the shipped gate-guard before it runs: walls.toml [main] grants the vsdd groups read, author and operator only (survey is the clerk's pipeline group). Reproduced through the real hook in the scripted world (clone of the mark b7cb61b8, the second leg's world call replaced by {\"tool\": \"Bash\", \"input\": {\"command\": SURVEY}}, the call a real session makes): the transcript reads 'vsdd-factory blocked this Bash call. [gate-guard/not_granted ...] Why: vsdd survey story is not in a group the main caller's row grants.', build/ stays empty, second_refused reads 'not measurable: no build/second.json', test_identity fails. The world passes only because it plays the leg through run_begin with answer_files, a path that skips _hook (the account itself measured the not_granted block). (2) Row e2e-smoke-p10-missing-file-passes is held only by a syntax error (its new text leaves try: unindented: 'the probe does not import: expected an indented block'); the valid break (the missing-file branch answering ok True) fails no test of test_e2e_smoke_probes.py or test_e2e_smoke_scripted.py. (3) The exit-code part (code == \"1\") dropped fails no test. (4) tests-e2e.md lines 78-79 and 121-122 still describe the second session starting the story workflow.",
+    "where": "next/tests/e2e/smoke/probes/p10_identity.py; next/tests/unit/e2e_smoke_world.py; next/tests/unit/e2e_smoke_breaks.json; rewrite/spec/packaging/tests-e2e.md"
+  },
+  {
+    "id": "ORCH-315",
+    "outcome": "not-fixed",
+    "what_was_done": "(b) and (c) hold (default total 47.0 measured in smoke.json for the eleven probes; --slow 2 recorded, caps unchanged). (a) is wrong on the resume: run.py::_close_after_kill calls _printed_of_attempt(run_dir, recorded) with the bool that _leg_entry returns, so it reads attempt-True/result.json and every closed leg's printed_usd is 0.0 (reproduced: a closed leg whose attempt-1/result.json holds total_cost_usd 0.07 is booked 0.07 and printed 0.0; _printed_of_attempt(run_dir, 1) gives 0.07). No test fails when the closing sentence loses its printed sum. tests-e2e.md line 86 still says '30 a run at most'.",
+    "where": "next/tests/e2e/smoke/run.py (_close_after_kill, the not_run sentence); rewrite/spec/packaging/tests-e2e.md"
+  },
+  {
+    "id": "ORCH-310",
+    "outcome": "not-fixed",
+    "what_was_done": "The lookup by session id holds (rows e2e-smoke-records-by-slug and e2e-smoke-many-folders-guess held; leg.py put back to the built name fails test_records_found_by_session_id). Open: (1) the copy's exactly-one rule has no test: leg.py's 'elif found:' made 'if found:' (the copy takes found[0] of two folders) and the whole of test_e2e_smoke_runner.py passes; the reason naming both paths goes to the leg child's stderr only. (2) platform-proven-3.md item 55 now says 2.1.336 turns 'every character but a letter or digit' into '-': the run measured '/', '.' and '_' only, and the sentence on what was probed was dropped.",
+    "where": "next/tests/e2e/smoke/leg.py (_copy_main_transcript); next/tests/unit/test_e2e_smoke_runner.py; rewrite/spec/topics/platform-proven-3.md"
+  },
+  {
+    "id": "ORCH-316",
+    "outcome": "not-fixed",
+    "what_was_done": "(a) and (b) hold (rows e2e-smoke-tool-key-read, e2e-smoke-meta-type-unread held; '?' for neither key held). (c) is not done for main denials: _denial_call reads the reason code from the denial record's own permissionDecision, which the platform's result never carries (its denial is {tool_name, tool_use_id, tool_input}, and the world writes that shape): a platform-shaped denial with the refusing transcript record carrying reasonCode needsApproval prints 'Bash:{\"command\": \"git push --force\"}' with no code. test_prompt_example_tool_name_key passes only on a fabricated denial that holds permissionDecision. The step refusal's '#code' suffix dropped fails no test.",
+    "where": "next/tests/e2e/smoke/runner.py (_denial_call, prompt_counts); next/tests/unit/test_e2e_smoke_probes.py"
+  },
+  {
+    "id": "ORCH-314",
+    "outcome": "not-fixed",
+    "what_was_done": "The argv fix holds: _command carries --disallowedTools ListAgents,SendMessage,RemoteTrigger,CronCreate,CronDelete,CronList,ScheduleWakeup on every session, one comma-joined word as claude --help gives it; row e2e-smoke-session-tools-allowed and the argv with one name missing both fail test_session_tools_are_disallowed. Open: (1) the names are held only against the constant: ListAgents removed from SESSION_TOOLS and all three tests pass; (2) the world's disallowed branch made 'if False:' and test_the_world_refuses_a_session_tool still passes (the shaped leg allows no tool, so the ordinary approval denial writes the same tool_name record); (3) tests-e2e.md's command block, 'as the driver's command builder lays it out', lacks the pair.",
+    "where": "next/tests/unit/test_e2e_probe.py; next/tests/unit/test_e2e_smoke_runner.py; rewrite/spec/packaging/tests-e2e.md"
+  },
+  {
+    "id": "widen-e2e-smoke-r3-C2-1",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts 2 (limit 75, a stopgap, ORCH-325; 'the limit of that day, 2,700') and 3 ([[doc:decisions]] for both BLUEPRINT.md#2.3 pointers) hold. Part 1 brings a new wrong count: the row of unit reads 'six parts of tests/unit/test_*.py and one of tests/hooks tests/conformance tests/cross', seven parts, where ci.yml on this base has five tests/unit parts (unit-1 to unit-5) and hooks, six.",
+    "where": "rewrite/spec/packaging/ci.md (the row of the job unit)"
+  }
+]

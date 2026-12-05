@@ -282,3 +282,20 @@ def subprocess_run(command, cwd: str) -> str:
     if done.returncode != 0:
         raise AssertionError(f"{' '.join(command)} failed: {done.stderr[:400]}")
     return done.stdout
+
+
+def test_session_tools_disallowed_in_the_attempt(smoke_env, tmp_path, monkeypatch):
+    """ORCH-314: the argv the smoke tier's scripted attempt records names the
+    platform's session tools for refusal, the same pair the story tier's
+    argv carries (held at the one builder, tests/unit/test_e2e_probe.py)."""
+    from tests.e2e.probe import SESSION_TOOLS
+
+    code, tier = run_tier(tmp_path, monkeypatch, runner.PROBES_DIR,
+                          probes=("inert",), tier_dir=tmp_path / "tier-dis")
+    assert code == 0
+    smoke = read_json(tier / "smoke.json")
+    for trial in smoke["probes"]["inert"]["tries"]:
+        for leg in trial["legs"].values():
+            command = read_json(Path(leg["run_dir"]) / "attempt-1" / "command.json")
+            argv = command["argv"]
+            assert argv[argv.index("--disallowedTools") + 1] == ",".join(SESSION_TOOLS)

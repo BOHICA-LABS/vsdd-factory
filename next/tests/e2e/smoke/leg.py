@@ -37,9 +37,9 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(_next))
 
 from tests.e2e.fixtures.load import LoadFailed, LoadRefused  # noqa: E402
-from tests.e2e.probe import _plugin_copy, project_slug, run_attempt  # noqa: E402
+from tests.e2e.probe import _plugin_copy, run_attempt  # noqa: E402
 from tests.e2e.smoke import projects  # noqa: E402
-from tests.e2e.smoke.runner import Leg, SmokeProbe  # noqa: E402
+from tests.e2e.smoke.runner import Leg, SmokeProbe, session_records  # noqa: E402
 
 DRIVER_AGENT_BUDGET = 12
 
@@ -96,7 +96,7 @@ def _run_leg(leg: Leg, probe: SmokeProbe, run_dir: Path, args) -> int:
         "plugin_source": source,
         "claude_bin": args.claude,
         "claude_home": args.claude_home or None,
-        "timeout_seconds": leg.minutes * 60.0,
+        "timeout_seconds": _seconds(leg, getattr(args, "slow", 1.0)),
         "budget_usd": leg.budget_usd,  # booked for a killed attempt (RE 3.1)
         "cost_usd": leg.budget_usd,  # booked when the result names no cost
         # D3: the stop file, answered as the time limit is.
@@ -114,9 +114,11 @@ def _run_leg(leg: Leg, probe: SmokeProbe, run_dir: Path, args) -> int:
     }
     driver_probe = _driver_form(leg, probe, run_dir)
     attempt = run_attempt(driver_probe, run_dir, options)
-    _copy_main_transcript(run_dir, attempt)
+    warning = _copy_main_transcript(run_dir, attempt)
     # The leg's own final entry, beside the run record: in a shared run
-    # directory the runner reads this, not run.json's last entry (5.2).
+    # directory the runner reads this, not run.json's last entry (5.2). A
+    # transcript the copy could not take rides in the entry as its warning,
+    # for the runner to surface in the tier's record (ORCH-310).
     _atomic_json(
         run_dir / f"leg-{leg.name}-final.json",
         {
@@ -127,6 +129,7 @@ def _run_leg(leg: Leg, probe: SmokeProbe, run_dir: Path, args) -> int:
             "kill": attempt.kill,
             "cost_usd": attempt.cost_usd,
             "timed_out": bool(attempt.killed and not attempt.kill),
+            "transcript_warning": warning,
         },
     )
     return 0
@@ -172,6 +175,13 @@ def _watch(run_dir: Path, leg: Leg):
     return _watch
 
 
+def _seconds(leg, slow: float) -> float:
+    """The leg's time cap in seconds: its minutes, stretched by ``--slow``
+    (ORCH-315, for a loaded model server). The factor touches no dollar
+    cap."""
+    return float(leg.minutes) * float(slow) * 60.0
+
+
 def _write_run_record(leg: Leg, run_dir: Path) -> None:
     """The run record the driver reads its cap and the workflow's file
     from (D2), written atomically, read fresh each time: the writes of one
@@ -195,21 +205,38 @@ def _write_run_record(leg: Leg, run_dir: Path) -> None:
     os.replace(tmp, path)
 
 
-def _copy_main_transcript(run_dir: Path, attempt) -> None:
+def _copy_main_transcript(run_dir: Path, attempt) -> str:
     """The main transcript, copied to ``attempt-<n>/main.jsonl`` when the
     leg ends (D4), so ``--assert-only`` works after the removal of the
-    session records."""
-    if attempt.session_id:
-        home = _home_of(attempt)
-        if home is not None:
-            source = (
-                home
-                / "projects"
-                / project_slug(Path(run_dir) / "project")
-                / f"{attempt.session_id}.jsonl"
-            )
-            if source.is_file():
-                shutil.copy2(source, attempt.directory / "main.jsonl")
+    session records. Found by the session id under ``<home>/projects/*/``
+    (ORCH-310), through the runner's one lookup ``session_records`` -- the
+    removal's symlink rule with it, a symlinked transcript found as itself
+    and never copied (e2e-smoke-owed-C1-6). None found, no copy; more than
+    one, no copy. Returns the warning to carry in the leg's final entry,
+    ``""`` when the copy stands or no session was made."""
+    if not attempt.session_id:
+        return ""
+    home = _home_of(attempt)
+    if home is None:
+        return ""
+    found = session_records(home, attempt.session_id)
+    if len(found) > 1:
+        warning = (
+            "the main transcript stands in more than one project folder of "
+            f"{home}/projects/: {', '.join(str(one) for one in found)}: not copied"
+        )
+    elif not found:
+        return ""
+    elif found[0].is_symlink():
+        warning = (
+            f"the main transcript {found[0]} is a symlink: not copied, the "
+            "link's target with it"
+        )
+    else:
+        shutil.copy2(found[0], attempt.directory / "main.jsonl")
+        return ""
+    print(warning, file=sys.stderr)
+    return warning
 
 
 def _home_of(attempt):
@@ -248,6 +275,7 @@ def _parse(argv):
     parser.add_argument("--claude", default="claude")
     parser.add_argument("--claude-home", default="")
     parser.add_argument("--plugin", default="")
+    parser.add_argument("--slow", type=float, default=1.0)
     return parser.parse_args(argv)
 
 

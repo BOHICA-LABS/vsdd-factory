@@ -2266,3 +2266,32 @@ def test_allowed_tools_cover_story_agents():
 good_plan = _good_plan
 standin = _standin
 capture = _capture
+
+
+def test_session_tools_are_disallowed(template, tmp_path):
+    """ORCH-314: the one builder of a real session's argv names the
+    platform's session tools for refusal, beside the ``--allowedTools``
+    pair, on every session -- held at the function and at the
+    ``command.json`` a scripted story attempt writes."""
+    from tests.e2e.probe import SESSION_TOOLS, _command
+
+    assert SESSION_TOOLS, "the session tools read from the platform's tool list"
+    # The names held by name (ORCH-314, the confirmed part 1): the measured
+    # leak and the messaging tool are in the constant, so a name dropped
+    # from it is a red here, not a silence.
+    for name in ("ListAgents", "SendMessage"):
+        assert name in SESSION_TOOLS, (name, SESSION_TOOLS)
+    argv = _command(
+        PROBE, run_dir=tmp_path, plugin=tmp_path, n=1, attempt_dir=tmp_path,
+        opts={"claude_bin": "claude", "user_settings": False},
+    )
+    assert argv[argv.index("--disallowedTools") + 1] == ",".join(SESSION_TOOLS)
+    # Beside the allowed pair: the refusal follows the allowance in the argv.
+    assert argv.index("--allowedTools") < argv.index("--disallowedTools")
+
+    run = Run(tmp_path, template)
+    run.plan.update({"result": BASE_RESULT, "exit_code": 0})
+    code, _out = run.run_main()
+    command = json.loads((run.dir / "attempt-1" / "command.json").read_text())
+    argv = command["argv"]
+    assert argv[argv.index("--disallowedTools") + 1] == ",".join(SESSION_TOOLS)

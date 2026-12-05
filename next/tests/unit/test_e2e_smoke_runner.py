@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import shutil
 import signal
 import subprocess
 import sys
@@ -20,7 +21,7 @@ from pathlib import Path
 
 import pytest
 
-from tests.e2e.probe import project_slug
+from tests.e2e.probe import platform_slug
 from tests.e2e.smoke import runner
 
 WORLD = Path(__file__).resolve().parent / "e2e_smoke_world.py"
@@ -50,6 +51,7 @@ TRIES_FAIL = {tries_fail!r}
 SCATTER = {scatter!r}
 STRIP = {strip!r}
 SID = {sid!r}
+TOOLS = {tools!r}
 NO_SESSION_FOLDER = {no_folder!r}
 
 
@@ -87,7 +89,7 @@ def _second_condition(run_dir) -> bool:
 
 
 _LEGS = [
-    Leg(name="one", recipe="bare", prompt="reply done", tools="Read",
+    Leg(name="one", recipe="bare", prompt="reply done", tools=TOOLS,
         budget_usd=BUDGET, minutes=MINUTES, strip=STRIP,
         stop_when=_stop if (STOP_AT_ONCE or STOP_RAISE) else None,
         start_when=_condition if RAISE else None),
@@ -103,7 +105,7 @@ WORLD = {{
             "reply": TOKEN_REPLY,
             "exit_code": 0,
             "exit_code_by_try": {{str(one): FAIL_EXIT for one in TRIES_FAIL}},
-            "sleep": (30 if STOP_AT_ONCE else {sleep!r}), "calls": [],
+            "sleep": (30 if STOP_AT_ONCE else {sleep!r}), "calls": {extra_calls!r},
             "scatter": (["readied"] if SCATTER else []), "cost_usd": 0.05}},
     "two": {{"session_id": "smoke-shaped-two", "reply": TOKEN_REPLY, "calls": [],
             "cost_usd": 0.05}},
@@ -165,7 +167,9 @@ def shaped_probe_dir(tmp_path: Path, count: int = 1, **plan) -> Path:
     plan.setdefault("sleep", 0)
     plan.setdefault("strip", ())
     plan.setdefault("sid", "smoke-shaped-one")
+    plan.setdefault("extra_calls", [])
     plan.setdefault("no_folder", False)
+    plan.setdefault("tools", "Read")
     for index in range(count):
         text = TESTABLE.format(**plan)
         text = text.replace("number=90", f"number={90 + index}")
@@ -311,7 +315,7 @@ def test_flags(smoke_env, tmp_path, monkeypatch):
     assert code == 0
     record = read_json(next((tier / "p01_inert.1").glob("*/attempt-1/command.json")))
     home = Path(record["claude_home"])
-    slug = project_slug(next((tier / "p01_inert.1").glob("*/project")))
+    slug = platform_slug(next((tier / "p01_inert.1").glob("*/project")))
     session = read_json(tier / "smoke.json")["probes"]["inert"]["tries"][0]["legs"]["read"]["session_id"]
     assert (home / "projects" / slug / session).is_dir()
 
@@ -384,6 +388,14 @@ def test_refusals(smoke_env, tmp_path, monkeypatch, capsys):
     assert run_module.main([*arguments([]), "mystery"]) == 2
     # --jobs 0
     assert run_module.main([*arguments([]), "--jobs", "0"]) == 2
+    # --slow: a factor the legs' minutes cannot take is refused beside the
+    # R1 refusals, before anything is made (e2e-smoke-owed-C1-3): zero makes
+    # the time cap 0, which the driver reads as none, a negative one ends
+    # every leg at once, and only a positive finite number stretches.
+    for factor in ("0", "-1", "nan"):
+        assert run_module.main([*arguments([]), "--slow", factor]) == 2, factor
+        assert "no positive finite factor" in capsys.readouterr().err
+    assert not (tmp_path / "tier" / SMOKE_JSON).exists()
     # a bad option: a refusal, never a raised SystemExit
     assert run_module.main([*arguments([]), "--nope"]) == 2
     # an ill-shaped record: a probe whose state is not a smoke state is a
@@ -483,7 +495,7 @@ def test_retry(smoke_env, tmp_path, monkeypatch):
     for name in ("p90_shaped.1", "p90_shaped.2"):
         run_dir = tier / name / "one"
         command = read_json(run_dir / "attempt-1" / "command.json")
-        slug = project_slug(run_dir / "project")
+        slug = platform_slug(run_dir / "project")
         folder = Path(command["claude_home"]) / "projects" / slug
         for entry in read_json(run_dir / "run.json")["attempts"]:
             sid = entry["session_id"]
@@ -990,7 +1002,25 @@ def test_resume(smoke_env, tmp_path, monkeypatch, capsys):
         "timed_out": False, "watch_error": "",
     }]
     (run_dir / "run.json").write_text(json.dumps(record), encoding="utf-8")
-    slug = project_slug(run_dir / "project")
+    # The closed leg's printed cost, read from the attempt's own result
+    # record (ORCH-315): a closed leg whose attempt printed 0.07 is booked
+    # 0.07 printed, not 0.0.
+    result_file = run_dir / "attempt-1" / "result.json"
+    result_file.write_text(json.dumps({"total_cost_usd": 0.07}), encoding="utf-8")
+    # The world's own records of the interrupted try (session
+    # smoke-shaped-one) stand under this try's folder; the rewrite above
+    # supersedes that identity, and the sweep of the closed try takes what
+    # its record names. The superseded records go with the rewrite, so the
+    # third try's id is alone in the home, as a real run's ids are
+    # (ORCH-310: the records are found by the session id).
+    slug = platform_slug(run_dir / "project")
+    superseded = tmp_path / "claude" / "projects" / slug
+    for orphan in (superseded / "smoke-shaped-one",
+                   superseded / "smoke-shaped-one.jsonl"):
+        if orphan.is_dir() and not orphan.is_symlink():
+            shutil.rmtree(orphan)
+        elif orphan.exists() or orphan.is_symlink():
+            orphan.unlink()
     session = tmp_path / "claude" / "projects" / slug / "smoke-leftbehind"
     session.mkdir(parents=True, exist_ok=True)
     (session / "a-record.json").write_text("{}\n", encoding="utf-8")
@@ -1010,6 +1040,8 @@ def test_resume(smoke_env, tmp_path, monkeypatch, capsys):
     assert state["tries"][0]["judged"] is True
     assert state["tries"][1]["judged"] is True and state["tries"][1]["closed"] is True
     assert state["tries"][1]["legs"]["one"]["cost_usd"] == 0.05
+    # the printed sum is the attempt's own result's (ORCH-315)
+    assert state["tries"][1]["legs"]["one"]["printed_usd"] == pytest.approx(0.07)
     # The closed leg's state comes from the entry its one key names: the
     # planted leg was killed stopped, and no row carries a state outside
     # 3.1's five (widen-e2e-smoke-r2-C2-1).
@@ -1228,10 +1260,14 @@ def test_resume_killed_first_try_still_gets_two(smoke_env, tmp_path, monkeypatch
     while time.monotonic() < deadline and _pid_alive(child_pid):
         time.sleep(0.25)
     # The resume: try 1 closed unjudged, then the probe's two judged tries.
+    # The total covers the closed try's booked cap besides the two judged
+    # tries (the default is two tries of every probe at the legs' caps; the
+    # kill's booking stands beside them, ORCH-315).
     monkeypatch.setenv("SMOKE_CALLER_PROOF", "1")
     arguments = [
         "shaped", "--dir", str(tier), "--plugin", str(REPO_PLUGIN),
         "--claude", str(world_claude(tmp_path)), "--claude-home", str(tmp_path / "claude"),
+        "--total", "2",
     ]
     assert run_module.main(arguments) == 1
     state = read_json(tier / "smoke.json")["probes"]["shaped"]
@@ -1270,7 +1306,7 @@ def test_resume_shared_directory_costs(smoke_env, tmp_path, monkeypatch):
             # memory/ beside them (widen-e2e-smoke-r2-C2-2): the resume's
             # sweep takes both sessions, and names what stays once, after
             # the run directory's last removal.
-            base = claude / "projects" / project_slug(run_dir / "project")
+            base = claude / "projects" / platform_slug(run_dir / "project")
             for sid in ("smoke-share-one", "smoke-share-two"):
                 (base / sid).mkdir(parents=True)
                 (base / f"{sid}.jsonl").write_text("", encoding="utf-8")
@@ -1484,7 +1520,7 @@ def test_remove(smoke_env, tmp_path, monkeypatch):
     run_dir = Path(leg["run_dir"])
     command = read_json(run_dir / "attempt-1" / "command.json")
     home = Path(command["claude_home"])
-    slug = project_slug(run_dir / "project")
+    slug = platform_slug(run_dir / "project")
     session_id = leg["session_id"]
     assert re.fullmatch(r"[A-Za-z0-9-]{8,}", session_id)
     folder = home / "projects" / slug
@@ -1512,13 +1548,16 @@ def test_remove_proofs(smoke_env, tmp_path, monkeypatch):
         run_dir = tmp_path / f"run-{next(plants)}"
         attempt = run_dir / "attempt-1"
         attempt.mkdir(parents=True)
-        claude_home = tmp_path / "home"
+        # One home per planting: the records are found by the session id
+        # under exactly one project folder of the home (ORCH-310), so one
+        # scenario's session id must not stand in another scenario's home.
+        claude_home = tmp_path / f"home-{next(plants)}"
         if home:
             (attempt / "command.json").write_text(
                 json.dumps({"claude_home": str(claude_home)}), encoding="utf-8")
         (run_dir / "run.json").write_text(json.dumps(
             {"attempts": [{"n": 1, "session_id": session_id}]}), encoding="utf-8")
-        slug = project_slug(run_dir / "project")
+        slug = platform_slug(run_dir / "project")
         base = claude_home / "projects" / slug
         base.mkdir(parents=True, exist_ok=True)
         (base / "memory").mkdir(exist_ok=True)  # the slug folder's own memory/
@@ -1621,7 +1660,7 @@ def test_remove_at_closer(smoke_env, tmp_path, monkeypatch):
     assert legs["two"]["state"] == "not_run"
     run_dir = Path(legs["one"]["run_dir"])
     command = read_json(run_dir / "attempt-1" / "command.json")
-    slug = project_slug(run_dir / "project")
+    slug = platform_slug(run_dir / "project")
     sid = legs["one"]["session_id"]
     assert sid
     folder = Path(command["claude_home"]) / "projects" / slug
@@ -1643,7 +1682,7 @@ def test_remove_weak_session(smoke_env, tmp_path, monkeypatch):
     assert "probes" in report and "left_outside" in report
     run_dir = tier / "p90_shaped.1" / "one"
     command = read_json(run_dir / "attempt-1" / "command.json")
-    slug = project_slug(run_dir / "project")
+    slug = platform_slug(run_dir / "project")
     sid = read_json(tier / "smoke.json")["probes"]["shaped"]["tries"][-1]["legs"]["one"]["session_id"]
     base = Path(command["claude_home"]) / "projects" / slug
     assert not (base / f"{sid}.jsonl").exists()   # the transcript went
@@ -1658,7 +1697,7 @@ def test_remove_weak_session(smoke_env, tmp_path, monkeypatch):
     report = read_json(tier / "report.json")
     assert "probes" in report and "left_outside" in report
     command = read_json(tier / "p90_shaped.1" / "one" / "attempt-1" / "command.json")
-    base = Path(command["claude_home"]) / "projects" / project_slug(
+    base = Path(command["claude_home"]) / "projects" / platform_slug(
         tier / "p90_shaped.1" / "one" / "project")
     assert (base / "AB").is_dir() and (base / "AB.jsonl").is_file()
     smoke = read_json(tier / "smoke.json")
@@ -1688,7 +1727,7 @@ def test_remove_records_skip_and_refusal(tmp_path):
         json.dumps({"claude_home": str(claude)}), encoding="utf-8")
     (run_dir / "attempt-2" / "platform").mkdir()
     (run_dir / "attempt-2" / "main.jsonl").write_text("[]\n", encoding="utf-8")
-    base = claude / "projects" / project_slug(run_dir / "project")
+    base = claude / "projects" / platform_slug(run_dir / "project")
     (base / "smoke-recorded").mkdir(parents=True)
     (base / "smoke-recorded.jsonl").write_text("[]\n", encoding="utf-8")
     (base / "memory").mkdir()
@@ -1773,3 +1812,293 @@ def test_assert_only(smoke_env, tmp_path, monkeypatch):
     assert ran["ok"], ran
     report = read_json(tier / "report.json")
     assert report["ok"] is True
+
+
+# --------------------------------------------------------------------------
+# ORCH-310: the session's records are found by the session id
+
+def test_records_found_by_session_id(smoke_env, tmp_path, monkeypatch):
+    """A run directory whose path holds an underscore AND a dot -- every try
+    directory of the tier does (``p<nn>_<name>.<try>``): the main transcript
+    is copied, the session's records are found by the session id and
+    removed, and ``left_outside`` names nothing that was removed. The
+    platform 2.1.336 names the project's session folder with every
+    character that is no letter or digit a ``-``; the tier builds no folder
+    name (ORCH-310)."""
+    probes = shaped_probe_dir(tmp_path)
+    code, tier = run_tier(tmp_path, monkeypatch, probes, tier_dir=tmp_path / "tier-slug")
+    assert code == 0, read_json(tier / "smoke.json")["probes"]["shaped"]["tries"][-1]
+    smoke = read_json(tier / "smoke.json")
+    trial = smoke["probes"]["shaped"]["tries"][-1]
+    run_dir = Path(trial["legs"]["one"]["run_dir"])
+    # the try directory of the tier: p<nn>_<name>.<try>
+    assert "_" in run_dir.parent.name and "." in run_dir.parent.name, run_dir
+    assert (run_dir / "attempt-1" / "main.jsonl").is_file()
+    home = tmp_path / "claude"
+    hits = list((home / "projects").glob(f"*/{read_json(run_dir / 'run.json')['attempts'][-1]['session_id']}*"))
+    assert not hits, hits
+    report = read_json(tier / "report.json")
+    assert report["left_outside"] == []
+
+
+def test_two_project_folders_refuse_removal(smoke_env, tmp_path, monkeypatch):
+    """The session id standing under two project folders of the same home is
+    no guess: the removal refuses, naming both paths (ORCH-310)."""
+    home = tmp_path / "claude"
+    run_dir = tmp_path / "run"
+    (run_dir / "attempt-1").mkdir(parents=True)
+    session_id = "smoke-twofolders"
+    for folder in ("first", "second"):
+        base = home / "projects" / folder
+        base.mkdir(parents=True)
+        (base / f"{session_id}.jsonl").write_text("{}\n", encoding="utf-8")
+        (base / session_id).mkdir()
+    (run_dir / "attempt-1" / "command.json").write_text(json.dumps({
+        "argv": [], "cwd": str(run_dir), "claude_home": str(home), "removed_env": [],
+    }), encoding="utf-8")
+    (run_dir / "run.json").write_text(json.dumps({
+        "attempts": [{"n": 1, "session_id": session_id, "exit_code": 0}],
+        "cost_usd": 0.0,
+    }), encoding="utf-8")
+    import pytest
+
+    from tests.e2e.smoke.runner import ProbeError
+
+    with pytest.raises(ProbeError) as raised:
+        runner.remove_session_records(run_dir, run_dir / "attempt-1")
+    text = str(raised.value)
+    assert "more than one" in text
+    assert f"first/{session_id}.jsonl" in text
+    assert "second" in text
+
+
+# --------------------------------------------------------------------------
+# ORCH-315: the two sums, the default total, --slow
+
+def test_totals_carry_both_sums(smoke_env, tmp_path, monkeypatch):
+    """A tier with one designedly stopped leg reports apart what the sessions
+    printed and what the tier booked against its total: they differ by the
+    stopped leg's cap, less the cost its sessions reported (ORCH-315)."""
+    probes = shaped_probe_dir(tmp_path, stop_at_once=True, budget=0.5)
+    code, tier = run_tier(tmp_path, monkeypatch, probes, tier_dir=tmp_path / "tier-sums")
+    assert code == 0, read_json(tier / "smoke.json")["probes"]["shaped"]["tries"][-1]
+    smoke = read_json(tier / "smoke.json")
+    trial = smoke["probes"]["shaped"]["tries"][-1]
+    assert trial["legs"]["one"]["state"] == "stopped"
+    assert trial["legs"]["one"]["cost_usd"] == 0.5  # booked at its whole cap
+    assert trial["legs"]["one"]["printed_usd"] == 0.0  # it printed none
+    totals = smoke["totals"]
+    assert totals["cost_usd"] == 0.5
+    assert totals["printed_usd"] == 0.0
+    report = read_json(tier / "report.json")
+    assert report["totals"]["cost_usd"] == 0.5
+    assert report["totals"]["printed_usd"] == 0.0
+
+
+def test_default_total_sizes_two_tries(smoke_env, tmp_path, monkeypatch):
+    """The default total is the legs' caps summed for two tries of every
+    probe, not a constant typed beside them (ORCH-315); ``--total`` still
+    overrides it."""
+    from tests.e2e.smoke.run import _two_tries_total
+
+    probes = shaped_probe_dir(tmp_path)
+    code, tier = run_tier(tmp_path, monkeypatch, probes, tier_dir=tmp_path / "tier-def")
+    assert code == 0, read_json(tier / "smoke.json")["probes"]["shaped"]["tries"][-1]
+    smoke = read_json(tier / "smoke.json")
+    assert smoke["total_usd"] == _two_tries_total(_shaped_only(tmp_path, probes)), \
+        smoke["total_usd"]
+    code, tier = run_tier(tmp_path, monkeypatch, probes, extra=("--total", "30"),
+                          tier_dir=tmp_path / "tier-override")
+    assert read_json(tier / "smoke.json")["total_usd"] == 30.0
+
+
+def _shaped_only(tmp_path, probes: Path):
+    from tests.e2e.smoke import runner as runner_module
+
+    saved = runner_module.PROBES_DIR
+    runner_module.PROBES_DIR = probes
+    try:
+        return runner_module.discover()
+    finally:
+        runner_module.PROBES_DIR = saved
+
+
+def test_slow_stretches_minutes_only(smoke_env, tmp_path, monkeypatch):
+    """``--slow`` multiplies every leg's minutes for a loaded model server
+    and no dollar cap (ORCH-315): the factor rides to the leg's child, the
+    time cap stretches, the caps and the total stay as they are. A designed
+    stop books the leg's own cap -- not the factor times it."""
+    from tests.e2e.smoke.leg import _seconds
+    from tests.e2e.smoke.runner import Leg as SmokeLeg
+
+    leg = SmokeLeg(name="one", recipe="bare", prompt="", budget_usd=0.5, minutes=5)
+    assert _seconds(leg, 1.0) == 300.0
+    assert _seconds(leg, 2.0) == 600.0
+    probes = shaped_probe_dir(tmp_path, stop_at_once=True, budget=0.5)
+    code, tier = run_tier(tmp_path, monkeypatch, probes, extra=("--slow", "2"),
+                          tier_dir=tmp_path / "tier-slow")
+    assert code == 0, read_json(tier / "smoke.json")["probes"]["shaped"]["tries"][-1]
+    smoke = read_json(tier / "smoke.json")
+    assert smoke["slow"] == 2.0
+    trial = smoke["probes"]["shaped"]["tries"][-1]
+    assert trial["legs"]["one"]["state"] == "stopped"
+    # the designed stop books the cap, the factor never touches a dollar
+    assert trial["legs"]["one"]["cost_usd"] == 0.5
+    assert trial["legs"]["one"]["printed_usd"] == 0.0
+    report = read_json(tier / "report.json")
+    assert report["totals"]["cost_usd"] == 0.5
+    assert report["totals"]["printed_usd"] == 0.0
+
+
+# --------------------------------------------------------------------------
+# ORCH-314: the world refuses the session tools as the platform does
+
+def test_the_world_refuses_a_session_tool(smoke_env, tmp_path, monkeypatch):
+    """A scripted session asked for a session tool is refused the way the
+    platform refuses a disallowed tool: the leg's own tools allow the call
+    -- ``ListAgents`` named on ``--allowedTools`` -- so only the
+    ``--disallowedTools`` pair refuses it, its denial record carrying
+    ``tool_name`` with the call's id and input, and its refusing transcript
+    record carrying the platform's reason ``disallowedTool``
+    (ORCH-314, ORCH-316)."""
+    probes = shaped_probe_dir(
+        tmp_path, tools="Read,ListAgents",
+        extra_calls=[{"tool": "ListAgents", "input": {"command": "who"}}],
+    )
+    code, tier = run_tier(tmp_path, monkeypatch, probes, tier_dir=tmp_path / "tier-tool")
+    assert code == 0, read_json(tier / "smoke.json")["probes"]["shaped"]["tries"][-1]
+    smoke = read_json(tier / "smoke.json")
+    run_dir = Path(smoke["probes"]["shaped"]["tries"][-1]["legs"]["one"]["run_dir"])
+    result = read_json(run_dir / "attempt-1" / "result.json")
+    denials = result["permission_denials"]
+    assert [one["tool_name"] for one in denials] == ["ListAgents"], denials
+    assert denials[0]["tool_use_id"] == "tool-000"
+    assert denials[0]["tool_input"] == {"command": "who"}
+    # the refusing record on the main transcript: the platform's reason
+    records = [
+        json.loads(line)
+        for line in (run_dir / "attempt-1" / "main.jsonl")
+        .read_text(encoding="utf-8")
+        .splitlines()
+        if line
+    ]
+    refused = [
+        one for one in records
+        if one.get("permissionDecision", {}).get("reasonCode") == "disallowedTool"
+        and any(
+            item.get("tool_use_id") == "tool-000"
+            for item in (one.get("message") or {}).get("content") or []
+            if isinstance(item, dict)
+        )
+    ]
+    assert len(refused) == 1, records[-2:]
+    report = read_json(tier / "report.json")
+    prompts = report["probes"][0]["tries"][-1]["prompts"]
+    main = next(one for one in prompts if one["scope"] == "main")
+    assert main["count"] == 1
+    assert main["calls"][0].startswith("ListAgents:")
+
+
+# --------------------------------------------------------------------------
+# ORCH-310: the copy's exactly-one rule, the record's warning on the record
+
+def test_two_project_folders_warn_in_the_tier(smoke_env, tmp_path, monkeypatch):
+    """Two project folders of one home holding the session id: the leg
+    child copies nothing -- no ``attempt-1/main.jsonl`` -- and the reason
+    naming both paths reaches the tier's record (ORCH-310)."""
+    home = tmp_path / "claude"
+    for folder in ("first", "second"):
+        base = home / "projects" / folder
+        base.mkdir(parents=True, exist_ok=True)
+        (base / "smoke-shaped-one.jsonl").write_text("{}\n", encoding="utf-8")
+        (base / "smoke-shaped-one").mkdir()
+    probes = shaped_probe_dir(tmp_path)
+    code, tier = run_tier(tmp_path, monkeypatch, probes, tier_dir=tmp_path / "tier-warn")
+    assert code == 0, read_json(tier / "smoke.json")["probes"]["shaped"]["tries"][-1]
+    trial = read_json(tier / "smoke.json")["probes"]["shaped"]["tries"][-1]
+    run_dir = Path(trial["legs"]["one"]["run_dir"])
+    # the copy is absent, and the reason names both paths in the record
+    assert not (run_dir / "attempt-1" / "main.jsonl").exists()
+    warnings = read_json(tier / "smoke.json").get("warnings", [])
+    assert any(
+        "more than one project folder" in one and "first" in one and "second" in one
+        for one in warnings
+    ), warnings
+
+
+def test_session_folder_removed_without_transcript(tmp_path):
+    """A closed try whose session made its folder and no transcript -- a
+    kill leaves exactly that: the resume's courteous sweep takes the
+    folder, found by the session id beside the transcripts' parents
+    (e2e-smoke-owed-C1-4)."""
+    from tests.e2e.smoke.runner import remove_session_records
+
+    home = tmp_path / "claude"
+    run_dir = tmp_path / "run"
+    (run_dir / "attempt-1").mkdir(parents=True)
+    session_id = "smoke-folderonly"
+    base = home / "projects" / platform_slug(run_dir / "project")
+    (base / session_id).mkdir(parents=True)
+    (base / "memory").mkdir(parents=True)
+    (run_dir / "attempt-1" / "command.json").write_text(json.dumps({
+        "argv": [], "cwd": str(run_dir), "claude_home": str(home), "removed_env": [],
+    }), encoding="utf-8")
+    (run_dir / "run.json").write_text(json.dumps({
+        "attempts": [{"n": 1, "session_id": session_id}], "cost_usd": 0.0,
+    }), encoding="utf-8")
+    left = remove_session_records(run_dir, run_dir / "attempt-1", strict=False)
+    assert not (base / session_id).exists()
+    assert (base / "memory").is_dir()
+    assert any("memory" in one for one in left)
+
+
+def test_transcript_symlink_found_not_followed(tmp_path):
+    """A symlinked transcript is found by the one lookup and never
+    followed: the removal refuses it (5.3), and the leg child copies
+    nothing, its warning returned for the tier's record
+    (e2e-smoke-owed-C1-6)."""
+    from types import SimpleNamespace
+
+    from tests.e2e.smoke.leg import _copy_main_transcript
+
+    home = tmp_path / "claude"
+    session_id = "smoke-symlinked"
+    base = home / "projects" / platform_slug(tmp_path / "project")
+    base.mkdir(parents=True)
+    target = base / "elsewhere.jsonl"
+    target.write_text("[]\n", encoding="utf-8")
+    transcript = base / f"{session_id}.jsonl"
+    transcript.symlink_to(target)
+    found = runner.session_records(home, session_id)
+    assert found == [transcript], found
+    attempt_dir = tmp_path / "attempt-1"
+    attempt_dir.mkdir()
+    (attempt_dir / "command.json").write_text(
+        json.dumps({"claude_home": str(home)}), encoding="utf-8")
+    attempt = SimpleNamespace(session_id=session_id, directory=attempt_dir)
+    warning = _copy_main_transcript(tmp_path, attempt)
+    assert "symlink" in warning, warning
+    assert not (attempt_dir / "main.jsonl").exists()
+    assert transcript.is_symlink()
+
+
+# --------------------------------------------------------------------------
+# ORCH-315: the not_run sentence carries both sums
+
+def test_not_run_sentence_names_both_sums(smoke_env, tmp_path, monkeypatch, capsys):
+    """A probe not run for the total: the closing line prints the booked
+    sum and the sessions' printed sum apart (ORCH-315)."""
+    probes = shaped_probe_dir(tmp_path, count=2)
+    code, tier = run_tier(
+        tmp_path, monkeypatch, probes, probes=("shaped", "shaped1"),
+        tier_dir=tmp_path / "tier-notrun", extra=("--total", "0.5"),
+    )
+    assert code == 1
+    smoke = read_json(tier / "smoke.json")
+    booked = smoke["totals"]["cost_usd"]
+    printed = smoke["totals"]["printed_usd"]
+    assert booked > 0, smoke["totals"]
+    err = capsys.readouterr().err
+    assert "pass --total" in err, err
+    assert f"the total of {booked} dollars is booked" in err, err
+    assert f"({printed} printed by the sessions)" in err, err

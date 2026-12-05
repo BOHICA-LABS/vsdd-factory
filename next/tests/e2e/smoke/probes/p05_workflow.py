@@ -35,18 +35,18 @@ def _platform_script_evidence(evidence):
     recorded = str(record.get("scriptPath") or "")
     if not recorded or Path(recorded).is_file():
         return None  # the original stands: the check reads it where it lies
-    from tests.e2e.smoke import runner
-
-    try:
-        _home, folders = runner.session_folders(Path(evidence.run_dir), Path(last.directory))
-    except runner.ProbeError:
+    # The session folder the recorded path names is gone by now -- the
+    # judged try's removal took it -- so the relative part is read from the
+    # path itself: the segment under the session id, which the attempt's
+    # own platform copy mirrors (ORCH-310; D4). No lookup of the folder by
+    # its name and none by a record that no longer stands.
+    parts = Path(recorded).parts
+    if last.session_id not in parts:
         return None
-    if _home == Path("") or not folders:
+    tail = parts[parts.index(last.session_id) + 1:]
+    if not tail:
         return None
-    try:
-        relative = Path(recorded).relative_to(folders[0])
-    except ValueError:
-        return None  # the scriptPath lies outside the attempt's session folder
+    relative = Path(*tail)
     mine = Path(last.platform) / relative
     if not mine.is_file():
         return None

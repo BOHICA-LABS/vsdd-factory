@@ -1297,6 +1297,23 @@ SESSION_SETTINGS = {
     "attribution": {"commit": "", "pr": ""},
 }
 
+#: The platform's session tools a test session may not have: the tools that
+#: reach OTHER sessions of the machine or of the account, or that outlive the
+#: session that calls them (ORCH-314; the names read from the tool list of
+#: the platform 2.1.33x by the orchestrating session on 2026-12-04). A later
+#: platform's new session tool is added here. No page of rewrite/spec carries
+#: the table of the platform's tools yet -- a finding for the spec round
+#: names the page that should, and the list here follows it when one does.
+SESSION_TOOLS = (
+    "ListAgents",
+    "SendMessage",
+    "RemoteTrigger",
+    "CronCreate",
+    "CronDelete",
+    "CronList",
+    "ScheduleWakeup",
+)
+
 
 def _command(probe: Probe, *, run_dir: Path, plugin: Path, n: int, attempt_dir: Path,
              opts: dict) -> list[str]:
@@ -1308,6 +1325,13 @@ def _command(probe: Probe, *, run_dir: Path, plugin: Path, n: int, attempt_dir: 
         # C1: the pair stands in the line only when the probe names tools
         # (a session of the smoke tier names none of its own).
         *(["--allowedTools", probe.allowed_tools] if probe.allowed_tools else []),
+        # The session tools, named for refusal on every session (ORCH-314):
+        # the platform's tool table needs no permission, so --allowedTools
+        # alone leaves a test session free to read the machine's other
+        # sessions and to try to message them. One comma-joined word, the
+        # form `claude --help` gives for several names ("Comma or
+        # space-separated list of tool names to deny").
+        *("--disallowedTools", ",".join(SESSION_TOOLS)),
         "--settings", json.dumps(SESSION_SETTINGS),
         "--output-format", "json",
         "--model", _session_model(probe, evidence_tier_of(run_dir)),
@@ -1602,14 +1626,31 @@ def _refused_step_calls(attempt: Attempt) -> list[tuple[str, str, str]]:
     other than a hook, or whose text has 'requires approval'. Returns one
     (agent, tool, input) triple per refusal, the input being the refused
     ``tool_use`` call's own input (S6R-first-run-16), not the serialised
-    result item."""
-    refusals: list[tuple[str, str, str]] = []
+    result item. The agent's type, when no progress record names it, comes
+    from the ``agent-<id>.meta.json`` beside the agent's transcript
+    (ORCH-316: a real attempt's records were empty)."""
+    return [
+        (one["agent"], one["tool"], one["input"])
+        for one in refused_step_refusals(attempt)
+    ]
+
+
+def refused_step_refusals(attempt: Attempt) -> list[dict]:
+    """The step refusals of item 52 with their parts (ORCH-316): one dict
+    per refusal, with ``agent`` (the agent's type, ``?`` when neither a
+    progress record nor the transcript's meta file names it), ``tool``,
+    ``input`` (the refused call's input, serialised, cut to a line) and
+    ``code`` (the refusing record's ``permissionDecision.reasonCode``, ``
+    ``""`` when it carries none)."""
+    refusals: list[dict] = []
     for agent_id, lines in attempt.transcripts.items():
         agent_type = ""
         for record in attempt.records:
             for entry in record.get("workflowProgress", []):
                 if entry.get("agentId") == agent_id:
                     agent_type = str(entry.get("agentType", agent_id))
+        if not agent_type:
+            agent_type = _meta_agent_type(attempt, agent_id)
         for record in lines:
             if record.get("type") != "user":
                 continue
@@ -1624,8 +1665,27 @@ def _refused_step_calls(attempt: Attempt) -> list[tuple[str, str, str]]:
                 )
                 if refused:
                     tool, tool_input = _tool_use_of(lines, item)
-                    refusals.append((agent_type, tool, json.dumps(tool_input)[:200]))
+                    refusals.append({
+                        "agent": agent_type or "?",
+                        "tool": tool,
+                        "input": json.dumps(tool_input)[:200],
+                        "code": str(decision.get("reasonCode", "") or ""),
+                    })
     return refusals
+
+
+def _meta_agent_type(attempt: Attempt, agent_id: str) -> str:
+    """The agent's type from the ``agent-<id>.meta.json`` beside the agent's
+    transcript, when the run record's progress names none (ORCH-316): an
+    empty word when no meta file is there or none names a type."""
+    for path in sorted((attempt.directory / "platform" / "subagents")
+                       .rglob(f"agent-{agent_id}.meta.json")):
+        try:
+            meta = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return ""
+        return str(meta.get("agentType") or "")
+    return ""
 
 
 def _tool_use_of(lines: list[dict], result_item: dict) -> tuple[str, dict]:
@@ -1679,10 +1739,22 @@ def _event_lines_from(project: Path) -> list[dict]:
 
 
 def project_slug(project: Path) -> str:
-    """The platform's session-folder slug of a project path: each ``/`` and
-    ``.`` a ``-`` (item 55). The same rule the platform itself applies when
-    it lays ``<home>/projects/<slug>/<session id>/`` down (E2RUN-7)."""
+    """The story tier's older slug of a project path: each ``/`` and ``.``
+    a ``-`` (item 55). This is NOT the platform's own rule any more: the
+    platform 2.1.336 also turns ``_`` into ``-`` (Linux, measured on the
+    first real smoke run, ORCH-310; :func:`platform_slug`), and a later one
+    may turn more. Kept for its readers; nothing finds a session's records
+    by a name this builds (they are found by the session id)."""
     return str(project).replace("/", "-").replace(".", "-")
+
+
+def platform_slug(project: Path) -> str:
+    """The platform's session-folder name, as the real run measured it
+    (2.1.336, Linux; ORCH-310): every character that is no letter or digit
+    a ``-`` -- ``/``, ``.`` and ``_`` among them, and a later platform may
+    turn more. The smoke tier's stand-in names its folders with this; no
+    reader of the tier builds a folder name to find a session's records."""
+    return re.sub(r"[^A-Za-z0-9]", "-", str(project))
 
 
 def slow_hook_lines(project: Path) -> int:

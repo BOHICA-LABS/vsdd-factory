@@ -10,9 +10,11 @@ workflow, ...}`` -- and treats each call as the platform does: the payload
 goes to the plugin's real ``PreToolUse`` command (``sh <plugin>/py/launch.sh
 hook gate``) unless the project's settings set ``disableAllHooks``; exit 2
 blocks; an ``allow``, a tool of ``--allowedTools`` or a ``Read`` in the
-project admits and the call is run (a ``relay`` call's output goes on as a
-``StructuredOutput`` payload); any other is refused and becomes one of the
-result's ``permission_denials``.
+project admits and the call is run -- a call the hook's answer rewrote runs
+as the rewritten one, the caller marker's only ride (ORCH-313) -- and a
+call armed with ``capture_survey`` has its survey answer captured as the
+workflow's ``StructuredOutput`` payload; any other is refused and becomes
+one of the result's ``permission_denials``.
 
 Three further call kinds stand for what the platform's own workflow
 machinery does around a session, so that the checks read real state:
@@ -51,6 +53,12 @@ class RefusesRealHome(Exception):
 
 def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
+    # The tree's own packages, importable from the stand-in (the driver's
+    # ``project_slug`` reader sat on this bridge once; ORCH-310 spells the
+    # slug here, and the step store's ``tests.unit`` import keeps the bridge):
+    _NEXT = str(Path(__file__).resolve().parents[2])
+    if _NEXT not in sys.path:
+        sys.path.insert(0, _NEXT)
     if "--version" in argv:
         print("world-claude 2.1.332 (the smoke tests' scripted session)")
         return 0
@@ -62,6 +70,12 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(_result({}, "the world holds no plan for this leg", True)))
         return 1
     plan = json.loads(plan_path.read_text(encoding="utf-8"))
+    # The platform's own refusals of a disallowed tool (ORCH-314): the
+    # session's argv names the tools it may not have, and a call to one is
+    # denied, its record carrying ``tool_name``.
+    disallowed = {
+        word for word in (getattr(known, "disallowedTools", "") or "").replace(",", " ").split()
+    }
     for name in list(plan.get("unset_env", [])):
         os.environ.pop(name, None)
     os.environ.update({key: str(value) for key, value in plan.get("env", {}).items()})
@@ -74,7 +88,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         _guard_real_home(home)
         _capture_world(capture, plan, plan.get("session_id") or "smoke-unknown")
-        outcome = _run_plan(plan, known, plugin, project, home, capture)
+        outcome = _run_plan(plan, known, plugin, project, home, capture, disallowed)
     except RefusesRealHome as exc:
         print(str(exc), file=sys.stderr)
         return 3
@@ -96,7 +110,8 @@ def _exit_code(plan: dict) -> int:
     return int(plan.get("exit_code", 0))
 
 
-def _run_plan(plan: dict, known, plugin: Path, project: Path, home: Path, capture: Path) -> dict:
+def _run_plan(plan: dict, known, plugin: Path, project: Path, home: Path, capture: Path,
+              disallowed: set | None = None) -> dict:
     session_id = plan.get("session_id") or str(uuid.uuid4())
     slug = _slug(Path(os.environ.get("SMOKE_PROJECT", "") or project))
     folder = home / "projects" / slug / session_id
@@ -112,6 +127,15 @@ def _run_plan(plan: dict, known, plugin: Path, project: Path, home: Path, captur
     denials: list[dict] = []
     lines: list[dict] = _opening(plan, session_id, project)
     hooks_on = _hooks_on(project)
+    if plan.get("workflow"):
+        # The launch record stands while the session's calls run, as the
+        # platform lays it: the workflow is launched before its steps ask
+        # anything, and a call the hook judges reads the run record and the
+        # launch line from it (ORCH-313: the clerk's survey rides the
+        # launched workflow's shipped verdict).
+        plan["record_id"] = str(plan.get("record_id") or f"wf_{secrets.token_hex(6)}")
+        _run_record(plan, folder, plugin, session_id)
+        _launch_record(plan, folder, plugin, session_id, project)
 
     for index, call in enumerate(plan.get("calls", [])):
         number = f"tool-{index:03d}"
@@ -129,21 +153,38 @@ def _run_plan(plan: dict, known, plugin: Path, project: Path, home: Path, captur
         agent = str(call.get("agent", ""))
         sink = lines
         if agent:
-            sink = _agent_transcript(folder, plan, agent)
-            sink.append(
-                {
-                    "type": "assistant",
-                    "message": {"content": [_tool_use(number, tool, tool_input)]},
-                }
+            sink = _agent_transcript(folder, plan, agent,
+                                     str(call.get("agent_type", "")))
+        # The call itself is on the transcript before its answer, a refused
+        # one's ``tool_use`` with the refusal beside it.
+        sink.append(
+            {
+                "type": "assistant",
+                "message": {"content": [_tool_use(number, tool, tool_input)]},
+            }
+        )
+        if disallowed and tool in disallowed:
+            # A disallowed session tool (ORCH-314): refused as the platform
+            # refuses one, the denial's record carrying ``tool_name``.
+            denials.append({
+                "tool_name": tool,
+                "tool_use_id": number,
+                "tool_input": tool_input,
+            })
+            _append_result(
+                sink,
+                number,
+                "the call requires approval",
+                is_error=True,
+                permission={
+                    "decision": "reject",
+                    "source": "configuration",
+                    "reasonCode": "disallowedTool",
+                },
             )
-        else:
-            lines.append(
-                {
-                    "type": "assistant",
-                    "message": {"content": [_tool_use(number, tool, tool_input)]},
-                }
-            )
+            continue
         decision = {"decision": "allow", "source": "allowedTools"} if tool in allowed else None
+        answer = None  # the hook's JSON answer, when the hooks judge
         blocked = False
         if hooks_on:
             rc, answer, hook_stderr = _hook(
@@ -175,16 +216,33 @@ def _run_plan(plan: dict, known, plugin: Path, project: Path, home: Path, captur
             or tool in allowed
             or (tool == "Read" and _inside(tool_input, project))
         ):
-            output = _run_call(tool, tool_input, plugin)
-            _append_result(sink, number, output, is_error=False, permission=None)
+            # The platform runs the call the hook's rewrite names, when its
+            # answer carries one: a vsdd call's caller marker rides only in
+            # the rewritten command, and the call run without it would
+            # report the hooks dead (ORCH-313).
+            effective = _updated_input(answer) or tool_input
+            output, code = _run_call(tool, effective, plugin)
+            _append_result(sink, number, output, is_error=bool(code), permission=None)
+            if call.get("capture_survey"):
+                _capture_survey(project, capture, output, code, session_id)
         else:
-            denials.append({"tool": tool, "input": json.dumps(tool_input)[:200]})
+            # The platform's denial record of a result (ORCH-316): the tool
+            # under ``tool_name``, with the call's id and its input.
+            denials.append({
+                "tool_name": tool,
+                "tool_use_id": number,
+                "tool_input": tool_input,
+            })
             _append_result(
                 sink,
                 number,
                 "the call requires approval",
                 is_error=True,
-                permission={"decision": "reject", "source": "configuration"},
+                permission={
+                    "decision": "reject",
+                    "source": "configuration",
+                    "reasonCode": "needsApproval",
+                },
             )
 
     lines.append(
@@ -254,17 +312,18 @@ def _append_result(
     sink.append(record)
 
 
-def _run_call(tool: str, tool_input: dict, plugin: Path) -> str:
-    """An admitted call, run: a ``Read`` reads as the platform answers it --
-    a cat -n listing, a line number and a tab before every line
-    (WR-e2e-smoke-C1-3) -- a ``Bash`` runs through sh, anything else answers
-    as ran."""
+def _run_call(tool: str, tool_input: dict, plugin: Path) -> tuple[str, int]:
+    """An admitted call, run; answers its output and its exit code. A
+    ``Read`` reads as the platform answers it -- a cat -n listing, a line
+    number and a tab before every line (WR-e2e-smoke-C1-3) -- a ``Bash``
+    runs through sh and answers with its own exit code, anything else
+    answers as ran."""
     if tool == "Read":
         path = Path(str(tool_input.get("file_path", "")))
         try:
             text = path.read_text(encoding="utf-8")
         except OSError as exc:
-            return f"unreadable: {exc}"
+            return f"unreadable: {exc}", 1
         numbered = [
             f"{number}\t{line}"
             for number, line in enumerate(text.splitlines(), 1)
@@ -272,7 +331,7 @@ def _run_call(tool: str, tool_input: dict, plugin: Path) -> str:
         answer = "\n".join(numbered)
         if text.endswith("\n") and answer:
             answer += "\n"
-        return answer
+        return answer, 0
     if tool == "Bash":
         command = str(tool_input.get("command", ""))
         try:
@@ -283,10 +342,94 @@ def _run_call(tool: str, tool_input: dict, plugin: Path) -> str:
                 timeout=120,
                 env={**os.environ, "CLAUDE_PLUGIN_ROOT": str(plugin)},
             )
-            return (done.stdout or done.stderr).strip()
+            return (done.stdout or done.stderr).strip(), done.returncode
         except (OSError, subprocess.SubprocessError) as exc:
-            return f"failed: {exc}"
-    return "ran"
+            return f"failed: {exc}", 1
+    return "ran", 0
+
+
+def _updated_input(answer) -> dict | None:
+    """The hook's rewrite of the call, when its answer carries one (HD8):
+    ``updatedInput`` is the call as the runner rewrote it -- a vsdd call's
+    ``VSDD_CALLER=<key>`` prefix among it, without which the call would
+    report the hooks dead (ORCH-313)."""
+    if not isinstance(answer, dict):
+        return None
+    specific = answer.get("hookSpecificOutput")
+    updated = specific.get("updatedInput") if isinstance(specific, dict) else None
+    return dict(updated) if isinstance(updated, dict) else None
+
+
+def _launch_record(plan: dict, folder: Path, plugin: Path, session_id: str,
+                   project: Path) -> None:
+    """The launch line the platform's recorder writes on a ``Workflow``
+    launch (PostToolUse), played by the stand-in through the recorder's own
+    line builder and store (ORCH-313): the shipped workflow's digest ties
+    the session's acceptance calls to a shipped run, so a call the hook
+    judges -- the story workflow's clerk asking its survey -- rides the
+    launched workflow's shipped verdict."""
+    sys.path.insert(0, str(_plugin_py()))
+    try:
+        from vsdd.hooks import launches as _launches
+        from vsdd.hooks import origin as _origin
+        from vsdd.hooks import workflow_manifest as _wm
+        from vsdd.hooks.caller import PLUGIN_ROOT
+        from vsdd.hooks.launches import LaunchesUnreadable, ManifestUnreadable
+        from vsdd.hooks.workflow_manifest import ManifestUnreadable as _MU
+
+        script = plugin / "workflows" / f"{plan['workflow']}.js"
+        if not script.is_file():
+            return
+        payload = {
+            "session_id": session_id,
+            "transcript_path": str(folder) + ".jsonl",
+            "hook_event_name": "PostToolUse",
+            "tool_name": "Workflow",
+            "tool_input": {"script": script.read_text(encoding="utf-8")},
+            "tool_response": {"runId": str(plan["record_id"])},
+        }
+        try:
+            manifest = _wm.read(PLUGIN_ROOT)
+        except (ManifestUnreadable, _MU, OSError, ValueError):
+            manifest = None
+        line, _unread = _origin.launch_line(payload, manifest, ts=_launches.stamp())
+        _launches.append(project, session_id, line)
+    except (OSError, LaunchesUnreadable, ImportError, ValueError):
+        pass  # no launch line: the session's calls meet the unread record
+
+
+def _capture_survey(project: Path, capture: Path, output: str, code: int,
+                    session_id: str) -> None:
+    """The survey's answer, captured where the workflow's own capture lays
+    it: a ``StructuredOutput`` payload whose ``tool_input`` is the survey
+    object and whose ``exit_code`` is the command's own (ORCH-313), read
+    through :func:`tests.e2e.smoke.evidence.survey_payload`. Only a real
+    survey object is captured; anything else answers no check."""
+    try:
+        answer = json.loads(output)
+    except (TypeError, ValueError):
+        return
+    if not (
+        isinstance(answer, dict)
+        and isinstance(answer.get("ok"), bool)
+        and isinstance(answer.get("error"), str)
+        and isinstance(answer.get("workflow"), str)
+    ):
+        return  # the shape of ``evidence._is_survey_answer``, spelled here
+        # because the stand-in runs as a script, before any package import
+    target = capture / "PreToolUse"
+    target.mkdir(parents=True, exist_ok=True)
+    (target / f"survey-{secrets.token_hex(4)}.json").write_text(
+        json.dumps({
+            "session_id": session_id,
+            "cwd": str(project),
+            "hook_event_name": "PreToolUse",
+            "tool_name": "StructuredOutput",
+            "tool_input": answer,
+            "exit_code": int(code),
+        }),
+        encoding="utf-8",
+    )
 
 
 def _hook(
@@ -305,7 +448,11 @@ def _hook(
     gives; returns ``(exit code, its JSON answer)``."""
     payload = {
         "session_id": session_id,
-        "transcript_path": f"{{home}}/.claude/projects/{_slug(project)}/{session_id}.jsonl",
+        # The transcript's real path, as the platform's payload names it
+        # (item 52): the absolute path of this session's own transcript,
+        # whose folder the origin verdict's rows read.
+        "transcript_path": str(home / "projects" / _slug(project)
+                               / session_id) + ".jsonl",
         "cwd": str(project),
         "hook_event_name": "PreToolUse",
         "tool_name": tool,
@@ -422,8 +569,11 @@ def _store_step(step: dict, project: Path, lines: list, number: str, denials: li
                 permission={"decision": "reject", "source": "configuration"},
             )
     except Exception as exc:  # a refused store is a refusal, recorded
-        denials.append({"tool": "StructuredOutput",
-                        "input": f"{type(exc).__name__}: {exc}"[:200]})
+        denials.append({
+            "tool_name": "StructuredOutput",
+            "tool_use_id": number,
+            "tool_input": f"{type(exc).__name__}: {exc}"[:200],
+        })
         _append_result(
             lines,
             number,
@@ -471,19 +621,29 @@ def _begin_run(form: dict, project: Path, lines: list, number: str, denials: lis
     try:
         from vsdd.state import locks
 
-        answer = locks.run_begin(project, **_substituted(form))
+        form = _substituted(form)
+        if str(form.get("scope", "")) == "auto":
+            # The project's own lock scope, as the tool computes it (ORCH-313:
+            # the second survey's collision is judged on the real scope).
+            form = dict(form, scope=locks.lock_scope(project))
+        answer = locks.run_begin(project, **form)
         _RUN_STATE["last"] = answer
-        captured = None
         if not answer.get("ok"):
             holder = answer.get("holder") or {}
             answer = _survey_refusal(form, answer, holder)
             captured = (plan_call or {}).get("survey_answer")
+        else:
+            captured = None
         _append_result(
             lines, number, json.dumps(answer)[:400], is_error=False, permission=None
         )
         _capture_answer(capture, captured if captured is not None else answer)
     except Exception as exc:
-        denials.append({"tool": "run_begin", "input": str(exc)[:200]})
+        denials.append({
+            "tool_name": "run_begin",
+            "tool_use_id": number,
+            "tool_input": str(exc)[:200],
+        })
         _append_result(
             lines,
             number,
@@ -596,12 +756,19 @@ def _maybe_json(text: str):
         return text
 
 
-def _agent_transcript(folder: Path, plan: dict, agent: str) -> list[dict]:
+def _agent_transcript(folder: Path, plan: dict, agent: str, agent_type: str = "") -> list[dict]:
     record_id = plan.get("record_id") or "wf_smoke"
     path = folder / "subagents" / "workflows" / record_id / f"agent-{agent}.jsonl"
     path.parent.mkdir(parents=True, exist_ok=True)
     if not path.is_file():
         path.write_text("", encoding="utf-8")
+        # Beside the transcript, as the platform lays it (ORCH-316): the
+        # agent's type, for a report whose run record's progress names none.
+        meta = path.with_name(f"agent-{agent}.meta.json")
+        meta.write_text(
+            json.dumps({"agentId": agent, "agentType": agent_type}) + "\n",
+            encoding="utf-8",
+        )
     return _SINKS.setdefault(str(path), _Reader(path))
 
 
@@ -712,17 +879,15 @@ def _inside(tool_input: dict, project: Path) -> bool:
 
 
 def _slug(project: Path) -> str:
-    """The platform's session-folder slug: the driver's own reader (item
-    55), one home, not a copy here."""
-    import sys as _sys
+    """The platform's session-folder name, spelled as the platform spells it
+    (2.1.336, Linux, measured on the first real smoke run; ORCH-310): the
+    driver's own ``platform_slug`` -- the one spelling of the rule,
+    e2e-smoke-owed-C1-6 -- so the stand-in names its folders exactly as the
+    driver measures them, and every try directory of the tier
+    (``p<nn>_<name>.<try>``) lands under the folder name a real run makes."""
+    from tests.e2e.probe import platform_slug
 
-    _sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-    try:
-        from tests.e2e.probe import project_slug
-
-        return project_slug(project)
-    finally:
-        _sys.path.pop(0)
+    return platform_slug(project)
 
 
 def _plugin_py() -> Path:
@@ -753,6 +918,7 @@ def _parse(argv):
     parser.add_argument("--settings", default="")
     parser.add_argument("--setting-sources", dest="setting_sources", default="")
     parser.add_argument("--allowedTools", default="")
+    parser.add_argument("--disallowedTools", dest="disallowedTools", default="")
     parser.add_argument("--claude-home", dest="claude_home", default="")
     parser.add_argument("--strict-mcp-config", action="store_true")
     known, _rest = parser.parse_known_args(argv)
