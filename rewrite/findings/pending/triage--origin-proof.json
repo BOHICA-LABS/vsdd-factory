@@ -40,27 +40,11 @@
   "unit": "close-out"
  },
  {
-  "id": "WR-origin-proof-2",
-  "unit": "origin-proof"
- },
- {
-  "id": "WR-origin-proof-7",
-  "unit": "origin-proof"
- },
- {
-  "id": "WR-origin-proof-C1-2",
-  "unit": "origin-proof"
- },
- {
-  "id": "widen-origin-proof-r2-C2-1",
-  "unit": "origin-proof"
- },
- {
-  "id": "widen-origin-proof-r2-C2-2",
-  "unit": "origin-proof"
- },
- {
   "id": "widen-origin-proof-r2-confirm-X2",
   "unit": "close-out"
+ },
+ {
+  "id": "ORCH-575",
+  "unit": "origin-proof"
  }
 ]

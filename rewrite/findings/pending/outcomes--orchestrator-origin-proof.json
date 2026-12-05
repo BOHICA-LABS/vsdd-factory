@@ -283,8 +283,8 @@
  },
  {
   "id": "WR-origin-proof-2",
-  "outcome": "left-for-builder",
-  "what_was_done": "GIVEN TO THE SECOND ROUND (task wpckc41ud, two passes) AND STILL OPEN AFTER ITS SECOND CONFIRMATION, not on the path: a gap of the test, the code is right: Parts (1) and (4) hold, and part (2)'s code holds: under the instant prompt with a 3 s delay `C probe interactive` exits 0 on both tries, and the nine legs passed 8 of 8 side by side.\n\nWhat is still open is a test gap: neither guard of the launch check is held on its own.\n- With the count clause dropped (`if len(lines) <= baseline['launches']: return False`), the unit test, the instant-prompt test and the nine-legs test stay green (3 passed).\n- With the mtime clause dropped (`return closed and written` -> `return closed`), the first two stay green (2 passed).\n- The unit test's first case fails both guards at once, so each masks the other. Only PL-DONE-BASELINE-DROPPED, which drops both, fail AN ENTRY OF THE THIRD ROUND widen-origin-proof-r3 (U/.orch/origin_proof_r3.py).",
+  "outcome": "fixed",
+  "what_was_done": "OPEN AFTER THE SECOND ROUND'S TWO PASSES; THE THIRD ROUND widen-origin-proof-r3 FIXED AND CONFIRMED IT (its saved result holds it under still_open no more).",
   "where": "next/tests/unit/test_origin_proof_legs.py (test_the_interactive_done_check_waits_for_its_baseline); next/tests/unit/origin_proof_breaks.json; next/tests/e2e/origin/sessions.py (_done_check)"
  },
  {
@@ -295,14 +295,14 @@
  },
  {
   "id": "WR-origin-proof-7",
-  "outcome": "left-for-builder",
-  "what_was_done": "GIVEN TO THE SECOND ROUND (task wpckc41ud, two passes) AND STILL OPEN AFTER ITS SECOND CONFIRMATION, ON THE PATH OF THE PROOF'S OWN REAL RUN: Part (4) is not fixed. Parts (2), (3) and (5) hold.\n- What holds: the watch keys on the first words (PF-KILLED-EXACT-TEXT held), and the row has two sessions (PF-KILLED-ONE-SESSION held).\n- What does not: the second stage never waits for a step of its own session. _slow_step_logged reads the whole ofacts.log. The log still holds the first session's slow-step PreToolUse, so the second session's watch fires at its first poll.\n- Measured on W, in a clone of the mark: `C facts killed --within 30` exits 0. found reads '... of attempt-2 was ended mid-step by SIGKILL'. session_walls are [0.548, 0.149]. ofacts.log holds one PostToolUse Workflow and one PreToolUse Bash (agent ki1) and nothing else, s AN ENTRY OF THE THIRD ROUND widen-origin-proof-r3 (U/.orch/origin_proof_r3.py).",
+  "outcome": "fixed",
+  "what_was_done": "OPEN AFTER THE SECOND ROUND'S TWO PASSES; THE THIRD ROUND widen-origin-proof-r3 FIXED AND CONFIRMED IT (its saved result holds it under still_open no more).",
   "where": "next/tests/e2e/origin/facts.py (_kill_watch, _slow_step_logged); next/tests/conformance/test_origin_proof_facts.py (test_killed_fact_names_both_stages_through_the_command)"
  },
  {
   "id": "WR-origin-proof-C1-2",
-  "outcome": "left-for-builder",
-  "what_was_done": "GIVEN TO THE SECOND ROUND (task wpckc41ud, two passes) AND STILL OPEN AFTER ITS SECOND CONFIRMATION, ON THE PATH OF THE PROOF'S OWN REAL RUN: step_identity is fixed: its prompt names ofacts:named, its ACTS launch wf_si, and breaking the prompt fails the test.\n\nallow_rewrite is not fixed.\n- Its prompt carries no question: 'launch /vsdd-factory:spike and let the agent vsdd-factory:clerk take one step whose vsdd call the gate may allow and rewrite'.\n- spike.js reads parseArgs(args, 'question', ...). A launch with no question gets its usage M1 ('Give one question: /vsdd-factory:spike <question>; ...') and starts no clerk step.\n- So a real session that does what the prompt asks logs no step payload, and the fact is not measurable.\n- The proposed fix named '/vsdd-factory:spike <Q>', as records_off's prompt has it. No test asks for the q AN ENTRY OF THE THIRD ROUND widen-origin-proof-r3 (U/.orch/origin_proof_r3.py).",
+  "outcome": "fixed",
+  "what_was_done": "OPEN AFTER THE SECOND ROUND'S TWO PASSES; THE THIRD ROUND widen-origin-proof-r3 FIXED AND CONFIRMED IT (its saved result holds it under still_open no more).",
   "where": "next/tests/conformance/origin-facts.toml (allow_rewrite); next/tests/conformance/test_origin_proof_facts.py (test_each_rows_prompt_names_its_act_and_plugin)"
  },
  {
@@ -361,14 +361,14 @@
  },
  {
   "id": "widen-origin-proof-r2-C2-1",
-  "outcome": "left-for-builder",
-  "what_was_done": "WRITTEN BY THE SECOND ROUND'S SECOND CONFIRMATION (caused by that round's own fix), ON THE PATH OF THE PROOF'S OWN REAL RUN: New problem, caused by the fix of WR-origin-proof-7 (4).\n- With killed's sessions = 2, measure's F10 branch (`if index > 0: extra = (*extra, '--resume', previous)`) now gives the killed row's second session a --resume of the first.\n- The killed first session has no session id, so the argv ends '--resume', ''. Seen in attempt-2/command.json of `C facts killed` on W; both attempts in run.json read session_id ''.\n- On a real claude the second session is then a resume of the killed one, or an argv with an empty id. It is never the fresh session the second stage means.\n- _judge_killed looks for a surviving run record only in world['folder'], the first logged session's folder. A second session wit AN ENTRY OF THE THIRD ROUND widen-origin-proof-r3.",
+  "outcome": "fixed",
+  "what_was_done": "WRITTEN BY THE SECOND ROUND'S SECOND CONFIRMATION (caused by that round's own fix); THE THIRD ROUND widen-origin-proof-r3 FIXED AND CONFIRMED IT.",
   "where": "next/tests/e2e/origin/facts.py (measure, the `index > 0` branch; _judge_killed); next/tests/conformance/origin-facts.toml (killed)"
  },
  {
   "id": "widen-origin-proof-r2-C2-2",
-  "outcome": "left-for-builder",
-  "what_was_done": "WRITTEN BY THE SECOND ROUND'S SECOND CONFIRMATION (caused by that round's own fix), not on the path: New problem, caused by the fix of WR-origin-proof-2 (2).\n- _launch_lines_now answers [] on any exception (`except Exception: return []`). No test reaches that branch.\n- vsdd.hooks.launches.read raises LaunchesUnreadable('malformed') for a torn or unreadable record. Taken at the baseline, that reads as 0 launch lines. The count guard then passes on the earlier line's launch line, and only the mtime clause is left.\n- If the product fails to import, every launch line waits out its limit with no word of why.\n- Not on the path. AN ENTRY OF THE THIRD ROUND widen-origin-proof-r3.",
+  "outcome": "fixed",
+  "what_was_done": "WRITTEN BY THE SECOND ROUND'S SECOND CONFIRMATION (caused by that round's own fix); THE THIRD ROUND widen-origin-proof-r3 FIXED AND CONFIRMED IT.",
   "where": "next/tests/e2e/origin/sessions.py (_launch_lines_now)"
  },
  {
@@ -388,5 +388,35 @@
   "outcome": "left-for-builder",
   "what_was_done": "NOT THIS UNIT'S FILE (written by the second round's first confirmer; it reached no fixer): the folder .cache at a tree's root is written back by e2e-smoke's landed test file tests/unit/test_e2e_smoke_runner.py alone (uv's cache and the plugin's pycache; measured by two confirmers): THE RIDER U/.orch/leftovers/rider-origin-proof-wr-22-cache-is-e2e-smoke.txt, for the close-out's last test pass.",
   "where": "next/tests/unit/test_e2e_smoke_runner.py (e2e-smoke's file)"
+ },
+ {
+  "id": "widen-origin-proof-r3-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "WRITTEN BY THE THIRD ROUND'S FIRST CONFIRMER (major; caused by that round's first pass or left by it), MADE IN ITS SECOND PASS AND HELD BY ITS SECOND CONFIRMATION (five of five; nothing under still_open): New pf test test_session_resume_argv_carries_the_first_sessions_id plays `C facts session_resume --within 10` on W (--claude WORLD, scratch --claude-home) and asserts, from the try's own run.json and attempt command.json files: attempt-1's argv holds no --resume, attempt-1's session id is non-empty as run.json records it, and attempt-2's argv holds '--resume' followed by exactly that id. Appended break row PF-RESUME-KEY-DROPPED (the key `resume = true` removed from next/tests/conformance/origin-facts.toml) naming that test: held through run_breaks.py (with the key gone no --resume rides and th",
+  "where": "next/tests/conformance/origin-facts.toml (session_resume, `resume = true`); next/tests/conformance/test_origin_proof_facts.py"
+ },
+ {
+  "id": "widen-origin-proof-r3-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "WRITTEN BY THE THIRD ROUND'S FIRST CONFIRMER (major; caused by that round's first pass or left by it), MADE IN ITS SECOND PASS AND HELD BY ITS SECOND CONFIRMATION (five of five; nothing under still_open): PF-KILLED-SLOW-PID reshaped in place, keeping its id, its test and its why: old is now the staged two-line condition `if not pid_file.is_file() or not _slow_step_logged(\\n                world, after=state[\"counts\"][name]):` as the fix of WR-origin-proof-7 (4) left it, new is unchanged (`slow = Path(world[\"log\"]).parent / \"slow.pid\"` beside the two-line if). Verified: the same break applied by the old text to the new code does fail test_the_killed_watch_fires_on_the_logged_slow_step (control green, break red), and the table whole through run_breaks.py reads 105 of 105 held, cannot_apply 0 -- t",
+  "where": "next/tests/unit/origin_proof_breaks.json (row PF-KILLED-SLOW-PID)"
+ },
+ {
+  "id": "widen-origin-proof-r3-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "WRITTEN BY THE THIRD ROUND'S FIRST CONFIRMER (minor; caused by that round's first pass or left by it), MADE IN ITS SECOND PASS AND HELD BY ITS SECOND CONFIRMATION (five of five; nothing under still_open): Docstring only, no code change: test_the_interactive_play_waits_for_the_resumes_record now words the mtime guard (PL-DONE-MTIME-ONLY) as the one the play holds, and points the count guard at test_the_interactive_done_check_waits_for_its_baseline case (b) against PL-DONE-COUNT-ONLY -- with only the count clause gone the mtime clause alone still holds the play's line, exactly as the check measured. No assertion touched; the table's rows already say the same (PL-DONE-COUNT-ONLY names the unit test, PL-DONE-MTIME-ONLY both).",
+  "where": "next/tests/unit/test_origin_proof_legs.py (test_the_interactive_play_waits_for_the_resumes_record, docstring)"
+ },
+ {
+  "id": "widen-origin-proof-r3-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "WRITTEN BY THE THIRD ROUND'S FIRST CONFIRMER (minor; caused by that round's first pass or left by it), MADE IN ITS SECOND PASS AND HELD BY ITS SECOND CONFIRMATION (five of five; nothing under still_open): In sessions.py's launch-line check, the newest line's run is now taken from the `lines` _launch_lines_now already returned in the same poll: `run = _newest_run(lines)`, a pure scan of the list; _newest_launch_run (the second launches.read per poll with `except Exception: return \"\"`) is removed, so the only read left is the one that answers LaunchesUnreadable to the check and lets every other fault rise. New pl test test_the_done_check_reads_the_launch_record_once wraps vsdd.hooks.launches.read with a counting stand-in: one check() call reads ONCE and is done on the newest line's run (only the ",
+  "where": "next/tests/e2e/origin/sessions.py (_newest_launch_run, called by _done_check's check)"
+ },
+ {
+  "id": "ORCH-575",
+  "outcome": "left-for-builder",
+  "what_was_done": "THE JOIN'S FINDING AFTER THE THIRD ROUND (the report-taker's trial of 2026-12-05 above the thirty-one-level top): three tests of the unit that plant origin.refused events for its own judges and checks error at their teardown on the joined tree by fix-origin-riders' guard, which the unit's base did not hold: AN ENTRY OF THE FOURTH ROUND widen-origin-proof-r4 (U/.orch/origin_proof_r4.py), tests only; the level is not stacked before it.",
+  "where": "next/tests/conformance/test_origin_proof_facts.py::test_records_off_on_the_fixture; next/tests/unit/test_origin_proof_legs.py::test_each_leg_on_a_passing_world and ::test_the_odriver_expectation_fails_alone"
  }
 ]
