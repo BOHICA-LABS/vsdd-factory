@@ -6371,3 +6371,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 23:42 on 2026-12-04: the linked-root sweep ended: one test on the trunk (the entry's), none in twelve units; ORCH-490 numbered (a team test calls claude --version from the PATH). Written at 23:42.
 
 - 23:45 on 2026-12-04: widen-proof-drivers-r3 ended; a fork takes its report and reads the fresh greenfield leg's tree dry. Written at 23:45.
+
+- 00:06 on 2026-12-05: fix-entry-empty-spec-r2 closed clean in one pass (ORCH-489); taken from its journal, sealed and joined again above the top; its suite runs. Written at 00:06.
