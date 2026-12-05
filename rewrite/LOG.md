@@ -6249,3 +6249,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 19:09 on 2026-12-04: room at the gauge: a fourth rehearsal tree is being made for a third greenfield rehearsal that plays the greenfield minimum and the brief's tools sentence before the fresh leg depends on them. Written at 19:09.
 
 - 19:14 on 2026-12-04: fix-preview-race ended after two passes; a fork takes its report. Written at 19:14.
+
+- 19:22 on 2026-12-04: the third greenfield rehearsal started on the fourth tree (the greenfield minimum and the brief's tools sentence are on it); ORCH-469 numbered and ruled. Written at 19:22.
