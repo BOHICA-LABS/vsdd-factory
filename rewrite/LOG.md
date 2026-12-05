@@ -6385,3 +6385,7 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 00:36 on 2026-12-05: e2e-smoke-owed stacked (tenth level); hand-commits-1 joined (suite runs), team-handoff's join stopped in four files (a fork levels its round), docs-user-2 joined and its sync round launched; fix-smoke-identity launched; fix-origin-riders rejoined; fix-plan-delta-base ended with one major open (a fork); the third greenfield rehearsal read: released, then blocked at the feature by ORCH-493; ORCH-493 to ORCH-495 numbered; ORCH-493 ruled by way (A) into fix-tmp-permits. Written at 00:36.
 
 - 00:44 on 2026-12-05: the 26 drops made (disk 918 GiB); the home-rule note of the two leg tools amended; proof-brown's third round ended clean (a fork); forks prepare the hook-allow probe, the rounds for ORCH-481 and ORCH-482, and a scout of the greenfield feature cycle. Written at 00:44.
+
+- 00:51 on 2026-12-05: hand-commits-1 joined: every test green, the spec lint red by the status schema's size (ORCH-496; a light round is written); fix-origin-riders rejoined and its sync round launched; the hook-allow probe runs; the landing's hosted-shape checks run early on the present top. Written at 00:51.
+
+- 00:52 on 2026-12-05: the hook-allow probe read: the platform performs a Write outside the project on a hook's allow, in the main session and in a subagent, and refuses it without one; way (A) of ORCH-493 stands. Written at 00:52.

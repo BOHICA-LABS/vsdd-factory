@@ -6374,5 +6374,17 @@
   "where": "next/tests/e2e/proofs/green_checks.py, figures.prompts.by_class (_class_rows over the refusals as collected) and the text of the check prompts_wave ('by class: ...')",
   "problem": "THE REFUSALS BY CLASS ARE COUNTED ONCE FOR EVERY TURN OF THE SESSION THAT HOLDS THEM: on the real leg the count is 70 and the rows of by_class sum to 210; every row is three times its true number (the wave's session fe6fb774 took the three decide turns 7, 8 and 9, and each turn's attempt folder holds that session's records), and the check's sentence prints the tripled numbers beside the true count ('70 prompt(s) above the ceiling of 69 ...; by class: ... 60, ... 45, ... 39'); the key `other` says 1 where the rows say 9. The count and the verdict are right; the table a person reads to see which refusals to cure is wrong by the number of turns.",
   "proposed_resolution": "In proof-green's round at work or its next: the rows are built from the same refusals the count holds (one identity a refusal: session, agent, call), so that the rows' sum equals count and `other` agrees with them; a test with a session that spans three turns (the real shape: one platform copy per attempt folder) holds sum(by_class) == count; a break row."
+ },
+ {
+  "id": "ORCH-496",
+  "origin": "the real join of hand-commits-1 above the stack's top e2e-smoke-owed by the orchestrating session (00:32 to 00:47 on 2026-12-05; U/.check/hand-commits-1-report-join-and-suite.txt and U/.check/hand-commits-1-full/speclint.txt): the whole suite of the joined tree 2e26a9687743214917e61ae06cc8de7e65632a4f read 12,270 passed and 0 failed, none flaky, and the spec lint one problem",
+  "severity": "major",
+  "on_slice_path": false,
+  "packages": [
+   "M4"
+  ],
+  "where": "rewrite/spec/schemas/status.schema.json (the property hand_commits, four lines the unit adds; the same four lines in next/plugins/vsdd-factory/schemas/status.schema.json); rewrite/tools/spec_lint.py (the limit of 16,384 bytes a spec file)",
+  "problem": "AT ITS JOIN hand-commits-1 PUTS THE SPEC COPY OF THE STATUS SCHEMA OVER THE SPEC'S SIZE LIMIT: `schemas/status.schema.json: 16 KB is over the 16 KB limit; split it`. The file stands at 16,198 bytes on the stack's top (it was 7,107 on the unit's base: the levels landed since grew it) and the unit's one property with its description adds 317: 16,515, which is 131 over. Every test passes; the lint tier is red, so the level cannot be stacked. No other unit in flight adds to the file (the holders tool names this unit alone). After any repair by fewer words the file stands within a few bytes of the limit: the next key a unit adds to the status schema will not fit.",
+  "proposed_resolution": "THE ORCHESTRATING SESSION'S RULING: a light round of the unit, widen-hand-commits-1-r4 (one pass and its confirmation): the description of hand_commits is said in fewer words in both copies, so that the spec copy stands at the limit or under with the property's meaning kept (what it is, null when there is no notice, the table that defines its fields); no other property's words and nothing of the schema's shape change; the tests that pin the words follow; spec_lint reads 0 problems. THE SPLIT THE LINT ASKS FOR is a design matter for the close-out or the last product round and is written as a rider for the units likely to add a status key (U/.orch/leftovers/rider-status-schema-at-the-limit.txt)."
  }
 ]

@@ -924,3 +924,8 @@ fix-origin-riders  hunk next/tests/unit/test_origin_report_lines.py
 # it). Nobody else holds the file (holders_of.py, 23:43 on 2026-12-04).
 # For `python3 -B U/.orch/add_paths.py 4 U/.orch/e2e-smoke-owed-join/report-path-line.txt`, ONCE, before the unit lands.
 e2e-smoke-owed  hunk next/tests/e2e/smoke/probes/p05_workflow.py
+
+# fix-origin-riders, its sync round fix-origin-riders-r2: files of tests its guard fails on the tree joined above e2e-smoke-owed
+# that had no hunk line of the unit yet (written by rejoin_and_list.sh at 00:47 on 2026-12-05). ONCE:
+# python3 -B U/.orch/add_paths.py 4 U/.orch/fix-origin-riders-r2-paths-more.txt
+fix-origin-riders  hunk next/tests/cross/test_origin_refusals__team_claims.py
