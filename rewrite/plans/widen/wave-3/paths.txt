@@ -4038,3 +4038,25 @@ co-final-product-7  hunk next/plugins/vsdd-factory/py/vsdd/state/cmd_decide.py
 co-final-product-7  hunk next/tests/unit/team_records_breaks.json
 co-final-product-7  hunk next/plugins/vsdd-factory/py/vsdd/state/packets.py
 co-final-product-7  hunk rewrite/spec/topics/human-stops.md
+
+# The round fix-plan-schedule-loop (2026-12-05; a new fix unit cut from the stack's top): ORCH-577, ORCH-578, ORCH-579, by the
+# orchestrating session's ruling: the greenfield leg rehearse-x-green-1 died in its plan's schedule loop: the
+# lacks reached the story-writer as bare words, the two fix rounds turned one chore to and fro (the second
+# told nothing of the first, neither able to see its finding in the story measure), and at the cap the
+# reporting step cured the finding and answered blocked as ordered. The plan script's body (the readiness
+# sentence built of the gate's own P-READY titles; the fix step's task and its memory; one measure after a
+# reporting step that says done), ONE advisory metric of the plan gate's --story answer (plan_findings; its
+# verdicts unchanged), two hunks of the landed stand-in, the one break row of fix-plan-owner that quotes the
+# reporting step, sentences of the plan page and of the gate's page; a node file, a Python file and a table
+# of its own. No third fix round, no new step name, no schema, no generated block, no method file, no
+# checkpoint (U/.orch/fix-plan-schedule-loop-join/README.txt).
+fix-plan-schedule-loop  own  rewrite/findings/outcomes/fix-plan-schedule-loop*.json
+fix-plan-schedule-loop  own  next/tests/workflows/plan_schedule_loop.test.mjs
+fix-plan-schedule-loop  own  next/tests/unit/test_fix_plan_schedule_loop.py
+fix-plan-schedule-loop  own  next/tests/unit/fix_plan_schedule_loop_breaks.json
+fix-plan-schedule-loop  hunk next/plugins/vsdd-factory/workflows/plan.js
+fix-plan-schedule-loop  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py
+fix-plan-schedule-loop  hunk next/tests/workflows/plan_scenario.mjs
+fix-plan-schedule-loop  hunk next/tests/unit/fix_plan_owner_breaks.json
+fix-plan-schedule-loop  hunk rewrite/spec/workflows/plan.md
+fix-plan-schedule-loop  hunk rewrite/spec/commands/gate-plan.md

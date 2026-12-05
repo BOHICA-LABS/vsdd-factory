@@ -6683,3 +6683,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - rehearse-x-brown-bare-1 ended NO at its ci readiness chore (the config's ci class holds no globs); a fork reads it Written at 10:47.
 
 - co-final-product-4 taken: closed, sealed; the double dash's reach numbered ORCH-584 and ruled in (row 48, k); its join waits for the landing Written at 10:48.
+
+- fix-plan-schedule-loop cut and launched (ORCH-577 to ORCH-579; ten path lines of wave 3) Written at 10:51.
