@@ -6377,3 +6377,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 00:15 on 2026-12-05: e2e-smoke-owed taken by a fork: sealed, fit to stack; ORCH-313's remainder to a new unit; ORCH-491 numbered; a waiter joins it behind fix-entry-empty-spec. Written at 00:15.
 
 - 00:18 on 2026-12-05: fix-entry-empty-spec stacked as the ninth level (suite 12,137 passed, none failed, none flaky); e2e-smoke-owed's join starts above it. Written at 00:18.
+
+- 00:21 on 2026-12-05: proof-drivers' third round taken: the blocker of tests reaching the default claude is closed as measured; sealed; the greenfield tree takes it without the laid patch; ORCH-492 numbered and its fourth round launched. Written at 00:21.
