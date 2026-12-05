@@ -6347,3 +6347,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 22:34 on 2026-12-04: the brownfield bare rehearsal ended (stopped in the bugfix phase at a spec gap, needs a person); a fork reads its evidence. Written at 22:34.
 
 - 22:38 on 2026-12-04: the team three stacked (six levels; the chain's suite 12,067 passed, three tests failed in bin 27 and passed alone: read as an order leak since rules-bash, a fork measures it; no landing until then); hub-gates' sync round launched. Written at 22:38.
+
+- 22:39 on 2026-12-04: fix-staging-paths-r2 taken by a fork: sealed; above rules-bash its lint is red by one file: a second sync round follows its join. Written at 22:39.

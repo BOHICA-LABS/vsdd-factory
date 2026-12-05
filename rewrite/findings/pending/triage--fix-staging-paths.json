@@ -1,27 +1,19 @@
 [
  {
-  "id": "ORCH-317",
-  "unit": "fix-staging-paths"
- },
- {
-  "id": "fix-staging-paths-C1-1",
-  "unit": "fix-staging-paths"
- },
- {
-  "id": "fix-staging-paths-C2-1",
-  "unit": "fix-staging-paths"
- },
- {
-  "id": "ORCH-398",
-  "unit": "fix-staging-paths"
- },
- {
-  "id": "ORCH-418",
-  "unit": "fix-staging-paths"
- },
- {
   "id": "WB-release-tools-4",
-  "unit": "fix-staging-paths"
+  "unit": "close-out"
+ },
+ {
+  "id": "fix-staging-paths-r2-C1-1",
+  "unit": "close-out"
+ },
+ {
+  "id": "fix-staging-paths-r2-C2-1",
+  "unit": "close-out"
+ },
+ {
+  "id": "fix-staging-paths-r2-C2-2",
+  "unit": "close-out"
  },
  {
   "id": "co-spec-riders-C2-2",
