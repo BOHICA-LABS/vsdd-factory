@@ -1,0 +1,32 @@
+[
+ {
+  "id": "ORCH-539",
+  "outcome": "fixed",
+  "what_was_done": "PART (1), THE OUTLINE'S LINE, confirmed at the first confirmation and again in its second form. Step 3 of methods/decompose.md, one line changed in place (the file keeps its 32 lines): a story with a red gate is behaviour with its own tests (its test-writer writes them at its tests stage), so the outline cuts a contract into no story of tests alone and no story whose only work is the export or the wiring of behaviour another story of the outline delivers: that work rides in the story that delivers the behaviour; a contract is given to more than one story only where each delivers clauses of it the others do not, and each title says which; a bug is one `fix` story. Read aloud by the report-taker against three plans: the brownfield ingest leg's median (one function's contract cut into the code, its export and a story of tests alone) is now ONE story; a contract of two separable capabilities may still be two stories; the flag system's kill-switch story and the runbook's `docs` story are both planned (line 19 stands; the line names no documentation). NO PRODUCT CODE; no check in code added (`vsdd validate` answers as on the base). The parts of ORCH-539 that are the story-writer's and the review's words are the entry ORCH-536 of fix-story-kind-words-r2; the plan gate's check in code is the orchestrating session's ruling. the round's table of breaks, run whole by the report-taker on the unit's tree: 9 of 9 held; the sealed commit dde46d100bb9b17edd6e0b0151009afa9d8b2225.",
+  "where": "next/plugins/vsdd-factory/methods/decompose.md; next/tests/lint/test_fix_decompose_story_cuts.py; next/tests/lint/fix_decompose_story_cuts_breaks.json"
+ },
+ {
+  "id": "fix-decompose-story-cuts-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's MAJOR, CAUSED BY THE FIX, given to the second pass, fixed and confirmed at the second confirmation: the first wording ('a story of a contract is behaviour with its own tests ... no story whose only work is the export, the wiring or the documentation of behaviour another story of the outline delivers') forbade, word for word, the `docs` story of a flag's runbook that line 19 of the same file plans and the built F-READY check demands of every flagged story's chain (flags/plan_checks.py, `runbook_lacking`). The definition is now scoped to a story with a red gate and 'the documentation' is out of the refusal; a case of the lint holds that step 3 names no documentation, and two break rows put each of the two wordings back. the sealed commit dde46d100bb9b17edd6e0b0151009afa9d8b2225.",
+  "where": "next/plugins/vsdd-factory/methods/decompose.md; next/tests/lint/test_fix_decompose_story_cuts.py; next/tests/lint/fix_decompose_story_cuts_breaks.json"
+ },
+ {
+  "id": "fix-decompose-story-cuts-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's minor, fixed in the second pass and confirmed: the lint's carriers grew from five to seven and hold each clause with its operator word (the export refusal with its 'no', the rider that sends the refused work into the delivering story, the title rule); three break rows, each held. the sealed commit dde46d100bb9b17edd6e0b0151009afa9d8b2225.",
+  "where": "next/tests/lint/test_fix_decompose_story_cuts.py; next/tests/lint/fix_decompose_story_cuts_breaks.json"
+ },
+ {
+  "id": "fix-decompose-story-cuts-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "STANDS OPEN after the second confirmation (minor, tests only, off the path of ordinary use; the class of C1-2): the multi-story clause is the one clause of the cut whose restriction word stands outside its carrier (the carrier is 'clauses of it the others do not'; with 'only' taken out of the method's line the unit's file reads 5 passed). Left for the unit's second round fix-decompose-story-cuts-r2 (U/.orch/fix_decompose_story_cuts_r2.py; on the unit as sealed on its own base), as its second entry, word for word: the carrier becomes the whole clause and one break row is added.",
+  "where": "next/tests/lint/test_fix_decompose_story_cuts.py; next/tests/lint/fix_decompose_story_cuts_breaks.json"
+ },
+ {
+  "id": "ORCH-567",
+  "outcome": "left-for-builder",
+  "what_was_done": "STANDS OPEN (major by the class of ORCH-557; numbered by the orchestrating session at the round's end; off the path of ordinary use): the unit's lint pins every other line of methods/decompose.md by a sha256 of the unit's base and the file by its 32 lines, so it fails every later change of the file by anyone; the root of the scaffold story's dead end (ORCH-545 layer (3) part (b)) owes a clause on the line beside the pinned step. BY THE ORCHESTRATING SESSION'S RULING THE PIN COMES OUT OF THE STANDING TEST. Left for the unit's second round fix-decompose-story-cuts-r2 (U/.orch/fix_decompose_story_cuts_r2.py; on the unit as sealed on its own base), as its first entry.",
+  "where": "next/tests/lint/test_fix_decompose_story_cuts.py; next/tests/lint/fix_decompose_story_cuts_breaks.json"
+ }
+]
