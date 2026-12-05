@@ -6753,3 +6753,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - The director answered row 54 on the owner's behalf: throwaway check branches may be pushed again on the row's terms. Written at 12:55.
 
 - The second landing of the day (hub-gates, co-final-product-4, co-final-product-6) at 12:59 and its push at 13:11 as d2626eba; seven joins chained on the pushed trunk; hub-deliver's sync round launched ahead; four reports taken; ORCH-606 to ORCH-610 numbered. Written at 13:17.
+
+- fix-verify-close-subject closed and sealed; the three landed units dropped; the older greenfield rescue's end read: nothing new, no third resume. Written at 13:21.
