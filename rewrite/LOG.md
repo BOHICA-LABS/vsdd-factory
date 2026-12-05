@@ -6735,3 +6735,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - hub-run's sync round ended and is taken by a fork; the team rehearsal T-R4 is being made ready; an early run of the long checks on the present top started. Written at 12:25.
 
 - proof-team-3 cut on proof-team-2's built tree with the ruled stand-in; its build launched. Written at 12:26.
+
+- co-final-product-9 and co-final-product-10 launched; fix-tmp-permits' third round ended and is taken by a fork; a fork prepares co-final-spec-4. Written at 12:31.

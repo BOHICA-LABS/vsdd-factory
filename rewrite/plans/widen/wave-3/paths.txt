@@ -4159,3 +4159,36 @@ fix-fast-route-child-stories  hunk next/plugins/vsdd-factory/py/vsdd/state/route
 fix-fast-route-child-stories  hunk rewrite/spec/workflows/feature.md
 fix-fast-route-child-stories  hunk rewrite/spec/commands/checkpoint.md
 fix-fast-route-child-stories  hunk next/tests/unit/test_wf_feature_import.py
+
+# The round co-final-product-9 (2026-12-05; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-9  own  rewrite/findings/outcomes/co-final-product-9*.json
+co-final-product-9  own  next/tests/unit/test_co_final_product_9_round.py
+co-final-product-9  own  next/tests/unit/co_final_product_9_breaks.json
+co-final-product-9  hunk next/tests/hooks/test_fix_hosted_7_tables.py
+co-final-product-9  hunk next/tests/conftest.py
+co-final-product-9  hunk next/tests/unit/test_state_decisions.py
+co-final-product-9  hunk next/tests/lint/test_staging_paths.py
+co-final-product-9  hunk next/tests/lint/staging_paths_breaks.json
+co-final-product-9  hunk next/tests/unit/survey_upkeep_breaks.json
+co-final-product-9  hunk next/tests/unit/test_survey_upkeep_hotfix.py
+co-final-product-9  hunk next/tests/e2e/smoke/probes/p10_identity.py
+co-final-product-9  hunk next/tests/unit/test_fix_smoke_identity.py
+co-final-product-9  hunk next/tests/unit/test_gate_plan_route.py
+co-final-product-9  hunk next/tests/unit/hub_gates_breaks.json
+co-final-product-9  hunk next/tests/unit/test_flags_plan_require.py
+co-final-product-9  hunk next/tests/unit/test_flags_plan_scan.py
+co-final-product-9  hunk next/tests/unit/flags_plan_breaks.json
+co-final-product-9  hunk next/tests/cross/test_hub_state__wf_maintain.py
+co-final-product-9  hunk next/tests/unit/hub_project.py
+co-final-product-9  hunk next/tests/unit/hub_state_breaks.json
+
+# The round co-final-product-10 (2026-12-05; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-10  own  rewrite/findings/outcomes/co-final-product-10*.json
+co-final-product-10  own  next/tests/unit/test_co_final_product_10_round.py
+co-final-product-10  own  next/tests/unit/co_final_product_10_breaks.json
+co-final-product-10  hunk next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py
+co-final-product-10  hunk rewrite/spec/rules/bash-destructive.md
+co-final-product-10  hunk next/tests/hooks/test_co_final_product_4_bash.py
+co-final-product-10  hunk next/tests/hooks/co_final_product_4_bash_breaks.json
