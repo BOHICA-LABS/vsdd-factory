@@ -6255,3 +6255,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 19:22 on 2026-12-04: the generator for ORCH-468 ready and tried dry; three rounds wait for rules-bash on the stack. Written at 19:22.
 
 - 19:24 on 2026-12-04: fix-hosted-5 ended after two passes; a fork takes its report and plays the two hosted legs on the joined tree. Written at 19:24.
+
+- 19:33 on 2026-12-04: docs-user-2's build run ended; a fork takes its report. Written at 19:33.
