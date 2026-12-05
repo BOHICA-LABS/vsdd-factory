@@ -6521,3 +6521,7 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 04:49 the brownfield bare rehearsal ended NO at the bugfix phase (stop needs_person: a test_report command is asked); a fork reads its end Written at 04:49.
 
 - 04:52 co-final-product-2 closed and sealed, not joined: five landed tests red on it (ORCH-515); its light second round launched at 04:52; ORCH-515 to ORCH-519 numbered Written at 04:52.
+
+- 04:55 the scout's second play ended interrupted in story delivery (a standard feature cycle); a fork reads its end Written at 04:55.
+
+- 04:56 fix-skill-approval-words stacked, the twentieth level (suite green without one failure, 12,369 passed) Written at 04:56.
