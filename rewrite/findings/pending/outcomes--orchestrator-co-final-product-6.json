@@ -1,0 +1,50 @@
+[
+ {
+  "id": "fix-origin-riders-C2-2",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed at the first confirmation (tests only). The shared helper tests/unit/survey_plan_project.py lifts the facade's flat name at its fixture's teardown (the pop of `verdict` from vsdd.state's dictionary), so a later test of another file resolves the real function again, and the structural scan of tests/unit/test_fix_origin_riders.py reads every module under tests/, the helper modules among them, no longer the test modules alone: measured red without the pop and green with it; the old scan was blind to the helper (the confirmer's control). Breaks played whole by the report-taker before the seal through the main checkout's tool: the round's table 7 of 7 held, fix-origin-riders' table 25 of 25 held.",
+  "where": "next/tests/unit/survey_plan_project.py (plan_review_ok); next/tests/unit/test_fix_origin_riders.py; next/tests/unit/co_final_product_6_breaks.json"
+ },
+ {
+  "id": "WB-release-tools-4",
+  "outcome": "fixed",
+  "what_was_done": "THE PART THE RIDER GAVE THIS ROUND, fix-origin-riders' three files, confirmed at the first confirmation (tests only): tests/cross/test_team_sync__origin_refusals.py, tests/lint/test_origin_refusals_lock.py and tests/unit/test_origin_refusals_run.py reach the plugin through tests.tree.ROOT and no longer climb above the tree's root, and their three rows are out of the ledger OWED of tests/lint/test_staging_paths.py, which still holds one row (tests/unit/test_state_decisions.py, fix-packet-sections'). THESE ARE THE SEVEN REDS THE CUTOVER'S PROOF B2 SHOWED on the twenty-level top (five of test_origin_refusals_run.py, two of test_origin_refusals_lock.py): on the report-taker's trial join the layout proof tests/unit/test_release_tools_x3.py plays every such test staged, after X3 and after X8 and is green. The finding's other files stay with their owners, as the rider bounds it. Breaks played whole by the report-taker before the seal through the main checkout's tool: the round's table 7 of 7 held, fix-origin-riders' table 25 of 25 held.",
+  "where": "next/tests/cross/test_team_sync__origin_refusals.py; next/tests/lint/test_origin_refusals_lock.py; next/tests/unit/test_origin_refusals_run.py; next/tests/lint/test_staging_paths.py (OWED)"
+ },
+ {
+  "id": "fix-origin-riders-r2-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed at the first confirmation (tests only): tests/unit/test_origin_report_cli.py::test_reads_only keeps the status call's result and asserts exit 0, one refusal and the code unjudged; one row of fix-origin-riders' table, B-fr-reads-only-plants-refusal, takes the planted refusal out and fails the new assertion. No assertion weakened. Breaks played whole by the report-taker before the seal through the main checkout's tool: the round's table 7 of 7 held, fix-origin-riders' table 25 of 25 held.",
+  "where": "next/tests/unit/test_origin_report_cli.py::test_reads_only; next/tests/unit/fix_origin_riders_breaks.json"
+ },
+ {
+  "id": "fix-skill-approval-words-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed at the first confirmation: the two docstrings of tests/lint/test_fix_skill_approval_words.py say the narrowed tail (the session runs the line without asking for the approval the platform asks for); no assertion changed; a guard test and a break row of the round's own files hold the words. Breaks played whole by the report-taker before the seal through the main checkout's tool: the round's table 7 of 7 held, fix-origin-riders' table 25 of 25 held.",
+  "where": "next/tests/lint/test_fix_skill_approval_words.py (the module's and the function's docstring); next/tests/unit/test_co_final_product_6_round.py"
+ },
+ {
+  "id": "fix-vsdd-dir-wall-r2-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "THE ROUND'S ONE PRODUCT LINE, confirmed at both confirmations: clean_env of the hook launcher unsets UV_CONFIG_FILE beside the four variables it already dropped, for both entries (cli and hook), as `uv run --no-config` intends; the page topics/hook-launcher.md and the table environment.toml say so. MEASURED AGAINST THE BASE BY THE REPORT-TAKER through the real launcher (U/.check/co-final-product-6-report-launcher-measure.txt: the version and four hook payloads under five settings of the variable, fifty calls on scratch clones of the base and of the final mark): without the variable both trees answer alike; with it the final tree answers every call exactly as without it (exit code and rule codes, twenty of twenty) and no line of the named file reaches the output, where the base stopped every call with its launch failure [py_floor] and printed the holdout's first line in uv's parse error; the three payloads the rules refuse stay refused by the same rules in every setting; the only answers that turned from exit 2 to exit 0 are the version and an ordinary `ls`, which the base had stopped by the launcher's own failure, not by a rule. Breaks played whole by the report-taker before the seal through the main checkout's tool: the round's table 7 of 7 held, fix-origin-riders' table 25 of 25 held.",
+  "where": "next/plugins/vsdd-factory/py/launch.sh (clean_env); rewrite/spec/topics/hook-launcher.md; rewrite/spec/tables/environment.toml; next/tests/unit/test_co_final_product_6_round.py"
+ },
+ {
+  "id": "ORCH-461",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed at the first confirmation (TESTS ONLY: the commands are the test project's own, no gate command of the product changed): the two baseline tests of tests/unit/test_gate_wave_job.py start their runner from the tests' own interpreter (sys.executable) and no longer from whatever `python` the PATH gives. MEASURED BY THE REPORT-TAKER on scratch clones (U/.check/co-final-product-6-report-baseline-commands-measure.txt): on a PATH that holds no python the base reads 2 failed and the final mark 2 passed; with a stand-in python first on the PATH the base ran the stand-in four times and read 2 failed, the final mark ran it no time and read 2 passed. Breaks played whole by the report-taker before the seal through the main checkout's tool: the round's table 7 of 7 held, fix-origin-riders' table 25 of 25 held.",
+  "where": "next/tests/unit/test_gate_wave_job.py::test_baseline_reference_none_when_the_base_wrote_no_report, ::test_baseline_reference_none_reruns_an_unrecorded_case_at_the_second_call; next/tests/unit/test_co_final_product_6_round.py"
+ },
+ {
+  "id": "co-final-product-6-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's minor, made in the second pass and confirmed: the round's hook test gives the launcher a controlled environment (CLAUDE_PROJECT_DIR set to its scratch project, VSDD_FACTORY_HOOKS and VSDD_EVENTS_DIR dropped), so an inherited switch cannot turn it red or inert; a row of the round's table takes the unset out and fails that test. Breaks played whole by the report-taker before the seal through the main checkout's tool: the round's table 7 of 7 held, fix-origin-riders' table 25 of 25 held.",
+  "where": "next/tests/unit/test_co_final_product_6_round.py::_environment, ::test_launcher_hook_entry_answers_alike_with_the_variable; next/tests/unit/co_final_product_6_breaks.json"
+ },
+ {
+  "id": "co-final-product-6-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's minor, made in the second pass as a stated limit and confirmed: the unset reaches the project's configured commands (they do not inherit UV_PYTHON, PYTHONPATH, PYTHONHOME, PYTHONSTARTUP or UV_CONFIG_FILE); one sentence each of topics/hook-launcher.md and config/commands.md says so and names [commands.env] as the place a project sets one; a test plays a configured command through the real bin/vsdd and holds that it sees the [commands.env] value, not the caller's; a break row takes the [commands.env] update out. No product line changed in the second pass. Breaks played whole by the report-taker before the seal through the main checkout's tool: the round's table 7 of 7 held, fix-origin-riders' table 25 of 25 held.",
+  "where": "rewrite/spec/topics/hook-launcher.md; rewrite/spec/config/commands.md; next/tests/unit/test_co_final_product_6_round.py::test_configured_command_takes_uv_config_file_from_commands_env; next/tests/unit/co_final_product_6_breaks.json"
+ }
+]

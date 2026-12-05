@@ -6705,3 +6705,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - THE TRUNK IS PUSHED at 11:23 CST (e0d717135afe458ebaf7ac411b2ecd988fc914f3): thirty-seven levels and 198 record commits, a plain fast-forward; the owner told (row 52) Written at 11:24.
 
 - after the push: hub-gates joined onto the trunk, its suite runs; fix-commit-trailer-spellings launched (ORCH-542); five forks at work Written at 11:28.
+
+- co-final-product-6 taken: closed, sealed; its join chained behind co-final-product-4; the brownfield scout ended at its ci chore's review Written at 11:31.

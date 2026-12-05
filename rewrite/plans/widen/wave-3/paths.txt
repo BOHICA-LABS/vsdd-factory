@@ -4079,3 +4079,7 @@ fix-commit-trailer-spellings  own  next/tests/hooks/test_fix_commit_trailer_spel
 fix-commit-trailer-spellings  own  next/tests/hooks/fix_commit_trailer_spellings_breaks.json
 fix-commit-trailer-spellings  hunk next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py
 fix-commit-trailer-spellings  hunk rewrite/spec/rules/bash-git.md
+
+co-final-product-6  hunk rewrite/spec/topics/hook-launcher.md
+co-final-product-6  hunk rewrite/spec/tables/environment.toml
+co-final-product-6  hunk rewrite/spec/config/commands.md
