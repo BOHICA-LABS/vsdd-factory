@@ -42,7 +42,8 @@ in a file classed as `source` does not count." (Story kinds without a red gate: 
   the new tests fails the gate, named with the identity and the type.
 - **Exempt tests.** A new test whose name contains `wiring` or `green_by_design`, compared without case.
   At least half of the non-exempt new tests must be red, and at least one test must be red, so exemptions
-  alone never pass the gate.
+  alone never pass the gate. A new test that is skipped fails the gate, named, exempt or not: it cannot be
+  judged; make it run or take it out.
 - **The file of a test.** The `file` attribute of its `<testcase>` when the report has one; otherwise the
   longest prefix of the classname (`.` and `::` read as `/`) that equals, or ends, the extension-less path
   of exactly one `tests`-class file — the file itself, extension included; two candidates name no file

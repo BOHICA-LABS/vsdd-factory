@@ -1,0 +1,33 @@
+[
+  {
+    "id": "redgateskip-rule-taken-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "    for case, _ in counted:\n        if case.skipped:\n            failures.append(",
+    "new": "    for case, _ in counted:\n        if False and case.skipped:\n            failures.append(",
+    "tests": [
+      "tests/unit/test_fix_red_gate_skip.py::test_leg_skipped_new_test_fails_and_freezes_nothing",
+      "tests/unit/test_fix_red_gate_skip.py::test_all_skipped_names_each_beside_no_red_test"
+    ],
+    "why": "The leg's case passes again when the skipped failure is taken out of the red rule: the gate freezes a skipped new test, which ORCH-528 forbids."
+  },
+  {
+    "id": "redgateskip-exempt-skips-pass",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "    for case, _ in counted:\n        if case.skipped:",
+    "new": "    for case, _ in counted:\n        if case.skipped and not case.exempt:",
+    "tests": [
+      "tests/unit/test_fix_red_gate_skip.py::test_skipped_green_by_design_is_named"
+    ],
+    "why": "Naming only non-exempt skipped tests lets a skipped green_by_design test pass and be frozen again, though it cannot be judged."
+  },
+  {
+    "id": "redgateskip-base-skip-counted",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py",
+    "old": "    for case, _ in counted:\n        if case.skipped:",
+    "new": "    for case in head_cases.values():\n        if case.skipped:",
+    "tests": [
+      "tests/unit/test_fix_red_gate_skip.py::test_base_skipped_test_is_not_named"
+    ],
+    "why": "Counting a base test's skip names the project's own skipped test and fails a gate that answers as on the base: only new tests are judged."
+  }
+]

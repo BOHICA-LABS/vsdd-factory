@@ -15,6 +15,7 @@ The revised contracts to cover; `modules.toml`, for the critical modules; the ar
 ## Do not
 - Write outside your scope (enforced).
 - Weaken a property to suit a tool.
+- Give a property a tool that the commands of `vsdd -C <project dir> config --json` do not run, unless the same step returns the lack in its summary for the architect's toolchain file.
 - Edit a proven property: its successor sets `replaced_by`.
 - Reach a refused write another way: a file the lock or its lifecycle freezes means `blocked`, kind `other`, with the hook's reason.
 

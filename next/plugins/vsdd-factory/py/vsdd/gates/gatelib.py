@@ -839,6 +839,16 @@ def _red(ctx, spec: dict, report_rel: str, outputs: list[str]):
     metrics["red"] = len(red)
     metrics["exempt"] = exempt
     failures: list[str] = []
+    # A new test the report holds as skipped cannot be judged: it is a
+    # failure of its own, exempt or not (a green-by-design test that passes
+    # is not skipped), beside the half rule and the one-red rule.
+    for case, _ in counted:
+        if case.skipped:
+            failures.append(
+                f"new test is skipped: {case.identity}: "
+                "it cannot be judged; make it run or take it out"
+            )
+    metrics["skipped"] = sum(1 for case, _ in counted if case.skipped)
     if not counted:
         failures.append("no new tests")
     for case, _ in harness:
