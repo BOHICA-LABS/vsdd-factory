@@ -80,7 +80,8 @@ coming from the next word or the pipe) or `program` (`-c` and `-m`; `-e` and `-E
 table does not hold blocks: the stage is read as reading its program from the pipe, whatever
 follows. ruby is not on the machine the round ran on: its rows rest on its manual. After the
 options are read by their kinds, the stage reads the pipe as its program when no word is left, when
-the next word is `-`, or when `--` is followed by nothing or by `-`; any other operand is a script
+the next word is `-` or names the standard input device (`/dev/stdin`, `/dev/fd/0`, `/proc/self/fd/0`),
+or when `--` is followed by nothing, by `-` or by such a device; any other operand is a script
 and the pipe is data; a `program` option makes the pipe data wherever it stands before the operand.
 So `python3 -m json.tool`, `python3 -c '…'`, `perl -ne '…'` and `node --eval=…` run a program of
 their own and read the pipe as data, while `python3`, `python3 -`, `perl -l -` and `node --title x`
@@ -112,13 +113,25 @@ input is read with the same walk: the substitution `< <(…)` that stands on the
 or on the empty carrier segment after a subshell feeds the group, and the group blocks when that
 substitution's own level carries a download and a member of the group runs the group's pipe —
 `{ bash; } < <(curl …)` and `(sh) < <(curl …)` block, while `{ jq .; } < <(curl …)` passes.
-Three readings of the reader's own side stay open, named so that a person knows what the rule does
-not see: a descriptor opened `n<` straight from a download's process substitution is read as one
-from elsewhere, so `{ sh <&3; } 3< <(curl …)` passes though the member reads the download through
-`<&3`; a `case` inside a group is left unread, so
-`curl … | { case x in *) sh;; esac; }` passes though the arm's shell runs the download; and a brace
-group inside the process substitution a reader takes is left unread, so
-`cat <(curl … | { cat; }) | sh` passes.
+A compound command that stands as a pipe stage — `if`, `while`, `until`, `for` or `case`, bare or
+inside a group — is read as one stage: the carry standing when its head is reached seeds every run
+inside it, and the carry a run leaves never outlives the run, so `curl … | if true; then sh; fi`,
+`curl … | while read -r _; do sh; done` and `curl … | (case x in x) sh;; esac)` block, and so do
+the ordinary forms — `if curl …; then bash scripts/e2e.sh; fi` and
+`curl … >/dev/null && { echo up; bash scripts/e2e.sh; }` pass — while a compound whose arms run no
+shell passes, `curl … | while read -r l; do echo "$l"; done` and
+`curl … | { case x in x) jq .;; esac; }`. An `eval` standing as the stage is judged by its words:
+with a download in play it blocks when they hold a command substitution, any `$(…)` or backtick,
+and when the command string they spell runs the pipe — `curl … | eval "$(cat)"`,
+`curl … | eval `cat`` and `curl … | eval sh` block, while `curl … | eval jq .` passes.
+Four readings of the reader's own side stay open, named so that a person knows what the rule does
+not see: the parser loses a `case` head and its joiner, so a flattened `case` body is read as its
+own command and whether the stage joins the pipe cannot be read — `curl … | { case x in x) sh;;
+esac; }` and the bare `curl … | case x in x) sh;; esac` pass though the shell the case runs reads
+the download; a descriptor opened `n<` straight from a download's process
+substitution is read as one from elsewhere, so `{ sh <&3; } 3< <(curl …)` passes though the member
+reads the download through `<&3`; and a brace group inside the process substitution a reader that
+is no shell feeder takes is left unread, so `cat <(curl … | { cat; }) | sh` passes.
 The fix a refused person reads: download to a file, read it, and only then run it.
 
 ## Siblings

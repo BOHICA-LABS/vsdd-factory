@@ -652,7 +652,21 @@ def _level_blocks(segments, found, incoming=False,
     no shell feeder (``cat``, ``paste``) the carry is set only when the
     substitution's own level ends with the download in play — a reader of a
     substitution that holds no download carries nothing (the finding
-    widen-rules-bash-r6-C1-3). The group the substitution feeds itself —
+    widen-rules-bash-r6-C1-3); both judgements read the substitution by its
+    own level's end carry, so a download carried through a nested reader or
+    a group holds at the shell feeder too (the finding
+    widen-rules-bash-r6-C2-2). A compound command that stands as a pipe
+    stage — ``if``, ``while``, ``until``, ``for`` or ``case``, bare or
+    inside a group — is one stage: the carry standing when its head is
+    reached seeds every run inside it, and the carry a run leaves never
+    outlives the run (the finding co-final-product-4-C1-1); where the
+    flattening hides the head, a ``case`` body read as its own command is
+    a reading the Limit names. ``eval`` with a download in play blocks
+    when its words hold a command substitution, any ``$(…)`` or backtick,
+    and when the command string they spell runs the pipe (the finding
+    widen-rules-bash-r6-C2-4, its eval half co-final-product-4-C1-3).
+    The group the substitution feeds
+    itself —
     the empty-target ``<`` stands on the group's closing ``}``, or on the
     empty carrier segment after a subshell — is such a reader too: the
     group blocks when the substitution's level carries a download and a
@@ -671,6 +685,12 @@ def _level_blocks(segments, found, incoming=False,
     # subshell carrier and its stage segment among them (the finding
     # widen-rules-bash-r6-C1-1)
     duplicated = _duplicated_descriptors(segments) | inherited
+    # a compound command standing as a pipe stage (the finding
+    # widen-rules-bash-r6-C2-4): the stages stack holds the carry of every
+    # compound stage open as the walk passes — the carry standing when its
+    # head was reached, which the runs inside it seed from (the finding
+    # co-final-product-4-C1-1)
+    stages = []
     index = 0
     count = len(segments)
     while index < count:
@@ -692,12 +712,38 @@ def _level_blocks(segments, found, incoming=False,
             carried = carried or carry
             # the run starts with the incoming carry when its first member
             # reads the group's standard input (the ruling on
-            # widen-rules-bash-r5-C2-1)
-            carry = incoming and not _stdin_elsewhere(segment, duplicated)
+            # widen-rules-bash-r5-C2-1); inside a compound stage the run
+            # seeds from the stage's own carry — the carry standing when
+            # its head was reached — never from the carry a previous run
+            # of the stage left (the finding co-final-product-4-C1-1)
+            reseed = True
+            if segment.joiner == "" and index > 0:
+                left = segments[index - 1]
+                if left.opaque and not left.program \
+                        and left.inner is None and left.joiner == "|":
+                    # the flattening left the compound's head unread — a
+                    # ``case`` it keeps as one opaque word joined by the
+                    # pipe — and the member that follows it is the same
+                    # stage: it keeps the stage's carry (the same finding;
+                    # the flattening is hooks/shell.py's, outside the file)
+                    reseed = False
+            if reseed:
+                carry = (stages[-1] if stages else incoming) \
+                    and not _stdin_elsewhere(segment, duplicated)
         if members is None:
             if program in _DOWNLOADERS:
                 carry = True
             elif carry and _runs_pipe_as_program(program, segment):
+                found.append(_block("rce_pipe_to_shell", _RCE_BLOCK_TEXT))
+                carry = False
+            elif carry and program == "eval" and (
+                    _eval_substitution(segment)
+                    or _eval_runs_pipe(segment, carry, duplicated)):
+                # eval runs what its words hold: with the download in play,
+                # a command substitution among them runs the pipe — any
+                # $(…) or backtick counts, failing closed — and so does the
+                # command string the words spell, which the walk reads as
+                # one more level (the finding co-final-product-4-C1-3)
                 found.append(_block("rce_pipe_to_shell", _RCE_BLOCK_TEXT))
                 carry = False
             elif program in _SHELL_FEEDERS and _substitution_download(segment):
@@ -722,6 +768,24 @@ def _level_blocks(segments, found, incoming=False,
                     carry = _level_blocks(inner, found, incoming=True,
                                           inherited=duplicated)
             previous_reader = program in _SHELL_FEEDERS
+            # the compound stages' own bookkeeping: a head opens one more
+            # stage, whose carry the runs inside it seed from, and its
+            # closer ends it (the findings widen-rules-bash-r6-C2-4 and
+            # co-final-product-4-C1-1)
+            word = segment.text.split()[0] if segment.text else ""
+            if segment.opaque and not segment.program \
+                    and segment.inner is None:
+                # the flattening's unread leftover — a `case` head it keeps
+                # as one word — opens no stage of the walk's own (the
+                # finding co-final-product-4-C1-1): the body that joins it
+                # keeps the stage's carry at the boundary above, and no
+                # farther
+                word = ""
+            if word in _COMPOUND_HEADS:
+                stages.append(carry if segment.joiner == "|"
+                              else stages[-1] if stages else incoming)
+            elif word in _COMPOUND_CLOSERS and stages:
+                stages.pop()
         else:
             # A group whose output the reader before it takes through
             # ``<(...)`` feeds that reader's own input, never the pipe: the
@@ -851,6 +915,43 @@ def _brace_members(segments, index):
     return segments[index:end], end + 1
 
 
+#: The keywords that open a compound command standing as a pipe stage, and
+#: the words that close it (the finding widen-rules-bash-r6-C2-4).
+_COMPOUND_HEADS = frozenset({"if", "while", "until", "for", "case"})
+_COMPOUND_CLOSERS = frozenset({"fi", "done", "esac"})
+
+
+def _eval_substitution(segment) -> bool:
+    """Whether an eval stage's words hold a command substitution — any
+    ``$(…)`` or backtick text counts, failing closed (the finding
+    widen-rules-bash-r6-C2-4: ``curl … | eval "$(cat)"`` runs the pipe)."""
+    words = list(segment.args)
+    words.extend(target.target for target in segment.redirects
+                 if target.target)
+    return any(shell.spans(word) for word in words)
+
+
+def _eval_runs_pipe(segment, carry, duplicated=frozenset()) -> bool:
+    """Whether the command string eval's words spell runs the pipe: joined
+    with blanks they are what the shell evaluates at that stage, so they
+    are parsed as one more level and walked with the stage's carry as its
+    incoming (the finding co-final-product-4-C1-3: ``curl … | eval sh``
+    runs the download as surely as ``curl … | sh`` does, while ``eval
+    jq .`` does not). Blocks and no bookkeeping: the walk judges, the
+    caller appends the stage's own block. A text that reads as itself —
+    the parse gives the same single opaque segment back — is an unread
+    segment and no command string."""
+    if not segment.args:
+        return False
+    text = " ".join(segment.args)
+    deeper = shell.parse(text, segment.where or "")
+    if _reads_as_itself(deeper.segments, text):
+        return False
+    seen: list[Block] = []
+    _level_blocks(deeper.segments, seen, incoming=carry, inherited=duplicated)
+    return bool(seen)
+
+
 #: The device words a `<` names the standard input itself by, no file of
 #: another name: a member redirected to one keeps the group's pipe (the
 #: ruling on widen-rules-bash-r5-C2-1).
@@ -957,8 +1058,11 @@ def _interpreter_reads_pipe(segment) -> bool:
     value holds — node ignores it — its program coming from the next word
     or the pipe. The operand rule: after the options are read by their
     kinds, the stage reads the pipe as its program when no word is left,
-    when the next word is ``-``, or when ``--`` is followed by nothing or
-    by ``-``; any other operand is a script and the pipe is data."""
+    when the next word is ``-`` or names a standard-input device
+    (``/dev/stdin``, ``/dev/fd/0``, ``/proc/self/fd/0`` — the interpreter
+    runs the pipe as its program, the finding widen-rules-bash-r6-C2-3),
+    or when ``--`` is followed by nothing, by ``-`` or by such a device;
+    any other operand is a script and the pipe is data."""
     name = os.path.basename(segment.program)
     letters, longs, clustered = _INTERPRETER_GRAMMAR[name]
     tails = _VALUE_TAILS.get(name, {})
@@ -972,13 +1076,17 @@ def _interpreter_reads_pipe(segment) -> bool:
             # the pipe is the program; the words after it are its argv
             return True
         if not word.startswith("-"):
-            return False  # a script operand: the stage runs its own program
+            # a standard-input device is the pipe (the finding
+            # widen-rules-bash-r6-C2-3: the interpreter reads the pipe as its
+            # program); any other operand is a script the stage runs
+            return word in _STDIN_DEVICES
         if word == "--":
             # '--' ends the options: the word after it is the operand, '-'
-            # reads the pipe, any other word is the script
+            # reads the pipe, a standard-input device reads the pipe, any
+            # other word is the script
             if index >= count:
                 return True  # nothing after it: the pipe is the program
-            return args[index] == "-"
+            return args[index] == "-" or args[index] in _STDIN_DEVICES
         if word.startswith("--"):
             name, eq, _value = word.partition("=")
             kind = longs.get(name)
@@ -1058,12 +1166,26 @@ def _interpreter_reads_pipe(segment) -> bool:
 
 
 def _inner_downloads(segment) -> bool:
-    """Whether a substitution segment's inner runs a downloader — the
-    ``<(curl ...)`` the parse reads as an unnamed segment feeding a shell
-    (the finding WR-rules-bash-17)."""
-    inner = segment.inner or ()
-    return any(os.path.basename(sub.program or "") in _DOWNLOADERS
-               for sub in inner)
+    """Whether a substitution a shell reader takes its input from carries a
+    download at its own level's end — the ``<(curl ...)`` the parse reads
+    as an unnamed segment feeding a shell (the finding WR-rules-bash-17),
+    judged by the substitution's own level's end carry, not by its top
+    program alone: a download carried through a nested reader or a group
+    holds (``bash <(cat <(curl …))``, ``bash <( (curl …) )``, the finding
+    widen-rules-bash-r6-C2-2), as the reader-fed carry the no-feeder
+    reader reads does (the finding widen-rules-bash-r6-C1-3). An unread
+    interior is parsed as one more level, and a text that reads as itself
+    is judged unread."""
+    inner = segment.inner
+    if inner is None:
+        text = segment.text
+        if not text or not segment.opaque:
+            return False
+        deeper = shell.parse(text, segment.where or "")
+        if _reads_as_itself(deeper.segments, text):
+            return False
+        return bool(_level_blocks(deeper.segments, []))
+    return bool(_level_blocks(inner, []))
 
 
 def _substitution_download(segment) -> bool:
@@ -1194,6 +1316,11 @@ def _raw_operands(seg) -> list[str]:
 
 def _recursive_cluster(words, letters: str = "rR") -> bool:
     for word in words:
+        if word == "--":
+            # what follows `--` is an operand, never an option: `git rm
+            # -- -r` removes the one file named `-r` (the finding
+            # fix-git-write-rows-C2-4)
+            break
         if word == "--recursive":
             return True
         if word.startswith("-") and not word.startswith("--") \
