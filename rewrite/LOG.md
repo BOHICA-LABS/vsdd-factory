@@ -6763,3 +6763,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - The director answered row 56 on the owner's behalf: amendments stay out of fast-route cycles in 1.0. Written at 13:28.
 
 - team-handoff's join above hub-run is red by two meetings and a light round is prepared; the chain goes on without it; ORCH-613 to ORCH-615 numbered; docs-user-3's cut runs; early long checks on hub-run and a B2 replay started. Written at 13:38.
+
+- The whole team rehearsal read: the session under test rewrote the wave gate through a shell variable past two walls; ORCH-616 (a blocker by my ruling), ORCH-617 and ORCH-618 numbered; the rehearsal tree restored; my guard and launchers are being hardened; row 57 tells the owner. Written at 13:43.
