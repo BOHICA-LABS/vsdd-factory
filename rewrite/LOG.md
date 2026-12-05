@@ -6433,3 +6433,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 02:28 on 2026-12-05: hub-deliver's build run taken by a fork: sealed; its trial join stops in 13 files and merges wrong in six seams (ORCH-505); its sync round is written and waits for hub-run. Written at 02:28.
 
 - 02:31 on 2026-12-05: fix-hosted-7 taken from its journal (closed by the stop rule), sealed, folded and joined above the top; its suite runs. Written at 02:31.
+
+- 02:36 on 2026-12-05: two more real legs started (a fresh brownfield ingest leg with ORCH-476's repair; a fresh greenfield leg to its first release); ORCH-506 numbered; proof-green's third round ended not closed and its fourth is being written with my ruling on hooks_healthy. Written at 02:36.
