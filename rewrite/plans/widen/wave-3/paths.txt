@@ -4334,3 +4334,12 @@ fix-hosted-12  own  next/tests/unit/test_fix_hosted_12.py
 fix-hosted-12  own  next/tests/unit/fix_hosted_12_breaks.json
 fix-hosted-12  hunk next/tests/unit/test_origin_proof_legs.py
 fix-hosted-12  hunk next/tests/unit/test_origin_proof_runner.py
+
+# The second round of fix-plan-schedule-loop (2026-12-05; on the unit as sealed, before its join): ORCH-615 and ORCH-635,
+# by the orchestrating session's ruling: ONE definition of what the plan gate cannot read in a story's criteria
+# (state/artifacts.py, a function beside `criteria`: check_text and the write judge untouched), validate's sentence
+# (state/cmd_validate.py, beside the empty repository's minimum) and one sentence of the command's page. Every other
+# file of the round is on the unit's lines since its first round (U/.orch/fix-plan-schedule-loop-join/README-r2-launch.txt).
+fix-plan-schedule-loop  hunk next/plugins/vsdd-factory/py/vsdd/state/artifacts.py
+fix-plan-schedule-loop  hunk next/plugins/vsdd-factory/py/vsdd/state/cmd_validate.py
+fix-plan-schedule-loop  hunk rewrite/spec/commands/validate.md

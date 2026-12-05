@@ -6809,3 +6809,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - fix-commit-trailer-spellings not closed (twelve rows wider than ruled: ORCH-641); its second round launched; row 62 asked (a session link in a commit message) Written at 15:22.
 
 - fix-hosted-12 launched (ORCH-642: three origin-proof tests lack the tmux skip); the case-folding class read on the whole suite: ORCH-630's test alone Written at 15:32.
+
+- fix-plan-schedule-loop sealed 7423b3f0; its second round launched (ORCH-613 to ORCH-615, ORCH-635), on every proof's path Written at 15:36.
