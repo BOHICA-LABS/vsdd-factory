@@ -4827,6 +4827,13 @@ try {
       if (!head) return unmeasured("The gate's sha is not usable; no review can be scoped to it.")
       const storyBits = (g.stories || []).map((u) => `${u.id} at ${u.story_path}`).join(', ')
       const bcBits = (g.stories || []).flatMap((u) => (u.bcs || []).map((bc, i) => (((u.bc_paths || [])[i] ? `${bc} at ${u.bc_paths[i]}` : '')))).filter(Boolean).join(', ')
+      // The same deferred findings as the items below, each carried whole: the key with the owner
+      // and the title it came with, so a finding that stays is fixed by the kind its owner builds.
+      const deferredWhole = (g.stories || []).flatMap((u) => u.deferred || [])
+        .concat(childResults.flatMap((r) => (r && Array.isArray(r.deferred) ? r.deferred : [])))
+        .filter((f) => f && f.key && !walled(f))
+        .slice(0, 20)
+        .map((f) => ({ key: String(f.key), owner: String(f.owner || ''), title: String(f.title || '') }))
       // The deferred findings of the gate's stories and of this run's children, one a key,
       // never a walled one, at most 20 (3.4): each is an item the adversary accounts for.
       const items = (g.stories || []).flatMap((u) => u.deferred || [])
@@ -4845,6 +4852,7 @@ try {
         `Test output: ${g.test_output || 'none'}.`,
         `Stories: ${storyBits || 'none'}.`,
         `Contracts: ${bcBits || 'none'}.`,
+        deferredWhole.length ? `Deferred findings, each with the owner and the title it came with: ${JSON.stringify(deferredWhole)}.` : '',
         `Review rules: ${((s.config || {}).review_rules) || 'none'}.`,
         k > 1 ? `Round ${k}: review the fix commits only, ${reviewedSha}...${g.sha}, of the fix stories ${fixIds.join(', ') || 'none'}.` : '',
         reviseNote ? `Direction from the person: ${reviseNote}` : '',

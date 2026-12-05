@@ -629,7 +629,7 @@ test('each kind is fixed by its own builder', async () => {
     assert.ok(fix.prompt.includes(`Method: fix-findings.`), `${name}: the fix method is wrong`)
     if (!u.red_gate) {
       assert.ok(
-        first(run, 'review-adversary-l1-p1').prompt.includes(`: ${agent}, whatever its category`),
+        first(run, 'review-adversary-l1-p1').prompt.includes(`: ${agent}; for a finding whose fix is a file that agent may not write (`),
         `${name}: the review task does not name the owner`,
       )
     }

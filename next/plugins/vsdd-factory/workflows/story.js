@@ -4812,6 +4812,27 @@ try { // everything after a run id is known is inside try, so the checkpoint alw
     takeGreen(r, false)
   }
 
+  // The review task's parenthesis: the classes of files the story's implement agent may not
+  // write, keyed on the agent's write grants as py/vsdd/policy/walls.toml ships them (the mirror
+  // below is held against those rows by story_owner_sentence.test.mjs and
+  // test_fix_story_owner_sentence.py). A class the agent's row grants it stays out of the
+  // parenthesis, so the task never moves a finding the builder can fix out of the story; a
+  // create-only grant at the story's method (devops's tests:create@repo-setup and @toolchain)
+  // still lets the agent create the file, so only the change of a test that already exists is
+  // named to it.
+  const IMPL_GRANTS = {
+    'technical-writer': ['docs'],
+    verifier: ['harness', 'tests'],
+    devops: ['ci', 'repo-config', 'manifests', 'source:create@repo-setup', 'tests:create@repo-setup', 'source:create@toolchain', 'tests:create@toolchain'],
+    implementer: ['source', 'manifests'],
+  }
+  const implGrants = IMPL_GRANTS[u.impl_agent] || []
+  const outsideWords = [
+    implGrants.some((g) => g.split(':')[0] === 'docs') ? '' : 'documentation',
+    implGrants.includes('tests') ? ''
+      : implGrants.includes(`tests:create@${u.impl_method}`) ? 'a change of a test that already exists' : 'a test',
+  ].filter((w) => w).join('; ')
+
   // One review loop: the full diff (loop 1), then one loop per delivery round over the new commits
   // only. Loop and pass ride in every step's name and identity ([[topic:verdicts]]).
   const lenses = [['adversary', 'review-story-diff']]
@@ -4827,7 +4848,7 @@ try { // everything after a run id is known is inside try, so the checkpoint alw
         const rs = await parallel(lenses.map(([l, m]) => () => step(l, `review-${l}-l${loop}-p${pass}`, sid,
           `${where} Tree root: ${u.tree}. Review the diff patch ${patch} (range ${from}...${head}). Test output: ${log || u.test_output}. ` +
             `Review rules: ${u.review_rules || 'none'}. Account for each of: ${items.concat(flagItems).join(', ') || 'nothing'}. ` +
-            `Name the owner of each finding${u.red_gate ? ' as your method directs' : `: ${u.impl_agent}, whatever its category`}. ` +
+            `Name the owner of each finding${u.red_gate ? ' as your method directs' : `: ${u.impl_agent}; for a finding whose fix is a file that agent may not write (${outsideWords}), the agent that writes it, and the scope "integration"`}. ` +
             `Claims to verify from the last pass: ${JSON.stringify(claims)}. Not yet covered: ${gaps.join(', ') || 'nothing'}.`,
           { phase: 'Review', method: m, data: S_REVIEW_DATA, loop, pass })))
         if (rs.some((r) => r && r.status === 'blocked')) return { ok: false, blocked: true } // a reviewer refused

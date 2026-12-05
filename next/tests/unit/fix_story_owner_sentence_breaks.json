@@ -1,0 +1,90 @@
+[
+  {
+    "id": "fsos-sentence-base",
+    "file": "next/plugins/vsdd-factory/workflows/story.js",
+    "old": "            `Name the owner of each finding${u.red_gate ? ' as your method directs' : `: ${u.impl_agent}; for a finding whose fix is a file that agent may not write (${outsideWords}), the agent that writes it, and the scope \"integration\"`}. ` +",
+    "new": "`Name the owner of each finding${u.red_gate ? ' as your method directs' : `: ${u.impl_agent}, whatever its category`}. ` +",
+    "tests": [
+      "tests/workflows/story_owner_sentence.test.mjs",
+      "tests/workflows/story.test.mjs"
+    ],
+    "runner": "node",
+    "why": "the task's sentence as it stood on the base put back: the row test fails and the landed assertion of the round fails with it"
+  },
+  {
+    "id": "fsos-no-integration",
+    "file": "next/plugins/vsdd-factory/workflows/story.js",
+    "old": ", the agent that writes it, and the scope \"integration\"",
+    "new": ", the agent that writes it",
+    "tests": [
+      "tests/workflows/story_owner_sentence.test.mjs"
+    ],
+    "runner": "node",
+    "why": "the scope integration taken out of the sentence: the row test reads it in the task and misses it"
+  },
+  {
+    "id": "fsos-verifier-tests-grant",
+    "file": "next/plugins/vsdd-factory/workflows/story.js",
+    "old": "verifier: ['harness', 'tests'],",
+    "new": "verifier: ['harness'],",
+    "tests": [
+      "tests/workflows/story_owner_sentence.test.mjs"
+    ],
+    "runner": "node",
+    "why": "the verifier given ' (documentation; a test)' again, its tests grant taken out of the mirror: the row test fails on the harness row, whose expectation the shipped walls row fixes at ' (documentation)'"
+  },
+  {
+    "id": "fsos-devops-create-grants",
+    "file": "next/plugins/vsdd-factory/workflows/story.js",
+    "old": "devops: ['ci', 'repo-config', 'manifests', 'source:create@repo-setup', 'tests:create@repo-setup', 'source:create@toolchain', 'tests:create@toolchain'],",
+    "new": "devops: ['ci', 'repo-config', 'manifests'],",
+    "tests": [
+      "tests/workflows/story_owner_sentence.test.mjs"
+    ],
+    "runner": "node",
+    "why": "the qualified words dropped, devops's create-only tests grants gone from the mirror: the row test fails on the repo-setup chore and on the toolchain one, whose expectation the shipped walls row fixes at ' (documentation; a change of a test that already exists)'"
+  },
+  {
+    "id": "fsos-spec-page",
+    "file": "rewrite/spec/workflows/story.md",
+    "old": " In a kind with no red gate the review task\n  names the kind's implement agent as each finding's owner and, for a finding whose fix is a file\n  that agent may not write (a class its walls row grants it nothing for, or, on a create-only\n  grant, a change of a test that already exists), the agent that writes it, with the scope\n  `integration`: it is deferred and never reaches the story's fix step.",
+    "new": "",
+    "tests": [
+      "tests/unit/test_fix_story_owner_sentence.py"
+    ],
+    "why": "the page's sentence taken out: the Python file's spec pin fails"
+  },
+  {
+    "id": "fsos-wave-owner",
+    "file": "next/plugins/vsdd-factory/workflows/wave.js",
+    "old": "        .map((f) => ({ key: String(f.key), owner: String(f.owner || ''), title: String(f.title || '') }))",
+    "new": "        .map((f) => ({ key: String(f.key), owner: '', title: '' }))",
+    "tests": [
+      "tests/workflows/story_owner_sentence.test.mjs"
+    ],
+    "runner": "node",
+    "why": "the owner taken out of the new list: the road's case reads the owner in the wave's task and fails"
+  },
+  {
+    "id": "fsos-wave-walled",
+    "file": "next/plugins/vsdd-factory/workflows/wave.js",
+    "old": "        .concat(childResults.flatMap((r) => (r && Array.isArray(r.deferred) ? r.deferred : [])))\n        .filter((f) => f && f.key && !walled(f))\n        .slice(0, 20)\n        .map((f) => ({ key: String(f.key), owner: String(f.owner || ''), title: String(f.title || '') }))",
+    "new": "        .concat(childResults.flatMap((r) => (r && Array.isArray(r.deferred) ? r.deferred : [])))\n        .filter((f) => f && f.key)\n        .slice(0, 20)\n        .map((f) => ({ key: String(f.key), owner: String(f.owner || ''), title: String(f.title || '') }))",
+    "tests": [
+      "tests/workflows/story_owner_sentence.test.mjs"
+    ],
+    "runner": "node",
+    "why": "the walled filter taken out of the new list: the walls case finds a walled finding in the context sentence"
+  },
+  {
+    "id": "fsos-wave-ctx-entry",
+    "file": "next/plugins/vsdd-factory/workflows/wave.js",
+    "old": "        deferredWhole.length ? `Deferred findings, each with the owner and the title it came with: ${JSON.stringify(deferredWhole)}.` : '',\n",
+    "new": "",
+    "tests": [
+      "tests/workflows/story_owner_sentence.test.mjs"
+    ],
+    "runner": "node",
+    "why": "the context entry taken out: the road's case finds no owner sentence at the wave"
+  }
+]

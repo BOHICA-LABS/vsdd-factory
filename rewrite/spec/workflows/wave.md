@@ -45,7 +45,10 @@ baseline check passed; every earlier wave is closed; `[commands]` is configured
   `holdout.batch` (12) scenarios; for UI waves `review-ui-reviewer-l1-p<k>`, ui-reviewer
   (reviewer). The review loop is loop 1: the pass is the only number that moves.
 - Given: integration worktree, commit range of the wave, story ids, the gate's `diff_patch`, findings
-  deferred by the story reviews, claims.
+  deferred by the story reviews, claims. The findings deferred by the story reviews are keys to
+  account for, and for one that is not walled the gate's lenses are also given the owner and the
+  title it came with; a finding that is still there keeps that owner (the wave's fix story is of
+  the kind the owner builds).
 - Returns: wave gate data; review data; holdout data.
 - Gate: `converge()` at the `wave` perimeter returns `converged` ([[topic:convergence]]).
 
