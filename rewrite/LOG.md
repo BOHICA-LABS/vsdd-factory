@@ -6817,3 +6817,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - widen-team-delivery-ahead launched, the first round with a hosted writer, on team-delivery as sealed b07d25c2 Written at 16:00.
 
 - rows 61 and 62 answered by the director; the greenfield leg played the proof's whole script with one rescue; ORCH-643 and ORCH-644 numbered; row 63 asked (the judge and merge decisions) Written at 16:04.
+
+- fix-hosted-11 sealed bcb5bdb5 (ORCH-630), its join runs Written at 16:05.
