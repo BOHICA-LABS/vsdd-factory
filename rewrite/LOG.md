@@ -6479,3 +6479,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 03:26 on 2026-12-05: fix-vsdd-dir-wall ended: ORCH-426's case fixed; a major caused by the fix (assignments of an exempt call no longer judged): a fork takes it and writes a light second round. Written at 03:26.
 
 - 03:35 on 2026-12-05: hand-commits, the chain's sixth unit, cut from team-delivery's snapshot and launched; its early-signal watcher runs. Written at 03:35.
+
+- 03:37 on 2026-12-05: fix-harness-grant's join red by one landed test that keys the row's grants by class (ORCH-511); not stacked; a light tests-only round is written. Written at 03:37.
