@@ -29,8 +29,13 @@ def _frame(root):
 
 def test_mr_due(tmp_path):
     """Nine due, none asked: nine, in the table's order, each with its
-    inputs; the tree the integration worktree's."""
+    inputs; the tree the integration worktree's. The project starts
+    something (``[commands] run`` set), so the freshness sweep is due with
+    the rest."""
+    from tests.unit._repo import set_keys
+
     root = wfmp.make(tmp_path)
+    set_keys(root, "commands", run="true")
     frame = _frame(root)
     assert [one["name"] for one in frame["sweeps"]] == NAMES
     assert frame["skipped"] == {}, frame["skipped"]
@@ -51,24 +56,42 @@ def test_mr_due(tmp_path):
 
 def test_mr_due_scenario_sets(tmp_path):
     """No scenario; one retired; one active: not, not, due. 13 active,
-    holdout.batch 12: two batches."""
+    holdout.batch 12: two batches. The projects start something (``[commands]
+    run`` set), so the sets are what decides; the same projects without the
+    key answer ``nothing to start`` whatever their scenarios -- the
+    predicate is read before the catalogue (fix-demo-story-C1-7)."""
+    from tests.unit._repo import set_keys
+
     root = wfmp.make(tmp_path, scenarios="none")
+    set_keys(root, "commands", run="true")
     frame = _frame(root)
     due = [one["name"] for one in frame["sweeps"]]
     assert "scenario-freshness" not in due
     assert frame["skipped"]["scenario-freshness"] == "no active holdout scenario"
 
     root = wfmp.make(tmp_path, scenarios="one-retired")
+    set_keys(root, "commands", run="true")
     frame = _frame(root)
     due = [one["name"] for one in frame["sweeps"]]
     assert "scenario-freshness" not in due
     assert "accessibility" in due
 
     root = wfmp.make(tmp_path, scenarios="many")
+    set_keys(root, "commands", run="true")
     frame = _frame(root)
     by_name = {one["name"]: one["inputs"] for one in frame["sweeps"]}
     batches = by_name["scenario-freshness"]["batches"]
     assert [len(one) for one in batches] == [12, 1], batches
+
+    # The same projects without the run key: the predicate is read before
+    # the catalogue, so none, one retired and one active all answer
+    # `nothing to start` (fix-demo-story-C1-7).
+    for scenarios in ("none", "one-retired", "one-active"):
+        root = wfmp.make(tmp_path, scenarios=scenarios)
+        frame = _frame(root)
+        due = [one["name"] for one in frame["sweeps"]]
+        assert "scenario-freshness" not in due
+        assert frame["skipped"]["scenario-freshness"] == "nothing to start", scenarios
 
 
 def test_mr_due_narrowed(tmp_path):
@@ -146,6 +169,9 @@ def test_mr_hub(tmp_path, monkeypatch):
     from vsdd.state.surveys import FRAMES
 
     root = wfmp.make(tmp_path)
+    from tests.unit._repo import set_keys
+
+    set_keys(root, "commands", run="true")  # the hub's nine, freshness among them
     seen = []
 
     def fake_unit_tree(project, workflow, subject, repo=""):

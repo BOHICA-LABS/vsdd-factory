@@ -258,7 +258,7 @@ def test_record(tmp_path: Path):
     try:
         clicker.handshake_response()
         clicker.send_text(json.dumps({"type": "click", "choice": "w2-click"}))
-        assert wait_until(lambda: events_path.exists(), 5)
+        assert wait_until(lambda: events_path.exists() and '"w2-click"' in events_path.read_text(encoding='utf8') and events_path.read_text(encoding='utf8').endswith('\n'), 5)
     finally:
         clicker.close()
     second = _start(env)

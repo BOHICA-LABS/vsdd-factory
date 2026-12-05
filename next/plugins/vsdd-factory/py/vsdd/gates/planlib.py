@@ -432,13 +432,6 @@ _DOCUMENTS = (
      "readme", "changelog", "authors", "contributing"),
 )
 
-#: The root configuration files that are never a source file of the
-#: product, whatever init found, besides every path any of whose parts
-#: begins with a dot (``_is_root_config``): the root tool configurations
-#: the classifier leaves as source by fall-through.
-_ROOT_CONFIG = ("rustfmt.toml", "clippy.toml")
-
-
 def _is_document(rel: str) -> bool:
     """Whether the tracked file ``rel`` is a document: its lower-cased name
     ends one of the document suffixes, or the part of it before the first
@@ -466,10 +459,17 @@ def _is_root_config(rel: str) -> bool:
     repository: any path a part of which begins with a dot (every
     ``.gitignore``, ``.gitattributes``, ``.editorconfig``, ``.nvmrc``,
     ``.vscode/settings.json``, ``logs/.gitkeep``), and the named root tool
-    configurations — no product source, whatever init found."""
+    configurations — no product source, whatever init found. The named tool
+    configurations are the non-dotted names of the one constant
+    ``state.detection.REPO_CONFIG_NAMES`` keeps (ORCH-478), read inside this
+    function so the two readers cannot drift apart."""
+    from ..state.detection import REPO_CONFIG_NAMES
+
     if any(part.startswith(".") for part in rel.split("/")):
         return True
-    return rel.lower() in _ROOT_CONFIG
+    return rel.lower() in tuple(
+        name for name in REPO_CONFIG_NAMES if not name.startswith(".")
+    )
 
 
 def _scaffold_done(root: Path) -> bool:

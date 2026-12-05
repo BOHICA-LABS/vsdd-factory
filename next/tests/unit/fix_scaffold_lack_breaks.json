@@ -168,5 +168,15 @@
   ],
   "runner": "pytest",
   "why": "The lack found for every repository takes the scaffold from a package at the root, and the root-package case fails."
+ },
+ {
+  "id": "fsl-repo-config-names-extra-member",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/detection.py",
+  "old": "REPO_CONFIG_NAMES = (\".gitignore\", \".editorconfig\", \".flake8\", \"rustfmt.toml\", \"clippy.toml\")\n",
+  "new": "REPO_CONFIG_NAMES = (\".gitignore\", \".editorconfig\", \".flake8\", \"rustfmt.toml\", \"clippy.toml\",\n                      \"setup.cfg\")\n",
+  "tests": [
+   "tests/unit/test_fix_scaffold_lack.py::test_repo_config_names_are_planlib_root_configs"
+  ],
+  "why": "A name added to the constant only (ORCH-478): `setup.cfg` is bare and no root tool configuration, so planlib's membership follows the constant into accepting it and the constant's negative probe fails."
  }
 ]

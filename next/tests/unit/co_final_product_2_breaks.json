@@ -1,0 +1,92 @@
+[
+ {
+  "id": "cfp2-story-flag-placement-taken-out",
+  "file": "next/plugins/vsdd-factory/methods/story.md",
+  "old": "the story names a flag and writes its record from `templates/flag.md`, at the project's `.factory/stories/flags/<key>.md`",
+  "new": "the story names a flag and writes its record from `templates/flag.md`, at the vsdd path of `<key>`,",
+  "tests": [
+   "tests/unit/test_co_final_product_2_round.py::TestStoryMethodPlacesTheFlagRecord::test_the_flag_record_is_placed_by_the_method"
+  ],
+  "why": "The placement clause taken out (fix-method-paths-C1-1): the writer is sent back to `vsdd path`, which answers no flag key (`path new-checkout --json` answers kind '', path '', exists false, exit 1), and the placement case fails."
+ },
+ {
+  "id": "cfp2-freshness-predicate-not-read",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_maintain.py",
+  "old": "    from ...gates.schedule import nothing_to_start\n\n    if nothing_to_start(root):\n",
+  "new": "    from ...gates.schedule import nothing_to_start\n\n    if False:\n",
+  "tests": [
+   "tests/unit/test_co_final_product_2_round.py::TestFreshnessSweepNothingToStart::test_an_active_scenario_with_no_run_command"
+  ],
+  "why": "The predicate not read (fix-demo-story-C1-7): the sweep reads the catalogue's active holdout scenarios on its own and gives batches for a project with nothing to start, and the nothing-to-start case fails."
+ },
+ {
+  "id": "cfp2-preview-wait-existence-only",
+  "file": "next/tests/unit/test_preview_cli.py",
+  "old": "        assert wait_until(lambda: events_path.exists() and '\"w2-click\"' in events_path.read_text(encoding='utf8') and events_path.read_text(encoding='utf8').endswith('\\n'), 5)\n",
+  "new": "        assert wait_until(lambda: events_path.exists(), 5)\n",
+  "tests": [
+   "tests/unit/test_co_final_product_2_round.py::TestTheRecordWaitReadsWhatItChecks::test_the_wait_condition_carries_the_line_and_the_break"
+  ],
+  "why": "The condition put back to exists() alone (fix-preview-race-C1-3): the wait no longer reads what the test later reads -- the file's click line and its closing line break, which the server's openat and write make two calls -- and the source-form case fails."
+ },
+ {
+  "id": "cfp2-import-dangling-filter-off",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py",
+  "old": "        if problem.code != \"dangling_reference\":\n",
+  "new": "        if True:\n",
+  "tests": [
+   "tests/unit/test_importer_apply.py::test_a1_a_dangling_contract_reference_is_reported"
+  ],
+  "why": "The reference reader's rows filtered out (ORCH-455 part b): no converted record is named for the identifier it dangles on, the report's dangling list stays empty, and the new case fails."
+ },
+ {
+  "id": "cfp2-import-dangling-guard-always-true",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py",
+  "old": "    if dangling:\n        next_hint = (\n",
+  "new": "    if True:\n        next_hint = (\n",
+  "tests": [
+   "tests/unit/test_importer_apply.py::test_a1_a_tree_whose_capability_is_defined_gains_no_line"
+  ],
+  "why": "ORCH-455: the guard taken out, a clean import says its next step counts what neither converted nor found; the tree that names nothing gains a line and the plain-next assertion fails."
+ },
+ {
+  "id": "cfp2-import-dangling-fault-raises",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py",
+  "old": "    except Exception:  # noqa: BLE001 - a report line of courtesy, never a refusal\n        return []\n",
+  "new": "    except Exception:  # noqa: BLE001 - a report line of courtesy, never a refusal\n        raise\n",
+  "tests": [
+   "tests/unit/test_importer_apply.py::test_a1_a_faulty_reference_reader_ends_imported"
+  ],
+  "why": "ORCH-455: the reader's fault is a refusal again, so the import of the plain skeleton does not end imported with the plain next step and the case fails."
+ },
+ {
+  "id": "cfp2-import-dangling-stored-as-printed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/imports/report.py",
+  "old": "    stored[\"dangling\"] = [\n        {\"record_digest\": path_digest(row[\"record\"]),\n         \"identifier\": row[\"identifier\"],\n         \"file_digest\": path_digest(row[\"file\"]) if row.get(\"file\") else \"\"}\n        for row in lists.get(\"dangling\", ())\n    ]\n",
+  "new": "    stored[\"dangling\"] = list(lists.get(\"dangling\", ()))\n",
+  "tests": [
+   "tests/unit/test_importer_apply.py::test_a1_a_dangling_contract_reference_is_reported"
+  ],
+  "why": "co-final-product-2-C1-1: the stored rows written as the printed object keeps them -- the paths ride into the local-class record whole and the digest assertions fail."
+ },
+ {
+  "id": "cfp2-freshness-predicate-not-read-due-sets",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_maintain.py",
+  "old": "    from ...gates.schedule import nothing_to_start\n\n    if nothing_to_start(root):\n",
+  "new": "    from ...gates.schedule import nothing_to_start\n\n    if False:\n",
+  "tests": [
+   "tests/unit/test_wf_maintain_rows.py::test_mr_due_scenario_sets"
+  ],
+  "why": "The predicate not read for the landed rows (fix-demo-story-C1-7, ORCH-515 part B): without the run key the freshness sweep is due whatever the scenarios hold, and the no-run case's `nothing to start` reason fails."
+ },
+ {
+  "id": "cfp2-import-dangling-count-zeroed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/imports/report.py",
+  "old": "    lists[\"dangling\"] = list(dangling)\n",
+  "new": "    lists[\"dangling\"] = []\n",
+  "tests": [
+   "tests/unit/test_co_importer_closeout.py::test_c1_1_the_stored_record_names_old_files_by_digest_only"
+  ],
+  "why": "ORCH-515 part A: the real run's dangling list emptied, its stored count 0 instead of 1 on the skeleton layout, and test_c1_1's real-run count assertion fails by number."
+ }
+]

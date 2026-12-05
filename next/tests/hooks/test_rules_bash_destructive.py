@@ -1038,6 +1038,12 @@ _COMPOSITION_BODIES = (
     "sh <<< 'echo hi'",
     "sh <&3",
     "(sh <&3)",
+    # the seventh round's own carriers (widen-rules-bash-r7-C2-1): the
+    # reader's own segments hold the `3<&0`, in a subshell and behind an
+    # exec, so the members' half of the duplication set has a differential
+    # of its own
+    "(sh <&3) 3<&0",
+    "exec 3<&0; (sh <&3)",
 )
 
 _FAKE_DOWNLOADER = "#!/bin/sh\necho 'printf RB5MARK > rb5.ran'\n"

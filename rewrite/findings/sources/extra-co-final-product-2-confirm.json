@@ -1,0 +1,42 @@
+[
+  {
+    "id": "co-final-product-2-C1-1",
+    "origin": "co-final-product-2, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/report.py (stored_lists) and next/tests/unit/test_importer_apply.py::test_a1_a_dangling_contract_reference_is_reported",
+    "problem": "Caused by the fix of ORCH-455. rewrite/spec/topics/importer.md step 5 (fix-import-titles-C1-1, co-importer-r2-C1-1) rules that the stored report local/import-report.json names a file by nothing its name can carry: every path of the conversion holds its SHA-256 digest, because an old file's name, and a new path that keeps the old basename, can carry words of a walled class, and the record is a file of the local class that walled rows may read. stored_lists now writes `stored[\"dangling\"] = list(lists.get(\"dangling\", ()))` with its `record` (a converted record's new path) and `file` (the passed-over old path) in plain text, and the new test pins `stored[\"dangling\"] == result[\"dangling\"]`. Measured on the mark: the stored file holds not_imported as digests ('d0004316...', ...), and its dangling row repeats the same passed-over path in plain text: {'record': '.factory/stories/E-2/S-2.02.md', 'identifier': 'BC-9.99.001', 'file': 'specs/product/contracts/BC-9.99.001.md'}. That undoes the digest of not_imported for that file. rewrite/spec/commands/import.md (the printed lists) and topics/importer.md name no `dangling` list. Off the path of ordinary use by the ruling on ORCH-455 (b), but a regression of a confirmed rule.",
+    "proposed_resolution": "In report.stored_lists, store each dangling row as {\"record_digest\": path_digest(record), \"identifier\": identifier, \"file_digest\": path_digest(file) if file else \"\"}, the way not_imported is stored, and keep the names in the printed object alone, cut to fifty like the other lists. In test_a1_a_dangling_contract_reference_is_reported, replace `stored[\"dangling\"] == result[\"dangling\"]` with: the stored rows carry path_digest of the record and of 'specs/product/contracts/BC-9.99.001.md', and the stored file's text holds neither path. Row in next/tests/unit/co_final_product_2_breaks.json: the stored rows written as printed; that test fails. Add `dangling` to the printed lists of rewrite/spec/commands/import.md, and to the digest sentence of topics/importer.md step 5 ('dangling under record_digest and file_digest').",
+    "packages": ["S5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-2-C1-2",
+    "origin": "co-final-product-2, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/workflows/maintain.md (### scenario freshness) and rewrite/spec/artifacts/holdout-scenario.md (lines 16 to 18)",
+    "problem": "A spec sentence the fix of fix-demo-story-C1-7 made stale. row_maintain._due_scenario_freshness now answers 'nothing to start' when vsdd.gates.schedule.nothing_to_start(root) holds. Yet workflows/maintain.md still says the sweep 'Runs when: hidden scenarios exist.', and artifacts/holdout-scenario.md says of a product with nothing to start only that 'the wave gate and `verify` run no holdout batch'.",
+    "proposed_resolution": "In workflows/maintain.md: '- Runs when: hidden scenarios exist and the product has something to start (`[commands] run` set); else the sweep answers the reason `nothing to start` ([[artifact:holdout-scenario]]).' In artifacts/holdout-scenario.md: '... and the wave gate, `verify` and the maintain survey's scenario-freshness sweep run no holdout batch.' spec_lint stays at 0. No code changes.",
+    "packages": ["W11"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-2-C1-3",
+    "origin": "co-final-product-2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_co_final_product_2_round.py (TestFreshnessSweepNothingToStart._tmp)",
+    "problem": "Caused by this round's new test file. _tmp makes `tempfile.mkdtemp(prefix=\"co-final-product-2-fresh-\")` for each of the two cases and nothing removes it. Measured: after one pytest line, two folders co-final-product-2-fresh-* of 864 KB and 880 KB (each a git project) stood in the run's TMPDIR. Every run of the suite leaves two more.",
+    "proposed_resolution": "Make _tmp an instance method that registers its removal: `path = Path(tempfile.mkdtemp(prefix=\"co-final-product-2-fresh-\")); self.addCleanup(shutil.rmtree, path, True); return path`, with `import shutil`. No assertion changes. The measure: after the file's run, no co-final-product-2-fresh-* folder stands in its TMPDIR.",
+    "packages": ["W11"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-2-C1-4",
+    "origin": "co-final-product-2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py (_facts, line 196)",
+    "problem": "Not caused by this unit; met while making a break beside fix-origin-riders-C1-4. verify.py sets ctx.texts['first_release'] = not _cycle_baseline(ctx.root, ctx.cycle) twice: in survey_request (line 145, which the re-pointed row wr-11-first-release holds) and in _facts (line 196). A second definition. The second setter is guarded by no test of tests/unit/test_survey_build_frames.py: with it made `= True`, the whole file stays green.",
+    "proposed_resolution": "Give the two readers one helper (`_first_release(ctx) -> bool`) called from survey_request and from _facts. Add a test in tests/unit/test_survey_build_frames.py that reads frame_config's first_release on a cycle with a baseline (false) and without one (true), through the path that runs _facts. Row in next/tests/unit/survey_build_breaks.json: the _facts setter made True; that test fails.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

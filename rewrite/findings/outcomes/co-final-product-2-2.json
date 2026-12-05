@@ -1,0 +1,50 @@
+[
+  {
+    "id": "ORCH-477",
+    "outcome": "fixed",
+    "what_was_done": "(a) table_forms walks reversed(list(_DESTRUCTURING.finditer(zone))) now: the nearest destructuring above the call whose own body holds it binds. Measured before the fix on the mark: the nested for-of and the nested arrow gave nest-outa-l1 :: ui-review / arrow-outa-l1 :: ui-review; after, both give the inner forms nest-inna-l1 :: security-review and nest-innb-l1 :: holdout-eval. Held by the nested case added to test_the_pair_table_constructs_bind_one_form_a_tuple (full-dict equality, so no nest-outa-l1 can stand); row B-the-nearest-destructuring-binds reverts the line to the plain finditer and the table plays it held. (b) The departure recorded and held: built_step_forms answers 131 forms at the base and 133 on the mark -- readiness-${need} :: story is gone, replaced by readiness-scaffold, readiness-harness and readiness-ci each :: story, from feature.js's READY = [['scaffold', 'repo-setup'], ['harness', 'toolchain'], ['ci', 'ci']] read as a literal list of tuples; no ## When names such a token. test_the_shipped_lens_tables_bind_their_methods holds the three forms by name and refuses readiness-${need}. (c) The .concat(['zeta', 'ui-review'].includes(k) ? [] : []) case joined the constructs test (expected dict without review-zeta-l1); row B-table-pair-member-bracket drops the (?![.\\w]) lookahead from _TABLE_PAIR and the table plays it held. The whole shipped-form diff of the reversed walk is empty: the fixed module and a copy with the plain finditer answer the same 133 forms, identical pairs. fix_when_step_names_breaks.json plays 24/24 held (both new rows among them).",
+    "where": "next/tests/lint/test_when_step_names.py (test_the_pair_table_constructs_bind_one_form_a_tuple, test_the_shipped_lens_tables_bind_their_methods, table_forms), next/tests/lint/fix_when_step_names_breaks.json"
+  },
+  {
+    "id": "co-last-docs-lint-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "'the seconds' and 'a second check' joined the refused tuple of TestDurationClosedTable::test_the_ordinal_table_is_closed, each written as the comment of the check command line; measured refused on the mark before the cases went in. The edge they hold is the \\b after second in the first alternative: break row B62 (new, the id the base table does not hold) replaces r\"\\b(?:the|every|each)\\s+second\\b|\\ban? with r\"\\b(?:the|every|each)\\s+second|\\ban? and names that test; the whole table plays it held ('B62 held: 1 failed'), so the file's tests fail when the edge is dropped.",
+    "where": "next/tests/lint/test_co_last_docs_lint_round.py (test_the_ordinal_table_is_closed), next/tests/lint/docs_contrib_breaks.json (B62)"
+  },
+  {
+    "id": "co-last-docs-lint-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "The second of each repeated id renamed, no row's content changed: B54->B63 (old is the split _SECOND_ORDINAL_RE), B55->B64 (the noun-table \\b), B56->B65 (the first left-edge part), beside C2-1's new B62. The table now holds 65 rows, every id unique, and no run_breaks refusal any more: the whole table plays 'breaks: 65, held: ..., not_held: 0' with no 'two breaks are named' refusal. (The first play recorded one CONTROL failure, tests/lint/test_docs_contrib_files.py::TestCheckWordsAndBuild::test_build, which passes alone and failed in the tool's copy because the snapshot still carried B11's literal '// >>> stamped:prelude' in its new -- the same latent defect the docs table's B11 gave build --check, which this round takes out by writing the marker JSON-escaped (\\/\\/) so the file's bytes stop tripping build's marker scan while the decoded row is unchanged.)",
+    "where": "next/tests/lint/docs_contrib_breaks.json"
+  },
+  {
+    "id": "fix-origin-riders-C1-4",
+    "outcome": "fixed",
+    "what_was_done": "Tests only, in next/tests/unit/survey_build_breaks.json. wr-16c-lock-scope re-pointed at the chooser its test calls, the hotfix arm of steps._lock_scope: old '    if kind == \"hotfix\":\\n        return lock_scope(ctx.root, branch=worktrees.hotfix_branch(\\n            str(record.get(\"id\", \"\"))))\\n', new '    if kind == \"hotfix\":\\n        return lock_scope(ctx.root)\\n' (verified unique in steps.py); c1-2-wave-units re-pointed at the line as the tree reads it: old '    if cycle_units(ctx.root, ctx.cycle, \"wave\", ctx.subject, repo=repo):\\n        return False', new the same with '        pass'. The whole table plays 53/53 held: 'wr-16c-lock-scope held: 1 failed', 'c1-2-wave-units held: 1 failed', cannot_apply 0.",
+    "where": "next/tests/unit/survey_build_breaks.json"
+  },
+  {
+    "id": "ORCH-455",
+    "outcome": "fixed",
+    "what_was_done": "Two cases added to next/tests/unit/test_importer_apply.py. test_a1_a_tree_whose_capability_is_defined_gains_no_line imports the skeleton with its contract's capability defined -- a converted domain spec 'specs/domain-spec/entities.md' whose '## CAP-001: Ingestion' heading defines the item (measured before: dangling == [], counts['dangling'] == 0, next == 'the state is on the 1.0 layout; run vsdd status', state 'imported') and holds all three. test_a1_a_faulty_reference_reader_ends_imported monkeypatches vsdd.state.artifacts.check_paths to raise: the import still ends 'imported' with dangling == [] and the plain hint (the reader is a line of courtesy, never a refusal). Break rows in next/tests/unit/co_final_product_2_breaks.json: cfp2-import-dangling-guard-always-true ('if dangling:' -> 'if True:') fails the first, cfp2-import-dangling-fault-raises ('return []' of the except branch -> 'raise') fails the second; both played held by run_breaks. A new problem of the same fix, in the stored record, is co-final-product-2-C1-1.",
+    "where": "next/tests/unit/test_importer_apply.py, next/tests/unit/co_final_product_2_breaks.json"
+  },
+  {
+    "id": "co-final-product-2-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "In report.stored_lists, each dangling row is stored as {\"record_digest\": path_digest(record), \"identifier\": identifier, \"file_digest\": path_digest(file) if file else \"\"} -- the digests of the record's new path and of the passed-over old path, as not_imported stores a path_digest; the printed object alone keeps the names, cut to fifty like every list (build's cut is unchanged). test_a1_a_dangling_contract_reference_is_reported replaces stored[\"dangling\"] == result[\"dangling\"] with: the stored rows equal the mapped digests row for row, the BC-9.99.001 row's file_digest equals path_digest('specs/product/contracts/BC-9.99.001.md'), and the stored file's text holds neither '.factory/stories/E-2/S-2.02.md' nor 'specs/product/contracts/BC-9.99.001.md'. Row cfp2-import-dangling-stored-as-printed reverts the block to list(lists.get(\"dangling\", ())) and the table plays it held. The digest sentence of rewrite/spec/topics/importer.md step 5 names a `dangling` row under `record_digest` and `file_digest`, and rewrite/spec/commands/import.md names `dangling` among the printed lists; spec_lint answers 0 problem(s).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/imports/report.py, next/tests/unit/test_importer_apply.py, next/tests/unit/co_final_product_2_breaks.json, rewrite/spec/commands/import.md, rewrite/spec/topics/importer.md"
+  },
+  {
+    "id": "co-final-product-2-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "rewrite/spec/workflows/maintain.md's scenario-freshness row reads '- Runs when: hidden scenarios exist and the product has something to start (`[commands] run` set); else the sweep answers the reason `nothing to start` ([[artifact:holdout-scenario]]).', which is what row_maintain._due_scenario_freshness answers on this base (the predicate nothing_to_start read before the catalogue's active scenarios). rewrite/spec/artifacts/holdout-scenario.md lines 16 to 18 read '... and the wave gate, `verify` and the maintain survey's scenario-freshness sweep run no holdout batch.' No code changes. spec_lint stays at 0 problem(s).",
+    "where": "rewrite/spec/workflows/maintain.md, rewrite/spec/artifacts/holdout-scenario.md"
+  },
+  {
+    "id": "co-final-product-2-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "TestFreshnessSweepNothingToStart._tmp is an instance method that registers its own removal: 'path = Path(tempfile.mkdtemp(prefix=\"co-final-product-2-fresh-\")); self.addCleanup(shutil.rmtree, path, True); return path', with import shutil; both cases call self._tmp() and no assertion changed. Measured: the file's run (beside test_importer_apply.py, 53 passed) under a scratch TMPDIR left no co-final-product-2-fresh-* folder standing.",
+    "where": "next/tests/unit/test_co_final_product_2_round.py"
+  }
+]

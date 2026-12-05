@@ -111,6 +111,15 @@ def _active_scenarios(root):
 
 
 def _due_scenario_freshness(root, config):
+    from ...gates.schedule import nothing_to_start
+
+    if nothing_to_start(root):
+        # the reason `nothing to start` (ORCH-427, way A): a product with
+        # nothing to start has no evaluated hidden scenario in 1.0, so the
+        # freshness sweep is not due however many active holdout scenarios
+        # the catalogue holds — the one predicate, never a second spelling
+        # (fix-demo-story-C1-7)
+        return "nothing to start"
     active = _active_scenarios(root)
     if not active:
         return "no active holdout scenario"

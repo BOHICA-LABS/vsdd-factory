@@ -2,14 +2,14 @@
  {
   "id": "fur-maintain-drop-commands-condition",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/maintain.py",
-  "old": "    lines = missing_commands_line(config, ctx.root)\n    if lines:",
+  "old": "    lines = missing_commands_line(config, ctx.root, supply=supply)\n    if lines:",
   "new": "    lines = \"\"\n    if lines:",
   "tests": [
    "tests/unit/test_fix_upkeep_riders.py::test_report_only_when_no_test_command",
    "tests/unit/test_fix_upkeep_riders.py::test_report_only_when_test_report_missing"
   ],
   "runner": "pytest",
-  "why": "Dropping the new condition leaves [commands] without test or test_report unanswered, so the survey no longer answers report-only and neither leg's frame names the lines."
+  "why": "Dropping the new condition leaves [commands] without test or test_report unanswered, so the survey no longer answers report-only and neither leg's frame names the lines. (the `old` re-pointed at the supply-carrying line: the same break on it still fails both named tests, ORCH-429; the supply keyword rides fix-route-toolchain-C2-2.)"
  },
  {
   "id": "fur-route-drop-stale-at",

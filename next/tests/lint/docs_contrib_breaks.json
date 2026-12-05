@@ -1,605 +1,695 @@
 [
-  {
-    "id": "B1",
-    "file": "next/tests/lint/docs_contrib_lint.py",
-    "old": "        cut = token.rfind(\"/\")\n        return token[: cut + 1] if cut >= 0 else \"\"",
-    "new": "        return token",
-    "tests": [
-      "tests/lint/test_docs_contrib_files.py::TestPathExamples::test_a_pattern_character_cuts_back_to_the_directory"
-    ],
-    "why": "Without the cut before a pattern character the glob reads as a file name, and the worked case notices."
-  },
-  {
-    "id": "B2",
-    "file": "next/CLAUDE.md",
-    "old": "`check.py`",
-    "new": "`chekc.py`",
-    "tests": [
-      "tests/lint/test_docs_contrib_files.py::TestLivePaths::test_paths_live"
-    ],
-    "why": "The table's misspelt name resolves under tools/ to a path that exists nowhere; the live path check must say so."
-  },
-  {
-    "id": "B3",
-    "file": "next/CONTRIBUTING.md",
-    "old": "harness.mjs",
-    "new": "harmess.mjs",
-    "tests": [
-      "tests/lint/test_docs_contrib_files.py::TestLivePaths::test_paths_live"
-    ],
-    "why": "A misspelt harness file is an absent path; the live path check must fail."
-  },
-  {
-    "id": "B4",
-    "file": "next/tests/lint/docs_contrib_lint.py",
-    "old": "        if not (root / marker).exists():",
-    "new": "        if False and (root / marker).exists():",
-    "tests": [
-      "tests/lint/test_docs_contrib_files.py::TestLivePaths::test_waits"
-    ],
-    "why": "With the marker test dropped the waiver never applies, and the waits case that passes on an absent marker fails."
-  },
-  {
-    "id": "B5",
-    "file": "next/README.md",
-    "old": "- macOS or Linux.",
-    "new": "- macOS or Linux. The shipped set is 20 agents, and each has a file.",
-    "tests": [
-      "tests/lint/test_docs_contrib_files.py::TestCounts::test_counts_live"
-    ],
-    "why": "README counts the shipped agents, which the design refuses: the listings are generated."
-  },
-  {
-    "id": "B6",
-    "file": "next/CONTRIBUTING.md",
-    "old": "`tests/design/`.",
-    "new": "`rewrite/spec/`.",
-    "tests": [
-      "tests/lint/test_docs_contrib_files.py::TestStagingAndTokens::test_staging_live"
-    ],
-    "why": "A staging path in a document is the drift R5 refuses; the live staging check must fail."
-  },
-  {
-    "id": "B7",
-    "file": "next/README.md",
-    "old": "vsdd doctor",
-    "new": "vsdd doctr",
-    "tests": [
-      "tests/lint/test_docs_contrib_files.py::TestNames::test_names_live"
-    ],
-    "why": "A vsdd word that is no command is refused by the mention check over the live documents."
-  },
-  {
-    "id": "B8",
-    "file": "next/tests/lint/docs_contrib_lint.py",
-    "old": "\"README.md\": (149, None),",
-    "new": "\"README.md\": (150, None),",
-    "tests": [
-      "tests/lint/test_docs_contrib_files.py::TestCapsAndHeadings::test_caps_both_sides"
-    ],
-    "why": "With the line cap moved the 150-line text is no longer over the cap, and the boundary case fails."
-  },
-  {
-    "id": "B9",
-    "file": "next/CLAUDE.md",
-    "old": "## Git\nCommit or push",
-    "new": "## Version control\nCommit or push",
-    "tests": [
-      "tests/lint/test_docs_contrib_files.py::TestCapsAndHeadings::test_headings_live"
-    ],
-    "why": "A renamed heading is missing from the expected order; the live heading check must fail."
-  },
-  {
-    "id": "B10",
-    "file": "next/CHANGELOG.md",
-    "old": "## 1.0.0",
-    "new": "## 1.0.1",
-    "tests": [
-      "tests/lint/test_docs_contrib_files.py::TestChangelog::test_changelog"
-    ],
-    "why": "The untagged manifest version 1.0.0 then has no heading of its own, which the changelog check refuses."
-  },
-  {
-    "id": "B11",
-    "file": "next/CLAUDE.md",
-    "old": "Do not edit between the two `stamped:prelude` marker comments of a workflow file.",
-    "new": "Do not edit between `\u002f\u002f >>> stamped:prelude` and the closing marker of a workflow file.",
-    "tests": [
-      "tests/lint/test_docs_contrib_files.py::TestCheckWordsAndBuild::test_build"
-    ],
-    "why": "The whole opening marker in a file build does not stamp is refused by build --check (fact 2); only the sentence naming the comments by stamped:prelude passes."
-  },
-  {
-    "id": "B12",
-    "file": "next/RELEASING.md",
-    "old": "- `ANTHROPIC_API_KEY` — the jobs that start real sessions.",
-    "new": "- `ANTHROPIC_KEY` — the jobs that start real sessions.",
-    "tests": [
-      "tests/lint/test_docs_contrib_files.py::TestSecretsAndJobs::test_secrets"
-    ],
-    "why": "A secret the workflows read and the document no longer lists is the drift R9 refuses."
-  },
-  {
-    "id": "B13",
-    "file": "next/README.md",
-    "old": "Python 3.11 or later",
-    "new": "Python 3.12 or later",
-    "tests": [
-      "tests/lint/test_docs_contrib_files.py::TestTiesMapCannot::test_ties"
-    ],
-    "why": "A floor that departs from the roster's [platform] breaks the tie between README and the roster."
-  },
-  {
-    "id": "B14",
-    "file": "next/CONTRIBUTING.md",
-    "old": "tools/check.py static",
-    "new": "tools/check.py statik",
-    "tests": [
-      "tests/lint/test_docs_contrib_files.py::TestCheckWordsAndBuild::test_check_words"
-    ],
-    "why": "A misspelt tier word is one the usage line does not hold; the check-words test must fail."
-  },
-  {
-    "id": "B15",
-    "file": "next/CONTRIBUTING.md",
-    "old": "`130` a smoke run interrupted",
-    "new": "`131` a smoke run interrupted",
-    "tests": [
-      "tests/lint/test_docs_contrib_files.py::TestSecretsAndJobs::test_exits_pin_the_command_sentence",
-      "tests/lint/test_docs_contrib_files.py::TestSecretsAndJobs::test_check_exits"
-    ],
-    "why": "The exits named must be the smoke exits; 131 is none of them, and the pinned command sentence fails at once."
-  },
-  {
-    "id": "B16",
-    "file": "next/tests/lint/docs_contrib_lint.py",
-    "old": "        found = re.match(r\"`([a-z][a-z0-9-]*)`\", item)",
-    "new": "        found = re.match(r\"`([a-z][a-z0-9-]*)\", item)",
-    "tests": [
-      "tests/lint/test_docs_contrib_files.py::TestSecretsAndJobs::test_jobs"
-    ],
-    "why": "Without the whole-span test an item that opens with a backticked command gives a spurious job id, which the jobs case refuses."
-  },
-  {
-    "id": "B17",
-    "file": "next/CONTRIBUTING.md",
-    "old": "\n| `tools/` | `build.py`, `check.py`, `gen_reference.py`, `release.py` |",
-    "new": "",
-    "tests": [
-      "tests/lint/test_docs_contrib_files.py::TestTiesMapCannot::test_layout_covers_the_claude_table"
-    ],
-    "why": "CONTRIBUTING's Layout must carry every first cell of CLAUDE.md's table; without the tools/ row the tie fails.",
-    "runner": "pytest"
-  },
-  {
-    "id": "B18",
-    "file": "next/tests/lint/docs_contrib_lint.py",
-    "old": "_TITLE_RE = re.compile(r\"^(.+?)(?:\\s+—\\s+.*)?$\")",
-    "new": "_TITLE_RE = re.compile(r\"^(.+?)$\")",
-    "tests": [
-      "tests/lint/test_docs_contrib_files.py::TestChangelog::test_changelog_dated_heading_over_bare"
-    ],
-    "why": "Without the dash clause a dated heading is read whole, the section lookup finds nothing, and the dated case fails.",
-    "runner": "pytest"
-  },
-  {
-    "id": "B19",
-    "file": "next/tests/lint/docs_contrib_lint.py",
-    "old": "elif _fold(description) not in _fold(readme):",
-    "new": "elif False and _fold(description) not in _fold(readme):",
-    "tests": [
-      "tests/lint/test_docs_contrib_files.py::TestTiesMapCannot::test_tie_description"
-    ],
-    "why": "With the description half dropped a README without the manifest's description passes in silence.",
-    "runner": "pytest"
-  },
-  {
-    "id": "B20",
-    "file": "next/tests/lint/docs_contrib_lint.py",
-    "old": "        elif str(floor) not in readme:",
-    "new": "        elif False and str(floor) not in readme:",
-    "tests": [
-      "tests/lint/test_docs_contrib_files.py::TestTiesMapCannot::test_tie_floors"
-    ],
-    "why": "With the naming half dropped a README that names no roster floor passes in silence.",
-    "runner": "pytest"
-  },
-  {
-    "id": "B21",
-    "file": "next/tests/lint/docs_contrib_lint.py",
-    "old": "        if line not in readme:",
-    "new": "        if False and line not in readme:",
-    "tests": [
-      "tests/lint/test_docs_contrib_files.py::TestTiesMapCannot::test_tie_install_lines"
-    ],
-    "why": "With the install half dropped a README that lacks the plugin's install line passes in silence.",
-    "runner": "pytest"
-  },
-  {
-    "id": "B22",
-    "file": "next/tests/lint/docs_contrib_lint.py",
-    "old": "        if line not in contributing:",
-    "new": "        if False and line not in contributing:",
-    "tests": [
-      "tests/lint/test_docs_contrib_files.py::TestTiesMapCannot::test_tie_node_line"
-    ],
-    "why": "With the node-line half dropped a CONTRIBUTING without ci.yml's line passes in silence.",
-    "runner": "pytest"
-  },
-  {
-    "id": "B23",
-    "file": "next/tests/lint/docs_contrib_lint.py",
-    "old": "        except UnicodeDecodeError as exc:\n            problems.append(f\"cannot measure: {name}: not UTF-8: {exc}\")\n            continue\n        except OSError as exc:",
-    "new": "        except OSError as exc:",
-    "tests": [
-      "tests/lint/test_docs_contrib_files.py::TestTiesMapCannot::test_cannot_not_utf8_document"
-    ],
-    "why": "Without the not-UTF-8 branch read_documents raises on a document's bad bytes instead of answering cannot measure.",
-    "runner": "pytest"
-  },
-  {
-    "id": "B24",
-    "file": "next/tests/lint/docs_contrib_lint.py",
-    "old": "    if not section(text, \"Secrets\"):\n        return [\"cannot measure: RELEASING.md: the ## Secrets section is absent\"]",
-    "new": "",
-    "tests": [
-      "tests/lint/test_docs_contrib_files.py::TestTiesMapCannot::test_cannot_secret_sections_absent"
-    ],
-    "why": "With the Secrets-absent branch dropped, secret_problems passes an unreadable document in silence.",
-    "runner": "pytest"
-  },
-  {
-    "id": "B25",
-    "file": "next/tests/lint/docs_contrib_lint.py",
-    "old": "    if not directory.is_dir():\n        return [\"cannot measure: .github/workflows: no workflow directory stands\"]",
-    "new": "",
-    "tests": [
-      "tests/lint/test_docs_contrib_files.py::TestTiesMapCannot::test_cannot_no_workflow_directory"
-    ],
-    "why": "With the no-directory branch dropped the missing workflows directory is answered by the wrong cannot measure.",
-    "runner": "pytest"
-  },
-  {
-    "id": "B26",
-    "file": "next/tests/lint/docs_contrib_lint.py",
-    "old": "    if not workflow_files:\n        return [\"cannot measure: .github/workflows: no workflow file stands\"]",
-    "new": "",
-    "tests": [
-      "tests/lint/test_docs_contrib_files.py::TestTiesMapCannot::test_cannot_no_workflow_file"
-    ],
-    "why": "With the no-file branch dropped an empty workflows directory passes in silence.",
-    "runner": "pytest"
-  },
-  {
-    "id": "B27",
-    "file": "next/tests/lint/docs_contrib_lint.py",
-    "old": "        read.update(name for name in _WORKFLOW_SECRET_RE.findall(text) if name != \"GITHUB_TOKEN\")",
-    "new": "        read.update(_WORKFLOW_SECRET_RE.findall(text))",
-    "tests": [
-      "tests/lint/test_docs_contrib_files.py::TestTiesMapCannot::test_github_token_is_excluded"
-    ],
-    "why": "The runner's own token is no listed secret; without the exclusion in _secrets_read, the one home both secret_names and secret_problems share, the workflow-token case fails.",
-    "runner": "pytest"
-  },
-  {
-    "id": "B28",
-    "file": "next/tests/lint/docs_contrib_lint.py",
-    "old": "            problems.append(f\"cannot measure: {path.name}: unreadable: {exc}\")",
-    "new": "            problems.append(f\"cannot measure: {path.name}: not UTF-8: {exc}\")",
-    "tests": [
-      "tests/lint/test_docs_contrib_files.py::TestTiesMapCannot::test_secret_names_reports_the_unreadable"
-    ],
-    "why": "The message must be worded by the exception kind; an OSError labelled not UTF-8 is the drift the unreadable case refuses.",
-    "runner": "pytest"
-  },
-  {
-    "id": "B29",
-    "file": "next/tests/lint/docs_contrib_lint.py",
-    "old": "_ITEM_RE = re.compile(r\"(?m)^\\s*[-*+]\\s+(.*)$\")",
-    "new": "_ITEM_RE = re.compile(r\"(?m)^\\s*-\\s+(.*)$\")",
-    "tests": [
-      "tests/lint/test_docs_contrib_files.py::TestSecretsAndJobs::test_star_bullet_items"
-    ],
-    "why": "G-JOBS and G-SECRET read a * or + bullet; without the classes the starred-item case fails.",
-    "runner": "pytest"
-  },
-  {
-    "id": "B30",
-    "file": "next/tests/lint/docs_contrib_lint.py",
-    "old": "_COUNT_GAP = r\"(?:(?!(?:%s)\\s)[a-z-]+\\s+){0,3}\" % \"|\".join(_FUNCTION_WORDS)",
-    "new": "_COUNT_GAP = r\"(?:(?!(?:%s)\\s)[a-z-]+\\s+){0,1}\" % \"|\".join(_FUNCTION_WORDS)",
-    "tests": [
-      "tests/lint/test_docs_contrib_files.py::TestCounts::test_count_examples"
-    ],
-    "why": "Up to three words may stand between the number and the noun; with one, the multi-word cases pass unnoticed.",
-    "runner": "pytest"
-  },
-  {
-    "id": "B31",
-    "file": "next/tests/lint/docs_contrib_lint.py",
-    "old": "_STAGING_RE = re.compile(r\"(?<![A-Za-z0-9_./-])(?:\\./)?(?:rewrite|next)/\")",
-    "new": "_STAGING_RE = re.compile(r\"(?<![A-Za-z0-9_./-])(?:rewrite|next)/\")",
-    "tests": [
-      "tests/lint/test_docs_contrib_files.py::TestStagingAndTokens::test_staging_example"
-    ],
-    "why": "A leading ./ is read; without it the ./next/ case passes unnoticed.",
-    "runner": "pytest"
-  },
-  {
-    "id": "B32",
-    "file": "next/tests/lint/docs_contrib_lint.py",
-    "old": "    token_re = re.compile(rf\"(?<![A-Za-z0-9_./<>-])(?:\\./)?(?:{anchor_group})/[A-Za-z0-9_./-]*\")",
-    "new": "    token_re = re.compile(rf\"(?<![A-Za-z0-9_./<>-])(?:{anchor_group})/[A-Za-z0-9_./-]*\")",
-    "tests": [
-      "tests/lint/test_docs_contrib_files.py::TestPathExamples::test_a_leading_dot_slash_is_read"
-    ],
-    "why": "G-PATH reads a leading ./; without it the dot-slash worked case fails.",
-    "runner": "pytest"
-  },
-  {
-    "id": "B33",
-    "file": "next/tests/lint/docs_contrib_lint.py",
-    "old": "ANCHORS = (\"plugins\", \"tools\", \"docs\", \"tests\", \"workflow-lib\", \".github\")",
-    "new": "ANCHORS = (\"plugins\", \"tools\", \"docs\", \"tests\", \"workflow-lib\", \".github\", \"rewrite\")",
-    "tests": [
-      "tests/lint/test_docs_contrib_files.py::TestOneHome::test_anchor_tie"
-    ],
-    "why": "The anchors are the first segments of SKELETON_DIRS and no more; an anchor added beside them breaks the tie.",
-    "runner": "pytest"
-  },
-  {
-    "id": "B34",
-    "file": "next/tests/lint/docs_contrib_lint.py",
-    "old": "            if token_format(line):",
-    "new": "            if False and token_format(line):",
-    "tests": [
-      "tests/lint/test_docs_contrib_files.py::TestStagingAndTokens::test_token_bearer_line",
-      "tests/lint/test_docs_contrib_files.py::TestStagingAndTokens::test_token_live_and_example"
-    ],
-    "why": "Without the per-line token_format call no token shape is refused, the Bearer case among them.",
-    "runner": "pytest"
-  },
-  {
-    "id": "B35",
-    "file": "next/tests/lint/docs_contrib_lint.py",
-    "old": "        (\"Claude Code\", \"min_claude_code\", platform.get(\"min_claude_code\")),",
-    "new": "        (\"Claude Code\", \"min_claude_code\", platform.get(\"min_claude_code\") or \"present\"),",
-    "tests": [
-      "tests/lint/test_docs_contrib_files.py::TestTiesMapCannot::test_tie_cannot_measure"
-    ],
-    "why": "With the Claude Code floor always present, its absent key passes in silence and the cannot measure for min_claude_code never fires (WR-docs-contrib-4).",
-    "runner": "pytest"
-  },
-  {
-    "id": "B36",
-    "file": "next/tests/lint/docs_contrib_lint.py",
-    "old": "        (\"Python\", \"python_floor\", platform.get(\"python_floor\")),",
-    "new": "        (\"Python\", \"python_floor\", platform.get(\"python_floor\") or \"present\"),",
-    "tests": [
-      "tests/lint/test_docs_contrib_files.py::TestTiesMapCannot::test_tie_cannot_measure"
-    ],
-    "why": "With the Python floor always present, its absent key passes in silence and the cannot measure for python_floor never fires (WR-docs-contrib-4).",
-    "runner": "pytest"
-  },
-  {
-    "id": "B37",
-    "file": "next/tests/lint/docs_contrib_lint.py",
-    "old": "    if not readme:\n        return [\"cannot measure: README.md: absent or empty\"]",
-    "new": "    if False:\n        return [\"cannot measure: README.md: absent or empty\"]",
-    "tests": [
-      "tests/lint/test_docs_contrib_files.py::TestTiesMapCannot::test_tie_cannot_measure"
-    ],
-    "why": "Without the README-absent branch the tie answers a text without README.md with the wrong problems instead of its cannot measure (WR-docs-contrib-4).",
-    "runner": "pytest"
-  },
-  {
-    "id": "B38",
-    "file": "next/tests/lint/docs_contrib_lint.py",
-    "old": "    if not contributing:\n        problems.append(\"cannot measure: CONTRIBUTING.md: absent or empty\")\n        return problems",
-    "new": "    if False:\n        problems.append(\"cannot measure: CONTRIBUTING.md: absent or empty\")\n        return problems",
-    "tests": [
-      "tests/lint/test_docs_contrib_files.py::TestTiesMapCannot::test_tie_cannot_measure"
-    ],
-    "why": "Without the CONTRIBUTING-absent branch the tie answers a text without CONTRIBUTING.md with the wrong problems instead of its cannot measure (WR-docs-contrib-4).",
-    "runner": "pytest"
-  },
-  {
-    "id": "B39",
-    "file": "next/tests/lint/docs_contrib_lint.py",
-    "old": "            if added:\n                sys.path.remove(plugin_py)",
-    "new": "            if False:\n                sys.path.remove(plugin_py)",
-    "tests": [
-      "tests/lint/test_docs_contrib_files.py::TestStagingAndTokens::test_token_import_restores_sys_path"
-    ],
-    "why": "With the restore dropped the import of the token shapes leaves its py/ entry on sys.path, which the restore case notices (WR-docs-contrib-6).",
-    "runner": "pytest"
-  },
-  {
-    "id": "B40",
-    "file": "next/tests/lint/docs_contrib_lint.py",
-    "old": "_INSTALL_LINE_RE = re.compile(r\"(?m)^[ \\t]+(/plugin .+)$\")",
-    "new": "_INSTALL_LINE_RE = re.compile(r\"(?m)^\\s+(/plugin .+)$\")",
-    "tests": [
-      "tests/lint/test_docs_contrib_files.py::TestTiesMapCannot::test_install_lines_are_read_only_when_indented"
-    ],
-    "why": "With \\s+ back, the newline before an unindented line is read as the indentation and the unindented-install-line case fails (WR-docs-contrib-11).",
-    "runner": "pytest"
-  },
-  {
-    "id": "B41",
-    "file": "next/tests/lint/docs_contrib_lint.py",
-    "old": "_COUNT_GAP = r\"(?:(?!(?:%s)\\s)[a-z-]+\\s+){0,3}\" % \"|\".join(_FUNCTION_WORDS)",
-    "new": "_COUNT_GAP = r\"(?:[a-z-]+\\s+){0,3}\"",
-    "tests": [
-      "tests/lint/test_docs_contrib_files.py::TestCounts::test_count_examples"
-    ],
-    "why": "With the function-word guard dropped, prose that states no count (Node 24 runs the workflows) is refused as a count, and the six prose cases fail (WR-docs-contrib-C1-2).",
-    "runner": "pytest"
-  },
-  {
-    "id": "B42",
-    "file": "next/CONTRIBUTING.md",
-    "old": "| `tests/` | `unit/`, `hooks/`, `lint/`, `cross/` (pytest); `conformance/` (pytest and node --test); `workflows/` (node --test); `e2e/` |",
-    "new": "| `tests/` | `unit/`, `hooks/`, `lint/`, `conformance/`, `cross/` (pytest); `workflows/` (node --test); `e2e/` |",
-    "tests": [
-      "tests/lint/test_docs_contrib_files.py::TestTiesMapCannot::test_layout_covers_the_claude_table"
-    ],
-    "why": "With the row reverted, CONTRIBUTING's tests/ row departs from CLAUDE.md's and the second-cell tie fails (WR-docs-contrib-9).",
-    "runner": "pytest"
-  },
-  {
-    "id": "B43",
-    "file": "next/tests/lint/test_docs_contrib_files.py",
-    "old": "self.assertNotEqual(DL.duration_problems(seeded), [])",
-    "new": "self.assertNotEqual([], [])",
-    "tests": [
-      "tests/lint/test_docs_contrib_files.py::TestDurations::test_durations_live"
-    ],
-    "why": "With the new check dropped from the live test's call, the seeded duration is asserted empty in silence; the live test must fail.",
-    "runner": "pytest"
-  },
-  {
-    "id": "B44",
-    "file": "next/tests/lint/docs_contrib_lint.py",
-    "old": "_TIME_WORDS = (\n    \"second\", \"seconds\", \"sec\", \"secs\",\n    \"minute\", \"minutes\", \"min\", \"mins\",\n    \"hour\", \"hours\", \"hr\", \"hrs\", \"ms\",\n)",
-    "new": "_TIME_WORDS = (\n    \"second\", \"seconds\", \"sec\", \"secs\",\n    \"minute\", \"minutes\", \"min\", \"mins\",\n    \"hr\", \"hrs\", \"ms\",\n)",
-    "tests": [
-      "tests/lint/test_docs_contrib_files.py::TestDurations::test_duration_examples",
-      "tests/lint/test_co_last_docs_lint_round.py::TestDurationClosedTable::test_refused_cases"
-    ],
-    "why": "The table is closed: with hour and hours out of it, an hour passes unrefused, and the worked cases fail (docs-contrib-r3-C1-3).",
-    "runner": "pytest"
-  },
-  {
-    "id": "B45",
-    "file": "next/CLAUDE.md",
-    "old": "# static checks, unit tests, workflow tests; long: run it in the background",
-    "new": "# static checks, unit tests, workflow tests; about three minutes",
-    "tests": [
-      "tests/lint/test_docs_contrib_files.py::TestDurations::test_durations_live"
-    ],
-    "why": "The phrase put back into the document every session reads first is the drift G-DURATION refuses; the live test must fail.",
-    "runner": "pytest"
-  },
-  {
-    "id": "B46",
-    "file": "next/tools/release.py",
-    "old": "return _result(True, \"cut\", version, notes=body)",
-    "new": "return _result(True, \"cut\", version, notes=body[:10])",
-    "tests": [
-      "tests/cross/test_release_tools__docs_contrib.py::TestReleaseToolsMeetsDocs::test_notes"
-    ],
-    "why": "With the notes field cut short the one JSON object on stdout no longer carries the changelog's section, and test_notes must fail (ORCH-226).",
-    "runner": "pytest"
-  },
-  {
-    "id": "B47",
-    "file": "next/tests/lint/docs_contrib_lint.py",
-    "old": "_COUNT_GAP = r\"(?:(?!(?:%s)\\s)[a-z-]+\\s+){0,3}\" % \"|\".join(_FUNCTION_WORDS)",
-    "new": "_COUNT_GAP = r\"(?:(?!(?:%s)\\b)[a-z-]+\\s+){0,3}\" % \"|\".join(_FUNCTION_WORDS)",
-    "tests": [
-      "tests/lint/test_co_last_docs_lint_round.py::TestCountGapHyphenated::test_hyphenated_counts_are_refused_and_prose_passes"
-    ],
-    "why": "The word boundary also matches before a hyphen, so a hyphenated word whose first part is a function word passes in silence and the seven hyphenated cases go unread (WR-docs-contrib-C2-1).",
-    "runner": "pytest"
-  },
-  {
-    "id": "B48",
-    "file": "next/tests/lint/docs_contrib_lint.py",
-    "old": "        for path in sorted(Path(directory).glob(\"*\"))\n        if path.suffix in (\".yml\", \".yaml\")",
-    "new": "        for path in sorted(Path(directory).glob(\"*\"))\n        if path.suffix == \".yml\"",
-    "tests": [
-      "tests/lint/test_co_last_docs_lint_round.py::TestWorkflowSuffixOneHome::test_a_lone_yaml_workflow_is_measured"
-    ],
-    "why": "With .yaml dropped from the one helper, a lone ci.yaml answers the wrong cannot measure and the lone-yaml case fails (WR-docs-contrib-C2-2).",
-    "runner": "pytest"
-  },
-  {
-    "id": "B49",
-    "file": "next/tests/lint/docs_contrib_lint.py",
-    "old": "            if not _CHECK_COMMAND_RE.search(line):",
-    "new": "            if \"tools/check.py\" not in line:",
-    "tests": [
-      "tests/lint/test_co_last_docs_lint_round.py::TestDurationClosedTable::test_refused_cases"
-    ],
-    "why": "With tools/ required again, a line naming check.py without its folder is skipped and the two cases of (6), the command named without its folder, pass in silence (docs-contrib-r3-C1-3; the row's former new, a raw string \\\\., matched no line at all and switched the whole grammar off, co-last-docs-lint-C1-3).",
-    "runner": "pytest"
-  },
-  {
-    "id": "B50",
-    "file": "next/tests/lint/docs_contrib_lint.py",
-    "old": "            masked = _SECOND_ORDINAL_RE.sub(\"\", line)",
-    "new": "            masked = line",
-    "tests": [
-      "tests/lint/test_co_last_docs_lint_round.py::TestDurationClosedTable::test_the_ordinal_exception_passes"
-    ],
-    "why": "With the ordinal exception dropped, run it a second time is refused as a duration and the exception case fails (docs-contrib-r3-C1-3).",
-    "runner": "pytest"
-  },
-  {
-    "id": "B51",
-    "file": "next/tools/release.py",
-    "old": "        _atomic_write(Path(out), body + \"\\n\")",
-    "new": "        _atomic_write(Path(out), body + \"\\n\")\n        _atomic_write(root / \"notes.md\", body + \"\\n\")",
-    "tests": [
-      "tests/cross/test_release_tools__docs_contrib.py::TestReleaseToolsMeetsDocs::test_notes_out_writes_the_section"
-    ],
-    "why": "With a second write of the section beside the --out file, the tool writes into the tree it works on, and the copy's file listing is no longer exactly the copied files (docs-contrib-r4-C1-1).",
-    "runner": "pytest"
-  },
-  {
-    "id": "B52",
-    "file": "next/CLAUDE.md",
-    "old": "    uv run --no-sync python tools/check.py static # the quick tier: run it as you work",
-    "new": "    uv run --no-sync python tools/check.py static  # the quick tier: run it as you work",
-    "tests": [
-      "tests/lint/test_co_last_docs_lint_round.py::TestClaudeCommentColumn::test_the_command_comments_stand_in_one_column"
-    ],
-    "why": "With the second space back, the comment leaves the column of the line above it and the one-column case fails (docs-contrib-r3-C1-1).",
-    "runner": "pytest"
-  },
-  {
-    "id": "B53",
-    "file": "next/tests/lint/docs_contrib_lint.py",
-    "old": "_SECOND_ORDINAL_RE = re.compile(\n    r\"\\b(?:an?|the|every|each)\\s+second(?=[ \\t]+(?:time|run|pass|tier|look|round|try|copy)\\b)\",\n    re.IGNORECASE,\n)",
-    "new": "_SECOND_ORDINAL_RE = re.compile(r\"\\ban? second(?=[ \\t]+[a-zA-Z])\", re.IGNORECASE)",
-    "tests": [
-      "tests/lint/test_co_last_docs_lint_round.py::TestDurationClosedTable::test_the_ordinal_table_is_closed"
-    ],
-    "why": "With the lookahead widened back to any word, the five cases a second or two, a second at most, about a second per test, under a second each and a second and a half pass in silence, and the closed-table case fails (co-last-docs-lint-C1-1).",
-    "runner": "pytest"
-  },
-  {
-    "id": "B54",
-    "file": "next/tests/lint/docs_contrib_lint.py",
-    "old": "_CHECK_COMMAND_RE = re.compile(r\"(?<![A-Za-z0-9_.-])check\\.py\")",
-    "new": "_CHECK_COMMAND_RE = re.compile(r\"check\\.py\")",
-    "tests": [
-      "tests/lint/test_co_last_docs_lint_round.py::TestDurationClosedTable::test_the_command_line_has_a_left_edge"
-    ],
-    "why": "With the left edge dropped, the bound of tests/lint/test_check.py names the command and the 500 ms case is refused, so the left-edge case fails (co-last-docs-lint-C1-1).",
-    "runner": "pytest"
-  },
-  {
-    "id": "B55",
-    "file": "next/tests/lint/docs_contrib_lint.py",
-    "old": "_TIME_WORDS = (\n    \"second\", \"seconds\", \"sec\", \"secs\",\n    \"minute\", \"minutes\", \"min\", \"mins\",\n    \"hour\", \"hours\", \"hr\", \"hrs\", \"ms\",\n)",
-    "new": "_TIME_WORDS = (\n    \"second\", \"seconds\", \"secs\",\n    \"minute\", \"minutes\", \"min\", \"mins\",\n    \"hour\", \"hours\", \"hr\", \"hrs\", \"ms\",\n)",
-    "tests": [
-      "tests/lint/test_co_last_docs_lint_round.py::TestDurationClosedTable::test_every_ruled_time_word_is_refused"
-    ],
-    "why": "The table is closed over the ruling's thirteen words: with sec out of it, 2 sec passes in silence and the thirteen-words case fails (co-last-docs-lint-C1-2).",
-    "runner": "pytest"
-  },
-  {
-    "id": "B56",
-    "file": "next/tests/lint/docs_contrib_lint.py",
-    "old": "_GLUED_TIME_RE = re.compile(r\"(?<=\\d)(?:ms|m|h)(?![A-Za-z])|(?<=\\d)[ \\t]+h(?![A-Za-z])\")",
-    "new": "_GLUED_TIME_RE = re.compile(r\"(?<=\\d)(?:ms|m|h)(?![A-Za-z])\")",
-    "tests": [
-      "tests/lint/test_co_last_docs_lint_round.py::TestDurationClosedTable::test_the_spaced_hour_is_measured"
-    ],
-    "why": "With the spaced hour dropped, 1 h and about 2 h pass in silence and the spaced-hour case fails (co-last-docs-lint-C1-2).",
-    "runner": "pytest"
-  }
+ {
+  "id": "B1",
+  "file": "next/tests/lint/docs_contrib_lint.py",
+  "old": "        cut = token.rfind(\"/\")\n        return token[: cut + 1] if cut >= 0 else \"\"",
+  "new": "        return token",
+  "tests": [
+   "tests/lint/test_docs_contrib_files.py::TestPathExamples::test_a_pattern_character_cuts_back_to_the_directory"
+  ],
+  "why": "Without the cut before a pattern character the glob reads as a file name, and the worked case notices."
+ },
+ {
+  "id": "B2",
+  "file": "next/CLAUDE.md",
+  "old": "`check.py`",
+  "new": "`chekc.py`",
+  "tests": [
+   "tests/lint/test_docs_contrib_files.py::TestLivePaths::test_paths_live"
+  ],
+  "why": "The table's misspelt name resolves under tools/ to a path that exists nowhere; the live path check must say so."
+ },
+ {
+  "id": "B3",
+  "file": "next/CONTRIBUTING.md",
+  "old": "harness.mjs",
+  "new": "harmess.mjs",
+  "tests": [
+   "tests/lint/test_docs_contrib_files.py::TestLivePaths::test_paths_live"
+  ],
+  "why": "A misspelt harness file is an absent path; the live path check must fail."
+ },
+ {
+  "id": "B4",
+  "file": "next/tests/lint/docs_contrib_lint.py",
+  "old": "        if not (root / marker).exists():",
+  "new": "        if False and (root / marker).exists():",
+  "tests": [
+   "tests/lint/test_docs_contrib_files.py::TestLivePaths::test_waits"
+  ],
+  "why": "With the marker test dropped the waiver never applies, and the waits case that passes on an absent marker fails."
+ },
+ {
+  "id": "B5",
+  "file": "next/README.md",
+  "old": "- macOS or Linux.",
+  "new": "- macOS or Linux. The shipped set is 20 agents, and each has a file.",
+  "tests": [
+   "tests/lint/test_docs_contrib_files.py::TestCounts::test_counts_live"
+  ],
+  "why": "README counts the shipped agents, which the design refuses: the listings are generated."
+ },
+ {
+  "id": "B6",
+  "file": "next/CONTRIBUTING.md",
+  "old": "`tests/design/`.",
+  "new": "`rewrite/spec/`.",
+  "tests": [
+   "tests/lint/test_docs_contrib_files.py::TestStagingAndTokens::test_staging_live"
+  ],
+  "why": "A staging path in a document is the drift R5 refuses; the live staging check must fail."
+ },
+ {
+  "id": "B7",
+  "file": "next/README.md",
+  "old": "vsdd doctor",
+  "new": "vsdd doctr",
+  "tests": [
+   "tests/lint/test_docs_contrib_files.py::TestNames::test_names_live"
+  ],
+  "why": "A vsdd word that is no command is refused by the mention check over the live documents."
+ },
+ {
+  "id": "B8",
+  "file": "next/tests/lint/docs_contrib_lint.py",
+  "old": "\"README.md\": (149, None),",
+  "new": "\"README.md\": (150, None),",
+  "tests": [
+   "tests/lint/test_docs_contrib_files.py::TestCapsAndHeadings::test_caps_both_sides"
+  ],
+  "why": "With the line cap moved the 150-line text is no longer over the cap, and the boundary case fails."
+ },
+ {
+  "id": "B9",
+  "file": "next/CLAUDE.md",
+  "old": "## Git\nCommit or push",
+  "new": "## Version control\nCommit or push",
+  "tests": [
+   "tests/lint/test_docs_contrib_files.py::TestCapsAndHeadings::test_headings_live"
+  ],
+  "why": "A renamed heading is missing from the expected order; the live heading check must fail."
+ },
+ {
+  "id": "B10",
+  "file": "next/CHANGELOG.md",
+  "old": "## 1.0.0",
+  "new": "## 1.0.1",
+  "tests": [
+   "tests/lint/test_docs_contrib_files.py::TestChangelog::test_changelog"
+  ],
+  "why": "The untagged manifest version 1.0.0 then has no heading of its own, which the changelog check refuses."
+ },
+ {
+  "id": "B11",
+  "file": "next/CLAUDE.md",
+  "old": "Do not edit between the two `stamped:prelude` marker comments of a workflow file.",
+  "new": "Do not edit between `\/\/ >>> stamped:prelude` and the closing marker of a workflow file.",
+  "tests": [
+   "tests/lint/test_docs_contrib_files.py::TestCheckWordsAndBuild::test_build"
+  ],
+  "why": "The whole opening marker in a file build does not stamp is refused by build --check (fact 2); only the sentence naming the comments by stamped:prelude passes."
+ },
+ {
+  "id": "B12",
+  "file": "next/RELEASING.md",
+  "old": "- `ANTHROPIC_API_KEY` — the jobs that start real sessions.",
+  "new": "- `ANTHROPIC_KEY` — the jobs that start real sessions.",
+  "tests": [
+   "tests/lint/test_docs_contrib_files.py::TestSecretsAndJobs::test_secrets"
+  ],
+  "why": "A secret the workflows read and the document no longer lists is the drift R9 refuses."
+ },
+ {
+  "id": "B13",
+  "file": "next/README.md",
+  "old": "Python 3.11 or later",
+  "new": "Python 3.12 or later",
+  "tests": [
+   "tests/lint/test_docs_contrib_files.py::TestTiesMapCannot::test_ties"
+  ],
+  "why": "A floor that departs from the roster's [platform] breaks the tie between README and the roster."
+ },
+ {
+  "id": "B14",
+  "file": "next/CONTRIBUTING.md",
+  "old": "tools/check.py static",
+  "new": "tools/check.py statik",
+  "tests": [
+   "tests/lint/test_docs_contrib_files.py::TestCheckWordsAndBuild::test_check_words"
+  ],
+  "why": "A misspelt tier word is one the usage line does not hold; the check-words test must fail."
+ },
+ {
+  "id": "B15",
+  "file": "next/CONTRIBUTING.md",
+  "old": "`130` a smoke run interrupted",
+  "new": "`131` a smoke run interrupted",
+  "tests": [
+   "tests/lint/test_docs_contrib_files.py::TestSecretsAndJobs::test_exits_pin_the_command_sentence",
+   "tests/lint/test_docs_contrib_files.py::TestSecretsAndJobs::test_check_exits"
+  ],
+  "why": "The exits named must be the smoke exits; 131 is none of them, and the pinned command sentence fails at once."
+ },
+ {
+  "id": "B16",
+  "file": "next/tests/lint/docs_contrib_lint.py",
+  "old": "        found = re.match(r\"`([a-z][a-z0-9-]*)`\", item)",
+  "new": "        found = re.match(r\"`([a-z][a-z0-9-]*)\", item)",
+  "tests": [
+   "tests/lint/test_docs_contrib_files.py::TestSecretsAndJobs::test_jobs"
+  ],
+  "why": "Without the whole-span test an item that opens with a backticked command gives a spurious job id, which the jobs case refuses."
+ },
+ {
+  "id": "B17",
+  "file": "next/CONTRIBUTING.md",
+  "old": "\n| `tools/` | `build.py`, `check.py`, `gen_reference.py`, `release.py` |",
+  "new": "",
+  "tests": [
+   "tests/lint/test_docs_contrib_files.py::TestTiesMapCannot::test_layout_covers_the_claude_table"
+  ],
+  "why": "CONTRIBUTING's Layout must carry every first cell of CLAUDE.md's table; without the tools/ row the tie fails.",
+  "runner": "pytest"
+ },
+ {
+  "id": "B18",
+  "file": "next/tests/lint/docs_contrib_lint.py",
+  "old": "_TITLE_RE = re.compile(r\"^(.+?)(?:\\s+—\\s+.*)?$\")",
+  "new": "_TITLE_RE = re.compile(r\"^(.+?)$\")",
+  "tests": [
+   "tests/lint/test_docs_contrib_files.py::TestChangelog::test_changelog_dated_heading_over_bare"
+  ],
+  "why": "Without the dash clause a dated heading is read whole, the section lookup finds nothing, and the dated case fails.",
+  "runner": "pytest"
+ },
+ {
+  "id": "B19",
+  "file": "next/tests/lint/docs_contrib_lint.py",
+  "old": "elif _fold(description) not in _fold(readme):",
+  "new": "elif False and _fold(description) not in _fold(readme):",
+  "tests": [
+   "tests/lint/test_docs_contrib_files.py::TestTiesMapCannot::test_tie_description"
+  ],
+  "why": "With the description half dropped a README without the manifest's description passes in silence.",
+  "runner": "pytest"
+ },
+ {
+  "id": "B20",
+  "file": "next/tests/lint/docs_contrib_lint.py",
+  "old": "        elif str(floor) not in readme:",
+  "new": "        elif False and str(floor) not in readme:",
+  "tests": [
+   "tests/lint/test_docs_contrib_files.py::TestTiesMapCannot::test_tie_floors"
+  ],
+  "why": "With the naming half dropped a README that names no roster floor passes in silence.",
+  "runner": "pytest"
+ },
+ {
+  "id": "B21",
+  "file": "next/tests/lint/docs_contrib_lint.py",
+  "old": "        if line not in readme:",
+  "new": "        if False and line not in readme:",
+  "tests": [
+   "tests/lint/test_docs_contrib_files.py::TestTiesMapCannot::test_tie_install_lines"
+  ],
+  "why": "With the install half dropped a README that lacks the plugin's install line passes in silence.",
+  "runner": "pytest"
+ },
+ {
+  "id": "B22",
+  "file": "next/tests/lint/docs_contrib_lint.py",
+  "old": "        if line not in contributing:",
+  "new": "        if False and line not in contributing:",
+  "tests": [
+   "tests/lint/test_docs_contrib_files.py::TestTiesMapCannot::test_tie_node_line"
+  ],
+  "why": "With the node-line half dropped a CONTRIBUTING without ci.yml's line passes in silence.",
+  "runner": "pytest"
+ },
+ {
+  "id": "B23",
+  "file": "next/tests/lint/docs_contrib_lint.py",
+  "old": "        except UnicodeDecodeError as exc:\n            problems.append(f\"cannot measure: {name}: not UTF-8: {exc}\")\n            continue\n        except OSError as exc:",
+  "new": "        except OSError as exc:",
+  "tests": [
+   "tests/lint/test_docs_contrib_files.py::TestTiesMapCannot::test_cannot_not_utf8_document"
+  ],
+  "why": "Without the not-UTF-8 branch read_documents raises on a document's bad bytes instead of answering cannot measure.",
+  "runner": "pytest"
+ },
+ {
+  "id": "B24",
+  "file": "next/tests/lint/docs_contrib_lint.py",
+  "old": "    if not section(text, \"Secrets\"):\n        return [\"cannot measure: RELEASING.md: the ## Secrets section is absent\"]",
+  "new": "",
+  "tests": [
+   "tests/lint/test_docs_contrib_files.py::TestTiesMapCannot::test_cannot_secret_sections_absent"
+  ],
+  "why": "With the Secrets-absent branch dropped, secret_problems passes an unreadable document in silence.",
+  "runner": "pytest"
+ },
+ {
+  "id": "B25",
+  "file": "next/tests/lint/docs_contrib_lint.py",
+  "old": "    if not directory.is_dir():\n        return [\"cannot measure: .github/workflows: no workflow directory stands\"]",
+  "new": "",
+  "tests": [
+   "tests/lint/test_docs_contrib_files.py::TestTiesMapCannot::test_cannot_no_workflow_directory"
+  ],
+  "why": "With the no-directory branch dropped the missing workflows directory is answered by the wrong cannot measure.",
+  "runner": "pytest"
+ },
+ {
+  "id": "B26",
+  "file": "next/tests/lint/docs_contrib_lint.py",
+  "old": "    if not workflow_files:\n        return [\"cannot measure: .github/workflows: no workflow file stands\"]",
+  "new": "",
+  "tests": [
+   "tests/lint/test_docs_contrib_files.py::TestTiesMapCannot::test_cannot_no_workflow_file"
+  ],
+  "why": "With the no-file branch dropped an empty workflows directory passes in silence.",
+  "runner": "pytest"
+ },
+ {
+  "id": "B27",
+  "file": "next/tests/lint/docs_contrib_lint.py",
+  "old": "        read.update(name for name in _WORKFLOW_SECRET_RE.findall(text) if name != \"GITHUB_TOKEN\")",
+  "new": "        read.update(_WORKFLOW_SECRET_RE.findall(text))",
+  "tests": [
+   "tests/lint/test_docs_contrib_files.py::TestTiesMapCannot::test_github_token_is_excluded"
+  ],
+  "why": "The runner's own token is no listed secret; without the exclusion in _secrets_read, the one home both secret_names and secret_problems share, the workflow-token case fails.",
+  "runner": "pytest"
+ },
+ {
+  "id": "B28",
+  "file": "next/tests/lint/docs_contrib_lint.py",
+  "old": "            problems.append(f\"cannot measure: {path.name}: unreadable: {exc}\")",
+  "new": "            problems.append(f\"cannot measure: {path.name}: not UTF-8: {exc}\")",
+  "tests": [
+   "tests/lint/test_docs_contrib_files.py::TestTiesMapCannot::test_secret_names_reports_the_unreadable"
+  ],
+  "why": "The message must be worded by the exception kind; an OSError labelled not UTF-8 is the drift the unreadable case refuses.",
+  "runner": "pytest"
+ },
+ {
+  "id": "B29",
+  "file": "next/tests/lint/docs_contrib_lint.py",
+  "old": "_ITEM_RE = re.compile(r\"(?m)^\\s*[-*+]\\s+(.*)$\")",
+  "new": "_ITEM_RE = re.compile(r\"(?m)^\\s*-\\s+(.*)$\")",
+  "tests": [
+   "tests/lint/test_docs_contrib_files.py::TestSecretsAndJobs::test_star_bullet_items"
+  ],
+  "why": "G-JOBS and G-SECRET read a * or + bullet; without the classes the starred-item case fails.",
+  "runner": "pytest"
+ },
+ {
+  "id": "B30",
+  "file": "next/tests/lint/docs_contrib_lint.py",
+  "old": "_COUNT_GAP = r\"(?:(?!(?:%s)\\s)[a-z-]+\\s+){0,3}\" % \"|\".join(_FUNCTION_WORDS)",
+  "new": "_COUNT_GAP = r\"(?:(?!(?:%s)\\s)[a-z-]+\\s+){0,1}\" % \"|\".join(_FUNCTION_WORDS)",
+  "tests": [
+   "tests/lint/test_docs_contrib_files.py::TestCounts::test_count_examples"
+  ],
+  "why": "Up to three words may stand between the number and the noun; with one, the multi-word cases pass unnoticed.",
+  "runner": "pytest"
+ },
+ {
+  "id": "B31",
+  "file": "next/tests/lint/docs_contrib_lint.py",
+  "old": "_STAGING_RE = re.compile(r\"(?<![A-Za-z0-9_./-])(?:\\./)?(?:rewrite|next)/\")",
+  "new": "_STAGING_RE = re.compile(r\"(?<![A-Za-z0-9_./-])(?:rewrite|next)/\")",
+  "tests": [
+   "tests/lint/test_docs_contrib_files.py::TestStagingAndTokens::test_staging_example"
+  ],
+  "why": "A leading ./ is read; without it the ./next/ case passes unnoticed.",
+  "runner": "pytest"
+ },
+ {
+  "id": "B32",
+  "file": "next/tests/lint/docs_contrib_lint.py",
+  "old": "    token_re = re.compile(rf\"(?<![A-Za-z0-9_./<>-])(?:\\./)?(?:{anchor_group})/[A-Za-z0-9_./-]*\")",
+  "new": "    token_re = re.compile(rf\"(?<![A-Za-z0-9_./<>-])(?:{anchor_group})/[A-Za-z0-9_./-]*\")",
+  "tests": [
+   "tests/lint/test_docs_contrib_files.py::TestPathExamples::test_a_leading_dot_slash_is_read"
+  ],
+  "why": "G-PATH reads a leading ./; without it the dot-slash worked case fails.",
+  "runner": "pytest"
+ },
+ {
+  "id": "B33",
+  "file": "next/tests/lint/docs_contrib_lint.py",
+  "old": "ANCHORS = (\"plugins\", \"tools\", \"docs\", \"tests\", \"workflow-lib\", \".github\")",
+  "new": "ANCHORS = (\"plugins\", \"tools\", \"docs\", \"tests\", \"workflow-lib\", \".github\", \"rewrite\")",
+  "tests": [
+   "tests/lint/test_docs_contrib_files.py::TestOneHome::test_anchor_tie"
+  ],
+  "why": "The anchors are the first segments of SKELETON_DIRS and no more; an anchor added beside them breaks the tie.",
+  "runner": "pytest"
+ },
+ {
+  "id": "B34",
+  "file": "next/tests/lint/docs_contrib_lint.py",
+  "old": "            if token_format(line):",
+  "new": "            if False and token_format(line):",
+  "tests": [
+   "tests/lint/test_docs_contrib_files.py::TestStagingAndTokens::test_token_bearer_line",
+   "tests/lint/test_docs_contrib_files.py::TestStagingAndTokens::test_token_live_and_example"
+  ],
+  "why": "Without the per-line token_format call no token shape is refused, the Bearer case among them.",
+  "runner": "pytest"
+ },
+ {
+  "id": "B35",
+  "file": "next/tests/lint/docs_contrib_lint.py",
+  "old": "        (\"Claude Code\", \"min_claude_code\", platform.get(\"min_claude_code\")),",
+  "new": "        (\"Claude Code\", \"min_claude_code\", platform.get(\"min_claude_code\") or \"present\"),",
+  "tests": [
+   "tests/lint/test_docs_contrib_files.py::TestTiesMapCannot::test_tie_cannot_measure"
+  ],
+  "why": "With the Claude Code floor always present, its absent key passes in silence and the cannot measure for min_claude_code never fires (WR-docs-contrib-4).",
+  "runner": "pytest"
+ },
+ {
+  "id": "B36",
+  "file": "next/tests/lint/docs_contrib_lint.py",
+  "old": "        (\"Python\", \"python_floor\", platform.get(\"python_floor\")),",
+  "new": "        (\"Python\", \"python_floor\", platform.get(\"python_floor\") or \"present\"),",
+  "tests": [
+   "tests/lint/test_docs_contrib_files.py::TestTiesMapCannot::test_tie_cannot_measure"
+  ],
+  "why": "With the Python floor always present, its absent key passes in silence and the cannot measure for python_floor never fires (WR-docs-contrib-4).",
+  "runner": "pytest"
+ },
+ {
+  "id": "B37",
+  "file": "next/tests/lint/docs_contrib_lint.py",
+  "old": "    if not readme:\n        return [\"cannot measure: README.md: absent or empty\"]",
+  "new": "    if False:\n        return [\"cannot measure: README.md: absent or empty\"]",
+  "tests": [
+   "tests/lint/test_docs_contrib_files.py::TestTiesMapCannot::test_tie_cannot_measure"
+  ],
+  "why": "Without the README-absent branch the tie answers a text without README.md with the wrong problems instead of its cannot measure (WR-docs-contrib-4).",
+  "runner": "pytest"
+ },
+ {
+  "id": "B38",
+  "file": "next/tests/lint/docs_contrib_lint.py",
+  "old": "    if not contributing:\n        problems.append(\"cannot measure: CONTRIBUTING.md: absent or empty\")\n        return problems",
+  "new": "    if False:\n        problems.append(\"cannot measure: CONTRIBUTING.md: absent or empty\")\n        return problems",
+  "tests": [
+   "tests/lint/test_docs_contrib_files.py::TestTiesMapCannot::test_tie_cannot_measure"
+  ],
+  "why": "Without the CONTRIBUTING-absent branch the tie answers a text without CONTRIBUTING.md with the wrong problems instead of its cannot measure (WR-docs-contrib-4).",
+  "runner": "pytest"
+ },
+ {
+  "id": "B39",
+  "file": "next/tests/lint/docs_contrib_lint.py",
+  "old": "            if added:\n                sys.path.remove(plugin_py)",
+  "new": "            if False:\n                sys.path.remove(plugin_py)",
+  "tests": [
+   "tests/lint/test_docs_contrib_files.py::TestStagingAndTokens::test_token_import_restores_sys_path"
+  ],
+  "why": "With the restore dropped the import of the token shapes leaves its py/ entry on sys.path, which the restore case notices (WR-docs-contrib-6).",
+  "runner": "pytest"
+ },
+ {
+  "id": "B40",
+  "file": "next/tests/lint/docs_contrib_lint.py",
+  "old": "_INSTALL_LINE_RE = re.compile(r\"(?m)^[ \\t]+(/plugin .+)$\")",
+  "new": "_INSTALL_LINE_RE = re.compile(r\"(?m)^\\s+(/plugin .+)$\")",
+  "tests": [
+   "tests/lint/test_docs_contrib_files.py::TestTiesMapCannot::test_install_lines_are_read_only_when_indented"
+  ],
+  "why": "With \\s+ back, the newline before an unindented line is read as the indentation and the unindented-install-line case fails (WR-docs-contrib-11).",
+  "runner": "pytest"
+ },
+ {
+  "id": "B41",
+  "file": "next/tests/lint/docs_contrib_lint.py",
+  "old": "_COUNT_GAP = r\"(?:(?!(?:%s)\\s)[a-z-]+\\s+){0,3}\" % \"|\".join(_FUNCTION_WORDS)",
+  "new": "_COUNT_GAP = r\"(?:[a-z-]+\\s+){0,3}\"",
+  "tests": [
+   "tests/lint/test_docs_contrib_files.py::TestCounts::test_count_examples"
+  ],
+  "why": "With the function-word guard dropped, prose that states no count (Node 24 runs the workflows) is refused as a count, and the six prose cases fail (WR-docs-contrib-C1-2).",
+  "runner": "pytest"
+ },
+ {
+  "id": "B42",
+  "file": "next/CONTRIBUTING.md",
+  "old": "| `tests/` | `unit/`, `hooks/`, `lint/`, `cross/` (pytest); `conformance/` (pytest and node --test); `workflows/` (node --test); `e2e/` |",
+  "new": "| `tests/` | `unit/`, `hooks/`, `lint/`, `conformance/`, `cross/` (pytest); `workflows/` (node --test); `e2e/` |",
+  "tests": [
+   "tests/lint/test_docs_contrib_files.py::TestTiesMapCannot::test_layout_covers_the_claude_table"
+  ],
+  "why": "With the row reverted, CONTRIBUTING's tests/ row departs from CLAUDE.md's and the second-cell tie fails (WR-docs-contrib-9).",
+  "runner": "pytest"
+ },
+ {
+  "id": "B43",
+  "file": "next/tests/lint/test_docs_contrib_files.py",
+  "old": "self.assertNotEqual(DL.duration_problems(seeded), [])",
+  "new": "self.assertNotEqual([], [])",
+  "tests": [
+   "tests/lint/test_docs_contrib_files.py::TestDurations::test_durations_live"
+  ],
+  "why": "With the new check dropped from the live test's call, the seeded duration is asserted empty in silence; the live test must fail.",
+  "runner": "pytest"
+ },
+ {
+  "id": "B44",
+  "file": "next/tests/lint/docs_contrib_lint.py",
+  "old": "_TIME_WORDS = (\n    \"second\", \"seconds\", \"sec\", \"secs\",\n    \"minute\", \"minutes\", \"min\", \"mins\",\n    \"hour\", \"hours\", \"hr\", \"hrs\", \"ms\",\n)",
+  "new": "_TIME_WORDS = (\n    \"second\", \"seconds\", \"sec\", \"secs\",\n    \"minute\", \"minutes\", \"min\", \"mins\",\n    \"hr\", \"hrs\", \"ms\",\n)",
+  "tests": [
+   "tests/lint/test_docs_contrib_files.py::TestDurations::test_duration_examples",
+   "tests/lint/test_co_last_docs_lint_round.py::TestDurationClosedTable::test_refused_cases"
+  ],
+  "why": "The table is closed: with hour and hours out of it, an hour passes unrefused, and the worked cases fail (docs-contrib-r3-C1-3).",
+  "runner": "pytest"
+ },
+ {
+  "id": "B45",
+  "file": "next/CLAUDE.md",
+  "old": "# static checks, unit tests, workflow tests; long: run it in the background",
+  "new": "# static checks, unit tests, workflow tests; about three minutes",
+  "tests": [
+   "tests/lint/test_docs_contrib_files.py::TestDurations::test_durations_live"
+  ],
+  "why": "The phrase put back into the document every session reads first is the drift G-DURATION refuses; the live test must fail.",
+  "runner": "pytest"
+ },
+ {
+  "id": "B46",
+  "file": "next/tools/release.py",
+  "old": "return _result(True, \"cut\", version, notes=body)",
+  "new": "return _result(True, \"cut\", version, notes=body[:10])",
+  "tests": [
+   "tests/cross/test_release_tools__docs_contrib.py::TestReleaseToolsMeetsDocs::test_notes"
+  ],
+  "why": "With the notes field cut short the one JSON object on stdout no longer carries the changelog's section, and test_notes must fail (ORCH-226).",
+  "runner": "pytest"
+ },
+ {
+  "id": "B47",
+  "file": "next/tests/lint/docs_contrib_lint.py",
+  "old": "_COUNT_GAP = r\"(?:(?!(?:%s)\\s)[a-z-]+\\s+){0,3}\" % \"|\".join(_FUNCTION_WORDS)",
+  "new": "_COUNT_GAP = r\"(?:(?!(?:%s)\\b)[a-z-]+\\s+){0,3}\" % \"|\".join(_FUNCTION_WORDS)",
+  "tests": [
+   "tests/lint/test_co_last_docs_lint_round.py::TestCountGapHyphenated::test_hyphenated_counts_are_refused_and_prose_passes"
+  ],
+  "why": "The word boundary also matches before a hyphen, so a hyphenated word whose first part is a function word passes in silence and the seven hyphenated cases go unread (WR-docs-contrib-C2-1).",
+  "runner": "pytest"
+ },
+ {
+  "id": "B48",
+  "file": "next/tests/lint/docs_contrib_lint.py",
+  "old": "        for path in sorted(Path(directory).glob(\"*\"))\n        if path.suffix in (\".yml\", \".yaml\")",
+  "new": "        for path in sorted(Path(directory).glob(\"*\"))\n        if path.suffix == \".yml\"",
+  "tests": [
+   "tests/lint/test_co_last_docs_lint_round.py::TestWorkflowSuffixOneHome::test_a_lone_yaml_workflow_is_measured"
+  ],
+  "why": "With .yaml dropped from the one helper, a lone ci.yaml answers the wrong cannot measure and the lone-yaml case fails (WR-docs-contrib-C2-2).",
+  "runner": "pytest"
+ },
+ {
+  "id": "B49",
+  "file": "next/tests/lint/docs_contrib_lint.py",
+  "old": "            if not _CHECK_COMMAND_RE.search(line):",
+  "new": "            if \"tools/check.py\" not in line:",
+  "tests": [
+   "tests/lint/test_co_last_docs_lint_round.py::TestDurationClosedTable::test_refused_cases"
+  ],
+  "why": "With tools/ required again, a line naming check.py without its folder is skipped and the two cases of (6), the command named without its folder, pass in silence (docs-contrib-r3-C1-3; the row's former new, a raw string \\\\., matched no line at all and switched the whole grammar off, co-last-docs-lint-C1-3).",
+  "runner": "pytest"
+ },
+ {
+  "id": "B50",
+  "file": "next/tests/lint/docs_contrib_lint.py",
+  "old": "            masked = _SECOND_ORDINAL_RE.sub(\"\", line)",
+  "new": "            masked = line",
+  "tests": [
+   "tests/lint/test_co_last_docs_lint_round.py::TestDurationClosedTable::test_the_ordinal_exception_passes"
+  ],
+  "why": "With the ordinal exception dropped, run it a second time is refused as a duration and the exception case fails (docs-contrib-r3-C1-3).",
+  "runner": "pytest"
+ },
+ {
+  "id": "B51",
+  "file": "next/tools/release.py",
+  "old": "        _atomic_write(Path(out), body + \"\\n\")",
+  "new": "        _atomic_write(Path(out), body + \"\\n\")\n        _atomic_write(root / \"notes.md\", body + \"\\n\")",
+  "tests": [
+   "tests/cross/test_release_tools__docs_contrib.py::TestReleaseToolsMeetsDocs::test_notes_out_writes_the_section"
+  ],
+  "why": "With a second write of the section beside the --out file, the tool writes into the tree it works on, and the copy's file listing is no longer exactly the copied files (docs-contrib-r4-C1-1).",
+  "runner": "pytest"
+ },
+ {
+  "id": "B52",
+  "file": "next/CLAUDE.md",
+  "old": "    uv run --no-sync python tools/check.py static # the quick tier: run it as you work",
+  "new": "    uv run --no-sync python tools/check.py static  # the quick tier: run it as you work",
+  "tests": [
+   "tests/lint/test_co_last_docs_lint_round.py::TestClaudeCommentColumn::test_the_command_comments_stand_in_one_column"
+  ],
+  "why": "With the second space back, the comment leaves the column of the line above it and the one-column case fails (docs-contrib-r3-C1-1).",
+  "runner": "pytest"
+ },
+ {
+  "id": "B53",
+  "file": "next/tests/lint/docs_contrib_lint.py",
+  "old": "_SECOND_ORDINAL_RE = re.compile(\n    r\"\\b(?:the|every|each)\\s+second\\b|\\ban?\\s+second(?=[ \\t]+(?:time|run|pass|tier|look|round|try|copy)\\b)\",\n    re.IGNORECASE,\n)",
+  "new": "_SECOND_ORDINAL_RE = re.compile(r\"\\ban? second(?=[ \\t]+[a-zA-Z])\", re.IGNORECASE)",
+  "tests": [
+   "tests/lint/test_co_last_docs_lint_round.py::TestDurationClosedTable::test_the_ordinal_table_is_closed"
+  ],
+  "why": "With the lookahead widened back to any word, the five cases a second or two, a second at most, about a second per test, under a second each and a second and a half pass in silence, and the closed-table case fails (co-last-docs-lint-C1-1). The `old` follows the constant split by determiner (co-last-docs-lint-C2-1).",
+  "runner": "pytest"
+ },
+ {
+  "id": "B54",
+  "file": "next/tests/lint/docs_contrib_lint.py",
+  "old": "_CHECK_COMMAND_RE = re.compile(r\"(?<![A-Za-z0-9_.-])check\\.py\")",
+  "new": "_CHECK_COMMAND_RE = re.compile(r\"check\\.py\")",
+  "tests": [
+   "tests/lint/test_co_last_docs_lint_round.py::TestDurationClosedTable::test_the_command_line_has_a_left_edge"
+  ],
+  "why": "With the left edge dropped, the bound of tests/lint/test_check.py names the command and the 500 ms case is refused, so the left-edge case fails (co-last-docs-lint-C1-1).",
+  "runner": "pytest"
+ },
+ {
+  "id": "B55",
+  "file": "next/tests/lint/docs_contrib_lint.py",
+  "old": "_TIME_WORDS = (\n    \"second\", \"seconds\", \"sec\", \"secs\",\n    \"minute\", \"minutes\", \"min\", \"mins\",\n    \"hour\", \"hours\", \"hr\", \"hrs\", \"ms\",\n)",
+  "new": "_TIME_WORDS = (\n    \"second\", \"seconds\", \"secs\",\n    \"minute\", \"minutes\", \"min\", \"mins\",\n    \"hour\", \"hours\", \"hr\", \"hrs\", \"ms\",\n)",
+  "tests": [
+   "tests/lint/test_co_last_docs_lint_round.py::TestDurationClosedTable::test_every_ruled_time_word_is_refused"
+  ],
+  "why": "The table is closed over the ruling's thirteen words: with sec out of it, 2 sec passes in silence and the thirteen-words case fails (co-last-docs-lint-C1-2).",
+  "runner": "pytest"
+ },
+ {
+  "id": "B56",
+  "file": "next/tests/lint/docs_contrib_lint.py",
+  "old": "_GLUED_TIME_RE = re.compile(r\"(?<=\\d)(?:ms|m|h)(?![A-Za-z])|(?<=\\d)[ \\t]+h(?![A-Za-z])\")",
+  "new": "_GLUED_TIME_RE = re.compile(r\"(?<=\\d)(?:ms|m|h)(?![A-Za-z])\")",
+  "tests": [
+   "tests/lint/test_co_last_docs_lint_round.py::TestDurationClosedTable::test_the_spaced_hour_is_measured"
+  ],
+  "why": "With the spaced hour dropped, 1 h and about 2 h pass in silence and the spaced-hour case fails (co-last-docs-lint-C1-2).",
+  "runner": "pytest"
+ },
+ {
+  "id": "B63",
+  "file": "next/tests/lint/docs_contrib_lint.py",
+  "old": "_SECOND_ORDINAL_RE = re.compile(\n    r\"\\b(?:the|every|each)\\s+second\\b|\\ban?\\s+second(?=[ \\t]+(?:time|run|pass|tier|look|round|try|copy)\\b)\",\n    re.IGNORECASE,\n)",
+  "new": "_SECOND_ORDINAL_RE = re.compile(\n    r\"\\ban?\\s+second(?=[ \\t]+(?:time|run|pass|tier|look|round|try|copy)\\b)\",\n    re.IGNORECASE,\n)",
+  "tests": [
+   "tests/lint/test_co_last_docs_lint_round.py::TestDurationClosedTable::test_the_ordinal_table_is_closed"
+  ],
+  "why": "The first alternative dropped (co-last-docs-lint-C2-1): the closed table comes back for every determiner, `the second step` and `every second check` are refused, and the open-determiner half of the closed-table case fails."
+ },
+ {
+  "id": "B64",
+  "file": "next/tests/lint/docs_contrib_lint.py",
+  "old": "    r\"\\b(?:the|every|each)\\s+second\\b|\\ban?\\s+second(?=[ \\t]+(?:time|run|pass|tier|look|round|try|copy)\\b)\",",
+  "new": "    r\"\\b(?:the|every|each)\\s+second\\b|\\ban?\\s+second(?=[ \\t]+(?:time|run|pass|tier|look|round|try|copy))\",",
+  "tests": [
+   "tests/lint/test_co_last_docs_lint_round.py::TestDurationClosedTable::test_the_grammar_edges_are_held"
+  ],
+  "why": "the `\\\\b` after the noun table dropped: `a second timeout` passes where the case refuses it (co-last-docs-lint-C2-2): the edges case fails."
+ },
+ {
+  "id": "B65",
+  "file": "next/tests/lint/docs_contrib_lint.py",
+  "old": "_CHECK_COMMAND_RE = re.compile(r\"(?<![A-Za-z0-9_.-])check\\.py\")",
+  "new": "_CHECK_COMMAND_RE = re.compile(r\"(?<![0-9_.-])check\\.py\")",
+  "tests": [
+   "tests/lint/test_co_last_docs_lint_round.py::TestDurationClosedTable::test_the_grammar_edges_are_held"
+  ],
+  "why": "`A-Za-z` dropped from the command's left edge: `mycheck.py 3 minutes` is read as the command and refused (co-last-docs-lint-C2-2): the edges case fails."
+ },
+ {
+  "id": "B57",
+  "file": "next/tests/lint/docs_contrib_lint.py",
+  "old": "_CHECK_COMMAND_RE = re.compile(r\"(?<![A-Za-z0-9_.-])check\\.py\")",
+  "new": "_CHECK_COMMAND_RE = re.compile(r\"(?<![A-Za-z_.-])check\\.py\")",
+  "tests": [
+   "tests/lint/test_co_last_docs_lint_round.py::TestDurationClosedTable::test_the_grammar_edges_are_held"
+  ],
+  "why": "`0-9` dropped from the command's left edge: `9check.py 3 minutes` is refused (co-last-docs-lint-C2-2): the edges case fails."
+ },
+ {
+  "id": "B58",
+  "file": "next/tests/lint/docs_contrib_lint.py",
+  "old": "_CHECK_COMMAND_RE = re.compile(r\"(?<![A-Za-z0-9_.-])check\\.py\")",
+  "new": "_CHECK_COMMAND_RE = re.compile(r\"(?<![A-Za-z0-9_-])check\\.py\")",
+  "tests": [
+   "tests/lint/test_co_last_docs_lint_round.py::TestDurationClosedTable::test_the_grammar_edges_are_held"
+  ],
+  "why": "`.` dropped from the command's left edge: `x.check.py 3 minutes` is refused (co-last-docs-lint-C2-2): the edges case fails."
+ },
+ {
+  "id": "B59",
+  "file": "next/tests/lint/docs_contrib_lint.py",
+  "old": "_CHECK_COMMAND_RE = re.compile(r\"(?<![A-Za-z0-9_.-])check\\.py\")",
+  "new": "_CHECK_COMMAND_RE = re.compile(r\"(?<![A-Za-z0-9_.])check\\.py\")",
+  "tests": [
+   "tests/lint/test_co_last_docs_lint_round.py::TestDurationClosedTable::test_the_grammar_edges_are_held"
+  ],
+  "why": "`-` dropped from the command's left edge: `pre-check.py 3 minutes` is refused (co-last-docs-lint-C2-2): the edges case fails."
+ },
+ {
+  "id": "B60",
+  "file": "next/tests/lint/docs_contrib_lint.py",
+  "old": "_GLUED_TIME_RE = re.compile(r\"(?<=\\d)(?:ms|m|h)(?![A-Za-z])|(?<=\\d)[ \\t]+h(?![A-Za-z])\")",
+  "new": "_GLUED_TIME_RE = re.compile(r\"(?<=\\d)(?:ms|m|h)(?![A-Za-z])|(?<=\\d)[ \\t]+h\")",
+  "tests": [
+   "tests/lint/test_co_last_docs_lint_round.py::TestDurationClosedTable::test_the_grammar_edges_are_held"
+  ],
+  "why": "`(?![A-Za-z])` dropped from the spaced hour: `Python 3 handles it` is refused (co-last-docs-lint-C2-2): the edges case fails."
+ },
+ {
+  "id": "B61",
+  "file": "next/tests/lint/docs_contrib_lint.py",
+  "old": "_GLUED_TIME_RE = re.compile(r\"(?<=\\d)(?:ms|m|h)(?![A-Za-z])|(?<=\\d)[ \\t]+h(?![A-Za-z])\")",
+  "new": "_GLUED_TIME_RE = re.compile(r\"(?<=\\d)(?:ms|m|h)(?![A-Za-z])|[ \\t]+h(?![A-Za-z])\")",
+  "tests": [
+   "tests/lint/test_co_last_docs_lint_round.py::TestDurationClosedTable::test_the_grammar_edges_are_held"
+  ],
+  "why": "`(?<=\\d)` dropped from the spaced hour: `press h to stop` is refused (co-last-docs-lint-C2-2): the edges case fails."
+ },
+ {
+  "id": "B62",
+  "file": "next/tests/lint/docs_contrib_lint.py",
+  "old": "r\"\\b(?:the|every|each)\\s+second\\b|\\ban?",
+  "new": "r\"\\b(?:the|every|each)\\s+second|\\ban?",
+  "tests": [
+   "tests/lint/test_co_last_docs_lint_round.py::TestDurationClosedTable::test_the_ordinal_table_is_closed"
+  ],
+  "why": "co-last-docs-lint-C2-1: the edge after second in the open half gone, the exception reads into the plural ('the seconds' passes) and the refused case does not refuse."
+ }
 ]

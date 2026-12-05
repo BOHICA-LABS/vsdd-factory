@@ -67,6 +67,13 @@ def _languages(root: Path) -> list[str]:
     return languages
 
 
+#: The one home of the repository's root configuration file names
+#: (ORCH-478): the files detection classes as ``repo_config``, and the
+#: non-dotted names among them the plan gate's classifier reads as root
+#: tool configurations beside its dot rule (``gates.planlib._is_root_config``).
+REPO_CONFIG_NAMES = (".gitignore", ".editorconfig", ".flake8", "rustfmt.toml", "clippy.toml")
+
+
 def _paths(root: Path) -> dict[str, list[str]]:
     paths: dict[str, list[str]] = {name: [] for name in (
         "tests", "harness", "ci", "repo_config", "manifests", "docs", "source"
@@ -78,8 +85,7 @@ def _paths(root: Path) -> dict[str, list[str]]:
             paths["harness"].append(f"{harness_dir}/**")
     if (root / ".github").is_dir():
         paths["ci"].append(".github/**")
-    repo_configs = (".gitignore", ".editorconfig", ".flake8", "rustfmt.toml", "clippy.toml")
-    paths["repo_config"] = [name for name in repo_configs if (root / name).is_file()]
+    paths["repo_config"] = [name for name in REPO_CONFIG_NAMES if (root / name).is_file()]
     manifests = (
         "package.json", "package-lock.json", "Cargo.toml", "Cargo.lock",
         "pyproject.toml", "uv.lock", "poetry.lock", "go.mod", "go.sum",

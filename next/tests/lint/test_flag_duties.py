@@ -861,8 +861,9 @@ class TestCarry(unittest.TestCase):
         broken = dict(methods)
         assert "writes its record from `templates/flag.md`" in methods["story"]
         broken["story"] = methods["story"].replace(
-            "writes its record from `templates/flag.md`, at the vsdd path of `<key>`",
-            "writes its record, at the vsdd path of `<key>`", 1)
+            "writes its record from `templates/flag.md`, "
+            "at the project's `.factory/stories/flags/<key>.md`",
+            "writes its record, at the project's `.factory/stories/flags/<key>.md`", 1)
         problems = _carry_clause(broken)
         self.assertTrue(any("templates/flag.md" in p for p in problems), problems)
 
@@ -1431,6 +1432,41 @@ class TestDifferential(unittest.TestCase):
             self.assertEqual(walked, live, name)
             counted += 1
         self.assertGreaterEqual(counted, 300)
+
+
+class TestDefinitionParity(unittest.TestCase):
+    """fix-flag-contracts-C2-3: the four flag-contract definitions are said
+    three times -- in ``requirements.md``, ``spec-delta.md`` and
+    ``recover-contracts.md`` -- and no reader held the three equal: the
+    lints read only the carry (the four names in backticks) and the homes
+    of ``flags.kill_switch_seconds``. Measured on the base: in
+    ``recover-contracts.md`` alone, ``within
+    `flags.kill_switch_seconds`, without a restart`` replaced by ``within
+    a minute, without a restart``, the round's whole line passed."""
+
+    DEFINITIONS_FROM = "They are `fallback`:"
+
+    def _definitions(self, text: str) -> str:
+        sections = sections_of(text)
+        assert len(sections) == 1, "exactly one Feature flags section"
+        body = sections[0][3]
+        at = body.find(self.DEFINITIONS_FROM)
+        assert at >= 0, "the section holds no `They are `fallback`:`"
+        return " ".join(body[at:].split())
+
+    def test_the_three_definitions_are_equal(self):
+        methods = _read_dir("methods")
+        names = ("requirements", "spec-delta", "recover-contracts")
+        said = {name: self._definitions(methods[name]) for name in names}
+        first = said["requirements"]
+        for name in names[1:]:
+            self.assertEqual(
+                said[name], first,
+                f"the four definitions of {name}.md drift from "
+                "requirements.md",
+            )
+        for definition in ("fallback", "startup", "kill_switch", "offline"):
+            self.assertIn(f"`{definition}`", first, definition)
 
 
 if __name__ == "__main__":

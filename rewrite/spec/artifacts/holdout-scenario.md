@@ -15,4 +15,4 @@ wall ([[topic:walled-findings]]).
 
 A hidden scenario is evaluated against the running product. A product with nothing to start
 (`[commands] run` empty: a library) has no evaluated hidden scenario in 1.0: the plan records the reason
-`nothing to start` for every wave, and the wave gate and `verify` run no holdout batch.
+`nothing to start` for every wave, and the wave gate, `verify` and the maintain survey's scenario-freshness sweep run no holdout batch.

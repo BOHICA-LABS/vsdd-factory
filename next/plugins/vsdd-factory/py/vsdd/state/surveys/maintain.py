@@ -22,7 +22,7 @@ __all__: list[str] = []
 from . import Frame  # noqa: E402
 
 
-def _report_only_state(ctx) -> tuple[bool, str, str]:
+def _report_only_state(ctx, *, supply: bool = True) -> tuple[bool, str, str]:
     """``(report_only, reason, lines)`` in one read. Asked with
     ``--report-only``; a cycle of another kind than ``maintenance`` open;
     or ``[commands]`` of the configuration the run reads holding no
@@ -37,7 +37,13 @@ def _report_only_state(ctx) -> tuple[bool, str, str]:
     here: the loader's ``ConfigError`` (a file it cannot read or TOML that
     does not parse) and a non-UTF-8 file answer ``(False, "", "")`` — the
     run is not report-only, and the fault surfaces where the run reads the
-    configuration."""
+    configuration. ``supply`` rides to
+    :func:`state.route.missing_commands_line`: the begin and
+    ``survey_request`` read with the pending plan's supply, while
+    ``frame_config`` reads without it (fix-route-toolchain-C2-2) — the
+    pending plan stands for the person only until this run's settle step
+    has run, so a refused application answers report-only at answer time,
+    with the lines beside the settle step's note."""
     if bool(getattr(ctx.args, "report_only", False)):
         return True, "the run was asked with --report-only", ""
     from .steps import open_cycles
@@ -52,7 +58,7 @@ def _report_only_state(ctx) -> tuple[bool, str, str]:
         config = load(ctx.root / ".factory" / "factory.toml")
     except (ConfigError, UnicodeDecodeError):
         return False, "", ""
-    lines = missing_commands_line(config, ctx.root)
+    lines = missing_commands_line(config, ctx.root, supply=supply)
     if lines:
         return True, "[commands] holds no test or no test_report command", lines
     return False, "", ""
@@ -85,8 +91,11 @@ def frame_config(ctx) -> dict:
     """The frame the script reads: ``report_only`` and — beside it
     (ORCH-305) — the reason the run is report-only, and, when
     ``[commands]`` holds no ``test`` or no ``test_report``, the lines to
-    add to factory.toml in the route row's words."""
-    report, reason, lines = _report_only_state(ctx)
+    add to factory.toml in the route row's words. The answer-time read
+    asks without the supply (fix-route-toolchain-C2-2): a pending plan
+    stands for the person only until this run's settle step has run, so a
+    refused application is report-only here."""
+    report, reason, lines = _report_only_state(ctx, supply=False)
     return {
         "report_only": report,
         "report_only_reason": reason,

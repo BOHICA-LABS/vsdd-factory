@@ -1428,6 +1428,49 @@ def _untracked(mount: Path) -> list[str]:
     return [record[3:] for record in raw.split("\0") if record and record[:2] == "??"]
 
 
+def _dangling_references(root: Path, prepared: _Prepared,
+                         not_imported) -> list[dict]:
+    """For every converted record that names an identifier the import
+    neither converted nor found in the project (ORCH-455 part b): one row
+    ``{record, identifier, file}`` — ``record`` the converted record's new
+    path, ``identifier`` the name that dangles, and ``file`` the
+    passed-over path of ``not_imported`` whose own name carries the
+    identifier, ``""`` when none does. The references are the write-time
+    reader's own (:func:`state.artifacts.check_paths`), run over the
+    converted records on the written state; any fault of the check leaves
+    the list empty, for the import ends as it does without it and refuses
+    nothing more."""
+    from ...config import load as load_project
+    from ..artifacts import check_paths
+
+    rels = sorted({entry["to"] for entry in prepared.plan.converted if entry.get("to")})
+    if not rels:
+        return []
+    try:
+        config = load_project(root / ".factory" / "factory.toml")
+        problems = check_paths(root, rels, config=config, references=True)
+    except Exception:  # noqa: BLE001 - a report line of courtesy, never a refusal
+        return []
+    out: list[dict] = []
+    for problem in problems:
+        if problem.code != "dangling_reference":
+            continue
+        hit = _DANGLING_IDENT.search(problem.message)
+        if hit is None:
+            continue
+        identifier = hit.group(1)
+        carried = next(
+            (path for path in not_imported
+             if identifier in Path(path).name),
+            "",
+        )
+        out.append({"record": problem.rel, "identifier": identifier, "file": carried})
+    return out
+
+
+_DANGLING_IDENT = re.compile(r"^ *[a-z_]+: (.+?) (?:does not exist|is defined by no)")
+
+
 def _finish(root: Path, prepared: _Prepared, started: str, reader=None) -> dict:
     """The ``at-import`` step: the excludes stand, the clean story worktrees
     go (D10), the report is written, and ``W`` goes last (WR-importer-4: a
@@ -1439,6 +1482,14 @@ def _finish(root: Path, prepared: _Prepared, started: str, reader=None) -> dict:
     not_imported = sorted(
         (*prepared.plan.not_imported, *prepared.outside, *_outside_paths(root))
     )
+    dangling = _dangling_references(root, prepared, not_imported)
+    next_hint = "the state is on the 1.0 layout; run vsdd status"
+    if dangling:
+        next_hint = (
+            f"{len(dangling)} converted records name what the import neither "
+            "converted nor found; `vsdd validate` reads them all; "
+            + next_hint
+        )
     object_, lists = report_module.build(
         state="imported" if started == "legacy" else "finished",
         root=str(root),
@@ -1449,8 +1500,9 @@ def _finish(root: Path, prepared: _Prepared, started: str, reader=None) -> dict:
         request_rows=_request_rows(root, prepared),
         worktrees=_worktree_actions(root),
         not_imported=not_imported,
+        dangling=dangling,
         config={"detected": prepared.detected, "undetected": prepared.undetected},
-        next_hint="the state is on the 1.0 layout; run vsdd status",
+        next_hint=next_hint,
     )
     object_ = _withheld_object(root, object_, reader, dry_run=False)
     object_ = _write_report(root, object_, lists)

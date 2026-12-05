@@ -53,7 +53,8 @@ each turn, every step one killable unit, so a killed import resumes and finishes
    it queued. The report file `local/import-report.json` holds the whole lists, and it names a file by
    nothing its name can carry (fix-import-titles-C1-1): every path of the conversion holds its SHA-256
    digest in its place — `converted` under `from_digest` and `to_digest`, `left_out` and `not_imported`
-   under `path_digest`, and the path of a `defaults`, `nonconforming` or `waived` entry likewise — for an
+   under `path_digest`, a `dangling` row under `record_digest` and `file_digest`, and the path of a
+   `defaults`, `nonconforming` or `waived` entry likewise — for an
    old file's name can carry words of a walled class, and a NEW path that keeps the old basename carries
    them too, while the record is a file of the `local` class that rows denying that class may read
    (co-importer-r2-C1-1). The printed object keeps the old

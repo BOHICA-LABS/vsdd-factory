@@ -168,5 +168,80 @@
    "tests/lint/test_when_step_names.py::TestWhenStepNames::test_a_site_without_a_literal_keeps_its_wildcard"
   ],
   "why": "The skip of a site that passes no literal put back: ingest.js's chain sites (m.id, once a module) drop analyze-${id}, review-${id}-l1-p${pass} and fix-${id}-l1-p${pass} from the built forms, and the new test's analyze-m-<module> offends (fix-when-step-names-C2-1)."
+ },
+ {
+  "id": "B-pairs-findall-off",
+  "file": "next/tests/lint/test_when_step_names.py",
+  "old": "                pairs = _TABLE_PAIR.findall(value) if value else []\n",
+  "new": "                pairs = []\n",
+  "tests": [
+   "tests/lint/test_when_step_names.py::TestWhenStepNames::test_the_shipped_lens_tables_bind_their_methods",
+   "tests/lint/test_when_step_names.py::TestWhenStepNames::test_the_pair_table_constructs_bind_one_form_a_tuple"
+  ],
+  "why": "Break (i) of ORCH-477: the binder reads no tuple of any table, so the shipped lens table binds no concrete form and the wildcard stays (the shipped-forms case fails), and no synthetic construct binds one form a tuple."
+ },
+ {
+  "id": "B-paired-ms-dropped",
+  "file": "next/tests/lint/test_when_step_names.py",
+  "old": "                                    methods_of.setdefault(one, set()).update(\n                                        [pair_ms] if pair_ms else (ms or []))\n",
+  "new": "                                    methods_of.setdefault(one, set()).update(\n                                        (ms or []))\n",
+  "tests": [
+   "tests/lint/test_when_step_names.py::TestWhenStepNames::test_the_shipped_lens_tables_bind_their_methods",
+   "tests/lint/test_when_step_names.py::TestWhenStepNames::test_the_pair_table_constructs_bind_one_form_a_tuple"
+  ],
+  "why": "Break (ii) of ORCH-477: the tuple's own method dropped, so every form of the table carries the generic resolution of the call site and the shipped-forms case's exact methods fail."
+ },
+ {
+  "id": "B-receiver-last-const",
+  "file": "next/tests/lint/test_when_step_names.py",
+  "old": "def _receiver_of(zone: str, match: \"re.Match\") -> str:\n    \"\"\"The receiver of a destructuring ``match`` in ``zone`` (C1-2): the\n    identifier the ``.map``/``.forEach`` is read from, or the iterable a\n    ``for (const [a, b] of X)`` walks.\"\"\"\n    if match.group(1) is not None:\n        hit = re.search(r\"([A-Za-z_$][\\w$]*)\\s*$\", zone[:match.start()])\n        return hit.group(1) if hit else \"\"\n    hit = re.match(r\"\\s*([A-Za-z_$][\\w$]*)\", zone[match.end():])\n    return hit.group(1) if hit else \"\"\n",
+  "new": "def _receiver_of(zone: str, match: \"re.Match\") -> str:\n    \"\"\"The receiver of a destructuring ``match`` in ``zone``: the last\n    ``const`` above, the bug the round co-final-product corrected.\"\"\"\n    hit = re.search(r\"const\\\\s+([A-Za-z_$][\\\\w$]*)\\\\s*=\", zone[:match.start()])\n    return hit.group(1) if hit else \"\"\n",
+  "tests": [
+   "tests/lint/test_when_step_names.py::TestWhenStepNames::test_the_shipped_lens_tables_bind_their_methods",
+   "tests/lint/test_when_step_names.py::TestWhenStepNames::test_the_pair_table_constructs_bind_one_form_a_tuple"
+  ],
+  "why": "Break (iv) of ORCH-477: the receiver taken as the last `const` above the destructuring (last round's bug) -- story.js's lenses table binds no receiver of its own, and the synthetic decoy case binds the decoy's name."
+ },
+ {
+  "id": "B-for-of-receiver-empty",
+  "file": "next/tests/lint/test_when_step_names.py",
+  "old": "    hit = re.match(r\"\\s*([A-Za-z_$][\\w$]*)\", zone[match.end():])\n    return hit.group(1) if hit else \"\"\n",
+  "new": "    return \"\"\n",
+  "tests": [
+   "tests/lint/test_when_step_names.py::TestWhenStepNames::test_the_shipped_lens_tables_bind_their_methods",
+   "tests/lint/test_when_step_names.py::TestWhenStepNames::test_the_pair_table_constructs_bind_one_form_a_tuple"
+  ],
+  "why": "Break (v) of ORCH-477: the for-of branch of _receiver_of answers no receiver, so a `for (const [l, m] of X)` walk binds no table and the synthetic walk case fails."
+ },
+ {
+  "id": "B-literal-branch-paired-none",
+  "file": "next/tests/lint/test_when_step_names.py",
+  "old": "                    paired = table_forms(form, at, meth_raw.strip())\n                    if paired is not None:\n",
+  "new": "                    paired = None\n                    if paired is not None:\n",
+  "tests": [
+   "tests/lint/test_when_step_names.py::TestWhenStepNames::test_the_shipped_lens_tables_bind_their_methods",
+   "tests/lint/test_when_step_names.py::TestWhenStepNames::test_the_pair_table_constructs_bind_one_form_a_tuple"
+  ],
+  "why": "Break (vi) of ORCH-477: the literal branch skips the table binding, so a call outside any helper binds no tuple (the synthetic tab case fails) and the shipped lens forms lose their methods."
+ },
+ {
+  "id": "B-the-nearest-destructuring-binds",
+  "file": "next/tests/lint/test_when_step_names.py",
+  "old": "            for found in reversed(list(_DESTRUCTURING.finditer(zone))):\n",
+  "new": "            for found in _DESTRUCTURING.finditer(zone):\n",
+  "tests": [
+   "tests/lint/test_when_step_names.py::TestWhenStepNames::test_the_pair_table_constructs_bind_one_form_a_tuple"
+  ],
+  "why": "Break (a) of ORCH-477's reprise: the walk starts at the first match again, so in a nesting of the same names the outer ring binds and the synthetic nest case never sees the inner forms."
+ },
+ {
+  "id": "B-table-pair-member-bracket",
+  "file": "next/tests/lint/test_when_step_names.py",
+  "old": "_TABLE_PAIR = re.compile(r\"\\[\\s*('([a-z-]+)',\\s*'([a-z0-9-]+)')\\s*\\](?![.\\w])\")",
+  "new": "_TABLE_PAIR = re.compile(r\"\\[\\s*('([a-z-]+)',\\s*'([a-z0-9-]+)')\\s*\\]\")",
+  "tests": [
+   "tests/lint/test_when_step_names.py::TestWhenStepNames::test_the_pair_table_constructs_bind_one_form_a_tuple"
+  ],
+  "why": "Break (c) of ORCH-477's reprise: the lookahead that keeps a member-access bracket out of the table is gone, so ['zeta', 'ui-review'].includes(k) reads as a pair and review-zeta-l1 appears beside review-alpha-l1."
  }
 ]

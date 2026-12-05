@@ -22,8 +22,10 @@ Without `--dry-run`, the person check comes first: `VSDD_CALLER` set or no termi
 
 Every printed object carries `state`, `root`, `tag`, `tip`, `commit`, `report`, `dry_run`, the
 `counts` of every list, the lists themselves cut to fifty (`converted`, `left_out`, `nonconforming`,
-`waived`, `renamed`, `requests`, `defaults`, `worktrees`, `uncommitted`, `not_imported`), `config`
-(the detection's answers) and `next`. The object is printed as it stands; no other rendering exists.
+`waived`, `renamed`, `requests`, `defaults`, `worktrees`, `uncommitted`, `not_imported`, `dangling`),
+`config` (the detection's answers) and `next`. A dry run plans no write, so its `dangling` is empty
+and counted 0; the list is read on the written state. The object is printed as it stands; no other
+rendering exists.
 
 | Path | `ok`, exit | `state` |
 |---|---|---|

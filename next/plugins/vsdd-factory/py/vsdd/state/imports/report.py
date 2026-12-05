@@ -47,6 +47,7 @@ def build(
     worktrees=(),
     uncommitted=(),
     not_imported=(),
+    dangling=(),
     config=None,
     next_hint: str = "",
 ) -> tuple[dict, dict]:
@@ -76,6 +77,11 @@ def build(
         lists["not_imported"] = list(not_imported or plan.not_imported)
     else:
         lists["not_imported"] = list(not_imported)
+    # The rows of a converted record naming what the import neither
+    # converted nor found (ORCH-455 part b): ``{record, identifier, file}``,
+    # ``file`` the passed-over path whose name carries the identifier. A
+    # dry run plans no write, so its object carries none.
+    lists["dangling"] = list(dangling)
     counts = {name: len(entries) for name, entries in lists.items()}
     cut = {name: list(entries)[:LIST_CAP] for name, entries in lists.items()}
     detection = config if isinstance(config, dict) else {"detected": {}, "undetected": []}
@@ -118,7 +124,8 @@ def stored_lists(lists: dict) -> dict:
     basename carries it under ``to``, as the path kinds that name by
     ``<name>`` do (co-importer-r2-C1-1). ``converted`` holds
     ``from_digest`` and ``to_digest`` and neither path, ``left_out`` and
-    ``not_imported`` a ``path_digest``, and the path of a ``defaults``,
+    ``not_imported`` a ``path_digest``, a ``dangling`` row a
+    ``record_digest`` and a ``file_digest``, and the path of a ``defaults``,
     ``nonconforming`` or ``waived`` entry is digested likewise, so the
     record's readers (``already``, the marker battery's rule coverage) see
     a digest where a path stood. The lists that hold no path of the
@@ -143,6 +150,17 @@ def stored_lists(lists: dict) -> dict:
     stored["not_imported"] = [
         path_digest(each) if isinstance(each, str) else each
         for each in lists.get("not_imported", ())
+    ]
+    # ``dangling`` stores its paths as digests, as every path of the
+    # conversion does (co-final-product-2-C1-1): the record is local-class,
+    # and an old name -- and a new path that keeps the old basename -- can
+    # carry words of a walled class. The printed object keeps the names,
+    # cut to fifty like every list.
+    stored["dangling"] = [
+        {"record_digest": path_digest(row["record"]),
+         "identifier": row["identifier"],
+         "file_digest": path_digest(row["file"]) if row.get("file") else ""}
+        for row in lists.get("dangling", ())
     ]
     for name in ("defaults", "nonconforming", "waived"):
         stored[name] = [

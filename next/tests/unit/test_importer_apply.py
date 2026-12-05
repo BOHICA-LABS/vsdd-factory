@@ -23,6 +23,7 @@ from vsdd.state.decisions import (
 )
 from vsdd.state.gitrun import git
 from vsdd.state.imports.apply import IMPORT_SUBJECT, TAG, run
+from vsdd.state.imports.report import path_digest
 from vsdd.state.requests import requests_queued
 from vsdd.state.imports.apply import ImportRefused
 
@@ -62,6 +63,97 @@ def test_a1_the_records_of_an_import(tmp_path):
     ]
     stored = json.loads((root / ".factory" / "local" / "import-report.json").read_text())
     assert stored["counts"]["converted"] == result["counts"]["converted"]
+
+
+def test_a1_a_dangling_contract_reference_is_reported(tmp_path, monkeypatch):
+    """ORCH-455 part b: a converted story that names a contract laid at a
+    path no rule reads is named in the report, with the identifier and the
+    passed-over file; the command's next step names ``vsdd validate``. A
+    tree whose stories name only converted contracts gains no line."""
+    from tests.unit import importer_layouts as il
+
+    layout = dict(il.LAYOUTS["skeleton"])
+    layout["stories/E-2/S-2.02.md"] = il._story(
+        "S-2.02", "dark mode", contracts=["BC-9.99.001"])
+    layout["specs/product/contracts/BC-9.99.001.md"] = il._old_contract(
+        "BC-9.99.001", "Dark mode")
+    monkeypatch.setitem(il._LAYOUTS, "skeleton-dangling", layout)
+    root = il.legacy_project(tmp_path, "skeleton-dangling")
+    result = _import(root)
+    assert result["state"] == "imported"
+    row = next(
+        one for one in result["dangling"] if one["identifier"] == "BC-9.99.001")
+    assert row["record"].endswith("S-2.02.md"), row
+    assert row["file"] == "specs/product/contracts/BC-9.99.001.md", row
+    assert "vsdd validate" in result["next"], result["next"]
+    stored = json.loads((root / ".factory" / "local" / "import-report.json").read_text())
+    # co-final-product-2-C1-1: the stored rows carry the digests of the
+    # record's path and of the passed-over file, never the paths themselves
+    # -- the record is local-class, and an old name, and a new path that
+    # keeps the old basename, can carry words of a walled class
+    assert stored["dangling"] == [
+        {"record_digest": path_digest(row["record"]),
+         "identifier": row["identifier"],
+         "file_digest": path_digest(row["file"]) if row["file"] else ""}
+        for row in result["dangling"]
+    ], stored["dangling"]
+    bc_row = next(one for one in stored["dangling"] if one["identifier"] == "BC-9.99.001")
+    assert bc_row["file_digest"] == path_digest(
+        "specs/product/contracts/BC-9.99.001.md"), bc_row
+    stored_text = (root / ".factory" / "local" / "import-report.json").read_text()
+    assert ".factory/stories/E-2/S-2.02.md" not in stored_text, stored_text
+    assert "specs/product/contracts/BC-9.99.001.md" not in stored_text, stored_text
+
+    plain = il.legacy_project(tmp_path / "plain")
+    plain_result = _import(plain)
+    assert plain_result["state"] == "imported"
+    # no converted story of the plain layout names a passed-over file: the
+    # only dangle is the capability id the skeleton contract carries, and
+    # the closing line counts it
+    assert not any(
+        "/stories/" in one["record"] for one in plain_result["dangling"])
+    assert plain_result["next"].startswith(
+        "1 converted records name what the import neither converted nor "
+        "found; `vsdd validate` reads them all; "), plain_result["next"]
+
+
+def test_a1_a_tree_whose_capability_is_defined_gains_no_line(tmp_path, monkeypatch):
+    """ORCH-455: a tree that names nothing the import neither converted nor
+    found gains no dangling line at all -- the skeleton with the contract's
+    capability defined in a converted domain spec. The counts carry none
+    and ``next`` is the plain step, not the ``vsdd validate`` one."""
+    from tests.unit import importer_layouts as il
+
+    layout = dict(il.LAYOUTS["skeleton"])
+    layout["specs/domain-spec/entities.md"] = (
+        "---\ntitle: Entities\n---\n# Entities\n\n## CAP-001: Ingestion\n\nThe system ingests.\n"
+    )
+    monkeypatch.setitem(il._LAYOUTS, "skeleton-defined", layout)
+    root = il.legacy_project(tmp_path, "skeleton-defined")
+    result = _import(root)
+    assert result["state"] == "imported", result
+    assert result["dangling"] == [], result["dangling"]
+    assert result["counts"]["dangling"] == 0, result["counts"]
+    assert result["next"] == "the state is on the 1.0 layout; run vsdd status", result["next"]
+
+
+def test_a1_a_faulty_reference_reader_ends_imported(tmp_path, monkeypatch):
+    """ORCH-455: a fault of the write-time reader is no refusal -- the
+    import still ends ``imported``, with no dangling line and the plain
+    next step (the list is a line of courtesy, never a verdict)."""
+    import vsdd.state.artifacts as artifacts
+    from tests.unit import importer_layouts as il
+
+    def broken(root, rels, *, config, references):
+        raise RuntimeError("the reader broke")
+
+    monkeypatch.setattr(artifacts, "check_paths", broken)
+    root = il.legacy_project(tmp_path)
+    result = _import(root)
+    assert result["state"] == "imported", result
+    assert result["dangling"] == [], result["dangling"]
+    assert result["counts"]["dangling"] == 0, result["counts"]
+    assert result["next"] == "the state is on the 1.0 layout; run vsdd status", result["next"]
 
 
 def test_a1_merged_story_gets_a_delivery_closure_with_its_sha(tmp_path):

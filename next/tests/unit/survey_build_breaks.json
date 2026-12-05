@@ -166,12 +166,12 @@
  {
   "id": "wr-11-first-release",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/verify.py",
-  "old": "    ctx.texts[\"first_release\"] = not baseline_of(ctx.root)\n\n\ndef scope(ctx) -> str:",
-  "new": "    ctx.texts[\"first_release\"] = bool(record.get(\"first_release\", False))\n\n\ndef scope(ctx) -> str:",
+  "old": "    ctx.texts[\"kind\"] = str(record.get(\"kind\", \"\") or \"\")\n    ctx.texts[\"first_release\"] = not _cycle_baseline(ctx.root, ctx.cycle)\n\n\ndef _cycle_baseline(root, cycle: str) -> str:",
+  "new": "    ctx.texts[\"kind\"] = str(record.get(\"kind\", \"\") or \"\")\n    ctx.texts[\"first_release\"] = bool(record.get(\"first_release\", False))\n\n\ndef _cycle_baseline(root, cycle: str) -> str:",
   "tests": [
    "tests/unit/test_survey_build_frames.py::test_verify_standard_route_closes_on_the_verdict_with_no_gate"
   ],
-  "why": "first_release read from a key no cycle record carries, so it was always false (WR-survey-build-11 part 3)."
+  "why": "first_release read from a key no cycle record carries, so it was always false (WR-survey-build-11 part 3; re-pointed at the line that sets it today, fix-origin-riders-C1-4)."
  },
  {
   "id": "wr-11-hold-on-standing",
@@ -227,12 +227,12 @@
  {
   "id": "wr-16c-lock-scope",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/steps.py",
-  "old": "    record = cycle_read(ctx.root, ctx.cycle) or {}\n    if record.get(\"kind\", \"\") != \"hotfix\":\n        return lock_scope(ctx.root)\n    return lock_scope(ctx.root, branch=worktrees.hotfix_branch(\n        str(record.get(\"id\", \"\"))))",
-  "new": "    return lock_scope(ctx.root)",
+  "old": "    if kind == \"hotfix\":\n        return lock_scope(ctx.root, branch=worktrees.hotfix_branch(\n            str(record.get(\"id\", \"\"))))\n",
+  "new": "    if kind == \"hotfix\":\n        return lock_scope(ctx.root)\n",
   "tests": [
    "tests/unit/test_survey_build_verdict_merge_routes.py::test_a_hotfix_cycles_lock_scope_names_the_hotfix_branch"
   ],
-  "why": "A hotfix cycle's survey locked the project's scope, not the hotfix branch's (WR-survey-build-16 c)."
+  "why": "A hotfix cycle's survey locked the project's scope, not the hotfix branch's (WR-survey-build-16 c; re-pointed at the hotfix arm of steps._lock_scope, the chooser its test calls -- fix-origin-riders-C1-4)."
  },
  {
   "id": "wr-16b-route-valueerror",
@@ -331,12 +331,12 @@
  {
   "id": "c1-2-wave-units",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/wave.py",
-  "old": "    if cycle_units(ctx.root, ctx.cycle, \"wave\", ctx.subject):\n        return False",
-  "new": "    if cycle_units(ctx.root, ctx.cycle, \"wave\", ctx.subject):\n        pass",
+  "old": "    if cycle_units(ctx.root, ctx.cycle, \"wave\", ctx.subject, repo=repo):\n        return False",
+  "new": "    if cycle_units(ctx.root, ctx.cycle, \"wave\", ctx.subject, repo=repo):\n        pass",
   "tests": [
    "tests/unit/test_survey_build_frames.py::test_the_wave_close_needs_every_listed_story_delivered"
   ],
-  "why": "A wave with an undelivered listed story closed, the round and the verdict notwithstanding (widen-survey-build-r3-C1-2 guard 1)."
+  "why": "A wave with an undelivered listed story closed, the round and the verdict notwithstanding (widen-survey-build-r3-C1-2 guard 1; re-pointed at the line as the tree reads it today, with the repo argument -- fix-origin-riders-C1-4)."
  },
  {
   "id": "c1-2-wave-head",

@@ -75,8 +75,12 @@ def test_c1_1_the_stored_record_names_old_files_by_digest_only(tmp_path):
     ``converted`` entry holds ``from_digest`` and no ``from``, every
     ``left_out`` entry a ``path_digest`` and no ``path``, and
     ``not_imported`` is digests throughout -- each the SHA-256 of an old
-    path the plan held. The counts are untouched, and the printed object a
-    person's run sees keeps the old paths (cut to fifty)."""
+    path the plan held. The stored record's counts are the real run's
+    printed counts, every key, and the dry run's printed counts equal them
+    in every key but ``dangling`` -- a dry run plans no write, so the list
+    is read on the written state: empty and 0 there, 1 on this layout's
+    real run --, and the printed object a person's run sees keeps the old
+    paths (cut to fifty)."""
     from tests.unit.importer_layouts import LAYOUTS, legacy_project, run_import
 
     old_paths = set(LAYOUTS["skeleton"])
@@ -93,7 +97,16 @@ def test_c1_1_the_stored_record_names_old_files_by_digest_only(tmp_path):
         (root / ".factory" / "local" / "import-report.json").read_text()
     )
     digests = {p: hashlib.sha256(p.encode("utf-8")).hexdigest() for p in old_paths}
-    assert stored["counts"] == printed_counts, stored["counts"]
+    # the stored record's counts are the real run's, every key, by number
+    assert stored["counts"] == imported["counts"], stored["counts"]
+    assert imported["counts"]["dangling"] == 1, imported["counts"]
+    # the dry run's counts equal them in every key but `dangling`, which
+    # only a run that wrote can read: none planned, one on the written state
+    for key, count in imported["counts"].items():
+        if key != "dangling":
+            assert printed_counts[key] == count, (key, printed_counts)
+    assert printed_counts["dangling"] == 0, printed_counts
+    assert planned["dangling"] == [], planned["dangling"]
     for entry in stored["converted"]:
         assert "from" not in entry, entry
         assert "to" not in entry, entry

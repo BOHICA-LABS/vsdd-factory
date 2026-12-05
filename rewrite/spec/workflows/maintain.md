@@ -74,7 +74,7 @@ does not stop the others; the result names it.
   `holdout-eval`: re-runs the scenarios against the product. scenario-reviewer (reviewer), method
   `review-scenarios`: judges staleness and coverage against the contracts, which the evaluator may
   not read.
-- Runs when: hidden scenarios exist.
+- Runs when: hidden scenarios exist and the product has something to start (`[commands] run` set); else the sweep answers the reason `nothing to start` ([[artifact:holdout-scenario]]).
 
 ### accessibility
 

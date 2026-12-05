@@ -90,13 +90,13 @@
  {
   "id": "frt-maintain-root-not-passed",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/maintain.py",
-  "old": "    lines = missing_commands_line(config, ctx.root)",
+  "old": "    lines = missing_commands_line(config, ctx.root, supply=supply)",
   "new": "    lines = missing_commands_line(config)",
   "tests": [
    "tests/unit/test_fix_route_toolchain.py::test_maintain_runs_when_the_pending_plan_supplies"
   ],
   "runner": "pytest",
-  "why": "Without the root the maintain survey reads no plan: a pending plan that supplies both keys makes the begin report-only, the run takes no lock, and the frame's own survey_begin is never reached."
+  "why": "Without the root the maintain survey reads no plan: a pending plan that supplies both keys makes the begin report-only, the run takes no lock, and the frame's own survey_begin is never reached. (re-pointed at the supply-carrying line, fix-route-toolchain-C2-2: the answer-time read passes supply=False, so the begin's read is the one the break takes.)"
  },
  {
   "id": "frt-maintain-approved-word-back",
@@ -152,5 +152,15 @@
   ],
   "runner": "pytest",
   "why": "The open-plan disjunct taken out: on a plain open plan the pending plan no longer stands for the person, the unset build answers the human line naming both keys where its reference answers the plan row, and the differential test goes red (fix-route-toolchain-C2-1)."
+ },
+ {
+  "id": "frt-frame-config-reads-with-the-supply",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/maintain.py",
+  "old": "    report, reason, lines = _report_only_state(ctx, supply=False)\n",
+  "new": "    report, reason, lines = _report_only_state(ctx)\n",
+  "tests": [
+   "tests/unit/test_fix_route_toolchain.py::test_a_refused_application_answers_report_only_at_the_frame"
+  ],
+  "why": "The answer-time frame reads with the pending plan's supply again (fix-route-toolchain-C2-2): when the settle step's application is refused the plan still reads pending, so the frame answers report_only false with no lines although [commands] stays without test and test_report, and the new test fails."
  }
 ]

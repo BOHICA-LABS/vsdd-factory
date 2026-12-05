@@ -321,3 +321,20 @@ def test_one_classification_pays_for_a_large_repository(tmp_path, monkeypatch):
     lacks = _lacks(root)
     assert "scaffold" not in lacks, lacks
     assert len(calls) == 1, calls
+def test_repo_config_names_are_planlib_root_configs():
+    """ORCH-478: the one constant ``REPO_CONFIG_NAMES`` of
+    ``state.detection`` is the home of the repository's root configuration
+    names, and every name of the constant is a root configuration file for
+    planlib -- the dotted names by its dot rule, the named tool
+    configurations by the membership the constant supplies. The constant
+    is not empty, and a bare name it does not know is no root
+    configuration of planlib's."""
+    from vsdd.gates.planlib import _is_root_config
+    from vsdd.state.detection import REPO_CONFIG_NAMES
+
+    assert REPO_CONFIG_NAMES, "the constant holds no name"
+    for name in REPO_CONFIG_NAMES:
+        assert _is_root_config(name), name
+    assert not _is_root_config("setup.cfg"), (
+        "a bare name the constant does not know is accepted: the constant "
+        "and planlib's membership have drifted")

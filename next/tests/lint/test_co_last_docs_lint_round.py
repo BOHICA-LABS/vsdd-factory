@@ -152,6 +152,11 @@ class TestDurationClosedTable(unittest.TestCase):
             "about a second per test",
             "under a second each",
             "a second and a half",
+            # co-last-docs-lint-C2-1: the open half is the determiner's alone
+            # -- 'a second check' names none of the ordinal's own nouns, and
+            # the plural 'the seconds' the first alternative's edge refuses
+            "the seconds",
+            "a second check",
         )
         for case in refused:
             problems = DL.duration_problems({"CLAUDE.md": self.COMMAND.format(case)})
@@ -161,7 +166,39 @@ class TestDurationClosedTable(unittest.TestCase):
             "a second pass of the tier",
             "the second tier",
             "every second run",
+            # co-last-docs-lint-C2-1: after the, every or each the ordinal
+            # states no duration -- the open half of the split exception
+            "the second step",
+            "the second runs",
+            "every second check",
+            "each second",
         ):
+            self.assertEqual(
+                DL.duration_problems({"CLAUDE.md": self.COMMAND.format(case)}),
+                [],
+                case,
+            )
+
+    def test_the_grammar_edges_are_held(self):
+        """co-last-docs-lint-C2-2: one case at the edge of each of the three
+        patterns the closed-table round brought in -- the ``\\b`` after the
+        ordinal's noun table (``a second timeout`` is the unit: ``timeout``
+        is none of its nouns), the left edge of the command's name
+        (``mycheck.py``, ``9check.py``, ``x.check.py`` and
+        ``pre-check.py`` are no line that names the command), and the
+        spaced hour's two edges (a letter after the ``h``, no digit before
+        it). Each edge was measured on the mark 6527be0a as given, and each
+        flips when its edge is broken."""
+        problems = DL.duration_problems({"CLAUDE.md": self.COMMAND.format("a second timeout")})
+        self.assertNotEqual(problems, [], "a second timeout")
+        for case in (
+            "mycheck.py 3 minutes",
+            "9check.py 3 minutes",
+            "x.check.py 3 minutes",
+            "pre-check.py 3 minutes",
+        ):
+            self.assertEqual(DL.duration_problems({"CLAUDE.md": case}), [], case)
+        for case in ("Python 3 handles it", "press h to stop"):
             self.assertEqual(
                 DL.duration_problems({"CLAUDE.md": self.COMMAND.format(case)}),
                 [],
@@ -184,7 +221,7 @@ class TestDurationClosedTable(unittest.TestCase):
         self.assertNotEqual(problems, [], "Run `check.py` (about three minutes).")
 
     def test_every_ruled_time_word_is_refused(self):
-        """co-last-docs-lint-C2: the table is closed over the ruling's
+        """co-last-docs-lint-C1-2: the table is closed over the ruling's
         thirteen words, each one held by a case of its own (measured on the
         mark 75cde864 on 2026-12-04: dropping ``sec`` left the round's tests
         at 9 passed)."""
@@ -197,7 +234,7 @@ class TestDurationClosedTable(unittest.TestCase):
             self.assertNotEqual(problems, [], word)
 
     def test_the_spaced_hour_is_measured(self):
-        """co-last-docs-lint-C2: the hour's ``h`` stands also spaced from its
+        """co-last-docs-lint-C1-2: the hour's ``h`` stands also spaced from its
         number (``1 h``), while a flag of the command (``-h``) is no
         duration."""
         for case in ("1 h", "about 2 h"):

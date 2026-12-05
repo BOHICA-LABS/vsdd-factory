@@ -5,10 +5,10 @@ No stand-in: every call runs ``hook_main.run`` in gate mode with the shipped
 registry's own rows, and the plugin the rule reads is the plugin these tests
 live in. Every shipped skill and workflow of the tree is approved by name
 (the folders are read, never a list typed twice), the one real call on
-record is approved, ten malformed or foreign inputs get no permit and no
-word from any other rule, nothing is permitted at ``off``, the callers split
-the way the row reads them, and the generated ``hooks.json`` names the tool
-in its ``PreToolUse`` matcher alone.
+record is approved, every malformed or foreign input of NO_PERMIT_INPUTS
+gets no permit and no word from any other rule, nothing is permitted at
+``off``, the callers split the way the row reads them, and the generated
+``hooks.json`` names the tool in its ``PreToolUse`` matcher alone.
 """
 
 from __future__ import annotations

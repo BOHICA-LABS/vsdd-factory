@@ -87,7 +87,12 @@ _METHOD_RAW = re.compile(r"(?<![\w$])method\s*:\s*([^,{}]+)|(?<![\w$])method\s*[
 _DESTRUCTURING = re.compile(
     r"\.(?:map|forEach)\s*\(\s*\(?\s*\[([^\]]+)\]|for\s*\(\s*const\s+\[([^\]]+)\]\s*of"
 )
-_TABLE_PAIR = re.compile(r"\[\s*\[('([a-z-]+)',\s*'([a-z0-9-]+)')\]\s*\]")
+#: Every ``['lens', 'method']`` tuple of a pair table's value: the list's
+#: own tuples and each ``.concat`` argument's (ORCH-477), one bracket pair
+#: a tuple. A bracket whose close rides into a member access
+#: (``['critical', 'high'].includes(u.criticality)``) is no tuple: its tail
+#: may not join a name or a dot.
+_TABLE_PAIR = re.compile(r"\[\s*('([a-z-]+)',\s*'([a-z0-9-]+)')\s*\](?![.\w])")
 
 #: The workflows whose step-methods rows give a reviewer-five method, and no
 #: other workflow may be named in its ``## When`` (the analysis lint's WR-8
@@ -446,6 +451,36 @@ def _receiver_of(zone: str, match: "re.Match") -> str:
     return hit.group(1) if hit else ""
 
 
+def _destructuring_holds(text: str, match_at: int, at: int, is_arrow: bool) -> bool:
+    """Whether the arrow or for-of body the destructuring at ``match_at``
+    opens still holds the call at ``at`` (ORCH-477): the ``=>`` of a
+    ``.map``/``.forEach`` arrow, else the ``)`` that closes a for-of's
+    header, opens the body the destructuring walks; a block body must reach
+    past the call, an expression body must run past it, and no block
+    between may have closed (:func:`_in_scope`). A sibling construct of the
+    zone whose body ended before the call binds nothing, whoever's names it
+    destructures."""
+    if not _in_scope(text, match_at, at):
+        return False
+    if is_arrow:
+        arrow = text.find("=>", match_at, at)
+        if arrow < 0:
+            return True  # the arrow stands past the call: nothing to decide
+        body_at = arrow + 2
+    else:
+        close = text.find(")", match_at, at)
+        if close < 0:
+            return True  # the header never closed: nothing to decide
+        body_at = close + 1  # a for-of: the body begins past the header's `)`
+    i = body_at
+    while i < len(text) and text[i].isspace():
+        i += 1
+    if i < len(text) and text[i] == "{":
+        end = _matching(text, i, "{", "}")
+        return end < 0 or end >= at
+    return _expression_end(text, i) >= at
+
+
 def _const_value_above(text: str, ident: str, at: int) -> str:
     """The value text of the ``const ident`` nearest above ``at`` whose
     block encloses the call, or ``''``: the pairs a table binding reads."""
@@ -545,12 +580,24 @@ def built_step_forms(directory: Path = SCRIPTS) -> list[tuple[str, frozenset[str
             other ``${...}`` left wildcards; when ``meth_raw`` names one of
             the names, each form carries its own tuple's element as the
             method. ``(forms, methods)`` -- a method of ``None`` where the
-            pair carries none -- or ``None`` when no table takes part."""
+            pair carries none -- or ``None`` when no table takes part. The
+            binding destructuring is the one whose own arrow or for-of body
+            encloses the call -- the nearest one above with the call in its
+            scope, never a sibling construct whose body ended before it
+            (ORCH-477)."""
             zone = text[max(0, at - 2500):at]
+            zone_at = max(0, at - 2500)
             idents = set(re.findall(r"\$\{([A-Za-z_$][\w$]*)\}", form))
-            for found in _DESTRUCTURING.finditer(zone):
+            # the nearest destructuring above the call: walked from the call
+            # upwards (ORCH-477), so in a nesting of the same names the inner
+            # one -- the one the call really sits in -- binds first.
+            for found in reversed(list(_DESTRUCTURING.finditer(zone))):
                 names = [one.strip() for one in (found.group(1) or found.group(2) or "").split(",")]
                 if not any(one in idents for one in names):
+                    continue
+                if not _destructuring_holds(
+                    text, zone_at + found.start(), at, found.group(1) is not None
+                ):
                     continue
                 receiver = _receiver_of(zone, found)
                 if not receiver:
@@ -852,6 +899,89 @@ class TestWhenStepNames(unittest.TestCase):
             )
             forms = dict(built_step_forms(Path(tmp)))
         self.assertEqual(forms, {"review-outer-l1": frozenset({"review-system"})}, forms)
+
+    def test_the_shipped_lens_tables_bind_their_methods(self):
+        """ORCH-477: the binder's output on the shipped scripts is held by
+        name, not only the methods' tokens -- story.js's review loop binds
+        one concrete form per lens tuple, each with the tuple's own method,
+        and the wildcard form the table replaced is built by no script.
+        Measured on the base 4570c93e (2026-12-05): the binder answers the
+        two concrete forms and no wildcard."""
+        forms = dict(all_built_forms())
+        self.assertEqual(
+            forms.get("review-adversary-l${loop}-p${pass}"),
+            frozenset({"review-story-diff"}),
+            forms,
+        )
+        self.assertEqual(
+            forms.get("review-security-reviewer-l${loop}-p${pass}"),
+            frozenset({"security-review"}),
+            forms,
+        )
+        self.assertNotIn("review-${l}-l${loop}-p${pass}", forms)
+        # ORCH-477 part (b): feature.js's READY table is read as a literal
+        # list of tuples -- one readiness form per row, each serving the
+        # method its call passes, and no generic readiness-${need} form
+        # beside them. Measured on the base 4570c93e: 131 forms there, 133
+        # here, the departure exactly these four.
+        for form in ("readiness-scaffold", "readiness-harness", "readiness-ci"):
+            self.assertEqual(forms.get(form), frozenset({"story"}), form)
+        self.assertNotIn("readiness-${need}", forms)
+
+    def test_the_pair_table_constructs_bind_one_form_a_tuple(self):
+        """ORCH-477: one case per construct of the pair-table binding -- a
+        literal list of two tuples (and the ``.concat`` tuples beside it, a
+        member-access bracket like ``.includes(k)`` among them no pair), a
+        ``for (const [l, m] of X)`` walk, a table call outside any helper
+        (the literal branch), a decoy destructuring of the same names above
+        the call whose body ends before it, and a nesting of the same names
+        where the inner one binds (JavaScript's own). Each expects one form
+        per tuple, each with its own method; the decoy binds nothing, and
+        the outer ring of the nesting binds nothing."""
+        with tempfile.TemporaryDirectory() as tmp:
+            script = Path(tmp) / "sample.js"
+            script.write_text(
+                "const decoy = [['echo', 'ui-review']]\n"
+                "decoy.forEach(([l, m]) => note(l, m))\n"
+                "const pairs = [['alpha', 'review-story-diff'], ['beta', 'security-review']]\n"
+                "  .concat([['gamma', 'ui-review']])\n"
+                "  .concat(['zeta', 'ui-review'].includes(k) ? [] : [])\n"
+                "const made = pairs.map(([l, m]) => () =>\n"
+                "  step('agent', `review-${l}-l1`, '', '',\n"
+                "    { phase: 'Review', method: m }))\n"
+                "const rows = [['delta', 'security-review']]\n"
+                "for (const [l, m] of rows) {\n"
+                "  step('agent', `walk-${l}-l1`, '', '',\n"
+                "    { phase: 'Walk', method: m })\n"
+                "}\n"
+                "const tail = [['foxtrot', 'holdout-eval']]\n"
+                "const outs = tail.map(([l, m]) =>\n"
+                "  step('agent', `tab-${l}-l1`, '', '',\n"
+                "    { phase: 'Tab', method: m }))\n"
+                "const outer = [['outa', 'ui-review']]\n"
+                "const inner = [['inna', 'security-review'], ['innb', 'holdout-eval']]\n"
+                "for (const [l, m] of outer) {\n"
+                "  for (const [l, m] of inner) {\n"
+                "    step('agent', `nest-${l}-l1`, '', '',\n"
+                "      { phase: 'Nest', method: m })\n"
+                "  }\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            forms = dict(built_step_forms(Path(tmp)))
+        self.assertEqual(
+            forms,
+            {
+                "review-alpha-l1": frozenset({"review-story-diff"}),
+                "review-beta-l1": frozenset({"security-review"}),
+                "review-gamma-l1": frozenset({"ui-review"}),
+                "walk-delta-l1": frozenset({"security-review"}),
+                "tab-foxtrot-l1": frozenset({"holdout-eval"}),
+                "nest-inna-l1": frozenset({"security-review"}),
+                "nest-innb-l1": frozenset({"holdout-eval"}),
+            },
+            forms,
+        )
 
     def test_the_owed_list_is_level(self):
         """Every row names a method file whose ``## When`` still offends; a

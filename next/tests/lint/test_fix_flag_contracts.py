@@ -7,8 +7,8 @@ One condition, said three times: the section ``Feature flags`` of
 toolchain file's ``[flags]`` table that says ``enabled = true`` as the
 condition under which the four flag contracts are written at an ingest;
 with no such table -- or with one that does not say ``enabled = true`` --
-no flag contract is written and ``summary`` says the code has no flag
-mechanism.
+no flag contract is written and ``summary`` says that the factory manages
+no flag system for this project.
 
 Each clause is held word for word, as a constant of this file. The
 round's first lint held words only ("carries a `[flags]` table"), and a
@@ -71,11 +71,13 @@ METHOD_CONDITION = (
 
 #: The section's no-table clause, word for word: it covers both the absent
 #: table and the table a no-flag ingest leaves, which says no
-#: ``enabled = true``.
+#: ``enabled = true``. The summary's claim is one that is true on every
+#: shape the clause covers -- no table, ``detected = false``, a decline
+#: (fix-flag-contracts-C2-2, the orchestrating session's wording).
 METHOD_NO_TABLE = (
     "With no such table, or with one that does not say `enabled = true`, "
-    "write no flag contract, and say in `summary` that the code has no flag "
-    "mechanism."
+    "write no flag contract, and say in `summary` that the factory manages "
+    "no flag system for this project."
 )
 
 #: The duty row's recovery clause, word for word (white space folded): the
@@ -86,8 +88,18 @@ DUTY_ROW_RECOVERY = (
     "at an ingest, recover them from existing code and add what an existing "
     "system lacks as new contracts only when the toolchain file carries a "
     "`[flags]` table that says `enabled = true`; with no such table, write "
-    "no flag contract and say in `summary` that the code has no flag "
-    "mechanism."
+    "no flag contract and say in `summary` that the factory manages no flag "
+    "system for this project."
+)
+
+#: The section's recovery sentence, word for word: the one thing the section
+#: tells the product-owner to do when the toolchain file's ``[flags]`` table
+#: says ``enabled = true`` (fix-flag-contracts-C2-1: no test held this
+#: yes-branch, and a clone without the sentence passed the round's line).
+METHOD_RECOVERY = (
+    "Recover the contracts the code keeps today as `origin: recovered`, and "
+    "add each of the four the existing system lacks as a new contract, each "
+    "stating the behaviour its name stands for."
 )
 
 #: The topic's sentence, word for word (white space folded).
@@ -211,6 +223,14 @@ class TestFlagContractsCondition(unittest.TestCase):
 
     def test_method_no_table_clause(self):
         self.assertEqual(_no_table_clause_problems(_method_text()), [])
+
+    def test_method_recovery_branch(self):
+        """The yes-branch: with ``enabled = true`` the section says to
+        recover the contracts the code keeps and to add the missing four
+        (fix-flag-contracts-C2-1)."""
+        body = _folded(_section_body(_method_text()))
+        self.assertIn(METHOD_RECOVERY, body,
+                      "the section holds no recovery sentence word for word")
 
     def test_duty_row_condition(self):
         row = _product_owner_row(_table())

@@ -443,13 +443,18 @@ _TIME_WORD_RE = re.compile(
 #: a digit (``45min``, ``1h``, ``~45m``); the hour's ``h`` is also read where
 #: it stands spaced from its number (``1 h``, ``about 2 h``).
 _GLUED_TIME_RE = re.compile(r"(?<=\d)(?:ms|m|h)(?![A-Za-z])|(?<=\d)[ \t]+h(?![A-Za-z])")
-#: The table's one exception: the ordinal before one of its own nouns
-#: (``time``, ``run``, ``pass``, ``tier``, ``look``, ``round``, ``try``,
-#: ``copy``) is not a duration (``run it a second time``, ``the second
-#: tier``); ``a second`` before any other word is the unit (``a second at
-#: most``).
+#: The table's one exception, split by the determiner (co-last-docs-lint-C2-1):
+#: after ``the``, ``every`` or ``each`` the ordinal ``second`` states no
+#: duration of the check (``the second step``, ``every second check``) and is
+#: open -- no noun table follows it; after ``a`` or ``an`` it is open only
+#: before one of the table's own nouns (``time``, ``run``, ``pass``,
+#: ``tier``, ``look``, ``round``, ``try``, ``copy`` -- ``run it a second
+#: time``, ``a second pass of the tier``); ``a second`` before any other
+#: word is the unit (``a second at most``, ``a second timeout``).
+#: ``Second`` at the start of a sentence (``Second time``) is still the unit,
+#: held by review.
 _SECOND_ORDINAL_RE = re.compile(
-    r"\b(?:an?|the|every|each)\s+second(?=[ \t]+(?:time|run|pass|tier|look|round|try|copy)\b)",
+    r"\b(?:the|every|each)\s+second\b|\ban?\s+second(?=[ \t]+(?:time|run|pass|tier|look|round|try|copy)\b)",
     re.IGNORECASE,
 )
 #: The lines measured: every line that names the command, with or without
@@ -468,8 +473,11 @@ def duration_problems(texts) -> list:
     after a hyphen (``three-minute``), or a glued short form on a digit
     (``1h``, ``~45m``); a number word of any size, or ``few``/``several``,
     before a table word is the same refusal, the table word alone already
-    refusing it. The table's one exception is the ordinal before one of its
-    own nouns (``run it a second time``, ``the second tier``); ``a second``
+    refusing it. The table's one exception is the ordinal, split by the
+    determiner (co-last-docs-lint-C2-1): after ``the``, ``every`` or
+    ``each`` (``the second step``, ``every second check``) it states no
+    duration; after ``a`` or ``an`` only before one of its own nouns
+    (``run it a second time``, ``a second pass of the tier``); ``a second``
     before any other word is still the unit (``a second at most``). What the
     grammar cannot read is DC-OPEN-1's: a duration on a line that does not
     name the command, and one written across two lines."""

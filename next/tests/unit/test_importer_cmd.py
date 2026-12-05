@@ -18,10 +18,11 @@ _OBJECT_KEYS = {
     "ok",
     "state", "root", "tag", "tip", "commit", "report", "dry_run", "counts",
     "converted", "left_out", "nonconforming", "waived", "renamed", "requests",
-    "defaults", "worktrees", "uncommitted", "not_imported", "config", "next",
+    "defaults", "worktrees", "uncommitted", "not_imported", "dangling",
+    "config", "next",
 }
 _LISTS = {"converted", "left_out", "nonconforming", "waived", "renamed", "requests",
-          "defaults", "worktrees", "not_imported"}
+          "defaults", "worktrees", "not_imported", "dangling"}
 
 
 # --------------------------------------------------------------------- C1 ---

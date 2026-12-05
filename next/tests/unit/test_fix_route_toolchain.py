@@ -187,6 +187,36 @@ def test_maintain_runs_when_the_pending_plan_supplies(tmp_path, monkeypatch):
     assert toolchain.toolchain_plan(root)["state"] == "current"
 
 
+def test_a_refused_application_answers_report_only_at_the_frame(tmp_path, monkeypatch):
+    """fix-route-toolchain-C2-2: the answer-time frame reads the keys
+    without the supply. When the settle step's application of the pending
+    plan is refused (the measurement raises), the plan still reads pending,
+    and the frame answers report-only with the lines naming both keys,
+    beside the settle step's note -- a fix story is written for no run
+    whose green gate cannot stand."""
+    from tests.unit import wf_maintain_project as wfmp
+
+    from vsdd.state import toolchain
+
+    root = wfmp.make(tmp_path, product_cycle=False)
+    set_keys(root, "commands", test="", test_report="")
+    spec_file(root, "specs/architecture/toolchain.toml", VALID)
+    spp.approve_spec(root, standing=True)
+    assert toolchain.toolchain_plan(root)["state"] == "pending"
+
+    def refused(*args, **kwargs):
+        raise toolchain._Refused("the measurement refused")
+
+    monkeypatch.setattr(toolchain, "_measure", refused)
+    code, data, err = wfmp.survey(root)
+    assert code == 0, err
+    frame = data["config"]["frame"]
+    assert frame["report_only"] is True, frame
+    assert "[commands] holds no test or no test_report command" in frame["report_only_reason"], frame
+    assert "test = <the project's test command>" in frame["report_only_lines"], frame
+    assert "test_report = <the project's test_report command>" in frame["report_only_lines"], frame
+
+
 def test_a_refused_file_is_named_whichever_row_answers(tmp_path):
     """The real leg's file with the plan unit closed: the plan is read
     whenever a key is missing, so the refusal is named with its error

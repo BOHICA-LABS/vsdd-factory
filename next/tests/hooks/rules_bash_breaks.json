@@ -339,7 +339,7 @@
  {
   "id": "r5b-optional-program-as-program-long",
   "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
-  "old": "            if kind == \"optional-program\":\n                # node's -p and --print: the next word is their program only\n                # when it does not begin with '-'. --eval=X is a program of\n                # its own, and --print=X is print mode whatever X holds \u2014\n                # node ignores the value (the finding widen-rules-bash-r3-C2-6)\n                if eq and name != \"--print\":\n                    return False\n                if index < count and not args[index].startswith(\"-\"):\n                    return False  # its own program: the pipe is data\n                continue  # bare or --print=X: print mode, the pipe may be it",
+  "old": "            if kind == \"optional-program\":\n                # node's -p and --print: the next word is their program only\n                # when it does not begin with '-'. --eval=X is a program of\n                # its own, and --print=X is print mode whatever X holds —\n                # node ignores the value (the finding widen-rules-bash-r3-C2-6)\n                if eq and name != \"--print\":\n                    return False\n                if index < count and not args[index].startswith(\"-\"):\n                    return False  # its own program: the pipe is data\n                continue  # bare or --print=X: print mode, the pipe may be it",
   "new": "            if kind == \"optional-program\":\n                if eq:\n                    return False\n                if index < count:\n                    return False\n                continue",
   "tests": [
    "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r5b-node-print-no-warnings]",
@@ -734,14 +734,38 @@
   ],
   "why": "the re-read after the pipe's stage without the enclosing duplications strands the shell that a `exec 4<&0` feeds from the level's own `3<&0`, and both piped spellings of part (4) pass where the rule blocks (the finding widen-rules-bash-r7-C1-1, part (4))"
  },
-{
- "id": "r8-rev-parse-extended-read",
- "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
- "old": "    \"rev-parse\": Opt(flags=(\"--short\", \"--abbrev-ref\", \"--verify\")),",
- "new": "",
- "tests": [
-  "tests/hooks/test_method_command_spelling_permits.py::test_the_rule_reads_these_forms_by_scope"
- ],
- "why": "taking rev-parse out of the extended git read table leaves the bare rev-parse and the chain's last leg unread, so the two forms lose the extended permit while the core half still answers none (the finding ORCH-442)"
-}
+ {
+  "id": "r8-rev-parse-extended-read",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+  "old": "    \"rev-parse\": Opt(flags=(\"--short\", \"--abbrev-ref\", \"--verify\")),",
+  "new": "",
+  "tests": [
+   "tests/hooks/test_method_command_spelling_permits.py::test_the_rule_reads_these_forms_by_scope"
+  ],
+  "why": "taking rev-parse out of the extended git read table leaves the bare rev-parse and the chain's last leg unread, so the two forms lose the extended permit while the core half still answers none (the finding ORCH-442)"
+ },
+ {
+  "id": "r7-c2-1-members-half-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "    duplicated = _duplicated_descriptors(members) | inherited\n",
+  "new": "    duplicated = inherited\n",
+  "tests": [
+   "tests/hooks/test_rules_bash_destructive.py::test_pipe_composition_differential",
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r7-own-dup-reader-subshell]",
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r7-own-dup-reader-subshell-impl]"
+  ],
+  "why": "The members' own half of the duplication set dropped (widen-rules-bash-r7-C2-1 break (a)): a group whose own segments carry the reader's `3<&0` reads as itself, and ( (sh <&3) 3<&0 ) < <(curl ...) runs the download where the rule blocks -- the differential fails at the composition and both new rows are red."
+ },
+ {
+  "id": "r7-c2-1-nested-call-set-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/rules/bash_destructive.py",
+  "old": "        if _runs_pipe_as_program(program, member, duplicated):\n",
+  "new": "        if _runs_pipe_as_program(program, member, inherited):\n",
+  "tests": [
+   "tests/hooks/test_rules_bash_destructive.py::test_pipe_composition_differential",
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r7-own-dup-reader-subshell]",
+   "tests/hooks/test_rules_bash_rows.py::test_row[bash-destructive.toml-r7-own-dup-reader-subshell-impl]"
+  ],
+  "why": "The nested call passes the inherited set instead of the joined one (widen-rules-bash-r7-C2-1 break (b)): the duplication the group's own level carries never reaches the member walk, and the reader's subshell spelling runs the download where the rule blocks."
+ }
 ]

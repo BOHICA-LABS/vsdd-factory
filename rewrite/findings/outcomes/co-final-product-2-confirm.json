@@ -1,0 +1,32 @@
+[
+  {
+    "id": "ORCH-477",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts (1), (2), (4) built and their 22 rows hold, but three things are still wrong. (a) Part (3) is only half made. table_forms walks _DESTRUCTURING.finditer(zone) from the first match and takes the first destructuring that holds the call, so in a nested destructuring of the same names the OUTER one binds. The rider and the function's own docstring both say 'the nearest one above'. Measured on the mark: `const outer = [['outa', 'ui-review']]`, `const inner = [['inna', 'security-review'], ['innb', 'holdout-eval']]`, then `for (const [l, m] of outer) { for (const [l, m] of inner) { step('agent', `nest-${l}-l1`, '', '', { phase: 'N', method: m }) } }` gives {'nest-outa-l1': {'ui-review'}}, and the arrow form `outer.map(([l, m]) => inner.map(([l, m]) => () => step(...)))` gives the same. JavaScript binds the inner tuples. (b) The account's 'Form diff vs base: no shipped form or method changed' is false, and the rider said none may change. built_step_forms on the shipped scripts gives 131 forms at the base and 133 on the mark. readiness-${need} :: story is gone, and readiness-ci, readiness-harness and readiness-scaffold :: story are new, because the tuple reader now reads feature.js's `const READY = [['scaffold', 'repo-setup'], ['harness', 'toolchain'], ['ci', 'ci']]`. The binding is right, and no ## When names such a token, but it was not reported. (c) The new lookahead `(?![.\\w])` of _TABLE_PAIR is held by no test: dropped, tests/lint/test_when_step_names.py stays green. Measured: `const pairs = [['alpha', 'review-story-diff']].concat(['zeta', 'ui-review'].includes(k) ? [] : [])` read by `pairs.map(([l, m]) => () => step('agent', `review-${l}-l1`, ...))` gives review-alpha-l1 alone with the lookahead, and review-zeta-l1 :: ui-review as well without it.",
+    "where": "next/tests/lint/test_when_step_names.py"
+  },
+  {
+    "id": "co-last-docs-lint-C2-1",
+    "outcome": "not-fixed",
+    "what_was_done": "The split constant, its comment and its docstring are made, and the open half's cases pass. But the rider's worked case 'the seconds' (refused under the new pattern) is not among the cases of test_the_ordinal_table_is_closed. So the `\\b` after `second` in the first alternative `\\b(?:the|every|each)\\s+second\\b` is held by nothing: dropped in a clone, tests/lint/test_co_last_docs_lint_round.py and tests/lint/test_docs_contrib_files.py both stay green. Its new row is named B54, an id the base table already gives the left-edge row (see co-last-docs-lint-C2-2).",
+    "where": "next/tests/lint/test_co_last_docs_lint_round.py"
+  },
+  {
+    "id": "co-last-docs-lint-C2-2",
+    "outcome": "not-fixed",
+    "what_was_done": "The edges test is made and its rows hold in content. But the round's new rows reuse ids that the base table already holds. next/tests/lint/docs_contrib_breaks.json has 64 rows with B54, B55 and B56 each twice (the base's 56 rows end at B56; the new rows are B54, B55, B56 and B57 to B61). rewrite/tools/run_breaks.py refuses the whole table, 'two breaks are named B54', exit 1, and no row is measured. Played from a copy with the second of each repeated id renamed, the table reads 64 of 64 held. The account's '64/64 held' cannot have come from the tool on the table as it stands. The table read 56 of 56 at its unit's report, so this is a regression.",
+    "where": "next/tests/lint/docs_contrib_breaks.json"
+  },
+  {
+    "id": "fix-origin-riders-C1-4",
+    "outcome": "not-fixed",
+    "what_was_done": "wr-11-first-release is re-pointed and held. wr-16c-lock-scope is re-pointed at _pick_scopes (`ctx.scopes = sh.scopes(ctx.root, site, branch=_cycle_hotfix_branch(ctx))`), but its named test, test_a_hotfix_cycles_lock_scope_names_the_hotfix_branch, calls steps._lock_scope directly and never reaches that line. The breaks tool answers 'wr-16c-lock-scope NOT HELD: every named test passes on the break'. The same class stands a third time in the same table: c1-2-wave-units CANNOT APPLY, because its old `if cycle_units(ctx.root, ctx.cycle, \"wave\", ctx.subject):` stands 0 times in state/surveys/wave.py, which now reads `..., ctx.subject, repo=repo):` (stale on the base, not caused here). The table reads 51 held, 1 not held, 1 cannot apply (53 rows), not '51/51' as the account says.",
+    "where": "next/tests/unit/survey_build_breaks.json"
+  },
+  {
+    "id": "ORCH-455",
+    "outcome": "not-fixed",
+    "what_was_done": "The dangling list and the hint are built, and on both trees they agree with `vsdd validate` (measured: the dangling tree gives CAP-001 and BC-9.99.001 in both; the plain skeleton gives CAP-001 in both). But the rider's half 'a tree without such a reference gains no line' has no test: the test's 'plain' tree is the skeleton layout, which itself dangles on CAP-001. Breaking `if dangling:` to `if True:` in apply._finish leaves tests/unit/test_importer_apply.py green. The `except Exception: return []` branch of _dangling_references is also reached by no test. The fix also brought a new problem in the stored record, written under co-final-product-2-C1-1.",
+    "where": "next/tests/unit/test_importer_apply.py"
+  }
+]
