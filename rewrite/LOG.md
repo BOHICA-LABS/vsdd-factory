@@ -6423,3 +6423,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 01:58 on 2026-12-05: flags-duties-b stacked as the eleventh level (suite green but for one test that passed alone: ORCH-486's known leak, read). Written at 01:58.
 
 - 02:03 on 2026-12-05: fix-plan-delta-base-r2 taken from its journal (ORCH-497 fixed); the unit sealed, folded and joined above flags-duties-b; its suite runs. Written at 02:03.
+
+- 02:05 on 2026-12-05: the scout's blocker read against the design: a documentation request through feature is a capability the design does not hold (row 45 for the owner); ORCH-501 to ORCH-503 numbered; ruled: a defect round that stops such a request at once, and the proof's request becomes a source change, played first by the scout; the scout stopped. Written at 02:05.
