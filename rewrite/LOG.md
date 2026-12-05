@@ -6685,3 +6685,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - co-final-product-4 taken: closed, sealed; the double dash's reach numbered ORCH-584 and ruled in (row 48, k); its join waits for the landing Written at 10:48.
 
 - fix-plan-schedule-loop cut and launched (ORCH-577 to ORCH-579; ten path lines of wave 3) Written at 10:51.
+
+- the green rescue's end read: ORCH-585 to ORCH-588 numbered (no manifest class in an empty repository's specification); the leg resumed a second time with the designed answer Written at 10:54.
