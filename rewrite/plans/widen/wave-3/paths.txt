@@ -4381,3 +4381,13 @@ fix-story-kind-words-4  hunk next/tests/lint/test_fix_story_kind_words.py
 fix-story-kind-words-4  hunk next/tests/lint/fix_story_kind_words_breaks.json
 fix-story-kind-words-4  hunk next/tests/lint/test_fix_decompose_story_cuts.py
 fix-story-kind-words-4  hunk next/tests/lint/fix_decompose_story_cuts_breaks.json
+
+# The unit fix-hosted-13 (2026-12-05; cut AHEAD on fix-hosted-12's first mark, whose two origin-proof test files it
+# changes again): ORCH-658, tests only, one cause: two tests of the origin proof build their expectation from a temp
+# root under /tmp unresolved, and on macOS /tmp is a link (the hosted run of check/5 read it). A repair a fork of the
+# orchestrating session writes itself (the owner's word of 2026-12-05 for the push), confirmed independently on its mark.
+fix-hosted-13  own  rewrite/findings/outcomes/fix-hosted-13*.json
+fix-hosted-13  own  next/tests/unit/test_fix_hosted_13.py
+fix-hosted-13  own  next/tests/unit/fix_hosted_13_breaks.json
+fix-hosted-13  hunk next/tests/unit/test_origin_proof_legs.py
+fix-hosted-13  hunk next/tests/unit/test_origin_proof_runner.py

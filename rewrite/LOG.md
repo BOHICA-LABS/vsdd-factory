@@ -6855,3 +6855,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - fix-tmp-permits stacked (tenth level, suite green 17:20); row 65 answered by the director on the owner's behalf: both permits yes with terms, the ceiling stays 0. Written at 17:21.
 
 - fix-delta-bug-report taken from its journal and joined above the top (suite running); fix-hosted-12 in its second pass; fix-fast-route-child-stories with a fork; the permits' round of row 65 in preparation. Written at 17:26.
+
+- check/5's hosted run read: macOS unit-3 green; macOS unit-4 red by ORCH-642's three tests and two new ones (ORCH-658); fix-hosted-13 cut and with a fork; fix-property-method-commands-r2 ended. Written at 17:29.
