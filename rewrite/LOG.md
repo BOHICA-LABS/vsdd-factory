@@ -6757,3 +6757,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - fix-verify-close-subject closed and sealed; the three landed units dropped; the older greenfield rescue's end read: nothing new, no third resume. Written at 13:21.
 
 - The brownfield scout's third end read: ORCH-611 and ORCH-612 numbered; row 56 asks the owner about amendments on a fast route; a fourth resume runs; the whole team rehearsal ended and is read by a fork; proof tree 11 is being cut. Written at 13:25.
+
+- hub-run stacked, the first level of the new stack (12,820 passed, none failed). Written at 13:26.
