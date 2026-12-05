@@ -1,0 +1,32 @@
+[
+ {
+  "id": "ORCH-481",
+  "outcome": "fixed",
+  "what_was_done": "Fixed in its product part (1) and confirmed twice: a finding part (lint, format, scan) whose command is configured and whose report key is not is measured in mode `exit` at the base, by the exit status alone, with a reason that names the missing key; a command that failed there cannot fail a story's green gate, in the words lint had; a command that cannot start at the base (exit 126 or 127) is no measure and the part stays `none` (the orchestrating session's ruling (1)); the packet of the ingest's decision names each excused command and the report key that ends the excuse (ruling (2)); the three pages say the rule. The table of breaks whole before the seal: 13 of 13 held; the unit's file in the hosted legs' shape under Python 3.11 and 3.15: 12 passed each. MEASURED BY THE REPORT-TAKER (U/.check/fix-baseline-exit-report-measure.txt; the plays and every answer: U/.orch/fix-baseline-exit-join/measure/; U/.orch/fix-baseline-exit-join/README-report.txt): the unit's base 7c86aee0 against its final mark 9add29d2, the real take and the real gates. GREEN GATE, 20 worlds: 13 answer alike (every part with its report, an inherited finding alone and a new finding by name; a part that passed at the base and fails after; a command that cannot start at the base, 126 or 127; tests with no report key); 6 move from a refusal to a pass (lint and format failing at the base and after; another exit after, 1 then 3 and 1 then 2; the first measure at a story's gate; a key configured later, at the first gate; a tool absent behind an interpreter); 1 moves from a pass to a refusal (a command that is no tool, its report key configured: by ruling (1)). WAVE GATE, 8 worlds after a real `gate ingest`: 4 answer alike, 4 move from a refusal to a pass (lint 1 then 1, 1 then 2, 1 then 127, 1 then 126). THE TAKE on fresh clones of two real legs: rehearse-x-brown-bare-1 reads lint none to exit 1 and format none to exit 0; rehearse-x-brown-ingest-1 format none to exit 0, lint ids unchanged. THE EXCUSE'S WIDTH: once a finding part with no report key stands in `exit` with a non-zero exit at the base, every later non-zero exit of its command is excused at the green gate but 126 and 127, and at the wave gate every one; it ends the day the report key is configured. ITS PART (2), THE FIXTURE, is proof-drivers' (the rider U/.orch/proof-drivers-join/rider-brown-bare-leg-end-fixture.txt). ORCH-537's way (A) was not taken: a finding new against the record still fails by name (one case holds it). Read on the sealed commit 12794f5cd8e0c7e3f69f413e5a6f124f722b3066.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py::_risable_today, ::_measure_part, ::_cannot_start; next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py::baseline_parts; rewrite/spec/records/baseline.md, commands/gate-green.md, topics/brownfield.md; next/tests/unit/test_fix_baseline_exit.py; fix_baseline_exit_breaks.json"
+ },
+ {
+  "id": "fix-baseline-exit-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's major, off the path of ordinary use, fixed in the second pass and confirmed. Part (1): the rule for a command that cannot start stood in the branch with no report key alone; it now stands in the branch with a configured report key too (one function, _cannot_start), which closes a pass the landed code gave (a command that is no tool, its report key configured: excused before, refused now; played). Part (2): THE SECOND FIXER EXTENDED RULING (1) TO THE STORY'S HEAD in gatelib.py::_with_baseline (a head exit of 126 or 127 keeps the command's failure line whatever the verdict), and said so: THE ORCHESTRATING SESSION'S WORD ON THAT EXTENSION IS OWED (to overturn it: the block goes and the page names the limit). It stands at the green gate alone: the report's second finding. Read on the sealed commit 12794f5cd8e0c7e3f69f413e5a6f124f722b3066.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py::_cannot_start, ::_measure_part; next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py::_with_baseline"
+ },
+ {
+  "id": "fix-baseline-exit-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's minor (the module's head and the page said less than the rule), fixed in the second pass and confirmed. Read on the sealed commit 12794f5cd8e0c7e3f69f413e5a6f124f722b3066.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py (module docstring); rewrite/spec/records/baseline.md"
+ },
+ {
+  "id": "fix-baseline-exit-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "PART (1) FIXED IN THE SECOND PASS AND CONFIRMED (the packet's line is written only where the part's report key is not configured: a configured report that was never written no longer gets the false sentence). PART (2) LEFT by the stop rule (a minor off the path of ordinary use): baseline_parts has no condition on the row's kind, so the tests part gets the line when test_report is unset between the take and the packet. Rider: U/.orch/leftovers/rider-fix-baseline-exit-c1-1-c2-1-left-entries.txt.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py::baseline_parts"
+ },
+ {
+  "id": "fix-baseline-exit-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "The second confirmer's minor, off the path of ordinary use, caused by the second pass, left to the close-out by the stop rule: with a head exit of 126 or 127 the failure line is kept and the excuse note is still appended, so the answer contradicts itself (played by the report-taker too: worlds G-fail-then-127 and G-fail-then-126). Way (A) of the report's first finding dissolves it. Rider: U/.orch/leftovers/rider-fix-baseline-exit-c1-1-c2-1-left-entries.txt.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py::_with_baseline"
+ }
+]

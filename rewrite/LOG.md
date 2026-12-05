@@ -6859,3 +6859,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - check/5's hosted run read: macOS unit-3 green; macOS unit-4 red by ORCH-642's three tests and two new ones (ORCH-658); fix-hosted-13 cut and with a fork; fix-property-method-commands-r2 ended. Written at 17:29.
 
 - ORCH-659 (blocker: the release decision stale at birth under pull-request delivery) with ORCH-660 and ORCH-661 numbered; the repair round in preparation; the leg resumed a third time after a hand; proof-team-3 sealed; the CPU hold lifted after the director's measure. Written at 17:37.
+
+- fix-delta-bug-report stacked (eleven levels); check/6 pushed (row 66); fix-wave-prompt-words launched; the team rehearsal read ok on every check but the judge's own; fix-baseline-exit gets a second round (ORCH-662 to ORCH-664). Written at 17:41.

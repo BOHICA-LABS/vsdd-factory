@@ -1,0 +1,32 @@
+[
+ {
+  "id": "ORCH-612",
+  "outcome": "fixed",
+  "what_was_done": "Part (1) of the entry, as the round's rulings narrow it: two sentences stand at the end of step 2's line of methods/delta-analysis.md (a request whose intent is bug-fix reports what is wrong: the behaviour it names is the behaviour to change; a contract that records that behaviour is a changed contract and its id goes in contracts_changed). Held by tests/lint/test_fix_delta_bug_report.py (eight cases, the step-2 line held closed) and its table of eight rows, all held; the six readings of the read-aloud check pass; the route function answers standard for the leg's delta with the contract named. Part (2), the story draft's stop, is a rider in U/.orch/leftovers/ for the holder of methods/story.md; part (3), the proof script's requests, stays with the proofs' units. THE WHOLE SUITE OF THE JOINED TREE 9917bd8bdf98a1c1100ab029679301f1766ce5fd (fix-delta-bug-report-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 13233, 'skipped': 51, 'xfailed': 3} failed 0.",
+  "where": "next/plugins/vsdd-factory/methods/delta-analysis.md; next/tests/lint/test_fix_delta_bug_report.py; next/tests/lint/fix_delta_bug_report_breaks.json"
+ },
+ {
+  "id": "fix-delta-bug-report-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The step-2 line is held closed, not by its beginning: a new case asserts the line equals the base line and the two sentences, and two rows of appended sentences that undo them are held by it (second pass, confirmed). THE WHOLE SUITE OF THE JOINED TREE 9917bd8bdf98a1c1100ab029679301f1766ce5fd (fix-delta-bug-report-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 13233, 'skipped': 51, 'xfailed': 3} failed 0.",
+  "where": "next/tests/lint/test_fix_delta_bug_report.py; next/tests/lint/fix_delta_bug_report_breaks.json"
+ },
+ {
+  "id": "fix-delta-bug-report-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Three texts corrected: the docstring's bound, the route test binds the reasons of its own call, the why of the row fdbr-field-renamed-contracts-added (second pass, confirmed). THE WHOLE SUITE OF THE JOINED TREE 9917bd8bdf98a1c1100ab029679301f1766ce5fd (fix-delta-bug-report-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 13233, 'skipped': 51, 'xfailed': 3} failed 0.",
+  "where": "next/tests/lint/test_fix_delta_bug_report.py; next/tests/lint/fix_delta_bug_report_breaks.json"
+ },
+ {
+  "id": "fix-delta-bug-report-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor, tests only, not caused by the fix: a line inside the Steps section that is no numbered step, and a sentence of When or Inputs, are held by neither lint. Proposed by the confirmer: a case that holds the Steps section to its three steps, with a row for a continuation line under step 2; When and Inputs named as known open. By the stop rule it goes to the last pass of the close-out. THE WHOLE SUITE OF THE JOINED TREE 9917bd8bdf98a1c1100ab029679301f1766ce5fd (fix-delta-bug-report-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 13233, 'skipped': 51, 'xfailed': 3} failed 0.",
+  "where": "next/tests/lint/test_fix_delta_bug_report.py; next/tests/lint/fix_delta_bug_report_breaks.json"
+ },
+ {
+  "id": "fix-delta-bug-report-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor, text only: two docstrings of the lint say what is not so (the landed module-map test does not hold the file whole; the new closed-line case is red on the base, not green). No assertion changes. To the last pass of the close-out. THE WHOLE SUITE OF THE JOINED TREE 9917bd8bdf98a1c1100ab029679301f1766ce5fd (fix-delta-bug-report-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 13233, 'skipped': 51, 'xfailed': 3} failed 0.",
+  "where": "next/tests/lint/test_fix_delta_bug_report.py"
+ }
+]

@@ -4391,3 +4391,34 @@ fix-hosted-13  own  next/tests/unit/test_fix_hosted_13.py
 fix-hosted-13  own  next/tests/unit/fix_hosted_13_breaks.json
 fix-hosted-13  hunk next/tests/unit/test_origin_proof_legs.py
 fix-hosted-13  hunk next/tests/unit/test_origin_proof_runner.py
+
+# The round fix-wave-prompt-words (2026-12-05; cut from the top of its minute): one entry, words only: ORCH-655 part (B).
+# The thirty prompts of a real wave were typed by builders; three bullets of the shared block say how to
+# look at files, that a Bash call is one command, and that no file is moved by a plain program. Hunk lines:
+# the block's one source, its page, and every agent file the build stamps (all but the clerk's). No rule,
+# no permit, no method, no workflow script.
+fix-wave-prompt-words  own  rewrite/findings/outcomes/fix-wave-prompt-words*.json
+fix-wave-prompt-words  own  next/tests/lint/test_wave_prompt_words.py
+fix-wave-prompt-words  own  next/tests/hooks/test_wave_prompt_words_permits.py
+fix-wave-prompt-words  own  next/tests/lint/fix_wave_prompt_words_breaks.json
+fix-wave-prompt-words  hunk next/workflow-lib/agent-shared.md
+fix-wave-prompt-words  hunk rewrite/spec/topics/agent-shared-block.md
+fix-wave-prompt-words  hunk next/plugins/vsdd-factory/agents/adversary.md
+fix-wave-prompt-words  hunk next/plugins/vsdd-factory/agents/architect.md
+fix-wave-prompt-words  hunk next/plugins/vsdd-factory/agents/code-reviewer.md
+fix-wave-prompt-words  hunk next/plugins/vsdd-factory/agents/codebase-analyzer.md
+fix-wave-prompt-words  hunk next/plugins/vsdd-factory/agents/demo-recorder.md
+fix-wave-prompt-words  hunk next/plugins/vsdd-factory/agents/devops.md
+fix-wave-prompt-words  hunk next/plugins/vsdd-factory/agents/holdout-evaluator.md
+fix-wave-prompt-words  hunk next/plugins/vsdd-factory/agents/implementer.md
+fix-wave-prompt-words  hunk next/plugins/vsdd-factory/agents/product-owner.md
+fix-wave-prompt-words  hunk next/plugins/vsdd-factory/agents/researcher.md
+fix-wave-prompt-words  hunk next/plugins/vsdd-factory/agents/scenario-reviewer.md
+fix-wave-prompt-words  hunk next/plugins/vsdd-factory/agents/security-reviewer.md
+fix-wave-prompt-words  hunk next/plugins/vsdd-factory/agents/spike-runner.md
+fix-wave-prompt-words  hunk next/plugins/vsdd-factory/agents/story-writer.md
+fix-wave-prompt-words  hunk next/plugins/vsdd-factory/agents/technical-writer.md
+fix-wave-prompt-words  hunk next/plugins/vsdd-factory/agents/test-writer.md
+fix-wave-prompt-words  hunk next/plugins/vsdd-factory/agents/ui-reviewer.md
+fix-wave-prompt-words  hunk next/plugins/vsdd-factory/agents/ux-designer.md
+fix-wave-prompt-words  hunk next/plugins/vsdd-factory/agents/verifier.md
