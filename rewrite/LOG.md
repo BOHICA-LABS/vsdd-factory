@@ -6333,3 +6333,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 22:16 on 2026-12-04: rules-bash's eighth round and team-records' third closed (ORCH-442 and ORCH-473 fixed and confirmed); both sealed by me; their joins start by themselves as each level below reads green. Written at 22:16.
 
 - 22:17 on 2026-12-04: fix-demo-story stacked as the second level (suite 11,137 passed, none failed); rules-bash's join started above it by itself. Written at 22:17.
+
+- 22:19 on 2026-12-04: co-final-product taken and sealed, ORCH-477 and ORCH-478 numbered; rules-bash joined above fix-demo-story, its suite runs; waiters hold the queue of joins; hub-gates' path lines added. Written at 22:19.

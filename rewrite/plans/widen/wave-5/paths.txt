@@ -684,3 +684,22 @@ team-records  hunk next/tests/unit/ci2_tests_breaks.json
 # because its fake puts two copies of one spec decision at one place, which this unit's D4 answers as a shared newest place:
 # the later copy takes the next place; tests only, every assertion word for word.
 team-records  hunk next/tests/unit/test_flags_plan_fill.py
+
+# hub-gates, its sync round widen-hub-gates-r2 (2026-12-04, prepared ahead of the unit's report by fork A; U/.orch/hub_gates_r2.py):
+# hub-state's test of the ingest frame at a hub pins a note the link's ingest gate no longer gives (test_f_ingest): re-pointed in the round.
+hub-gates  hunk next/tests/unit/test_hub_state_frames.py
+# added at the unit's report (2026-12-04): WR-hub-gates-C1-6 reached no fixer: the ingest survey's frame at a hub gains `members`
+# (hub-state's file; the sync round stands above hub-state closed), so that the hub sentence of ingest.js fires in a real run.
+hub-gates  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/ingest.py
+# hub-state's table of breaks is run on the joined tree in the sync round (U/.orch/hub-state-join/meeting-sentence.txt, 1): a row whose
+# `old` the link's text rewrote is brought level by the link's round, by its text alone.
+hub-gates  hunk next/tests/unit/hub_state_breaks.json
+
+# hub-gates, its sync round widen-hub-gates-r2, IF WR-hub-gates-SO-1 RIDES IT (the report-taker's recommendation of 2026-12-04, the
+# orchestrating session's to overturn with `hub_gates_r2.py ... --without WR-hub-gates-SO-1`): gate release's traceability, mutation
+# and scan parts read the baseline without the member's name (three calls of bl.load in gate-release's landed files; no unit in
+# flight holds or has changed them: holders_of.py, 21:05 on 2026-12-04). For
+# `python3 -B U/.orch/add_paths.py 5 U/.orch/hub-gates-join/r2-paths-so-1.txt`, ONCE, before the sync round's generator is run for real.
+hub-gates  hunk next/plugins/vsdd-factory/py/vsdd/gates/checks/traceability.py
+hub-gates  hunk next/plugins/vsdd-factory/py/vsdd/gates/checks/release_rows.py
+hub-gates  hunk next/plugins/vsdd-factory/py/vsdd/gates/checks/scan.py
