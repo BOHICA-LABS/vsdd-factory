@@ -1,0 +1,14 @@
+[
+ {
+  "id": "fix-builder-sentence-C1-3",
+  "unit": "rules-bash"
+ },
+ {
+  "id": "fix-builder-sentence-C2-1",
+  "unit": "close-out"
+ },
+ {
+  "id": "fix-builder-sentence-C2-2",
+  "unit": "close-out"
+ }
+]

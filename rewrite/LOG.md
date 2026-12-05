@@ -6243,3 +6243,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 18:59 on 2026-12-04: fix-first-manifest's second fix pass cut by the model server at its last answer; the run started again by its run id. Written at 18:59.
 
 - 19:01 on 2026-12-04: the gauge said room: the brownfield ingest leg resumed; two real legs play. Written at 19:01.
+
+- 19:06 on 2026-12-04: fix-builder-sentence stacked as the twentieth level (whole suite green); ORCH-468 numbered and ruled (a permit row for the temporary directory, a round beside the two that wait for rules-bash). Written at 19:06.
