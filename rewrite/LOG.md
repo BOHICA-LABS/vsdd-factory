@@ -6389,3 +6389,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 00:51 on 2026-12-05: hand-commits-1 joined: every test green, the spec lint red by the status schema's size (ORCH-496; a light round is written); fix-origin-riders rejoined and its sync round launched; the hook-allow probe runs; the landing's hosted-shape checks run early on the present top. Written at 00:51.
 
 - 00:52 on 2026-12-05: the hook-allow probe read: the platform performs a Write outside the project on a hook's allow, in the main session and in a subagent, and refuses it without one; way (A) of ORCH-493 stands. Written at 00:52.
+
+- 00:58 on 2026-12-05: a scout of the greenfield feature cycle started on the stopped third rehearsal (Write allowed by flag; not a proof; the leg's evidence snapshotted first). Written at 00:58.
