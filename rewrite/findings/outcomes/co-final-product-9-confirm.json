@@ -1,0 +1,8 @@
+[
+  {
+    "id": "ORCH-447",
+    "outcome": "not-fixed",
+    "what_was_done": "The test is made and it is real: test_maintain_at_a_hub_with_a_ui_product_runs_the_sweep reaches the ui-true branch through make_hub(ui=True). The departure from the rider holds: the landed sum == 1 cannot come back, because a member's view takes [project] from the hub (hub.view copies project and overrides only branches, commands, paths, release and delivery; config.py refuses any other key in a [[repo]] entry; rewrite/spec/config/repo.md lists the same five tables). What is still wrong is the break row. hs-maintain-member-view-ignored in next/tests/unit/hub_state_breaks.json changes a line of the test file itself (member_ui = bool(vh.view(...)) becomes member_ui = False), so it shows only that the test reads its own variable. It breaks no product line. Measured in a clone of the mark 42025a4a: with row_maintain.py::_due_accessibility's `if not bool(config.get(\"project\", \"ui\")):` changed to `if True:`, tests/cross/test_hub_state__wf_maintain.py fails in the new test (the sum assertion and accessibility not due), while ::test_maintain_at_a_hub alone passes. Repair: point the row at next/plugins/vsdd-factory/py/vsdd/state/surveys/row_maintain.py, old `    if not bool(config.get(\"project\", \"ui\")):\\n        return \"no UI product\"`, new `    if True:\\n        return \"no UI product\"`, tests the new test; then run the table whole through run_breaks.py.",
+    "where": "next/tests/unit/hub_state_breaks.json (row hs-maintain-member-view-ignored)"
+  }
+]

@@ -653,5 +653,15 @@
       "tests/lint/test_packet_sections_architecture.py::test_the_ingest_task_carries_the_generated_sentence"
     ],
     "why": "the widening's ORCH-573: the toolchain sentence is generated from the loader's keys (ORCH-199) and the landed lint holds it against the shipped tables; the architecture row must carry it whole"
+  },
+  {
+    "id": "hg-63",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py",
+    "old": "        if member and str(meta.get(\"repo\", \"\")) != member:",
+    "new": "        if member and meta.get(\"repo\") and str(meta.get(\"repo\")) != member:",
+    "tests": [
+      "tests/unit/test_gate_plan_route.py::test_t20_chore_without_repo_meets_nothing"
+    ],
+    "why": "fix-scaffold-lack-C1-3: a draft chore with no repo: line meets any member's lack again, so the plan gate loses the P-READY:no_chore finding keyed 'lack: twin: scaffold' and _missing loses the need, where the round's test holds both."
   }
 ]

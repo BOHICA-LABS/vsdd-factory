@@ -124,7 +124,7 @@ def test_t18_the_four_writes(tmp_path, monkeypatch):
         with gp.surveys_installed():
             code_result = FR.measure(root, "", run, delta_file=str(delta_path))
         assert code_result["passed"] is True, code_result["failures"]
-        validate(code_result, schema_of("route-data"), _registry())
+        assert validate(code_result, schema_of("route-data"), _registry()) == []
         assert code_result["route"] == "trivial"
         assert code_result["amendment"] is False
         # the story the route tells the story-writer to write is one P-ROUTE
@@ -515,6 +515,51 @@ def test_t20_readiness_items_at_a_hub_are_schema_clean(tmp_path):
     ready = [one for one in gate_plan._p_ready(ctx)
              if "lack: twin: scaffold" in str(one.get("key", ""))]
     assert not ready, gate_plan._p_ready(ctx)
+
+
+def test_t20_chore_without_repo_meets_nothing(tmp_path):
+    """A draft chore of the method ``repo-setup`` with no ``repo:`` line
+    meets no member's lack (fix-scaffold-lack-C1-3): the plan gate still
+    holds the P-READY:no_chore finding keyed ``lack: twin: scaffold``, and
+    the need stands in ``_missing`` until a chore with the member's
+    ``repo:`` is admitted."""
+    from tests.unit._repo import set_keys
+
+    root = gp.project(tmp_path)
+    run = gp.feature_run(root, "trivial")
+    set_keys(root, "project", layout="hub")
+    hub = root / ".factory" / "factory.toml"
+    hub.write_text(hub.read_text(encoding="utf-8")
+                   + '\n[[repo]]\nname = "twin"\npath = "repos/twin"\n'
+                     'url = "https://x.test/t"\n'
+                   + '\n[[repo]]\nname = "api"\npath = "repos/api"\n'
+                     'url = "https://x.test/a"\n', encoding="utf-8")
+    _seed_member(root, "twin", {"README.md": "# twin\n"})
+    _seed_member(root, "api", {"app.py": "VALUE = 1\n", "README.md": "# api\n"})
+    with gp.surveys_installed(), gp.modules_installed([("app", ["app/**"], "low")]):
+        result = FR.measure(root, "", run, delta_file=str(_trivial_delta(root)))
+    assert result["ok"] is True, result
+    # the draft chore carries the method and no ``repo:``: it meets nothing
+    # (admission would refuse it at a hub, which names the members to set)
+    gp.write_story(root, "S-0.03", _chore_md_without_repo("S-0.03"))
+    ctx = {"root": root, "config": gate_plan._config(root), "cycle": "c-feat-1"}
+    ready = [one for one in gate_plan._p_ready(ctx)
+             if "lack: twin: scaffold" in str(one.get("key", ""))]
+    assert ready, gate_plan._p_ready(ctx)
+    assert "scaffold" in gate_plan._missing(root, "c-feat-1")
+
+
+def _chore_md_without_repo(story: str) -> str:
+    """One readiness chore of the method ``repo-setup`` with no ``repo:``
+    line -- the fix-scaffold-lack-C1-3 case that meets no member's lack."""
+    return "\n".join([
+        "---", f"id: {story}", "title: The readiness chore", "status: draft",
+        "cycle: c-feat-1", "kind: chore", "priority: P1",
+        "criticality: medium",
+        "impl_method: repo-setup", "contracts: [BC-1.01.001]",
+        "---", "", "## Acceptance criteria", "", "### AC-1 (BC-1.01.001)",
+        "The chore is done.", "",
+    ])
 
 
 def test_t20_member_not_cloned_unmeasurable(tmp_path):

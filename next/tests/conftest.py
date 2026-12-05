@@ -404,11 +404,13 @@ def _stale_tables_holders(real, pairs=None):
 @pytest.fixture(autouse=True)
 def policy_tables_standing():
     """Every loaded module of the process that carries a name ``tables``
-    holds ``vsdd.hooks.policy.tables`` itself when a test has run
-    (ORCH-486): the package's own bearers, and any module outside the
-    package that imported the function by name, are read -- a module's own
-    ``def tables`` is spared. The restore happens before the failure, so
-    the next test starts whole whatever the verdict."""
+    holds a lawful bearer when a test has run (ORCH-486): the policy
+    function ``vsdd.hooks.policy.tables`` itself, a function of the
+    ``vsdd`` package's own, or the module's own definition, as the comment
+    block above the pair says. The package's own bearers, and any module
+    outside the package that imported the function by name, are read -- a
+    module's own ``def tables`` is spared. The restore happens before the
+    failure, so the next test starts whole whatever the verdict."""
     try:
         from vsdd.hooks import policy as policy_module
     except ImportError:

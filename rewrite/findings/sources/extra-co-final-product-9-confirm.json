@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-product-9-C1-1",
+    "origin": "co-final-product-9, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_staging_paths.py (module docstring, lines 9-14)",
+    "problem": "Caused by this round's fix of ORCH-520. The docstring edit dropped the sentence that introduces the table of offences ('The walk knows three offences:'). In its place stands a fragment with no period, 'The walk reads every statement of every scope: module, class and function' (lines 11-12), which repeats the first words of the paragraph at line 21. The table of above-root, next-join and imported-place (lines 14-19) now follows a sentence that does not introduce it, and the docstring no longer says that the walk knows three offences. Nothing runs differently; a reader is misled. Not on the path of ordinary use.",
+    "proposed_resolution": "Docstrings only. After 'and a file the walk finds and no row holds fails the run.' (line 11), put back 'The walk knows three offences:' and delete the fragment 'The walk reads every statement of every scope: module, class and function' from lines 11-12. Docstrings have no break row. Check: ruff over the file, and tests/lint/test_staging_paths.py with tests/lint/test_staging_only.py.",
+    "packages": ["CO2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-product-9-C1-2",
+    "origin": "co-final-product-9, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_fix_hosted_7_tables.py (module docstring, lines 7-13)",
+    "problem": "Caused by this round's fix of fix-hosted-7-C2-1. The new module docstring says 'Neither fixture's own process can show the order leak they end, so each case runs in its own interpreter' (lines 7-9). Then it says that case (iii) 'reads the guard's own judging in this process' (lines 11-13). The two sentences disagree, and the second is the true one: test_the_guard_reading_on_made_modules calls tests.conftest._stale_tables_holders in the suite's own process. Only cases (i), (ii) and (iv) start a fresh interpreter, through _fresh_pytest. The entry's own class, a docstring that says other than the code does, is still there in one sentence. Not on the path of ordinary use.",
+    "proposed_resolution": "Docstrings only. Change 'so each case runs in its own interpreter' to 'so cases (i), (ii) and (iv) each run in a fresh interpreter'. Leave the rest of the docstring as it is. Docstrings have no break row. Check: ruff over the file, and tests/hooks/test_fix_hosted_7_tables.py.",
+    "packages": ["H6"],
+    "on_slice_path": false
+  }
+]

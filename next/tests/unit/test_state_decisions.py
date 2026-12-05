@@ -6,7 +6,6 @@ from __future__ import annotations
 
 import re
 import tomllib
-from pathlib import Path
 
 import pytest
 
@@ -18,7 +17,6 @@ from vsdd.state.requests import requests_list
 from vsdd.state.gitrun import git as _REAL_GIT
 from vsdd.state.store import DecisionRefused, StoreRefused
 
-REPO = Path(__file__).resolve().parents[3]
 DECISION_KINDS = design_path("tables/decision-kinds.toml")
 
 

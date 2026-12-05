@@ -135,3 +135,35 @@ def test_maintain_at_a_hub() -> None:
                 assert "accessibility" not in view["due"], member
                 assert view["skipped"]["accessibility"] == "no UI product", \
                     (member, view["skipped"])
+
+
+def test_maintain_at_a_hub_with_a_ui_product_runs_the_sweep(tmp_path) -> None:
+    """A hub arranged with ``project.ui = true``: every member's view
+    answers ui true and the accessibility sweep is due for each member --
+    the branch the hub as built (ui false for both members) is reached by
+    no member (ORCH-447)."""
+    from tests.unit import wf_maintain_project as wfmp
+    from tests.unit.hub_project import make_hub
+    from vsdd import hub as vh
+    from vsdd.config import load
+
+    hub = make_hub(tmp_path, ui=True)
+    hub_cfg = load(Path(hub) / ".factory" / "factory.toml")
+    views = {}
+    for member in ("api", "web"):
+        code, data, err = wfmp.survey(hub, "--repo", member)
+        assert code == 0, (member, err)
+        frame = data["config"]["frame"]
+        member_ui = bool(vh.view(hub_cfg, member).get("project", "ui"))
+        views[member] = {
+            "ui": member_ui,
+            "due": [one["name"] for one in frame["sweeps"]],
+            "skipped": frame["skipped"],
+        }
+    # the members' views answer ui true on the arranged hub, and each runs
+    # the accessibility sweep the ui-false hub names in skipped as 'no UI
+    # product' (WR-wf-maintain-12, the landed assertion's branch)
+    assert sum(one["ui"] for one in views.values()) == len(views), views
+    for member, view in views.items():
+        assert "accessibility" in view["due"], (member, view)
+        assert "accessibility" not in view["skipped"], (member, view)

@@ -485,3 +485,21 @@ def test_q3_story_fault_lines_carry_the_story_rel(tmp_path, monkeypatch):
     assert any(one["key"].startswith("F-RECORD:unmeasured")
                and one["location"]["path"] == ".factory/stories/E-1/S-1.01.md"
                for one in outcome.findings), outcome.findings
+
+
+def test_plan_configuration_load_fault_is_unmeasured(tmp_path, monkeypatch):
+    """The configuration read sits inside the checked region (5.1): a fault
+    that is no configuration error answers an F-REQUIRE unmeasured finding,
+    it does not escape the check (widen-hub-gates-r2-C1-5)."""
+    root = fp.project(tmp_path)
+
+    def broken(*a, **k):
+        raise OSError("the configuration tree is unreadable")
+
+    monkeypatch.setattr(PC, "_load", broken)
+    outcome = PC.plan(root, "c-1")
+    assert any(one["key"].startswith("F-REQUIRE:unmeasured")
+               and "the configuration cannot be read" in str(one["title"])
+               for one in outcome.findings), outcome.findings
+    assert any("the configuration cannot be read" in str(line)
+               for line in outcome.metrics["unmeasured"]), outcome.metrics

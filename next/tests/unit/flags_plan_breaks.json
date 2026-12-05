@@ -755,5 +755,25 @@
    "tests/unit/test_flags_plan_choice.py::test_c8_only_flags"
   ],
   "why": "the command drops --only (finding widen-flags-plan-r2-C1-3): the tool answers the whole gate, whose part is '' and whose files are not the flag part's own"
+ },
+ {
+  "id": "plan-config-catch-narrowed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "        config = _member_config(root, repo) or _load(root)\n    except ConfigError:\n        raise  # 3.1: the project configuration's own error leaves\n    except _faults() as exc:\n        _say(un_rows, \"F-REQUIRE\", f\"the configuration cannot be read: {exc}\",",
+  "new": "        config = _member_config(root, repo) or _load(root)\n    except ConfigError:\n        raise  # 3.1: the project configuration's own error leaves\n    except KeyError as exc:\n        _say(un_rows, \"F-REQUIRE\", f\"the configuration cannot be read: {exc}\",",
+  "tests": [
+   "tests/unit/test_flags_plan_require.py::test_plan_configuration_load_fault_is_unmeasured"
+  ],
+  "why": "widen-hub-gates-r2-C1-5: plan()'s catch narrowed to KeyError lets an OSError, GitError or StoreError of the configuration read escape the check where 5.1 answers unmeasured; the plan's test meets the OSError raised."
+ },
+ {
+  "id": "scan-counts-catch-narrowed",
+  "file": "next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py",
+  "old": "        found = SCK.reads(root, proposal_config, repo=repo, rev=head)\n        bypassed = SCK.bypasses(root, proposal_config, repo=repo, rev=head)\n    except _faults() as exc:",
+  "new": "        found = SCK.reads(root, proposal_config, repo=repo, rev=head)\n        bypassed = SCK.bypasses(root, proposal_config, repo=repo, rev=head)\n    except KeyError as exc:",
+  "tests": [
+   "tests/unit/test_flags_plan_scan.py::test_choice_scan_fault_is_unmeasured"
+  ],
+  "why": "widen-hub-gates-r2-C1-5: the scan's catch narrowed to KeyError lets a GitError of SCK.reads or SCK.bypasses escape _scan_counts and F-CHOICE where 5.1 answers unmeasured; the choice's test meets the GitError raised."
  }
 ]

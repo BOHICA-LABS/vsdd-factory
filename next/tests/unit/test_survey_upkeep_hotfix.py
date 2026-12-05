@@ -86,14 +86,43 @@ def test_open_beside_a_live_product_run(tmp_path):
     """WR-survey-upkeep-2 (3.1, SB 3.1): the opening's run and lock are in
     the hotfix's scope — a live product run holding the project's scope
     does not refuse the critical survey, and the lock the opening takes
-    names the hotfix branch."""
+    names the hotfix branch. A reserved ``hotfix-<v>`` id with no record
+    of it yet opens beside the live product run too: its opening reads the
+    hotfix branch's scope, never the project's scope the live run holds —
+    an opening that reads the project's scope is refused (row
+    su-hf-project-lock-scope)."""
     root = sup.make(tmp_path)
+    import types
+
     from vsdd.state.locks import lock_entries, lock_scope, run_begin
+    from vsdd.state.surveys import Stop
+    from vsdd.state.surveys import steps as survey_steps
 
     begun = run_begin(root, scope=lock_scope(root), workflow="story",
                       subject="product-work", session="sess-product",
                       cycle="c-1")
     assert begun.get("ok"), begun
+    # the base's own scope read, with no site row to build the scopes: the
+    # reserved id has no cycle record yet, the run and the lock come first
+    # (5.2's write order), so the hotfix-prefix arm decides
+    opener = types.SimpleNamespace(
+        root=root, cycle="hotfix-1.2.1", subject="hotfix-opening",
+        site=None, scopes=(),
+        marker={"session_id": "sess-hotfix-open"},
+        amendment=False, request_id="",
+        frame=types.SimpleNamespace(lock=True, workflow="feature"),
+        run_id="", errors=[],
+    )
+    try:
+        survey_steps.survey_begin(opener)
+    except Stop as stop:
+        pytest.fail("the opening read the project's scope: " + stop.error)
+    opener_scopes = [str(entry.get("scope", "")) for entry in lock_entries(root)
+                     if entry.get("run", "") == opener.run_id]
+    assert opener_scopes, opener_scopes
+    assert any("hotfix/1.2.1" in scope for scope in opener_scopes), opener_scopes
+    assert not any("develop" in scope for scope in opener_scopes), opener_scopes
+    survey_steps.release_quietly(opener)
     key = sup.spp.caller_key(root)
     code, out, err = _survey_critical(root, key)
     assert code == 0, out or err

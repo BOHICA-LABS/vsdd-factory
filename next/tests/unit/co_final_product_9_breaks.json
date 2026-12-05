@@ -1,0 +1,10 @@
+[
+  {
+    "id": "fix-smoke-identity-C2-1",
+    "file": "next/tests/e2e/smoke/probes/p10_identity.py",
+    "old": "    if len(words) >= 3 and words[0] == \"vsdd\" and words[1] == \"-C\":",
+    "new": "    if len(words) >= 2 and words[0] == \"-C\":\n        del words[:2]\n    elif len(words) >= 3 and words[0] == \"vsdd\" and words[1] == \"-C\":",
+    "tests": ["tests/unit/test_co_final_product_9_round.py::test_the_smoke_probe_takes_no_leading_minus_c_pair"],
+    "why": "fix-smoke-identity-C2-1: the leading '-C' branch no session command can reach is put back, so a command beginning '-C <dir> vsdd survey story ...' is read as a survey call again, where the round's test asserts it is not (the relay's pair stands after vsdd, story.js)."
+  }
+]

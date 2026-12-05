@@ -528,5 +528,15 @@
    "tests/unit/test_hub_state_init.py::test_i_join_refuses_local_paths_on_the_state_branch"
   ],
   "why": "widen-hub-state-r2-C1-3: the join reads T-LOCAL's one judge, sync.tracked_local, and carries the arrival's clause; the join's own copy with another wording is the defect the clause assert notices."
+ },
+ {
+  "id": "hs-maintain-member-view-ignored",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_maintain.py",
+  "old": "    if not bool(config.get(\"project\", \"ui\")):\n        return \"no UI product\"",
+  "new": "    if True:\n        return \"no UI product\"",
+  "tests": [
+   "tests/cross/test_hub_state__wf_maintain.py::test_maintain_at_a_hub_with_a_ui_product_runs_the_sweep"
+  ],
+  "why": "ORCH-447: the maintain survey's _due_accessibility ignores the member view's ui -- `if True` stands where the project's ui is read, so every member's accessibility sweep answers 'no UI product' -- and the ui-true hub's accessibility sweep is missed, where the ui-true hub's test holds it. (The product's member view takes [project] from the hub's own table -- vh.view lifts no project override -- so on the hub as built the view's answer and the hub's own read are one value; the ui-true arrangement is the keyword make_hub(ui=True) gained.)"
  }
 ]

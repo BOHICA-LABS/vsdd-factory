@@ -64,10 +64,13 @@ def clone_member(tmp_path: Path, hub: Path, name: str, rel: str) -> Path:
     return directory
 
 
-def make_hub(tmp_path, *, members=MEMBERS, **_ignored) -> Path:
+def make_hub(tmp_path, *, members=MEMBERS, ui: bool = False, **_ignored) -> Path:
     """The hub: the members cloned, ``vsdd init --hub`` run for real. The
     base is made when absent, so a caller's own ``hub`` directory beneath it
-    is a base too (the release seam passes ``tmp_path / "hub"``)."""
+    is a base too (the release seam passes ``tmp_path / "hub"``). With
+    ``ui`` the hub's ``[project]`` carries ``ui = true``: every member's
+    view then answers ui true, where the hub as built (the default) leaves
+    both members without a UI (ORCH-447)."""
     tmp_path = Path(tmp_path)
     tmp_path.mkdir(parents=True, exist_ok=True)
     hub = tmp_path / "hub"
@@ -86,6 +89,26 @@ def make_hub(tmp_path, *, members=MEMBERS, **_ignored) -> Path:
     code, out, err = run_vsdd(hub, *arguments)
     if code != 0:
         raise AssertionError(f"init --hub failed: {err or out}")
+    if ui:
+        # the hub's own [project]: the member's view takes project from it
+        # (D2), so its ui key is every member's view ui true (ORCH-447);
+        # init wrote the key, the value is turned
+        config_path = hub / ".factory" / "factory.toml"
+        lines = config_path.read_text(encoding="utf-8").splitlines()
+        out: list[str] = []
+        in_project = False
+        changed = False
+        for line in lines:
+            head = line.strip()
+            if head.startswith("["):
+                in_project = head == "[project]"
+            elif in_project and not changed and (
+                    head.startswith("ui ") or head.startswith("ui=")):
+                line = "ui = true"
+                changed = True
+            out.append(line)
+        assert changed, "\n".join(out)
+        config_path.write_text("\n".join(out) + "\n", encoding="utf-8")
     return hub
 
 

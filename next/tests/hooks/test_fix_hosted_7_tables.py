@@ -5,11 +5,14 @@ The loader fixture ``policy_tables_bound_once`` binds the three modules
 that take ``vsdd.hooks.policy.tables`` by name before any test can replace
 the function; the guard ``policy_tables_standing`` fails, by its own name,
 a test that leaves a stale stand-in behind. Neither fixture's own process
-can show the order leak they end, so the cases over the fixtures run a
-fresh interpreter: the leaving test
+can show the order leak they end, so cases (i), (ii) and (iv) each run in
+a fresh interpreter. Cases (i) and (ii) run the leaving test
 ``tests/hooks/test_auto_allow_inputs.py::test_recursive_reader_without_product_classes``
-followed by the corpus test, in that order, in one process. Case (iii)
-reads the guard's own judging here, on module objects made for it.
+and then the corpus test, in that order, in one fresh process. Case (iii)
+reads the guard's own judging in this process, on module objects made for
+it. Case (iv), ``test_the_loader_binds_write_scopes_before_any_window``,
+runs a made test file, ``tests/hooks/test_made_bound_window.py``, alone,
+in a fresh interpreter, in a copy of the tests tree with the loader kept.
 """
 
 from __future__ import annotations

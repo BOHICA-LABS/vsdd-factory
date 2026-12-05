@@ -116,3 +116,27 @@ def test_head_only_file_is_recorded(tmp_path):
     out = FL.fill(root)
     assert out["state"] == "filled", out
     assert "late" in out["recorded"], out
+
+
+def test_choice_scan_fault_is_unmeasured(tmp_path, monkeypatch):
+    """A fault of the scan the handler does not catch leaves F-CHOICE
+    unmeasured with 'the scan cannot run' (widen-hub-gates-r2-C1-5):
+    ``SCK.reads`` raising ``GitError`` answers the unmeasured finding, it
+    does not escape the check."""
+    from tests.unit.test_flags_plan_require import _root
+    from vsdd.flags import plan_checks as PC
+    from vsdd.flags import story_checks as SCK
+
+    root = _root(tmp_path)
+    assert fp.product(root, {"src/flags/base.py": 'x = flag("base", 0)\n'})
+
+    def refusing(*args, **kwargs):
+        raise GitError("the head does not read", 128, "stderr: no read")
+
+    monkeypatch.setattr(SCK, "reads", refusing)
+    outcome = PC.choice(root)
+    assert any(one["key"].startswith("F-CHOICE:unmeasured")
+               and "the scan cannot run" in str(one["title"])
+               for one in outcome.findings), outcome.findings
+    assert any("the scan cannot run" in str(line)
+               for line in outcome.metrics["unmeasured"]), outcome.metrics

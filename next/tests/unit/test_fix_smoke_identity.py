@@ -303,7 +303,7 @@ def test_survey_exit_reads_a_platform_agents_transcript():
     records = _transcript(True, clean_first=True)
     assert records[0]["message"]["content"][0]["id"] == "tool-000"
     leg = SimpleNamespace(attempt=SimpleNamespace(
-        payloads=[], transcripts={"a7c1d2e3f40516a7": records}))
+        payloads=[], transcripts={"a7c1d2e3f40516a78": records}))
     assert _survey_exit(leg) is True
 
 

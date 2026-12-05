@@ -225,18 +225,18 @@ def _is_survey_call(command: str) -> bool:
     """Whether the command is the story's survey, by its form: the words
     ``vsdd survey story`` with ``--subject`` and the story's subject among
     the rest, however the flags ride (ORCH-313) -- the workflow's relay
-    prefixes its own ``-C <dir>`` pair and the hook's rewrite may carry
-    ``NAME=value`` words before the command, and any further flag such as
-    the relay's ``--wait 540`` is allowed."""
+    puts its own ``-C <dir>`` pair after ``vsdd`` and the hook's rewrite
+    may carry ``NAME=value`` words before the command, and any further
+    flag such as the relay's ``--wait 540`` is allowed. A command that
+    begins with ``-C`` is no survey call: no shell command begins that
+    way, the relay's pair never stands before ``vsdd``."""
     try:
         words = shlex.split(command)
     except ValueError:
         return False
     while words and re.match(r"[A-Za-z_][A-Za-z0-9_]*=", words[0]):
         words.pop(0)
-    if len(words) >= 2 and words[0] == "-C":
-        del words[:2]
-    elif len(words) >= 3 and words[0] == "vsdd" and words[1] == "-C":
+    if len(words) >= 3 and words[0] == "vsdd" and words[1] == "-C":
         del words[1:3]
     if words[:3] != ["vsdd", "survey", "story"]:
         return False

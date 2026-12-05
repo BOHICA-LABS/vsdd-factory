@@ -6,7 +6,10 @@ layout and breaks in the promoted one (cutover step X3). The one reader of
 the tree's place is :mod:`tests.tree`; this lint walks every other module
 under ``tests/`` by ``ast`` and holds each one level with the helper or, for
 the files a run in flight holds, a row of
-``OWED`` below. The walk knows three offences:
+``OWED`` below. The ledger is empty today: the last of its rows came out
+when ``tests/unit/test_state_decisions.py`` was brought level (ORCH-520),
+and a file the walk finds and no row holds fails the run. The walk knows
+three offences:
 
 ``above-root``      a path derived from the module's own place that climbs
                     above the tree's root -- the root's level follows from
@@ -20,7 +23,10 @@ bodies and every nested block (an ``if``'s and a loop's ``orelse``, a
 handler's and a ``finally``'s suite) bind their targets and give up every
 expression they hold, so an ``assert``'s test, an ``if`` or ``while`` test,
 a ``for`` iterator, a ``with`` item, a call's keyword and a module-level
-expression statement are all reached. The module's names are bound first,
+expression statement are all reached. A binding target that binds nothing
+-- an ``Attribute``, a ``Subscript`` or a ``Starred``, or a position of a
+tuple target that is neither a name nor a tuple nor a list -- still has
+its value judged where it stands (r3-C2-1). The module's names are bound first,
 over the whole body, so a function reads a place the module binds below the
 def; a ``global NAME`` a function binds reaches the module's environment,
 its binding gathered in the first pass, before any body is judged
@@ -72,10 +78,9 @@ _MODULE = object()
 
 #: The files a run in flight holds; each still offends the walk, each is
 #: brought level by its holder, and the row fails the day the file is
-#: level -- the holder's report-taker hears it from the riders.
-OWED = {
-    "tests/unit/test_state_decisions.py": "fix-packet-sections",
-}
+#: level -- the holder's report-taker hears it from the riders. Empty
+#: today: the last row came out when its file was brought level (ORCH-520).
+OWED = {}
 
 TABLE = Path(__file__).resolve().parent / "staging_paths_breaks.json"
 
@@ -158,7 +163,10 @@ class _Place:
         """A comprehension's own scope: each generator's target bound to the
         place its iterable holds, every condition and the element itself
         evaluated in that scope (ORCH-317 (10))."""
-        scope = dict(env)
+        # a scope of declarations of its own: the comprehension's env
+        # carries no enclosing declared set, so its Global branch makes
+        # its own (r3-C1-2)
+        scope = {k: v for k, v in env.items() if k is not _GLOBALS}
         for generator in node.generators:
             _bind_target(self, generator.target, generator.iter, scope,
                          iterated=True)
@@ -439,6 +447,11 @@ def _bind_target(walker, target, value_node, env: dict,
                         ctx=ast.Load())
                     _bind_target(walker, element_target, column, env,
                                  iterated=True)
+                else:
+                    # a position that binds nothing still has its column
+                    # judged where it stands (r3-C2-1)
+                    for element in value_node.elts:
+                        walker.eval(element.elts[position], env)
             return
         if (isinstance(value_node, (ast.Tuple, ast.List))
                 and len(target.elts) == len(value_node.elts)):
@@ -447,6 +460,12 @@ def _bind_target(walker, target, value_node, env: dict,
         else:
             for elt in target.elts:
                 _bind_target(walker, elt, value_node, env, iterated)
+    else:
+        # a target that binds nothing -- an Attribute, a Subscript or a
+        # Starred -- still has its value judged where it stands; a repeat
+        # evaluation reports nothing twice, the offences are de-duplicated
+        # by sorted(set(...)) (r3-C2-1)
+        walker.eval(value_node, env)
 
 
 def _first_pass_globals(walker, stmts, module_env: dict, declared: set) -> None:
@@ -1277,6 +1296,92 @@ def test_the_walk_finds_the_other_spellings(tmp_path: Path):
     nested_encl = collect_offences(
         root / "tests" / "unit" / "test_nested_scope_encloses.py", root)
     assert nested_encl == [], nested_encl
+
+    # (32) a target that binds nothing still has its value judged where it
+    # stands: a Starred position of a position-wise target, an Attribute, a
+    # Subscript, a with-as and a for target of those kinds, an assignment
+    # and an iteration to them, each climb found at its line (r3-C2-1)
+    header = ("from pathlib import Path\n"
+              "import os\n"
+              "NEXT = Path(__file__).resolve().parents[2]\n")
+    probes = [
+        ("for a, *b in ((1, NEXT.parent), (3, 4)):\n    pass\n", 4),
+        ("class C:\n    def m(self):\n"
+         "        for self.a, b in ((NEXT.parent, 1), (NEXT, 2)):\n"
+         "            pass\n", 6),
+        ("D = {}\nfor D['k'], v in ((NEXT.parent, 1), (3, 4)):\n    pass\n", 5),
+        ("class C:\n    pass\nC.x = NEXT.parent\n", 6),
+        ("D = {}\nD['k'] = NEXT.parent\n", 5),
+        ("os.environ['ROOT'] = str(NEXT.parent)\n", 4),
+        ("class C:\n    def setup_method(self):\n"
+         "        self.root = Path(__file__).resolve().parents[3]\n", 6),
+        ("class C:\n    def m(self):\n"
+         "        with open(NEXT.parent / 'x') as self.f:\n"
+         "            pass\n", 6),
+        ("class C:\n    def m(self):\n"
+         "        for self.x in (NEXT.parent,):\n"
+         "            pass\n", 6),
+    ]
+    for number, (probe_body, line) in enumerate(probes, start=1):
+        probe = root / "tests" / "unit" / f"test_bind_target_{number}.py"
+        probe.write_text(header + probe_body, encoding="utf-8")
+        found = collect_offences(probe, root)
+        assert found == [("above-root", line)], (number, found)
+    control = root / "tests" / "unit" / "test_bind_target_control.py"
+    control.write_text(header + "os.environ['ROOT'] = str(NEXT)\n",
+                       encoding="utf-8")
+    assert collect_offences(control, root) == []
+
+    # (33) the second pass hands a nested class no enclosing declared set,
+    # as a nested def: a `global` the class declares is not the enclosing
+    # def's, and the enclosing def's globals are not the class's (r3-C1-2)
+    (root / "tests" / "unit" / "test_nested_class_second.py").write_text(
+        "from pathlib import Path\n"
+        "def outer():\n"
+        "    global Y\n"
+        "    class K:\n"
+        "        global X\n"
+        "        X = 1\n"
+        "    X = Path(__file__).resolve().parents[2]\n"
+        "def test_r():\n"
+        "    return X.parent\n",
+        encoding="utf-8",
+    )
+    nested_class = collect_offences(
+        root / "tests" / "unit" / "test_nested_class_second.py", root)
+    assert nested_class == [], nested_class
+
+    # ... and the enclosing def's globals are not the nested class's
+    # (r3-C1-2)
+    (root / "tests" / "unit" / "test_nested_class_encloses.py").write_text(
+        "from pathlib import Path\n"
+        "def outer():\n"
+        "    global X\n"
+        "    X = 1\n"
+        "    class K:\n"
+        "        X = Path(__file__).resolve().parents[2]\n"
+        "def test_r():\n"
+        "    return X.parent\n",
+        encoding="utf-8",
+    )
+    class_encl = collect_offences(
+        root / "tests" / "unit" / "test_nested_class_encloses.py", root)
+    assert class_encl == [], class_encl
+
+    # (34) a comprehension's scope carries no enclosing declared set: its
+    # target binds in its own scope, not into the module (r3-C1-2)
+    (root / "tests" / "unit" / "test_comp_scope.py").write_text(
+        "from pathlib import Path\n"
+        "def outer():\n"
+        "    global X\n"
+        "    X = 1\n"
+        "    return [X for X in (Path(__file__).resolve().parents[2],)]\n"
+        "def test_r():\n"
+        "    return X.parent\n",
+        encoding="utf-8",
+    )
+    comp_scope = collect_offences(root / "tests" / "unit" / "test_comp_scope.py", root)
+    assert comp_scope == [], comp_scope
 
 
 def test_the_import_cases_cycle_and_relative(tmp_path: Path):

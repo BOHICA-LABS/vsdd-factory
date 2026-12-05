@@ -1,0 +1,20 @@
+[
+ {
+  "id": "ORCH-447",
+  "outcome": "fixed",
+  "what_was_done": "The second confirmation's remaining departure closed: the break row hs-maintain-member-view-ignored in next/tests/unit/hub_state_breaks.json was re-pointed from the test file at the product. Its file is now next/plugins/vsdd-factory/py/vsdd/state/surveys/row_maintain.py; its old is '    if not bool(config.get(\"project\", \"ui\")):\\n        return \"no UI product\"' (unique in the file, lines 145-146 of _due_accessibility) and its new is '    if True:\\n        return \"no UI product\"' -- an unconditional skip, so the maintain survey ignores the member view's ui and the ui-true hub's accessibility sweep is missed; its tests is [\"tests/cross/test_hub_state__wf_maintain.py::test_maintain_at_a_hub_with_a_ui_product_runs_the_sweep\"]; its why names the product break. run_breaks.py over next/tests/unit/hub_state_breaks.json whole answers {\"breaks\": 54, \"held\": 54, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}; the row hs-maintain-member-view-ignored is held (the named test red on the product break, green unbroken, control clean). No product line changed by the round: run_breaks applies the break in its own scratch clone and puts the file back. The landed sum == len(views) form of the test stands as it is (right while the spec gives a member no project override).",
+  "where": "next/tests/unit/hub_state_breaks.json row hs-maintain-member-view-ignored (file next/plugins/vsdd-factory/py/vsdd/state/surveys/row_maintain.py, test tests/cross/test_hub_state__wf_maintain.py::test_maintain_at_a_hub_with_a_ui_product_runs_the_sweep)"
+ },
+ {
+  "id": "co-final-product-9-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Docstring only, in next/tests/lint/test_staging_paths.py. After 'and a file the walk finds and no row holds fails the run.' the introducing sentence 'The walk knows three offences:' is put back (wrapped as 'The walk knows / three offences:'), and the fragment 'The walk reads every statement of every scope: module, class and function' that stood in its place is deleted; the offences table (above-root, next-join, imported-place) follows the sentence that introduces it again, and the full sentence at the later paragraph ('The walk reads every statement of every scope: module, class and function bodies and every nested block ...') stands once. No break row (docstring only). ruff over the file passes (default rules and --select F821,F822); tests/lint/test_staging_paths.py and tests/lint/test_staging_only.py pass in the round's pytest line (tests/lint whole: no red).",
+  "where": "next/tests/lint/test_staging_paths.py module docstring (checked by tests/lint/test_staging_paths.py and tests/lint/test_staging_only.py)"
+ },
+ {
+  "id": "co-final-product-9-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Docstring only, in next/tests/hooks/test_fix_hosted_7_tables.py. The sentence 'Neither fixture's own process can show the order leak they end, so each case runs in its own interpreter.' now reads '... so cases (i), (ii) and (iv) each run in a fresh interpreter.', which is what the code does: case (iii), test_the_guard_reading_on_made_modules, runs in the suite's own process (the next sentence keeps saying so), and cases (i), (ii) and (iv) start a fresh interpreter through _fresh_pytest. The rest of the docstring is left as it is. No break row (docstring only). ruff over the file passes (default rules and --select F821,F822); a run of tests/hooks/test_fix_hosted_7_tables.py in the round's pytest line passes.",
+  "where": "next/tests/hooks/test_fix_hosted_7_tables.py module docstring (checked by a run of tests/hooks/test_fix_hosted_7_tables.py)"
+ }
+]

@@ -42,10 +42,10 @@
   {
     "id": "staging-paths-6",
     "file": "next/tests/lint/test_staging_paths.py",
-    "old": "    \"tests/unit/test_state_decisions.py\": \"fix-packet-sections\",",
-    "new": "    \"tests/unit/test_dated_tests_table.py\": \"fix-packet-sections\",",
+    "old": "OWED = {",
+    "new": "OWED = {\n    \"tests/unit/test_dated_tests_table.py\": \"nobody\",",
     "tests": ["tests/lint/test_staging_paths.py::test_owed_rows_are_found_and_live"],
-    "why": "ORCH-317: an OWED row whose file is level (the dated-tests round brought it level in this same round) is a stale row; the test that every owed file is still found fails the day the holder is done, and the row comes out. Re-pointed twice: when the holder's label was widened to 'co-tests-a-owed, fix-review-data' (C2-1), the holders holders_of.py prints, and when the second sync round brought test_co_methods_texts.py level and its row out (ORCH-452), the stale row now planted for a level file being test_dated_tests_table.py."
+    "why": "ORCH-317: an OWED row whose file is level is a stale row; the test that every owed file is still found fails the day the holder is done, and the row comes out. Re-pointed three times: when the holder's label was widened to 'co-tests-a-owed, fix-review-data' (C2-1), the holders holders_of.py prints, and when the second sync round brought test_co_methods_texts.py level and its row out (ORCH-452), and the third here (ORCH-520): test_state_decisions.py was brought level and its row came out, leaving the ledger empty, so the planted stale row for a level file -- 'tests/unit/test_dated_tests_table.py', owed by nobody -- now stands beside the ledger's opening line."
   },
   {
     "id": "staging-paths-7",
@@ -226,7 +226,7 @@
   {
     "id": "staging-paths-29",
     "file": "next/tests/lint/test_staging_paths.py",
-    "old": "            for position, element_target in enumerate(target.elts):\n                if isinstance(element_target, ast.Name):\n                    places = [walker.eval(element.elts[position], env)\n                              for element in value_node.elts]\n                    _bind_name(walker, element_target, _lowest(places), env)\n                elif isinstance(element_target, (ast.Tuple, ast.List)):\n                    column = ast.Tuple(\n                        elts=[element.elts[position]\n                              for element in value_node.elts],\n                        ctx=ast.Load())\n                    _bind_target(walker, element_target, column, env,\n                                 iterated=True)",
+    "old": "            for position, element_target in enumerate(target.elts):\n                if isinstance(element_target, ast.Name):\n                    places = [walker.eval(element.elts[position], env)\n                              for element in value_node.elts]\n                    _bind_name(walker, element_target, _lowest(places), env)\n                elif isinstance(element_target, (ast.Tuple, ast.List)):\n                    column = ast.Tuple(\n                        elts=[element.elts[position]\n                              for element in value_node.elts],\n                        ctx=ast.Load())\n                    _bind_target(walker, element_target, column, env,\n                                 iterated=True)\n                else:\n                    # a position that binds nothing still has its column\n                    # judged where it stands (r3-C2-1)\n                    for element in value_node.elts:\n                        walker.eval(element.elts[position], env)",
     "new": "            for position, element_target in enumerate(target.elts):\n                places = [walker.eval(element.elts[position], env)\n                          for element in value_node.elts]\n                _bind_name(walker, element_target, _lowest(places), env)",
     "tests": ["tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings"],
     "why": "C1-1: every target position routed through _bind_name again, a position that is a nested tuple, a Starred, an Attribute or a Subscript dies on its missing id -- AttributeError, not a judgment -- and the position-kinds case errors instead of answering."
@@ -246,5 +246,37 @@
     "new": "            function_env = dict(env)",
     "tests": ["tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings"],
     "why": "C1-2: the second pass hands a nested def the enclosing scope's declared set again, so a nested def's `global` declares the enclosing def's names global and the enclosing def's globals the nested def's, and both nested-scope level cases answer above-root."
+  },
+  {
+    "id": "staging-paths-32",
+    "file": "next/tests/lint/test_staging_paths.py",
+    "old": "                else:\n                    # a position that binds nothing still has its column\n                    # judged where it stands (r3-C2-1)\n                    for element in value_node.elts:\n                        walker.eval(element.elts[position], env)",
+    "new": "                else:\n                    pass",
+    "tests": ["tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings"],
+    "why": "r3-C2-1 (a): a position of a position-wise target that binds nothing -- a Starred, an Attribute or a Subscript -- leaves its column unevaluated again, and the Starred-position probe (probe 1: `for a, *b in ((1, NEXT.parent), (3, 4))`) answers no offence where the case asserts one at line 4."
+  },
+  {
+    "id": "staging-paths-33",
+    "file": "next/tests/lint/test_staging_paths.py",
+    "old": "    else:\n        # a target that binds nothing -- an Attribute, a Subscript or a\n        # Starred -- still has its value judged where it stands; a repeat\n        # evaluation reports nothing twice, the offences are de-duplicated\n        # by sorted(set(...)) (r3-C2-1)\n        walker.eval(value_node, env)",
+    "new": "    else:\n        pass",
+    "tests": ["tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings"],
+    "why": "r3-C2-1 (b): a target that binds nothing -- an Attribute, a Subscript or a Starred -- leaves its value unevaluated again, and the self.root probe (probe 7: `self.root = Path(__file__).resolve().parents[3]`) answers no offence where the case asserts one at line 6."
+  },
+  {
+    "id": "staging-paths-34",
+    "file": "next/tests/lint/test_staging_paths.py",
+    "old": "        class_env = {k: v for k, v in env.items() if k is not _GLOBALS}",
+    "new": "        class_env = dict(env)",
+    "tests": ["tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings"],
+    "why": "r3-C1-2: the second pass hands a nested class the enclosing scope's declared set again, so a class's `global` declares the enclosing def's names global and the enclosing def's globals the class's, and both nested-class level cases answer above-root."
+  },
+  {
+    "id": "staging-paths-35",
+    "file": "next/tests/lint/test_staging_paths.py",
+    "old": "        scope = {k: v for k, v in env.items() if k is not _GLOBALS}",
+    "new": "        scope = dict(env)",
+    "tests": ["tests/lint/test_staging_paths.py::test_the_walk_finds_the_other_spellings"],
+    "why": "r3-C1-2: a comprehension's scope copies the enclosing declared set again, so a comprehension target that the enclosing def declares global is bound into the module, and the comprehension level case answers above-root at the reader's line."
   }
 ]
