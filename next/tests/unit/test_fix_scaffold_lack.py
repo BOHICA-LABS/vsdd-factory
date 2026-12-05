@@ -153,6 +153,13 @@ def test_the_proofs_recipe_from_init_to_the_plan(tmp_path):
     ("attributes beside the readme",
      {"README.md": "# x\n", ".gitattributes": "*.png binary\n"}, True),
     ("an unknown name under notes", {"notes/idea": "thinking\n"}, False),
+    ("the pre-commit configuration alone",
+     {".pre-commit-config.yaml": "repos: []\n"}, True),
+    ("an editor settings directory",
+     {".vscode/settings.json": "{}\n"}, True),
+    ("a python module named after the licence",
+     {"license.py": "value = 1\n"}, False),
+    ("an upper-case news file", {"NEWS": "# news\n"}, True),
 ])
 def test_which_repositories_lack_the_scaffold(tmp_path, name, files, want):
     root = _repo(tmp_path, files)
@@ -162,15 +169,23 @@ def test_which_repositories_lack_the_scaffold(tmp_path, name, files, want):
 
 def test_which_names_are_documents():
     """A suffixed name, and the part of the lower-cased name before its
-    first ``.`` or ``-``, against the document stems: ``README``,
-    ``LICENSE-MIT``, ``COPYING.LESSER`` and ``CHANGELOG`` are documents. By
-    the same rule a python module named ``license.py`` reads as the licence
-    document (the round's stem rule); ``notes.md.py`` and ``tool.sh`` keep
-    their source, and a name the stems do not name (``notes/idea``) is a
-    source file still."""
+    first ``.`` or ``-``, against the document stems: a stem is a document
+    where the name holds no further ``.`` (``README``, ``LICENSE-MIT``,
+    ``CHANGELOG``, ``Copying``) or the stem is upper-case letters only in
+    its own spelling (``COPYING.LESSER``); a bare upper-case name with no
+    stem (``NEWS``, ``TODO``, ``AUTHORS``, ``CONTRIBUTING``) is a document
+    too. A stem that a code suffix follows is source again (``license.py``,
+    ``readme-gen.sh``, ``changelog.py``, ``notice.sh``, ``authors.py``);
+    ``notes.md.py``, ``tool.sh`` and a name the stems do not name
+    (``notes/idea``) keep their source."""
     assert not PL._is_document("notes.md.py")
     assert not PL._is_document("tool.sh")
     assert not PL._is_document("notes/idea")
+    assert not PL._is_document("license.py")
+    assert not PL._is_document("readme-gen.sh")
+    assert not PL._is_document("changelog.py")
+    assert not PL._is_document("notice.sh")
+    assert not PL._is_document("authors.py")
     assert PL._is_document("NOTES.MD")
     assert PL._is_document("LICENSE")
     assert PL._is_document("Licence.txt")
@@ -181,7 +196,14 @@ def test_which_names_are_documents():
     assert PL._is_document("LICENSE-MIT")
     assert PL._is_document("COPYING.LESSER")
     assert PL._is_document("CHANGELOG")
-    assert PL._is_document("license.py")
+    assert PL._is_document("AUTHORS")
+    assert PL._is_document("CONTRIBUTING")
+    # The stems' own witnesses: a lower-case bare name is a document only
+    # through the stem rule (the bare upper-case rule cannot cover it).
+    assert PL._is_document("authors")
+    assert PL._is_document("contributing")
+    assert PL._is_document("NEWS")
+    assert PL._is_document("TODO")
 
 
 def test_a_gitignore_committed_after_init(tmp_path):
@@ -197,6 +219,71 @@ def test_a_gitignore_committed_after_init(tmp_path):
     assert "scaffold" in _lacks(root), _lacks(root)
     set_keys(root, "paths", repo_config=[".gitignore"])
     assert "scaffold" in _lacks(root), _lacks(root)
+
+
+@pytest.mark.parametrize("name", [".editorconfig", ".flake8"])
+def test_root_configuration_committed_after_init(tmp_path, name):
+    """A configuration file of the root the detection did not see is still
+    no source file of the product: committed after init it is of the class
+    source by fall-through, and the reader drops it — any path a part of
+    which begins with a dot is a root configuration file."""
+    root = _repo(tmp_path, {"notes/tally.md": "# Tally\n"})
+    root.joinpath(name).write_text("x = 1\n", encoding="utf-8")
+    _git(root, "add", "-A")
+    _git(root, "commit", "-qm", f"add {name}")
+    assert "scaffold" in _lacks(root), (name, _lacks(root))
+
+
+def test_a_code_file_named_after_the_stem_is_source(tmp_path):
+    """A repository of README.md with license.py: the python module is a
+    source file of the product, and the repository does not lack the
+    scaffold (the stem is read only where no code suffix follows)."""
+    root = _repo(tmp_path, {"README.md": "# x\n", "license.py": "value = 1\n"})
+    assert "scaffold" not in _lacks(root), _lacks(root)
+
+
+def test_a_delivered_scaffold_chore_meets_the_lack(tmp_path):
+    """The caution's case, through the real commands: the repository's
+    files are all configuration, and the scaffold's repo-setup chore stands
+    done in the plan of the current cycle — the lack is met, and a
+    delivered scaffold is not asked for twice. With the chore still a
+    draft, the lack is asked. A delivered chore of another method, and a
+    delivered story of another kind carrying the repo-setup method, meet
+    nothing: both guards of ``_scaffold_done`` are read on the way
+    (co-final-product-C1-1)."""
+    from vsdd.state.cycles import closure_update
+
+    root = _repo(tmp_path, {"README.md": "# x\n", ".gitignore": "build/\n"})
+    open_cycle(root, "c-1")
+    # The two delivered non-scaffold units stand first: a chore of another
+    # method, and a story of another kind carrying the repo-setup method.
+    gp.write_story(root, "S-0.02", _chore("S-0.02", "toolchain"))
+    other_kind = gp.story_md("S-0.03", kind="feature", contracts=[]).replace(
+        "kind: feature",
+        "kind: feature\nimpl_method: repo-setup",
+    ).replace("### AC-1\n", "")
+    gp.write_story(root, "S-0.03", other_kind)
+    for sid, sha in (("S-0.02", "1" * 40), ("S-0.03", "2" * 40)):
+        closure_update(
+            root, "c-1", "story", sid,
+            lambda record, merged=sha: record.setdefault("delivery", {}).update(
+                {"merged_sha": merged}),
+        )
+    assert "scaffold" in _lacks(root), _lacks(root)
+    keys, _, _ = _ready_keys(root)
+    assert any("lack: scaffold" in one for one in keys), keys
+    gp.write_story(root, "S-0.01", _chore("S-0.01", "repo-setup"))
+    assert "scaffold" in _lacks(root), _lacks(root)
+    closure_update(
+        root, "c-1", "story", "S-0.01",
+        lambda record: record.setdefault("delivery", {}).update(
+            {"merged_sha": "0" * 40}),
+    )
+    lacks = _lacks(root)
+    assert "scaffold" not in lacks, lacks
+    assert "harness" in lacks, lacks
+    keys, _, _ = _ready_keys(root)
+    assert not any("lack: scaffold" in one for one in keys), keys
 
 
 def test_document_named_repositories(tmp_path):

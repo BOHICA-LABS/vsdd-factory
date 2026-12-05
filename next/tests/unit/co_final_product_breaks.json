@@ -1,0 +1,12 @@
+[
+  {
+    "id": "cofp-ingest-broad-skeleton-read-tool-out",
+    "file": "next/plugins/vsdd-factory/methods/ingest-broad.md",
+    "old": "Read the skeleton `templates/analysis.md` in the plugin directory (the parent of this file's `methods` folder) with the Read tool (the shell lists nothing outside the project), then write the analysis over it",
+    "new": "Write the inventory from the skeleton `templates/analysis.md` in the plugin directory (the parent of this file's `methods` folder)",
+    "tests": [
+      "tests/unit/test_co_final_product_round.py::test_the_ingest_methods_read_the_skeleton_with_the_read_tool"
+    ],
+    "why": "The Read-tool sentence taken out of ingest-broad's step 3, the method says only where the skeleton lives: the analyzer is back to reaching into the plugin directory with the shell, and the round's test names the words it must carry (ORCH-372)."
+  }
+]

@@ -11,7 +11,7 @@ The codebase path; the scope; the module or the targets, verbatim from the workf
 ## Steps
 1. Per module, record in the module's analysis file: the behaviours (trigger, effect, error cases), the conventions the code follows, the dependencies, and the existing tests with what each covers. Everything cited.
 2. The citation form: `<path>:<line>` or `<path>:<first>-<last>` in one pair of backticks, the path relative to the codebase root exactly as `git ls-files -z` gives it, never in git's quoted form, so a space or a non-ASCII letter in a name is kept.
-3. Write to `<project dir>/.factory/analysis/<scope>/<slug>.md`, `pass: deepen`, from the skeleton `templates/analysis.md` in the plugin directory (the parent of this file's `methods` folder): `title`, `pass`. The shell is for read-only commands.
+3. Read the skeleton `templates/analysis.md` in the plugin directory (the parent of this file's `methods` folder) with the Read tool (the shell lists nothing outside the project), then write the analysis over it to `<project dir>/.factory/analysis/<scope>/<slug>.md`, `pass: deepen`, with `title`, `pass`. The shell is for read-only commands.
 4. Findings in the task make it a correction round: per key, read the cited code, then correct the file or dispute with the citation, and fill `resolutions`, one entry per key. A claim the code contradicts moves under `## Retracted` in the file that made it.
 5. Cap: at most 24,000 bytes a file and 40 files a scope — split before the cap, merge before the count.
 

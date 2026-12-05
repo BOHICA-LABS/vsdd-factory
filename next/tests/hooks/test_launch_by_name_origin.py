@@ -193,6 +193,10 @@ def test_copy_outside_the_folder_is_not_read(tmp_path, monkeypatch):
     sibling = tmp_path / "sessions-other" / SESSION_ID / "workflows" / "scripts" / f"s-{RUN}.js"
     sibling.parent.mkdir(parents=True)
     sibling.write_text(text, encoding="utf-8")
+    # The ``..`` path's target is written: a read through ``..`` would be
+    # recorded, so the case holds on the folder check and not on the
+    # target's absence (fix-launch-by-name-C1-2).
+    (folder / "workflows" / f"story-{RUN}.js").write_text(text, encoding="utf-8")
     dotdot = scripts / ".." / f"story-{RUN}.js"
     outside = tmp_path / "elsewhere" / f"story-{RUN}.js"
     outside.parent.mkdir(parents=True)
@@ -307,6 +311,56 @@ def test_payload_script_wins_over_the_copy(tmp_path, monkeypatch):
     assert line["digest"] == digest and line["bytes"] == size
     assert line["workflow"] == "story" and line["keys"] == ["args", "name"]
     assert not [seen for seen in opened if seen == str(copy)], opened
+
+
+def test_copy_that_is_not_utf8_stays_unread(tmp_path):
+    """(j) A saved copy that is no UTF-8 text stays the unread line of
+    reason ``script``: a copy digested with replacement characters would be
+    recorded as an entry with no name, and the ruling gives a copy that
+    cannot be read the unread line (fix-launch-by-name-C1-2)."""
+    project, folder = _layout(tmp_path)
+    copy = folder / "workflows" / "scripts" / f"story-{RUN}.js"
+    copy.write_bytes(b"\xff\xfe" + "console.log('not utf-8')\n".encode("utf-8"))
+    payload = _launch_payload(folder, project, copy)
+    code, _, err = helpers.run_hook(
+        payload, "notify", entries=_entries(), env=_env(project)
+    )
+    assert code == 0, err
+    lines = LN.read(project, SESSION_ID)
+    assert len(lines) == 1 and lines[0].get("unread") == "script", lines
+
+
+def test_a_copy_grown_past_the_cap_between_stat_and_read(tmp_path, monkeypatch):
+    """(k) The second bound after the read: a copy the stat reports within
+    ``OR.COPY_TEXT_MAX`` but that holds a byte over it stays the unread
+    line -- the growth between the stat and the read is caught after the
+    read, not by the stat alone (fix-launch-by-name-C1-2)."""
+    import stat as stat_module
+
+    project, folder = _layout(tmp_path)
+    copy = folder / "workflows" / "scripts" / f"story-{RUN}.js"
+    copy.write_text("b" * (OR.COPY_TEXT_MAX + 1), encoding="utf-8")
+    real = os.stat
+
+    def lying_stat(path, *args, **kwargs):
+        status = real(path, *args, **kwargs)
+        if os.fspath(path) == str(copy):
+            fields = list(status)
+            fields[stat_module.ST_SIZE] = 16  # within the cap: the lie
+            status = os.stat_result(fields)
+        return status
+
+    monkeypatch.setattr(OR.os, "stat", lying_stat)
+    payload = _launch_payload(folder, project, copy)
+    try:
+        code, _, err = helpers.run_hook(
+            payload, "notify", entries=_entries(), env=_env(project)
+        )
+    finally:
+        monkeypatch.undo()
+    assert code == 0, err
+    lines = LN.read(project, SESSION_ID)
+    assert len(lines) == 1 and lines[0].get("unread") == "script", lines
 
 
 def test_resume_by_script_path_as_today(tmp_path):

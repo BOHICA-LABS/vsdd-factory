@@ -1,59 +1,59 @@
 [
-  {
-    "id": "fur-maintain-drop-commands-condition",
-    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/maintain.py",
-    "old": "    lines = missing_commands_line(config)\n    if lines:",
-    "new": "    lines = \"\"\n    if lines:",
-    "tests": [
-      "tests/unit/test_fix_upkeep_riders.py::test_report_only_when_no_test_command",
-      "tests/unit/test_fix_upkeep_riders.py::test_report_only_when_test_report_missing"
-    ],
-    "runner": "pytest",
-    "why": "Dropping the new condition leaves [commands] without test or test_report unanswered, so the survey no longer answers report-only and neither leg's frame names the lines."
-  },
-  {
-    "id": "fur-route-drop-stale-at",
-    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
-    "old": "    when = f\"wait until {at}\" if at else \"wait\"",
-    "new": "    when = \"wait\"",
-    "tests": [
-      "tests/unit/test_fix_upkeep_riders.py::test_held_lock_wait_is_dated_and_names_the_force_release"
-    ],
-    "runner": "pytest",
-    "why": "Dropping stale_at from the reason leaves the wait without its until, so the reason no longer holds the lock row's stale_at and the dated-wait assertions fail."
-  },
-  {
-    "id": "fur-route-drop-same-session-clause",
-    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
-    "old": "        f\"a run lock is held by a live run: {when}; \"\n        \"a run that stopped in this session continues when its command is \"\n        \"typed again; once the lock is stale, \"",
-    "new": "        f\"a run lock is held by a live run: {when}; \"\n        \"once the lock is stale, \"",
-    "tests": [
-      "tests/unit/test_fix_upkeep_riders.py::test_same_session_clause_and_first_live_entry_pair",
-      "tests/unit/test_fix_upkeep_riders.py::test_wait_without_a_stamp_names_no_until"
-    ],
-    "runner": "pytest",
-    "why": "Dropping the same-session continuation leaves the reader of a held lock without the one remedy that goes on at once, and both C1-2 tests miss the clause."
-  },
-  {
-    "id": "fur-route-stamp-from-another-entry",
-    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
-    "old": "    first = live[0]\n    at = str(_stale_at(root, first) or \"\")",
-    "new": "    first = live[0]\n    at = str(min(str(_stale_at(root, one) or \"\") for one in live)) or \\\n        str(_stale_at(root, first) or \"\")",
-    "tests": [
-      "tests/unit/test_fix_upkeep_riders.py::test_same_session_clause_and_first_live_entry_pair"
-    ],
-    "runner": "pytest",
-    "why": "Taking the earliest stamp over all live entries pairs one entry's stamp with another entry's workflow — with two live entries the reason no longer carries the first live entry's stale_at, the entry the status report's running names."
-  },
-  {
-    "id": "fur-maintain-broad-handler-back",
-    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/maintain.py",
-    "old": "    try:\n        config = load(ctx.root / \".factory\" / \"factory.toml\")\n    except (ConfigError, UnicodeDecodeError):\n        return False, \"\", \"\"",
-    "new": "    try:\n        config = load(ctx.root / \".factory\" / \"factory.toml\")\n    except Exception:\n        return False, \"\", \"\"",
-    "tests": [
-      "tests/unit/test_survey_plan_lint.py::test_broad_handlers_are_only_in_the_reasoned_places"
-    ],
-    "runner": "pytest",
-    "why": "Putting the broad handler back is the landed lint's red again: _report_only_state holds a broad except Exception outside the reasoned places (rider ORCH-366)."
-  }
+ {
+  "id": "fur-maintain-drop-commands-condition",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/maintain.py",
+  "old": "    lines = missing_commands_line(config, ctx.root)\n    if lines:",
+  "new": "    lines = \"\"\n    if lines:",
+  "tests": [
+   "tests/unit/test_fix_upkeep_riders.py::test_report_only_when_no_test_command",
+   "tests/unit/test_fix_upkeep_riders.py::test_report_only_when_test_report_missing"
+  ],
+  "runner": "pytest",
+  "why": "Dropping the new condition leaves [commands] without test or test_report unanswered, so the survey no longer answers report-only and neither leg's frame names the lines."
+ },
+ {
+  "id": "fur-route-drop-stale-at",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+  "old": "    when = f\"wait until {at}\" if at else \"wait\"",
+  "new": "    when = \"wait\"",
+  "tests": [
+   "tests/unit/test_fix_upkeep_riders.py::test_held_lock_wait_is_dated_and_names_the_force_release"
+  ],
+  "runner": "pytest",
+  "why": "Dropping stale_at from the reason leaves the wait without its until, so the reason no longer holds the lock row's stale_at and the dated-wait assertions fail."
+ },
+ {
+  "id": "fur-route-drop-same-session-clause",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+  "old": "        f\"a run lock is held by a live run: {when}; \"\n        \"a run that stopped in this session continues when its command is \"\n        \"typed again; once the lock is stale, \"",
+  "new": "        f\"a run lock is held by a live run: {when}; \"\n        \"once the lock is stale, \"",
+  "tests": [
+   "tests/unit/test_fix_upkeep_riders.py::test_same_session_clause_and_first_live_entry_pair",
+   "tests/unit/test_fix_upkeep_riders.py::test_wait_without_a_stamp_names_no_until"
+  ],
+  "runner": "pytest",
+  "why": "Dropping the same-session continuation leaves the reader of a held lock without the one remedy that goes on at once, and both C1-2 tests miss the clause."
+ },
+ {
+  "id": "fur-route-stamp-from-another-entry",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+  "old": "    first = live[0]\n    at = str(_stale_at(root, first) or \"\")",
+  "new": "    first = live[0]\n    at = str(min(str(_stale_at(root, one) or \"\") for one in live)) or \\\n        str(_stale_at(root, first) or \"\")",
+  "tests": [
+   "tests/unit/test_fix_upkeep_riders.py::test_same_session_clause_and_first_live_entry_pair"
+  ],
+  "runner": "pytest",
+  "why": "Taking the earliest stamp over all live entries pairs one entry's stamp with another entry's workflow — with two live entries the reason no longer carries the first live entry's stale_at, the entry the status report's running names."
+ },
+ {
+  "id": "fur-maintain-broad-handler-back",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/maintain.py",
+  "old": "    try:\n        config = load(ctx.root / \".factory\" / \"factory.toml\")\n    except (ConfigError, UnicodeDecodeError):\n        return False, \"\", \"\"",
+  "new": "    try:\n        config = load(ctx.root / \".factory\" / \"factory.toml\")\n    except Exception:\n        return False, \"\", \"\"",
+  "tests": [
+   "tests/unit/test_survey_plan_lint.py::test_broad_handlers_are_only_in_the_reasoned_places"
+  ],
+  "runner": "pytest",
+  "why": "Putting the broad handler back is the landed lint's red again: _report_only_state holds a broad except Exception outside the reasoned places (rider ORCH-366)."
+ }
 ]

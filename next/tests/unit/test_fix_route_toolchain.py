@@ -332,3 +332,158 @@ def test_the_plan_is_read_once_and_only_when_a_key_is_missing(tmp_path, monkeypa
     answer = next_step(one)
     assert calls["n"] == 1, answer
     assert answer.get("kind") == "workflow" and answer.get("command") == "plan", answer
+
+
+# --------------------------------------------------------------------------
+# The differential test of the plan-row bound (fix-route-toolchain-C2-1):
+# row 13's pending lines stand for the person exactly when the plan row is
+# what the walk answers with the keys set.
+
+
+def _story_state(tmp_path, keys_set, *, closed=True, amend=False, reopen=False,
+                 approved=False):
+    """The story-ready project with the story survey and checkpoint run, a
+    valid toolchain file approved, and the state's plan closure and
+    amendment stamps as the keywords ask."""
+    from tests.unit.story_ready import make_project as make_story_project
+    from tests.unit.test_survey_story_routes import (
+        _settle_amend,
+        _stamp_plan_closure,
+        _survey_run,
+    )
+
+    root = make_story_project(tmp_path)
+    _survey_run(root)
+    if closed:
+        _stamp_plan_closure(root, _STAMP)
+    if keys_set:
+        set_keys(root, "commands", test="pytest -q",
+                 test_report="junit:build/junit.xml")
+    else:
+        set_keys(root, "commands", test="", test_report="")
+    spec_file(root, "specs/architecture/toolchain.toml", VALID)
+    spp.approve_spec(root, "c-1")
+    if amend:
+        _settle_amend(root, "c-1")
+    if reopen:
+        from vsdd.state.cycles import closure_update
+
+        closure_update(
+            root, "c-1", "plan", "",
+            lambda record: record.update({"state": "open"}),
+        )
+    if approved:
+        from tests.unit.test_survey_story_routes import (
+            _an_hour_after,
+            _approve_spec,
+        )
+
+        _approve_spec(root, "c-1", now=_an_hour_after(root, "CR-001"))
+    return root
+
+
+def _fast_state(route):
+    """The product cycle of the survey-plan fixture, its route set through
+    cycle_write, both keys as the build asks, a valid toolchain file
+    approved."""
+    def build(tmp_path, keys_set):
+        from vsdd.state.cycles import cycle_read, cycle_write
+
+        root = spp.make(tmp_path)
+        if keys_set:
+            set_keys(root, "commands", test="pytest -q",
+                     test_report="junit:build/junit.xml")
+        else:
+            set_keys(root, "commands", test="", test_report="")
+        spec_file(root, "specs/architecture/toolchain.toml", VALID)
+        spp.approve_spec(root)
+        record = cycle_read(root, spp.CYCLE)
+        record["route"] = route
+        cycle_write(root, record)
+        return root
+
+    return build
+
+
+def test_the_pending_lines_stand_for_the_person_exactly_when_the_plan_row_answers(tmp_path):
+    """One differential test over a table of states named by row (the
+    plan-row bound held as one rule, fix-route-toolchain-C2-1): each state
+    built twice with a valid toolchain file approved -- once with both
+    command keys set, the reference answer, and once with both keys unset.
+    The unset build answers {kind: workflow, command: plan} exactly when
+    the reference does, and the human line naming both keys otherwise:
+    with the plan closed, with the amendment in flight, and on a fast
+    route, the pending plan stands for nothing, while an amendment approved
+    after the closed stamp and the open plan of a standard route ask the
+    plan row to answer for the person. Held by name after the walk: the
+    rows whose reference is the plan row are plan-open and
+    amendment-approved, and the rest of the table answers the person."""
+    def plan_open(tmp_path, keys_set):
+        # The product cycle of the survey-plan fixture with the
+        # specification approved, as _project builds it: the plan unit
+        # stands open with no closure stamped, and only the keys decide --
+        # a story-ready project with no closure stamp is still a wave in
+        # effect, and answers the plan row never (fix-route-toolchain-C2-1).
+        root = spp.make(tmp_path)
+        if keys_set:
+            set_keys(root, "commands", test="pytest -q",
+                     test_report="junit:build/junit.xml")
+        else:
+            set_keys(root, "commands", test="", test_report="")
+        spec_file(root, "specs/architecture/toolchain.toml", VALID)
+        spp.approve_spec(root)
+        return root
+
+    def plan_closed(tmp_path, keys_set):
+        return _story_state(tmp_path, keys_set)
+
+    def amendment_in_flight(tmp_path, keys_set):
+        return _story_state(tmp_path, keys_set, amend=True)
+
+    def closure_reopened(tmp_path, keys_set):
+        return _story_state(tmp_path, keys_set, amend=True, reopen=True)
+
+    def amendment_approved(tmp_path, keys_set):
+        return _story_state(tmp_path, keys_set, amend=True, approved=True)
+
+    states = [
+        ("plan-open", plan_open),
+        ("plan-closed", plan_closed),
+        ("amendment-in-flight", amendment_in_flight),
+        ("closure-reopened", closure_reopened),
+        ("amendment-approved", amendment_approved),
+        ("bugfix-route", _fast_state("bugfix")),
+        ("hotfix-route", _fast_state("hotfix")),
+    ]
+    answers: dict[tuple, dict] = {}
+    reasons: dict[tuple, str] = {}
+    for name, build in states:
+        for keys_set in (True, False):
+            root = build(tmp_path / f"{name}-{int(keys_set)}", keys_set)
+            answer, reason = _reason(_status(root, tmp_path))
+            answers[(name, keys_set)] = answer
+            reasons[(name, keys_set)] = reason
+    for name, _build in states:
+        reference = answers[(name, True)]
+        unset = answers[(name, False)]
+        if reference.get("kind") == "workflow" and reference.get("command") == "plan":
+            assert (unset.get("kind"), unset.get("command")) == ("workflow", "plan"), (
+                name, unset, reasons[(name, False)])
+        else:
+            assert unset.get("kind") == "human", (name, unset, reasons[(name, False)])
+            assert reasons[(name, False)] == _BOTH_KEYS, (name, reasons[(name, False)])
+    # Held by name, so a state whose reference stops answering the plan row
+    # is read and not slept through (fix-route-toolchain-C2-1): the
+    # open-plan disjunct of the bound is reached by the table, the
+    # approved-amendment disjunct too, and the fast routes and the closed
+    # and amended states answer the person.
+    reference_is_plan = [
+        name for name, _build in states
+        if answers[(name, True)].get("kind") == "workflow"
+        and answers[(name, True)].get("command") == "plan"
+    ]
+    assert reference_is_plan == ["plan-open", "amendment-approved"], reference_is_plan
+    assert [name for name, _build in states if name not in reference_is_plan] == [
+        "plan-closed", "amendment-in-flight", "closure-reopened",
+        "bugfix-route", "hotfix-route",
+    ], [name for name, _build in states]

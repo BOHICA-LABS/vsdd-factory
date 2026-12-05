@@ -1,98 +1,172 @@
 [
-  {
-    "id": "B-old-review-wave",
-    "file": "next/plugins/vsdd-factory/methods/review-wave.md",
-    "old": "The `review-adversary-l<loop>-p<pass>` step of a `wave` gate.",
-    "new": "The `integration-review-r<k>` step of a `wave` gate.",
-    "tests": ["tests/lint/test_when_step_names.py::TestWhenStepNames::test_every_when_token_matches_a_script_step"],
-    "why": "the old wave step name is built by no script; the When lint must fail"
-  },
-  {
-    "id": "B-old-review-system",
-    "file": "next/plugins/vsdd-factory/methods/review-system.md",
-    "old": "The `review-adversary-l<loop>-p<pass>` step of a `verify`;",
-    "new": "The `system-review-<unit>-r<k>` step of a `verify`;",
-    "tests": ["tests/lint/test_when_step_names.py::TestWhenStepNames::test_every_when_token_matches_a_script_step"],
-    "why": "the old verify step name is built by no script; the When lint must fail"
-  },
-  {
-    "id": "B-old-security-review",
-    "file": "next/plugins/vsdd-factory/methods/security-review.md",
-    "old": "The `review-security-reviewer-l<loop>-p<pass>` step of a `story`'s review loop",
-    "new": "The `security-r<k>` step of a `story`'s review loop",
-    "tests": ["tests/lint/test_when_step_names.py::TestWhenStepNames::test_every_when_token_matches_a_script_step"],
-    "why": "the old wave-gate and verify step name is built by no script; the When lint must fail"
-  },
-  {
-    "id": "B-old-ui-review",
-    "file": "next/plugins/vsdd-factory/methods/ui-review.md",
-    "old": "`review-ui-reviewer-l<loop>-p<pass>` of a `wave` gate",
-    "new": "`ux-review-r<k>` of a `wave` gate",
-    "tests": ["tests/lint/test_when_step_names.py::TestWhenStepNames::test_every_when_token_matches_a_script_step"],
-    "why": "the old wave step name is built by no script; the When lint must fail"
-  },
-  {
-    "id": "B-old-holdout-eval",
-    "file": "next/plugins/vsdd-factory/methods/holdout-eval.md",
-    "old": "The `review-holdout-b<i>-l<loop>-p<pass>` step of a `wave` gate",
-    "new": "The `holdout-r<k>-b<i>` step of a `wave` gate",
-    "tests": ["tests/lint/test_when_step_names.py::TestWhenStepNames::test_every_when_token_matches_a_script_step"],
-    "why": "the old wave and verify step name is built by no script; the When lint must fail"
-  },
-  {
-    "id": "B-the-scripts-are-read",
-    "file": "next/plugins/vsdd-factory/workflows/wave.js",
-    "old": "step(agent, `review-${lens}-l${LOOP}-p${k}`, W, task, { phase: 'Gate', method, data: S_REVIEW_DATA, loop: LOOP, pass: k })",
-    "new": "step(agent, `survey-${lens}-l${LOOP}-p${k}`, W, task, { phase: 'Gate', method, data: S_REVIEW_DATA, loop: LOOP, pass: k })",
-    "tests": ["tests/lint/test_when_step_names.py::TestWhenStepNames::test_every_when_token_matches_a_script_step"],
-    "why": "renaming the wave review step in the script orphans review-wave's only form; the lint reads the scripts, not a typed list"
-  },
-  {
-    "id": "B-owed-row-not-level",
-    "file": "next/tests/lint/when_step_names_owed.json",
-    "old": "[]",
-    "new": "[{\"method\": \"review-wave\", \"holder\": \"nobody: found by this lint\", \"why\": \"break row: the method is level, so its holder takes the row out.\"}]",
-    "tests": ["tests/lint/test_when_step_names.py::TestWhenStepNames::test_the_owed_list_is_level"],
-    "why": "a row whose method's When matches must be taken out by the holder; the lint fails while it stands"
-  },
-  {
-    "id": "B-owed-row-no-method",
-    "file": "next/tests/lint/when_step_names_owed.json",
-    "old": "[]",
-    "new": "[{\"method\": \"no-such-method-anywhere\", \"holder\": \"nobody\", \"why\": \"break row: the row names no method file that exists.\"}]",
-    "tests": ["tests/lint/test_when_step_names.py::TestWhenStepNames::test_the_owed_list_is_level"],
-    "why": "a row that names no method file is named by the lint"
-  },
-  {
-    "id": "B-the-selector-knows-a-command",
-    "file": "next/tests/lint/test_when_step_names.py",
-    "old": "    if \" \" in residue or \"/\" in residue:",
-    "new": "    if \"/\" in residue:",
-    "tests": ["tests/lint/test_when_step_names.py::TestWhenStepNames::test_every_when_token_matches_a_script_step"],
-    "why": "without the space exclusion the lint would judge the lens `code <story>` a step name; the shipped files then fail it"
-  },
-  {
-    "id": "B-the-p-ready-sentence-survives-orch-50",
-    "file": "next/plugins/vsdd-factory/methods/holdout-eval.md",
-    "old": "gives the `url`; `ok` false, or `ready` false, means `blocked`, with its `error` or the `log` it names. A product started for a wave",
-    "new": "gives the `url`; `ok` false, or `ready` false, means `blocked`, with its `error` or the `log` it names, or the start command the task gives. A product started for a wave",
-    "tests": ["tests/unit/test_jobs_rest_cli.py::test_callers"],
-    "why": "appending ORCH-50's clause after the P-READY sentence cuts jobs-rest's pinned sentence (WR-jobs-rest-8, ORCH-399): test_callers holds every shipped method that names `env start` to it, word for word and with its full stop"
-  },
-  {
-    "id": "B-the-wildcard-is-bound-at-its-sites",
-    "file": "next/plugins/vsdd-factory/methods/review-wave.md",
-    "old": "The `review-adversary-l<loop>-p<pass>` step of a `wave` gate. From round two",
-    "new": "The `review-integration-l<loop>-p<pass>` step of a `wave` gate. From round two",
-    "tests": ["tests/lint/test_when_step_names.py::TestWhenStepNames::test_every_when_token_matches_a_script_step"],
-    "why": "the review-<x>-l<y>-p<z> family is bound to literal lenses at every oneStep, oneEval and reviewStep site, so a name of that family no script builds must fail the lint, not ride the helper's wildcard (C1-2)"
-  },
-  {
-    "id": "B-the-number-form-needs-its-prefix",
-    "file": "next/tests/lint/test_when_step_names.py",
-    "old": "_NUMBER_FORM = re.compile(r\"-[rlpb]\\d+$\")",
-    "new": "_NUMBER_FORM = re.compile(r\"(?:-[rlpb])?\\d+$\")",
-    "tests": ["tests/lint/test_when_step_names.py::TestWhenStepNames::test_the_selector_reads_a_number_form_not_a_digit"],
-    "why": "with the prefix optional any trailing digit makes a step name, and the selector would take the command `python3` for a step (C1-3)"
-  }
+ {
+  "id": "B-old-review-wave",
+  "file": "next/plugins/vsdd-factory/methods/review-wave.md",
+  "old": "The `review-adversary-l<loop>-p<pass>` step of a `wave` gate.",
+  "new": "The `integration-review-r<k>` step of a `wave` gate.",
+  "tests": [
+   "tests/lint/test_when_step_names.py::TestWhenStepNames::test_every_when_token_matches_a_script_step"
+  ],
+  "why": "the old wave step name is built by no script; the When lint must fail"
+ },
+ {
+  "id": "B-old-review-system",
+  "file": "next/plugins/vsdd-factory/methods/review-system.md",
+  "old": "The `review-adversary-l<loop>-p<pass>` step of a `verify`;",
+  "new": "The `system-review-<unit>-r<k>` step of a `verify`;",
+  "tests": [
+   "tests/lint/test_when_step_names.py::TestWhenStepNames::test_every_when_token_matches_a_script_step"
+  ],
+  "why": "the old verify step name is built by no script; the When lint must fail"
+ },
+ {
+  "id": "B-old-security-review",
+  "file": "next/plugins/vsdd-factory/methods/security-review.md",
+  "old": "The `review-security-reviewer-l<loop>-p<pass>` step of a `story`'s review loop",
+  "new": "The `security-r<k>` step of a `story`'s review loop",
+  "tests": [
+   "tests/lint/test_when_step_names.py::TestWhenStepNames::test_every_when_token_matches_a_script_step"
+  ],
+  "why": "the old wave-gate and verify step name is built by no script; the When lint must fail"
+ },
+ {
+  "id": "B-old-ui-review",
+  "file": "next/plugins/vsdd-factory/methods/ui-review.md",
+  "old": "`review-ui-reviewer-l<loop>-p<pass>` of a `wave` gate",
+  "new": "`ux-review-r<k>` of a `wave` gate",
+  "tests": [
+   "tests/lint/test_when_step_names.py::TestWhenStepNames::test_every_when_token_matches_a_script_step"
+  ],
+  "why": "the old wave step name is built by no script; the When lint must fail"
+ },
+ {
+  "id": "B-old-holdout-eval",
+  "file": "next/plugins/vsdd-factory/methods/holdout-eval.md",
+  "old": "The `review-holdout-b<i>-l<loop>-p<pass>` step of a `wave` gate",
+  "new": "The `holdout-r<k>-b<i>` step of a `wave` gate",
+  "tests": [
+   "tests/lint/test_when_step_names.py::TestWhenStepNames::test_every_when_token_matches_a_script_step"
+  ],
+  "why": "the old wave and verify step name is built by no script; the When lint must fail"
+ },
+ {
+  "id": "B-the-scripts-are-read",
+  "file": "next/plugins/vsdd-factory/workflows/wave.js",
+  "old": "step(agent, `review-${lens}-l${LOOP}-p${k}`, W, task, { phase: 'Gate', method, data: S_REVIEW_DATA, loop: LOOP, pass: k })",
+  "new": "step(agent, `survey-${lens}-l${LOOP}-p${k}`, W, task, { phase: 'Gate', method, data: S_REVIEW_DATA, loop: LOOP, pass: k })",
+  "tests": [
+   "tests/lint/test_when_step_names.py::TestWhenStepNames::test_every_when_token_matches_a_script_step"
+  ],
+  "why": "renaming the wave review step in the script orphans review-wave's only form; the lint reads the scripts, not a typed list"
+ },
+ {
+  "id": "B-owed-row-not-level",
+  "file": "next/tests/lint/when_step_names_owed.json",
+  "old": "[]",
+  "new": "[{\"method\": \"review-wave\", \"holder\": \"nobody: found by this lint\", \"why\": \"break row: the method is level, so its holder takes the row out.\"}]",
+  "tests": [
+   "tests/lint/test_when_step_names.py::TestWhenStepNames::test_the_owed_list_is_level"
+  ],
+  "why": "a row whose method's When matches must be taken out by the holder; the lint fails while it stands"
+ },
+ {
+  "id": "B-owed-row-no-method",
+  "file": "next/tests/lint/when_step_names_owed.json",
+  "old": "[]",
+  "new": "[{\"method\": \"no-such-method-anywhere\", \"holder\": \"nobody\", \"why\": \"break row: the row names no method file that exists.\"}]",
+  "tests": [
+   "tests/lint/test_when_step_names.py::TestWhenStepNames::test_the_owed_list_is_level"
+  ],
+  "why": "a row that names no method file is named by the lint"
+ },
+ {
+  "id": "B-the-selector-knows-a-command",
+  "file": "next/tests/lint/test_when_step_names.py",
+  "old": "    if \" \" in residue or \"/\" in residue:",
+  "new": "    if \"/\" in residue:",
+  "tests": [
+   "tests/lint/test_when_step_names.py::TestWhenStepNames::test_every_when_token_matches_a_script_step"
+  ],
+  "why": "without the space exclusion the lint would judge the lens `code <story>` a step name; the shipped files then fail it"
+ },
+ {
+  "id": "B-the-p-ready-sentence-survives-orch-50",
+  "file": "next/plugins/vsdd-factory/methods/holdout-eval.md",
+  "old": "gives the `url`; `ok` false, or `ready` false, means `blocked`, with its `error` or the `log` it names. A product started for a wave",
+  "new": "gives the `url`; `ok` false, or `ready` false, means `blocked`, with its `error` or the `log` it names, or the start command the task gives. A product started for a wave",
+  "tests": [
+   "tests/unit/test_jobs_rest_cli.py::test_callers"
+  ],
+  "why": "appending ORCH-50's clause after the P-READY sentence cuts jobs-rest's pinned sentence (WR-jobs-rest-8, ORCH-399): test_callers holds every shipped method that names `env start` to it, word for word and with its full stop"
+ },
+ {
+  "id": "B-the-wildcard-is-bound-at-its-sites",
+  "file": "next/plugins/vsdd-factory/methods/review-wave.md",
+  "old": "The `review-adversary-l<loop>-p<pass>` step of a `wave` gate. From round two",
+  "new": "The `review-integration-l<loop>-p<pass>` step of a `wave` gate. From round two",
+  "tests": [
+   "tests/lint/test_when_step_names.py::TestWhenStepNames::test_every_when_token_matches_a_script_step"
+  ],
+  "why": "the review-<x>-l<y>-p<z> family is bound to literal lenses at every oneStep, oneEval and reviewStep site, so a name of that family no script builds must fail the lint, not ride the helper's wildcard (C1-2)"
+ },
+ {
+  "id": "B-the-number-form-needs-its-prefix",
+  "file": "next/tests/lint/test_when_step_names.py",
+  "old": "_NUMBER_FORM = re.compile(r\"-[rlpb]\\d+$\")",
+  "new": "_NUMBER_FORM = re.compile(r\"(?:-[rlpb])?\\d+$\")",
+  "tests": [
+   "tests/lint/test_when_step_names.py::TestWhenStepNames::test_the_selector_reads_a_number_form_not_a_digit"
+  ],
+  "why": "with the prefix optional any trailing digit makes a step name, and the selector would take the command `python3` for a step (C1-3)"
+ },
+ {
+  "id": "B-the-wave-lens-is-bound-at-its-helper",
+  "file": "next/plugins/vsdd-factory/methods/review-wave.md",
+  "old": "The `review-adversary-l<loop>-p<pass>` step of a `wave` gate.",
+  "new": "The `review-integration-l<loop>-p<pass>` step of a `wave` gate.",
+  "tests": [
+   "tests/lint/test_when_step_names.py::TestWhenStepNames::test_every_when_token_matches_a_script_step"
+  ],
+  "why": "The wave.js oneStep helper's `${lens}` is bound at its call sites (adversary, security-reviewer, ui-reviewer), so no wildcard form of that shape carries review-wave any more: an invented lens name in the method's ## When is named by no script, and the test goes red (fix-when-step-names-C1-2)."
+ },
+ {
+  "id": "B-the-holdout-lens-is-bound-at-its-const",
+  "file": "next/plugins/vsdd-factory/methods/holdout-eval.md",
+  "old": "The `review-holdout-b<i>-l<loop>-p<pass>` step of a `wave` gate",
+  "new": "The `review-integration-l<loop>-p<pass>` step of a `wave` gate",
+  "tests": [
+   "tests/lint/test_when_step_names.py::TestWhenStepNames::test_every_when_token_matches_a_script_step"
+  ],
+  "why": "verify.js's `const lens = `holdout-b${n}``` binding is read and wave.js's oneEval site names holdout-b${i + 1}: the literal-headed forms are all the method's token has, and an invented lens name passes no form (fix-when-step-names-C1-2)."
+ },
+ {
+  "id": "B-the-security-lens-is-bound-at-its-table",
+  "file": "next/plugins/vsdd-factory/methods/security-review.md",
+  "old": "The `review-security-reviewer-l<loop>-p<pass>` step of a `story`'s review loop",
+  "new": "The `review-integration-l<loop>-p<pass>` step of a `story`'s review loop",
+  "tests": [
+   "tests/lint/test_when_step_names.py::TestWhenStepNames::test_every_when_token_matches_a_script_step"
+  ],
+  "why": "story.js's lens table binds the review step's name at its tuples (adversary -> review-story-diff, security-reviewer -> security-review), so the invented lens of the family is named by no script, and the test goes red (fix-when-step-names-C1-2)."
+ },
+ {
+  "id": "B-the-const-lookup-reaches-closed-blocks",
+  "file": "next/tests/lint/test_when_step_names.py",
+  "old": "        if _in_scope(text, decl.start(), site_at):\n            return [decl.group(1)]",
+  "new": "        if True:\n            return [decl.group(1)]",
+  "tests": [
+   "tests/lint/test_when_step_names.py::TestWhenStepNames::test_a_const_out_of_the_call_blocks_is_no_binding"
+  ],
+  "why": "The last-const-anywhere lookup put back: a same-named const of a sibling block that closed before the call binds the form, and the block-scope test's review-outer-l1 turns review-inner-l1 (fix-when-step-names-C1-2)."
+ },
+ {
+  "id": "B-the-site-skip-is-back",
+  "file": "next/tests/lint/test_when_step_names.py",
+  "old": "                    # A site whose value for a needle is no literal keeps that\n                    # needle a wildcard: its forms are emitted all the same,\n                    # with its own methods (C2-1) -- the skip here is what\n                    # dropped ``analyze-${id}`` and its like.\n                    emitted = True",
+  "new": "                    if forms == [literals[0]]:\n                        continue  # this site passes no literal\n                    emitted = True",
+  "tests": [
+   "tests/lint/test_when_step_names.py::TestWhenStepNames::test_a_site_without_a_literal_keeps_its_wildcard"
+  ],
+  "why": "The skip of a site that passes no literal put back: ingest.js's chain sites (m.id, once a module) drop analyze-${id}, review-${id}-l1-p${pass} and fix-${id}-l1-p${pass} from the built forms, and the new test's analyze-m-<module> offends (fix-when-step-names-C2-1)."
+ }
 ]

@@ -14,7 +14,6 @@ parts share. Every planning gate answers one object valid against
 from __future__ import annotations
 
 import functools
-import re
 import subprocess
 from pathlib import Path
 
@@ -416,10 +415,13 @@ def _tracked_at(head_files: set[str], globs: list[str]) -> list[str]:
 
 #: What a document is, for the lack ``scaffold`` (ORCH-373): a lower-cased
 #: name that ends one of the suffixes, or whose part before the first ``.``
-#: or ``-`` is one of the stems. The brief's notes, a README, a licence or
-#: a changelog are documents, so a repository that holds only them keeps
-#: its scaffold chore. The list is short on purpose: a name it does not
-#: name counts as a source file of the product.
+#: or ``-`` is one of the stems — and then either the name holds no other
+#: dot (``README``, ``LICENSE-MIT``, ``Copying``) or the stem is written in
+#: upper-case letters only in its own spelling (``COPYING.LESSER``); a bare
+#: upper-case name the stems do not name (``NEWS``, ``TODO``) is a document
+#: too. A stem that a code suffix follows is the product's source again
+#: (``license.py``, ``readme-gen.sh``). The list is short on purpose: a name
+#: it does not name counts as a source file of the product.
 _DOCUMENTS = (
     # the suffixes, each with its separating dot
     (".md", ".markdown", ".txt", ".rst", ".adoc"),
@@ -431,35 +433,66 @@ _DOCUMENTS = (
 )
 
 #: The root configuration files that are never a source file of the
-#: product, whatever init found: the names the detection itself classes as
-#: repo-config (state/detection.py) plus ``.gitattributes``, which init
-#: leaves to ``[paths].repo_config``. A ``.gitignore`` committed after
-#: init is of the class source by fall-through and would otherwise be read
-#: as the product's first source file.
-_ROOT_CONFIG = (
-    ".gitignore", ".editorconfig", ".flake8", "rustfmt.toml", "clippy.toml",
-    ".gitattributes",
-)
+#: product, whatever init found, besides every path any of whose parts
+#: begins with a dot (``_is_root_config``): the root tool configurations
+#: the classifier leaves as source by fall-through.
+_ROOT_CONFIG = ("rustfmt.toml", "clippy.toml")
 
 
 def _is_document(rel: str) -> bool:
     """Whether the tracked file ``rel`` is a document: its lower-cased name
     ends one of the document suffixes, or the part of it before the first
-    ``.`` or ``-`` is one of the document stems (``NOTES.MD``, ``LICENSE``,
-    ``LICENSE-MIT``, ``COPYING.LESSER``, ``README``)."""
+    ``.`` or ``-`` is one of the document stems and either the name holds
+    no ``.`` or the part is written in upper-case letters only in its own
+    spelling (``NOTES.MD``, ``LICENSE``, ``LICENSE-MIT``, ``COPYING.LESSER``,
+    ``README``); a bare upper-case name with no stem (``NEWS``, ``TODO``)
+    is a document too, and a stem that a code suffix follows is source
+    again (``license.py``, ``readme-gen.sh``)."""
     suffixes, stems = _DOCUMENTS
-    name = rel.rsplit("/", 1)[-1].lower()
-    stem, dot, suffix = name.rpartition(".")
+    name = rel.rsplit("/", 1)[-1]
+    lower = name.lower()
+    stem, dot, suffix = lower.rpartition(".")
     if dot and stem and "." + suffix in suffixes:
         return True
-    return re.split("[.-]", name, maxsplit=1)[0] in stems
+    head = name.replace("-", ".").split(".", 1)[0]
+    bare = "." not in lower
+    if head.lower() in stems:
+        return bare or head.isupper()
+    return bare and head.isupper()
 
 
 def _is_root_config(rel: str) -> bool:
     """Whether the tracked file ``rel`` is a root configuration file of the
-    repository (``.gitignore``, ``.gitattributes`` and their neighbours):
-    no product source, whatever init found."""
-    return "/" not in rel and rel.lower() in _ROOT_CONFIG
+    repository: any path a part of which begins with a dot (every
+    ``.gitignore``, ``.gitattributes``, ``.editorconfig``, ``.nvmrc``,
+    ``.vscode/settings.json``, ``logs/.gitkeep``), and the named root tool
+    configurations — no product source, whatever init found."""
+    if any(part.startswith(".") for part in rel.split("/")):
+        return True
+    return rel.lower() in _ROOT_CONFIG
+
+
+def _scaffold_done(root: Path) -> bool:
+    """Whether the scaffold's repo-setup chore stands done in the plan of
+    the current cycle (the close-out's ruling): a delivered scaffold whose
+    files are all configuration is not asked for twice. A cycle record or
+    a story that cannot be read is no done chore."""
+    from ..state.cycles import cycles_open
+    from ..state.decisions import story_done
+
+    for record in cycles_open(root):
+        cycle = str(record.get("id", "") or "")
+        if not cycle:
+            continue
+        for story in stories_of(root, cycle):
+            meta = story["meta"]
+            if str(meta.get("kind", "")) != "chore":
+                continue
+            if impl_method(meta) != READINESS["scaffold"]:
+                continue
+            if story_done(root, str(story["id"])):
+                return True
+    return False
 
 
 def _has_source_file(root: Path, config, head_files: set[str],
@@ -487,7 +520,9 @@ def lacks(project, config, *, measured_suite: str = "", ci_available: bool | Non
     """What the project still needs, in D9's order (plan gate-plan.md D9):
     ``scaffold`` when ``[paths].source`` is set and no tracked file at the
     local integration head is a source file of the product (its one class
-    is ``source`` and it is no document); ``harness`` when there is no test
+    is ``source`` and it is neither a document nor a root configuration
+    file) and the scaffold's repo-setup chore stands undone in the plan of
+    the current cycle; ``harness`` when there is no test
     command, no ``junit:`` report path, no ``tests`` file, or the measured
     suite is ``none`` or ``no_report``; ``ci`` when a remote exists and CI
     is not arranged (P11's ``ci_required`` when delivery-pr is on the
@@ -500,7 +535,7 @@ def lacks(project, config, *, measured_suite: str = "", ci_available: bool | Non
         raise PlanRefused("paths_source_unset", _CANNOT_TELL_EMPTY)
     head_files = _head_files(root)
     found: list[str] = []
-    if not _has_source_file(root, config, head_files, source_globs):
+    if not _has_source_file(root, config, head_files, source_globs) and not _scaffold_done(root):
         found.append("scaffold")
     test_command = str(config.command("test") or "")
     report = _report_relative(config)

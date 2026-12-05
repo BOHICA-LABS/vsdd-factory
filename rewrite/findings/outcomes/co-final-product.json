@@ -1,0 +1,68 @@
+[
+  {
+    "id": "ORCH-372",
+    "outcome": "fixed",
+    "what_was_done": "Step 3 of methods/ingest-broad.md and of methods/ingest-deepen.md now reads 'Read the skeleton `templates/analysis.md` in the plugin directory (the parent of this file's `methods` folder) with the Read tool (the shell lists nothing outside the project), then write the analysis over it', with each method's own inventory/deepen wording kept around the sentence; tools/build.py regenerated 0 copies (the methods have no generated copies) and --check answers all-current. Test test_the_ingest_methods_read_the_skeleton_with_the_read_tool in next/tests/unit/test_co_final_product_round.py holds the sentence in both methods; one row (cofp-ingest-broad-skeleton-read-tool-out) in next/tests/unit/co_final_product_breaks.json takes the sentence out of ingest-broad.md and is held. The `git -C <root> ls-files` auto-allow note is not this round's (rules-bash's report-taker).",
+    "where": "next/plugins/vsdd-factory/methods/ingest-broad.md, next/plugins/vsdd-factory/methods/ingest-deepen.md, next/tests/unit/test_co_final_product_round.py, next/tests/unit/co_final_product_breaks.json"
+  },
+  {
+    "id": "fix-launch-by-name-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "Tests only; hooks/origin.py untouched. (1) test_copy_that_is_not_utf8_stays_unread: a saved copy holding b'\\xff\\xfe' + text gives the unread line of reason script and no entry; (2) test_a_copy_grown_past_the_cap_between_stat_and_read: vsdd.hooks.origin.os.stat monkeypatched to report a size within COPY_TEXT_MAX for a copy of COPY_TEXT_MAX + 1 bytes, the unread line; (3) test_copy_outside_the_folder_is_not_read now writes the `..` target (folder/workflows/story-<run>.js) before the `..` case, so a read there would be recorded. Three rows in next/tests/unit/launch_by_name_breaks.json (utf8-replace-decode, second-bound-out, dotdot-read-anyway); the table runs 8 of 8 held; no standing assertion weakened.",
+    "where": "next/tests/hooks/test_launch_by_name_origin.py, next/tests/unit/launch_by_name_breaks.json"
+  },
+  {
+    "id": "fix-flags-jobs-plugins-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "Tests only. Each of the ten branches got a made-tree case with its expected '<file>:<line>' problem in tests/lint/test_plugin_modules.py: a for target, a with target, a value that is no literal, a literal that is no list of strings, a tuple target, plain lists inside try/except/else/finally/with, a conftest that registers the support module, a fixture function whose own parameter takes the support fixture, and a provider whose fixture is the bare @fixture of `from pytest import fixture`. The ten breaks are rows of next/tests/unit/fix_flags_jobs_plugins_breaks.json (fjp-for-target-out, fjp-with-target-out, fjp-nonliteral-value-skips, fjp-nonstring-list-accepted, fjp-downhill-if-only, fjp-side-walks-out, fjp-tuple-targets-out, fjp-conftest-registrations-out, fjp-test-functions-only, fjp-bare-fixture-out); the table runs 15 of 15 held.",
+    "where": "next/tests/lint/test_plugin_modules.py, next/tests/unit/fix_flags_jobs_plugins_breaks.json"
+  },
+  {
+    "id": "fix-flags-jobs-plugins-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "Made on this base by the second pass the rider names; verified part by part. Part (1), the reader closed: pytest_plugins is read however it is bound - AnnAssign (test_c), AugAssign (test_d), an if body (test_e), and, from this round's cases, a for target (test_f), a with target (test_g), a value that is no literal (test_h), a list that is no list of strings (test_i), tuple-target assignment (test_k) and plain lists inside try/except/else/finally (test_j) and with (test_l), each named by file and line; the chained plain Assign (x = pytest_plugins = [...]) reads as a plain Assign. Part (2), the registration rule beside the count: problems() names every test or fixture function whose parameter is a registered support fixture the file neither defines nor registers nor gets from a conftest (made tree: test_use.py named; clean once it registers; clean once a conftest defines the fixture; clean once a conftest registers the module). The two real-tree rows of the entry (fjp-annotated-plugins-binding, fjp-registration-dropped) stood on the base and are held.",
+    "where": "next/tests/lint/test_plugin_modules.py, next/tests/unit/fix_flags_jobs_plugins_breaks.json"
+  },
+  {
+    "id": "fix-route-toolchain-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "One differential test in place of chosen cases: test_the_pending_lines_stand_for_the_person_exactly_when_the_plan_row_answers builds a table of seven states named by row (plan open; plan closed; amendment in flight under a closed plan; the closure reopened; amendment approved after the closed stamp; a bugfix route; a hotfix route), each twice with a valid toolchain file approved - once with both keys set, the reference, and once with both keys unset - and asserts that the unset build answers {kind: workflow, command: plan} exactly when the reference does, and the human line naming both keys otherwise, through vsdd status --json. Two rows in next/tests/unit/fix_route_toolchain_breaks.json: frt-route-standard-guard-dropped (`standard and` out) and frt-route-approved-clause-dropped (`or phase == approved` out); both held. No product change.",
+    "where": "next/tests/unit/test_fix_route_toolchain.py, next/tests/unit/fix_route_toolchain_breaks.json"
+  },
+  {
+    "id": "ORCH-429",
+    "outcome": "fixed",
+    "what_was_done": "The row fur-maintain-drop-commands-condition of next/tests/unit/fix_upkeep_riders_breaks.json re-pointed: its `old` is now '    lines = missing_commands_line(config, ctx.root)\\n    if lines:' (the call the fix-route-toolchain round landed), and nothing else in the row changed. The table runs 5 of 5 held, the re-pointed row among them.",
+    "where": "next/tests/unit/fix_upkeep_riders_breaks.json"
+  },
+  {
+    "id": "fix-scaffold-lack-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "The document rule of planlib.py::_is_document closed per the rider's ruling: a lower-cased name is a document when it ends a document suffix, or when its head before the first '.' or '-' is a stem and either the name holds no '.' or the head is upper-case only in its own spelling (README, LICENSE-MIT, COPYING.LESSER, CHANGELOG); a bare upper-case head with no stem (NEWS, TODO, AUTHORS, CONTRIBUTING) is a document too; a lower-case name with no suffix (notes/idea) stays source. Ruling (a): a path any of whose parts begins with a dot is a root configuration file (_is_root_config), replacing the dot names of _ROOT_CONFIG, whose list keeps rustfmt.toml and clippy.toml. Ruling (e): the scaffold branch of lacks() also accepts the repo-setup chore standing done in the plan of the current cycle (_scaffold_done), so a delivered scaffold whose files are all configuration is not asked for twice. The spec sentence of rewrite/spec/workflows/plan.md ## Readiness says the rule in the code's own spellings ('compared in lower case') and no longer says the brief's notes of any name leave the repository empty. Break rows: fsl-stem-whole-name (re-pointed; the head compared whatever follows it) and fsl-dot-part-rule-out, both held; the real-init cases of (a) to (c) are parametrized rows of test_which_repositories_lack_the_scaffold.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py, next/tests/unit/test_fix_scaffold_lack.py, next/tests/unit/fix_scaffold_lack_breaks.json, rewrite/spec/workflows/plan.md"
+  },
+  {
+    "id": "fix-scaffold-lack-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "A stem applies only where no code suffix follows it: the head is a document-stem when either the name holds no '.' (README, LICENSE-MIT, CHANGELOG, Copying) or the head is upper-case only in its own spelling (COPYING.LESSER, LICENSE.MIT); license.py, readme-gen.sh, changelog.py, notice.sh and authors.py are source again. test_which_names_are_documents turns the round-2 assertion back (assert not PL._is_document('license.py')) and adds the source spellings; COPYING.LESSER, LICENSE-MIT and README stay documents; a repository of README.md with license.py through the real init does not lack the scaffold (test_a_code_file_named_after_the_stem_is_source). Break row fsl-stem-whole-name (the head compared whatever follows it) is held by both the names test and the repository cases.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py, next/tests/unit/test_fix_scaffold_lack.py, next/tests/unit/fix_scaffold_lack_breaks.json"
+  },
+  {
+    "id": "fix-scaffold-lack-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "(1) test_which_names_are_documents asserts AUTHORS and CONTRIBUTING are documents, and their lower-case bare spellings authors and contributing, with break row fsl-authors-contributing-out held. (2) Parametrized cases for .editorconfig and .flake8 committed after init (test_root_configuration_committed_after_init, both lacking); the guarding break is fsl-dot-part-rule-out, which drops the dot-part rule that now carries the four names the old _ROOT_CONFIG listed (the dot rule is ruling (a)'s replacement; rustfmt.toml and clippy.toml stay named). (3) The lift of detection.py's local repo_configs to a module constant is left for the file's owner (state/detection.py is not on this round's lines; the dot rule dissolves the overlap but the two TOML names remain a pair with the detection's). (4) The docstring of lacks says 'neither a document nor a root configuration file'. (5) The why of fsl-stem-whole-name says what the break now does, with the twin-licences and lesser-licence cases named. (6) The split is written without re (name.replace('-', '.').split('.', 1)[0]) and the import is dropped, so the hunk stays where the round's places rule puts it. Break row fsl-scaffold-done-read-out guards ruling (e)'s product line, held by test_a_delivered_scaffold_chore_meets_the_lack.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py, next/tests/unit/test_fix_scaffold_lack.py, next/tests/unit/fix_scaffold_lack_breaks.json, rewrite/spec/workflows/plan.md"
+  },
+  {
+    "id": "fix-when-step-names-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "built_step_forms gained the binder: (a) a helper parameter's ${...} is bound per call site, and a site whose value is no literal keeps the needle as a wildcard for that site; (b) a name destructured in .map/.forEach/for-of over a const table of literal tuples takes the tuple element at its position; (c) a const ident = string or template literal above the call takes that text, its own ${...} kept as wildcards. Mechanical diff of built_step_forms before/after: WENT fix-${who}-l1-p${pass} ('story') and review-${lens}-l${LOOP}-p${k} ('holdout-eval'); CAME analyze-${id} and fix-${id}-l1-p${pass} and review-${id}-l1-p${pass} (ingest/review-extraction, C2-1's restoration), fix-story-writer-l1-p${pass} ('story'), review-holdout-b${n}-l${LOOP}-p${k} ('holdout-eval', the verify.js const binding); every shipped ## When token still matches (the whole class passes). DEVIATION FROM THE RIDER'S ROW 1, with the reason: an invented review-integration-l<loop>-p<pass> in security-review.md is still served by story.js's review-${l}-l${loop}-p${pass} wildcard, which carries security-review and which the shipped review-story-diff.md token review-<lens>-l<n>-p<k> needs (its method names the step generically); the row that proves the wave.js binding is therefore authored against review-wave.md (B-the-wave-lens-is-bound-at-its-helper, in place of review-adversary-l<loop>-p<pass>) and is held. Row B-the-holdout-lens-is-bound-at-its-const is the rider's holdout-eval.md row, held.",
+    "where": "next/tests/lint/test_when_step_names.py, next/tests/lint/fix_when_step_names_breaks.json"
+  },
+  {
+    "id": "fix-when-step-names-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "In built_step_forms' bound branch the `if forms == [literals[0]]: continue` skip is gone: a site whose value for a needle is not a literal keeps that needle as a wildcard and its forms are emitted with that site's methods; the any_bound fallback is replaced by an only-when-no-sites-at-all fallback with ms_def; site_bindings takes the site's offset as a parameter; and a site whose method value resolves to nothing statically borrows the definition's resolution, so the template's wildcard keeps the methods the definition names. Test TestWhenStepNames.test_a_site_without_a_literal_keeps_its_wildcard asserts offending_tokens('## When\\nThe `analyze-m-<module>` step.\\n', 'ingest-deepen', all_built_forms()) == [] on the shipped ingest.js. Break row B-the-site-skip-is-back puts the skip back and is held; the table runs 15 of 15 held.",
+    "where": "next/tests/lint/test_when_step_names.py, next/tests/lint/fix_when_step_names_breaks.json"
+  }
+]

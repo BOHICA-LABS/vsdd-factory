@@ -25,7 +25,21 @@ the same rule.
 
 Comparison (WB-wf-wave-3's ruling): ``<...>`` in a method token and
 ``${...}`` in a script form are both wildcards; the literals around them
-must agree exactly.
+must agree exactly. The match is two-sided (fix-when-step-names-C1-2): a
+token also matches a form when the token, its ``<...>`` read as
+wildcards, fullmatches the form's whole text -- the generic
+``review-<lens>-l<n>-p<k>`` of review-story-diff matches the concrete
+forms of story.js's pair table.
+
+Binding (fix-when-step-names-C1-2): a ``${ident}`` of a step-name
+template is bound where the script binds it statically. A parameter of
+the enclosing helper takes the literals its call sites pass; a name
+destructured from a literal pair table (``const lenses =
+[['adversary', 'review-story-diff']].concat(...)``, read by
+``lenses.map(([l, m]) => ...)``) takes the tuple element at its place,
+one form per tuple with the tuple's own element as the method; a
+``const ident =`` in an enclosing block above the call takes that text.
+Only an identifier none of these binds stays a wildcard.
 
 The two starts of the product carry ORCH-50's restart sentence directly
 after the plan's product-start sentence: a product started for a wave or a
@@ -45,6 +59,7 @@ from __future__ import annotations
 import json
 import re
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -65,6 +80,14 @@ _SUFFIX = re.compile(r"\.(md|json|toml|mjs|js|py|sh|txt)$")
 _LITERAL = re.compile(r"`(?:[^`\\]|\\.)*`|'(?:[^'\\]|\\.)*'|\"(?:[^\"\\]|\\.)*\"")
 _CALL = re.compile(r"(?<![\w$.])(?:await\s+)?(step|gated)\s*\(")
 _METHOD_RAW = re.compile(r"(?<![\w$])method\s*:\s*([^,{}]+)|(?<![\w$])method\s*[,}]")
+#: The destructuring a pair table is read through (C1-2): ``.map``,
+#: ``.forEach`` and ``for ... of``; and the pairs themselves, as the
+#: elements of a literal list of two-element lists (``const lenses =
+#: [['a', 'b']]``, the ``.concat([[...]])`` tuples beside them).
+_DESTRUCTURING = re.compile(
+    r"\.(?:map|forEach)\s*\(\s*\(?\s*\[([^\]]+)\]|for\s*\(\s*const\s+\[([^\]]+)\]\s*of"
+)
+_TABLE_PAIR = re.compile(r"\[\s*\[('([a-z-]+)',\s*'([a-z0-9-]+)')\]\s*\]")
 
 #: The workflows whose step-methods rows give a reviewer-five method, and no
 #: other workflow may be named in its ``## When`` (the analysis lint's WR-8
@@ -368,13 +391,69 @@ def _helper_defs(text: str) -> dict[str, tuple[list[str], int, int]]:
     return defs
 
 
+def _in_scope(text: str, decl_at: int, at: int) -> bool:
+    """Whether a declaration at ``decl_at`` is in scope at ``at``: no block
+    that holds both closes in between -- the brace balance from the
+    declaration to the call never goes negative (literals and comments
+    skipped). A ``const`` of a sibling block that closed before the call
+    binds nothing (C1-2)."""
+    depth = 0
+    i = decl_at
+    while i < at:
+        if text[i:i + 2] == "//":
+            end = text.find("\n", i)
+            i = at if end < 0 or end > at else end
+            continue
+        if text[i:i + 2] == "/*":
+            end = text.find("*/", i)
+            i = at if end < 0 else end + 2
+            continue
+        ch = text[i]
+        if ch in "'\"`":
+            i = _skip_literal(text, i)
+            continue
+        if ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            depth -= 1
+            if depth < 0:
+                return False
+        i += 1
+    return True
+
+
 def _site_literals(text: str, site_at: int, ident: str) -> list[str]:
-    """The literal of the ``const ident`` nearest above ``site_at``."""
-    found = re.findall(
-        rf"const\s+{re.escape(ident)}\s*=\s*(`(?:[^`\\]|\\.)*`|'(?:[^'\\]|\\.)*'|\"(?:[^\"\\]|\\.)*\")",
-        text[:site_at],
+    """The literal of the ``const ident`` nearest above ``site_at`` whose
+    block encloses the call (C1-2): a same-named ``const`` of a sibling
+    block that closed before the call is passed over."""
+    pattern = re.compile(
+        rf"const\s+{re.escape(ident)}\s*=\s*(`(?:[^`\\]|\\.)*`|'(?:[^'\\]|\\.)*'|\"(?:[^\"\\]|\\.)*\")"
     )
-    return found[-1:] if found else []
+    for decl in reversed(list(pattern.finditer(text[:site_at]))):
+        if _in_scope(text, decl.start(), site_at):
+            return [decl.group(1)]
+    return []
+
+
+def _receiver_of(zone: str, match: "re.Match") -> str:
+    """The receiver of a destructuring ``match`` in ``zone`` (C1-2): the
+    identifier the ``.map``/``.forEach`` is read from, or the iterable a
+    ``for (const [a, b] of X)`` walks."""
+    if match.group(1) is not None:
+        hit = re.search(r"([A-Za-z_$][\w$]*)\s*$", zone[:match.start()])
+        return hit.group(1) if hit else ""
+    hit = re.match(r"\s*([A-Za-z_$][\w$]*)", zone[match.end():])
+    return hit.group(1) if hit else ""
+
+
+def _const_value_above(text: str, ident: str, at: int) -> str:
+    """The value text of the ``const ident`` nearest above ``at`` whose
+    block encloses the call, or ``''``: the pairs a table binding reads."""
+    for decl in reversed(list(re.finditer(rf"const\s+{re.escape(ident)}\s*=", text[:at]))):
+        if _in_scope(text, decl.start(), at):
+            value_at = decl.end()
+            return text[value_at:_expression_end(text, value_at)]
+    return ""
 
 
 def _method_raw_of(callee: str, args: tuple[str, ...]) -> str:
@@ -439,7 +518,8 @@ def built_step_forms(directory: Path = SCRIPTS) -> list[tuple[str, frozenset[str
                     sigma.setdefault(ident, []).extend(unwrapped(one) for one in _literals(actual))
             return sigma
 
-        def site_bindings(hparams: list[str], site_args: tuple[str, ...]) -> dict:
+        def site_bindings(hparams: list[str], site_args: tuple[str, ...],
+                          site_at: int) -> dict:
             """``{param: literals}`` for one call site of a helper: what the
             site passes at each parameter's position."""
             sigma: dict[str, list[str]] = {}
@@ -452,6 +532,62 @@ def built_step_forms(directory: Path = SCRIPTS) -> list[tuple[str, frozenset[str
                 else:
                     sigma[param] = [unwrapped(one) for one in _literals(actual)]
             return sigma
+
+        def table_forms(form: str, at: int, meth_raw: str):
+            """The template ``form`` read against the literal pair table of
+            its zone (C1-2): the receiver of a ``.map(([l, m]) =>`` /
+            ``.forEach(([l, m]) =>`` / ``for (const [l, m] of X)``
+            destructuring, the ``const <receiver> =`` of literal
+            ``[['lens', 'method']]`` tuples above it (the ``.concat``
+            tuples beside them), and one of the template's ``${...}`` one
+            of the destructured names. One form per tuple, that tuple's
+            own element in each destructured name's place, the template's
+            other ``${...}`` left wildcards; when ``meth_raw`` names one of
+            the names, each form carries its own tuple's element as the
+            method. ``(forms, methods)`` -- a method of ``None`` where the
+            pair carries none -- or ``None`` when no table takes part."""
+            zone = text[max(0, at - 2500):at]
+            idents = set(re.findall(r"\$\{([A-Za-z_$][\w$]*)\}", form))
+            for found in _DESTRUCTURING.finditer(zone):
+                names = [one.strip() for one in (found.group(1) or found.group(2) or "").split(",")]
+                if not any(one in idents for one in names):
+                    continue
+                receiver = _receiver_of(zone, found)
+                if not receiver:
+                    continue
+                value = _const_value_above(text, receiver, at)
+                pairs = _TABLE_PAIR.findall(value) if value else []
+                if not pairs:
+                    continue  # no literal tuples: no table binding here
+                places = [names.index(one) for one in names if one in idents]
+                meth_at = names.index(meth_raw) if meth_raw in names else None
+                made: list[str] = []
+                methods: list[str | None] = []
+                for _quoted, lens, meth in pairs:
+                    one_form = form
+                    for i in places:
+                        if i < 2:
+                            one_form = one_form.replace("${%s}" % names[i], (lens, meth)[i])
+                    made.append(one_form)
+                    methods.append(None if meth_at is None else (lens, meth)[meth_at])
+                return made, methods
+            return None
+
+        def expanded_template(form: str, at: int) -> list[str]:
+            """The template ``form`` with each ``${ident}`` a ``const
+            ident =`` string or template literal in an enclosing block
+            above the call binds (C1-2 (c)), the binding's own ``${...}``
+            kept as wildcards. An identifier none of these binds stays a
+            wildcard. The pair tables are ``table_forms``'s, read before
+            this fallback."""
+            out = [form]
+            for ident in dict.fromkeys(re.findall(r"\$\{([A-Za-z_$][\w$]*)\}", form)):
+                values = [unwrapped(one) for one in _site_literals(text, at, ident)]
+                if not values:
+                    continue  # the wildcard stays
+                needle = "${%s}" % ident
+                out = [one.replace(needle, value) for one in out for value in values]
+            return out
 
         def meth_values(raw: str, sigma: dict[str, list[str]], site_at: int) -> list[str]:
             """The method names a raw ``method:`` value stands for under one
@@ -488,8 +624,30 @@ def built_step_forms(directory: Path = SCRIPTS) -> list[tuple[str, frozenset[str
                 )
                 ms = meth_values(meth_raw, sigma, at) if meth_raw else ["ANY"]
                 for form in literals:
-                    if _usable(form):
+                    if not _usable(form):
+                        continue
+                    # The pair table binds first (C1-2): one form per tuple,
+                    # the tuple's own element as the method, the template's
+                    # own wildcard dropped -- the generic method token
+                    # matches the concrete forms two-sided. A ``const``
+                    # binding's forms stand alone: the value is one spelling,
+                    # and the method names it.
+                    paired = table_forms(form, at, meth_raw.strip())
+                    if paired is not None:
+                        made, paired_ms = paired
+                    else:
+                        made = expanded_template(form, at) if len(literals) == 1 else [form]
+                        paired_ms = None
+                    if made == [form]:
                         methods_of.setdefault(form, set()).update(ms or [])
+                        continue
+                    for index, one in enumerate(made):
+                        if not _usable(one):
+                            continue
+                        if paired_ms is not None and paired_ms[index]:
+                            methods_of.setdefault(one, set()).update([paired_ms[index]])
+                        else:
+                            methods_of.setdefault(one, set()).update(ms or [])
                 continue
             if bound:
                 # fix-when-step-names-C1-2: the template's parameter
@@ -507,26 +665,47 @@ def built_step_forms(directory: Path = SCRIPTS) -> list[tuple[str, frozenset[str
                     else {}
                 )
                 ms_def = meth_values(meth_raw, sigma, at) if meth_raw else ["ANY"]
-                any_bound = False
+                emitted = False
                 for site_at, site_callee, site_args in site_calls:
                     if site_callee != wrapped[0] or body_at <= site_at < body_end:
                         continue
-                    sigma = site_bindings(hparams, site_args)
-                    ms = meth_values(meth_raw, sigma, site_at) if meth_raw else ["ANY"]
+                    sigma = site_bindings(hparams, site_args, site_at)
+                    # A site whose ``method:`` value resolves to nothing
+                    # statically borrows the definition's own resolution: the
+                    # forms it emits are the template's wildcards, and the
+                    # methods they serve are the ones the definition names.
+                    ms = (
+                        (meth_values(meth_raw, sigma, site_at) or ms_def)
+                        if meth_raw else ["ANY"]
+                    )
                     forms = [literals[0]]
                     for needle in bound:
                         values = sigma.get(needle[2:-1].strip(), [])
                         if not values:
                             continue  # the wildcard stays
                         forms = [one.replace(needle, value) for one in forms for value in values]
-                    if forms == [literals[0]]:
-                        continue  # this site passes no literal
-                    any_bound = True
+                    # A site whose value for a needle is no literal keeps that
+                    # needle a wildcard: its forms are emitted all the same,
+                    # with its own methods (C2-1) -- the skip here is what
+                    # dropped ``analyze-${id}`` and its like.
+                    emitted = True
                     for form in forms:
+                        # The pair table binds here too (C1-2): story.js's
+                        # review loop is a helper's ``${loop}`` at one place
+                        # and the lenses table at the other, and one form per
+                        # tuple carries its own method.
+                        paired = table_forms(form, at, meth_raw.strip())
+                        if paired is not None:
+                            made, paired_ms = paired
+                            for one, pair_ms in zip(made, paired_ms):
+                                if _usable(one):
+                                    methods_of.setdefault(one, set()).update(
+                                        [pair_ms] if pair_ms else (ms or []))
+                            continue
                         if _usable(form):
                             methods_of.setdefault(form, set()).update(ms or [])
-                if not any_bound:
-                    # no site binds a literal: the call's own form stands, as
+                if not emitted:
+                    # no call site at all: the call's own form stands, as
                     # the literal branch built it before the binding was read
                     if _usable(literals[0]):
                         methods_of.setdefault(literals[0], set()).update(ms_def or [])
@@ -584,16 +763,39 @@ def method_tokens(text: str) -> list[str]:
     return [span for span in re.findall(r"`([^`]+)`", when_section(text)) if _selected(span)]
 
 
+def _token_regex(token: str) -> str:
+    """The method token's own regex (fix-when-step-names-C1-2): every
+    ``<...>`` a wildcard, the rest literal."""
+    out = []
+    last = 0
+    for match in _PLACEHOLDER.finditer(token):
+        out.append(re.escape(token[last:match.start()]))
+        out.append(".+")
+        last = match.end()
+    out.append(re.escape(token[last:]))
+    return "".join(out)
+
+
 def offending_tokens(text: str, name: str, pairs: list[tuple[str, frozenset[str]]]) -> list[str]:
     """The step-name-shaped tokens of ``name`` no built form serves: a token
     matches a pair when the wildcards agree and the pair's call site passes
-    that method -- or any method it cannot name statically."""
-    compiled = [(_regex_of(form), methods) for form, methods in pairs]
-    return [
-        token
-        for token in method_tokens(text)
-        if not any(re.fullmatch(regex, token) and (name in methods or "ANY" in methods) for regex, methods in compiled)
-    ]
+    that method -- or any method it cannot name statically. The match is
+    two-sided (C1-2): the form's ``${...}`` read as a wildcard against the
+    token's literals, or the token's ``<...>`` read as a wildcard against
+    the form's whole text, as review-story-diff's generic
+    ``review-<lens>-l<n>-p<k>`` matches the concrete forms of story.js's
+    pair table."""
+    compiled = [(_regex_of(form), form, methods) for form, methods in pairs]
+
+    def served(token: str) -> bool:
+        token_regex = _token_regex(token)
+        return any(
+            (re.fullmatch(regex, token) or re.fullmatch(token_regex, form))
+            and (name in methods or "ANY" in methods)
+            for regex, form, methods in compiled
+        )
+
+    return [token for token in method_tokens(text) if not served(token)]
 
 
 def _owed_rows() -> list[dict]:
@@ -619,6 +821,37 @@ class TestWhenStepNames(unittest.TestCase):
             if name not in owed
         ]
         self.assertEqual(bad, [], "\n".join(bad))
+
+    def test_a_site_without_a_literal_keeps_its_wildcard(self):
+        """A helper called once with a non-literal (ingest.js's ``chain``
+        with ``m.id``, once a module) still builds its template's own
+        wildcard form: the site whose parameter value is no literal keeps
+        the ``${...}``, and a method may name the step (C2-1)."""
+        self.assertEqual(
+            offending_tokens(
+                "## When\nThe `analyze-m-<module>` step.\n",
+                "ingest-deepen", all_built_forms()),
+            [],
+        )
+
+    def test_a_const_out_of_the_call_blocks_is_no_binding(self):
+        """The ``const`` binding of a step-name template reads only what an
+        enclosing block holds (fix-when-step-names-C1-2): a same-named
+        ``const`` of a sibling block that closed before the call binds
+        nothing, and the form carries the value the call can see."""
+        with tempfile.TemporaryDirectory() as tmp:
+            script = Path(tmp) / "sample.js"
+            script.write_text(
+                "const lens = 'outer'\n"
+                "const run = () => {\n"
+                "  if (flag) { const lens = 'inner' }\n"
+                "  step('agent', `review-${lens}-l1`, '', '',\n"
+                "    { phase: 'Review', method: 'review-system' })\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            forms = dict(built_step_forms(Path(tmp)))
+        self.assertEqual(forms, {"review-outer-l1": frozenset({"review-system"})}, forms)
 
     def test_the_owed_list_is_level(self):
         """Every row names a method file whose ``## When`` still offends; a

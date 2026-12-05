@@ -1,114 +1,172 @@
 [
-  {
-    "id": "fsl-class-not-read",
-    "file": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
-    "old": "        if path_class(root / rel, root=root, config=config) == \"source\":\n            return True",
-    "new": "        if True:\n            return True",
-    "tests": [
-      "tests/unit/test_fix_scaffold_lack.py::test_which_repositories_lack_the_scaffold"
-    ],
-    "runner": "pytest",
-    "why": "Reading the class not at all makes every non-document a source file, so the repository of a README, a .gitignore and a pyproject.toml stops lacking the scaffold and the manifest case fails."
-  },
-  {
-    "id": "fsl-docs-counted",
-    "file": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
-    "old": "        if path_class(root / rel, root=root, config=config) == \"source\":",
-    "new": "        if path_class(root / rel, root=root, config=config) in (\"source\", \"docs\"):",
-    "tests": [
-      "tests/unit/test_fix_scaffold_lack.py::test_which_repositories_lack_the_scaffold"
-    ],
-    "runner": "pytest",
-    "why": "Counting a file of the class docs as a source file makes the repository of docs/conf.py and docs/index.rst (init finds docs/, so conf.py is of the class docs and has no document suffix) stop lacking the scaffold, and that case fails."
-  },
-  {
-    "id": "fsl-documents-counted",
-    "file": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
-    "old": "        if _is_document(rel):\n            continue",
-    "new": "        if False:\n            continue",
-    "tests": [
-      "tests/unit/test_fix_scaffold_lack.py::test_the_proofs_recipe_from_init_to_the_plan",
-      "tests/unit/test_fix_scaffold_lack.py::test_which_repositories_lack_the_scaffold"
-    ],
-    "runner": "pytest",
-    "why": "Documents counted again are read as source under init's [\"**\"], so the brief's notes and the README-plus-licence repositories stop lacking the scaffold and both cases fail."
-  },
-  {
-    "id": "fsl-suffix-anywhere",
-    "file": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
-    "old": "    if dot and stem and \".\" + suffix in suffixes:\n        return True",
-    "new": "    if dot and stem:\n        return any(one in name for one in suffixes)",
-    "tests": [
-      "tests/unit/test_fix_scaffold_lack.py::test_which_names_are_documents"
-    ],
-    "runner": "pytest",
-    "why": "Applying the suffix test anywhere in the name makes notes.md.py a document, and the names test holds that it is a source file."
-  },
-  {
-    "id": "fsl-stem-whole-name",
-    "file": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
-    "old": "    return re.split(\"[.-]\", name, maxsplit=1)[0] in stems",
-    "new": "    return name in stems",
-    "tests": [
-      "tests/unit/test_fix_scaffold_lack.py::test_which_repositories_lack_the_scaffold"
-    ],
-    "runner": "pytest",
-    "why": "Comparing the stem on the whole name reads neither the bare README nor LICENSE-MIT as documents, and the bare-README and twin-licences cases fail."
-  },
-  {
-    "id": "fsl-case-sensitive",
-    "file": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
-    "old": "    name = rel.rsplit(\"/\", 1)[-1].lower()",
-    "new": "    name = rel.rsplit(\"/\", 1)[-1]",
-    "tests": [
-      "tests/unit/test_fix_scaffold_lack.py::test_which_names_are_documents"
-    ],
-    "runner": "pytest",
-    "why": "A case-sensitive comparison stops NOTES.MD, LICENSE and Licence.txt being documents, and the names test holds that they are."
-  },
-  {
-    "id": "fsl-root-config-dropped",
-    "file": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
-    "old": "        if _is_root_config(rel):\n            continue",
-    "new": "        if False:\n            continue",
-    "tests": [
-      "tests/unit/test_fix_scaffold_lack.py::test_which_repositories_lack_the_scaffold",
-      "tests/unit/test_fix_scaffold_lack.py::test_a_gitignore_committed_after_init"
-    ],
-    "runner": "pytest",
-    "why": "With the root-configuration branch dropped, a .gitattributes or a .gitignore committed after init is of the class source by fall-through and counts as the product's first source file, so both cases stop lacking the scaffold and fail."
-  },
-  {
-    "id": "fsl-no-early-stop",
-    "file": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
-    "old": "        if path_class(root / rel, root=root, config=config) == \"source\":\n            return True\n    return False",
-    "new": "        if path_class(root / rel, root=root, config=config) == \"source\":\n            continue\n    return False",
-    "tests": [
-      "tests/unit/test_fix_scaffold_lack.py::test_one_classification_pays_for_a_large_repository"
-    ],
-    "runner": "pytest",
-    "why": "With the early stop dropped the reader classifies a file a head file instead of stopping at the first source file, and the large-repository case counts the calls."
-  },
-  {
-    "id": "fsl-scaffold-never",
-    "file": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
-    "old": "    if not _has_source_file(root, config, head_files, source_globs):\n        found.append(\"scaffold\")",
-    "new": "    if False:\n        found.append(\"scaffold\")",
-    "tests": [
-      "tests/unit/test_fix_scaffold_lack.py::test_the_proofs_recipe_from_init_to_the_plan"
-    ],
-    "runner": "pytest",
-    "why": "The lack never found leaves the proof's recipe without its scaffold, and the recipe test holds that the lack and the harness are named together."
-  },
-  {
-    "id": "fsl-scaffold-always",
-    "file": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
-    "old": "    found: list[str] = []",
-    "new": "    found: list[str] = [\"scaffold\"]",
-    "tests": [
-      "tests/unit/test_fix_scaffold_lack.py::test_which_repositories_lack_the_scaffold"
-    ],
-    "runner": "pytest",
-    "why": "The lack found for every repository takes the scaffold from a package at the root, and the root-package case fails."
-  }
+ {
+  "id": "fsl-class-not-read",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
+  "old": "        if path_class(root / rel, root=root, config=config) == \"source\":\n            return True",
+  "new": "        if True:\n            return True",
+  "tests": [
+   "tests/unit/test_fix_scaffold_lack.py::test_which_repositories_lack_the_scaffold"
+  ],
+  "runner": "pytest",
+  "why": "Reading the class not at all makes every non-document a source file, so the repository of a README, a .gitignore and a pyproject.toml stops lacking the scaffold and the manifest case fails."
+ },
+ {
+  "id": "fsl-docs-counted",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
+  "old": "        if path_class(root / rel, root=root, config=config) == \"source\":",
+  "new": "        if path_class(root / rel, root=root, config=config) in (\"source\", \"docs\"):",
+  "tests": [
+   "tests/unit/test_fix_scaffold_lack.py::test_which_repositories_lack_the_scaffold"
+  ],
+  "runner": "pytest",
+  "why": "Counting a file of the class docs as a source file makes the repository of docs/conf.py and docs/index.rst (init finds docs/, so conf.py is of the class docs and has no document suffix) stop lacking the scaffold, and that case fails."
+ },
+ {
+  "id": "fsl-documents-counted",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
+  "old": "        if _is_document(rel):\n            continue",
+  "new": "        if False:\n            continue",
+  "tests": [
+   "tests/unit/test_fix_scaffold_lack.py::test_the_proofs_recipe_from_init_to_the_plan",
+   "tests/unit/test_fix_scaffold_lack.py::test_which_repositories_lack_the_scaffold"
+  ],
+  "runner": "pytest",
+  "why": "Documents counted again are read as source under init's [\"**\"], so the brief's notes and the README-plus-licence repositories stop lacking the scaffold and both cases fail."
+ },
+ {
+  "id": "fsl-suffix-anywhere",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
+  "old": "    if dot and stem and \".\" + suffix in suffixes:\n        return True",
+  "new": "    if dot and stem:\n        return any(one in name for one in suffixes)",
+  "tests": [
+   "tests/unit/test_fix_scaffold_lack.py::test_which_names_are_documents"
+  ],
+  "runner": "pytest",
+  "why": "Applying the suffix test anywhere in the name makes notes.md.py a document, and the names test holds that it is a source file."
+ },
+ {
+  "id": "fsl-stem-whole-name",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
+  "old": "    if head.lower() in stems:\n        return bare or head.isupper()\n    return bare and head.isupper()",
+  "new": "    return head.lower() in stems",
+  "tests": [
+   "tests/unit/test_fix_scaffold_lack.py::test_which_names_are_documents",
+   "tests/unit/test_fix_scaffold_lack.py::test_which_repositories_lack_the_scaffold"
+  ],
+  "runner": "pytest",
+  "why": "The head compared whatever follows it reads license.py as the licence document again: test_which_names_are_documents fails on its license.py assertion, test_a_code_file_named_after_the_stem_is_source fails on the README-with-license.py repository, and with them the a-python-module-named-after-the-licence and an-upper-case-news-file cases of test_which_repositories_lack_the_scaffold; the bare-README, twin-licences and lesser-licence cases still pass."
+ },
+ {
+  "id": "fsl-case-sensitive",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
+  "old": "    name = rel.rsplit(\"/\", 1)[-1]\n    lower = name.lower()",
+  "new": "    name = rel.rsplit(\"/\", 1)[-1]\n    lower = name",
+  "tests": [
+   "tests/unit/test_fix_scaffold_lack.py::test_which_names_are_documents"
+  ],
+  "runner": "pytest",
+  "why": "A case-sensitive comparison stops NOTES.MD, LICENSE and Licence.txt being documents, and the names test holds that they are."
+ },
+ {
+  "id": "fsl-root-config-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
+  "old": "        if _is_root_config(rel):\n            continue",
+  "new": "        if False:\n            continue",
+  "tests": [
+   "tests/unit/test_fix_scaffold_lack.py::test_which_repositories_lack_the_scaffold",
+   "tests/unit/test_fix_scaffold_lack.py::test_a_gitignore_committed_after_init"
+  ],
+  "runner": "pytest",
+  "why": "With the root-configuration branch dropped, a .gitattributes or a .gitignore committed after init is of the class source by fall-through and counts as the product's first source file, so both cases stop lacking the scaffold and fail."
+ },
+ {
+  "id": "fsl-no-early-stop",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
+  "old": "        if path_class(root / rel, root=root, config=config) == \"source\":\n            return True\n    return False",
+  "new": "        if path_class(root / rel, root=root, config=config) == \"source\":\n            continue\n    return False",
+  "tests": [
+   "tests/unit/test_fix_scaffold_lack.py::test_one_classification_pays_for_a_large_repository"
+  ],
+  "runner": "pytest",
+  "why": "With the early stop dropped the reader classifies a file a head file instead of stopping at the first source file, and the large-repository case counts the calls."
+ },
+ {
+  "id": "fsl-scaffold-never",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
+  "old": "    if not _has_source_file(root, config, head_files, source_globs) and not _scaffold_done(root):\n        found.append(\"scaffold\")",
+  "new": "    if False:\n        found.append(\"scaffold\")",
+  "tests": [
+   "tests/unit/test_fix_scaffold_lack.py::test_the_proofs_recipe_from_init_to_the_plan"
+  ],
+  "runner": "pytest",
+  "why": "The lack never found leaves the proof's recipe without its scaffold, and the recipe test holds that the lack and the harness are named together."
+ },
+ {
+  "id": "fsl-dot-part-rule-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
+  "old": "    if any(part.startswith(\".\") for part in rel.split(\"/\")):\n        return True",
+  "new": "    if False:\n        return True",
+  "tests": [
+   "tests/unit/test_fix_scaffold_lack.py::test_which_repositories_lack_the_scaffold",
+   "tests/unit/test_fix_scaffold_lack.py::test_a_gitignore_committed_after_init",
+   "tests/unit/test_fix_scaffold_lack.py::test_root_configuration_committed_after_init"
+  ],
+  "runner": "pytest",
+  "why": "The dot rule dropped: a .pre-commit-config.yaml, a .vscode/settings.json, a .gitattributes or a .editorconfig committed after init is of the class source by fall-through and counts as the product's first source file, and those cases stop lacking the scaffold."
+ },
+ {
+  "id": "fsl-authors-contributing-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
+  "old": "    (\"license\", \"licence\", \"copying\", \"notice\",\n     \"readme\", \"changelog\", \"authors\", \"contributing\"),",
+  "new": "    (\"license\", \"licence\", \"copying\", \"notice\",\n     \"readme\", \"changelog\"),",
+  "tests": [
+   "tests/unit/test_fix_scaffold_lack.py::test_which_names_are_documents"
+  ],
+  "runner": "pytest",
+  "why": "The two stems dropped, AUTHORS and CONTRIBUTING read as source files again by the bare upper-case rule's absence, and the lower-case bare names authors and contributing read as source files by fall-through: the names test holds that all four are documents."
+ },
+ {
+  "id": "fsl-scaffold-done-read-out",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
+  "old": "    if not _has_source_file(root, config, head_files, source_globs) and not _scaffold_done(root):\n        found.append(\"scaffold\")",
+  "new": "    if not _has_source_file(root, config, head_files, source_globs):\n        found.append(\"scaffold\")",
+  "tests": [
+   "tests/unit/test_fix_scaffold_lack.py::test_a_delivered_scaffold_chore_meets_the_lack"
+  ],
+  "runner": "pytest",
+  "why": "The done chore unread, a delivered scaffold whose files are all configuration is asked for twice: the delivered-chore case stops being met and the test holds that it is."
+ },
+ {
+  "id": "fsl-scaffold-kind-guard-off",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
+  "old": "            if str(meta.get(\"kind\", \"\")) != \"chore\":\n                continue",
+  "new": "            if False:\n                continue",
+  "tests": [
+   "tests/unit/test_fix_scaffold_lack.py::test_a_delivered_scaffold_chore_meets_the_lack"
+  ],
+  "runner": "pytest",
+  "why": "The kind guard off, a delivered story of another kind carrying the repo-setup method stands for the scaffold's chore: the lack leaves before S-0.01 is delivered, and the delivered-chore case fails (co-final-product-C1-1)."
+ },
+ {
+  "id": "fsl-scaffold-method-guard-off",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
+  "old": "            if impl_method(meta) != READINESS[\"scaffold\"]:\n                continue",
+  "new": "            if False:\n                continue",
+  "tests": [
+   "tests/unit/test_fix_scaffold_lack.py::test_a_delivered_scaffold_chore_meets_the_lack"
+  ],
+  "runner": "pytest",
+  "why": "The method guard off, a delivered chore of another method (the toolchain chore) stands for the scaffold's chore: the lack leaves before S-0.01 is delivered, and the delivered-chore case fails (co-final-product-C1-1)."
+ },
+ {
+  "id": "fsl-scaffold-always",
+  "file": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py",
+  "old": "    found: list[str] = []",
+  "new": "    found: list[str] = [\"scaffold\"]",
+  "tests": [
+   "tests/unit/test_fix_scaffold_lack.py::test_which_repositories_lack_the_scaffold"
+  ],
+  "runner": "pytest",
+  "why": "The lack found for every repository takes the scaffold from a package at the root, and the root-package case fails."
+ }
 ]

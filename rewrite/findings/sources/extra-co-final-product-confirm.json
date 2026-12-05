@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-product-C1-1",
+    "origin": "co-final-product, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/planlib.py::_scaffold_done; next/tests/unit/test_fix_scaffold_lack.py::test_a_delivered_scaffold_chore_meets_the_lack",
+    "problem": "Caused by this round's fix, ruling (e). No test reaches the two guards of the new _scaffold_done. Each guard was broken alone in a scratch clone of the mark f67f233e. `if str(meta.get(\"kind\", \"\")) != \"chore\":\\n                continue` made `if False:` left test_fix_scaffold_lack.py at 26 passed. So did `if impl_method(meta) != READINESS[\"scaffold\"]:\\n                continue` made `if False:`. Each break also left these files at 110 passed, 1 skipped: test_fix_scaffold_lack.py, test_gate_plan_lib.py, test_gate_plan_checks.py, test_gate_plan_cli.py, test_gate_plan_schedule.py, test_gate_plan_admit.py, test_wf_plan_seam.py, test_flags_plan_choice.py and test_wf_feature_import.py. Under either break, a delivered story of any kind, or a delivered chore of another method in an open cycle (the harness's toolchain chore), meets the lack 'scaffold' of a repository that holds no source file. The one test of (e) holds only one story, the repo-setup chore. The rider asks that test to go 'through the real commands', but it calls PL.lacks directly, after a fixture closure_update. Not on the path of ordinary use: the schedule puts the scaffold first, so another chore delivered before it is rare.",
+    "proposed_resolution": "In next/tests/unit/test_fix_scaffold_lack.py, beside test_a_delivered_scaffold_chore_meets_the_lack: before S-0.01 is delivered, deliver (delivery.merged_sha through closure_update) a chore S-0.02 whose impl_method is toolchain, and a story of another kind whose impl_method is repo-setup; assert 'scaffold' is still in lacks; then deliver S-0.01 and assert it is gone. Read the same case once through the real command path as well: gate_plan.evaluate's P-READY, or `vsdd status --json`, gives no 'lack: scaffold' finding once the chore is done. Add two rows to next/tests/unit/fix_scaffold_lack_breaks.json, one per guard (`if False:` in place of each `continue` condition), each naming the new test; both must be held.",
+    "packages": ["G5"],
+    "on_slice_path": false
+  }
+]

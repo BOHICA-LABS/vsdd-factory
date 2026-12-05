@@ -48,5 +48,115 @@
    "tests/lint/test_plugin_modules.py::test_no_test_module_is_a_plugin"
   ],
   "why": "the cli file takes patches and finish from the support module: with its registration gone the file neither defines the fixtures nor gets them from a conftest, and the registration rule of the lint names it (fix-flags-jobs-plugins-C1-2)"
+ },
+ {
+  "id": "fjp-for-target-out",
+  "file": "next/tests/lint/test_plugin_modules.py",
+  "old": "        elif isinstance(node, (ast.For, ast.AsyncFor)):\n            if \"pytest_plugins\" in _bound_names(node.target):\n                yield (\"form\", node.lineno)",
+  "new": "",
+  "tests": [
+   "tests/lint/test_plugin_modules.py::test_a_test_module_in_a_list_is_named"
+  ],
+  "runner": "pytest",
+  "why": "The for-target branch removed: a ``for pytest_plugins in ...`` binding passes unreported, and the made tree's for case loses its problem (fix-flags-jobs-plugins-C2-1)."
+ },
+ {
+  "id": "fjp-with-target-out",
+  "file": "next/tests/lint/test_plugin_modules.py",
+  "old": "        elif isinstance(node, (ast.With, ast.AsyncWith)):\n            for item in node.items:\n                if item.optional_vars and \"pytest_plugins\" in _bound_names(item.optional_vars):\n                    yield (\"form\", node.lineno)",
+  "new": "",
+  "tests": [
+   "tests/lint/test_plugin_modules.py::test_a_test_module_in_a_list_is_named"
+  ],
+  "runner": "pytest",
+  "why": "The with-target branch removed: a ``with ... as pytest_plugins`` binding passes unreported, and the made tree's with case loses its problem (fix-flags-jobs-plugins-C2-1)."
+ },
+ {
+  "id": "fjp-nonliteral-value-skips",
+  "file": "next/tests/lint/test_plugin_modules.py",
+  "old": "            except (ValueError, SyntaxError):\n                yield (\"form\", node.lineno)\n                continue",
+  "new": "            except (ValueError, SyntaxError):\n                continue",
+  "tests": [
+   "tests/lint/test_plugin_modules.py::test_a_test_module_in_a_list_is_named"
+  ],
+  "runner": "pytest",
+  "why": "The no-literal branch made to skip: a value that is no literal (``pytest_plugins = [X]``) passes unreported, and the made tree's case loses its problem (fix-flags-jobs-plugins-C2-1)."
+ },
+ {
+  "id": "fjp-nonstring-list-accepted",
+  "file": "next/tests/lint/test_plugin_modules.py",
+  "old": "            else:\n                yield (\"form\", node.lineno)",
+  "new": "            else:\n                pass",
+  "tests": [
+   "tests/lint/test_plugin_modules.py::test_a_test_module_in_a_list_is_named"
+  ],
+  "runner": "pytest",
+  "why": "A literal that is no list of strings accepted (``pytest_plugins = [1]``), and the made tree's case loses its problem (fix-flags-jobs-plugins-C2-1)."
+ },
+ {
+  "id": "fjp-downhill-if-only",
+  "file": "next/tests/lint/test_plugin_modules.py",
+  "old": "_DOWNHILL = (ast.If, ast.Try, ast.With, ast.AsyncWith)",
+  "new": "_DOWNHILL = (ast.If,)",
+  "tests": [
+   "tests/lint/test_plugin_modules.py::test_a_test_module_in_a_list_is_named"
+  ],
+  "runner": "pytest",
+  "why": "The walk cut to if-bodies: the plain lists inside try, with, else, finally and except pass unreported, and the made tree's cases lose their problems (fix-flags-jobs-plugins-C2-1)."
+ },
+ {
+  "id": "fjp-side-walks-out",
+  "file": "next/tests/lint/test_plugin_modules.py",
+  "old": "            yield from _statements(getattr(node, \"orelse\", []))\n            yield from _statements(getattr(node, \"finalbody\", []))\n            for handler in getattr(node, \"handlers\", []):\n                yield from _statements(handler.body)",
+  "new": "",
+  "tests": [
+   "tests/lint/test_plugin_modules.py::test_a_test_module_in_a_list_is_named"
+  ],
+  "runner": "pytest",
+  "why": "The walk of orelse, finalbody and the except handlers removed, and the else, finally and except cases lose their problems (fix-flags-jobs-plugins-C2-1)."
+ },
+ {
+  "id": "fjp-tuple-targets-out",
+  "file": "next/tests/lint/test_plugin_modules.py",
+  "old": "    if isinstance(target, (ast.Tuple, ast.List)):\n        names = []\n        for element in target.elts:\n            names.extend(_bound_names(element))\n        return names",
+  "new": "    if isinstance(target, (ast.Tuple, ast.List)):\n        return []",
+  "tests": [
+   "tests/lint/test_plugin_modules.py::test_a_test_module_in_a_list_is_named"
+  ],
+  "runner": "pytest",
+  "why": "The tuple and list targets unread: ``a, pytest_plugins = 1, [...]`` binds nothing the reader sees, and the made tree's case loses its problem (fix-flags-jobs-plugins-C2-1)."
+ },
+ {
+  "id": "fjp-conftest-registrations-out",
+  "file": "next/tests/lint/test_plugin_modules.py",
+  "old": "            for binding in _plugin_bindings(tree):\n                if binding[0] == \"list\":\n                    for name in binding[2]:\n                        names |= _module_fixtures(name, base, cache)",
+  "new": "",
+  "tests": [
+   "tests/lint/test_plugin_modules.py::test_a_fixture_user_that_registers_nothing_is_named"
+  ],
+  "runner": "pytest",
+  "why": "The modules a conftest registers ignored: a conftest that registers the support module provides its fixtures no longer, and the clean conftest case is named (fix-flags-jobs-plugins-C2-1)."
+ },
+ {
+  "id": "fjp-test-functions-only",
+  "file": "next/tests/lint/test_plugin_modules.py",
+  "old": "            if not (node.name.startswith(\"test_\") or node.name in defined):\n                continue",
+  "new": "            if not node.name.startswith(\"test_\"):\n                continue",
+  "tests": [
+   "tests/lint/test_plugin_modules.py::test_a_fixture_user_that_registers_nothing_is_named"
+  ],
+  "runner": "pytest",
+  "why": "The parameters of fixture functions dropped: a user file whose own fixture takes the support fixture passes unreported, and the made tree's wrapped case loses its problem (fix-flags-jobs-plugins-C2-1)."
+ },
+ {
+  "id": "fjp-bare-fixture-out",
+  "file": "next/tests/lint/test_plugin_modules.py",
+  "old": "            marked = (\n                isinstance(decorator, ast.Attribute)\n                and decorator.attr == \"fixture\"\n                and isinstance(decorator.value, ast.Name)\n                and decorator.value.id == \"pytest\"\n            ) or (isinstance(decorator, ast.Name) and decorator.id == \"fixture\")",
+  "new": "            marked = (\n                isinstance(decorator, ast.Attribute)\n                and decorator.attr == \"fixture\"\n                and isinstance(decorator.value, ast.Name)\n                and decorator.value.id == \"pytest\"\n            )",
+  "tests": [
+   "tests/lint/test_plugin_modules.py::test_a_fixture_user_that_registers_nothing_is_named"
+  ],
+  "runner": "pytest",
+  "why": "The bare ``@fixture`` of ``from pytest import fixture`` no longer read: the support module's fixture is no provider, and the made tree's finish case loses its problem (fix-flags-jobs-plugins-C2-1)."
  }
 ]

@@ -226,7 +226,10 @@ def test_the_lists_are_found():
 def test_a_test_module_in_a_list_is_named(tmp_path):
     """The class itself, on a made tree: a list that names a test module, one
     that names a module with no file, and the bindings of pytest_plugins that
-    are no plain list."""
+    are no plain list. Every branch of the reader is reached by a case of its
+    own: a for target, a with target, a value that is no literal, a literal
+    that is no list of strings, a tuple's target, and a plain list inside
+    ``try``, ``except``, ``else``, ``finally`` and ``with`` (C2-1)."""
     tests = tmp_path / "tests" / "unit"
     tests.mkdir(parents=True)
     (tests / "helpers.py").write_text("", encoding="utf-8")
@@ -235,12 +238,33 @@ def test_a_test_module_in_a_list_is_named(tmp_path):
     (tests / "test_c.py").write_text('pytest_plugins: list[str] = ["tests.unit.test_b"]\n', encoding="utf-8")
     (tests / "test_d.py").write_text('pytest_plugins = []\npytest_plugins += ["tests.unit.test_b"]\n', encoding="utf-8")
     (tests / "test_e.py").write_text("if True:\n    pytest_plugins = ['tests.unit.test_b']\n", encoding="utf-8")
+    (tests / "test_f.py").write_text('for pytest_plugins in [["tests.unit.test_b"]]:\n    pass\n', encoding="utf-8")
+    (tests / "test_g.py").write_text("import contextlib\nwith contextlib.nullcontext(['tests.unit.test_b']) as pytest_plugins:\n    pass\n", encoding="utf-8")
+    (tests / "test_h.py").write_text('X = "tests.unit.test_b"\npytest_plugins = [X]\n', encoding="utf-8")
+    (tests / "test_i.py").write_text("pytest_plugins = [1]\n", encoding="utf-8")
+    (tests / "test_j.py").write_text(
+        "try:\n    pytest_plugins = ['tests.unit.test_b']\nexcept ImportError:\n"
+        "    pytest_plugins = ['tests.unit.test_b']\nelse:\n"
+        "    pytest_plugins = ['tests.unit.test_b']\nfinally:\n"
+        "    pytest_plugins = ['tests.unit.test_b']\n", encoding="utf-8")
+    (tests / "test_k.py").write_text('a, pytest_plugins = 1, ["tests.unit.test_b"]\n', encoding="utf-8")
+    (tests / "test_l.py").write_text('with open("x") as handle:\n    pytest_plugins = ["tests.unit.test_b"]\n', encoding="utf-8")
     assert problems(tmp_path / "tests", tmp_path) == [
         "tests/unit/test_a.py:1: pytest_plugins names the test module tests.unit.test_b",
         "tests/unit/test_b.py:1: pytest_plugins names tests.unit.gone, which is no file",
         "tests/unit/test_c.py:1: pytest_plugins is bound in another form than one plain list",
         "tests/unit/test_d.py:2: pytest_plugins is bound in another form than one plain list",
         "tests/unit/test_e.py:2: pytest_plugins names the test module tests.unit.test_b",
+        "tests/unit/test_f.py:1: pytest_plugins is bound in another form than one plain list",
+        "tests/unit/test_g.py:2: pytest_plugins is bound in another form than one plain list",
+        "tests/unit/test_h.py:2: pytest_plugins is bound in another form than one plain list",
+        "tests/unit/test_i.py:1: pytest_plugins is bound in another form than one plain list",
+        "tests/unit/test_j.py:2: pytest_plugins names the test module tests.unit.test_b",
+        "tests/unit/test_j.py:6: pytest_plugins names the test module tests.unit.test_b",
+        "tests/unit/test_j.py:8: pytest_plugins names the test module tests.unit.test_b",
+        "tests/unit/test_j.py:4: pytest_plugins names the test module tests.unit.test_b",
+        "tests/unit/test_k.py:1: pytest_plugins is bound in another form than one plain list",
+        "tests/unit/test_l.py:2: pytest_plugins names the test module tests.unit.test_b",
     ]
 
 
@@ -270,3 +294,49 @@ def test_a_fixture_user_that_registers_nothing_is_named(tmp_path):
     (tests / "test_use.py").write_text(user, encoding="utf-8")
     (tests / "conftest.py").write_text("@pytest.fixture\ndef patches():\n    return 1\n", encoding="utf-8")
     assert problems(tmp_path / "tests", tmp_path) == []
+    # A conftest whose pytest_plugins registers the support module provides
+    # its fixtures to the files below it (C2-1, the eighth branch).
+    (tests / "conftest.py").write_text(
+        'pytest_plugins = ["tests.unit.support"]\n', encoding="utf-8"
+    )
+    (tests / "test_conf.py").write_text(user, encoding="utf-8")
+    assert problems(tmp_path / "tests", tmp_path) == []
+    # A fixture function whose own parameter is a support fixture is a user
+    # too: the rule is not for test functions alone (C2-1, the ninth).
+    (tests / "conftest.py").write_text("", encoding="utf-8")
+    (tests / "test_wrap.py").write_text(
+        "@pytest.fixture\ndef wrapped(patches):\n    return patches\n",
+        encoding="utf-8",
+    )
+    assert problems(tmp_path / "tests", tmp_path) == [
+        "tests/unit/test_conf.py:1: test_uses takes the fixture patches,"
+        " which the file neither defines nor registers and no conftest on its path provides",
+        "tests/unit/test_use.py:1: test_uses takes the fixture patches,"
+        " which the file neither defines nor registers and no conftest on its path provides",
+        "tests/unit/test_wrap.py:2: wrapped takes the fixture patches,"
+        " which the file neither defines nor registers and no conftest on its path provides",
+    ]
+    # A provider whose fixture is the bare ``@fixture`` of ``from pytest
+    # import fixture`` is a provider all the same, and its unregistered user
+    # is named (C2-1, the tenth).
+    (tests / "test_else.py").write_text(
+        'pytest_plugins = ["tests.unit.support", "tests.unit.second"]\n',
+        encoding="utf-8",
+    )
+    (tests / "second.py").write_text(
+        "from pytest import fixture\n\n@fixture\ndef finish():\n    return 2\n",
+        encoding="utf-8",
+    )
+    (tests / "test_finish.py").write_text(
+        "def test_end(finish):\n    assert finish\n", encoding="utf-8"
+    )
+    assert problems(tmp_path / "tests", tmp_path) == [
+        "tests/unit/test_conf.py:1: test_uses takes the fixture patches,"
+        " which the file neither defines nor registers and no conftest on its path provides",
+        "tests/unit/test_finish.py:1: test_end takes the fixture finish,"
+        " which the file neither defines nor registers and no conftest on its path provides",
+        "tests/unit/test_use.py:1: test_uses takes the fixture patches,"
+        " which the file neither defines nor registers and no conftest on its path provides",
+        "tests/unit/test_wrap.py:2: wrapped takes the fixture patches,"
+        " which the file neither defines nor registers and no conftest on its path provides",
+    ]

@@ -49,5 +49,35 @@
       "tests/hooks/test_launch_by_name_origin.py::test_unusable_copies_stay_unread"
     ],
     "why": "The bound taken out: a copy larger than the platform's own limit on a script's text is read and recorded, and the case that must stay the unread line becomes an entry."
+  },
+  {
+    "id": "launch-by-name-utf8-replace-decode",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/origin.py",
+    "old": "        return data.decode(\"utf-8\")",
+    "new": "        return data.decode(\"utf-8\", \"replace\")",
+    "tests": [
+      "tests/hooks/test_launch_by_name_origin.py::test_copy_that_is_not_utf8_stays_unread"
+    ],
+    "why": "The strict decode made forgiving: a saved copy that is no UTF-8 is digested with replacement characters and recorded as an entry with no name, where the ruling gives a copy that cannot be read the unread line of reason script (fix-launch-by-name-C1-2)."
+  },
+  {
+    "id": "launch-by-name-second-bound-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/origin.py",
+    "old": "    if len(data) > COPY_TEXT_MAX:  # the copy grew between the stat and the read\n        return \"\"",
+    "new": "    if False:  # the copy grew between the stat and the read\n        return \"\"",
+    "tests": [
+      "tests/hooks/test_launch_by_name_origin.py::test_a_copy_grown_past_the_cap_between_stat_and_read"
+    ],
+    "why": "The second bound after the read taken out: with the stat lied within the cap, a copy a byte over it is read and recorded where the unread line is owed (fix-launch-by-name-C1-2)."
+  },
+  {
+    "id": "launch-by-name-dotdot-read-anyway",
+    "file": "next/plugins/vsdd-factory/py/vsdd/hooks/origin.py",
+    "old": "    if os.path.dirname(os.path.realpath(path)) != scripts:\n        return \"\"",
+    "new": "    if \"..\" in path:\n        return path\n    if os.path.dirname(os.path.realpath(path)) != scripts:\n        return \"\"",
+    "tests": [
+      "tests/hooks/test_launch_by_name_origin.py::test_copy_outside_the_folder_is_not_read"
+    ],
+    "why": "The ``..`` path read before the folder comparison: with the target written, the copy at <scripts>/../story-<run>.js is digested and an entry stands where the unread line is owed (fix-launch-by-name-C1-2)."
   }
 ]
