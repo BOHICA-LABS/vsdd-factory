@@ -6207,3 +6207,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 18:06 on 2026-12-04: the joins still owed read ahead in scratch: fifteen clean, three expected stops, one new stop of fix-origin-riders (a fork writes a resolver), one meeting noted for origin-proof; the director answered on parallel work. Written at 18:06.
 
 - 18:15 on 2026-12-04: the gauge said too slow; the queue at the model server measured by the short answers (42 s against 14 s an hour before): the brownfield ingest leg stopped, new lanes off the chain held; fix-review-data-r4 closed clean, sealed, folded, joining. Written at 18:15.
+
+- 18:21 on 2026-12-04: the second greenfield rehearsal stopped at a question to a person (the test_report command); a fork reads its closing. Written at 18:21.
