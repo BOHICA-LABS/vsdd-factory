@@ -1,0 +1,14 @@
+[
+  {
+    "id": "fix-joined-tool-line-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "In cmd_driver.py::_spoken_line the pause id is spelled as one shell word with shlex.quote: f\"vsdd driver pause {shlex.quote(word)}\", so the line the refusal tells a session to run again parses whatever characters the id holds (D'1 becomes 'D'\"'\"'1'; D-1 and D-1@c-1 stay bare; shlex is now imported). A line break inside an id is folded to a single space before quoting, so the refusal stays one line, the round's ruling the finding cites. New test test_driver_pause_spells_the_id_as_one_parsable_shell_word: `driver pause \"D'1\"` with no marker and standard input no terminal exits 2, the backticked line taken from the message holds no newline, and shlex.split of it gives exactly ['vsdd', 'driver', 'pause', \"D'1\"]. Break row B5 (new) drops the shlex.quote and is held: the case fails under it. Hand-measured afterwards through the real command line (sh bin/vsdd -C <scratch project> driver pause 'D'1', no VSDD_CALLER, stdin /dev/null): exit 2, message 'run `vsdd driver pause 'D'\"'\"'1'` again as one Bash call that holds that line and nothing else', and the spelled line parses clean under sh -n.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_driver.py::_spoken_line; next/tests/unit/test_fix_joined_tool_line.py::test_driver_pause_spells_the_id_as_one_parsable_shell_word; break row B5 of next/tests/unit/fix_joined_tool_line_breaks.json"
+  },
+  {
+    "id": "fix-joined-tool-line-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "New test test_driver_pause_without_an_id_spells_the_placeholder_line: _run_driver(root, 'driver', 'pause') with no marker and tty False exits 2, and the message contains 'vsdd driver pause <decision id>' and 'one Bash call' (and 'caller marker', and not the retired OLD_BLAME). The branch's behaviour needed no product change — pause with no id and no marker still refuses through _session_of with the placeholder line, as the finding measured. Break row B3, rewritten for the round-2 shape of _spoken_line (its round-1 old text no longer matched), replaces the placeholder return 'vsdd driver pause <decision id>' by 'vsdd driver pause' — the ' <decision id>' text of _spoken_line dropped, the placeholder emptied — and is held: the new case fails under it. Breaks tool over the whole table: 5 breaks, 5 held, 0 not held, 0 control failures, 0 cannot apply.",
+    "where": "next/tests/unit/test_fix_joined_tool_line.py::test_driver_pause_without_an_id_spells_the_placeholder_line; break row B3 of next/tests/unit/fix_joined_tool_line_breaks.json"
+  }
+]

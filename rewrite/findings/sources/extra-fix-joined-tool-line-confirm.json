@@ -1,0 +1,22 @@
+[
+  {
+    "id": "fix-joined-tool-line-C1-1",
+    "origin": "fix-joined-tool-line, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_driver.py::_spoken_line",
+    "problem": "The line the new refusal spells out for a session to run again puts the decision id in unquoted, as an argv word and not as a shell word. Measured on the mark a4b09170 through the real command line (sh bin/vsdd -C <p> driver pause \"D'1\", no VSDD_CALLER, stdin /dev/null): exit 2, 'run `vsdd driver pause D'1` again as one Bash call that holds that line and nothing else'. That line does not parse: sh -n -c \"vsdd driver pause D'1\" gives 'Syntax error: Unterminated quoted string', exit 2 (bash: 'unexpected EOF while looking for matching', exit 2). An id holding a backtick breaks the backtick quoting of the message, and one holding a newline makes the refusal two lines, against the round's ruling that it is one line. Not on the path of ordinary use: a session takes ids from next.args.decisions, which the tool writes (D-1 and the like), and an id with such characters is no open decision anyway; the shell's own exit 2 does not say 'carried no caller marker', so the drive skill stops and nothing is lost.",
+    "proposed_resolution": "In cmd_driver.py::_spoken_line spell the id with shlex.quote (f\"vsdd driver pause {shlex.quote(args.decision)}\"), which leaves D-1 and D-1@c-1 bare and turns D'1 into 'D'\"'\"'1'. Test in next/tests/unit/test_fix_joined_tool_line.py: driver pause \"D'1\" with no marker and no terminal: exit 2, and the backticked line in the message, run through shlex.split, gives exactly ['vsdd', 'driver', 'pause', \"D'1\"]. Break: drop the shlex.quote: the test fails.",
+    "packages": ["S2b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-joined-tool-line-C1-2",
+    "origin": "fix-joined-tool-line, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_driver.py::_spoken_line",
+    "problem": "A branch the fix added is reached by no test: `vsdd driver pause` without an id and without a marker spells the line with a placeholder (' <decision id>'). Measured on the mark through the real command line (no VSDD_CALLER, stdin /dev/null): exit 2, 'run `vsdd driver pause <decision id>` again as one Bash call that holds that line and nothing else'; the behaviour is right, but no test of the round or of the landed set calls `driver pause` with no id (grep of next/tests for a pause call without an id: none), so a change of the placeholder or of the branch is not seen.",
+    "proposed_resolution": "Add a case to next/tests/unit/test_fix_joined_tool_line.py: _run_driver(root, 'driver', 'pause') with no marker and tty False: exit 2, 'vsdd driver pause <decision id>' and 'one Bash call' in the message. Break row in next/tests/unit/fix_joined_tool_line_breaks.json: replace '\" <decision id>\"' by '\"\"' in _spoken_line: the new case fails.",
+    "packages": ["S2b"],
+    "on_slice_path": false
+  }
+]

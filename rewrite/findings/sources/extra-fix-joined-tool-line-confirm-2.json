@@ -1,0 +1,12 @@
+[
+  {
+    "id": "fix-joined-tool-line-C2-1",
+    "origin": "fix-joined-tool-line, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/fix_joined_tool_line_breaks.json",
+    "problem": "Caused by this round's fix of C1-2: the table of breaks lost the row the round's ruling (g) asks for, 'the line of pause named without its id (case ii fails)'. Round 1's B3 (`suffix = \"\"`) dropped the id and failed test (ii), test_driver_pause_without_marker_names_the_line_with_its_id. The fixer rewrote B3 to change only the branch for a missing id (`return \"vsdd driver pause <decision id>\"` -> `return \"vsdd driver pause\"`). Test (ii) gives D-1 and never reaches that branch. So B3's 'why', '(also keeps ORCH-530 ii seen)', is not so: in a clone of the mark 2cb3b3eb, under B3 the round's file gives '1 failed, 8 passed', and only the case without an id fails. The guard itself stands. A break of my own, `return f\"vsdd driver pause {word}\"` -> `return \"vsdd driver pause <decision id>\"`, fails test (ii) and test_driver_pause_spells_the_id_as_one_parsable_shell_word. No row of the table holds that break any more.",
+    "proposed_resolution": "In next/tests/unit/fix_joined_tool_line_breaks.json add a row B6 on next/plugins/vsdd-factory/py/vsdd/state/cmd_driver.py: old `            return f\"vsdd driver pause {word}\"\\n`, new `            return \"vsdd driver pause <decision id>\"\\n`. Its tests are test_driver_pause_without_marker_names_the_line_with_its_id and test_driver_pause_spells_the_id_as_one_parsable_shell_word, and both must fail under it. Strike '(also keeps ORCH-530 ii seen)' from B3's why. Run the breaks tool over the whole table: every row held.",
+    "packages": ["S2b"],
+    "on_slice_path": false
+  }
+]

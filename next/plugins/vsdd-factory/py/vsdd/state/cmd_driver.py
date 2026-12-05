@@ -9,6 +9,7 @@ works from a terminal too (a person ends the loop by hand).
 from __future__ import annotations
 
 import argparse
+import shlex
 
 from ..cli.dispatch import Command, Reply, Refuse
 from . import driver
@@ -38,7 +39,7 @@ def run(inv, args) -> Reply:
 
 
 def _set(inv, args) -> Reply:
-    session = _session_of(inv)
+    session = _session_of(inv, _spoken_line(args))
     previous = _safe_read(inv)
     if args.action == "pause":
         if not args.decision:
@@ -71,11 +72,33 @@ def _open_or_raise(root, decision: str) -> None:
         raise StoreRefused("unknown", "the decision is settled")
 
 
-def _session_of(inv) -> str:
+def _spoken_line(args) -> str:
+    """The driver line as the caller typed it, spelled out for the refusal
+    (ORCH-530): a session runs that one line again, alone. The id is spelled
+    as one shell word (shlex.quote, fix-joined-tool-line-C1-1), so the line
+    parses whatever the caller passed; a line break inside an id is folded
+    away, to keep the refusal one line."""
+    if args.action == "pause":
+        if args.decision:
+            word = shlex.quote(" ".join(args.decision.split()))
+            return f"vsdd driver pause {word}"
+        return "vsdd driver pause <decision id>"
+    return "vsdd driver on"
+
+
+def _session_of(inv, line: str) -> str:
     if not inv.caller_key:
+        if inv.stdin_tty:
+            raise Refuse(
+                "this call carried no caller marker: the driver is switched from "
+                "inside a session (/vsdd-factory:drive there), not from a terminal"
+            )
         raise Refuse(
-            "the driver needs the session's caller marker: hooks must be active for "
-            "this session (run the call inside the session, not from a terminal)"
+            "this call carried no caller marker: the line was not run as one Bash "
+            "call that holds that line and nothing else (joined with another "
+            "command, piped, redirected or put behind a cd, it passes the hooks "
+            "unmarked), or the hooks are off for this session; run "
+            f"`{line}` again as one Bash call that holds that line and nothing else"
         )
     marker = caller(inv.caller_key, project=inv.root)
     session = (marker or {}).get("session_id", "")

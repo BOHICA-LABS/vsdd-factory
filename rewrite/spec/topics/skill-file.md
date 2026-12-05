@@ -96,8 +96,8 @@ Nothing else is ever escaped: `retire`, `validate`, `path`, `render diagram`, `r
 which begins, in these words: "A command that exits 127, exits with a code this page does not name,
 or prints no JSON object where `--json` was given, could not run: show what it printed and stop. Do
 not call `vsdd` another way, search for it, or do its work by hand. If a hook blocks a call, do what
-its `Instead:` line says." What the skill adds for itself follows (its refusal messages; in `drive`,
-`vsdd driver off`).
+its `Instead:` line says." What the skill adds for itself follows (its refusal messages; in `drive`, the one
+retry of a `vsdd driver` line whose call carried no caller marker, and `vsdd driver off`).
 
 **F-g. Plugin root, workflows.** `${CLAUDE_PLUGIN_ROOT}` stands only in a `text` line (`setup`'s
 launcher line; [[topic:platform-proven-6]], item 73). No other plugin variable, no Markdown link, and

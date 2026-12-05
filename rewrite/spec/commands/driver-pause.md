@@ -33,4 +33,9 @@ Main session; granted to the main session's own calls by `auto-allow`.
 ## Output and failure cases
 
 Acknowledgement with the flag; a decision that is not open answers negatively with "no open decision
-<id>; vsdd status lists them". The briefing reports the paused state and how to continue.
+<id>; vsdd status lists them". No caller marker, or none with a session id, is a usage error, exit 2: a
+session's call whose standard input is no terminal is told that the line was not run as one Bash call that
+holds it and nothing else (joined with another command, piped, redirected or put behind a `cd`, it passes
+the hooks unmarked), or that the hooks are off, and is told to run `vsdd driver pause <decision>` again
+alone; a terminal is told the driver is switched from inside a session. The briefing reports the paused
+state and how to continue.

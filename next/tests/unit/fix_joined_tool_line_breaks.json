@@ -1,0 +1,53 @@
+[
+  {
+    "id": "B1",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_driver.py",
+    "old": "        if inv.stdin_tty:\n            raise Refuse(\n                \"this call carried no caller marker: the driver is switched from \"\n                \"inside a session (/vsdd-factory:drive there), not from a terminal\"\n            )\n        raise Refuse(\n            \"this call carried no caller marker: the line was not run as one Bash \"\n            \"call that holds that line and nothing else (joined with another \"\n            \"command, piped, redirected or put behind a cd, it passes the hooks \"\n            \"unmarked), or the hooks are off for this session; run \"\n            f\"`{line}` again as one Bash call that holds that line and nothing else\"\n        )\n",
+    "new": "        raise Refuse(\n            \"the driver needs the session's caller marker: hooks must be active for \"\n            \"this session (run the call inside the session, not from a terminal)\"\n        )\n",
+    "tests": [
+      "tests/unit/test_fix_joined_tool_line.py::test_driver_on_without_marker_names_the_line_and_one_bash_call",
+      "tests/unit/test_fix_joined_tool_line.py::test_driver_pause_without_marker_names_the_line_with_its_id"
+    ],
+    "why": "the old sentence that blames the hooks is put back: the two refusal cases must notice (ORCH-530 i, ii)"
+  },
+  {
+    "id": "B2",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_driver.py",
+    "old": "        if inv.stdin_tty:\n            raise Refuse(\n                \"this call carried no caller marker: the driver is switched from \"\n                \"inside a session (/vsdd-factory:drive there), not from a terminal\"\n            )\n        raise Refuse(\n",
+    "new": "        raise Refuse(\n",
+    "tests": [
+      "tests/unit/test_fix_joined_tool_line.py::test_terminal_call_keeps_the_terminal_sentence"
+    ],
+    "why": "the split by the terminal is dropped, so a terminal gets the session's sentence with 'one Bash call' (ORCH-530 iii)"
+  },
+  {
+    "id": "B3",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_driver.py",
+    "old": "        return \"vsdd driver pause <decision id>\"\n",
+    "new": "        return \"vsdd driver pause\"\n",
+    "tests": [
+      "tests/unit/test_fix_joined_tool_line.py::test_driver_pause_without_an_id_spells_the_placeholder_line"
+    ],
+    "why": "the pause line is spelled without the placeholder for the missing id: ' <decision id>' replaced by '' in _spoken_line (fix-joined-tool-line-C1-2; also keeps ORCH-530 ii seen)"
+  },
+  {
+    "id": "B4",
+    "file": "next/plugins/vsdd-factory/skills/drive/SKILL.md",
+    "old": " A `vsdd driver` line that exits 2 and says its call carried no caller marker was not run alone: run that one line again as its own Bash call, once; if it says so a second time, show what it printed and stop.",
+    "new": "",
+    "tests": [
+      "tests/unit/test_fix_joined_tool_line.py::test_drive_failure_section_carries_the_retry"
+    ],
+    "why": "the drive skill's one retry sentence is taken out of the failure section (ORCH-530 v)"
+  },
+  {
+    "id": "B5",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_driver.py",
+    "old": "            word = shlex.quote(\" \".join(args.decision.split()))\n",
+    "new": "            word = \" \".join(args.decision.split())\n",
+    "tests": [
+      "tests/unit/test_fix_joined_tool_line.py::test_driver_pause_spells_the_id_as_one_parsable_shell_word"
+    ],
+    "why": "the shlex.quote of the spelled id is dropped, so an id holding a quote or a backtick breaks the line the refusal tells the session to run again (fix-joined-tool-line-C1-1)"
+  }
+]

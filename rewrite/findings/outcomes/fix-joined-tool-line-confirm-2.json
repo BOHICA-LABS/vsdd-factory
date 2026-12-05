@@ -1,0 +1,8 @@
+[
+  {
+    "id": "fix-joined-tool-line-C1-1",
+    "outcome": "not-fixed",
+    "what_was_done": "Fixed in one of its three parts; two remain. (1) FIXED: the apostrophe. On the mark 2cb3b3eb, through the real command line (sh bin/vsdd -C <p> driver pause \"D'1\", no VSDD_CALLER, stdin /dev/null): exit 2, 'run `vsdd driver pause 'D'\"'\"'1'` again as one Bash call ...'; that line parses under sh, dash and bash (-n); D-1 stays bare; test_driver_pause_spells_the_id_as_one_parsable_shell_word fails under break B5 (measured in a clone). (2) NOT FIXED: an id holding a backtick still breaks the backtick quoting of the message, a part the finding names. shlex.quote leaves a backtick inside single quotes, so `driver pause 'D`1'` answers 'run `vsdd driver pause 'D`1'` again as one Bash call ...': the span ends inside the id. The test's own pattern, re.search(r\"run `([^`]+)` again\", err), finds no span (measured: span None). (3) NO TEST FAILS WITHOUT IT: the line-break folding. The code folds a line break inside an id (\" \".join(args.decision.split())), but no test gives an id that holds one. The test's '\\n not in the span' assertion runs on D'1, which holds no line break. Break of my own, in a clone of the mark: replace `shlex.quote(\" \".join(args.decision.split()))` with `shlex.quote(args.decision)`; tests/unit/test_fix_joined_tool_line.py still gives 9 passed. Not on the path of ordinary use: real ids come from next.args.decisions (D-1 and the like).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_driver.py::_spoken_line; next/tests/unit/test_fix_joined_tool_line.py"
+  }
+]

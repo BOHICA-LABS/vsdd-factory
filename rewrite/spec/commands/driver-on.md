@@ -37,5 +37,9 @@ Main session (the command table's driver row); the `auto-allow` rule grants the 
 ## Output and failure cases
 
 Acknowledgement with the flag and whether it changed; `on` again changes nothing. No caller marker, or none
-with a session id, is a usage error, exit 2. The flag is local and untracked; `on` and `pause` overwrite
+with a session id, is a usage error, exit 2: a session's call whose standard input is no terminal is told
+that the line was not run as one Bash call that holds it and nothing else (joined with another command,
+piped, redirected or put behind a `cd`, it passes the hooks unmarked), or that the hooks are off, and is told
+to run `vsdd driver on` again alone; a terminal is told the driver is switched from inside a session. The
+flag is local and untracked; `on` and `pause` overwrite
 another session's flag, and no read precedes a write (D9).

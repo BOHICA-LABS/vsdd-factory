@@ -33,6 +33,8 @@ context tells the main session to resume ([[skill:decide]]), so the person does 
 `/vsdd-factory:drive` again after each approval. A `human` next without ids, a `done` next, or anything
 else the reply gives turns the driver off with `vsdd driver off` ([[command:driver-off]]). Two runs in a
 row whose result does not say `progress: true` turn it off too: a missing `progress` counts as none.
+The failure section adds one retry of its own: a `vsdd driver` line that exits 2 saying its call carried no
+caller marker was not run alone and is run again as one Bash call, once.
 
 It lives in the main session because a workflow may nest only one level. After a compaction the briefing tells
 the main session that the driver is active or paused and how to continue. The driver only steers: if the main
