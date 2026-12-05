@@ -6441,3 +6441,7 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 02:42 on 2026-12-05: the seven linked-temp parts on the earlier top read: one red by the link, ORCH-479 itself; nothing new. Written at 02:42.
 
 - 02:43 on 2026-12-05: fix-hosted-7 stacked as the thirteenth level (suite green, none flaky); the landing waits for fix-hosted-8 alone; hand-commits-1's light round taken clean, its join chained behind docs-user-2's. Written at 02:43.
+
+- 02:44 on 2026-12-05: team-delivery's early signal stood at 02:43: a fork cuts hand-commits, the chain's sixth unit; the hosted legs' shape on the twelve-level top read. Written at 02:44.
+
+- 02:44 on 2026-12-05: the hosted legs' shape on the twelve-level top: twelve of twelve green (hooks left out: ORCH-499). Written at 02:44.
