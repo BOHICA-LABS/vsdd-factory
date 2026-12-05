@@ -6597,3 +6597,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 06:58 fix-feature-dead-end stacked, the twenty-fourth level (suite green without one failure, 12,411 passed) Written at 06:58.
 
 - 07:03 before a compaction: fix-finding-outside-scope, fix-wave-descoped-pending (ORCH-546, a blocker) and fix-hosted-10 launched; the proof's own leg resumed as a rescue; fix-vsdd-dir-wall closed, to be stacked after fix-gate-guard-depth; the statement of the compaction written Written at 07:03.
+
+- fix-red-gate-skip stacked as the twenty-fifth level (9803aa10, suite green 07:08: 12,416 passed, no failure) Written at 07:09.
