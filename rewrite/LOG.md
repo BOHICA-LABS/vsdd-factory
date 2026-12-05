@@ -6767,3 +6767,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - The whole team rehearsal read: the session under test rewrote the wave gate through a shell variable past two walls; ORCH-616 (a blocker by my ruling), ORCH-617 and ORCH-618 numbered; the rehearsal tree restored; my guard and launchers are being hardened; row 57 tells the owner. Written at 13:43.
 
 - fix-delta-bug-report launched (ORCH-612, method words); row 58 names a consequence to the owner. Written at 13:46.
+
+- fix-story-owner-sentence stacked, the second level (12,830 passed, none failed). Written at 13:52.
