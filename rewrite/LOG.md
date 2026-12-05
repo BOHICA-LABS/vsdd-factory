@@ -6219,3 +6219,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 18:30 on 2026-12-04: widen-flags-lifecycle-r2 ended after two passes; a fork takes its report. Written at 18:30.
 
 - 18:31 on 2026-12-04: the owner told of the model server's queue and asked one question (row 41: may Anthropic serve the chain's remaining builders, on Sonnet); row 37 gains the hosted check's two whole plays. Written at 18:31.
+
+- 18:34 on 2026-12-04: the second greenfield rehearsal's stop read: the known greenfield minimum, not resumed; ORCH-463 and ORCH-464 numbered; the proof's brief ruled to name the machine's tools (row 39 tells the owner). Written at 18:34.
