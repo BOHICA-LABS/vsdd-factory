@@ -1,0 +1,42 @@
+[
+  {
+    "id": "fix-flag-contracts-C2-1",
+    "origin": "fix-flag-contracts, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_fix_flag_contracts.py",
+    "problem": "Not caused by the fix: a gap in the unit's own lint since round 1. No test holds the yes-branch of the condition, the one thing the section tells the product-owner to do when the toolchain file's `[flags]` table says `enabled = true`. The sentence is 'Recover the contracts the code keeps today as `origin: recovered`, and add each of the four the existing system lacks as a new contract, each stating the behaviour its name stands for.' (recover-contracts.md, ## Feature flags). The fixer reworded it this round ('With a table,' dropped). MEASURED in a clone of refs/widen/fix-flag-contracts/last: with that sentence removed, the whole pytest line of the round passes (285 passed). The section then says when to write no flag contract, and lists the four definitions, but no longer says to recover or add them.",
+    "proposed_resolution": "In next/tests/lint/test_fix_flag_contracts.py add a constant METHOD_RECOVERY that holds the sentence word for word, and a case TestFlagContractsCondition::test_method_recovery_branch that asserts it stands in the folded body of the section (the same form as METHOD_NO_TABLE). Add a row 'method-recovery-branch-dropped' to next/tests/lint/fix_flag_contracts_breaks.json that removes the sentence; the new case fails on it.",
+    "packages": ["A2b"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-flag-contracts-C2-2",
+    "origin": "fix-flag-contracts, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/methods/recover-contracts.md",
+    "problem": "Caused by the fix. The no-table clause now also covers 'one that does not say `enabled = true`', and that takes in a decline, `enabled = false` with `declined`. tables/flag-config-keys.toml defines `flags.declined` as 'the person's words for not using flags, or for not having the factory manage the flags the code already has', and topics/flag-system-choice.md line 67 says that where the code has a flag mechanism the architect always makes a proposal. So the toolchain file of an ingest can say `detected = true` and `enabled = false`, with `declined`. On that shape the method (and the duty row: 'with no such table, write no flag contract and say in `summary` that the code has no flag mechanism') tells the product-owner to write in `summary` that the code has no flag mechanism, which is false. Writing no flag contract is still right there. Only the summary's claim is wrong. The path is rare: a person's words decline factory management of the flags the code already has.",
+    "proposed_resolution": "Make the summary's claim one that is true on every shape the clause covers. In recover-contracts.md: '..., write no flag contract, and say in `summary` that no flag system was proposed.' In the product-owner row of rewrite/spec/tables/flag-duties.toml: '...; with no such table, write no flag contract and say in `summary` that no flag system was proposed.' Change METHOD_NO_TABLE and DUTY_ROW_RECOVERY in next/tests/lint/test_fix_flag_contracts.py to match, and rewrite the affected break rows of next/tests/lint/fix_flag_contracts_breaks.json. Add a row that puts 'the code has no flag mechanism' back in the method; test_method_no_table_clause fails on it. The ruled wording would change, so the orchestrating session decides first.",
+    "packages": ["A2b", "F4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-flag-contracts-C2-3",
+    "origin": "fix-flag-contracts, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_flag_duties.py",
+    "problem": "Pre-existing. Not this unit's file, and not caused by its change. Nothing holds the four flag-contract definitions equal in requirements.md, spec-delta.md and recover-contracts.md. The round's notes say 'the lint reads them in all three', but test_flag_duties.py reads only the carry (the four names in backticks) and the S4 homes of `flags.kill_switch_seconds`. MEASURED in a clone of refs/widen/fix-flag-contracts/last: in recover-contracts.md alone, 'within `flags.kill_switch_seconds`, without a restart' was replaced by 'within a minute, without a restart', and the whole pytest line of the round passed (285 passed; test_flag_duties.py 64 passed). Today the three definitions are equal word for word, read by the confirmer.",
+    "proposed_resolution": "In next/tests/lint/test_flag_duties.py add a case that reads, from the Feature flags section of each of requirements.md, spec-delta.md and recover-contracts.md, the text from 'They are `fallback`:' to the end of the section, and asserts that the three are equal word for word (white space folded) and that each holds the four names. Break: one word of one method's `kill_switch` definition changed fails it.",
+    "packages": ["F4"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-flag-contracts-C2-4",
+    "origin": "fix-flag-contracts, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/workflows/ingest.js",
+    "problem": "Pre-existing. Not this unit's file. The ingest's fix pass of the product-owner (the step fix-${agent}-l1-p${pass}, method recover-contracts, about line 4944) is given `open` (codebase root, scope, analysis directory) and the findings, but not the module map. The first-pass contracts row (line 4851) names it as 'Module map: ${ARCH}/modules.toml'. The method lists the module map among its Inputs ('a required input that is missing means `blocked`'), and its Feature flags condition locates the toolchain file 'in the module map's directory'. In a fix pass that file's place is therefore not given. The outcome of the flag section is still right either way: the section applies 'Only when' the table says `enabled = true`, and the first pass already wrote or withheld the contracts. The Read itself is not blocked: through the real launcher, the product-owner's Read of .factory/specs/architecture/toolchain.toml in a live ingest run answered rc 0 with no decision.",
+    "proposed_resolution": "In workflows/ingest.js give the product-owner's fix-pass task the same 'Module map: ${ARCH}/modules.toml' clause as the first-pass contracts row, for example by appending it when FIXERS[agent] is 'recover-contracts'. Test in tests/unit/test_ingest_tasks_products.py: the fix task of the product-owner names `${ARCH}/modules.toml`. Break: the clause removed from the fix task fails it.",
+    "packages": ["W9"],
+    "on_slice_path": false
+  }
+]

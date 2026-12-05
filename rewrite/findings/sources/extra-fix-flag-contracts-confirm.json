@@ -1,0 +1,12 @@
+[
+  {
+    "id": "fix-flag-contracts-C1-1",
+    "origin": "fix-flag-contracts, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/tables/flag-duties.toml",
+    "problem": "Caused by the fix. The product-owner row covers three methods: requirements, spec-delta and recover-contracts. Its new condition and no-table clause stand at the end of the whole sentence: 'Write the four contracts ..., or recover them from existing code and add what an existing system lacks as new contracts, only when the toolchain file carries a `[flags]` table; with no such table, write no flag contract and say in `summary` that the code has no flag mechanism.' Read that way, the row tells requirements (greenfield, where there is no code) and spec-delta to put 'the code has no flag mechanism' in `summary`, which neither method says. The round's ruling (c) gave the condition to the row's second half, the recovery, alone. The span clause does not see this, because `[flags]` and `summary` stand in recover-contracts.md's section.",
+    "proposed_resolution": "Scope the condition to the recovery half, together with ORCH-465's amended condition: 'Write the four contracts that state the flag system's own behaviour ([[topic:flag-system-choice]]); at an ingest, recover them from existing code and add what an existing system lacks as new contracts only when the toolchain file carries a `[flags]` table that says `enabled = true`; with no such table, write no flag contract and say in `summary` that the code has no flag mechanism.' Keep `checked_by`. Test: test_fix_flag_contracts.py::TestFlagContractsCondition::test_duty_row_condition holds the clause after 'at an ingest' word for word. Break row: the clause moved back to the end of the whole sentence fails it.",
+    "packages": ["A2b", "F4"],
+    "on_slice_path": false
+  }
+]

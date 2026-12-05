@@ -58,8 +58,10 @@ and each key the table leaves empty, against "Definitions and keys\""""
 agent = "product-owner"
 methods = ["requirements", "spec-delta", "recover-contracts"]
 duty = """
-Write the four contracts that state the flag system's own behaviour ([[topic:flag-system-choice]]), or
-recover them from existing code and add what an existing system lacks as new contracts."""
+Write the four contracts that state the flag system's own behaviour ([[topic:flag-system-choice]]);
+at an ingest, recover them from existing code and add what an existing system lacks as new contracts
+only when the toolchain file carries a `[flags]` table that says `enabled = true`; with no such
+table, write no flag contract and say in `summary` that the code has no flag mechanism."""
 checked_by = """
 F-CHOICE (a contract under each of the four names); the plan gate's coverage of new contracts; adversary,
 method `review-specs`, which checks that each states the behaviour its name stands for"""

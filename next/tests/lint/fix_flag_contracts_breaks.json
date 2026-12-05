@@ -1,0 +1,84 @@
+[
+  {
+    "id": "method-old-sentence-back",
+    "file": "next/plugins/vsdd-factory/methods/recover-contracts.md",
+    "old": "Only when the toolchain file of this ingest, the file `toolchain.toml` in the module map's directory, carries a `[flags]` table that says `enabled = true`, does this section apply: the architect found a flag system in the code or chose one and proposed it. With no such table, or with one that does not say `enabled = true`, write no flag contract, and say in `summary` that the code has no flag mechanism. Recover the contracts the code keeps today as `origin: recovered`, and add each of the four the existing system lacks as a new contract, each stating the behaviour its name stands for.",
+    "new": "Only when the specification is recovered from existing code: recover the four contracts and add what an existing system lacks as new contracts, each stating the behaviour its name stands for.",
+    "tests": [
+      "tests/lint/test_fix_flag_contracts.py::TestFlagContractsCondition::test_method_condition",
+      "tests/lint/test_fix_flag_contracts.py::TestFlagContractsCondition::test_method_no_table_clause"
+    ],
+    "why": "ORCH-465: with the old unconditional sentence back the section applies at every ingest and the product-owner writes four flag contracts for a codebase whose architect proposed none, as measured in the leg rehearse-r-brown-bare-1."
+  },
+  {
+    "id": "method-condition-presence-back",
+    "file": "next/plugins/vsdd-factory/methods/recover-contracts.md",
+    "old": "carries a `[flags]` table that says `enabled = true`, does this section apply: the architect found a flag system in the code or chose one and proposed it. With no such table, or with one that does not say `enabled = true`, write no flag contract",
+    "new": "carries a `[flags]` table, does this section apply: the architect found a flag system in the code or chose one. With no such table, write no flag contract",
+    "tests": [
+      "tests/lint/test_fix_flag_contracts.py::TestFlagContractsCondition::test_method_condition",
+      "tests/lint/test_fix_flag_contracts.py::TestFlagContractsCondition::test_no_flag_ingest_shape"
+    ],
+    "why": "ORCH-465 (confirmed): the table's mere presence is true at every ingest whose architect writes `flags.detected` after it, so the presence reads no proposal; the condition is the proposal, the table's `enabled = true`, which the shape a no-flag ingest leaves does not carry."
+  },
+  {
+    "id": "method-condition-inverted",
+    "file": "next/plugins/vsdd-factory/methods/recover-contracts.md",
+    "old": "carries a `[flags]` table that says `enabled = true`, does this section apply",
+    "new": "carries no `[flags]` table that says `enabled = true`, does this section apply",
+    "tests": [
+      "tests/lint/test_fix_flag_contracts.py::TestFlagContractsCondition::test_method_condition"
+    ],
+    "why": "ORCH-465 (confirmed, part 4): the round's first lint held words, not the clause, and an inverted condition passed it; the condition is held word for word, so the inverted clause fails."
+  },
+  {
+    "id": "method-no-table-clause-dropped",
+    "file": "next/plugins/vsdd-factory/methods/recover-contracts.md",
+    "old": "With no such table, or with one that does not say `enabled = true`, write no flag contract, and say in `summary` that the code has no flag mechanism. ",
+    "new": "",
+    "tests": [
+      "tests/lint/test_fix_flag_contracts.py::TestFlagContractsCondition::test_method_no_table_clause"
+    ],
+    "why": "ORCH-465: without the no-table clause the method leaves the product-owner no instruction for the ingest the finding measured, whose architect proposed no flag system and whose contracts the adversary then reported as inventions."
+  },
+  {
+    "id": "method-table-span-typo",
+    "file": "next/plugins/vsdd-factory/methods/recover-contracts.md",
+    "old": "carries a `[flags]` table that says `enabled = true`, does this section apply",
+    "new": "carries a `[flag]` table that says `enabled = true`, does this section apply",
+    "tests": [
+      "tests/lint/test_fix_flag_contracts.py::TestFlagContractsCondition::test_method_condition"
+    ],
+    "why": "The condition names the `[flags]` table of the toolchain file, the artifact methods/architecture.md writes; a renamed table leaves the section's condition pointing at a table no step writes."
+  },
+  {
+    "id": "duty-row-condition-dropped",
+    "file": "rewrite/spec/tables/flag-duties.toml",
+    "old": "Write the four contracts that state the flag system's own behaviour ([[topic:flag-system-choice]]);\nat an ingest, recover them from existing code and add what an existing system lacks as new contracts\nonly when the toolchain file carries a `[flags]` table that says `enabled = true`; with no such\ntable, write no flag contract and say in `summary` that the code has no flag mechanism.",
+    "new": "Write the four contracts that state the flag system's own behaviour ([[topic:flag-system-choice]]), or\nrecover them from existing code and add what an existing system lacks as new contracts.",
+    "tests": [
+      "tests/lint/test_fix_flag_contracts.py::TestFlagContractsCondition::test_duty_row_condition"
+    ],
+    "why": "ORCH-465: the duty row is the second of the three places the condition is said; without it the table orders the product-owner to recover or write the four contracts whatever the ingest's architecture holds."
+  },
+  {
+    "id": "duty-row-clause-at-end",
+    "file": "rewrite/spec/tables/flag-duties.toml",
+    "old": "Write the four contracts that state the flag system's own behaviour ([[topic:flag-system-choice]]);\nat an ingest, recover them from existing code and add what an existing system lacks as new contracts\nonly when the toolchain file carries a `[flags]` table that says `enabled = true`; with no such\ntable, write no flag contract and say in `summary` that the code has no flag mechanism.",
+    "new": "Write the four contracts that state the flag system's own behaviour ([[topic:flag-system-choice]]), or\nrecover them from existing code and add what an existing system lacks as new contracts, only when the\ntoolchain file carries a `[flags]` table that says `enabled = true`; with no such table, write no\nflag contract and say in `summary` that the code has no flag mechanism.",
+    "tests": [
+      "tests/lint/test_fix_flag_contracts.py::TestFlagContractsCondition::test_duty_row_condition"
+    ],
+    "why": "fix-flag-contracts-C1-1: the condition and the no-table clause at the end of the whole sentence reach requirements and spec-delta too, whose methods say nothing of a `summary` line on flag mechanisms; the condition governs the recovery half alone, after 'at an ingest'."
+  },
+  {
+    "id": "topic-clause-dropped",
+    "file": "rewrite/spec/topics/flag-system-choice.md",
+    "old": ", where a proposal was made: an ingest whose toolchain file's `[flags]` table does not say `enabled = true` recovers no flag contract",
+    "new": "",
+    "tests": [
+      "tests/lint/test_fix_flag_contracts.py::TestFlagContractsCondition::test_topic_clause"
+    ],
+    "why": "ORCH-465: the clause is the third saying of the condition; without it the topic reads as if the product-owner always writes the four contracts, and an ingest with no proposal is shown no way to recover none."
+  }
+]

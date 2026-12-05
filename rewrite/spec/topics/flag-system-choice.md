@@ -41,7 +41,7 @@ the method `architecture`:
 - the system's library in `dependencies.toml` ([[artifact:dependencies]]), so the story that adds it does
   not wait for a `merge` decision.
 
-The product-owner writes the four contracts the table names in `contracts`:
+The product-owner writes the four contracts the table names in `contracts`, where a proposal was made: an ingest whose toolchain file's `[flags]` table does not say `enabled = true` recovers no flag contract:
 
 - `fallback`: every read returns the fallback passed at the read when the source cannot be reached or does
   not know the flag, and raises no error into the product;
