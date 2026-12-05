@@ -6505,3 +6505,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 04:27 fix-harness-grant-r2 clean, taken from its journal; the unit joined above fix-staging-paths, its suite runs Written at 04:27.
 
 - 04:30 fix-packet-sections-r4 ended after two passes; a fork takes it Written at 04:30.
+
+- 04:31 fix-origin-riders-r2 ended after two passes; a fork takes it Written at 04:31.
