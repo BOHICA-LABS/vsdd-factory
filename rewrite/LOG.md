@@ -6711,3 +6711,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - the 37 landed units dropped and the scratch trees removed; fix-decompose-story-cuts-r2 taken from its journal and sealed, its third round being prepared Written at 11:38.
 
 - hub-gates stacked, the first level of the new stack (suite green 11:39: 12,644 passed); a fork brings fix-baseline-exit to its launch Written at 11:40.
+
+- fix-story-kind-words-r2 taken and sealed, its third round launched (six entries); the ingest leg's and the w rescue's ends read: ORCH-596 to ORCH-598 numbered; a fresh brownfield ingest leg on tree 10 Written at 11:44.
