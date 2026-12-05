@@ -6709,3 +6709,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - co-final-product-6 taken: closed, sealed; its join chained behind co-final-product-4; the brownfield scout ended at its ci chore's review Written at 11:31.
 
 - the 37 landed units dropped and the scratch trees removed; fix-decompose-story-cuts-r2 taken from its journal and sealed, its third round being prepared Written at 11:38.
+
+- hub-gates stacked, the first level of the new stack (suite green 11:39: 12,644 passed); a fork brings fix-baseline-exit to its launch Written at 11:40.
