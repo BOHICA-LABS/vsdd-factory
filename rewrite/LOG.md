@@ -6277,3 +6277,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 20:17 on 2026-12-04: co-final-spec taken: sealed, not joined; one major ruled a named limit (a brace word past the read wall). Written at 20:17.
 
 - 20:19 on 2026-12-04: the team chain joined, red by two tests of team-records (ORCH-473): a third round is made; the suite of the first two alone runs; fix-origin-riders taken; co-final-spec taken and one major ruled a limit. Written at 20:19.
+
+- 20:19 on 2026-12-04: team-records' third round launched (ORCH-473); the team line's first three stack together after it. Written at 20:19.
