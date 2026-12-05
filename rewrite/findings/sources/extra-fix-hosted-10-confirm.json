@@ -1,0 +1,22 @@
+[
+ {
+  "id": "fix-hosted-10-C1-1",
+  "origin": "fix-hosted-10, confirmation",
+  "severity": "minor",
+  "where": "next/tests/hooks/test_fix_hosted_10.py (test_b_a_directory_whose_scan_raises_is_passed_over)",
+  "problem": "The rule 'a directory that cannot be scanned is passed over by the walk's own handler and by nothing else; an event log the walk can reach is still read' is held against a walk that stops at the fault only by the filesystem's listing order. Break (confirmer's own, in a clone of the mark 1e676ac4): in _refusal_event_files wrap the walk as `try: for ... in os.walk(project, onerror=_raise): ... except OSError: pass` (keeps what it read before the fault, drops every reachable log after it). Test B is red on this worker's ext4 /tmp only because the listing hands `broke` before `beta`; with an os.scandir stand-in that lists names ascending (beta first) test B passes under that break (`1 failed, 1 passed`: descending red, ascending green; unbroken both green). No other test of the round or of the guard turns red under it (tests/hooks/test_fix_hosted_10.py, tests/unit/test_fix_origin_riders.py, tests/hooks/test_paths_unlistable.py: `1 failed, 68 passed, 1 skipped`, test B alone). On a filesystem that lists beta first the break is not held.",
+  "proposed_resolution": "In test B, read the project twice through the os.scandir stand-in: once with each directory's entries handed back in ascending name order and once in descending order (the way test C's reverse leg hands them back), the named directory still raising ENAMETOOLONG in both, and assert both answers equal [\"beta/ev.jsonl\", \"top.jsonl\"]. Add a row to next/tests/hooks/fix_hosted_10_breaks.json whose `new` wraps the walk in `try: ... os.walk(project, onerror=_raise) ... except OSError: pass`, naming test B; it must be held on every filesystem.",
+  "packages": ["H5"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-hosted-10-C1-2",
+  "origin": "fix-hosted-10, confirmation",
+  "severity": "minor",
+  "where": "next/tests/hooks/test_fix_hosted_10.py (test_a_the_helper_survives_an_rglob_that_raises, lines 186-188; module docstring lines 24-28)",
+  "problem": "Test A's identity check cannot fail: the module imports `from tests.conftest import _refusal_event_files` at its top, so `sys.modules[\"tests.conftest\"]` always exists and always holds that same function; the assertion `module.__dict__[\"_refusal_event_files\"] is _refusal_event_files` is true by construction and does not measure that the module is the one pytest registered as the suite's conftest (the one the fixture resolves from), which the docstring says it asserts. The fact holds today: a probe in a clone of the mark found exactly one registered conftest plugin, named tests.conftest, the same object as sys.modules[\"tests.conftest\"], and the fixture's globals are that module's dict. Under another import mode a second copy could be loaded and the assertion would still pass.",
+  "proposed_resolution": "In test A take `request` and assert that `sys.modules[\"tests.conftest\"]` is among `request.config.pluginmanager.get_plugins()` (the conftest pytest registered), or drop the identity assertion and the docstring's claim of it.",
+  "packages": ["H5"],
+  "on_slice_path": false
+ }
+]

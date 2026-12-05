@@ -1,0 +1,14 @@
+[
+ {
+  "id": "fix-hosted-10-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "Test B (test_b_a_directory_whose_scan_raises_is_passed_over) of next/tests/hooks/test_fix_hosted_10.py now reads the project twice through the stand-in of os.scandir, once with every directory's entries in ascending name order and once in descending order (as test C's reverse leg does), the broke directory still raising ENAMETOOLONG on both passes, and asserts both answers equal [\"beta/ev.jsonl\", \"top.jsonl\"] -- the rule 'a directory that cannot be scanned is passed over by the walk's handler and by nothing else; a reachable log is still read' is now held against the listing order and not against the filesystem's luck. The stand-in is a module-level _OrderedEntries (test C's former local class lifted unchanged, behaviour identical) and a _scan_in_order factory that sorts each directory's entries by name and raises for the one named directory. A fourth row B-fh10-walk-swallowed was added to next/tests/hooks/fix_hosted_10_breaks.json whose new wraps the walk in try: ... os.walk(project, onerror=_raise) ... except OSError: pass and names test B; every old of the four rows stands exactly once in next/tests/conftest.py, and the breaks tool over the whole table answers {\"breaks\": 4, \"held\": 4, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0} -- under the swallow the descending pass walks broke before beta, the fault ends the walk, and beta's reachable log is lost, so test B is red; unbroken, both passes pass.",
+  "where": "next/tests/hooks/test_fix_hosted_10.py::test_b_a_directory_whose_scan_raises_is_passed_over (and test C's stand-in now the shared _OrderedEntries); next/tests/hooks/fix_hosted_10_breaks.json row B-fh10-walk-swallowed"
+ },
+ {
+  "id": "fix-hosted-10-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Test A (test_a_the_helper_survives_an_rglob_that_raises) now takes request and asserts that the loaded sys.modules[\"tests.conftest\"] module object is among request.config.pluginmanager.get_plugins(), the conftest plugin pytest itself registered -- an assertion that can fail under another import mode where a second copy would load. The tautological module.__dict__[\"_refusal_event_files\"] is _refusal_event_files identity (true by construction from the module-level import) is gone, and the module docstring and the test's docstring now claim exactly the registration assertion instead of the untestable identity. Held: the round's pytest line answers 1534 passed, 15 skipped, 1 xfailed, and the file alone answers 6 passed.",
+  "where": "next/tests/hooks/test_fix_hosted_10.py::test_a_the_helper_survives_an_rglob_that_raises (signature takes request; module docstring adjusted)"
+ }
+]

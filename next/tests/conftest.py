@@ -490,12 +490,34 @@ def store_step_shipped_origin():
 # ``pytest_configure``.
 
 
+def _pass_over_unscannable(error: OSError) -> None:
+    """Pass a directory of the walk whose scan faults over (ORCH-544).
+
+    The product writes an event log through its path, so nothing a test's
+    project wrote can lie below a directory that cannot be opened by its
+    name -- a chain built past the system's path limit -- and the answer is
+    the same on every Python of the range: the pathlib of 3.11 raises at
+    such a directory and the pathlib of 3.12 and later passes it over. The
+    file's other walk answers the other way on purpose: the cache
+    snapshot's ``os.walk(subtree, onerror=_raise)`` fails the run when a
+    cache folder cannot be measured.
+    """
+
+
 def _refusal_event_files(project: Path) -> list[str]:
     """The paths under ``project`` whose event log holds an
     ``origin.refused`` line, relative to ``project``; unreadable files are
-    passed by, the way a fault of the log never changes the refusal."""
+    passed by, the way a fault of the log never changes the refusal. A
+    directory whose own scan faults -- one built past the system's path
+    limit -- is passed over with what lies below it
+    (:func:`_pass_over_unscannable`)."""
+    found: list[Path] = []
+    for dirpath, _dirnames, filenames in os.walk(project, onerror=_pass_over_unscannable):
+        for name in filenames:
+            if name.endswith(".jsonl"):
+                found.append(Path(dirpath, name))
     seen: list[str] = []
-    for path in sorted(project.rglob("*.jsonl")):
+    for path in sorted(found):
         try:
             lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
         except OSError:

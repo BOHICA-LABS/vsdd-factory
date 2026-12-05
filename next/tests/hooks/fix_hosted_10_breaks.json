@@ -1,0 +1,46 @@
+[
+ {
+  "id": "B-fh10-rglob-walk-back",
+  "file": "next/tests/conftest.py",
+  "old": "    found: list[Path] = []\n    for dirpath, _dirnames, filenames in os.walk(project, onerror=_pass_over_unscannable):\n        for name in filenames:\n            if name.endswith(\".jsonl\"):\n                found.append(Path(dirpath, name))\n    seen: list[str] = []\n    for path in sorted(found):",
+  "new": "    seen: list[str] = []\n    for path in sorted(project.rglob(\"*.jsonl\")):  # BREAK: the walk goes by rglob again (ORCH-544)",
+  "tests": [
+   "tests/hooks/test_fix_hosted_10.py::test_a_the_helper_survives_an_rglob_that_raises"
+  ],
+  "runner": "pytest",
+  "why": "ORCH-544: the walk inside _refusal_event_files goes back to pathlib's recursive glob, which on the floor Python raises at the scan of a directory built past the system's path limit; test A stands the raising glob in directly, the helper answers by raising instead of reading, and the test fails -- on every Python."
+ },
+ {
+  "id": "B-fh10-handler-raises",
+  "file": "next/tests/conftest.py",
+  "old": "    for dirpath, _dirnames, filenames in os.walk(project, onerror=_pass_over_unscannable):",
+  "new": "    for dirpath, _dirnames, filenames in os.walk(project, onerror=_raise):  # BREAK (ORCH-544)",
+  "tests": [
+   "tests/hooks/test_fix_hosted_10.py::test_b_a_directory_whose_scan_raises_is_passed_over"
+  ],
+  "runner": "pytest",
+  "why": "ORCH-544: the walk is handed the file's own raising handler _raise, the one the cache snapshot raises with on purpose, so a directory whose scan faults (the chain past the system's path limit in test B's stand-in of os.scandir) fails the helper instead of being passed over, and test B fails at its answer."
+ },
+ {
+  "id": "B-fh10-sort-out",
+  "file": "next/tests/conftest.py",
+  "old": "    for path in sorted(found):",
+  "new": "    for path in found:  # BREAK: the sort is out (ORCH-544)",
+  "tests": [
+   "tests/hooks/test_fix_hosted_10.py::test_c_the_answer_is_the_old_line_answer_sorted_without_luck"
+  ],
+  "runner": "pytest",
+  "why": "ORCH-544: the collected paths are read in the order os.walk yields them and not as sorted Path objects, and test C's reverse-order leg -- every directory's entries handed back in reverse name order -- answers a list in a different order from the one written out by hand, so the test fails."
+ },
+ {
+  "id": "B-fh10-walk-swallowed",
+  "file": "next/tests/conftest.py",
+  "old": "    found: list[Path] = []\n    for dirpath, _dirnames, filenames in os.walk(project, onerror=_pass_over_unscannable):\n        for name in filenames:\n            if name.endswith(\".jsonl\"):\n                found.append(Path(dirpath, name))",
+  "new": "    found: list[Path] = []\n    try:\n        for dirpath, _dirnames, filenames in os.walk(project, onerror=_raise):  # BREAK: the fault of the walk is swallowed (ORCH-544)\n            for name in filenames:\n                if name.endswith(\".jsonl\"):\n                    found.append(Path(dirpath, name))\n    except OSError:\n        pass",
+  "tests": [
+   "tests/hooks/test_fix_hosted_10.py::test_b_a_directory_whose_scan_raises_is_passed_over"
+  ],
+  "runner": "pytest",
+  "why": "ORCH-544, its first confirmation: the whole walk is wrapped in try/except OSError: pass, the forgiveness the walk's handler must not have -- a directory whose scan faults ends the walk and the reachable event logs a walk that stated its pass-over would still read are dropped with the fault. Test B reads the project once in each listing order; whichever way the filesystem lists, its descending pass walks broke before beta, the fault ends the walk there, and beta's reachable log is lost, so the test fails."
+ }
+]
