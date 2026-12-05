@@ -17,6 +17,11 @@ for (const name of ['name', 'about', 'key', 'worktree', 'base']) {
 if (!Array.isArray(A.findings) || !A.findings.length) throw new Error('args.findings must be a non-empty array')
 const NAME = A.name
 const KEY = A.key
+// Who writes the code: the local server's model unless the orchestrating session launches the round with
+// writer_model "opus" (served by Anthropic): the owner's word of 2026-12-05 for a full local server. The
+// confirmer stays another agent with a fresh context.
+const WRITER = A.writer_model || 'sonnet'
+if (WRITER !== 'sonnet' && WRITER !== 'opus') throw new Error('args.writer_model must be "sonnet" or "opus"')
 const WT = A.worktree
 const BASE = A.base
 const ABOUT = A.about
@@ -198,7 +203,7 @@ For each: read its history — a ledger id's in rewrite/findings/ledger.json; th
 Write rewrite/findings/outcomes/${NAME}${suffix}.json with the Write tool: a JSON array with one object per finding above, {"id": "...", "outcome": "fixed" | "rejected" | "not-fixed", "what_was_done": "...", "where": "file and test"}. When it is written, check that it parses as an array: cd ${WT} && python3 -B -c 'import json,sys; assert all(isinstance(json.load(open(p)), list) for p in sys.argv[1:])' rewrite/findings/outcomes/${NAME}${suffix}.json. When all are done, run every check and report what they print. ${CHECKS_AT(`fix${suffix}`)}
 
 When your work is on disk and your checks have run, record the mark: cd ${WT} && sh rewrite/tools/unit.sh mark ${KEY} ${NAME}-${round}. Return the commit it prints as mark. If it fails, return an empty mark and say why in the summary; try no other git command. Return the structured result with one resolution per finding.`,
-    { label: `fix${suffix}`, phase: 'Fix', model: 'sonnet', effort: 'xhigh', schema: FIX_SCHEMA },
+    { label: `fix${suffix}`, phase: 'Fix', model: WRITER, effort: 'xhigh', schema: FIX_SCHEMA },
   )
   if (!fixed) {
     log(`The fixer (round ${round}) did not return. ${open.length} findings stay open.`)

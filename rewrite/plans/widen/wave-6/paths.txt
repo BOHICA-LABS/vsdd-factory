@@ -539,3 +539,30 @@ team-delivery-a  hunk next/tests/unit/test_delivery_pr_findings.py
 # member's own repository: WR-hand-commits-5), the keyword subject of refused (WR-hand-commits-C1-1), the public
 # names EDGES and at_hub (WR-hand-commits-8; HC._at_hub is gone: the meeting WR-hand-commits-C2-1).
 hand-commits  hunk next/plugins/vsdd-factory/py/vsdd/state/handcommits.py
+
+# team-delivery (part B of M4), owed at the report of its build (2026-12-05): twenty-eight files its build and its two
+# fix passes changed beyond the unit's lines, each read by the report-taker and each explained by an entry of its review:
+# the keyword home of BR.asked in team-delivery-a's branch.py (a hub member's own checkout: WR-team-delivery-19); the
+# generated copies of the delivery-data schema, which gained hand_items (the prelude, the four other scripts that stamp
+# it, the three toys: tools/build.py writes them: WR-team-delivery-16); the schema's fixtures, each given the new
+# required key; three tests of team-claims' adoption states re-pointed to the one-rule form B3 builds (WR-team-delivery-9,
+# C1-3); the two tables split off to keep both pages under 16,384 bytes, their registry entry and three re-pointed
+# links (WR-team-delivery-15, C1-2).
+team-delivery  hunk next/plugins/vsdd-factory/py/vsdd/delivery/branch.py
+team-delivery  hunk next/workflow-lib/prelude.js
+team-delivery  hunk next/plugins/vsdd-factory/workflows/ingest.js
+team-delivery  hunk next/plugins/vsdd-factory/workflows/multi.js
+team-delivery  hunk next/plugins/vsdd-factory/workflows/plan.js
+team-delivery  hunk next/plugins/vsdd-factory/workflows/spec.js
+team-delivery  hunk next/tests/workflows/toys/toy-build.js
+team-delivery  hunk next/tests/workflows/toys/toy-story.js
+team-delivery  hunk next/tests/workflows/toys/toy-verdict.js
+team-delivery  hunk next/tests/unit/fixtures/schemas/delivery-data/*.json
+team-delivery  hunk next/tests/unit/fixtures/schemas/delivery-data/*.expect.txt
+team-delivery  hunk next/tests/unit/test_claims_adoption_states.py
+team-delivery  own  rewrite/spec/tables/team-delivery-more-checks.toml
+team-delivery  own  rewrite/spec/tables/sync-fresh-checks.toml
+team-delivery  hunk rewrite/spec/registry.d/d33.toml
+team-delivery  hunk rewrite/spec/tables/script-origin-checks.toml
+team-delivery  hunk rewrite/spec/topics/long-commands.md
+team-delivery  hunk rewrite/spec/topics/worktrees.md

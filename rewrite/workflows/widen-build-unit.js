@@ -17,6 +17,11 @@ for (const name of ['key', 'title', 'packages', 'worktree', 'base', 'plan']) {
   if (!A[name]) throw new Error(`args.${name} is required`)
 }
 if (A.worktree !== `${U}/${A.key}`) throw new Error(`args.worktree must be ${U}/${A.key}, the worktree of unit ${A.key}`)
+// Who writes the code: the local server's model unless the orchestrating session launches the build with
+// writer_model "opus" (served by Anthropic): the owner's word of 2026-12-05 for a full local server. The
+// reviewer and the confirmers stay other agents with a fresh context.
+const WRITER = A.writer_model || 'sonnet'
+if (WRITER !== 'sonnet' && WRITER !== 'opus') throw new Error('args.writer_model must be "sonnet" or "opus"')
 const START_AT = A.start_at || 'build'
 if (START_AT !== 'build' && START_AT !== 'review' && START_AT !== 'fix') throw new Error('args.start_at must be "build", "review" or "fix"')
 if (START_AT === 'fix' && (!Array.isArray(A.findings) || !A.findings.length)) throw new Error('args.findings must be a non-empty array when args.start_at is "fix"')
@@ -301,7 +306,7 @@ The checks. ${CHECKS_AT('build')} They passed on your base commit${BASE_CHECKS};
 ${RECORDS}
 
 When you are done, run every check once more and correct anything it shows. After the final run of every check, and after any change it led to, record the mark; make no change after it. ${MARK('built')} Then return the structured result. Use "${UNIT}" as the unit. Keep the summary under 150 words.`,
-    { label: `build:${KEY}`, phase: 'Build', model: 'sonnet', effort: 'xhigh', schema: BUILD_SCHEMA },
+    { label: `build:${KEY}`, phase: 'Build', model: WRITER, effort: 'xhigh', schema: BUILD_SCHEMA },
   )
 
   if (!built) {
@@ -406,7 +411,7 @@ ${FIXER_TREE}
 Write rewrite/findings/outcomes/${UNIT}-fix${suffix}.json with the Write tool: a JSON array with one object per finding above, {"id": "...", "outcome": "fixed" | "rejected" | "not-fixed", "what_was_done": "...", "where": "file and test"}, plus one object for any other ledger finding whose outcome your work changed. When it is written, check that it parses as an array, together with rewrite/findings/sources/extra-${UNIT}-fix${suffix}.json when you wrote one: cd ${WT} && python3 -B -c 'import json,sys; assert all(isinstance(json.load(open(p)), list) for p in sys.argv[1:])' <files>. When all are done, run every check and report what they print. ${CHECKS_AT(`fix${suffix}`)}
 
 ${MARK(`fix-${round}`)} Return the structured result with one resolution per finding, and your foreign_defects if any.`,
-    { label: `fix${suffix}:${KEY}`, phase: 'Fix', model: 'sonnet', effort: 'xhigh', schema: FIX_SCHEMA },
+    { label: `fix${suffix}:${KEY}`, phase: 'Fix', model: WRITER, effort: 'xhigh', schema: FIX_SCHEMA },
   )
   if (!fixed) {
     log(`The fixer for ${KEY} (round ${round}) did not return. ${open.length} findings stay open.`)
