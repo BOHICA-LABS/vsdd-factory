@@ -6471,3 +6471,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 03:20 on 2026-12-05: fix-tmp-permits ended: ORCH-493 fixed and held by its second confirmation; a fork takes it and writes a light tests-only round for the fact's unheld guards. Written at 03:20.
 
 - 03:21 on 2026-12-05: corrected by the director's measure: the disk's load is mostly this session's own runs, not Vestigo's or Framewright's; my holds stand for that reason. Written at 03:21.
+
+- 03:23 on 2026-12-05: co-final-product-3 stacked as the sixteenth level (suite green, none flaky); fix-harness-grant joins above it. Written at 03:23.
