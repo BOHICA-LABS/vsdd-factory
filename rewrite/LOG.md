@@ -6657,3 +6657,7 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - fix-story-method-names stacked, the thirty-second level; hub-gates' join stopped in one region of ingest.js (ORCH-573), its light round being cut; the record made whole for a compaction Written at 09:28.
 
 - fix-hosted-8-r3 ended with ORCH-540 confirmed and a new major, ORCH-574; fix-hosted-8-r4 launched (one entry); fix-wave-descoped-pending ended and is taken by a fork Written at 09:42.
+
+- fix-hosted-10 ended clean and was taken from its journal: sealed, its join and suite run Written at 09:44.
+
+- fix-finding-outside-scope ended clean and was taken from its journal: sealed, its join chained behind fix-hosted-10 Written at 09:45.
