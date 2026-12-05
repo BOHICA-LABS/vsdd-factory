@@ -6357,3 +6357,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 22:52 on 2026-12-04: widen-hub-run-r1 ended; a fork takes its report; its sync round waits for hub-gates. Written at 22:52.
 
 - 22:58 on 2026-12-04: co-final-product stacked (eight levels; suite 12,128 passed, none failed); co-final-product-2 cut and launched (21 entries); proof-green's second round taken, ORCH-487 and ORCH-488 numbered, its third round launched; the plan's three proof-green rows amended. Written at 22:58.
+
+- 22:59 on 2026-12-04: fix-hosted-7 launched (ORCH-479 the macOS path comparison, ORCH-486 the tests' order leak; tests only): the one round the next landing waits for. Written at 22:59.

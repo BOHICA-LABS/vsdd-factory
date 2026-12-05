@@ -3491,3 +3491,19 @@ co-final-product-2  hunk next/tests/unit/test_importer_apply.py
 co-final-product-2  hunk next/tests/hooks/test_rules_bash_destructive.py
 co-final-product-2  hunk next/tests/hooks/cases/bash-destructive.toml
 co-final-product-2  hunk next/tests/hooks/rules_bash_breaks.json
+
+# The round fix-hosted-7 (2026-12-04; cut from the stack's top, above rules-bash): two entries, tests only.
+# ORCH-479: the one red job of the hosted run 47476022174, a macOS leg: tests/cross/test_hub_state__wf_maintain.py
+# compares the survey's resolved project_dir with the fixture's unresolved temp path: the comparison (or the
+# fixture tests/unit/hub_project.py, which makes that path) resolves it; a test file and a table of its own hold
+# the landed test under a linked temp root on every leg. ORCH-486: an order leak inside one pytest process (a
+# landed test leaves the walls' modules bound to a policy with no classes): the root conftest loads the three
+# binders first and a guard fails the leaving test by name; a test file and a table of its own (tests/hooks).
+fix-hosted-7  own  rewrite/findings/outcomes/fix-hosted-7*.json
+fix-hosted-7  own  next/tests/unit/test_fix_hosted_7.py
+fix-hosted-7  own  next/tests/unit/fix_hosted_7_breaks.json
+fix-hosted-7  own  next/tests/hooks/test_fix_hosted_7_tables.py
+fix-hosted-7  own  next/tests/hooks/fix_hosted_7_tables_breaks.json
+fix-hosted-7  hunk next/tests/cross/test_hub_state__wf_maintain.py
+fix-hosted-7  hunk next/tests/unit/hub_project.py
+fix-hosted-7  hunk next/tests/conftest.py
