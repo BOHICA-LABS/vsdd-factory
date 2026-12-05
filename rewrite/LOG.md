@@ -6305,3 +6305,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 21:09 on 2026-12-04: proof-drivers' second round taken (sealed, not closed: one blocker of the real-session class left by the last confirmation); its third round launched with the brief's sentence; ORCH-455 part (b) ruled a minor for the last product round. Written at 21:09.
 
 - 21:11 on 2026-12-04: corrected: the 20:00 marketplace refresh was the platform's periodic check in the lead's own process, not a guarded leg's session; the guard already keeps plugins/ private (stand-in proof); row 43 asks nothing. widen-proof-brown-r2 ended, a fork takes it. Written at 21:11.
+
+- 21:22 on 2026-12-04: the whole hosted check is green on the stack's top (14 of 14 lines); the push no longer waits for fix-origin-riders; a landing of the 26 levels is prepared (suite and hosted check on the commit that would land). fix-run-leftovers-r4 taken: sealed, joins above the team three. Written at 21:22.

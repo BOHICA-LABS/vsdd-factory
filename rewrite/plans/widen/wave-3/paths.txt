@@ -3341,3 +3341,14 @@ fix-demo-story  hunk next/tests/cross/test_gate_plan__gate_wave.py
 # No unit holds the file and it has no path line (holders_of.py, 2026-12-04). For
 # `python3 -B U/.orch/add_paths.py 3 U/.orch/fix-demo-story-join/r2-path-line.txt`, ONCE, before the round's generator is run for real.
 fix-demo-story  hunk next/tests/unit/test_delivery_checks.py
+
+# fix-run-leftovers, its fourth round (the sync round; its report of 2026-12-04, U/.orch/fix-run-leftovers-join/README-r4-report.txt):
+# two files outside the unit's lines, one line of each changed. state/survey.py is hub-state's own file (on the stack; team-claims
+# holds a hunk line): the refused-survey producer `_empty` gains the key "leftovers": [] that the schema this unit owns requires
+# of every producer (ORCH-362; team-claims' test_producers_carry_the_schema_shape runs the real producers). tests/hooks/
+# test_step_results.py is a landed test file (fix-review-data holds a hunk line, on the stack): one assertion of
+# test_ended_run_remedy_says_the_run_has_ended follows the one home of the ended-run sentence, state/runs.py::
+# RUN_ENDED_AGENT_SENTENCE (ORCH-363; old: "Stop, and say in your last message that the run has ended"; new: "stop and say so in
+# your last message"). For `python3 -B U/.orch/add_paths.py 3 U/.orch/fix-run-leftovers-join/r4-report-path-lines.txt`, ONCE, before the join.
+fix-run-leftovers  hunk next/plugins/vsdd-factory/py/vsdd/state/survey.py
+fix-run-leftovers  hunk next/tests/hooks/test_step_results.py
