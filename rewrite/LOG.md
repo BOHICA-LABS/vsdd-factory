@@ -6467,3 +6467,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 03:15 on 2026-12-05: fix-delta-module-map launched (ORCH-510). Written at 03:15.
 
 - 03:19 on 2026-12-05: the tree of the proof's own greenfield leg tried dry on the fifteen-level top: no conflict; it is built and the leg started when two marks stand. Written at 03:19.
+
+- 03:20 on 2026-12-05: fix-tmp-permits ended: ORCH-493 fixed and held by its second confirmation; a fork takes it and writes a light tests-only round for the fact's unheld guards. Written at 03:20.
