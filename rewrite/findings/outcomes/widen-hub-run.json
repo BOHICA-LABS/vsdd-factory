@@ -1,0 +1,21 @@
+[
+  {
+    "id": "AU-S2-08",
+    "outcome": "fixed",
+    "what_was_done": "Part 1: the hub model is stated once, in rewrite/spec/workflows/multi.md, which now carries the due-table measurement of the close (RH P7), the reviewed tree at the hub (RH P6) and D5's rule that integrate measures while the release perimeter is reviewed by verify alone. Part 3: the paraphrases of the model in rewrite/spec/topics/multi-repo.md and rewrite/spec/topics/multi-repo-state.md are replaced by the link to [[workflow:multi]], each topic keeping only what is its own (multi-repo-state the state layout and [[config:repo]]'s per-member lists). Part 2: the override list remains [[config:repo]]'s and is cited, not restated. Fix pass 1 (WR-hub-run-13): the '[release] and [delivery] tables' variant is deleted from rewrite/spec/workflows/multi.md and replaced by the citation of [[config:repo]]'s override list; multi-repo-state.md keeps the long list no longer, and the model's sentences in its first bullet are trimmed to the link and the state layout that are the topic's own.",
+    "where": "rewrite/spec/workflows/multi.md; rewrite/spec/topics/multi-repo.md; rewrite/spec/topics/multi-repo-state.md; spec_lint 0 problem(s)"
+  },
+  {
+    "id": "P3COV-04",
+    "outcome": "left-for-builder",
+    "packages": ["S1"],
+    "what_was_done": "Built here: commands.integration, the key that runs the cross-repository integration suite, and gate integration, which runs it once at .worktrees/_integration (RH P6), judged by its exit status, with one finding (integration, devops, repro the command) and test_output, the path of the log (WR-hub-run-13). Remainder for S1, the concrete resolution: commands.fidelity, the clone-fidelity harness; commands.fuzz with its bounds under limits.fuzz_seconds; commands.coverage with its threshold under coverage.min; the [perf] table's regression_pct against a budget file; and the record of the real service's behaviour, with its re-recording by the maintain sweep.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_integration.py; next/tests/unit/test_hub_run_gates.py::test_gate_integration_runs_the_suite_in_the_joined_tree; rewrite/spec/commands/gate-integration.md; tests/unit/test_hub_run_gates.py::test_integration_suite_failure_and_moved_head"
+  },
+  {
+    "id": "WB-skills-control-3",
+    "outcome": "fixed",
+    "what_was_done": "Built here (hub-state holds the finding): `repos scan` is registered (next/plugins/vsdd-factory/py/vsdd/cli/cmd_repos_scan.py, needs=\"none\"), the stop of setup step 4 is lifted (next/plugins/vsdd-factory/skills/setup/SKILL.md gained `--hub <members>` and the confirmation flow), and the three tests moved: NOT_BUILT lifted and SAMPLES given `members` (next/tests/unit/test_skills_control_support.py), the unregistered pin flipped (next/tests/lint/test_skills_control_files.py), ALL_LINES' hub line gains `<members>` and test_hub_scan_stops holds exit 0 (next/tests/unit/test_skills_control_commands.py); the marker battery's SKIPPED gained a row `repos` (next/tests/unit/test_index_wall_markers.py).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_repos_scan.py; next/plugins/vsdd-factory/skills/setup/SKILL.md; next/tests/unit/test_skills_control_support.py; next/tests/lint/test_skills_control_files.py; next/tests/unit/test_skills_control_commands.py; next/tests/unit/test_index_wall_markers.py"
+  }
+]

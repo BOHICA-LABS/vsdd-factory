@@ -11,13 +11,10 @@ repositories. The hub model is defined in [[workflow:multi]], which owns the `[[
 per-repository work, per-repository waves and gates, and the hub setup; the state-layout side of the
 hub model is [[topic:multi-repo-state]].
 
-In one view: the hub repository holds the single state directory and one `[[repo]]` entry per member
-repository; member repositories hold code and nothing from the factory; there is one cycle, one
-identifier space and one status report. Per-repository work runs the ordinary workflows with
-`repo: "<name>"` from the hub. A story belongs to one repository and carries `repo`, so work that
-spans two repositories is two stories joined by `depends_on`
-([[topic:story-admission]]). Every workflow also accepts `repo`
-([[topic:workflow-arguments]]).
+The model is stated once, in [[workflow:multi]]; this topic and
+[[topic:multi-repo-state]] summarise it and state what is only theirs: the
+`repo` argument of every workflow is [[topic:workflow-arguments]], and a
+story's belonging is [[topic:story-admission]].
 
 ## Team use (decision D33; built when the build widens)
 

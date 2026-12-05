@@ -300,37 +300,23 @@ def hub_answer(ctx) -> None:
 
 
 def hub_head(root, config) -> str:
-    """The one hub head (RESOLUTIONS-hub.md P1): the SHA-1 hex of the sorted
-    ``<name> <head>`` lines of every ``[[repo]]`` entry, the head commit of
-    its integration branch read as ``git rev-parse <branch>`` in the
-    member's directory. The hub's own repository is not in the set and a
-    checkout's ``HEAD`` is not read — a member checked out on another branch
-    still measures at its integration head — so the string moves when a
-    member's head moves and only then; it is the string the gates at a hub
-    record, the one :func:`vsdd.state.surveys.verify._target` holds the
-    ``verify`` close's verdict to. A hub with no member answers the SHA-1 of
-    the empty text. ``HubError`` (a member not cloned, no checkout) and
-    ``OSError`` leave it from the member's site; a git fault leaves it a
-    :class:`GitError` whose message names the member — the survey's note and
-    the close's hold line read it. Hub-run's ``SH.hub_heads`` with
-    ``SH.head_of`` answer these bytes for the same hub."""
-    import hashlib
-
-    from ... import hub as vh
-    from .. import gitrun
+    """The one hub head (RESOLUTIONS-hub.md P1): the members' string —
+    :func:`vsdd.state.hub.head_of` over :func:`vsdd.state.hub.hub_heads`,
+    the one reading and the one hashing of every ``[[repo]]`` entry's
+    integration branch head (ORCH-458: no second hashing and no second
+    reading of a member's head stays). The hub's own repository is not in
+    the set and a checkout's ``HEAD`` is not read — a member checked out on
+    another branch still measures at its integration head — so the string
+    moves when a member's head moves and only then; it is the string the
+    gates at a hub record, the one :func:`vsdd.state.surveys.verify._target`
+    holds the ``verify`` close's verdict to. A hub with no member answers
+    the SHA-1 of the empty text. ``HubError`` (a member not cloned, no
+    checkout) and ``OSError`` leave it from the member's site; a git fault
+    leaves it a :class:`GitError` whose message names the member — the
+    survey's note and the close's hold line read it."""
     from .. import hub as sh
 
-    lines = []
-    for name in vh.names(config):
-        one = sh.site(root, name)
-        try:
-            commit = gitrun.git(one.git, "rev-parse", one.branch).strip()
-        except gitrun.GitError as exc:
-            raise gitrun.GitError(
-                f"member {name}: {exc}", exc.returncode, exc.stderr
-            ) from exc
-        lines.append(f"{name} {commit}")
-    return hashlib.sha1("\n".join(sorted(lines)).encode("utf-8")).hexdigest()
+    return sh.head_of(sh.hub_heads(root, config))
 
 
 def hub_wave_subject(ctx) -> None:

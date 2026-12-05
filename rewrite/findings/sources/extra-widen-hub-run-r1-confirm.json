@@ -1,0 +1,12 @@
+[
+  {
+    "id": "widen-hub-run-r1-C1-1",
+    "origin": "widen-hub-run-r1, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/multi.py (frame_config, close_rule, decision_kind, survey_begin, _multi_idle)",
+    "problem": "The five handlers WR-hub-run-C2-2 narrowed to StoreError are reached by no test. In a scratch clone of the mark I inverted all five answers at once: frame_config's `holds = True` to False, close_rule's `return False` to True, decision_kind's `return \"\"` to \"spec\", survey_begin's `return` to `raise`, _multi_idle's `return` to `pass`. Then tests/unit/test_hub_run_due.py, test_hub_run_seam.py, test_hub_run_repos.py, test_hub_state_frames.py, test_hub_state_route.py and tests/lint/test_multi_workflow.py gave 1 failed, 46 passed. The one failure, test_hub_state_frames.py::test_f_ingest, is red on the clean clone and on the base too. survey_begin's docstring names a 5.1 row ('A decision unreadable marks nothing (5.1: no amendment mark)'), and decision_kind names unknown, ended, busy or corrupt runs. In the three due loops, nothing but root_of's StoreError can rise past a row, because every hubdue row and due_row catch Exception themselves. Not caused by the narrowing: the same branches were broad handlers before this round, with the same tests.",
+    "proposed_resolution": "Give each narrowed handler a u:: leg in next/tests/unit/test_hub_run_due.py and a break row in next/tests/unit/hub_run_breaks.json. Legs: for frame_config, close_rule and _multi_idle, monkeypatch vsdd.state.hub.due_row to return a row that raises StoreCorrupt, then assert that the stage is in `due`, that close_rule is False, and that a stuck decision is kept. For decision_kind, make run_require raise StoreRefused('run_unknown') and assert \"\". For survey_begin, make latest_decision raise StoreCorrupt and assert that it returns, with no amendment set and no crash. Each break inverts that handler's answer. Alternatively, remove the three due-loop handlers, which nothing can reach, and state in close_rule's docstring that the rows answer True themselves (3.4).",
+    "packages": ["G7", "W12"],
+    "on_slice_path": false
+  }
+]

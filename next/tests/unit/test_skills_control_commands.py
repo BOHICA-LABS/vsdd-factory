@@ -48,7 +48,7 @@ ALL_LINES = [
     "vsdd driver off",
     "vsdd repos scan --list",
     "vsdd init --auto-allow core",
-    "vsdd init --auto-allow core --hub",
+    "vsdd init --auto-allow core --hub <members>",
     "vsdd init",
     "vsdd init --label 'Ada laptop'",
     "vsdd init --remote origin",
@@ -645,7 +645,7 @@ def test_hub_scan_stops(ready):
 
     before = project_files()
     _code, err, sh_code, out, _verdict = KS.as_main(ready, "vsdd repos scan --list")
-    assert sh_code == 2, out[-300:]
+    assert sh_code == 0, out[-300:]
     assert project_files() == before
 
 
@@ -663,11 +663,11 @@ def test_gate_answers_of_every_line(ready):
     # approval: the numbered step or table row that names the line carries
     # the clause, never the file's intro (ORCH-41 a)
     owners = _line_owners()
-    for line, verdict in verdicts.items():
-        if verdict != "ask":
+    for line in ALL_LINES:
+        if verdicts[line] != "ask":
             continue
-        for name in sorted(owners[line]):
-            missing = _clause_missing(name, line)
+        for name in sorted(owners[KS.fill(line, root="")]):
+            missing = _clause_missing(name, KS.fill(line, root=""))
             assert not missing, (line, name, missing)
 
 

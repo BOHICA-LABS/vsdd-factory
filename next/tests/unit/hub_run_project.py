@@ -1,0 +1,329 @@
+"""The hub-run project builder (plan widen/wave-5 hub-run.md, "Test
+support"): :func:`make` is the hub of ``tests.unit.hub_project`` with an
+open cycle, a run, an approved ``topology=split`` decision and the
+subsystem and contract files the two hub gates read. ``hub-deliver``
+appends :func:`release_hub` to this file.
+
+The hub's own repository holds no branch or commit of a member: git at the
+wrong root fails (F3, RESOLUTIONS-hub.md T5).
+"""
+
+from __future__ import annotations
+
+import subprocess
+from pathlib import Path
+
+import pytest
+
+from tests.unit.hub_project import (
+    IDENTITY,
+    SESSION,
+    make_hub,
+)
+from tests.unit.story_ready import write_caller
+
+__all__ = ["make", "make_with_split", "subsystem_and_contract_files", "run_id_of",
+           "git_identity", "write_cycle_story"]
+
+
+@pytest.fixture(autouse=True)
+def git_identity(monkeypatch):
+    """The git identity of every commit any of the unit's tests makes or
+    causes (WR-hub-run-12): ``GIT_AUTHOR_*`` and ``GIT_COMMITTER_*`` in
+    ``os.environ``, which git subprocesses — test-side and the tool's own —
+    inherit, and the same pair again as git's configuration environment
+    (``GIT_CONFIG_COUNT`` and its keys; git 2.43 reads them as
+    configuration), so ``git config user.email`` / ``user.name`` answer
+    without the machine's own global or system configuration. Autouse in
+    every test file that imports it: a machine without a git identity of
+    its own runs the whole set green."""
+    monkeypatch.setenv("GIT_AUTHOR_NAME", "Factory Test")
+    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "factory@example.test")
+    monkeypatch.setenv("GIT_COMMITTER_NAME", "Factory Test")
+    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "factory@example.test")
+    monkeypatch.setenv("GIT_CONFIG_COUNT", "2")
+    monkeypatch.setenv("GIT_CONFIG_KEY_0", "user.name")
+    monkeypatch.setenv("GIT_CONFIG_VALUE_0", "Factory Test")
+    monkeypatch.setenv("GIT_CONFIG_KEY_1", "user.email")
+    monkeypatch.setenv("GIT_CONFIG_VALUE_1", "factory@example.test")
+
+
+def _git(root: Path, *args: str, check: bool = True) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        ["git", *IDENTITY[1], *args], cwd=str(root), check=check,
+        capture_output=True, text=True,
+    )
+
+
+_KEYS: dict[tuple[str, str], str] = {}
+
+
+def vsdd(root, *args: str, key: str = "", session: str = SESSION,
+         tmp: Path | None = None, environ_extra: dict | None = None) -> tuple[int, str, str]:
+    """One run of ``vsdd`` with a caller marker in the environment: one
+    marker per (project, key) pair, written once through the suite's one
+    writer, its returned key passed as ``VSDD_CALLER``. The runs are in
+    process: the git identity is the test process's ``os.environ`` (the
+    autouse ``git_identity`` fixture), never a mapping handed to the
+    dispatcher."""
+    environ = {
+        "HOME": str(tmp or root),
+    }
+    if key:
+        where = _KEYS.get((str(root), key))
+        if where is None:
+            from tests.unit.caller_markers import write
+
+            where = write(root, session_id=session)
+            _KEYS[(str(root), key)] = where
+        environ["VSDD_CALLER"] = where
+    environ.update(environ_extra or {})
+    from tests.unit.story_ready import run_vsdd
+
+    return run_vsdd(root, *args, environ=environ)
+
+
+def make(tmp_path, *, cycles: bool = True) -> Path:
+    """The hub of ``hub_project.make_hub``, with the product cycle ``c-1``
+    open when ``cycles`` holds."""
+    hub = make_hub(tmp_path)
+    write_caller(hub, session_id=SESSION)
+    if not cycles:
+        return hub
+    from vsdd.state.cycles import cycle_open
+
+    record = cycle_open(hub, kind="product", title="Hub cycle", request="brief",
+                        id="c-1")
+    assert record["id"] == "c-1"
+    return hub
+
+
+def run_id_of(hub: Path) -> str:
+    """The run id of a fresh hub-level run record, opened for real."""
+    from vsdd.state import locks
+    from vsdd.state.hub import scopes, site
+
+    begun = locks.run_begin(
+        hub, scope=scopes(hub, site(hub, ""))[0], workflow="multi",
+        subject="", session=SESSION, cycle="c-1",
+    )
+    return str(begun["run"]["id"])
+
+
+def make_with_split(tmp_path, *, third: bool = False) -> Path:
+    """The hub with the approved ``topology=split`` decision and the
+    subsystem and contract files already written (3.2's decision stands).
+    The files come first, so the approved digest covers them; ``third``
+    adds the memberless subsystem ``SS-03`` of ``app``."""
+    hub = make(tmp_path)
+    subsystem_and_contract_files(hub)
+    if third:
+        _write_third_subsystem(hub)
+    decide_topology_split(hub)
+    return hub
+
+
+def _write_third_subsystem(hub: Path) -> None:
+    """The active subsystem ``SS-03`` of ``app``, with no contract: the
+    pair it would join is ``skipped`` (a provider with no contract)."""
+    architecture = hub / ".factory" / "specs" / "architecture"
+    architecture.mkdir(parents=True, exist_ok=True)
+    (architecture / "SS-03.md").write_text(
+        "\n".join([
+            "---",
+            "id: SS-03",
+            'title: "The app subsystem"',
+            "status: active",
+            "repo: app",
+            "depends_on: [SS-01]",
+            "---",
+            "",
+            "## Behavior",
+            "",
+            "The app subsystem holds.",
+            "",
+        ]),
+        encoding="utf-8",
+    )
+
+
+def write_cycle_story(hub: Path, ident: str, criticality: str, repo: str) -> None:
+    """One story of the cycle, its ``criticality`` frontmatter as given: the
+    artifact file and the cycle's story closure admitting it, so the story
+    readers (``cycle_units``, the wave's plan read) count it."""
+    path = hub / ".factory" / "stories" / f"E-{ident[2:].split('.', 1)[0]}"
+    path.mkdir(parents=True, exist_ok=True)
+    (path / f"{ident}.md").write_text("\n".join([
+        "---",
+        f"id: {ident}",
+        "title: Member story",
+        "status: draft",
+        "cycle: c-1",
+        "kind: fix",
+        "priority: P1",
+        f"criticality: {criticality}",
+        "contracts: [BC-1.00.001]",
+        "demo: false",
+        f"repo: {repo}",
+        "---",
+        "",
+        "## Acceptance criteria",
+        "",
+        "### AC-1 (BC-1.00.001)",
+        "",
+        "The member story holds.",
+        "",
+    ]) + "\n", encoding="utf-8")
+    from vsdd.state.cycles import closure_update
+
+    def admit(record: dict) -> None:
+        record["admitted_by"] = "plan"
+
+    closure_update(hub, "c-1", "story", ident, admit)
+
+
+def decide_topology_split(hub: Path, tmp: Path | None = None) -> dict:
+    """The approved `spec` decision whose ``values.topology`` is ``split``,
+    opened and settled through the real decisions store."""
+    del tmp
+    from vsdd.state.decisions import decision_open, settle_decision
+    from vsdd.state.digests import spec_digest
+
+    digest, files = spec_digest(hub)
+    decision_open(hub, cycle="c-1", kind="spec", packet="spec", digest=digest,
+                  files=files, reason="the hub is split into members")
+    return settle_decision(hub, "spec", "approve", {"topology": "split"},
+                           "split the hub", SESSION)
+
+
+def subsystem_and_contract_files(hub: Path) -> None:
+    """Two active subsystems, ``SS-01`` of ``api`` and ``SS-02`` of ``web``,
+    the second depending on the first, and one non-retired contract each:
+    the files the contracts gate digests (3.1)."""
+    architecture = hub / ".factory" / "specs" / "architecture"
+    architecture.mkdir(parents=True, exist_ok=True)
+    (architecture / "SS-01.md").write_text(
+        "\n".join([
+            "---",
+            "id: SS-01",
+            'title: "The api subsystem"',
+            "status: active",
+            "repo: api",
+            "---",
+            "",
+            "## Behavior",
+            "",
+            "The api subsystem holds.",
+            "",
+        ]),
+        encoding="utf-8",
+    )
+    (architecture / "SS-02.md").write_text(
+        "\n".join([
+            "---",
+            "id: SS-02",
+            'title: "The web subsystem"',
+            "status: active",
+            "repo: web",
+            "depends_on: [SS-01]",
+            "---",
+            "",
+            "## Behavior",
+            "",
+            "The web subsystem holds.",
+            "",
+        ]),
+        encoding="utf-8",
+    )
+    contracts = hub / ".factory" / "specs" / "product" / "contracts" / "1.00"
+    contracts.mkdir(parents=True, exist_ok=True)
+    (contracts / "BC-1.00.001.md").write_text(
+        "\n".join([
+            "---",
+            "id: BC-1.00.001",
+            'title: "The api contract"',
+            "status: draft",
+            "subsystem: SS-01",
+            "capability: CAP-001",
+            "origin: new",
+            "---",
+            "",
+            "## Behavior",
+            "",
+            "The api contract holds.",
+            "",
+            "## Preconditions",
+            "",
+            "None.",
+            "",
+            "## Postconditions",
+            "",
+            "None.",
+            "",
+            "## Invariants",
+            "",
+            "None.",
+            "",
+            "## Edge cases",
+            "",
+            "None.",
+            "",
+            "## Test vectors",
+            "",
+            "None.",
+            "",
+        ]),
+        encoding="utf-8",
+    )
+    (contracts / "BC-1.00.002.md").write_text(
+        "\n".join([
+            "---",
+            "id: BC-1.00.002",
+            'title: "The web contract"',
+            "status: draft",
+            "subsystem: SS-02",
+            "capability: CAP-002",
+            "origin: new",
+            "---",
+            "",
+            "## Behavior",
+            "",
+            "The web contract holds.",
+            "",
+            "## Preconditions",
+            "",
+            "None.",
+            "",
+            "## Postconditions",
+            "",
+            "None.",
+            "",
+            "## Invariants",
+            "",
+            "None.",
+            "",
+            "## Edge cases",
+            "",
+            "None.",
+            "",
+            "## Test vectors",
+            "",
+            "None.",
+            "",
+        ]),
+        encoding="utf-8",
+    )
+    # the specs stand committed, as the workers' git discipline leaves them:
+    # the survey's readiness refuses changed files the flush does not commit
+    _commit_specs(hub)
+
+
+def _commit_specs(hub: Path) -> None:
+    """The spec and contract files committed, as the workers' git
+    discipline leaves them: `.factory` sits in the hub's `.git/info/exclude`,
+    so a worker's add is forced, and the survey's readiness then reads the
+    tree clean (the survey answers, exit 0)."""
+    subprocess.run(["git", *IDENTITY[1], "add", "-f", "-A", "--", ".factory"],
+                   cwd=str(hub), check=True, capture_output=True, text=True)
+    subprocess.run(["git", *IDENTITY[1], "commit", "-qm", "the hub's specs"],
+                   cwd=str(hub), check=False, capture_output=True, text=True)

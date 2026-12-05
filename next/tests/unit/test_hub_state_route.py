@@ -136,15 +136,21 @@ def _member_owes(hub, story: str, repo: str) -> None:
 
 
 def test_r_row3(tmp_path):
-    """Row 3 never answers while ``SH.DUE`` is empty, whatever a stand-in
-    stage's judge would say."""
-    hub = make_hub(tmp_path)
+    """Row 3 answers the filled ``SH.DUE`` table (hub-run's): a ``multi``
+    answer names a due stage of the table, unconditionally — on the hub with
+    the split run and the pair unsettled, `contracts` (WR-hub-run-10)."""
+    from tests.unit.hub_run_project import make_with_split
+    from vsdd.gates import repos as RP
     from vsdd.state import hub as SH
     from vsdd.state.route import next_step
 
-    assert SH.DUE == ()
+    hub = make_with_split(tmp_path)
+    assert SH.DUE == ("split", "synthesize", "contracts", "integrate")
+    answer = RP.split(hub)
+    assert answer["ok"] is True, answer
     answer = next_step(hub)
-    assert not (answer.get("command") == "multi" and "stage" in answer.get("args", {}))
+    assert answer.get("command") == "multi", answer
+    assert answer.get("args") == {"stage": "contracts"}, answer
 
 
 def test_r_single(tmp_path):

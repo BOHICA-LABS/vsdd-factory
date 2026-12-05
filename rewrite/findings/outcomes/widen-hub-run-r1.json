@@ -1,0 +1,50 @@
+[
+  {
+    "id": "WR-hub-run-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "Judged by P7 of rewrite/plans/widen/wave-5/RESOLUTIONS-hub.md, the sentence read: '`close_rule(ctx)`: true when no row of `SH.DUE` holds, measured at the checkpoint; a row that raises counts as holding. Closed with no decision is `done`, not closed `partial` (the base's `checkpoint_answer`)'. A fresh hub holds no due row, so `checkpoint multi` owes `done` there and close_rule in state/surveys/multi.py is correct as built. The one assertion of test_f_multi was re-pointed from 'partial' to 'done' and nothing else of the file changed (the hunk line hub-run hunk next/tests/unit/test_hub_state_frames.py was taken for exactly that); the two neighbours the notes name, test_hub_state_route.py and test_hub_run_due.py, run green with it. Product close_rule unchanged.",
+    "where": "next/tests/unit/test_hub_state_frames.py::test_f_multi"
+  },
+  {
+    "id": "WR-hub-run-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "Each of the five broad handlers this unit added to surveys/multi.py was narrowed to the store's typed error: frame_config's due loop, close_rule and _multi_idle catch StoreError (the rows of the due table answer True themselves when they cannot measure — 3.4 — so the store's typed failure, StoreRefused/StoreBusy/StoreCorrupt, is what still rises through; the comment at each site says it); decision_kind catches StoreError (a run the store does not know or cannot read — unknown, ended, busy, corrupt — holds no amendment; the close answers from the measurement, RH P7); survey_begin catches StoreError (a decision unreadable or a store fault marks nothing, 5.1: no amendment mark). No row was added to the lint's ALLOWED table — the hunk line next/tests/unit/test_survey_plan_lint.py was not needed; the table is byte-unchanged. Checked by the lint itself: on this base its violation list names exactly the base's eight functions (ingest.py:_member_dir_of, multi.py's _stories/_part/_delivered of hub-state as built, row_hub.py's three, units.py:cycle_units) and no function of multi.py that this unit wrote, no stale entries.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/multi.py (frame_config, close_rule, decision_kind, survey_begin, _multi_idle); tests/unit/test_survey_plan_lint.py green down to the base's eight"
+  },
+  {
+    "id": "WR-hub-run-12",
+    "outcome": "fixed",
+    "what_was_done": "1. The autouse fixture git_identity of next/tests/unit/hub_run_project.py now also sets the identity as git's configuration environment — GIT_CONFIG_COUNT=2 with GIT_CONFIG_KEY_0=user.name/GIT_CONFIG_VALUE_0=Factory Test and GIT_CONFIG_KEY_1=user.email/GIT_CONFIG_VALUE_1=factory@example.test (git 2.43 reads these as configuration) — so `git config user.email`/`user.name` answer without the machine's global or system configuration. 2. The identity test's legs that strip the identity (local, email-only, naked) also delenv GIT_CONFIG_COUNT and its four keys. The new leg: user.email in the hub's local configuration echoed by the single GIT_AUTHOR_EMAIL in the environment — no pair — and no name anywhere: the split refuses with init's one line and makes nothing; the break rp-identity-email-alone (`if not (name and email)` -> `if not email`) is a row of hub_run_breaks.json and the leg fails under it (verified once in a scratch clone: green on the worktree, red with the break applied). 3. The unit's own files were re-run through the queue with GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1 and HOME a fresh folder: 0 failures (the line's last line: 'N passed'; see the report).",
+    "where": "next/tests/unit/hub_run_project.py (git_identity); next/tests/unit/test_hub_run_repos.py::test_split_without_a_git_identity_names_the_remedy; next/tests/unit/hub_run_breaks.json (rp-identity-email-alone); next/tests/unit/test_hub_run_seam.py::test_setup green under the no-identity environment"
+  },
+  {
+    "id": "WR-hub-run-11",
+    "outcome": "fixed",
+    "what_was_done": "M4's remedy follows the state it is printed in. With a spec decision open: `repos split: no approved spec decision chose topology=split: vsdd decide spec approve topology=split` (T4's word for word). With no decision open — or one settled without topology=split (statuses approved/revise/rejected): `repos split: no approved spec decision chose topology=split: run /vsdd-factory:multi stage=synthesize`. test_remedies runs each printed remedy as typed on the state that printed it: the decide line through the real command and then asserts the split moves on (exit 0, ok); the slash command as text, asserting the stage it names is one of vsdd.state.hub.DUE and that the stage's survey answers at the hub, the packet-opening chain held by the seam's test_synthesize reading the survey's answer. rewrite/spec/commands/repos-split.md says both lines. The clauses became a table with one break a clause: new rows du-split-decision-present, du-split-approved-clause, du-split-topology-clause, du-split-orphan-clause, du-split-no-orphan, du-synth-members-clause, du-synth-unowned-clause, du-contracts-pair-clause, du-integrate-command-clause beside the four held at the build run (du-integrate-condition-dropped, du-integrate-passed-clause, du-integrate-wave-closed, du-integrate-verify-ready) and du-synth-baselines; the starter leg asserts an approved topology=single decision beside the orphan subsystem answers False, and test_split_not_due_when_no_member_is_orphaned holds the row's own False. test_every_return_branch_of_the_due_rows_is_named_by_a_break walks hubdue.py's four row functions with the ast and asserts every return branch of split, synthesize, contracts and integrate is named by a break of hub_run_breaks.json (the four except answers named by sh-due-row-unmeasurable-false, the one rule of 3.4). Functions whose answer changed: gates/repos.py::_decision_stands (the remedy text of the no-decision/settled states); no signature changed.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py::_decision_stands; next/tests/unit/test_hub_run_repos.py::test_remedies; next/plugins/vsdd-factory/py/vsdd/gates/hubdue.py breaks in next/tests/unit/hub_run_breaks.json; next/tests/unit/test_hub_run_due.py (test_examples, test_split_not_due_when_no_member_is_orphaned, test_integrate_no_command_with_a_closed_wave_is_not_due, test_every_return_branch_of_the_due_rows_is_named_by_a_break); rewrite/spec/commands/repos-split.md"
+  },
+  {
+    "id": "WR-hub-run-13",
+    "outcome": "fixed",
+    "what_was_done": "P3COV-04 is recorded in the unit's own outcome file as `left-for-builder` with packages S1 (the row's former `open` is gone): what_was_done names what this unit built — commands.integration, the key that runs the cross-repository integration suite, and gate integration, which runs it once at .worktrees/_integration (RH P6) — and gives S1 the remainder as a concrete resolution: commands.fidelity; commands.fuzz with its bounds under limits.fuzz_seconds; commands.coverage with its threshold under coverage.min; the [perf] table's regression_pct against a budget file; and the record of the real service's behaviour with its re-recording by the maintain sweep. No other row of the file changed.",
+    "where": "rewrite/findings/outcomes/widen-hub-run.json (the P3COV-04 row)"
+  },
+  {
+    "id": "WR-hub-run-C2-3",
+    "outcome": "fixed",
+    "what_was_done": "The line is kept: `git checkout -q -b feature-other` in the member's clone (next/tests/unit/test_hub_run_due.py, test_head). Recorded here as the account the round's outcome row owes: the line was `git switch -cq feature/other` and failed by the JOINED SHORT OPTIONS — `-c` takes the branch name as its value, so `-cq` named the new branch `q` and `feature/other` became the start point, which does not exist in the fresh member clone; the slash in the branch name was not the failure. The line is now `git checkout -q -b feature-other`, whose `-q` and `-b` carry a flag each and whose hyphenated name needs no slash.",
+    "where": "next/tests/unit/test_hub_run_due.py::test_head (the member-clone line); this file's row"
+  },
+  {
+    "id": "WR-hub-run-C2-4",
+    "outcome": "fixed",
+    "what_was_done": "The policy-order handler of _criticality_of was removed: an unreadable shipped policy table now raises out of _criticality_of and work's one broad handler answers `contracts crashed: ...` as before (5.1), instead of the second defaulted answer. The new test test_criticality_policy_crash_is_answered_by_work patches vsdd.policy.load to raise only when the caller is _criticality_of (the discarded handler swallowed that exact call): it was shown red with the handler present and is green after the removal. The cycle-stories handler and its line naming the default are unchanged (WR-hub-run-4's row). Functions whose answer changed: gates/gate_contracts.py::_criticality_of (the policy-read fault state answers by crashing into work's handler instead of the defaulted line); no signature changed.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_contracts.py::_criticality_of; next/tests/unit/test_hub_run_gates.py::test_criticality_policy_crash_is_answered_by_work"
+  },
+  {
+    "id": "WR-hub-run-C2-5",
+    "outcome": "fixed",
+    "what_was_done": "The pytest.skip branch of test_gate_wave_with_repo_serves_a_repo_story was dropped: the test is red at this mark, with hub-gates' early-cut worker crash for its message (`served_units` empty, the worker's `integration_path takes the member's repo` answer), written for the finished state; the red waits for WR-hub-run-F2-1 of G2 (gate_wave._measured reading integration_path(root) before the repo is known) — OWED AT THE MEETING. The white-box test_gate_wave_repo_argument_reaches_the_fix_story stays beside it, and gate_wave.py was not touched: no region added to the join.",
+    "where": "next/tests/unit/test_hub_run_gates.py::test_gate_wave_with_repo_serves_a_repo_story"
+  }
+]

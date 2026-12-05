@@ -1,0 +1,497 @@
+[
+  {
+    "id": "gc-new-as-current",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_contracts.py",
+    "old": "        if not stored:\n            states[key] = \"new\"",
+    "new": "        if not stored:\n            states[key] = \"current\"",
+    "tests": [
+      "tests/unit/test_hub_run_gates.py::test_contracts_states_new_current_stale_rebuilt"
+    ],
+    "why": "a pair with no reference read as current: the gate passes where the interface is unmeasured (the plan's Break column, 'new read as stale')"
+  },
+  {
+    "id": "gc-pair-key-cut",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_contracts.py",
+    "old": "    key_full = f\"integration:{consumer}:contracts.{provider}.{digest12}\"",
+    "new": "    key_full = f\"integration:{consumer}:contracts.{provider}\"",
+    "tests": [
+      "tests/unit/test_hub_run_gates.py::test_contracts_states_new_current_stale_rebuilt"
+    ],
+    "why": "the finding key loses the digest it is found again by (the plan's Break column, 'match the pair's key')"
+  },
+  {
+    "id": "fs-repo-line-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/fixstories.py",
+    "old": "    if repo:  # the member the story belongs to (RESOLUTIONS-hub.md P8)\n        lines.append(f\"repo: {repo}\")",
+    "new": "    if False:  # the member the story belongs to (RESOLUTIONS-hub.md P8)\n        lines.append(f\"repo: {repo}\")",
+    "tests": [
+      "tests/unit/test_hub_run_gates.py::test_contracts_fix_story_names_the_member"
+    ],
+    "why": "the fix story names no member: admission at a hub refuses it (RESOLUTIONS-hub.md P8, 'drop the repo line')"
+  },
+  {
+    "id": "fs-huberror-out-of-the-except",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/fixstories.py",
+    "old": "    except (AdmissionError, WorktreeError, ArtifactError, StoreError, HubError) as exc:",
+    "new": "    except (AdmissionError, WorktreeError, ArtifactError, StoreError) as exc:",
+    "tests": [
+      "tests/unit/test_hub_run_gates.py::test_fix_units_wraps_the_hub_error"
+    ],
+    "why": "HubError leaves _one unwrapped: the member's refusal crashes instead of the refusal line (RESOLUTIONS-hub.md P8, 'HubError out of the except')"
+  },
+  {
+    "id": "gi-suite-at-the-root",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_integration.py",
+    "old": "    cwd = WT.integration_path(root, repo=first or \"\").parent",
+    "new": "    cwd = WT.integration_path(root, repo=first or \"\")",
+    "tests": [
+      "tests/unit/test_hub_run_gates.py::test_gate_integration_runs_the_suite_in_the_joined_tree"
+    ],
+    "why": "the suite runs inside one member's tree instead of beside the members (RH P6; the plan's Break column, 'the suite run at the root')"
+  },
+  {
+    "id": "gi-owed-empty",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_integration.py",
+    "old": "    if not passed_at(root, config):\n        return (f\"the integration gate has not passed at {sha[:12]}: \"",
+    "new": "    if True:\n        return (f\"the integration gate has not passed at {sha[:12]}: \"",
+    "tests": [
+      "tests/unit/test_hub_run_gates.py::test_owed_answers_m12"
+    ],
+    "why": "the release at a hub is waved through with the gate unmeasured (the plan's Break column, 'owed empty for a moved head')"
+  },
+  {
+    "id": "rp-append-rewrites",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "    if not new_text.startswith(old_text):",
+    "new": "    if False and not new_text.startswith(old_text):",
+    "tests": [
+      "tests/unit/test_hub_run_repos.py::test_append_measurement_refuses_a_text_that_rewrites"
+    ],
+    "why": "the append's measurement is off: an edit may lose an old line unnoticed (5.2, the plan's Break column, 'the file rewritten')"
+  },
+  {
+    "id": "sc-link-followed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_repos_scan.py",
+    "old": "        for child in children:\n            if child.is_symlink():",
+    "new": "        for child in children:\n            if False:",
+    "tests": [
+      "tests/unit/test_hub_run_repos.py::test_scan_faults"
+    ],
+    "why": "a link out of the tree is followed instead of named in unread (5.4; the plan's Break column, 'a link followed')"
+  },
+  {
+    "id": "du-integrate-condition-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/hubdue.py",
+    "old": "        if not open_cycles:\n            return False",
+    "new": "        if False:\n            return False",
+    "tests": [
+      "tests/unit/test_hub_run_due.py::test_integrate_without_a_cycle_or_a_command_is_not_due"
+    ],
+    "why": "integrate is due with no command configured: M12's remedy runs into a gate that cannot measure (the plan's Break column, 'a condition dropped')"
+  },
+  {
+    "id": "sh-head-order-drops",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/hub.py",
+    "old": "        \"\\n\".join(sorted(f\"{name} {commit}\" for name, commit in heads.items()))",
+    "new": "        \"\\n\".join(sorted((f\"{name} {commit}\" for name, commit in heads.items()), reverse=True))",
+    "tests": [
+      "tests/unit/test_hub_run_due.py::test_head"
+    ],
+    "why": "the one hub head stops being the string SH.head gives for the same sites (RH P1; the plan's Break column, 'the head over the members with a story')"
+  },
+  {
+    "id": "mj-stage-not-due-runs",
+    "file": "next/plugins/vsdd-factory/workflows/multi.js",
+    "old": "  if (a.stage) stages = stages.filter((one) => one === a.stage)",
+    "new": "  if (false) stages = stages.filter((one) => one === a.stage)",
+    "runner": "node",
+    "tests": [
+      "tests/workflows/multi.test.mjs"
+    ],
+    "why": "a stage the survey did not name due runs anyway (3.5's flow; the plan's Break column, 'a stage not due run')"
+  },
+  {
+    "id": "mj-failed-stage-passed-over",
+    "file": "next/plugins/vsdd-factory/workflows/multi.js",
+    "old": "      if (!r.ok) return end('blocked', String(r.error || 'repos split refused'))",
+    "new": "      if (!r.ok) return end('done', String(r.error || 'repos split refused'))",
+    "runner": "node",
+    "tests": [
+      "tests/workflows/multi.test.mjs"
+    ],
+    "why": "a stage whose clerk refused is passed over as done (3.5's flow; the plan's Break column, 'a failed stage passed over')"
+  },
+  {
+    "id": "rp-append-adopted",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "            made_now = [row for row in made if row[\"name\"] not in present]",
+    "new": "            made_now = list(made)",
+    "tests": [
+      "tests/unit/test_hub_run_repos.py::test_append_adopts_an_entry_written_beside_it",
+      "tests/unit/test_hub_run_repos.py::test_split_two_processes_racing_leave_one_entry_a_member"
+    ],
+    "why": "the present names are not judged again inside the lock: an entry written beside the run is appended a second time (WR-hub-run-7; 3.2's measured write)"
+  },
+  {
+    "id": "rp-append-loader-old-text",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "                loads(block, path)  # the loader takes the candidate text",
+    "new": "                loads(old_text, path)  # the loader measures the old text again",
+    "tests": [
+      "tests/unit/test_hub_run_repos.py::test_append_refuses_a_candidate_the_loader_refuses"
+    ],
+    "why": "the loader measures the old text instead of the candidate: a candidate the loader refuses is written (WR-hub-run-7)"
+  },
+  {
+    "id": "rp-empty-dir-refused",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "    if path.exists() and any(path.iterdir()) and not (path / \".git\").is_dir():",
+    "new": "    if path.exists() and not (path / \".git\").is_dir():",
+    "tests": [
+      "tests/unit/test_hub_run_repos.py::test_split_makes_an_empty_directory_a_member"
+    ],
+    "why": "an empty directory at the member's path is refused instead of free (WR-hub-run-8; 5.3, 'an empty one is free')"
+  },
+  {
+    "id": "gw-repo-dropped-from-fix-units",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+    "old": "            criticality=criticality, repo=_part_repo(subject))",
+    "new": "            criticality=criticality, repo=\"\")",
+    "tests": [
+      "tests/unit/test_hub_run_gates.py::test_gate_wave_repo_argument_reaches_the_fix_story",
+      "tests/unit/test_hub_gates.py::test_wave",
+      "tests/unit/test_hub_run_gates.py::test_gate_wave_with_repo_serves_a_repo_story"
+    ],
+    "why": "ORCH-401, WR-hub-run-10 part 1: the fix story names its member because the failing path's fix_units call carries repo=_part_repo(subject); with the argument dropped the story carries no repo line and the frontmatter guards fail beside the white-box capture."
+  },
+  {
+    "id": "du-integrate-passed-clause",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/hubdue.py",
+    "old": "        if GI.passed_at(root, config):\n            return False",
+    "new": "        if False:\n            return False",
+    "tests": [
+      "tests/unit/test_hub_run_due.py::test_integrate_legs_of_the_open_cycle"
+    ],
+    "why": "the gate's evidence held at the head no longer holds the row down: integrate is due again after the pass (WR-hub-run-11, 3.4's row)"
+  },
+  {
+    "id": "du-integrate-wave-closed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/hubdue.py",
+    "old": "            if SH.wave_closed(root, cycle, wave):\n                return True",
+    "new": "            if False:\n                return True",
+    "tests": [
+      "tests/unit/test_hub_run_due.py::test_integrate_legs_of_the_open_cycle"
+    ],
+    "why": "a closed wave of the cycle no longer makes integrate due: the row is never shown true by its closed-wave clause (WR-hub-run-11, 3.4's row)"
+  },
+  {
+    "id": "du-integrate-verify-ready",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/hubdue.py",
+    "old": "        met, _detail = _row_verify_ready(root, cycle, \"\")",
+    "new": "        met, _detail = False, \"\"",
+    "tests": [
+      "tests/unit/test_hub_run_due.py::test_integrate_by_verify_ready_without_a_closed_wave"
+    ],
+    "why": "the verify_ready clause is made False: a closed plan with no open wave never makes integrate due (WR-hub-run-11, 3.4's row)"
+  },
+  {
+    "id": "du-synth-baselines",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/hubdue.py",
+    "old": "        if not all(SH.baselined(root, name) for name in names):\n            return False",
+    "new": "        if False:\n            return False",
+    "tests": [
+      "tests/unit/test_hub_run_due.py::test_examples"
+    ],
+    "why": "the baselines clause is dropped: synthesize is due while a member holds no baseline (WR-hub-run-11, 3.4's row)"
+  },
+  {
+    "id": "sh-due-row-unmeasurable-false",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/hub.py",
+    "old": "        except Exception:  # ConfigError and the read's OSError: not measurable\n            return True",
+    "new": "        except Exception:  # ConfigError and the read's OSError: not measurable\n            return False",
+    "tests": [
+      "tests/unit/test_hub_run_due.py::test_due_rows_answer_true_when_the_configuration_does_not_load"
+    ],
+    "why": "a row that cannot measure answers false, against 3.4's rule (WR-hub-run-5: the checkpoint closes over an unmeasured stage)"
+  },
+  {
+    "id": "cc-criticality-order-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_contracts.py",
+    "old": "    for level in order:  # the table's order, strongest first\n        if level in seen:\n            return level, \"\"\n    return \"medium\", \"\"",
+    "new": "    return \"medium\", \"\"",
+    "tests": [
+      "tests/unit/test_hub_run_gates.py::test_criticality_of_the_fix_story_follows_the_policy_order"
+    ],
+    "why": "the policy table's order is unread: every fix story is cut at medium, never at the strongest criticality of the cycle (WR-hub-run-16)"
+  },
+  {
+    "id": "cc-criticality-swallowed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_contracts.py",
+    "old": "    except Exception as exc:\n        return \"medium\", (f\"the cycle's stories cannot be read: {exc}: \"\n                          \"the fix stories are cut at criticality medium\")",
+    "new": "    except Exception:\n        return \"medium\", \"\"",
+    "tests": [
+      "tests/unit/test_hub_run_gates.py::test_criticality_refusal_is_a_line_beside_the_finding"
+    ],
+    "why": "a defaulted answer out of a handler: the unreadable cycle list is swallowed without the line naming the default (WR-hub-run-4, 5.1)"
+  },
+  {
+    "id": "sc-overcap-parsed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_repos_scan.py",
+    "old": "            if Path(full).stat().st_size > _CAP:\n                continue  # over the cap: named in unread by the walk, never parsed",
+    "new": "            if Path(full).stat().st_size > _CAP:\n                pass  # the cap is skipped: the manifest is parsed",
+    "tests": [
+      "tests/unit/test_hub_run_repos.py::test_scan_reads_every_manifest_family_and_tolerates_a_cycle"
+    ],
+    "why": "the over-cap manifest is parsed after all: its package name registers and gives an edge the walk refused (WR-hub-run-9, 5.1)"
+  },
+  {
+    "id": "sc-go-require-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_repos_scan.py",
+    "old": "                    elif line.startswith(\"require \") and not in_require:",
+    "new": "                    elif False and line.startswith(\"require \") and not in_require:",
+    "tests": [
+      "tests/unit/test_hub_run_repos.py::test_scan_reads_every_manifest_family_and_tolerates_a_cycle"
+    ],
+    "why": "the single-line go.mod require is unread: its edge is missing from the walk (WR-hub-run-9, RH T3's grammar)"
+  },
+  {
+    "id": "in-second-init-writes",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py",
+    "old": "            hub={\"members\": _hub_member_rows(specs), \"written\": False, \"block\": block},",
+    "new": "            hub={\"members\": _hub_member_rows(specs), \"written\": True, \"block\": block},",
+    "tests": [
+      "tests/unit/test_hub_run_seam.py::test_setup"
+    ],
+    "why": "the second init on the ready hub answers written: 1.4 row 1's 'again when ready: hub.block, nothing written' is unguarded (WR-hub-run-C1-1)"
+  },
+  {
+    "id": "du-split-decision-present",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/hubdue.py",
+    "old": "        if latest is None:\n            return False",
+    "new": "        if latest is None:\n            return True",
+    "tests": [
+      "tests/unit/test_hub_run_due.py::test_examples"
+    ],
+    "why": "the split row is due with no spec decision at all (WR-hub-run-11): the route sends the hub to split before any decision stands; the clause is a u:: leg of test_examples"
+  },
+  {
+    "id": "du-split-approved-clause",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/hubdue.py",
+    "old": "        if record.get(\"status\") != \"approved\":\n            return False",
+    "new": "        if record.get(\"status\") != \"approved\":\n            return True",
+    "tests": [
+      "tests/unit/test_hub_run_due.py::test_examples"
+    ],
+    "why": "an unapproved decision holds the split row down no longer (WR-hub-run-11): the open decision's leg of test_examples fails"
+  },
+  {
+    "id": "du-split-topology-clause",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/hubdue.py",
+    "old": "        if (record.get(\"values\") or {}).get(\"topology\") != \"split\":\n            return False",
+    "new": "        if (record.get(\"values\") or {}).get(\"topology\") != \"split\":\n            return True",
+    "tests": [
+      "tests/unit/test_hub_run_due.py::test_examples"
+    ],
+    "why": "an approval settled without topology=split holds the row down no longer (WR-hub-run-11's starter: an approved topology=single decision makes the row due)"
+  },
+  {
+    "id": "du-split-orphan-clause",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/hubdue.py",
+    "old": "            if name and name not in entries:\n                return True",
+    "new": "            if name and name not in entries:\n                return False",
+    "tests": [
+      "tests/unit/test_hub_run_due.py::test_examples"
+    ],
+    "why": "an active subsystem whose repo is no entry stops making the row due (WR-hub-run-11): the approved-split leg of test_examples fails"
+  },
+  {
+    "id": "du-split-no-orphan",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/hubdue.py",
+    "old": "        return False\n    except Exception:",
+    "new": "        return True\n    except Exception:",
+    "tests": [
+      "tests/unit/test_hub_run_due.py::test_split_not_due_when_no_member_is_orphaned"
+    ],
+    "why": "the row's own False (WR-hub-run-11): with the decision standing and nothing orphaned the split answers due"
+  },
+  {
+    "id": "du-synth-members-clause",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/hubdue.py",
+    "old": "        if not names:\n            return False",
+    "new": "        if not names:\n            return True",
+    "tests": [
+      "tests/unit/test_hub_run_due.py::test_synthesize_without_members_is_not_due"
+    ],
+    "why": "a hub whose configuration holds no member is due for synthesis (WR-hub-run-11)"
+  },
+  {
+    "id": "du-synth-unowned-clause",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/hubdue.py",
+    "old": "        return any(name not in owned for name in names)",
+    "new": "        return False",
+    "tests": [
+      "tests/unit/test_hub_run_due.py::test_examples"
+    ],
+    "why": "an unowned member stops making the row due (WR-hub-run-11): the every-member-baselined leg of test_examples fails"
+  },
+  {
+    "id": "du-contracts-pair-clause",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/hubdue.py",
+    "old": "    return any(state in (\"new\", \"changed\") for state in states.values())",
+    "new": "    return False",
+    "tests": [
+      "tests/unit/test_hub_run_due.py::test_examples"
+    ],
+    "why": "a new or changed pair stops making the row due (WR-hub-run-11): the new-pair leg of test_examples fails"
+  },
+  {
+    "id": "du-integrate-command-clause",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/hubdue.py",
+    "old": "        if not GI._integration_command(config):\n            return False",
+    "new": "        if not GI._integration_command(config):\n            return True",
+    "tests": [
+      "tests/unit/test_hub_run_due.py::test_integrate_no_command_with_a_closed_wave_is_not_due"
+    ],
+    "why": "the row is due with no integration command configured (WR-hub-run-11): the closed-wave leg fails"
+  },
+  {
+    "id": "rp-identity-email-alone",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "        if not (name and email):\n            return None",
+    "new": "        if not email:\n            return None",
+    "tests": [
+      "tests/unit/test_hub_run_repos.py::test_split_without_a_git_identity_names_the_remedy"
+    ],
+    "why": "an email alone is an identity (WR-hub-run-12): the member's first commit carries a nameless author, the email-only leg of the identity test fails"
+  },
+  {
+    "id": "du-split-unmeasurable",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/hubdue.py",
+    "old": "        return False\n    except Exception:\n        return True  # it cannot measure: the stage's command says why",
+    "new": "        return False\n    except Exception:\n        return False  # it cannot measure: the stage's command says why",
+    "tests": [
+      "tests/unit/test_hub_run_due.py::test_a_row_that_cannot_measure_answers_true"
+    ],
+    "why": "a row whose own measurement raises answers not due (WR-hub-run-11 part 2): the unmeasurable stage vanishes from the route and the close closes over it, against 3.4's rule and the frame's handlers; carried by the row's u:: leg"
+  },
+  {
+    "id": "du-synth-unmeasurable",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/hubdue.py",
+    "old": "        return any(name not in owned for name in names)\n    except Exception:\n        return True  # it cannot measure: the stage's command says why",
+    "new": "        return any(name not in owned for name in names)\n    except Exception:\n        return False  # it cannot measure: the stage's command says why",
+    "tests": [
+      "tests/unit/test_hub_run_due.py::test_a_row_that_cannot_measure_answers_true"
+    ],
+    "why": "a row whose own measurement raises answers not due (WR-hub-run-11 part 2): the unmeasurable stage vanishes from the route and the close closes over it, against 3.4's rule and the frame's handlers; carried by the row's u:: leg"
+  },
+  {
+    "id": "du-contracts-unmeasurable",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/hubdue.py",
+    "old": "        states = gate_contracts.pairs(root, config)\n    except Exception:\n        return True  # it cannot measure: the stage's command says why",
+    "new": "        states = gate_contracts.pairs(root, config)\n    except Exception:\n        return False  # it cannot measure: the stage's command says why",
+    "tests": [
+      "tests/unit/test_hub_run_due.py::test_a_row_that_cannot_measure_answers_true"
+    ],
+    "why": "a row whose own measurement raises answers not due (WR-hub-run-11 part 2): the unmeasurable stage vanishes from the route and the close closes over it, against 3.4's rule and the frame's handlers; carried by the row's u:: leg"
+  },
+  {
+    "id": "du-integrate-unmeasurable",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/hubdue.py",
+    "old": "        return bool(met)\n    except Exception:\n        return True  # it cannot measure: the stage's command says why",
+    "new": "        return bool(met)\n    except Exception:\n        return False  # it cannot measure: the stage's command says why",
+    "tests": [
+      "tests/unit/test_hub_run_due.py::test_a_row_that_cannot_measure_answers_true"
+    ],
+    "why": "a row whose own measurement raises answers not due (WR-hub-run-11 part 2): the unmeasurable stage vanishes from the route and the close closes over it, against 3.4's rule and the frame's handlers; carried by the row's u:: leg"
+  },
+  {
+    "id": "sm-frame-config-store-hides-stage",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/multi.py",
+    "old": "        except StoreError:\n            holds = True",
+    "new": "        except StoreError:\n            holds = False",
+    "tests": [
+      "tests/unit/test_hub_run_due.py::test_the_narrowed_due_loop_handlers_hold_a_store_failure"
+    ],
+    "why": "the frame's due list hides a stage whose row's store read fails: the narrowed handler (WR-hub-run-C2-2) lists it due, a row that raises counts as holding (3.4)"
+  },
+  {
+    "id": "sm-close-rule-store-closes",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/multi.py",
+    "old": "        except StoreError:\n            return False",
+    "new": "        except StoreError:\n            return True",
+    "tests": [
+      "tests/unit/test_hub_run_due.py::test_the_narrowed_due_loop_handlers_hold_a_store_failure"
+    ],
+    "why": "the close closes over a stage the store cannot measure: the narrowed handler (WR-hub-run-C2-2) holds the run open, a row that raises counts as holding (3.4)"
+  },
+  {
+    "id": "sm-multi-idle-store-drops",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/multi.py",
+    "old": "        except StoreError:\n            return\n",
+    "new": "        except StoreError:\n            pass\n",
+    "tests": [
+      "tests/unit/test_hub_run_due.py::test_the_narrowed_due_loop_handlers_hold_a_store_failure"
+    ],
+    "why": "the idle row drops a stuck decision although a stage cannot be measured: the narrowed handler (WR-hub-run-C2-2) keeps it, a run at which nothing is due is not counted stuck (RH P7)"
+  },
+  {
+    "id": "sm-decision-kind-store-amends",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/multi.py",
+    "old": "    except StoreError:\n        return \"\"",
+    "new": "    except StoreError:\n        return \"spec\"",
+    "tests": [
+      "tests/unit/test_hub_run_due.py::test_decision_kind_of_a_run_the_store_cannot_answer"
+    ],
+    "why": "a run the store does not know answers a decision: the narrowed handler (WR-hub-run-C2-2) answers no decision, the close answers from the measurement (RH P7)"
+  },
+  {
+    "id": "sm-survey-begin-store-crashes",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/multi.py",
+    "old": "    except StoreError:\n        return  # no amendment mark: the close answers from the measurement",
+    "new": "    except StoreError:\n        raise",
+    "tests": [
+      "tests/unit/test_hub_run_due.py::test_survey_begin_marks_no_amendment_when_the_decision_cannot_be_read"
+    ],
+    "why": "a decision the store cannot read crashes the survey: the narrowed handler (WR-hub-run-C2-2) marks nothing and answers (5.1: no amendment mark)"
+  },
+  {
+    "id": "gh-head-back-on-the-checkouts",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/hubgate.py",
+    "old": "    return SH.head_of(SH.hub_heads(root, config))",
+    "new": "    return SH.head([SH.site(root, \"\")])",
+    "tests": [
+      "tests/unit/test_hub_run_gates.py::test_the_gates_join_at_the_members_string_with_a_member_elsewhere"
+    ],
+    "why": "ORCH-458: GH.hub_head answers the members' string at a hub; the break puts it back on the hub's own checkout head and the tie case fails."
+  },
+  {
+    "id": "rp-synthesize-row-swallowed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "    return bool(SH.due_row(\"synthesize\")(root))",
+    "new": "    try:\n        return bool(SH.due_row(\"synthesize\")(root))\n    except Exception:\n        return True  # the row cannot measure: due, by 3.4",
+    "tests": [
+      "tests/unit/test_hub_run_repos.py::test_synthesize_holds_trusts_the_row_to_be_total"
+    ],
+    "why": "WR-hub-run-r1-C2-1: no handler stands beside the row; the break swallows the row's fault into due and the trust test fails."
+  },
+  {
+    "id": "rp-noreopen-fixed-contracts-text",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "    raise _Refused(_M4 + _NO_REOPEN + _route_step(root))",
+    "new": "    raise _Refused(_M4 + _NO_REOPEN + \"the hub's route runs /vsdd-factory:multi stage=contracts\")",
+    "tests": [
+      "tests/unit/test_hub_run_repos.py::test_remedies"
+    ],
+    "why": "WR-hub-run-11: the no-reopen remedy names the hub route's own answer, which is the multi contracts stage only while the contracts row is due; the break pins the fixed contracts text and the route-agreement rows of test_remedies fail."
+  },
+  {
+    "id": "rp-spec-accepts-store-fault-swallowed",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py",
+    "old": "        raise _Refused(_M4 + f\"the open cycles cannot be read: {exc}\")",
+    "new": "        return False, \"\"  # the fault swallowed: the brief remedy, wrongly",
+    "tests": [
+      "tests/unit/test_hub_run_repos.py::test_a_cycle_record_the_store_cannot_read_is_named"
+    ],
+    "why": "WR-hub-run-r2-C1-1: a cycle record the store cannot read is named, no flow after it; the break swallows the fault into the brief remedy and the naming leg fails."
+  }
+]

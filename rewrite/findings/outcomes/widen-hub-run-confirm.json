@@ -1,0 +1,80 @@
+[
+  {
+    "id": "WR-hub-run-2",
+    "outcome": "not-fixed",
+    "what_was_done": "Behaviour holds: multi.js asks `vsdd survey multi --wait 540 --json` with or without repo (the --repo break is held by m::args), and the five dictated lines parse and answer in process on make() and make_with_split() hubs (idle: due [], close done; decided: due ['contracts'], contracts passed, close done). Still wrong: s::commands never runs the dictated lines. It reads the static `commands` export of multi_scenario.mjs, a hand-typed copy that no test ties to multi.js, and pins its count (`len(listed) == 5`). It then runs command forms of its own (`survey multi --json`, `gate contracts --run <id> --wait 120 --json`, ...). The account's 'runs the five dictated lines on the hub' is not true. multi.md says nothing of what `repo` does in multi (the survey asked without --repo, contracts alone at the hub level, the member named in the summary). That differs from plan 3.5's `[--repo <r>]` and 1.4 row 2's '--repo to the survey', and only a return reports it.",
+    "where": "next/tests/unit/test_hub_run_seam.py::test_the_clerk_commands_answer_through_the_real_binary; next/tests/workflows/multi_scenario.mjs (commands); rewrite/spec/workflows/multi.md"
+  },
+  {
+    "id": "WR-hub-run-4",
+    "outcome": "not-fixed",
+    "what_was_done": "The corrupt closure, the refused reference write and the unreadable cycle list are fixed, and each break is held. The finding's last part stands: _criticality_of still answers `medium` from `except Exception` when cycle_units raises, a defaulted answer with no 5.1 row and no test.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_contracts.py (_criticality_of)"
+  },
+  {
+    "id": "WR-hub-run-5",
+    "outcome": "not-fixed",
+    "what_was_done": "GI.owed's two cannot-measure lines are fixed, and both breaks are held by test_owed_when_it_cannot_measure. SH.due_row answering True on a configuration that does not load has no test: changing it back to `return False` leaves test_hub_run_due.py, test_hub_run_gates.py and test_hub_run_seam.py green (27 passed). The account's 'every hubdue row answers True ... tested with a broken factory.toml' covers owed only.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/hub.py (due_row); next/tests/unit/test_hub_run_due.py"
+  },
+  {
+    "id": "WR-hub-run-6",
+    "outcome": "not-fixed",
+    "what_was_done": "hub_heads reads `rev-parse <site.branch>`; the other-branch leg holds and its break is held. The 'one map' part is not done: GI._measure reads the branch heads twice, once by `_member_heads` (a second definition of SH.hub_heads) for the trees and once by head() -> SH.hub_heads for the sha. A member commit between the two reads records a passed sha whose trees were not the ones measured.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_integration.py (_measure, _member_heads)"
+  },
+  {
+    "id": "WR-hub-run-7",
+    "outcome": "not-fixed",
+    "what_was_done": "The code is right, but no test fails for either part. Making the loader measure the old text again (`loads(old_text, path)`) leaves test_hub_run_repos.py green (13 passed). So does dropping the in-lock recompute (`made_now = list(made)`). test_split_twice_adopts_and_adds_nothing never reaches _append_entries, because its second run finds no new name. The account's 'rp-append-rewrites held' is a different break. There is no duplicate-candidate test and no concurrent-split test.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py (_append_entries); next/tests/unit/test_hub_run_repos.py"
+  },
+  {
+    "id": "WR-hub-run-8",
+    "outcome": "not-fixed",
+    "what_was_done": "Validation before making is fixed; the mixed-names break is held. 'An empty directory is free' has no test: refusing an empty directory again leaves test_hub_run_repos.py green (13 passed). The `name in known` branch of _validate_free is dead, since `new` already leaves out every known name and _wanted_names removes repeats.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py (_validate_free); next/tests/unit/test_hub_run_repos.py"
+  },
+  {
+    "id": "WR-hub-run-9",
+    "outcome": "not-fixed",
+    "what_was_done": "Path is imported and the link check runs; sc-link-followed is held. Two parts the account calls pinned have no failing test. Parsing an over-cap manifest (the `continue` made `pass`) and dropping the single-line go.mod require (`elif False:`) both leave test_hub_run_repos.py green. The test's go.mod requires example.com/one, which no repository declares. Its over-cap package.json names web-crate, an edge Cargo.toml already gives.",
+    "where": "next/tests/unit/test_hub_run_repos.py::test_scan_reads_every_manifest_family_and_tolerates_a_cycle; next/plugins/vsdd-factory/py/vsdd/cli/cmd_repos_scan.py"
+  },
+  {
+    "id": "WR-hub-run-10",
+    "outcome": "not-fixed",
+    "what_was_done": "The close, the amendment and the idle-row breaks are now held. Still open: c::wave_fix asserts nothing. In its state `gate wave --wave W-1 --repo api` answers exit 1, 'the plan closure plan.json is absent', fix_units [] (measured), so the loop over served units is empty. Dropping the repo argument of GW's fix_units call leaves it green, though the account says that break held, so 1.4 row 5 has no test that can fail. p::proofs still asserts `!= mine or True` (test_hub_run_repos.py:200). u::route (test_route_names_multi_with_stage) and r::row3 (test_hub_state_route.py::test_r_row3) still assert only under an `if`.",
+    "where": "next/tests/unit/test_hub_run_gates.py::test_gate_wave_with_repo_serves_a_repo_story; next/tests/unit/test_hub_run_repos.py::test_split_occupies_no_untouched_directory; next/tests/unit/test_hub_run_due.py::test_route_names_multi_with_stage; next/tests/unit/test_hub_state_route.py::test_r_row3"
+  },
+  {
+    "id": "WR-hub-run-11",
+    "outcome": "not-fixed",
+    "what_was_done": "Fixed: the pairs by hand, the failing suite, the moved head, JobTimeout (break held) and the commands form. Five breaks of 3.4's clauses are not held, each leaving test_hub_run_due, gates and seam green: integrate's passed_at clause dropped, its closed-wave clause, its verify_ready clause, synthesize's baselines clause, and split's approved-status clause. The integrate row is never shown true. The integration gate's refused-tree path (5.1's c::integration_faults: a tree not the tool's, the lock busy) has no test: `if refused_lines:` made `if False:` is not held. M4's remedy, typed where M4 is first given (no spec decision open), answers \"no decision 'spec'\" (measured); test_split_remedy_runs_as_typed opens a decision first. Section 7's test names (test_paths, test_refused, test_remedies, test_crash, test_faults, test_kill, test_examples, test_commands, ...) are still not used, and ML has no `reads` test.",
+    "where": "next/tests/unit/test_hub_run_due.py; next/tests/unit/test_hub_run_gates.py; next/tests/lint/test_multi_workflow.py; next/plugins/vsdd-factory/py/vsdd/gates/repos.py (_decision_stands, M4)"
+  },
+  {
+    "id": "WR-hub-run-12",
+    "outcome": "not-fixed",
+    "what_was_done": "Not fixed, and the same class again (class not closed). With GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1, 8 of the 46 tests fail (the reviewer measured 4). hub_run_project.vsdd puts the identity in the dispatcher's `environ` mapping, but the tests run in process and gitrun builds git's environment from os.environ, so the identity reaches no git process. Test-side commits (test_hub_run_due's _commit_member and branch leg, test_integration_suite_failure_and_moved_head) carry no identity. In the product, _identity_ok(root) reads the identity at the hub root: the fixture's local identity passes it, but the new member repository does not inherit it. It also accepts an email alone where init asks for both. The split then dumps git's text: 'repos split: git refused the first commit of app: git commit --allow-empty ...'. The first leg of test_split_without_a_git_identity_names_the_remedy passes only on a machine with a global identity, since its environ_extra never reaches git.",
+    "where": "next/tests/unit/hub_run_project.py (vsdd); next/plugins/vsdd-factory/py/vsdd/gates/repos.py (_identity_ok); next/tests/unit/test_hub_run_*.py"
+  },
+  {
+    "id": "WR-hub-run-13",
+    "outcome": "not-fixed",
+    "what_was_done": "multi.md's variant is gone and P3COV-04 names its remainders. multi-repo-state.md still states the override twice: bullet 1 cites [[config:repo]]'s list, and bullet 2 adds 'A [[repo]] entry may carry tables of its own ... (among them release and delivery ...)'. It still paraphrases the model: the waves-per-repository bullet, the setup bullet, the fresh-clone bullet and the cross-repository-story bullet restate multi.md's 'What is kept per repository' and 'Setting a hub up'. The account's 'keeps only the link and layout' is untrue, so AU-S2-08's parts 2 and 3 are not done. P3COV-04 is recorded `fixed` while its own text names open remainders (plan 6: 'Built here: 5's reader' while a remainder is open).",
+    "where": "rewrite/spec/topics/multi-repo-state.md; rewrite/findings/outcomes/widen-hub-run.json"
+  },
+  {
+    "id": "WR-hub-run-14",
+    "outcome": "not-fixed",
+    "what_was_done": "Both F821s are fixed. Ruff over the unit's files is not clean as claimed: tests/lint/test_multi_workflow.py:13:8 F401 `pytest` imported but unused, in a new file of the unit (present at the built mark too). The other ruff findings static reports are in hub-gates' files, as the fixer filed them (WR-hub-run-F1-2, F1-3).",
+    "where": "next/tests/lint/test_multi_workflow.py"
+  },
+  {
+    "id": "WR-hub-run-16",
+    "outcome": "not-fixed",
+    "what_was_done": "_criticality_of now reads the policy table's order and repos uses SH.site's branch. No test reads the criticality: removing the order loop (always `medium`) leaves test_hub_run_gates.py green (19 passed), though the account names a 'policy-order leg'. The underscore imports of other homes remain (preconditions._row_verify_ready, detection._toml_value, store._registry, cmd_init._member_url), recorded as a departure; their public names belong to the homes' packages.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_contracts.py (_criticality_of); next/plugins/vsdd-factory/py/vsdd/gates/hubdue.py; next/plugins/vsdd-factory/py/vsdd/gates/repos.py; next/plugins/vsdd-factory/py/vsdd/gates/cmd_repos_split.py"
+  }
+]

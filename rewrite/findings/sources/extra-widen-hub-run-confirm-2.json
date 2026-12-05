@@ -1,0 +1,52 @@
+[
+  {
+    "id": "WR-hub-run-C2-1",
+    "origin": "widening hub-run, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_hub_state_frames.py::test_f_multi (hub-state's file); next/plugins/vsdd-factory/py/vsdd/state/surveys/multi.py (close_rule)",
+    "problem": "Tests, caused by the unit (the orchestrating session's trial join, item 1). ONE TEST OF hub-state IS RED BY THIS UNIT, ON ITS OWN TREE TOO: tests/unit/test_hub_state_frames.py::test_f_multi asserts close[\"status\"] == \"partial\" after `checkpoint multi` on a fresh hub (hub-state's stub closed nothing), and this unit's close rule (RESOLUTIONS-hub.md P7: the frame closes when no row of vsdd.state.hub.DUE holds) answers \"done\" there, with next still `ingest` and args {}. Measured on the worktree at the mark fix-2 (c12436c5): `assert 'done' == 'partial'` at tests/unit/test_hub_state_frames.py:106, the close {'decisions': [], 'error': '', 'next': {'args': {}, 'command': 'ingest', 'kind': 'workflow'}, ...}. No outcome of the round fix-2 deals with it.",
+    "proposed_resolution": "Judge by P7 what the fresh hub's checkpoint owes, then re-point that one assertion (with \"done\" the test passes on the unit's own tree: measured by the orchestrating session) or, if P7 wants the run kept open while the route's next is ingest, repair close_rule and say so. The path line `hub-run hunk next/tests/unit/test_hub_state_frames.py` is the orchestrating session's to add: name it in the return.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hub-run-C2-2",
+    "origin": "widening hub-run, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/multi.py (frame_config, close_rule, decision_kind, survey_begin, _multi_idle); next/tests/unit/test_survey_plan_lint.py::test_broad_handlers_are_only_in_the_reasoned_places",
+    "problem": "Tests, caused by the unit (the orchestrating session's trial join, item 2). A LANDED LINT IS RED BY THIS UNIT: tests/unit/test_survey_plan_lint.py::test_broad_handlers_are_only_in_the_reasoned_places allows a broad `except Exception` in vsdd/state/surveys/*.py only by a row of its table ALLOWED (file, function): (count, reason). This unit added five in surveys/multi.py: frame_config, close_rule, decision_kind, survey_begin, _multi_idle. Measured on the worktree at fix-2: the lint is red and names thirteen functions, those five among them (the other eight, ingest.py:_member_dir_of, multi.py:_stories, _part, _delivered, row_hub.py:_story_repo_refuse, hub_answer, _has_admitted_story and units.py:cycle_units, are hub-state's as built on this base). multi.py is unchanged by the round fix-2.",
+    "proposed_resolution": "Narrow each of the five handlers to the errors it means, or give it a reasoned row of ALLOWED (plan 3.4's 'a row that raises counts as holding' is a reason for the due loops of frame_config, close_rule and _multi_idle; say what decision_kind and survey_begin swallow and why); checked on the unit's own base by the lint's list no longer naming a function of multi.py that this unit wrote. The path line `hub-run hunk next/tests/unit/test_survey_plan_lint.py` is the orchestrating session's to add: name it in the return.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hub-run-C2-3",
+    "origin": "widening hub-run, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_hub_run_due.py (line 251); rewrite/findings/outcomes/widen-hub-run-fix-2.json",
+    "problem": "An edited test line without its account (ORCH-382; the trial join's item 4): test_hub_run_due.py puts the member clone on a branch with `git checkout -q -b feature-other` (line 251), changed by a first fixer that died from `git switch -cq feature/other`, which git reads as `-c q` with feature/other as its start point (fatal: invalid reference). The line is kept, but no outcome row names it: none of the 15 rows of widen-hub-run-fix-2.json, nor any other outcome file of the unit, mentions feature-other, feature/other or the switch.",
+    "proposed_resolution": "Keep the line (or spell it `git switch -q -c feature/other`) and record it in the next fixer's outcome file: what the line was, why `-cq` failed (the joined short options, not the slash in the name), and what it is now.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hub-run-C2-4",
+    "origin": "widening hub-run, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_contracts.py (_criticality_of, the policy-order read)",
+    "problem": "Caused by this round's fix of WR-hub-run-4. The fix added a second defaulted answer from a handler in the same function: `try: order = tuple(load_policy(\"artifacts\")[...]) except Exception as exc: return \"medium\", f\"the criticality order cannot be read: {exc}\"`. Before, a failed policy read raised into work's one broad handler ('contracts crashed: ...'); now the fix stories are cut at medium and the line does not name the default it cut at (unlike the cycle line, '...: the fix stories are cut at criticality medium'). No test reaches the branch: the break `return \"medium\", \"\"` there leaves test_hub_run_gates.py green (22 passed, 1 skipped), measured in a clone of refs/widen/hub-run/last.",
+    "proposed_resolution": "Either remove the handler (the shipped policy table unreadable is a crash, answered by work's one broad handler as before), or keep it as a row of 5.1: its line names the default ('the criticality order cannot be read: <exc>: the fix stories are cut at criticality medium'), a test monkeypatches vsdd.policy.load to raise and asserts that line in failures beside the finding, and the break (the line dropped) joins hub_run_breaks.json.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hub-run-C2-5",
+    "origin": "widening hub-run, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_hub_run_gates.py::test_gate_wave_with_repo_serves_a_repo_story (line 361-370)",
+    "problem": "Caused by this round's fix of WR-hub-run-10. c::wave_fix's black-box test skips on this tree ('hub-gates: the wave worker's --repo path crashes before it measures (WR-hub-run-F2-1)') whenever the answer's error holds hub-gates' early-cut text. The launch notes' paragraph AN EARLY CUT says a test of the unit's own that can pass only once hub-gates has finished something 'is written for the finished state, it is red at your mark built, and your return says which and why', and the unit's row of wave-5/ORDER.md section 8 says 'Tests that skip until: None'. The test itself is right for the finished state: measured in a scratch clone with gate_wave._measured's hub-level read put under `if not repo` (the finished worker), it passes, and with `repo=_part_repo(subject)` made `repo=\"\"` it fails ('no fix unit was served for the failed member suite'). A skip hides that at the sync and in the full check.",
+    "proposed_resolution": "Drop the pytest.skip branch so that the test is red at the mark with hub-gates' worker crash as its message, and name it in the return under OWED AT THE MEETING (it waits for WR-hub-run-F2-1, G2: gate_wave._measured reading the hub-level integration path before it knows the repo); the white-box test_gate_wave_repo_argument_reaches_the_fix_story stays beside it.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  }
+]

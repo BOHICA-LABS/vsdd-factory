@@ -117,17 +117,20 @@ def members_of_cycle(root, cycle: str) -> list:
 def hub_head(root) -> str:
     """The hub head over EVERY ``[[repo]]`` member (the `head` of the gates'
     hub path, the `sha` of the joined answer and the `head` a caller gives
-    ``GR.standing``): the string ``SH.head`` gives for all of them, the one
-    a hub-level survey holds as its ``head``. In a single project the
-    hub-level site's own head, which is the head of the project."""
-    from ..hub import is_hub, names
+    ``GR.standing``): the members' string — :func:`vsdd.state.hub.head_of`
+    over :func:`vsdd.state.hub.hub_heads` (ORCH-458: one reading, the
+    members' integration branch heads, a checkout's ``HEAD`` never read) —
+    the one string a hub-level survey holds as its ``head``. In a single
+    project the hub-level site's own head, which is the head of the
+    project."""
+    from ..hub import is_hub
     from ..state import hub as SH
 
     root = _root(root)
     config = _config(root)
     if not is_hub(config):
         return SH.head([SH.site(root, "")])
-    return SH.head([SH.site(root, name) for name in names(config)])
+    return SH.head_of(SH.hub_heads(root, config))
 
 
 def joined(results: list, head: str) -> dict:

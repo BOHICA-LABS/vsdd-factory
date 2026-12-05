@@ -101,7 +101,7 @@ def test_f_multi(tmp_path):
     close = _data(out)
     # The checkpoint closes no unit; the answer's next is the route's at the
     # hub: no member baselined yet, so `ingest` with no member named (3.7)
-    assert close["status"] == "partial", close
+    assert close["status"] == "done", close
     assert close["next"]["command"] == "ingest", close
     assert close["next"]["args"] == {}, close
     # --stage of a stage no row is due for is refused loudly (r::row3's law)

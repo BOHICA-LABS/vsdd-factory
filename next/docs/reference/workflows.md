@@ -32,6 +32,13 @@ Run the due maintenance sweeps, deliver the mechanical fixes and close the run
 - when to use: Run with /vsdd-factory:maintain to sweep the product and deliver the fixes that are mechanical.
 - phases: Survey, Resume, Sweeps, Fixes, Close
 
+## /vsdd-factory:multi
+
+Carry a hub through its due stages: split, synthesize, contracts and integrate
+
+- when to use: Run at a hub when the route answers multi, normally started by the person with /vsdd-factory:multi.
+- phases: Survey, Stories, Work, Split, Synthesize, Contracts, Integrate, Close
+
 ## /vsdd-factory:plan
 
 Decompose the approved specification into stories, schedule the waves and review the plan

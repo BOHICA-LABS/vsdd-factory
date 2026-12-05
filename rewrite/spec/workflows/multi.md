@@ -9,7 +9,11 @@ sources: [pipeline.md#2.3, pipeline.md#2.5, pipeline.md#2.9.11, pipeline.md#2.9.
 
 Coordinates a project that spans several repositories.
 
-Arguments: `stage`, `repo`. Preconditions: the project layout is `hub` ([[table:preconditions]]).
+Arguments: `stage`, `repo`. `stage` measures that one due stage alone. `repo` narrows the run to that
+member: the survey itself is asked without `repo` (it runs once, at the hub), `contracts` alone is
+measured at the hub level with the member's pairs, and the summary names the member beside the stages
+that were not due with `repo` given. No child step receives a `repo`. Preconditions: the project layout
+is `hub` ([[table:preconditions]]).
 This workflow defines the hub model, which [[topic:multi-repo]] and [[topic:multi-repo-state]]
 summarise: one repository, the hub, holds the single state directory; its `factory.toml` has
 `layout = "hub"` and one `[[repo]]` entry per member repository. Member repositories hold code and
@@ -36,35 +40,51 @@ dependencies.
 ### split
 
 - Step and agent: clerk running `vsdd repos split` ([[command:repos-split]]).
-- Runs when: a `spec` decision chose `topology=split`: the tool creates the member repositories from
-  the `repo` key of the architect's subsystem files and appends their `[[repo]]` entries. This is the
-  one case in which code adds to `factory.toml` after `init`, and the next briefing announces it.
+- Runs when: an approved `spec` decision chose `topology=split` and the `repo` key of an `active`
+  subsystem names no `[[repo]]` entry yet: the tool creates the member repositories from those keys
+  and appends their entries. This is the one case in which code adds to `factory.toml` after
+  `init`, and the next briefing announces it.
 
 ### synthesize
 
 - Step and agent: architect (method `multi-repo-synthesis`) and product-owner (planner).
-- Runs when: every existing repository is ingested and the project context is stale.
+- Runs when: a member repository exists, every member holds its baseline, and one member is the
+  `repo` of no `active` subsystem (the synthesis is owed).
 
 ### contracts
 
 - Step and agent: clerk running `vsdd gate contracts` ([[command:gate-contracts]]); generated client
   libraries are rebuilt through fix stories in their repositories.
-- Runs when: a provider's published interface changed since its consumers were last built.
+- Runs when: a pair is `new` or `stale` — a consumed interface has no reference yet, or changed
+  since the integration was last built against it.
 
 ### integrate
 
 - Step and agent: clerk running `vsdd gate integration` ([[command:gate-integration]]) — bring the
-  services up together, cross-repository end-to-end tests; then adversary, security-reviewer and
-  holdout-evaluator (reviewer) at the `release` perimeter; fixes through `story` with `repo` set to
-  the owner.
-- Runs when: the repositories of one dependency layer have closed their waves, and again before
-  release.
+  services up together, cross-repository end-to-end tests. The script measures; it starts no review:
+  the release perimeter is reviewed by `verify` alone (D5), whose rounds are the release gate's.
+- Runs when: `commands.integration` is set, a cycle is open, the integration gate has not passed at
+  the hub head, and a wave of the cycle is closed or the verification readiness holds. M12, `the
+  integration gate has not passed at <sha12>`, is given only where this row holds. Passing, the
+  summary names `/vsdd-factory:verify`.
 
 ### close
 
 - Step and agent: clerk.
 - Runs when: always. Produces: `next` is the next per-repository command, or decision `spec` or
-  `release`.
+  `release`. The close is a measurement: the frame closes when no row of the due table
+  holds — a row that raises counts as holding — and a run at which nothing is due is not counted
+  stuck. A run at which `synthesize` is due while the latest `spec` decision is stored approved
+  holds the amendment for its run, so the architect may write the specification set; a closed run
+  that held the amendment ends `needs_human` with `spec` open, by the summary `the specification
+  set after the hub's synthesis is ready to approve`.
+
+## The reviewed tree at a hub
+
+`<root>/.worktrees/_integration` holds member `<name>`'s integration tree at `<name>/`, and the
+suite of `vsdd gate integration` runs at its parent, member `<name>` at `<name>/`. A finding of the
+hub-level `verify` unit cites `<name>/<path>`, as the joined patch prints it, and grounds in the
+member's tree; every other hub-level unit keeps the project root.
 
 ## What is kept per repository
 
@@ -78,9 +98,8 @@ repository by repository, since each `wave` run takes the lock of one repository
 wave's closure record, its gate rounds and its integration worktree are therefore per repository:
 `cycles/<cycle>/units/wave.<W-NN>.<repo>.json` and `.worktrees/_integration/<repo>/`. A wave is
 closed when every repository that has stories in it has closed its part, and the survey's "every
-earlier wave is closed" reads that. A `[[repo]]` entry may carry its own `[release]` and `[delivery]`
-tables, so the hub release can ship each repository by its own rules, in the order story dependencies
-give.
+earlier wave is closed" reads that. Which of a `[[repo]]` entry's own tables override the project's
+release and delivery rules is [[config:repo]]'s list.
 
 ## Setting a hub up
 

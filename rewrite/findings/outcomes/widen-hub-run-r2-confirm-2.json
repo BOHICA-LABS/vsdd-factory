@@ -1,0 +1,8 @@
+[
+  {
+    "id": "widen-hub-run-r2-C1-2",
+    "outcome": "not-fixed",
+    "what_was_done": "Still open, as the finding's own resolution expects: hub-run may not change next/tests/unit/hub_gates_breaks.json (launch notes). Measured whole with run_breaks.py: {\"breaks\": 62, \"held\": 61, \"cannot_apply\": 1}, 'hg-10 CANNOT APPLY: the old text stands 0 times in next/plugins/vsdd-factory/py/vsdd/gates/hubgate.py'. The re-pointed row was measured in a scratch clone of the mark cba4ce33: with hubgate.hub_head's '    return SH.head_of(SH.hub_heads(root, config))' made '    return SH.head_of(dict(list(SH.hub_heads(root, config).items())[:1]))', tests/cross/test_gate_release__hub_gates.py::test_release_joined_and_head_over_every_member fails (sha mismatch), and it passes without the break. So the row holds once it is re-pointed by its text alone. Owner: the orchestrating session or hub-gates' third round, which holds the table.",
+    "where": "next/tests/unit/hub_gates_breaks.json"
+  }
+]

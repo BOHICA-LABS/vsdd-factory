@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WR-hub-run-F2-1",
+    "origin": "widening hub-run, fixer round 2",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py (_measured, line 724: tree = _worktrees.integration_path(root))",
+    "problem": "The wave worker reads the hub's integration worktree before it carries the part's repo: at a hub, _measured calls _worktrees.integration_path(root) with no repo, which raises WorktreeError('the integration worktree of a hub names a member: integration_path takes the member's repo'), so every member part (gate wave --wave W-1 --run <id> --repo <name>) crashes in the worker — 'the job crashed: WorktreeError: ...' — before the suite is measured and before the failing path's fix_units call is reached. Measured on this tree: the job log shows the crash at gate_wave.py:724 with the part W-1.api recorded; the unguarded statement stands two lines above this unit's own hunk (the fix_units call's repo argument, which is right). The fix is the worker's read reordered under `if repo:` — the statement belongs to hub-gates' early cut, as do the nine stand-in reds of tests/unit/test_gate_wave_job.py (WR-hub-run-F1-1).",
+    "proposed_resolution": "In _measured, read the tree after the repo is known: `if repo:` loads the site and takes integration_path(root, repo) first, and the hub-level read happens only when repo is empty (the single-project form). tests/unit/test_hub_run_gates.py::test_gate_wave_with_repo_serves_a_repo_story holds the finished behaviour and skips, naming this finding, until the round lands.",
+    "packages": ["G2"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-hub-run-F2-2",
+    "origin": "widening hub-run, fixer round 2",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/preconditions.py (_row_verify_ready, read by next/plugins/vsdd-factory/py/vsdd/gates/hubdue.py)",
+    "problem": "This unit's integrate row (hubdue.py) imports the shared helper under its underscore name: `from ..state.preconditions import _row_verify_ready`. The helper is a shared interface of the home package and deserves a public name; until the home gives one, the underscore name crosses the package boundary (WR-hub-run-16 part 2, recorded as a departure).",
+    "proposed_resolution": "preconditions (S3) gives the shared helper a public name (for example `row_verify_ready`) and keeps the underscore one as its alias; this unit's import switches to the public name at the home's next round.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hub-run-F2-3",
+    "origin": "widening hub-run, fixer round 2",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/detection.py (_toml_value, read by next/plugins/vsdd-factory/py/vsdd/gates/repos.py); next/plugins/vsdd-factory/py/vsdd/state/cmd_init.py (_member_url, read by next/plugins/vsdd-factory/py/vsdd/cli/cmd_repos_scan.py); next/plugins/vsdd-factory/py/vsdd/state/store.py (_registry, read by next/plugins/vsdd-factory/py/vsdd/gates/cmd_repos_split.py)",
+    "problem": "Three shared helpers of the state package are imported under their underscore names by this unit's modules (repos.py, cmd_repos_scan.py, cmd_repos_split.py): the underscore names cross the package boundary because the homes publish no public equivalents (WR-hub-run-16 part 2, recorded as a departure).",
+    "proposed_resolution": "state core (S1) gives each shared helper a public name — detection.toml_value (or detection.render_toml_value), cmd_init.member_url, store.registry — and keeps the underscore spellings as aliases; this unit's imports switch to the public names at the home's next round.",
+    "packages": ["S1"],
+    "on_slice_path": false
+  }
+]

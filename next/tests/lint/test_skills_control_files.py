@@ -119,7 +119,6 @@ PINNED: dict[str, dict[str, str]] = {
     },
     "setup": {
         "N4": "Never choose for the person. With no answer, stop: nothing has been written.",
-        "N5": "say that this build cannot set a hub up, and stop: nothing has been written",
         "N6": "Write none of them and ask no scope question.",
         "N7": "Only a person may run it, in their own terminal, in this directory.",
         "N8": "No tool call can write `.factory/factory.toml`.",
@@ -631,10 +630,9 @@ def test_every_sh_line_is_a_corpus_entry():
         assert filled in have, filled
 
 
-def test_repos_scan_is_still_unregistered():
-    """The NOT_BUILT command is unregistered; when hub-run registers it, the
-    test fails naming SC-3 (the exception's shelf life)."""
-    assert ("repos", "scan") not in _registered(), "SC-3: repos scan is registered; lift NOT_BUILT"
+def test_repos_scan_is_registered():
+    """hub-run registered `repos scan`, and NOT_BUILT is lifted (SC-3)."""
+    assert ("repos", "scan") in _registered(), "SC-3: repos scan is no command; restore NOT_BUILT"
 
 
 # --------------------------------------------------------------------------

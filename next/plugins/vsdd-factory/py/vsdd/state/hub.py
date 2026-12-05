@@ -193,6 +193,51 @@ def head(sites) -> str:
     return hashlib.sha1("\n".join(sorted(lines)).encode("utf-8")).hexdigest()
 
 
+def hub_heads(root, config=None) -> dict:
+    """Every ``[[repo]]`` entry's name and the head commit of its
+    integration branch (RESOLUTIONS-hub.md P1), read as
+    ``git rev-parse <site.branch>`` in the member's directory: the branch's
+    head, not the checkout's ``HEAD`` — a member checked out on another
+    branch still measures at its integration head, which is the tree
+    ``gate integration`` forces and records. Only ``HubError``,
+    ``ConfigError`` and ``GitError`` leave it: a member that is not
+    ``present`` is ``HubError``, and a git fault leaves the ``GitError``
+    whose message names the member. In a single project the hub-level site's
+    own ``HEAD`` under ``""``."""
+    from ..hub import is_hub, names as _names
+    from . import gitrun
+
+    root = root_of(root)
+    if config is None:
+        config = _config_or_none(root)
+    from . import worktrees
+
+    if not is_hub(config):
+        return {"": worktrees.head(site(root, "").git)}
+    heads: dict[str, str] = {}
+    for name in _names(config):
+        one = site(root, name)
+        try:
+            heads[name] = gitrun.git(one.git, "rev-parse", one.branch).strip()
+        except gitrun.GitError as exc:
+            # the member named at the one reading (ORCH-458): every reader
+            # of the map — the survey's row, ``gate integration`` and the
+            # gates' hub head — answers the same fault, the member named
+            raise gitrun.GitError(f"member {name}: {exc}", exc.returncode,
+                                  exc.stderr) from exc
+    return heads
+
+
+def head_of(heads: dict) -> str:
+    """The one hub head (RESOLUTIONS-hub.md P1): SHA-1 of the sorted
+    ``<name> <head>`` lines of the map :func:`hub_heads` read — the
+    members' integration branch heads."""
+    return hashlib.sha1(
+        "\n".join(sorted(f"{name} {commit}" for name, commit in heads.items()))
+        .encode("utf-8")
+    ).hexdigest()
+
+
 # -------------------------------------------------------------- wave parts ---
 
 
@@ -295,9 +340,10 @@ def members(root, config) -> list:
 # ------------------------------------------------------------------- route ---
 
 
-#: The due stages of a hub (3.7's first row). ``hub-run`` fills the table;
-#: until then no stage is due and the row never answers (r::row3).
-DUE: tuple = ()
+#: The due stages of a hub (3.7's first row), in the route's order. Each
+#: names its row of :mod:`vsdd.gates.hubdue`; a stage due answers
+#: ``multi`` with ``args.stage`` (r::row3). ``hub-run`` filled the table.
+DUE: tuple = ("split", "synthesize", "contracts", "integrate")
 
 
 def route(root, config, single):
@@ -334,9 +380,29 @@ def route(root, config, single):
     return answer
 
 
-def _due(stage: str):
-    del stage  # DUE is empty until hub-run fills it; a filled row judges here
-    return lambda root: False
+def due_row(stage: str):
+    """The row's function (3.4): :mod:`vsdd.gates.hubdue`'s stage, the
+    configuration loaded here — the row judges the tree as it stands. A
+    configuration that does not load cannot measure: 3.4's rule answers
+    ``True`` (the stage's command says why)."""
+    from pathlib import Path
+
+    def row(root) -> bool:
+        from ..config import load
+        from ..gates import hubdue
+
+        try:
+            config = load(Path(root) / ".factory" / "factory.toml")
+        except Exception:  # ConfigError and the read's OSError: not measurable
+            return True
+        return getattr(hubdue, stage)(root, config)
+
+    return row
+
+
+#: The name hub-state's rows read (ORCH-207's round); the home's public
+#: name is :func:`due_row`.
+_due = due_row
 
 
 def _answer_wave_repo(root, answer: dict) -> None:

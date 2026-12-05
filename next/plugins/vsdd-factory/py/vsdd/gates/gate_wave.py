@@ -248,6 +248,15 @@ def _measure(root, subject, run, *, wait, retry, settle, session_id, repo="") ->
     return _finish(root, cycle, part, run, head, output)
 
 
+def _part_repo(subject: str) -> str:
+    """The site's name of the part subject (RESOLUTIONS-hub.md P8): the
+    ``W-NN.<repo>`` tail — the member the fix story belongs to; ``""`` in a
+    single project, where the frontmatter carries no ``repo`` line."""
+    from ..hub import split_subject
+
+    return split_subject(subject)[1]
+
+
 def _finish(root, cycle, subject, run, head, output: dict) -> dict:
     """The command's part of a measured result (D1): it admits the fix units
     and draws the rotation, with the calling run — a worker that outlives its
@@ -270,18 +279,9 @@ def _finish(root, cycle, subject, run, head, output: dict) -> dict:
         criticality = _highest_criticality(root, stories)
         from . import fixstories
 
-        from ..hub import HubError
-
-        try:
-            fix_units, lines = fixstories.fix_units(
-                root, cycle=cycle, run=run, origin=subject, groups=groups,
-                criticality=criticality)
-        except HubError as exc:
-            # a generated fix story names no member at a hub: the refusal
-            # line is the loud meanwhile, never a crash out of measure
-            # (wave-5 launch notes, correction 2; hub-run adds repo to a
-            # fix story's frontmatter)
-            fix_units, lines = [], [str(exc.message)]
+        fix_units, lines = fixstories.fix_units(
+            root, cycle=cycle, run=run, origin=subject, groups=groups,
+            criticality=criticality, repo=_part_repo(subject))
         output["fix_units"] = fix_units
         if lines:
             output["failures"] = list(output.get("failures") or []) + lines

@@ -940,9 +940,10 @@ def test_wave(tmp_path):
     # case (the story gates lift theirs to the top level, gatelib's
     # metrics["inherited"])
     assert result["metrics"]["checks"]["suite"]["inherited"] == 1, result
-    # a FAILING part: the fix story of no member is a refusal line with
-    # hub-state's M2, never a crash out of measure (the wave-5 launch
-    # notes' correction 2; until hub-run adds repo to a fix story)
+    # a FAILING part: the fix story is served and carries its member —
+    # ``kind: fix`` and ``repo: api`` in its frontmatter, hub-run's ``repo``
+    # on the ``fixstories.fix_units`` call — never a refusal line of no
+    # member (the wave-5 launch notes' correction 2, resolved by hub-run)
     _config_set(hub, "commands.test",
                 "echo '<testsuite><testcase name=\"fresh-one\" classname=\"c\">"
                 "<failure message=\"z\"/></testcase></testsuite>' > report.xml")
@@ -952,7 +953,14 @@ def test_wave(tmp_path):
     _member_commit(hub / "repos" / "api", "another change")
     result = gate_wave.measure(hub, "W-01", run, repo="api", wait=180)
     assert result["passed"] is False, result
-    assert any("names no member" in one for one in result["failures"]), result
+    served = result.get("fix_units") or []
+    assert served, result
+    for one in served:
+        story = (hub / ".factory" / "stories"
+                 / f"E-{one['id'][2:].split('.')[0]}" / f"{one['id']}.md")
+        frontmatter = story.read_text(encoding="utf-8")
+        assert "kind: fix\nrepo: api" in frontmatter, frontmatter
+    assert not any("names no member" in one for one in result["failures"]), result
     # a tag named like the member's integration branch shadows nothing: the
     # member's head is the branch tip, read verified (the widening's
     # WR-hub-gates-C2-3)

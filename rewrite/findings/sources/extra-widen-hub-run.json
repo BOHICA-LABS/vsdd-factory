@@ -1,0 +1,88 @@
+[
+  {
+    "id": "WB-hub-run-1",
+    "origin": "widening hub-run, builder",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/hub.py (head) against rewrite/plans/widen/wave-5/RESOLUTIONS-hub.md P1",
+    "problem": "Measured on a hub fixture before SH.hub_heads was built (RH section 4, item 1; launch-notes item 5(1)): the hub-level survey's head is SH.head over the hub's OWN site AND every member (state/surveys/row_hub.py), where P1's string SH.head_of(SH.hub_heads(...)) is over the [[repo]] entries alone — two different strings for what P1 names one head. Ruled by the orchestrating session on 2026-12-03: not a stop; the two points are ORCH-207 (the hub-level survey's head is taken over the hub's own site and every member) and ORCH-208 (the verify close takes the root's own integration head as its commit and as release@C's digest), entries of hub-state's next round.",
+    "proposed_resolution": "hub-state's next round: make the hub-level survey's head P1's string (or P1's readers survey-head-shaped), so that the five-way tie of P1 holds verbatim; hub-run's SH.hub_heads/head_of and GI.head are as P1 says and need no change.",
+    "packages": [
+      "S3"
+    ],
+    "on_slice_path": true
+  },
+  {
+    "id": "WB-hub-run-2",
+    "origin": "widening hub-run, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_contracts.py; next/plugins/vsdd-factory/py/vsdd/gates/repos.py (rewritten candidate)",
+    "problem": "The measured append of repos split and the job key of gate contracts both need a candidate-vs-reference notion the design states only in prose (3.2's 'the new text parses to the old data plus these entries' and 3.1's 'SHA-1 of the hub head and the digests'); the implementations realise them as _measured_append and _sha_of, and gate contracts folds the digests into the job's key so an edited contract is a new measurement at the same hub head. Stated so the tie is not lost at a later rewrite: _sha_of is the pair digest's twin, and _measured_append is the write-side of 3.2's sentence.",
+    "proposed_resolution": "Prose only; no code change. If the pair digest changes form, change the job key with it.",
+    "packages": [
+      "G7"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "WB-hub-run-3",
+    "origin": "widening hub-run, builder",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_repos_scan.py (_package_names)",
+    "problem": "The scan's package extraction separates a manifest's DECLARED name (ownership) from its REFERENCED names (edges). The ownership loop must run after every repository's declarations are collected; a first draft that claimed names while walking inverted the edges for whatever repository sorted first.",
+    "proposed_resolution": "None needed; recorded so the two-set shape (own, referenced) is kept if the manifest grammar grows.",
+    "packages": [
+      "W12"
+    ],
+    "on_slice_path": false
+  },
+  {
+    "id": "HR-2",
+    "origin": "widening hub-run, builder",
+    "severity": "major",
+    "where": "the integration report schema; tables/step-methods.toml",
+    "problem": "A report key for the integration suite, so that a failure can name a repository: `gate integration` runs one suite over the members and can only answer the log, so a failure that names no repository cannot serve a fix story or a review unit (S1, G7).",
+    "proposed_resolution": "Give the integration command's answer a report key whose entries name the member, as `gate release`'s joined answer holds metrics.repos; the gate's finding then grounds in the member's tree.",
+    "packages": [
+      "S1",
+      "G7"
+    ],
+    "on_slice_path": true
+  },
+  {
+    "id": "HR-3",
+    "origin": "widening hub-run, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/skills/setup.md steps 4 and 7; rewrite/spec/topics/skill-file.md F-d",
+    "problem": "The setup skill's steps 4 and 7 name no failure behaviour of their own beyond a refusal line, and the skill-file topic's grammar has no entry for a step that builds an argument (`<members>`) out of a previous command's confirmed output (K1).",
+    "proposed_resolution": "State in skills/setup.md steps 4 and 7 that `<members>` is `--member <name>=<path>` once a confirmed repository, as listed; add to topics/skill-file.md the argument-built-from-output form (F-d).",
+    "packages": [
+      "K1"
+    ],
+    "on_slice_path": true
+  },
+  {
+    "id": "HR-5",
+    "origin": "widening hub-run, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/survey.md; rewrite/spec/commands/checkpoint.md",
+    "problem": "P2's staleness of a `release` decision at a hub and P7's close of the `multi` frame are behaviours of the survey and checkpoint commands that their pages do not name: a `release` decision at a hub is stale by the hub head, and the `multi` checkpoint closes by measurement and holds the synthesis amendment (S3).",
+    "proposed_resolution": "Add to commands/survey.md and commands/checkpoint.md the sentences for P2 and P7 respectively (the survey names a hub's release decision stale by the hub head; the multi checkpoint closes when no due row holds and the amendment is held while the run lives).",
+    "packages": [
+      "S3"
+    ],
+    "on_slice_path": true
+  },
+  {
+    "id": "HR-6",
+    "origin": "widening hub-run, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/tables/step-methods.toml; rewrite/spec/methods/review-system.md; rewrite/spec/methods/holdout-eval.md",
+    "problem": "The `multi` row \"integrate reviews\" of tables/step-methods.toml and the `## When` sections of `review-system` and `holdout-eval` still describe a review the integrate stage does not run: integrate measures, and the release perimeter is reviewed by verify alone (B2, A6a).",
+    "proposed_resolution": "Move the \"integrate reviews\" row to the verify workflow's perimeter statement, and trim the two methods' `## When` to name verify as the caller of the release perimeter at a hub.",
+    "packages": [
+      "B2",
+      "A6a"
+    ],
+    "on_slice_path": true
+  }
+]

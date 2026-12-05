@@ -1,0 +1,528 @@
+"""Member repositories made from the approved subsystems (plan widen/wave-5
+hub-run.md 3.2; command repos-split.md).
+
+:func:`split` reads every ``active`` subsystem's ``repo`` key, creates a
+member repository for each name that no ``[[repo]]`` entry holds yet —
+``git init`` on the integration branch, a first empty commit, the member's
+exclude line — and appends all entries in one measured write, the way
+:func:`vsdd.state.toolchain.toolchain_apply` writes: under ``flush.lock``,
+the new text parses to the old data plus these entries, passes the loader
+and keeps the old text as its prefix.
+
+A member made here has no remote and the tool makes none: its ``url`` is
+its path (decision D4, a question open with the user). Nothing is deleted:
+a directory that holds something and no ``.git`` directory is refused,
+untouched; a repository already there is adopted, never re-initialised
+(5.3). A kill between the first commit and the append leaves a repository
+and no entry, which the next run adopts (5.2).
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from ..hub import HubError  # re-exports: the site's refusal codes
+
+__all__ = ["split"]
+
+
+class _Refused(Exception):
+    """One refusal of :func:`split`; its text is the answer's ``error``."""
+
+    def __init__(self, message: str):
+        super().__init__(message)
+        self.message = message
+
+
+def split(project) -> dict:
+    """The command's whole path (3.2): one builder, every path.
+
+    ``{ok, error, repos}`` — ``repos`` the ``[[repo]]`` entries as they
+    stand (``{name, path, url}`` each, in file order, the new last). Only
+    ``error`` names a refusal; nothing else leaves the module."""
+    root = Path(project)
+    try:
+        _split(root)
+    except _Refused as exc:
+        return {"ok": False, "error": exc.message, "repos": current_entries(root)}
+    return {"ok": True, "error": "", "repos": current_entries(root)}
+
+
+def _split(root: Path) -> None:
+    from .. import hub as vh
+
+    config = _configuration(root)
+    if not vh.is_hub(config):
+        raise _Refused(
+            "repos split: this project is not a hub: /vsdd-factory:setup --hub"
+            " shows the block to add"
+        )
+    _decision_stands(root)
+    entries = current_entries(root)
+    known = {str(row.get("name", "")) for row in entries}
+    new = [name for name in _wanted_names(root) if name not in known]
+    if not new:
+        return
+    # every name and path is validated before anything is made (5.1: a
+    # refusal of one member leaves the others unmade)
+    for name in new:
+        _validate_free(root, name)
+    made = [_make_member(root, config, name) for name in new]
+    _append_entries(root, made)
+
+
+def _validate_free(root: Path, name: str) -> None:
+    """One new member's name and path, before anything is made: the name in
+    the grammar (``bad_name``, M5), the path free — a directory that holds
+    files and no ``.git`` directory is refused, an empty one is free, a
+    repository there is adopted (5.3). The remedy is the subsystem file to
+    edit, not ``init``'s ``--member``. (A name twice is unreachable here:
+    :func:`_wanted_names` removes repeats and ``new`` leaves out every
+    entry's name — the twice-given check lived where it could not hold,
+    WR-hub-run-8.)"""
+    from .. import hub as vh
+
+    try:
+        vh.check_name(name)
+    except HubError as exc:
+        # the remedy is the subsystem file to edit, not init's --member
+        raise _Refused(
+            f"repos split: {name} is not a member name (a-z, 0-9, -): "
+            "set repo = <name of the grammar> on the subsystem that names it"
+        ) from exc
+    path = root / "repos" / name
+    if path.exists() and any(path.iterdir()) and not (path / ".git").is_dir():
+        raise _Refused(
+            f"repos split: {path} holds files and is no git repository:"
+            " move them or name another member"
+        )
+
+
+# ---------------------------------------------------------- the subsystems ---
+
+
+#: M4's head, shared by every remedy (RH T4).
+_M4 = "repos split: no approved spec decision chose topology=split: "
+
+#: The remedy of a stored approval other than ``split`` while the
+#: ``synthesize`` row does not hold (WR-hub-run-11): no command of this
+#: base re-opens the decision, and the refusal says so and names the hub
+#: route's own answer (:func:`_route_step` reads it) — never a fixed
+#: stage, the route's answer moves with the state.
+_NO_REOPEN = "no command re-opens the decision: "
+
+#: The remedy where the ``spec`` survey refuses on the cycle's open
+#: ``brief`` decision (WR-hub-run-11): the decision is named for the
+#: person to settle, the step the ``brief_approved`` refusal leads to —
+#: ``/vsdd-factory:brief`` would refuse the state again.
+_BRIEF_OPEN = "the brief decision is open: vsdd decide brief approve"
+
+
+def _decision_stands(root: Path) -> None:
+    """3.2's first row: the split runs only under an approved ``spec``
+    decision whose ``values.topology`` is ``split``; otherwise M4, whose
+    remedy follows the state it is printed in (RH T4, WR-hub-run-11), read
+    from :func:`vsdd.state.decisions.decision_status` — the stored status
+    alone calls a stale decision ``open``, and its typed approval is
+    refused ``stale``:
+
+    - a decision that reads ``open``: the approval is typed where the
+      person stands;
+    - a stored approval without the split's topology while the
+      ``synthesize`` row holds: the ``synthesize`` stage, whose run holds
+      the amendment and whose close opens the ``spec`` packet
+      ([[workflow:multi]], close);
+    - a stored approval without the split's topology while the
+      ``synthesize`` row does not hold: no command of this base re-opens
+      the decision, and M4 says so and names the hub route's own answer
+      (:func:`_route_step`), never a fixed stage;
+
+    everything else — no decision, one stale, revised or rejected — is
+    named a step that opens or re-opens the decision, and only where that
+    flow's own survey accepts the state (WR-hub-run-11: never a flow whose
+    survey refuses). At this point the latest decision is not approved, so
+    the ingest survey's gate accepts the state: ``ingest`` while a member
+    lacks its baseline (the project ingest's close opens the ``spec``
+    decision); ``spec`` where the ``spec`` survey's own preconditions hold
+    (a cycle open with its brief approved); else the ``brief_approved``
+    refusal's own next: an open ``brief`` decision is named for the person
+    to settle (:data:`_BRIEF_OPEN`), else ``brief``."""
+    from ..state.decisions import decision_status, latest_decision
+
+    latest = latest_decision(root, "spec")
+    if latest is not None:
+        qualified, record = latest
+        # the stored approval is the split's mandate, as the due row reads it
+        if record.get("status") == "approved" and \
+                (record.get("values") or {}).get("topology") == "split":
+            return
+        status = decision_status(root, qualified)
+        if status == "open":
+            raise _Refused(_M4 + "vsdd decide spec approve topology=split")
+        if status == "approved":
+            if _synthesize_holds(root):
+                raise _Refused(_M4 + "run /vsdd-factory:multi stage=synthesize")
+            raise _Refused(_M4 + _NO_REOPEN + _route_step(root))
+    if _member_without_baseline(root):
+        raise _Refused(_M4 + "run /vsdd-factory:ingest")
+    accepts, brief_detail = _spec_accepts(root)
+    if accepts:
+        raise _Refused(_M4 + "run /vsdd-factory:spec")
+    if brief_detail == "the brief decision is open":
+        raise _Refused(_M4 + _BRIEF_OPEN)
+    raise _Refused(_M4 + "run /vsdd-factory:brief")
+
+
+def _route_step(root: Path) -> str:
+    """The hub route's own answer for this state, read without writing
+    (:func:`vsdd.state.route.next_step`): a workflow answer is shown as
+    ``run /vsdd-factory:<command>``, with ``stage=<s>`` when the answer
+    names a stage; a human answer by its reason (WR-hub-run-11)."""
+    from ..state.route import next_step
+
+    answer = next_step(root)
+    args = answer.get("args") or {}
+    if answer.get("kind") == "workflow":
+        step = f"run /vsdd-factory:{answer.get('command', '')}"
+        stage = str(args.get("stage", "") or "")
+        if stage:
+            step += f" stage={stage}"
+        return step
+    return str(args.get("reason", "") or "")
+
+
+def _spec_accepts(root: Path) -> tuple[bool, str]:
+    """Whether the ``spec`` survey accepts the state: its frame's own
+    precondition rows — ``cycle_open`` and ``brief_approved`` — read met,
+    read without beginning a run, the route's ``could run`` form of
+    :func:`vsdd.state.preconditions.check` (WR-hub-run-11). The second
+    answer is the ``brief_approved`` row's detail when that row is the one
+    unmet: the survey's own refusal text, which the remedy must agree
+    with."""
+    from ..state import preconditions
+    from ..state.cycles import cycles_open
+    from ..state.store import StoreError
+
+    try:
+        open_cycles = [row for row in cycles_open(root)
+                       if row.get("kind") != "hotfix"]
+    except StoreError as exc:
+        # 5.1 (WR-hub-run-r2-C1-1): a cycle record the store cannot read is
+        # named, and no flow after it — the same fault refuses every
+        # survey's read, so no command is named.
+        raise _Refused(_M4 + f"the open cycles cannot be read: {exc}")
+    if len(open_cycles) != 1:
+        return False, ""
+    cycle = str(open_cycles[0].get("id", "") or "")
+    rows = preconditions.check(root, "spec", cycle=cycle, hooks_alive=None)
+    unmet_brief = next((row for row in rows
+                        if row["name"] == "brief_approved" and not row["met"]),
+                       None)
+    met = all(row["met"] for row in rows
+              if row["name"] in ("cycle_open", "brief_approved"))
+    detail = "" if unmet_brief is None else str(unmet_brief.get("detail", "") or "")
+    return met, detail
+
+
+def _synthesize_holds(root: Path) -> bool:
+    """Whether the ``synthesize`` row holds — the same read
+    :func:`vsdd.state.surveys.multi.survey_begin` makes, so the stage is
+    named only where the stage's close would hold the amendment. No handler
+    stands beside the row: a row that cannot measure answers ``True``
+    itself (3.4 — the row of :func:`vsdd.state.hub.due_row` catches the
+    configuration load, and :func:`vsdd.gates.hubdue.synthesize` wraps
+    everything past the root's resolution)."""
+    from ..state import hub as SH
+
+    return bool(SH.due_row("synthesize")(root))
+
+
+def _member_without_baseline(root: Path) -> bool:
+    """Whether a ``[[repo]]`` member lacks its baseline: the state the
+    ingest flow's survey accepts (the latest ``spec`` decision is not
+    approved here — the approved cases raise before this row) and whose
+    close opens the ``spec`` decision (D8)."""
+    from ..state import hub as SH
+
+    return any(not SH.baselined(root, row["name"])
+               for row in current_entries(root))
+
+
+def active_subsystems(root: Path, *, on_problem=None) -> list[dict]:
+    """Every ``active`` subsystem as ``{id, repo, rel}``, in file order
+    (3.2, 3.4's ``split`` row). A subsystem file unreadable names the path:
+    with ``on_problem`` the caller's ``_Refused`` is raised there, else the
+    subsystem is answered with ``repo: ""`` and the caller decides."""
+    from ..state import artifacts
+
+    root = Path(root)
+    rows: list[dict] = []
+    for rel in artifacts.tree_rels(root):
+        if artifacts.kind_of(rel) != "subsystem":
+            continue
+        try:
+            meta = artifacts.load_artifact(root, rel).frontmatter
+        except artifacts.ArtifactError as exc:
+            if on_problem is not None:
+                raise on_problem(
+                    f"the subsystem {rel} cannot be read: {exc}"
+                ) from exc
+            rows.append({"id": Path(rel).stem, "repo": "", "rel": rel})
+            continue
+        if str(meta.get("status", "")) != "active":
+            continue
+        rows.append({
+            "id": str(meta.get("id", "")) or Path(rel).stem,
+            "repo": str(meta.get("repo", "") or ""),
+            "depends_on": list(meta.get("depends_on") or []),
+            "rel": rel,
+        })
+    return rows
+
+
+def _wanted_names(root: Path) -> list[str]:
+    """The ``repo`` values of every ``active`` subsystem, in file order. A
+    subsystem's ``repo`` that is no entry's business is not judged here —
+    the gate contracts refuse it; a subsystem with no ``repo`` makes no
+    member (nothing asked)."""
+    seen: list[str] = []
+    for row in active_subsystems(root, on_problem=_Refused):
+        name = row["repo"]
+        if name and name not in seen:
+            seen.append(name)
+    return seen
+
+
+# --------------------------------------------------------------- entries ---
+
+
+def current_entries(root: Path) -> list[dict]:
+    """The ``[[repo]]`` entries as the configuration holds them now: name,
+    path and url each, in file order."""
+    from .. import hub as vh
+
+    try:
+        config = _configuration(root)
+    except _Refused:
+        return []
+    rows = []
+    for entry in vh.entries(config):
+        row = entry if isinstance(entry, dict) else {}
+        rows.append({
+            "name": str(row.get("name", "")),
+            "path": str(row.get("path", "")),
+            "url": str(row.get("url", "")),
+        })
+    return rows
+
+
+def _configuration(root: Path):
+    from ..config import ConfigError, load
+
+    try:
+        return load(Path(root) / ".factory" / "factory.toml")
+    except ConfigError as exc:
+        raise _Refused(f"the configuration could not be loaded: {exc}") from exc
+
+
+# ------------------------------------------------------------ the member ---
+
+
+def _make_member(root: Path, config, name: str) -> dict:
+    """One new member: the repository, its first commit, its exclude line.
+    An existing repository at the path is adopted (5.3); a directory that
+    holds something and no ``.git`` directory was refused before the making
+    (``_validate_free``), an empty one is git init's to fill. The identity
+    is checked first, with ``init``'s line, so a member without one is
+    refused before anything stands and git's multi-page hint is never
+    dumped."""
+    from ..state import gitrun
+    from ..state import hub as SH
+
+    branch = SH.site(root, "").branch  # the hub's integration branch
+    path = root / "repos" / name
+    needs_commit = not (path / ".git").is_dir() or _head_commit(path) is None
+    identity = _identity(root) if needs_commit else None
+    if needs_commit and identity is None:
+        raise _Refused(
+            "repos split: git has no identity (user.email, user.name); "
+            "configure it in your own terminal"
+        )
+    if not (path / ".git").is_dir():
+        try:
+            gitrun.git(root, "init", "-b", branch, str(path))
+        except gitrun.GitError as exc:
+            raise _Refused(f"repos split: git refused the member {name}: {exc}") from exc
+    if _head_commit(path) is None:
+        # F1: a fresh repository answers no HEAD until its first commit; a
+        # kill after the commit, before the append, is adopted here (5.2).
+        # The commit carries the identity the check found — the member's own
+        # repository inherits nothing of the hub's local configuration
+        # (WR-hub-run-12), so the pair is passed with ``-c``.
+        try:
+            gitrun.git(path, "-c", f"user.name={identity[0]}",
+                       "-c", f"user.email={identity[1]}",
+                       "commit", "--allow-empty", "--message",
+                       "member repository: made by vsdd repos split")
+        except gitrun.GitError as exc:
+            raise _Refused(f"repos split: git refused the first commit of {name}: {exc}") from exc
+    _exclude_line(root, path)
+    return {"name": name, "path": _relative(root, path), "url": str(path)}
+
+
+def _identity(root: Path) -> tuple[str, str] | None:
+    """The identity the member's first commit will carry (WR-hub-run-12):
+    both keys as the environment holds them — the ``GIT_AUTHOR_*`` or the
+    ``GIT_COMMITTER_*`` pair, which git obeys over every configuration —
+    else ``user.name`` and ``user.email`` as ``git config`` answers them at
+    the hub. A hub-local pair does not reach the member's own repository, so
+    the found pair is carried to the commit with ``-c`` (3.2: the first
+    empty commit). ``None`` unless both keys resolve: ``init`` asks for
+    both, and an email alone is no identity. The check ``cmd_init`` makes
+    before it creates a branch, answered with init's line at the command's
+    path."""
+    import os
+
+    from ..state import gitrun
+
+    name = (os.environ.get("GIT_AUTHOR_NAME")
+            or os.environ.get("GIT_COMMITTER_NAME") or "")
+    email = (os.environ.get("GIT_AUTHOR_EMAIL")
+             or os.environ.get("GIT_COMMITTER_EMAIL") or "")
+    if not (name and email):
+        try:
+            name = name or gitrun.git(root, "config", "--get", "user.name").strip()
+            email = email or gitrun.git(root, "config", "--get", "user.email").strip()
+        except gitrun.GitError:
+            pass  # a key neither the environment nor a configuration holds
+        if not (name and email):
+            return None
+    return name, email
+
+
+def _head_commit(directory: Path) -> str | None:
+    from ..state import gitrun
+
+    try:
+        head = gitrun.git(directory, "rev-parse", "--verify", "--quiet", "HEAD").strip()
+    except gitrun.GitError:
+        return None
+    return head or None
+
+
+def _relative(root: Path, path: Path) -> str:
+    return path.resolve().relative_to(root.resolve()).as_posix()
+
+
+# ----------------------------------------------------------- the exclude ---
+
+
+def _exclude_line(root: Path, member: Path) -> None:
+    """The member's path in the hub's ``.git/info/exclude`` (5.2, in order:
+    init, commit, exclude line, then the append) — a member is excluded from
+    the hub, so its checkouts never show in the hub's git status. Bytes, the
+    discipline of :func:`vsdd.state.mount.ensure_excludes` (the tree's writer
+    of the exclude lines, whose config-driven call after the append writes
+    the same line): added, never removed; a not-UTF-8 file keeps every byte;
+    the person's last line is closed first, so an appended pattern never
+    glues onto it."""
+    info = root / ".git" / "info"
+    info.mkdir(parents=True, exist_ok=True)
+    path = info / "exclude"
+    try:
+        current = path.read_bytes()
+    except FileNotFoundError:
+        current = b""
+    if _line_bytes(root, member) in current.splitlines():
+        return
+    text = current
+    if text and not text.endswith(b"\n"):
+        text += b"\n"
+    text += _line_bytes(root, member) + b"\n"
+    from ..state.store import write_via_tmp
+
+    write_via_tmp(path, text)
+
+
+def _line_bytes(root: Path, member: Path) -> bytes:
+    return _relative(root, member).rstrip("/").encode("utf-8") + b"/"
+
+
+# ------------------------------------------------------------- the append ---
+
+
+def _append_entries(root: Path, made: list[dict]) -> None:
+    """One append for all the new members, under ``flush.lock`` (3.2): the
+    new text parses to the old data plus these entries, passes the loader —
+    the loader measures the candidate text, not the file — and keeps the old
+    text as its prefix. The names are judged again inside the lock: a split
+    that ran beside this one wrote first, and its members are adopted, not
+    appended twice. A measurement that fails writes nothing (the answer is
+    ``entries as they stand``)."""
+    import tomllib
+
+    from ..config import loads
+    from ..state.store import StoreBusy, locked, write_via_tmp
+
+    path = Path(root) / ".factory" / "factory.toml"
+    try:
+        with locked(root, "flush.lock"):
+            old_text = path.read_text(encoding="utf-8")
+            old_data = tomllib.loads(old_text)
+            present = {str(row.get("name", "")) for row in (old_data.get("repo") or [])}
+            made_now = [row for row in made if row["name"] not in present]
+            if not made_now:
+                return  # a concurrent split wrote them: adopted, nothing appended
+            block = old_text
+            if block and not block.endswith("\n"):
+                block += "\n"
+            block += "\n"
+            for row in made_now:
+                block += "[[repo]]\n"
+                block += f"name = {_toml_value(row['name'])}\n"
+                block += f"path = {_toml_value(row['path'])}\n"
+                block += f"url = {_toml_value(row['url'])}\n"
+                block += "\n"
+            _measured_append(old_text, old_data, block, made_now)
+            try:
+                loads(block, path)  # the loader takes the candidate text
+            except Exception as exc:
+                raise _Refused(f"repos split: the configuration edit does not load: {exc}")
+            write_via_tmp(path, block.encode("utf-8"))
+    except StoreBusy as exc:
+        raise _Refused(
+            f"repos split: the flush lock is busy: {exc} — run the same command again"
+        ) from exc
+    except (tomllib.TOMLDecodeError, OSError, ValueError) as exc:
+        raise _Refused(f"repos split: the configuration edit was refused: {exc}") from exc
+
+
+def _measured_append(old_text: str, old_data: dict, new_text: str, made: list[dict]) -> None:
+    """The write's measurement (3.2): the new data is the old plus the new
+    entries and nothing else; the old text is the new text's prefix."""
+    import tomllib
+
+    if not new_text.startswith(old_text):
+        raise _Refused("repos split: the edit lost an old line")
+    new_data = tomllib.loads(new_text)
+    for key, value in old_data.items():
+        if key != "repo" and new_data.get(key) != value:
+            raise _Refused(f"repos split: the edit changed the {key} table")
+    keys = ("name", "path", "url")
+    old_rows = [
+        {name: str(row.get(name, "")) for name in keys} for row in (old_data.get("repo") or [])
+    ]
+    new_rows = [
+        {name: str(row.get(name, "")) for name in keys} for row in (new_data.get("repo") or [])
+    ]
+    expected = old_rows + [{name: row[name] for name in keys} for row in made]
+    if new_rows != expected:
+        raise _Refused("repos split: the edit changed an old [[repo]] row")
+
+
+def _toml_value(value: str) -> str:
+    """A TOML basic string, the form ``cmd_init`` writes ``[[repo]]`` rows
+    with (:func:`vsdd.state.detection._toml_value`'s)."""
+    from ..state.detection import _toml_value as one
+
+    return one(value)

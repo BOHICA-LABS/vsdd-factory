@@ -1,0 +1,22 @@
+[
+  {
+    "id": "WR-hub-run-C1-1",
+    "origin": "widening hub-run, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_hub_run_seam.py::test_setup_hub_steps_through_the_real_binary",
+    "problem": "1.4 row 1's second leg ('again when ready: hub.block, nothing written') has no test. s::setup runs `init --auto-allow core --hub` once and asserts only `isinstance(block, str)`, though its docstring says 'again when ready holds exit 0'. Measured in process with an identity: the second init answers exit 0, hub.written false, hub.block the [[repo]] block, and no file under the hub changes. So the behaviour holds and nothing guards it. Not caused by this round's fix.",
+    "proposed_resolution": "In s::setup, run the same init line a second time on the ready hub and assert exit 0, hub.written is False, the block holds both [[repo]] entries, and the hub's files (mtime and bytes) are unchanged; add the break (the second init writes) to hub_run_breaks.json.",
+    "packages": ["W12"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hub-run-C1-2",
+    "origin": "widening hub-run, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/gate-integration.md (Paths)",
+    "problem": "This round's rewrite of the page gives the member-not-cloned refusal as `member <name> is not cloned: run vsdd status --fix`. The line the code prints (SH.site, hub-state's) is `member <name> is not cloned at <directory>: run vsdd status --fix`. The spec text and the code differ. Caused by this round's fix (WR-hub-run-15).",
+    "proposed_resolution": "Quote the line as SH.site prints it, `member <name> is not cloned at <directory>: run vsdd status --fix`, in gate-integration.md and wherever gate-contracts.md names M4's line.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  }
+]

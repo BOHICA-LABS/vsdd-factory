@@ -1,0 +1,38 @@
+[
+  {
+    "id": "WR-hub-run-F1-1",
+    "origin": "widening hub-run, fixer round 1",
+    "severity": "major",
+    "where": "next/tests/unit/test_gate_wave_job.py",
+    "problem": "Nine tests are red at this unit's base, at its built mark and at its fix mark alike, because the landed stand-ins lag the story-path keyword that hub-gates and hub-run added: baseline_stub.<locals>._load() takes no `repo` keyword ('the baseline could not be applied...ent repo' and 'check lint crashed: TypeError: baseline_stub.<locals>._load() got an unexpected keyword argument repo') and a sandbox stub refusing() takes 2 positional arguments where gatelib.py:1440 now calls worktrees.set_integration(root, head, repo) with 3. Measured on the fix mark: test_baseline_stand_in, test_after_real_delivery, test_kill_mid_measure_is_bounded, test_sandbox, test_baseline_reference, test_baseline_reference_none_when_the_base_wrote_no_report, test_baseline_reference_none_rerun_an_unrecorded_case_at_the_second_call, test_rerun_report, test_busy_inside (9 failed, 30 passed). hub-run's own change (gate_wave.py's failing path) is inside the product the stand-ins double for; the stand-ins are the round of hub-gates (G2), whose hunk lines name the neighbouring landed test files but not this one. The WR-hub-run-21 finding counted 8; the ninth (test_busy_inside) fails the same way.",
+    "proposed_resolution": "hub-gates' round gives the stand-ins the repo keyword: baseline_stub's _load accepts repo=None and passes it through, and the sandbox's refusing() accepts the third positional argument, exactly as the product calls them; the orchestrating session then updates the base red list.",
+    "packages": [
+      "G2"
+    ],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-hub-run-F1-2",
+    "origin": "widening hub-run, fixer round 1",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/baseline.py",
+    "problem": "gates/baseline.py carries an F821 (a name used but not imported) that hub-gates' builder left; tests/lint/test_lint_check_cmd.py::TestRuffExamples::test_known_table_is_current reads it as 'baseline.py: F821 arrived; RUFF_KNOWN must name it' and stays red on this tree after this unit's own files were cleaned (measured in the fix round's line). Measured red at hub-state's own build as well, per the launch notes.",
+    "proposed_resolution": "hub-gates' round imports the missing name in baseline.py (or names the finding in RUFF_KNOWN, by its rule), so the lint table test greens at the sync.",
+    "packages": [
+      "G2"
+    ],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-hub-run-F1-3",
+    "origin": "widening hub-run, fixer round 1",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/{env.py,feature_route.py,gate_ingest.py,gate_release.py,schedule.py}",
+    "problem": "tools/check.py static stays red on ruff findings in five further files this unit does not own and did not touch: env.py F401; feature_route.py:268 F841; gate_ingest.py:92,112 F401 and :156 F821 StoreRefused; gate_release.py:253,412 F401, :267 F821 hubgate (twice), :1220 F841; schedule.py:205 F821 root_of (14 findings with baseline.py's two of WR-hub-run-F1-2, measured on the fix tree). The files stand unchanged from this unit's base (they are in no hunk of its diff), so the findings rode in on the cut from hub-gates. The red they give is tests/lint/test_lint_check_cmd.py::TestRuffExamples::test_known_table_is_current, named in the launch notes as red on hub-state's own build.",
+    "proposed_resolution": "hub-gates' round imports the missing names and drops the unused ones in these five files (or extends RUFF_KNOWN, by its rule), alongside F1-2's baseline.py, so tools/check.py static greens at the sync.",
+    "packages": [
+      "G2"
+    ],
+    "on_slice_path": true
+  }
+]

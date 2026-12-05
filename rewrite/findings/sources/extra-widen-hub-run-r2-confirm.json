@@ -1,0 +1,42 @@
+[
+  {
+    "id": "widen-hub-run-r2-C1-1",
+    "origin": "widen-hub-run-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py (_spec_accepts)",
+    "problem": "Caused by this round's fix of WR-hub-run-11; class not closed (the class of widen-hub-run-r1-C2-1, on the same mechanism, M4's remedy readers). The round removed the broad handler of _synthesize_holds and added another beside it: _spec_accepts wraps cycles_open in `except Exception: return False`, a default returned from a broad handler, so a cycle record the store cannot read (read_record's StoreCorrupt) is answered as 'no cycle accepts spec' and M4 names 'run /vsdd-factory:brief'. No test reaches it. Break, in a scratch clone of the mark: `return False` -> `return True` in that handler; tests/unit/test_hub_run_repos.py (18 passed), test_hub_run_gates.py (24), test_hub_run_seam.py (4) and test_hub_run_due.py (15) all pass.",
+    "proposed_resolution": "In gates/repos.py::_spec_accepts remove the handler (the store's fault rises as every other fault of _decision_stands does), or narrow it to vsdd.state.store.StoreError as a 5.1 row whose M4 remedy names the fault (never a flow). Either way a u:: leg in next/tests/unit/test_hub_run_repos.py that monkeypatches vsdd.state.cycles.cycles_open to raise StoreCorrupt and asserts what repos split answers, and a break row in next/tests/unit/hub_run_breaks.json (the handler put back as `except Exception: return False`, or its answer flipped) that the leg holds. Search repos.py once more for `except Exception` and a default returned from a handler: each is a 5.1 row with its test or goes.",
+    "packages": ["G7", "W12"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-hub-run-r2-C1-2",
+    "origin": "widen-hub-run-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/hub_gates_breaks.json (row hg-10); next/plugins/vsdd-factory/py/vsdd/gates/hubgate.py (hub_head)",
+    "problem": "Caused by this round's fix of ORCH-458 and not reported in its account. hub-gates' break row hg-10 names the line ORCH-458 replaced (`    return SH.head([SH.site(root, name) for name in names(config)])`), so `run_breaks.py hub-run next/tests/unit/hub_gates_breaks.json` answers 'hg-10 CANNOT APPLY: the old text stands 0 times' and exits 1 (62 breaks: 61 held, 1 cannot apply). The guard itself still holds: re-pointed by its text alone in a scratch clone of the mark (old `    return SH.head_of(SH.hub_heads(root, config))`, new `    return SH.head_of(dict(list(SH.hub_heads(root, config).items())[:1]))`), tests/cross/test_gate_release__hub_gates.py::test_release_joined_and_head_over_every_member fails. The launch notes forbid this unit to change hub_gates_breaks.json and ask that such a line be said in the return.",
+    "proposed_resolution": "The orchestrating session, or hub-gates' third round that holds the table, re-points hg-10 by its text alone: \"old\": \"    return SH.head_of(SH.hub_heads(root, config))\", \"new\": \"    return SH.head_of(dict(list(SH.hub_heads(root, config).items())[:1]))\", tests and why unchanged (measured held). hub-run changes nothing in the file; the next run of the table reads 62 of 62 held.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-hub-run-r2-C1-3",
+    "origin": "widen-hub-run-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_fix_hub_head.py (test_the_gates_join_at_the_members_string_with_a_member_elsewhere)",
+    "problem": "A file outside the unit's lines: wave-5 paths.txt gives hub-run no line for next/tests/unit/test_fix_hub_head.py (the round fix-hub-head's file; its only hub-run lines for ORCH-458 are state/surveys/row_hub.py and gates/hubgate.py), and the round added a test function to it. The account names the file under 'where' but does not report that it lies outside the unit's lines. The test itself is right and held (break gh-head-back-on-the-checkouts fails it).",
+    "proposed_resolution": "Either the orchestrating session adds `hub-run  hunk next/tests/unit/test_fix_hub_head.py` to rewrite/plans/widen/wave-5/paths.txt beside the ORCH-458 lines (as it did for test_hub_gates.py), or the next fixer moves the test into the unit's own next/tests/unit/test_hub_run_gates.py (helpers from tests/unit/hub_project.py, none of test_fix_hub_head's underscore names imported), leaves test_fix_hub_head.py as it stands at 0dbc7231, and re-points the tests of break row gh-head-back-on-the-checkouts in next/tests/unit/hub_run_breaks.json.",
+    "packages": ["G7", "W12"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-hub-run-r2-C1-4",
+    "origin": "widen-hub-run-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_hub_run_gates.py (test_gate_wave_with_repo_serves_a_repo_story); next/tests/unit/test_hub_gates.py (test_wave, its failing leg)",
+    "problem": "The wave-fix tests' texts after ORCH-401. (1) test_gate_wave_with_repo_serves_a_repo_story still says 'OWED AT THE MEETING (WR-hub-run-C2-5): red on this base, waiting for WR-hub-run-F2-1 (G2) ... Written for the finished state.' The test is green on this tree (it passed in the round's line; the round touched the test and added its admission leg), so the comment misleads. (2) Ruling (c) of the launch notes says the rewritten leg of test_wave asserts what the unit builds: 'the fix story carries its member; no names no member line'. The leg asserts the first (`kind: fix\\nrepo: api` in each served story) and not the second.",
+    "proposed_resolution": "(1) Strike the OWED paragraph of test_gate_wave_with_repo_serves_a_repo_story (or replace it with one line naming the measure: ORCH-401, the repo argument of gate_wave._finish). (2) Inside the one leg ruling (c) rewrites, add `assert not any(\"names no member\" in one for one in result[\"failures\"]), result` after the served-story loop; no other assertion of test_hub_gates.py changes. Both are test-only; the break gw-repo-dropped-from-fix-units stays held.",
+    "packages": ["G7", "W12"],
+    "on_slice_path": false
+  }
+]

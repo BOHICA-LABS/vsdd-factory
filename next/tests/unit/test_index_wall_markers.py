@@ -288,6 +288,7 @@ SKIPPED = {
     "obs": "the obs family manages long-lived observers, processes",
     "plan schedule": "schedules the wave plan of a live cycle",
     "release": "releases a cycle with an approved release decision and a delivered story, which the scratch project does not hold",
+    "repos": "lists the repositories the project root holds, for the person to confirm",
     "report debt": "aggregates the reports of a lived project",
     "render diagram": "starts a rendering engine through npx",
     "review prepare code": "prepares the code lens from the story's worktree and its closure record with delivery.base, which the scratch project does not hold",

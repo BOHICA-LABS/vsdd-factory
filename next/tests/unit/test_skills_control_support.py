@@ -35,13 +35,14 @@ SKILLS = PLUGIN / "skills"
 #: The unit's four skill names.
 NAMES = ("status", "setup", "decide", "drive")
 
-#: The one not-yet-registered command and the package that will register it.
-NOT_BUILT = {("repos", "scan"): "hub-run"}
+#: No not-yet-registered command is left: hub-run registered `repos scan`.
+NOT_BUILT = {}
 
 #: A value for each placeholder the four files use. ``<project dir>`` is the
 #: project and is filled by ``fill`` from its argument.
 SAMPLES = {
     "scope": "core",
+    "members": "--member api=repos/api --member 'web=repos/web é'",
     "label": "Ada laptop",
     "remote": "origin",
     "decision id": "spec.S-9.01",

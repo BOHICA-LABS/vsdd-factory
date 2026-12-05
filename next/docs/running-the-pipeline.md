@@ -112,6 +112,16 @@ ideas, and ends with the ideas decision carrying the ranked report; the
 assessment makes a market check of one idea, brief or request, attaches the
 result to a brief, and on approval opens the cycle and its brief decision.
 
+### /vsdd-factory:multi
+
+The hub's own workflow, one run over every member repository. The opening
+survey answers the members with their state and the stage that is due next —
+split, synthesize, contracts or integrate — and the run carries that stage's
+steps: the split makes the members from the approved specification, the
+synthesize stage holds the amendment that re-opens the specification, the
+contracts stage measures the members' contracts, and the integrate stage
+closes the wave over every member's part.
+
 ## Where a run stops
 
 A run stops at a decision, never mid-step: the workflow reaches a gate or a

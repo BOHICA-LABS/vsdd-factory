@@ -258,6 +258,14 @@ derive the change's route from the change analysis and write it into cycle.json
 - `--run <RUN>` (required): the live feature run
 - `--delta-file <DELTA_FILE>`: the change analysis JSON the delta step wrote; without it the stored one is derived again
 
+## vsdd gate contracts
+
+measure every consumed interface's contracts digest against the integration's reference, one job
+
+- needs: mounted
+- output: wave-gate-data
+- `--run <RUN>` (required): the run the caller works in
+
 ## vsdd gate demo
 
 record the story's demo evidence, or build the criterion-to-test table
@@ -285,6 +293,14 @@ measure the ingest coverage and the baseline record of the codebase
 - output: gate-result
 - `--run <RUN>` (required): the ingest run the caller works in
 - `--repo <REPO>`: the member the ingest gate measures, at a hub
+
+## vsdd gate integration
+
+set every member's integration tree to its head and run the configured integration command over them all, one job
+
+- needs: mounted
+- output: gate-result
+- `--run <RUN>` (required): the run the caller works in
 
 ## vsdd gate plan
 
@@ -520,6 +536,21 @@ render a Mermaid, Excalidraw or draw.io diagram to SVG or PNG
 report the waivers, advisory findings, flaky tests and baseline debt
 
 - needs: initialised
+
+## vsdd repos scan
+
+list the repositories the project root holds, as the --hub members they could be
+
+- needs: none
+- `--list`: one line a repository, the --member word as typed
+- `--count`: the number of repositories
+
+## vsdd repos split
+
+make a member repository for every active subsystem's repo and append its [[repo]] entry
+
+- needs: mounted
+- output: repos-split-result
 
 ## vsdd retire
 

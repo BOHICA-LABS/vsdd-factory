@@ -1,0 +1,212 @@
+[
+  {
+    "id": "WR-hub-run-1",
+    "origin": "widening hub-run, review",
+    "severity": "blocker",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/multi.py (frame_config's `due` and `repos`), next/plugins/vsdd-factory/workflows/multi.js (the stage filter), next/plugins/vsdd-factory/py/vsdd/state/hub.py (DUE)",
+    "problem": "Rule broken: plan 3.5 runs the stages that `config.frame.due` names as due, in 3.4's order, and gives the synthesis steps the members' names and paths; the survey's frame answers neither. Parts: (1) once DUE was filled with the four stage names, frame_config's `\"due\": list(SH.DUE)` lists every stage on every survey, whatever its row says. Measured with the real `vsdd survey multi --json` on hub_run_project.make (every row false: {'split': False, 'synthesize': False, 'contracts': False, 'integrate': False}): `config.frame.due` = ['split', 'synthesize', 'contracts', 'integrate']. (2) So multi.js runs every stage on every run. Measured in the harness with that frame and the real answers: an idle hub with no split decision ends `blocked` with M4 ('repos split: no approved spec decision chose topology=split: ...'); a hub whose split is done spends the two synthesis agent steps (architect, product-owner) though synthesize is not due and ends `blocked` on M2 when commands.integration is unset. Row 2 of 1.4 ('nothing due: survey, close, done') fails, and `stage=<x>` runs x when it is not due. (3) The frame's `repos` rows carry no `path`, so every synthesis prompt says 'The hub's members: api at .' (measured); the test scenario's frame invents `path` and `due: []`, so m::idle and m::synthesize pass on a shape the real survey never answers.",
+    "proposed_resolution": "frame_config answers `due` as the stage names whose row of SH.DUE holds (SH._due(stage)(root); a row that raises counts as holding, as close_rule reads them), and each `repos` row gains `path` (the [[repo]] entry's). That is a hunk in hub-state's frame_config, which paths.txt does not give hub-run: the orchestrating session adds the line. Test: s::commands runs the real `vsdd survey multi --json` on an idle hub and on one with contracts due and asserts `due`; the scenario's default frame is copied from that real answer; break: `due` back to list(SH.DUE) fails it.",
+    "packages": ["G7", "W12"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-hub-run-2",
+    "origin": "widening hub-run, review",
+    "severity": "blocker",
+    "where": "next/plugins/vsdd-factory/workflows/multi.js (ask(): `vsdd survey multi --repo <r>`), next/plugins/vsdd-factory/py/vsdd/gates/gate_contracts.py::_measure (the member-run refusal), next/tests/hooks/cases/ordinary-commands.toml (hub-run-1)",
+    "problem": "Rule broken: 1.4 row 2 and 3.5 give `repo=api` the survey with `--repo` and `contracts` alone. Both ends refuse it on this tree. (1) The real survey refuses the option: `vsdd survey multi --repo api --json` exits 2, error 'survey multi runs once at the hub: run it without --repo' (measured on hub_run_project.make_with_split), so `/vsdd-factory:multi repo=api` asks twice and ends `blocked` at the survey. (2) Even with a run that names the member, `gate contracts` refuses it: run_open(..., repository='api') then `vsdd gate contracts --run <id> --wait 120 --json` exits 1, 'gate contracts measures the hub: the run names the member api' (measured). That refusal is in no row of 3.1, and the account does not report it. (3) m::args stubs the survey, s::commands never sends `--repo`, and the corpus entry hub-run-1 holds the very command the survey refuses.",
+    "proposed_resolution": "The orchestrating session chooses: (a) amend 3.5 and 1.4 row 2 so that multi.js sends no `--repo` to the survey (the hub-level run), runs `contracts` alone with `repo` given and names the member in the summary; the corpus line hub-run-1 then loses `--repo`. Or (b) hub-state's survey accepts `--repo` for multi (S3) and GC takes a member run, measuring only the pairs whose consumer is that member. Under (a) GC's member-run refusal stays and gate-contracts.md states it. Test: s::commands runs each line the script dictates with `repo=api` through bin/vsdd on the hub, and m::args runs against the real survey's answer; break: putting `--repo` back fails it.",
+    "packages": ["W12", "G7"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-hub-run-3",
+    "origin": "widening hub-run, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_contracts.py::_delivered_prefix and the `rebuilt` branch of _worked",
+    "problem": "Computed rule that passes a stale pair: `rebuilt` matches any delivered story of the cycle whose source begins `integration:<C>:contracts.<P>.`, whatever its digest. Once one fix story for a pair is delivered, every later change to the provider's contracts in the same cycle reads `rebuilt`: the reference moves, the gate passes, and no finding or fix story follows. Measured by calling GC.work in-process on make_with_split with story_unit.position standing in as 'delivered': (1) new, passed; (2) contract changed to A: stale, fix story S-0.01; (3) A's story delivered: rebuilt, passed; (4) contract changed again to B: rebuilt, passed, fix_units []. This follows the plan's own sentence (3.1, RH: a source that 'begins' with the prefix), so the hole is in the rule as written.",
+    "proposed_resolution": "`rebuilt` requires a delivered story whose `source` is exactly the stale key of the current digest, `integration:<C>:contracts.<P>.<digest12 of the pair's current digest>`, which is the key the fix story carries. Any other change is `stale`. Amend 3.1's sentence and gate-contracts.md. Test in c::pairs_examples: two changes in one cycle, the first one's story delivered, and the second is stale; break: the prefix match back fails it.",
+    "packages": ["G7"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-hub-run-4",
+    "origin": "widening hub-run, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_contracts.py::_standing_pairs, ::_move_reference, ::_cycle_open, ::_criticality_of",
+    "problem": "The contracts gate passes when it cannot measure (5.1). Parts: (1) A corrupt standing closure is put in metrics.skipped as '*.*', but every pair then reads `new`, so the gate passes. Measured: after a first run, .factory/cycles/_standing/units/contracts.json is written as '{not json' and BC-1.00.001 is edited; `gate contracts` exits 0 with ok true, passed true, pairs {'*.*': 'skipped', 'api.web': 'new'}. The changed interface is never flagged. (2) `_move_reference` swallows every exception (`except Exception: pass`). A reference that is never written leaves the pair `new` on every run: the gate passes each time, the contracts stage stays due forever, and nothing says the write failed. (3) `_cycle_open` answers False on any error, so a stale pair silently gets no fix story, and multi then reports M9 ('no fix story to serve'). (4) `_criticality_of` answers 'medium' on any error.",
+    "proposed_resolution": "A closure that cannot be read answers not attempted (ok false) with its path named, and no pair is `new` on an unread reference. A failed reference write answers not attempted with the store's line. An unreadable cycle list puts a line in `failures`. Test c::faults covers each (the corrupt closure, a closure_update that raises, cycles_open raising); break: `_standing_pairs` returning {} silently fails it.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hub-run-5",
+    "origin": "widening hub-run, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_integration.py::owed; next/plugins/vsdd-factory/py/vsdd/state/hub.py::_due",
+    "problem": "Promised interface (3.1, RH P5, to hub-deliver): GI.owed is \"\" only when commands.integration is unset or passed_at holds, else M12. As built: (1) a configuration that does not load answers \"\"; (2) when the hub head cannot be read (a member not cloned, a git error), passed_at answers False, `head()` raises inside `owed`'s `except Exception`, and owed answers \"\". In both cases a release at a hub would owe the integration gate nothing exactly when it cannot be measured. (3) Same class in SH._due: a ConfigError makes every due row answer False (not due), where 3.4 says a row that cannot measure answers true.",
+    "proposed_resolution": "owed answers M12 (with the head's error text where there is no sha12) whenever it cannot show that passed_at holds, and the configuration's line when the configuration does not load. SH._due answers True on a ConfigError. Test: c::integration with a member removed and with a broken factory.toml expects a non-empty owed; break: `return \"\"` in the except fails it.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hub-run-6",
+    "origin": "widening hub-run, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/hub.py::hub_heads; next/plugins/vsdd-factory/py/vsdd/gates/gate_integration.py::_member_heads, ::head",
+    "problem": "Promised interface (RH P1, to hub-deliver; gate-integration.md 'The hub head'): hub_heads gives each entry's integration branch head (SH.site(root, name).branch, read in its directory). As built it reads each checkout's HEAD (worktrees.head). Measured: with repos/api checked out on feature/x and one commit made there, hub_heads['api'] = fcd32cef635a while the integration branch main = f7eae08d5388. Inside gate integration the two reads diverge: `_member_heads` forces each member's tree to `rev-parse <branch>`, but the gate's sha and evidence record, and passed_at/owed, use the HEAD-based string. So the record says the suite passed at a head it did not test, and the hub head (release digest, survey head) moves when a person switches branches in a member. The account does not report the departure; the u::head test ties head_of to SH.head, which reads HEAD too, so it cannot see this.",
+    "proposed_resolution": "hub_heads reads `git rev-parse --verify <site.branch>` in each member (as _member_heads does), and GI takes the sha from the same map it forces the trees to. If the tie with SH.head(sites) is wanted, the orchestrating session settles it with hub-state (ORCH-207), since SH.head reads HEAD. Test: u::head with a member checked out on another branch expects the branch head; break: back to worktrees.head fails it.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hub-run-7",
+    "origin": "widening hub-run, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py::_append_entries, ::_split",
+    "problem": "The measured append's loader clause measures nothing. `load(path)` is called before write_via_tmp, so it loads the old file and never the candidate. The new names (`new`, `made`) are also computed outside flush.lock, so two concurrent splits each append the same members. Measured: _append_entries(hub, [app]) twice (the loser of a race) writes the duplicate, after which `load()` fails with '[[repo]][3]: duplicate repo name 'app''. Every vsdd command in the project then fails on its configuration until a person edits factory.toml. Any other candidate the loader would refuse is written the same way, for example a new member whose path repos/<name> is an existing entry's path (which _make_member adopts).",
+    "proposed_resolution": "Load the candidate text (a temporary file beside factory.toml through the same loader, or the loader's text entry point) before write_via_tmp. Inside the lock, recompute the names already present and drop them from `made`, so the second of two concurrent splits appends nothing. Test p::split: a candidate with a duplicate name is refused and nothing is written; two splits started at once give one entry each; break: load(path) before the write fails it.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hub-run-8",
+    "origin": "widening hub-run, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/repos.py::_split, ::_make_member; next/tests/unit/test_hub_run_repos.py::test_split_refuses_a_name_outside_the_grammar",
+    "problem": "5.1: a bad `repo` refuses all and makes nothing. As built, names are checked one at a time inside the loop that makes members. Measured: active subsystems with repo `app` and repo `Bad Name`: exit 1, 'repos split: Bad Name is not a member name (a-z, 0-9, -): --member <name>=<path>', and repos/app/.git was made with its first commit and no entry. Parts: (1) something is made before the refusal; (2) the refusal's remedy, `--member <name>=<path>`, is an option of `init` and does nothing for split, whose remedy is the subsystem's `repo` key; (3) `path.mkdir` runs before `git init`, so a kill between them leaves an empty directory that the next run refuses as 'holds files and is no git repository'; (4) the test cannot see part 1: its fixture has no other new member, and it asserts that repos/app, which no subsystem names, does not exist.",
+    "proposed_resolution": "Validate every wanted name, and every path's occupancy, before any member is made. Word the bad-name refusal as the subsystem file to edit. Let `git init <path>` create the directory, and treat an empty directory as free. Test p::refused with one valid and one invalid new name expects nothing made; break: checking inside the loop fails it.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hub-run-9",
+    "origin": "widening hub-run, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_repos_scan.py::_walk, ::_manifests_of, ::_package_names",
+    "problem": "5.1 rows and T3's grammar, with each part measured on a hub: (1) `_walk` calls `Path` without importing it (ruff F821, line 118). The NameError is swallowed by `except Exception` and root becomes None, so the 'link out of the tree' check is dead code. Symlinks are skipped silently and never named in `unread`: a link repos/linked pointing to a repository outside the tree appears in neither repos nor unread. repos-scan.md says unread holds it. (2) A manifest over 1 MB is named in unread but still parsed and gives an edge: a 1.1 MB package.json of repos/api naming web's package gives api depends_on ['repos/web é']. (3) go.mod's single-line `require <path> <version>` gives no edge; only the `require (` block does, and T3 says 'single or in a require ( block'. (4) No test covers the edges of Cargo.toml and pyproject.toml, 'none' or 'a cycle' (section 7), and the break that drops the over-1 MB line is NOT HELD.",
+    "proposed_resolution": "Import Path. Name a symlink that resolves out of the tree in unread and follow no symlink. Skip parsing a manifest over 1 MB. Read the single-line `require` form. Test p::scan_faults asserts unread for the link and the over-cap manifest and no edge from it; p::scan covers each manifest kind, none, a cycle and both go.mod forms. Breaks: the link check disabled; the over-cap file parsed.",
+    "packages": ["W12"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hub-run-10",
+    "origin": "widening hub-run, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_hub_run_seam.py, next/tests/unit/test_hub_run_due.py::test_route_names_multi_with_stage, next/tests/unit/test_hub_state_route.py::test_r_row3, next/tests/unit/test_hub_run_gates.py::test_gate_wave_with_repo_serves_a_repo_story, next/tests/unit/test_hub_run_repos.py::test_split_occupies_no_untouched_directory",
+    "problem": "Tests that cannot fail (rule: a test of a guard or a path fails on its break). Each break below was applied in a clone of refs/widen/hub-run/last, with its tests green unbroken. (1) s::close and s::synthesize `return` when the survey exits non-zero, and on make_with_split it does: the survey answers exit 1, 'some changed files stay uncommitted; the files refused: .factory/specs/product/contracts/1.00/BC-1.00.001.md, BC-1.00.002.md'. Their assertions also accept every status ('done' or 'partial'; 'needs_human', 'partial' or 'done'; isinstance(amendment, bool)). NOT HELD: close_rule always True, the amendment run_set removed, and _multi_idle made a no-op (no test reaches that row at all). RH P7 and 1.4 row 3's amendment are therefore unproven. (2) u::route and r::row3 assert only `if` the route answers multi, and on their fixture nothing is due. (3) c::wave_fix asserts `code in (0, 1)`. The command answers 'the plan closure plan.json is absent' and never reaches the failing path; removing `repo=_part_repo(subject)` from gate_wave's fix_units call is NOT HELD, so 1.4 row 5 has no test. (4) p::proofs asserts `... != mine or True`. (5) The account says the seam tests prove 'close by measurement, synthesis amendment'; they do not.",
+    "proposed_resolution": "Give the seam tests a fixture on which `survey multi` exits 0 (contract files the flush accepts, or committed), and assert exact statuses: nothing due is done, again past the stuck limit with no stuck decision; a row due is partial; synthesize due with spec approved gives amendment true on the run record, the hook runner allows the architect's spec write (and blocks it in a run where the row is not due), and the close answers needs_human with spec open. u::route builds a due state and asserts multi with args.stage. c::wave_fix drives a failed `gate wave --repo api` (a wave plan, a failing check) and asserts `repo: api` in the served story and its admission. Add each break above to hub_run_breaks.json.",
+    "packages": ["G7", "W12"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-hub-run-11",
+    "origin": "widening hub-run, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_hub_run_gates.py, next/tests/unit/test_hub_run_due.py, next/tests/unit/test_hub_run_repos.py, next/tests/workflows/multi.test.mjs, next/tests/workflows/multi_scenario.mjs, next/tests/lint/test_multi_workflow.py",
+    "problem": "Promised behaviour with no failing test (section 7; [K16]). Each break named was applied in a clone of the mark and is NOT HELD. (1) c::pairs_examples: rebuilt, another pair's story, a retired contract, two consumers and no pair are untested (break: rebuilt never). The test is named ..._stale_rebuilt and never reaches rebuilt. (2) u::examples, 3.4's rules worked by hand: integrate's true side (a closed wave; verify_ready) and its passed_at clause, synthesize's true side, and split's topology clause are untested (breaks: the passed_at clause dropped; the wave/verify clause made True; the topology clause dropped; synthesize's last clause made True). (3) c::integration: a failing suite (exit not 0 gives passed false, one finding, test_output) is untested (break: passed = True), and 'a member's head moved since: M12' is untested (break: passed_at reading any passed record). Measured by hand, both behave as promised. (4) c::integration_faults (the suite cut at limits.gate_minutes, a tree not the tool's, the lock busy) has no test. GI.work's broad handler also catches JobTimeout, which the job layer answers with its limit line (jobs.py line 811; treejob lets it pass), so a timeout reads 'integration crashed: JobTimeout(...)'. GC.work does the same. (5) c::remedies and p::remedies: no remedy is run as typed, though repos-split.md says the remedy tests run each one. Measured: M4's remedy typed by a person on a hub with no open spec decision answers `no decision 'spec'`. (6) s::commands never runs `node MS commands`, and multi_scenario.mjs has no `commands` form (3.5). (7) The break that sends `--stage` to the survey is NOT HELD (m::args has no stage=integrate leg). (8) ML's `reads` (each member read is `required` in its schema) is absent. Section 7's `x::n` = `test_<n>` names are not used, so no row can be found by name.",
+    "proposed_resolution": "Write each test named above, add its break to next/tests/unit/hub_run_breaks.json, and run_breaks must hold every one. Let JobTimeout pass both work() handlers, so that the job's line answers. Fix M4's remedy, or the decision path that it names, so that it works as typed (M4 is RH T4's text: the orchestrating session amends T4 if the remedy must change). Add the `commands` form to the scenario and run its lines through bin/vsdd in s::commands.",
+    "packages": ["G7", "W12"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-hub-run-12",
+    "origin": "widening hub-run, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_hub_run_due.py::_commit_member, next/tests/unit/test_hub_run_repos.py, next/tests/unit/test_hub_run_seam.py::test_setup_hub_steps_through_the_real_binary; next/plugins/vsdd-factory/py/vsdd/gates/repos.py::_make_member",
+    "problem": "Tests that pass only on a machine with a global git identity. In the checklist's step 12 environment (GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=fr_FR.UTF-8, stdin closed, TMPDIR a symlink to a directory with a space), 4 of the 36 fail: test_head_of_hub_heads_is_the_members_head (its own `git commit` exits 128), test_split_makes_the_members_and_appends and test_split_kill_leaves_a_repository_the_next_adopts ('repos split: git refused the first commit of app: ... Author identity unknown'), and test_setup_hub_steps_through_the_real_binary ('vsdd init: git has no identity'). Product side: `repos split` without an identity answers git's whole multi-line dump ('*** Please tell me who you are ...'), where `init` answers one line naming the remedy.",
+    "proposed_resolution": "The tests give git an identity of their own (GIT_AUTHOR_*/GIT_COMMITTER_* in the environment they pass, or the IDENTITY of hub_project for their git calls). repos split checks the identity before it makes anything, with init's line and remedy. Test: the four pass under GIT_CONFIG_GLOBAL=/dev/null; split with no identity answers the one line and makes nothing.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hub-run-13",
+    "origin": "widening hub-run, review",
+    "severity": "major",
+    "where": "rewrite/findings/outcomes/widen-hub-run.json (AU-S2-08, P3COV-04); rewrite/spec/workflows/multi.md; rewrite/spec/topics/multi-repo-state.md",
+    "problem": "Outcomes marked `fixed` that are not. (1) AU-S2-08, part 2 (the override list is config/repo.md's, cited) and part 3 (the paraphrases go): workflows/multi.md line 99 still says 'A [[repo]] entry may carry its own [release] and [delivery] tables', the very variant the finding names. topics/multi-repo-state.md line 16 still lists 'branches, commands, paths, release and delivery' right after its new sentence citing [[config:repo]]'s list (line 15). Lines 11-15 still restate the model (layout hub, cloned at path, excluded through .git/info/exclude, the hook runner walking up). The list is now stated three times and cited once. (2) P3COV-04: the plan allows `fixed` only if no remainder is open, else 'Built here: 5's reader'. what_was_done names as remainder 'the release perimeter's reviews', which is not the ledger's (G6a, G7 baseline, gate-sweep, G6b). The part built here has no test of its exit-status judgement: the break `passed = True` is NOT HELD (WR-hub-run-11 part 3).",
+    "proposed_resolution": "AU-S2-08: delete multi.md's sentence at line 99 and multi-repo-state.md's bullet at line 16, cite [[config:repo]] in both, and cut multi-repo-state.md's bullet at lines 11-15 to its own facts. Then fixed. P3COV-04: record 'Built here: 5's reader' with the ledger's remainders (left-for-builder) or `fixed` with those remainders shown closed, and only after the failing-suite test exists.",
+    "packages": ["W12", "G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hub-run-14",
+    "origin": "widening hub-run, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/cli/cmd_repos_scan.py:118; next/plugins/vsdd-factory/py/vsdd/gates/cmd_repos_split.py:34; the unit's new files",
+    "problem": "Ruff over the unit's new files (checklist step 3) finds 24 findings: 2 are F821 undefined names, the rest F401, F841 and F811. The edited files add none against the base. (1) cmd_repos_scan.py:118 `Path` is undefined (the dead link check of WR-hub-run-9). (2) cmd_repos_split.py:34 `Refuse` is not imported, so a split answer that fails its schema crashes with NameError instead of a refusal. (3) F401/F841 in gate_contracts.py (evidence_dir, cycles, `heads` unused), gate_integration.py:147, hubdue.py:20, repos.py:315 (`made_paths`), and 16 in the test files. tools/check.py static's ruff check lists 7 of the unit's plugin files outside RUFF_KNOWN, and tests/lint/test_lint_check_cmd.py::TestRuffExamples::test_known_table_is_current now fails on cmd_repos_scan.py first. The account calls that red 'RED AT THE BASE AND NOT MINE', but the unit's own files keep it red after hub-state's repair.",
+    "proposed_resolution": "Import Path and Refuse. Remove the unused names. Test: `uv run --no-sync ruff check --no-cache` over the unit's files reports nothing; a split answer that fails its schema answers the refusal (monkeypatched validate).",
+    "packages": ["G7", "W12"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hub-run-15",
+    "origin": "widening hub-run, review",
+    "severity": "minor",
+    "where": "rewrite/spec/commands/gate-integration.md, rewrite/spec/commands/gate-contracts.md, rewrite/spec/workflows/multi.md, rewrite/spec/commands/repos-scan.md, rewrite/spec/commands/repos-split.md",
+    "problem": "Spec read-back: sentences the code does not do. (1) gate-integration.md 'Paths' gives one line, 'commands.integration measures every member: run /vsdd-factory:multi without repo', for a run unknown, a member not cloned and a member run. The code answers 'gate integration measures every member: ...' (M3's T4 text) only for a member run, 'the run cannot be used: ...' for an unknown run, and the HubError text for a member not cloned. (2) gate-contracts.md says nothing of its member-run refusal (WR-hub-run-2). (3) workflows/multi.md has two `### integrate` headings with two different 'Runs when' sentences. It cites the plan ('RH P7') in the specification. Its split, synthesize and contracts 'Runs when' are not 3.4's rows (plan 2: '3.4's rules'). (4) gate-integration.md's hub head is 'every [[repo]] entry's integration branch'; the code reads HEAD (WR-hub-run-6). (5) repos-scan.md's unread for a link out of the tree (WR-hub-run-9). (6) repos-split.md 'the remedy tests run each as typed' (WR-hub-run-11 part 5).",
+    "proposed_resolution": "Make each page say what the code does once the findings above are settled: one `### integrate` with 3.4's row, each stage's 'Runs when' as 3.4 gives it, no plan citation, the exact M3 and the refusals as answered.",
+    "packages": ["G7", "W12"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hub-run-16",
+    "origin": "widening hub-run, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_contracts.py::_criticality_of; gates/repos.py::_integration_branch, ::_toml_value; gates/hubdue.py::integrate; state/surveys/multi.py",
+    "problem": "One home [K8]. (1) _criticality_of retypes the criticality order {low, medium, high, critical} and adds a 'standard' fallback that no table knows, where gate_wave._criticality_order reads policy/artifacts.toml ('never retyped'). (2) repos._integration_branch duplicates state/hub.py::_integration. (3) Imports of other modules' underscore names: SH._due (surveys/multi.py, three times), preconditions._row_verify_ready (hubdue), detection._toml_value (repos), state.store._registry (the command modules). cmd_init._member_url is the notes' D1 reader and is sanctioned.",
+    "proposed_resolution": "Read the order from the policy table (or call gate_wave's public form). Read the branch through SH.site. Give `_due`, the verify_ready row's function and `_toml_value` public names in their homes, or call their public callers.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hub-run-17",
+    "origin": "widening hub-run, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_contracts.py::pairs",
+    "problem": "Promised interface (3.1): `GC.pairs(root, config) -> {key: state}`, where a pair's state is one of new, current, rebuilt and stale. As built it answers new, current, changed and skipped. The docstring says so; the account does not report the departure. Its only reader is DU.contracts.",
+    "proposed_resolution": "Either promise `changed` in 3.1 and gate-contracts.md (the reader that writes nothing cannot judge rebuilt without the cycle), or give pairs the cycle and answer the four states.",
+    "packages": ["G7"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hub-run-18",
+    "origin": "widening hub-run, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/skills/setup/SKILL.md, step 4",
+    "problem": "Step 4 says 'first run `vsdd repos scan --list`; a refusal names its remedy: show it and stop. Repositories found: the person confirms the list'. By T3, `--list` exits 2 exactly when it found repositories (measured: exit 2, 'vsdd repos scan: 'api=repos/api'  <url>' on stderr), and the skill gives no exit code. An agent that reads exit 2 as the refusal stops at the list. Row 1 of 1.4.",
+    "proposed_resolution": "Step 4: 'it exits 2 with the list when it found repositories and 0 when it found none; any other answer is a refusal: show it and stop'. Test: test_skills_control_commands runs the list on a project that holds a repository and holds the step's reading of exit 2.",
+    "packages": ["W12"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-hub-run-19",
+    "origin": "widening hub-run, review",
+    "severity": "minor",
+    "where": "rewrite/findings/sources/extra-widen-hub-run.json (WB-hub-run-1)",
+    "problem": "WB-hub-run-1 is addressed to package G2 (hub-gates), but the code it describes, the hub-level survey's head (state/surveys/row_hub.py, SH.head over the hub's own site and every member), is hub-state's survey. The orchestrating session assigned it to hub-state's next round (ORCH-207), and survey and checkpoint are package S3 (commands/survey.md).",
+    "proposed_resolution": "Address WB-hub-run-1 to S3.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hub-run-20",
+    "origin": "widening hub-run, review",
+    "severity": "minor",
+    "where": "next/tests/unit/test_skills_control_commands.py::test_gate_answers_of_every_line",
+    "problem": "paths.txt gives hub-run two hunks in this file: ALL_LINES' hub line and test_hub_scan_stops. The unit also rewrote the loop of test_gate_answers_of_every_line (it now iterates ALL_LINES and fills each line). That is a third hunk, and the account does not name it.",
+    "proposed_resolution": "Name the hunk with its reason (the `<members>` placeholder line is keyed filled), so that the orchestrating session adds it to paths.txt, or restore the loop and key the verdicts by the filled line.",
+    "packages": ["W12"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-hub-run-21",
+    "origin": "widening hub-run, review",
+    "severity": "minor",
+    "where": "next/tests/unit/test_gate_wave_job.py",
+    "problem": "Red at the base and not hub-run's, and absent from the launch notes' red list. 8 tests fail identically at 56415f17 (a clone of refs/widen/hub-run/onto) and at the mark: test_baseline_stand_in, test_kill_mid_measure_is_bounded (listed), test_sandbox, test_baseline_reference, test_baseline_reference_none_when_the_base_wrote_no_report, test_baseline_reference_none_reruns_an_unrecorded_case_at_the_second_call, test_rerun_report, test_busy_inside. The message is \"check lint crashed: TypeError: baseline_stub.<locals>._load() got an unexpected keyword argument 'repo'\": hub-gates' callers of BL.load pass `repo`, and the test's stand-in does not take it. The builder's account lists test_gate_wave_job.py as passed.",
+    "proposed_resolution": "hub-gates' round gives the stand-in `_load` of test_gate_wave_job.py the `repo` keyword. The orchestrating session adds the seven to the base's red list.",
+    "packages": ["G2"],
+    "on_slice_path": false
+  }
+]

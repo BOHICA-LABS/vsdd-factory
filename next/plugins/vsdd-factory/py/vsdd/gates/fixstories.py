@@ -25,13 +25,15 @@ __all__ = ["fix_units"]
 
 
 def fix_units(root, *, cycle: str, run: str, origin: str, groups: dict, criticality: str,
-              kind: str = "fix"):
+              kind: str = "fix", repo: str = ""):
     """One fix story per group. Answers ``(units, lines)``: the admitted
     story units, each carrying ``fixes`` (the group's finding keys), and a
     line per group that could not be served. ``kind`` is the story kind the
     caller serves (Q10): the frontmatter ``kind`` where the literal ``fix``
     stood; ``new-fix`` calls it once a kind, in the order of the
-    ``[[story-kind]]`` rows."""
+    ``[[story-kind]]`` rows. ``repo`` names the member the story belongs to
+    at a hub (RESOLUTIONS-hub.md P8): the frontmatter ``repo`` line, empty
+    meaning none."""
     root = root_of(root)
     units: list[dict] = []
     lines: list[str] = []
@@ -40,21 +42,25 @@ def fix_units(root, *, cycle: str, run: str, origin: str, groups: dict, critical
         if not findings:
             continue
         try:
-            units.append(_one(root, cycle, run, origin, group, findings, criticality, kind))
+            units.append(
+                _one(root, cycle, run, origin, group, findings, criticality, kind, repo))
         except _Refusal as exc:  # a group not served is a line, never a crash
             lines.append(f"the fix story for {group} cannot be served: {exc}")
     return units, lines
 
 
 def _one(root, cycle: str, run: str, origin: str, group: str, findings: list, criticality: str,
-         kind: str) -> dict:
+         kind: str, repo: str = "") -> dict:
     """One served group. 3.4: nothing leaves ``fix_units`` — the lookup, the
     write and the admission alike convert exactly the four named error
     classes (``AdmissionError``, ``WorktreeError``, ``ArtifactError``,
-    ``StoreError`` — a busy or refused store included) into a refusal line."""
+    ``StoreError`` — a busy or refused store included) into a refusal line,
+    beside ``HubError`` at a hub (RESOLUTIONS-hub.md P8: a story that names
+    no member, an unknown one or one not cloned)."""
     from ..state import admission
     from ..state.admission import AdmissionError
     from ..state.artifacts import ArtifactError
+    from ..state.hub import HubError
     from ..state.store import StoreError
     from ..state.worktrees import WorktreeError
 
@@ -75,9 +81,9 @@ def _one(root, cycle: str, run: str, origin: str, group: str, findings: list, cr
         ident = _undelivered_with_source(root, cycle, source)
         if ident is None:
             ident = _write_story(root, cycle, origin, group, findings, criticality, source,
-                                 kind)
+                                 kind, repo)
         unit = admission.admit(root, cycle=cycle, story=ident, run=run, admitted_by=run)
-    except (AdmissionError, WorktreeError, ArtifactError, StoreError) as exc:
+    except (AdmissionError, WorktreeError, ArtifactError, StoreError, HubError) as exc:
         raise _Refusal(str(exc)) from exc
     unit = dict(unit)
     unit["fixes"] = [str(one.get("key", "")) for one in findings]
@@ -89,7 +95,7 @@ class _Refusal(Exception):
 
 
 def _write_story(root, cycle: str, origin: str, group: str, findings: list,
-                 criticality: str, source: str, kind: str) -> str:
+                 criticality: str, source: str, kind: str, repo: str = "") -> str:
     """The fix story's id and file under one ``locked(root)`` (5.2): minted,
     checked and written by rename inside the lock, so two writers at once
     mint different ids and a kill mid-write leaves no truncated story."""
@@ -100,7 +106,7 @@ def _write_story(root, cycle: str, origin: str, group: str, findings: list,
         ident = next_id(root, "story", "0")
         _kind, rel = path_for(ident)
         title = f"Fix {origin} integration findings ({group})"
-        text = (_frontmatter(ident, title, cycle, criticality, source, kind)
+        text = (_frontmatter(ident, title, cycle, criticality, source, kind, repo)
                 + _body(origin, group, findings, kind))
         problems = check_text(rel, text, config=_config_of(root), references=root)
         real = [one for one in problems if one.severity == "error"]
@@ -156,23 +162,26 @@ def _config_of(root):
 
 
 def _frontmatter(ident: str, title: str, cycle: str, criticality: str, source: str,
-                 kind: str) -> str:
-    return "\n".join(
-        [
-            "---",
-            f"id: {ident}",
-            f'title: "{_clean(title)}"',
-            "status: draft",
-            f"cycle: {cycle}",
-            f"kind: {kind}",
-            "priority: P0",
-            f"criticality: {criticality}",
-            "contracts: []",
-            f'source: "{source}"',  # the carried key itself (C1-1): reads back exactly
-            "---",
-            "",
-        ]
-    )
+                 kind: str, repo: str = "") -> str:
+    lines = [
+        "---",
+        f"id: {ident}",
+        f'title: "{_clean(title)}"',
+        "status: draft",
+        f"cycle: {cycle}",
+        f"kind: {kind}",
+    ]
+    if repo:  # the member the story belongs to (RESOLUTIONS-hub.md P8)
+        lines.append(f"repo: {repo}")
+    lines.extend([
+        "priority: P0",
+        f"criticality: {criticality}",
+        "contracts: []",
+        f'source: "{source}"',  # the carried key itself (C1-1): reads back exactly
+        "---",
+        "",
+    ])
+    return "\n".join(lines)
 def _clean(title: str) -> str:
     return str(title).replace('"', "'").replace("\n", " ").strip()
 

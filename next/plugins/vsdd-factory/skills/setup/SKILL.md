@@ -13,7 +13,8 @@ Long commands of this file run with the Bash tool's `timeout` at 600000. An `sh`
 vsdd status --json
 vsdd repos scan --list
 vsdd init --auto-allow <scope>
-vsdd init --auto-allow <scope> --hub
+vsdd init --auto-allow <scope> --hub <members>
+vsdd init --hub <members>
 vsdd init
 vsdd init --label '<label>'
 vsdd init --remote <remote>
@@ -27,7 +28,7 @@ vsdd doctor --install-shim
 1. The arguments are nothing or `--hub`; anything else: say so and stop.
 2. Run `vsdd status --json`; read `condition`; an exit 2 without one counts as `none`. An exit 1 with `condition` `legacy` or `unmounted` is that answer. `none`: steps 3, 4 and 8 to 11. `unmounted`: 5, 8 to 11. `legacy`: 6. `ready`: 7 to 11. `partial`: name `/vsdd-factory:status --fix`, and stop.
 3. Ask the scope question. `off` approves none of them: each such call asks. `core` approves the build and test commands of `[commands]` and of each `[[component]]`; `extended` approves the other configured commands too, never `test_report`, and the read-only commands inside the caller's own worktree, and is recommended for unattended runs. Never choose for the person. With no answer, stop: nothing has been written.
-4. With `--hub`, first run `vsdd repos scan --list`; if it does not exit 0, show what it printed, say that this build cannot set a hub up, and stop: nothing has been written; else the person confirms the list. Then run `vsdd init --auto-allow <scope>`, with `--hub` for a confirmed hub: `vsdd init --auto-allow <scope> --hub`. Each of the two calls asks for the person's approval unless the scope allows it.
+4. With `--hub`, first run `vsdd repos scan --list`. It exits 2 with the report when it found repositories and 0 with none; any other answer is a refusal: show it and stop. Repositories found: the person confirms the list; none found: the person names the members. `<members>` is `--member <name>=<path>` once a confirmed repository, as listed. Then run `vsdd init --auto-allow <scope>`, with `--hub <members>` for a confirmed hub: `vsdd init --auto-allow <scope> --hub <members>`. Each of the two calls asks for the person's approval unless the scope allows it.
 5. Offer the host name as this clone's label. Run `vsdd init`, or `vsdd init --label '<label>'`. A reply of `state` `unmounted` lists `remotes`: ask which the team shares, then run `vsdd init --remote <remote>`, with the label if given: `vsdd init --remote <remote> --label '<label>'`. Show `notice` word for word, `team`, and from `vsdd config --json` the scope, the delivery mode, the branches and the commands: the shared settings. Write none of them and ask no scope question. Unless the scope allows the call, it asks for the person's approval.
 6. Run `vsdd import --dry-run`. On `blocked`: show the count of uncommitted files that `next` gives and stop, telling the person that `vsdd import --dry-run` in their own terminal names the files. Else show `counts`, `worktrees`, `report` and the withheld sentence of `next`, and tell the person that `vsdd import --dry-run` in their own terminal names the files it withholds; do step 3; then give the person the import line as text. Only a person may run it, in their own terminal, in this directory. With no `vsdd` on their path there, offer the shim of step 11(a) first, or give the launcher line as text. They type `/vsdd-factory:setup` again afterwards. Stop. Unless the scope allows the call, it asks for the person's approval.
 
@@ -39,7 +40,7 @@ vsdd import --auto-allow <scope>
 sh "${CLAUDE_PLUGIN_ROOT}/bin/vsdd" import --auto-allow <scope>
 ```
 
-7. Say the project is initialised; show the scope from `vsdd config --json` and, as text, the two lines that set it in `.factory/factory.toml` — a person changes the second, or adds both. Then run `vsdd init`, which changes nothing here; unless the scope allows the call, it asks for the person's approval.
+7. Say the project is initialised; show the scope from `vsdd config --json` and, as text, the two lines that set it in `.factory/factory.toml` — a person changes the second, or adds both. With `--hub`, the hub is confirmed now: run `vsdd repos scan --list` and build `<members>` as step 4 has it, then run `vsdd init --hub <members>`, and show `hub.block` from its answer as text to paste. Then run `vsdd init`, which changes nothing here; unless the scope allows the call, it asks for the person's approval.
 
 ```text
 [hooks.rules.auto-allow]
