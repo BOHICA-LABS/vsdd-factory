@@ -6553,3 +6553,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 05:30 fix-delta-module-map stacked, the twenty-second level (suite green without one failure, 12,383 passed) Written at 05:30.
 
 - 05:40 the greenfield rehearsal's stop read: three stories written with the kind facade (ORCH-532); fix-story-kind-words launched; no rescue of the leg Written at 05:40.
+
+- 05:49 team-handoff's second round taken: the claim guard is wider than it stood, not stacked, its third round launched; the brownfield bare leg's second resume ended at the harness chore (spec gap) Written at 05:49.

@@ -103,8 +103,8 @@
  },
  {
   "id": "WR-team-handoff-10",
-  "outcome": "left-for-builder",
-  "what_was_done": "LEFT FOR THE ROUND widen-team-handoff-r2 (a stopped replay above team-records, prepared by U/.orch/team_handoff_r2.py): parts 1 to 13 and 15 are fixed and confirmed (53 of 53 breaks held); PART 14 is open: the live_run remedy is run against a run with no lock entry, so its effect is asserted nowhere; the behaviour is right by the second confirmer's probe (tests only, off the path).",
+  "outcome": "fixed",
+  "what_was_done": "fixed in the round widen-team-handoff-r2: its own outcome file is the account.",
   "where": "next/tests/unit/test_team_handoff_{mint,release,push,counts}.py; next/tests/unit/team_handoff_breaks.json"
  },
  {
@@ -151,32 +151,32 @@
  },
  {
   "id": "WR-team-handoff-C2-1",
-  "outcome": "left-for-builder",
-  "what_was_done": "LEFT FOR THE ROUND widen-team-handoff-r2 (a stopped replay above team-records, prepared by U/.orch/team_handoff_r2.py): two files outside the unit's lines: the gatelib hunk stays (its path line is in the report's lines) and the shared conftest of tests/unit goes by the report-taker's default; a minor.",
+  "outcome": "fixed",
+  "what_was_done": "fixed in the round widen-team-handoff-r2: its own outcome file is the account.",
   "where": "next/plugins/vsdd-factory/py/vsdd/gates/gatelib.py; next/tests/unit/conftest.py"
  },
  {
   "id": "WR-team-handoff-C2-2",
-  "outcome": "left-for-builder",
-  "what_was_done": "LEFT FOR THE ROUND widen-team-handoff-r2 (a stopped replay above team-records, prepared by U/.orch/team_handoff_r2.py): the push remedy hard-codes story/<id> where the story branch's pattern is configurable; a minor.",
+  "outcome": "fixed",
+  "what_was_done": "fixed in the round widen-team-handoff-r2: its own outcome file is the account.",
   "where": "next/plugins/vsdd-factory/py/vsdd/state/handoff.py"
  },
  {
   "id": "WR-team-handoff-C2-3",
-  "outcome": "left-for-builder",
-  "what_was_done": "LEFT FOR THE ROUND widen-team-handoff-r2 (a stopped replay above team-records, prepared by U/.orch/team_handoff_r2.py): two broad excepts that return a default, reached by no test; a minor.",
+  "outcome": "fixed",
+  "what_was_done": "fixed in the round widen-team-handoff-r2: its own outcome file is the account.",
   "where": "next/plugins/vsdd-factory/py/vsdd/state/handoff.py; next/plugins/vsdd-factory/py/vsdd/state/cmd_claim_release.py"
  },
  {
   "id": "WR-team-handoff-C2-4",
-  "outcome": "left-for-builder",
-  "what_was_done": "LEFT FOR THE ROUND widen-team-handoff-r2 (a stopped replay above team-records, prepared by U/.orch/team_handoff_r2.py): the fault answer of the command names only the typed cycle; a minor.",
+  "outcome": "fixed",
+  "what_was_done": "fixed in the round widen-team-handoff-r2: its own outcome file is the account.",
   "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_claim_release.py"
  },
  {
   "id": "WR-team-handoff-C2-5",
-  "outcome": "left-for-builder",
-  "what_was_done": "LEFT FOR THE ROUND widen-team-handoff-r2 (a stopped replay above team-records, prepared by U/.orch/team_handoff_r2.py): two tests bounded by a fixed six seconds; a minor.",
+  "outcome": "fixed",
+  "what_was_done": "fixed in the round widen-team-handoff-r2: its own outcome file is the account.",
   "where": "next/tests/unit/test_team_handoff_release.py"
  },
  {
@@ -193,8 +193,8 @@
  },
  {
   "id": "WB-team-handoff-3",
-  "outcome": "left-for-builder",
-  "what_was_done": "LEFT FOR THE ROUND widen-team-handoff-r2 (a stopped replay above team-records, prepared by U/.orch/team_handoff_r2.py): team-claims' guard reads no story out of a units path (`story_of(_story_path(relative))` is always empty), so on a team clone a bound story run's write to ANOTHER story's unit, every minted fix story among them, is refused with claim_not_held; it stands on team-claims as sealed (measured at the report); a major on the path of a team's ordinary use, in team-claims' file, where this unit holds a hunk line and the strict expected-failure test that shows it.",
+  "outcome": "fixed",
+  "what_was_done": "fixed in the round widen-team-handoff-r2: its own outcome file is the account.",
   "where": "next/plugins/vsdd-factory/py/vsdd/state/claims.py::_guard_free/_story_path (team-claims' file; this unit's hunk there is the M-HELD way only)"
  },
  {
@@ -205,14 +205,14 @@
  },
  {
   "id": "ORCH-295",
-  "outcome": "left-for-builder",
-  "what_was_done": "LEFT FOR THE ROUND widen-team-handoff-r2 (a stopped replay above team-records, prepared by U/.orch/team_handoff_r2.py): the join: the trial of the join of 2026-12-04 (in scratch, the unit tool: the stack's top 8bce6914, team-claims 88a0c9b3, fix-claims-adoption f59d55ca and team-records 29ea7aab as sealed, then the unit): THREE FILES STOP (state/claims.py five regions, state/verdicts.py two, spec/records/closure.md one); behind them the unit's line: 60 passed, 1 skipped, 1 xfailed in 240.61s (0:04:00); the consumers: 4 failed, 932 passed, 5 skipped in 992.64s (0:16:32) (the same files below the unit: 1 failed, 938 passed, 5 skipped in 994.00s (0:16:34)); tests/cross: 3 failed, 192 passed, 20 skipped in 134.51s (0:02:14); the unit's table of breaks on the joined tree: {\"breaks\": 53, \"held\": 51, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 2, \"not_run\": 0}. THE JOIN OF team-handoff ABOVE team-records STOPS IN THREE FILES AND LEAVES SIX TESTS AND TWO BREAK ROWS TO BRING LEVEL. Measured in scratch with the real unit tool on the stack's top fix-retire-physical 8bce6914 with team-claims 88a0c9b3, fix-claims-adoption f59d55ca and team-records 29ea7aab stood in as sealed, then the unit as sealed, dd6e4e02. THE STOPS: (1) state/claims.py, five regions. Region one is the sentence of M-HELD: team-claims' closing passes wrote the second way as 'or ask the holder to run vsdd claim release', this unit (TC-1) as 'ask the holder to run: vsdd claim release <scope> --cycle <cycle>'. Regions two to five are the claim commit's message: team-claims' own later rep",
+  "outcome": "fixed",
+  "what_was_done": "fixed in the round widen-team-handoff-r2: its own outcome file is the account.",
   "where": "next/plugins/vsdd-factory/py/vsdd/state/claims.py (five regions); next/plugins/vsdd-factory/py/vsdd/state/verdicts.py (two regions); rewrite/spec/records/closure.md (one region); next/tests/unit/test_team_claims_survey.py (four assertions); next/tests/hooks/test_team_handoff_callers.py lines 32 and 80; next/tests/unit/team_handoff_breaks.json (rows cb-rebuild-ignores-given, wr8-opening-bare-title)"
  },
  {
   "id": "ORCH-296",
-  "outcome": "left-for-builder",
-  "what_was_done": "LEFT FOR THE ROUND widen-team-handoff-r2 (a stopped replay above team-records, prepared by U/.orch/team_handoff_r2.py): the report-taker's reading of the unit's change: TWO THINGS THE UNIT'S CHANGE DID BESIDE ITS FINDINGS. (1) The spec copy of the closure schema was rewritten whole: 144 lines added and 29 removed for ONE new optional property, `stuck` (the plugin's copy of the same schema gained 11 lines): the second fix pass re-serialised the file, so every one-line property became four lines. team-delivery-a holds a hunk line of that file (wave-6/paths.txt 206) and will meet a conflict over the whole of it, and a reader of the diff cannot see what changed. (2) An assertion of team-claims' caller test was deleted with the test that held it: tests/hooks/test_team_claims_callers.py::test_callers_spec_table_holds_the_two_rows asserted `\"claim take\" in spec[\"H",
+  "outcome": "fixed",
+  "what_was_done": "fixed in the round widen-team-handoff-r2: its own outcome file is the account.",
   "where": "rewrite/spec/schemas/closure-record.schema.json; next/tests/hooks/test_team_claims_callers.py; next/tests/hooks/test_team_handoff_callers.py"
  },
  {
@@ -226,5 +226,41 @@
   "outcome": "left-for-builder",
   "what_was_done": "NOT THIS UNIT'S: for the orchestrating session at the close of widen-team-claims-r2: team-claims' REPLAY ONTO A TOP THAT HOLDS fix-spec-assessments STOPS IN SIX MORE FILES THAN ITS ROUND KNOWS. fix-spec-assessments entered the stack at 04:17 on 2026-12-04; widen-team-claims-r2 runs in a replay stopped on docs-contrib, where the one stop is state/surveys/units.py. Measured in scratch at 04:32: team-claims as sealed (88a0c9b3) replayed onto the stack's top 8bce6914 stops in SEVEN files: units.py (the known region) and six by the meeting with fix-spec-assessments, which made the survey's `config` require seven members where team-claims' sealed commit re-serialised the same lines: the plugin's survey.schema.json (one region: the `required` lists), its spec copy (one region: the ",
   "where": "next/plugins/vsdd-factory/schemas/survey.schema.json; rewrite/spec/schemas/survey.schema.json; next/tests/unit/fixtures/schemas/survey/valid_minimal.json; next/tests/unit/fixtures/schemas/survey/valid_tier-object.json; next/tests/workflows/spec.test.mjs; next/tests/workflows/spec_scenario.mjs (two regions); the known region of next/plugins/vsdd-factory/py/vsdd/state/surveys/units.py"
+ },
+ {
+  "id": "widen-team-handoff-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "written by the round's first confirmer, fixed in its second pass and confirmed (4 of 4): The same change as WB-team-handoff-3: _guard_free takes the story from the covering match (story_of of the scope_id _guard_targets bound, story.S-9.01 for holdout/evaluations/c1/story.S-9.01-a.json), not from the stem, which read the stem story.S-9.01-a as story S-9.01-a — neither the bound run's subject nor in its stories — so the bound run's own holdout evaluation escaped D4 case 2 (measured on the base: refused; on the tree before the fix: written). New test: a bound run's own holdout evaluation is refused with no claim (held by no clone), another story's evaluation is quiet with no claim and refused with its claim held elsewhere (belongs to story.S-0.02). AFTER THE SECOND ROUND the unit stands as 6bba5535c8bd3be15642c2f7b3ac38a547b41af2 on 8d872b13 (e2e-smoke-owed), one signed commit (the stopped replay finished with unit.sh continue); breaks on that tree: the unit's table {\"breaks\": 59, \"held\": 59, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}; team-claims' table {\"breaks\": 62, \"held\": 62, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/claims.py"
+ },
+ {
+  "id": "widen-team-handoff-r2-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "written by the round's first confirmer, fixed in its second pass and confirmed (4 of 4): Both rows of team-claims' table of breaks now name the lines that stand after the join, so both apply. tc-mheld-ways: `old` is the two standing f-string lines (`since {claim.get('at', '')}. Wait for that run to end; ask the holder ` plus `to run: vsdd claim release {scope_id} --cycle {cycle}; or, if that clone `), `new` drops the ask-the-holder sentence, and the survey test fails on it. tc-remedy-nosuch: `old` is the standing line `        f\"vsdd claim take {scope_id} --cycle {cycle}\"`, `new` names `vsdd nosuch`, and the publish test fails on it. Both rows run --only: held (the same breaks written on the standing lines make test_team_claims_survey.py::test_admission_of_a_story_another_clone_ AFTER THE SECOND ROUND the unit stands as 6bba5535c8bd3be15642c2f7b3ac38a547b41af2 on 8d872b13 (e2e-smoke-owed), one signed commit (the stopped replay finished with unit.sh continue); breaks on that tree: the unit's table {\"breaks\": 59, \"held\": 59, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}; team-claims' table {\"breaks\": 62, \"held\": 62, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}.",
+  "where": "next/tests/unit/team_claims_breaks.json"
+ },
+ {
+  "id": "widen-team-handoff-r2-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR THE ROUND widen-team-handoff-r3 (a light third round on the unit as it stands, prepared by U/.orch/team_handoff_r3.py): major, caused by the round's repair of the guard (WB-team-handoff-3) meeting the matcher of -C1-3: for a bound story run the two decision globs bind story.01 for S-9.01, so the run's own decision with no claim standing (D4 case 2) and another story's decision whose claim another clone holds (case 1) are WRITTEN where the base refused them; measured by the second confirmer and by the report-taker's own probe (units, red, demo and holdout right; the decision paths written four times of four; the top without the unit refuses all). Off the path of ordinary use; NOT STACKED AS IT STANDS BY THE ORCHESTRATING SESSION'S RULING THAT A GUARD DOES NOT LAND WIDER THAN IT STOOD.  AFTER THE SECOND ROUND the unit stands as 6bba5535c8bd3be15642c2f7b3ac38a547b41af2 on 8d872b13 (e2e-smoke-owed), one signed commit (the stopped replay finished with unit.sh continue); breaks on that tree: the unit's table {\"breaks\": 59, \"held\": 59, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}; team-claims' table {\"breaks\": 62, \"held\": 62, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/claims.py"
+ },
+ {
+  "id": "widen-team-handoff-r2-C1-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR THE ROUND widen-team-handoff-r3 (a light third round on the unit as it stands, prepared by U/.orch/team_handoff_r3.py): major, team-claims' matcher (on the stack since team-claims; the unit holds the hunk line of claims.py): the star of the story scope's decision globs is greedy and binds the last piece of a dotted story id; with nothing bound a decision file of a story another clone holds is written. IT REACHED NO FIXER in the second round (the first confirmer wrote it into its sources file as another unit's; the second pass was given four other entries).  AFTER THE SECOND ROUND the unit stands as 6bba5535c8bd3be15642c2f7b3ac38a547b41af2 on 8d872b13 (e2e-smoke-owed), one signed commit (the stopped replay finished with unit.sh continue); breaks on that tree: the unit's table {\"breaks\": 59, \"held\": 59, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}; team-claims' table {\"breaks\": 62, \"held\": 62, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/claims.py"
+ },
+ {
+  "id": "widen-team-handoff-r2-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR THE ROUND widen-team-handoff-r3 (a light third round on the unit as it stands, prepared by U/.orch/team_handoff_r3.py): minor, tests only: the break row wb3-guard-whole-path was replaced, not carried onto the standing line; two tests are named by no row.  AFTER THE SECOND ROUND the unit stands as 6bba5535c8bd3be15642c2f7b3ac38a547b41af2 on 8d872b13 (e2e-smoke-owed), one signed commit (the stopped replay finished with unit.sh continue); breaks on that tree: the unit's table {\"breaks\": 59, \"held\": 59, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}; team-claims' table {\"breaks\": 62, \"held\": 62, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}.",
+  "where": "next/tests/unit/team_claims_breaks.json; next/tests/unit/test_team_claims_store.py"
+ },
+ {
+  "id": "widen-team-handoff-r2-C2-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR THE ROUND widen-team-handoff-r3 (a light third round on the unit as it stands, prepared by U/.orch/team_handoff_r3.py): minor, tests only, not caused by the round: M-HELD's take command is held by its words alone; a break that drops its scope passes 189 tests.  AFTER THE SECOND ROUND the unit stands as 6bba5535c8bd3be15642c2f7b3ac38a547b41af2 on 8d872b13 (e2e-smoke-owed), one signed commit (the stopped replay finished with unit.sh continue); breaks on that tree: the unit's table {\"breaks\": 59, \"held\": 59, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}; team-claims' table {\"breaks\": 62, \"held\": 62, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}.",
+  "where": "next/tests/unit/test_team_handoff_release.py; next/tests/unit/team_handoff_breaks.json"
  }
 ]
