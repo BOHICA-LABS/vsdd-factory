@@ -22,6 +22,7 @@ Where a bypass pattern matches a line that is not a flag read, mark it `VSDD-NOT
 - Change the reference or its fixtures.
 - Improve on the reference: the port equals it, nothing more.
 - Leave a `VSDD-STUB` marker behind.
+- Make a folder with `mkdir`, check something with an interpreter one-liner (`python -c`, `node -e`), or leave a scratch file in the worktree: a folder is made by writing a file into it, a quick check is a test run by the configured command, and a scratch file goes under the temporary directory.
 
 ## Finish
 - Commit everything: a story gate measures a clean worktree at its head.

@@ -1,0 +1,22 @@
+[
+  {
+    "id": "fix-builder-sentence-C2-1",
+    "origin": "fix-builder-sentence, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_builder_sentence_permits.py",
+    "problem": "Caused by the fix (round 2), two leftovers of the test's own harness. (1) Dead code: the helper `_no_permit` (line 214) has no caller left. The fix moved cells 2, 3 and the `cat` of cell 5 onto `_bash` directly and widened `_no_permit`'s signature with `cwd=None` and `judging=(\"merge-guard\",)`, and nothing calls it with or without them. Measured on the mark 654a3c1c: `grep -rn \"_no_permit(\" next/tests/` finds its definition alone. (2) A cell that duplicates another: ONE_LINER_FORMS crosses every template of ONE_LINERS with every standpoint, and the template `alien-pytest` already carries its own `cd`. So `alien-pytest-from-cd` plays the same call from the same cwd (the root) as `alien-pytest-from-root`. That is 4 of the file's 94 cases measuring nothing new.",
+    "proposed_resolution": "In next/tests/hooks/test_builder_sentence_permits.py, delete `_no_permit` (no test calls it). Build ONE_LINER_FORMS so that a template that starts with `cd ` is crossed only with the standpoints `root` and `worktree`, or give `alien-pytest` its own short tuple. No assertion changed. Test: the file stays green, with 90 cases in place of 94, and the breaks table (run_breaks.py) still holds every row, fbs-python-read-row and fbs-mkdir-read-row among them.",
+    "packages": ["A2a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-builder-sentence-C2-2",
+    "origin": "fix-builder-sentence, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_builder_sentence_permits.py",
+    "problem": "The bullet names two interpreter one-liners, `python -c` and `node -e`, and the hook test plays only the python forms. The module docstring promises that 'a rule that later reads ... an interpreter one-liner ... turns one of these red', and that does not hold for the bullet's own second example. Measured in a scratch clone of the mark 654a3c1c: with `    \"node\": Opt(clusters=\"e\"),` added after the `\"wc\"` row of auto_allow.READ, `node -e \"console.log(1)\"` is 'allow' ('auto-allow (extended): read') at extended, for the implementer and the test-writer, typed from the worktree and as `cd '<wt>' && node -e ...`. Yet test_builder_sentence_permits.py stays 94 passed. Unbroken, the real launcher gives `node -e` exit 0 and no decision at core and extended for both callers. The cells of the entry's (b)(3) are all held. This gap lies outside them: it sits in the fork's words of the bullet and the docstring's promise. It differs from the (d) defect that round 2 fixed, which was the world (cwd and judging); this one is a missing cell.",
+    "proposed_resolution": "In next/tests/hooks/test_builder_sentence_permits.py, add `(\"node-e\", \"node -e \\\"console.log(1)\\\"\")` to ONE_LINERS, so the cell is played from the three standpoints in the FULL_JUDGING world. Add a row `fbs-node-read-row` to next/tests/lint/fix_builder_sentence_breaks.json. Its file is next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py and its old is `    \"wc\": Opt(clusters=\"lwcm\"),\\n`. Its new is that line followed by `    \"node\": Opt(clusters=\"e\"),\\n`, and its test is tests/hooks/test_builder_sentence_permits.py::test_an_interpreter_one_liner_gets_no_permit. Run the table whole through run_breaks.py: every row held. No assertion changed.",
+    "packages": ["A2a"],
+    "on_slice_path": false
+  }
+]

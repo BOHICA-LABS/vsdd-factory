@@ -19,6 +19,7 @@ A command or glob missing from `factory.toml`: `blocked`, kind `environment`, na
 - Change the fake or the recording.
 - Call the real service.
 - Drop a recorded case the fake fails.
+- Make a folder with `mkdir`, check something with an interpreter one-liner (`python -c`, `node -e`), or leave a scratch file in the worktree: a folder is made by writing a file into it, a quick check is a test run by the configured command, and a scratch file goes under the temporary directory.
 
 ## Finish
 - Commit everything: a story gate measures a clean worktree at its head.

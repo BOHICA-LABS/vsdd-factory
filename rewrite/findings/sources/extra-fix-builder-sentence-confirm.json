@@ -1,0 +1,32 @@
+[
+  {
+    "id": "fix-builder-sentence-C1-1",
+    "origin": "fix-builder-sentence, confirmation",
+    "severity": "major",
+    "where": "next/tests/lint/test_builder_sentence.py",
+    "problem": "The 16:44 note of the round's launch file was not taken by the pass before this confirmation (ORCH-452, written for the round's next agent; the fixer's pass started before it). Line 28 is still `REPO = Path(__file__).resolve().parents[3]`, a path built from the file's own place that climbs above the tree's root. TestTheBreaksTable::test_each_old_stands_exactly_once reads `REPO / row[\"file\"]`, and the rows name next/<rest>. The staging lint next/tests/lint/test_staging_paths.py (fix-staging-paths, below this unit at its join) finds the file, and no row of its OWED list may be written for a unit's own file, so the join is red. After the cutover the test itself fails. Measured: next/ of a clone of the mark 9cd031be copied to the root of a scratch tree (the cut-over layout), the file run there gives 1 failed, 6 passed, with FileNotFoundError '<scratch>/cut/next/plugins/vsdd-factory/methods/tdd.md'. Caused by the fix's new file; the rule reached the round after the fixer had started.",
+    "proposed_resolution": "Bring the file level by the note's forms, with no assertion changed. Drop REPO, and read a row as `NEXT / row[\"file\"].removeprefix(\"next/\")`, where NEXT = Path(__file__).resolve().parents[2] is the tree's own root and is already in the file. The table keeps its rows. Run the file in both layouts (the worktree's next/, and next/ copied to the root of a scratch tree) and say so in the return.",
+    "packages": ["A2a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-builder-sentence-C1-2",
+    "origin": "fix-builder-sentence, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_builder_sentence.py",
+    "problem": "Three gaps of the new lint against the entry's (a) and (c) and the round's notes. (1) The ruling's 'where a paragraph follows the list it stays below the bullet' is not held, though the test's docstring says it is. Measured in a clone of the mark: the bullet of tdd.md moved below its paragraph 'A frozen test that is wrong: ...' leaves the file 7 passed, because do_not_bullets takes every `- ` line of the section and the moved bullet is still the last of them. (2) test_the_walk_is_not_empty asserts a count, `len(builders_found) >= 20`, against the notes' rule that a test names the rows it means and a count goes into a docstring. A later unit that retires or merges a method turns it red. (3) The carriers are read by the whole GIT_SENTENCE where the entry's (c) says its first clause, while the module docstring says the first clause. Measured on the mark: 20 carriers either way.",
+    "proposed_resolution": "In test_every_builder_carries_the_bullet_as_the_last_bullet, also assert that the line before the bullet is a `- ` line of the list (lines[i - 1].startswith('- ')), so a paragraph under the list stays below it. Add a break row to fix_builder_sentence_breaks.json that moves tdd.md's bullet below that paragraph, and see it held. In test_the_walk_is_not_empty, drop `len(builders_found) >= 20` and keep the named members, the named non-members and `assert builders_found`; the measured 20 stays in the docstring with its commit and date. Read the carriers by `GIT_SENTENCE.split(';')[0]`. No other assertion changed.",
+    "packages": ["A2a"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-builder-sentence-C1-3",
+    "origin": "fix-builder-sentence, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "problem": "The twenty builders' methods now send a scratch file to the temporary directory, as write-scopes' own remedy already does ('scratch files go under <the temporary directory>'). No rule of the plugin answers that call. Measured through the real hook launcher (a launch copy as tests/hooks/test_auto_allow_rows.py::test_launcher_row plays it, the whole registry, core and extended, implementer and test-writer): the Write of `<tmp>/scratch-area/note.md` and of `/tmp/<name>.md`, the Read of the file back, and `cat` of it from the worktree all get exit 0 and no decision. By contrast, the test-writer's Write in its own globs gets 'allow', and `cat` of a worktree file at extended gets 'allow'. So the platform alone decides whether a builder may write and read back its own scratch file. The platform record leaves that leg unmeasured: platform-proven-7.md item 85, 'Not shown: a Write outside the project with the sandbox off ...; a step's or an agent's call'. The only evidence from a real run points to a refusal: the real rehearsal's wave saw one Read under /tmp refused, and no rule answers such a Read. The vendor's page (code.claude.com/docs/en/permissions, 'Permission system') needs no approval for file reads only within the working directory and additional directories, and asks for file writes unless a rule pre-approves them. If the leg is refused, every builder that follows the bullet's third clause adds a refusal that proof-green's prompts_wave counts (limit 0), and ORCH-424's cure fails for that clause. Not measured in a real session here: no agent starts claude.",
+    "proposed_resolution": "Add a tool row to rules/auto_allow.py for the committing callers (the implementer, the test-writer and the other agents whose methods carry the git sentence): a Write, Edit or Read whose resolved target is under paths.tmp_root() or paths.slash_tmp() is permitted ('allow') when write-scopes and read-walls judge it at full strength, outside the device and platform paths those rules keep. Give it case rows in tests/hooks/cases/ and a hook test. At core and extended, for both callers: the Write of `<tmp>/x/note.md` is 'allow', its Read back is 'allow', and the Write of `<worktree>/scratch.py` is still blocked by write-scopes/unclassified. Break: narrow the row's region test to the worktree, and the Write cell turns red. If H6 rules against such a row, the probes measure item 85's 'Not shown' leg for an agent with the sandbox off, and the orchestrating session decides whether ORCH-424's third clause is cut.",
+    "packages": ["H6"],
+    "on_slice_path": true
+  }
+]

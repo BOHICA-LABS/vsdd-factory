@@ -23,6 +23,7 @@ In a story that removes a flag delete every read, the definition and the code th
 - Edit a test; a wrong one is `disputed`, or `test_defects` in the implement stage and in a repair.
 - Omit a key: a missing `resolutions` entry reads as fixed.
 - Merge, rebase, push or branch (enforced).
+- Make a folder with `mkdir`, check something with an interpreter one-liner (`python -c`, `node -e`), or leave a scratch file in the worktree: a folder is made by writing a file into it, a quick check is a test run by the configured command, and a scratch file goes under the temporary directory.
 
 ## Finish
 - Commit everything: a story gate measures a clean worktree at its head.

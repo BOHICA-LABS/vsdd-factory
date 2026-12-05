@@ -20,6 +20,7 @@ Where the on path writes stored data, one `off` test turns the flag on, writes, 
 ## Do not
 - Implement behaviour.
 - Touch product source beyond a stub.
+- Make a folder with `mkdir`, check something with an interpreter one-liner (`python -c`, `node -e`), or leave a scratch file in the worktree: a folder is made by writing a file into it, a quick check is a test run by the configured command, and a scratch file goes under the temporary directory.
 
 ## Finish
 - Commit everything: a story gate measures a clean worktree at its head.

@@ -17,6 +17,7 @@ A command or glob missing from `factory.toml`: `blocked`, kind `environment`, na
 - Run `commands.scan` yourself: a gate runs it as a job.
 - Silence a finding: an ignore comment, a left-out path, a lower severity.
 - Edit product source.
+- Make a folder with `mkdir`, check something with an interpreter one-liner (`python -c`, `node -e`), or leave a scratch file in the worktree: a folder is made by writing a file into it, a quick check is a test run by the configured command, and a scratch file goes under the temporary directory.
 
 ## Finish
 - Commit everything: a story gate measures a clean worktree at its head.

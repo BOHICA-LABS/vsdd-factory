@@ -15,6 +15,7 @@ The story path; the worktree path; the recording's path, as the story file gives
 - Write tests.
 - Call the real service, or read a secret to answer a request.
 - Invent behaviour the recording and the contract do not show.
+- Make a folder with `mkdir`, check something with an interpreter one-liner (`python -c`, `node -e`), or leave a scratch file in the worktree: a folder is made by writing a file into it, a quick check is a test run by the configured command, and a scratch file goes under the temporary directory.
 
 ## Finish
 - Commit everything: a story gate measures a clean worktree at its head.

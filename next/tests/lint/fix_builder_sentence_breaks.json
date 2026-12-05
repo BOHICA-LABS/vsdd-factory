@@ -1,0 +1,74 @@
+[
+  {
+    "id": "fbs-tdd-bullet-gone",
+    "file": "next/plugins/vsdd-factory/methods/tdd.md",
+    "old": "\n- Make a folder with `mkdir`, check something with an interpreter one-liner (`python -c`, `node -e`), or leave a scratch file in the worktree: a folder is made by writing a file into it, a quick check is a test run by the configured command, and a scratch file goes under the temporary directory.",
+    "new": "",
+    "tests": ["tests/lint/test_builder_sentence.py::test_every_builder_carries_the_bullet_as_the_last_bullet"],
+    "why": "the bullet taken out of the committing method tdd.md: the lint fails, the method then leaves the builder's quick checks and scratch files to forms no spelling gets through the rule (ORCH-424)"
+  },
+  {
+    "id": "fbs-repo-setup-bullet-moved",
+    "file": "next/plugins/vsdd-factory/methods/repo-setup.md",
+    "old": "- Edit `factory.toml` (enforced).\n- Make a folder with `mkdir`, check something with an interpreter one-liner (`python -c`, `node -e`), or leave a scratch file in the worktree: a folder is made by writing a file into it, a quick check is a test run by the configured command, and a scratch file goes under the temporary directory.",
+    "new": "- Make a folder with `mkdir`, check something with an interpreter one-liner (`python -c`, `node -e`), or leave a scratch file in the worktree: a folder is made by writing a file into it, a quick check is a test run by the configured command, and a scratch file goes under the temporary directory.\n- Edit `factory.toml` (enforced).",
+    "tests": ["tests/lint/test_builder_sentence.py::test_every_builder_carries_the_bullet_as_the_last_bullet"],
+    "why": "the bullet moved off the last place of the `## Do not` list: the lint fails, the place is part of the round's sentence (ORCH-424)"
+  },
+  {
+    "id": "fbs-mutation-one-word-changed",
+    "file": "next/plugins/vsdd-factory/methods/mutation.md",
+    "old": "a folder is made by writing a file into it",
+    "new": "a folder is made by a command",
+    "tests": ["tests/lint/test_builder_sentence.py::test_every_builder_carries_the_bullet_as_the_last_bullet"],
+    "why": "one word of the bullet changed in one method: the lint fails, the bullet is the same bytes in every builder or it is no sentence (ORCH-424)"
+  },
+  {
+    "id": "fbs-lint-walk-narrowed",
+    "file": "next/tests/lint/test_builder_sentence.py",
+    "old": "for path in sorted(METHODS.glob(\"*.md\"))",
+    "new": "for path in [METHODS / \"tdd.md\"]",
+    "tests": ["tests/lint/test_builder_sentence.py::test_the_walk_is_not_empty"],
+    "why": "the lint's set narrowed to one method: the walk guard fails, a lint that reads one builder leaves the other nineteen unheld (ORCH-424)"
+  },
+  {
+    "id": "fbs-demo-bullet-added",
+    "file": "next/plugins/vsdd-factory/methods/demo.md",
+    "old": "- Keep video.",
+    "new": "- Keep video.\n- Make a folder with `mkdir`, check something with an interpreter one-liner (`python -c`, `node -e`), or leave a scratch file in the worktree: a folder is made by writing a file into it, a quick check is a test run by the configured command, and a scratch file goes under the temporary directory.",
+    "tests": ["tests/lint/test_builder_sentence.py::test_the_bullet_stands_in_no_other_method"],
+    "why": "the bullet added to demo.md, which carries the command sentence and no git sentence: the lint fails, a non-builder carries the builders' sentence (ORCH-424)"
+  },
+  {
+    "id": "fbs-tdd-bullet-below-paragraph",
+    "file": "next/plugins/vsdd-factory/methods/tdd.md",
+    "old": "- Make a folder with `mkdir`, check something with an interpreter one-liner (`python -c`, `node -e`), or leave a scratch file in the worktree: a folder is made by writing a file into it, a quick check is a test run by the configured command, and a scratch file goes under the temporary directory.\nA frozen test that is wrong: stop, `blocked`, kind `other`, and list it in `test_defects` (`path`, `test`, `reason`); when none, `test_defects` is `[]`. A contract no code can satisfy: `blocked`, kind `spec_gap`.",
+    "new": "A frozen test that is wrong: stop, `blocked`, kind `other`, and list it in `test_defects` (`path`, `test`, `reason`); when none, `test_defects` is `[]`. A contract no code can satisfy: `blocked`, kind `spec_gap`.\n\n- Make a folder with `mkdir`, check something with an interpreter one-liner (`python -c`, `node -e`), or leave a scratch file in the worktree: a folder is made by writing a file into it, a quick check is a test run by the configured command, and a scratch file goes under the temporary directory.",
+    "tests": ["tests/lint/test_builder_sentence.py::test_every_builder_carries_the_bullet_as_the_last_bullet"],
+    "why": "tdd.md's bullet moved below its paragraph: the lint fails, the line above the bullet must be a `- ` line of the list so a paragraph that follows the list stays below the bullet (ORCH-424)"
+  },
+  {
+    "id": "fbs-mkdir-permit-flipped",
+    "file": "next/tests/hooks/test_builder_sentence_permits.py",
+    "old": "    assert decision is None, (standpoint, command, decision)",
+    "new": "    assert decision is not None and decision[0] == \"allow\", (standpoint, command, decision)",
+    "tests": ["tests/hooks/test_builder_sentence_permits.py::test_mkdir_gets_no_permit"],
+    "why": "an expectation of the measure flipped — mkdir read as permitted: the hook test fails, the rule grants no row for a plain `mkdir` in 1.0 (ORCH-424)"
+  },
+  {
+    "id": "fbs-mkdir-read-row",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    \"wc\": Opt(clusters=\"lwcm\"),\n",
+    "new": "    \"wc\": Opt(clusters=\"lwcm\"),\n    \"mkdir\": Opt(clusters=\"p\"),\n",
+    "tests": ["tests/hooks/test_builder_sentence_permits.py::test_mkdir_gets_no_permit"],
+    "why": "the rule taught to answer a read form for `mkdir`: the hook test fails — the bullet's world can answer a read form, and no row for a plain `mkdir` stands in 1.0 (ORCH-424, part d)"
+  },
+  {
+    "id": "fbs-python-read-row",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/auto_allow.py",
+    "old": "    \"wc\": Opt(clusters=\"lwcm\"),\n",
+    "new": "    \"wc\": Opt(clusters=\"lwcm\"),\n    \"python\": Opt(clusters=\"c\"),\n",
+    "tests": ["tests/hooks/test_builder_sentence_permits.py::test_an_interpreter_one_liner_gets_no_permit"],
+    "why": "the rule taught to answer a read form for `python`: the hook test fails — the bullet's world can answer a read form, and the interpreter one-liners stay refused in 1.0 (ORCH-424, part d)"
+  }
+]

@@ -22,6 +22,7 @@ Only when the story names `flag`, or an item to account for named `flag-off` or 
 - Write outside `paths.tests`, but for a stub in `paths.source` before the red gate (enforced).
 - Implement a component.
 - Write a test that only records what is rendered.
+- Make a folder with `mkdir`, check something with an interpreter one-liner (`python -c`, `node -e`), or leave a scratch file in the worktree: a folder is made by writing a file into it, a quick check is a test run by the configured command, and a scratch file goes under the temporary directory.
 
 ## Finish
 - Commit everything: a story gate measures a clean worktree at its head.

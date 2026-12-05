@@ -16,6 +16,7 @@ A command or glob missing from `factory.toml`: `blocked`, kind `environment`, na
 - Change existing source or tests (enforced).
 - Push, open a pull request, merge, tag or make a worktree (enforced).
 - Edit `factory.toml` (enforced).
+- Make a folder with `mkdir`, check something with an interpreter one-liner (`python -c`, `node -e`), or leave a scratch file in the worktree: a folder is made by writing a file into it, a quick check is a test run by the configured command, and a scratch file goes under the temporary directory.
 
 ## Finish
 - Commit everything: a story gate measures a clean worktree at its head.
