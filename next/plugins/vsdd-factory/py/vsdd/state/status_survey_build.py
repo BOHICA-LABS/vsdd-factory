@@ -22,13 +22,30 @@ def _horizon(root) -> float:
     return time.time() - _retain_runs_days(root) * _DAYS
 
 
+def _checked(obj) -> str:
+    """The time the section's key carries: the status call's own time — the
+    ``updated`` the object already took (:func:`status_report._object` sets
+    it before the sections collect, so a caller's fixed ``now`` reaches the
+    key) — and the clock's own reading only when the object carries no
+    usable time. One status call therefore carries one time, and two calls
+    under one fixed ``now`` are equal whole (ORCH-460). This never raises:
+    :func:`collect` answers a fault of the section's verb with the key's
+    ``corrupt`` state, and the section must answer its key where it stood
+    before."""
+    import time
+
+    if isinstance(obj, dict):
+        updated = obj.get("updated")
+        if isinstance(updated, str) and updated:
+            return updated
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
 def _collect(root, obj: dict) -> dict:
     """The section's key: the dead runs the section would end, and the
     descoped stories whose worktree still stands. A store fault rises to
     :func:`collect`'s ``corrupt`` state — a check that cannot measure never
     answers as if all were well (WR-survey-upkeep-12)."""
-    import time
-
     from .runs import runs_dir, runs_list
     from .store import parse_time, root_of
 
@@ -54,7 +71,7 @@ def _collect(root, obj: dict) -> dict:
         "survey_build": {
             "dead_runs": dead,
             "descoped_worktrees": standing,
-            "checked": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            "checked": _checked(obj),
             "dir": runs_dir(root).name,
         }
     }

@@ -1,0 +1,45 @@
+[
+  {
+    "id": "B1",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_survey_build.py",
+    "old": "            \"checked\": _checked(obj),",
+    "new": "            \"checked\": _checked(None),",
+    "tests": [
+      "tests/unit/test_fix_hosted_6.py::test_fixed_now_is_the_checked_key",
+      "tests/unit/test_fix_hosted_6.py::test_two_objects_under_one_now_equal_whole",
+      "tests/unit/test_fix_hosted_6.py::test_three_objects_of_the_landed_shape_equal"
+    ],
+    "why": "the helper made to answer its OWN clock reading in place of the object's time (_checked(None): None is no dict, so the fallback line runs — no NameError, no corrupt state): the section stamps its key from the wall clock again, so under a fixed now the key is not that now and two status objects taken one after the other differ whenever a second turns (the race of ORCH-460)"
+  },
+  {
+    "id": "B2",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_survey_build.py",
+    "old": "        updated = obj.get(\"updated\")\n        if isinstance(updated, str) and updated:\n            return updated",
+    "new": "        return obj[\"updated\"]",
+    "tests": [
+      "tests/unit/test_fix_hosted_6.py::test_checked_function_alone_never_raises"
+    ],
+    "why": "the object's value answered without asking whether it is a non-empty str: a dict without updated raises KeyError, an empty string or a non-str comes back as the key, and the key is then no well-formed UTC time"
+  },
+  {
+    "id": "B3",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_survey_build.py",
+    "old": "    if isinstance(obj, dict):\n        updated = obj.get(\"updated\")\n        if isinstance(updated, str) and updated:\n            return updated",
+    "new": "    updated = obj.get(\"updated\")\n    if isinstance(updated, str) and updated:\n        return updated",
+    "tests": [
+      "tests/unit/test_fix_hosted_6.py::test_collect_with_an_object_that_is_no_dict_answers_the_key",
+      "tests/unit/test_fix_hosted_6.py::test_checked_function_alone_never_raises"
+    ],
+    "why": "the guard that keeps the helper from raising on an object that is no dict dropped: the collect answers the key's corrupt state where the section answered its key before"
+  },
+  {
+    "id": "B4",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_survey_build.py",
+    "old": "    return time.strftime(\"%Y-%m-%dT%H:%M:%SZ\", time.gmtime())",
+    "new": "    return time.strftime(\"%Y-%m-%dT%H:%M:%SZ\", time.localtime())",
+    "tests": [
+      "tests/unit/test_fix_hosted_6.py::test_checked_function_alone_never_raises"
+    ],
+    "why": "the fallback reads the machine's LOCAL zone and stamps it with Z as if it were UTC: the ruling holds the key to the UTC form, and the test pins a zone that is not UTC (America/Chicago) and compares the stamp with the moving clock's own value, so a local-zone stamp is refused (ORCH-460, fix-hosted-6-C1-2)"
+  }
+]

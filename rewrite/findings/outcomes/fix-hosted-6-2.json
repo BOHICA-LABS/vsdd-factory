@@ -1,0 +1,14 @@
+[
+  {
+    "id": "fix-hosted-6-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Row B1 of next/tests/unit/fix_hosted_6_breaks.json no longer puts the clock's strftime line into the key's place (with the local import of time gone from _collect it raised NameError inside _checked and collect() answered its corrupt state, so two of the three named tests passed on the break, equal in their corruption). The row now keeps old = '            \"checked\": _checked(obj),' and makes new = '            \"checked\": _checked(None),': the helper's own clock reading in place of the object's time, the race as the base had it, no NameError and no corrupt state; the row's why says that. Measured, each named test run ALONE on the break through the queue, break applied by hand to next/plugins/vsdd-factory/py/vsdd/state/status_survey_build.py and reverted afterwards (the file's diff is again exactly the round's hunk): test_fixed_now_is_the_checked_key 1 failed, test_two_objects_under_one_now_equal_whole 1 failed, test_three_objects_of_the_landed_shape_equal 1 failed. The whole table through rewrite/tools/run_breaks.py (which runs with -x, so it shows the first failure): {\"breaks\": 4, \"held\": 4, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}.",
+    "where": "next/tests/unit/fix_hosted_6_breaks.json row B1; named tests of next/tests/unit/test_fix_hosted_6.py run alone on the break"
+  },
+  {
+    "id": "fix-hosted-6-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "test_checked_function_alone_never_raises in next/tests/unit/test_fix_hosted_6.py now pins the fallback to UTC, not only to its form: it patches the clock with _moving_gmtime(monkeypatch) (which now returns the epochs its no-argument readings handed out), pins the zone to America/Chicago for the test's body (os.environ TZ plus time.tzset, restored in a finally), and per case asserts the helper read the patched clock exactly once, that its stamp equals time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(<that very reading>)), and that it parses. A time.localtime() in the fallback's last line — a local-zone stamp wearing Z — fails it on any machine. The new break row B4 holds that line: old '    return time.strftime(\"%Y-%m-%dT%H:%M:%SZ\", time.gmtime())', new the same with time.localtime(), named test test_checked_function_alone_never_raises; run alone on the break through the queue: 1 failed; through run_breaks.py: B4 held. Unbroken the whole file gives 6 passed (control of the table also green).",
+    "where": "next/tests/unit/test_fix_hosted_6.py::test_checked_function_alone_never_raises (+ _moving_gmtime's return); next/tests/unit/fix_hosted_6_breaks.json row B4"
+  }
+]

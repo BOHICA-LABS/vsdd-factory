@@ -1,0 +1,22 @@
+[
+  {
+    "id": "fix-hosted-6-C1-1",
+    "origin": "fix-hosted-6, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/fix_hosted_6_breaks.json",
+    "problem": "Caused by the fix. Row B1 of the round's table of breaks does not put the clock's line back as its `why` says, and two of its three named tests pass on it. The fix moved the local `import time` out of status_survey_build._collect into _checked, so B1's `new` text (`\"checked\": time.strftime(\"%Y-%m-%dT%H:%M:%SZ\", time.gmtime()),`) raises NameError inside _collect; collect() then answers `{\"state\": \"corrupt\", \"error\": \"name 'time' is not defined\"}` (measured in a clone of refs/widen/fix-hosted-6/last). Both status objects carry that same corrupt key, so test_two_objects_under_one_now_equal_whole and test_three_objects_of_the_landed_shape_equal PASS on B1 (1 passed each). The row counts as held only because rewrite/tools/run_breaks.py counts a row held when any named test fails: test_fixed_now_is_the_checked_key fails on B1 with KeyError 'checked', not on the race. So the table does not show the race cases guarding anything, although they do: with the base's whole file put back they fail (4 failed, 2 passed on test_fix_hosted_6.py).",
+    "proposed_resolution": "In next/tests/unit/fix_hosted_6_breaks.json, row B1: keep `old` (`            \"checked\": _checked(obj),`) and make `new` `            \"checked\": _checked(None),` (the helper's own clock reading in place of the object's time: the race as the base had it). Measured in the clone: test_fixed_now_is_the_checked_key, test_two_objects_under_one_now_equal_whole and test_three_objects_of_the_landed_shape_equal each 1 failed on that break. Run each named test alone on the row once to see each fails, not only the row as a whole.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-hosted-6-C1-2",
+    "origin": "fix-hosted-6, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_fix_hosted_6.py",
+    "problem": "The fallback of status_survey_build._checked is held only to its form, not to UTC, which the round's ruling names (`in the form it has (%Y-%m-%dT%H:%M:%SZ, UTC)`). A break of mine in a clone of the last mark, `time.localtime()` in place of `time.gmtime()` in _checked's last line, passes all six cases (6 passed) on this machine, whose zone is CST, six hours off UTC: the key would then end in Z and not be UTC. test_checked_function_alone_never_raises only runs time.strptime on the stamp. Not reached in ordinary use: status_report._object always sets `updated` before the sections collect.",
+    "proposed_resolution": "In next/tests/unit/test_fix_hosted_6.py::test_checked_function_alone_never_raises, patch the module's clock with _moving_gmtime(monkeypatch) and assert each fallback stamp equals time.strftime('%Y-%m-%dT%H:%M:%SZ', <the moving clock's next value>) (or compare it with datetime.now(timezone.utc) within two seconds). Add a row to next/tests/unit/fix_hosted_6_breaks.json: old `    return time.strftime(\"%Y-%m-%dT%H:%M:%SZ\", time.gmtime())`, new the same with `time.localtime()`, named test that case. Its fail needs a zone other than UTC, so set TZ in the test (monkeypatch.setenv('TZ', 'America/Chicago') and time.tzset()) or compare with the patched gmtime as above, which needs no zone.",
+    "packages": ["S3"],
+    "on_slice_path": false
+  }
+]

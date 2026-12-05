@@ -1,0 +1,8 @@
+[
+  {
+    "id": "ORCH-460",
+    "outcome": "fixed",
+    "what_was_done": "One key's value in one function of next/plugins/vsdd-factory/py/vsdd/state/status_survey_build.py: a new module helper _checked(obj) answers the status object's own 'updated' (status_report._object sets it from the caller's fixed now BEFORE the sections collect) when the object is a dict carrying a non-empty str there, and reads the clock itself only otherwise, in the former '%Y-%m-%dT%H:%M:%SZ' UTC form; the section's key reads \"checked\": _checked(obj), and the local import of time _collect no longer uses was dropped (ruff F401). _checked never raises, so collect()'s corrupt state cannot answer where the section answered its key. The landed test next/tests/unit/test_status_standing_decisions.py is unchanged byte for byte; no other product file, no landed test, no spec page touched (commands/status.md names the section's repairs, not the key 'checked').",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_survey_build.py (_checked, _collect); test next/tests/unit/test_fix_hosted_6.py (six cases, new); table next/tests/unit/fix_hosted_6_breaks.json (B1-B3, every row held, run twice)"
+  }
+]
