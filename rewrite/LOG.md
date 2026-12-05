@@ -6491,3 +6491,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 03:47 on 2026-12-05: the lean hosted-shape check on the fifteen-level top read: six of seven green, hooks red by ORCH-499 alone. Written at 03:47.
 
 - 03:51 on 2026-12-05: the record made whole for a compaction asked by the director; co-final-spec-3 stacked (seventeen levels); team-delivery built; ORCH-512 numbered; fix-vsdd-dir-wall-r2 launched; two forks out. Written at 03:51.
+
+- 03:53 on 2026-12-05: the proof's own greenfield leg started (rehearse-v-green-1) on a tree with the architect's permit, the changed request, the approval in the script and the skills' sentence. Written at 03:53.
