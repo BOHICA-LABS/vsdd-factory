@@ -3352,3 +3352,18 @@ fix-demo-story  hunk next/tests/unit/test_delivery_checks.py
 # your last message"). For `python3 -B U/.orch/add_paths.py 3 U/.orch/fix-run-leftovers-join/r4-report-path-lines.txt`, ONCE, before the join.
 fix-run-leftovers  hunk next/plugins/vsdd-factory/py/vsdd/state/survey.py
 fix-run-leftovers  hunk next/tests/hooks/test_step_results.py
+
+# The round fix-plan-delta-base (2026-12-04; a new fix unit cut from the stack's top): ORCH-476, a blocker: in delta scope the
+# plan gate read the cycle's delta against the state commit that ADDED cycle.json (in the real order the
+# feature's checkpoint, which holds the new contract too), passed with no story, and the plan ended stuck.
+# gates/gate_spec.py::changed_files reads the commit the cycle opened on; gates/gate_plan.py gains a finding
+# for a standard-route cycle with no story; one sentence in each of the two command pages; a test file and a
+# table of breaks of its own; no landed test file (a trial turned none red: see
+# U/.orch/fix-plan-delta-base-join/pinned-tests.txt). plan.js, state/surveys/*, state/cycles.py: NOT its lines.
+fix-plan-delta-base  own  rewrite/findings/outcomes/fix-plan-delta-base*.json
+fix-plan-delta-base  own  next/tests/unit/test_fix_plan_delta_base.py
+fix-plan-delta-base  own  next/tests/unit/fix_plan_delta_base_breaks.json
+fix-plan-delta-base  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py
+fix-plan-delta-base  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_plan.py
+fix-plan-delta-base  hunk rewrite/spec/commands/gate-spec.md
+fix-plan-delta-base  hunk rewrite/spec/commands/gate-plan.md

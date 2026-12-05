@@ -6309,3 +6309,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 21:22 on 2026-12-04: the whole hosted check is green on the stack's top (14 of 14 lines); the push no longer waits for fix-origin-riders; a landing of the 26 levels is prepared (suite and hosted check on the commit that would land). fix-run-leftovers-r4 taken: sealed, joins above the team three. Written at 21:22.
 
 - 21:31 on 2026-12-04: hub-gates' first round taken by a fork: sealed, not joined; four entries ride its sync round, which waits for the team three on the stack; one new red under hub-deliver goes to its report-taker. Written at 21:31.
+
+- 21:32 on 2026-12-04: fix-plan-delta-base launched (ORCH-476); the whole suite on the commit that would land is green (11,109 passed), the hosted check on it still plays. Written at 21:32.
