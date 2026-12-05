@@ -3929,3 +3929,28 @@ fix-red-by-removal  hunk rewrite/spec/commands/gate-red.md
 fix-red-by-removal  hunk next/tests/unit/test_flags_duties_real.py
 fix-red-by-removal  hunk next/tests/unit/test_baseline_green.py
 fix-red-by-removal  hunk next/tests/unit/e2e_scripted.py
+
+# The round fix-verify-close-subject (2026-12-05; cut from the stack's top): one entry on landed code. ORCH-551: the close of every
+# verify run that held a counted review faults on the empty subject (state/verdicts.py::_closure_form asks for
+# a story worktree for every workflow). Two places of that file (team-handoff and hand-commits change other
+# functions of it), a test file and a table of the round's own. No spec page and no landed test file is on
+# these lines.
+fix-verify-close-subject  own  rewrite/findings/outcomes/fix-verify-close-subject*.json
+fix-verify-close-subject  own  next/tests/unit/test_fix_verify_close_subject.py
+fix-verify-close-subject  own  next/tests/unit/fix_verify_close_subject_breaks.json
+fix-verify-close-subject  hunk next/plugins/vsdd-factory/py/vsdd/state/verdicts.py
+
+# The round fix-property-method-commands (2026-12-05; cut from the stack's top): one entry of two parts on landed code. ORCH-553: a
+# property whose method is fuzz, model-check or proof binds a command and a harness file, and nothing said
+# so before the release gate. Part 1: one sentence each in methods/verification-properties.md (step 1) and
+# methods/architecture.md (step 6). Part 2: a new check S-METHOD of the specification's gate (a function
+# below _s_valid and the CHECKS row in gates/gate_spec.py; hub-gates changes _f_choice in the same file)
+# and the page's sentence. A test file and a table of the round's own. methods/toolchain.md, the release
+# gate's formal check and rewrite/spec/tables/config-keys.toml are not on these lines.
+fix-property-method-commands  own  rewrite/findings/outcomes/fix-property-method-commands*.json
+fix-property-method-commands  own  next/tests/unit/test_fix_property_method_commands.py
+fix-property-method-commands  own  next/tests/unit/fix_property_method_commands_breaks.json
+fix-property-method-commands  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_spec.py
+fix-property-method-commands  hunk rewrite/spec/commands/gate-spec.md
+fix-property-method-commands  hunk next/plugins/vsdd-factory/methods/verification-properties.md
+fix-property-method-commands  hunk next/plugins/vsdd-factory/methods/architecture.md

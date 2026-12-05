@@ -1,0 +1,26 @@
+[
+ {
+  "id": "ORCH-530",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed at the first confirmation. The refusal of `vsdd driver on` and `vsdd driver pause <id>` for a call without a caller marker, in its one home state/cmd_driver.py::_session_of, now says the cause a session can act on (the line was not run as one Bash call that holds that line and nothing else: joined with another command, piped, redirected or put behind a cd it passes the hooks unmarked; or the hooks are off) and spells the line to run again; from a terminal it keeps the terminal's sentence; exit 2 stands and the refusal for a marker without a session id is word for word the base's. The drive skill's own part of `## If something fails` gained the one retry (that line again alone, once; a second such exit is shown and is a stop); the pages commands/driver-on.md, driver-pause.md, skills/drive.md and topics/skill-file.md (F-f) follow. THE MARKER IS NOT WIDENED: hooks/caller.py and hooks/main.py are byte for byte the base's, and the report-taker's probe of nineteen command lines for three callers through the real hook runner reads the same on the base, on the unit's mark and on the trial join above the stack's top. The decide skill is byte for byte the base's (its retry sentence is a rider for the round that next holds its lint). Played by hand through the shipped launcher with and without a terminal. the round's table of breaks, run whole by the report-taker on the unit's tree: 5 of 5 held; the sealed commit b9df86e7dbace7c734b5796b39b8eea0b2281578.",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_driver.py; next/plugins/vsdd-factory/skills/drive/SKILL.md; rewrite/spec/commands/driver-on.md; rewrite/spec/commands/driver-pause.md; rewrite/spec/skills/drive.md; rewrite/spec/topics/skill-file.md; next/tests/unit/test_fix_joined_tool_line.py; next/tests/unit/fix_joined_tool_line_breaks.json"
+ },
+ {
+  "id": "fix-joined-tool-line-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's minor, given to the second pass, fixed and confirmed at the second confirmation: the branch that spells `vsdd driver pause <decision id>` for a pause without an id is now reached by a test of its own (test_driver_pause_without_an_id_spells_the_placeholder_line: no marker, no terminal, exit 2, the placeholder line in the message) and broken by a row of the table. the sealed commit b9df86e7dbace7c734b5796b39b8eea0b2281578.",
+  "where": "next/tests/unit/test_fix_joined_tool_line.py; next/tests/unit/fix_joined_tool_line_breaks.json"
+ },
+ {
+  "id": "fix-joined-tool-line-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "FIXED IN ONE OF ITS THREE PARTS, TWO STAND OPEN after the second confirmation. Fixed and held by a break row: the spelled line holds the id as one shell word (shlex.quote), so an apostrophe no longer breaks the line. Open: (2) a word that holds a backtick still ends the message's own backtick quoting, so no span is found; (3) the fold of a line break inside the word is held by no test. THE GRADE, MEASURED BY THE REPORT-TAKER through the shipped launcher on the unit's mark and on the trial join: the product's rule for a decision's id and for its cycle is state/store.py::safe_segment (`^[A-Za-z0-9][A-Za-z0-9._-]*$` without `..`, and four literal segments), so NO ID THE PRODUCT ADMITS HOLDS A BACKTICK, A QUOTE, A SPACE OR A LINE BREAK: nine admitted forms each give a one-line refusal whose span parses back to the line word for word, and with a marker every such word answers `no open decision` at exit 1. Off the path of ordinary use: a minor by the stop rule, whatever the checklist's label. Left for the close-out's next product pass (rewrite/plans/widen/ORDER.md, wave 6, close-out) by the rider U/.orch/leftovers/rider-fix-joined-tool-line-c1-1-c2-1-spoken-id-and-break-row.txt (the confirmer's fix word for word, and a simpler form: spell the id only when the product admits it, else the placeholder).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_driver.py::_spoken_line; next/tests/unit/test_fix_joined_tool_line.py; next/tests/unit/fix_joined_tool_line_breaks.json"
+ },
+ {
+  "id": "fix-joined-tool-line-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "STANDS OPEN after the second confirmation (minor, off the path of ordinary use; caused by the second fix pass): the round's ruling (g) asks for the break 'the line of pause named without its id (case ii fails)'; the second pass rewrote row B3 to break only the branch for a missing id, which case (ii) never reaches, so no row of the table fails case (ii) any more and B3's why claims it does. The guard itself stands (the confirmer's own break fails case (ii) and the C1-1 test). Left for the close-out's next product pass (rewrite/plans/widen/ORDER.md, wave 6, close-out) by the same rider U/.orch/leftovers/rider-fix-joined-tool-line-c1-1-c2-1-spoken-id-and-break-row.txt (one row B6 and one phrase struck from B3's why).",
+  "where": "next/tests/unit/fix_joined_tool_line_breaks.json"
+ }
+]
