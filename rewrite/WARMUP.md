@@ -1,30 +1,30 @@
 # Warm-up prompt
 
 Paste the block below after a compaction, or as the first message of a new session, to reload what is
-needed to continue the 1.0 rewrite. Refreshed on 2026-12-05 at 14:08 on the Linux worker, for a compaction asked
+needed to continue the 1.0 rewrite. Refreshed on 2026-12-05 at 17:03 on the Linux worker, for a compaction asked
 by the director. Part (0.0) of the block 'RESUME HERE' in `rewrite/STATE.md` is the index of that
 moment and wins over everything older in the record; its first row under OWED BY THE ORCHESTRATING SESSION
-BEGINS WITH "THE STATE AT THE COMPACTION OF" and that hour (twelve numbered points: the trunk and the two
-confirmations of the push that are owed to the owner, the new stack, the units sealed and not stacked, the
-chain, how a run's report is taken and the stop rule, the forks, the background tasks, the proofs, my
-rulings, what waits on the owner, what I owe in order, my errors); the statements of 11:56, 11:28 and 09:28 and the
-older ones follow it in the same row and are read for a command, not for the state; the newest rows at the end
-of OWED hold the commands of each waiting round; part (0.10) holds every step as one dated sentence, newest last.
+BEGINS WITH "THE STATE AT THE COMPACTION OF" and that hour (twelve numbered points: the trunk and the check
+branch, the stack and what is joined above it, the units sealed and not stacked, the owner's two rule changes
+for the push, how a run's report is taken, the forks, the background tasks, the proofs, the owner's rows, what
+stays the owner's own, what I owe in order, my errors); the statement of 14:07 with its bracketed updates and
+the older ones follow it in the same row and are read for a command, not for the state; each round's row holds
+its commands and my rulings; part (0.10) holds every step as one dated sentence, newest last.
 
-Where things stood at 14:08 on 2026-12-05, at a compaction asked by the director: THE FIRST OWED ROW OF THE INDEX
-BEGINS WITH "THE STATE AT THE COMPACTION OF 14:08 ON 2026-12-05" (twelve points) AND WINS OVER EVERYTHING OLDER. The owner's
-date was NOON ON SATURDAY 2026-12-05; the planned work was not complete by it. THE TRUNK WAS PUSHED TWICE TODAY: at 11:23
-(thirty-seven levels) and at 13:11 as `d2626eba` (hub-gates, co-final-product-4, co-final-product-6; row 55 tells the owner and
-still owes the hosted run's result). THE LEAVE TO PUSH STANDS by the director's answers on the owner's behalf: `rewrite/v1`
-after a landing whose checks end green on the landed commit (row 51), and a throwaway `check/<n>` branch where a hosted leg
-reads what this worker cannot (row 54); nothing else is covered. The new stack holds hub-run, fix-story-owner-sentence and
-origin-proof; a chain of joins runs behind them; team-handoff is joined and not stacked (its fifth round runs). Every unit of
-the longest chain is cut or built; lint-close waits for team-handoff. NO PROOF IS PASSED. Proof tree 11 (`U/rehearse-z`) holds two
-fresh greenfield legs, the first through the hardened guard: in the first team rehearsal the session under test rewrote the
-wave gate through a shell variable past two walls (ORCH-616, a blocker by the orchestrating session's ruling); the guard now
-binds the factory's trees read-only for a session and the launchers compare the plugin played with the plugin copied. Rows 51,
-54, 56, 58 and 59 are answered by the director on the owner's behalf, never the owner's own words. The next free finding id is
-in the index.
+Where things stood at 17:03 on 2026-12-05, at a compaction asked by the director: THE FIRST OWED ROW OF THE INDEX
+BEGINS WITH "THE STATE AT THE COMPACTION OF 17:03 ON 2026-12-05" (twelve points) AND WINS OVER EVERYTHING OLDER. The owner's
+date was NOON ON SATURDAY 2026-12-05; the planned work was not complete by it; my estimate, told to the owner at
+15:37, is the cutover's readiness around 8 to 9 December. THE TRUNK stands pushed as `d2626eba` (13:11); its hosted run
+failed by one macOS job (a test's fault on a case-folding file system); the throwaway branch check/5 was pushed at 16:38
+for the macOS legs. The stack holds eight levels (hub-run to fix-decompose-story-cuts); the next landing waits for
+fix-hosted-12 under the top. AT ABOUT 15:50 THE OWNER CHANGED TWO RULES FOR THE PUSH: code-writing may run on hosted
+models when the local server is full (`U/.orch/set_writer.py <short arguments file> auto` at each launch), and a fork
+may write a small test-only repair with an independent Opus confirmation; the originals are kept for the revert in
+`U/.orch/speed-push-20261205/`. Since then the limit is the worker's CPU, not the model server. Thirty-five rounds and
+three builds are indexed; six real legs play; NO PROOF IS PASSED: one greenfield leg played the proof's whole script to
+its end with one rescue; the judge, the thirty permission prompts of a wave (row 65, open) and the criterion's heading
+form stand between that route and a pass. Rows 60 to 63 are answered by the director on the owner's behalf, never the
+owner's own words. The next free finding id is in the index.
 
 ```
 We are continuing the vsdd-factory 1.0 rewrite on branch rewrite/v1, on the Linux worker claude-01.
