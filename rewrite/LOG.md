@@ -6355,3 +6355,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 22:50 on 2026-12-04: the four wall failures traced to a test-order leak (ORCH-486, tests only; rides fix-hosted-7); fix-run-leftovers stacked (seven levels); the bare leg's end read: ORCH-480 blocker (the harness chore's write grant), ORCH-481, ORCH-482; fix-packet-sections joined beside the top, ORCH-483 to ORCH-485 numbered, its fourth round launched. Written at 22:50.
 
 - 22:52 on 2026-12-04: widen-hub-run-r1 ended; a fork takes its report; its sync round waits for hub-gates. Written at 22:52.
+
+- 22:58 on 2026-12-04: co-final-product stacked (eight levels; suite 12,128 passed, none failed); co-final-product-2 cut and launched (21 entries); proof-green's second round taken, ORCH-487 and ORCH-488 numbered, its third round launched; the plan's three proof-green rows amended. Written at 22:58.

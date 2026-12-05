@@ -93,7 +93,13 @@ def main(argv=None) -> int
 `C R [--max-prompts N] [--max-escape X] [--json]`. `_report` alone builds the object:
 `proof`, `ok`, `failed`, `commit`, `tier`, `limits` (`max_prompts`, `max_escape`), `sessions` (`[{n,
 typed, session_id, exit_code, cost_usd, agent_starts}]`), `checks` (`[{name, group, ok, text,
-counted}]`), `figures` (`prompts`, `escape`, `agent_starts`, `cost_usd`). No clock value.
+counted}]`), `figures` (`prompts`, `escape`, `agent_starts`, `cost_usd`), `not_shown`. No clock value.
+`figures.prompts` is `{count, other, by_class}` or `{error}`; `by_class` holds one row a class of
+refused call, `{class, method_named, agent, tool, form, count}`, and where more than one session
+launched `wave` the rows stand per session beside the `error`. `not_shown` is a list of sentences: what
+E3 does not show for a product with nothing to start (no demo evidence; no evaluated hidden scenario);
+empty when the project's configuration holds `[commands] run`; one sentence naming the error when the
+configuration does not read. It never raises and fails no check; `main` prints each as `not shown: ...`.
 
 | Path | Exit | Report |
 |---|---|---|
@@ -103,7 +109,8 @@ counted}]`), `figures` (`prompts`, `escape`, `agent_starts`, `cost_usd`). No clo
 
 On the third row `judge` still returns the object, its one check `record` failed; `main` prints M1 and
 exits 2. **Errors.** None of the three raises: a check that raises is `PB.run_checks`' "not measurable"
-result (`gt::corrupt`); `RC.read`'s `OSError` or `ValueError` is the third row. **M1:** `green_checks:
+result (`gt::corrupt`); whatever the read raises (`_unusable`, `RC.read`, `PB.collect`, under `judge`'s
+one guard) is the third row, its reason `the run's attempts do not read: <error>`. **M1:** `green_checks:
 <path> is not the record of a greenfield run (<reason>): pass the directory the driver printed`;
 `gt::remedy` runs the remedy.
 
@@ -210,8 +217,17 @@ commit (`S/cmd_init.py::_create_branch`).
   52) of the agents whose `step.recorded` lines are of `wave` or `story`, or that have none, each
   counted once by agent id and `tool_use_id`: a resumed session's folder is copied whole into every
   attempt. Other steps' refusals are the figure `prompts.other`. A `workflowProgress` agent of those
-  attempts' records with no transcript: not measurable, never 0. The default limit is 0, as smoke
-  probe 7 asserts at `extended`.
+  attempts' records with no transcript: not measurable, never 0. THE COUNT IS A MEASURE WITH A CEILING
+  GIVEN (`--max-prompts N`, default 0, the aim; smoke probe 7 asserts 0 at `extended`): above the
+  ceiling `prompts_wave` fails with the count by class, at or under it the check passes and names the
+  classes. A SECOND LIMIT HOLDS AT ANY CEILING: a refusal of a command a method names (`METHOD_NAMED`:
+  `cd <worktree> && <the command as the configuration prints it>`, `git -C <worktree> <verb>`,
+  `vsdd -C <project dir> ...`, a worktree being the project, a path under its `.worktrees/` or one
+  `git worktree list` names) fails the check, since the approval rule must read what the methods name. Every counted
+  refusal has one class of `CLASS_ORDER` (a configured command with more around it; git after cd or
+  two verbs in one; a git verb the table does not read; a plain file move; an interpreter one-liner
+  or a test line that is no configured command; a read program; a tool refusal with the rule's code;
+  other). A denial is read in the platform's keys (`tool_name`, `tool_input.command`, `reasonCode`).
 - **D6. The escape rate.** A finding is one of a review record (a `done` step record with a `pass`,
   its workflow and method a row's of `VD.PERIMETERS`) of `story`, `wave` or `release` under
   `kept/runs/`, counted once a `key`, at the first of the three that holds it. It **escaped** when
@@ -229,16 +245,17 @@ commit (`S/cmd_init.py::_create_branch`).
 | Input | Check |
 |---|---|
 | The record's `checks` or `origin` absent | `driver_ok` |
-| A turn whose attempt or result is absent; an `act` or prompt outside 5.4 | `sessions` |
-| No cycle of kind `product`, or two; a decision record that does not read; no prompt `/vsdd-factory:drive` | `three_decisions` |
+| A turn whose attempt or result is absent; an `act` or prompt outside 5.4 (a turn the platform's `api_error` ended before its first model answer, whose row was played again, is passed over and named: no session of the proof) | `sessions` |
+| No cycle of kind `product`, or two; a decision record that does not read; no turn that typed `/vsdd-factory:drive`, or more than one, the passed-over turns not counted (`<n> turns typed /vsdd-factory:drive, not one`) | `three_decisions`; `driver_resumed` |
 | No state branch, `git` failing, a root commit with no `factory.toml` or no TOML; no toolchain file; `toolchain_plan` `refused` | `config_by_code` |
 | No plan closure, no wave, no story file, no `integration-r` line; no event file | `scaffold_alone`, `driver_resumed` |
 | No turn for `release`, no snapshot of it, a `status` with no `next`; no `version`, `git` missing | `route_done`; `feature_delta` |
-| D5's rows; no `permission_denials` list | `prompts_wave` |
+| D5's rows (`<n> session(s) launched wave`, `agent <id> holds no transcript`); no `permission_denials` list | `prompts_wave`; the figure then is `{error}`, with `by_class` per session where the sessions are several |
 | No `kept/runs/`; a step file that is no JSON; a perimeter with no review record | `escape_rate` |
 | A story id or tag with a space or `é` | data, never a path segment (`gt::odd_names`) |
 
-`GC`'s one broad `except` is in `figures`: it stores the error's text as the figure.
+`GC`'s broad `except`s are three: in `figures` (each figure in its own guard: the error's text is the
+figure), `judge`'s one guard over the whole read (3.1's third row) and `_not_shown`'s (its one sentence).
 
 **5.2 Kill points.** One write: `R/proof-green.json.tmp`, then `os.replace`. A kill between leaves the
 old report or none; the next call writes the same bytes (`gt::report_atomic`). No lock, no state.

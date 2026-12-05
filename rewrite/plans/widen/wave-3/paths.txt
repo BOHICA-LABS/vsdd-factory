@@ -3453,3 +3453,41 @@ fix-packet-sections  hunk next/tests/unit/test_survey_plan_fixture.py
 fix-packet-sections  hunk next/tests/unit/flags_plan_project.py
 fix-packet-sections  hunk next/tests/hooks/test_agents_architect_walls.py
 fix-packet-sections  hunk next/tests/unit/test_catalogue_new.py
+
+# The round co-final-product-2 (2026-12-04; a last round of the close-out, cut from the stack's top): what the record left to the close-out in product files and their tests: two method texts on the path of a real ingest and of a project with flags on, the copy reader of the launch record, the lint of the test plugins, and the entries their holders have freed.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-product-2  own  rewrite/findings/outcomes/co-final-product-2*.json
+co-final-product-2  own  next/tests/unit/test_co_final_product_2_round.py
+co-final-product-2  own  next/tests/unit/co_final_product_2_breaks.json
+co-final-product-2  hunk next/plugins/vsdd-factory/methods/story.md
+co-final-product-2  hunk next/plugins/vsdd-factory/py/vsdd/state/detection.py
+co-final-product-2  hunk next/plugins/vsdd-factory/py/vsdd/gates/planlib.py
+co-final-product-2  hunk next/tests/unit/test_fix_scaffold_lack.py
+co-final-product-2  hunk next/tests/unit/fix_scaffold_lack_breaks.json
+co-final-product-2  hunk next/tests/lint/test_when_step_names.py
+co-final-product-2  hunk next/tests/lint/fix_when_step_names_breaks.json
+co-final-product-2  hunk next/tests/lint/docs_contrib_lint.py
+co-final-product-2  hunk next/tests/lint/test_co_last_docs_lint_round.py
+co-final-product-2  hunk next/tests/lint/docs_contrib_breaks.json
+co-final-product-2  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/row_maintain.py
+co-final-product-2  hunk next/tests/lint/test_fix_flag_contracts.py
+co-final-product-2  hunk next/tests/lint/fix_flag_contracts_breaks.json
+co-final-product-2  hunk next/tests/lint/test_flag_duties.py
+co-final-product-2  hunk next/plugins/vsdd-factory/methods/recover-contracts.md
+co-final-product-2  hunk rewrite/spec/tables/flag-duties.toml
+co-final-product-2  hunk next/tests/unit/fix_hosted_5_breaks.json
+co-final-product-2  hunk next/tests/unit/survey_build_breaks.json
+co-final-product-2  hunk next/tests/unit/test_preview_cli.py
+co-final-product-2  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/maintain.py
+co-final-product-2  hunk next/tests/unit/test_fix_route_toolchain.py
+co-final-product-2  hunk next/tests/unit/fix_route_toolchain_breaks.json
+co-final-product-2  hunk next/tests/unit/fix_upkeep_riders_breaks.json
+co-final-product-2  hunk next/tests/hooks/fix_skill_row_breaks.json
+co-final-product-2  hunk next/tests/hooks/test_fix_skill_row.py
+co-final-product-2  hunk next/plugins/vsdd-factory/py/vsdd/state/imports/report.py
+co-final-product-2  hunk next/plugins/vsdd-factory/py/vsdd/state/imports/apply.py
+co-final-product-2  hunk next/plugins/vsdd-factory/py/vsdd/state/cmd_import.py
+co-final-product-2  hunk next/tests/unit/test_importer_apply.py
+co-final-product-2  hunk next/tests/hooks/test_rules_bash_destructive.py
+co-final-product-2  hunk next/tests/hooks/cases/bash-destructive.toml
+co-final-product-2  hunk next/tests/hooks/rules_bash_breaks.json
