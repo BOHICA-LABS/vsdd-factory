@@ -4060,3 +4060,11 @@ fix-plan-schedule-loop  hunk next/tests/workflows/plan_scenario.mjs
 fix-plan-schedule-loop  hunk next/tests/unit/fix_plan_owner_breaks.json
 fix-plan-schedule-loop  hunk rewrite/spec/workflows/plan.md
 fix-plan-schedule-loop  hunk rewrite/spec/commands/gate-plan.md
+
+# The round fix-create-own-file-r2 (2026-12-05; on the unit as sealed after its first round): two hunk lines the
+# unit owes. The first is owed since the first round's second pass, which brought two cases of the landed test
+# file of fix-harness-grant level with the clause (the orchestrating session's leave; `unit.sh scope` names the
+# file OUTSIDE until this line stands). The second is this round's, BY THE DEFAULT WAY ONLY (the hashed reading:
+# one keyword in the rule's git helper); with --options-only it is taken out of this file before it is added.
+fix-create-own-file  hunk next/tests/hooks/test_fix_harness_grant.py
+fix-create-own-file  hunk next/plugins/vsdd-factory/py/vsdd/hooks/gitfs.py

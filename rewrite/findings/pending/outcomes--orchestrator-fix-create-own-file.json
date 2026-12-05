@@ -1,0 +1,86 @@
+[
+ {
+  "id": "fix-create-own-file-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's entry, fixed in the second pass and confirmed by the second confirmation: a planted .git pointer made a file of the base read as the story's own: the base question now runs against the story's worktree as the product cuts it, and a path whose nearest .git is not that root answers the block. The report-taker's measure, 81 cases through the real hook runner on the base and on the final mark (U/.check/fix-create-own-file-report-measure.txt): 81 cases: {'same': 57, 'block->allow': 24, 'allow->block': 0, 'other': 0}; of the 24 answers that turned from block to allow, 12 are the clause's own (own-02 to own-12, role-06) and 12 are not. The round's table: 9 of 9 held, played whole by the report-taker before the seal. Read on the sealed commit d9c58744fe73608529965da886f549a2fd04170a (its round, not closed).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py; next/tests/hooks/test_fix_create_own_file.py; next/tests/hooks/fix_create_own_file_breaks.json"
+ },
+ {
+  "id": "fix-create-own-file-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's entry, fixed in the second pass and confirmed by the second confirmation: a hard link gave a file of the base a name of the story's own: a file of more than one link answers the block. The report-taker's measure, 81 cases through the real hook runner on the base and on the final mark (U/.check/fix-create-own-file-report-measure.txt): 81 cases: {'same': 57, 'block->allow': 24, 'allow->block': 0, 'other': 0}; of the 24 answers that turned from block to allow, 12 are the clause's own (own-02 to own-12, role-06) and 12 are not. The round's table: 9 of 9 held, played whole by the report-taker before the seal. Read on the sealed commit d9c58744fe73608529965da886f549a2fd04170a (its round, not closed).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py; next/tests/hooks/test_fix_create_own_file.py; next/tests/hooks/fix_create_own_file_breaks.json"
+ },
+ {
+  "id": "fix-create-own-file-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's entry, fixed in the second pass and confirmed by the second confirmation: two cases of the landed file tests/hooks/test_fix_harness_grant.py were red under the clause (they wrote a file the base does not hold and expected create_only): aimed at files the fixture's base holds, the assertions kept; A HUNK LINE OF THAT FILE IS OWED BY THE UNIT (U/.orch/fix-create-own-file-join/r2-paths.txt). The report-taker's measure, 81 cases through the real hook runner on the base and on the final mark (U/.check/fix-create-own-file-report-measure.txt): 81 cases: {'same': 57, 'block->allow': 24, 'allow->block': 0, 'other': 0}; of the 24 answers that turned from block to allow, 12 are the clause's own (own-02 to own-12, role-06) and 12 are not. The round's table: 9 of 9 held, played whole by the report-taker before the seal. Read on the sealed commit d9c58744fe73608529965da886f549a2fd04170a (its round, not closed).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py; next/tests/hooks/test_fix_create_own_file.py; next/tests/hooks/fix_create_own_file_breaks.json"
+ },
+ {
+  "id": "fix-create-own-file-C1-5",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's entry, fixed in the second pass and confirmed by the second confirmation: two of the story's own files in one shell call failed closed: one listing answers every target of a call. The report-taker's measure, 81 cases through the real hook runner on the base and on the final mark (U/.check/fix-create-own-file-report-measure.txt): 81 cases: {'same': 57, 'block->allow': 24, 'allow->block': 0, 'other': 0}; of the 24 answers that turned from block to allow, 12 are the clause's own (own-02 to own-12, role-06) and 12 are not. The round's table: 9 of 9 held, played whole by the report-taker before the seal. Read on the sealed commit d9c58744fe73608529965da886f549a2fd04170a (its round, not closed).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py; next/tests/hooks/test_fix_create_own_file.py; next/tests/hooks/fix_create_own_file_breaks.json"
+ },
+ {
+  "id": "fix-create-own-file-C1-6",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's entry, fixed in the second pass and confirmed by the second confirmation: the page's wording of the grant suffixes, of a case bullet and of step 3. The report-taker's measure, 81 cases through the real hook runner on the base and on the final mark (U/.check/fix-create-own-file-report-measure.txt): 81 cases: {'same': 57, 'block->allow': 24, 'allow->block': 0, 'other': 0}; of the 24 answers that turned from block to allow, 12 are the clause's own (own-02 to own-12, role-06) and 12 are not. The round's table: 9 of 9 held, played whole by the report-taker before the seal. Read on the sealed commit d9c58744fe73608529965da886f549a2fd04170a (its round, not closed).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py; next/tests/hooks/test_fix_create_own_file.py; next/tests/hooks/fix_create_own_file_breaks.json"
+ },
+ {
+  "id": "ORCH-534",
+  "outcome": "left-for-builder",
+  "what_was_done": "THE CLAUSE STANDS AND WORKS ON THE FINDING'S PATH, AND THE UNIT IS NOT CLOSED. In a story worktree a `:create` grant refuses a path the story's base holds, with words that say so, and lets the row whose grant covers the path's class and method write again, edit, move and remove the story's own file; confirmed at the second confirmation with its part (c), the block's words. It is not stacked while the base question can be steered (fix-create-own-file-C2-1 and ORCH-589): a wall does not come out wider than the one clause. LEFT TO the unit's second round, fix-create-own-file-r2 (U/.orch/fix_create_own_file_r2.py). The report-taker's measure, 81 cases through the real hook runner on the base and on the final mark (U/.check/fix-create-own-file-report-measure.txt): 81 cases: {'same': 57, 'block->allow': 24, 'allow->block': 0, 'other': 0}; of the 24 answers that turned from block to allow, 12 are the clause's own (own-02 to own-12, role-06) and 12 are not. The round's table: 9 of 9 held, played whole by the report-taker before the seal. Read on the sealed commit d9c58744fe73608529965da886f549a2fd04170a (its round, not closed).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py; next/tests/hooks/test_fix_create_own_file.py; rewrite/spec/rules/write-scopes.md"
+ },
+ {
+  "id": "fix-create-own-file-C1-4",
+  "outcome": "left-for-builder",
+  "what_was_done": "Partly fixed and confirmed (the two cases of (iii) put their file on disk; the unreadable closure has its test). Its remainder: the branch for a story worktree the layout refuses and the directory branch are reached by no test, and a FIFO the story made is allowed an Edit (measured: closed-12). LEFT TO the unit's second round, fix-create-own-file-r2 (U/.orch/fix_create_own_file_r2.py). The report-taker's measure, 81 cases through the real hook runner on the base and on the final mark (U/.check/fix-create-own-file-report-measure.txt): 81 cases: {'same': 57, 'block->allow': 24, 'allow->block': 0, 'other': 0}; of the 24 answers that turned from block to allow, 12 are the clause's own (own-02 to own-12, role-06) and 12 are not. The round's table: 9 of 9 held, played whole by the report-taker before the seal. Read on the sealed commit d9c58744fe73608529965da886f549a2fd04170a (its round, not closed).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py; next/tests/hooks/test_fix_create_own_file.py; rewrite/spec/rules/write-scopes.md"
+ },
+ {
+  "id": "fix-create-own-file-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "BLOCKER, caused by the fix: the one git call that answers the base question can be steered (a replace ref, a line of packed-refs, a pathspec's magic, a name with a tab), and a file of the base then reads as the story's own; each played again by the report-taker, with a replace ref of the base's tree. LEFT TO the unit's second round, fix-create-own-file-r2 (U/.orch/fix_create_own_file_r2.py). The report-taker's measure, 81 cases through the real hook runner on the base and on the final mark (U/.check/fix-create-own-file-report-measure.txt): 81 cases: {'same': 57, 'block->allow': 24, 'allow->block': 0, 'other': 0}; of the 24 answers that turned from block to allow, 12 are the clause's own (own-02 to own-12, role-06) and 12 are not. The round's table: 9 of 9 held, played whole by the report-taker before the seal. Read on the sealed commit d9c58744fe73608529965da886f549a2fd04170a (its round, not closed).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py; next/tests/hooks/test_fix_create_own_file.py; rewrite/spec/rules/write-scopes.md"
+ },
+ {
+  "id": "fix-create-own-file-C2-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "Minor: the page grew 790 bytes over its base against a bound of 700, and its fail-closed sentence names three of the causes the code has. LEFT TO the unit's second round, fix-create-own-file-r2 (U/.orch/fix_create_own_file_r2.py). The report-taker's measure, 81 cases through the real hook runner on the base and on the final mark (U/.check/fix-create-own-file-report-measure.txt): 81 cases: {'same': 57, 'block->allow': 24, 'allow->block': 0, 'other': 0}; of the 24 answers that turned from block to allow, 12 are the clause's own (own-02 to own-12, role-06) and 12 are not. The round's table: 9 of 9 held, played whole by the report-taker before the seal. Read on the sealed commit d9c58744fe73608529965da886f549a2fd04170a (its round, not closed).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py; next/tests/hooks/test_fix_create_own_file.py; rewrite/spec/rules/write-scopes.md"
+ },
+ {
+  "id": "ORCH-589",
+  "outcome": "left-for-builder",
+  "what_was_done": "BLOCKER, the report-taker's: a forged packed subtree makes a file of the base read as the story's own, and the second confirmer's proposed fix does not close it (git hashes the commit and the root tree it parses, no subtree). The round's default way: the base question answered only from objects the rule has hashed itself. LEFT TO the unit's second round, fix-create-own-file-r2 (U/.orch/fix_create_own_file_r2.py). The report-taker's measure, 81 cases through the real hook runner on the base and on the final mark (U/.check/fix-create-own-file-report-measure.txt): 81 cases: {'same': 57, 'block->allow': 24, 'allow->block': 0, 'other': 0}; of the 24 answers that turned from block to allow, 12 are the clause's own (own-02 to own-12, role-06) and 12 are not. The round's table: 9 of 9 held, played whole by the report-taker before the seal. Read on the sealed commit d9c58744fe73608529965da886f549a2fd04170a (its round, not closed).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py; next/tests/hooks/test_fix_create_own_file.py; rewrite/spec/rules/write-scopes.md"
+ },
+ {
+  "id": "ORCH-590",
+  "outcome": "left-for-builder",
+  "what_was_done": "Major, the report-taker's, by the orchestrating session's ruling: a file of the base that reaches a new path reads as the story's own (a base directory moved; an unread rename); the base's own wall is passed by the same move at the old path. The round's default: a named limit of the page. LEFT TO the unit's second round, fix-create-own-file-r2 (U/.orch/fix_create_own_file_r2.py). The report-taker's measure, 81 cases through the real hook runner on the base and on the final mark (U/.check/fix-create-own-file-report-measure.txt): 81 cases: {'same': 57, 'block->allow': 24, 'allow->block': 0, 'other': 0}; of the 24 answers that turned from block to allow, 12 are the clause's own (own-02 to own-12, role-06) and 12 are not. The round's table: 9 of 9 held, played whole by the report-taker before the seal. Read on the sealed commit d9c58744fe73608529965da886f549a2fd04170a (its round, not closed).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py; next/tests/hooks/test_fix_create_own_file.py; rewrite/spec/rules/write-scopes.md"
+ },
+ {
+  "id": "fix-create-own-file-C1-7",
+  "outcome": "left-for-builder",
+  "what_was_done": "OLDER THAN THE UNIT, NOT CAUSED BY IT; IT STOOD IN THE FIRST CONFIRMER'S SOURCES FILE ALONE AND REACHED NO FIXER: a planted .git pointer in a product directory makes every path under it read against the planted root, so a shell write to a file there passes as unclassified. LEFT TO THE UNIT OF THE WALLS' PATHS, fix-walls-paths, which the orchestrating session ruled out of 1.0 on 2026-12-04: the report-taker proposes a round of its own for the three (U/.orch/fix-create-own-file-join/README-report.txt, part 6); the create clause is made not to rest on them. The report-taker's measure, 81 cases through the real hook runner on the base and on the final mark (U/.check/fix-create-own-file-report-measure.txt): 81 cases: {'same': 57, 'block->allow': 24, 'allow->block': 0, 'other': 0}; of the 24 answers that turned from block to allow, 12 are the clause's own (own-02 to own-12, role-06) and 12 are not. The round's table: 9 of 9 held, played whole by the report-taker before the seal. Read on the sealed commit d9c58744fe73608529965da886f549a2fd04170a (its round, not closed).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py; next/plugins/vsdd-factory/py/vsdd/hooks/paths.py (landed code)"
+ },
+ {
+  "id": "fix-create-own-file-C2-3",
+  "outcome": "left-for-builder",
+  "what_was_done": "OLDER THAN THE UNIT, NOT CAUSED BY IT; IT STOOD IN THE SECOND CONFIRMER'S SOURCES FILE ALONE AND REACHED NO FIXER: a walled caller's shell write into the project's git directory passes every gate rule (a replace ref, packed-refs, a worktree's pointer, a branch ref). LEFT TO THE UNIT OF THE WALLS' PATHS, fix-walls-paths, which the orchestrating session ruled out of 1.0 on 2026-12-04: the report-taker proposes a round of its own for the three (U/.orch/fix-create-own-file-join/README-report.txt, part 6); the create clause is made not to rest on them. The report-taker's measure, 81 cases through the real hook runner on the base and on the final mark (U/.check/fix-create-own-file-report-measure.txt): 81 cases: {'same': 57, 'block->allow': 24, 'allow->block': 0, 'other': 0}; of the 24 answers that turned from block to allow, 12 are the clause's own (own-02 to own-12, role-06) and 12 are not. The round's table: 9 of 9 held, played whole by the report-taker before the seal. Read on the sealed commit d9c58744fe73608529965da886f549a2fd04170a (its round, not closed).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py; next/plugins/vsdd-factory/py/vsdd/hooks/paths.py (landed code)"
+ },
+ {
+  "id": "ORCH-591",
+  "outcome": "left-for-builder",
+  "what_was_done": "OLDER THAN THE UNIT, NOT CAUSED BY IT, the report-taker's: a row that may only create files in a class may move a whole directory of the base's files of that class (`mv tally tally2` passes every gate rule on the base and on the mark) and then create new files at the old paths. LEFT TO THE UNIT OF THE WALLS' PATHS, fix-walls-paths, which the orchestrating session ruled out of 1.0 on 2026-12-04: the report-taker proposes a round of its own for the three (U/.orch/fix-create-own-file-join/README-report.txt, part 6); the create clause is made not to rest on them. The report-taker's measure, 81 cases through the real hook runner on the base and on the final mark (U/.check/fix-create-own-file-report-measure.txt): 81 cases: {'same': 57, 'block->allow': 24, 'allow->block': 0, 'other': 0}; of the 24 answers that turned from block to allow, 12 are the clause's own (own-02 to own-12, role-06) and 12 are not. The round's table: 9 of 9 held, played whole by the report-taker before the seal. Read on the sealed commit d9c58744fe73608529965da886f549a2fd04170a (its round, not closed).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/rules/write_scopes.py; next/plugins/vsdd-factory/py/vsdd/hooks/paths.py (landed code)"
+ }
+]
