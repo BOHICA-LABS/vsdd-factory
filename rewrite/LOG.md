@@ -6367,3 +6367,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 23:28 on 2026-12-04: the sweep of the cutover's layout found one more unit with ORCH-489's fault (fix-plan-delta-base): its notes say so; a generic head on reading design pages is on the notes of twelve rounds at work. Written at 23:28.
 
 - 23:42 on 2026-12-04: e2e-smoke-owed ended; a fork takes its report; fix-origin-riders' sync round follows its stacking. Written at 23:42.
+
+- 23:42 on 2026-12-04: the linked-root sweep ended: one test on the trunk (the entry's), none in twelve units; ORCH-490 numbered (a team test calls claude --version from the PATH). Written at 23:42.
