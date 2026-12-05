@@ -6769,3 +6769,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - fix-delta-bug-report launched (ORCH-612, method words); row 58 names a consequence to the owner. Written at 13:46.
 
 - fix-story-owner-sentence stacked, the second level (12,830 passed, none failed). Written at 13:52.
+
+- The brownfield scout's fourth end read: ORCH-619 (the frame's descope in pull-request mode) and ORCH-620 (direct ends before the delta) numbered; row 59 asks the owner; a round for ORCH-619 is being cut. Written at 13:58.
