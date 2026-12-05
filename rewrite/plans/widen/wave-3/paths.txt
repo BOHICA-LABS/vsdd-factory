@@ -4144,3 +4144,18 @@ fix-baseline-exit  hunk next/tests/unit/test_baseline_green.py
 fix-baseline-exit  hunk next/tests/unit/test_baseline_ingest.py
 fix-baseline-exit  hunk next/tests/unit/test_baseline_record.py
 fix-baseline-exit  hunk next/tests/unit/test_survey_upkeep_baseline.py
+
+# The round fix-fast-route-child-stories (2026-12-05; cut from the stack's top): two entries of one root on landed code.
+# ORCH-600: on a fast route a child story whose delivery waits for a person gets no merge decision and the
+# frame's stuck rule opens blocked.feature; ORCH-594: a delivered child's closure stays open. The checkpoint
+# row child_stories serves every frame whose run admitted stories; the stuck rule spares a run whose child
+# waits; one sentence of two pages; two landed tests' stand-in deliveries brought level (a hunk line).
+fix-fast-route-child-stories  own  rewrite/findings/outcomes/fix-fast-route-child-stories*.json
+fix-fast-route-child-stories  own  next/tests/unit/test_fix_fast_route_child_stories.py
+fix-fast-route-child-stories  own  next/tests/unit/fix_fast_route_child_stories_breaks.json
+fix-fast-route-child-stories  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/row_units.py
+fix-fast-route-child-stories  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/outcome.py
+fix-fast-route-child-stories  hunk next/plugins/vsdd-factory/py/vsdd/state/route.py
+fix-fast-route-child-stories  hunk rewrite/spec/workflows/feature.md
+fix-fast-route-child-stories  hunk rewrite/spec/commands/checkpoint.md
+fix-fast-route-child-stories  hunk next/tests/unit/test_wf_feature_import.py

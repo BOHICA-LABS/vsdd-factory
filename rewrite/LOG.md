@@ -6725,3 +6725,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - fix-git-write-rows-r3 not closed (a permit wider than its ruling in four forms); ORCH-602 numbered; its fourth round launched Written at 11:59.
 
 - After the compaction: the landed top's own long checks all green; co-final-product-6 stacked (third level of the new stack); fix-baseline-exit launched; proof-team-2 built and proof-team-3's cut started; the director answered rows 41, 42 and 45 on the owner's behalf. Written at 12:06.
+
+- fix-fast-route-child-stories launched (ORCH-600 with ORCH-594); three forks prepare the rounds for ORCH-596 and ORCH-597 and co-final-product-9. Written at 12:09.
