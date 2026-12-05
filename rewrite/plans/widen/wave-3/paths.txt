@@ -4343,3 +4343,14 @@ fix-hosted-12  hunk next/tests/unit/test_origin_proof_runner.py
 fix-plan-schedule-loop  hunk next/plugins/vsdd-factory/py/vsdd/state/artifacts.py
 fix-plan-schedule-loop  hunk next/plugins/vsdd-factory/py/vsdd/state/cmd_validate.py
 fix-plan-schedule-loop  hunk rewrite/spec/commands/validate.md
+
+# The round fix-hub-flag-scan (2026-12-05; cut ahead from the top of its minute): one entry, a gate's check.
+# ORCH-631: at a hub F-CHOICE cannot measure a member whose flags are enabled: the scan lists the member's
+# head in the hub's repository. flags/plan_checks.py::_scan_counts hands the readers the member's own git
+# directory; the landed test gains two assertions after its `recorded` line (fix-hosted-11, which renamed
+# the same function's runbook some twenty lines above, lies under the base); a new test file and its table.
+fix-hub-flag-scan  own  rewrite/findings/outcomes/fix-hub-flag-scan*.json
+fix-hub-flag-scan  own  next/tests/unit/test_fix_hub_flag_scan.py
+fix-hub-flag-scan  own  next/tests/unit/fix_hub_flag_scan_breaks.json
+fix-hub-flag-scan  hunk next/plugins/vsdd-factory/py/vsdd/flags/plan_checks.py
+fix-hub-flag-scan  hunk next/tests/unit/test_hub_gates.py
