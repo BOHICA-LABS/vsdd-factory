@@ -6393,3 +6393,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 00:58 on 2026-12-05: a scout of the greenfield feature cycle started on the stopped third rehearsal (Write allowed by flag; not a proof; the leg's evidence snapshotted first). Written at 00:58.
 
 - 00:59 on 2026-12-05: the light round widen-hand-commits-1-r4 launched (ORCH-496). Written at 00:59.
+
+- 01:01 on 2026-12-05: the generators of fix-baseline-exit (ORCH-481) and fix-plan-owner (ORCH-482) written ahead of their base; my rulings for both as notes heads. Written at 01:01.
