@@ -241,26 +241,50 @@
  },
  {
   "id": "widen-team-handoff-r2-C2-1",
-  "outcome": "left-for-builder",
-  "what_was_done": "LEFT FOR THE ROUND widen-team-handoff-r3 (a light third round on the unit as it stands, prepared by U/.orch/team_handoff_r3.py): major, caused by the round's repair of the guard (WB-team-handoff-3) meeting the matcher of -C1-3: for a bound story run the two decision globs bind story.01 for S-9.01, so the run's own decision with no claim standing (D4 case 2) and another story's decision whose claim another clone holds (case 1) are WRITTEN where the base refused them; measured by the second confirmer and by the report-taker's own probe (units, red, demo and holdout right; the decision paths written four times of four; the top without the unit refuses all). Off the path of ordinary use; NOT STACKED AS IT STANDS BY THE ORCHESTRATING SESSION'S RULING THAT A GUARD DOES NOT LAND WIDER THAN IT STOOD.  AFTER THE SECOND ROUND the unit stands as 6bba5535c8bd3be15642c2f7b3ac38a547b41af2 on 8d872b13 (e2e-smoke-owed), one signed commit (the stopped replay finished with unit.sh continue); breaks on that tree: the unit's table {\"breaks\": 59, \"held\": 59, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}; team-claims' table {\"breaks\": 62, \"held\": 62, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}.",
+  "outcome": "fixed",
+  "what_was_done": "fixed in the round widen-team-handoff-r3: its own outcome file is the account.",
   "where": "next/plugins/vsdd-factory/py/vsdd/state/claims.py"
  },
  {
   "id": "widen-team-handoff-r2-C1-3",
-  "outcome": "left-for-builder",
-  "what_was_done": "LEFT FOR THE ROUND widen-team-handoff-r3 (a light third round on the unit as it stands, prepared by U/.orch/team_handoff_r3.py): major, team-claims' matcher (on the stack since team-claims; the unit holds the hunk line of claims.py): the star of the story scope's decision globs is greedy and binds the last piece of a dotted story id; with nothing bound a decision file of a story another clone holds is written. IT REACHED NO FIXER in the second round (the first confirmer wrote it into its sources file as another unit's; the second pass was given four other entries).  AFTER THE SECOND ROUND the unit stands as 6bba5535c8bd3be15642c2f7b3ac38a547b41af2 on 8d872b13 (e2e-smoke-owed), one signed commit (the stopped replay finished with unit.sh continue); breaks on that tree: the unit's table {\"breaks\": 59, \"held\": 59, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}; team-claims' table {\"breaks\": 62, \"held\": 62, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}.",
+  "outcome": "fixed",
+  "what_was_done": "fixed in the round widen-team-handoff-r3: its own outcome file is the account.",
   "where": "next/plugins/vsdd-factory/py/vsdd/state/claims.py"
  },
  {
   "id": "widen-team-handoff-r2-C2-2",
-  "outcome": "left-for-builder",
-  "what_was_done": "LEFT FOR THE ROUND widen-team-handoff-r3 (a light third round on the unit as it stands, prepared by U/.orch/team_handoff_r3.py): minor, tests only: the break row wb3-guard-whole-path was replaced, not carried onto the standing line; two tests are named by no row.  AFTER THE SECOND ROUND the unit stands as 6bba5535c8bd3be15642c2f7b3ac38a547b41af2 on 8d872b13 (e2e-smoke-owed), one signed commit (the stopped replay finished with unit.sh continue); breaks on that tree: the unit's table {\"breaks\": 59, \"held\": 59, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}; team-claims' table {\"breaks\": 62, \"held\": 62, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}.",
+  "outcome": "fixed",
+  "what_was_done": "fixed in the round widen-team-handoff-r3: its own outcome file is the account.",
   "where": "next/tests/unit/team_claims_breaks.json; next/tests/unit/test_team_claims_store.py"
  },
  {
   "id": "widen-team-handoff-r2-C2-3",
-  "outcome": "left-for-builder",
-  "what_was_done": "LEFT FOR THE ROUND widen-team-handoff-r3 (a light third round on the unit as it stands, prepared by U/.orch/team_handoff_r3.py): minor, tests only, not caused by the round: M-HELD's take command is held by its words alone; a break that drops its scope passes 189 tests.  AFTER THE SECOND ROUND the unit stands as 6bba5535c8bd3be15642c2f7b3ac38a547b41af2 on 8d872b13 (e2e-smoke-owed), one signed commit (the stopped replay finished with unit.sh continue); breaks on that tree: the unit's table {\"breaks\": 59, \"held\": 59, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}; team-claims' table {\"breaks\": 62, \"held\": 62, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}.",
+  "outcome": "fixed",
+  "what_was_done": "fixed in the round widen-team-handoff-r3: its own outcome file is the account.",
   "where": "next/tests/unit/test_team_handoff_release.py; next/tests/unit/team_handoff_breaks.json"
+ },
+ {
+  "id": "widen-team-handoff-r3-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "written by the round's first confirmer (the hyphen the star before `.<id>` allows was held by no test; the shipped kind spec-gap), fixed in its second pass and confirmed (1 of 1): Tests only, no product change, exactly the proposed resolution. In next/tests/unit/test_team_claims_store.py::test_guard_bound_run_story_matrix_over_the_decision_names three new assertions pin the shipped kind names on the mark's answer: claims._guard_targets('cycles/c1/decisions/spec-gap.S-1.01.json'), ('...spec-gap.S-1.01.md') and ('...blocked.S-1.01.json') each == [('story.S-1.01', 'c1', 'new')] (spec-gap is the one shipped kind whose name holds a hyphen; settle.py line 376 writes blocked.<story> and spec-gap.<story>). A new matrix kind 'decisions-spec-gap' (cycles/c1/decisions/spec-gap.S-9.01.json and spec-gap.S-0.02.json) joined _guard_free_matrix's paths and runs in the same test, so t AFTER THE THIRD ROUND the unit stands as dfe6d4810fd04d1d78c01c8e5c2d0986f77e637e on 8d872b13 (e2e-smoke-owed), one signed commit, sealed and folded; breaks on that tree: the unit's table {\"breaks\": 60, \"held\": 60, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}; team-claims' table {\"breaks\": 65, \"held\": 65, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}.",
+  "where": "next/tests/unit/test_team_claims_store.py; next/tests/unit/team_claims_breaks.json"
+ },
+ {
+  "id": "widen-team-handoff-r3-C1-2",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT THIS UNIT'S, AND IT REACHED NO FIXER (the first confirmer wrote it into its sources file for M2; it stood on team-claims before the unit): T-HOLD's duty (b), the sync's set-aside of a path another clone's claim covers, never finds the holder of a story scope: claims_sync.covering_candidates answers claims.covering's template triples, and _claim_at_covering reads cycles/<cycle>/claims/story.<id>.json, a file that never exists; so a clone's unpushed change to a story's unit, red record, demo, holdout evaluation or new decision, made before it fetched another clone's claim on that story, is published, not set aside. Read again in the code by the report-taker (README-r3-report.txt, point 4). A major on the path of two clones at one story (a take-over; a lost claim race); state/claims_sync.py is team-claims' own file and no round at work holds it: A ROUND OF ITS OWN once team-handoff is stacked (its rider: U/.orch/team-handoff-join/rider-r3-c1-2-sync-never-finds-a-story-holder.txt).",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/claims_sync.py (_holder_covering, covering_candidates, _claim_at_covering; read by _set_asides)"
+ },
+ {
+  "id": "ORCH-571",
+  "outcome": "left-for-builder",
+  "what_was_done": "LEFT FOR THE ROUND widen-team-handoff-r4 (a light fourth round on the unit as it stands, prepared by U/.orch/team_handoff_r4.py): major, on the path of a team's ordinary use, caused by the third round's repair of the matcher: ON THE UNIT AFTER ITS THIRD ROUND A PERSON ON A CLONE THAT DOES NOT HOLD A STORY'S CLAIM CANNOT SETTLE AN OPEN DECISION OF THAT STORY: `claim_not_held`. The design says the opposite in three places: 'covers_new: globs of files only the holder may create; anyone may change them afterwards, which is how a decision is opened by the holder and settled by any person' and 'A decision's settlement is covered by no claim: any person on any clone may settle any open decision' (the head of work-claim-scopes.toml), and 'A decision's settlement is never withheld' (T-HOLD). A story's claim is held for the unit (until the story is delivered, descoped, released or taken over), so it stands exactly while the story waits for a person: the holder's clone opens blocked.<story>, finding.<story>, spec-gap.<story> or plan.<story>, and a teammate who answers from another clone is refused. MEASURED through the ",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/claims.py::guard (the loop `for scope_id, cycle, _kind in covered:` never reads the kind: a covers_new match is judged like a covers_paths match, a change of a file that stands like its creation); shown by the round's repair of _compile (the star before `.<id>`), which closed the hole every such write passed through; next/plugins/vsdd-factory/py/vsdd/state/decisions.py::settle_decision (the caller: its write of the record is the refused write); rewrite/spec/tables/work-claim-scopes.toml (its head: covers_new, and the sentence on a decision's settlement)"
+ },
+ {
+  "id": "ORCH-572",
+  "outcome": "left-for-builder",
+  "what_was_done": "NOT THIS UNIT'S (state/decisions.py): A SETTLEMENT WHOSE RECORD WRITE IS REFUSED LEAVES THE DECISION LISTED AS 'SETTLED HERE AND NOT YET PUBLISHED' WHILE ITS RECORD STANDS OPEN. Measured on the last mark of team-handoff's third round (3474b913f79273328a196b5b2b57f39a37bdf59f), where the claim guard refused the record's write (the first entry of this file): decisions.settle_decision('blocked.S-9.01', 'retry') is refused claim_not_held; the record reads status open; the next call, on a clone that may write it, is refused `unpublished`: 'blocked.S-9.01@c-1 is settled here and not yet published (never): nothing acts on it until the remote holds it. vsdd sync'. T-SETTLE asks that the settling function write the id into sync.unpublish",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py::settle_decision (the id is written into sync.unpublished before the record's write; a refusal of that write does not take it out); read by decisions.unpublished_ids and by the `unpublished` refusal at the head of settle_decision"
  }
 ]

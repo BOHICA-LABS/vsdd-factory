@@ -6649,3 +6649,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - rehearse-v-green-2 read (README-21): NO at the plan review's cap; the two-hour step was one runaway model answer; ORCH-568 to ORCH-570 numbered Written at 09:14.
 
 - fix-decompose-story-cuts-r2 and co-final-product-7 launched; widen-proof-green-r5 resumed after a lost answer; early hosted-shape (3.15) and linked-temp checks started on the 31-level top Written at 09:20.
+
+- widen-team-handoff-r3 taken: sealed dfe6d481, not closed; ORCH-571 and ORCH-572 numbered; its fourth round launched in the narrow reach; a fork prepares team-mint's sync round Written at 09:22.
