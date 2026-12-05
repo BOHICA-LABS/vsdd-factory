@@ -6205,3 +6205,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 18:02 on 2026-12-04: the hosted trial's new reds read: two were the leg tool's own (repaired, in place), one a race with the clock (ORCH-460): fix-hosted-6 launched; ORCH-460 to ORCH-462 numbered; a second whole trial started. Written at 18:02.
 
 - 18:06 on 2026-12-04: the joins still owed read ahead in scratch: fifteen clean, three expected stops, one new stop of fix-origin-riders (a fork writes a resolver), one meeting noted for origin-proof; the director answered on parallel work. Written at 18:06.
+
+- 18:15 on 2026-12-04: the gauge said too slow; the queue at the model server measured by the short answers (42 s against 14 s an hour before): the brownfield ingest leg stopped, new lanes off the chain held; fix-review-data-r4 closed clean, sealed, folded, joining. Written at 18:15.
