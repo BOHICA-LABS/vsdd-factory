@@ -1,0 +1,12 @@
+[
+ {
+  "id": "fix-decompose-story-cuts-r2-C2-1",
+  "origin": "fix-decompose-story-cuts-r2, confirmation",
+  "severity": "minor",
+  "where": "next/tests/lint/test_fix_decompose_story_cuts.py (module docstring, lines 34-35)",
+  "problem": "A count in the lint's docstring that this pass's fix made stale. It is the class of fix-decompose-story-cuts-r2-C1-2: the module's text no longer says what the file holds. The docstring says 'The lint was written red on the sealed round dde46d10: the six step-2 cases fail its step-2 line, which holds neither sentence yet.' The pass added a seventh step-2 case, test_readiness_clause_stands_on_step_two, and left the count. Measured in a scratch clone of the mark ecab7096 (no remote): the method file was set to its text at dde46d10, and the unit's file was run from the clone's next/ through the main checkout's queue with <worktree>/next/.venv/bin/python -B -m pytest -q -p no:cacheprovider -rf tests/lint/test_fix_decompose_story_cuts.py. It gave '7 failed, 4 passed'. The seven: test_step_two_sentence_carriers_stand_once_with_their_operator_words, test_build_clause_stands_on_step_two, test_readiness_clause_stands_on_step_two, test_step_two_documents_the_kind_whose_agent_the_walls_grant_docs, test_step_two_readiness_names_are_the_plan_gates_lacks, test_step_two_paths_docs_is_the_docs_class_key, test_step_two_command_tokens_are_shipped_schema_keys. Nothing fails because of it. A reader who reruns the red finds one more failure than the docstring promises.",
+  "proposed_resolution": "In next/tests/lint/test_fix_decompose_story_cuts.py, change the docstring sentence so it says what the file holds now. For example: 'The lint was written red on the sealed round dde46d10: its seven step-2 cases fail that round's step-2 line, which holds neither sentence yet (six written in the round's first pass; the readiness-clause case in its second).' No assertion and no break row changes. Check it by running the unit's file on a copy whose method is dde46d10's: it gives 7 failed, 4 passed.",
+  "packages": ["A2b"],
+  "on_slice_path": false
+ }
+]

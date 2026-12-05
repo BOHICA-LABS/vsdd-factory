@@ -1,0 +1,14 @@
+[
+ {
+  "id": "fix-decompose-story-cuts-r2-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "ORCH-545's sentence is now held whole, as ORCH-559's is. In next/tests/lint/test_fix_decompose_story_cuts.py a constant READINESS_CLAUSE carries the sentence exactly as the round left it on the step-2 line ('A readiness chore is what the task names, built by `devops` (the scaffold, the harness, the CI), and carries no documentation: a README, a guide, any file of `paths.docs` that the spec asks for is a `docs` story of the outline (its green gate runs `docs_check`); beside the runbook's story of the Feature flags paragraph the outline plans no documentation the spec does not ask for.'), checked byte for byte against next/plugins/vsdd-factory/methods/decompose.md line 11 (count 1, step 2 still 728 characters, step 3 still 652, the file still its 32 lines; no word of the method changes); a new case test_readiness_clause_stands_on_step_two beside test_build_clause_stands_on_step_two asserts the clause stands once on the step-2 line, so dropping the restriction word or turning 'that the spec asks for is' to 'that the spec does not ask for is' turns it red. The derived cases stand unchanged (STEP_TWO_CARRIERS with its five operators, the walls test both directions, the planlib READINESS_ORDER test, the classes from_config test, the schema test) and no standing assertion was removed or weakened; the unit's file reads 11 passed through the queue. Two break rows added to next/tests/lint/fix_decompose_story_cuts_breaks.json, each naming the new case: B-r2-spec-asks-for-dropped (old '`paths.docs` that the spec asks for is', new '`paths.docs` is') and B-r2-spec-asks-for-turned (old 'that the spec asks for is', new 'that the spec does not ask for is'). The table was run WHOLE by rewrite/tools/run_breaks.py from the main checkout, the table named by its full path in this worktree: {\"breaks\": 16, \"held\": 16, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0} - every row held, both new rows shown red under their break.",
+  "where": "next/tests/lint/test_fix_decompose_story_cuts.py (constant READINESS_CLAUSE; case test_readiness_clause_stands_on_step_two); next/tests/lint/fix_decompose_story_cuts_breaks.json (rows B-r2-spec-asks-for-dropped, B-r2-spec-asks-for-turned); run_breaks.py 16/16 held"
+ },
+ {
+  "id": "fix-decompose-story-cuts-r2-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The stale comment of METHOD in next/tests/lint/test_fix_decompose_story_cuts.py, which still read '#: The file the round changed, one hunk on the line that begins step 3.', is reworded to what the lint holds now: '#: The outline's method: the lint reads its step-2 and step-3 lines.' No assertion and no break row changes; the docstring already said what the file holds.",
+  "where": "next/tests/lint/test_fix_decompose_story_cuts.py (comment of METHOD, line 47)"
+ }
+]

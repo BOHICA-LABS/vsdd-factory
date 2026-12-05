@@ -1,0 +1,193 @@
+[
+ {
+  "id": "B-base-step-three-restored",
+  "file": "next/plugins/vsdd-factory/methods/decompose.md",
+  "old": "3. Per epic its stories: `S-<epic>.<NN>`, each with its title, its contracts, `depends_on`, and one builder pass; a clone is a `facade` story, a port a `port` story; a story with a red gate is behaviour with its own tests (its test-writer writes them at its tests stage), so the outline cuts a contract into no story of tests alone and no story whose only work is the export or the wiring of behaviour another story of the outline delivers: that work rides in the story that delivers the behaviour; a contract is given to more than one story only where each delivers clauses of it the others do not, and each title says which; a bug is one `fix` story.",
+  "new": "3. Per epic its stories: `S-<epic>.<NN>`, each with its title, its contracts, `depends_on`, and one builder pass; a clone is a `facade` story, a port a `port` story.",
+  "tests": [
+   "tests/lint/test_fix_decompose_story_cuts.py::test_outline_cuts_contract_into_behaviour_stories"
+  ],
+  "why": "the base's step 3 says nothing of what a story is cut by, so an outline that writes a story of tests alone, or one whose only work is the export of another story's behaviour, is refused by no carrier of the line; the carriers test must fail"
+ },
+ {
+  "id": "B-no-tests-alone-clause-taken-out",
+  "file": "next/plugins/vsdd-factory/methods/decompose.md",
+  "old": " so the outline cuts a contract into no story of tests alone",
+  "new": "",
+  "tests": [
+   "tests/lint/test_fix_decompose_story_cuts.py::test_outline_cuts_contract_into_behaviour_stories"
+  ],
+  "why": "without the clause the line does not refuse a story of tests alone, the shape that stopped the leg's wave at its red gate; the carriers test must fail"
+ },
+ {
+  "id": "B-bug-clause-taken-out",
+  "file": "next/plugins/vsdd-factory/methods/decompose.md",
+  "old": "; a bug is one `fix` story.",
+  "new": ".",
+  "tests": [
+   "tests/lint/test_fix_decompose_story_cuts.py::test_outline_cuts_contract_into_behaviour_stories"
+  ],
+  "why": "without the clause the line does not gather a bug into one fix story with its regression test; the carriers test must fail"
+ },
+ {
+  "id": "B-the-documentation-put-back",
+  "file": "next/plugins/vsdd-factory/methods/decompose.md",
+  "old": "the export or the wiring of behaviour another story of the outline delivers",
+  "new": "the export, the wiring or the documentation of behaviour another story of the outline delivers",
+  "tests": [
+   "tests/lint/test_fix_decompose_story_cuts.py::test_outline_cuts_contract_into_behaviour_stories",
+   "tests/lint/test_fix_decompose_story_cuts.py::test_step_names_no_documentation"
+  ],
+  "why": "with the documentation back in the refusal the line forbids the runbook's docs story that line 19, the flag duties and the F-READY runbook_lacking check require; both the carriers test and the documentation test must fail"
+ },
+ {
+  "id": "B-story-of-a-contract-put-back",
+  "file": "next/plugins/vsdd-factory/methods/decompose.md",
+  "old": "a story with a red gate is behaviour with its own tests",
+  "new": "a story of a contract is behaviour with its own tests",
+  "tests": [
+   "tests/lint/test_fix_decompose_story_cuts.py::test_outline_cuts_contract_into_behaviour_stories"
+  ],
+  "why": "the definition scoped to a story of a contract reads over the kinds without a tests stage and contradicts the facade story named on the same line; the carriers test must fail"
+ },
+ {
+  "id": "B-no-word-taken-from-export-refusal",
+  "file": "next/plugins/vsdd-factory/methods/decompose.md",
+  "old": "and no story whose only work is the export",
+  "new": "and any story whose only work is the export",
+  "tests": [
+   "tests/lint/test_fix_decompose_story_cuts.py::test_outline_cuts_contract_into_behaviour_stories"
+  ],
+  "why": "without its no the clause reads as a demand for a story of the export alone, the shape whose red was got by taking delivered code out; the carriers test must fail"
+ },
+ {
+  "id": "B-title-rule-taken-out",
+  "file": "next/plugins/vsdd-factory/methods/decompose.md",
+  "old": ", and each title says which",
+  "new": "",
+  "tests": [
+   "tests/lint/test_fix_decompose_story_cuts.py::test_outline_cuts_contract_into_behaviour_stories"
+  ],
+  "why": "without the title rule two stories of one large contract need not say which clauses each delivers; the carriers test must fail"
+ },
+ {
+  "id": "B-rider-taken-out",
+  "file": "next/plugins/vsdd-factory/methods/decompose.md",
+  "old": ": that work rides in the story that delivers the behaviour",
+  "new": "",
+  "tests": [
+   "tests/lint/test_fix_decompose_story_cuts.py::test_outline_cuts_contract_into_behaviour_stories"
+  ],
+  "why": "without the rider the line refuses the export or wiring story but does not say the work rides in the delivering story, leaving the outline to drop it; the carriers test must fail"
+ },
+ {
+  "id": "B-only-taken-from-multi-story-clause",
+  "file": "next/plugins/vsdd-factory/methods/decompose.md",
+  "old": "more than one story only where each delivers",
+  "new": "more than one story where each delivers",
+  "tests": [
+   "tests/lint/test_fix_decompose_story_cuts.py::test_outline_cuts_contract_into_behaviour_stories"
+  ],
+  "why": "without its only the multi-story clause no longer restricts giving one contract to several stories, the S-1.03 shape of ORCH-539 (the confirmation's C2-1); the carriers test must fail"
+ },
+ {
+  "id": "B-r2-no-documentation-dropped",
+  "file": "next/plugins/vsdd-factory/methods/decompose.md",
+  "old": " and carries no documentation",
+  "new": "",
+  "tests": [
+   "tests/lint/test_fix_decompose_story_cuts.py::test_step_two_sentence_carriers_stand_once_with_their_operator_words"
+  ],
+  "why": "a readiness chore without the refusal reads to allow the README in a chore's work, which stopped the greenfield legs at their first story (ORCH-545); the step-2 carriers test must fail"
+ },
+ {
+  "id": "B-r2-docs-kind-wrong",
+  "file": "next/plugins/vsdd-factory/methods/decompose.md",
+  "old": "is a `docs` story of the outline",
+  "new": "is a `chore` story of the outline",
+  "tests": [
+   "tests/lint/test_fix_decompose_story_cuts.py::test_step_two_documents_the_kind_whose_agent_the_walls_grant_docs"
+  ],
+  "why": "with documentation given to the chore's kind the sentence grants devops a write class its walls row does not hold; the walls test must fail"
+ },
+ {
+  "id": "B-r2-readiness-names-short",
+  "file": "next/plugins/vsdd-factory/methods/decompose.md",
+  "old": "(the scaffold, the harness, the CI)",
+  "new": "(the scaffold, the harness)",
+  "tests": [
+   "tests/lint/test_fix_decompose_story_cuts.py::test_step_two_readiness_names_are_the_plan_gates_lacks"
+  ],
+  "why": "the parenthesis must carry every readiness lack the shipped plan gate names, in its order; the planlib test must fail"
+ },
+ {
+  "id": "B-r2-unasked-documentation-planned",
+  "file": "next/plugins/vsdd-factory/methods/decompose.md",
+  "old": "plans no documentation the spec does not ask for",
+  "new": "plans the documentation the product wants",
+  "tests": [
+   "tests/lint/test_fix_decompose_story_cuts.py::test_step_two_sentence_carriers_stand_once_with_their_operator_words"
+  ],
+  "why": "without its no the sentence demands the outline plan documentation no input asks for, the README nobody asked for that filled the greenfield legs' E-0 (ORCH-545); the step-2 carriers test must fail"
+ },
+ {
+  "id": "B-r2-spec-asks-for-dropped",
+  "file": "next/plugins/vsdd-factory/methods/decompose.md",
+  "old": "`paths.docs` that the spec asks for is",
+  "new": "`paths.docs` is",
+  "tests": [
+   "tests/lint/test_fix_decompose_story_cuts.py::test_readiness_clause_stands_on_step_two"
+  ],
+  "why": "with the restriction gone the line makes a docs story of documentation nobody asked for, whose green gate fails where docs_check is empty, as in both greenfield legs (ORCH-545); the readiness-clause test must fail"
+ },
+ {
+  "id": "B-r2-spec-asks-for-turned",
+  "file": "next/plugins/vsdd-factory/methods/decompose.md",
+  "old": "that the spec asks for is",
+  "new": "that the spec does not ask for is",
+  "tests": [
+   "tests/lint/test_fix_decompose_story_cuts.py::test_readiness_clause_stands_on_step_two"
+  ],
+  "why": "turned, the line first grants a docs story to documentation the spec does not ask for and then plans none, the contradiction that leaves a hurried outline to plan the README's story and meet the empty docs_check gate (ORCH-545); the readiness-clause test must fail"
+ },
+ {
+  "id": "B-r2-build-clause-dropped",
+  "file": "next/plugins/vsdd-factory/methods/decompose.md",
+  "old": " Where `build` is empty (`commands` of `vsdd -C <project dir> config --json`) no chore's title says that the product builds, installs or is published: the scaffold is the layout, the manifest's keys where `paths.manifests` names a manifest (`paths` of the same call), and an import the test command runs; where it names none the scaffold is the layout and an import the test command runs.",
+  "new": "",
+  "tests": [
+   "tests/lint/test_fix_decompose_story_cuts.py::test_build_clause_stands_on_step_two"
+  ],
+  "why": "without the sentence the outline may write into a chore's title an install the approved toolchain's empty build command cannot decide, the shape that ended rehearse-v-green-1 at its first story twice (ORCH-559); the build-clause test must fail"
+ },
+ {
+  "id": "B-r3-manifest-condition-dropped",
+  "file": "next/plugins/vsdd-factory/methods/decompose.md",
+  "old": " where `paths.manifests` names a manifest (`paths` of the same call),",
+  "new": "",
+  "tests": [
+   "tests/lint/test_fix_decompose_story_cuts.py::test_manifest_arm_carriers_stand_once_with_their_operator_words"
+  ],
+  "why": "with the condition gone the line asks for the manifest's keys whatever the project's [paths] hold and the unconditioned sentence of the sealed second round is back: a criterion that asks for a file no class holds can be met by no agent of any story (ORCH-586, the leg rehearse-x-green-1); the manifest-arm carriers case must fail"
+ },
+ {
+  "id": "B-r3-no-manifest-arm-dropped",
+  "file": "next/plugins/vsdd-factory/methods/decompose.md",
+  "old": "; where it names none the scaffold is the layout and an import the test command runs",
+  "new": "",
+  "tests": [
+   "tests/lint/test_fix_decompose_story_cuts.py::test_manifest_arm_carriers_stand_once_with_their_operator_words"
+  ],
+  "why": "without the arm the line says what the scaffold is only where a manifest is classed, and the outline of a project whose approved toolchain names none (`manifests = []`) is left without a sentence (ORCH-586); the manifest-arm carriers case must fail"
+ },
+ {
+  "id": "B-r3-paths-key-turned",
+  "file": "next/plugins/vsdd-factory/methods/decompose.md",
+  "old": " where `paths.manifests` names a manifest",
+  "new": " where `paths.source` names a manifest",
+  "tests": [
+   "tests/lint/test_fix_decompose_story_cuts.py::test_manifest_token_follows_the_shipped_tables"
+  ],
+  "why": "named after a key the shipped classes table does not give the manifests class, the sentence no longer follows the table (ORCH-586); the class-key case must fail"
+ }
+]
