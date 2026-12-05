@@ -6379,3 +6379,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 00:18 on 2026-12-05: fix-entry-empty-spec stacked as the ninth level (suite 12,137 passed, none failed, none flaky); e2e-smoke-owed's join starts above it. Written at 00:18.
 
 - 00:21 on 2026-12-05: proof-drivers' third round taken: the blocker of tests reaching the default claude is closed as measured; sealed; the greenfield tree takes it without the laid patch; ORCH-492 numbered and its fourth round launched. Written at 00:21.
+
+- 00:24 on 2026-12-05: the record made whole for a compaction; the third greenfield rehearsal ended NO in its feature phase (a fork reads it); three joins that were free since 22:37 are owed first: hand-commits-1, team-handoff, docs-user-2. Written at 00:24.
