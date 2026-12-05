@@ -1,0 +1,112 @@
+[
+  {
+    "id": "ORCH-504-rejected-read-taken-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+    "old": "    if str(decision.get(\"status\", \"\")) != \"rejected\":\n        return None\n    return decision\n",
+    "new": "    if str(decision.get(\"status\", \"\")) != \"rejected\":\n        return None\n    return None\n",
+    "tests": [
+      "tests/unit/test_fix_feature_dead_end.py::test_the_descope_takes_the_story_out_and_closes_the_cycle"
+    ],
+    "why": "the survey never sees the stored rejected decision, so the descope never happens and the dead-end case's survey answers without the close and the sentence"
+  },
+  {
+    "id": "ORCH-504-cycle-dropped-clause-taken-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py",
+    "old": "    if _descoped_feature(project, cycle):\n        return True\n    return False\n",
+    "new": "    if False:\n        return True\n    return False\n",
+    "tests": [
+      "tests/unit/test_fix_feature_dead_end.py::test_the_persons_close_repairs_a_killed_survey"
+    ],
+    "why": "the close refuses version_required without the clause, so the person's close of a descoped cycle that a killed survey left open fails"
+  },
+  {
+    "id": "ORCH-504-all-descoped-condition-taken-out",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py",
+    "old": "    return all(closure.get(\"descoped\") for closure in stories) and not any(\n        (closure.get(\"delivery\") or {}).get(\"merged_sha\") for closure in stories\n    )\n",
+    "new": "    return not any(\n        (closure.get(\"delivery\") or {}).get(\"merged_sha\") for closure in stories\n    )\n",
+    "tests": [
+      "tests/unit/test_fix_feature_dead_end.py::test_the_persons_close_after_the_descope_refuses_until_a_survey_ran"
+    ],
+    "why": "the close itself takes no story out: without the all-descoped condition the person's close right after the descope succeeds while the story closure still stands open"
+  },
+  {
+    "id": "ORCH-504-descoped-error-dropped",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+    "old": "        if answer.get(\"state\") != \"descoped\":\n            raise Stop(answer.get(\"error\") or f\"story {story} was kept\")\n        if answer.get(\"error\"):\n            # WR-survey-build-14: a worktree the removal could not take is\n            # loud, as the story and row surveys make it — through the notes\n            # on the merged path, in the sentence on the close path.\n            ctx.errors.append(str(answer[\"error\"]))\n            standing.append(f\"the worktree of {story} stands: {answer['error']}\")\n",
+    "new": "        if answer.get(\"state\") != \"descoped\":\n            raise Stop(answer.get(\"error\") or f\"story {story} was kept\")\n",
+    "tests": [
+      "tests/unit/test_fix_feature_dead_end.py::test_a_worktree_the_removal_could_not_take_is_named_in_the_answer"
+    ],
+    "why": "the error of a descoped answer whose worktree stands is dropped again, so the survey's answer no longer names the standing worktree"
+  },
+  {
+    "id": "ORCH-504-next-request-not-named",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+    "old": "        sentence = (f\"{sentence}; next: {ident} — /vsdd-factory:feature {ident}\")\n",
+    "new": "        sentence = sentence\n",
+    "tests": [
+      "tests/unit/test_fix_feature_dead_end.py::test_a_request_typed_before_the_descope_starts_after_it"
+    ],
+    "why": "the dead-end sentence no longer names the next queued request with its command, which the before-the-descope case holds the survey's answer to"
+  },
+  {
+    "id": "ORCH-504-fast-close-counts-descoped-again",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+    "old": "        if closure.get(\"descoped\"):\n            continue  # ORCH-504: a descoped story is settled, not owed\n        total += 1\n",
+    "new": "        if False:\n            continue  # ORCH-504: a descoped story is settled, not owed\n        total += 1\n",
+    "tests": [
+      "tests/unit/test_fix_feature_dead_end.py::test_one_merged_and_one_blocked_story_releases_the_merged_one"
+    ],
+    "why": "the descoped story counts as owed again, so the merged-and-blocked cycle's close rule reads false and the merged story is not released"
+  },
+  {
+    "id": "ORCH-504-standard-route-descoped-too",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py",
+    "old": "    if route not in (\"trivial\", \"bugfix\", \"hotfix\"):\n        return []\n    rejected = _rejected_frame_decision(ctx)\n",
+    "new": "    if False:\n        return []\n    rejected = _rejected_frame_decision(ctx)\n",
+    "tests": [
+      "tests/unit/test_fix_feature_dead_end.py::test_a_standard_route_rejected_decision_changes_nothing"
+    ],
+    "why": "with the route guard out a standard route takes the descope path too, and the standard case's survey stops with the dead-end sentence instead of listing its units untouched"
+  },
+  {
+    "id": "ORCH-504-cycle-close-page-sentence-reverted",
+    "file": "rewrite/spec/commands/cycle-close.md",
+    "old": "`drop`; or — ORCH-504 — a feature cycle whose route is a fast one\nor not yet written, whose `blocked.feature` decision is stored `rejected` (the person's `descope`),\nwhose every story closure is descoped and none of whose stories is merged: the cycle's whole work was\ndescoped out of it, so it closes with no version too. The close does not itself take the stories out —\nthe survey does — so a close typed between the person's `descope` and the next feature survey still\nasks for the version. The computed status is never read here: it would turn",
+    "new": "`drop`. The computed status is never read here: it would turn",
+    "tests": [
+      "tests/unit/test_fix_feature_dead_end.py::test_the_pages_state_the_dead_end_rule"
+    ],
+    "why": "the page no longer says the clause the code implements: the close page's D39 sentence loses the descoped fast route, whose every story is descoped and none merged"
+  },
+  {
+    "id": "ORCH-504-cycles-page-sentence-reverted",
+    "file": "rewrite/spec/topics/cycles.md",
+    "old": "When the person descopes the change out of a fast-route feature cycle — the frame's `blocked.feature`\ndecision stored `rejected` — the feature survey closes the cycle itself when no story is left that is\nneither merged nor descoped and none is merged, with no version: the close fields carry an empty\n`version`, and the request the record names reads `dropped`, not `done` (a request that was not\ndelivered; ORCH-504).\n\n",
+    "new": "",
+    "tests": [
+      "tests/unit/test_fix_feature_dead_end.py::test_the_pages_state_the_dead_end_rule"
+    ],
+    "why": "the topic page loses the sentence that the survey closes the descoped fast-route cycle with no version"
+  },
+  {
+    "id": "ORCH-504-change-request-page-sentence-reverted",
+    "file": "rewrite/spec/artifacts/change-request.md",
+    "old": "dropped`;\nat the descoped-feature close of [[topic:cycles]] the request the record names is not delivered, and it\nreads `dropped`, `blocked.feature` stored `rejected` being the close's authority).",
+    "new": "dropped`).",
+    "tests": [
+      "tests/unit/test_fix_feature_dead_end.py::test_the_pages_state_the_dead_end_rule"
+    ],
+    "why": "the change-request page's D7 sentence loses the descope close's dropped reading of the named request"
+  },
+  {
+    "id": "ORCH-504-feature-page-sentence-reverted",
+    "file": "rewrite/spec/workflows/feature.md",
+    "old": "([[topic:human-stops]], [[topic:amendments]]). A person's `descope` on the frame's `blocked.feature`\ndecision, stored `rejected`, takes the cycle's undelivered stories out by the story rule on a fast\nroute, or where the route was never written; a cycle with no story left that is neither merged nor\ndescoped, and none merged, is closed by the survey itself with no release — decision D39's close,\nthe next queued request named in the answer ([[topic:cycles]], [[command:cycle-close]]).\nThe close is judged by the tool's verdict, never by",
+    "new": "([[topic:human-stops]], [[topic:amendments]]). The close is judged by the tool's verdict, never by",
+    "tests": [
+      "tests/unit/test_fix_feature_dead_end.py::test_the_pages_state_the_dead_end_rule"
+    ],
+    "why": "the feature page's Ends paragraph loses what descope does on a fast route"
+  }
+]

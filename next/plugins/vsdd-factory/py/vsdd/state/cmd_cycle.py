@@ -5,7 +5,10 @@ only. Without ``--cycle`` the candidates are the open cycles and the closed
 ones whose close has work left; more than one is a usage error. The command
 closes a cycle whose ``release`` decision is stored ``approved``, or — since
 decision D39 — a never-released cycle whose ``brief`` or ``spec`` decision
-was settled ``drop``. A live run lock entry, a refused flush and a release
+was settled ``drop``, or — since ORCH-504 — a feature cycle of a fast route
+(or with no route yet) whose ``blocked.feature`` decision is stored
+``rejected`` and none of whose stories is merged: the cycle the person
+descoped out of. A live run lock entry, a refused flush and a release
 decision that is not approved each exit 1 with a remedy; a usage or
 environment error exits 2.
 """
@@ -17,7 +20,10 @@ import argparse
 from ..cli.dispatch import Command, Reply, Refuse
 from .store import StoreRefused
 
-_SUMMARY = "close a cycle that is released, or whose brief or spec was dropped (person only)"
+_SUMMARY = (
+    "close a cycle that is released, whose brief or spec was dropped, "
+    "or whose feature was descoped (person only)"
+)
 
 _VERSION_REMEDY = (
     "give the released version: vsdd cycle close --cycle <id> --version <version>"
@@ -143,7 +149,10 @@ def _release_row(inv, cycle: str) -> bool:
 
 def _dropped_row(inv, cycle: str) -> bool:
     """D39, row 2: a never-released cycle whose ``brief`` or ``spec``
-    decision was settled ``drop`` — the one home of the rule is
+    decision was settled ``drop`` — and, ORCH-504, a feature cycle of a
+    fast route (or with no route yet) whose ``blocked.feature`` decision is
+    stored ``rejected``, every story of it descoped and none merged — the
+    one home of the rule is
     :func:`cycles.cycle_dropped` (widen-survey-plan-r3-C1-2)."""
     from .cycles import cycle_dropped
 

@@ -54,7 +54,7 @@ show derived coverage and traceability
 
 ## vsdd cycle close
 
-close a cycle that is released, or whose brief or spec was dropped (person only)
+close a cycle that is released, whose brief or spec was dropped, or whose feature was descoped (person only)
 
 - needs: mounted
 - `--cycle <CYCLE>`: the cycle to close

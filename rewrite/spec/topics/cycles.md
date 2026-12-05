@@ -58,6 +58,12 @@ removed files stay in the state branch's history at the recorded commit. The liv
 full detail for the open cycle only, and its size is bounded by the size of the specification, not by how
 long the project has run. `state.prune_closed_cycles = false` keeps the detail ([[config:state]]).
 
+When the person descopes the change out of a fast-route feature cycle — the frame's `blocked.feature`
+decision stored `rejected` — the feature survey closes the cycle itself when no story is left that is
+neither merged nor descoped and none is merged, with no version: the close fields carry an empty
+`version`, and the request the record names reads `dropped`, not `done` (a request that was not
+delivered; ORCH-504).
+
 When the cycle closes the route starts `feature` with the oldest queued change request
 ([[artifact:change-request]]).
 

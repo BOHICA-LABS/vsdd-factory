@@ -33,7 +33,9 @@ When the decision settles again, the record is replaced and the request of an ol
 `dropped`; a record re-settled to a choice that wants no request drops its active request too.
 
 The queue is `status: queued`, in number order, oldest first; nothing else is queued (decision D7 at a
-close: the request the cycle record names becomes `done`, any other active one of the cycle `dropped`).
+close: the request the cycle record names becomes `done`, any other active one of the cycle `dropped`;
+at the descoped-feature close of [[topic:cycles]] the request the record names is not delivered, and it
+reads `dropped`, `blocked.feature` stored `rejected` being the close's authority).
 `queued` moves to `active` (which needs the cycle), `queued` or `active` to `dropped`, `active` to
 `done`; the same status again is a no-op and any other pair is refused. A unit a `blocked open-spike`
 settlement holds waits while its request is `active`; `requests_reconcile` makes that request `done`

@@ -1,0 +1,42 @@
+[
+  {
+    "id": "fix-feature-dead-end-C1-1",
+    "origin": "fix-feature-dead-end, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py (_descoped_feature, the clause of cycle_dropped); rewrite/spec/commands/cycle-close.md (D39's sentence)",
+    "problem": "CAUSED BY THE FIX. The new clause of cycle_dropped holds for a fast-route (or unrouted) feature cycle whose blocked.feature is stored rejected and none of whose stories is merged; it does not ask that the undelivered stories were taken out. So the person's `vsdd cycle close --cycle <id>`, typed right after `vsdd decide blocked.feature descope` (fact (2) of ORCH-504 is exactly this command, and the command's shipped summary now says it closes a cycle 'whose feature was descoped'), closes the cycle with no version while the story was never descoped: the story rule (units.py::descope: the worktree's proof, close_pull, the closure, the worktree) never runs. Measured on the mark cb592b5d in a scratch clone, world of the round's own test file (trivial route, S-9.01 admitted by one feature survey so its worktree is cut, the run lock released by `vsdd lock release --force`, then blocked.feature opened and settled descope): `vsdd cycle close --cycle feature-1 --json` -> exit 0, state closed, version '', requests ['CR-001'] (dropped); afterwards the closure of S-9.01 reads state 'open', descoped None, admitted_by 'plan', in a closed cycle, and its worktree .worktrees/S-9.01 and branch stand; nothing reports it. On a governed delivery the story's pull request would stay open on the host. On the base the same command refused ('feature-1 is open; give the released version'). The ruling's own heading of part (d) is 'a fast-route cycle WITH NO STORY LEFT THAT IS NEITHER MERGED NOR DESCOPED, and none merged', and cycle-close.md now says 'the cycle's whole work was descoped out of it', which is false on this path.",
+    "proposed_resolution": "In cycles.py::_descoped_feature add the condition of the ruling's heading: every story closure of the cycle is descoped (none left that is neither merged nor descoped) as well as none merged, e.g. stories = [c for c in closures_list(project, cycle) if c.get('workflow') == 'story']; return all(c.get('descoped') for c in stories) and not any((c.get('delivery') or {}).get('merged_sha') for c in stories) (an empty list still holds, so the unrouted case of (d2) is kept). The survey's own close in feature.py::_descope_out is unchanged (it descopes first), _settle_requests follows the same rule, and the person's close then refuses an undescoped cycle until the feature survey has taken the story out (the survey repeats and closes it). Say the condition in cycle-close.md's D39 sentence and the dropped row's docstring in cmd_cycle.py. Test in next/tests/unit/test_fix_feature_dead_end.py: descope settled, no survey, the person's `vsdd cycle close --cycle <id>` with no version refuses (exit 2, the version remedy) and the closure stays open; then one feature survey descopes and closes the cycle. Break row in fix_feature_dead_end_breaks.json: take the all-descoped condition out; the case fails.",
+    "packages": ["W6", "G5"],
+    "on_slice_path": true
+  },
+  {
+    "id": "fix-feature-dead-end-C1-2",
+    "origin": "fix-feature-dead-end, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py (_descope_out)",
+    "problem": "CAUSED BY THE FIX. _descope_out drops the `error` of a descope answer whose state is 'descoped' (the worktree could not be removed), while the other two callers of the same rule make it loud (surveys/units.py:188-193 appends it to the notes, surveys/row_units.py:72-78 to ctx.errors; WR-survey-build-14: 'a worktree the removal could not take is loud'). Measured on the mark in a scratch clone: S-9.01 admitted by a feature survey (worktree cut), an untracked file written into the worktree (the partial work a blocked implement step leaves), blocked.feature settled descope, one feature survey: exit 1, error 'descoped: the feature was taken out of cycle feature-1; the cycle is closed with no release', config.notes [], the closure descoped, the cycle closed, and the worktree still standing; descope's own answer there is {'state': 'descoped', 'error': 'the worktree could not be removed: git worktree remove ... contains modified or untracked files, use --force to delete it'}. Nothing tells the person that the story's worktree, with its files, was left.",
+    "proposed_resolution": "In feature.py::_descope_out keep the error of a descoped answer: append it to ctx.errors (it reaches config.notes on the merged path, where the survey answers) and add it to the dead-end sentence on the close path (e.g. '; the worktree of S-x stands: <error>'), as units.py and row_units.py do. Test in test_fix_feature_dead_end.py: the world above (a worktree with an untracked file) asserts the survey's answer names the standing worktree; break row: drop the append; the case fails.",
+    "packages": ["W6"],
+    "on_slice_path": true
+  },
+  {
+    "id": "fix-feature-dead-end-C1-3",
+    "origin": "fix-feature-dead-end, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_fix_feature_dead_end.py (test_a_request_typed_before_the_descope_starts_after_it); next/tests/unit/fix_feature_dead_end_breaks.json",
+    "problem": "No test fails for part (e) of the ruling: the survey's dead-end sentence names the next queued request with its command (feature.py::_dead_end_sentence, '; next: CR-002 — /vsdd-factory:feature CR-002'). The account says it is held by the before-type and after-type request cases; they assert only 'no release' and the later survey's cycle. Measured in a scratch clone of the mark: replacing `sentence = (f\"{sentence}; next: {ident} — /vsdd-factory:feature {ident}\")` with `sentence = sentence` leaves tests/unit/test_fix_feature_dead_end.py at 10 passed (exit 0): NOT HELD. The behaviour itself is right today (the hand play on the mark printed the sentence with CR-002 and its command).",
+    "proposed_resolution": "In test_a_request_typed_before_the_descope_starts_after_it assert that the closing survey's error names 'CR-002' and '/vsdd-factory:feature CR-002', and in test_the_descope_takes_the_story_out_and_closes_the_cycle (no queued request) that it names no '/vsdd-factory:feature'; add a row to fix_feature_dead_end_breaks.json that removes the naming line of _dead_end_sentence, held by the first case.",
+    "packages": ["W6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-feature-dead-end-C1-4",
+    "origin": "fix-feature-dead-end, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py (_settle_requests)",
+    "problem": "PRE-EXISTING, NOT CAUSED BY THIS ROUND, and ruled out of it (the round's notes: 'the close of a cycle whose brief or spec was dropped is NOT changed'; the fixer reported it). Read at cycles.py:462-492 on the mark: a cycle closed with no version because its brief or spec decision was settled drop (D39) settles the request its record names `done` (delivered = 'done' unless the new descope clause holds), though nothing was delivered; only the descoped-feature close now makes it `dropped`.",
+    "proposed_resolution": "close-out: in cycles.py::_settle_requests make the named request `dropped` at every close with no version that cycle_dropped allows (the brief or spec drop included), and say it in D7's sentence on rewrite/spec/artifacts/change-request.md and in rewrite/spec/topics/cycles.md; test in tests/unit/test_cycles_close.py or a new file: a spec settled drop, the close with no version, the named request reads dropped; break: keep 'done' for the brief or spec drop; the case fails.",
+    "packages": ["close-out"],
+    "on_slice_path": false
+  }
+]

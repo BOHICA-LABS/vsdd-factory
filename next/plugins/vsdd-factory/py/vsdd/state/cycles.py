@@ -341,7 +341,12 @@ def cycle_dropped(project, cycle: str) -> bool:
     ``drop`` — the cycle was never released, so the close records no
     version (WR-survey-plan-18). The one home of the rule: ``cycle_close``
     and ``cycle close`` ask it here, never a copy
-    (widen-survey-plan-r3-C1-2)."""
+    (widen-survey-plan-r3-C1-2). One clause more (ORCH-504): a feature
+    cycle whose route is a fast one or not yet written, whose
+    ``blocked.feature`` decision is stored ``rejected`` — the person's
+    ``descope`` — whose every story closure is descoped and none of whose
+    stories is merged — was descoped out of the cycle: it closes with no
+    version too."""
     from .decisions import decision_read
     from .store import StoreRefused
 
@@ -352,7 +357,44 @@ def cycle_dropped(project, cycle: str) -> bool:
             continue
         if settled.get("status", "") != "open" and settled.get("choice", "") == "drop":
             return True
+    if _descoped_feature(project, cycle):
+        return True
     return False
+
+
+def _descoped_feature(project, cycle: str) -> bool:
+    """ORCH-504's clause of :func:`cycle_dropped`: a feature cycle whose
+    route is a fast one or not yet written, whose ``blocked.feature``
+    decision is stored ``rejected`` (read as the close reads the release's,
+    D6), whose every story closure is descoped — none left that is neither
+    merged nor descoped — and none of whose stories is merged: the cycle's
+    whole work was taken out of it, so there is no released version to
+    close with. The decision alone does not take the stories out — the
+    survey does (:func:`surveys.feature._descope_out`) — so a close typed
+    between the person's ``descope`` and the next survey still refuses
+    (fix-feature-dead-end-C1-1); an empty story list holds, the unrouted
+    case."""
+    from .decisions import decision_read
+    from .store import StoreRefused
+
+    record = cycle_read(project, cycle)
+    if record is None or str(record.get("kind", "")) != "feature":
+        return False
+    if str(record.get("route", "") or "") not in ("", "trivial", "bugfix", "hotfix"):
+        return False
+    try:
+        blocked = decision_read(project, f"blocked.feature@{cycle}")
+    except StoreRefused:
+        return False
+    if str(blocked.get("status", "")) != "rejected":
+        return False
+    stories = [
+        closure for closure in closures_list(project, cycle)
+        if closure.get("workflow") == "story"
+    ]
+    return all(closure.get("descoped") for closure in stories) and not any(
+        (closure.get("delivery") or {}).get("merged_sha") for closure in stories
+    )
 
 
 def cycle_close(project, cycle: str, *, version: str = "", now: str | None = None) -> dict:
@@ -430,11 +472,17 @@ def _settle_requests(project, cycle: str, record: dict) -> list[str]:
     """D7: the request the cycle record names becomes ``done`` — a queued one
     first made ``active`` with this cycle, the recovery of a kill between the
     opening's two writes (5.2 row 1) — and every other active one of the
-    cycle ``dropped``. The ids changed, in order."""
+    cycle ``dropped``. At the descope close of ORCH-504 — no version, the
+    cycle the clause of :func:`cycle_dropped` names — the named request
+    becomes ``dropped``: a request that was not delivered does not read
+    done. The ids changed, in order."""
     from .requests import requests_list, request_set
 
     changed: list[str] = []
     named = record.get("request", "")
+    delivered = "done"
+    if not str(record.get("version", "") or "") and _descoped_feature(project, cycle):
+        delivered = "dropped"
     for item in requests_list(project):
         if item["status"] == "done":
             continue
@@ -445,7 +493,7 @@ def _settle_requests(project, cycle: str, record: dict) -> list[str]:
         ):
             if item["status"] == "queued":
                 request_set(project, item["id"], status="active", cycle=cycle)
-            request_set(project, item["id"], status="done")
+            request_set(project, item["id"], status=delivered)
             changed.append(item["id"])
         elif item["cycle"] == cycle and item["status"] == "active":
             request_set(project, item["id"], status="dropped")

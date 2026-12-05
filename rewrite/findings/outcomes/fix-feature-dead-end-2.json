@@ -1,0 +1,20 @@
+[
+  {
+    "id": "fix-feature-dead-end-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "In cycles.py::_descoped_feature the clause of cycle_dropped now asks, beside the stored-rejected blocked.feature and the fast-or-absent route, that every story closure of the cycle is descoped and none is merged: stories = [story closures], return all(closure.get('descoped')) and not any((closure.get('delivery') or {}).get('merged_sha')). An empty story list still holds, so the unrouted case (d2) stands; the survey's own close in _descope_out needs the condition anyway, because it descopes first. The docstrings of cycle_dropped and _descoped_feature and the _dropped_row docstring in cmd_cycle.py say the condition; rewrite/spec/commands/cycle-close.md's D39 sentence says it and adds that the close does not itself take the stories out — the survey does — so a close typed between the person's descope and the next feature survey still asks for the version. New case test_the_persons_close_after_the_descope_refuses_until_a_survey_ran: descope settled and no survey run, the person's vsdd cycle close --cycle <id> with no version refuses (exit 2) with the closure still open and nothing closed; then one feature survey descopes the story (descoped = blocked.feature@<cycle>) and closes the cycle. New break row ORCH-504-all-descoped-condition-taken-out takes the all-descoped condition out; the case fails with it and the tool holds the row.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cycles.py (_descoped_feature, cycle_dropped docstring); next/plugins/vsdd-factory/py/vsdd/state/cmd_cycle.py (_dropped_row docstring); rewrite/spec/commands/cycle-close.md (D39 sentence); next/tests/unit/test_fix_feature_dead_end.py::test_the_persons_close_after_the_descope_refuses_until_a_survey_ran; next/tests/unit/fix_feature_dead_end_breaks.json (ORCH-504-all-descoped-condition-taken-out, held)"
+  },
+  {
+    "id": "fix-feature-dead-end-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "Part (e)'s naming of the next queued request is now guarded: test_a_request_typed_before_the_descope_starts_after_it asserts that the closing survey's answer names 'CR-002' and '/vsdd-factory:feature CR-002', and test_the_descope_takes_the_story_out_and_closes_the_cycle (no request queued) asserts that no '/vsdd-factory:feature' is named. New break row ORCH-504-next-request-not-named replaces the naming line of _dead_end_sentence with 'sentence = sentence' (the very break the finding measured as unnoticed); the tool holds the row against the first case.",
+    "where": "next/tests/unit/test_fix_feature_dead_end.py (test_a_request_typed_before_the_descope_starts_after_it, test_the_descope_takes_the_story_out_and_closes_the_cycle); next/tests/unit/fix_feature_dead_end_breaks.json (ORCH-504-next-request-not-named, held)"
+  },
+  {
+    "id": "fix-feature-dead-end-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "feature.py::_descope_out keeps the error of a descoped answer (the worktree the gentle removal could not take) instead of dropping it: it is appended to ctx.errors — which reaches the run's notes on the merged path, as units.py and row_units.py do (WR-survey-build-14) — and is added to the dead-end sentence on the close path as '; the worktree of S-x stands: <error>'; _dead_end_sentence took a standing parameter. New case test_a_worktree_the_removal_could_not_take_is_named_in_the_answer: a real story worktree holding an untracked file (cut with git worktree add, the way test_survey_build_units cuts one), descope settled, one survey — the answer names the standing worktree and 'could not be removed', the worktree still stands, the closure is descoped and the cycle closed. New break row ORCH-504-descoped-error-dropped drops the whole addition; the tool holds the row.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py (_descope_out, _dead_end_sentence); next/tests/unit/test_fix_feature_dead_end.py::test_a_worktree_the_removal_could_not_take_is_named_in_the_answer; next/tests/unit/fix_feature_dead_end_breaks.json (ORCH-504-descoped-error-dropped, held)"
+  }
+]

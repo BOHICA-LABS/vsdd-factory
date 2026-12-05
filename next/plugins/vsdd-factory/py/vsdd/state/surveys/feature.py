@@ -592,7 +592,11 @@ def _cycle(ctx) -> dict:
 
 
 def _fast_close(ctx) -> bool:
-    """D8: every story of the cycle is merged, one at least."""
+    """D8: every story of the cycle that is not descoped is merged, one at
+    least (ORCH-504: a story the frame's rejected ``blocked.feature``
+    descoped is settled — the cycle goes on to its release with what was
+    merged, and a cycle whose every story is descoped closes without one,
+    through :func:`cycles.cycle_dropped`)."""
     from ..cycles import closure_read, closures_list
 
     total = 0
@@ -600,8 +604,10 @@ def _fast_close(ctx) -> bool:
     for record in closures_list(ctx.root, ctx.cycle):
         if record.get("workflow") != "story":
             continue
-        total += 1
         closure = closure_read(ctx.root, ctx.cycle, "story", str(record.get("subject", ""))) or {}
+        if closure.get("descoped"):
+            continue  # ORCH-504: a descoped story is settled, not owed
+        total += 1
         if (closure.get("delivery") or {}).get("merged_sha"):
             merged += 1
     return total >= 1 and merged == total
@@ -622,7 +628,13 @@ def units(ctx) -> list:
     naming the story, as the story survey treats one: exit 1, the lock
     released (WR-survey-plan-C2-3). A corrupt store read rises (5.1:
     path H). A standard route lists none: its stories ride the
-    checkpoint, not the survey."""
+    checkpoint, not the survey.
+
+    The frame's ``blocked.feature`` stored ``rejected`` — the person's
+    ``descope`` (ORCH-504) — takes the undelivered stories out instead
+    (:func:`_descope_out`), and a fast-route cycle with nothing delivered
+    closes with no release; a route never written ends the same way, one
+    step earlier (no story can exist and nothing is merged)."""
     from ..admission import AdmissionError, admit
     from ..cycles import closures_list, cycle_read
     from ..story_unit import build
@@ -630,9 +642,21 @@ def units(ctx) -> list:
     from ..worktrees import WorktreeError
 
     cycle = cycle_read(ctx.root, ctx.cycle) or {}
-    route = str(cycle.get("route", "standard") or "standard")
+    raw_route = str(cycle.get("route", "") or "")
+    route = raw_route or "standard"
+    if raw_route == "":
+        # A route never written — the delta step itself blocked, `vsdd
+        # feature route` never ran (ORCH-504's (d2)): the same dead end one
+        # step earlier, and the same words end it.
+        rejected = _rejected_frame_decision(ctx)
+        if rejected is not None:
+            return _descope_out(ctx, rejected)
+        return []
     if route not in ("trivial", "bugfix", "hotfix"):
         return []
+    rejected = _rejected_frame_decision(ctx)
+    if rejected is not None:
+        return _descope_out(ctx, rejected)
     out = []
     for record in closures_list(ctx.root, ctx.cycle):
         if record.get("workflow") != "story":
@@ -647,3 +671,108 @@ def units(ctx) -> list:
             ) from exc
         out.append(build(ctx.root, ctx.cycle, story))
     return out
+
+
+def _rejected_frame_decision(ctx) -> dict | None:
+    """The frame's ``blocked.<workflow>`` decision of this cycle when its
+    status is stored ``rejected`` — the person's ``descope`` (ORCH-504) —
+    else ``None``. The stored status, read as the close reads the
+    release's (D6: the record through the reader's door, never the
+    computed status): the same refusal of an id that names no decision
+    reads as no rejected decision here."""
+    from ..decisions import decision_read
+    from ..store import StoreRefused
+
+    try:
+        decision = decision_read(
+            ctx.root, f"blocked.{ctx.frame.workflow}@{ctx.cycle}"
+        )
+    except StoreRefused:
+        return None
+    if str(decision.get("status", "")) != "rejected":
+        return None
+    return decision
+
+
+def _descope_out(ctx, decision: dict) -> list:
+    """The rejected decision's work (ORCH-504): every story closure of the
+    cycle that is neither merged nor descoped is taken out by the story's
+    own rule (:func:`surveys.units.descope`), the frame's decision as the
+    one that descoped it — the qualified id is passed, so the closure's
+    ``descoped`` names ``blocked.feature@<cycle>`` and is not rewritten to
+    a story's id. A story the rule keeps stops the survey with the rule's
+    own error, and the next survey repeats. With nothing left that is
+    neither merged nor descoped and none merged, the survey closes the
+    cycle itself with no version — decision D39's close, through
+    :func:`cycles.cycle_close`, as the release survey closes one — and
+    stops with the sentence the script ends cleanly on; a close the store
+    refuses is an answer the survey names (5.1)."""
+    from ..cycles import closure_read, closures_list, cycle_close
+    from ..store import StoreError
+    from ..surveys import Stop
+    from ...config import load
+    from .units import descope
+
+    config = load(ctx.root / ".factory" / "factory.toml")
+    qualified = f"blocked.{ctx.frame.workflow}@{ctx.cycle}"
+    standing: list[str] = []
+    for record in closures_list(ctx.root, ctx.cycle):
+        if record.get("workflow") != "story":
+            continue
+        story = str(record.get("subject", ""))
+        closure = closure_read(ctx.root, ctx.cycle, "story", story) or {}
+        if (closure.get("delivery") or {}).get("merged_sha"):
+            continue
+        if closure.get("descoped"):
+            continue
+        mine = dict(decision, id=qualified)
+        answer = descope(ctx.root, ctx.cycle, story, mine, config=config)
+        if answer.get("state") != "descoped":
+            raise Stop(answer.get("error") or f"story {story} was kept")
+        if answer.get("error"):
+            # WR-survey-build-14: a worktree the removal could not take is
+            # loud, as the story and row surveys make it — through the notes
+            # on the merged path, in the sentence on the close path.
+            ctx.errors.append(str(answer["error"]))
+            standing.append(f"the worktree of {story} stands: {answer['error']}")
+    if _merged_stories(ctx):
+        return []  # what was merged is released; the frame closes as today
+    try:
+        cycle_close(ctx.root, ctx.cycle)
+    except StoreError as exc:
+        raise Stop(f"cycle {ctx.cycle} could not be closed: {exc}") from exc
+    raise Stop(_dead_end_sentence(ctx, standing))
+
+
+def _merged_stories(ctx) -> list[str]:
+    """The cycle's story closures whose delivery is merged."""
+    from ..cycles import closure_read, closures_list
+
+    merged = []
+    for record in closures_list(ctx.root, ctx.cycle):
+        if record.get("workflow") != "story":
+            continue
+        closure = closure_read(ctx.root, ctx.cycle, "story",
+                               str(record.get("subject", ""))) or {}
+        if (closure.get("delivery") or {}).get("merged_sha"):
+            merged.append(str(record.get("subject", "")))
+    return merged
+
+
+def _dead_end_sentence(ctx, standing: list[str] | None = None) -> str:
+    """The answer the survey stops with (ORCH-504): the feature was
+    descoped, the cycle is closed with no release, the worktree a removal
+    could not take is named (fix-feature-dead-end-C1-2), and the next
+    queued request is named with its command when one stands — the words
+    the queued stop answers in, which the shipped script ends cleanly on."""
+    from ..requests import requests_list
+
+    sentence = (f"descoped: the feature was taken out of cycle {ctx.cycle}; "
+                f"the cycle is closed with no release")
+    for reason in standing or []:
+        sentence = f"{sentence}; {reason}"
+    queued = requests_list(ctx.root, kind="change", status="queued")
+    if queued:
+        ident = str(queued[0]["id"])
+        sentence = (f"{sentence}; next: {ident} — /vsdd-factory:feature {ident}")
+    return sentence

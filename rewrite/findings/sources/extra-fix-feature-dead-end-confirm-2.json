@@ -1,0 +1,52 @@
+[
+  {
+    "id": "fix-feature-dead-end-C2-1",
+    "origin": "fix-feature-dead-end, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_fix_feature_dead_end.py; next/plugins/vsdd-factory/py/vsdd/state/cycles.py (_descoped_feature)",
+    "problem": "CAUSED BY THE FIX (its test). The all-descoped guard C1-1 added to cycles._descoped_feature is held only on one-story worlds, where all() and any() agree. Measured on the mark 9058dbfb in a scratch clone: replacing `return all(closure.get(\"descoped\") for closure in stories) and not any(` with `return any(...` leaves tests/unit/test_fix_feature_dead_end.py at 12 passed (NOT HELD). With that break, a two-story world (S-9.01 descoped by the first survey, S-9.02 kept because its worktree is not the story's work, the survey stopped) lets the person's `vsdd cycle close --cycle feature-1 --json` close with exit 0, state closed, version '', while S-9.02 stays open, admitted: C1-1's defect on a two-story cycle. With the shipped all() the same close refuses (exit 2). Not on the path of ordinary use: a test gap; the code is right today.",
+    "proposed_resolution": "Add a case to test_fix_feature_dead_end.py: two stories (_second_story), the second kept by _keep_story_worktree_elsewhere, descope settled, one feature survey (S-9.01 descoped, the survey stops on S-9.02); the person's `vsdd cycle close --cycle <id>` with no version refuses (exit 2) and S-9.02's closure stays open; then remove the stand-in tree, one survey descopes S-9.02 and closes the cycle. Add a row to fix_feature_dead_end_breaks.json that turns all( into any( in _descoped_feature, held by that case.",
+    "packages": ["W6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-feature-dead-end-C2-2",
+    "origin": "fix-feature-dead-end, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/surveys/feature.py (_dead_end_sentence)",
+    "problem": "CAUSED BY THE FIX (C1-2's). The standing-worktree reasons are placed before the next request's naming, and the shipped feature script cuts the summary of a stop with no run id (this stop answers run_id '') at 600 characters (workflows/feature.js:4735, why.slice(0, 600)). Each reason is the whole WorktreeError text, about 213 characters plus three times the worktree path (git's message is repeated, see C2-5). Measured on the mark: three stories with standing worktrees and CR-002 queued give a 2071-character sentence whose first 600 characters do not hold '/vsdd-factory:feature CR-002' (part (e) of the ruling lost from the summary); one story at the test's temp path gives 736 characters with no request at all. One story under a path of about 70 characters still fits, so the fast route's ordinary single story is not hit.",
+    "proposed_resolution": "In feature.py::_dead_end_sentence name the next request right after the base sentence and the standing worktrees after it, and name a standing worktree shortly in the sentence (e.g. '; the worktree of S-x stands (modified or untracked files): survey-upkeep repairs it') while the whole error goes to ctx.errors. Test in test_fix_feature_dead_end.py: two stories with standing worktrees (_standing_worktree) and CR-002 queued; the closing survey's error[:600] holds '/vsdd-factory:feature CR-002'. Break row: put the naming after the reasons again; the case fails.",
+    "packages": ["W6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-feature-dead-end-C2-3",
+    "origin": "fix-feature-dead-end, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_cycle.py (_run, the version refusal); rewrite/spec/commands/cycle-close.md",
+    "problem": "Not caused by round 2: the words are the base's, and C1-1's fix rightly brought the refusal back. Between the person's `descope` and the next feature survey, `vsdd cycle close` names a remedy that cannot work. Measured on the mark (and the same on the base 8c222376): `vsdd cycle close --cycle feature-1 --json` exits 2 with 'feature-1 is open; give the released version: vsdd cycle close --cycle <id> --version <version>'; with --version 1.1.0 it exits 1 with 'no approved release decision for feature-1; the release checkpoint is the authority'. These are ORCH-504's fact (2) word for word. cycle-close.md says each remedy is 'run by the refused caller' and now adds that this close 'still asks for the version'; the command's shipped summary (_SUMMARY, next/docs/reference/cli.md: 'or whose feature was descoped') leads a person who has just settled descope to this command. Only `vsdd status` (next: workflow feature) names the step that works.",
+    "proposed_resolution": "In cmd_cycle.py::_run, when cycle_dropped is false and the cycle's blocked.feature is stored rejected on a fast or unrouted feature route, refuse with a remedy that names the feature survey ('the descope is settled; the feature survey takes the stories out and closes the cycle: /vsdd-factory:feature'). Read that condition from one predicate in cycles.py beside _descoped_feature, not a copy. Change cycle-close.md's sentence from 'still asks for the version' to say this remedy. Test: in the world of test_the_persons_close_after_the_descope_refuses_until_a_survey_ran, assert that the refusal names '/vsdd-factory:feature'. Break: the version remedy again; the case fails.",
+    "packages": ["W6", "S3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "fix-feature-dead-end-C2-4",
+    "origin": "fix-feature-dead-end, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/cmd_cycle.py (module docstring, lines 8-11)",
+    "problem": "CAUSED BY THE FIX. The module docstring still gives round 1's rule: a fast or unrouted feature cycle 'whose blocked.feature decision is stored rejected and none of whose stories is merged'. It leaves out the condition that every story is descoped, which the C1-1 fix added and which the _dropped_row docstring of the same file, cycles.py and cycle-close.md now state.",
+    "proposed_resolution": "Write 'stored rejected, every story of it descoped and none merged' into the module docstring of cmd_cycle.py, in the same words as _dropped_row. It is a docstring, so it needs no test.",
+    "packages": ["W6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-feature-dead-end-C2-5",
+    "origin": "fix-feature-dead-end, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/worktrees.py (_classified)",
+    "problem": "NOT THIS UNIT'S FILE, NOT CAUSED BY THIS UNIT. The WorktreeError of a failed git call repeats git's message: _classified builds f'{message} {stderr.strip()}' where message, str(GitError), already carries the stderr. Measured on the mark: a descope whose gentle removal is refused answers 'the worktree could not be removed: git worktree remove <p> exited 128: fatal: '<p>' contains modified or untracked files, use --force to delete it fatal: '<p>' contains modified or untracked files, use --force to delete it'. Every answer that relays the error doubles in length (it feeds C2-2's cut).",
+    "proposed_resolution": "close-out: in worktrees.py::_classified append the stderr only when str(exc) does not already end with it, or build the message from GitError's own parts. Test in a worktrees test: a refused `git worktree remove` gives an error in which git's 'contains modified or untracked files' appears once. Break: the old join; the case fails.",
+    "packages": ["close-out"],
+    "on_slice_path": false
+  }
+]

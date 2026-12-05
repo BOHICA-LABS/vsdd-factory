@@ -149,7 +149,12 @@ part of this workflow by default; `discover` in `assess` mode can be run on the 
 ## Where it stops for a person, and what it returns
 
 Ends: fast routes end with nothing to decide; the standard route ends at decision `spec`
-([[topic:human-stops]], [[topic:amendments]]). The close is judged by the tool's verdict, never by
+([[topic:human-stops]], [[topic:amendments]]). A person's `descope` on the frame's `blocked.feature`
+decision, stored `rejected`, takes the cycle's undelivered stories out by the story rule on a fast
+route, or where the route was never written; a cycle with no story left that is neither merged nor
+descoped, and none merged, is closed by the survey itself with no release — decision D39's close,
+the next queued request named in the answer ([[topic:cycles]], [[command:cycle-close]]).
+The close is judged by the tool's verdict, never by
 the step names, and the result's summary is the script's own when the review did not converge.
 A close the checkpoint refuses is an answer: the run ends `failed` and the summary keeps the
 checkpoint's reason whole, naming the run's work finished when it is. A close the checkpoint
