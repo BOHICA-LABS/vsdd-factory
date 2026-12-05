@@ -112,11 +112,13 @@ input is read with the same walk: the substitution `< <(…)` that stands on the
 or on the empty carrier segment after a subshell feeds the group, and the group blocks when that
 substitution's own level carries a download and a member of the group runs the group's pipe —
 `{ bash; } < <(curl …)` and `(sh) < <(curl …)` block, while `{ jq .; } < <(curl …)` passes.
-Two readings of the reader's own side stay open, named so that a person knows what the rule does
+Three readings of the reader's own side stay open, named so that a person knows what the rule does
 not see: a descriptor opened `n<` straight from a download's process substitution is read as one
 from elsewhere, so `{ sh <&3; } 3< <(curl …)` passes though the member reads the download through
-`<&3`; and a `case` inside a group is left unread, so
-`curl … | { case x in *) sh;; esac; }` passes though the arm's shell runs the download.
+`<&3`; a `case` inside a group is left unread, so
+`curl … | { case x in *) sh;; esac; }` passes though the arm's shell runs the download; and a brace
+group inside the process substitution a reader takes is left unread, so
+`cat <(curl … | { cat; }) | sh` passes.
 The fix a refused person reads: download to a file, read it, and only then run it.
 
 ## Siblings

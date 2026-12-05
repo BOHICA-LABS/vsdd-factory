@@ -1,0 +1,12 @@
+[
+  {
+    "id": "co-final-spec-3-C1-1",
+    "origin": "co-final-spec-3, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/rules/spike-bounds.md (the [[rule:read-walls]] bullet, lines 161-163)",
+    "problem": "Not caused by co-final-spec-3, and not this unit's file. The rider of AU-S2-09 for this round says the copy on rules/spike-bounds.md ('The cached-finding rule completes it ...') is already made and 'the sentence is gone'. On this round's base 8d872b13 and on its mark 4afd1a63 the sentence still stands and still restates the covers condition in prose, with no link: 'The cached-finding rule completes it: `spike open` returns an earlier finding only to an asker whose deny set the earlier entry's `read_deny` covers.' The rule's full statement is in rewrite/spec/artifacts/spike-ledger-entry.md ('Returning an earlier finding'), and the code is state/spikes.py::_cached_finding with covers() at :443. The copy also leaves out the walled condition that _cached_finding applies (entry_walled and not every_reads). topics/spikes.md step 2 links this sentence as the rule that 'decides when it is returned'. This is one more copy of the spike reuse rule, the class AU-S2-09 is about. Off the path of ordinary use; all copies agree with the code today except for the missing walled condition.",
+    "proposed_resolution": "On rewrite/spec/rules/spike-bounds.md, replace the restated condition with the link the rider meant: 'The cached-finding rule of [[artifact:spike-ledger-entry]] completes it.' (no condition restated). Check: python3 -B rewrite/tools/spec_lint.py reports 0 problems; the page stays under 16,384 bytes. A spec round, no test.",
+    "packages": ["H8"],
+    "on_slice_path": false
+  }
+]

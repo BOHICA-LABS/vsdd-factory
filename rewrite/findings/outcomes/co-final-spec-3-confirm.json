@@ -1,0 +1,20 @@
+[
+  {
+    "id": "S5P-N12",
+    "outcome": "not-fixed",
+    "what_was_done": "Half (a) is made and reads back: row 44 of rewrite/spec/platform.md says Proven from the project root, a session started in a story worktree and a step's own platform worktree, by both Glob forms and the Read, which is what ~/.cache/vsdd-factory/e2e/probe-s5p-n12-1.table.txt rows 2-4 say (FOUND AND READ, exit 0); the block '### 44 (remaining leg)' is gone and 'Related lists:' stands. Half (b) is not made: no page of rewrite/spec records the screenshot probe (grep for browser_take_screenshot and playwright/mcp@0.0.86 finds only tool-sets.md and plugin-manifest.md, neither with the probe). The page is at 16,236 of 16,384 bytes; the confirmer's tightest row keeping every fact is 304 bytes, so half (b) cannot fit, as the fixer says. The round's rider allowed leaving half (b), but the outcome record co-final-spec-3.json marks the whole finding `fixed`, which would close S5P-N12 in the ledger with half (b) unrecorded. Off the path of ordinary use (the probe answered yes; only the record is missing).",
+    "where": "rewrite/spec/platform.md; rewrite/findings/outcomes/co-final-spec-3.json (the S5P-N12 row)"
+  },
+  {
+    "id": "ORCH-500",
+    "outcome": "not-fixed",
+    "what_was_done": "The seven sites the fixer names are made and read back (settle_decision is the call at next/plugins/vsdd-factory/py/vsdd/rules/decisions.py:191 into state/decisions.py:718 with the id, the choice, the values, the note and the session id; sources: line kept). One body pointer to an old design document is left: step 1 of the flow, line 25, '`decide` is a person-only skill in the agents-skills roster', names the roster of agents-skills.md (rewrite/history/design-v1/agents-skills.md, the source agents-skills.md#2.12 of skills/decide.md). A standing registry row holds the fact: [[table:roster]], whose [skills] table has `decide = \"person\"` (next/tests/lint/roster.toml:55).",
+    "where": "rewrite/spec/rules/decisions.md (line 25)"
+  },
+  {
+    "id": "co-spec-riders-C1-3",
+    "outcome": "not-fixed",
+    "what_was_done": "The count is gone from both pages, and the confirmer's walk of the 20 agent files' tools lines gives the same five without Bash (adversary, code-reviewer, researcher, scenario-reviewer, security-reviewer). But the finding's own read-back against next/plugins/vsdd-factory/agents/*.md fails on the reason that was kept: 'the agents that review have no shell' (rules/step-results.md:147, topics/risks-pipeline.md:16). Two of the six agents of the reviewer tier have Bash: ui-reviewer (agents/ui-reviewer.md tools line; workflows/verify.js:4826 runs it as a review step) and holdout-evaluator (agents/holdout-evaluator.md). [[topic:tool-sets]] rows say so too (SHELL for both). So the sentence says more than the tree, as the old 'every pipeline reviewer among them' did.",
+    "where": "rewrite/spec/rules/step-results.md; rewrite/spec/topics/risks-pipeline.md"
+  }
+]

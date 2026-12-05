@@ -13,8 +13,9 @@ The risks the pipeline design names and what mitigates each.
 - Effect: settled. The platform probe of 2026-11-23 showed that the hook on `StructuredOutput`
   receives the whole result and that a block makes the agent correct it and return again.
 - Mitigation: none now. A later platform release could change it. The weekly conformance tier
-  re-checks it. There is no `vsdd step record` command: nine of the twenty agents have no shell, so
-  that fallback could not have worked. If the behaviour ever changes, the hook stores the result at
+  re-checks it. There is no `vsdd step record` command: the adversary, the code-reviewer, the
+  security-reviewer and the scenario-reviewer have no shell, so that fallback could not have worked.
+  If the behaviour ever changes, the hook stores the result at
   agent stop from the subagent's transcript, which needs no tool in the agent, and grounding moves
   into the verdict computation.
 

@@ -76,7 +76,9 @@ A subagent never receives it. It contains no file contents and nothing from the 
 
 ## Team use (decision D33; built when the build widens)
 
-Not on the thin slice path. Two lines are added after "Running", both read from files with no fetch:
+Not on the thin slice path. Two lines are added after the core section's lines, not after the "Running"
+line — both ride the claims section's `running` slot, and the renderer takes each section's lines in
+the section table's order — and are read from files with no fetch:
 "Yours:" with the work claims this clone holds, and "Elsewhere:" with those other clones hold, each with
 its person and its clone's label, at most three and then a count. "State problems" gains the last
 sync's outcome when it is not `synced`, anything unpublished, unknown or set aside, a push whose lost

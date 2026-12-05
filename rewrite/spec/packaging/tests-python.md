@@ -26,7 +26,8 @@ Directories and what they test:
   `sh py/launch.sh hook gate` on a `Bash` call fills the launcher's bytecode cache, then twenty warm
   launches are timed. The median must stay under the bound of the machine the test runs on: 120 ms on
   macOS, 250 ms on Linux, and 400 ms on a GitHub hosted runner of either system (`GITHUB_ACTIONS` exactly
-  `true`). The hosted legs read it on every push and pull request (the `hooks` part of the CI's `unit`
+  `true`). The hosted legs read it on every pull request and every push to the integration branches
+  (`main`, and `develop` until cutover step X6) ([[packaging:ci]]) (the `hooks` part of the CI's `unit`
   job) and in the release's `verify` (`tools/check.py`, the whole check); a unit's own run of the widening
   leaves it out with `--deselect tests/hooks/test_latency.py`, and it is read alone, on a quiet machine,
   at a wave's close. Run 46810807935 read 186 ms (ubuntu py3.11), 268 ms (ubuntu py3.15) and 261 ms

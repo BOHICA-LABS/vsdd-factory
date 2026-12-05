@@ -1,0 +1,8 @@
+[
+  {
+    "id": "S5P-N12",
+    "outcome": "not-fixed",
+    "what_was_done": "No spec page changed, as asked: rewrite/spec/platform.md is not in the fixer's diff (4afd1a63..68cece08), it stays at 16,236 bytes, and row 44 (half (a)) still reads back against ~/.cache/vsdd-factory/e2e/probe-s5p-n12-1.table.txt rows 2-4. The resolution text for half (b) is in both record files and matches the table's leg (b) rows (demo-declared and demo-headless LANDS IN demo/, exit 0; demo-headless-nosandbox NOT MEASURED) and case B1 of U/.orch/probe-s5p-n12/ROW-SENTENCES.txt. What is still wrong: the field the ledger reads still says the whole finding is fixed. The S5P-N12 row has \"outcome\": \"fixed\" in rewrite/findings/outcomes/co-final-spec-3.json, and again in co-final-spec-3-2.json, the later file, which wins in the ledger's order (rewrite/tools/findings.py: outcomes applied in order, one per id; status = outcome[\"outcome\"]). The word left-for-builder appears only in the prose of what_was_done. ACTIVE = {open, not-fixed, left-for-builder} (findings.py:30), and the by-package lists hold only ACTIVE findings. So the ledger closes S5P-N12, and half (b) reaches no package's list. The -2 row also says the record 'no longer marks S5P-N12 fixed as a whole', which is false of its outcome field. Off the path of ordinary use.",
+    "where": "rewrite/findings/outcomes/co-final-spec-3-2.json and rewrite/findings/outcomes/co-final-spec-3.json (the S5P-N12 rows)"
+  }
+]

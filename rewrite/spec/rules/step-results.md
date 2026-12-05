@@ -144,9 +144,9 @@ it uses, whose names come from `<plugin>/schemas/step-result.schema.json` and
 
 The two platform facts under this rule were proven by the probe of 2026-11-23: the payload carries the
 whole result as `tool_input`, and a block makes the agent correct the result and return again. There is
-no `vsdd step record` command: nine of the twenty agents have no shell, every pipeline reviewer among
-them, so no fallback that needs a tool
-in the agent can stand in. If a later platform release changes the behaviour, the fallback is one that
+no `vsdd step record` command: the adversary, the code-reviewer, the security-reviewer and the
+scenario-reviewer have no shell, so no fallback that needs a tool in the agent can stand in. If a
+later platform release changes the behaviour, the fallback is one that
 needs no tool in the agent: the runner stores the result at `SubagentStop` from the subagent's
 transcript (`agent_transcript_path`), and ungrounded findings are marked advisory when the tool
 computes the verdict. The weekly conformance tier re-checks the two facts.

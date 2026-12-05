@@ -7,14 +7,14 @@ sources: [hooks.md#2.10, hooks.md#2.11.5, hooks.md#2.3, BLUEPRINT.md#4.11, BLUEP
 
 # decisions
 
-Together with [[rule:gate-guard]], what makes "a decision is settled only by a person" true
-(pipeline.md need H5). `pipeline.md` section 2.6 defines human stops as decisions. A decision is opened
+Together with [[rule:gate-guard]], what makes "a decision is settled only by a person" true: a human
+stop is a decision. A decision is opened
 only by the tool's checkpoint and settled only by a person.
 
 | Registration | |
 |---|---|
 | Kind | gate (nothing to refuse except a malformed or stale decision) |
-| Runs on | `UserPromptExpansion` with matcher `^vsdd-factory:decide$`, `onFailure: "block"`, timeout 30 s (hooks.md 2.3) |
+| Runs on | `UserPromptExpansion` with matcher `^vsdd-factory:decide$`, `onFailure: "block"`, timeout 30 s |
 | Result | `Block` when the function refuses; `Context` (with `decision.recorded` logged) when it succeeds |
 | Fails | closed — "a decision that could not be recorded must not look recorded; the person sees the reason and retypes" |
 | Relax | locked (decision D12) |
@@ -22,12 +22,12 @@ only by the tool's checkpoint and settled only by a person.
 ## The flow
 
 1. A person types `/vsdd-factory:decide <id> <choice> [key=value ...] [-- note]`. `decide` is a
-   person-only skill in the agents-skills roster, so the command is registered. `UserPromptExpansion`
+   person-only skill of the roster ([[table:roster]]), so the command is registered. `UserPromptExpansion`
    fires before any model reads the message, with `command_name` and `command_args` in the payload.
-2. The rule parses the arguments by one grammar (the blueprint's, BLUEPRINT.md#4.11): the id (which may
+2. The rule parses the arguments by one grammar: the id (which may
    be qualified, `release@hotfix-1.2.1`), the choice, then `key=value` pairs, then the note after `--`.
    Every value is named and a key may repeat; nothing is positional and nothing is quoted.
-3. The rule calls the state design's settle function (need S7) with the id, the choice, the pairs, the
+3. The rule calls the state layer's `settle_decision` with the id, the choice, the pairs, the
    note and the session id. That function checks that the decision is open, that the id is not
    ambiguous, that the choice and its keys are valid for the kind, and that the digest of what is being
    approved still matches. Then it writes the decision record, and nothing else: it promotes no file
@@ -63,7 +63,7 @@ subcommand on the `human_only` list (`decide`), whoever the caller is, including
 model. A person can still run it in their own terminal, where no hook applies, through the
 `~/.local/bin/vsdd` shim that `setup` installs.
 
-Parser fixtures (hooks.md 2.11.5): `spec approve variant=B topology=split`; `spec revise
+Parser fixtures: `spec approve variant=B topology=split`; `spec revise
 stage=contracts -- cover the offline case`; `ideas select pursue=ID-003,ID-007 reject=ID-004`;
 `finding.S-7.04 waive key=code:src/auth.rs:lockout key=test:tests/auth.rs:lockout_race -- accepted for
 the beta`; `finding.W-02 waive-coverage item=AC-3 -- covered by the manual check`; `blocked.S-7.04
@@ -72,11 +72,11 @@ colons and slashes but no spaces and no `=`, so it is a legal value.
 
 ## Event choice
 
-The design uses `UserPromptExpansion`, where `pipeline.md` names `UserPromptSubmit`, for one reason:
+The design uses `UserPromptExpansion`, not the platform's `UserPromptSubmit`, for one reason:
 the hooks documentation says `UserPromptSubmit` also fires for scheduled tasks, background subagent
 reports and messages from other sessions, so it does not prove that a person typed anything.
 `UserPromptExpansion` fires when a typed command expands. It requires `decide` to be a registered
-plugin command (need P4). The platform probe of 2026-11-23 proved this headless: the event fires with
+plugin command. The platform probe of 2026-11-23 proved this headless: the event fires with
 `command_name` and `command_args`, a hook can add context, and a block ends the prompt with no model
 turn. The `UserPromptSubmit` fallback is therefore not built.
 

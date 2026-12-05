@@ -67,7 +67,7 @@ CLAUDE.md observation (round 3).
 | 41 Bash sandbox against git | Proven | Sandbox on, nothing granted: every write under `.git/worktrees/` is refused (what lifts it: item 72); a refused `worktree add -b` leaves its branch |
 | 42 ten-minute foreground call | Proven | A 590 s call with timeout 600000 ran to its end in a step |
 | 43 call past its timeout | Proven, macOS | Backgrounded, then killed at the step's final response; a double-forked `setsid` worker survives; Linux open |
-| 44 Glob and Read on `.factory` | Proven | From a project-root working directory; from a story worktree unprobed |
+| 44 Glob and Read on `.factory` | Proven | From the project root, from a session started in a story worktree and from a step's own platform worktree: a step with Glob and Read alone finds the contract under the absolute `<project dir>/.factory/specs` and reads it (by Glob with `path` the absolute folder and by an absolute pattern alike; headless, Linux, Claude Code 2.1.336, 2026-12-04) |
 | 45 git hooks in a linked worktree | Proven | An automatic merge runs `pre-merge-commit`, an explicit commit `pre-commit`; a hook sees the worktree's tracked files only |
 | 46 expansion block; session end | Proven | Exit 2 ends a typed plugin command at zero turns; SIGTERM ends session and workflow; a workflow survives `/clear` (item 68) |
 | 47 headless ten-minute ceiling | Proven | `claude -p` stops background workflows ten minutes after the last turn unless a variable is set (below) |
@@ -208,14 +208,6 @@ What a `claude -p` run needs before it can deliver a story. The planner of [[pac
 - **How to test.** The rerun of item 43 on a Linux machine, sandbox off and on
 - **If it fails.** A job cannot outlive its step there, and a long gate fails out loud ([[topic:long-commands]])
 - **Why still open.** No Linux route with credentials, round 7 included
-
-### 44 (remaining leg)
-
-- **The design relies on.** A reviewer with no shell whose working directory is a story worktree finds a
-  contract by Glob under the absolute `<project dir>/.factory/specs`
-- **How to test.** One step with that working directory and the tools Glob and Read
-- **If it fails.** Contracts reach reviewers as paths in the story unit
-- **Why still open.** Round 4 probed the project root only
 
 Related lists: the packaging assumptions behind item 19 are [[packaging:packaging-assumptions]], and the hook
 design's own platform facts are [[topic:hook-platform-facts]]. The caller-identity fallbacks that item 27 feeds
