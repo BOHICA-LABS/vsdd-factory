@@ -6271,3 +6271,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 20:01 on 2026-12-04: team-delivery cut (after a stop on two meeting tests, ORCH-472) and its build launched; rules-bash's seventh round taken, its sync round launched; the line above the top reordered; fix-hosted-6 and co-final-spec ended. Written at 20:01.
 
 - 20:11 on 2026-12-04: fix-hosted-6 taken (24 of 24 on the raced test) and being joined by me above the line; path lines added for fix-origin-riders. Written at 20:11.
+
+- 20:12 on 2026-12-04: fix-demo-story ended after two passes; a fork seals it. Written at 20:12.
