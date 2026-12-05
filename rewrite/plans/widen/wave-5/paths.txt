@@ -715,3 +715,16 @@ hub-gates  hunk next/plugins/vsdd-factory/py/vsdd/gates/checks/scan.py
 hub-gates  hunk next/plugins/vsdd-factory/py/vsdd/gates/planlib.py
 hub-gates  hunk rewrite/spec/commands/feature-route.md
 hub-gates  hunk rewrite/spec/commands/gate-plan.md
+
+# hub-run, its sync round widen-hub-run-r2 (2026-12-04; U/.orch/hub-run-join/README-report.txt): the one file outside the unit's lines
+# that the join's ruling changes: hub-gates' test of the wave gate at a hub, whose last leg pins a meanwhile ('names no member') that
+# this unit's repo argument replaces (ORCH-401, WR-hub-gates-C2-4: U/.orch/hub-run-join/rider-hub-gates-C2-4.txt). One leg is
+# rewritten; hub-gates holds the file as its own; its sync round changes other tests of it.
+hub-run  hunk next/tests/unit/test_hub_gates.py
+
+# hub-run, its sync round widen-hub-run-r2, ONLY IF the orchestrating session gives it the finding of U/.orch/fix_hub_head_findings.json
+# (numbered; python3 -B U/.orch/hub_run_r2.py --also <its id>) AND the round fix-hub-head is stacked under it: the hub head made one call
+# (ORCH-207's last sentence): the function fix-hub-head wrote in row_hub.py and hub-gates' GH.hub_head both call this unit's
+# SH.head_of(SH.hub_heads(...)). hub-state holds row_hub.py as its own (stacked), hub-gates holds hubgate.py as its own.
+hub-run  hunk next/plugins/vsdd-factory/py/vsdd/state/surveys/row_hub.py
+hub-run  hunk next/plugins/vsdd-factory/py/vsdd/gates/hubgate.py
