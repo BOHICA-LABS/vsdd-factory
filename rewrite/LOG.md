@@ -6867,3 +6867,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - co-final-product-9 closed and sealed; ORCH-667 numbered; the worker is full (18 percent idle) with the early checks and suites. Written at 17:45.
 
 - x-green-1 played the script to its end (no proof); y-brown-ingest-1's release under pull-request delivery recorded no stage; both with forks. Written at 17:56.
+
+- README-43: the first sound evidence of a wave at a team, easy path only; ORCH-668 to ORCH-670 numbered. Written at 17:57.
