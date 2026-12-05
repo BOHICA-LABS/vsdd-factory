@@ -6241,3 +6241,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 18:58 on 2026-12-04: the leg's first resume stopped on its booked total (a killed session books its cap); resumed at 18:57 with a larger total: running. Written at 18:58.
 
 - 18:59 on 2026-12-04: fix-first-manifest's second fix pass cut by the model server at its last answer; the run started again by its run id. Written at 18:59.
+
+- 19:01 on 2026-12-04: the gauge said room: the brownfield ingest leg resumed; two real legs play. Written at 19:01.
