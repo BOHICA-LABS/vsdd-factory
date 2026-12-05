@@ -266,8 +266,13 @@ def _wave_rows(root, cycle_id: str, wave, waiting, runnable, held, effective,
         return answer
     # Rows 15 and 16: the open wave.
     if waiting and not runnable:
-        answer = _human("the decisions: " + ", ".join(dec for dec in waiting))
-        answer["args"]["decisions"] = list(waiting)  # D10: the ids are listed
+        # ORCH-597: the wave's own open decisions are named after the
+        # stories', the story's first — a person who settles one is not
+        # sent round for the other.
+        listed = list(waiting) + [dec for dec in _open_decisions_on(root, wave)
+                                  if dec not in waiting]
+        answer = _human("the decisions: " + ", ".join(dec for dec in listed))
+        answer["args"]["decisions"] = listed  # D10: the ids are listed
         return answer
     wave_decisions = _open_decisions_on(root, wave)
     if wave_decisions:
@@ -478,7 +483,9 @@ def _wave_state(root, cycle: str) -> tuple[str, list[str], list[str]]:
     """``(open wave, open decisions, runnable stories)`` — the inputs of rows
     15 and 16 (D12). The wave is open while its closure is not ``closed``,
     whatever its stories' deliveries; the wave row owes a run of the wave's
-    gate even after every story of the wave is delivered."""
+    gate even after every story of the wave is delivered. The stories walked
+    are the wave's survey units (ORCH-597): the plan's members and, after
+    them, every story a run of the wave admitted."""
     from .admission import open_wave
     from .cycles import closure_read
     from .story_unit import position
@@ -490,6 +497,17 @@ def _wave_state(root, cycle: str) -> tuple[str, list[str], list[str]]:
     stories = ((plan.get("waves") or {}).get(wave)) or []
     if not isinstance(stories, list):
         return wave, [], []
+    # ORCH-597: the survey's units of the wave stand beside the plan's
+    # members, in the plan's order first: a fix story a round of the wave
+    # admitted is a unit of the wave for the survey, and for the route
+    # beside it, read through the survey's own reader (the one reading,
+    # ORCH-165) so the two cannot drift.
+    from .surveys.units import cycle_units
+
+    stories = [str(story) for story in stories]
+    for story in cycle_units(root, cycle, "wave", wave):
+        if story not in stories:
+            stories.append(story)
     waiting: list[str] = []
     runnable: list[str] = []
     for story in stories:

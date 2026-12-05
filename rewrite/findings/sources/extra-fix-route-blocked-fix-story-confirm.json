@@ -1,0 +1,22 @@
+[
+ {
+  "id": "fix-route-blocked-fix-story-C1-1",
+  "origin": "fix-route-blocked-fix-story, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_fix_route_blocked_fix_story.py; rewrite/findings/outcomes/fix-route-blocked-fix-story.json",
+  "problem": "The account and the outcome record say no other state's answer changes. Three more states do change, and they are not reported. Each new answer is what the route table says, so the behaviour is right; what is missing is the record and a test that pins each answer. Measured with the landed builders, base c669c294 against mark fb599e41: (1) W1: the plan member S-9.01 waits on blocked.S-9.01, and beside it a fix story S-0.03 that a run admitted could run. The base answers human 'the decisions: blocked.S-9.01@c-1'; the mark answers {kind workflow, command wave}. (2) W7, row 10: a spec-gap amend request holds S-9.01 (the _survey_run and _settle_amend helpers of test_survey_story_routes.py), and beside it S-0.03 could run. The base answers {kind workflow, command feature, args {amend: true}}; the mark answers wave. (3) W8, the spike line: an open-spike request cache-infra holds S-9.01, and beside it S-0.03 could run. The base answers 'the stories wait on their settlement requests: S-9.01 on spike cache-infra'; the mark answers wave. In all three, `vsdd survey wave --json` exits 0 with units [S-9.01, S-0.03] on both trees, so the run the mark names can work the fix story. These answers follow from the ruling's (b) ('each is walked as a member is walked today'), and routes.toml's rows 10, the spike line and 16 read 'nothing else in the open wave can run'. But they go against the ruling's (3) ('the one answer that changes is ...') and the record's sentence. Only test_two_fix_stories_one_waiting_one_could_run_answer_wave guards the runnable path of an admission, and only in kind.",
+  "proposed_resolution": "(a) In next/tests/unit/test_fix_route_blocked_fix_story.py, add three tests built with the landed builders. W1: plan member blocked, fix story admitted with position red; assert next_step == {kind workflow, command wave, args {}}. W7: make, then _survey_run and _settle_amend as test_survey_story_routes.py builds them (copied, not imported from the test module), then a runnable fix story; assert wave. W8: the same with _settle_spike; assert wave. Each docstring names the base's answer and the table row that makes the new one right. Break: join an admission only to waiting, never to runnable (in route.py::_wave_state, make runnable.append conditional on the story being a plan member); all three go red, and so does test_two_fix_stories_one_waiting_one_could_run_answer_wave. Add that break as a row of next/tests/unit/fix_route_blocked_fix_story_breaks.json. (b) Correct the sentence 'no other state's answer changes' in rewrite/findings/outcomes/fix-route-blocked-fix-story.json so that it names these three departures as right, so that the report-taker passes them on.",
+  "packages": ["S3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "fix-route-blocked-fix-story-C1-2",
+  "origin": "fix-route-blocked-fix-story, confirmation",
+  "severity": "minor",
+  "where": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py",
+  "problem": "This is ORCH-597's class, found in the status. It is not this unit's file and not caused by this unit. status_report.py::_wave_counts reads only the plan's members of the open wave. In the leg's state A, played through bin/vsdd (mark fb599e41, project built by the fixer's _leg), the plain `vsdd status` prints 'Build: wave W-01, 1 of 1 stories delivered, 0 blocked.' and its 'Stories:' block lists S-9.01 alone. In the same report it prints 'Waiting on you (1): blocked.S-0.03' and 'Next: the decisions: blocked.S-0.03@c-1'. The wave's blocked fix story is missing from the build line's count.",
+  "proposed_resolution": "In next/plugins/vsdd-factory/py/vsdd/state/status_report.py::_wave_counts, read the wave's units the way route._wave_state now reads them: the plan's members in plan order, then surveys/units.py::cycle_units(root, cycle, 'wave', wave). Count a blocked admission under blocked and count it in stories; list it in the Stories block. Test: in the leg's state A (the builders of next/tests/unit/test_fix_route_blocked_fix_story.py::_leg), the build line reads '1 of 2 stories delivered, 1 blocked' (or whatever the owner rules for a blocked story's count) and the Stories block names S-0.03. Break: the plan's members alone.",
+  "packages": ["S2c"],
+  "on_slice_path": false
+ }
+]

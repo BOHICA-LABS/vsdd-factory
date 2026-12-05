@@ -1,0 +1,68 @@
+[
+ {
+  "id": "FB-reader-dropped",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+  "old": "    # ORCH-597: the survey's units of the wave stand beside the plan's\n    # members, in the plan's order first: a fix story a round of the wave\n    # admitted is a unit of the wave for the survey, and for the route\n    # beside it, read through the survey's own reader (the one reading,\n    # ORCH-165) so the two cannot drift.\n    from .surveys.units import cycle_units\n\n    stories = [str(story) for story in stories]\n    for story in cycle_units(root, cycle, \"wave\", wave):\n        if story not in stories:\n            stories.append(story)",
+  "new": "    stories = [str(story) for story in stories]",
+  "tests": [
+   "tests/unit/test_fix_route_blocked_fix_story.py::test_state_a_the_route_names_the_fix_storys_decision",
+   "tests/unit/test_fix_route_blocked_fix_story.py::test_state_b_the_storys_decision_then_the_waves"
+  ],
+  "why": "ORCH-597 itself: the survey's reader of the wave's units dropped — the route walks the plan's members alone, and a wave run's admitted fix story is invisible to it (state A answers workflow wave again)"
+ },
+ {
+  "id": "FB-admissions-not-collected",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+  "old": "        if story not in stories:\n            stories.append(story)",
+  "new": "        if story not in stories:\n            pass",
+  "tests": [
+   "tests/unit/test_fix_route_blocked_fix_story.py::test_state_a_the_route_names_the_fix_storys_decision"
+  ],
+  "why": "the reader runs but its admissions never join the walked stories: the survey's units are read and the route still answers wave while the fix story waits on a person"
+ },
+ {
+  "id": "FB-delivered-story-read-as-waiting",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+  "old": "        if position(root, cycle, story) == \"delivered\":\n            continue",
+  "new": "        if position(root, cycle, story) == \"delivered\":\n            pass",
+  "tests": [
+   "tests/unit/test_fix_route_blocked_fix_story.py::test_a_delivered_members_lingering_decision_is_not_read"
+  ],
+  "why": "a delivered story of the wave that the walk holds is read as open: its lingering decision enters waiting and row 15 answers with it although the story is delivered (a delivered admission the reader never passes in, a delivered member does)"
+ },
+ {
+  "id": "FB-waves-decision-dropped-from-row-15",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+  "old": "        listed = list(waiting) + [dec for dec in _open_decisions_on(root, wave)\n                                  if dec not in waiting]",
+  "new": "        listed = list(waiting)",
+  "tests": [
+   "tests/unit/test_fix_route_blocked_fix_story.py::test_state_b_the_storys_decision_then_the_waves",
+   "tests/unit/test_fix_route_blocked_fix_story.py::test_a_member_that_waits_and_the_waves_decision_lists_both"
+  ],
+  "why": "row 15's list drops the wave's own open decision: the person settles the story's decision and is sent round for the wave's after it (state B answers one id short)"
+ },
+ {
+  "id": "FB-storys-decision-dropped-where-the-waves-stands",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+  "old": "        listed = list(waiting) + [dec for dec in _open_decisions_on(root, wave)\n                                  if dec not in waiting]",
+  "new": "        listed = [dec for dec in _open_decisions_on(root, wave)\n                  if dec not in waiting]",
+  "tests": [
+   "tests/unit/test_fix_route_blocked_fix_story.py::test_state_a_the_route_names_the_fix_storys_decision",
+   "tests/unit/test_fix_route_blocked_fix_story.py::test_state_b_the_storys_decision_then_the_waves"
+  ],
+  "why": "the stories' decisions are dropped where the wave's own stands: state A answers an empty list and state B names the wave's decision without the story's, the leg's old truth again"
+ },
+ {
+  "id": "FB-runnable-append-only-for-members",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+  "old": "        if _could_run(root, cycle, story):\n            runnable.append(story)",
+  "new": "        members = [str(s) for s in (((plan.get(\"waves\") or {}).get(wave)) or [])]\n        if _could_run(root, cycle, story) and story in members:\n            runnable.append(story)",
+  "tests": [
+   "tests/unit/test_fix_route_blocked_fix_story.py::test_w1_member_blocked_beside_a_runnable_admission_answers_wave",
+   "tests/unit/test_fix_route_blocked_fix_story.py::test_w7_amend_holds_the_member_beside_a_runnable_admission",
+   "tests/unit/test_fix_route_blocked_fix_story.py::test_w8_spike_request_holds_the_member_beside_a_runnable_admission",
+   "tests/unit/test_fix_route_blocked_fix_story.py::test_two_fix_stories_one_waiting_one_could_run_answer_wave"
+  ],
+  "why": "the follow-up's (C1-1) runnable path: only the plan's members may join runnable, so an admitted fix story that could run is invisible again — a member blocked or held beside it falls back to row 10, the spike line or row 15's words (the three departures' base answers), and with two admitted fix stories one waiting and one free, row 16's wave is lost"
+ }
+]
