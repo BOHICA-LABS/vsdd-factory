@@ -6731,3 +6731,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - fix-shell-interior-quoting's report taken by a fork: not closed (a blocker the fix made, on the path of ordinary use); sealed 55393037; its second round launched. Written at 12:13.
 
 - The hosted run of the push ended green on every job; row 53 tells the owner both confirmations of the push. Written at 12:19.
+
+- hub-run's sync round ended and is taken by a fork; the team rehearsal T-R4 is being made ready; an early run of the long checks on the present top started. Written at 12:25.
