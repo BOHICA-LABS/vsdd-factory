@@ -6223,3 +6223,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 18:34 on 2026-12-04: the second greenfield rehearsal's stop read: the known greenfield minimum, not resumed; ORCH-463 and ORCH-464 numbered; the proof's brief ruled to name the machine's tools (row 39 tells the owner). Written at 18:34.
 
 - 18:37 on 2026-12-04: the brownfield legs' 25 denials read: none a blocker; ORCH-465 and ORCH-466 numbered; a text round is made ready and waits for the model server. Written at 18:37.
+
+- 18:38 on 2026-12-04: co-final-spec-2 ended after two passes; a fork takes its report. Written at 18:38.
