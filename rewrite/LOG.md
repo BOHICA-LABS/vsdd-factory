@@ -6319,3 +6319,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 21:47 on 2026-12-04: the sixth landing of the day: 26 levels over 122 record commits; the landed top had a green whole suite and a green whole hosted check; the record is written, the stack is empty; the push follows. Written at 21:47.
 
 - 21:56 on 2026-12-04: fix-demo-story-r2 closed clean in one pass and co-final-product ended after two; forks take both. The landing's record is committed; the last check before the push runs. Written at 21:56.
+
+- 21:58 on 2026-12-04: the trunk is pushed (21:57, the sixth landing: 26 levels, a fast-forward of 150 commits); the hosted run is 47476022174; the owner is told in row 44; fix-flag-contracts is being joined onto the trunk. Written at 21:58.
