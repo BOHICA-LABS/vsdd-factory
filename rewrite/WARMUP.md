@@ -1,30 +1,26 @@
 # Warm-up prompt
 
 Paste the block below after a compaction, or as the first message of a new session, to reload what is
-needed to continue the 1.0 rewrite. Refreshed on 2026-12-05 at 09:28 on the Linux worker, for a compaction asked
+needed to continue the 1.0 rewrite. Refreshed on 2026-12-05 at 11:56 on the Linux worker, for a compaction asked
 by the director. Part (0.0) of the block 'RESUME HERE' in `rewrite/STATE.md` is the index of that
 moment and wins over everything older in the record; its first row under OWED BY THE ORCHESTRATING SESSION
-BEGINS WITH "THE STATE AT THE COMPACTION OF" and that hour (twelve numbered points: the trunk with every
-check before a push and the landing's steps, the stack with the units joined or sealed and not stacked, the
-chain, the model server, how a run's report is taken, the forks, the background tasks, the proofs, my
-rulings, what waits on the owner, what I owe in order, my errors); the statement of 07:02 on 2026-12-05 and
-the older ones follow it in the same row and are read for a command, not for the state; part (0.10) holds every
-step as one dated sentence, newest last.
+BEGINS WITH "THE STATE AT THE COMPACTION OF" and that hour (twelve numbered points: the trunk and the two
+confirmations of the push that are owed to the owner, the new stack, the units sealed and not stacked, the
+chain, how a run's report is taken and the stop rule, the forks, the background tasks, the proofs, my
+rulings, what waits on the owner, what I owe in order, my errors); the statements of 11:28 and 09:28 and the
+older ones follow it in the same row and are read for a command, not for the state; the newest rows at the end
+of OWED hold the commands of each waiting round; part (0.10) holds every step as one dated sentence, newest last.
 
-Where things stood at 09:28 on 2026-12-05, at a compaction asked by the director: THE FIRST OWED ROW OF THE INDEX
-BEGINS WITH "THE STATE AT THE COMPACTION OF 09:28 ON 2026-12-05" (twelve points) AND WINS OVER EVERYTHING OLDER, the
-statement of 07:02 among it. The owner's date is NOON ON SATURDAY 2026-12-05, TODAY. The trunk is pushed as `4dfc52f7`
-(21:57 on 2026-12-04) and unchanged; THE NEXT LANDING WAITS FOR THREE ROUNDS: fix-packet-py311 (ORCH-558: a level I had
-stacked, fix-packet-sections, holds two lines that do not parse under Python 3.11; its repair is a unit above the top),
-fix-hosted-8-r3 and fix-hosted-10; fix-hosted-9 is stacked. The stack holds THIRTY-TWO levels (the top
-fix-story-method-names), each with a green whole suite. THE CHAIN'S HEAD hub-gates IS IN A STOPPED REPLAY onto the top
-(ORCH-573: one region of the ingest script) and a fork cuts its light fourth round; hub-run's sync round runs ahead;
-proof-team-2's build runs since 08:09. Three builds and twenty-five rounds rows stand in the index; four forks take a
-report or cut a round. NO PROOF IS PASSED AND NONE CAN BE BY NOON (row 50): three greenfield legs died at the scaffold
-story and one in its plan; the root repairs are in rounds (the story script's owner sentence, the story, review and
-outline methods); six real legs run, four of them fresh on proof tree 9 (U/rehearse-x); proof tree 10 is cut when three
-of those rounds hold a first mark. ORCH-549 to ORCH-573 were numbered since 07:02; row 48 holds ten appended rulings of
-mine for the owner (guards, permits, gates). The next free finding id is in the index.
+Where things stood at 11:56 on 2026-12-05, at a compaction asked by the director: THE FIRST OWED ROW OF THE INDEX
+BEGINS WITH "THE STATE AT THE COMPACTION OF 11:56 ON 2026-12-05" (twelve points) AND WINS OVER EVERYTHING OLDER. The
+owner's date was NOON ON SATURDAY 2026-12-05. THE LANDING WAS MADE AND PUSHED BEFORE IT: the remote's `rewrite/v1`
+stands at `e0d71713` since 11:23 (thirty-seven levels; row 52 tells the owner; the long checks were read on a
+candidate tree, which the row says). THE LEAVE TO PUSH HAS ENDED: nothing is pushed again without the owner's word.
+Two confirmations of the push are owed to the owner in a row 53: the hosted run 47547581203 and the landed top's own
+long checks. The new stack holds hub-gates and co-final-product-4; co-final-product-6 is joined and its suite runs.
+Three builds and twenty-one rounds rows stand in the index; five forks take a report or cut a round; seven real legs
+run, three of them on proof tree 10 (U/rehearse-y). NO PROOF IS PASSED: the legs of this morning ended on product gaps
+numbered ORCH-577 to ORCH-601, each in a round or waiting for one. The next free finding id is in the index.
 
 ```
 We are continuing the vsdd-factory 1.0 rewrite on branch rewrite/v1, on the Linux worker claude-01.

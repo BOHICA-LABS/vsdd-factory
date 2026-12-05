@@ -4106,3 +4106,19 @@ co-final-product-8  hunk rewrite/spec/commands/validate.md
 co-final-product-8  hunk next/tools/check.py
 co-final-product-8  hunk rewrite/spec/tables/lint-checks.toml
 co-final-product-8  hunk next/tests/hooks/test_rules_bash_destructive.py
+
+# The round fix-property-method-commands-r2 (2026-12-05; on the unit as sealed after its first round): ORCH-585, both classes, by the
+# orchestrating session's ruling: the empty repository's minimum gains [paths].manifests in its one home
+# (state/toolchain.py; co-final-product-7 holds a hunk line of the same file), init writes the ci class where a
+# remote stands and no pipeline is found (state/detection.py), a status section of the unit's own names an empty
+# class a readiness chore needs (one row of state/status_report.py's sections; co-final-product-7 holds a hunk
+# line there too), and the pages' sentences. The tests and the rows go into the unit's own file and table.
+fix-property-method-commands  hunk next/plugins/vsdd-factory/py/vsdd/state/toolchain.py
+fix-property-method-commands  hunk next/plugins/vsdd-factory/py/vsdd/state/detection.py
+fix-property-method-commands  own  next/plugins/vsdd-factory/py/vsdd/state/status_readiness.py
+fix-property-method-commands  hunk next/plugins/vsdd-factory/py/vsdd/state/status_report.py
+fix-property-method-commands  hunk rewrite/spec/artifacts/toolchain.md
+fix-property-method-commands  hunk rewrite/spec/commands/validate.md
+fix-property-method-commands  hunk rewrite/spec/commands/init.md
+fix-property-method-commands  hunk rewrite/spec/commands/status.md
+fix-property-method-commands  hunk next/tests/unit/test_init_detect_checks.py
