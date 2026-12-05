@@ -26,7 +26,8 @@ run in table order — and a check whose tree is its own runs in a detached work
 one; the check list is in [[topic:gates]]. The worker holds the local delivery lock from before the
 integration worktree is forced to its last write, so a delivery cannot interleave with a measurement.
 While its job runs it prints the pending output. Nothing is measured while a story of the wave is pending:
-the pending stories are named, and the measurement waits for them.
+the pending stories are named, and the measurement waits for them. A story the wave's survey has descoped is not
+pending: the gate measures the wave without it.
 
 "With `--settle` it first moves stories that wait on a person to a later wave, together with their dependents,
 when no delivered story depends on them, creating a trailing wave if this is the last one; it reports any

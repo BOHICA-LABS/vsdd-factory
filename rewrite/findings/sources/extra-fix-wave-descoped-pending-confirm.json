@@ -1,0 +1,12 @@
+[
+  {
+    "id": "fix-wave-descoped-pending-C1-1",
+    "origin": "fix-wave-descoped-pending, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+    "problem": "The fix's new reader gates/gate_wave.py::_descoped has a branch that nothing reaches. Its `except StoreCorrupt: return False` cannot be reached from _pending: _pending first calls story_unit.position(), which calls ladder(), which reads the same story closure with closure_read and lets StoreCorrupt rise before _descoped is called. No test reaches the branch either. The confirmer's break, `return False` -> `return True` in that branch, was made in a clone of the mark 1836d35e: tests/unit/test_fix_wave_descoped_pending.py still answered '5 passed'. test_unreadable_closure_stays_pending passes on the base too (it asserts the base's own answer). The docstring says 'A closure that cannot be read says no: the story stays pending, fail closed (5.1 c)', but the gate never gives that answer. For a story closure cut mid-record, `vsdd gate wave --settle` answers 'internal error: StoreCorrupt: <path>: does not parse', exit 2, ok false, nothing measured. The answer is the same on the base 3e88d490 and on the mark. The function also imports StoreCorrupt locally although the module head already imports it (line 31).",
+    "proposed_resolution": "In gates/gate_wave.py::_descoped, either test the guard or remove it. (a) Keep it: add a direct case to next/tests/unit/test_fix_wave_descoped_pending.py, `gate_wave._descoped(ns.root, ns.cycle, SECOND) is False` after the closure is cut mid-record. Add a row to next/tests/unit/fix_wave_descoped_pending_breaks.json that changes `except StoreCorrupt:\\n        return False` to `return True`, held by that case. Correct the docstring: inside _pending the position read raises first, so the gate answers 'internal error: StoreCorrupt ... does not parse', exit 2, and nothing is measured. (b) Remove it: drop the try/except and the redundant local import, so that StoreCorrupt rises as position()'s read already makes it rise, and reword the docstring to match. Either way the hunk stays one function directly after _waiting_on_a_person, and _pending's head, docstring and loop line are not touched.",
+    "packages": ["G6a"],
+    "on_slice_path": false
+  }
+]

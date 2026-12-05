@@ -408,6 +408,18 @@ def _waiting_on_a_person(root, cycle: str, story: str) -> bool:
     return blocking is not None and blocking.get("status") == "open"
 
 
+def _descoped(root, cycle: str, story: str) -> bool:
+    """Whether the story's closure of the cycle says ``descoped`` (the
+    survey's descope, D2). The read may raise StoreCorrupt for a closure
+    that does not parse; _pending's position read of the same closure
+    raises it first, so the gate answers the named refusal (exit 2, nothing
+    measured) and this reader needs no answer of its own."""
+    from ..state.cycles import closure_read
+
+    closure = closure_read(root, cycle, "story", story)
+    return bool((closure or {}).get("descoped"))
+
+
 def _dependency_map(root, cycle: str, wave: str, members: list[str]) -> dict[str, list[str]]:
     """``{story: [stories of the wave it depends on, transitively]}`` from the
     story files' ``depends_on`` (D10). A member whose file does not load is
@@ -494,7 +506,7 @@ def _pending(root, cycle: str, wave: str) -> list[str]:
             state = position(root, cycle, one)
         except ArtifactError as exc:
             raise _Refused(_not_attempted(wave, f"the story {one} does not load: {exc}"))
-        if state != "delivered":
+        if state != "delivered" and not _descoped(root, cycle, one):
             answer.append(one)
     return answer
 

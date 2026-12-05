@@ -1,0 +1,43 @@
+[
+  {
+    "id": "orch546-comparison-drop",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+    "old": "        if state != \"delivered\" and not _descoped(root, cycle, one):",
+    "new": "        if state != \"delivered\":",
+    "tests": [
+      "tests/unit/test_fix_wave_descoped_pending.py::test_descoped_story_is_not_pending_and_the_wave_closes",
+      "tests/unit/test_fix_wave_descoped_pending.py::test_wave_whose_every_story_is_descoped"
+    ],
+    "why": "The descope read taken out of the pending comparison again: a descoped story's position stays ready, so the leg's case answers 'stories not yet delivered' with the story pending and no round, the finding's own refusal."
+  },
+  {
+    "id": "orch546-reader-all-true",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+    "old": "    return bool((closure or {}).get(\"descoped\"))",
+    "new": "    return True",
+    "tests": [
+      "tests/unit/test_fix_wave_descoped_pending.py::test_rejected_decision_before_the_survey_stays_pending"
+    ],
+    "why": "The reader answers descoped for every story: a story that is neither delivered nor descoped (the rejected decision before the survey's descope) is measured past the gate, so the meanwhile answer is no longer pending."
+  },
+  {
+    "id": "orch546-decision-not-closure",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+    "old": "    closure = closure_read(root, cycle, \"story\", story)\n    return bool((closure or {}).get(\"descoped\"))",
+    "new": "    from ..state.story_unit import unit_decisions\n\n    blocking = unit_decisions(root, cycle, story)[\"blocking\"]\n    return blocking is not None and blocking.get(\"status\") == \"rejected\"",
+    "tests": [
+      "tests/unit/test_fix_wave_descoped_pending.py::test_rejected_decision_before_the_survey_stays_pending"
+    ],
+    "why": "The reader reads the decision's settled status instead of the closure's descope mark: the meanwhile case (the decision settled rejected, the survey's descope not yet written) is measured past, so the pending answer it must hold fails."
+  },
+  {
+    "id": "c1-reader-guard-returns-no",
+    "file": "next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py",
+    "old": "    closure = closure_read(root, cycle, \"story\", story)\n    return bool((closure or {}).get(\"descoped\"))",
+    "new": "    try:\n        closure = closure_read(root, cycle, \"story\", story)\n    except StoreCorrupt:\n        return False\n    return bool((closure or {}).get(\"descoped\"))",
+    "tests": [
+      "tests/unit/test_fix_wave_descoped_pending.py::test_descoped_reader_lets_storecorrupt_rise"
+    ],
+    "why": "fix-wave-descoped-pending-C1-1: the dead guard swallowed back in around the reader, so a corrupted closure is answered with a silent no again instead of letting StoreCorrupt rise as position()'s read raises it; the direct reader case fails with DID NOT RAISE."
+  }
+]
