@@ -6797,3 +6797,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - rehearse-y-brown-ingest-1 read: the plan's cap on ORCH-615 (third sighting); ORCH-634 numbered; the leg resumed (notagap); co-final-spec-4 sealed f9799180 and its join runs Written at 14:56.
 
 - rehearse-x-green-2 read: the first greenfield leg to reach its release without a rescue; stopped in the feature cycle on a false gap; ORCH-635 to ORCH-638 numbered; resumed (direction) Written at 15:00.
+
+- the early long checks on the top: two hosted-shape lines red (unit-4, three tests of origin-proof); a fork prepares fix-hosted-12 Written at 15:05.
