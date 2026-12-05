@@ -4068,3 +4068,14 @@ fix-plan-schedule-loop  hunk rewrite/spec/commands/gate-plan.md
 # one keyword in the rule's git helper); with --options-only it is taken out of this file before it is added.
 fix-create-own-file  hunk next/tests/hooks/test_fix_harness_grant.py
 fix-create-own-file  hunk next/plugins/vsdd-factory/py/vsdd/hooks/gitfs.py
+
+# The round fix-commit-trailer-spellings (2026-12-05; cut from the stack's top, above fix-hosted-8): one entry on landed code. ORCH-542:
+# the attribution check of the rule bash-git read a commit's --trailer by the typed text `co-authored-by:`
+# alone; git writes the same line for `key=value`, a blank before the separator, an alias and a prefix of a
+# configured key. The check reads a trailer as git reads it and judges an unresolved token by its value.
+# A test file and a table of the round's own; one sentence of the rule's page.
+fix-commit-trailer-spellings  own  rewrite/findings/outcomes/fix-commit-trailer-spellings*.json
+fix-commit-trailer-spellings  own  next/tests/hooks/test_fix_commit_trailer_spellings.py
+fix-commit-trailer-spellings  own  next/tests/hooks/fix_commit_trailer_spellings_breaks.json
+fix-commit-trailer-spellings  hunk next/plugins/vsdd-factory/py/vsdd/rules/bash_git.py
+fix-commit-trailer-spellings  hunk rewrite/spec/rules/bash-git.md
