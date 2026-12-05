@@ -1,0 +1,66 @@
+[
+  {
+    "id": "fdbr-first-sentence-taken-out",
+    "file": "next/plugins/vsdd-factory/methods/delta-analysis.md",
+    "old": "A request whose intent is `bug-fix` reports what is wrong: the behaviour it names is the behaviour to change, never the behaviour wanted. ",
+    "new": "",
+    "tests": ["tests/lint/test_fix_delta_bug_report.py"],
+    "why": "the first sentence is gone: the method no longer says what a bug report is, and the carrier test is red"
+  },
+  {
+    "id": "fdbr-second-sentence-taken-out",
+    "file": "next/plugins/vsdd-factory/methods/delta-analysis.md",
+    "old": " A contract that records that behaviour is a changed contract and its id goes in `contracts_changed`: a recovered contract states what the code does today, a defect as the code behaves.",
+    "new": "",
+    "tests": ["tests/lint/test_fix_delta_bug_report.py"],
+    "why": "the second sentence is gone: the method no longer says what a changed contract is, and the carrier test is red"
+  },
+  {
+    "id": "fdbr-reported-becomes-the-wanted",
+    "file": "next/plugins/vsdd-factory/methods/delta-analysis.md",
+    "old": "the behaviour it names is the behaviour to change, never the behaviour wanted",
+    "new": "the behaviour it names is the behaviour wanted",
+    "tests": ["tests/lint/test_fix_delta_bug_report.py"],
+    "why": "the finding's own bug, worded back in: the report's behaviour becomes the behaviour wanted, and the first carrier no longer stands"
+  },
+  {
+    "id": "fdbr-field-renamed-contracts-added",
+    "file": "next/plugins/vsdd-factory/methods/delta-analysis.md",
+    "old": "its id goes in `contracts_changed`",
+    "new": "its id goes in `contracts_added`",
+    "tests": ["tests/lint/test_fix_delta_bug_report.py"],
+    "why": "the sentence names the added set in place of the changed set: the carrier cases are red"
+  },
+  {
+    "id": "fdbr-reason-clause-taken-out",
+    "file": "next/plugins/vsdd-factory/methods/delta-analysis.md",
+    "old": "`contracts_changed`: a recovered contract states what the code does today, a defect as the code behaves",
+    "new": "`contracts_changed`",
+    "tests": ["tests/lint/test_fix_delta_bug_report.py"],
+    "why": "the reason clause is gone: the sentence no longer says what a recovered contract is, and the carrier test is red"
+  },
+  {
+    "id": "fdbr-sentences-moved-before-the-map",
+    "file": "next/plugins/vsdd-factory/methods/delta-analysis.md",
+    "old": "A map that is absent or cannot be read is said in the summary, and is never replaced by module names read off the source tree. A request whose intent is `bug-fix` reports what is wrong: the behaviour it names is the behaviour to change, never the behaviour wanted. A contract that records that behaviour is a changed contract and its id goes in `contracts_changed`: a recovered contract states what the code does today, a defect as the code behaves.",
+    "new": "A request whose intent is `bug-fix` reports what is wrong: the behaviour it names is the behaviour to change, never the behaviour wanted. A contract that records that behaviour is a changed contract and its id goes in `contracts_changed`: a recovered contract states what the code does today, a defect as the code behaves. A map that is absent or cannot be read is said in the summary, and is never replaced by module names read off the source tree.",
+    "tests": ["tests/lint/test_fix_delta_bug_report.py"],
+    "why": "the two sentences moved before the module map's sentence: the base line is no longer the line's beginning, and the bound test is red"
+  },
+  {
+    "id": "fdbr-every-report-a-changed-contract-appended",
+    "file": "next/plugins/vsdd-factory/methods/delta-analysis.md",
+    "old": "a defect as the code behaves.",
+    "new": "a defect as the code behaves. Every such request changes at least one contract.",
+    "tests": ["tests/lint/test_fix_delta_bug_report.py"],
+    "why": "a sentence appended after the two makes every bug report a changed contract, which reading (vi) forbids while the word list and the carriers stay green: the line is no longer the base plus the two sentences, and the closed-line case is red"
+  },
+  {
+    "id": "fdbr-ask-the-filer-appended",
+    "file": "next/plugins/vsdd-factory/methods/delta-analysis.md",
+    "old": "a defect as the code behaves.",
+    "new": "a defect as the code behaves; when unsure, check with the person who filed it.",
+    "tests": ["tests/lint/test_fix_delta_bug_report.py"],
+    "why": "a sentence appended after the two sends the architect to the person who filed the report, which reading (vi) forbids while the word list stays green ('ask' is not in the appended words): the line is no longer the base plus the two sentences, and the closed-line case is red"
+  }
+]

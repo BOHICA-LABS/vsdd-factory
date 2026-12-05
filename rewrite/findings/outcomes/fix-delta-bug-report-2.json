@@ -1,0 +1,14 @@
+[
+  {
+    "id": "fix-delta-bug-report-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "The step-2 line is now held closed, not by prefix: added the case test_the_step2_line_is_the_base_and_the_two_sentences, asserting _step2_line(_method_text()) == BASE_STEP2 + ' ' + SENTENCE_ONE + ' ' + SENTENCE_TWO (the base's line whole, then the two sentences, then nothing). With the landed next/tests/unit/test_fix_delta_module_map.py holding everything outside step 2 byte for byte, the method file is then held whole, and any appended sentence - one that undoes the two included - is red. Added the two rows the check measured, fdbr-every-report-a-changed-contract-appended and fdbr-ask-the-filer-appended, to next/tests/lint/fix_delta_bug_report_breaks.json with exactly the check's old/new pairs (appended after 'a defect as the code behaves.'); before this round's change they measured 7 passed, not held. The module docstring's description of the hold was amended accordingly ('the line is held closed - the base c1476a516 of 2026-12-05, then the two sentences, then nothing'). Verified: the lint file alone, unbroken, 8 passed; run_breaks.py over the whole table 8 of 8 held, each new row refused by the new case alone (1 failed, 2 passed: the carriers, the bound and the word-list cases stay green under a pure append, which is the gap the finding named).",
+    "where": "next/tests/lint/test_fix_delta_bug_report.py::test_the_step2_line_is_the_base_and_the_two_sentences; next/tests/lint/fix_delta_bug_report_breaks.json rows fdbr-every-report-a-changed-contract-appended and fdbr-ask-the-filer-appended"
+  },
+  {
+    "id": "fix-delta-bug-report-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "Three text corrections, no assertion changed. (1) The module docstring's bound is now attributed where it comes from: 'under the 1,400 characters the round's ruling bounds it by; topics/method-files.md bounds a method at 150 lines' (the spec file states only the 150-line bound, no character bound). (2) In test_the_route_rule_turns_on_the_field_the_sentence_names both critical calls now bind their own result: route, reasons = FR.derive(...), so an assertion's message prints the reasons of its own call and not the earlier bugfix call's. (3) The why of row fdbr-field-renamed-contracts-added now reads 'the sentence names the added set in place of the changed set: the carrier cases are red' (the route does turn on contracts_added: _no_contract_changes requires both lists empty, so with that break only the two carrier cases fail). Verified: the lint file 8 passed; run_breaks.py over the whole table 8 of 8 held.",
+    "where": "next/tests/lint/test_fix_delta_bug_report.py (docstring; test_the_route_rule_turns_on_the_field_the_sentence_names); next/tests/lint/fix_delta_bug_report_breaks.json row fdbr-field-renamed-contracts-added"
+  }
+]
