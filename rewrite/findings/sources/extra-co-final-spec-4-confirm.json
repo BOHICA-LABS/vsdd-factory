@@ -1,0 +1,22 @@
+[
+  {
+    "id": "co-final-spec-4-C1-1",
+    "origin": "co-final-spec-4, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/packaging/cutover-steps.md",
+    "problem": "Caused by the fix of ORCH-322 part (1). The prose under the table now reads 'X3 is made in a fresh clone, `git diff --stat -M -B` showing renames, deletions and the files whose path both trees share'. Row X3 no longer says what the diff should show ('`git diff --stat -M -B` is the diff to read'). So the page names a third kind of entry that `-M -B` does not show, and it dropped the check a person makes at X3. Measured: the rehearsal record (rewrite/findings/results/rehearse-cutover-1.json: '-M -B: 3,062 deleted, 1,933 renamed') and the checklist (.orch/cutover-rehearsal/CHECKLIST.txt line 52: '`git diff --name-status -M -B HEAD~1 HEAD` shows deletions and renames only ... without `-B`, 24 files whose path both trees share show as modified') both say deletions and renames only. The confirmer replayed X3's git rm and git mv lines in a scratch clone of the unit's mark 70310ad0. With -M it got 3086 D, 24 M and 2307 R. With -M -B it got 3062 D and 2331 R, with no M. The shared-path files appear as renames (`R100 next/CLAUDE.md CLAUDE.md`, `R100 next/.gitignore .gitignore`, `R100 next/.semgrep.yml .semgrep.yml`).",
+    "proposed_resolution": "Words only, in the next spec round. Row X3: '`git diff --stat -M -B` should show renames and deletions only.' The prose under the table: 'X3 is made in a fresh clone; with `-B` the files whose path both trees share show as renames from `next/` (plain `-M` shows them as modified); in a checkout that has been used, ...' (the rest unchanged). The row stays under the spec lint's 400-character cap; spec_lint 0 problems after. No test.",
+    "packages": ["CO2"],
+    "on_slice_path": false
+  },
+  {
+    "id": "co-final-spec-4-C1-2",
+    "origin": "co-final-spec-4, confirmation",
+    "severity": "minor",
+    "where": "next/tests/e2e/probe.py",
+    "problem": "Made stale by the fix of ORCH-491, which was right not to touch next/. The comment above SESSION_TOOLS (next/tests/e2e/probe.py lines 1304-1310) still says 'No page of rewrite/spec carries the table of the platform's tools yet -- a finding for the spec round names the page that should, and the list here follows it when one does.' Since this round, rewrite/spec/packaging/tests-e2e.md names the seven tools and calls the constant 'the list's one home in code'. topics/platform-proven-9.md records the reading. packaging/plugin-release.md says the constant and that reading follow the platform's tool list at every move of TESTED_THROUGH. So the comment says no page carries the list, and it says the list follows the page, while the spec says both follow the platform. Nothing holds the page's seven names equal to the constant either: grep of next/tests and next/tools finds no reader of tests-e2e.md's names. The finding's own proposed_fix left that lint as a rider for the test tier.",
+    "proposed_resolution": "In E1's next test-tier round: (1) replace the comment's last two sentences with 'The list is named on rewrite/spec/packaging/tests-e2e.md and the reading on topics/platform-proven-9.md; at a move of the tested-through version the platform's tool list is read again and this tuple and both pages follow it.' (2) Add one test, e.g. tests/lint/test_session_tools_page.py::test_page_names_the_session_tools. It reads design_path('packaging/tests-e2e.md') (never a path built from rewrite/spec) and takes the backticked names of the paragraph that names `SESSION_TOOLS`. It asserts their set equals set(probe.SESSION_TOOLS) and that the set is not empty. Break: drop `ScheduleWakeup` from the page, or add a name to the tuple, and the test is red. Run tests/unit/test_release_tools_x3.py whole once after.",
+    "packages": ["E1"],
+    "on_slice_path": false
+  }
+]

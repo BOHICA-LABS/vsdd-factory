@@ -62,3 +62,12 @@ round 5, suppresses the project's and the plugin's own MCP servers: only servers
 `--mcp-config` survive it (probe round 9, session `9c`, on Claude Code 2.1.332: with the flag set,
 no `mcp__` tool exists in the session at any spelling). An agent whose tools are MCP tools cannot
 be probed with the canonical command.
+
+## A reading of the session's tool list, not an item
+
+Beside the item above, and a reading and not a probe (no session was started, no record under
+`rewrite/spike`): the seven session tools that `next/tests/e2e/probe.py::SESSION_TOOLS` holds —
+`ListAgents`, `SendMessage`, `RemoteTrigger`, `CronCreate`, `CronDelete`, `CronList` and
+`ScheduleWakeup`, named by [[packaging:tests-e2e]] — were read from the tool list of the platform
+2.1.33x by the orchestrating session on 2026-12-04 (ORCH-491). A later platform's new session tool
+is added to the constant.

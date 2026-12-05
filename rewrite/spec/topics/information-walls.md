@@ -109,8 +109,9 @@ on the shipped tree through the real hook (ORCH-30's from its filing entry, Linu
   brace group that holds a quoted comma is kept whole where the shell cuts it at its unquoted commas
   and expands it: `bash -c 'for i in 1; do cat .worktrees/{spike-other,"x,y"}/HS-001.md; done'`
   passes (0) while the same string with `{spike-other,xy}` is refused (fix-walls-rule-r4-C2-1); a
-  string the parse enters is read as segments, whose argument words are not brace-expanded
-  (co-final-spec-C1-1).
+  string the parse enters is read as segments, whose argument words are not brace-expanded:
+  `cat .factory/{holdout,x}/HS-001.md` passes (0) while the plain word
+  `cat .factory/holdout/HS-001.md` is refused (co-final-spec-C1-1).
 - A process-relative name outside the device list (`/proc/thread-self/fd/<n>`, a name through
   `/proc/self/root/...`, `//dev/fd/<n>`) is not classed by its spelling: the answer is taken from
   where the judging process's own descriptor leads. The same `cat /proc/thread-self/fd/1` was

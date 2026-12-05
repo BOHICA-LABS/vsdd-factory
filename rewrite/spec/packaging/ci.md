@@ -2,7 +2,7 @@
 kind: packaging
 id: ci
 package: B7
-sources: [packaging.md#2.7, decisions.md]
+sources: [packaging.md#2.7, decisions.md#D26]
 ---
 
 # Continuous integration

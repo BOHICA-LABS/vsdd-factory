@@ -85,5 +85,7 @@ with `skip_e2e` ("skip_e2e: a person skipped the end-to-end run; the Claude Code
 release was tested through was not checked."). The release's end-to-end run installs the newest
 Claude Code. When that is not the version `prepare` wrote, the release stops at `tested`: update
 Claude Code, run `prepare` again for the same version and merge it, or start `release.yml` by hand
-with `skip_e2e`. A version with no section in the changelog is stopped before the tag, by the
+with `skip_e2e`. At every such move the platform's tool list is read again, and
+`next/tests/e2e/probe.py::SESSION_TOOLS` and [[topic:platform-proven-9]]'s reading follow it
+(ORCH-491). A version with no section in the changelog is stopped before the tag, by the
 notes step of `verify`; a tag is never moved.

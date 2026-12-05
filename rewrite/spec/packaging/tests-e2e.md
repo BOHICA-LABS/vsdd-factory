@@ -31,6 +31,13 @@ on disk, the sample project's git log and the hook runner's event log. No assert
 fixed token that a prompt asks for. The command names no `--no-session-persistence`, and no file under `tests/e2e/`
 spells that flag or the variable `CLAUDE_CODE_SKIP_PROMPT_HISTORY` ([[table:script-origin-checks]]).
 
+The `--disallowedTools` word names the platform's session tools, the seven that
+`next/tests/e2e/probe.py::SESSION_TOOLS` holds: `ListAgents`, `SendMessage`, `RemoteTrigger`,
+`CronCreate`, `CronDelete`, `CronList` and `ScheduleWakeup` (ORCH-491). A real test session reaches no other
+session of the machine or of the account, schedules nothing and starts no remote work (ORCH-314); the
+constant is the list's one home in code, and a later platform's new session tool is added there. What
+was read of the platform's tool list is recorded in [[topic:platform-proven-9]].
+
 The driver also passes `--settings` with the sandbox off (item 41 of [[topic:platform-proven-2]]) and the two
 attribution keys empty (item 93 of [[topic:platform-proven-7]]), so that a commit a step writes carries no trailer
 of the platform's.

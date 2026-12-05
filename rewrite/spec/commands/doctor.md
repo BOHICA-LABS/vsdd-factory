@@ -11,7 +11,8 @@ Operator tool ([[topic:command-conventions]]), run by the main session.
 
 `vsdd doctor` checks `uv`, a Python at the floor that `uv` can find without the network, git, `gh` and its login,
 the Claude Code version against the floor, the project's state (none, pre-1.0, 1.0), and that the event log is
-writable. Warns about Docker and Node, which only the observability stack and the `npx` servers need. It is the
+writable. Warns about Docker and Node: only the observability stack (`vsdd obs`) needs Docker, and
+the `npx` servers, the export engines and the preview server need Node. It is the
 first thing `docs/troubleshooting.md` tells a person to run, in place of the diagnostics section of the old
 `CLAUDE.md`.
 
