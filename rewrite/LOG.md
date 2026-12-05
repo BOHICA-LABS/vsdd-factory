@@ -6227,3 +6227,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 18:38 on 2026-12-04: co-final-spec-2 ended after two passes; a fork takes its report. Written at 18:38.
 
 - 18:47 on 2026-12-04: flags-lifecycle stacked as the eighteenth level (whole suite green); flags-duties-b joined above it with no stop and its second round launched; the model server's queue eased; row 42 asks the owner one question on flag keys. Written at 18:47.
+
+- 18:48 on 2026-12-04: fix-flag-contracts launched for ORCH-465 (the model server's short answers at 17.4 s). Written at 18:48.

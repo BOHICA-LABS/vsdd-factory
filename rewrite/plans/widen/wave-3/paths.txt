@@ -3295,3 +3295,14 @@ fix-hosted-6  own  rewrite/findings/outcomes/fix-hosted-6*.json
 fix-hosted-6  own  next/tests/unit/test_fix_hosted_6.py
 fix-hosted-6  own  next/tests/unit/fix_hosted_6_breaks.json
 fix-hosted-6  hunk next/plugins/vsdd-factory/py/vsdd/state/status_survey_build.py
+
+# The round fix-flag-contracts (2026-12-04; cut from the stack's top): ORCH-465, text: the section Feature flags of the method
+# recover-contracts gets its condition (the toolchain file of this ingest carries a [flags] table; with none no
+# flag contract is written), the product-owner's duty row and one clause of the topic flag-system-choice the same;
+# a lint file and a table of breaks of its own. No rule, no script and no existing test changes.
+fix-flag-contracts  own  rewrite/findings/outcomes/fix-flag-contracts*.json
+fix-flag-contracts  own  next/tests/lint/test_fix_flag_contracts.py
+fix-flag-contracts  own  next/tests/lint/fix_flag_contracts_breaks.json
+fix-flag-contracts  hunk next/plugins/vsdd-factory/methods/recover-contracts.md
+fix-flag-contracts  hunk rewrite/spec/tables/flag-duties.toml
+fix-flag-contracts  hunk rewrite/spec/topics/flag-system-choice.md
