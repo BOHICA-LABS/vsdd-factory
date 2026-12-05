@@ -15,7 +15,7 @@ Where things stood at 11:56 on 2026-12-05, at a compaction asked by the director
 BEGINS WITH "THE STATE AT THE COMPACTION OF 11:56 ON 2026-12-05" (twelve points) AND WINS OVER EVERYTHING OLDER. The
 owner's date was NOON ON SATURDAY 2026-12-05. THE LANDING WAS MADE AND PUSHED BEFORE IT: the remote's `rewrite/v1`
 stands at `e0d71713` since 11:23 (thirty-seven levels; row 52 tells the owner; the long checks were read on a
-candidate tree, which the row says). THE LEAVE TO PUSH ENDED AT NOON AND STANDS AGAIN SINCE 12:33 (the director's answer on the owner's behalf at row 51 of the index's
+candidate tree, which the row says). THE LEAVE TO PUSH ENDED AT NOON AND STANDS AGAIN SINCE 12:32 (the director's answer on the owner's behalf at row 51 of the index's
 USER list, with the owner's two sentences quoted): after a landing whose checks end green here I may push `rewrite/v1`
 as a plain fast-forward, on the terms of the leave before noon, and tell the owner in a row of its own; nothing else is covered.
 Two confirmations of the push are owed to the owner in a row 53: the hosted run 47547581203 and the landed top's own
