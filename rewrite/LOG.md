@@ -6633,3 +6633,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - fix-tmp-permits-r2 taken: sealed f00759b4, not closed; its third round launched in the stricter reading Written at 08:38.
 
 - fix-plan-owner taken: closed, sealed 65bf26ac; the plan gate not widened; its join queued Written at 08:41.
+
+- fix-smoke-identity stacked, the thirtieth level (suite green 08:42: 12,516 passed) Written at 08:42.
