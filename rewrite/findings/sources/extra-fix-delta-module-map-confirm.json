@@ -1,0 +1,12 @@
+[
+  {
+    "id": "fix-delta-module-map-C1-1",
+    "origin": "fix-delta-module-map, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/methods/delta-analysis.md",
+    "problem": "Step 2 (line 11) says `vsdd -C <project dir> list module-map --json` 'answers with the map's file path in its `rows[].path`, and a `Read` of the file at that path is allowed', but that path is relative to the project directory and the step does not say so. Measured on the unit's mark dd375400 through the real bin/vsdd on a project with a three-row map: {\"ok\": true, \"kind\": \"module-map\", \"count\": 1, \"rows\": [{\"id\": \"modules\", \"path\": \".factory/specs/architecture/modules.toml\", ...}], \"unreadable\": []}. The method's Inputs say 'Use paths as given', so an architect whose working directory is not the project directory (the reason every command of the method carries `-C <project dir>`) reads the relative path against the wrong directory, finds no file, and by step 2's own last sentence reports the map absent and names no module. The other methods that take a path from a vsdd answer say where it lies: architecture.md, clone-assessment.md and story.md each say 'The file goes at the `path`, under the project directory, that `vsdd -C <project dir> path <id> --json` prints'. The fix itself works (the walls allow both the relative and the absolute Read: exit 0 each through the real launcher as vsdd-factory:architect in a bound feature run), so this is a wording gap, not a wall.",
+    "proposed_resolution": "In step 2 of next/plugins/vsdd-factory/methods/delta-analysis.md say that the path is relative to the project directory, e.g. '... answers with the map's file path, relative to the project directory, in its `rows[].path`, and a `Read` of that path under the project directory is allowed.' Keep step 3 and the sections Do not, Finish and Result byte for byte. In next/tests/unit/test_fix_delta_module_map.py add the phrase ('relative to the project directory' or 'under the project directory') to STEP2_SENTENCES, and update the `old` of the break row fdmm-old-step2-back in next/tests/unit/fix_delta_module_map_breaks.json to the new line. Break: drop the phrase from the method, and test_step2_carries_the_six_statements fails. If agents-architect (A2b) has no unit still to come, the item goes to close-out.",
+    "packages": ["A2b"],
+    "on_slice_path": true
+  }
+]

@@ -36,7 +36,9 @@ naming the route and the fall-through `standard` ([[table:routes]]):
   Critical modules are the map's — a module `checks.modules.read` gives as `critical`, joined with
   the analysis' `critical_modules` — and every delta module the map gives no row for is a reason
   too: a module with no row is never `trivial` (D12). A module map that cannot be read, or a
-  reader that is not on the stack, is a reason in `reasons` and never a trivial route.
+  reader that is not on the stack, is a reason in `reasons` and never a trivial route. The
+  analysis' `modules` are the map's module names under whose `paths` a file the change touches
+  lies, and a file under no module's paths names no module.
 
 Every refused fast route leaves its reason in `reasons` ("not a hotfix: the intent is …", "not
 trivial: 11 files, over the 10 a trivial change touches", …). Until hub-state, a non-empty
