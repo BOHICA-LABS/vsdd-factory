@@ -6359,3 +6359,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 22:58 on 2026-12-04: co-final-product stacked (eight levels; suite 12,128 passed, none failed); co-final-product-2 cut and launched (21 entries); proof-green's second round taken, ORCH-487 and ORCH-488 numbered, its third round launched; the plan's three proof-green rows amended. Written at 22:58.
 
 - 22:59 on 2026-12-04: fix-hosted-7 launched (ORCH-479 the macOS path comparison, ORCH-486 the tests' order leak; tests only): the one round the next landing waits for. Written at 22:59.
+
+- 23:08 on 2026-12-04: fix-entry-empty-spec's joined tree is red by the cutover's readers test (its new test reads a spec page by a path the promoted layout lacks): ORCH-489, a sync round is made ready and a sweep of the units in flight runs; fix-staging-paths is joined above co-final-product instead. Written at 23:08.
