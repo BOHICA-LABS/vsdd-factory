@@ -3312,3 +3312,17 @@ fix-flag-contracts  hunk rewrite/spec/topics/flag-system-choice.md
 # cd-git-chain and git-rev-parse-head leave REFUSED_FORMS for a tuple of their own, pinned at both scopes. The file is
 # fix-method-command-spelling's, stacked: free. For `python3 -B U/.orch/add_paths.py 3 U/.orch/rules-bash-r8-paths.txt`, ONCE.
 rules-bash  hunk next/tests/hooks/test_method_command_spelling_permits.py
+
+# The round fix-entry-empty-spec (2026-12-04; cut from the stack's top, above fix-first-manifest): ORCH-474: the entry text of
+# a dependency without a constraint is read back (delivery/dependencies.py::parse_entry: an empty spec when the
+# space is present), one clause of the topic, a test file and a table of breaks of its own; with it two minors
+# of fix-first-manifest's second confirmation: a docstring of its test file and one name in step 2 of
+# methods/repo-setup.md (a case and a row in that unit's test file and table).
+fix-entry-empty-spec  own  rewrite/findings/outcomes/fix-entry-empty-spec*.json
+fix-entry-empty-spec  own  next/tests/unit/test_fix_entry_empty_spec.py
+fix-entry-empty-spec  own  next/tests/unit/fix_entry_empty_spec_breaks.json
+fix-entry-empty-spec  hunk next/plugins/vsdd-factory/py/vsdd/delivery/dependencies.py
+fix-entry-empty-spec  hunk rewrite/spec/topics/governed-delivery.md
+fix-entry-empty-spec  hunk next/plugins/vsdd-factory/methods/repo-setup.md
+fix-entry-empty-spec  hunk next/tests/unit/test_fix_first_manifest.py
+fix-entry-empty-spec  hunk next/tests/unit/fix_first_manifest_breaks.json

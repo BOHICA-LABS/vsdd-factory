@@ -1,0 +1,18 @@
+[
+ {
+  "id": "fix-first-manifest-C1-3",
+  "unit": "fix-entry-empty-spec"
+ },
+ {
+  "id": "fix-first-manifest-C2-1",
+  "unit": "fix-entry-empty-spec"
+ },
+ {
+  "id": "fix-first-manifest-C2-2",
+  "unit": "fix-entry-empty-spec"
+ },
+ {
+  "id": "fix-first-manifest-C2-3",
+  "unit": "close-out"
+ }
+]
