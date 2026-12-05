@@ -6481,3 +6481,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 03:35 on 2026-12-05: hand-commits, the chain's sixth unit, cut from team-delivery's snapshot and launched; its early-signal watcher runs. Written at 03:35.
 
 - 03:37 on 2026-12-05: fix-harness-grant's join red by one landed test that keys the row's grants by class (ORCH-511); not stacked; a light tests-only round is written. Written at 03:37.
+
+- 03:38 on 2026-12-05: fix-tmp-permits taken, sealed not closed; its second round launched: tests for the permit's guards, and by my ruling the permit no longer reaches the platform's own folder under /tmp but for a scratchpad. Written at 03:38.
