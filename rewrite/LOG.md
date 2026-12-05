@@ -6619,3 +6619,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - co-final-product-5 stacked, the twenty-seventh level; ORCH-557 to ORCH-562 numbered; ORCH-558 is a blocker in a stacked level (Python 3.11 syntax), its repair unit being cut; fix-hosted-9 sealed and joining; the second rescue of the proof's leg started Written at 08:05.
 
 - proof-team-2 cut and its build launched; fix-verify-close-subject (ORCH-551) and fix-property-method-commands (ORCH-553) launched; ORCH-563 and ORCH-564 numbered; the w leg's rescue started; fix-joined-tool-line sealed b9df86e7 Written at 08:11.
+
+- proof tree 9 made and four fresh legs started on it; the early hosted-shape check on the 25-level top read the three known reds alone; fix-smoke-identity sealed c1a3957b (ORCH-565 numbered); proof-drivers sealed 8a33d360 after its sixth round Written at 08:17.
