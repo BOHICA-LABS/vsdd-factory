@@ -6613,3 +6613,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - fix-packet-sections stacked, the twenty-sixth level; co-final-product-5 sealed and joining; ORCH-554 to ORCH-556 numbered; proof-green's fifth round launched; the rescue leg ended NO at a finding decision Written at 07:44.
 
 - fix-red-by-removal launched (ORCH-538) in the reading that lets an honest stub pass; forks take fix-joined-tool-line and fix-plan-owner; hand-commits built Written at 07:48.
+
+- rehearse-w-green-1 ended NO at the scaffold story, the third leg there; ORCH-545's layer (2) ruled: the owner sentence taken, D10 stands; a fork cuts fix-story-owner-sentence Written at 07:52.
