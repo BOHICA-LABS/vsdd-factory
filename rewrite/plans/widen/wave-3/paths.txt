@@ -3552,3 +3552,31 @@ fix-smoke-identity  hunk next/tests/unit/test_e2e_smoke_runner.py
 fix-smoke-identity  hunk next/tests/unit/test_e2e_smoke_scripted.py
 fix-smoke-identity  hunk next/tests/unit/e2e_smoke_breaks.json
 fix-smoke-identity  hunk rewrite/spec/packaging/tests-e2e.md
+
+# The round fix-hosted-8 (2026-12-05; cut from the stack's top, above rules-bash): one entry, on the push's path.
+# ORCH-499: the hosted leg hooks is red on the stack's top: the hosted image's git 2.56.1 shows `git rebase
+# --trailer <trailer>`, which the reader's table hooks/gitcmd.py::VALUE_OPTIONS lacks. The option joins the
+# rebase row with a case of the merge guard; the other rows are read against the saved help of that git; the
+# saved help texts become a fixture (tests/hooks/fixtures/gitcmd/) and a test file and a table of the round's
+# own hold every row against them; the page rules/merge-guard.md follows in its one sentence.
+fix-hosted-8  own  rewrite/findings/outcomes/fix-hosted-8*.json
+fix-hosted-8  own  next/tests/hooks/test_fix_hosted_8.py
+fix-hosted-8  own  next/tests/hooks/fix_hosted_8_breaks.json
+fix-hosted-8  own  next/tests/hooks/fixtures/gitcmd/*
+fix-hosted-8  hunk next/plugins/vsdd-factory/py/vsdd/hooks/gitcmd.py
+fix-hosted-8  hunk next/tests/hooks/test_merge_guard.py
+fix-hosted-8  hunk rewrite/spec/rules/merge-guard.md
+
+# The round co-final-spec-3 (2026-12-05; a last round of the close-out, cut from the stack's top): sentences of rewrite/spec that say what 1.0 is: the read walls' named limits, the latency bound said once, and what the riders of this hour give; no product line and no test.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-spec-3  own  rewrite/findings/outcomes/co-final-spec-3*.json
+co-final-spec-3  hunk rewrite/spec/topics/spikes.md
+co-final-spec-3  hunk rewrite/spec/topics/information-walls.md
+co-final-spec-3  hunk rewrite/spec/topics/state-commits.md
+co-final-spec-3  hunk rewrite/spec/packaging/tests-python.md
+co-final-spec-3  hunk rewrite/spec/rules/step-results.md
+co-final-spec-3  hunk rewrite/spec/topics/risks-pipeline.md
+co-final-spec-3  hunk rewrite/spec/rules/bash-destructive.md
+co-final-spec-3  hunk rewrite/spec/platform.md
+co-final-spec-3  hunk rewrite/spec/topics/briefing.md
+co-final-spec-3  hunk rewrite/spec/rules/decisions.md
