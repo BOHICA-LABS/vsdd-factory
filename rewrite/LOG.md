@@ -6485,3 +6485,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 03:38 on 2026-12-05: fix-tmp-permits taken, sealed not closed; its second round launched: tests for the permit's guards, and by my ruling the permit no longer reaches the platform's own folder under /tmp but for a scratchpad. Written at 03:38.
 
 - 03:39 on 2026-12-05: co-final-spec-3 taken from its journal and joined (its lint tier runs); fix-staging-paths-r3 taken by a fork: closed, sealed; it joins next. Written at 03:39.
+
+- 03:42 on 2026-12-05: fix-harness-grant-r2 launched (ORCH-511, tests only). Written at 03:42.

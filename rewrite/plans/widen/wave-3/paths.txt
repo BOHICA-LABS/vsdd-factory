@@ -3669,3 +3669,9 @@ fix-git-write-rows  hunk rewrite/spec/decisions.md
 # tests/hooks/test_rules_bash_rows.py reads through tests.tree.ROOT (ORCH-452, way (a): the old plugin's own test
 # folder is deleted by cutover step X3, this copy is not). The seal's scope names it OUTSIDE until this line is in.
 fix-staging-paths  own  next/tests/hooks/cases/destructive-guard-old-tests.txt
+
+# The round fix-harness-grant-r2 (2026-12-05; a light round on the unit as joined above co-final-product-3, tests only): one entry, ORCH-511.
+# The landed test tests/hooks/test_walls_write_grants.py::test_shipped_suffixes_are_read is brought level with the
+# devops row's two grants of each of the classes source and tests; nobody else holds the file (no worktree changes
+# it and no unit has a line for it). The unit's table of breaks is on its own line already.
+fix-harness-grant  hunk next/tests/hooks/test_walls_write_grants.py
