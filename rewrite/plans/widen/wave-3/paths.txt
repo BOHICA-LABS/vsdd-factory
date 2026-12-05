@@ -3841,3 +3841,42 @@ fix-decompose-story-cuts  own  rewrite/findings/outcomes/fix-decompose-story-cut
 fix-decompose-story-cuts  own  next/tests/lint/test_fix_decompose_story_cuts.py
 fix-decompose-story-cuts  own  next/tests/lint/fix_decompose_story_cuts_breaks.json
 fix-decompose-story-cuts  hunk next/plugins/vsdd-factory/methods/decompose.md
+
+# The round fix-finding-outside-scope (2026-12-05; cut from the stack's top): one entry on landed text, no product code, no wall.
+# ORCH-545: a review finding whose fix is a file of a class the story's builder may not write (a README of devops,
+# a test of the implementer in a kind with no tests stage) ended two greenfield legs in a blocked decision. One
+# line of the story loop's fixer method (a refused file is another role's: disputed, never a stop), one of the
+# story diff's review (such a finding: scope integration, the class's writer as owner) and one of the wave's
+# review (a deferred finding keeps its owner); a lint of the round's own holds the kinds and owners against the
+# shipped story-kind rows. fix-git-write-rows (fix-findings.md line 7) and team-mint (review-story-diff.md, the
+# line after step 5), not yet stacked, change other lines: measured three-way, no conflict. workflows/story.js
+# and the planners' methods are riders, not on these lines.
+fix-finding-outside-scope  own  rewrite/findings/outcomes/fix-finding-outside-scope*.json
+fix-finding-outside-scope  own  next/tests/lint/test_fix_finding_outside_scope.py
+fix-finding-outside-scope  own  next/tests/lint/fix_finding_outside_scope_breaks.json
+fix-finding-outside-scope  hunk next/plugins/vsdd-factory/methods/fix-findings.md
+fix-finding-outside-scope  hunk next/plugins/vsdd-factory/methods/review-story-diff.md
+fix-finding-outside-scope  hunk next/plugins/vsdd-factory/methods/review-wave.md
+
+# The round fix-wave-descoped-pending (2026-12-05; cut from the stack's top): one entry on landed code. ORCH-546: after a person
+# descopes a story of a wave the wave gate lists it as pending for ever and the wave can never close. The gate
+# reads the survey's predicate: a member whose closure says descoped is not pending (two hunks of
+# gates/gate_wave.py: hub-gates, hub-run, team-delivery and hand-commits change other lines of that file) and
+# the page's sentence (hand-commits changes another paragraph). A test file and a table of the round's own.
+# What the status and a stuck wave's packet say of it are riders: other units hold those files.
+fix-wave-descoped-pending  own  rewrite/findings/outcomes/fix-wave-descoped-pending*.json
+fix-wave-descoped-pending  own  next/tests/unit/test_fix_wave_descoped_pending.py
+fix-wave-descoped-pending  own  next/tests/unit/fix_wave_descoped_pending_breaks.json
+fix-wave-descoped-pending  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py
+fix-wave-descoped-pending  hunk rewrite/spec/commands/gate-wave.md
+
+# The round fix-hosted-10 (2026-12-05; cut from the stack's top, above fix-origin-riders): one entry, tests only,
+# on the push's path. ORCH-544: under Python 3.11 the hooks leg errors at the teardown of the test that builds a
+# directory chain past the path limit: the autouse guard of the tests' shared conftest walks every test's temp
+# folder with pathlib's recursive glob, which raises there under 3.11 and passes the directory over under 3.12
+# and later. The walk becomes os.walk with a handler of the guard's own; the fixture is not touched. A test
+# file and a table of the round's own. fix-hosted-7 and fix-origin-riders changed the conftest and are stacked.
+fix-hosted-10  own  rewrite/findings/outcomes/fix-hosted-10*.json
+fix-hosted-10  own  next/tests/hooks/test_fix_hosted_10.py
+fix-hosted-10  own  next/tests/hooks/fix_hosted_10_breaks.json
+fix-hosted-10  hunk next/tests/conftest.py

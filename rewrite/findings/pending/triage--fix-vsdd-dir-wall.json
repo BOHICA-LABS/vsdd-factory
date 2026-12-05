@@ -1,18 +1,14 @@
 [
  {
-  "id": "fix-vsdd-dir-wall-C2-1",
-  "unit": "fix-vsdd-dir-wall"
- },
- {
-  "id": "fix-vsdd-dir-wall-C2-2",
-  "unit": "fix-vsdd-dir-wall"
- },
- {
-  "id": "fix-vsdd-dir-wall-C1-1",
-  "unit": "fix-vsdd-dir-wall"
- },
- {
   "id": "ORCH-512",
+  "unit": "fix-gate-guard-depth"
+ },
+ {
+  "id": "fix-vsdd-dir-wall-r2-C1-3",
+  "unit": "close-out"
+ },
+ {
+  "id": "fix-vsdd-dir-wall-r2-C1-4",
   "unit": "close-out"
  }
 ]

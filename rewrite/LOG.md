@@ -6595,3 +6595,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 06:58 widen-proof-green-r4 ended after two passes; a fork takes it and plays the judge on the night's legs Written at 06:58.
 
 - 06:58 fix-feature-dead-end stacked, the twenty-fourth level (suite green without one failure, 12,411 passed) Written at 06:58.
+
+- 07:03 before a compaction: fix-finding-outside-scope, fix-wave-descoped-pending (ORCH-546, a blocker) and fix-hosted-10 launched; the proof's own leg resumed as a rescue; fix-vsdd-dir-wall closed, to be stacked after fix-gate-guard-depth; the statement of the compaction written Written at 07:03.
