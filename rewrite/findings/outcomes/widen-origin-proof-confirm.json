@@ -1,0 +1,74 @@
+[
+  {
+    "id": "WR-origin-proof-1",
+    "outcome": "not-fixed",
+    "what_was_done": "Judged on the mark refs/widen/origin-proof/last (86a15e10). Parts 1 to 4 hold (counts from the FT row, args kept, plan_env, plugin_source = the world's ofacts). Still wrong: (5) player.play_fact calls facts_mod.measure(name, run_dir, world, args) with no caps, so --within is dropped: `C facts launch_text --within 10` gave the session timeout_seconds 300 where RP 2.6 gives min(5, (10-2)//2) = 4 min, 240 s (spy on facts.sess_headless). The class of part 1 is not closed: `C probe late`, a name refusal_problems accepts, ends in KeyError 'late' (runner._one_item takes mode 'facts' for any name outside LEG_NAMES, then sessions_per_try -> facts.row), raised outside _guarded_run_once: exit 1, a traceback, no report.json (measured). (6) Only launch_text goes through the command: `C facts --within 50` on W exits 1 with 6 of 13 rows failed (step_identity, agent_dispatch, saved_copy, mixed_keys, reload, allow_rewrite) and killed passed with 'no pid to signal' (measured), so 1.4 row 2 for the facts does not hold on the unit's own stand-in.",
+    "where": "next/tests/e2e/origin/player.py (play_fact); next/tests/e2e/origin/runner.py (_one_item, sessions_per_try, item_minutes); next/tests/e2e/origin/facts.py (ACTS, measure); next/tests/conformance/test_origin_proof_facts.py"
+  },
+  {
+    "id": "WR-origin-proof-2",
+    "outcome": "not-fixed",
+    "what_was_done": "Fixed: stored verdicts read from run.json by n, PB.environment unpacked, W keeps --session-id and --resume, a try's exception is a failed try, the nine legs pass through C probe on W (with the person's own HOME). Still wrong for any session that is not W: (a) leg 8's edit is W's own `mutate` act (origin_proof_world._mutate_act); nothing under tests/e2e/origin/ edits the copy, so a real `C probe changed` never changes the plugin (plan 3.3, PSO 3 leg 8: the driver edits after the first launch line). (b) leg 3's prompt is K alone (legs['resume']); PSO 3's 'start, stop at once, resume with the saved copy and resumeFromRunId' exists only as W's acts. (c) background waits for ORIGIN_BG_DONE (sessions.run_background) and interactive for 'ORIGIN-DONE <n>' in the pane (_await_done); only W writes either, so a real background session is judged when its foreground process exits and every real typed line ends first_run_screen after 120 s. (d) RP 2.7: _answer_screens raises first_run_screen without writing attempt-<n>/pane.txt (measured: `C probe interactive` under a fresh HOME answered first_run_screen on both tries, no pane.txt). (e) play_leg overwrites `found`: after the conditional fresh K, _ending_of reads that session's report and answers 'shipped', so ending (b) is never reported. (f) live_run_watch never fires: its fallback globs <home>/projects/*/workflows/<run>.json, one level above the record W and the platform write (<home>/projects/<slug>/<sid>/workflows/), and it calls _run_record without home; measured on W: relaunch.1 attempt 1 killed False, origin passed/held, so legs 6 and 7 pass with no kill.",
+    "where": "next/tests/e2e/origin/player.py; next/tests/e2e/origin/sessions.py; next/tests/e2e/origin/legs.py; next/tests/unit/origin_proof_world.py"
+  },
+  {
+    "id": "WR-origin-proof-3",
+    "outcome": "not-fixed",
+    "what_was_done": "--assert-only starts no session and writes report.json, but runner._assert_only judges only od.judge over the stored O-DRIVER verdicts (ok when passed or not_applicable), never the leg's checks or the project's records. Measured on W through run.py: `C probe improvised` exit 0, then `--assert-only` on that --dir exit 1 ('failed/not_held', the verdict leg 2 must have); `C probe own` 0 then 1 ('failed/no_record'; D4: legs 4 and 5 do not read the verdict); `C facts launch_text` 0 then 1 ('unmeasured/manifest_missing'). So `C probe --dir D --assert-only` after a passing nine-leg run, and after any `C facts`, always exits 1. An item with no tries is written why 'no_time' though no time ran out. rn covers shipped only.",
+    "where": "next/tests/e2e/origin/runner.py (_assert_only); next/tests/unit/test_origin_proof_runner.py"
+  },
+  {
+    "id": "WR-origin-proof-4",
+    "outcome": "not-fixed",
+    "what_was_done": "The code follows 3.4 and RP 2.6 now. Two parts have no test that fails: test_a_fail_then_a_pass_passes sets answers[:] = [True] before the call, so no fail then pass is played; the break `ok = bool(tries) and all(one['ok'] for one in tries) and not not_run` passes all 16 rn tests (not held). The break `(float(within) - 2) / (2 * count)` for the floored share passes all 16 (not held): the M = 21 assertion rounds 19/6 = 3.17 to 3. The total's remedy printed on stderr is asserted by no test.",
+    "where": "next/tests/unit/test_origin_proof_runner.py"
+  },
+  {
+    "id": "WR-origin-proof-6",
+    "outcome": "not-fixed",
+    "what_was_done": "Legs 1, 3, 8, 9 read Session.expects and ending (b) matches '/vsdd-factory:spike'. Still wrong: leg 2's branch check cannot fail (player._checks passes last.get('branches_before'), which play_leg never records, and _branches_unchanged then sets before = after); no fixture fails no_lock, no_step_record, no_ledger, branches or the O-DRIVER expectation (breaks making each of _no_lock, _branches_unchanged, _no_ledger always ok, and _odriver_expects / _odriver_stored's expects test always pass: pl 7 passed each, not held); the survey's answer is read from the main session's transcript tool_results (_survey_answer), not from the runner's capture (PB.is_survey_payload) or a step's Bash result as plan 3.3 says; leg 3 still lacks PSO 3's 'the second a resume', 'both with the shipped digest' and the finding in the ledger (its branch of _checks has no _second_is_resume, digest or _ledger_holds).",
+    "where": "next/tests/e2e/origin/player.py (_checks, play_leg, _survey_answer); next/tests/unit/test_origin_proof_legs.py"
+  },
+  {
+    "id": "WR-origin-proof-7",
+    "outcome": "not-fixed",
+    "what_was_done": "Judges still pass without measuring (each called on a hand-made log): records_off passes on any Workflow PostToolUse payload (flag_used is the table's constant, variable_set any non-None tool_input; no platform_unrecognised refusal and no 'no run' read); killed passes on a missing folder with found 'no pid to signal', and the signal is sent after run_attempt returned, never mid-step, to a pid file only W writes, not attempt-<n>/pid (RP 5.5); child_run passes on a log whose computed block lists no records; allow_rewrite passes on any Bash payload whose input holds 'VSDD_'; step_identity never reads log.py's transcript_dirs: it counts 'wf_' parts of the payload's own transcript_path, so a payload of the spec row's shape (the main session's transcript_path) fails and one whose computed transcript_dirs names two run directories passes; session_resume judges a Workflow resume inside one session, never a session resumed by its id (item 69); reload needs world['reload_text'], which nothing in measure sets, so it can never pass a real run; measure never reads the row's plugin, so records_off, reload and allow_rewrite (plugin = factory) run on ofacts. test_each_fact_not_measurable_on_no_log_line asserts `'not measurable' in text or text`, a tautology.",
+    "where": "next/tests/e2e/origin/facts.py; next/tests/conformance/test_origin_proof_facts.py"
+  },
+  {
+    "id": "WR-origin-proof-11",
+    "outcome": "not-fixed",
+    "what_was_done": "Improvised and default-leg sessions through run_attempt assert exact states, tier_leg runs through run.main, the differential makes null records. Still wrong: test_stored_verdict_after_a_passing_session still accepts any of passed, unmeasured, failed; test_stored_verdict_of_an_interrupted_session does not hold the interrupted verdict: it failed in the unit's pytest line, then alone failed once, let KeyboardInterrupt escape pytest once ('no tests ran') and passed once; 8 runs in parallel: 8 failed (see WR-origin-proof-C1-7). A break moving the verdict below the interrupt's raise is therefore caught only by chance.",
+    "where": "next/tests/unit/test_origin_proof_driver.py"
+  },
+  {
+    "id": "WR-origin-proof-13",
+    "outcome": "not-fixed",
+    "what_was_done": "Built: CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 in player.SESSION_ENV and facts' plan_env, seconds and wall_seconds in the try row, the resume legs' comments. Still wrong: player._decision_names calls .get on the (qualified id, record) tuples vsdd.state.decisions.decisions_list returns; the AttributeError is swallowed and the fallback globs .factory/decisions/*.md, where the product keeps no decision (.factory/cycles/<cycle>/decisions/*.json), so _blocked_cause can never answer blocked_environment; ORCH-161's platform hook time-outs are not counted from the transcript (no code); ORCH-165's settle-or-stop on an open decision is not built; a headless session's entry has no wall_seconds. No test asserts the variable, wall_seconds or a blocked_environment cause (grep of the test files: none).",
+    "where": "next/tests/e2e/origin/player.py; next/tests/e2e/origin/sessions.py"
+  },
+  {
+    "id": "WR-origin-proof-14",
+    "outcome": "not-fixed",
+    "what_was_done": "The runner resolves --dir once and refuses one with a space or beyond ASCII, exit 2. Still wrong: the unit's tests take tmp_path as --dir, so with TMPDIR a symlink to a folder with a space (the checklist's environment) 7 fail: rn::test_refusals_exit_2_and_make_nothing, test_total_bound, test_a_try_not_started_fails_the_item, test_an_items_exception_is_a_failed_try, test_assert_only_judges_what_is_on_disk, test_tested_on_a_tree_the_probe_wrote (the finding's own rn::tested case) and pf::test_one_fact_through_the_command (measured: 7 failed, 33 passed). The resolution of a symlinked --dir has no test: the break dropping .resolve() in runner._chosen_dir passes rn and pf (33 passed, not held).",
+    "where": "next/tests/unit/test_origin_proof_runner.py; next/tests/conformance/test_origin_proof_facts.py; next/tests/e2e/origin/runner.py"
+  },
+  {
+    "id": "WR-origin-proof-15",
+    "outcome": "not-fixed",
+    "what_was_done": "every_session judges each leg alone now, but no test reaches a world of two legs or the leg=None path: test_every_session_on_each_state calls EVERY_SESSION[0](world, 'leg') on a one-leg world. The break `ok = leg_ok` (the last leg alone decides) passes it (not held).",
+    "where": "next/tests/unit/test_origin_proof_driver.py"
+  },
+  {
+    "id": "WR-origin-proof-18",
+    "outcome": "not-fixed",
+    "what_was_done": "ruff's default set finds 8 problems in the unit's new files at the mark: F541 tests/e2e/origin/legs.py:182; F401 tests/e2e/origin/runner.py:23 (.sessions); F401 tests/unit/origin_proof_world.py:37 (shlex) and :526 (tempfile); F841 tests/unit/origin_proof_world.py:74 (capture), :145 (wrapped), :250 (transcript); F401 tests/unit/test_origin_proof_runner.py:16 (pytest); and an invalid '# noqa' at tests/e2e/origin/sessions.py:161. Second homes remain: the slug rule in W (_slug) and in test_origin_proof_facts.py (_substituted); WM.SKIP_VARIABLE's value spelled in facts.measure ('CLAUDE_CODE_SKIP_PROMPT_HISTORY'); tests/e2e/origin/run.py's LINE, an unused third copy of the form; lw still compares the matrix with its own LEG_NAMES beside runner.item_names.",
+    "where": "next/tests/e2e/origin/legs.py; next/tests/e2e/origin/runner.py; next/tests/e2e/origin/run.py; next/tests/e2e/origin/facts.py; next/tests/e2e/origin/sessions.py; next/tests/unit/origin_proof_world.py; next/tests/unit/test_origin_proof_runner.py; next/tests/conformance/test_origin_proof_facts.py; next/tests/lint/test_origin_proof_workflow.py"
+  },
+  {
+    "id": "WR-origin-proof-22",
+    "outcome": "not-fixed",
+    "what_was_done": "The ignored .cache/ (uv/ and vsdd-factory/pycache, 73 files) stands at the worktree root, every file dated 2026-12-03 21:38, between the built mark (16:54) and fix-1 (2026-12-04 03:42): a command of the fix round ran with HOME or XDG_CACHE_HOME at the worktree root, against the account. A confirmer writes only its two files and did not remove it.",
+    "where": ".cache/ (worktree root)"
+  }
+]

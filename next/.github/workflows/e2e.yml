@@ -105,3 +105,123 @@ jobs:
         with:
           name: e2e-smoke-macos
           path: ~/smoke/report.json
+
+  # The origin probe (origin-proof, RP 2.2): ten jobs, the eight headless
+  # legs on ubuntu-latest and the interactive leg there and on macOS. Every
+  # release waits on it (packaging/proof-script-origin.md 3), so no `if`.
+  origin:
+    name: origin (${{ matrix.leg }}, ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        leg: [shipped, improvised, resume, own, own-agent, relaunch, background, changed]
+        os: [ubuntu-latest]
+        include:
+          - leg: interactive
+            os: ubuntu-latest
+          - leg: interactive
+            os: macos-latest
+    env:
+      DISABLE_AUTOUPDATER: "1"
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
+        with:
+          enable-cache: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Install the locked environment
+        run: uv sync --frozen
+      - name: Install Claude Code
+        run: |
+          curl -fsSL https://claude.ai/install.sh | bash
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          mkdir -p "$RUNNER_TEMP/claude-config"
+          echo "CLAUDE_CONFIG_DIR=$RUNNER_TEMP/claude-config" >> "$GITHUB_ENV"
+      - name: The API key secret is set
+        env:
+          KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -z "$KEY" ]; then
+            echo "The secret ANTHROPIC_API_KEY is empty: the owner sets it in the repository's settings, in their own terminal."
+            exit 1
+          fi
+      - name: Install tmux where it is absent
+        run: |
+          if ! command -v tmux >/dev/null 2>&1; then
+            if [ "$(uname)" = "Linux" ]; then
+              sudo apt-get update && sudo apt-get install -y tmux
+            else
+              brew install tmux
+            fi
+          fi
+      - name: Run the leg
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: uv run --no-sync python -B tests/e2e/origin/run.py probe "${{ matrix.leg }}" --within 50 --dir "$HOME/vsdd-origin"
+      - name: Upload the probe's directory
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-origin-${{ matrix.leg }}-${{ matrix.os }}
+          path: ~/vsdd-origin
+
+  # The conformance facts (O-FACTS), weekly and on demand only: a release
+  # runs the probe, not the facts (RP 2.2).
+  conformance:
+    name: conformance (${{ matrix.os }})
+    if: (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && !contains(github.workflow_ref, '/.github/workflows/release.yml@')
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    env:
+      DISABLE_AUTOUPDATER: "1"
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
+        with:
+          enable-cache: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Install the locked environment
+        run: uv sync --frozen
+      - name: Install Claude Code
+        run: |
+          curl -fsSL https://claude.ai/install.sh | bash
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          mkdir -p "$RUNNER_TEMP/claude-config"
+          echo "CLAUDE_CONFIG_DIR=$RUNNER_TEMP/claude-config" >> "$GITHUB_ENV"
+      - name: The API key secret is set
+        env:
+          KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -z "$KEY" ]; then
+            echo "The secret ANTHROPIC_API_KEY is empty: the owner sets it in the repository's settings, in their own terminal."
+            exit 1
+          fi
+      - name: Install tmux where it is absent
+        run: |
+          if ! command -v tmux >/dev/null 2>&1; then
+            if [ "$(uname)" = "Linux" ]; then
+              sudo apt-get update && sudo apt-get install -y tmux
+            else
+              brew install tmux
+            fi
+          fi
+      - name: Run the facts
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: uv run --no-sync python -B tests/e2e/origin/run.py facts --within 50 --dir "$HOME/vsdd-origin"
+      - name: Upload the facts' directory
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-conformance-${{ matrix.os }}
+          path: ~/vsdd-origin

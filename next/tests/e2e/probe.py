@@ -145,6 +145,10 @@ OPTIONS_DEFAULTS = {
     "watch": None,
     "watch_every": 1.0,
     "kill_name": "",
+    # Arguments appended after the built command line (origin-proof, RP
+    # 3.2): a background or interactive session reuses this line with
+    # --resume <sid> or a session id, so the recorded line is the executed.
+    "extra_argv": (),
 }
 
 
@@ -170,6 +174,12 @@ def run_attempt(probe: Probe, run_dir: Path, options: dict | None = None) -> Att
     env, removed_session_vars = _environment(
         probe, run_dir=run_dir, plugin=plugin, n=n, attempt_dir=attempt_dir, home=home, opts=opts
     )
+    # O-DRIVER (origin-proof, RP 3.2): the reference is frozen once the
+    # environment is bound, before the session can start; the stored
+    # verdict is judged after it, on the entry of this attempt's own n.
+    from . import origin_driver
+
+    origin_reference = origin_driver.before(plugin, env)
     _atomic_write_json(
         attempt_dir / "command.json",
         {
@@ -335,6 +345,21 @@ def run_attempt(probe: Probe, run_dir: Path, options: dict | None = None) -> Att
         entry = record["attempts"][-1]
         entry["agent_count"] = attempt.records[0].get("agentCount")
         entry["result_agents"] = len((attempt.result or {}).get("agents") or [])
+        _atomic_write_json(run_dir / "run.json", record)
+    # O-DRIVER's verdict (origin-proof, RP 2.4): run.json is read once more
+    # and the entry whose n is this attempt's own gains the key `origin`;
+    # no such entry, nothing is written -- a lost verdict reads not_stored
+    # and never passes. Never [-1]: two children can share one run.json.
+    # The verdict is judged before the file is read again: another writer's
+    # entry appended meanwhile is kept, not clobbered by a stale snapshot.
+    origin_verdict = origin_driver.after(
+        origin_reference, attempt.records, killed=killed, expects_run=bool(probe.workflow),
+        result=result,
+    )
+    record = _run_record(run_dir)
+    owned = [one for one in record.get("attempts", []) if one.get("n") == n]
+    if owned:
+        owned[0]["origin"] = origin_verdict
         _atomic_write_json(run_dir / "run.json", record)
     if interrupted:
         raise KeyboardInterrupt()
@@ -1352,6 +1377,7 @@ def _command(probe: Probe, *, run_dir: Path, plugin: Path, n: int, attempt_dir: 
     ]
     if not opts["user_settings"]:
         command += ["--setting-sources", "project,local", "--strict-mcp-config"]
+    command += [str(w) for w in opts.get("extra_argv") or ()]
     return command
 
 
@@ -1926,3 +1952,8 @@ is_survey_payload = _is_survey_payload
 #: in its own spelling (WR-e2e-story-21).
 run_record = _run_record
 event_lines = _event_lines
+#: The session's command line and environment, shared with the background
+#: and interactive sessions the origin probe starts (origin-proof, RP 3.2:
+#: their line is this line, less the pairs only ``--print`` takes).
+command = _command
+environment = _environment

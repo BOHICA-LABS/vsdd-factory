@@ -1,0 +1,12 @@
+[
+ {
+  "id": "widen-origin-proof-r4-C1-1",
+  "origin": "widen-origin-proof-r4, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/origin_proof_world.py (_skip_name, called through _records_off)",
+  "problem": "Not caused by this round's fix: it was there before, and the confirmer met it while running row 1 of the plan's 1.4 by hand. The scripted world is the --claude binary, which the driver starts through its shebang without -B. Its _skip_name imports vsdd.hooks.workflow_manifest from the tree's own next/plugins/vsdd-factory/py. Outside pytest (where tests/conftest.py:74 sets PYTHONDONTWRITEBYTECODE=1), a run of `C probe <leg> --claude tests/unit/origin_proof_world.py` therefore leaves next/plugins/vsdd-factory/py/vsdd/__pycache__ and vsdd/hooks/__pycache__ behind. That leftover turns tests/lint/test_check.py::TestRepositoryChecks::test_every_registered_check red for every later run on the tree ('generated directory under the plugin: plugins/vsdd-factory/py/vsdd/__pycache__'). It did so in this confirmation's measured line; the test passes alone once the folders are removed. Reproduction in a clone of the mark, from next/: `env -u PYTHONDONTWRITEBYTECODE <venv>/python -B tests/e2e/origin/run.py probe shipped --dir D --claude tests/unit/origin_proof_world.py --claude-home H --within 50` exits 0, and `find plugins -name __pycache__` then lists the two folders. The same call with PYTHONDONTWRITEBYTECODE=1 leaves none.",
+  "proposed_resolution": "In next/tests/unit/origin_proof_world.py, set `sys.dont_write_bytecode = True` directly after `import sys`, before any import of vsdd. The world is a stand-in, and its imports of the product must leave nothing in the tree it is started from. Test, in next/tests/unit/test_origin_proof_runner.py: copy next/plugins/vsdd-factory/py and the world into tmp_path in the tree's layout (plugins/vsdd-factory/py beside tests/unit/origin_proof_world.py). Run the copied world as the driver runs it (its shebang, an environment without PYTHONDONTWRITEBYTECODE) on a call that reaches _records_off, and assert that no __pycache__ stands under the copy's plugins/. Break: the new line removed; the test then fails.",
+  "packages": ["P3"],
+  "on_slice_path": false
+ }
+]

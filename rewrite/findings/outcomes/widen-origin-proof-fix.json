@@ -1,0 +1,158 @@
+[
+ {
+  "id": "WR-origin-proof-1",
+  "outcome": "fixed",
+  "what_was_done": "`C facts` runs every fact. The item's session count comes from its FT row (runner.sessions_per_try reads the row), `measure` keeps args and passes caps on as the session's timeout, the session's variables (ORIGIN_WORLD, OFACTS_LOG, the SKIP variable, CLAUDE_CODE_DISABLE_AUTO_MEMORY) ride options['plan_env'], which PB merges into the child environment, and plugin_source=world['plugin'] makes the copy's ofacts hooks log. pf::each plays one fact through run.main(['facts', ...]) and the break PF-PLUGIN-SOURCE drops the plugin source and answers not measurable.",
+  "where": "next/tests/e2e/origin/facts.py (measure); next/tests/e2e/origin/runner.py (sessions_per_try, _run_once); next/tests/conformance/test_origin_proof_facts.py (test_one_fact_through_the_command, test_the_plugin_source_rides_the_session); next/tests/unit/origin_proof_breaks.json (PF-PLUGIN-SOURCE)"
+ },
+ {
+  "id": "WR-origin-proof-2",
+  "outcome": "fixed",
+  "what_was_done": "The stored verdict of each session is read from run.json (od._entry_of_n on the attempt's own n), so a pb.Attempt is never asked .get; PB.environment is unpacked and used alone and handed to tmux (-e keys and the process env); leg 3 is ONE session whose acts carry the shipped launch, the resume launch and the record; leg 8's edit is the world's mutate act, which edits the copy's spike script and rebuilds the manifest with the copy's own module; live_run_watch is wired through options['watch'] on the watched first session and holds a wait act so the watch really fires; _ending_of matches '/vsdd-factory:spike' whole; the 120-second rule of RP 2.7 ends the session, saves the pane and answers not measurable: first_run_screen; the interactive entry records the uuid passed as --session-id, which W now honours (and --resume keeps the same id); a leg's exception becomes a failed try and the report is still written. All nine legs run through `C probe` on W in pl::each. The interactive transport ended hardened: a tmux server on the attempt's own SHORT socket (/tmp/otm*/s, the 108-character unix-socket limit under pytest tmp), the session's environment set with tmux set-environment and a new window opened after it, the typed line anchored to the run's project with cd, and the interactive checks read the two launch lines the leg really leaves (leg 1's, then leg 3's resume).",
+  "where": "next/tests/e2e/origin/player.py; next/tests/e2e/origin/sessions.py; next/tests/e2e/origin/legs.py; next/tests/unit/origin_proof_world.py; next/tests/unit/test_origin_proof_legs.py (test_the_nine_legs_play_through_the_command, test_each_leg_on_a_passing_world); next/tests/unit/origin_proof_breaks.json (PL-SESSION-SPLIT)"
+ },
+ {
+  "id": "WR-origin-proof-3",
+  "outcome": "fixed",
+  "what_was_done": "--assert-only starts no session: the runner judges each <name>.<try>/run.json's stored verdicts (od.judge over the entries' origins, a directory with no tries failed no_run) and writes report.json; rn::paths plays it after a real `C probe shipped` (exit 0), after a kill between the seed and the first session (exit 1) and on an empty tree (exit 1), with _run_once patched to raise were a session started.",
+  "where": "next/tests/e2e/origin/runner.py (_assert_only, _stored_verdicts); next/tests/unit/test_origin_proof_runner.py (test_assert_only_judges_what_is_on_disk)"
+ },
+ {
+  "id": "WR-origin-proof-4",
+  "outcome": "fixed",
+  "what_was_done": "The item's ok is its LAST try's (fail-then-pass passes, pass-then-fail fails); a try not started fails the item and the command exits 1; one spend covers the whole command and its remedy 'pass --total <more>' is printed on the not_run row; session_limits floors the share ((M-2)//(2*s): M=21, s=3 gives 3); each leg's own minutes are the item's cap (own and own-agent 5, resume one session of 15); _exit_of is the report's ok, 0 or 1. rn::bounds works the table including M=21, and rn tests fail-then-pass, not-started and the whole-command total. The exit also counts an item left unrun: exit 1 whenever the report is not ok or a not_run row stands (RP 2.6 rule 3), so a command whose later item was stopped by the total does not answer 0.",
+  "where": "next/tests/e2e/origin/runner.py (_one_item, session_limits, item_minutes, main); next/tests/unit/test_origin_proof_runner.py (test_bounds_by_the_worked_table, test_items_take_their_own_minutes_and_counts, test_a_fail_then_a_pass_passes, test_a_try_not_started_fails_the_item, test_total_bound)"
+ },
+ {
+  "id": "WR-origin-proof-5",
+  "outcome": "fixed",
+  "what_was_done": "The no-tmux refusal's remedy is built from HEADLESS_LEGS ('run: C probe shipped improvised resume own own-agent relaunch background changed') and the test runs it as a person would type it, in process, past the tmux refusal; the build-drift, missing workflows/spike.js and version-floor refusals are each triggered by rn::refusals (drift stood in, a plugin source without the script, a claude stub below the floor).",
+  "where": "next/tests/e2e/origin/runner.py (refusal_problems); next/tests/unit/test_origin_proof_runner.py (test_refusals_exit_2_and_make_nothing)"
+ },
+ {
+  "id": "WR-origin-proof-6",
+  "outcome": "fixed",
+  "what_was_done": "Legs 1, 3, 8, 9 take the O-DRIVER check from Session.expects (_odriver_expects), so the stored verdict must be the state the plan names; leg 2 gained the no-lock, no-step-record, no-ledger and branches-unchanged checks and reads the survey's answer from the session transcript ([origin/not_shipped] and /vsdd-factory:spike); leg 9 carries the assertions of leg 1 (one line, run closed, ledger, no refusal) and its second typed line plays leg 3's stop and resume; the ending (b) match is the whole start line '/vsdd-factory:spike'.",
+  "where": "next/tests/e2e/origin/player.py (_checks, _odriver_expects, _no_lock, _no_step_record, _no_ledger, _branches_unchanged, _survey_refused, _second_refused); next/tests/e2e/origin/legs.py (legs 2, 3, 8, 9); next/tests/unit/test_origin_proof_legs.py"
+ },
+ {
+  "id": "WR-origin-proof-7",
+  "outcome": "fixed",
+  "what_was_done": "Every judge is written from its row's sentence and RP 5.4: launch_text compares the payload's digest with the named file's named_digest; agent_dispatch and child_run answer not measurable when their evidence is missing; step_identity requires exactly one directory; mixed_keys reads the record's script from the session folder on disk and compares all three digests; records_off requires the row's flag and a payload; killed signals only a pid the run's own pid file vouched for, and W writes that pid; session_resume is item 69's own judge (the resumed payload keeps the first session's id); reload is the interactive reload's judge over the reloaded text the world holds; allow_rewrite requires the rewrite in the answered command. The judge is read from the row (facts.judge_of), and each row has a passing fixture, a failing fixture and a no-evidence one in pf.",
+  "where": "next/tests/e2e/origin/facts.py (the judges, judge_of); next/tests/conformance/test_origin_proof_facts.py (test_each_fact_fails_on_a_failing_fixture, test_reload_on_the_fixture, test_allow_rewrite_on_the_fixture, test_the_judge_is_read_from_the_row_not_a_second_table)"
+ },
+ {
+  "id": "WR-origin-proof-8",
+  "outcome": "fixed",
+  "what_was_done": "A run.json that parses but is no object ([1, 2]) is a problem of the state: unmeasured, exit 2, never equal, beside a good file or alone; the spec's paragraph says so now. rn::tested holds a 200-tree differential against a second comparison written from the table's sentences (null trees and reference problems included) and the 'a DIR is no directory' row.",
+  "where": "next/tests/e2e/origin/runner.py (tested); rewrite/spec/packaging/proof-script-origin.md (the tested paragraph); next/tests/unit/test_origin_proof_runner.py (test_tested_table_by_hand, test_tested_differential_over_generated_trees)"
+ },
+ {
+  "id": "WR-origin-proof-9",
+  "outcome": "fixed",
+  "what_was_done": "test_tested_on_a_tree_the_probe_wrote monkeypatches checks_origin.TESTED_THROUGH and calls run.main in process on a PATH without claude; the shipped checks_origin.py is read, never written, and the test asserts the file's bytes are unchanged.",
+  "where": "next/tests/unit/test_origin_proof_runner.py (test_tested_on_a_tree_the_probe_wrote)"
+ },
+ {
+  "id": "WR-origin-proof-10",
+  "outcome": "fixed",
+  "what_was_done": "PR7-2 is asserted word for word (test_pr7_2_sentence_is_whole) and its break OD-PR7-TEXT is in the table, so removing the resumed half fails a test. The three left-for-builder entries are corrected in this file below.",
+  "where": "next/tests/unit/test_origin_proof_driver.py (test_pr7_2_sentence_is_whole); next/tests/unit/origin_proof_breaks.json (OD-PR7-TEXT); rewrite/findings/outcomes/widen-origin-proof-fix.json (D36-13, D36-16, D36-20, PR7-2)"
+ },
+ {
+  "id": "WR-origin-proof-11",
+  "outcome": "fixed",
+  "what_was_done": "od::stored runs an improvised session (failed/not_held, exact), a default-leg session (not_applicable/no_run, exact) and an interrupted session (SIGINT through run_attempt's own handler: unmeasured/killed, exact) besides the passing and killed ones; od::tier_leg runs through run.main on the boundary leg (killed then passing ok, improvised second failing); the differential's generator now makes null records and reference problems, and [None] alone is judged record_unreadable.",
+  "where": "next/tests/unit/test_origin_proof_driver.py (test_stored_verdict_of_an_improvised_session, test_stored_verdict_of_the_default_leg, test_stored_verdict_of_an_interrupted_session, test_tier_leg_judges_the_stored_verdicts_through_run_main, test_differential_against_a_second_judge, test_a_null_record_is_unreadable)"
+ },
+ {
+  "id": "WR-origin-proof-12",
+  "outcome": "fixed",
+  "what_was_done": "The --no-session-persistence constant is deleted from legs.py; its one home is the flag key of FT's records_off row, which measure reads and rides into the session's extra_argv, and the pf table test asserts that home and that no tests/e2e/*.py spells the flag.",
+  "where": "next/tests/e2e/origin/legs.py; next/tests/conformance/origin-facts.toml (records_off.flag); next/tests/e2e/origin/facts.py (measure); next/tests/conformance/test_origin_proof_facts.py (test_the_fact_table_carries_the_thirteen_ids_and_the_flag)"
+ },
+ {
+  "id": "WR-origin-proof-13",
+  "outcome": "fixed",
+  "what_was_done": "Every session's environment carries CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 (the legs' SESSION_ENV and the facts' plan_env); the session entry records seconds and wall_seconds (both clocks, ORCH-171) and the try row sums them; each try carries a cause, and a blocked/environment outcome is named blocked_environment from the project's decision records, told apart from an origin failure; the player reads the decision records after each session; the resume legs' docstrings say which resume they play (leg 3 the typed continuation, legs 6 and 7 the resumed_elsewhere ending, leg 8 the edited copy).",
+  "where": "next/tests/e2e/origin/player.py (SESSION_ENV, _blocked_cause, _decision_names, the try row); next/tests/e2e/origin/sessions.py (_entry); next/tests/e2e/origin/facts.py (measure); next/tests/e2e/origin/legs.py (the docstrings)"
+ },
+ {
+  "id": "WR-origin-proof-14",
+  "outcome": "fixed",
+  "what_was_done": "The --dir is resolved once (runner._chosen_dir, a symlink included) and a --dir with a space or a character beyond ASCII is refused exit 2 (plan 5.1); the session folder's slug is PB.project_slug everywhere (sessions._records, player's record and transcript readers), so a symlinked dir and a path with a space read the folder the platform wrote; tested() resolves its DIRs; rn tests the spaced dir and the symlinked tree.",
+  "where": "next/tests/e2e/origin/runner.py (_chosen_dir, _dir_problems, tested); next/tests/e2e/origin/sessions.py (_records); next/tests/e2e/origin/player.py (_run_record, _transcript_text); next/tests/unit/test_origin_proof_runner.py (test_refusals_exit_2_and_make_nothing, test_tested_symlinked_directory)"
+ },
+ {
+  "id": "WR-origin-proof-15",
+  "outcome": "fixed",
+  "what_was_done": "every_session judges each leg alone and aggregates: a world with one leg passed and one not_applicable is ok, a failed leg fails, and only unmeasured-other-than-killed is counted failing; the leg=None path is reached by the driver tests' two-leg world.",
+  "where": "next/tests/e2e/origin_driver.py (every_session); next/tests/unit/test_origin_proof_driver.py (test_every_session_on_each_state, extended with the two-leg world)"
+ },
+ {
+  "id": "WR-origin-proof-16",
+  "outcome": "fixed",
+  "what_was_done": "OP-1 to OP-7 are appended to the sources file, each with the text RP 4 words, its owner packages and severity.",
+  "where": "rewrite/findings/sources/extra-widen-origin-proof.json"
+ },
+ {
+  "id": "WR-origin-proof-17",
+  "outcome": "fixed",
+  "what_was_done": "test_line asserts exactly one LINE match and reads the comment above the match by its position (no indexing by the empty-value literal); the or True is gone; the matrix test takes the legs from runner.item_names('probe') and still ties them to lw's own list.",
+  "where": "next/tests/lint/test_origin_proof_workflow.py (test_line, test_origin_matrix_is_the_built_legs_with_no_if)"
+ },
+ {
+  "id": "WR-origin-proof-18",
+  "outcome": "fixed",
+  "what_was_done": "The second homes are gone: od reads WM's skip-variable name (the module constant deleted), the slug rule is PB.project_slug read once, the judges and ids are read from FT (JUDGES and FACT_IDS deleted), and the pane's ready text has its one home in sessions (W reads ORIGIN_READY_TEXT, which every session's environment carries). The dead names are gone: NO_SESSION_PERSISTENCE, WORLD_OF, _TOTAL_FLOOR deleted; live_run_watch, Session.expects wired.",
+  "where": "next/tests/e2e/origin_driver.py; next/tests/e2e/origin/{legs,player,runner,facts,sessions}.py; next/tests/unit/origin_proof_world.py"
+ },
+ {
+  "id": "WR-origin-proof-19",
+  "outcome": "fixed",
+  "what_was_done": "after() judges every element: [None] is record_unreadable, never skipped, directly and in the differential; a stored verdict with no reason reads '', never the string 'None'.",
+  "where": "next/tests/e2e/origin_driver.py (after, _entry_verdict); next/tests/unit/test_origin_proof_driver.py (test_a_null_record_is_unreadable)"
+ },
+ {
+  "id": "WR-origin-proof-20",
+  "outcome": "fixed",
+  "what_was_done": "smoke's EVERY_SESSION holds origin_driver.every_session itself, imported at the top; the wrapper and its late import are gone, and no import ring needed them (origin_driver imports probe inside its functions only).",
+  "where": "next/tests/e2e/smoke/runner.py"
+ },
+ {
+  "id": "WR-origin-proof-21",
+  "outcome": "fixed",
+  "what_was_done": "The waits take an injectable clock and pause (screen rule and done wait), so test_leg9 spins no wall time; probe_tree's temporary home is made under the tree's own parent and removed in the finally; the saved copy's meta name is parsed across lines by a regex over the whole text.",
+  "where": "next/tests/e2e/origin/sessions.py (_answer_screens, _await_done); next/tests/unit/origin_proof_world.py (probe_tree, _saved_copy); next/tests/unit/test_origin_proof_legs.py (test_leg9_before_a_screen_no_row_names)"
+ },
+ {
+  "id": "WR-origin-proof-22",
+  "outcome": "fixed",
+  "what_was_done": "The ignored .cache/ folder at the worktree root (the uv cache and the pycache tree the stopped agent's run wrote there on 2026-12-03) is removed by its own path; no command of this round ran with HOME at the worktree root.",
+  "where": ".cache/ (worktree root, removed)"
+ },
+ {
+  "id": "PR7-2",
+  "outcome": "fixed",
+  "what_was_done": "Corrected: the verdict's text is the whole ruled sentence and a test now fails without it -- 'an improvised launch, or a resumed run whose saved copy was edited', with the break OD-PR7-TEXT in the unit's table.",
+  "where": "next/tests/e2e/origin_driver.py (after); next/tests/unit/test_origin_proof_driver.py::test_pr7_2_sentence_is_whole; next/tests/unit/origin_proof_breaks.json (OD-PR7-TEXT)"
+ },
+ {
+  "id": "D36-13",
+  "outcome": "left-for-builder",
+  "what_was_done": "Corrected (WR-origin-proof-10): built here -- parts 1 to 7 for the six story legs, the smoke tier and this unit's probe and player, whose driver calls OD.before and OD.after around every session and stores the verdict on the entry of its own n. Remainder, named plainly: OP-2 (E2) counts origin_driver in the default leg; the proofs' drivers (package proof-drivers) -- the player is a driver for the probe's legs, but a proof's bespoke driver is not built here; part 6, named_workflow_ran, is unchanged. Every driver claim this unit makes is built in tests/e2e/origin_driver.py and its callers; what the tree does NOT do is a driver outside the probe's player, PB.run_attempt and this module.",
+  "where": "next/tests/e2e/origin_driver.py; next/tests/e2e/probe.py; next/tests/e2e/origin/player.py"
+ },
+ {
+  "id": "D36-16",
+  "outcome": "left-for-builder",
+  "what_was_done": "Corrected (WR-origin-proof-10): built here -- part 2 as code (the conformance job runs on both systems, `conformance (<os>)` of e2e.yml, O-FACTS's clause word for word) and part 4 (the origin job has no if, so the probe stays in the tier). NOT built here, and no entry claims it: the Linux run itself (question 1, the user's), and part 3's ASCII fallback, which P1 takes only if the Linux run differs.",
+  "where": "next/.github/workflows/e2e.yml (jobs origin, conformance); tests/lint/test_origin_proof_workflow.py"
+ },
+ {
+  "id": "D36-20",
+  "outcome": "left-for-builder",
+  "what_was_done": "Corrected (WR-origin-proof-10): built here -- part 3's comparison (C tested, its exit table and both remedies, each run by a test), part 8 (the report's claude_version, measured once, seeded into every run.json before its first session), and the line's form (one home RL.TESTED_RE, lw.LINE the same pattern, no test spelling the value). Owed: part 7 (the value, the light round fix-tested-through). NOT built here, and no entry claims it: R1's remainder -- prepare's rewrite (part 2), skip_e2e (part 4) and part 3's step in release.yml -- which release-tools takes.",
+  "where": "next/tests/e2e/origin/runner.py; next/tests/e2e/origin/sessions.py (seed_run_record); tests/lint/test_origin_proof_workflow.py"
+ }
+]

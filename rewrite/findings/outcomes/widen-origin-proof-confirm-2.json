@@ -1,0 +1,50 @@
+[
+  {
+    "id": "WR-origin-proof-2",
+    "outcome": "not-fixed",
+    "what_was_done": "The class is not closed. The driver's watches, done checks and leg checks still depend on names that only the scripted world picks. (1) Every run id the legs judge comes from W's acts: _run_closed(project, 'wf_ship1'/'wf_res1'/'wf_chg1'/'wf_int1'), _two_lines_one_run(lines, 'wf_res1'/'wf_int1'), _no_run_record/_no_lock/_no_step_record on 'wf_imp1', live_run_watch and changed_copy_watch on session.run_id, and sessions._done_check on the line's act. A real platform names a run like wf_bb1971a5-1cd. I measured this in a clone of the last mark with W renaming its runs in that form. `C probe shipped` exits 1 (run_closed: 'run wf_ship1 is not closed: None', both tries). `C probe changed` exits 1 (the driver's edit never fires; second_refused and run_closed fail). `C probe relaunch` exits 0 with both sessions killed=False and passed/held: legs 6 and 7 pass with no kill, because their checks never ask that the first session was ended. (2) Interactive done: leg 9 waits for the platform record of W's run id. The reload fact's lines carry 'index', so _await_done still waits for W's 'ORIGIN-DONE <n>' marker. (3) Parts (d) and (e) have no test that fails without them. Removing the pane write in _answer_screens leaves the legs and runner files green (38 passed). So does letting a later ending overwrite found. (4) Leg 3's prompt names neither the question nor resumeFromRunId.",
+    "where": "next/tests/e2e/origin/player.py; next/tests/e2e/origin/sessions.py; next/tests/e2e/origin/legs.py; next/tests/unit/origin_proof_world.py; next/tests/unit/test_origin_proof_legs.py"
+  },
+  {
+    "id": "WR-origin-proof-3",
+    "outcome": "not-fixed",
+    "what_was_done": "(1) A fact's replay is stricter than its play. On W in a clone, `C facts launch_text --dir D` exits 0, then `--assert-only` on the same D exits 1. Its checks are stored: unmeasured/manifest_missing (failed) and launch_text: ok, the same 0-then-1 the finding measured. _replayed_fact adds a stored-verdict row that play_fact never runs, and an ofacts session is unmeasured/manifest_missing by design. The test plants a not_applicable verdict, so it never meets this case. (2) replayed_checks passes refs_before=_refs(project). In --assert-only, leg 2's branch check therefore compares the refs with themselves and cannot disagree. (3) --assert-only runs `<--claude> --version` again: the replayed report said 2.1.337, the claude on PATH, beside run.json's 2.1.333. `C tested` over that directory then sees two versions.",
+    "where": "next/tests/e2e/origin/runner.py; next/tests/e2e/origin/player.py; next/tests/unit/test_origin_proof_runner.py"
+  },
+  {
+    "id": "WR-origin-proof-6",
+    "outcome": "not-fixed",
+    "what_was_done": "The O-DRIVER expectation of legs 1, 3, 8 and 9 still has no fixture that fails it. Breaking _odriver_expects to always ok leaves test_origin_proof_legs.py and test_origin_proof_runner.py green (38 passed, 1 skipped, 1 xfailed). So does breaking both _odriver_expects and odriver_stored's expectation. These parts hold: the refs recorded before the first session, the survey answer read through PB.is_survey_payload, and leg 3's second_is_resume, shipped_digest and ledger checks, whose breaks are held.",
+    "where": "next/tests/unit/test_origin_proof_legs.py; next/tests/e2e/origin/player.py"
+  },
+  {
+    "id": "WR-origin-proof-7",
+    "outcome": "not-fixed",
+    "what_was_done": "Several judges still do not measure their row on evidence of the recorded shape. (1) step_identity is inverted. log.py's _transcript_dirs lists every wf_* directory under subagents/workflows, not the ones that hold agent-<agent_id>.jsonl (item 56, and the product's own ties() in vsdd/hooks/origin.py). I ran log.py on payloads of the recorded shape. Two runs with the agent's transcript in one (the fact holds) fails with '2 run director(y|ies)'. One run with the transcript in none (the fact moved) passes. (2) agent_dispatch looks for subagents/agent-* in the payload's transcript_path. The platform's payload carries the main session's transcript_path, and the product reads <folder>/subagents/agent-<id>.jsonl. On the recorded shape the judge answers 'not measurable: no dispatch-shaped transcript logged'. This round changed W to send the agent's own path instead, which the platform does not send. (3) allow_rewrite judges the gate's own updatedInput against the PreToolUse command. It reads 'answer' lines that only W's _log_answer writes, and never what reached the step's Bash call. (4) killed fires on slow.pid, which only W writes (origin_proof_world.py:379), so a real session is never signalled. The kill is PB._terminate on the Popen group (SIGTERM, then SIGKILL only after 30 s), not SIGTERM and then SIGKILL to the integer in attempt-<n>/pid after the ps proof. (5) For reload, the plugin update between the lines is W's 'mutate' act. The driver changes nothing before /reload-plugins. (6) The tautology still stands at test_origin_proof_facts.py:421: `assert \"not measurable\" in result[\"text\"] or result[\"text\"]`.",
+    "where": "next/tests/e2e/origin/facts.py; next/tests/e2e/origin/facts-plugin/hooks/log.py; next/tests/unit/origin_proof_world.py; next/tests/conformance/test_origin_proof_facts.py"
+  },
+  {
+    "id": "WR-origin-proof-13",
+    "outcome": "not-fixed",
+    "what_was_done": "(1) A headless session's entry still has no wall_seconds. `C probe shipped` on W leaves run.json attempts[0] with seconds 5.0 and no wall_seconds key. Only the try row and the background entry carry it, and the test reads the background entry. (2) Turning platform hook time-outs into the try's cause has no test. The break `if False and timeouts:` in play_leg leaves the legs and runner files green. The try row also holds no hook_timeouts count. These parts hold: decisions_list read as pairs, the blocked decision stopping the leg, and the memory variable.",
+    "where": "next/tests/e2e/origin/player.py; next/tests/unit/test_origin_proof_legs.py"
+  },
+  {
+    "id": "WR-origin-proof-14",
+    "outcome": "not-fixed",
+    "what_was_done": "plain_dir is tempfile.mkdtemp(prefix=...), which honours TMPDIR. Under the checklist's environment the --dir is therefore still under the folder with a space. That environment is TMPDIR a symlink to '/tmp/<scratch>/sp ace é/t', GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8 and stdin closed. The unit's five files give 17 failed, 71 passed, 1 skipped, 1 xfailed; 16 of the failures are the refusal 'has a space or a character beyond ASCII: pass a plain --dir'. They are the seven tests named, plus: test_the_late_leg_is_played_and_writes_a_report, test_assert_only_after_each_leg, test_a_symlinked_dir_resolves, test_kill_proof_ends_only_the_run_s_own_process, test_tested_on_a_tree_the_probe_wrote, the five legs tests that pass tmp_path as --dir (the_legs_play_without_the_worlds_markers, the_command_rides_the_memory_variable_and_both_clocks, the_interactive_leg_plays_with_a_fresh_home_and_zsh, the_nine_legs_play_through_the_command, leg8_fails_when_the_drivers_edit_is_gone), and pf's test_every_fact_through_the_command. The break RN-RESOLVE-DROPPED is held.",
+    "where": "next/tests/unit/test_origin_proof_runner.py; next/tests/unit/test_origin_proof_legs.py; next/tests/conformance/test_origin_proof_facts.py"
+  },
+  {
+    "id": "WR-origin-proof-22",
+    "outcome": "not-fixed",
+    "what_was_done": ".cache/ stands again at the worktree root. It holds 73 files, all dated 2026-12-04 13:05, which is inside this round (the fix-2 outcome is dated 13:58 and the mark 14:30). It holds uv's cache and the bytecode of the plugin CLI (vsdd/cli/dispatch) from this worktree, so the CLI ran with HOME at the worktree root. Both 'removed' and 'nothing ran with HOME at the worktree root' are untrue again. None of the confirmer's runs touched it: no file there is newer than 13:06.",
+    "where": ".cache/ (worktree root)"
+  },
+  {
+    "id": "WR-origin-proof-C1-2",
+    "outcome": "not-fixed",
+    "what_was_done": "(1) The factory rows (records_off, reload, allow_rewrite) load the factory plugin with no ofacts log hook beside it. prepare copies FACTORY alone, so on a real session nothing writes ofacts.log. reload and allow_rewrite pass on W only because W writes the log itself (_log_answer: 'the world is the witness'). (2) The prompts do not name the calls a real session must make. None names ofacts:named, ofacts:outer, ofacts:slow or the agent ofacts:worker, and records_off's prompt is not K as RP 5.4 gives it. test_each_rows_prompt_names_its_act_and_plugin only asserts that the id's words appear, which the prefix 'run the fact <id>' always satisfies. These parts hold: the prompt riding the session (PF-PROMPT-DROPPED held) and the row's plugin copied under the run.",
+    "where": "next/tests/e2e/origin/facts.py; next/tests/conformance/origin-facts.toml; next/tests/unit/origin_proof_world.py; next/tests/conformance/test_origin_proof_facts.py"
+  }
+]

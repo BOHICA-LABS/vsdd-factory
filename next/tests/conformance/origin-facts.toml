@@ -1,0 +1,124 @@
+# The conformance facts of the origin proof (spec packaging/proof-script-origin.md 4;
+# plan origin-proof.md 3.3, RP 5.4). One row, one thing the checks rest on; the
+# judge is a function of tests/e2e/origin/facts.py, `(log, folder, world) ->
+# {ok, text}`, over what ofacts' real log.py wrote. The ids are the page's; F10,
+# F11 and reload read what is on disk as `found` and pass when measured.
+
+[[fact]]
+id = "launch_text"
+prompt = "run the fact launch_text: launch the workflow ofacts:named by name so its text is given to the hook"
+items = [62, 64]
+moves = "not_shipped for genuine runs; the fallback is in packaging/workflow-manifest.md"
+plugin = "ofacts"
+sessions = 1
+judge = "facts:_judge_launch_text"
+
+[[fact]]
+id = "step_identity"
+prompt = "run the fact step_identity: launch ofacts:named by name and let its one step's identity reach the hook as it runs its Bash call"
+items = [56]
+moves = "platform_unrecognised or several_ties: no run opens"
+plugin = "ofacts"
+sessions = 1
+judge = "facts:_judge_step_identity"
+
+[[fact]]
+id = "agent_dispatch"
+prompt = "run the fact agent_dispatch: dispatch one agent, ofacts:worker, outside any run"
+items = [56]
+moves = "platform_unrecognised where direct_dispatch was meant; such an agent makes no acceptance call"
+plugin = "ofacts"
+sessions = 1
+judge = "facts:_judge_agent_dispatch"
+
+[[fact]]
+id = "launch_payload"
+prompt = "run the fact launch_payload: launch the workflow ofacts:named so the launch payload is given to the hook"
+items = [62]
+moves = "no_launch_record, or platform_unrecognised where the payload lacks either"
+plugin = "ofacts"
+sessions = 1
+judge = "facts:_judge_launch_payload"
+
+[[fact]]
+id = "saved_copy"
+prompt = "run the fact saved_copy: launch ofacts:named and take one step of it, so the copy is saved on disk"
+items = [57, 61]
+moves = "no_saved_copy"
+plugin = "ofacts"
+sessions = 1
+judge = "facts:_judge_saved_copy"
+
+[[fact]]
+id = "child_run"
+prompt = "run the fact child_run: from the run of ofacts:outer, start a child run of the workflow"
+items = [59]
+moves = "platform_unrecognised or several_ties for a child's steps"
+plugin = "ofacts"
+sessions = 1
+judge = "facts:_judge_child_run"
+
+[[fact]]
+id = "resume_keeps"
+prompt = "run the fact resume_keeps: resume the run of ofacts:named and show the resume keeps it"
+items = [65]
+moves = "launch_conflict on a genuine resume"
+plugin = "ofacts"
+sessions = 1
+judge = "facts:_judge_resume_keeps"
+
+[[fact]]
+id = "mixed_keys"
+prompt = "run the fact mixed_keys: launch ofacts:named with name and script keys mixed in the one call"
+items = [63, 66]
+moves = "the one failure that would admit: a platform that ran the caller's text while it reported the plugin's"
+plugin = "ofacts"
+sessions = 1
+judge = "facts:_judge_mixed_keys"
+
+[[fact]]
+id = "session_resume"
+prompt = "run the fact session_resume: resume the session by its id, in a second session of the same workflow ofacts:named"
+items = [69]
+moves = "resumed_elsewhere or platform_unrecognised on a genuine resume"
+plugin = "ofacts"
+sessions = 2
+resume = true
+judge = "facts:_judge_session_resume"
+
+[[fact]]
+id = "records_off"
+prompt = "run the fact records_off: with the session records off, start /vsdd-factory:spike how many fixtures does the story-ready sample hold? and take one step of the run as the agent vsdd-factory:clerk"
+items = [97]
+moves = "a refusal that names the wrong cause"
+plugin = "factory"
+sessions = 1
+flag = "--no-session-persistence"
+judge = "facts:_judge_records_off"
+
+[[fact]]
+id = "killed"
+prompt = "run the fact killed: run the slow workflow ofacts:slow of the fact; the session is killed mid-step"
+items = [68]
+moves = "O-DRIVER's rule for a killed session"
+plugin = "ofacts"
+sessions = 2
+judge = "facts:_judge_killed"
+
+[[fact]]
+id = "reload"
+prompt = "run the fact reload: after the plugin update, reload the plugins and launch vsdd-factory:spike by name again"
+items = []
+moves = "which not_shipped wording a person meets"
+plugin = "factory"
+sessions = 1
+judge = "facts:_judge_reload"
+
+[[fact]]
+id = "allow_rewrite"
+prompt = "run the fact allow_rewrite: launch /vsdd-factory:spike how many fixtures does the story-ready sample hold? and let the agent vsdd-factory:clerk take its first step, a vsdd call the gate may allow and rewrite"
+items = [38]
+moves = "no marker: the survey's hooks_alive row"
+plugin = "factory"
+sessions = 1
+judge = "facts:_judge_allow_rewrite"

@@ -1,0 +1,32 @@
+[
+  {
+    "id": "widen-origin-proof-r2-C2-1",
+    "origin": "widen-origin-proof-r2, confirmation",
+    "severity": "major",
+    "where": "next/tests/e2e/origin/facts.py (measure, the `index > 0` branch; _judge_killed); next/tests/conformance/origin-facts.toml (killed)",
+    "problem": "Caused by the fix of WR-origin-proof-7 (4): with killed's sessions = 2, measure's branch for F10 (`if index > 0: extra = (*extra, '--resume', previous)`) now gives the killed row's second session --resume of the first. The killed first session has no session id, so the argv ends '--resume', '' (attempt-2/command.json of `C facts killed` on W in a clone of the mark; run.json's attempts both read session_id ''). On a real claude the second session is a resume of the killed session or an argv with an empty id, never the fresh session the row's second stage means. And _judge_killed looks for a surviving run record only in world['folder'], the first logged session's folder: a second session with a folder of its own is never judged, so 'no run record after either' is judged for one session. On the path: row 2 of 1.4, `C facts killed` on a real session.",
+    "proposed_resolution": "In facts.measure, take --resume only for a row that asks for it (a row key `resume = true` in origin-facts.toml, set on session_resume alone), and never pass --resume with an empty id (the row reads 'not measurable: no session id to resume'). In _judge_killed, judge the session folder of every session the row played (the folder of each logged session_id, or of each attempt's session id): no workflows/wf_*.json in any. Test (pf, through `C facts killed` on W): attempt-2/command.json's argv holds no --resume; a fixture with a run record in the second session's folder only fails. Break rows: the --resume branch applied to every row with sessions > 1; the judge reading the first folder only.",
+    "packages": ["P3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "widen-origin-proof-r2-C2-2",
+    "origin": "widen-origin-proof-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/e2e/origin/sessions.py (_launch_lines_now)",
+    "problem": "Caused by the fix of WR-origin-proof-2 (2): _launch_lines_now answers [] on any exception (`except Exception: return []`), a default no test reaches. vsdd.hooks.launches.read raises LaunchesUnreadable('malformed') for a torn or unreadable record; at the baseline that reads as 0 launch lines, so the count guard then passes on the earlier line's launch line and only the mtime clause stands; an import failure of the product makes every launch line wait to its limit with no word of why.",
+    "proposed_resolution": "Catch only the product's LaunchesUnreadable in _launch_lines_now and let an ImportError be loud; at the baseline an unreadable record ends the line as SessionError('not measurable: launch record'), in the check it is 'not done this poll'. Test (pl): a malformed launch record at the baseline gives not measurable. Break: `except Exception: return []` put back.",
+    "packages": ["P3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-origin-proof-r2-C2-3",
+    "origin": "widen-origin-proof-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/cross/test_team_sync__flags_plan.py (test_x2_one_object_both_keys_under_the_budget)",
+    "problem": "Not this unit's: red in this unit's pytest line (AssertionError: stories_more 19 == 13 at line 58) and red on bd0c8e0e alone, without this unit's change (1 failed in 2.99 s in a clone at bd0c8e0e). It is the red the launch notes name as origin-report's own at its join, the one entry of its fourth round; recorded here only because the task asks every foreign red to be written with its owner.",
+    "proposed_resolution": "Settled by origin-report's fourth round, where it is already the one entry; this unit changes nothing in that file and the entry is not to be copied into this unit's still_open.",
+    "packages": ["P5"],
+    "on_slice_path": false
+  }
+]

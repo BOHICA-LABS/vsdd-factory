@@ -1,0 +1,5 @@
+{
+  "name": "ofacts",
+  "version": "1.0.0",
+  "description": "The conformance facts' probe plugin: one hook that logs what the platform gave it (origin-proof, section 2)."
+}

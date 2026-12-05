@@ -1,0 +1,26 @@
+[
+  {
+    "id": "D36-13",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: parts 1 to 7 for the six legs, the smoke tier and the probe -- one judge (OD.after on the script field alone), the reference frozen before the session, killed unmeasured with the attempt's fold by OD.judge, the stored verdict on the entry of the attempt's own n, the smoke tier's every_session, named_workflow_ran unchanged, and the cause's new text. Remainder: OP-2 (E2) counts origin_driver in the default leg; the proofs' drivers (package proof-drivers, unit proof-drivers) call OD.before and OD.after around each session and count OD.judge.",
+    "where": "next/tests/e2e/origin_driver.py; next/tests/e2e/probe.py; next/tests/e2e/legs.py; next/tests/e2e/smoke/runner.py; tests/unit/test_origin_proof_driver.py"
+  },
+  {
+    "id": "D36-16",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: part 2 as code (the conformance facts run on both systems, job conformance of next/.github/workflows/e2e.yml, O-FACTS's clause word for word) and part 4 (the probe stays in the tier: the origin job has no if, so every release waits on it). Remainder: the Linux run itself is the user's (plan section 8, question 1); if Linux differs from macOS, P1's part 3 takes the ASCII fallback.",
+    "where": "next/.github/workflows/e2e.yml (jobs origin, conformance); tests/lint/test_origin_proof_workflow.py"
+  },
+  {
+    "id": "D36-20",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: part 3's comparison (C tested in next/tests/e2e/origin/runner.py, tested() and its exit table, each remedy printed and run by tests/unit/test_origin_proof_runner.py::test_tested_table_by_hand and test_tested_on_a_tree_the_probe_wrote), part 8 (the report's claude_version, measured once and seeded into each run.json), and the line's form (one home RL.TESTED_RE, lw.LINE the same pattern, no test spells a value). Owed: part 7, the value, which the orchestrating session's light round fix-tested-through sets after the nine legs have passed. Remainder for R1 (release-tools): part 2 (prepare's rewrite), part 4 (skip_e2e) and part 3's step in release.yml.",
+    "where": "next/tests/e2e/origin/runner.py; next/tests/e2e/origin/sessions.py; next/plugins/vsdd-factory/py/vsdd/doctor/checks_origin.py; tests/lint/test_origin_proof_workflow.py"
+  },
+  {
+    "id": "PR7-2",
+    "outcome": "fixed",
+    "what_was_done": "This unit's part: the verdict's text names the improvised launch, or a resumed run whose saved copy was edited, and the table's first row (the reference's problem) answers unmeasured with the manifest's or the session-records problem by value (item 97); every_session reads the entry of each attempt's own n. e2e-story's own remainder stays its.",
+    "where": "next/tests/e2e/origin_driver.py (after, _records_problem, every_session); tests/unit/test_origin_proof_driver.py::test_each_path_of_the_table, test_skip_variable_problem_by_value"
+  }
+]

@@ -1,0 +1,74 @@
+[
+  {
+    "id": "WR-origin-proof-2",
+    "outcome": "fixed",
+    "what_was_done": "Part (2): the interactive done check no longer keys on the transcript's growth. run_interactive takes a baseline before each send-keys -- the count of the session's launch lines through vsdd.hooks.launches.read, the count of the transcript's records, and the typing's wall time -- and _done_check judges against it: a line whose acts launch is done when the launch record holds MORE lines than its baseline and the newest line's run record is closed with an mtime later than the typing; a line with no launch is done when a record AFTER the typed line's own record stands, the typed line never its own answer; the transcript-growth guard is dropped. The world's instant-prompt switch (ORIGIN_INSTANT_PROMPT, or the plan's instant_prompt, acts delayed by ORIGIN_ACT_DELAY, default 3 s) appends the typed prompt as a user record at once, and every typed line's answer record is written after the acts in the world's ordinary order too. Leg 9 and the reload fact are played green through the command under the switch (test_leg9_and_the_reload_fact_play_under_the_instant_prompt), the done check's own units are held by test_the_interactive_done_check_waits_for_its_baseline, and the nine legs' interactive flow waits on the launch record's event, not on a marker's timing -- shown failing not once in eight runs of eight side by side (8 passed) after 20 sequential interrupted-session passes. Breaks: PL-DONE-BASELINE-DROPPED, PL-TYPED-AS-ANSWER. Part (4): leg 3's prompt words K's question and the resume as the Workflow call with resumeFromRunId; test_the_resume_legs_prompt_words_the_question_and_the_resume holds QUESTION and resumeFromRunId (break PL-RESUME-PROMPT). Part (1): test_leg2_checks_fire_on_the_generated_improvised_run plants a lock and a step record naming the generated improvised run and no_lock and no_step_record fail through _checks (break PL-IMP-LABEL, the world's label in their calls).",
+    "where": "next/tests/e2e/origin/sessions.py (_baseline, _done_check, run_interactive); next/tests/unit/origin_proof_world.py (_play_interactive, _instant_prompt, _instant_delay); next/tests/e2e/origin/legs.py (leg 3's prompt); next/tests/e2e/origin/facts.py (_measure_reload's relay); next/tests/unit/test_origin_proof_legs.py (four tests); next/tests/unit/origin_proof_breaks.json rows PL-DONE-BASELINE-DROPPED, PL-TYPED-AS-ANSWER, PL-RESUME-PROMPT, PL-IMP-LABEL"
+  },
+  {
+    "id": "WR-origin-proof-7",
+    "outcome": "fixed",
+    "what_was_done": "Part (4): _slow_step_logged fires on a logged PreToolUse Bash payload whose command's FIRST WORDS are 'sleep 30' -- 'sleep 30 && echo done' and 'sleep 30; echo done' both fire, never an exact text, and the row's acts send 'sleep 30 && echo done' as slow.js tells its agent. The row is two sessions (origin-facts.toml sessions = 2, two groups in ACTS), a fresh watch stage each: SIGTERM in the first, SIGKILL in the second; found records each with its attempt's pid, and _judge_killed judges each -- both stages named (SIGTERM and SIGKILL, attempt-1 and attempt-2) and no run record after either. Test (pf): test_killed_fact_names_both_stages_through_the_command through 'C facts killed' on W. Breaks: PF-KILLED-EXACT-TEXT (the exact text put back), PF-KILLED-ONE-SESSION (sessions = 1). Part (5): _judge_reload requires the first launch's text to differ from reload_text and the last launch's to equal it; when the first already equals it, the judge answers 'not measurable: no plugin update' -- the driver's edit dropped gives not measurable and exit 1 (the no-op edit no longer measures as a pass). The fixture test is rewritten for the new judge (test_reload_on_the_fixture); break PF-RELOAD-ANSWER takes the first-launch check out. Part (2): a fixture whose agent transcript stands BOTH under subagents/ and under a run directory fails the dispatch judge (in test_each_fact_fails_on_a_failing_fixture); break PF-DISPATCH-MOVED drops the moved clause. Part (3)'s new defect is widen-origin-proof-r2-C1-1, fixed beside this entry.",
+    "where": "next/tests/e2e/origin/facts.py (_kill_watch, _slow_step_logged, ACTS['killed'], _judge_killed, _judge_reload); next/tests/conformance/origin-facts.toml (killed, sessions = 2); next/tests/conformance/test_origin_proof_facts.py (four tests); next/tests/unit/origin_proof_breaks.json rows PF-KILLED-EXACT-TEXT, PF-KILLED-ONE-SESSION, PF-RELOAD-ANSWER, PF-DISPATCH-MOVED"
+  },
+  {
+    "id": "WR-origin-proof-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "step_identity's prompt words its launch ('launch ofacts:named by name and let its one step's identity reach the hook as it runs its Bash call') and allow_rewrite's words its factory call ('launch /vsdd-factory:spike and let the agent vsdd-factory:clerk take one step whose vsdd call the gate may allow and rewrite'); both rows' ACTS carry the launch their prompts name (ofacts:named for step_identity; vsdd-factory:spike with the clerk step for allow_rewrite). pf's test_each_rows_prompt_names_its_act_and_plugin now also asserts that every row whose acts take a step names the workflow its acts launch and that no act takes a step of a run its acts never launched -- which fails when step_identity's prompt loses ofacts:named (the round's named break shape, held through the same pf test alongside the first round's PF-PROMPT-NAME-DROPPED).",
+    "where": "next/tests/conformance/origin-facts.toml (step_identity, allow_rewrite); next/tests/e2e/origin/facts.py (ACTS); next/tests/conformance/test_origin_proof_facts.py (test_each_rows_prompt_names_its_act_and_plugin)"
+  },
+  {
+    "id": "widen-origin-proof-r2-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "In _judge_allow_rewrite, pres maps each tool_use_id to the log entry's PAYLOAD (as posts already did), and given is read from that payload -- never from the entry, whose tool_input is absent and whose absence made given '' and every judgement pass. Test: test_allow_rewrite_on_the_fixture adds a marked command that ran unchanged ('VSDD_CALLER=k vsdd status' pre and post): the judge fails it and the failing text names the plain command. Break PF-ALLOW-PRE-ONLY rewritten as the entry used in place of its payload (its mutation wraps the payload in an entry again, the failing text reverts to '' -> ... and the new case fails).",
+    "where": "next/tests/e2e/origin/facts.py (_judge_allow_rewrite); next/tests/conformance/test_origin_proof_facts.py (test_allow_rewrite_on_the_fixture); next/tests/unit/origin_proof_breaks.json row PF-ALLOW-PRE-ONLY (why and mutation rewritten)"
+  },
+  {
+    "id": "WR-origin-proof-3",
+    "outcome": "fixed",
+    "what_was_done": "Part (1): test_assert_only_judges_killed_and_reload_as_their_play_did runs 'C facts killed reload' on W, then --assert-only on that --dir (exit 0), then removes each try's fact-world.json and answers exit 1 with every row reading 'not measurable' -- the replay reads found and reload_text as the play judged them (break RN-FOUND-RELOAD-AT-REPLAY reads them as '' at the replay). Part (2): test_assert_only_branches_needs_the_recorded_refs runs 'C probe improvised', removes improvised.1/refs-before.txt, and the replayed branches check reads 'not measurable: refs before', exit 1 (break RN-REFS-SELF puts before = after in the missing-refs branch, the refs compared with themselves). The already-held parts (RN-FACT-STORED-ROW, RN-REFS-AT-REPLAY, no version query on --assert-only or on an unknown name) are in place and their rows held in the table.",
+    "where": "next/tests/unit/test_origin_proof_runner.py (two tests); next/tests/e2e/origin/runner.py (_replayed_fact, unchanged this round); next/tests/e2e/origin/player.py (_branches_unchanged, unchanged this round); next/tests/unit/origin_proof_breaks.json rows RN-FOUND-RELOAD-AT-REPLAY, RN-REFS-SELF"
+  },
+  {
+    "id": "WR-origin-proof-14",
+    "outcome": "fixed",
+    "what_was_done": "test_the_late_launch_leg takes plain_dir for its --dir and its home (a symlinked TMPDIR with a space and characters beyond ASCII refuses the run: the checklist's exit 2 is gone); test_the_killed_watch_fires_on_the_logged_slow_step keeps its log, run directory, plugin and sleeper under plain_dir, so the ps proof reads an ASCII command line under the fallback locale, and its slow-step payload is 'sleep 30 && echo done' with 'sleep 30; echo done' proved beside it. The unit's five files (tests/conformance/test_origin_proof_facts.py, tests/unit/test_origin_proof_driver.py, tests/unit/test_origin_proof_legs.py, tests/unit/test_origin_proof_runner.py, tests/lint/test_origin_proof_workflow.py) ran once under the checklist's environment -- TMPDIR a symlink to '<root>/sp ace é/t', GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8, stdin closed: 111 passed, 0 failed (this round's line, 2026-12-05).",
+    "where": "next/tests/unit/test_origin_proof_legs.py (test_the_late_launch_leg, plain_dir); next/tests/conformance/test_origin_proof_facts.py (test_the_killed_watch_fires_on_the_logged_slow_step, plain_dir)"
+  },
+  {
+    "id": "WR-origin-proof-C2-1",
+    "outcome": "fixed",
+    "what_was_done": "The rename itself is held: test_the_drivers_edit_lands_once monkeypatches player.os.replace with a recorder that calls through and asserts the call (<manifest>.tmp, <manifest>) stands beside the once-only edit and the whole manifest. PL-MANIFEST-TORN rewritten to the finding's break -- an in-place write_text with no temporary and no rename -- under which no such os.replace call happens and the test fails.",
+    "where": "next/tests/unit/test_origin_proof_legs.py (test_the_drivers_edit_lands_once); next/tests/e2e/origin/player.py (_edit_plugin_copy, unchanged); next/tests/unit/origin_proof_breaks.json row PL-MANIFEST-TORN"
+  },
+  {
+    "id": "WR-origin-proof-C2-2",
+    "outcome": "fixed",
+    "what_was_done": "A pl test of player._late_line on planted launch lines: one spike line with late true is ok; one spike line without late fails with 'expected one launch line marked late'; two lines fail the same. Break row PL-LATE-CLAUSE drops the late clause from the check (not the world), and the unmarked case fails it.",
+    "where": "next/tests/unit/test_origin_proof_legs.py (test_the_late_line_check_requires_the_marked_line); next/tests/e2e/origin/player.py (_late_line, unchanged); next/tests/unit/origin_proof_breaks.json row PL-LATE-CLAUSE"
+  },
+  {
+    "id": "WR-origin-proof-13",
+    "outcome": "fixed",
+    "what_was_done": "test_the_try_row_carries_hook_timeouts_and_session_walls's fake headless session sleeps 0.05 s and the test asserts row['session_walls'][0] > 0 -- the value is above zero for the play, not merely representable. Break row PL-HEADLESS-WALL-ZEROED zeroes the headless wall (session_walls.append(0.0)) and the test fails.",
+    "where": "next/tests/unit/test_origin_proof_legs.py (test_the_try_row_carries_hook_timeouts_and_session_walls); next/tests/unit/origin_proof_breaks.json row PL-HEADLESS-WALL-ZEROED"
+  },
+  {
+    "id": "ORCH-370",
+    "outcome": "fixed",
+    "what_was_done": "The caller is now held: test_run_attempt_stores_the_api_error_sessions_verdict runs two sessions through pb.run_attempt, the fake claude printing api-error-no-record.json with num_records 0 for the first attempt and a passing plan second; the stored origins read unmeasured/api_error then passed/held, and check_origin_driver is ok. Break row OD-RESULT-KWARG drops result=result from run_attempt's call of after, the first session is judged failed/no_record, and the test fails. The fold itself (after's branch, judge's tolerance, the usage clause) was held by test_the_fold_of_a_server_error_session, whose rows held in the table.",
+    "where": "next/tests/e2e/probe.py (run_attempt's call, unchanged this round); next/tests/unit/test_origin_proof_driver.py (test_run_attempt_stores_the_api_error_sessions_verdict); next/tests/unit/origin_proof_breaks.json row OD-RESULT-KWARG"
+  },
+  {
+    "id": "WR-origin-proof-C2-3",
+    "outcome": "fixed",
+    "what_was_done": "_records_off reads the variable's name through _skip_name, which imports vsdd.hooks.workflow_manifest in the world's OWN process, anchoring the product root among the file's parents (next/plugins/vsdd-factory/py) and failing LOUDLY (RuntimeError naming the missing tree) when no anchor stands -- no hard-coded spelling read instead. test_the_world_reads_the_product_skip_variable_in_its_own_process runs a fresh interpreter with no PYTHONPATH and holds the product's spelling; test_records_off_through_the_command plays the records_off fact through 'C facts records_off' on W. Break row PF-SKIP-NAME reads a wrong name (SKIP_VARIABLE + '_X') and the command exits 1.",
+    "where": "next/tests/unit/origin_proof_world.py (_skip_name, _records_off); next/tests/conformance/test_origin_proof_facts.py (two tests); next/tests/unit/origin_proof_breaks.json row PF-SKIP-NAME"
+  },
+  {
+    "id": "widen-origin-proof-r2-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "The error branch reads the status by VALUE: result.get('api_error_status') not in (None, '', 0) -- an error carrying a null status is no api_error. Test (od::paths) test_the_api_error_shape_reads_the_status_by_value: is_error true, modelUsage {}, api_error_status null (and '' and 0), no terminal_reason, no record gives failed/no_record, while the real fixture's 502 still folds as unmeasured/api_error. Break row OD-API-STATUS-PRESENCE keys on the key's presence and the test fails.",
+    "where": "next/tests/e2e/origin_driver.py (_is_api_error); next/tests/unit/test_origin_proof_driver.py (test_the_api_error_shape_reads_the_status_by_value); next/tests/unit/origin_proof_breaks.json row OD-API-STATUS-PRESENCE"
+  }
+]

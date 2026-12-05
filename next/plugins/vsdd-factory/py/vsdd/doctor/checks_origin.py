@@ -21,9 +21,8 @@ from .table import Line
 
 __all__ = ["TESTED_THROUGH", "install"]
 
-#: The Claude Code version this plugin was tested through. Empty until
-#: origin-proof measures a genuine run on Linux (ledger D36-16: the macOS leg
-#: agreed in probe round 9); while it is empty the row answers ``unmeasured``.
+#: The Claude Code version the probe of packaging/proof-script-origin.md
+#: passed on; ``tools/release.py prepare`` rewrites this line.
 TESTED_THROUGH = ""
 
 

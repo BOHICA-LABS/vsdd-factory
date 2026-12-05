@@ -204,10 +204,12 @@ def probe_for(leg: str, run_dir: Path):
         return PROBE
     import dataclasses
 
+    from . import origin_driver
+
     checks = list(PROBE.checks)
     if leg == "plain":
         probe = dataclasses.replace(PROBE, allowed_tools=story_probe.SPIKE_TOOLS)
-        return dataclasses.replace(probe, checks=[*checks, check_spikes_served])
+        return dataclasses.replace(probe, checks=[*checks, check_spikes_served, origin_driver.check_origin_driver])
     probe = PROBE
     if leg in REMOTELY_RUN:
         probe = dataclasses.replace(
@@ -222,7 +224,7 @@ def probe_for(leg: str, run_dir: Path):
         checks = [*checks, check_pr_delivered]
     if leg == "gate11":
         checks = [*checks, check_long_call, check_backgrounded_rerun]
-    return dataclasses.replace(probe, checks=checks)
+    return dataclasses.replace(probe, checks=[*checks, origin_driver.check_origin_driver])
 
 
 def load_arguments(leg: str, run_dir: Path, values: dict | None = None) -> dict:

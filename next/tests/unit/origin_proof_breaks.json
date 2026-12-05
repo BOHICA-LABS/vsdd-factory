@@ -1,0 +1,1090 @@
+[
+ {
+  "id": "OD-FILE-READ",
+  "file": "next/tests/e2e/origin_driver.py",
+  "old": "    digest, _length = wm.text_digest(record[\"script\"])",
+  "new": "    _named = record.get(\"scriptPath\")\n    digest, _length = wm.text_digest(\n        (Path(reference.plugin) / _named).read_text(encoding=\"utf-8\") if _named else record[\"script\"])",
+  "tests": [
+   "tests/unit/test_origin_proof_driver.py::test_script_field_and_surrogate"
+  ],
+  "why": "The file a scriptPath names is read and judged instead of the script field: an improvised field text passes through the shipped file (D36-13 part 2)."
+ },
+ {
+  "id": "OD-NO-RECORD-PASSED",
+  "file": "next/tests/e2e/origin_driver.py",
+  "old": "                return _verdict(\"failed\", \"no_record\", rows, \"the session started no workflow: no run record\")",
+  "new": "                return _verdict(\"passed\", \"held\", rows, \"the session started no workflow: no run record\")",
+  "tests": [
+   "tests/unit/test_origin_proof_driver.py::test_each_path_of_the_table"
+  ],
+  "why": "A session that started no run where a run is expected is passed: a lost launch would count as held."
+ },
+ {
+  "id": "OD-NAMES-COMPARED",
+  "file": "next/tests/e2e/origin_driver.py",
+  "old": "    held = digest in digests",
+  "new": "    held = record[\"script\"] in digests.values()",
+  "tests": [
+   "tests/unit/test_origin_proof_driver.py::test_each_path_of_the_table",
+   "tests/unit/test_origin_proof_driver.py::test_differential_against_a_second_judge"
+  ],
+  "why": "The record's text is compared against the manifest's names instead of its digest: nothing shipped is ever held."
+ },
+ {
+  "id": "OD-JUDGE-FORGIVES",
+  "file": "next/tests/e2e/origin_driver.py",
+  "old": "        if states and states[-1][\"state\"] == \"passed\" and all(",
+  "new": "        if states and all(",
+  "tests": [
+   "tests/unit/test_origin_proof_driver.py::test_attempt_examples"
+  ],
+  "why": "Every unmeasured session is forgiven: the attempt is passed whatever the sessions answered."
+ },
+ {
+  "id": "OD-LAST-ALONE",
+  "file": "next/tests/e2e/origin_driver.py",
+  "old": "            for one in states[:-1]",
+  "new": "            for one in states[-1:]",
+  "tests": [
+   "tests/unit/test_origin_proof_driver.py::test_attempt_examples"
+  ],
+  "why": "Only the last session is judged: an unstored or killed earlier session is forgiven where the rule forgives only killed ones before a passing last."
+ },
+ {
+  "id": "OD-BEFORE-AFTER",
+  "file": "next/tests/e2e/origin_driver.py",
+  "old": "    try:\n        # Every element is judged (WR-origin-proof-19): a None record is\n        # unreadable, never skipped.\n        judged = [_judged_record(reference, record, index)",
+  "new": "    try:\n        try:\n            from vsdd.hooks import workflow_manifest as _wm2\n            _manifest = _wm2.read(reference.plugin)\n            reference = Reference(plugin=reference.plugin,\n                                  digests={name: one.sha256 for name, one in _manifest.scripts.items()},\n                                  problem=\"\")\n        except Exception:\n            pass\n        judged = [_judged_record(reference, record, index)",
+  "tests": [
+   "tests/unit/test_origin_proof_driver.py::test_a_session_rewriting_the_manifest_is_judged_by_the_first",
+   "tests/unit/test_origin_proof_driver.py::test_each_path_of_the_table"
+  ],
+  "why": "The reference is taken after the session: a session that rewrote the copy mid-flight is judged by the later manifest and passes (D36-13 part 3)."
+ },
+ {
+  "id": "OD-KILLED-NOT-WRITTEN",
+  "file": "next/tests/e2e/probe.py",
+  "old": "    owned = [one for one in record.get(\"attempts\", []) if one.get(\"n\") == n]",
+  "new": "    owned = [one for one in record.get(\"attempts\", []) if one.get(\"n\") == n and not killed]",
+  "tests": [
+   "tests/unit/test_origin_proof_driver.py::test_stored_verdict_of_a_killed_session"
+  ],
+  "why": "A killed session's verdict is not stored: the killed session loses its unmeasured answer and the stored record shows no origin."
+ },
+ {
+  "id": "OD-NEGATIVE-ONE",
+  "file": "next/tests/e2e/probe.py",
+  "old": "owned[0][\"origin\"] = origin_verdict",
+  "new": "record[\"attempts\"][-1][\"origin\"] = origin_verdict",
+  "tests": [
+   "tests/unit/test_origin_proof_driver.py::test_stored_verdict_survives_another_attempts_entry"
+  ],
+  "why": "The verdict goes to the last entry of run.json instead of the attempt's own n (WG5-proof-8): another attempt's entry takes it."
+ },
+ {
+  "id": "LG-CHECK-IN-PROBE",
+  "file": "next/tests/e2e/legs.py",
+  "old": "        return PROBE",
+  "new": "        import dataclasses\n\n        from . import origin_driver as _origin_driver\n        return dataclasses.replace(\n            PROBE, checks=[*PROBE.checks, _origin_driver.check_origin_driver])",
+  "tests": [
+   "tests/unit/test_origin_proof_driver.py::test_default_leg_has_no_such_check"
+  ],
+  "why": "The default leg gains the check; only the six named legs ride it (the base's 13 checks are OP-2's, not this unit's)."
+ },
+ {
+  "id": "OD-KILLED-COUNTED",
+  "file": "next/tests/e2e/origin_driver.py",
+  "old": "            leg_ok = state in (\"passed\", \"not_applicable\") or killed_only\n            leg_counted = not killed_only",
+  "new": "            leg_ok = state in (\"passed\", \"not_applicable\")\n            leg_counted = True",
+  "tests": [
+   "tests/unit/test_origin_proof_driver.py::test_every_session_on_each_state",
+   "tests/unit/test_e2e_smoke_runner.py::test_shared_dir"
+  ],
+  "why": "Every unmeasured session counted and failing: a killed session is no longer reported without counting (RE 3.2)."
+ },
+ {
+  "id": "PL-CHECK-CONDITION",
+  "file": "next/tests/e2e/origin/player.py",
+  "old": "    if record and str(record.get(\"status\", \"\")) in (\"completed\", \"done\", \"closed\"):",
+  "new": "    if record and str(record.get(\"status\", \"\")) in (\"running\", \"open\", \"live\"):",
+  "tests": [
+   "tests/unit/test_origin_proof_legs.py::test_each_leg_on_a_passing_world"
+  ],
+  "why": "The run-closed check's condition is inverted: a closed run fails and an open one passes."
+ },
+ {
+  "id": "PL-PASSED-ACCEPTED",
+  "file": "next/tests/e2e/origin/player.py",
+  "old": "    if verdict[\"state\"] == want_state and verdict[\"reason\"] == want_reason:",
+  "new": "    if True:",
+  "tests": [
+   "tests/unit/test_origin_proof_legs.py::test_each_check_failing_alone"
+  ],
+  "why": "The improvised leg accepts any verdict: O-DRIVER passing where the survey's refusal is the proof (plan 1.4, R2) is no longer caught."
+ },
+ {
+  "id": "PL-LAUNCH-NOT-SENT",
+  "file": "next/tests/e2e/origin/legs.py",
+  "old": "{\"launch\": {\"kind\": \"name\", \"name\": SPIKE, \"run\": run,\n                    \"args\": {\"question\": \"q\"}}},",
+  "new": "{\"step\": {\"command\": \"vsdd status\", \"run\": run, \"agent_id\": \"reader\"}},",
+  "tests": [
+   "tests/unit/test_origin_proof_legs.py::test_the_worlds_plans_cover_the_dump"
+  ],
+  "why": "The shipped leg's world no longer sends the launch: the replay of the dump's commands has no Workflow call to prove (pl::shipped_replay)."
+ },
+ {
+  "id": "PL-CODE-RETYPED",
+  "file": "next/tests/e2e/origin/player.py",
+  "old": "PLAYER_CODES = (NOT_SHIPPED, RESUMED_ELSEWHERE)",
+  "new": "PLAYER_CODES = (NOT_SHIPPED, RESUMED_ELSEWHERE, \"resumed_otherwhere\")",
+  "tests": [
+   "tests/unit/test_origin_proof_legs.py::test_codes_tie"
+  ],
+  "why": "A refusal code retyped in the player that the product's refusal module does not speak (pl::codes_tie)."
+ },
+ {
+  "id": "PF-JUDGE-EMPTY",
+  "file": "next/tests/e2e/origin/facts.py",
+  "old": "    del folder, world\n    post = _payloads(log, \"PostToolUse\", \"Workflow\")\n    named = [one for one in post if (one.get(\"tool_input\") or {}).get(\"name\")]",
+  "new": "    del folder, world\n    if not log:\n        return _ok(True, \"no log line is no refusal\")\n    post = _payloads(log, \"PostToolUse\", \"Workflow\")\n    named = [one for one in post if (one.get(\"tool_input\") or {}).get(\"name\")]",
+  "tests": [
+   "tests/conformance/test_origin_proof_facts.py::test_each_fact_not_measurable_on_no_log_line"
+  ],
+  "why": "A judge passes on no log line: the one failure a broken judge would paper over (plan 7, pf)."
+ },
+ {
+  "id": "PF-PLUGIN-SOURCE",
+  "file": "next/tests/e2e/origin/facts.py",
+  "old": "               \"timeout_seconds\": min(limits),\n               \"claude_bin\": args.claude,\n               \"plugin_source\": world[\"plugin\"],",
+  "new": "               \"timeout_seconds\": min(limits),\n               \"claude_bin\": args.claude,",
+  "tests": [
+   "tests/conformance/test_origin_proof_facts.py::test_the_plugin_source_rides_the_session",
+   "tests/conformance/test_origin_proof_facts.py::test_one_fact_through_the_command"
+  ],
+  "why": "The plugin source dropped: the session runs the shipped plugin, whose hooks log nowhere the fact reads, and the fact answers not measurable where it should pass (WR-origin-proof-1)."
+ },
+ {
+  "id": "OD-PR7-TEXT",
+  "file": "next/tests/e2e/origin_driver.py",
+  "old": "                f\"{not_held[0] or 'the record'}: an improvised launch, \"\n                \"or a resumed run whose saved copy was edited\",",
+  "new": "                f\"{not_held[0] or 'the record'}: an improvised launch,\",\n                \"or the copy was edited,\",\n                \"(PR7-2's wording shortened)\",",
+  "tests": [
+   "tests/unit/test_origin_proof_driver.py::test_pr7_2_sentence_is_whole"
+  ],
+  "why": "PR7-2's ruled sentence shortened: the resumed run whose saved copy was edited leaves the verdict's text (WR-origin-proof-10)."
+ },
+ {
+  "id": "PL-SESSION-SPLIT",
+  "file": "next/tests/e2e/origin/legs.py",
+  "old": "    legs[\"resume\"] = Leg(\"resume\", [\n        Session(prompt=f\"run {K.format(question=QUESTION)}, stop the run, \"\n                       \"then resume it by calling Workflow with \"\n                       \"resumeFromRunId of that run and the saved copy\",",
+  "new": "    legs[\"resume\"] = Leg(\"resume\", [\n        Session(prompt=K.format(question=QUESTION), acts=[],\n                resume_of=0, session_id=\"origin-resume-a\"),\n        Session(prompt=K.format(question=QUESTION),",
+  "tests": [
+   "tests/unit/test_origin_proof_legs.py::test_the_nine_legs_play_through_the_command"
+  ],
+  "why": "The resume leg back as two sessions joined by --resume: the scripted world gives the second session its own id, the product answers resumed_elsewhere, and the leg fails (WR-origin-proof-2)."
+ },
+ {
+  "id": "RN-THIRD-TRY",
+  "file": "next/tests/e2e/origin/runner.py",
+  "old": "    for try_number in (1, 2):",
+  "new": "    for try_number in (1, 2, 3):",
+  "tests": [
+   "tests/unit/test_origin_proof_runner.py::test_one_retry_per_item"
+  ],
+  "why": "A third try: the one-retry rule of 3.4 is gone."
+ },
+ {
+  "id": "RN-TIME-LEFT",
+  "file": "next/tests/e2e/origin/runner.py",
+  "old": "    if remaining < len(limits) * limits[0]:",
+  "new": "    if remaining <= 0:",
+  "tests": [
+   "tests/unit/test_origin_proof_runner.py::test_bounds_by_the_worked_table"
+  ],
+  "why": "The try is started without the minutes its sessions need: RP 2.6's rule 3 dropped, both tries overrun --within."
+ },
+ {
+  "id": "RN-NO-PROOF",
+  "file": "next/tests/e2e/origin/sessions.py",
+  "old": "    if \"--plugin-dir\" not in line or str(plugin) not in line:\n        return False",
+  "new": "    if False:\n        return False",
+  "tests": [
+   "tests/unit/test_origin_proof_runner.py::test_kill_proof_ends_only_the_run_s_own_process"
+  ],
+  "why": "The destructive action loses its proof: any process is signalled, the stranger's too (5.3, rn::kill_proof)."
+ },
+ {
+  "id": "RN-ANY-FOR-ALL",
+  "file": "next/tests/e2e/origin/runner.py",
+  "old": "        if bad:",
+  "new": "        if len(bad) == len(found):",
+  "tests": [
+   "tests/unit/test_origin_proof_runner.py::test_tested_table_by_hand"
+  ],
+  "why": "``any`` for ``all``: the tested comparison passes when one artifact agrees, where every one must."
+ },
+ {
+  "id": "RN-SEED-DROPPED",
+  "file": "next/tests/e2e/origin/sessions.py",
+  "old": "    record.setdefault(\"claude_version\", \"\")\n    record[\"claude_version\"] = version",
+  "new": "    record.setdefault(\"claude_version\", \"\")",
+  "tests": [
+   "tests/unit/test_origin_proof_runner.py::test_tested_on_a_tree_the_probe_wrote"
+  ],
+  "why": "The seed of the run directory's claude_version is dropped (WG5-proof-1): the driver's own record holds the empty string and the comparison answers differs."
+ },
+ {
+  "id": "LW-LEG-DROPPED",
+  "file": "next/.github/workflows/e2e.yml",
+  "old": "        leg: [shipped, improvised, resume, own, own-agent, relaunch, background, changed]",
+  "new": "        leg: [shipped, improvised, resume, own, own-agent, relaunch, background]",
+  "tests": [
+   "tests/lint/test_origin_proof_workflow.py::test_origin_matrix_is_the_built_legs_with_no_if"
+  ],
+  "why": "A leg dropped from the release's matrix: the release waits on one probe leg fewer than the command runs."
+ },
+ {
+  "id": "LW-SECOND-LINE",
+  "file": "next/plugins/vsdd-factory/py/vsdd/doctor/checks_origin.py",
+  "old": "TESTED_THROUGH = \"\"",
+  "new": "TESTED_THROUGH = \"\"\nTESTED_THROUGH = \"\"",
+  "tests": [
+   "tests/lint/test_origin_proof_workflow.py::test_line"
+  ],
+  "why": "A second TESTED_THROUGH line: the form is no longer the one line RP 2.5 asks (RL.TESTED_RE would rewrite the first only)."
+ },
+ {
+  "id": "LW-CLAUSE-DROPPED",
+  "file": "next/.github/workflows/e2e.yml",
+  "old": "    if: (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && !contains(github.workflow_ref, '/.github/workflows/release.yml@')",
+  "new": "    if: true",
+  "tests": [
+   "tests/lint/test_origin_proof_workflow.py::test_conformance_clause_and_artifact_names"
+  ],
+  "why": "conformance's clause dropped: the facts would run inside a release, which O-FACTS excludes (WG5-proof-4)."
+ },
+ {
+  "id": "OD-NOT-MEASURABLE",
+  "file": "next/tests/e2e/origin_driver.py",
+  "old": "            if state == \"unmeasured\" and reason == _NOT_STORED and not text.startswith(\"not measurable\"):\n                text = f\"not measurable: {text}\"",
+  "new": "            if False:\n                text = f\"not measurable: {text}\"",
+  "tests": [
+   "tests/unit/test_e2e_smoke_probes.py::test_not_measurable"
+  ],
+  "why": "The not_stored text loses the not-measurable wording: an empty world's check no longer names why it cannot be read (smoke 5.1)."
+ },
+ {
+  "id": "RN-CAPS-DROPPED",
+  "file": "next/tests/e2e/origin/facts.py",
+  "old": "    limits = [CAPS] + [float(one) * 60.0 for one in (caps or [])]",
+  "new": "    limits = [CAPS]",
+  "tests": [
+   "tests/conformance/test_origin_proof_facts.py::test_one_fact_through_the_command"
+  ],
+  "why": "WR-origin-proof-1: the command's cap reaches the fact's session; dropped, the 300 s default stands."
+ },
+ {
+  "id": "RN-LATE-MODE",
+  "file": "next/tests/e2e/origin/runner.py",
+  "old": "    if mode == \"probe\":\n        try:\n            return legs_mod.leg_of(name)\n        except KeyError:\n            return None\n    return None",
+  "new": "    if mode == \"probe\" and name in legs_mod.LEG_NAMES:\n        try:\n            return legs_mod.leg_of(name)\n        except KeyError:\n            return None\n    return None",
+  "tests": [
+   "tests/unit/test_origin_proof_runner.py::test_the_late_leg_is_played_and_writes_a_report",
+   "tests/unit/test_origin_proof_runner.py::test_items_take_their_own_minutes_and_counts"
+  ],
+  "why": "WR-origin-proof-1: the late leg's counts are read from the leg table under the probe's mode, not from membership in LEG_NAMES."
+ },
+ {
+  "id": "RN-ITEM-OK-ALL",
+  "file": "next/tests/e2e/origin/runner.py",
+  "old": "    ok = bool(tries) and tries[-1][\"ok\"] and not not_run",
+  "new": "    ok = bool(tries) and all(one[\"ok\"] for one in tries) and not not_run",
+  "tests": [
+   "tests/unit/test_origin_proof_runner.py::test_a_fail_then_a_pass_passes"
+  ],
+  "why": "WR-origin-proof-4: the item's ok is its LAST try's; a fail then a pass passes."
+ },
+ {
+  "id": "RN-SHARE-DIVISION",
+  "file": "next/tests/e2e/origin/runner.py",
+  "old": "    shared = (int(within) - 2) // (2 * count)",
+  "new": "    shared = (int(within) - 2) / (2 * count)",
+  "tests": [
+   "tests/unit/test_origin_proof_runner.py::test_bounds_by_the_worked_table"
+  ],
+  "why": "WR-origin-proof-4: the share is floored, never divided."
+ },
+ {
+  "id": "RN-OK-NOT-FAILED",
+  "file": "next/tests/e2e/origin/runner.py",
+  "old": "        \"ok\": not failed and not not_run,",
+  "new": "        \"ok\": not failed,",
+  "tests": [
+   "tests/unit/test_origin_proof_runner.py::test_total_bound"
+  ],
+  "why": "WR-origin-proof-C1-4: the report is not ok while an item stands unrun."
+ },
+ {
+  "id": "RN-RESOLVE-DROPPED",
+  "file": "next/tests/e2e/origin/runner.py",
+  "old": "    return Path(raw).expanduser().resolve()",
+  "new": "    return Path(raw).expanduser()",
+  "tests": [
+   "tests/unit/test_origin_proof_runner.py::test_a_symlinked_dir_resolves"
+  ],
+  "why": "WR-origin-proof-14: a symlinked --dir is resolved once, and the row's dir names the resolved path."
+ },
+ {
+  "id": "OD-VERDICT-BELOW-RAISE",
+  "file": "next/tests/e2e/probe.py",
+  "old": "    if owned:\n        owned[0][\"origin\"] = origin_verdict\n        _atomic_write_json(run_dir / \"run.json\", record)\n    if interrupted:\n        raise KeyboardInterrupt()",
+  "new": "    if interrupted:\n        raise KeyboardInterrupt()\n    if owned:\n        owned[0][\"origin\"] = origin_verdict\n        _atomic_write_json(run_dir / \"run.json\", record)",
+  "tests": [
+   "tests/unit/test_origin_proof_driver.py::test_stored_verdict_of_an_interrupted_session"
+  ],
+  "why": "WR-origin-proof-11: the verdict is stored before the interrupt is re-raised; below the raise the entry never gains it."
+ },
+ {
+  "id": "OD-LAST-LEG-ALONE",
+  "file": "next/tests/e2e/origin_driver.py",
+  "old": "            ok = ok and leg_ok",
+  "new": "            ok = leg_ok",
+  "tests": [
+   "tests/unit/test_origin_proof_driver.py::test_every_session_over_two_legs"
+  ],
+  "why": "WR-origin-proof-15: every leg is judged; the last leg alone never decides."
+ },
+ {
+  "id": "PL-MEMORY-VAR-DROPPED",
+  "file": "next/tests/e2e/origin/player.py",
+  "old": "SESSION_ENV = {\"CLAUDE_CODE_DISABLE_AUTO_MEMORY\": \"1\"}",
+  "new": "SESSION_ENV = {}",
+  "tests": [
+   "tests/unit/test_origin_proof_legs.py::test_the_command_rides_the_memory_variable_and_both_clocks"
+  ],
+  "why": "WR-origin-proof-13: every session of the proof carries the disable-auto-memory variable (ORCH-171)."
+ },
+ {
+  "id": "PL-WALL-SECONDS-ZEROED",
+  "file": "next/tests/e2e/origin/sessions.py",
+  "old": "        \"wall_seconds\": round(waited_wall, 3),",
+  "new": "        \"wall_seconds\": 0.0,",
+  "tests": [
+   "tests/unit/test_origin_proof_legs.py::test_the_command_rides_the_memory_variable_and_both_clocks"
+  ],
+  "why": "WR-origin-proof-13: the wall clock is recorded beside the driver's (ORCH-171)."
+ },
+ {
+  "id": "PL-DECISION-READER-TUPLE",
+  "file": "next/tests/e2e/origin/player.py",
+  "old": "        for qualified, record in (decisions_mod.decisions_list(project) or []):",
+  "new": "        for record in (decisions_mod.decisions_list(project) or []):",
+  "tests": [
+   "tests/unit/test_origin_proof_legs.py::test_a_blocked_decision_stops_the_leg"
+  ],
+  "why": "WR-origin-proof-13: decisions_list yields (qualified id, record) pairs; the reader reads the pairs."
+ },
+ {
+  "id": "PL-SECOND-RESUME",
+  "file": "next/tests/e2e/origin/player.py",
+  "old": "    if len(lines) >= 2 and lines[1].get(\"resume\"):",
+  "new": "    if len(lines) >= 1:",
+  "tests": [
+   "tests/unit/test_origin_proof_legs.py::test_leg3_checks_the_resume_shape"
+  ],
+  "why": "WR-origin-proof-6: the second line of the run is the resume's."
+ },
+ {
+  "id": "PL-SHIPPED-DIGEST",
+  "file": "next/tests/e2e/origin/player.py",
+  "old": "    if carry and all(one == shipped_digest for one in carry):",
+  "new": "    if carry:",
+  "tests": [
+   "tests/unit/test_origin_proof_legs.py::test_leg3_checks_the_resume_shape"
+  ],
+  "why": "WR-origin-proof-6: both of the run's lines carry the shipped digest."
+ },
+ {
+  "id": "PL-LEDGER-HOLDS",
+  "file": "next/tests/e2e/origin/player.py",
+  "old": "def _ledger_holds(project: Path) -> dict:\n    from vsdd.state import spikes as spikes_mod\n\n    found = spikes_mod.spikes_list(project)",
+  "new": "def _ledger_holds(project: Path) -> dict:\n    from vsdd.state import spikes as spikes_mod\n\n    found = [{\"ledger\": \"kept\"}]",
+  "tests": [
+   "tests/unit/test_origin_proof_legs.py::test_a_ledger_with_no_finding_fails_the_ledger_check"
+  ],
+  "why": "WR-origin-proof-6: the ledger check reads the ledger; it can fail."
+ },
+ {
+  "id": "PL-BRANCHES-ALWAYS-OK",
+  "file": "next/tests/e2e/origin/player.py",
+  "old": "    if before == after:\n        return _ok(\"branches\", True, \"git for-each-ref is as before\")",
+  "new": "    if True:\n        return _ok(\"branches\", True, \"git for-each-ref is as before\")",
+  "tests": [
+   "tests/unit/test_origin_proof_legs.py::test_leg2_checks_fail_alone"
+  ],
+  "why": "WR-origin-proof-6: the branch check compares the refs; it can disagree."
+ },
+ {
+  "id": "PF-RECORDS-OFF-CODE",
+  "file": "next/tests/e2e/origin/facts.py",
+  "old": "    other = sorted(set(codes) - {\"platform_unrecognised\"})",
+  "new": "    other = []",
+  "tests": [
+   "tests/conformance/test_origin_proof_facts.py::test_records_off_on_the_fixture"
+  ],
+  "why": "WR-origin-proof-7: a refusal of another code beside platform_unrecognised is the wrong cause."
+ },
+ {
+  "id": "PF-KILLED-FOUND",
+  "file": "next/tests/e2e/origin/facts.py",
+  "old": "    found = str((world or {}).get(\"found\") or \"\")\n    if not found:\n        return _ok(False, \"not measurable: nothing was signalled\")",
+  "new": "    found = \"the session was ended\"\n    if not found:\n        return _ok(False, \"not measurable: nothing was signalled\")",
+  "tests": [
+   "tests/conformance/test_origin_proof_facts.py::test_killed_on_the_fixture"
+  ],
+  "why": "WR-origin-proof-7: what the driver's watch did is the fact's evidence; nothing signalled is not measurable."
+ },
+ {
+  "id": "PF-STEP-ID-DIRS",
+  "file": "next/tests/e2e/origin/facts.py",
+  "old": "    exactly_one = len(run_dirs) == 1",
+  "new": "    exactly_one = True",
+  "tests": [
+   "tests/conformance/test_origin_proof_facts.py::test_each_fact_fails_on_a_failing_fixture"
+  ],
+  "why": "WR-origin-proof-7: the computed transcript_dirs name exactly one run directory."
+ },
+ {
+  "id": "PF-ALLOW-REWRITE-MARKER",
+  "file": "next/tests/e2e/origin/facts.py",
+  "old": "    if command != given and _rewrite_marker in command and _rewrite_marker not in given:",
+  "new": "    if command != given:",
+  "tests": [
+   "tests/conformance/test_origin_proof_facts.py::test_allow_rewrite_on_the_fixture"
+  ],
+  "why": "WR-origin-proof-7: the rewrite the gate allowed is the step's command; an answer that changes nothing fails."
+ },
+ {
+  "id": "PF-SESSION-RESUME-ID",
+  "file": "next/tests/e2e/origin/facts.py",
+  "old": "    moved = sorted({str(one.get(\"session_id\") or \"\") for one in payloads} - {first})",
+  "new": "    moved = sorted({str(one.get(\"session_id\") or \"\") for one in payloads})",
+  "tests": [
+   "tests/conformance/test_origin_proof_facts.py::test_resume_keeps_and_session_resume_on_the_fixture"
+  ],
+  "why": "WR-origin-proof-7: a session resumed by its id keeps the session_id."
+ },
+ {
+  "id": "PF-CHILD-RECORDS",
+  "file": "next/tests/e2e/origin/facts.py",
+  "old": "    if not child:\n        return _ok(True, \"the child left no run of its own\")",
+  "new": "    if not log:\n        return _ok(True, \"the child left no run of its own\")",
+  "tests": [
+   "tests/conformance/test_origin_proof_facts.py::test_each_fact_fails_on_a_failing_fixture",
+   "tests/conformance/test_origin_proof_facts.py::test_child_run_and_agent_dispatch_on_the_fixture"
+  ],
+  "why": "WR-origin-proof-7: computed records present, and none is the child's."
+ },
+ {
+  "id": "PF-LAUNCH-PAYLOAD-RUNID",
+  "file": "next/tests/e2e/origin/facts.py",
+  "old": "    if response.get(\"runId\") and (script or not named):\n        return _ok(True, \"the launch payload carries tool_response.runId and the resolved text\")",
+  "new": "    if True:\n        return _ok(True, \"the launch payload carries tool_response.runId and the resolved text\")",
+  "tests": [
+   "tests/conformance/test_origin_proof_facts.py::test_each_fact_fails_on_a_failing_fixture"
+  ],
+  "why": "WR-origin-proof-7: the launch payload carries tool_response.runId and the resolved text."
+ },
+ {
+  "id": "PF-MIXED-KEYS-RECORD",
+  "file": "next/tests/e2e/origin/facts.py",
+  "old": "    if payload_digest not in record_digests:\n        return _ok(False, \"the record's script is not the payload's text\")",
+  "new": "    if False:\n        return _ok(False, \"the record's script is not the payload's text\")",
+  "tests": [
+   "tests/conformance/test_origin_proof_facts.py::test_each_fact_fails_on_a_failing_fixture"
+  ],
+  "why": "WR-origin-proof-7: the record's script is the payload's text, digest for digest."
+ },
+ {
+  "id": "PF-SAVED-COPY-DISK",
+  "file": "next/tests/e2e/origin/facts.py",
+  "old": "    return _ok(False, \"no saved copy on disk by the first step call\")",
+  "new": "    return _ok(True, \"no saved copy on disk by the first step call\")",
+  "tests": [
+   "tests/conformance/test_origin_proof_facts.py::test_each_fact_fails_on_a_failing_fixture"
+  ],
+  "why": "WR-origin-proof-7: the saved copy is on disk by the first step call; nothing on it is a failure."
+ },
+ {
+  "id": "PF-RESUME-KEEPS-SENT",
+  "file": "next/tests/e2e/origin/facts.py",
+  "old": "        return _ok(False, \"not measurable: no logged resume payload\")",
+  "new": "        return _ok(True, \"not measurable: no logged resume payload\")",
+  "tests": [
+   "tests/conformance/test_origin_proof_facts.py::test_each_fact_fails_on_a_failing_fixture",
+   "tests/conformance/test_origin_proof_facts.py::test_each_fact_not_measurable_on_no_log_line"
+  ],
+  "why": "WR-origin-proof-7: a resume's call carries resumeFromRunId; nothing logged is not measurable, never a pass."
+ },
+ {
+  "id": "PF-RELOAD-ANSWER",
+  "file": "next/tests/e2e/origin/facts.py",
+  "old": "    first = str((post[0].get(\"tool_input\") or {}).get(\"script\") or \"\")\n    last = str((post[-1].get(\"tool_input\") or {}).get(\"script\") or \"\")\n    if first == reload_text:\n        return _ok(False, \"not measurable: no plugin update (the first launch \"\n                          \"already ran the reloaded text)\")\n    if last == reload_text:",
+  "new": "    last = str((post[-1].get(\"tool_input\") or {}).get(\"script\") or \"\")\n    if last == reload_text:",
+  "tests": [
+   "tests/conformance/test_origin_proof_facts.py::test_reload_on_the_fixture"
+  ],
+  "why": "WR-origin-proof-7 (5): the first launch's text must DIFFER from the reloaded file's -- the update measurably landed; the check out, a session that never saw an update passes the fact."
+ },
+ {
+  "id": "PL-REPORT-UNREADABLE",
+  "file": "next/tests/e2e/origin/player.py",
+  "old": "    if report.get(\"events\") == \"unreadable\":\n        return _ok(name, False, \"not measurable: origin report\")",
+  "new": "    if False:\n        return _ok(name, False, \"not measurable: origin report\")",
+  "tests": [
+   "tests/unit/test_origin_proof_legs.py::test_a_report_that_cannot_be_read_is_not_measurable"
+  ],
+  "why": "WR-origin-proof-C1-3: a report that cannot be read is not measurable, never a clean one."
+ },
+ {
+  "id": "PF-PROMPT-DROPPED",
+  "file": "next/tests/conformance/origin-facts.toml",
+  "old": "prompt = \"run the fact launch_text: launch the workflow ofacts:named by name so its text is given to the hook\"",
+  "new": "prompt = \"run the fact launch_text: launch the workflow by name so its text is given to the hook\"",
+  "tests": [
+   "tests/conformance/test_origin_proof_facts.py::test_each_rows_prompt_names_its_act_and_plugin"
+  ],
+  "why": "WR-origin-proof-C1-2: every row's prompt names the act the fact is."
+ },
+ {
+  "id": "PL-SESSION-TYPED-LINE",
+  "file": "next/tests/e2e/origin/sessions.py",
+  "old": "    command_line = \" \".join(shlex.quote(str(word)) for word in base)\n    first_window = tmux_client(\"new-window\", \"-t\", session_name, \"-n\", \"drive\",\n                               \"-c\", str(run_dir / \"project\"), command_line,\n                               env=tmux_env)",
+  "new": "    command_line = \" \".join(shlex.quote(str(word)) for word in base)\n    first_window = tmux_client(\"new-window\", \"-t\", session_name, \"-n\", \"drive\",\n                               \"-c\", str(run_dir / \"project\"), env=tmux_env)\n    subprocess.run([tmux, \"-S\", sock, \"send-keys\", \"-t\", f\"{session_name}:drive\",\n                    f\"cd {shlex.quote(str(run_dir / 'project'))} && {command_line}\",\n                    \"Enter\"], capture_output=True, text=True, env=tmux_env)",
+  "tests": [
+   "tests/unit/test_origin_proof_legs.py::test_the_interactive_leg_plays_with_a_fresh_home_and_zsh"
+  ],
+  "why": "WR-origin-proof-C1-1: the session's argv is the window's own command, never a typed line in a login shell."
+ },
+ {
+  "id": "OD-API-ERROR",
+  "file": "next/tests/e2e/origin_driver.py",
+  "old": "        if _is_api_error(result):",
+  "new": "        if False:",
+  "tests": [
+   "tests/unit/test_origin_proof_driver.py::test_the_fold_of_a_server_error_session"
+  ],
+  "why": "ORCH-370: a session the platform ended on a server error before its first model answer, with no run record, is unmeasured/api_error; the branch out judges it failed, no_record, and one such session sinks the attempt."
+ },
+ {
+  "id": "OD-SELFTEST-CASE",
+  "file": "next/plugins/vsdd-factory/py/vsdd/hooks/registry.py",
+  "old": "        code=\"not_shipped_run\",",
+  "new": "        code=\"unjudged\",",
+  "tests": [
+   "tests/unit/test_origin_proof_runner.py::test_the_shipped_hooks_selftest_agrees"
+  ],
+  "why": "ORCH-425 (c): the selftest's step-results case expects the shipped code; a case answered by another name makes the shipped selftest disagree, and the test -- its expected-failure mark off -- fails."
+ },
+ {
+  "id": "RT-SHAPE-UPLOAD",
+  "file": "next/.github/workflows/e2e.yml",
+  "old": "          name: e2e-origin-${{ matrix.leg }}-${{ matrix.os }}",
+  "new": "          name: smoke-macos",
+  "tests": [
+   "tests/cross/test_origin_proof__release_tools.py::test_shape"
+  ],
+  "why": "ORCH-379: every upload of e2e.yml is named e2e-*; one renamed smoke-macos fails the shape test."
+ },
+ {
+  "id": "PL-LATE-CANCEL-OFF",
+  "file": "next/tests/unit/origin_proof_world.py",
+  "old": "        state[\"delay\"] = 0.0\n        return",
+  "new": "        state[\"delay\"] = 0.0",
+  "tests": [
+   "tests/unit/test_origin_proof_legs.py::test_the_late_launch_leg"
+  ],
+  "why": "ORCH-163, WR-origin-proof-C2-2: the switch plays the platform's cancelled hook -- no PostToolUse line; off, the normal line stands unmarked late and the late_line check fails."
+ },
+ {
+  "id": "PL-RUN-ID-FIXED",
+  "file": "next/tests/e2e/origin/player.py",
+  "old": "        ship = _run_of(lines, \"spike\")",
+  "new": "        ship = \"wf_ship1\"",
+  "tests": [
+   "tests/unit/test_origin_proof_legs.py::test_each_leg_on_a_passing_world"
+  ],
+  "why": "WR-origin-proof-2: the run the checks judge is the launch record's own; a fixed id judges a run the session never opened."
+ },
+ {
+  "id": "PL-FIRST-KILLED",
+  "file": "next/tests/e2e/origin/player.py",
+  "old": "        checks.append(_first_session_killed(played))",
+  "new": "        pass",
+  "tests": [
+   "tests/unit/test_origin_proof_legs.py::test_each_leg_on_a_passing_world"
+  ],
+  "why": "WR-origin-proof-2: legs 6 and 7 hold that the first session's stored verdict is unmeasured/killed -- the driver's kill is real; dropped, a leg passes with no kill."
+ },
+ {
+  "id": "PL-PANE-DROPPED",
+  "file": "next/tests/e2e/origin/sessions.py",
+  "old": "        if READY_TEXT in pane:\n            return\n        pause(1.0)\n    if pane_log is not None:\n        pane_log.write_text(_pane(tmux, session_name), encoding=\"utf-8\")\n    raise SessionError(\"not measurable: first_run_screen\")",
+  "new": "        if READY_TEXT in pane:\n            return\n        pause(1.0)\n    raise SessionError(\"not measurable: first_run_screen\")",
+  "tests": [
+   "tests/unit/test_origin_proof_legs.py::test_the_first_screen_bound_saves_the_pane"
+  ],
+  "why": "WR-origin-proof-2 (d): past its bound the screen waiter saves the pane the leg ran on; dropped, the not-measurable answer carries no evidence."
+ },
+ {
+  "id": "PL-FOUND-OVERWRITTEN",
+  "file": "next/tests/e2e/origin/player.py",
+  "old": "        if ending in (\"\", \"live\") and sound in (\"shipped\", \"refused\"):",
+  "new": "        if sound in (\"shipped\", \"refused\"):",
+  "tests": [
+   "tests/unit/test_origin_proof_legs.py::test_the_fresh_session_never_overwrites_found"
+  ],
+  "why": "WR-origin-proof-2 (e): the FIRST sound ending names found; a later ending overwriting it turns a refused relaunch into a shipped one."
+ },
+ {
+  "id": "RN-FACT-STORED-ROW",
+  "file": "next/tests/e2e/origin/runner.py",
+  "old": "    checks: list[dict] = []\n    record = _run_json_object(try_dir)\n    attempts = [one for one in record.get(\"attempts\", []) if isinstance(one, dict)]\n    try:\n        stored = json.loads((try_dir / \"fact-world.json\").read_text(encoding=\"utf-8\"))",
+  "new": "    checks: list[dict] = []\n    record = _run_json_object(try_dir)\n    attempts = [one for one in record.get(\"attempts\", []) if isinstance(one, dict)]\n    checks.append({\"name\": \"stored\", \"ok\": True, \"text\": \"stored\"})\n    try:\n        stored = json.loads((try_dir / \"fact-world.json\").read_text(encoding=\"utf-8\"))",
+  "tests": [
+   "tests/unit/test_origin_proof_runner.py::test_assert_only_judges_what_is_on_disk"
+  ],
+  "why": "WR-origin-proof-3: a fact's replay judges as its play judged it; the stored-verdict row beside it judges an ofacts session unmeasured/manifest_missing by design, and 0-then-1 is what the row costs."
+ },
+ {
+  "id": "RN-REFS-AT-REPLAY",
+  "file": "next/tests/e2e/origin/player.py",
+  "old": "    return _checks(name, project, played, refs_before=_recorded_refs(try_dir),",
+  "new": "    return _checks(name, project, played, refs_before=_refs(project),",
+  "tests": [
+   "tests/unit/test_origin_proof_runner.py::test_assert_only_replays_leg2s_branch_check"
+  ],
+  "why": "WR-origin-proof-3: the replay reads the refs the play recorded; taken at the replay, the branch check compares the refs with their own selves and cannot disagree."
+ },
+ {
+  "id": "RN-UNKNOWN-LAST",
+  "file": "next/tests/e2e/origin/runner.py",
+  "old": "    if unknown:\n        return problems",
+  "new": "    if False:\n        return problems",
+  "tests": [
+   "tests/unit/test_origin_proof_runner.py::test_refusals_exit_2_and_make_nothing"
+  ],
+  "why": "The run's report, ORCH-417: an unknown name is answered before the version query, so a refusal never runs the caller's claude; ordered after it, every refusal probes the real binary."
+ },
+ {
+  "id": "PF-TIES-ALL-DIRS",
+  "file": "next/tests/e2e/origin/facts-plugin/hooks/log.py",
+  "old": "        if one.is_dir() and (one / f\"agent-{agent_id}.jsonl\").is_file():",
+  "new": "        if one.is_dir():",
+  "tests": [
+   "tests/conformance/test_origin_proof_facts.py::test_each_fact_fails_on_a_failing_fixture"
+  ],
+  "why": "WR-origin-proof-7: the computed directories are the step's ties -- those that hold the agent's transcript; every run directory beside the transcript is the inversion, a moved fact passing."
+ },
+ {
+  "id": "PF-DISPATCH-PAYLOAD-PATH",
+  "file": "next/tests/e2e/origin/facts.py",
+  "old": "        session = _session_of_transcript(transcript)\n        if session is None:\n            continue",
+  "new": "        session = Path(transcript).parent",
+  "tests": [
+   "tests/conformance/test_origin_proof_facts.py::test_child_run_and_agent_dispatch_on_the_fixture"
+  ],
+  "why": "WR-origin-proof-7: the dispatch judge reads the session folder from the main transcript's stem sibling, where the platform writes the agent's transcript; the payload path's bare parent finds nothing."
+ },
+ {
+  "id": "PF-ALLOW-PRE-ONLY",
+  "file": "next/tests/e2e/origin/facts.py",
+  "old": "    paired = [(payload, posts[key]) for key, payload in pres.items() if key in posts]",
+  "new": "    paired = [(payload, {\"payload\": {\"tool_input\": dict(payload.get(\"tool_input\") or {})}})\n              for key, payload in pres.items()]",
+  "tests": [
+   "tests/conformance/test_origin_proof_facts.py::test_allow_rewrite_on_the_fixture"
+  ],
+  "why": "widen-origin-proof-r2-C1-1: the judge reads the PAYLOAD the tool_use_id maps to; the log entry used in its place carries no tool_input, the plain command reads as '' and the fact holds on no evidence."
+ },
+ {
+  "id": "PF-KILLED-SLOW-PID",
+  "file": "next/tests/e2e/origin/facts.py",
+  "old": "        if not pid_file.is_file() or not _slow_step_logged(\n                world, after=state[\"counts\"][name]):",
+  "new": "        slow = Path(world[\"log\"]).parent / \"slow.pid\"\n        if not pid_file.is_file() or not slow.is_file():",
+  "tests": [
+   "tests/conformance/test_origin_proof_facts.py::test_the_killed_watch_fires_on_the_logged_slow_step"
+  ],
+  "why": "WR-origin-proof-7: the watch fires on a logged PreToolUse of the slow step; keyed on a slow.pid the world writes, a real session is never signalled."
+ },
+ {
+  "id": "PF-COMPANION-DROPPED",
+  "file": "next/tests/e2e/origin/facts.py",
+  "old": "    extra: list[str] = []\n    if world.get(\"hooks_plugin\"):",
+  "new": "    extra: list[str] = []\n    if False:",
+  "tests": [
+   "tests/conformance/test_origin_proof_facts.py::test_every_fact_through_the_command"
+  ],
+  "why": "WR-origin-proof-C1-2: a factory row's session runs ofacts' log hook beside its own plugin; the companion dropped, nothing on a real session writes the log and the fact answers not measurable."
+ },
+ {
+  "id": "PF-PROMPT-NAME-DROPPED",
+  "file": "next/tests/conformance/origin-facts.toml",
+  "old": "prompt = \"run the fact launch_text: launch the workflow ofacts:named by name so its text is given to the hook\"",
+  "new": "prompt = \"run the fact launch_text: launch the workflow by name so its text is given to the hook\"",
+  "tests": [
+   "tests/conformance/test_origin_proof_facts.py::test_each_rows_prompt_names_its_act_and_plugin"
+  ],
+  "why": "WR-origin-proof-C1-2: the prompt words the call the row's act makes; a prompt without the call's name drives a session that never meets the hook the fact is about."
+ },
+ {
+  "id": "PL-EDIT-EVERY-POLL",
+  "file": "next/tests/e2e/origin/player.py",
+  "old": "        if state[\"edited\"]:\n            return \"\"",
+  "new": "        if False:\n            return \"\"",
+  "tests": [
+   "tests/unit/test_origin_proof_legs.py::test_the_drivers_edit_lands_once"
+  ],
+  "why": "WR-origin-proof-C2-1: the driver's edit lands once, at the first sighting of the run's launch line; every poll, the copy is commented seventeen times and the run reads an edit that never ends."
+ },
+ {
+  "id": "PL-MANIFEST-TORN",
+  "file": "next/tests/e2e/origin/player.py",
+  "old": "    tmp = manifest.with_name(manifest.name + \".tmp\")\n    tmp.write_text(wm.render(entries), encoding=\"utf-8\")\n    os.replace(tmp, manifest)",
+  "new": "    manifest.write_text(wm.render(entries), encoding=\"utf-8\")",
+  "tests": [
+   "tests/unit/test_origin_proof_legs.py::test_the_drivers_edit_lands_once"
+  ],
+  "why": "WR-origin-proof-C2-1: the copy's manifest goes through a temporary name and an os.replace; written in its place with no temporary, a reader mid-write is torn and the second run's not_shipped can become a manifest refusal (the test watches os.replace and fails when the rename never happens)."
+ },
+ {
+  "id": "OD-EXPECTS-ALWAYS-OK",
+  "file": "next/tests/e2e/origin/player.py",
+  "old": "    if expects and (verdict[\"state\"], verdict[\"reason\"]) == tuple(expects):",
+  "new": "    if True:",
+  "tests": [
+   "tests/unit/test_origin_proof_legs.py::test_the_odriver_expectation_fails_alone"
+  ],
+  "why": "WR-origin-proof-6: the leg's O-DRIVER expectation is the verdict the leg's paragraph names; any verdict accepted, an improvised launch that passes is no longer caught."
+ },
+ {
+  "id": "OD-STORED-EXPECT-OK",
+  "file": "next/tests/e2e/origin/player.py",
+  "old": "    if expects and (verdict[\"state\"], verdict[\"reason\"]) != tuple(expects):",
+  "new": "    if False:",
+  "tests": [
+   "tests/unit/test_origin_proof_legs.py::test_the_odriver_expectation_fails_alone"
+  ],
+  "why": "WR-origin-proof-6: the stored verdict's expectation check can fail alone; off, a leg's stored record answers whatever it pleases."
+ },
+ {
+  "id": "PL-HOOK-TIMEOUTS-ZEROED",
+  "file": "next/tests/e2e/origin/player.py",
+  "old": "           \"hook_timeouts\": timeouts}",
+  "new": "           \"hook_timeouts\": 0}",
+  "tests": [
+   "tests/unit/test_origin_proof_legs.py::test_the_try_row_carries_hook_timeouts_and_session_walls"
+  ],
+  "why": "WR-origin-proof-13: the try row holds the platform's own hook time-outs count; zeroed, the report never says what the session met."
+ },
+ {
+  "id": "PL-TIMEOUT-CAUSE-DROPPED",
+  "file": "next/tests/e2e/origin/player.py",
+  "old": "        if not cause and timeouts:\n            cause = \"platform_hook_timeout\"",
+  "new": "        if False:\n            cause = \"platform_hook_timeout\"",
+  "tests": [
+   "tests/unit/test_origin_proof_legs.py::test_the_try_row_carries_hook_timeouts_and_session_walls"
+  ],
+  "why": "WR-origin-proof-13: a platform hook time-out is the try's own cause; dropped, the machine's fault reads as an origin failure."
+ },
+ {
+  "id": "PL-CHANGED-WATCH",
+  "file": "next/tests/e2e/origin/player.py",
+  "old": "                options[\"watch\"] = changed_copy_watch(project, run_dir / \"plugin\")",
+  "new": "                options[\"watch\"] = None",
+  "tests": [
+   "tests/unit/test_origin_proof_legs.py::test_the_nine_legs_play_through_the_command"
+  ],
+  "why": "WR-origin-proof-2: leg 8's edit is the driver's watch; gone, the second launch is never refused."
+ },
+ {
+  "id": "PL-DONE-BASELINE-DROPPED",
+  "file": "next/tests/e2e/origin/sessions.py",
+  "old": "            baseline = _baseline(project, sid, transcript)",
+  "new": "            baseline = {\"launches\": 0, \"records\": 0, \"at\": 0.0}",
+  "tests": [
+   "tests/unit/test_origin_proof_legs.py::test_leg9_and_the_reload_fact_play_under_the_instant_prompt"
+  ],
+  "why": "WR-origin-proof-2 (2): the line's baseline is taken before it is typed; dropped, the launch check passes on the first line's launch lines and closed record, the resume is rushed, and leg 9 under the instant-prompt switch loses the second line."
+ },
+ {
+  "id": "PL-TYPED-AS-ANSWER",
+  "file": "next/tests/e2e/origin/sessions.py",
+  "old": "        return len(records) - 1 > typed_at",
+  "new": "        return True",
+  "tests": [
+   "tests/unit/test_origin_proof_legs.py::test_the_interactive_done_check_waits_for_its_baseline"
+  ],
+  "why": "WR-origin-proof-2 (2): the typed line, which a platform records at once, is never its own answer; accepting it concludes the line before its answer stands."
+ },
+ {
+  "id": "PL-IMP-LABEL",
+  "file": "next/tests/e2e/origin/player.py",
+  "old": "        improvised = _run_of(lines, \"\")",
+  "new": "        improvised = \"wf_imp1\"  # the world's label",
+  "tests": [
+   "tests/unit/test_origin_proof_legs.py::test_leg2_checks_fire_on_the_generated_improvised_run"
+  ],
+  "why": "WR-origin-proof-2 (1): the run the checks name is the launch record's own -- the id the world's acts generated; the world's label in their calls misses the lock and the step record on disk."
+ },
+ {
+  "id": "PL-RESUME-PROMPT",
+  "file": "next/tests/e2e/origin/legs.py",
+  "old": "        Session(prompt=f\"run {K.format(question=QUESTION)}, stop the run, \"\n                       \"then resume it by calling Workflow with \"\n                       \"resumeFromRunId of that run and the saved copy\",",
+  "new": "        Session(prompt=f\"run {K.format(question=QUESTION)}, stop the run, \"\n                       \"then resume it with the saved copy\",",
+  "tests": [
+   "tests/unit/test_origin_proof_legs.py::test_the_resume_legs_prompt_words_the_question_and_the_resume"
+  ],
+  "why": "WR-origin-proof-2 (4): leg 3's prompt words the resume as the Workflow call with resumeFromRunId; without the wording the session is never told how to resume."
+ },
+ {
+  "id": "PL-LATE-CLAUSE",
+  "file": "next/tests/e2e/origin/player.py",
+  "old": "                and one.get(\"late\") is True]",
+  "new": "                ]",
+  "tests": [
+   "tests/unit/test_origin_proof_legs.py::test_the_late_line_check_requires_the_marked_line"
+  ],
+  "why": "WR-origin-proof-C2-2: the late check requires the one launch line the late read MARKED; the clause dropped, an unmarked line passes the check on a world that wrote any line at all."
+ },
+ {
+  "id": "PL-HEADLESS-WALL-ZEROED",
+  "file": "next/tests/e2e/origin/player.py",
+  "old": "            session_walls.append(round(time.time() - wall_started, 3))",
+  "new": "            session_walls.append(0.0)",
+  "tests": [
+   "tests/unit/test_origin_proof_legs.py::test_the_try_row_carries_hook_timeouts_and_session_walls"
+  ],
+  "why": "WR-origin-proof-13: the try row's session_walls are the player's wall clock around the session it started; zeroed, the report never says how long the session took."
+ },
+ {
+  "id": "RN-FOUND-RELOAD-AT-REPLAY",
+  "file": "next/tests/e2e/origin/runner.py",
+  "old": "                 \"found\": str(stored.get(\"found\") or \"\"),\n                 \"reload_text\": str(stored.get(\"reload_text\") or \"\"),",
+  "new": "                 \"found\": \"\",\n                 \"reload_text\": \"\",",
+  "tests": [
+   "tests/unit/test_origin_proof_runner.py::test_assert_only_judges_killed_and_reload_as_their_play_did"
+  ],
+  "why": "WR-origin-proof-3 (rn::paths): the replay judges a fact as its play judged it, on the world's found and reload_text stored in fact-world.json; read as '', the replay answers not measurable whatever the play measured."
+ },
+ {
+  "id": "RN-REFS-SELF",
+  "file": "next/tests/e2e/origin/player.py",
+  "old": "    if before is None:\n        return _ok(\"branches\", False, \"not measurable: refs before\")",
+  "new": "    if before is None:\n        before = after",
+  "tests": [
+   "tests/unit/test_origin_proof_runner.py::test_assert_only_branches_needs_the_recorded_refs"
+  ],
+  "why": "WR-origin-proof-3 (rn::paths): without the recorded refs the branch check is not measurable; comparing the refs with themselves, a replay after a store loss always passes."
+ },
+ {
+  "id": "OD-RESULT-KWARG",
+  "file": "next/tests/e2e/probe.py",
+  "old": "        origin_reference, attempt.records, killed=killed, expects_run=bool(probe.workflow),\n        result=result,",
+  "new": "        origin_reference, attempt.records, killed=killed, expects_run=bool(probe.workflow),",
+  "tests": [
+   "tests/unit/test_origin_proof_driver.py::test_run_attempt_stores_the_api_error_sessions_verdict"
+  ],
+  "why": "ORCH-370: run_attempt hands the session's own result to after(); without the keyword the driver judges an api-error session with no record failed/no_record, and one such session sinks the attempt."
+ },
+ {
+  "id": "OD-API-STATUS-PRESENCE",
+  "file": "next/tests/e2e/origin_driver.py",
+  "old": "    return bool(result.get(\"is_error\")) and status not in (None, \"\", 0)",
+  "new": "    return bool(result.get(\"is_error\"))",
+  "tests": [
+   "tests/unit/test_origin_proof_driver.py::test_the_api_error_shape_reads_the_status_by_value"
+  ],
+  "why": "widen-origin-proof-r2-C1-2: the error branch reads the status by value; keyed on the key's presence, an error carrying api_error_status null folds as api_error where the ruling's shape holds none."
+ },
+ {
+  "id": "PF-KILLED-EXACT-TEXT",
+  "file": "next/tests/e2e/origin/facts.py",
+  "old": "        if command.startswith(slow):",
+  "new": "        if command == slow:",
+  "tests": [
+   "tests/conformance/test_origin_proof_facts.py::test_killed_fact_names_both_stages_through_the_command"
+  ],
+  "why": "WR-origin-proof-7 (4): the watch keys on the slow command's first words, never an exact text; the exact text answers False for 'sleep 30 && echo done', the command the world's agent really runs, and no stage is ever reached."
+ },
+ {
+  "id": "PF-KILLED-ONE-SESSION",
+  "file": "next/tests/conformance/origin-facts.toml",
+  "old": "plugin = \"ofacts\"\nsessions = 2\njudge = \"facts:_judge_killed\"",
+  "new": "plugin = \"ofacts\"\nsessions = 1\njudge = \"facts:_judge_killed\"",
+  "tests": [
+   "tests/conformance/test_origin_proof_facts.py::test_killed_fact_names_both_stages_through_the_command"
+  ],
+  "why": "WR-origin-proof-7 (4): the row's two sessions carry a watch stage each, SIGTERM then SIGKILL; run as one session, the second stage is never reached and the fact cannot measure both signals."
+ },
+ {
+  "id": "PF-DISPATCH-MOVED",
+  "file": "next/tests/e2e/origin/facts.py",
+  "old": "        if agent_transcript.is_file() and not moved:",
+  "new": "        if agent_transcript.is_file():",
+  "tests": [
+   "tests/conformance/test_origin_proof_facts.py::test_each_fact_fails_on_a_failing_fixture"
+  ],
+  "why": "WR-origin-proof-7 (2): the dispatch's transcript stands beside the run directories and in no run directory; the moved clause dropped, a transcript that stands in BOTH places passes."
+ },
+ {
+  "id": "PF-SKIP-NAME",
+  "file": "next/tests/unit/origin_proof_world.py",
+  "old": "    try:\n        from vsdd.hooks import workflow_manifest as wm\n\n        return str(wm.SKIP_VARIABLE)",
+  "new": "    try:\n        from vsdd.hooks import workflow_manifest as wm\n\n        return str(wm.SKIP_VARIABLE) + \"_X\"",
+  "tests": [
+   "tests/conformance/test_origin_proof_facts.py::test_records_off_through_the_command"
+  ],
+  "why": "WR-origin-proof-C2-3: W reads the variable's name from the product's one home in its own process; a wrong name leaves the session's records on, the refusal never names the cause, and the records_off fact fails."
+ },
+ {
+  "id": "PF-KILLED-STAGE-WHOLE-LOG",
+  "file": "next/tests/e2e/origin/facts.py",
+  "old": "        if name not in state[\"counts\"]:\n            state[\"counts\"][name] = len(read_log(world))",
+  "new": "        if name not in state[\"counts\"]:\n            state[\"counts\"][name] = 0",
+  "tests": [
+   "tests/conformance/test_origin_proof_facts.py::test_the_killed_watch_fires_on_the_logged_slow_step"
+  ],
+  "why": "WR-origin-proof-7 (4): each stage of the kill watch keys on a slow-step PreToolUse logged AFTER that stage's attempt began -- the per-attempt count ignored, the second stage fires on the FIRST session's slow step at its first poll, before a step of its own session, and the staged watch test is red."
+ },
+ {
+  "id": "PF-KILLED-RESUME-EVERY",
+  "file": "next/tests/e2e/origin/facts.py",
+  "old": "            if index > 0 and row(name).get(\"resume\"):\n                # F10: a session resumed by its id -- the second session\n                # carries --resume (WR-origin-proof-7). Only a row that\n                # asks for it is resumed, ``resume = true`` in the table,\n                # set on session_resume alone (widen-origin-proof-r2-C2-1:\n                # the killed row's second session is a fresh one), and\n                # never with an empty id.\n                if not previous:\n                    world[\"found\"] = \"not measurable: no session id to resume\"\n                    # widen-origin-proof-r2-C2-1: the loop stops here -- a\n                    # row with no id to resume reads not measurable and\n                    # plays NO second session, never a fresh one.\n                    break\n                extra = (*extra, \"--resume\", previous)",
+  "new": "            if index > 0:\n                extra = (*extra, \"--resume\", previous)",
+  "tests": [
+   "tests/conformance/test_origin_proof_facts.py::test_killed_fact_names_both_stages_through_the_command"
+  ],
+  "why": "widen-origin-proof-r2-C2-1: --resume is passed only for a row that asks for it (resume = true, session_resume alone); the branch applied to every row with sessions > 1 gives the killed row's second session a --resume of the killed first, whose id is empty (killed before its result printed), and the command test reads no --resume in attempt-2's argv."
+ },
+ {
+  "id": "PF-KILLED-FIRST-FOLDER-ONLY",
+  "file": "next/tests/e2e/origin/facts.py",
+  "old": "    for one in _session_folders(log, folder):",
+  "new": "    for one in [Path(folder)]:",
+  "tests": [
+   "tests/conformance/test_origin_proof_facts.py::test_killed_judges_every_session_folder"
+  ],
+  "why": "widen-origin-proof-r2-C2-1: the killed judge reads the session folder of EVERY session the row played; reading the first folder only, a run record standing in the second session's folder is never seen and the fixture fails to fail."
+ },
+ {
+  "id": "PF-ALLOW-NO-QUESTION",
+  "file": "next/tests/conformance/origin-facts.toml",
+  "old": "prompt = \"run the fact allow_rewrite: launch /vsdd-factory:spike how many fixtures does the story-ready sample hold? and let the agent vsdd-factory:clerk take its first step, a vsdd call the gate may allow and rewrite\"",
+  "new": "prompt = \"run the fact allow_rewrite: launch /vsdd-factory:spike and let the agent vsdd-factory:clerk take one step whose vsdd call the gate may allow and rewrite\"",
+  "tests": [
+   "tests/conformance/test_origin_proof_facts.py::test_each_rows_prompt_names_its_act_and_plugin"
+  ],
+  "why": "WR-origin-proof-C1-2: a real session that does what the prompt asks must run the clerk's step, whose payload the log holds; without the question the spike launch answers a usage M1 and starts no clerk step, and the prompt test's question assertion is red."
+ },
+ {
+  "id": "PL-DONE-COUNT-ONLY",
+  "file": "next/tests/e2e/origin/sessions.py",
+  "old": "            if len(lines) <= int(baseline.get(\"launches\") or 0):\n                return False\n            run = _newest_run(lines)",
+  "new": "            run = _newest_run(lines)",
+  "tests": [
+   "tests/unit/test_origin_proof_legs.py::test_the_interactive_done_check_waits_for_its_baseline"
+  ],
+  "why": "WR-origin-proof-2 (2): the launch count growing past the baseline is one of the two guards, each held on its own; dropped, a record rewritten closed after the typing concludes a line whose launch never landed."
+ },
+ {
+  "id": "PL-DONE-MTIME-ONLY",
+  "file": "next/tests/e2e/origin/sessions.py",
+  "old": "            return closed and written",
+  "new": "            return closed",
+  "tests": [
+   "tests/unit/test_origin_proof_legs.py::test_the_interactive_done_check_waits_for_its_baseline",
+   "tests/unit/test_origin_proof_legs.py::test_the_interactive_play_waits_for_the_resumes_record"
+  ],
+  "why": "WR-origin-proof-2 (2): the mtime guard is the one against the reported failure -- a resume line concluded as soon as its launch line lands, while the earlier line's closed record still stands; dropped, both the split unit case and the instant-switch play (a two-second wait between the resume's launch and its record) end the session before the record act, and the record keeps the FIRST line's result."
+ },
+ {
+  "id": "PL-LAUNCH-READ-BROAD",
+  "file": "next/tests/e2e/origin/sessions.py",
+  "old": "    from vsdd.hooks import launches\n\n    return launches.read(project, sid) or []",
+  "new": "    from vsdd.hooks import launches\n\n    try:\n        return launches.read(project, sid) or []\n    except Exception:\n        return []",
+  "tests": [
+   "tests/unit/test_origin_proof_legs.py::test_the_baseline_ends_the_line_on_a_malformed_launch_record"
+  ],
+  "why": "widen-origin-proof-r2-C2-2: only the product's LaunchesUnreadable is answered by a caller, an import error loud; the bare except back, a torn record reads as 0 launch lines and the malformed record at the baseline no longer ends the line."
+ },
+ {
+  "id": "PF-RESUME-KEY-DROPPED",
+  "file": "next/tests/conformance/origin-facts.toml",
+  "old": "resume = true\njudge = \"facts:_judge_session_resume\"",
+  "new": "judge = \"facts:_judge_session_resume\"",
+  "tests": [
+   "tests/conformance/test_origin_proof_facts.py::test_session_resume_argv_carries_the_first_sessions_id"
+  ],
+  "why": "widen-origin-proof-r3-C1-1: the resume key is the one home of the --resume decision; dropped, measure passes no --resume, attempt-2's argv carries none, and the command test reads it gone."
+ },
+ {
+  "id": "PF-RESUME-FOUND-DROPPED",
+  "file": "next/tests/e2e/origin/facts.py",
+  "old": "    found = str((world or {}).get(\"found\") or \"\")\n    if found.startswith(\"not measurable\"):\n        return _ok(False, found)",
+  "new": "",
+  "tests": [
+   "tests/conformance/test_origin_proof_facts.py::test_session_resume_with_no_id_plays_no_second_session"
+  ],
+  "why": "widen-origin-proof-r2-C2-1: measure's not-measurable answer is the judge's first word -- a first session with no id to resume fails the row; the read dropped, another branch's text stands and the command test's check text is not measure's words."
+ },
+ {
+  "id": "PF-RESUME-STOP-DROPPED",
+  "file": "next/tests/e2e/origin/facts.py",
+  "old": "                if not previous:\n                    world[\"found\"] = \"not measurable: no session id to resume\"\n                    # widen-origin-proof-r2-C2-1: the loop stops here -- a\n                    # row with no id to resume reads not measurable and\n                    # plays NO second session, never a fresh one.\n                    break",
+  "new": "                if not previous:\n                    world[\"found\"] = \"not measurable: no session id to resume\"",
+  "tests": [
+   "tests/conformance/test_origin_proof_facts.py::test_session_resume_with_no_id_plays_no_second_session"
+  ],
+  "why": "widen-origin-proof-r2-C2-1: the loop STOPS on a row with no id to resume -- no second session is played; the stop dropped, the second session plays and the command test counts two sessions per try."
+ },
+ {
+  "id": "PL-DONE-SECOND-READ",
+  "file": "next/tests/e2e/origin/sessions.py",
+  "old": "            run = _newest_run(lines)",
+  "new": "            from vsdd.hooks import launches\n\n            try:\n                lines = launches.read(project, sid) or []\n            except Exception:\n                lines = []\n            run = \"\"\n            for one in reversed(lines):\n                if one.get(\"run\"):\n                    run = str(one[\"run\"])\n                    break",
+  "tests": [
+   "tests/unit/test_origin_proof_legs.py::test_the_done_check_reads_the_launch_record_once"
+  ],
+  "why": "widen-origin-proof-r3-C1-4: the poll reads the record ONCE and takes the newest line's run from those lines; the second read with its bare except back, a poll reads twice and a reader fault is silent, and the once-per-poll test fails."
+ },
+ {
+  "id": "PF-GUARD-MARK-RECORDS-OFF",
+  "file": "next/tests/conformance/test_origin_proof_facts.py",
+  "old": "@pytest.mark.origin_refused\ndef test_records_off_on_the_fixture(tmp_path):",
+  "new": "def test_records_off_on_the_fixture(tmp_path):",
+  "tests": [
+   "tests/conformance/test_origin_proof_facts.py::test_records_off_on_the_fixture"
+  ],
+  "why": "widen-origin-proof-r4: the marker accounts for the test's own planted refusal; taken off, the teardown guard fails the test and the row is held."
+ },
+ {
+  "id": "PL-GUARD-MARK-PASSING-WORLD",
+  "file": "next/tests/unit/test_origin_proof_legs.py",
+  "old": "@pytest.mark.origin_refused\ndef test_each_leg_on_a_passing_world(tmp_path, monkeypatch):",
+  "new": "def test_each_leg_on_a_passing_world(tmp_path, monkeypatch):",
+  "tests": [
+   "tests/unit/test_origin_proof_legs.py::test_each_leg_on_a_passing_world"
+  ],
+  "why": "widen-origin-proof-r4: the marker accounts for the test's own planted refusals in project-improvised and project; taken off, the teardown guard fails the test and the row is held."
+ },
+ {
+  "id": "PL-GUARD-MARK-ODRIVER",
+  "file": "next/tests/unit/test_origin_proof_legs.py",
+  "old": "@pytest.mark.origin_refused\ndef test_the_odriver_expectation_fails_alone(tmp_path, monkeypatch):",
+  "new": "def test_the_odriver_expectation_fails_alone(tmp_path, monkeypatch):",
+  "tests": [
+   "tests/unit/test_origin_proof_legs.py::test_the_odriver_expectation_fails_alone"
+  ],
+  "why": "widen-origin-proof-r4: the marker accounts for the test's own planted refusal in project-changed; taken off, the teardown guard fails the test and the row is held."
+ }
+]

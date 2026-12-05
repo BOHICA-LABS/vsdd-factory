@@ -1,0 +1,125 @@
+[
+ {
+  "id": "WB-origin-proof-1",
+  "origin": "widening origin-proof, builder",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/py/vsdd/hooks/registry.py (the origin row standing above step-results, near line 328, and the SELFTEST_CASES row step-results/run_not_live near line 570)",
+  "problem": "Red at this unit's base (7945e7b2, the join) and not caused by this unit's changes: on a sound plugin, `vsdd doctor` answers fail 1 -- hooks.selftest, 'the selftest failed: step-results:run_not_live (wrong_block)'. The selftest's step call for the case step-results/run_not_live carries no `origin` verdict, and the script-origin row ordered above step-results (the base holds origin-refusals) refuses it first with [origin/unjudged], so the case is blocked as origin/unjudged where it expects step-results/run_not_live. Measured by running the real binary the way tests/unit/test_origin_manifest_install.py::TestDoctorRow::test_eight_cases_through_the_real_binary does: exit 1, that check failed; the test fails alone too, in this unit's own line. It is the same meeting of origin-refusals with a landed caller that the launch notes record as tests/unit/test_wf_spike_discover_replay.py::test_rp_quick.",
+  "proposed_resolution": "At origin-refusals' replay: the selftest case's payload must carry the caller markers its rule now requires (tests/unit/caller_markers.py's shipped()/verdict() and the session keys, as E12 asks), or the gate ordering in registry.py must let the step-results row judge a call that carries no origin verdict; both the SELFTEST_CASES row and the doctor's hooks.selftest then answer ok again.",
+  "packages": [
+   "origin-refusals"
+  ],
+  "on_slice_path": true
+ },
+ {
+  "id": "WB-origin-proof-2",
+  "origin": "widening origin-proof, builder",
+  "severity": "major",
+  "where": "next/tests/e2e/smoke/probes/p07_prompts.py (checks no_prompt_extended and spike_closed)",
+  "problem": "Red at this unit's base and not caused by this unit's changes: in tests/unit/test_e2e_smoke_runner.py::test_paths the prompts probe's own checks fail -- no_prompt_extended ('builder-extended raised 1 prompt(s) and 0 step refusal(s)') and spike_closed ('not measurable: no spike leg closed with a finding'), so the tier exits 1 where the test asserts 0. Measured on this tree with this unit's origin_driver checks passing in the same run. The two failing checks read prompt counts and the spike ledger only; the unit's hunks (tests/e2e/smoke/runner.py EVERY_SESSION, tests/e2e/probe.py, legs.py, run.py) do not touch either path, and the stored origin verdicts of all four legs are passed/held in the same run.",
+  "proposed_resolution": "At e2e-smoke's review: the prompts probe's world or expectations -- the builder-extended leg must not raise a prompt (the stub's reply or the gate's grant for its caller row), and the spike leg must close with a finding the ledger holds, or the probe's checks must read what the scripted world actually produces.",
+  "packages": [
+   "e2e-smoke"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "WB-origin-proof-3",
+  "origin": "widening origin-proof, builder",
+  "severity": "major",
+  "where": "next/tests/unit/test_e2e_smoke_runner.py::test_interrupt (line 516: os.kill(os.getpid(), signal.SIGTERM))",
+  "problem": "Run in process (the file's own run_tier helper calls run_module.main directly), the test sends SIGTERM to its own process 2 s in: pytest dies with exit 143 and every later test of the file is lost. Any pytest line that reaches this file after its ninth test terminates there -- measured five times on this tree, each death exactly when the run reached test_interrupt, always exit 143, whatever the enclosing process (queued, detached under setsid, plain). The test presumes the tier runs as its own subprocess, where os.getpid is the tier's.",
+  "proposed_resolution": "At e2e-smoke's review: run the tier under the test as a child process (subprocess of tests/e2e/smoke/run.py, as the command is really used), or make main's own interrupt handling reachable without killing the interpreter, so that run_module.main returns 130 in process.",
+  "packages": [
+   "e2e-smoke"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "OP-1",
+  "origin": "widening origin-proof, plan (section 6)",
+  "severity": "major",
+  "where": "rewrite/spec/tables/script-origin-proof-checks.toml (O-DRIVER's `runs`), owner P5",
+  "problem": "O-DRIVER's `runs` names the probe only.",
+  "proposed_resolution": "Replacement (RP 4): \"inside the driver's `run_attempt`, around every session; counted in the story tier's legs, the smoke tier, the proofs and the probe.\"",
+  "packages": [
+   "P5"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "OP-2",
+  "origin": "widening origin-proof, plan (section 6)",
+  "severity": "major",
+  "where": "the story tier's default leg (`E/legs.py::LEGS`, the PROBE check list, its three tests, `U/e2e_scripted.py`), owner E2",
+  "problem": "The origin_driver check is not counted in the default leg.",
+  "proposed_resolution": "Count `origin_driver` in the default leg: `ST`'s `PROBE`, the three tests that hold its 13 checks, `U/e2e_scripted.py`.",
+  "packages": [
+   "E2"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "OP-3",
+  "origin": "widening origin-proof, plan (section 6)",
+  "severity": "minor",
+  "where": "the conformance tier's harness rows and alias record, owner E1; backlog",
+  "problem": "The conformance tier's harness rows and alias record have no unit.",
+  "proposed_resolution": "Backlog: a unit of the conformance tier (E1) takes the harness rows and the alias record.",
+  "packages": [
+   "E1"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "OP-4",
+  "origin": "widening origin-proof, plan (section 6)",
+  "severity": "minor",
+  "where": "packaging/proof-script-origin.md 3, the interactive leg; P3's open list",
+  "problem": "The pane texts could be read as more than triggers.",
+  "proposed_resolution": "Pane texts are triggers only: a pane that shows other words for the same screen is \"not measurable\", by design.",
+  "packages": [
+   "P3"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "OP-5",
+  "origin": "widening origin-proof, plan (section 6)",
+  "severity": "major",
+  "where": "packaging/e2e-story-tier.md and packaging/tests-e2e.md (the D36 sections), docs/ci.md; owners E2, E1, B7",
+  "problem": "The pages that name the command `C` do not name it whole.",
+  "proposed_resolution": "The D36 sections of `e2e-story-tier.md` and `tests-e2e.md` name `C`. `ci.md`: \"`e2e.yml` also holds `origin`, which a release waits on, and `conformance`, which a release does not run.\"",
+  "packages": [
+   "E2",
+   "E1",
+   "B7"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "OP-6",
+  "origin": "widening origin-proof, plan (section 6)",
+  "severity": "minor",
+  "where": "next/.github/workflows/e2e.yml (smoke-macos's `if`), owner E1",
+  "problem": "`smoke-macos`'s `if` holds whenever the event is `schedule` or `workflow_dispatch`, and in a called workflow the event is the caller's: a release started by dispatch also runs the weekly macOS smoke run, and a failure there stops it.",
+  "proposed_resolution": "Its `if` gains `&& !contains(github.workflow_ref, '/.github/workflows/release.yml@')`, as `conformance` has it (RP 2.2); `ci::weekly` holds the clause.",
+  "packages": [
+   "E1"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "OP-7",
+  "origin": "widening origin-proof, plan (section 6)",
+  "severity": "minor",
+  "where": "next/tests/e2e/smoke/runner.py (probe 10's shared run.json, owner E1) and next/tests/e2e/probe.py (PB's own `[-1]`, owner E2)",
+  "problem": "Two leg children of smoke probe 10 share one `run.json`, and each reads, changes and writes the whole file with no lock: a write can drop the other child's entry or key. `PB.run_attempt` also sets `agent_count` and `result_agents` on `record[\"attempts\"][-1]`, which can be the other child's entry.",
+  "proposed_resolution": "The entry is chosen by `n`, and the read, change and write happen under one lock a run directory (or `shares` gives each leg its own `run.json`). Until then a lost verdict reads `not_stored` and fails the probe; it never passes.",
+  "packages": [
+   "E1",
+   "E2"
+  ],
+  "on_slice_path": false
+ }
+]

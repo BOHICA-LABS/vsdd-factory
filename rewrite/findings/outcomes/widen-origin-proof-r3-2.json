@@ -1,0 +1,32 @@
+[
+ {
+  "id": "widen-origin-proof-r2-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "The not-measurable branch is now measured end to end. In facts.measure, when a resume row's previous id is empty the loop STOPS: world['found'] = 'not measurable: no session id to resume' and break -- no second session is played (the killed row, with no resume key, is untouched). In _judge_session_resume, measure's own answer stands first: found beginning with 'not measurable' answers _ok(False, found), so play_fact's check carries measure's words and not another branch's. New pf test test_session_resume_with_no_id_plays_no_second_session runs `C facts session_resume --within 10` on W through the command with facts.sess_headless stubbed so attempt-1's session id is empty, staged both ways the finding names -- (a) attempt-1 logs nothing (a bare Attempt), (b) attempt-1 plays on W and only its id is cleared -- and asserts in both: exit 1, ok false, each try's check text exactly 'not measurable: no session id to resume', and one session per try (no attempt-2). The judge's found-check dropped is break PF-RESUME-FOUND-DROPPED, the loop's stop dropped is PF-RESUME-STOP-DROPPED; both held through run_breaks.py (each fails the test it names), and the test passes unbroken.",
+  "where": "next/tests/e2e/origin/facts.py (measure's resume branch, _judge_session_resume); next/tests/conformance/test_origin_proof_facts.py::test_session_resume_with_no_id_plays_no_second_session; next/tests/unit/origin_proof_breaks.json (PF-RESUME-FOUND-DROPPED, PF-RESUME-STOP-DROPPED)"
+ },
+ {
+  "id": "widen-origin-proof-r3-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "New pf test test_session_resume_argv_carries_the_first_sessions_id plays `C facts session_resume --within 10` on W (--claude WORLD, scratch --claude-home) and asserts, from the try's own run.json and attempt command.json files: attempt-1's argv holds no --resume, attempt-1's session id is non-empty as run.json records it, and attempt-2's argv holds '--resume' followed by exactly that id. Appended break row PF-RESUME-KEY-DROPPED (the key `resume = true` removed from next/tests/conformance/origin-facts.toml) naming that test: held through run_breaks.py (with the key gone no --resume rides and the test fails), and the test passes unbroken.",
+  "where": "next/tests/conformance/test_origin_proof_facts.py::test_session_resume_argv_carries_the_first_sessions_id; next/tests/unit/origin_proof_breaks.json (PF-RESUME-KEY-DROPPED)"
+ },
+ {
+  "id": "widen-origin-proof-r3-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "PF-KILLED-SLOW-PID reshaped in place, keeping its id, its test and its why: old is now the staged two-line condition `if not pid_file.is_file() or not _slow_step_logged(\\n                world, after=state[\"counts\"][name]):` as the fix of WR-origin-proof-7 (4) left it, new is unchanged (`slow = Path(world[\"log\"]).parent / \"slow.pid\"` beside the two-line if). Verified: the same break applied by the old text to the new code does fail test_the_killed_watch_fires_on_the_logged_slow_step (control green, break red), and the table whole through run_breaks.py reads 105 of 105 held, cannot_apply 0 -- the unit's table is green again.",
+  "where": "next/tests/unit/origin_proof_breaks.json (PF-KILLED-SLOW-PID)"
+ },
+ {
+  "id": "widen-origin-proof-r3-C1-3",
+  "outcome": "fixed",
+  "what_was_done": "Docstring only, no code change: test_the_interactive_play_waits_for_the_resumes_record now words the mtime guard (PL-DONE-MTIME-ONLY) as the one the play holds, and points the count guard at test_the_interactive_done_check_waits_for_its_baseline case (b) against PL-DONE-COUNT-ONLY -- with only the count clause gone the mtime clause alone still holds the play's line, exactly as the check measured. No assertion touched; the table's rows already say the same (PL-DONE-COUNT-ONLY names the unit test, PL-DONE-MTIME-ONLY both).",
+  "where": "next/tests/unit/test_origin_proof_legs.py (test_the_interactive_play_waits_for_the_resumes_record, docstring)"
+ },
+ {
+  "id": "widen-origin-proof-r3-C1-4",
+  "outcome": "fixed",
+  "what_was_done": "In sessions.py's launch-line check, the newest line's run is now taken from the `lines` _launch_lines_now already returned in the same poll: `run = _newest_run(lines)`, a pure scan of the list; _newest_launch_run (the second launches.read per poll with `except Exception: return \"\"`) is removed, so the only read left is the one that answers LaunchesUnreadable to the check and lets every other fault rise. New pl test test_the_done_check_reads_the_launch_record_once wraps vsdd.hooks.launches.read with a counting stand-in: one check() call reads ONCE and is done on the newest line's run (only the newest line's record is planted), and launches.read raising RuntimeError makes check() raise. Break row PL-DONE-SECOND-READ puts the second read with its bare except back inline; held through run_breaks.py (the count assertion fails), and the test passes unbroken. The standing row PL-DONE-COUNT-ONLY was reshaped onto the same line (`run = _newest_run(lines)`) and is still held.",
+  "where": "next/tests/e2e/origin/sessions.py (_done_check's check, _newest_run, _newest_launch_run removed); next/tests/unit/test_origin_proof_legs.py::test_the_done_check_reads_the_launch_record_once; next/tests/unit/origin_proof_breaks.json (PL-DONE-SECOND-READ, PL-DONE-COUNT-ONLY reshaped)"
+ }
+]

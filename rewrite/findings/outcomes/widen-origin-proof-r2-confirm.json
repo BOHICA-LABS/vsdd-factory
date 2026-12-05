@@ -1,0 +1,62 @@
+[
+  {
+    "id": "WR-origin-proof-2",
+    "outcome": "not-fixed",
+    "what_was_done": "Class not closed in parts (2) and (4), and part (1) has a test gap. (2) The done check of a typed line still holds only because of the scripted world's order. The guard is 'the transcript grew since the line was typed' (sessions.run_interactive) and the check is 'the newest launch line's run record is closed' (_done_check); the code's own comment depends on 'the world writes the transcript after it played the line's acts'. A platform records the typed prompt at once. Measured in a clone of the mark, with W changed to append the typed prompt to the transcript before its acts and to act 3 s later: `C probe interactive` exits 1 on both tries. resume_two_lines says \"expected two lines for wf_e0d8459d-eab, got ['wf_e0d8459d-eab']\" and second_is_resume says 'the second line is not a resume: []'. The resume line counts as done as soon as its prompt is recorded, so /exit and kill-session end the session before the resume. A line with no launch (/reload-plugins) counts as done when a transcript record's first text holds the typed line itself (W's echo), not the answer after it. (4) Not touched: leg 3's prompt (legs.py) still names neither the question nor resumeFromRunId. (1) Test gap: handing W's label 'wf_imp1' to _no_lock and _no_step_record in _checks('improvised') leaves the legs and runner files green (47 passed).",
+    "where": "next/tests/e2e/origin/sessions.py (run_interactive, _done_check); next/tests/e2e/origin/legs.py (legs['resume']); next/tests/e2e/origin/player.py (_checks)"
+  },
+  {
+    "id": "WR-origin-proof-7",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts (4) and (5) are not fixed. Part (3) has a new defect, recorded as widen-origin-proof-r2-C1-1. Part (2) has a test gap. (4) The killed watch keys on the exact command 'sleep 30', which only W's act sends. slow.js tells its agent 'Run exactly one Bash command: sleep 30 and echo done', and _slow_step_logged answers False for 'sleep 30 && echo done' and for 'sleep 30; echo done'. SIGKILL is never sent in the command's flow: the row has one session, and run_attempt leaves its loop at the first 'kill'. `C facts killed` on W reports SIGTERM only. (5) With the driver's edit in _measure_reload made a no-op, the facts and runner files stay green (44 passed). _judge_reload compares the last launch's text only with the copy as it stands, so the fact passes when no update was made. (2) Dropping `and not moved` from _judge_agent_dispatch fails no test.",
+    "where": "next/tests/e2e/origin/facts.py (_kill_watch, _slow_step_logged, _judge_reload, _judge_agent_dispatch); next/tests/conformance/origin-facts.toml (killed)"
+  },
+  {
+    "id": "WR-origin-proof-C1-2",
+    "outcome": "not-fixed",
+    "what_was_done": "Part (2) is not closed for two rows. The prompts of step_identity ('take one step of the workflow so its identity is given to the hook') and allow_rewrite ('take one step whose command the gate may allow and rewrite') name no workflow to launch, although each fact needs a step of a run. Part (3): pf's _act_names reads the names from W's ACTS, where these two rows launch nothing, so the test holds nothing for them. Parts (1) holds: both plugin copies, W running every copy's hooks, _log_answer gone (break B4 and PF-COMPANION-DROPPED both fail test_every_fact_through_the_command).",
+    "where": "next/tests/conformance/origin-facts.toml; next/tests/e2e/origin/facts.py (ACTS); next/tests/conformance/test_origin_proof_facts.py (test_each_rows_prompt_names_its_act_and_plugin)"
+  },
+  {
+    "id": "WR-origin-proof-3",
+    "outcome": "not-fixed",
+    "what_was_done": "The code works, but two parts fail no test when broken. On W, `C facts killed` and `C facts reload`, each followed by --assert-only with --claude /nonexistent/claude, exit 0. (1) With _replayed_fact reading found and reload_text as '' instead of the values in fact-world.json, the runner and facts files stay green (44 passed). The only replay test is launch_text's, and its judge reads neither value. (2) Putting `before = after` back in _branches_unchanged's branch for missing refs fails no test. Parts that hold: no stored row (RN-FACT-STORED-ROW); refs-before.txt read at replay (RN-REFS-AT-REPLAY); no version query on an unknown name or with --assert-only (RN-UNKNOWN-LAST, and my break B9).",
+    "where": "next/tests/unit/test_origin_proof_runner.py; next/tests/e2e/origin/runner.py (_replayed_fact); next/tests/e2e/origin/player.py (_branches_unchanged)"
+  },
+  {
+    "id": "WR-origin-proof-13",
+    "outcome": "not-fixed",
+    "what_was_done": "Part (1)'s test cannot fail. With play_leg appending 0.0 in place of the headless session's wall clock, the legs and runner files stay green. test_the_try_row_carries_hook_timeouts_and_session_walls asserts session_walls[0] >= 0.0 over a fake session that returns at once; the finding asked for a test that the value is above 0. Part (2) holds (PL-HOOK-TIMEOUTS-ZEROED, PL-TIMEOUT-CAUSE-DROPPED).",
+    "where": "next/tests/unit/test_origin_proof_legs.py (test_the_try_row_carries_hook_timeouts_and_session_walls)"
+  },
+  {
+    "id": "WR-origin-proof-14",
+    "outcome": "not-fixed",
+    "what_was_done": "Ran the unit's five files under the checklist's environment: TMPDIR a symlink to '<root>/sp ace é/t', GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8, stdin closed. Result: 2 failed, 97 passed, and both fail again when run alone. test_the_late_launch_leg passes `--dir tmp_path/late.1` and exits 2 with 'has a space or a character beyond ASCII: pass a plain --dir'. test_the_killed_watch_fires_on_the_logged_slow_step has its run/plugin under tmp_path, so the ps proof never matches the non-ASCII path; it is green with LC_ALL=C.UTF-8. The account names the ordinary line (1865 passed), not this environment.",
+    "where": "next/tests/unit/test_origin_proof_legs.py (test_the_late_launch_leg); next/tests/conformance/test_origin_proof_facts.py (test_the_killed_watch_fires_on_the_logged_slow_step)"
+  },
+  {
+    "id": "WR-origin-proof-C2-1",
+    "outcome": "not-fixed",
+    "what_was_done": "The once flag holds (PL-EDIT-EVERY-POLL). The rename fails no test on the finding's own break: with _edit_plugin_copy writing the manifest in place (manifest.write_text, no temporary, no rename), test_the_drivers_edit_lands_once, the leg 8 tests and the nine legs stay green (4 passed). The table's PL-MANIFEST-TORN leaves a stray .tmp beside the manifest, and that stray file is all the test looks for.",
+    "where": "next/tests/unit/test_origin_proof_legs.py (test_the_drivers_edit_lands_once); next/tests/unit/origin_proof_breaks.json (PL-MANIFEST-TORN)"
+  },
+  {
+    "id": "WR-origin-proof-C2-2",
+    "outcome": "not-fixed",
+    "what_was_done": "The late leg plays: `C probe late` on W exits 0, late_line reads 'one launch line, marked late', and odriver passes. The break the finding names fails no test: dropping `and one.get('late') is True` from player._late_line leaves both late tests green (2 passed), because W's cancelled hook leaves only the marked line. PL-LATE-CANCEL-OFF breaks the world, not the check.",
+    "where": "next/tests/e2e/origin/player.py (_late_line); next/tests/unit/test_origin_proof_legs.py"
+  },
+  {
+    "id": "WR-origin-proof-C2-3",
+    "outcome": "not-fixed",
+    "what_was_done": "The read through WM never runs in W's own process. _records_off inserts parents[2] (next/) on sys.path, but vsdd lives in next/plugins/vsdd-factory/py. In a fresh process with no PYTHONPATH, the import raises ModuleNotFoundError (measured), so W always reads the hard-coded spelling. Renaming the try branch's name (wm.SKIP_VARIABLE + '_X') leaves test_origin_proof_facts.py green.",
+    "where": "next/tests/unit/origin_proof_world.py (_records_off)"
+  },
+  {
+    "id": "ORCH-370",
+    "outcome": "not-fixed",
+    "what_was_done": "The fold holds. My hand check ran three sessions through pb.run_attempt with the fake claude printing the fixtures, and run.json stored: the error with a record passed/held; the error with no model answer and no record unmeasured/api_error; a session that holds passed/held. judge answers: dead then held passed/held; dead last and dead alone unmeasured/api_error; an error after the first answer with no record failed/no_record. Each of three breaks fails test_the_fold_of_a_server_error_session: after's api_error branch taken out, judge's tolerance taken out, and the model-usage clause taken out. What no test holds is the caller: removing `result=result` from probe.run_attempt's call leaves test_origin_proof_driver.py, test_e2e_probe.py and the legs and runner files green.",
+    "where": "next/tests/e2e/probe.py (run_attempt); next/tests/unit/test_origin_proof_driver.py"
+  }
+]

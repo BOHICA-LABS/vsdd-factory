@@ -1,0 +1,42 @@
+[
+  {
+    "id": "widen-origin-proof-r2-C1-1",
+    "origin": "widen-origin-proof-r2, confirmation",
+    "severity": "major",
+    "where": "next/tests/e2e/origin/facts.py (_judge_allow_rewrite)",
+    "problem": "Caused by the fix of WR-origin-proof-7 (3). The allow_rewrite judge never reads the PreToolUse command. `pres` maps a tool_use_id to the log ENTRY ({payload, computed}), not to its payload, and `paired` hands that entry on as pre_payload. So given = pre_payload['tool_input']['command'] is always '', and both `command != given` and `_rewrite_marker not in given` always hold. Measured on the mark: a call that ran unchanged with a marked command (PreToolUse 'VSDD_CALLER=k vsdd status', PostToolUse the same) is judged ok, 'the rewrite the gate allowed is the step's command'. A failing text reads \"'' -> 'vsdd status'\". The fixture test has no case with a marked plain command, and the table's PF-ALLOW-PRE-ONLY is written around the bug.",
+    "proposed_resolution": "In _judge_allow_rewrite, map each tool_use_id to entry['payload'] in pres, as posts already does, and read given from that payload. Test (pf::allow_rewrite): a marked command that ran unchanged fails, and the failing text names the plain command. Break: the entry used in place of its payload.",
+    "packages": ["P3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-origin-proof-r2-C1-2",
+    "origin": "widen-origin-proof-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/e2e/origin_driver.py (_is_api_error)",
+    "problem": "The error branch keys on the key's presence. `bool(result.get('is_error')) and 'api_error_status' in result` holds for \"api_error_status\": null as well. The ruling's shape is 'an error carrying an api_error_status', and it is shared with proof-drivers' _api_error_status and proof-green's checks. A result with is_error true, no model usage and a null status would fold as api_error here. Unless the driver also keys on presence, the three places would then disagree.",
+    "proposed_resolution": "Read the status by value: result.get('api_error_status') not in (None, '', 0). Test (od::paths): is_error true, modelUsage {}, api_error_status null, no terminal_reason, no record gives failed/no_record. Break: the presence test put back.",
+    "packages": ["P3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-origin-proof-r2-confirm-X1",
+    "origin": "widen-origin-proof-r2, confirmation (another unit's red, met on the line)",
+    "severity": "major",
+    "where": "next/tests/cross/test_team_sync__flags_plan.py::test_x2_one_object_both_keys_under_the_budget",
+    "problem": "Red on the unit's line: `assert flags.get('stories_more', 0) == 13`, got 19. It is just as red alone on bd0c8e0e without this unit (a clone at that commit: 1 failed in 3.54 s). This is the join of origin-report with flags-plan; the notes name it as the one entry of origin-report's fourth round. It is not origin-proof's.",
+    "proposed_resolution": "origin-report's fourth round: make the count stories_more in the status object's flags section agree with the cross test's promise (13 on the fixture), or have the promise amended by its owner. The test stays as written.",
+    "packages": ["P5"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-origin-proof-r2-confirm-X2",
+    "origin": "widen-origin-proof-r2, confirmation (another unit's file)",
+    "severity": "minor",
+    "where": "next/tests/unit/test_e2e_smoke_runner.py (e2e-smoke's file); <worktree>/.cache",
+    "problem": "The folder .cache at the tree's root is written by e2e-smoke's test file alone. In the worktree: absent after the unit's own five files ran (99 passed). After tests/unit/test_e2e_smoke_runner.py alone (26 passed) it was back with 73 files, uv's cache and vsdd-factory/pycache. Both runs went through the queue with HOME and XDG_CACHE_HOME under the confirmer's temp root. This is the rider the notes give to close-out (WR-origin-proof-22).",
+    "proposed_resolution": "close-out rider: in test_e2e_smoke_runner.py, the command that runs with the tree's root as its home gets a home of its own (tmp_path) and XDG_CACHE_HOME under it. Test: after the file runs, no .cache stands at the tree's root.",
+    "packages": ["E1"],
+    "on_slice_path": false
+  }
+]

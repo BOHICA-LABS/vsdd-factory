@@ -1,0 +1,42 @@
+[
+ {
+  "id": "widen-origin-proof-r3-C1-1",
+  "origin": "widen-origin-proof-r3, confirmation",
+  "severity": "major",
+  "where": "next/tests/conformance/origin-facts.toml (session_resume, `resume = true`); next/tests/conformance/test_origin_proof_facts.py",
+  "problem": "Caused by the fix of widen-origin-proof-r2-C2-1. Whether F10's second session is resumed now depends on one table key, `resume = true` on session_resume, and no test holds that key. W gives a session without --resume the plan's session id anyway (origin_proof_world.py: known.session_id or known.resume or plan['session_id']), so the session_resume judge passes whether or not the second session was resumed. No test asserts --resume <id> in session_resume's attempt-2 argv. Measured with the confirmer's break X-RESUME-KEY-DROPPED (`sessions = 2\\nresume = true\\n` -> `sessions = 2\\n`), run through run_breaks.py against the whole tests/conformance/test_origin_proof_facts.py: NOT HELD, every test green. On a real claude, the key dropped makes the row play a fresh second session; the judge then reads 'the resumed session's id moved', a false platform finding.",
+  "proposed_resolution": "In test_origin_proof_facts.py add a pf test that plays `C facts session_resume --within 10` on W (--claude WORLD, a scratch --claude-home). It asserts that attempt-2/command.json's argv holds '--resume' followed by attempt-1's session id (non-empty, the value in run.json's first attempt), and that attempt-1's argv holds no --resume. Append a break row PF-RESUME-KEY-DROPPED (origin-facts.toml: `resume = true` removed) that names this test, and run it through run_breaks.py: held.",
+  "packages": ["P3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-origin-proof-r3-C1-2",
+  "origin": "widen-origin-proof-r3, confirmation",
+  "severity": "major",
+  "where": "next/tests/unit/origin_proof_breaks.json (row PF-KILLED-SLOW-PID)",
+  "problem": "Caused by the fix of WR-origin-proof-7 (4). The fix rewrote _kill_watch's line `if not pid_file.is_file() or not _slow_step_logged(world):` into a two-line condition with after=state['counts'][name]. The standing row PF-KILLED-SLOW-PID still names the old line as its `old`. The whole table through the main checkout's tool (run_breaks.py origin-proof next/tests/unit/origin_proof_breaks.json) ends {\"breaks\": 101, \"held\": 100, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 1}, exit 1: 'PF-KILLED-SLOW-PID CANNOT APPLY: the old text stands 0 times in next/tests/e2e/origin/facts.py, not once'. The guard itself still holds: in a clone of the mark, the row's break applied to the new line makes test_the_killed_watch_fires_on_the_logged_slow_step fail (1 failed). The row measures nothing, and the unit's table of breaks is red. The previous round confirmed that row held.",
+  "proposed_resolution": "Reshape PF-KILLED-SLOW-PID in place, keeping its id, tests and why. Its old becomes the current text, `        if not pid_file.is_file() or not _slow_step_logged(\\n                world, after=state[\"counts\"][name]):`. Its new becomes `        slow = Path(world[\"log\"]).parent / \"slow.pid\"\\n        if not pid_file.is_file() or not slow.is_file():`. Run the table whole through run_breaks.py: 101 of 101 held, cannot_apply 0.",
+  "packages": ["P3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-origin-proof-r3-C1-3",
+  "origin": "widen-origin-proof-r3, confirmation",
+  "severity": "minor",
+  "where": "next/tests/unit/test_origin_proof_legs.py (test_the_interactive_play_waits_for_the_resumes_record, docstring)",
+  "problem": "Added by the fix of WR-origin-proof-2. The play-level test's docstring says that a done check with either guard dropped (the breaks PL-DONE-COUNT-ONLY and PL-DONE-MTIME-ONLY) ends the session inside the wait. Measured with the confirmer's break X-DONE-COUNT-ONLY-PLAY (PL-DONE-COUNT-ONLY's change, naming this test): NOT HELD, the test stays green. With the count clause gone, the mtime clause alone holds the line until the record's rewrite. Only PL-DONE-MTIME-ONLY fails the play, as that row says. The unit test holds the count clause, case (b), failing at its line 527.",
+  "proposed_resolution": "Word the docstring to name the mtime guard alone (PL-DONE-MTIME-ONLY) as the one this play holds. The count guard is held by test_the_interactive_done_check_waits_for_its_baseline's case (b) and PL-DONE-COUNT-ONLY. No code change.",
+  "packages": ["P3"],
+  "on_slice_path": false
+ },
+ {
+  "id": "widen-origin-proof-r3-C1-4",
+  "origin": "widen-origin-proof-r3, confirmation",
+  "severity": "minor",
+  "where": "next/tests/e2e/origin/sessions.py (_newest_launch_run, called by _done_check's check)",
+  "problem": "widen-origin-proof-r2-C2-2's pattern still stands one function down. _newest_launch_run reads the same launch record a second time in every poll of the check the fix changed, and keeps `except Exception: return ''` (sessions.py about line 434). Any fault of the product's reader there, a TypeError of a broken reader or a race on a torn record, reads as 'no run' and the line waits out its limit with no word of why. Today the fault is loud only because check() calls _launch_lines_now just before it.",
+  "proposed_resolution": "In _done_check's check, take the newest line's run from the `lines` _launch_lines_now already returned: one read per poll. Remove _newest_launch_run, or make it catch only LaunchesUnreadable. Test (pl): vsdd.hooks.launches.read wrapped to count its calls; one check() call reads the record once and takes the run of the newest line it read. Then launches.read stubbed to raise RuntimeError; check() raises and never answers False. Break row: the second read, with its `except Exception: return \"\"`, put back. The count test fails on it.",
+  "packages": ["P3"],
+  "on_slice_path": false
+ }
+]

@@ -801,7 +801,7 @@ def _print_report(evidence: Evidence, report: dict) -> None:
             f"{attempt['num_turns']} turn(s), cause {attempt['cause']}"
         )
         if attempt["cause"] == "inline_script":
-            print("  the main session improvised a script (item 49)")
+            print("  the survey refused the main session's own script ([origin/not_shipped]): start the workflow by its command")
     if not report["ok"]:
         last = report["attempts"][-1] if report["attempts"] else None
         cause = last["cause"] if last else "unknown"

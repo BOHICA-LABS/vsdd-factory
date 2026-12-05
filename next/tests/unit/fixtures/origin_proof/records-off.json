@@ -1,0 +1,13 @@
+{
+  "item": 97,
+  "shapes": {
+    "skip_1": {
+      "CLAUDE_CODE_SKIP_PROMPT_HISTORY": "1",
+      "leaves": "no transcript, interactive, with no run"
+    },
+    "skip_0": {
+      "CLAUDE_CODE_SKIP_PROMPT_HISTORY": "0",
+      "reads": "as unset"
+    }
+  }
+}

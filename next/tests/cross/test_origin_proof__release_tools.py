@@ -248,6 +248,7 @@ def test_shape():
     # Every upload step of every job: its artifact is named e2e-*, and it
     # carries `if: always()` so a failed leg still hands its records over.
     checked = 0
+    uploads = []
     for name, entry in doc["jobs"].items():
         for step in entry.get("steps") or []:
             if not isinstance(step, dict):
@@ -258,11 +259,14 @@ def test_shape():
                 assert step.get("if") == "always()", (name, step.get("name"))
                 artifact = (step.get("with") or {}).get("name", "")
                 assert artifact.startswith("e2e-"), (name, artifact)
+                uploads.append(str(artifact))
     assert checked, "e2e.yml uploads no artifacts: the walk is broken"
-    # The uploads' names, from the text, are the release's e2e-* pattern.
-    uploads = re.findall(r"(?m)^          name: (e2e-[\w-]+)$", text)
+    # The uploads' names are read from the parsed document the walk judged
+    # (ORCH-379: the text's own regex stopped at the first space of a
+    # matrix name and could not hold the count against the walk's). The
+    # rule the test states is not weakened: every upload is named e2e-*.
     assert uploads, "every artifact a release runs under is named e2e-*"
-    assert all(name.startswith("e2e-") for name in uploads)
+    assert all(one.startswith("e2e-") for one in uploads)
     assert len(uploads) == checked, (uploads, checked)
 
 

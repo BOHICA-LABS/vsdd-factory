@@ -1,0 +1,110 @@
+[
+  {
+    "id": "WR-origin-proof-1",
+    "outcome": "fixed",
+    "what_was_done": "Completed the fix. play_fact passes the command's caps into measure and the session's timeout is min(CAPS, cap*60) (the `C facts launch_text --within 10` test asserts 240.0 s); the runner takes the item's mode from the command's leg table (leg_of under the probe's mode), so `C probe late` plays a leg and writes a report (sessions, minutes and dollars from its own leg, computed inside the guarded try); measure plays each fact's evidence and every FT row passes through the command on W. Round-2 additions that the command-run needed: ofacts' log.py computes transcript_dirs for the main-session transcript shape (`<slug>/<sid>.jsonl` beside `<slug>/<sid>/`); the world's run-less step payload names the agent dispatch transcript; the saved_copy judge takes the first logged sighting of a copy; mixed_keys' acts write the run record and session_folder resolves the stem-sibling folder; the world plays the records-off shape (no session folder, no transcripts, no transcript_path) under the platform variable; _measure_reload builds the world file and ORIGIN_* variables so the interactive session plays, and reads reload_text from the copy the session runs.",
+    "where": "next/tests/e2e/origin/runner.py; next/tests/e2e/origin/facts.py (measure, _measure_reload, session_folder, _judge_saved_copy); next/tests/e2e/origin/facts-plugin/hooks/log.py; next/tests/unit/origin_proof_world.py; tests: tests/conformance/test_origin_proof_facts.py::test_one_fact_through_the_command (240 s), ::test_every_fact_through_the_command (all 13 rows through the command, 20 passed), tests/unit/test_origin_proof_runner.py::test_the_late_leg_is_played_and_writes_a_report"
+  },
+  {
+    "id": "WR-origin-proof-2",
+    "outcome": "fixed",
+    "what_was_done": "Held from the first fix and completed. Leg 8's edit is the driver's changed_copy watch, under <run dir>/plugin only; leg 3's prompt is PSO 3's stop-and-resume-with-the-saved-copy; background waits on the session's own process and interactive lines on the run record's status, never on a W-only marker; _answer_screens writes attempt-<n>/pane.txt before raising first_run_screen; the first sound ending stays in found; live_run_watch reads the run record through _run_record at the platform's own depth. Round-2 additions assert the kill itself: the nine-leg test asserts relaunch's stored verdicts on disk are unmeasured/killed then passed/held, and the no-marker test asserts background's first session is unmeasured/killed.",
+    "where": "next/tests/e2e/origin/player.py (changed_copy_watch, _ending_of, live_run_watch); next/tests/e2e/origin/sessions.py; next/tests/e2e/origin/legs.py; tests: tests/unit/test_origin_proof_legs.py::test_the_nine_legs_play_through_the_command, ::test_the_legs_play_without_the_worlds_markers, ::test_leg8_fails_when_the_drivers_edit_is_gone"
+  },
+  {
+    "id": "WR-origin-proof-3",
+    "outcome": "fixed",
+    "what_was_done": "Held and extended. In assert-only mode each leg's own checks are replayed over <name>.<try>/project with the stored entries (legs 4 and 5 do not read the verdict; leg 2 wants failed/not_held) and each fact's row judge runs over ofacts.log and the session folder; an item with no tries is why 'no_run'. The after-each-leg test now covers `own` besides shipped and improvised, so the D4 no-verdict path is exercised through the command too.",
+    "where": "next/tests/e2e/origin/runner.py (_assert_only, _replayed_leg, _replayed_fact); next/tests/e2e/origin/player.py (replayed_checks); tests: tests/unit/test_origin_proof_runner.py::test_assert_only_judges_what_is_on_disk, ::test_assert_only_after_each_leg"
+  },
+  {
+    "id": "WR-origin-proof-4",
+    "outcome": "fixed",
+    "what_was_done": "Held. The flaky test plays [False, True] and asserts the item ok with two tries (both really played); session_limits is asserted on exact floats at M = 21 and M = 23 (floor 5 against a division's 5.25); test_total_bound asserts the remedy line on stderr and report['ok'] is False; the breaks RN-ITEM-OK-ALL, RN-SHARE-DIVISION and RN-OK-NOT-FAILED stand in the table.",
+    "where": "next/tests/unit/test_origin_proof_runner.py::test_a_fail_then_a_pass_passes, ::test_bounds_by_the_worked_table, ::test_total_bound; next/tests/unit/origin_proof_breaks.json"
+  },
+  {
+    "id": "WR-origin-proof-6",
+    "outcome": "fixed",
+    "what_was_done": "Held and completed. play_leg records `git for-each-ref` before the first session and passes it to _branches_unchanged (replayed_checks records it too); the survey's answer is read through PB.is_survey_payload from the attempt's hook capture, else the JSON line with preconditions in a step's Bash result; leg 3 carries _second_is_resume, the shipped-digest check against the manifest's shipped digest, and _ledger_holds; test_each_check_failing_alone and test_leg2_checks_fail_alone give no_lock, no_step_record, no_ledger, branches and the shipped leg's ledger each a world that fails it alone; each break is in the table (PL-BRANCHES-ALWAYS-OK, PL-SHIPPED-DIGEST, PL-SECOND-RESUME, PL-LEDGER-HOLDS).",
+    "where": "next/tests/e2e/origin/player.py; tests: tests/unit/test_origin_proof_legs.py::test_each_check_failing_alone, ::test_leg2_checks_fail_alone, ::test_leg3_checks_the_resume_shape, ::test_a_ledger_with_no_finding_fails_the_ledger_check"
+  },
+  {
+    "id": "WR-origin-proof-7",
+    "outcome": "fixed",
+    "what_was_done": "Held and completed. Each judge is its row's sentence: records_off reads the project's origin report (a platform_unrecognised refusal and no run); killed signals SIGTERM mid-step to the integer of attempt-<n>/pid after the ps proof and demands no surviving run record; child_run demands the computed records with none of the child's; step_identity demands exactly one run directory among the log's computed transcript_dirs; session_resume plays two sessions, the second --resume <sid>, and demands the id kept; reload runs the interactive /reload-plugins session and demands the reloaded text; allow_rewrite demands the gate's updatedInput equal the marker rewrite; the row's plugin key decides ofacts or factory; the pf tautology is gone; each row has a failing and a no-evidence fixture and a break in the table. Round 2 made the through-the-command runs real: log.py's transcript_dirs read the main-transcript shape, the world's step payload names the dispatch transcript, records-off is played by the world, and the reload session's world file and plugin copy stand under the run.",
+    "where": "next/tests/e2e/origin/facts.py (the judges, measure, _kill_watch); next/tests/e2e/origin/facts-plugin/hooks/log.py (_transcript_dirs); next/tests/unit/origin_proof_world.py; tests: tests/conformance/test_origin_proof_facts.py (each row's fixture tests and test_every_fact_through_the_command)"
+  },
+  {
+    "id": "WR-origin-proof-11",
+    "outcome": "fixed",
+    "what_was_done": "Held. test_stored_verdict_after_a_passing_session asserts ('passed', 'held') exactly; the interrupted-session test starts run_attempt in the main thread and fires SIGINT from a thread that waits, with a 60 s bound, for attempt-1/pid and a ready file the stub writes, ten repetitions; the break OD-VERDICT-BELOW-RAISE is in the table.",
+    "where": "next/tests/unit/test_origin_proof_driver.py::test_stored_verdict_after_a_passing_session, ::test_stored_verdict_of_an_interrupted_session; next/tests/unit/origin_proof_breaks.json"
+  },
+  {
+    "id": "WR-origin-proof-13",
+    "outcome": "fixed",
+    "what_was_done": "Held and completed. _decision_names reads decisions_list's (qualified id, record) pairs and matches the record's kind or id against 'blocked.'; the blocked stop answers cause blocked_environment and ends the leg (test with a W world that opens blocked.spike: one session, never an origin failure); tool_results reading 'hook error ... timed out' are counted from each session's transcript into the try row as the platform_hook_timeout cause; headless background and interactive entries carry wall_seconds (greater than 0) beside seconds; the memory-variable and both-clocks test rides the real command.",
+    "where": "next/tests/e2e/origin/player.py (_decision_names, _blocked_cause, _hook_timeouts); next/tests/e2e/origin/sessions.py (_entry); tests: tests/unit/test_origin_proof_legs.py::test_a_blocked_decision_stops_the_leg, ::test_hook_timeouts_are_counted_from_the_transcript, ::test_the_command_rides_the_memory_variable_and_both_clocks"
+  },
+  {
+    "id": "WR-origin-proof-14",
+    "outcome": "fixed",
+    "what_was_done": "Held. The seven affected tests run on a --dir from mktemp -d under /tmp (the plain_dir fixture, removed by its own path), and the symlink test proves the resolved path: the session folder's slug, the run record and the try row's dir agree on the resolved tree; the .resolve() break RN-RESOLVE-DROPPED is in the table.",
+    "where": "next/tests/unit/test_origin_proof_runner.py (plain_dir, test_a_symlinked_dir_resolves); next/tests/conformance/test_origin_proof_facts.py (plain_dir); next/tests/unit/origin_proof_breaks.json"
+  },
+  {
+    "id": "WR-origin-proof-15",
+    "outcome": "fixed",
+    "what_was_done": "Held. test_every_session_over_two_legs runs a two-leg world with no leg named -- passed plus not_applicable ok, failed plus passed failing whatever the order, killed plus passed ok and counted, and the per-leg call keeping its judgement; the break OD-LAST-LEG-ALONE is in the table.",
+    "where": "next/tests/unit/test_origin_proof_driver.py::test_every_session_over_two_legs; next/tests/unit/origin_proof_breaks.json"
+  },
+  {
+    "id": "WR-origin-proof-18",
+    "outcome": "fixed",
+    "what_was_done": "Verified clean this round: ruff check --no-cache over every file of the unit passes with no finding (ruff 0.13.3, no F541/F401/F841 left, no invalid noqa). W's _slug reads PB.project_slug with ORIGIN_SLUG ahead of it; pf's _substituted reads PB.project_slug; facts.measure reads wm.SKIP_VARIABLE; run.py holds no second LINE and lw no LEG_NAMES (its LINE is the constant tied to RL.TESTED_RE).",
+    "where": "next/tests/unit/origin_proof_world.py (_slug); next/tests/conformance/test_origin_proof_facts.py (_substituted); next/tests/e2e/origin/facts.py (_skip_variable); next/tests/lint/test_origin_proof_workflow.py"
+  },
+  {
+    "id": "WR-origin-proof-22",
+    "outcome": "fixed",
+    "what_was_done": "Removed the ignored .cache/ at the worktree root by its own path this round (73 files of uv and vsdd-factory caches dated inside the earlier fix round). Every product run this round gave a mktemp -d HOME or --claude-home of its own; nothing was run with HOME or XDG_CACHE_HOME at the worktree root, and the removal is the only write outside next/ and the two findings files.",
+    "where": ".cache/ (worktree root), removed; runs under /tmp (mktemp -d)"
+  },
+  {
+    "id": "WR-origin-proof-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Held. The interactive session's argv is the tmux window's own command (-f /dev/null server on a private socket, -c <project>, the command exec'd), never a typed line in a login shell; the interactive leg runs under a fresh HOME with SHELL=/usr/bin/zsh in test_the_interactive_leg_plays_with_a_fresh_home_and_zsh; the break PL-SESSION-TYPED-LINE is in the table.",
+    "where": "next/tests/e2e/origin/sessions.py (run_interactive); tests: tests/unit/test_origin_proof_legs.py::test_the_interactive_leg_plays_with_a_fresh_home_and_zsh"
+  },
+  {
+    "id": "WR-origin-proof-C1-2",
+    "outcome": "fixed",
+    "what_was_done": "Held and completed. Every FT row's prompt names its act and is the session's prompt, read by measure into the probe; the row's plugin is loaded (ofacts copied from the probe plugin, factory copied from the shipped plugin) and the plugin_source rides the session. Round 2: _measure_reload writes the world file and carries ORIGIN_WORLD/ORIGIN_SLUG/ORIGIN_READY_TEXT in plan_env (the reload fact's session now plays its three lines), the factory plugin is copied under <run dir>/world so the reload's update is written under the run and the shipped tree stays clean (verified by git status), and reload_text is read from the copy the session ran (<run dir>/plugin), not from the prepared source. pf asserts every row's prompt names its act and that the factory rows resolve to copies under the run.",
+    "where": "next/tests/e2e/origin/facts.py (prepare, measure, _measure_reload); tests: tests/conformance/test_origin_proof_facts.py::test_each_rows_prompt_names_its_act_and_plugin, ::test_every_fact_through_the_command, ::test_the_plugin_source_rides_the_session; break PF-PROMPT-DROPPED in next/tests/conformance/origin-facts.toml"
+  },
+  {
+    "id": "WR-origin-proof-C1-3",
+    "outcome": "fixed",
+    "what_was_done": "Held. Every check that reads the report turns the unreadable sentinel into a failed 'not measurable: origin report' row (_not_measurable_report beside _no_refused, _refused_count, _survey_refused, _second_refused, _ending_sound), the row's found never adopts it, and the test plays origin_report patched to raise; the break PL-REPORT-UNREADABLE is in the table.",
+    "where": "next/tests/e2e/origin/player.py; next/tests/e2e/origin/legs.py (_report); tests: tests/unit/test_origin_proof_legs.py::test_a_report_that_cannot_be_read_is_not_measurable"
+  },
+  {
+    "id": "WR-origin-proof-C1-4",
+    "outcome": "fixed",
+    "what_was_done": "Held. make_report builds ok = not failed and not not_run, and test_total_bound asserts report['ok'] is False beside the not_run row; the break RN-OK-NOT-FAILED is in the table.",
+    "where": "next/tests/e2e/origin/runner.py (make_report, _exit_of); tests: tests/unit/test_origin_proof_runner.py::test_total_bound; break in next/tests/unit/origin_proof_breaks.json"
+  },
+  {
+    "id": "WR-origin-proof-C1-5",
+    "outcome": "fixed",
+    "what_was_done": "Held. The remedy and assert-only stubs take _run_once's (mode, name, run_dir, args, version, caps); the remedy test asserts the eight headless names were played and the exit is 0; the assert-only stub sets a flag before raising and the test asserts it unset (no session started).",
+    "where": "next/tests/unit/test_origin_proof_runner.py::test_refusals_exit_2_and_make_nothing, ::test_assert_only_judges_what_is_on_disk"
+  },
+  {
+    "id": "WR-origin-proof-C1-7",
+    "outcome": "fixed",
+    "what_was_done": "Held. The interrupted-session test starts run_attempt in the main thread; the SIGINT sender waits, with a 60 s bound, for attempt-1/pid and for a ready file the stub writes; the stored verdict is asserted unmeasured/killed on n = 1 and the flow runs ten times; the break OD-VERDICT-BELOW-RAISE is in the table.",
+    "where": "next/tests/unit/test_origin_proof_driver.py::test_stored_verdict_of_an_interrupted_session; next/tests/unit/origin_proof_breaks.json"
+  }
+]

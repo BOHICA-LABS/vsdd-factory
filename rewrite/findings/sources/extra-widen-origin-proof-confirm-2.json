@@ -1,0 +1,32 @@
+[
+  {
+    "id": "WR-origin-proof-C2-1",
+    "origin": "widening origin-proof, confirmation",
+    "severity": "major",
+    "where": "next/tests/e2e/origin/player.py (changed_copy_watch, _edit_plugin_copy)",
+    "problem": "Caused by the fix of WR-origin-proof-2 (a). PSO 3 and plan 3.3 say that after the first launch line the driver appends a comment once and writes the manifest. Instead, the leg 8 watch edits the copy on every poll (watch_every 0.25 s) for the rest of the session. Measured: after `C probe changed` on W (exit 0), changed.1/plugin/workflows/spike.js holds the comment 17 times. Each edit also rewrites the copy's manifest with Path.write_text, not by a temporary name and a rename. On a real session the product's hooks read that manifest at the same moments, so a torn read can turn the second run's not_shipped into a manifest refusal and fail second_refused.",
+    "proposed_resolution": "In changed_copy_watch, keep a flag in the closure and edit once, at the first sighting of the run's launch line. Write the manifest to a temporary name in the same directory and os.replace it. Test (pl): after `C probe changed` on W, the copy's spike.js holds the comment exactly once and the manifest parses. Breaks: the once flag dropped; the rename replaced by write_text.",
+    "packages": ["origin-proof"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-origin-proof-C2-2",
+    "origin": "widening origin-proof, confirmation",
+    "severity": "major",
+    "where": "next/tests/e2e/origin/player.py (_checks, leg 'late'); next/tests/unit/origin_proof_world.py (_launch_act's delay); next/tests/unit/test_origin_proof_runner.py::test_the_late_leg_is_played_and_writes_a_report",
+    "problem": "The late leg (ORCH-163) passes on a tree that lacks the late read. Its only leg check, late_line, accepts any single launch line of workflow spike. W's switch sleeps 40 s and then calls the PostToolUse hook normally, so the normal launch line is written and the late read is never needed. Measured on this tree in one run: tests/unit/test_origin_proof_legs.py::test_the_late_launch_leg SKIPPED ('the late read of ORCH-163 is promised and not built on this tree (not measurable: late_read)'), and tests/unit/test_origin_proof_runner.py::test_the_late_leg_is_played_and_writes_a_report PASSED, asserting exit 0 and ok True for `C probe late`. The leg cannot measure what it exists for, and the new test asserts that pass.",
+    "proposed_resolution": "Make W's switch play the platform's cancelled hook (ORCH-163: hook_cancelled). When the delay passes the hook's limit, W writes no PostToolUse line, then makes the run's first acceptance call. The late_line check then requires the line that origin-refusals' late read marks as late, and answers 'not measurable: late_read' when the tree holds no late read. test_the_late_leg_is_played_and_writes_a_report keeps its exit and report assertions (exit 1, report written, the late_line row 'not measurable: late_read') until the late read stands. Break: late_line accepting an unmarked line.",
+    "packages": ["origin-proof"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-origin-proof-C2-3",
+    "origin": "widening origin-proof, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/origin_proof_world.py (_records_off)",
+    "problem": "This round added a second spelling of the session-records variable. W's new _records_off reads os.environ.get('CLAUDE_CODE_SKIP_PROMPT_HISTORY'), while WR-origin-proof-18 moved facts.measure to wm.SKIP_VARIABLE, its one home.",
+    "proposed_resolution": "Read the name from vsdd.hooks.workflow_manifest.SKIP_VARIABLE in W, imported inside the function from the plugin's py as _decision_act does. If W keeps the platform's own spelling, say why in its docstring.",
+    "packages": ["origin-proof"],
+    "on_slice_path": false
+  }
+]

@@ -119,6 +119,21 @@ session started a factory workflow and ended by itself ends with O-DRIVER.
    stop and resume of leg 3 with its assertions. It is the one leg that is not headless, and the only
    thing that exercises the rule where decision D36 asks for it.
 
+Nine legs, one command: `C probe [<leg> ...]` (package P3) runs them, where `C` is
+`uv run --no-sync python -B tests/e2e/origin/run.py` from `next/`; the legs' names are `shipped`,
+`improvised`, `resume`, `own`, `own-agent`, `relaunch`, `background`, `changed`, `interactive`. The
+probe is one `--dir`, which holds `report.json` and the run directories `<name>.<try>/`. Decisions
+the build holds to: any session judged `failed` fails the attempt, and a retry of an improvised
+launch rescues nothing (the tier's second try can); legs 4 and 5 do not read the verdict, an
+ad-hoc script being `not_held` by design, and leg 8 is `passed` -- both records hold the loaded
+text (item 64), so a reference taken afterwards would fail it; a background or interactive session
+reuses the headless line (`--bg --resume <sid>`, `--session-id <uuid>`, no prompt), the recorded
+line is the executed one. A session the platform ended on a server error before its first model
+answer -- a result of no model usage whose `terminal_reason` is `api_error`, or an error carrying
+an `api_error_status` -- and that left no run record is `unmeasured`, `api_error`: the attempt's
+fold tolerates it before a later session that holds, as it tolerates a killed session, and answers
+`unmeasured` when it is the last (ORCH-370).
+
 What legs 6 to 9 find is reported to the orchestrating session, which records it in the platform
 record ([[doc:platform]]), as the result of package P1's first probe is.
 
@@ -149,6 +164,10 @@ can stop the factory, and it cannot make the factory accept an improvised run wh
 reports of what launched, the launch payload and the saved copy, say what ran. The eighth row is the
 probe of exactly that. The tier's report names the fact that moved.
 
+The facts are rows of `tests/conformance/origin-facts.toml` (`FT`), judged by one function of
+package P3 each over what the probe plugin's hook logged; `C facts [<fact> ...]` runs them, the
+second half of the same command. Its artifact holds what `C tested` compares.
+
 ## The version it was tested through
 
 A change of the platform can stop every factory run until a plugin version follows, and clause 4
@@ -160,3 +179,11 @@ version this probe and the story tier passed on. It is shown in the message of `
 and, when the running Claude Code is newer, in a line of `vsdd doctor` (O-INSTALL). The remedy a
 person is given is to run that version until a plugin version follows
 ([[packaging:script-origin-docs]]).
+
+The builder leaves the constant empty, and the unit's command compares: `C tested --artifacts DIR
+...` reads every `run.json` and `report.json` below the directories named, and passes only when one
+file at least carries the constant and every one carries the same `d.d.d` version; an empty
+constant, none found, or one that differs is refused with its remedy. A file of either name that
+parses but is no JSON object is refused too (exit 2, the state unmeasured): it is never skipped and
+never equal. The value is set once the
+nine legs have passed, and `prepare` alone rewrites it after that.

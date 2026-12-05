@@ -1,0 +1,26 @@
+[
+ {
+  "id": "WR-origin-proof-F1-1",
+  "origin": "widening origin-proof, fixer round 1",
+  "severity": "major",
+  "where": "next/tests/unit/test_e2e_smoke_runner.py::test_interrupt (e2e-smoke's file; this unit holds the EVERY_SESSION hunk only)",
+  "problem": "On this tree the test's SIGTERM (timer 2 s: os.kill(getpid(), SIGTERM)) ends the WHOLE pytest process with exit 143 instead of returning 130 from run_module.main: any pytest batch that reaches the test -- this unit's measured line included -- is killed there and no summary is printed. Measured today: standalone and in a five-file batch, twice each.",
+  "proposed_resolution": "The smoke run's SIGTERM handling should return from run_module.main with the interrupted report under the test's own process (the handler scope looks cleaned before the timer fires); until then a batch containing the test cannot produce a tally.",
+  "packages": [
+   "e2e-smoke"
+  ],
+  "on_slice_path": false
+ },
+ {
+  "id": "WR-origin-proof-F1-2",
+  "origin": "widening origin-proof, fixer round 1",
+  "severity": "major",
+  "where": "next/tests/e2e/smoke/probes/p07_prompts.py (checks no_prompt_extended and spike_closed; e2e-smoke's file) -- observed through tests/unit/test_e2e_smoke_runner.py::test_paths",
+  "problem": "On a scripted smoke run of the prompts probe the two checks fail (builder-extended raised 1 prompt(s) and 0 step refusal(s); not measurable: no spike leg closed with a finding), so test_paths fails at assert code == 0. Verified identical with this unit's runner.py reverted to its base content -- red at this unit's base, not caused by the hunk.",
+  "proposed_resolution": "e2e-smoke re-tunes the prompts probe's shaped world (the builder's own WB-origin-proof-2 finding); the failure makes tests/unit/test_e2e_smoke_runner.py::test_paths red in this unit's measured line.",
+  "packages": [
+   "e2e-smoke"
+  ],
+  "on_slice_path": false
+ }
+]

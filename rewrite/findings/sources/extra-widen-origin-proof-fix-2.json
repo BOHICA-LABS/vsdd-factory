@@ -1,0 +1,42 @@
+[
+  {
+    "id": "WR-origin-proof-F2-1",
+    "origin": "widening origin-proof, fixer round 2",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/hooks/registry.py (the step-results selftest case) at the meeting with the origin caller-marker rule of next/plugins/vsdd-factory/py/vsdd/state/steps.py",
+    "problem": "The shipped plugin's own selftest fails on this tree, deterministically (measured three times, alone: `./bin/vsdd hooks selftest` prints `step-results: FAIL wrong_block (run_not_live: wrong_block (blocked as step-results/not_shipped_run instead of step-results/run_not_live))`, `selftest: 9 of 10 gates confirmed`). The selftest's step-results case (`run_not_live`, registry.py line ~576) sends a step identity with no origin caller marker, so the origin refusal layer answers `not_shipped_run` before the step-results gate's own `run_not_live` row applies, and the case is blocked with the wrong code. It is the same meeting the launch notes record for tests/unit/test_wf_spike_discover_replay.py::test_rp_quick ('the meeting of origin-refusals, whose refusal of a step call with no verdict is in your base, with the landed wf-spike-discover, whose test was written without it: owed by origin-refusals at its replay'): the selftest case was written without origin-refusals and needs the stand-in verdict row and the session keys. Because of it the doctor's `hooks.selftest` row answers fail on a clean home, and tests/unit/test_origin_manifest_install.py::TestDoctorRow::test_eight_cases_through_the_real_binary (a test of the hunk this unit holds and of this unit's pytest line) fails at its sound case, `assert sound['counts']['fail'] == 0`.",
+    "proposed_resolution": "At origin-refusals' replay: give the selftest's step-results case in next/plugins/vsdd-factory/py/vsdd/hooks/registry.py the stand-in origin verdict and the session keys (the marker helpers of tests/unit/caller_markers.py show the shape; rule 1.2 of ../wave-4/ORDER.md, fourth rule), or teach the selftest's judge to read the origin refusal's own code, so the case blocks as step-results/run_not_live again. Nothing in this unit's files takes part: the reproduced failure is on the untouched registry.py of the base join.",
+    "packages": ["origin-refusals"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-origin-proof-F2-2",
+    "origin": "widening origin-proof, fixer round 2",
+    "severity": "major",
+    "where": "next/tests/unit/test_wf_spike_discover_replay.py (five tests)",
+    "problem": "The same meeting as the launch notes record for test_rp_quick, measured wider this round: the file's replay tests make step calls with no origin verdict, and on this tree (origin-refusals' refusal in the base) five of its tests fail deterministically, together, in one run of the file -- measured `5 failed, 13 passed, 1 skipped in 9.47s`: test_rp_quick (`vsdd spike open --run r-bogus --json` answers exit 2, [origin/unjudged], where the test asserts exit 1 and state refused), and four more of the same shape (test_rp_scan_and_scan_again among them, `assert 1 == 0` on the scan's exit). The launch notes name the meeting and owe it to origin-refusals' replay; the fixer round only widens the count from one to five.",
+    "proposed_resolution": "At origin-refusals' replay: carry the stand-in origin verdict in the replay tests' caller markers, as tests/unit/caller_markers.py gives it, or accept the [origin/unjudged] refusal in the five assertions. This unit's files are no party: the file is wf-spike-discover's, and this unit does not edit it.",
+    "packages": ["origin-refusals"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-origin-proof-F2-3",
+    "origin": "widening origin-proof, fixer round 2",
+    "severity": "major",
+    "where": "next/tests/unit/test_e2e_smoke_runner.py::test_interrupt",
+    "problem": "The test sends SIGTERM to its own process after a fixed 2 s sleep (`os.kill(os.getpid(), signal.SIGTERM)` in a threading.Timer) and expects the smoke runner's main to answer 130 by catching the signal. On this idle Linux machine the whole tier run finishes in well under 2 s, `main` returns and the signal handler is back to default when the timer fires: the SIGTERM then kills pytest itself. Measured three times, alone as well as in a set: the pytest process ends with exit 143 and no summary, so any pytest line that holds this file dies silently at it (three runs of this unit's joined first-act line ended that way).",
+    "proposed_resolution": "In e2e-smoke's tree: make the timer's signal conditional -- arm it only while `main` runs (a threading.Event the test's command future sets), or wait for the report's `interrupted` key with a bound instead of sleeping a fixed 2 s (the wave's own rule: wait on the event, never on a sleep).",
+    "packages": ["e2e-smoke"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-origin-proof-F2-4",
+    "origin": "widening origin-proof, fixer round 2",
+    "severity": "major",
+    "where": "next/tests/e2e/smoke/probes/p05_workflow.py and p07_prompts.py (their pass worlds), read by next/tests/unit/test_e2e_smoke_probes.py::test_each and next/tests/unit/test_e2e_smoke_runner.py::test_paths",
+    "problem": "The smoke tier's pass world is red for two shipped probes on this tree, each time, alone included: p05_workflow's checks answer `named_workflow_ran: attempt-1: 2 run record(s), expected 1` and `result_nine_keys: ... finding 'SP-1.01.001' listed: False`, and p07_prompts' spike leg answers `spike_closed: not measurable: no spike leg closed with a finding` (so the tier exits 1 and test_paths' `assert code == 0` fails with `assert 1 == 0`). The shape is the origin-refusals meeting of WR-origin-proof-F2-1 and F2-2: the smoke worlds' step and spike calls carry no origin verdict, so the factory's origin layer refuses them in the base, and the spike leg closes no finding; two runs leave two platform records where the check expects one. e2e-smoke is in this base as its builder left it, unreviewed, and origin-refusals' replay owes the worlds the stand-in verdict.",
+    "proposed_resolution": "At origin-refusals' replay (with e2e-smoke beside it): give the smoke worlds' step and spike calls the stand-in origin verdict rows, as the wave's caller-marker rule asks, or teach the two probes' checks to read the origin refusal's own code; then test_each and test_paths hold again. This unit's hunks in tests/e2e/probe.py add only the origin verdict's storage and touch no smoke check.",
+    "packages": ["origin-refusals"],
+    "on_slice_path": false
+  }
+]

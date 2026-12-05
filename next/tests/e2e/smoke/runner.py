@@ -18,6 +18,7 @@ import subprocess
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from tests.e2e import origin_driver
 from tests.e2e.probe import (
     collect,
     project_slug,
@@ -27,10 +28,11 @@ from tests.e2e.probe import (
 SMOKE = Path(__file__).resolve().parent
 PROBES_DIR = SMOKE / "probes"
 
-#: Checks applied to each leg with a ``workflow``, at judging. Empty: the
-#: driver-level checks of the origin proofs (O-DRIVER) belong to
-#: ``origin-proof`` (wave 5), which adds to this tuple (RE 3.2).
-EVERY_SESSION: tuple = ()
+#: Checks applied to each leg with a ``workflow``, at judging. The
+#: driver-level check of the origin proofs (O-DRIVER) belongs to
+#: ``origin-proof`` (wave 5), which added it here (RP 3.2): the function
+#: itself, imported at the top, no wrapper (WR-origin-proof-20).
+EVERY_SESSION: tuple = (origin_driver.every_session,)
 
 STATES = ("ended", "stopped", "timed_out", "crashed", "not_run")
 

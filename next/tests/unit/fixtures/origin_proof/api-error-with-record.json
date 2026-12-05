@@ -1,0 +1,58 @@
+{
+  "session_id": "8c025771-2561-474a-b24c-1cb7977c474d",
+  "duration_ms": 178066,
+  "duration_api_ms": 6531719,
+  "total_cost_usd": 2.6001016000000003,
+  "num_turns": 1,
+  "subtype": "success",
+  "type": "result",
+  "is_error": true,
+  "terminal_reason": "api_error",
+  "api_error_status": 502,
+  "result": "API Error: 502 Bad Gateway. This is a server-side issue, usually temporary — try again in a moment. If it persists, check https://status.claude.com.",
+  "stop_reason": "stop_sequence",
+  "modelUsage": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 741011,
+      "outputTokens": 58551,
+      "cacheReadInputTokens": 1037696,
+      "cacheCreationInputTokens": 171520,
+      "webSearchRequests": 0,
+      "costUSD": 2.6001016000000003,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 0,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 0,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "usage": {
+    "output_tokens_details": {
+      "thinking_tokens": 0
+    },
+    "input_tokens": 0,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 0,
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "",
+    "iterations": [],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "permission_denials": [],
+  "safety_stops": 0,
+  "fast_mode_state": "off",
+  "queued_turn_count": 0
+}

@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import itertools
 import json
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -464,11 +465,16 @@ class TestDoctorRow:
         assert code == sound_code
         assert not [one for one in built["checks"] if one["id"] == "origin.install.wire"]
 
-        # Case: the running Claude Code is newer than TESTED_THROUGH.
+        # Case: the running Claude Code is newer than TESTED_THROUGH. The
+        # rewrite is by a pattern that takes any value the line holds
+        # (origin-proof, RP 3.2), and asserts that it changed one.
         plugin = copy_plugin(tmp_path)
         origin_check = plugin / "py" / "vsdd" / "doctor" / "checks_origin.py"
-        origin_check.write_text(origin_check.read_text().replace(
-            'TESTED_THROUGH = ""', 'TESTED_THROUGH = "2.0.0"'))
+        text = origin_check.read_text()
+        patched = re.sub(r'(?m)^TESTED_THROUGH = "[^"]*"$', 'TESTED_THROUGH = "2.0.0"',
+                         text, count=1)
+        assert patched != text
+        origin_check.write_text(patched)
         code, out = run_doctor(plugin / "bin" / "vsdd", home)
         built = json.loads(out)
         assert code == sound_code

@@ -1,0 +1,92 @@
+[
+  {
+    "id": "WR-origin-proof-C1-1",
+    "origin": "widening origin-proof, confirmation",
+    "severity": "major",
+    "where": "next/tests/e2e/origin/sessions.py (run_interactive)",
+    "problem": "Caused by the fix of WR-origin-proof-2. The interactive transport starts a tmux session and a second window running the caller's login shell ($SHELL) under the session's environment, then types `cd <project> && <command>` into it. Under a temporary HOME, as plan 7 sets for tests, with zsh the shell's first-run prompt takes the typed line: `C probe interactive` on W with HOME a fresh folder and SHELL=/usr/bin/zsh answered 'not measurable: first_run_screen' on both tries (measured), and the unbroken tests/unit/test_origin_proof_legs.py::test_the_nine_legs_play_through_the_command failed after 342 s under a scratch HOME (run_breaks.py: PL-SESSION-SPLIT CONTROL FAILED). It passes only where the person's own shell start files exist.",
+    "proposed_resolution": "In sessions.run_interactive start the session's command itself as the window's command (tmux -f /dev/null -S <sock> new-session -d -s <leg> -c <project> -e K=V ... -- <argv>), never a login shell with a typed line; run pl's interactive leg with HOME a fresh temporary folder and SHELL=/usr/bin/zsh; break: start $SHELL again and type the line.",
+    "packages": ["origin-proof"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-origin-proof-C1-2",
+    "origin": "widening origin-proof, confirmation",
+    "severity": "major",
+    "where": "next/tests/e2e/origin/facts.py (pb_probe, measure, ACTS); next/tests/conformance/origin-facts.toml",
+    "problem": "Not caused by the fix; met in measure, which the fix changed. A fact's session carries no instruction: facts.pb_probe gives every fact the prompt 'the conformance fact <id>', and what the fact needs done (a Workflow call of ofacts:named by name, an Agent dispatch, a resume, a session resumed by its id, a kill mid-step, /reload-plugins) exists only as W's acts (facts.ACTS). A real session started by `C facts` is asked to do none of it, so every fact is not measurable and the conformance job (`C facts --within 50`) cannot pass; this also undercuts the corrected D36-16 entry (part 2, F1 on Linux). measure ignores the row's plugin key as well.",
+    "proposed_resolution": "Give each FT row the prompt its fact needs (the call by name, the dispatch, the resume), read by facts.measure into the probe's prompt; load the plugin the row names (the factory's, with ofacts' log hook beside it, for records_off, reload and allow_rewrite); pf asserts every row has a prompt naming its act; break: the prompt dropped.",
+    "packages": ["origin-proof"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-origin-proof-C1-3",
+    "origin": "widening origin-proof, confirmation",
+    "severity": "major",
+    "where": "next/tests/e2e/origin/legs.py (_report); next/tests/e2e/origin/player.py (_no_refused, _refused_count, _ending_of)",
+    "problem": "Not caused by the fix; met on the way. legs._report answers refused 0 and codes [] when SO.origin_report raises, and player._no_refused then passes: measured with vsdd.state.status_origin.origin_report patched to raise, _no_refused(legs._report(...)) answered ok True, 'no origin.refused event'. Legs 1, 3, 4, 5 and 9 pass 'no refusal' on a report that could not be read. Plan 5.1: 'SO raising: not measurable'.",
+    "proposed_resolution": "Have every check that reads the report turn events == 'unreadable' into a failed 'not measurable: origin report' row; pl test with origin_report patched to raise; break: the default dict read as a clean report.",
+    "packages": ["origin-proof"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-origin-proof-C1-4",
+    "origin": "widening origin-proof, confirmation",
+    "severity": "minor",
+    "where": "next/tests/e2e/origin/runner.py (main, make_report)",
+    "problem": "Caused by the fix of WR-origin-proof-4. report.json's ok is true while an item stands in not_run for the total and the command exits 1: measured, `probe shipped improvised --total 2.1` with a passing stub: exit 1, report ok True, failed [], not_run [{improvised, total}]. A reader of report.json alone sees a pass.",
+    "proposed_resolution": "Build ok as `not failed and not not_run` in make_report (or add the total's rows to failed); test_total_bound asserts report['ok'] is False and the remedy on stderr; break: ok = not failed.",
+    "packages": ["origin-proof"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-origin-proof-C1-5",
+    "origin": "widening origin-proof, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_origin_proof_runner.py",
+    "problem": "Caused by the fix's tests. The stubs of rn::test_refusals_exit_2_and_make_nothing (played) and rn::test_assert_only_judges_what_is_on_disk (no_session) take six parameters where runner._run_once is called with five, so every call raises TypeError inside _guarded_run_once: the remedy test's `code in (0, 1)` holds whatever the played remedy does past the refusal, and the assert-only stub never records a start.",
+    "proposed_resolution": "Give both stubs _run_once's signature (name, run_dir, args, version, caps); the remedy test asserts the eight names were played and exit 0; the assert-only test sets a flag before raising and asserts it is unset.",
+    "packages": ["origin-proof"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-origin-proof-C1-6",
+    "origin": "widening origin-proof, confirmation",
+    "severity": "minor",
+    "where": "next/tests/e2e/smoke/runner.py",
+    "problem": "Not this unit's: ruff's default set finds four unused imports in e2e-smoke's runner (F401 uuid, tests.e2e.probe.Result, is_survey_payload, run_checks), present before origin-proof's hunk; origin-proof's hunk there (the origin_driver import and EVERY_SESSION) adds none.",
+    "proposed_resolution": "At e2e-smoke's review: drop the four unused imports of tests/e2e/smoke/runner.py, or use them; `ruff check --no-cache` over the file is clean.",
+    "packages": ["e2e-smoke"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-origin-proof-C1-7",
+    "origin": "widening origin-proof, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_origin_proof_driver.py (test_stored_verdict_of_an_interrupted_session)",
+    "problem": "Caused by the fix of WR-origin-proof-11. The test waits 10 s for attempt-1/pid before run_attempt has started (the file cannot exist yet), then touches a flag that makes a thread send SIGINT at once, so the signal lands at an arbitrary point of run_attempt's setup or none of its handling. Measured on the mark: it failed in the unit's own pytest line (1 failed, 69 passed, 1 skipped); alone three times: failed (`assert raised`), KeyboardInterrupt escaped pytest ('no tests ran'), passed; eight runs in parallel: eight failed. The unit's measured line is red on its own test.",
+    "proposed_resolution": "Start run_attempt first in the main thread; fire SIGINT from a thread that waits, with a bound, for attempt-1/pid to exist and the stub to be running (its own ready file written by the stub), then assert the stored verdict unmeasured/killed on n = 1; run it ten times in the test or in a loop of the breaks table; break: the verdict's write moved below the interrupt's raise.",
+    "packages": ["origin-proof"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-origin-proof-C1-8",
+    "origin": "widening origin-proof, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_e2e_smoke_runner.py::test_paths; next/tests/e2e/smoke/probes (prompts)",
+    "problem": "Not this unit's: e2e-smoke's rn::test_paths fails on this tree (assert 1 == 0) with origin-proof's EVERY_SESSION entry and equally with EVERY_SESSION = () (measured both ways); the origin_driver checks of the try pass ('every record holds the manifest's digest'), the failing checks are the probe's own: no_prompt_extended ('builder-extended raised 1 prompt(s)', StructuredOutput) and spike_closed ('not measurable: no spike leg closed with a finding').",
+    "proposed_resolution": "At e2e-smoke's review: make the probe 'prompts' pass on its scripted world (the builder-extended leg raises no prompt, a spike leg closes with a finding) or correct its expectations; rn::test_paths exits 0.",
+    "packages": ["e2e-smoke"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-origin-proof-C1-9",
+    "origin": "widening origin-proof, confirmation",
+    "severity": "major",
+    "where": "next/tests/unit/test_e2e_smoke_runner.py::test_interrupt",
+    "problem": "Not this unit's: test_interrupt sends SIGTERM to the pytest process itself 4 s after start (a threading.Timer of 2 s that sleeps 2 s more); on this machine run_module.main has returned by then, so the signal kills pytest: `pytest tests/unit/test_e2e_smoke_runner.py` and `::test_interrupt` alone end with exit 143 and no summary, with origin-proof's EVERY_SESSION entry and with EVERY_SESSION = () (measured both ways).",
+    "proposed_resolution": "At e2e-smoke's review: send the signal only once the children are running (wait, with a bound, for a child's pid file), and only while main has not returned (a flag set on its return); the test never signals the pytest process after main returned.",
+    "packages": ["e2e-smoke"],
+    "on_slice_path": false
+  }
+]
