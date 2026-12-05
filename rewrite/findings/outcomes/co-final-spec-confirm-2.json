@@ -1,0 +1,20 @@
+[
+  {
+    "id": "fix-dev-fd-C1-1",
+    "outcome": "not-fixed",
+    "what_was_done": "Part (1) holds: the bullet names `//dev/fd/<n>`, and hooks/paths.py:124-141 is_process_device misses it (os.path.normpath keeps the leading `//`). Part (2) does not: the lead's new qualifier '(the process-relative one only where the judging process's descriptor is a plain file)' says the form passes for a caller denied `holdout` only with a plain-file descriptor, but it passes behind the pipes of the real hook for every caller denied `holdout` whose row does not also deny `outside`. Measured by the confirmer on c4382e0b: through the real launcher (`sh py/launch.sh hook gate`, stdin and stdout pipes) `cat /proc/thread-self/fd/1`, `cat /proc/self/root/dev/fd/1` and `cat //dev/fd/1` answer 0 for the implementer and 2 read-walls/class_denied for the holdout-evaluator; in process with the read-walls row alone, behind a pipe stdout, the implementer, the main session and an unlisted agent type answer 0 while the holdout-evaluator, the spike-runner and the architect answer 10 class_denied; with a plain-file stdout under the temporary folder all answer 0; with the judging process's stdout a file in `.factory/holdout` the implementer is refused (2) and the holdout-evaluator passes, with it in `src/` the reverse. The answer is the class of where the judging process's descriptor leads, so the plain-file condition is the holdout-evaluator's (a caller denied `outside`, not `holdout`), and this round's own record says the implementer answers 0 with pipe descriptors.",
+    "where": "rewrite/spec/topics/information-walls.md (## Limits, lead paragraph lines 88-91)"
+  },
+  {
+    "id": "WR-origin-report-F2-2",
+    "outcome": "not-fixed",
+    "what_was_done": "The owner and the landing place are now in the record, and the reason holds (rules/script_origin.py:97, :100 and :133 log workflow.launch_unread with `reason` alone; rewrite/spec/tables/event-types.toml:32 reads '(extra: reason)'). But rewrite/findings/outcomes/co-final-spec-2.json still codes the entry \"outcome\": \"not-fixed\", where ruling (3) and the confirmation ask for left-for-builder. That value is a valid outcome (rewrite/tools/findings.py:30 ACTIVE; fix-pass records such as widen-status-fix-2.json and widen-lint-fix-2.json use it), so the ledger reads 'a fix was tried and a check found it incomplete' where it should read 'the design is settled and the code must follow'.",
+    "where": "rewrite/findings/outcomes/co-final-spec-2.json (WR-origin-report-F2-2)"
+  },
+  {
+    "id": "FL-3",
+    "outcome": "not-fixed",
+    "what_was_done": "The owner and the landing place are now in the record, and the reason holds (state/registers.py:924-929 DEBT_ROWS holds the four closure rows; debt_report at :932-957 composes only those; nothing under state/ imports vsdd.flags.tree_checks into the report). But rewrite/findings/outcomes/co-final-spec-2.json still codes the entry \"outcome\": \"not-fixed\", where ruling (3) and the confirmation ask for left-for-builder (a valid outcome: rewrite/tools/findings.py:30). The fixer's account also gives FL-3 as 'fixed', which matches neither the record nor the ruling.",
+    "where": "rewrite/findings/outcomes/co-final-spec-2.json (FL-3)"
+  }
+]

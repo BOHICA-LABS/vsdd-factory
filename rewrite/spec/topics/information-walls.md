@@ -84,3 +84,35 @@ The rulings, authoritative for the roster's walls:
 Stated plainly in [[topic:risks-hooks]]: the shell is not sandboxed, so the
 `Bash` checks are heuristics, and tools the runner cannot inspect are handled by keeping them off
 walled agents (need A2). A real sandbox is out of scope for 1.0.
+
+The `Bash` reading's named limits of 1.0, each a form that passes for a caller denied `holdout`
+(the process-relative one only where the judging process's descriptor is a plain file), measured
+on the shipped tree through the real hook (ORCH-30's from its filing entry, Linux having no
+`/.vol`):
+
+- A word that holds `..` after a symbolic link is classed at its lexical form, and the kernel
+  resolves the link first: with a link outside the project to `.factory/holdout`,
+  `cat <outside>/l/../holdout/HS-001.md` reads the holdout file (answer 0) while the same read
+  through the link without `..` is refused (ORCH-34).
+- A `cd` whose target is spelled with a tilde gives the next segment no place, so its relative
+  words are read at the old directory: with the project under the home,
+  `cd ~/<project>/.factory && cat holdout/HS-001.md` passes (0), while the tilde word
+  `cat ~/<project>/.factory/holdout/HS-001.md` and `cd .factory/holdout && cat HS-001.md` are
+  refused (ORCH-35).
+- The word of `case` is not walked as a `for` header's words are, so a substitution inside it is
+  not read: `case $(cat .factory/holdout/HS-001.md) in *) echo x;; esac` passes (0) while the same
+  read in a `for` or `select` header is refused (ORCH-388).
+- On macOS a file named by its volfs spelling (`/.vol/<device>/<inode>`, a directory's entry as
+  `/.vol/<device>/<inode of the directory>/<name>`) has no ancestor that is the project root, so
+  every wall that classifies a path through the path helper classes it outside the project (ORCH-30).
+- Inside a shell command string (`bash -c '...'`), a brace group that holds a quoted comma is kept
+  whole where the shell cuts it at its unquoted commas and expands it:
+  `bash -c 'for i in 1; do cat .worktrees/{spike-other,"x,y"}/HS-001.md; done'` passes (0) while
+  the same string with `{spike-other,xy}` is refused (fix-walls-rule-r4-C2-1).
+- A process-relative name outside the device list (`/proc/thread-self/fd/<n>`, a name through
+  `/proc/self/root/...`, `//dev/fd/<n>`) is not classed by its spelling: the answer is taken from
+  where the judging process's own descriptor leads. The same `cat /proc/thread-self/fd/1` was
+  refused for the holdout-evaluator with the pipe a real hook runs behind and allowed when the
+  descriptor was a plain file (fix-dev-fd-C1-1).
+- An archiver or a recursive copy over the state directory passes: `tar cf - .factory | tar tf -`
+  and `cp -r .factory <outside>` answer 0 (WR-walls-read-13).

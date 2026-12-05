@@ -51,6 +51,9 @@ Tracked on the state branch, except `local/`:
     │                                   configuration fingerprint)
     ├── events/                         the event log
     ├── media/, index.json
+    ├── flags-checks.json               the flags check's evidence, one measurement per gate, subject
+    │                                   and head ({gate, subject, sha, at, passed, flags}), written after
+    │                                   the check measures, under flags-checks.lock
     └── flush.lock
 ```
 

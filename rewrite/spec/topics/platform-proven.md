@@ -212,8 +212,15 @@ Proven, round 3 (R5, `logs/r5.jsonl`). Three background dispatches overlapped: o
 pending when another made a guarded call, and each `SubagentStart` carries the session's `session_id`, its
 dispatch's `subagent_type` and a distinct `agent_id`. Mechanics: `SubagentStart` carries no `tool_use_id`, and
 `agent_id` exists only once the agent has started, so a pending admission created at the dispatch keys on
-`(session_id, agent_type)`, with `agent_id` attaching at `SubagentStart`. The ordering case of probe 35
-(P3COV-08) remains open at E-time.
+`(session_id, agent_type)`. The admission is written by the dispatch's synchronous `PreToolUse`
+([[rule:spike-bounds]]); `vsdd spike open` claims the session's oldest unclaimed admission for the calling
+runner; the asynchronous `SubagentStart` record feeds the lifecycle log alone. The ordering case (P3COV-08,
+part 3) is proven: a runner dispatched with the Agent tool is paired with its asker whether its
+`SubagentStart` record is written before its first `vsdd spike open` (four runs as the product ships, five
+runners; the record came 11 to 13 s earlier) or after it (two runs with the hook delayed 150 s in the plugin
+copy): the admission is written by the dispatch's own `PreToolUse` and claimed at the open, and the
+asynchronous record is not read. Two dispatches in one message were paired one each. Headless, Linux,
+Claude Code 2.1.337, 2026-12-04.
 
 ## The project CLAUDE.md observation
 

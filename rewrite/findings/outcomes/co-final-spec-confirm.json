@@ -1,0 +1,44 @@
+[
+  {
+    "id": "ORCH-35",
+    "outcome": "not-fixed",
+    "what_was_done": "Recorded fixed as 'REFUSED on this tree, so no limit sentence stands', but the measurement did not put the project under the caller's home: tests/hooks/test_walls_read_rule.py::fire keeps the HOME of tests/hooks/test_runner.py::base_env (os.environ['HOME'], /Users/jmagady, which holds no factory-project), so `~/factory-project/.factory` named a stray `.factory` outside the project and answered read-walls/stray_state_path. Measured by the confirmer with HOME = the project's parent (the entry's condition): `cd ~/factory-project/.factory && cat holdout/HS-001.md` for the implementer answers 0 with the read-walls row alone, 0 with the whole registry and 0 through the real launcher `sh py/launch.sh hook gate` with pipes, while bash with that HOME prints the scenario; the controls `cd .factory/holdout && cat HS-001.md` and `cat ~/factory-project/.factory/holdout/HS-001.md` answer 10 class_denied (launcher 2). Limit (b) of the round is owed and is not on the page.",
+    "where": "rewrite/spec/topics/information-walls.md (## Limits, the named limits list); rewrite/findings/outcomes/co-final-spec.json (ORCH-35)"
+  },
+  {
+    "id": "fix-dev-fd-C1-1",
+    "outcome": "not-fixed",
+    "what_was_done": "The bullet holds what it says (measured: `cat /proc/thread-self/fd/1` and `cat /proc/self/root/dev/fd/1` for the holdout-evaluator answer 10 class_denied behind the launcher's pipes and 0 with the launcher's stdout a plain file). Two parts remain: (1) its list omits `//dev/fd/<n>`, which the round's (f) names and hooks/paths.py::is_process_device does not cover (os.path.normpath keeps a leading `//`): `cat //dev/fd/1` answers 10 with pipes and 0 with a file stdout, while `cat /dev/fd/1` answers 0 either way; (2) the lead paragraph calls every listed limit 'a form that passes ... measured ... through the real hook', while this form is refused behind the pipes a real hook has and passes only where the judging process's descriptor is a plain file.",
+    "where": "rewrite/spec/topics/information-walls.md (## Limits, the lead paragraph and the process-relative bullet)"
+  },
+  {
+    "id": "fix-walls-rule-r4-C2-1",
+    "outcome": "not-fixed",
+    "what_was_done": "The limit is named, but its example is the bare word `.worktrees/{spike-other,\"x,y\"}/HS-001.md`, and the quoted-comma clause (rules/read_walls.py _group_span) is the brace reader of the opaque shell string only. As an argument word of a plain segment no brace group is expanded at all: measured at a walled spike's worktree (tests/hooks/test_spike_walled_differential.py::build), `cat .worktrees/{spike-other,xy}/HS-001.md` answers 0 as well for the implementer and the main session (row, registry, launcher) while bash reads the walled file, so the bare form's pass shows nothing about the quoted comma. Inside a shell string the sentence holds: `bash -c 'for i in 1; do cat .worktrees/{spike-other,\"x,y\"}/HS-001.md; done'` answers 0, the same string with `{spike-other,xy}` 10 class_denied.",
+    "where": "rewrite/spec/topics/information-walls.md (## Limits, the brace bullet)"
+  },
+  {
+    "id": "co-spec-riders-C1-4",
+    "outcome": "not-fixed",
+    "what_was_done": "The cycle close row is right (state/cycles.py:382 and :401; topic:cycles D5) and 'five' is gone, but the read-back found a caller the table does not hold and the page still says 'Flush runs at these points only': `vsdd sync` flushes at its step 2 (state/sync.py:591 through _flush at :853, full for survey, checkpoint, fix and sync when no other run is live, else the caller's named paths), and with team use on a sync, so a flush, also runs inside the checkpoint's push (state/commits.py:716) and the join (state/commits.py:891). The fixer named this and added no row.",
+    "where": "rewrite/spec/topics/state-commits.md (the flush table and the sentence under it)"
+  },
+  {
+    "id": "WR-walls-read-13",
+    "outcome": "not-fixed",
+    "what_was_done": "The page's sentence holds (measured: `tar cf - .factory | tar tf -` and `cp -r .factory <outside>` answer 0; the subshell and the here-string answer 10 class_denied). The record's which-is-which is wrong for the entry's form (4): `grep -r token .factory`, `rg token .factory`, `find .factory -type f -exec cat {} +` and `ls -R .factory` are REFUSED on this tree for the implementer (10 read-walls/ancestor_search in process, row alone and whole registry, and 2 through the real launcher), not forms that 'stand inside the stated limit'.",
+    "where": "rewrite/findings/outcomes/co-final-spec.json (WR-walls-read-13)"
+  },
+  {
+    "id": "WR-origin-report-F2-2",
+    "outcome": "not-fixed",
+    "what_was_done": "The reason holds: rules/script_origin.py logs workflow.launch_unread with `reason` alone (lines 97, 100, 133; reason='write' for both write faults), so a row naming a `failed` extra would say what no code writes, and the row as it stands, '(extra: reason)', names the extras the code writes. But the record says 'not-fixed' where ruling (3) of the round asks 'left-for-builder with where it goes'.",
+    "where": "rewrite/findings/outcomes/co-final-spec.json (WR-origin-report-F2-2)"
+  },
+  {
+    "id": "FL-3",
+    "outcome": "not-fixed",
+    "what_was_done": "The reason holds: state/registers.py:924-957 debt_report composes only DEBT_ROWS' four closure rows, the flags rows are not built, and nothing imports vsdd.flags.tree_checks into the report, so the paragraph would prescribe unbuilt behaviour. But the record says 'not-fixed' where ruling (3) of the round asks 'left-for-builder with where it goes'.",
+    "where": "rewrite/findings/outcomes/co-final-spec.json (FL-3)"
+  }
+]

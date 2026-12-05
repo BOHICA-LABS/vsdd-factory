@@ -50,7 +50,8 @@ in the evidence's `remove.rest`. A live temporary flag is due when its `remove_w
 is met, it is on, no rejected removal of it carries an `until` that is still ahead, and no open story
 removes it ([[artifact:flag]]). A due flag is a fixable finding of category `code` with the key the job's
 finding builder gives (`code:<record path>:sweep/flags.remove-due`); a reader takes it by `spec_ref`
-`remove-due` and the record's path. Where a definition pattern captures `value`, a flag whose entry at the
+`remove-due` and the record's path; a remove-due finding is fixable only when the run's own sweep data
+carries it and `vsdd.flags.lifecycle.cleanup_ready` says so (D8). Where a definition pattern captures `value`, a flag whose entry at the
 integration head still serves its `default` is not on. A flag whose `remove_when` is met and which is not
 on, and a live flag whose `lifetime` is `unknown`, are findings of category `traceability` that are not
 fixable. When fix stories are written: while `flags.removal` is `human`, no cleanup story for a flag

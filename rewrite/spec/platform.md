@@ -58,7 +58,7 @@ CLAUDE.md observation (round 3).
 | 32 forked skill dispatches | Proven | The fork's agent (tool list: Agent) dispatched and relayed; the fork returned synchronously |
 | 33 bundled and user browser servers | Open | Needs a browser and the user's own server; block below |
 | 34 encodeURIComponent | Proven | Present in the workflow script runtime |
-| 35 runner-dispatch pairing | Proven | Overlapping dispatches (R5): each `SubagentStart` carries the session id, its dispatch's agent type and a distinct agent id; a pending admission keys on session and agent type |
+| 35 runner-dispatch pairing | Proven | Overlapping dispatches (R5): a pending admission keys on session and agent type and is claimed at the runner's `vsdd spike open`, in either order of the asynchronous `SubagentStart` record |
 | 36 a step's hook payload | Proven | Typed step: `agent_type` is exactly `<plugin>:<agent>`; untyped: `workflow-subagent`; main session: no such key |
 | 37 a rewrite adds a key | Proven | The key reaches the script, declared or not, unless the object is closed: then the step fails |
 | 38 allow plus rewrite, default mode | Proven | Bash and `StructuredOutput` in a step run rewritten; the silent-hook control is refused |
