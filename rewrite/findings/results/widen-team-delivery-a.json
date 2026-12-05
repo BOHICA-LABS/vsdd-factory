@@ -1,0 +1,409 @@
+{
+ "logs": [
+  "Review of team-delivery-a: NOT DONE: three blockers and twelve majors. I judged the mark 2a59f57f, whose tree equals the worktree. The checks match the builder's numbers. The code has defects that destroy or corrupt state.\n\nBlockers:\n(1) WR-1: when the story worktree is not at <git_at>/.worktrees/<story>, bring_in runs `merge --ff-only R` (row 7) and `reset --hard P` (row 9) in the person's own checkout. At a hub every bring-in takes this path. A probe fast-forwarded the person's checked-out develop to a teammate's story commit.\n(2) WR-2: the put-back calls record_base with the story branch, so delivery.branch (the target) becomes story/S-9.01. The next delivery opened a pull request with base story/S-9.01 and recorded the story merged. develop does not hold the merge.\n(3) WR-3: the put-back checks only git cherry. It skips three of 5.3's proofs (clean worktree, rebased.from == P, rebased.to in L). A probe lost a tracked uncommitted change, and with no rebase record the base was overwritten with P.\n\nMajors on the path of ordinary use:\n- The put-back never records C's commits in hand_commits.\n- merged_by never names the person: the tool's merge writes person and clone empty. adopt._identity reads a key that preflight.run does not return, so person is always ''.\n- D5's reviewed-head leg is not built (a merge at the reviewed head is closed unreviewed). The second checker of 5.4 does not exist.\n- `host` is answered from the stored queued state with no D5 test. After queued, the tool's own later merge records `gates`. No test asserts `host`.\n- The printed `replaced` remedy leases on P and git refuses it (stale info). The row-11 unmeasured refusal carries no remedy. Only one remedy is run by a test.\n- Several guard tests cannot fail.\n\nOther majors: the T-BRANCH rows are checked in the wrong order (unheld comes out as unmeasured); remote.heads accepts a listing line with no tab; arrived() treats a push that was not taken as accepted; stale spec sentences under fixed findings (scenario 44, D7, story-deliver's 'not built yet'); unreported removals in story-deliver.md; D33-17 is marked fixed.\n\nCounts:\n- Interfaces (step 5): 25 checked, 15 as promised.\n- Outcomes (step 8): 3 checked, 0 confirmed. d33-fix-2-C2-4 lacks scenario 44 and its 'nothing recorded' part is unguarded. WB-delivery-pr-3 lacks the head leg and the second checker. D33-17 parts 2 to 4 fail and its remainder is part B's.\n- Rows of 1.4 that hold: 4 and 6. Partly: 13 (the replaced remedy fails). Fail: 1 (person), 2 (host), 3 (reviewed head), 5 (hand_commits; target corrupted).\n\nBreaks:\n- The unit's table held 13/13 and hub-deliver's table 12/12, both run through run_breaks.py.\n- I added four breaks of my own in the scratch clone. Not held: unmoved recording pushed on a lost fetch (2 passed), and by_tool answering `host` for every tool merge (test_host_queues passed). Held: skipping M-LANDED, and recording a hand commit twice.\n\nDepartures that are right: the extra keywords (cycle, target, home on arrived/unmoved; home on remote.heads, fetch_many and AD.landed), the `timeout=60` defaults, and the inlined queued message in story.js. Departures that are wrong and unreported: the person/clone rule inverted in by_tool, adopt.landed and both schemas, and D5's head leg left out.\n\nThe builder's TD-1 (close-out) and WB-team-delivery-a-1 (hub-deliver's, and red on the base, measured) are dispositioned correctly.\n\nEnvironment step: the unit's 27 tests pass with GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, stdin closed and TMPDIR a symlink to a folder with a space. de_DE.UTF-8 is not installed here; only C.utf8 exists.\n\nI wrote only the findings file. I read and ran nothing in the main checkout beyond the sanctioned launch file, plan, paths.txt, the RESOLUTIONS-team.md the plan cites, and the run_breaks tool. Both scratch directories are removed and no __pycache__ is under next/plugins.. 22 findings, 15 blocker or major.",
+  "Round 1 for team-delivery-a: 14 of 22 fixes confirmed, 10 still open.",
+  "Round 2 for team-delivery-a: 7 of 11 fixes confirmed, 9 still open."
+ ],
+ "result": {
+  "unit": "widen-team-delivery-a",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/team-delivery-a",
+  "base": "92701c3536230e82f4d2efe6ca452b63c8f6f177",
+  "marks": {
+   "built": "2a59f57f03d91c767a34eeb77220f31be33fe0dd",
+   "fix-1": "937476c2ca963dfcb176ff3cd000e4f33b174f57",
+   "fix-2": "275020cca1339dd5b384a8c708bb43a15bdf3a04"
+  },
+  "record_files": {
+   "outcomes": [
+    "widen-team-delivery-a.json",
+    "widen-team-delivery-a-fix.json",
+    "widen-team-delivery-a-confirm.json",
+    "widen-team-delivery-a-fix-2.json",
+    "widen-team-delivery-a-confirm-2.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-widen-team-delivery-a.json",
+    "rewrite/findings/sources/extra-widen-team-delivery-a-review.json",
+    "rewrite/findings/sources/extra-widen-team-delivery-a-fix.json",
+    "rewrite/findings/sources/extra-widen-team-delivery-a-confirm.json",
+    "rewrite/findings/sources/extra-widen-team-delivery-a-fix-2.json",
+    "rewrite/findings/sources/extra-widen-team-delivery-a-confirm-2.json"
+   ]
+  },
+  "build": {
+   "summary": "Built part A of M4's team delivery: BR.bring_in (the eleven-row T-BRANCH table in D/branch.py, never raising), the push-table wrappers unmoved/arrived (A1,A2), adoption by covered patch id (A3,A4; AD.landed/by_tool in D/adopt.py), the queued state at P19b (A5) with story.js ending the run `partial`, TM.refusal/lost in D/team.py, remote.{fetch(timeout),heads,fetch_many,upstream_of}, governed.approved_by, the delivery-data/closure-record schema edits (+fixtures), the T-DELIVERY/T-BRANCH spec rows and the queued passages. Tests: dl (14), br (13), tw (3), plus the held pr/flow/story_ready/schema/lint line. Breaks: 13/13 held. All 9 residual reds are verified base-reds owned by hub-deliver/others (WB-team-delivery-a-1 records the pr-conflict AttributeError). Names as built for part B: BR.{bring_in(root,cycle,story,*,remote,fetched,target,home=None)->Arrival(state,commits,detail,head), left(ctx), asked(root,closure,branch), REMOTE_BUDGET=20.0, BLOCKED}; remote.{heads,fetch_many,upstream_of}; TM.{refusal(ctx,root,story,run,config), lost(root,cycle,story)}. Mark recorded; no changes after it.",
+   "mark": "2a59f57f03d91c767a34eeb77220f31be33fe0dd",
+   "files_changed": 30,
+   "tests": [
+    {
+     "test": "dl:own (test_team_delivery_deliver.py::test_own_and_landed)",
+     "state": "passed"
+    },
+    {
+     "test": "dl:team (test_team_off_and_on)",
+     "state": "passed"
+    },
+    {
+     "test": "dl:approved (test_approved)",
+     "state": "passed"
+    },
+    {
+     "test": "dl:queued (test_delivery_pr_flow.py::test_host_queues)",
+     "state": "passed"
+    },
+    {
+     "test": "dl:path_table (test_path_table)",
+     "state": "passed"
+    },
+    {
+     "test": "tw:queued (tests/workflows/team_delivery.test.mjs)",
+     "state": "passed"
+    },
+    {
+     "test": "dl:outside (test_outside_unreviewed)",
+     "state": "passed"
+    },
+    {
+     "test": "dl:spec_reader (test_spec_reader)",
+     "state": "passed"
+    },
+    {
+     "test": "dl:landed (in test_own_and_landed)",
+     "state": "passed"
+    },
+    {
+     "test": "dl:arrived (test_team_delivery_branch.py::test_through_a_delivery_push_arrived)",
+     "state": "passed"
+    },
+    {
+     "test": "dl:first_push (test_first_push_lost_answer)",
+     "state": "passed"
+    },
+    {
+     "test": "dl:refused (test_team_mode_refusals)",
+     "state": "passed"
+    },
+    {
+     "test": "dl:remedies (test_remedies)",
+     "state": "passed"
+    },
+    {
+     "test": "dl:hub (test_bringin_in_a_members_checkout)",
+     "state": "passed"
+    },
+    {
+     "test": "br:table (test_table)",
+     "state": "passed"
+    },
+    {
+     "test": "br:ff (test_ff_keeps_each_hand_commit_id)",
+     "state": "passed"
+    },
+    {
+     "test": "br:merge (row 8 in test_table + test_diverged)",
+     "state": "passed"
+    },
+    {
+     "test": "br:own_rebase (test_own_rebase_never_pushed)",
+     "state": "passed"
+    },
+    {
+     "test": "br:put_back (in test_own_rebase_never_pushed)",
+     "state": "passed"
+    },
+    {
+     "test": "br:lost (lost-fetch leg of test_through_a_delivery_push_arrived + test_first_push_lost_answer)",
+     "state": "passed"
+    },
+    {
+     "test": "br:blocked (test_unmeasured, test_store_faults, test_replaced_requires_both_sides_strangers)",
+     "state": "passed"
+    },
+    {
+     "test": "br:proofs (test_put_back_needs_cherry)",
+     "state": "passed"
+    },
+    {
+     "test": "br:store (in test_store_faults)",
+     "state": "passed"
+    },
+    {
+     "test": "br:kill (test_kill_points)",
+     "state": "passed"
+    },
+    {
+     "test": "br:listing (test_listing_tied_to_remote_head + test_fetch_many)",
+     "state": "passed"
+    },
+    {
+     "test": "br:names (test_recording_notes_a_tab_and_an_accent)",
+     "state": "passed"
+    },
+    {
+     "test": "br:remedies (remedy lines in dl::spec_reader, run in dl::remedies)",
+     "state": "passed"
+    },
+    {
+     "test": "br:budget (test_left_once_and_never_in_measured)",
+     "state": "passed"
+    },
+    {
+     "test": "held: test_story_ready.py, test_delivery_pr_update.py, test_delivery_pr_flow.py (A1-A5 unedited)",
+     "state": "passed"
+    },
+    {
+     "test": "base-red, not mine: test_conflict, test_lock_span, test_path_shapes_on_every_path, test_delivery_governed_cmd.py::test_launcher_{delivers_a_wait_and_a_merge,new_fix_relays_the_survey}, test_delivery_governed_need.py::{test_worked_the_hand_table,test_hotfix_local_merges_onto_the_hotfix_branch_only}, test_lint_check_cmd.py::TestRuffExamples::test_known_table_is_current, test_lint_xref.py::TestMentionExamples::test_a_design_command_passes_while_the_build_runs_alone",
+     "state": "failed"
+    }
+   ],
+   "breaks": [
+    {
+     "applied": "A1-believes-unmeasured: unmoved's confirmed-belief record dropped (branch.py)",
+     "test_that_failed": "tests/unit/test_team_delivery_deliver.py::test_first_push_lost_answer"
+    },
+    {
+     "applied": "A2-arrived-refuses: the ARRIVED row answers refused again (pr.py)",
+     "test_that_failed": "tests/unit/test_delivery_pr_update.py::test_arrived_refuses"
+    },
+    {
+     "applied": "A3-adopts-any-merged-one: _opened returns P16's refusal instead of the adoption (pr.py)",
+     "test_that_failed": "tests/unit/test_delivery_pr_flow.py::test_merged_elsewhere"
+    },
+    {
+     "applied": "A4-adopt-dropsthings-extra: _adopted answers the plain merged answer (pr.py)",
+     "test_that_failed": "tests/unit/test_team_delivery_deliver.py::test_outside_covered_patch"
+    },
+    {
+     "applied": "A5-queued-refuses: P19b refuses instead of queued (pr.py)",
+     "test_that_failed": "tests/unit/test_delivery_pr_flow.py::test_host_queues"
+    },
+    {
+     "applied": "BR-records-holder-commits: row 7 skips the hand_commits record (branch.py)",
+     "test_that_failed": "tests/unit/test_team_delivery_branch.py::test_ff_keeps_each_hand_commit_id"
+    },
+    {
+     "applied": "BR-merges-into-rebased: row 9 merges into the rebased branch instead of putting it back (branch.py)",
+     "test_that_failed": "tests/unit/test_team_delivery_branch.py::test_own_rebase_never_pushed"
+    },
+    {
+     "applied": "BR-reset-without-cherry: the put-back skips fact 17's cherry proof (branch.py)",
+     "test_that_failed": "tests/unit/test_team_delivery_branch.py::test_put_back_needs_cherry"
+    },
+    {
+     "applied": "BR-pushed-before-merge: row 7 records pushed before the ff-merge (branch.py)",
+     "test_that_failed": "tests/unit/test_team_delivery_branch.py::test_kill_points"
+    },
+    {
+     "applied": "BR-new-deadline-each-call: left() renews the deadline on every call (branch.py)",
+     "test_that_failed": "tests/unit/test_team_delivery_branch.py::test_left_once_and_never_in_measured"
+    },
+    {
+     "applied": "TM-skips-the-claim: the claim row is skipped (team.py)",
+     "test_that_failed": "tests/unit/test_team_delivery_deliver.py::test_team_mode_refusals"
+    },
+    {
+     "applied": "AD-landed-drops-unreviewed: _how answers `gates` constantly (adopt.py)",
+     "test_that_failed": "tests/unit/test_team_delivery_deliver.py::test_outside_covered_patch"
+    },
+    {
+     "applied": "SJ-queued-branch-dropped: the queued line removed from story.js",
+     "test_that_failed": "tests/workflows/team_delivery.test.mjs (runner node)"
+    }
+   ],
+   "spec_readback": "Spec files made to say what runs (spec_lint 0 problems): T-DELIVERY `refuses` cell now ends \"...the story's run ends `partial`, the story keeps its claim, and the next delivery asks the module again (the delivery, not the survey: `stuck` is unchanged).\"; T-BRANCH's last sentence now reads \"...the result lists the story as not pushed; the next survey measures where the `runs` cell has it look, and a first push whose answer and fetch were both lost is measured at the branch's next push.\"; commands/story-deliver.md's state list gains \"`queued`: the host accepted the merge and has not made it; no decision opens, and the next delivery adopts the merge (T-DELIVERY);\" and `queued` in the `ok: true` list; workflows/story.md's deliver step says \"ends `partial` with no decision on `queued` -- the pull request merges by itself at the host, and the next run's delivery adopts it\". Schema sayings live in next/plugins (single source): delivery-data `state` gains `queued`; closure-record's `delivery` gains `pushed`, `merged_by` {person, clone, how}, `landed` and `hand_commits[{commit, author}]` (ids ^(?:[0-9a-f]{40}(?:[0-9a-f]{24})?)$) and a `release.page` object, copied into the spec pointer's schema.",
+   "check_output": "pytest line: \"9 failed, 1207 passed, 7 skipped, 1 xfailed in 502.08s\" \u2014 the 9 are the base-reds named in tests[]. state=failed. node: \"pass 149 / fail 0\". breaks: {\"breaks\": 13, \"held\": 13, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0} EXIT=0. build --check: \"all generated copies are current\". check.py static: \"2 failed, 838 passed, 7 skipped, 1 deselected, 1 xfailed\" (the same two base-reds), \"SKIP gen_reference: tools/gen_reference.py is not built (package D2)\", \"check: static failed\". spec_lint: \"0 problem(s)\". findings files parse as arrays; 0 __pycache__ under next/plugins. Shipped bytes: branch.py 23,365 + adopt.py 5,971 + team.py 3,099 new, plus 266 insertions/69 deletions across the touched files \u2014 about 34,400 bytes of the ~38,000 the two parts share.",
+   "tests_passed": 1207,
+   "tests_failed": 9,
+   "findings_fixed": 3,
+   "findings_left": [
+    "D33-17 remainder: T-BRANCH's survey step, adoption's rule `here` (RULES[`here`]), TC-2, T-WAVE, `hand_items` in every answer, REL-5 \u2014 built by team-delivery (part B) on this tree",
+    "TD-1's disposition (accept the unreviewed limit, or record every covered first-parent id) \u2014 close-out or the spec round"
+   ],
+   "new_findings": 2,
+   "departures_from_plan": [],
+   "spec_files_changed": [
+    "rewrite/spec/tables/team-delivery-checks.toml",
+    "rewrite/spec/commands/story-deliver.md",
+    "rewrite/spec/workflows/story.md",
+    "rewrite/spec/schemas/closure-record.schema.json"
+   ],
+   "deferred": [
+    "Part B of team-delivery (on this tree): T-BRANCH's survey step (row_team_delivery), T-WAVE, RULES[`here`], TC-2, hand_items in the answers and the scripts, REL-5",
+    "TD-1 (WB team-delivery-a finding): a host merge that lands several commits is adopted `unreviewed`; the limit is stated and its disposition is close-out's",
+    "The real story run and hub-deliver's/delivery-pr's tables of breaks at the meeting are the orchestrating session's"
+   ],
+   "needs": [
+    {
+     "from_unit": "none",
+     "what": "Nothing blocking. Nothing of this unit waits for another unit's promise; the base held every name the plan cites (hub-deliver's home= statements, team-claims' team_on/state_of/read).",
+     "blocking": false
+    }
+   ],
+   "foreign_defects": [
+    {
+     "id": "WB-team-delivery-a-1",
+     "file": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py (_conflict_files/_stale_output take a Site where pr.py passes home.git, a Path)",
+     "package": "M4 (hub-deliver's early cut)",
+     "blocking": false
+    }
+   ],
+   "cross_tests": [],
+   "blocked": false
+  },
+  "review": {
+   "verdict": "NOT DONE: three blockers and twelve majors. I judged the mark 2a59f57f, whose tree equals the worktree. The checks match the builder's numbers. The code has defects that destroy or corrupt state.\n\nBlockers:\n(1) WR-1: when the story worktree is not at <git_at>/.worktrees/<story>, bring_in runs `merge --ff-only R` (row 7) and `reset --hard P` (row 9) in the person's own checkout. At a hub every bring-in takes this path. A probe fast-forwarded the person's checked-out develop to a teammate's story commit.\n(2) WR-2: the put-back calls record_base with the story branch, so delivery.branch (the target) becomes story/S-9.01. The next delivery opened a pull request with base story/S-9.01 and recorded the story merged. develop does not hold the merge.\n(3) WR-3: the put-back checks only git cherry. It skips three of 5.3's proofs (clean worktree, rebased.from == P, rebased.to in L). A probe lost a tracked uncommitted change, and with no rebase record the base was overwritten with P.\n\nMajors on the path of ordinary use:\n- The put-back never records C's commits in hand_commits.\n- merged_by never names the person: the tool's merge writes person and clone empty. adopt._identity reads a key that preflight.run does not return, so person is always ''.\n- D5's reviewed-head leg is not built (a merge at the reviewed head is closed unreviewed). The second checker of 5.4 does not exist.\n- `host` is answered from the stored queued state with no D5 test. After queued, the tool's own later merge records `gates`. No test asserts `host`.\n- The printed `replaced` remedy leases on P and git refuses it (stale info). The row-11 unmeasured refusal carries no remedy. Only one remedy is run by a test.\n- Several guard tests cannot fail.\n\nOther majors: the T-BRANCH rows are checked in the wrong order (unheld comes out as unmeasured); remote.heads accepts a listing line with no tab; arrived() treats a push that was not taken as accepted; stale spec sentences under fixed findings (scenario 44, D7, story-deliver's 'not built yet'); unreported removals in story-deliver.md; D33-17 is marked fixed.\n\nCounts:\n- Interfaces (step 5): 25 checked, 15 as promised.\n- Outcomes (step 8): 3 checked, 0 confirmed. d33-fix-2-C2-4 lacks scenario 44 and its 'nothing recorded' part is unguarded. WB-delivery-pr-3 lacks the head leg and the second checker. D33-17 parts 2 to 4 fail and its remainder is part B's.\n- Rows of 1.4 that hold: 4 and 6. Partly: 13 (the replaced remedy fails). Fail: 1 (person), 2 (host), 3 (reviewed head), 5 (hand_commits; target corrupted).\n\nBreaks:\n- The unit's table held 13/13 and hub-deliver's table 12/12, both run through run_breaks.py.\n- I added four breaks of my own in the scratch clone. Not held: unmoved recording pushed on a lost fetch (2 passed), and by_tool answering `host` for every tool merge (test_host_queues passed). Held: skipping M-LANDED, and recording a hand commit twice.\n\nDepartures that are right: the extra keywords (cycle, target, home on arrived/unmoved; home on remote.heads, fetch_many and AD.landed), the `timeout=60` defaults, and the inlined queued message in story.js. Departures that are wrong and unreported: the person/clone rule inverted in by_tool, adopt.landed and both schemas, and D5's head leg left out.\n\nThe builder's TD-1 (close-out) and WB-team-delivery-a-1 (hub-deliver's, and red on the base, measured) are dispositioned correctly.\n\nEnvironment step: the unit's 27 tests pass with GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, stdin closed and TMPDIR a symlink to a folder with a space. de_DE.UTF-8 is not installed here; only C.utf8 exists.\n\nI wrote only the findings file. I read and ran nothing in the main checkout beyond the sanctioned launch file, plan, paths.txt, the RESOLUTIONS-team.md the plan cites, and the run_breaks tool. Both scratch directories are removed and no __pycache__ is under next/plugins.",
+   "tests_rerun": "- build.py --check: 'all generated copies are current', exit 0.\n- check.py static: '2 failed, 838 passed, 7 skipped, 1 deselected, 1 xfailed', then 'check: static failed', exit 1. The two failures are the base reds named in the notes: test_lint_check_cmd.py::TestRuffExamples::test_known_table_is_current and test_lint_xref.py::TestMentionExamples::test_a_design_command_passes_while_the_build_runs_alone. All 28 ruff findings outside RUFF_KNOWN are in other units' files.\n- pytest test_team_delivery_deliver.py test_team_delivery_branch.py: '27 passed in 30.30s'.\n- node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 'tests 301, pass 301, fail 0'.\n- spec_lint.py: '0 problem(s)'.\n- Held files (test_delivery_pr_flow.py, test_delivery_pr_update.py, test_schema_fixtures.py): '4 failed, 259 passed'. All four are base reds:\n  - test_lock_span: uv is not on PATH for launch.sh; listed in the notes.\n  - test_host_absent_or_logged_out: the real gh is reached; listed in the notes.\n  - test_conflict and test_path_shapes_on_every_path: AttributeError 'PosixPath' object has no attribute 'git'. I reproduced both on the base 92701c35 in a scratch clone ('2 failed in 8.50s'). These are hub-deliver's (WB-team-delivery-a-1).\n- ruff --select F821,F822 over the unit's files: clean. Default ruff rules: 10 findings in the unit's new test files plus 1 in the stray probe file; the product files are clean.\n- run_breaks.py team-delivery-a: {breaks 13, held 13, not_held 0, control_failed 0, cannot_apply 0, not_run 0}, EXIT=0.\n- run_breaks.py hub-deliver (hub_deliver_breaks.json): {breaks 12, held 12}, EXIT=0.\n- Step 12 environment run: 27 passed.\n- Thirteen probes in a scratch clone of refs/widen/team-delivery-a/last. Their outputs are quoted in the findings.",
+   "interfaces_checked": 25,
+   "interfaces_as_promised": 15,
+   "outcomes_checked": 3,
+   "outcomes_confirmed": 0,
+   "findings": 22,
+   "blockers": 3,
+   "majors": 12
+  },
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "All 22 review findings of WR-team-delivery-a are fixed and marked. Blockers: (1) bring_in now takes the story worktree from the project/hub root (worktrees.story_path(root, story)) and keeps home for reads alone \u2014 with no worktree row 7 moves the ref by compare-and-swap and rows 8/9 answer blocked, asked()/\u200b_branch_of read the member's configuration, verified on the real hub layout and by a checkout-unchanged assertion; (2) the put-back records the target branch, not the story branch, in record_base; (3) row 9 demands all three 5.3 proofs (rebased record from==P and to in L, clean worktree, fact 17's cherry) and never defaults the base to P. Majors: the put-back records hand_commits (5.2's order); by_tool names the person from the preflight identity line and the clone id on a team, adoptions name neither, _identity reads lines[id=identity].message, both closure-record schemas state the rule (the spec copy gained the required list); _how has the reviewed-head leg (dl:spec_reader rebuilt as a decision-function comparison over generated cases); queued+_how interacts so a moved pull-request head is unreviewed, by_tool answers host after queued; remedies lease on R, the unmeasured fault row goes through _blocked with git's line, br:remedies/dl:remedies run every M-BLOCKED and M-MODE remedy as typed; rows 1\u20132 answer before row 3; remote.heads enforces the one-tab grammar with commits.is_commit and is tied to commits.remote_head over the same listings; arrived() accepts only a remote head that is or holds L; the store/refused/first-push/path_table/tw:queued guards all got failing cases. Minors: named catches only, pr.remote_of public, dead code removed, the probe deleted, ruff clean, the edited landed tests named, hand_commits recorded oldest first (--reverse --topo-order), tests renamed to the plan's dl:/br: names. Specs: T-DELIVERY's adoption and who-merged sentences, T-BRANCH's patch clause, scenario 44's first-push case, story-deliver.md rewritten to the built behaviour with the three base passages restored (spec_lint 0; file back under its cap). D33-17 recorded left-for-builder to team-delivery. Breaks: 24/24 of this unit's table and 12/12 of hub-deliver's held. Foreign defect WR-team-delivery-a-F1-1 filed (deliver.py home plumbing; two line-reds). Interface changes other units are built against: bringin_remedy gained the fetched (R) argument; branch.arrived gained the line= argument; asked() gained home=; pr._remote_of has the public spelling remote_of (alias kept); adopted merged_by carries person/clone empty. hub-deliver's own tests at my base: 19 passed, 0 failed \u2014 no red at base to declare. Plugin 7.36 MB (cap 10 MB); +288/\u221283 product lines.",
+     "mark": "937476c2ca963dfcb176ff3cd000e4f33b174f57",
+     "tests_passed": 1249,
+     "tests_failed": 12,
+     "checks": "1) tools/build.py: regenerated after the schema edit ('build: 0 file(s) regenerated'); build.py --check: all generated copies are current. 2) tools/check.py static: 2 failed, 838 passed, 7 skipped \u2014 both failures are ruff findings outside RUFF_KNOWN and its test (tests/lint/test_lint_check_cmd.py::test_known_table_is_current, tests/lint/test_lint_xref.py::test_a_design_command_passes_while_the_build_runs_alone), named in the launch notes as hub-state's and below hub-deliver's, not this unit's. 3) Final pytest line through the queue, one process (18 files): 1249 passed, 12 failed, 7 skipped, 1 xfailed. Of the 12: two come from the foreign deliver.py home defect filed as WR-team-delivery-a-F1-1 (test_delivery_pr_update.py::test_conflict, test_delivery_pr_flow.py::test_path_shapes_on_every_path, both AttributeError 'PosixPath' object has no attribute 'git' at deliver.py:568/:648); the other ten are named in the launch notes' red lists \u2014 test_delivery_pr_flow.py::test_lock_span (verified red alone: the launch.sh 'uv is not installed' environment, not a product failure), test_delivery_pr_cmd.py::test_launcher and ::test_pending, test_delivery_governed_cmd.py::test_launcher_delivers_a_wait_and_a_merge and ::test_launcher_new_fix_relays_the_survey, test_delivery_governed_need.py::test_hotfix_local_merges_onto_the_hotfix_branch_only and ::test_worked_the_hand_table, test_delivery_governed_newfix.py::test_a_corrupt_step_record_answers_ok_false, plus the two lint tests above. No failure of this unit's own. First act: hub-deliver's own tests once before writing \u2014 19 passed, 0 failed (no red at base to declare; its cross test with wf-verify is not in the line). 4) node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 301 pass, 0 fail (tw:queued among them, asserting next.kind 'workflow'). 5) spec_lint.py: 0 problems. Breaks: run_breaks.py team-delivery-a \u2014 24 breaks, 24 held, 0 not held, 0 cannot apply; run_breaks.py hub-deliver \u2014 12 breaks, 12 held, 0 not held. Bytecode sweep: 0 __pycache__ under next/plugins. Outcome files parse as arrays. Plugin 7.36 MB of the 10 MB cap; the unit's product delta +288/\u221283 lines. Owed at the meeting: nothing skips \u2014 no test waits for another unit and no plan name is held as a promise; the orchestrating session adds the hunk lines for the two schema fixtures and the '* any' lines for the stamped generated outputs (WR-18), and the Hunks named for part B's launch are in the resolutions for WR-20. Scratch directory removed by its own path. Mark: 937476c2ca963dfcb176ff3cd000e4f33b174f57.",
+     "foreign_defects": [
+      {
+       "id": "WR-team-delivery-a-F1-1",
+       "file": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py",
+       "package": "M4",
+       "blocking": true
+      }
+     ],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "I judged the mark refs/widen/team-delivery-a/last (937476c2). The worktree equals the mark's tree byte for byte on all 40 changed paths, and I changed nothing in it apart from the two findings files I was asked to write. Breaks ran in a clone of the mark, made as ORCHESTRATION.md section 3 gives it (the task's form). No target of the pytest line was dropped. tools/build.py was not run, because I changed no source.\n\nResults of the commands:\n- build.py --check: \"build --check: all generated copies are current\", exit 0.\n- check.py static, run alone: exit 1, but none of the failures are in this unit's files.\n  - 30/30 structural checks passed.\n  - Ruff: 28 findings outside RUFF_KNOWN, all in files this unit did not change.\n    - F821 undefined names in gates/gate_release.py (`hubgate`; last commit 'hub-deliver: early-probe').\n    - F821 in gates/schedule.py, baseline.py and gate_ingest.py ('hub-gates: early-probe').\n    - F821 in gates/cmd_repos_split.py and cli/cmd_repos_scan.py ('hub-run: early-probe').\n    - F401/F841 in flags/lifecycle.py, state/hub.py and state/surveys/multi.py.\n    - The F821s are written to the sources file as C1-3 to C1-5.\n  - Lint pytest: \"2 failed, 838 passed, 7 skipped, 1 deselected, 1 xfailed\". The two failures, test_lint_check_cmd.py::TestRuffExamples::test_known_table_is_current and test_lint_xref.py::TestMentionExamples::test_a_design_command_passes_while_the_build_runs_alone, are both in the notes' red list (d).\n- Ruff over the unit's 12 files, with --select F821,F822 and with the default rules: \"All checks passed!\" both times.\n- Pytest line (test_team_delivery_deliver.py, test_team_delivery_branch.py), through the queue: \"39 passed in 57.32s\".\n- Node (tests/workflows/*.test.mjs, tests/conformance/*.test.mjs): tests 301, pass 301, fail 0.\n- spec_lint: \"0 problem(s)\".\n- run_breaks.py over the unit's table: {\"breaks\": 24, \"held\": 24, \"not_held\": 0}.\n\nMy own breaks: 26 in the clone. 23 held. Three did not:\n- WR1a: looking the story worktree up under home leaves test_hub green.\n- WR6c: breaking the patch term of _how leaves test_spec_reader green; test_outside holds it.\n- WR10a: dropping the tab checks in remote.heads is caught by nothing, because the asked-ref check still raises; the tab checks are redundant, not a defect.\n\nProbes, in the clone: no-worktree update-ref under a checked-out branch (C1-1); test_hub's arrangement under the location break (WR-1); _how on a tree that is gone (WR-16); fact 19's decoy on a real remote (WR-10); a corrupt closure's remedy (C1-2).\n\nLanded tests, through the queue:\n- Passed: test_host_queues, test_update_push_states, test_arrived_refuses, test_arrived_push_state_answers_p13b, test_push_table, tf::test_path_table, test_kill_points, test_refusals_at_the_pull, test_merged_elsewhere.\n- Failed: tests/unit/test_delivery_pr_flow.py::test_lock_span, run with others and again alone, at \"vsdd-factory: uv is not installed, so the vsdd tool cannot run\" from the copied launcher (assert 2 == 0). It is in the notes' red list (b) and is not this unit's.\n\nThe rows of 1.4 hold through the tests above. There is no __pycache__ under next/plugins. Both scratch directories were removed by their own paths.",
+     "checked": 22,
+     "confirmed": 14,
+     "still_open": 10
+    }
+   },
+   {
+    "round": 2,
+    "fix": {
+     "summary": "All ten findings fixed; 0 rejected, 0 not-fixed. Fixes: WR-1 (branch._branch_of names the branch from hub.unit_site like admission, and test_hub now asserts the story worktree's files and cleanness after the bring-in; break BR-worktree-looked-up-under-home), WR-10 (remote.heads skips a well-formed line of another ref per fact 19; test_listing adds the real decoy on the bare remote and ties both readers exactly, no tolerance; break BR-decoy-line-raises), WR-13 (story-deliver.md: closed-at-this-head refused, closed-elsewhere leaves a new pull request, claim sentence and the T-BRANCH/T-PUSH parenthetical restored; spec_lint 0, file back under its 16 KB cap), C1-1 (before any no-worktree ref move the table reads git worktree list --porcelain and answers unmeasured blocked with the checkout's path; test_checked_out_branch_blocks_the_ref_move; break BR-moves-a-checked-out-branch), WR-16 (adopt._how catches (GitError, StoreRefused) around the patch measure; test_outside_gone_worktree; break AD-patch-giterrata-only), WR-12 (path_table drives conflict/queued/refused through fp.work with a fresh opened run per leg and checks bin/vsdd exits 0 and 1; test_queued_leaves_no_decision runs vsdd status --json after a queued run; the busy-store case waits on an Event; the unreadable-claim case corrupts the real claim file), WR-8 (dl:test_remedies makes a real sync refusal \u2014 state branch removed \u2014 and runs sync.remedy's line as typed; br:test_remedies runs the drop remedy after a real drop answer), C1-2 (the fault row routes StoreBusy/StoreCorrupt/StoreRefused to the store's own line and remedy; test_store asserts no --unshallow in the three store cases; break BR-unshallow-for-every-fault), WR-6 (test_spec_reader generates the landed patch and the covered mark independently over equal/different/none; break AD-patch-term-always-true), WR-22 (remaining tests renamed to the exact plan names: dl team/queued/landed/arrived/first_push, br ff/merge/own_rebase/proofs/kill/listing/names; WB-delivery-pr-3's where field corrected to the four current test names). Each fix's break was applied by run_breaks.py and failed its named test; 30/30 rows held, and hub-deliver's 12-row table also holds on my tree. Red at base, not mine: 15 distinct reds in the full line are all accounted for \u2014 10 named in the launch notes' red lists (pr_flow::test_lock_span, governed_cmd x2, governed_deps, governed_need x2, governed_newfix, pr_cmd x2, and the two lint tests), 5 verified red on a base-pure clone (pr_flow::test_path_shapes_on_every_path, pr_update::test_conflict, governed_pr's three hotfix tests; shared cause is hub-deliver's home=Path/Site mismatch in deliver._conflict_files, filed as WR-team-delivery-a-F2-1 with the measurement). One held test my schema tightening had broken (test_delivery_pr_findings.py::test_conflict_files, canned hand-commit marker predating the closure-record schema) is repaired as a one-line hunk on a file with no paths.txt line \u2014 named here as a hunk. Interfaces section 3 kept; the launched promise BR.left/asked/remote.heads/remote.fetch_many/TM.lost signatures unchanged for part B. PLUGINS SIZE: unchanged shipped set, no bytes of concern. Scratch temps of mine removed; no __pycache__ under next/plugins.",
+     "mark": "275020cca1339dd5b384a8c708bb43a15bdf3a04",
+     "tests_passed": 1332,
+     "tests_failed": 20,
+     "checks": "Last full line (through the queue, one process): 20 failed, 1332 passed, 7 skipped, 1 xfailed in 691s. Of the 20 rows, 19 are distinct and attributed: 11 named in the launch notes' red-at-base lists (pr_flow::test_lock_span; governed_cmd::test_launcher_delivers_a_wait_and_a_merge and ::test_launcher_new_fix_relays_the_survey; governed_deps::test_approved_the_rows_and_the_decisions; governed_need::test_worked_the_hand_table and ::test_hotfix_local_merges_onto_the_hotfix_branch_only; governed_newfix::test_a_corrupt_step_record_answers_ok_false; pr_cmd::test_launcher and ::test_pending; lint_xref::test_a_design_command_passes_while_the_build_runs_alone; lint_check_cmd::TestRuffExamples::test_known_table_is_current), 5 verified red on a base-pure clone of 92701c35 (pr_flow::test_path_shapes_on_every_path; pr_update::test_conflict; governed_pr's three hotfix tests \u2014 shared cause the home=Path/Site mismatch in deliver._conflict_files, filed as WR-team-delivery-a-F2-1), and 1 (pr_findings::test_conflict_files) fixed by the schema-marker hunk after this run and green solo and with its whole file (8 passed). Other checks: tools/build.py --check 'all generated copies are current'; tools/check.py static '2 failed, 838 passed' with the two failures the two lint reds named above; spec_lint '0 problem(s)'; node --test over workflows and conformance: pass 301, fail 0; breaks: this unit's table 30/30 held (0 not-held, 0 cannot-apply, 0 not-run) and hub_deliver_breaks.json 12/12 held; both findings JSON files parse as arrays. No target of the line was dropped \u2014 every glob matched files in my worktree. Mark recorded as 275020cca1339dd5b384a8c708bb43a15bdf3a04 (the 30-row breaks table and the extra sources entry predate it).",
+     "foreign_defects": [
+      {
+       "id": "WR-team-delivery-a-F2-1",
+       "file": "next/plugins/vsdd-factory/py/vsdd/delivery/deliver.py",
+       "package": "G7",
+       "blocking": false
+      }
+     ],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "Tree judged: the worktree equals the last mark, refs/widen/team-delivery-a/last = 275020cc. Every modified and untracked file was compared and none differ. The fix round is git diff 937476c2..275020cc, and I read all of it. Breaks were made in a clone of the mark (mktemp -d, git clone --local, fetch of refs/widen/team-delivery-a/last, checkout --detach FETCH_HEAD), as ORCHESTRATION.md section 3 gives it, and run with next/.venv/bin/python -B -m pytest from the clone's next/. A probe confirmed the clone's code was the one imported.\n\n(1) tools/build.py --check: 'build --check: all generated copies are current', exit 0.\n\n(2) tools/check.py static: exit 1. 30/30 checks passed. 'FAIL ruff: findings outside RUFF_KNOWN' (28 findings): none is in a file of this unit; they are in cli/cmd_repos_scan.py, flags/lifecycle.py, gates/{baseline,cmd_repos_split,env,feature_route,gate_contracts,gate_ingest,gate_integration,gate_release,gate_wave,hubdue,hubgate,repos,schedule}.py, state/hub.py and state/surveys/multi.py. The lint pytest run: 2 failed, 838 passed, 7 skipped, 1 deselected, 1 xfailed. The two failures are tests/lint/test_lint_check_cmd.py::TestRuffExamples::test_known_table_is_current and tests/lint/test_lint_xref.py::TestMentionExamples::test_a_design_command_passes_while_the_build_runs_alone. Both are in the launch notes' red list (d) with their owners (hub-state's own build; red on the tree hub-deliver was cut from). They are not this unit's, are already recorded there, and were not written again.\n\n(3) pytest over tests/unit/test_team_delivery_deliver.py and tests/unit/test_team_delivery_branch.py, through the queue: 44 passed in 64.22s. No target was dropped.\n\n(4) node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: tests 301, pass 301, fail 0.\n\n(5) rewrite/tools/spec_lint.py: 0 problem(s).\n\nAlso run:\n- ruff --select F821,F822 and default ruff over delivery/{branch,adopt,team,remote}.py and the unit's test files: All checks passed.\n- run_breaks.py team-delivery-a over next/tests/unit/team_delivery_breaks.json: breaks 30, held 30, not_held 0, control_failed 0, cannot_apply 0.\n- tests/unit/test_delivery_pr_findings.py (changed by this round): 8 passed.\n- No __pycache__ under next/plugins after my runs.\n\nMy own breaks and probes, in the clone:\n- _branch_of put back to the member's factory.toml: 44 passed, so no test guards that part of WR-1.\n- BR-unshallow-for-every-fault written correctly: test_store fails on its '--unshallow' assertion. The table's form fails only by a TypeError.\n- Five table breaks applied by hand (BR-worktree-looked-up-under-home, BR-moves-a-checked-out-branch, BR-decoy-line-raises, AD-patch-giterrata-only, AD-patch-term-always-true): each fails its test for the stated cause. BR-worktree-looked-up-under-home is caught by the new checked-out guard.\n- Real fact-19 decoy alone on a bare remote: remote.heads raises while commits.remote_head answers None.\n- Story worktree really removed: adopt.landed answers merged/unreviewed, landed []. WR-16 holds.\n- Row 8 with no worktree, and a failing update-ref: both still name 'git fetch --unshallow'.\n- The old test_conflict_files stub fails the closure-record schema, so the unreported change was needed.\n\nRows of 1.4 (1, 2, 3, 4, 5, 6, 13) hold by their tests in the runs above.\n\nOne of my probes hung: git commit-tree read stdin under pytest -s. I stopped it with TaskStop on its own task id and ran it again with stdin closed.\n\nBoth scratch directories I made (/tmp/team-delivery-a.zsZq6G and /tmp/team-delivery-a.u0KLfQ) were removed by their exact paths.",
+     "checked": 11,
+     "confirmed": 7,
+     "still_open": 9
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "WR-team-delivery-a-1",
+    "severity": "major",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py",
+    "problem": "Part (a) is fixed: test_hub asserts the story worktree clean and holding the teammate's file, and BR-worktree-looked-up-under-home fails it. Part (b), _branch_of naming the branch from hub.unit_site(root, 'story', story).config, is in the code, but no test fails without it. With _branch_of put back to load_config(<home or root>/.factory/factory.toml) in a clone of the mark, both unit files pass (44 passed). Probe: root's [branches].story = 'feature/{id}' and home a checkout with no .factory; the fixed code answers feature/S-9.01, the old code story/S-9.01. This is off the path of ordinary use (1.4 has no hub row).",
+    "proposed_fix": "Add a br case, or extend dl:test_hub, where the configuration the story's site reads sets [branches].story = 'feature/{id}': the story branch is feature/<id> on the remote and in the member, and home is a checkout without .factory/factory.toml. Assert that bring_in answers brought_in on feature/<id>. Add break BR-branch-from-the-home-config (the old _branch_of body) to next/tests/unit/team_delivery_breaks.json naming that test.",
+    "packages": [
+     "M4"
+    ]
+   },
+   {
+    "id": "WR-team-delivery-a-10",
+    "severity": "major",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/remote.py",
+    "problem": "A well-formed line of another ref is now skipped, but remote.heads still raises 'names none of the branches asked for' when fact 19's decoy is the listing's only line. Probe on a real bare remote holding keep/refs/heads/story/S-9.01 and no story/S-9.01: ls-remote prints one line for refs/heads/keep/refs/heads/story/S-9.01; commits.remote_head answers None; remote.heads(['story/S-9.01']) raises; remote.heads(['story/S-9.01','develop']) answers {'story/S-9.01': ''}. So one branch's answer depends on what else was asked. It contradicts team-checks.toml ('No such line means the branch is not there') and plan 3.3 ('\"\" for no line'). test_listing's case (decoy_line alone, expect_raise=True) and its tie 'a raised one answers None' lock the disagreement in. This is off part A's path: there is no caller in part A, and part B's survey will call it.",
+    "proposed_fix": "In remote.heads, drop the rule `if out.strip() and not found: raise`. A well-formed listing answers '' for each asked branch that has no exact line. Raise only for a line that is not <id>\\t<ref>, a failing listing or a timeout. In br:test_listing, on the real bare remote: put the decoy there with and without the asked branch, ask for one branch and for several, and assert heads(...)[b] == (commits.remote_head(...) or '') on every well-formed listing; keep the malformed-line raises. Break: restore the 'names none' raise; test_listing must fail.",
+    "packages": [
+     "M4"
+    ]
+   },
+   {
+    "id": "WR-team-delivery-a-C1-2",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py",
+    "problem": "Class not closed. Store faults now carry the store's line: the break written correctly fails test_store on '--unshallow'. But 'git fetch --unshallow' is still the remedy of every other unmeasured answer, and it repairs none of them. (1) _fault_remedy's fallback covers every fault that is not the store's. Probe, a failing `git update-ref` in row 7: 'unmeasured: no commit could be named. Nothing was merged or pushed. git fetch --unshallow, then run the story again; cannot lock ref'. (2) Row 8 with no story worktree in _bring_in. Probe: '... git fetch --unshallow, then run the story again; the story worktree of S-9.01 is gone and the merge that brings the commits in needs it'. (3) Row 9's no-worktree answer in _put_back_or_drop gives the same remedy.",
+    "proposed_fix": "Change of approach: one mapping from cause to remedy. 'git fetch --unshallow' goes only to a fault raised by commits.contains (row 11): give _contains a typed fault and route on it. The gone-worktree blocks of rows 8 and 9 name the command that restores the story worktree (e.g. `git worktree add .worktrees/<id> <branch>`). Any other git fault names git's own line and 'run the story again'. Add one br case per arrangement asserting its remedy, and run the restore command as typed. Break: the unshallow remedy for every unmeasured answer.",
+    "packages": [
+     "M4"
+    ]
+   },
+   {
+    "id": "WR-team-delivery-a-22",
+    "severity": "minor",
+    "file": "rewrite/findings/outcomes/widen-team-delivery-a.json",
+    "problem": "Class not closed. Every plan name now exists as test_x, and WB-delivery-pr-3's where field names the current tests. But this round renamed test_first_push_lost_answer to test_first_push, and the outcome entry d33-fix-2-C2-4 still cites tests/unit/test_team_delivery_deliver.py::test_first_push_lost_answer, which no longer exists.",
+    "proposed_fix": "Change d33-fix-2-C2-4's where field to ::test_first_push. Then check every '::test_' name in every where field of the unit's outcome file against the names that pytest --collect-only -q collects from the two unit files, and leave none missing.",
+    "packages": [
+     "M4"
+    ]
+   },
+   {
+    "id": "WR-team-delivery-a-C2-1",
+    "severity": "major",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py",
+    "problem": "Introduced by the fix of WR-team-delivery-a-C1-1. _worktree_on answers '' (no checkout on the branch) when `git worktree list --porcelain` raises GitError. So when the guard cannot measure, the no-worktree ref moves of rows 3 and 7 go ahead: a check that allows when it cannot measure. No test reaches that branch. This is off the path of ordinary use.",
+    "proposed_fix": "Treat a failing listing as a fault: let the GitError rise to bring_in's fault row (unmeasured, nothing written), and ask only right before a ref move. Add a br case that makes the listing fail (monkeypatch gitrun.git for 'worktree') and asserts unmeasured with the ref, HEAD and delivery.pushed unchanged. Break: return '' on GitError.",
+    "packages": [
+     "M4"
+    ]
+   },
+   {
+    "id": "WR-team-delivery-a-C2-2",
+    "severity": "minor",
+    "file": "rewrite/spec/commands/story-deliver.md",
+    "problem": "Introduced by the fix round's trim to the 16 KB cap. The `queued` bullet lost 'and has not made it' and 'the next delivery adopts it'; it now reads '`queued`: the host accepted the merge; no decision opens;'. The Team use passage lost 'the result gains the state `queued`'. The page no longer says that the next delivery adopts the host's merge (plan 3.6, T-DELIVERY). The file is 16377 bytes against a 16384 cap.",
+    "proposed_fix": "Restore the bullet's two clauses. Gain the room by moving a passage to its topic page, or split the page as spec_lint advises. spec_lint must stay at 0 problems.",
+    "packages": [
+     "M4"
+    ]
+   },
+   {
+    "id": "WR-team-delivery-a-C2-3",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/branch.py",
+    "problem": "Introduced by the fix of WR-team-delivery-a-C1-1. The new block's remedy in _occupied ('restore the story worktree of the story this branch belongs to, or move story/<id> at <path> where it is checked out') is prose, not a line a person runs, and no br:remedies case runs it ([E11]; plan 3.7).",
+    "proposed_fix": "Name a runnable line, for example `git -C <path> merge --ff-only refs/remotes/<remote>/<branch>` for the checkout that stands on the branch. In br:test_remedies, from the arrangement of test_checked_out_branch_blocks_the_ref_move, run it as typed and assert that the next bring_in answers same or recorded, with T-NEVER held.",
+    "packages": [
+     "M4"
+    ]
+   },
+   {
+    "id": "WR-team-delivery-a-C2-4",
+    "severity": "minor",
+    "file": "next/tests/unit/team_delivery_breaks.json",
+    "problem": "Introduced by the fix round. The `new` of BR-unshallow-for-every-fault calls checks.bringin_remedy(_UNMEASURED, story, remote, branch_name) with four arguments, but the signature needs `pushed`. The break therefore holds because the fault row raises 'TypeError: bringin_remedy() missing 1 required positional argument', not because test_store measures the remedy. Written correctly, with '' as pushed, test_store fails on its '--unshallow' assertion.",
+    "proposed_fix": "Change the entry's `new` to `        remedy = checks.bringin_remedy(_UNMEASURED, story, remote, branch_name, \"\")` and confirm with run_breaks.py that it still holds by the assertion.",
+    "packages": [
+     "M4"
+    ]
+   },
+   {
+    "id": "WR-team-delivery-a-C2-5",
+    "severity": "major",
+    "file": "next/tests/unit/test_delivery_pr_findings.py",
+    "problem": "Introduced by the fix round, and unreported. This round changed next/tests/unit/test_delivery_pr_findings.py, which is not in this unit's lines of wave-6/paths.txt: test_conflict_files' hand_commits stub {'commit': 'z'} became a 40-hex id with an author. Neither the fixer's account nor any outcome or source file names this hunk. The change itself is needed: with the old stub the test fails ('fails closure-record: $.delivery.hand_commits[0].author: missing required property ...'), because this unit's closure-record schema now requires a well-formed commit and author. This is off the path of ordinary use.",
+    "proposed_fix": "Name the hunk in rewrite/findings/outcomes/widen-team-delivery-a.json with its reason (the closure-record schema's hand_commits items), so the orchestrating session can rule on it. Change nothing else.",
+    "packages": [
+     "M4"
+    ]
+   }
+  ]
+ }
+}

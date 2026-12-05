@@ -514,3 +514,22 @@ hand-commits-1  hunk next/plugins/vsdd-factory/workflows/*.js
 # where the row does not say it. Not owed when the round is written with `--f23 close-out`.
 flags-duties-b  hunk next/plugins/vsdd-factory/py/vsdd/flags/story_checks.py
 flags-duties-b  hunk rewrite/spec/tables/flag-story-checks.toml
+
+# team-delivery-a, owed at its build run's report (2026-12-05; the fork that took the report read each diff):
+# the state `queued` of the delivery-data schema reaches the prelude's stamped copy of that schema (S_DELIVERY,
+# one line) and, through the build, every workflow script and toy that carries the prelude; two schema fixtures
+# follow the two schema edits (the state list's refusal text; merged_by as the object the closure record now
+# holds); one landed test's canned hand_commits marker follows the closure-record schema's hand_commits items
+# (WR-team-delivery-a-C2-5: the fix round's hunk, needed, unreported by its fixer). Nobody else holds the
+# fixtures or the test; the prelude and the scripts are hunk lines of several units.
+team-delivery-a  hunk next/workflow-lib/prelude.js
+team-delivery-a  hunk next/plugins/vsdd-factory/workflows/ingest.js
+team-delivery-a  hunk next/plugins/vsdd-factory/workflows/multi.js
+team-delivery-a  hunk next/plugins/vsdd-factory/workflows/plan.js
+team-delivery-a  hunk next/plugins/vsdd-factory/workflows/spec.js
+team-delivery-a  hunk next/tests/workflows/toys/toy-build.js
+team-delivery-a  hunk next/tests/workflows/toys/toy-story.js
+team-delivery-a  hunk next/tests/workflows/toys/toy-verdict.js
+team-delivery-a  hunk next/tests/unit/fixtures/schemas/closure-record/valid_future-fields.json
+team-delivery-a  hunk next/tests/unit/fixtures/schemas/delivery-data/invalid_unknown-state.expect.txt
+team-delivery-a  hunk next/tests/unit/test_delivery_pr_findings.py

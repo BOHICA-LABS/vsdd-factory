@@ -6557,3 +6557,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 05:49 team-handoff's second round taken: the claim guard is wider than it stood, not stacked, its third round launched; the brownfield bare leg's second resume ended at the harness chore (spec gap) Written at 05:49.
 
 - 05:52 co-final-product-2-r2 clean, taken from its journal; the unit joined above the top, its suite runs Written at 05:52.
+
+- 05:55 team-delivery-a sealed, not joined: its join above hub-deliver stops (ORCH-533), its sync round waits for hub-deliver Written at 05:55.
