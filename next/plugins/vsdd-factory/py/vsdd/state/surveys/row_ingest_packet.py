@@ -214,8 +214,8 @@ def recovered_toolchain(root, cycle, detail) -> list:
     if state == "refused" and answer.get("error"):
         # ORCH-358: the sentence's one home is the helper; this frame's own
         # noun is the recovered toolchain, and the helper names the file.
-        return [f"- {refused_at_application('recovered toolchain', project,
-                                            answer['error'])}"]
+        sentence = refused_at_application('recovered toolchain', project, answer['error'])
+        return [f"- {sentence}"]
     if state != "ok" or not answer.get("commands"):
         return []
     return [

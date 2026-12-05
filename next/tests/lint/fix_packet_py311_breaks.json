@@ -1,0 +1,26 @@
+[
+  {
+    "id": "fix-packet-py311-1",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_ingest_packet.py",
+    "old": "        sentence = refused_at_application('recovered toolchain', project, answer['error'])\n        return [f\"- {sentence}\"]",
+    "new": "        return [f\"- {refused_at_application('recovered toolchain', project,\n                                            answer['error'])}\"]",
+    "tests": ["tests/lint/test_fix_packet_py311.py::test_no_fstring_field_needs_python_312"],
+    "why": "ORCH-558, the round's row: the two lines put back as they stood on the base — the helper's call inside the f-string, its replacement field broken across the two lines — and the reader names the field again (a line break, 217 to 218) where the fixed file reads clean."
+  },
+  {
+    "id": "fix-packet-py311-2",
+    "file": "next/tests/lint/test_fix_packet_py311.py",
+    "old": "                if len(top[\"quote\"]) == 1 and \"\\n\" in body:\n                    why.add(\"a line break\")\n                if top[\"quote\"] in body:",
+    "new": "                if top[\"quote\"] in body:",
+    "tests": ["tests/lint/test_fix_packet_py311.py::test_the_readers_samples_against_the_compilers"],
+    "why": "ORCH-558, the guard's own row: the reader's line-break answer taken out, and the sample 'LINE BREAK in a field of a single-quoted string (the finding)' reads accepted where the table calls it 3.12's — the samples test fails, so the guard cannot go quiet on the finding's own construct."
+  },
+  {
+    "id": "fix-packet-py311-3",
+    "file": "next/tests/lint/test_fix_packet_py311.py",
+    "old": "                if top[\"quote\"] in body:\n                    why.add(\"the string's own quote\")",
+    "new": "",
+    "tests": ["tests/lint/test_fix_packet_py311.py::test_the_readers_samples_against_the_compilers"],
+    "why": "ORCH-558, the guard's other row: the reader's own-quote answer taken out, and the sample 'THE STRING'S OWN QUOTE in a field' (with its three sisters of the table) reads accepted where the table calls it 3.12's — the samples test fails, so the guard cannot go quiet on a field that closes its string's quote."
+  }
+]
