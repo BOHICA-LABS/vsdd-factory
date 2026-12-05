@@ -6843,3 +6843,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - fix-create-own-file's second round taken: not closed (ORCH-657: the fold predicts the file system); its third round launched Written at 17:00.
 
 - the record made whole for a compaction; the method words' round of ORCH-655 being cut Written at 17:03.
+
+- lint-close's build launched, cut ahead, with a hosted builder; the resumed ingest leg ended on blocked.verify: a fork reads it Written at 17:06.
