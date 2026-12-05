@@ -365,3 +365,80 @@ def test_not_open_sentence_is_told_once(tmp_path):
     assert code == 10, err
     assert CLOSED_TAG + "not_open" in err, err
     assert err.count("It was settled approve at ") == 1, err
+
+
+def test_a_sweep_between_settle_and_resolution_keys_the_publish_job(tmp_path, monkeypatch):
+    """The race the resolve-before-settle order guards (WR-team-records-C2-1):
+    on a team clone a concurrent sync settles the id's publication and sweeps
+    the list between the settle and the resolution — staged as a stand-in on
+    ``settle_decision`` that settles and then takes the id out of
+    ``sync.unpublished`` — and the job is still keyed ``plan.S-9.01@c-1``,
+    the unresolved-id note untold. A bare id held by two cycles resolves to
+    nothing once the settle has run, which is why the id is resolved first."""
+    p = team_project(tmp_path)
+    from tests.unit import story_progress
+    import vsdd.state.decisions as decisions_module
+    from vsdd.state.clone import clone_update
+
+    story_progress.decision_open(p.root, "plan")
+    _standing_plan(p)
+
+    real_settle = decisions_module.settle_decision
+
+    def settle_then_sweep(root, ident, *args, **kwargs):
+        answer = real_settle(root, ident, *args, **kwargs)
+
+        def sweep(record):  # the concurrent sync took the settled id out
+            record.setdefault("sync", {})["unpublished"] = []
+
+        clone_update(root, sweep)
+        return answer
+
+    monkeypatch.setattr(decisions_module, "settle_decision", settle_then_sweep)
+    code, err, rendered = call(str(p.root), "plan.S-9.01 approve")
+    assert code == 0, err
+    text = json.dumps(rendered)
+    assert "does not resolve" not in text, text
+    settles = [one for one in _job_specs(p.root)
+               if (one.get("args") or {}).get("settle") == f"plan.S-9.01@{CYCLE}"]
+    assert settles, _job_specs(p.root)
+
+
+def test_an_unresolved_id_tells_the_note_on_a_team_clone_only(tmp_path, monkeypatch):
+    """Reaching `_publish`'s unresolved-id branch (WR-team-records-C2-1): the
+    resolution is refused once per project, the settle's own succeeding —
+    on a team clone the fallback note is told and no job is registered; on a
+    solo project team use is asked first and no note is told."""
+    import vsdd.state.decisions as decisions_module
+
+    real_resolve = decisions_module.resolve_decision
+    seen: list = []
+
+    def refuse_once_per_project(root, ident):
+        if root not in seen:
+            seen.append(root)
+            raise ValueError("patched: the resolution is refused once")
+        return real_resolve(root, ident)
+
+    p = team_project(tmp_path / "team")
+    from tests.unit import story_progress
+
+    story_progress.decision_open(p.root, "plan")
+    solo = rule_projects.story_project(tmp_path / "solo")
+    story_progress.decision_open(solo.root, "plan")
+
+    # The patch is installed after the projects stand: the fixtures' own
+    # settles of `brief` resolve too, and their calls are not this leg's.
+    monkeypatch.setattr(decisions_module, "resolve_decision", refuse_once_per_project)
+
+    code, err, rendered = call(str(p.root), "plan.S-9.01 approve")
+    assert code == 0, err
+    text = json.dumps(rendered)
+    assert "does not resolve" in text, text
+    assert _job_specs(p.root) == [], _job_specs(p.root)
+
+    code, err, rendered = call(str(solo.root), "plan.S-9.01 approve")
+    assert code == 0, err
+    text = json.dumps(rendered)
+    assert "is recorded" in text, text
+    assert "does not resolve" not in text, text

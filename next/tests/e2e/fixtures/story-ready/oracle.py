@@ -63,11 +63,20 @@ def main() -> int:
         check(f"median([]) raises ValueError({empty!r}): raised {exc!r}", False)
 
     unchanged = [4, 1, 3, 2]
-    median(unchanged)
-    check(f"a list passed in is unchanged (got {unchanged!r})", unchanged == [4, 1, 3, 2])
+    try:
+        median(unchanged)
+    except Exception as exc:
+        check(f"a list passed in is unchanged: raised {exc!r}", False)
+    else:
+        check(f"a list passed in is unchanged (got {unchanged!r})", unchanged == [4, 1, 3, 2])
 
     generator = (value for value in [2, 2, 3, 9])
-    check("a generator is accepted, median((g)) == 2.5", median(generator) == 2.5)
+    try:
+        got = median(generator)
+    except Exception as exc:
+        check(f"a generator is accepted, median((g)) == 2.5: raised {exc!r}", False)
+    else:
+        check("a generator is accepted, median((g)) == 2.5", got == 2.5)
 
     if misses:
         return 1

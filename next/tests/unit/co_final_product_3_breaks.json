@@ -1,0 +1,23 @@
+[
+  {
+    "id": "cofp-story-ready-oracle-generator-guard",
+    "file": "next/tests/e2e/fixtures/story-ready/oracle.py",
+    "old": "    generator = (value for value in [2, 2, 3, 9])\n    try:\n        got = median(generator)\n    except Exception as exc:\n        check(f\"a generator is accepted, median((g)) == 2.5: raised {exc!r}\", False)\n    else:\n        check(\"a generator is accepted, median((g)) == 2.5\", got == 2.5)",
+    "new": "    generator = (value for value in [2, 2, 3, 9])\n    check(\"a generator is accepted, median((g)) == 2.5\", median(generator) == 2.5)",
+    "tests": [
+      "tests/unit/test_co_final_product_3_round.py::test_the_story_ready_oracle_reports_a_raising_median_as_a_miss"
+    ],
+    "why": "WR-flags-duties-C1-2: a delivered median that raises on the generator call is a `miss:` line, never a crash; the try taken off, the oracle ends on a traceback with the `ok:` lines alone and the round's test fails."
+  },
+  {
+    "id": "cofp-survey-refusal-before-frames",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/survey.py",
+    "old": "    # A project path holding a control character cannot be relayed as one\n    # shell word — the caller grammar refuses every control character, inside\n    # quotes too — so no run opens in one that cannot close\n    # (widen-prelude-r5-C1-1): the refusal names the character.\n    if bad := [c for c in str(root) if ord(c) < 0x20 or ord(c) == 0x7F]:\n        from ..cli.dispatch import Refuse\n\n        raise Refuse(\n            \"the project path holds the control character \"\n            + \", \".join(f\"U+{ord(c):04X} {ascii(c)}\" for c in dict.fromkeys(bad))\n            + \"; use a project directory without control characters\"\n        )\n    workflow = str(getattr(args, \"workflow\", \"\"))\n    from .surveys import FRAMES\n\n    if workflow in FRAMES:  # the frame machine serves every built workflow\n        from . import surveys\n\n        return surveys.run_survey(inv, args)",
+    "new": "    workflow = str(getattr(args, \"workflow\", \"\"))\n    from .surveys import FRAMES\n\n    if workflow in FRAMES:  # the frame machine serves every built workflow\n        from . import surveys\n\n        return surveys.run_survey(inv, args)\n    # A project path holding a control character cannot be relayed as one\n    # shell word — the caller grammar refuses every control character, inside\n    # quotes too — so no run opens in one that cannot close\n    # (widen-prelude-r5-C1-1): the refusal names the character.\n    if bad := [c for c in str(root) if ord(c) < 0x20 or ord(c) == 0x7F]:\n        from ..cli.dispatch import Refuse\n\n        raise Refuse(\n            \"the project path holds the control character \"\n            + \", \".join(f\"U+{ord(c):04X} {ascii(c)}\" for c in dict.fromkeys(bad))\n            + \"; use a project directory without control characters\"\n        )",
+    "tests": [
+      "tests/unit/test_co_final_product_3_round.py::test_a_control_character_in_the_path_refuses_every_frame",
+      "tests/hooks/test_hook_caller_shell_word.py::test_survey_refuses_a_control_character_in_the_path"
+    ],
+    "why": "preview-sb-C1-2: the refusal is moved below the FRAMES dispatch, so a built workflow opens a run behind a path the caller grammar cannot relay while the prelude's args=None test (a workflow of no frame) still passes; the round's test reads the difference."
+  }
+]
