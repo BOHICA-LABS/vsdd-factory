@@ -6535,3 +6535,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 05:14 fix-packet-sections-r5 launched (ORCH-525, tests only, two landed readers of one class) Written at 05:14.
 
 - 05:16 a third greenfield leg started on a newer tree (rehearse-w-green-1, the skills' clause as stacked); a fork plays the cutover's proof B2 on the twenty-level top Written at 05:16.
+
+- 05:17 fix-origin-riders stacked, the twenty-first level (suite green without one failure, 12,377 passed) Written at 05:17.
