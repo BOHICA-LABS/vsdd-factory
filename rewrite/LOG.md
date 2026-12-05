@@ -6849,3 +6849,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - fix-route-blocked-fix-story stacked (66f358fa, suite 13,070 passed), the ninth level; fix-tmp-permits' join runs Written at 17:07.
 
 - After the compaction: proof-team-3's build and co-final-product-9 ended and went to forks; the live state given to the director in one table. Written at 17:13.
+
+- The second team rehearsal tree stands (U/rehearse-i, README-41); the whole team rehearsal plays as rehearse-i-team-1. Written at 17:18.
