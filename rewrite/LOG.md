@@ -6261,3 +6261,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 19:38 on 2026-12-04: team-delivery-a's early signal: the cut of team-delivery runs; fix-preview-race stacked as the twenty-first level (200 of 200 on the raced test); rules-bash's seventh round ended, a fork takes it in a fourth check tree. Written at 19:38.
 
 - 19:45 on 2026-12-04: fix-first-manifest ended; a fork takes its report in the line after rules-bash; docs-user-2's fork told to seal only. Written at 19:45.
+
+- 19:47 on 2026-12-04: fix-origin-riders ended after two passes; a fork takes its report by the read-ahead. Written at 19:47.
