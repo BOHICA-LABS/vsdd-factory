@@ -2,115 +2,115 @@
  {
   "id": "ORCH-388",
   "outcome": "fixed",
-  "what_was_done": "Written on its page by the spec-only round co-final-spec: rewrite/spec/topics/information-walls.md (Limits: the word of `case`); the unit's own record rewrite/findings/outcomes/co-final-spec.json holds the sentence with what it was measured or read against. Confirmed at the first confirmation (8 of 15). Read on the sealed commit 2e4d9abf205ab2474d34a306d829dfd3498af3b8.",
+  "what_was_done": "Written on its page by the spec-only round co-final-spec: rewrite/spec/topics/information-walls.md (Limits: the word of `case`); the unit's own record rewrite/findings/outcomes/co-final-spec.json holds the sentence with what it was measured or read against. Confirmed at the first confirmation (8 of 15). Read on the joined commit 57742fbb29b57c6d03ec49a9c54fc9812e762390.",
   "where": "rewrite/spec/topics/information-walls.md (Limits: the word of `case`)"
  },
  {
   "id": "ORCH-34",
   "outcome": "fixed",
-  "what_was_done": "Written on its page by the spec-only round co-final-spec: rewrite/spec/topics/information-walls.md (Limits: `..` after a symbolic link); the unit's own record rewrite/findings/outcomes/co-final-spec.json holds the sentence with what it was measured or read against. Confirmed at the first confirmation (8 of 15). Read on the sealed commit 2e4d9abf205ab2474d34a306d829dfd3498af3b8.",
+  "what_was_done": "Written on its page by the spec-only round co-final-spec: rewrite/spec/topics/information-walls.md (Limits: `..` after a symbolic link); the unit's own record rewrite/findings/outcomes/co-final-spec.json holds the sentence with what it was measured or read against. Confirmed at the first confirmation (8 of 15). Read on the joined commit 57742fbb29b57c6d03ec49a9c54fc9812e762390.",
   "where": "rewrite/spec/topics/information-walls.md (Limits: `..` after a symbolic link)"
  },
  {
   "id": "ORCH-30",
   "outcome": "fixed",
-  "what_was_done": "Written on its page by the spec-only round co-final-spec: rewrite/spec/topics/information-walls.md (Limits: the volfs spelling on macOS, from its filing measurement); the unit's own record rewrite/findings/outcomes/co-final-spec.json holds the sentence with what it was measured or read against. Confirmed at the first confirmation (8 of 15). Read on the sealed commit 2e4d9abf205ab2474d34a306d829dfd3498af3b8.",
+  "what_was_done": "Written on its page by the spec-only round co-final-spec: rewrite/spec/topics/information-walls.md (Limits: the volfs spelling on macOS, from its filing measurement); the unit's own record rewrite/findings/outcomes/co-final-spec.json holds the sentence with what it was measured or read against. Confirmed at the first confirmation (8 of 15). Read on the joined commit 57742fbb29b57c6d03ec49a9c54fc9812e762390.",
   "where": "rewrite/spec/topics/information-walls.md (Limits: the volfs spelling on macOS, from its filing measurement)"
  },
  {
   "id": "co-last-tests-a-C2-1",
   "outcome": "fixed",
-  "what_was_done": "Written on its page by the spec-only round co-final-spec: rewrite/spec/topics/hook-runner.md (Budgets: the latency bound said once, by its link); the unit's own record rewrite/findings/outcomes/co-final-spec.json holds the sentence with what it was measured or read against. Confirmed at the first confirmation (8 of 15). Read on the sealed commit 2e4d9abf205ab2474d34a306d829dfd3498af3b8.",
+  "what_was_done": "Written on its page by the spec-only round co-final-spec: rewrite/spec/topics/hook-runner.md (Budgets: the latency bound said once, by its link); the unit's own record rewrite/findings/outcomes/co-final-spec.json holds the sentence with what it was measured or read against. Confirmed at the first confirmation (8 of 15). Read on the joined commit 57742fbb29b57c6d03ec49a9c54fc9812e762390.",
   "where": "rewrite/spec/topics/hook-runner.md (Budgets: the latency bound said once, by its link)"
  },
  {
   "id": "co-spec-more-C2-2",
   "outcome": "fixed",
-  "what_was_done": "Written on its page by the spec-only round co-final-spec: rewrite/spec/topics/hook-runner.md (Budgets: the same sentence); the unit's own record rewrite/findings/outcomes/co-final-spec.json holds the sentence with what it was measured or read against. Confirmed at the first confirmation (8 of 15). Read on the sealed commit 2e4d9abf205ab2474d34a306d829dfd3498af3b8.",
+  "what_was_done": "Written on its page by the spec-only round co-final-spec: rewrite/spec/topics/hook-runner.md (Budgets: the same sentence); the unit's own record rewrite/findings/outcomes/co-final-spec.json holds the sentence with what it was measured or read against. Confirmed at the first confirmation (8 of 15). Read on the joined commit 57742fbb29b57c6d03ec49a9c54fc9812e762390.",
   "where": "rewrite/spec/topics/hook-runner.md (Budgets: the same sentence)"
  },
  {
   "id": "WB-flags-jobs-4",
   "outcome": "fixed",
-  "what_was_done": "Written on its page by the spec-only round co-final-spec: rewrite/spec/topics/state-layout.md (local/flags-checks.json); the unit's own record rewrite/findings/outcomes/co-final-spec.json holds the sentence with what it was measured or read against. Confirmed at the first confirmation (8 of 15). Read on the sealed commit 2e4d9abf205ab2474d34a306d829dfd3498af3b8.",
+  "what_was_done": "Written on its page by the spec-only round co-final-spec: rewrite/spec/topics/state-layout.md (local/flags-checks.json); the unit's own record rewrite/findings/outcomes/co-final-spec.json holds the sentence with what it was measured or read against. Confirmed at the first confirmation (8 of 15). Read on the joined commit 57742fbb29b57c6d03ec49a9c54fc9812e762390.",
   "where": "rewrite/spec/topics/state-layout.md (local/flags-checks.json)"
  },
  {
   "id": "FL-4",
   "outcome": "fixed",
-  "what_was_done": "Written on its page by the spec-only round co-final-spec: rewrite/spec/tables/flag-release-checks.toml (F-REMOVE: the sweep data and the cleanup_ready gate of fixability); the unit's own record rewrite/findings/outcomes/co-final-spec.json holds the sentence with what it was measured or read against. Confirmed at the first confirmation (8 of 15). Read on the sealed commit 2e4d9abf205ab2474d34a306d829dfd3498af3b8.",
+  "what_was_done": "Written on its page by the spec-only round co-final-spec: rewrite/spec/tables/flag-release-checks.toml (F-REMOVE: the sweep data and the cleanup_ready gate of fixability); the unit's own record rewrite/findings/outcomes/co-final-spec.json holds the sentence with what it was measured or read against. Confirmed at the first confirmation (8 of 15). Read on the joined commit 57742fbb29b57c6d03ec49a9c54fc9812e762390.",
   "where": "rewrite/spec/tables/flag-release-checks.toml (F-REMOVE: the sweep data and the cleanup_ready gate of fixability)"
  },
  {
   "id": "P3COV-08",
   "outcome": "fixed",
-  "what_was_done": "Written on its page by the spec-only round co-final-spec: rewrite/spec/topics/platform-proven.md (item 35) and rewrite/spec/platform.md (row 35): the proven ordering case; the unit's own record rewrite/findings/outcomes/co-final-spec.json holds the sentence with what it was measured or read against. Confirmed at the first confirmation (8 of 15). Read on the sealed commit 2e4d9abf205ab2474d34a306d829dfd3498af3b8.",
+  "what_was_done": "Written on its page by the spec-only round co-final-spec: rewrite/spec/topics/platform-proven.md (item 35) and rewrite/spec/platform.md (row 35): the proven ordering case; the unit's own record rewrite/findings/outcomes/co-final-spec.json holds the sentence with what it was measured or read against. Confirmed at the first confirmation (8 of 15). Read on the joined commit 57742fbb29b57c6d03ec49a9c54fc9812e762390.",
   "where": "rewrite/spec/topics/platform-proven.md (item 35) and rewrite/spec/platform.md (row 35): the proven ordering case"
  },
  {
   "id": "ORCH-35",
   "outcome": "fixed",
-  "what_was_done": "Written on its page by the spec-only round co-final-spec: rewrite/spec/topics/information-walls.md (Limits: a `cd` spelled with a tilde); the unit's own record rewrite/findings/outcomes/co-final-spec-fix-2.json holds the sentence with what it was measured or read against. The first confirmer kept it open; the second pass measured the form again through the real hook and wrote what it measured; confirmed at the second confirmation (4 of 7). The first pass had measured the form refused, with the hook's ambient HOME; with HOME the project's parent it passes, and the limit is now a bullet. Read on the sealed commit 2e4d9abf205ab2474d34a306d829dfd3498af3b8.",
+  "what_was_done": "Written on its page by the spec-only round co-final-spec: rewrite/spec/topics/information-walls.md (Limits: a `cd` spelled with a tilde); the unit's own record rewrite/findings/outcomes/co-final-spec-2.json holds the sentence with what it was measured or read against. The first confirmer kept it open; the second pass measured the form again through the real hook and wrote what it measured; confirmed at the second confirmation (4 of 7). The first pass had measured the form refused, with the hook's ambient HOME; with HOME the project's parent it passes, and the limit is now a bullet. Read on the joined commit 57742fbb29b57c6d03ec49a9c54fc9812e762390.",
   "where": "rewrite/spec/topics/information-walls.md (Limits: a `cd` spelled with a tilde)"
  },
  {
   "id": "fix-walls-rule-r4-C2-1",
   "outcome": "fixed",
-  "what_was_done": "Written on its page by the spec-only round co-final-spec: rewrite/spec/topics/information-walls.md (Limits: the brace group with a quoted comma); the unit's own record rewrite/findings/outcomes/co-final-spec-fix-2.json holds the sentence with what it was measured or read against. The first confirmer kept it open; the second pass measured the form again through the real hook and wrote what it measured; confirmed at the second confirmation (4 of 7). The bullet's scope is wider than the mechanism (co-final-spec-C2-2, minor): that wording goes by U/.orch/leftovers/rider-co-final-spec-open-sentences.txt. Read on the sealed commit 2e4d9abf205ab2474d34a306d829dfd3498af3b8.",
+  "what_was_done": "Written on its page by the spec-only round co-final-spec: rewrite/spec/topics/information-walls.md (Limits: the brace group with a quoted comma); the unit's own record rewrite/findings/outcomes/co-final-spec-2.json holds the sentence with what it was measured or read against. The first confirmer kept it open; the second pass measured the form again through the real hook and wrote what it measured; confirmed at the second confirmation (4 of 7). The bullet's scope is wider than the mechanism (co-final-spec-C2-2, minor): that wording goes by U/.orch/leftovers/rider-co-final-spec-open-sentences.txt. Read on the joined commit 57742fbb29b57c6d03ec49a9c54fc9812e762390.",
   "where": "rewrite/spec/topics/information-walls.md (Limits: the brace group with a quoted comma)"
  },
  {
   "id": "co-spec-riders-C1-4",
   "outcome": "fixed",
-  "what_was_done": "Written on its page by the spec-only round co-final-spec: rewrite/spec/topics/state-commits.md (the flush table: the rows of `vsdd cycle close` and `vsdd sync`); the unit's own record rewrite/findings/outcomes/co-final-spec-fix-2.json holds the sentence with what it was measured or read against. The first confirmer kept it open; the second pass measured the form again through the real hook and wrote what it measured; confirmed at the second confirmation (4 of 7). The `vsdd sync` row's words on team use are loose for the join (co-final-spec-C2-3, minor): that wording goes by U/.orch/leftovers/rider-co-final-spec-open-sentences.txt. Read on the sealed commit 2e4d9abf205ab2474d34a306d829dfd3498af3b8.",
+  "what_was_done": "Written on its page by the spec-only round co-final-spec: rewrite/spec/topics/state-commits.md (the flush table: the rows of `vsdd cycle close` and `vsdd sync`); the unit's own record rewrite/findings/outcomes/co-final-spec-2.json holds the sentence with what it was measured or read against. The first confirmer kept it open; the second pass measured the form again through the real hook and wrote what it measured; confirmed at the second confirmation (4 of 7). The `vsdd sync` row's words on team use are loose for the join (co-final-spec-C2-3, minor): that wording goes by U/.orch/leftovers/rider-co-final-spec-open-sentences.txt. Read on the joined commit 57742fbb29b57c6d03ec49a9c54fc9812e762390.",
   "where": "rewrite/spec/topics/state-commits.md (the flush table: the rows of `vsdd cycle close` and `vsdd sync`)"
  },
  {
   "id": "WR-walls-read-13",
   "outcome": "fixed",
-  "what_was_done": "Written on its page by the spec-only round co-final-spec: rewrite/spec/topics/information-walls.md (Limits: an archiver or a recursive copy over the state directory); the unit's own record rewrite/findings/outcomes/co-final-spec-fix-2.json holds the sentence with what it was measured or read against. The first confirmer kept it open; the second pass measured the form again through the real hook and wrote what it measured; confirmed at the second confirmation (4 of 7). The record's fourth part now says that the four recursive-search forms are refused on this tree; the page names the archiver and the recursive copy alone. Read on the sealed commit 2e4d9abf205ab2474d34a306d829dfd3498af3b8.",
+  "what_was_done": "Written on its page by the spec-only round co-final-spec: rewrite/spec/topics/information-walls.md (Limits: an archiver or a recursive copy over the state directory); the unit's own record rewrite/findings/outcomes/co-final-spec-2.json holds the sentence with what it was measured or read against. The first confirmer kept it open; the second pass measured the form again through the real hook and wrote what it measured; confirmed at the second confirmation (4 of 7). The record's fourth part now says that the four recursive-search forms are refused on this tree; the page names the archiver and the recursive copy alone. Read on the joined commit 57742fbb29b57c6d03ec49a9c54fc9812e762390.",
   "where": "rewrite/spec/topics/information-walls.md (Limits: an archiver or a recursive copy over the state directory)"
  },
  {
   "id": "fix-dev-fd-C1-1",
   "outcome": "left-for-builder",
-  "what_was_done": "ITS FIRST PART IS FIXED AND CONFIRMED: the process-relative bullet of the Limits of rewrite/spec/topics/information-walls.md names `//dev/fd/<n>`. ITS SECOND PART STANDS OPEN after the second confirmation (minor): the lead's parenthetical '(the process-relative one only where the judging process's descriptor is a plain file)' says less than the code decides: behind a real hook's pipes the form passes for every caller denied `holdout` whose row does not also deny `outside` (the implementer, the main session), measured by the confirmer through the launcher. The run ended there (ORCH-243); the sentence goes to the last close-out spec round by U/.orch/leftovers/rider-co-final-spec-open-sentences.txt. Read on the sealed commit 2e4d9abf205ab2474d34a306d829dfd3498af3b8.",
+  "what_was_done": "ITS FIRST PART IS FIXED AND CONFIRMED: the process-relative bullet of the Limits of rewrite/spec/topics/information-walls.md names `//dev/fd/<n>`. ITS SECOND PART STANDS OPEN after the second confirmation (minor): the lead's parenthetical '(the process-relative one only where the judging process's descriptor is a plain file)' says less than the code decides: behind a real hook's pipes the form passes for every caller denied `holdout` whose row does not also deny `outside` (the implementer, the main session), measured by the confirmer through the launcher. The run ended there (ORCH-243); the sentence goes to the last close-out spec round by U/.orch/leftovers/rider-co-final-spec-open-sentences.txt. Read on the joined commit 57742fbb29b57c6d03ec49a9c54fc9812e762390.",
   "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out: the last pass)"
  },
  {
   "id": "WR-origin-report-F2-2",
   "outcome": "left-for-builder",
-  "what_was_done": "LEFT FOR ITS BUILDER BY THE ROUND'S RULING (3): rules/script_origin.py logs workflow.launch_unread with `reason` alone, and a row of rewrite/spec/tables/event-types.toml reading '(extra: reason, failed)' would say what no code writes; the row is amended when the writer carries `failed` (WR-origin-report-C1-4's build). The page is unchanged. The unit's records code the entry `not-fixed`, which the second confirmer names as the wrong word for it: this row is its last word. Read on the sealed commit 2e4d9abf205ab2474d34a306d829dfd3498af3b8.",
+  "what_was_done": "LEFT FOR ITS BUILDER BY THE ROUND'S RULING (3): rules/script_origin.py logs workflow.launch_unread with `reason` alone, and a row of rewrite/spec/tables/event-types.toml reading '(extra: reason, failed)' would say what no code writes; the row is amended when the writer carries `failed` (WR-origin-report-C1-4's build). The page is unchanged. The unit's records code the entry `not-fixed`, which the second confirmer names as the wrong word for it: this row is its last word. Read on the joined commit 57742fbb29b57c6d03ec49a9c54fc9812e762390.",
   "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out: the last pass)"
  },
  {
   "id": "FL-3",
   "outcome": "left-for-builder",
-  "what_was_done": "LEFT FOR ITS BUILDER BY THE ROUND'S RULING (3): the flag rows of the debt report are unbuilt (state/registers.py: DEBT_ROWS holds four closure rows and debt_report composes those alone), so a paragraph on rewrite/spec/commands/report-debt.md would prescribe what the tree does not do; the builder of the flag-debt row writes it in the same step. The page is unchanged. The unit's records code the entry `not-fixed`; this row is its last word. Read on the sealed commit 2e4d9abf205ab2474d34a306d829dfd3498af3b8.",
+  "what_was_done": "LEFT FOR ITS BUILDER BY THE ROUND'S RULING (3): the flag rows of the debt report are unbuilt (state/registers.py: DEBT_ROWS holds four closure rows and debt_report composes those alone), so a paragraph on rewrite/spec/commands/report-debt.md would prescribe what the tree does not do; the builder of the flag-debt row writes it in the same step. The page is unchanged. The unit's records code the entry `not-fixed`; this row is its last word. Read on the joined commit 57742fbb29b57c6d03ec49a9c54fc9812e762390.",
   "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out: the last pass)"
  },
  {
   "id": "co-final-spec-C1-1",
   "outcome": "left-for-builder",
-  "what_was_done": "THE FIRST CONFIRMER'S MAJOR, NOT CAUSED BY THE ROUND (the code is as at its base), OFF THE PATH OF ORDINARY USE (a spelling no method teaches): a brace group in an argument word of a plain Bash segment is not expanded by hooks/reads.py::_collect_text, so `cat .factory/{holdout,x}/HS-001.md` answers 0 for the implementer and the main session while bash prints the scenario (measured through the real hook: the row alone, the whole registry, the launcher with pipes). IT REACHED NO FIXER: it stood in rewrite/findings/sources/extra-co-final-spec-confirm.json alone and the second pass was given the seven rows of the first confirmation's record (ORCH-245's kind). By the stop rule it gets no round of its own. A RULING IS ASKED OF THE ORCHESTRATING SESSION (U/.orch/leftovers/ruling-asked-co-final-spec-c1-1-brace-word.txt): a named limit on topics/information-walls.md (recommended: hooks/reads.py is held by fix-walls-paths, which does not land in 1.0, and every form of this weight on that page was ruled a limit) or the product repair after 1.0. Read on the sealed commit 2e4d9abf205ab2474d34a306d829dfd3498af3b8.",
+  "what_was_done": "THE FIRST CONFIRMER'S MAJOR, NOT CAUSED BY THE ROUND (the code is as at its base), OFF THE PATH OF ORDINARY USE (a spelling no method teaches): a brace group in an argument word of a plain Bash segment is not expanded by hooks/reads.py::_collect_text, so `cat .factory/{holdout,x}/HS-001.md` answers 0 for the implementer and the main session while bash prints the scenario (measured through the real hook: the row alone, the whole registry, the launcher with pipes). IT REACHED NO FIXER: it stood in rewrite/findings/sources/extra-co-final-spec-confirm.json alone and the second pass was given the seven rows of the first confirmation's record (ORCH-245's kind). By the stop rule it gets no round of its own. A RULING IS ASKED OF THE ORCHESTRATING SESSION (U/.orch/leftovers/ruling-asked-co-final-spec-c1-1-brace-word.txt): a named limit on topics/information-walls.md (recommended: hooks/reads.py is held by fix-walls-paths, which does not land in 1.0, and every form of this weight on that page was ruled a limit) or the product repair after 1.0. Read on the joined commit 57742fbb29b57c6d03ec49a9c54fc9812e762390.",
   "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out: the last pass)"
  },
  {
   "id": "co-final-spec-C2-1",
-  "outcome": "fixed",
-  "what_was_done": "The second confirmer's minor, records only, caused by the workflow's naming of a second fix pass's record (<name>-2.json): for this round that was rewrite/findings/outcomes/co-final-spec-2.json, the very path of the first record of the sibling unit co-final-spec-2, which is stacked. IT REACHED NO FIXER (the run ended there: ORCH-243) AND WAS REPAIRED BEFORE THE SEAL by the fork of the orchestrating session that took the report (U/.orch/co-final-spec-join/rename_second_pass_record.py): the file is renamed co-final-spec-fix-2.json, bytes unchanged, and the saved result names it third of the round's four outcome files, which is its place in rewrite/findings/outcomes/ORDER at the landing. The unit's own glob of path lines (rewrite/findings/outcomes/co-final-spec*.json) holds the new name. NOT DONE HERE, for the orchestrating session: the workflow widen-fix-open.js still names a pass record so that it can equal a sibling's key. Read on the sealed commit 2e4d9abf205ab2474d34a306d829dfd3498af3b8.",
-  "where": "rewrite/findings/outcomes/co-final-spec-fix-2.json"
+  "outcome": "left-for-builder",
+  "what_was_done": "The second confirmer's minor, records only: the round's second-pass record rewrite/findings/outcomes/co-final-spec-2.json bears the name of the first record of the sibling unit co-final-spec-2. IT REACHED NO FIXER; on the commit read the old name stands: the join of this unit meets a file both added until U/.orch/co-final-spec-join/rename_second_pass_record.py is run before a seal. Read on the joined commit 57742fbb29b57c6d03ec49a9c54fc9812e762390.",
+  "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out: the last pass)"
  },
  {
   "id": "co-final-spec-C2-2",
   "outcome": "left-for-builder",
-  "what_was_done": "The second confirmer's minor, caused by this round's rewording of the brace bullet of the Limits of rewrite/spec/topics/information-walls.md: its scope ('Inside a shell command string') is wider than the mechanism, which holds only for a string the parse does not enter (one with a `for` loop); a plain `bash -c 'cat ...'` is entered and its argument words are not brace-expanded. IT REACHED NO FIXER (the run ended there: ORCH-243); the sentence goes to the last close-out spec round by U/.orch/leftovers/rider-co-final-spec-open-sentences.txt. Read on the sealed commit 2e4d9abf205ab2474d34a306d829dfd3498af3b8.",
+  "what_was_done": "The second confirmer's minor, caused by this round's rewording of the brace bullet of the Limits of rewrite/spec/topics/information-walls.md: its scope ('Inside a shell command string') is wider than the mechanism, which holds only for a string the parse does not enter (one with a `for` loop); a plain `bash -c 'cat ...'` is entered and its argument words are not brace-expanded. IT REACHED NO FIXER (the run ended there: ORCH-243); the sentence goes to the last close-out spec round by U/.orch/leftovers/rider-co-final-spec-open-sentences.txt. Read on the joined commit 57742fbb29b57c6d03ec49a9c54fc9812e762390.",
   "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out: the last pass)"
  },
  {
   "id": "co-final-spec-C2-3",
   "outcome": "left-for-builder",
-  "what_was_done": "The second confirmer's minor, caused by this round's new row of the flush table of rewrite/spec/topics/state-commits.md: 'with team use on' does not hold for the join a push runs, which is run when the remote's state branch has team use on and this clone's mount does not. IT REACHED NO FIXER (ORCH-243); the cell goes to the last close-out spec round by U/.orch/leftovers/rider-co-final-spec-open-sentences.txt. Read on the sealed commit 2e4d9abf205ab2474d34a306d829dfd3498af3b8.",
+  "what_was_done": "The second confirmer's minor, caused by this round's new row of the flush table of rewrite/spec/topics/state-commits.md: 'with team use on' does not hold for the join a push runs, which is run when the remote's state branch has team use on and this clone's mount does not. IT REACHED NO FIXER (ORCH-243); the cell goes to the last close-out spec round by U/.orch/leftovers/rider-co-final-spec-open-sentences.txt. Read on the joined commit 57742fbb29b57c6d03ec49a9c54fc9812e762390.",
   "where": "rewrite/plans/widen/ORDER.md (wave 6, close-out: the last pass)"
  }
 ]

@@ -6299,3 +6299,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 20:58 on 2026-12-04: fix-hub-head stacked (25 levels; suite 11,109 passed, none failed); the whole hosted check plays on it as a trial; co-final-spec joined above it, its lint tier runs. Written at 20:58.
 
 - 21:03 on 2026-12-04: the brownfield ingest leg's end read: a new blocker ORCH-476 (a feature cycle on a baseline cannot be planned: the delta's base), its round is made ready; the marketplace refresh under the configuration told to the owner (row 43), a tighter guard prepared on a copy; widen-hub-gates-r1 and fix-run-leftovers-r4 ended, forks take them. Written at 21:03.
+
+- 21:07 on 2026-12-04: co-final-spec stacked (26 levels; spec only, its lint tier green on the joined commit). Written at 21:07.
