@@ -6665,3 +6665,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - widen-hub-gates-r4 launched in the stopped replay (ORCH-573); origin-proof's third round taken and closed, ORCH-575 numbered for its join, the unit joined and widen-origin-proof-r4 launched Written at 09:48.
 
 - widen-team-handoff-r3-C1-2 measured by play and numbered ORCH-576; the round fix-claims-sync-holder is prepared and waits for team-handoff on the stack Written at 09:53.
+
+- fix-hosted-10 stacked, the thirty-third level (suite green 09:58); rehearse-x-green-1 ended NO at its plan with a spec-gap decision open, a fork reads it Written at 10:00.

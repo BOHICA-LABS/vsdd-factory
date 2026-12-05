@@ -1,0 +1,20 @@
+[
+ {
+  "id": "ORCH-544",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed at both confirmations (TESTS ONLY: one hunk of next/tests/conftest.py and the round's own files; no product line and no page changed). The guard's helper _refusal_event_files walks the project with os.walk and a handler of its own, _pass_over_unscannable, in place of project.rglob: a directory whose scan faults (a chain past the path limit cannot be opened by its name) is passed over and every reachable log is still read, in the same order on every Python of the range; the read, the line test and the fixture origin_refused_asserted stand byte for byte, and the file's other walk still raises on purpose. The landed test tests/hooks/test_paths_unlistable.py::test_existing_chain_past_the_path_limit reads `1 passed` under Python 3.11.17 and 3.15 on the mark (on the base 3.11 read `1 passed, 1 error`, OSError 36 at the teardown), measured by the fixer and by both confirmers, each with interpreters of its own. the round's table of 4 rows held whole at both confirmations through the main checkout's tool (the run's journal; the second confirmer: breaks 4, held 4); fix-origin-riders' row B-fr-fixture-guard still held. THE WHOLE SUITE OF THE JOINED TREE 6f47adce95a1e94988d29bd2a901129b11982e01 (fix-hosted-10-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 12558, 'skipped': 53, 'xfailed': 3} failed 0.",
+  "where": "next/tests/conftest.py (_pass_over_unscannable; _refusal_event_files); next/tests/hooks/test_fix_hosted_10.py; next/tests/hooks/fix_hosted_10_breaks.json"
+ },
+ {
+  "id": "fix-hosted-10-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's minor, fixed in the second pass and confirmed: the pass-over rule was held only by listing order; test B now reads the project twice through the os.scandir stand-in, once in ascending and once in descending name order, and both answers are held equal; a fourth row of the table, B-fh10-walk-swallowed (a raising walk inside try/except OSError: pass), turns it red. THE WHOLE SUITE OF THE JOINED TREE 6f47adce95a1e94988d29bd2a901129b11982e01 (fix-hosted-10-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 12558, 'skipped': 53, 'xfailed': 3} failed 0.",
+  "where": "next/tests/hooks/test_fix_hosted_10.py::test_b_a_directory_whose_scan_raises_is_passed_over; next/tests/hooks/fix_hosted_10_breaks.json"
+ },
+ {
+  "id": "fix-hosted-10-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's minor, fixed in the second pass and confirmed: test A's identity assertion could not fail; it now asserts that the loaded tests.conftest is among the plugins pytest registered (it fails under --noconftest, where the old one passed). THE WHOLE SUITE OF THE JOINED TREE 6f47adce95a1e94988d29bd2a901129b11982e01 (fix-hosted-10-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 12558, 'skipped': 53, 'xfailed': 3} failed 0.",
+  "where": "next/tests/hooks/test_fix_hosted_10.py::test_a (the registration assertion)"
+ }
+]
