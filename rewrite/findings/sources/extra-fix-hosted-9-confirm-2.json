@@ -1,0 +1,12 @@
+[
+ {
+  "id": "fix-hosted-9-C2-1",
+  "origin": "fix-hosted-9, confirmation",
+  "severity": "minor",
+  "where": "next/tests/hooks/test_fix_hosted_9.py",
+  "problem": "Caused by the fix of fix-hosted-9-C1-1: its new test test_a_stood_for_python_tabled_and_a_reasonless_key_are_named does not hold part (2) whole, and its third case is not set up as written. (1) The lines that mean to put the marker-program tables back before the third case (monkeypatch.setattr(landed, \"_STDIN_PROGRAM\", dict(landed._STDIN_PROGRAM)) and the same for _SCRIPT_PROGRAM) copy the tables as the second case left them, python included, so they do nothing: measured in a clone of the mark 089123fc with the row reasonless-key-called-missing applied, the third case's answer was ['python: stood for by python3 and also a key of _STDIN_PROGRAM', 'python: stood for by python3 and also a key of _SCRIPT_PROGRAM', \"ruby: in no table of the test's — neither marker program runs it and _NOT_RUN does not hold it\"]. (2) Part (2) of C1-1 put the reasonless message in place of the false 'does not hold it' text, but the test only asserts the new text is there, not that the false one is gone. A break that drops the `continue` after the 'holds it without a reason' append, so that both texts are given, leaves the file green: 3 passed, 1 deselected. The verdicts the guard gives today are right.",
+  "proposed_resolution": "In next/tests/hooks/test_fix_hosted_9.py::test_a_stood_for_python_tabled_and_a_reasonless_key_are_named: (1) at the top, beside original_not_run, take original_stdin = dict(landed._STDIN_PROGRAM) and original_script = dict(landed._SCRIPT_PROGRAM), and restore from those before the third case (or run each case in its own monkeypatch.context()); (2) in the third case assert that no problem contains '_NOT_RUN does not hold it', or assert the whole answer: problems == ['ruby: _NOT_RUN holds it without a reason'] (and in the first case: == ['python: stood for by python3 and also a key of _NOT_RUN']). Break: a row in next/tests/hooks/fix_hosted_9_breaks.json whose old is the reasonless append with its `continue` and whose new keeps the append and drops the `continue`; the test must fail on it. Left-for-builder under the stop rule (a minor, not on the path of ordinary use).",
+  "packages": ["H5"],
+  "on_slice_path": false
+ }
+]

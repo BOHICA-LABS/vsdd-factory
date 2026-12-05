@@ -742,6 +742,16 @@ _HOLDOUTS = {
     ("node", "--inspect-port"): "it listens on a port",
 }
 
+#: The interpreters of the grammar the differential never runs for real,
+#: with the reason (as the held-out options above hold theirs): the test
+#: holds no marker programs for them. The loop reads this table before any
+#: PATH lookup, so a machine that has one installed runs the grammar no
+#: differently than a machine that has it not.
+_NOT_RUN = {
+    "ruby": "no marker programs of its own here: its rows rest on its "
+            "manual and on the case tables",
+}
+
 #: The program letters of each interpreter with a harmless program of its
 #: own, apart and attached (the ruling on widen-rules-bash-r6-C1-4): rows
 #: built from this table stand whatever kind the reader's table says a
@@ -901,9 +911,11 @@ def test_interpreter_grammar_differential(bash_project, tmp_path):
     its table, every ``program`` and ``optional-program`` option followed by
     each option word of the table and in its ``=`` form, and five unknown
     short and long words the table does not hold, the test runs the
-    interpreter itself on the machine (python3, perl and node here; an
-    interpreter that is absent skips its rows and never fails them, and
-    python's rows are python3's, the same grammar) with a harmless marker
+    interpreter itself on the machine (python3, perl and node run where
+    installed; ruby and the rest of ``_NOT_RUN`` never do: their rows rest
+    on their manuals and the case tables; an interpreter that is absent
+    skips its rows and never fails them, and python's rows are python3's,
+    the same grammar) with a harmless marker
     program on its standard input and a marker script in ``tmp_path``, that
     folder as working directory and ``HOME``, five seconds a run. The
     property, row by row: whenever the interpreter ran the program from its
@@ -947,8 +959,10 @@ def test_interpreter_grammar_differential(bash_project, tmp_path):
     for interpreter, option, kind, option_words, consumes_next, \
             row_trailers in _spelling_rows():
         binary = "python3" if interpreter == "python" else interpreter
+        if interpreter in _NOT_RUN:
+            continue  # never run for real on any machine; its manual decides
         if not shutil.which(binary):
-            continue  # ruby is not on this machine; its rows are skipped
+            continue  # the interpreter is not on this machine; its rows are skipped
         if interpreter == "python" and binary == "python3":
             continue  # the same grammar: python3's rows stand for it
         script = scripts[binary]

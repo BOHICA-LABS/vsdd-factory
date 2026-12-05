@@ -1,0 +1,53 @@
+[
+ {
+  "id": "not-run-loses-ruby",
+  "file": "next/tests/hooks/test_rules_bash_destructive.py",
+  "old": "    \"ruby\": \"no marker programs of its own here: its rows rest on its \"\n            \"manual and on the case tables\",\n",
+  "new": "",
+  "tests": [
+   "tests/hooks/test_fix_hosted_9.py::test_the_tables_hold_the_grammar",
+   "tests/hooks/test_fix_hosted_9.py::test_the_differential_counts_alike_with_and_without_ruby"
+  ],
+  "why": "an interpreter of the grammar that no table of the test's answers is the disagreement the guard exists for: the helper's test fails and names ruby, and the play's stand-in dies in scripts[binary] with KeyError"
+ },
+ {
+  "id": "loop-forgets-not-run",
+  "file": "next/tests/hooks/test_rules_bash_destructive.py",
+  "old": "        if interpreter in _NOT_RUN:\n            continue  # never run for real on any machine; its manual decides\n",
+  "new": "",
+  "tests": [
+   "tests/hooks/test_fix_hosted_9.py::test_the_differential_counts_alike_with_and_without_ruby"
+  ],
+  "why": "a loop that reads the table after a PATH lookup, or not at all, finds the hosted images' ruby and dies at scripts[binary] with KeyError: 'ruby' (the hosted red of ORCH-524), which the play with the stand-in shows on any machine"
+ },
+ {
+  "id": "script-program-loses-node",
+  "file": "next/tests/hooks/test_rules_bash_destructive.py",
+  "old": "    \"node\": (\"rb5script.js\", 'process.stdout.write(\"SB5MARK\")'),\n",
+  "new": "",
+  "tests": [
+   "tests/hooks/test_fix_hosted_9.py::test_the_tables_hold_the_grammar"
+  ],
+  "why": "the two tables of marker programs must hold the same names: a name one holds alone is a disagreement the guard's helper names"
+ },
+ {
+  "id": "stood-for-escapes-its-tables",
+  "file": "next/tests/hooks/test_fix_hosted_9.py",
+  "old": "            for table in (\"_STDIN_PROGRAM\", \"_SCRIPT_PROGRAM\", \"_NOT_RUN\"):\n                if interpreter in getattr(landed, table, {}):\n                    problems.append(\n                        \"python: stood for by python3 and also a key \"\n                        f\"of {table}\")\n",
+  "new": "",
+  "tests": [
+   "tests/hooks/test_fix_hosted_9.py::test_a_stood_for_python_tabled_and_a_reasonless_key_are_named"
+  ],
+  "why": "a stood-for python that a table of the test's holds besides escapes the ruling's rule, every interpreter of the grammar exactly one of RUN, STOOD FOR or NOT RUN, unnamed: the helper's answer is empty with python a key of _NOT_RUN or of both marker-program tables"
+ },
+ {
+  "id": "reasonless-key-called-missing",
+  "file": "next/tests/hooks/test_fix_hosted_9.py",
+  "old": "        if interpreter in not_run:\n            problems.append(\n                f\"{interpreter}: _NOT_RUN holds it without a reason\")\n            continue\n",
+  "new": "",
+  "tests": [
+   "tests/hooks/test_fix_hosted_9.py::test_a_stood_for_python_tabled_and_a_reasonless_key_are_named"
+  ],
+  "why": "a key of _NOT_RUN whose reason is empty falls through to the message that says _NOT_RUN does not hold it, which is false: it holds it, without a reason, and its own message says so"
+ }
+]

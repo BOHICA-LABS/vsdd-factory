@@ -1,0 +1,12 @@
+[
+ {
+  "id": "fix-hosted-9-C1-1",
+  "origin": "fix-hosted-9, confirmation",
+  "severity": "minor",
+  "where": "next/tests/hooks/test_fix_hosted_9.py",
+  "problem": "The guard's helper _grammar_problems does not hold the ruling's 'every interpreter of the grammar is exactly one of RUN, STOOD FOR or NOT RUN' for python, and one of its messages misleads. (1) python is classed STOOD FOR and the branch continues at once, so python also standing as a key of _NOT_RUN, or of both marker-program tables, is named by no problem. Measured in process on the unit's last mark efd094f4 (landed._NOT_RUN['python'] = 'x': problems []; landed._STDIN_PROGRAM['python'] and landed._SCRIPT_PROGRAM['python'] set: problems []). (2) A key of _NOT_RUN whose reason is empty is reported as \"ruby: in no table of the test's — neither marker program runs it and _NOT_RUN does not hold it\", which is false: _NOT_RUN holds it, without a reason (measured: landed._NOT_RUN['ruby'] = ''). The red is right; only its text misleads. Neither gap changes what the differential runs today, because python's rows are skipped either way.",
+  "proposed_resolution": "In next/tests/hooks/test_fix_hosted_9.py::_grammar_problems: (1) in the python branch, also append 'python: stood for by python3 and also a key of <table>' when python is a key of _NOT_RUN, _STDIN_PROGRAM or _SCRIPT_PROGRAM; (2) give a key of _NOT_RUN with an empty reason its own message ('<name>: _NOT_RUN holds it without a reason') in place of the 'does not hold it' text. Test: in test_a_copy_out_of_step_names_the_interpreter, or a test beside it, monkeypatch landed._NOT_RUN with python, and with ruby's reason emptied, and assert a problem that starts with that name and carries the new text. Breaks: two rows in next/tests/hooks/fix_hosted_9_breaks.json, one per new check, each taking that check out.",
+  "packages": ["H5"],
+  "on_slice_path": false
+ }
+]
