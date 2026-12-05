@@ -6641,3 +6641,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - fix-plan-owner stacked, the thirty-first level (suite green 08:53: 12,527 passed) Written at 08:53.
 
 - rehearse-v-green-2 ended NO in its plan review; a fork reads it Written at 08:59.
+
+- the cutover's proof B2 on the 20-level top: no new red (seven reds in the two files co-final-product-6 repairs); to be played again on the last landing Written at 09:07.
