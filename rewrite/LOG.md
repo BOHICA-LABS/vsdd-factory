@@ -6653,3 +6653,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - widen-team-handoff-r3 taken: sealed dfe6d481, not closed; ORCH-571 and ORCH-572 numbered; its fourth round launched in the narrow reach; a fork prepares team-mint's sync round Written at 09:22.
 
 - widen-hub-gates-r3 taken from its journal: sealed d1b5051d; its join queued behind fix-story-method-names Written at 09:24.
+
+- fix-story-method-names stacked, the thirty-second level; hub-gates' join stopped in one region of ingest.js (ORCH-573), its light round being cut; the record made whole for a compaction Written at 09:28.

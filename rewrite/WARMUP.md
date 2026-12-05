@@ -1,29 +1,30 @@
 # Warm-up prompt
 
 Paste the block below after a compaction, or as the first message of a new session, to reload what is
-needed to continue the 1.0 rewrite. Refreshed on 2026-12-05 at 07:03 on the Linux worker, for a compaction asked
+needed to continue the 1.0 rewrite. Refreshed on 2026-12-05 at 09:28 on the Linux worker, for a compaction asked
 by the director. Part (0.0) of the block 'RESUME HERE' in `rewrite/STATE.md` is the index of that
 moment and wins over everything older in the record; its first row under OWED BY THE ORCHESTRATING SESSION
 BEGINS WITH "THE STATE AT THE COMPACTION OF" and that hour (twelve numbered points: the trunk with every
 check before a push and the landing's steps, the stack with the units joined or sealed and not stacked, the
 chain, the model server, how a run's report is taken, the forks, the background tasks, the proofs, my
-rulings, what waits on the owner, what I owe in order, my errors); the statements of 20:29 and 16:52 on
-2026-12-04 and of 00:23 on 2026-12-05 follow it in the same row and are read for a command, not for the state; part (0.10) holds every
+rulings, what waits on the owner, what I owe in order, my errors); the statement of 07:02 on 2026-12-05 and
+the older ones follow it in the same row and are read for a command, not for the state; part (0.10) holds every
 step as one dated sentence, newest last.
 
-Where things stood at 07:03 on 2026-12-05, at a compaction asked by the director: THE FIRST OWED ROW OF THE INDEX
-BEGINS WITH "THE STATE AT THE COMPACTION OF 07:03 ON 2026-12-05" (twelve points) AND WINS OVER EVERYTHING OLDER, the
-statement of 03:51 among it. The owner's date is NOON ON SATURDAY 2026-12-05, TODAY. The trunk is pushed as `4dfc52f7`
-(21:57 on 2026-12-04) and unchanged; THE NEXT LANDING WAITS FOR THREE REPAIRS OF HOSTED-ONLY REDS (fix-hosted-8-r3,
-fix-hosted-9, fix-hosted-10), each in a round; the local hosted-shape check agrees with the hosted run leg for leg.
-The stack holds TWENTY-FOUR levels (the top fix-feature-dead-end), each with a green whole suite; fix-red-gate-skip is
-joined above it and its suite runs. Two builds and twenty-five rounds rows stand in the index; six forks take reports
-or cut rounds. THE PROOF'S OWN GREENFIELD LEG ENDED NO AT 06:38 AT ITS FIRST STORY (a review finding whose fix needs a
-file of a class the story's builder may not write is a dead end: ORCH-545, in a round): THE GREENFIELD PROOF E3 WILL
-VERY LIKELY NOT BE PASSED BY NOON (row 50 tells the owner); E4 and the team proof's second half cannot be placed
-before noon. Seven legs of the night were read (U/.orch/green-leg/README-11 to README-17): ORCH-513 to ORCH-548
-numbered, each in a round or a rider. Rows 46 to 50 tell the owner the pushes of check/3 and check/4, the hosted
-results, my rulings on walls and gates, and the date. The next free finding id is in the index.
+Where things stood at 09:28 on 2026-12-05, at a compaction asked by the director: THE FIRST OWED ROW OF THE INDEX
+BEGINS WITH "THE STATE AT THE COMPACTION OF 09:28 ON 2026-12-05" (twelve points) AND WINS OVER EVERYTHING OLDER, the
+statement of 07:02 among it. The owner's date is NOON ON SATURDAY 2026-12-05, TODAY. The trunk is pushed as `4dfc52f7`
+(21:57 on 2026-12-04) and unchanged; THE NEXT LANDING WAITS FOR THREE ROUNDS: fix-packet-py311 (ORCH-558: a level I had
+stacked, fix-packet-sections, holds two lines that do not parse under Python 3.11; its repair is a unit above the top),
+fix-hosted-8-r3 and fix-hosted-10; fix-hosted-9 is stacked. The stack holds THIRTY-TWO levels (the top
+fix-story-method-names), each with a green whole suite. THE CHAIN'S HEAD hub-gates IS IN A STOPPED REPLAY onto the top
+(ORCH-573: one region of the ingest script) and a fork cuts its light fourth round; hub-run's sync round runs ahead;
+proof-team-2's build runs since 08:09. Three builds and twenty-five rounds rows stand in the index; four forks take a
+report or cut a round. NO PROOF IS PASSED AND NONE CAN BE BY NOON (row 50): three greenfield legs died at the scaffold
+story and one in its plan; the root repairs are in rounds (the story script's owner sentence, the story, review and
+outline methods); six real legs run, four of them fresh on proof tree 9 (U/rehearse-x); proof tree 10 is cut when three
+of those rounds hold a first mark. ORCH-549 to ORCH-573 were numbered since 07:02; row 48 holds ten appended rulings of
+mine for the owner (guards, permits, gates). The next free finding id is in the index.
 
 ```
 We are continuing the vsdd-factory 1.0 rewrite on branch rewrite/v1, on the Linux worker claude-01.
