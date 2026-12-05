@@ -1,0 +1,12 @@
+[
+  {
+    "id": "ORCH-479-T1",
+    "file": "next/tests/cross/test_hub_state__wf_maintain.py",
+    "old": "            assert member_dir.parent == (Path(root.hub) / \"repos\").resolve(), (\n                member, member_dir)",
+    "new": "            assert member_dir.parent == Path(root.hub) / \"repos\", (member, member_dir)",
+    "tests": [
+      "tests/unit/test_fix_hosted_7.py::test_the_landed_test_passes_under_a_linked_temp_root"
+    ],
+    "why": "The comparison back in its landed form keeps the unresolved form of the hub's repos, which differs from the product's resolved path wherever the temporary root stands behind a symbolic link: the round's case calls the landed test under a linked temporary root and fails on it."
+  }
+]

@@ -308,6 +308,99 @@ def gate_registry_standing():
 
 
 # ---------------------------------------------------------------------------
+# The walls' tables binding (ORCH-486).
+#
+# Three modules of the shipped package bind ``vsdd.hooks.policy.tables`` by
+# name at import -- ``from ..hooks.policy import tables`` in
+# ``vsdd.hooks.paths``, ``vsdd.rules.read_walls`` and
+# ``vsdd.rules.write_scopes`` -- and rules-bash's recursive-reader branch
+# imports ``vsdd.rules.read_walls`` lazily. When no earlier test of the
+# process has loaded the wall, that first import happens inside whatever
+# window a test has opened around the function, and the fresh bindings keep
+# the stand-in for the life of the process: monkeypatch restores the
+# module's own attribute, never the copies. Two fixtures stand over every
+# test. The loader binds the three modules once, before any test can put a
+# stand-in in the function's place. The guard reads, after every test,
+# every loaded module of the process, the ``sys.modules`` items: a stale
+# copy can stand wherever a module imported the function by name, and a
+# module outside the package may do that too. One that carries a name
+# ``tables`` holding anything but a lawful bearer fails the test, by its
+# own name, with the module named -- and the real function is put back
+# before the failure, so one leaving test turns no later test red, the
+# ruling ``_gate_registry_judge`` made above. Three bearers are lawful
+# and spared: the policy function itself, a function of the ``vsdd``
+# package's own, and a module's own ``def tables`` -- a module's
+# definition under its own name is never a stale copy.
+
+
+def _stale_tables_holders(real, pairs=None):
+    """The ``(name, module)`` pairs whose module carries a name ``tables``
+    that is a stale stand-in for ``real`` (ORCH-486): a callable that is
+    neither ``real`` itself, nor a function of the ``vsdd`` package's own,
+    nor the module's own definition -- one defined under the holder's own
+    name, whose ``__module__`` is that name. ``vsdd.hooks.policy`` defines
+    ``tables`` and ``vsdd.state.surveys`` has one of its own, so either is
+    a lawful bearer of the name, and so is any module's own ``def tables``;
+    a lambda of a test process is not. ``pairs`` defaults to every loaded
+    module of the process, the ``sys.modules`` items keyed by name."""
+    if pairs is None:
+        pairs = list(sys.modules.items())
+    stale = {}
+    for name, module in pairs:
+        held = getattr(module, "tables", None)
+        if held is real or not callable(held):
+            continue
+        home = getattr(held, "__module__", None) or ""
+        if home == "vsdd" or home.startswith("vsdd."):
+            continue
+        if home == name:
+            continue
+        stale[name] = module
+    return stale
+
+
+@pytest.fixture(autouse=True)
+def policy_tables_standing():
+    """Every loaded module of the process that carries a name ``tables``
+    holds ``vsdd.hooks.policy.tables`` itself when a test has run
+    (ORCH-486): the package's own bearers, and any module outside the
+    package that imported the function by name, are read -- a module's own
+    ``def tables`` is spared. The restore happens before the failure, so
+    the next test starts whole whatever the verdict."""
+    try:
+        from vsdd.hooks import policy as policy_module
+    except ImportError:
+        yield
+        return
+    yield
+    stale = _stale_tables_holders(policy_module.tables)
+    if not stale:
+        return
+    for name, module in stale.items():
+        module.tables = policy_module.tables
+    pytest.fail(
+        "the test left a stale copy of vsdd.hooks.policy.tables in "
+        + ", ".join(sorted(stale))
+        + " (ORCH-486): the module bound the function by name while the "
+        "test's stand-in stood in policy. Replace policy.tables only "
+        "through monkeypatch, and import no module that binds it inside "
+        "the patched window.",
+        pytrace=False,
+    )
+
+
+@pytest.fixture(autouse=True, scope="session")
+def policy_tables_bound_once():
+    """The modules that bind ``vsdd.hooks.policy.tables`` by name are
+    loaded before any test can replace the function, so no first import of
+    them can happen inside a test's patched window (ORCH-486)."""
+    import vsdd.hooks.paths  # noqa: F401
+    import vsdd.rules.read_walls  # noqa: F401
+    import vsdd.rules.write_scopes  # noqa: F401
+    yield
+
+
+# ---------------------------------------------------------------------------
 # The suite's default verdict of the step store (decision D6; RS P5, Q3).
 #
 # A ``store_step`` call in the suite that passes no verdict is a call of a

@@ -84,7 +84,8 @@ def test_maintain_at_a_hub() -> None:
             assert data.get("project_dir"), member
             member_dir = Path(data["project_dir"])
             assert member_dir != Path(root.hub), (member, member_dir)
-            assert member_dir.parent == Path(root.hub) / "repos", (member, member_dir)
+            assert member_dir.parent == (Path(root.hub) / "repos").resolve(), (
+                member, member_dir)
             # And it is that member's own directory, not the other member's:
             # the plan gives 'api at repos/api and web at repos/web é', the
             # last component compared in NFC. The break this assertion holds:

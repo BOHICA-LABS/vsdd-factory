@@ -1,0 +1,42 @@
+[
+  {
+    "id": "ORCH-486-T1",
+    "file": "next/tests/conftest.py",
+    "old": "@pytest.fixture(autouse=True, scope=\"session\")\ndef policy_tables_bound_once():\n    \"\"\"The modules that bind ``vsdd.hooks.policy.tables`` by name are\n    loaded before any test can replace the function, so no first import of\n    them can happen inside a test's patched window (ORCH-486).\"\"\"\n    import vsdd.hooks.paths  # noqa: F401\n    import vsdd.rules.read_walls  # noqa: F401\n    import vsdd.rules.write_scopes  # noqa: F401\n    yield",
+    "new": "",
+    "tests": [
+      "tests/hooks/test_fix_hosted_7_tables.py::test_leaving_test_then_corpus_test_pass"
+    ],
+    "why": "Without the loader the recursive-reader branch's lazy import of the walls' modules happens inside the leaving test's patched window and the fresh bindings keep the stand-in: the guard names the leaving test and the round's case (i), which wants both tests green, is red."
+  },
+  {
+    "id": "ORCH-486-T2",
+    "file": "next/tests/conftest.py",
+    "old": "    stale = _stale_tables_holders(policy_module.tables)",
+    "new": "    stale = _stale_tables_holders(policy_module.tables, ())",
+    "tests": [
+      "tests/hooks/test_fix_hosted_7_tables.py::test_the_guard_names_the_culprit_without_the_loader"
+    ],
+    "why": "With the guard's comparison turned off no stale copy is read and nothing is restored, so the leaving test is no longer named and the round's case (ii), which wants the guard's error at the leaving test's teardown, is red."
+  },
+  {
+    "id": "ORCH-486-T3",
+    "file": "next/tests/conftest.py",
+    "old": "    import vsdd.rules.write_scopes  # noqa: F401",
+    "new": "",
+    "tests": [
+      "tests/hooks/test_fix_hosted_7_tables.py::test_the_loader_binds_write_scopes_before_any_window"
+    ],
+    "why": "Without the loader's third import vsdd.rules.write_scopes is loaded lazily, through the rule registry, and a test whose patched window admits the module's first import keeps the stand-in in its by-name binding: the round's case (iv), which wants the made windowed import to meet the real function, is red."
+  },
+  {
+    "id": "ORCH-486-T4",
+    "file": "next/tests/conftest.py",
+    "old": "        if home == name:\n            continue\n        stale[name] = module",
+    "new": "        stale[name] = module",
+    "tests": [
+      "tests/hooks/test_fix_hosted_7_tables.py::test_the_guard_reading_on_made_modules"
+    ],
+    "why": "Without the spare for a module's own definition (fix-hosted-7-C1-1) the guard names every module outside the package that defines its own ``def tables``, and the round's case (iii), which wants a made ``tests.unit.some_helper`` spared, is red."
+  }
+]

@@ -1,0 +1,22 @@
+[
+  {
+    "id": "fix-hosted-7-C1-1",
+    "origin": "fix-hosted-7, confirmation",
+    "severity": "minor",
+    "where": "next/tests/conftest.py",
+    "problem": "Caused by the fix of ORCH-486. The guard policy_tables_standing reads every module of sys.modules, not only the modules of the vsdd package, although its docstring and the comment block above it say 'every loaded module of the vsdd package'. It also writes into the modules it judges. _stale_tables_holders spares a callable named `tables` only when it is policy.tables itself or when its __module__ is vsdd or vsdd.*. So a module outside vsdd that defines its own `def tables()` (a test helper module, for example) is named stale, and the fixture then overwrites that module's function with vsdd.hooks.policy.tables and fails whichever test is running. During collection that is the session's first test. MEASURED with the worktree's conftest: a made module 'tests.unit.some_helper' whose own `def tables()` has __module__ 'tests.unit.some_helper' gives _stale_tables_holders(policy.tables, [('tests.unit.some_helper', helper)]) == {'tests.unit.some_helper': ...}. No module of today's tests tree or venv defines its own top-level `tables` (searched: only binders of policy.tables, and one module alias, which is not callable), so nothing is red today. The defect is latent: a new overwrite in a module the guard does not own.",
+    "proposed_resolution": "In next/tests/conftest.py::_stale_tables_holders, also spare a callable whose __module__ equals the holder's own module name (`home == name`: the module's own definition, never a stale copy). Alternatively, take the default pairs only from modules named vsdd or vsdd.*, plus modules that hold a vsdd function under that name. Update the comment block to say which. In next/tests/hooks/test_fix_hosted_7_tables.py::test_the_guard_reading_on_made_modules, add a made module named 'tests.unit.some_helper' whose own `def tables()` is defined in it, and assert that it is not named. Break row in next/tests/hooks/fix_hosted_7_tables_breaks.json: remove the new spare, and case (iii) fails.",
+    "packages": ["H6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "fix-hosted-7-C1-2",
+    "origin": "fix-hosted-7, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_fix_hosted_7_tables.py",
+    "problem": "Part (b) of ORCH-486 has three imports in the loader policy_tables_bound_once, and no test holds one of them: `import vsdd.rules.write_scopes`. MEASURED in a clone of the mark (487bfe6d): with that one line removed from next/tests/conftest.py, tests/hooks/test_fix_hosted_7_tables.py still passes (exit 0). By comparison, keeping vsdd.hooks.paths and removing both read_walls and write_scopes makes case (i) fail, with the guard naming vsdd.rules.read_walls. vsdd.rules.write_scopes binds `tables` by name at import (line 35) and is loaded lazily through the rule registry (hooks/registry.py, id 'write-scopes'): `import vsdd.hooks.paths` and `import vsdd.rules.read_walls` do not load it (measured: 'vsdd.rules.write_scopes' not in sys.modules after both). So an in-process hook run inside a test's patched window can still import it for the first time. The guard would name such a test, so the loss would not be silent, but the line the ruling asks for has no test that fails without it.",
+    "proposed_resolution": "Add case (iv) to next/tests/hooks/test_fix_hosted_7_tables.py. Make a scratch copy of the tests tree as case (ii) does, with the loader kept, and add one made test file. Run it alone in a fresh process. The made test asserts at its start that vsdd.hooks.paths, vsdd.rules.read_walls and vsdd.rules.write_scopes are all in sys.modules. Or it replaces policy.tables through monkeypatch, imports vsdd.rules.write_scopes inside the window, and asserts write_scopes.tables is not the stand-in. Add break row ORCH-486-T3 to next/tests/hooks/fix_hosted_7_tables_breaks.json: remove `    import vsdd.rules.write_scopes  # noqa: F401` from the loader, and case (iv) fails.",
+    "packages": ["H6"],
+    "on_slice_path": false
+  }
+]

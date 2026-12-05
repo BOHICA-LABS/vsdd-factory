@@ -1,0 +1,12 @@
+[
+  {
+    "id": "fix-hosted-7-C2-1",
+    "origin": "fix-hosted-7, confirmation",
+    "severity": "minor",
+    "where": "next/tests/hooks/test_fix_hosted_7_tables.py",
+    "problem": "Two docstrings the round's fixer edited still say less than, or other than, what the code does. Nothing runs differently; a reader is misled. (1) The module docstring of next/tests/hooks/test_fix_hosted_7_tables.py (lines 7-12) says the cases over the fixtures run a fresh interpreter over 'the leaving test ... followed by the corpus test, in that order, in one process'. The new case (iv), test_the_loader_binds_write_scopes_before_any_window, runs a fresh interpreter over a made file, tests/hooks/test_made_bound_window.py, in a copy of the tests tree. Neither the leaving test nor the corpus test is in it, and the docstring does not name case (iv). (2) The first sentence of the docstring of the fixture policy_tables_standing in next/tests/conftest.py (line 363 on) says that every loaded module that carries a name `tables` 'holds vsdd.hooks.policy.tables itself' when a test has run. The guard spares two other bearers: the vsdd package's own functions (vsdd.state.surveys.tables) and, since fix-hosted-7-C1-1, a module's own `def tables`. The comment block above the pair (lines 323-334) and the helper's docstring list all three spares correctly.",
+    "proposed_resolution": "Change docstrings only; no code. In next/tests/hooks/test_fix_hosted_7_tables.py, make the module docstring say that cases (i) and (ii) run the leaving test and then the corpus test in a fresh interpreter, that case (iii) reads the guard's judging in this process, and that case (iv) runs a made test file alone, in a fresh interpreter, in a copy of the tests tree with the loader kept. In next/tests/conftest.py::policy_tables_standing, make the first sentence say that every such module holds a lawful bearer: policy.tables itself, a function of the vsdd package's own, or the module's own definition, as the comment block above says. Docstrings have no break row. Check with ruff over both files and a run of tests/hooks/test_fix_hosted_7_tables.py.",
+    "packages": ["H6"],
+    "on_slice_path": false
+  }
+]
