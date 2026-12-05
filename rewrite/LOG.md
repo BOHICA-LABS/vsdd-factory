@@ -6499,3 +6499,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 04:04 fix-staging-paths stacked, the eighteenth level (suite green without one failure, 12,343 passed) Written at 04:04.
 
 - 04:16 check/3 pushed (hosted run 47508518902; row 46); 04:17 co-final-product-4 and 04:19 co-final-product-5 launched; a second greenfield leg rehearse-v-green-2 started 04:18; early hosted legs under both Pythons and the linked-temp parts run on the new top; co-final-product-2 ended, a fork takes it Written at 04:21.
+
+- 04:23 fix-hosted-8 ended after two passes; a fork takes it; the landing follows its join Written at 04:23.
