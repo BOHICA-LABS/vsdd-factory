@@ -187,8 +187,11 @@ def problems(root, obj: dict) -> list[dict]:
             out.append(
                 {
                     "code": f"sync_{name}",
+                    # The count only: the ids are the records section's
+                    # lines, and the settlement publishes at a sync
+                    # (WR-team-records-12).
                     "text": f"the clone record lists {len(key[name])} {name} entries",
-                    "fix": "vsdd status --fix",
+                    "fix": "vsdd sync" if name == "unpublished" else "vsdd status --fix",
                 }
             )
     if key.get("newer_plugin"):

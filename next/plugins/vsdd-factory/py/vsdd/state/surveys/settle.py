@@ -148,7 +148,9 @@ def _apply_selection(ctx) -> None:
     ]
     if not approved:
         return
-    approved.sort(key=lambda pair: str(pair[1].get("settled", "")))
+    from ..decisions import order_key
+
+    approved.sort(key=order_key(approved))
     _qualified, record = approved[-1]
     values = record.get("values") or {}
     decided = str(record.get("settled", "") or "")[:10]  # a YYYY-MM-DD date
@@ -197,16 +199,17 @@ def stale_approved_spec(root, cycle: str = "") -> tuple | None:
 
 
 def _latest_spec(root, cycle: str) -> tuple | None:
-    """The newest ``spec`` decision, by ``opened``: the cycle's own when a
-    cycle is given, else the project's (:func:`decisions.latest_decision`)."""
-    from ..decisions import decisions_list, latest_decision
+    """The newest ``spec`` decision, by the records' stored places
+    (T-ORDER): the cycle's own when a cycle is given, else the project's
+    (:func:`decisions.latest_decision`)."""
+    from ..decisions import decisions_list, latest_decision, order_key
 
     if not cycle:
         return latest_decision(root, "spec")
     pairs = decisions_list(root, kind="spec", cycle=cycle)
     if not pairs:
         return None
-    pairs.sort(key=lambda pair: str(pair[1].get("opened", "")))
+    pairs.sort(key=order_key(pairs))
     return pairs[-1]
 
 

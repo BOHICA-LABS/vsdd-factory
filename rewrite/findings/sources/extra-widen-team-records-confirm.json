@@ -1,0 +1,52 @@
+[
+  {
+    "id": "WR-team-records-C1-1",
+    "origin": "widening team-records, confirmation",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/dependencies.py (_note_of_decisions); next/plugins/vsdd-factory/py/vsdd/state/decisions.py (parse_spec_link)",
+    "problem": "Caused by the fix of WR-team-records-5. The reader now parses the merge's `spec` link with parse_spec_link, which refuses the empty string. So the link '' reads as no key, and the time leg (`settled <= newest_spec`) decides. Yet '' is the value decision_open stores (plan 3.1: spec_in_force answers '' when the latest spec decision is not stored approved) for a merge opened while no spec decision is in force. Plan 2 C4 says: `if \"spec\" in record:`, unequal to spec_in_force: continue. T-ORDER refuses ordering by `settled` where a link exists, and 5.1 reads only a malformed value as no key. Measured in a scratch clone of the mark: merge.S-1.01 opened with no spec approved (stored spec ''); spec@cy-a opened and approved at 09:00 (in force 'spec@cy-a:0'); the merge approved at 10:00. The dependency note counts 'early'. With the built tree's reader (22cc1b44) it counts nothing. No test holds the case: d:odd, test_spec_link_of_a_merge and the held C4 legs pass both ways. The held legs' new comments ('the spec then in force is the empty link, which the reader skips') describe the link model, but on the mark those legs pass by the time leg.",
+    "proposed_resolution": "In _note_of_decisions, read a stored '' as a link, not as no key: it is unequal to a link in force (the merge is excluded) and equal to '' when no spec is in force (counted, as the base did). Only a non-empty value that parse_spec_link refuses reads as no key. Add a d: leg: a merge opened while the latest spec decision is open and approved after the re-approval is not counted. Break: parse '' as no key.",
+    "packages": ["M3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-records-C1-2",
+    "origin": "widening team-records, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py (_write_aside_files); next/plugins/vsdd-factory/py/vsdd/state/status_records.py (_settled_first)",
+    "problem": "Caused by the fix of WR-team-records-14. The aside writer marks every set-aside decision record `decision_settled_first`, by its path alone. The combine sets a decision record aside whenever both sides changed it, and its docstring names 'two openings of one decision' among those cases. Measured on a team pair: A and B each open the standing spec decision (09:00 and 09:05) and nobody settles; A syncs, then B syncs. B's sync answers aside [cycles/_standing/decisions/spec.json: decision_settled_first], and B's status problem reads 'spec@_standing was settled first by another clone; the remote holds no choice, this clone typed no choice. It is being set aside (synced)'. A settlement is told where none was made.",
+    "proposed_resolution": "Write decision_settled_first only when the set-aside version (the text _write_aside_files already reads from ours_head) is a decision record that carries `settled`; otherwise write record_changed_on_both. Alternatively, have _settled_first answer None for a kept record without `settled`. Add a p: leg: two openings and no settlement give no decision_settled_first problem. Break: mark by path alone.",
+    "packages": ["M3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-records-C1-3",
+    "origin": "widening team-records, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_team_records_decisions.py:191; next/tests/unit/test_skills_control_commands.py:33",
+    "problem": "Caused by this round's edits. The default ruff rule set over the unit's files gives three findings on the mark. One stands at the base: decisions.py F541, line 395 at the base and 580 now. This round adds two: F541 (an f-string without placeholders) at test_team_records_decisions.py:191, f\"merge.S-1.01@cy-d\"; and F401 (`tests.unit.story_progress` imported but unused) at test_skills_control_commands.py:33, because the WR-team-records-1 edit replaced its one use.",
+    "proposed_resolution": "Drop the f prefix. Drop the unused import inside the held file's named hunk.",
+    "packages": ["M3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-records-C1-4",
+    "origin": "widening team-records, confirmation",
+    "severity": "minor",
+    "where": "rewrite/findings/outcomes/widen-team-records.json (D33-8, D33-31)",
+    "problem": "Caused by the rename of WR-team-records-7. The `where` of D33-8 and of D33-31 names tests/unit/test_team_records_publish.py::test_terminal_settles_and_publishes. The rename removed that test (it is now test_terminal), so both outcomes name a test that does not exist.",
+    "proposed_resolution": "Point both entries at tests/unit/test_team_records_publish.py::test_terminal.",
+    "packages": ["M3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-records-C1-5",
+    "origin": "widening team-records, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py (_write_aside_files)",
+    "problem": "There before this unit, not caused by it. The aside writer overwrites the reason each entry arrives with. claims_sync's plan.set_aside(path, 'claim_held_elsewhere', holder), a value of the clone schema's enum, is written as record_changed_on_both, at the base and on the mark: the WR-team-records-14 fix kept the overwrite for every path that is not a decision record. Nothing reads the claim reason today.",
+    "proposed_resolution": "Keep an entry's reason when it already carries one, e.g. entry.setdefault('reason', ...) before the decision case. Add a team-sync test: a claim held elsewhere is set aside with claim_held_elsewhere. Break: overwrite the reason.",
+    "packages": ["M1"],
+    "on_slice_path": false
+  }
+]

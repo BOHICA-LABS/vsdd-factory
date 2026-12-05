@@ -55,28 +55,29 @@ runs = "At every checkpoint and full sync; when a person or the main session giv
 reads = "The run record; the closures the checkpoint just wrote; the claims this clone holds and the `run` each names; which of its runs are live; the branch and closure of each story it holds; the cycle records in the mount and on the remote"
 refuses = """
 Keeping a claim nobody is working under, and publishing a removal ahead of the work it covered.
-A story is begun when its branch on this clone holds a commit beyond the base its closure records, or
-its closure records a pushed head (`delivery.pushed`) other than that base. The checkpoint removes its run's `cycle` and `spec` claims whatever the outcome, each closed story's
-claim (delivered or descoped), and each story the run took or entered that is not begun. It keeps the
-claim of a begun story, whatever that story waits for.
-A full sync also removes, with no person asking, what a run that ended without a checkpoint, a command
-that died or a push whose answer was lost left behind:
-- a claim held for a run whose `run` names a run that is not live in this clone;
+A story is begun when its branch here holds a commit beyond the base its closure records, or
+its closure records a pushed head (`delivery.pushed`) other than that base. The checkpoint removes its
+run's `cycle` and `spec` claims whatever the outcome, each closed story's claim (delivered or
+descoped), and each story the run took or entered that is not begun, and keeps a begun story's claim
+whatever it waits for.
+A full sync also removes, unasked, what a run ended without a checkpoint, a dying
+command or a lost push answer left behind:
+- a claim held for a run whose `run` names a run not live in this clone;
 - a story claim whose `run` names such a run, when the story is not begun;
 - a story claim whose story is delivered or descoped, whatever its `run` (D5);
-- an `open` claim (`held = "act"`) when the mount holds no cycle record of the scope's kinds that the
-  remote lacks: the opening never wrote one. No opening is in progress then: the opening holds
-  `local/sync.lock` for its whole act, and this sync holds it now. Where the mount holds such a
+- an `open` claim (`held = "act"`) when the mount holds no cycle record of the scope's kinds the
+  remote lacks: the opening never wrote one. No opening is in progress then (it holds
+  `local/sync.lock` for its whole act, as this sync does now). Where the mount holds such a
   record, the claim is removed in the commit that adds it.
-A claim whose `run` is empty names no run, so the first two never match it: a person took it with
-`vsdd claim take`, or the clone claimed it joining, and it stays until a run enters it and writes its
-own id, or it is released.
+A claim whose `run` is empty names no run and matches neither: a person took it with
+`vsdd claim take` or the clone claimed it joining; it stays until a run enters it and writes its own
+id, or it is released.
 A removal is committed only together with every change this clone holds under the paths its scope
-covers. It therefore travels in a full sync, or in a partial one whose caller names those paths
-([[command:sync]]), and never reaches the remote ahead of the records it covered. When the push fails
-the removal stays pending, the next sync publishes it, and `vsdd status` says so until then.
-`vsdd claim release` refuses a claim another clone holds, and one whose unit has a live run in this
-clone. Before it removes a story's claim it does T-HANDOFF for that story, and refuses if that fails."""
+covers: it travels in a full sync, or in a partial one whose caller names those paths
+([[command:sync]]), and never reaches the remote ahead of the records it covered. A failed push
+leaves it pending, the next sync publishes it, and `vsdd status` says so until then.
+`vsdd claim release` refuses a claim another clone holds or whose unit has a live run here; before
+it removes a story's claim it does T-HANDOFF for that story, and refuses if that fails."""
 unmeasured = "Whether the person meant to stop; a released story is free for the next survey on any clone"
 
 [T-TAKEOVER]
@@ -129,21 +130,22 @@ unmeasured = "Nothing"
 built_by = "M3"
 form = "A step of `vsdd checkpoint` and of `vsdd claim release`"
 runs = "For each undelivered story whose claim this clone holds"
-reads = "The story's latest passing red or re-freeze record in the local evidence store; its branch and its worktree"
+reads = "The story's latest passing red or re-freeze record in the local evidence store; its branch and worktree"
 refuses = """
-Leaving a checkpoint, or a release, with a story's work only on this clone. It writes the red record to
+Leaving a checkpoint or a release with a story's work only on this clone. It writes the red record to
 its tracked copy ([[record:evidence]]), pushes the story branch under its own name (T-REMOTE), and
-records the head the remote took as `delivery.pushed` in the story's closure. It lists in the result
-each story worktree that holds uncommitted changes: they are not on the branch and do not travel.
-A push the remote did not take, as T-BRANCH judges it and not by its exit status, is reported in the
-result: the checkpoint still ends the run, and a release is refused. `vsdd claim release` also refuses while the story's worktree holds uncommitted
-changes, and names them.
-No checkpoint, release of a claim or sync moves a target branch: a test asserts that the remote's
-integration branch is where it was.
-A clone that has no local red record reads the tracked copy, under the rule a local one is read under
-([[topic:evidence-lookup]]). Green, demo and the review's cover are measured again by the survey at the
-head, as on any clone that lacks the evidence ([[topic:resume]]); a closed unit is never measured again."""
-unmeasured = "Commits made after the last checkpoint on a clone that is lost, and changes that were never committed. Neither was pushed, and the next holder continues from the checkpoint"
+records the remote's head as `delivery.pushed` in the story's closure. It lists in the result
+each story worktree holding uncommitted changes: not on the branch, they do not travel.
+A push the remote did not take, as T-BRANCH judges and not by its exit status, is reported: the
+checkpoint still ends the run, and a release is refused. `vsdd claim release` also refuses while the
+story's worktree holds uncommitted changes, and names them.
+No checkpoint, release or sync moves a target branch: a test asserts the remote's integration branch
+is where it was.
+A clone with no local red record reads the tracked copy, under the rule a local one is read under
+([[topic:evidence-lookup]]). Green, demo and the review's cover are measured again by the survey at
+the head, as on any clone lacking the evidence ([[topic:resume]]); a closed unit is never measured
+again."""
+unmeasured = "Commits made after the last checkpoint on a lost clone, and changes never committed. Neither was pushed; the next holder continues from the checkpoint"
 
 [T-MINT]
 built_by = "M3"
@@ -151,25 +153,24 @@ form = "A rule of every command that mints an id which more than one claim could
 runs = "When `vsdd` gives its id to a new epic, a story of the standing epic `E-0`, a change request, an idea, a spike or an on-demand review report"
 reads = "The fetched tree after a sync; the files of that kind; this command's request, and `settled` in the clone record"
 refuses = """
-Returning an id that the remote has not accepted, giving one request two ids, and giving two requests
-one. The command syncs and, from `synced` only, takes the next free number in the fetched tree, builds
-one commit on the remote's head that adds the new file and nothing else, and pushes it as T-PUBLISH
-pushes a claim; the file reaches the mount with that commit. A lost race repeats from the sync with
-the number taken again, so two clones never hold two files under one id. Every other answer refuses
-the command.
-After `unknown` the clone record lists the commit with its request, a digest of what the caller asked
-for ([[record:clone]]), and the opening sync of any later command settles it (T-PUSH), so nothing is
-minted while it is unknown. That command then looks in `settled` for its own request. An entry the
-remote took is the lost answer: the command returns that id, removes the entry and mints nothing. An
-entry the remote did not take is removed, and the command mints. A command with another request mints
-as usual and leaves the entries, so a second idea is never answered with the first one's id.
-Three kinds of id need no rule. A story of an epic that a run minted this way is written only by the
-run that holds that cycle. Ids of contracts, properties, decision records, subsystems, screens, flows
-and hidden scenarios are minted only by the run that holds `spec`. Ids inside one file belong to that
-file's writer."""
+Returning an id the remote has not accepted, giving one request two ids and two requests one. It
+syncs and, from `synced` only, takes the next free number in the fetched tree, builds one
+commit on the remote's head adding the new file and nothing else, and pushes it as T-PUBLISH pushes
+a claim; the file reaches the mount with that commit. A lost race repeats from the sync with the
+number taken again, so two clones never hold two files under one id. Every other answer refuses it.
+After `unknown` the clone record lists the commit with its request, a digest of the caller's request
+([[record:clone]]); the opening sync of any later command settles it (T-PUSH), so nothing is
+minted while it is unknown. That command looks in `settled` for its own request. An entry the remote
+took is the lost answer: the command returns that id, removes the entry and mints nothing. An entry
+it did not take is removed, and the command mints. A command with another request mints as usual and
+leaves the entries, so a second idea is never answered with the first one's id.
+Three kinds of id need no rule. A story of an epic a run minted this way is written only by the run
+holding that cycle. Ids of contracts, properties, decision records, subsystems, screens, flows and
+hidden scenarios are minted only by the run holding `spec`. Ids inside one file belong to that file's
+writer."""
 unmeasured = """
-A number an agent picks for itself, which the artifact rule allows when it is free in the agent's own
-mount. If another clone used it too, the sync finds one path added on both sides and ends `diverged`
+A number an agent picks for itself, which the artifact rule allows when free in its own
+mount; if another clone used it too, the sync finds one path added on both sides and ends `diverged`
 (T-COMBINE); a person renames one. Nor whether a request worded differently after a lost answer is
 the same one: it is minted again, and the settled entry stays listed"""
 
@@ -179,16 +180,17 @@ form = "A rule of every reader of a decision; a step of `vsdd decide`, of the `d
 runs = "At a settlement; at every sync; wherever a run reads whether a decision is settled"
 reads = "The decision record at the merge base, on this clone and on the remote; `sync.unpublished` in the clone record"
 refuses = """
-Acting on a settlement the remote does not hold. The function that settles writes the decision's id into
-`sync.unpublished`, under the lock it settles under, and the sync takes it out when the commit that
-carries the settlement is contained in the remote's head. While it is listed, every gate, survey, route
-and delivery reads the decision as open, and `vsdd status` and the briefing show it as "settled here,
-not yet published" and not as waiting for an answer. Of two answers given on two clones, only the
-published one is ever acted on.
-A second settlement of a decision the remote already holds settled: the remote's stands, because it was
-pushed first; this clone's is set aside; and the person is told, in the sync result, the briefing and
-`vsdd status`, who settled it, on which clone, and both choices.
-How each of the two ways of settling publishes is in its own file: [[command:decide]] for the terminal
-and [[rule:decisions]] for a decision typed in a session. Either way the sync that carries a settlement
-while a run is live on this clone is partial, and carries the decision record alone ([[command:sync]])."""
-unmeasured = "How long a settlement typed on a clone that cannot reach the remote stays unseen. It is listed as unpublished there, and acted on nowhere, until it is pushed"
+Acting on a settlement the remote does not hold. The settling function writes the decision's id into
+`sync.unpublished` under the lock it settles under, and a step every sync ends at takes the id out by
+object equality (fact F1): the blob of the record's file at the head the sync fetched — the clone
+record's `sync.remote_head` when it names none — is the mount file's blob. While it is listed, every
+gate, survey, route and delivery reads the decision as open, and `vsdd status` and the briefing show
+it as "settled here, not yet published", not as waiting for an answer. Of two answers on two clones,
+only the published one is acted on.
+A second settlement of a decision the remote holds settled: the remote's stands, pushed first; this
+clone's is set aside, and the person is told, in the sync result, the briefing and `vsdd status`, who
+settled it, on which clone, and both choices.
+The two ways of settling publish as their own files say: [[command:decide]] for the terminal,
+[[rule:decisions]] for a session. Either way a sync carrying a settlement while a run is live is
+partial and carries the record alone ([[command:sync]])."""
+unmeasured = "How long a settlement typed on a clone that cannot reach the remote stays unseen: listed unpublished there, acted on nowhere, until it is pushed"

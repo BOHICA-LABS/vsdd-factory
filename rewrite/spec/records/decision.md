@@ -54,6 +54,11 @@ verdicts and decisions in `<plugin>/schemas/` stay within these caps (a step rec
 
 Not on the thin slice path. Three fields are added: `settled_by_person` (the identity git gives in the
 clone that settled), `settled_on` (that clone's id) and, in a decision whose id carries no subject,
-`follows`; a `merge` decision also stores `spec` ([[table:team-checks]], T-WHO, T-ORDER). A settlement
-counts only once the remote holds it ([[table:work-claim-checks]], T-SETTLE). The schema stays open, so
-a record written before them still validates.
+`follows` — one past the greatest of its kind in any cycle, the record's place in the kind's order,
+project wide ([[table:team-checks]], T-WHO, T-ORDER); a `merge` decision also stores `spec`, the link
+of the `spec` decision in force when it was opened. Both are measured over the sibling records that
+can be read: a sibling whose record does not read stops no opening, and the opening's answer names the
+skipped paths (widen-team-records-r2-C1-1). A settlement counts only once the remote holds it
+([[table:work-claim-checks]], T-SETTLE): until then the doors of the store return the record as it was
+left open, marked `unpublished`, and nothing is stored differently. The schema stays open, so a record
+written before them still validates.

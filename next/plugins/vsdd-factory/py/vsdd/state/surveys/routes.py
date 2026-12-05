@@ -315,12 +315,12 @@ def _brief_records(root):
 
 
 def _brief_status(root) -> str:
-    from ..decisions import decision_status
+    from ..decisions import decision_status, order_key
 
     records = _brief_records(root)
     if not records:
         return ""
-    records.sort(key=lambda pair: str(pair[1].get("opened", "")))
+    records.sort(key=order_key(records))
     qualified, _record = records[-1]
     return decision_status(root, qualified)
 
@@ -328,10 +328,10 @@ def _brief_status(root) -> str:
 def _ingest_decision_open(root):
     """Row 6: an ingest has finished and its standing ``spec`` decision is
     open; the qualified id when it is."""
-    from ..decisions import decision_status, decisions_list
+    from ..decisions import decision_status, decisions_list, order_key
 
     pairs = decisions_list(root, kind="spec")
-    pairs.sort(key=lambda pair: str(pair[1].get("opened", "")))
+    pairs.sort(key=order_key(pairs))
     for qualified, _record in pairs:
         if not qualified.endswith("@_standing"):
             continue
@@ -342,12 +342,12 @@ def _ingest_decision_open(root):
 
 def _stale_spec(root):
     """The stale row: the latest ``spec`` decision approved and stale."""
-    from ..decisions import decision_status, decisions_list
+    from ..decisions import decision_status, decisions_list, order_key
 
     pairs = decisions_list(root, kind="spec")
     if not pairs:
         return None
-    pairs.sort(key=lambda pair: str(pair[1].get("opened", "")))
+    pairs.sort(key=order_key(pairs))
     qualified, record = pairs[-1]
     if record.get("status") != "approved":
         return None

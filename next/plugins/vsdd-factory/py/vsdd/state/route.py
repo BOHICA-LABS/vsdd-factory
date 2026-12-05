@@ -388,7 +388,9 @@ def _latest_status(root, kind: str) -> tuple[str, str]:
     found = _decisions_of(root, kind)
     if not found:
         return "", ""
-    found.sort(key=lambda pair: (pair[1].get("opened", ""), pair[0]))
+    from .decisions import order_key
+
+    found.sort(key=order_key(found))
     qualified, record = found[-1]
     from .decisions import decision_status
 

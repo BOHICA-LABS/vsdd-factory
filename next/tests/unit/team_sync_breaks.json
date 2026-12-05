@@ -319,8 +319,8 @@
  {
   "id": "wr2-theirs-only-off",
   "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
-  "old": "            elif theirs_paths and not ours_paths:",
-  "new": "            elif False and theirs_paths and not ours_paths:",
+  "old": "            elif base == head:",
+  "new": "            elif False and base == head:",
   "tests": [
    "tests/unit/test_team_sync_outcomes.py::test_two_clones_exchange_measurements"
   ],

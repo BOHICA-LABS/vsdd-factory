@@ -575,5 +575,55 @@
    "tests/unit/test_team_claims_take.py::test_help_outside_a_project_answers_the_needs_refusal"
   ],
   "why": "The command is raw: outside a mounted project the dispatcher's needs gate answers --help with the refusal, and the pin holds only while the Command asks for a mounted project (widen-team-claims-r2-C1-2, the rider)."
+ },
+ {
+  "id": "tc-aside-own-reason-overwritten",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+  "old": "        entry[\"reason\"] = entry.get(\"reason\") or (\n            \"decision_settled_first\"\n            if isinstance(ours, dict) and \"settled\" in ours\n            else \"record_changed_on_both\"\n        )\n",
+  "new": "        entry[\"reason\"] = (\n            \"decision_settled_first\"\n            if isinstance(ours, dict) and \"settled\" in ours\n            else \"record_changed_on_both\"\n        )\n",
+  "tests": [
+   "tests/unit/test_team_claims_hold.py::test_a_covered_path_set_aside_and_a_settlement_not"
+  ],
+  "why": "The reason an entry arrives with stands (finding WR-team-claims-3, at the region both sides hold, ORCH-249): a claim held elsewhere arrives as claim_held_elsewhere; overwritten by the decision's or the combine's rule, the briefing loses the claim's own reason."
+ },
+ {
+  "id": "tc-cross-home-inside-the-project",
+  "file": "next/tests/cross/test_origin_refusals__team_claims.py",
+  "old": "        environ={\"HOME\": str(home), \"VSDD_CALLER\": key},",
+  "new": "        environ={\"HOME\": str(ns.origin), \"VSDD_CALLER\": key},",
+  "tests": [
+   "tests/cross/test_origin_refusals__team_claims.py::test_an_unjudged_survey_leaves_the_remote_as_it_was"
+  ],
+  "why": "ORCH-383 (a): the cross test's survey call carries a HOME outside the project, so the invocation has a root and the origin row answers; HOME back inside it, the needs check refuses with exit 2 before any precondition row is asked."
+ },
+ {
+  "id": "tc-cross-caller-judged-shipped",
+  "file": "next/tests/cross/test_origin_refusals__team_claims.py",
+  "old": "    key = caller_markers.write(ns.origin, session_id=\"s-1\", origin=None)",
+  "new": "    key = caller_markers.write(ns.origin, session_id=\"s-1\")",
+  "tests": [
+   "tests/cross/test_origin_refusals__team_claims.py::test_an_unjudged_survey_leaves_the_remote_as_it_was"
+  ],
+  "why": "ORCH-383 (b): the marker the one maker writes with no verdict at all is what the row does not judge shipped; a judged-shipped marker makes shipped_script met and the test's met-field pin fails."
+ },
+ {
+  "id": "tc-cross-origin-row-after-the-opening-sync",
+  "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/row_origin.py",
+  "old": "    Row(table=\"survey\", after=\"usage\", name=\"shipped_script\", fn=judge),",
+  "new": "    Row(table=\"survey\", after=\"request\", name=\"shipped_script\", fn=judge),",
+  "tests": [
+   "tests/cross/test_origin_refusals__team_claims.py::test_an_unjudged_survey_leaves_the_remote_as_it_was"
+  ],
+  "why": "ORCH-383 (c): the shipped_script row is judged before the opening sync, so a survey it refuses commits and pushes nothing (spec commands/survey.md, Shipped scripts only); registered a step behind the team-sync row instead, the sync moves the state branch under a refused survey and the test's refs pin fails."
+ },
+ {
+  "id": "tc-store-spec-read-staging-spelling",
+  "file": "next/tests/unit/test_team_claims_store.py",
+  "old": "    table = design_path(\"tables/work-claim-scopes.toml\")",
+  "new": "    table = Path(__file__).resolve().parents[3] / \"rewrite\" / \"spec\" / \\\n        \"tables\" / \"work-claim-scopes.toml\"",
+  "tests": [
+   "tests/unit/test_release_tools_x3.py::test_the_readers_pass_in_the_layout"
+  ],
+  "why": "ORCH-385: the store's test reads the design through the one reader (tests.design.design_path), so the read holds on the staging layout and on the promoted one; the staging spelling put back raises FileNotFoundError under the walker's tree and the layout test fails."
  }
 ]

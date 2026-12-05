@@ -1,0 +1,38 @@
+[
+  {
+    "id": "WR-team-records-2",
+    "outcome": "not-fixed",
+    "what_was_done": "The code now resolves once before the settle and counts a listed settlement open, and the reviewer's case works (measured through run_hook on a team clone: plan.S-9.01 open in c-1 and approved in _standing, exit 0, listed ['plan.S-9.01@c-1'], the job ('sync', settle='plan.S-9.01@c-1') registered, the publish note told). But no test fails when the order is reverted: with `qualified = _where(root, ident)` moved after `_settle` (and '' passed to it) the five typed tests and the new listed-twin test all pass. On a solo project with the same two cycles the reverted order makes the rule tell 'The id does not resolve here; the next sync publishes the settlement.' (measured), and nothing holds that. The added leg test_bare_id_with_a_listed_twin_resolves guards only the prefer-open pass (tr-bare-listed-open). Also `_publish` returns that unresolved-id note before it asks claims.team_on, so a solo project would be told that a sync publishes. To do: add the g:typed two-cycle leg the finding asked for, on a solo project (no publish note) and on a team clone (the job keyed plan.S-9.01@c-1), with a break that moves `_where` after `_settle`; ask team_on before the unresolved-id note.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/decisions.py (check, _publish); next/tests/hooks/test_team_records_callers.py"
+  },
+  {
+    "id": "WR-team-records-3",
+    "outcome": "not-fixed",
+    "what_was_done": "The sweep now holds flush.lock across read, proof and write, and test_sweep_and_settle_in_two_processes fails on tr-sweep-without-lock (held). Two parts remain. (1) decision_open's _place and write now run under flush.lock, but no test fails when that lock is removed: with `with locked(project, \"flush.lock\"):` turned into `if True:` in decision_open, the unit's 39 tests pass. (2) The two-process test always outlives its child's 2 s window (the sweep waits for the lock and the child exits first), so the stdin pipe is finalised against a child that has exited, and pytest reports PytestUnraisableExceptionWarning: BrokenPipeError on every run. To do: add a two-process test of decision_open (a child that holds the lock between _place and the write while the parent opens a record of the same kind with no subject; assert two distinct `follows`), with the break that removes the lock; close or drop the child's stdin write so that no BrokenPipeError is left.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py (decision_open); next/tests/unit/test_team_records_publish.py (test_sweep_and_settle_in_two_processes)"
+  },
+  {
+    "id": "WR-team-records-6",
+    "outcome": "not-fixed",
+    "what_was_done": "Four of the five readers the finding named have a leg in test_sites_legs_for_every_reader, each with a held break. routes._stale_spec has none: with its sort reverted to `pairs.sort(key=lambda pair: str(pair[1].get(\"opened\", \"\")))`, no test fails (the unit's four files, 39 passed; with tests/unit/test_survey_plan_routes.py too). The breaks table has no entry for it, and D33-7's outcome text says the round 'added the d:sites leg of each of the five readers of routes.py and settle.py', which is untrue for this reader. To do: add a _stale_spec leg (two spec records whose times contradict their places, so that the answer differs by sort) and a break tr-stale-spec-sort-by-opened; D33-7's text is then true.",
+    "where": "next/tests/unit/test_team_records_decisions.py (test_sites_legs_for_every_reader); next/tests/unit/team_records_breaks.json; rewrite/findings/outcomes/widen-team-records.json (D33-7)"
+  },
+  {
+    "id": "WR-team-records-7",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts (1) to (7) hold, each with a test and a held break; the bytes test now fails when _fit is bypassed (measured), and _roomy_deadline is gone. (8) test_remedies runs the terminal's refusal, and that refusal is the opening sync's preflight line (error sync_refused: 'git has no identity to stamp a commit with: run git config user.name ... and git config user.email ...'), not M-WHO. With the second half of sync.M_WHO removed, test_remedies passes. The store's no_identity refusal (M-WHO), which the typed path reaches, has no test that runs its remedy, and its `git config user.email` line is asserted nowhere. Run by hand through run_hook with GIT_CONFIG_GLOBAL=/dev/null, it works: refused decisions/no_identity naming both lines; after the two lines and the typed command again, the settlement is recorded. The docstring of test_remedies says that M-UNPUB's sync is run as well; the body does not run it. (9) Only the publish file carries the plan's names. d:table, d:two_heads, d:odd, d:sites, d:checks, rp:lines, rp:bytes and g:typed are still test_order_table, test_two_heads_is_the_problem, test_odd_fetched_records, test_sites_order_by_place, test_settle_check_*, test_lines_list_*, test_bytes_cut_under_the_cap and test_typed_settle_publishes. To do: add a g: leg that runs M-WHO's remedy as the typed caller would, with a break that drops the email line from M_WHO; make test_remedies' docstring true; rename the d:, rp: and g: tests or amend the plan's table.",
+    "where": "next/tests/unit/test_team_records_publish.py (test_remedies); next/tests/hooks/test_team_records_callers.py; next/tests/unit/test_team_records_decisions.py; next/tests/unit/test_team_records_report.py"
+  },
+  {
+    "id": "WR-team-records-12",
+    "outcome": "not-fixed",
+    "what_was_done": "The unpublished settlement is told once (test_render_tells_one_settlement_once; breaks tr-brief-names-the-settlement-too and tr-sync-count-line-keeps-status-fix held). The finding's second instance, decision_order told twice, has no test. A brief() that returns the order line again fails no test: test_lines_list_the_order_problem never renders and never calls brief, and test_off_answers_the_order_alone calls brief with no order rows. To do: extend the render test with two spec records at the greatest place (the rendered text holds one line naming both ids), with a break that adds the order brief line back.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_records.py (brief); next/tests/unit/test_team_records_report.py"
+  },
+  {
+    "id": "WR-team-records-13",
+    "outcome": "not-fixed",
+    "what_was_done": "Parts (1) to (4), (6) and (8) hold. (7) The store's not_open message tells the settlement once: one 'It was settled' on the mark, measured. But the table's break tr-settled-twice-in-the-message calls _previous_choice, which the fix removed, so the break holds only by a NameError. A working break that appends the sentence again (decision_read inline) makes the rule say \"'finding.S-9.01@c-1' is approved, not open. It was settled waive at <t>. It was settled waive at <t>.\", and tests/hooks/test_rules_order_decisions.py::test_remedies passes, because it asserts the sentence and the absence of '..', not how many times the sentence appears. (5) cmd_decide now calls a new public decisions.record_location. That is a second definition of the path shape that sync._decision_record_path already builds (`cycles/<cycle>/decisions/<bare>.json` from resolve_decision); one catches StoreError, the other StoreRefused. To do: add a typed not_open leg that asserts the sentence appears once, with its break written inline; give the record path one home, with one exception class caught.",
+    "where": "next/tests/unit/team_records_breaks.json (tr-settled-twice-in-the-message); next/tests/hooks/test_team_records_callers.py; next/plugins/vsdd-factory/py/vsdd/state/decisions.py (record_location); next/plugins/vsdd-factory/py/vsdd/state/sync.py (_decision_record_path)"
+  }
+]

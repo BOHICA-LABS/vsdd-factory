@@ -127,7 +127,7 @@ unmeasured = "Whether the name and email are the person's own, and whether that 
 built_by = "M3"
 form = "A rule of the stores, held by one test for each function that orders tracked records and by the proof's clock scenario"
 runs = "Wherever the design says latest, newer, before or after of two tracked records, with team use on or off"
-reads = "The link the later record stores. `follows`, in a decision whose id carries no subject, names the decision of its kind in the same cycle that was latest when it was opened. `spec`, in a `merge` decision, names the `spec` decision in force when it was opened"
+reads = "The link the later record stores. `follows`, in a decision whose id carries no subject, is one past the greatest `follows` of its kind in any cycle, its own earlier record included, `0` with none — a place in the kind's order, project wide. `spec`, in a `merge` decision, names the `spec` decision in force when it was opened"
 refuses = """
 Ordering two tracked records by `opened`, `settled`, `closed` or `at`. The latest decision of a kind is
 the one no other record follows; two such records are reported as a state problem and the route answers

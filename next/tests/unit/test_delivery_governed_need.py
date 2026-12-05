@@ -139,29 +139,32 @@ def test_worked_the_hand_table(tmp_path):
     assert fx.work(ns.root, run=ns.run)["state"] == "merged"
 
     # before the newest approved spec: the entry is not read (row 5's before)
+    # opened before the approval: the spec then in force is the empty link
+    # (T-ORDER: the merge carries the link of the spec in force at its open)
     ns = fx.deliverable(tmp_path / "w5b")
     decision_open(ns.root, cycle=CYCLE, kind="spec", packet="# s")
-    settle_decision(ns.root, f"spec@{CYCLE}", "approve", [], "", story_progress.SESSION,
-                    now="2000-01-01T00:00:05Z")
     decision_open(ns.root, cycle=CYCLE, kind="merge", subject=STORY,
                   dependencies=["pypi:early >=1.0"], packet="# m")
     settle_decision(ns.root, f"merge.{STORY}@{CYCLE}", "approve", [], "",
                     story_progress.SESSION, now="2000-01-01T00:00:00Z")
+    settle_decision(ns.root, f"spec@{CYCLE}", "approve", [], "", story_progress.SESSION,
+                    now="2000-01-01T00:00:05Z")
     gf.worktree_write(ns.root, "requirements.txt", "early>=1.0\n")
     fx.refresh(ns.root, STORY)
     out = fx.work(ns.root, run=ns.run)
     assert out["state"] == "awaiting_merge", out
     assert "dependency pypi:early >=1.0" in out["detail"]
 
-    # settled in the same second as the spec: equal is not later (D33-7: M3)
+    # settled in the same second as the spec, which approved it: not read
+    # (the merge opened before the approval carries the empty link; D33-7: M3)
     ns = fx.deliverable(tmp_path / "w5c")
     decision_open(ns.root, cycle=CYCLE, kind="spec", packet="# s")
-    settle_decision(ns.root, f"spec@{CYCLE}", "approve", [], "", story_progress.SESSION,
-                    now="2000-01-01T00:00:05Z")
     decision_open(ns.root, cycle=CYCLE, kind="merge", subject=STORY,
                   dependencies=["pypi:same-second >=1.0"], packet="# m")
     settle_decision(ns.root, f"merge.{STORY}@{CYCLE}", "approve", [], "",
                     story_progress.SESSION, now="2000-01-01T00:00:05Z")
+    settle_decision(ns.root, f"spec@{CYCLE}", "approve", [], "", story_progress.SESSION,
+                    now="2000-01-01T00:00:05Z")
     gf.worktree_write(ns.root, "requirements.txt", "same-second>=1.0\n")
     fx.refresh(ns.root, STORY)
     out = fx.work(ns.root, run=ns.run)

@@ -30,7 +30,7 @@ import pytest
 
 from tests.hooks import runner_helpers as helpers
 from tests.hooks.test_runner import base_env
-from tests.unit import importer_layouts, story_progress, story_ready
+from tests.unit import importer_layouts, story_ready
 from tests.unit import test_skills_control_support as KS
 from tests.unit._repo import set_keys
 from vsdd.cli import dispatch
@@ -205,29 +205,11 @@ def test_drive_loop_and_decide_resume(ready):
     assert KS.row_of({"kind": "workflow", "command": "story.js", "args": {}}) == 5
     assert KS.row_of({}) == 5
 
-    # The story's decision is opened one second after the cycle's approved
-    # one: latest_decision sorts by (opened, qualified id), and on a fast
-    # leg both openings fell inside one second, where the qualified ids
-    # decide — 'spec.S-9.01@c-1' before 'spec@c-1' — and the route read the
-    # approved one as the latest (ORCH-147). The test opens its own decision
-    # through the store with a stamp one second later, so the tie cannot
-    # stand; nothing sleeps.
-    from datetime import datetime, timedelta
+    # opened as the product opens a spec decision: no subject, so the
+    # record carries the place key (T-ORDER)
+    from vsdd.state.decisions import decision_open as _store_open
 
-    from vsdd.state.decisions import decision_open as _open_decision, decisions_list
-
-    cycle_opened, = [
-        record["opened"]
-        for _qualified, record in decisions_list(ready, kind="spec")
-        if record["id"] == "spec"
-    ]
-    one_second_later = (
-        datetime.strptime(cycle_opened, "%Y-%m-%dT%H:%M:%SZ") + timedelta(seconds=1)
-    ).strftime("%Y-%m-%dT%H:%M:%SZ")
-    opened = _open_decision(
-        ready, cycle=story_progress.CYCLE, kind="spec", subject=story_progress.STORY,
-        packet=f"# The spec of {story_progress.STORY}", now=one_second_later,
-    )
+    opened = _store_open(ready, cycle=CYCLE, kind="spec", packet="# spec")
     ident = str(opened["id"])
 
     _code, err, sh_code, out, verdict = KS.as_main(ready, f"vsdd driver pause {ident}")

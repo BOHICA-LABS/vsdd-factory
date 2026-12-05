@@ -139,7 +139,10 @@ def test_f2_last_settling_decision_decides(tmp_path, monkeypatch):
     for qualified, record in real:
         earlier.append((qualified, dict(record, settled="2026-12-01T00:00:00Z",
                                         values={"flags": "decline"})))
+        # a shared newest place is D4's order problem, a state the product
+        # never writes since team-records: the later copy takes the next place
         later.append((qualified, dict(record, settled="2026-12-02T00:00:00Z",
+                                      follows=int(record["follows"]) + 1,
                                       values={"flags": "named"})))
     monkeypatch.setattr(decisions_mod, "decisions_list",
                         lambda *a, **k: earlier + later)

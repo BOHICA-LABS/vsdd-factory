@@ -223,6 +223,10 @@ def test_approved_the_rows_and_the_decisions(tmp_path):
     # the approved spec decision first: dependencies.toml is part of the spec
     # file set, and writing it stales a decision opened before it
     decision_open(ns.root, cycle=fx.CYCLE, kind="spec", packet="# spec")
+    # the merge settled before the approval is opened before it: the spec
+    # then in force is the empty link (T-ORDER), which the reader skips
+    decision_open(ns.root, cycle=fx.CYCLE, kind="merge", subject="S-9.99",
+                  dependencies=["pypi:older ==1.0"], packet="# m2")
     settle_decision(ns.root, f"spec@{fx.CYCLE}", "approve", [], "", story_progress.SESSION,
                     now="2000-01-01T00:00:00Z")
     path = gf.dependencies_toml(ns.root, [
@@ -253,9 +257,8 @@ def test_approved_the_rows_and_the_decisions(tmp_path):
     approved = dependencies.approved(ns.root)
     assert not any(one.name == "late-reject" for one in approved.entries)
 
-    # a decision settled before the newest approved spec decision is not read
-    decision_open(ns.root, cycle=fx.CYCLE, kind="merge", subject="S-9.99",
-                  dependencies=["pypi:older ==1.0"], packet="# m2")
+    # a merge opened before the approval (empty link), settled the same
+    # second: not read
     settle_decision(ns.root, f"merge.S-9.99@{fx.CYCLE}", "approve", [], "",
                     story_progress.SESSION, now="2000-01-01T00:00:00Z")
     approved = dependencies.approved(ns.root)

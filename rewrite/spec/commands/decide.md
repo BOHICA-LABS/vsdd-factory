@@ -57,7 +57,11 @@ needs `until` ([[topic:flag-system-choice]], [[topic:flag-lifecycle]]).
 
 ## Team use (decision D33; built when the build widens)
 
-Not on the thin slice path. In a terminal the command syncs before it settles and after, so the answer
-is on the remote when it returns; it refuses when the remote already holds the decision settled, and
-shows by whom. A settlement the remote does not hold yet is acted on nowhere
-([[table:work-claim-checks]], T-SETTLE).
+Not on the thin slice path. In a terminal the command syncs before it settles and after, the closing
+sync carrying the record alone, so the answer is on the remote when it returns; it refuses when the
+remote already holds the decision settled, and shows by whom. The reply names, beside the record, a
+`published` key — true once the remote holds the settlement, false when it is still listed — and
+`sync`, the closing sync's state, empty with team use off. A settlement still listed at the closing
+sync's end is refused `unpublished` with exit 1: "<id> is settled here and not yet published (<state>):
+nothing acts on it until the remote holds it. vsdd sync." A settlement the remote does not hold yet is
+acted on nowhere ([[table:work-claim-checks]], T-SETTLE).

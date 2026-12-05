@@ -13,11 +13,13 @@ the one meaning of "the specification is approved".
 from __future__ import annotations
 
 import re
+from importlib import import_module
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from .store import (
     DecisionRefused,
+    StoreCorrupt,
     StoreError,
     StoreRefused,
     read_record,
@@ -25,11 +27,23 @@ from .store import (
     safe_segment,
     write_record,
 )
+from .sync import M_WHO as NO_IDENTITY_MESSAGE
 
 __all__ = ["settle_decision", "spec_locked", "artifact_locked", "guidance_locked"]
 
 RECORD_CAP = 4_000
 PACKET_CAP = 12_000
+
+#: The refusal of a settle with team use on and no identity git could stamp
+#: (T-WHO): the sync's one home for the sentence, read here and not retyped
+#: (WR-team-records-13).
+
+#: The refusal of a second settle of a decision this clone has settled and
+#: not published yet (T-SETTLE); the status lines carry the same sentence.
+UNPUBLISHED_MESSAGE = (
+    "{id} is settled here and not yet published ({state}): nothing acts on "
+    "it until the remote holds it. vsdd sync"
+)
 
 #: The closure key whose list names the properties a verify closure proved
 #: (plan records-locks 3.1, decision D3: the spec names no key, this one is
@@ -218,7 +232,9 @@ def parse_decide(tokens: list[str]) -> tuple[str, str, list[tuple[str, str]], st
 def resolve_decision(project, id: str) -> tuple[str, str]:
     """The cycle and bare id of ``id``: ``id@cycle`` as written; a bare id is
     sought in the open cycles and ``_standing`` (decision D9) — the one
-    record of that id whose status is ``open``, else the one record; more
+    record of that id whose status is ``open``, else the one record; a
+    settlement this clone has not published yet counts open (D1), so a bare
+    id it holds resolves instead of growing a second holder; more
     than one at either level is ``ambiguous``, with the qualified ids in
     ``.choices``. Closed cycles are never searched, so a settled decision in
     a closed cycle cannot make a bare read ambiguous."""
@@ -233,13 +249,18 @@ def resolve_decision(project, id: str) -> tuple[str, str]:
     candidates = [record["id"] for record in cycles_open(project)]
     if "_standing" not in candidates:
         candidates.append("_standing")
+    listed = unpublished_ids(project)
     for prefer_open in (True, False):
         holders: list[str] = []
         for cycle in candidates:
             record = read_record(_decision_path(project, cycle, id))
             if record is None:
                 continue
-            if prefer_open and record.get("status") != "open":
+            # The stored status, read through the doors' rule (D1): a
+            # settlement this clone has not published yet counts as open
+            # (WR-team-records-2), so a bare id it holds does not grow a
+            # second holder.
+            if prefer_open and record.get("status") != "open" and f"{id}@{cycle}" not in listed:
                 continue
             holders.append(cycle)
         if len(holders) == 1:
@@ -256,39 +277,252 @@ def resolve_decision(project, id: str) -> tuple[str, str]:
 
 def decision_read(project, id: str) -> dict:
     """The decision record, resolving a bare id like
-    :func:`resolve_decision`; ``unknown`` when there is none."""
+    :func:`resolve_decision`; ``unknown`` when there is none. The record
+    comes back through :func:`_view`, the reader's door."""
     cycle, bare = resolve_decision(project, id)
     record = read_record(_decision_path(project, cycle, bare))
     if record is None:
         raise StoreRefused("unknown", f"no decision {id!r}")
-    return record
+    return _view(project, record, cycle, unpublished_ids(project))
 
 
 def decisions_list(project, *, cycle=None, kind=None) -> list[tuple[str, dict]]:
-    """Every decision record as ``(qualified id, record)``, by cycle and id."""
+    """Every decision record as ``(qualified id, record)``, by cycle and id.
+    The records come back through :func:`_view`, the reader's door."""
     found: list[tuple[str, dict]] = []
     names = [cycle] if cycle is not None else _cycle_names(project)
+    listed = unpublished_ids(project)
     for name in names:
         directory = _decisions_dir(project, name)
         if not directory.is_dir():
             continue
         for path in sorted(directory.glob("*.json")):
+            # The kind is in the file's name (``<kind>.json`` or
+            # ``<kind>.<subject>.json``, the one shape ``decision_open``
+            # writes): a kind-filtered read is decided on the name before
+            # the record is read, so a record of another kind that does not
+            # read cannot take the listing down (WR-team-records-1).
+            if kind is not None:
+                stem = path.name[: -len(".json")]
+                if not (stem == kind or stem.startswith(f"{kind}.")):
+                    continue
             record = read_record(path, "decision-record")
             if record is None:
                 continue
             if kind is not None and record.get("kind") != kind:
                 continue
-            found.append((f"{record['id']}@{name}", record))
+            found.append((f"{record['id']}@{name}", _view(project, record, name, listed)))
     return found
 
 
 def latest_decision(project, kind: str) -> tuple[str, dict] | None:
-    """The newest decision of the kind, by ``opened``."""
+    """The newest decision of the kind, by the records' stored places
+    (:func:`order_key`, T-ORDER), not by a time."""
     found = decisions_list(project, kind=kind)
     if not found:
         return None
-    found.sort(key=lambda pair: (pair[1].get("opened", ""), pair[0]))
+    found.sort(key=order_key(found))
     return found[-1]
+
+
+def _readable_list(project, kind: str) -> tuple[list[tuple[str, dict]], list[str]]:
+    """The kind's records that can be read, listed as :func:`decisions_list`
+    lists them, with the state-relative paths of the siblings whose read
+    raised ``StoreCorrupt``: one unreadable sibling is no undo of a place
+    measured or of a link read from the records that can be read
+    (widen-team-records-r2-C1-1). The doors keep their own fault (5.1): a
+    listing asked by a reader still raises."""
+    found: list[tuple[str, dict]] = []
+    skipped: list[str] = []
+    listed = unpublished_ids(project)
+    for name in _cycle_names(project):
+        directory = _decisions_dir(project, name)
+        if not directory.is_dir():
+            continue
+        for path in sorted(directory.glob("*.json")):
+            # The kind is in the file's name, as decisions_list decides it
+            # before the record is read (WR-team-records-1).
+            stem = path.name[: -len(".json")]
+            if not (stem == kind or stem.startswith(f"{kind}.")):
+                continue
+            try:
+                record = read_record(path, "decision-record")
+            except StoreCorrupt:
+                skipped.append(f"cycles/{name}/decisions/{path.name}")
+                continue
+            if record is None:
+                continue
+            if record.get("kind") != kind:
+                continue
+            found.append((f"{record['id']}@{name}", _view(project, record, name, listed)))
+    return found, skipped
+
+
+def unpublished_ids(project) -> frozenset[str]:
+    """The ids in the clone record's ``sync.unpublished`` (T-SETTLE) —
+    empty with team use off or without a record. ``StoreCorrupt`` from a
+    record that does not read leaves, the doors' own (5.1). The one reader
+    of the list, named for its callers outside the store
+    (WR-team-records-13)."""
+    from .claims import team_on
+
+    if not team_on(project):
+        return frozenset()
+    from .clone import clone_read
+
+    record = clone_read(project)
+    listed = ((record or {}).get("sync") or {}).get("unpublished") or ()
+    return frozenset(str(one) for one in listed if str(one))
+
+
+def record_location(project, ident: str) -> tuple[str, str]:
+    """The state-relative path of ``ident``'s record — the one the closing
+    sync flushes — and its qualified id, resolved once (3.2): the pair the
+    terminal settle names to the sync and checks the list by, with no path
+    parsed back into an id (WR-team-records-13). The one home of the record
+    path's shape: the sync's job reader takes it from here, and one
+    exception class (``StoreError``, a refusal or a corrupt record among
+    the store's reads) is caught. ``("", "")`` when the id does not resolve
+    here."""
+    try:
+        cycle, bare = resolve_decision(project, ident)
+    except StoreError:
+        return "", ""
+    return f"cycles/{cycle}/decisions/{bare}.json", f"{bare}@{cycle}"
+
+
+def _view(project, record: dict, cycle: str, listed: frozenset[str]) -> dict:
+    """The reader's view of a record (D1, T-SETTLE): a settlement this
+    clone has not published yet reads as it was left open, marked
+    ``unpublished``, so no gate, survey, route or delivery acts on it until
+    the remote holds it. Nothing is stored differently; the two doors
+    (:func:`decisions_list`, :func:`decision_read`) answer the view."""
+    qualified = f"{record.get('id', '')}@{cycle}"
+    if qualified not in listed:
+        return record
+    view = dict(record)
+    for key in [key for key in view if key.startswith("settled")]:
+        del view[key]
+    view["status"] = "open"
+    view["choice"] = ""
+    view["values"] = {}
+    view["note"] = ""
+    view["unpublished"] = True
+    return view
+
+
+def _follows_of(record: dict) -> int | None:
+    """The record's stored place (T-ORDER), ``None`` when it carries none:
+    the one reader of the key (WR-team-records-13). A ``follows`` that is
+    not an integer — a fetched record's odd field — is no key (5.1)."""
+    follows = record.get("follows")
+    if isinstance(follows, int) and not isinstance(follows, bool):
+        return follows
+    return None
+
+
+def order_key(pairs):
+    """The sort key of one ``(qualified id, record)`` pair of ``pairs``, by
+    the record's stored place (D4, T-ORDER): ``(1, follows, id)`` for a
+    record carrying an integer ``follows``, ``(0, opened, id)`` for one
+    without — an older record of a single clone. Times order only what no
+    link orders (D5); the qualified id breaks a tie."""
+    def key(pair):
+        qualified, record = pair
+        follows = _follows_of(record)
+        if follows is not None:
+            return (1, follows, str(qualified))
+        return (0, str(record.get("opened", "") or ""), str(qualified))
+    return key
+
+
+def order_problem(project, kind: str) -> list[str]:
+    """The qualified ids sharing the greatest ``follows`` of the kind, when
+    more than one: the ``decision_order`` problem (D4 — two records at the
+    greatest place, neither is the latest). Empty when the kind's order has
+    one head, and when no record of the kind carries the key."""
+    places: dict[int, list[str]] = {}
+    for qualified, record in decisions_list(project, kind=kind):
+        follows = _follows_of(record)
+        if follows is not None:
+            places.setdefault(follows, []).append(qualified)
+    if not places:
+        return []
+    heads = places[max(places)]
+    return heads if len(heads) > 1 else []
+
+
+def _spec_link(qualified: str, follows: int | None) -> str:
+    """The link as it is stored: ``<id>@<cycle>:<follows>``, or
+    ``<id>@<cycle>-`` without the key — the writer's half of the one grammar
+    :func:`parse_spec_link` reads (T-ORDER, WR-team-records-5)."""
+    return f"{qualified}:{follows}" if follows is not None else f"{qualified}-"
+
+
+#: The grammar of a stored ``spec`` link (T-ORDER, 5.1; the ruling of
+#: WR-team-records-C2-2): fully matched, ASCII digits only.
+_SPEC_LINK = re.compile(r"(.+)@([^@:]+)(?::([0-9]+)|-)\Z")
+
+
+def parse_spec_link(value) -> tuple[str, str, int | None] | None:
+    """The one total reader of a ``spec`` link (T-ORDER, 5.1): the empty
+    link, ``("", "", None)``, for the str ``''`` alone; the
+    ``(id, cycle, follows)`` of ``<id>@<cycle>:<follows>`` for a str that
+    fully matches the grammar — ``None`` follows for the ``<id>@<cycle>-``
+    form, ASCII digits only — and no key (``None``) for anything else,
+    non-str values included, so that no value raises. The inverse of
+    :func:`_spec_link`, the writer's half (WR-team-records-5;
+    WR-team-records-C2-2)."""
+    if not isinstance(value, str):
+        return None
+    if value == "":
+        return ("", "", None)
+    match = _SPEC_LINK.fullmatch(value)
+    if match is None:
+        return None
+    follows = match.group(3)
+    return match.group(1), match.group(2), int(follows) if follows is not None else None
+
+
+def _readable_spec_in_force(project) -> tuple[str, list[str]]:
+    """:func:`spec_in_force` measured over the ``spec`` records that can be
+    read, with the paths of the siblings it skipped
+    (widen-team-records-r2-C1-1)."""
+    readable, skipped = _readable_list(project, "spec")
+    if not readable:
+        return "", skipped
+    readable.sort(key=order_key(readable))
+    qualified, record = readable[-1]
+    if record.get("status") != "approved":
+        return "", skipped
+    return _spec_link(qualified, _follows_of(record)), skipped
+
+
+def spec_in_force(project) -> str:
+    """The link of the ``spec`` decision in force (T-ORDER): of the latest
+    ``spec`` decision, when stored ``approved``, ``<id>@<cycle>:<follows>``
+    — ``-`` without the key — and ``""`` otherwise. A spec record that does
+    not read is no measure's undo: the link is read from the records that
+    can be read (widen-team-records-r2-C1-1)."""
+    link, _skipped = _readable_spec_in_force(project)
+    return link
+
+
+def _not_open_message(id: str, record: dict) -> str:
+    """The ``not_open`` refusal (M-SETTLED): a record the remote holds
+    settled names the choice, the time, the person and the clone, in the
+    one sentence — the rule's and the terminal's refusal carry this
+    message, so the settlement is told once
+    (WR-team-records-13)."""
+    base = f"{id!r} is {record.get('status')}, not open"
+    if not record.get("settled"):
+        return base
+    facts = f"It was settled {record.get('choice', '') or '?'} at {record.get('settled')}"
+    if record.get("settled_by_person"):
+        facts += f" by {record['settled_by_person']}"
+    if record.get("settled_on"):
+        facts += f" on clone {record['settled_on']}"
+    return f"{base}. {facts}"
 
 
 def _stale(project, record: dict) -> bool:
@@ -348,7 +582,12 @@ def decision_status(project, id: str) -> str:
 
 def spec_approved(project) -> tuple[bool, str]:
     """The one meaning of "the specification is approved": the latest ``spec``
-    decision reads ``approved`` and its digest still matches."""
+    decision reads ``approved`` and its digest still matches. Two ``spec``
+    decisions at the greatest place share the newest position and neither is
+    the latest (D4): the answer is ``False`` with the problem's ids."""
+    problem = order_problem(project, "spec")
+    if problem:
+        return False, "the newest place is shared: " + ", ".join(sorted(problem))
     latest = latest_decision(project, "spec")
     if latest is None:
         return False, "no spec decision"
@@ -380,9 +619,12 @@ def decision_open(
     it binds to and the whole commit id as its digest) and ``over_cap``. The
     packet goes first, through the temporary directory and a replace; the
     record is the commit point, so a kill between the two writes leaves no
-    open decision without a packet."""
+    open decision without a packet. A sibling of the kind whose record does
+    not read stops no opening: the answer names the skipped paths under
+    ``unreadable_siblings``, a key the stored record does not carry
+    (widen-team-records-r2-C1-1)."""
     from .digests import COMMIT_ID_RE, RELEASE_REF_RE
-    from .store import now as now_stamp, write_via_tmp
+    from .store import locked, now as now_stamp, write_via_tmp
 
     if kind not in KINDS:
         raise StoreRefused("bad_kind", f"{kind!r} is not one of the nine kinds")
@@ -435,16 +677,29 @@ def decision_open(
         record["dependencies"] = list(dependencies)
     if ref:
         record["ref"] = ref
-    directory = _decision_path(project, cycle, ident).parent
-    packet_path = directory / f"{ident}.md"
-    data = packet.encode("utf-8")
-    if len(data) > PACKET_CAP:
-        raise StoreRefused("over_cap", f"packet {packet_path.name} is {len(data)} bytes")
-    directory.mkdir(parents=True, exist_ok=True)
-    write_via_tmp(packet_path, data)
-    write_record(
-        _decision_path(project, cycle, ident), record, cap=RECORD_CAP, schema="decision-record"
-    )
+    # The place is measured and the record written inside ``flush.lock``
+    # (WR-team-records-3): two concurrent opens read each other's record
+    # and take the same place when the measuring races the write.
+    with locked(project, "flush.lock"):
+        unreadable = _place(project, kind, subject, record)
+        directory = _decision_path(project, cycle, ident).parent
+        packet_path = directory / f"{ident}.md"
+        data = packet.encode("utf-8")
+        if len(data) > PACKET_CAP:
+            raise StoreRefused("over_cap", f"packet {packet_path.name} is {len(data)} bytes")
+        directory.mkdir(parents=True, exist_ok=True)
+        write_via_tmp(packet_path, data)
+        write_record(
+            _decision_path(project, cycle, ident), record, cap=RECORD_CAP,
+            schema="decision-record",
+        )
+    if unreadable:
+        # A line of the opening's answer, not of the stored record: the
+        # paths of the siblings the place and the link were measured over
+        # without (widen-team-records-r2-C1-1).
+        answer = dict(record)
+        answer["unreadable_siblings"] = unreadable
+        return answer
     return record
 
 
@@ -470,18 +725,27 @@ def settle_decision(
     *,
     settled_by: str | None = None,
     now: str | None = None,
+    person: str | None = None,
+    clone: str | None = None,
 ) -> dict:
     """Settle the decision: write the record, then the request the two
     settlement choices owe (a fault of that write leaves the record
     standing).
 
-    Refuses in this order: ``unknown``, ``ambiguous``, ``not_open``,
-    ``stale``, ``bad_choice`` (listing the kind's choices, and raised too
-    when the record's reason does not allow the choice), ``bad_key``,
-    ``note_required``, ``not_built``, ``bad_name`` (an ``open-spike`` name
-    that is not a spike name). The read-modify-write holds ``flush.lock``
+    Refuses in this order: ``unknown``, ``ambiguous``, ``unpublished``
+    (T-SETTLE: a decision this clone has settled and not published yet),
+    ``not_open``, ``stale``, ``bad_choice`` (listing the kind's choices,
+    and raised too when the record's reason does not allow the choice),
+    ``bad_key``, ``note_required``, ``not_built``; on a team clone then
+    ``no_identity`` (T-WHO), then the refusal of a settle check
+    (:data:`SETTLE_CHECKS`), and ``bad_name`` last (an ``open-spike`` name
+    that is not a spike name) — the two writes follow it (WR-team-records-11).
+    The read-modify-write holds ``flush.lock``
     (decision D1). ``settled_by`` defaults to ``session`` with a session
-    id, else ``terminal``.
+    id, else ``terminal``. ``person`` and ``clone`` name who settled and
+    from which clone (T-WHO); ``None`` asks :func:`who`. Both are stored,
+    and the settlement listed, only with team use on: a solo project's
+    settle stores neither field nor list (WR-team-records-10).
     """
     from .store import locked, now as now_stamp
 
@@ -491,8 +755,14 @@ def settle_decision(
         record = read_record(path, "decision-record")
         if record is None:
             raise StoreRefused("unknown", f"no decision {id!r}")
+        listed = unpublished_ids(project)
+        if f"{bare}@{cycle}" in listed:
+            raise StoreRefused(
+                "unpublished",
+                UNPUBLISHED_MESSAGE.format(id=f"{bare}@{cycle}", state=_sync_state(project)),
+            )
         if record.get("status", "") != "open":
-            raise StoreRefused("not_open", f"{id!r} is {record.get('status')}, not open")
+            raise StoreRefused("not_open", _not_open_message(id, record))
         if _stale(project, record):
             raise StoreRefused("stale", f"what {id!r} approves has changed since it was opened")
         if record.get("kind") not in KINDS:
@@ -548,6 +818,21 @@ def settle_decision(
             raise StoreRefused(
                 "not_built", f"{choice} is not built yet; the slice leaves it out (decision D10)"
             )
+        # Who settles, asked of git (T-WHO, D3) — refused before anything is
+        # written. The identity is read from git itself, with no network.
+        # With team use off the settle stores neither field nor list (3.1
+        # promises the list to a team clone; WR-team-records-10): a solo
+        # project is refused nothing for want of an identity.
+        team = team_use_on(project)
+        if team:
+            if person is None or clone is None:
+                asked = who(project)
+                person = asked[0] if person is None else person
+                clone = asked[1] if clone is None else clone
+            if not person:
+                raise StoreRefused("no_identity", NO_IDENTITY_MESSAGE)
+        stamp = now or now_stamp()
+        _settle_checks(project, cycle, record, choice, stored_values, note, now=stamp)
         # The request the two settlement choices owe (P3OPS-14 part 1): the
         # wants are judged before the record is written — an open-spike name
         # that is not a spike name refuses ``bad_name`` and nothing is
@@ -561,15 +846,245 @@ def settle_decision(
         record["choice"] = choice
         record["values"] = stored_values
         record["note"] = note
-        record["settled"] = now or now_stamp()
+        record["settled"] = stamp
         record["settled_by"] = settled_by or ("session" if session_id else "terminal")
         record["settled_by_session"] = session_id or ""
+        if team:
+            record["settled_by_person"] = person
+            record["settled_on"] = clone
+            # The list, then the record (5.2): a kill between the two writes
+            # leaves an id whose file is the remote's, which the next sweep
+            # takes out.
+            _list(project, cycle, bare)
         write_record(path, record, cap=RECORD_CAP, schema="decision-record")
         try:
             requests_store.settlement_sync(project, cycle, record)
         except StoreError:  # D3: the record stands; the request follows
             pass
         return record
+
+
+# --------------------------------------------------------- the team half ---
+# Who settles (T-WHO), the unpublished list and its sweep (T-SETTLE), the
+# settle checks (RR P1) and the stored order (T-ORDER).
+
+
+def team_use_on(project) -> bool:
+    """Whether team use is on for ``project`` (the claims store's one
+    reader, read and not retyped)."""
+    from .claims import team_on
+
+    return team_on(project)
+
+
+def who(project) -> tuple[str, str]:
+    """The person and the clone of the acting clone (T-WHO): the identity
+    line of ``preflight.run(..., network=False)`` — the identity git itself
+    stamps, with no network call (D3) — and the clone record's ``id``.
+    ``("", "")`` with team use off, without a readable record, and when git
+    gives no identity, which the settle refuses ``no_identity``."""
+    if not team_use_on(project):
+        return ("", "")
+    person = _identity_line(project)
+    clone = ""
+    try:
+        from .clone import clone_read
+
+        record = clone_read(project)
+        clone = str(record.get("id", "")) if record else ""
+    except (StoreError, OSError, ValueError, TypeError):
+        clone = ""
+    return (person, clone)
+
+
+def _identity_line(project) -> str:
+    """The preflight's identity line: the person git stamps on a commit
+    made here, ``""`` when the line refuses or the configuration file
+    cannot be read. A configuration that is there but does not load raises
+    as itself — that is not a missing identity
+    (WR-team-records-13)."""
+    from ..config import load as load_config
+    from .preflight import run as run_preflight
+
+    try:
+        config = load_config(root_of(project) / ".factory" / "factory.toml")
+    except OSError:
+        return ""
+    report = run_preflight(project, config, network=False)
+    line = next(
+        (one for one in report.get("lines", ()) if one.get("id") == "identity"), {}
+    )
+    if line.get("status") != "ok":
+        return ""
+    return str(line.get("message", ""))
+
+
+def _sync_state(project) -> str:
+    """The clone record's sync state, for the ``unpublished`` sentence;
+    ``""`` without a readable record."""
+    try:
+        from .clone import clone_read
+
+        record = clone_read(project)
+    except (StoreError, OSError, ValueError, TypeError):
+        return ""
+    return str(((record or {}).get("sync") or {}).get("state", "") or "")
+
+
+def _list(project, cycle: str, bare: str) -> None:
+    """List ``<bare>@<cycle>`` in the clone record's ``sync.unpublished``
+    (T-SETTLE), under ``flush.lock`` — the caller's, re-entered. The write
+    of the record follows it (5.2)."""
+    from .clone import clone_update
+
+    qualified = f"{bare}@{cycle}"
+
+    def mutate(record: dict) -> None:
+        listed = record.setdefault("sync", {}).setdefault("unpublished", [])
+        if qualified not in listed:
+            listed.append(qualified)
+
+    clone_update(project, mutate)
+
+
+#: The settle checks (RR P1), shipped empty: rows ``"module:function"``, run
+#: in table order by :func:`_settle_checks` after the ``not_built`` check
+#: and before anything is written, inside the lock the settle holds. F-
+#: APPROVE's row is ``"vsdd.flags.lifecycle:settle_check"``.
+# >>> settle checks
+SETTLE_CHECKS: tuple[str, ...] = ()
+# <<< settle checks
+
+
+def _settle_checks(
+    project, cycle: str, record: dict, choice: str, values: dict, note: str, *, now: str
+) -> None:
+    """Run :data:`SETTLE_CHECKS` in table order (RR P1). A row passes by
+    returning and refuses by raising a :class:`StoreError`, which leaves as
+    raised; one that cannot be run — a pointer that does not resolve, or a
+    row raising anything else — refuses ``settle_check_broken`` and nothing
+    is written. This and :func:`published` are the module's only broad
+    ``except`` (5.1)."""
+    for pointer in SETTLE_CHECKS:
+        module, _, function = str(pointer).partition(":")
+        try:
+            fn = getattr(import_module(module), function)
+        except (ImportError, AttributeError, ValueError) as exc:
+            raise StoreRefused("settle_check_broken", f"{pointer}: {exc!r}") from exc
+        if not callable(fn):
+            raise StoreRefused("settle_check_broken", f"{pointer}: not a callable")
+        try:
+            fn(project, cycle, record, choice, values, note, now=now)
+        except StoreError:
+            raise
+        except Exception as exc:
+            raise StoreRefused(
+                "settle_check_broken", f"{pointer}: {type(exc).__name__}: {exc}"
+            ) from exc
+
+
+def _place(project, kind: str, subject: str, record: dict) -> list[str]:
+    """The stored order (T-ORDER, D4, D5), written by :func:`decision_open`
+    with team use on or off: a record whose id carries no subject stores
+    ``follows``, one past the greatest place of its kind in any cycle, its
+    own earlier record included (the file it replaces is still on disk);
+    ``0`` with none. A ``merge`` record stores ``spec``, the link of the
+    spec decision in force when it was opened. A sibling whose record does
+    not read is skipped for the measuring and its path named in the
+    returned list, which the opening's answer carries
+    (widen-team-records-r2-C1-1); the opening itself goes on."""
+    skipped: list[str] = []
+    if not subject:
+        readable, skipped = _readable_list(project, kind)
+        greatest = -1
+        for _qualified, other in readable:
+            follows = _follows_of(other)
+            if follows is not None:
+                greatest = max(greatest, follows)
+        record["follows"] = greatest + 1
+    if kind == "merge":
+        link, link_skipped = _readable_spec_in_force(project)
+        record["spec"] = link
+        skipped = list(dict.fromkeys(skipped + link_skipped))
+    return skipped
+
+
+def published(root, *, head: str = "") -> list[str]:
+    """Take the listed ids the remote holds out of the clone record's list
+    (T-SETTLE, D2), answering the ids it took out. An id leaves only by
+    fact F1's proof: the blob of its record's file at ``head`` — the clone
+    record's ``sync.remote_head`` (R0) when no head is given — is the file
+    the mount carries. Never raises: every fault, git's among them, leaves
+    the id listed, and the doors then read it open still."""
+    try:
+        from .clone import clone_read, clone_update
+        from .store import locked
+
+        # Read, proof and write hold ``flush.lock`` (WR-team-records-3): a
+        # settle writes its list and its record inside the same lock, so a
+        # settle caught between the two writes is never proved held against
+        # its open record and swept.
+        with locked(root, "flush.lock"):
+            record = clone_read(root)
+            listed = list(((record or {}).get("sync") or {}).get("unpublished") or ())
+            if not listed:
+                return []
+            if not head:
+                head = str(((record or {}).get("sync") or {}).get("remote_head", "") or "")
+            if not head:
+                return []
+            left = [one for one in listed if _remote_holds(root, head, one)]
+            if not left:
+                return []
+
+            def mutate(record: dict, left=left) -> None:
+                staying = list(record.get("sync", {}).get("unpublished") or ())
+                record.setdefault("sync", {})["unpublished"] = [
+                    one for one in staying if one not in set(left)
+                ]
+
+            clone_update(root, mutate)
+            return left
+    except Exception:  # 5.1: a fault of the sweep leaves everything listed
+        return []
+
+
+def _remote_holds(root, head: str, qualified: str) -> bool:
+    """Whether the commit ``head`` holds the record file whose bytes the
+    mount carries: the two object ids equal (fact F1, 5.3). ``False`` for a
+    listed id whose parts name nothing, a file gone, and every git fault."""
+    from .gitrun import GitError, git
+
+    bare, _sep, cycle = qualified.rpartition("@")
+    if not bare or not cycle:
+        return False
+    path = _decision_path(root, cycle, bare)
+    mount = root_of(root) / ".factory"
+    try:
+        rel = path.relative_to(mount).as_posix()
+    except ValueError:
+        return False
+    if not path.is_file():
+        return False
+    try:
+        committed = git(
+            mount, "rev-parse", "--verify", "--quiet", f"{head}:{rel}", timeout=30
+        ).strip()
+        if not committed:
+            return False
+        hashed = git(mount, "hash-object", "--", str(path), timeout=30).strip()
+    except GitError:
+        return False
+    return committed == hashed
+
+
+def published_row(root, result) -> None:
+    """The sync's ``finished`` row (D2): every sync ends at one, so a
+    settlement the sync just published leaves the list at whichever command
+    ran the sync — a survey's opening sync sweeps before its preconditions
+    read. The answer's ``remote_head`` is the head the sweep reads; R0 the
+    fallback."""
+    published(root, head=str((result or {}).get("remote_head", "") or ""))
 
 
 # ------------------------------------------------------ the three locks ---

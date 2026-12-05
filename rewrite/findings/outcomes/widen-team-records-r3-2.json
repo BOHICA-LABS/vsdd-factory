@@ -1,0 +1,8 @@
+[
+  {
+    "id": "widen-team-records-r3-C1-1",
+    "outcome": "fixed",
+    "what_was_done": "Comments only, in test_typed of next/tests/hooks/test_team_records_callers.py, exactly as the finding's proposed_fix prescribes. (1) The docstring sentence the r3 fix had added ('The job cannot start in this arrangement: its spec is registered, and the publish note told is the fallback's.') is replaced by what stands: 'In this arrangement the job starts and its sync refuses (the clone has no remote); the note told is the started job's (spec rules/decisions.md), not the fallback's.' (2) The comment above `assert \"It is being published\" in text` is reworded to 'The publish note: the started job's note (rules/decisions.py::_publish), not _fallback_note's.' No assertion changed, nothing skipped, so no row of a table of breaks is owed. Both sentences were grounded against the product before writing: rules/decisions.py::_publish returns 'It is being published; nothing acts on it until the remote holds it. If status still lists it: vsdd sync.' when jobs.attach does not raise, and _fallback_note returns 'The publication could not be started (...)'; the test itself asserts the job store holds the sync job ('the publish job is registered'), so in this arrangement the job starts, its sync refuses for want of a remote, and the note told is the started job's — matching spec rules/decisions.md's wording. Verified: the two changed files alone through the queue give 34 passed (25 + 9); ruff is clean over the file; the round's whole pytest line gives 689 passed, 1 skipped, 2 xfailed.",
+    "where": "next/tests/hooks/test_team_records_callers.py::test_typed (docstring and the comment above the publish-note assertion; comments only)"
+  }
+]

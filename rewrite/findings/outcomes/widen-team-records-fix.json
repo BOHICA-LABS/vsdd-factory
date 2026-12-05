@@ -1,0 +1,86 @@
+[
+  {
+    "id": "WR-team-records-1",
+    "outcome": "fixed",
+    "what_was_done": "The two held C4 legs were brought to the link model as the recommendation ruled: in test_delivery_governed_need.py both w5b and w5c open the merge before the spec approval (the empty link is the one in force), and test_delivery_governed_deps.py's S-9.99 leg opens the merge before the approval; the skills-control leg opens the spec decision without a subject, as the product does (C1). decisions_list(kind=) now decides on the file's name before read_record, so a record of another kind that does not read cannot take the listing down, and test_t7_standing_prune_d8 passes again. All four tests pass; the two of the four files outside this round's pytest line were run whole besides it.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py; next/tests/unit/test_delivery_governed_need.py; next/tests/unit/test_delivery_governed_deps.py; next/tests/unit/test_skills_control_commands.py; next/tests/unit/test_cycles_close.py"
+  },
+  {
+    "id": "WR-team-records-2",
+    "outcome": "fixed",
+    "what_was_done": "The rule resolves the id once, before the settle, and passes the qualified id to both settle_decision and the publish job; when no id resolves, the note tells the fallback. resolve_decision's prefer-open pass counts a listed settlement as open (the doors' rule, D1), so a listed spec@_standing beside an approved spec@product-1 resolves and refuses `unpublished` instead of `ambiguous`. The g:typed leg with two cycles holds it, with its break.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/decisions.py; next/plugins/vsdd-factory/py/vsdd/state/decisions.py; next/tests/hooks/test_team_records_callers.py::test_bare_id_with_a_listed_twin_resolves; next/tests/unit/team_records_breaks.json::tr-bare-listed-open"
+  },
+  {
+    "id": "WR-team-records-3",
+    "outcome": "fixed",
+    "what_was_done": "published holds flush.lock across read, measure and write, as the settle holds it across its two writes; a settle caught between them is no longer proved against its open record and swept. decision_open measures _place and writes inside flush.lock, so two concurrent opens cannot take one place. The two-process test performs a settle's two writes inside the lock in a second process while the sweep runs, and its break drops the lock.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py; next/tests/unit/test_team_records_publish.py::test_sweep_and_settle_in_two_processes; next/tests/unit/team_records_breaks.json::tr-sweep-without-lock"
+  },
+  {
+    "id": "WR-team-records-4",
+    "outcome": "fixed",
+    "what_was_done": "_run_finished_rows rebuilds the sync's answer through _result on a raising row: `ok` false, the remedy recomputed for `failed`, the row named, the ids listed. test_row asserts the state, ok false and the recomputed remedy; its break keeps ok.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py; next/tests/unit/test_team_records_publish.py::test_row; next/tests/unit/team_records_breaks.json::tr-failed-row-ok"
+  },
+  {
+    "id": "WR-team-records-5",
+    "outcome": "fixed",
+    "what_was_done": "One grammar for the spec link: _spec_link writes it in spec_in_force, parse_spec_link reads it, and the dependency note reads by the parser — a value it refuses counts as no key and the time leg decides (5.1). d:odd settles its merge approved so the leg runs, and the break compares the raw value.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py; next/plugins/vsdd-factory/py/vsdd/delivery/dependencies.py; next/tests/unit/test_team_records_decisions.py::test_odd_fetched_records; next/tests/unit/team_records_breaks.json::tr-raw-spec-compare"
+  },
+  {
+    "id": "WR-team-records-6",
+    "outcome": "fixed",
+    "what_was_done": "Each of the five readers whose sort had reverted with no test red gained a d:sites leg whose times contradict the places: test_sites_legs_for_every_reader holds routes._brief_status, routes._ingest_decision_open, settle._apply_selection and settle._latest_spec with a cycle given (the existing test_sites_order_by_place held route._latest_status and spec._latest_spec_stored_approved), and one break per hunk reverts each sort to the opened order. D33-7's outcome text was corrected once the legs held.",
+    "where": "next/tests/unit/test_team_records_decisions.py::test_sites_legs_for_every_reader; next/tests/unit/team_records_breaks.json::tr-brief-sort-by-opened, ::tr-ingest-sort-by-opened, ::tr-selection-sort-by-opened, ::tr-latest-spec-sort-by-opened, ::tr-spec-stored-approved-sort"
+  },
+  {
+    "id": "WR-team-records-7",
+    "outcome": "fixed",
+    "what_was_done": "One test and one break per part: (1) test_r0_fallback with tr-r0-fallback; (2) the opening-sync refusal leg of test_unreachable_remote with tr-open-sync-refusal; (3) test_off with tr-team-off-published; (4) test_attach_fault_tells_the_fallback with tr-attach-fault-silent; (5) test_settle_asks_no_network with tr-network-listing; (6) test_bytes_cut_under_the_cap shrinks RECORDS_BYTES so the cut is its subject and fails with _fit removed; (7) _roomy_deadline is dropped and the file passes on the platform's own deadline; (8) test_remedies runs the two git config lines and then the command, and the sync a listed settlement names; (9) the tests carry the plan's names, p:x is test_x and p:job and p:remedies exist.",
+    "where": "next/tests/unit/test_team_records_publish.py; next/tests/hooks/test_team_records_callers.py; next/tests/hooks/test_team_records_callers.py (the dropped fixture); next/tests/unit/team_records_breaks.json"
+  },
+  {
+    "id": "WR-team-records-8",
+    "outcome": "fixed",
+    "what_was_done": "T-SETTLE is rewritten as D2 and F1 state it: the id leaves by the equality of the record's blob at the head the sync fetched and the mount's file, never by a commit containing another. test_unreachable_remote points the clone's remote at a path that does not exist: the terminal refuses at its opening sync and writes nothing, the typed settle settles and lists, and `vsdd sync` when the remote is back publishes. test_live_run holds a live run record and proves the settlement publishes its record alone.",
+    "where": "rewrite/spec/tables/work-claim-checks.toml; next/tests/unit/test_team_records_publish.py::test_unreachable_remote, ::test_live_run"
+  },
+  {
+    "id": "WR-team-records-9",
+    "outcome": "fixed",
+    "what_was_done": "D33-19 is recorded left-for-builder: 'Built here: the line of a decision settled and not published (status_records; rp:lines); the rest as team-sync's outcome records it.'",
+    "where": "rewrite/findings/outcomes/widen-team-records.json"
+  },
+  {
+    "id": "WR-team-records-10",
+    "outcome": "fixed",
+    "what_was_done": "settle_decision writes settled_by_person and settled_on and lists the settlement only with team use on: a solo project's settle stores neither field nor list, so no caller is refused no_record on it. The d: test settles with team use off and a person given, and the break gates the fields on the person alone.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py; next/tests/unit/test_team_records_decisions.py::test_team_off_stores_no_fields_or_list; next/tests/unit/team_records_breaks.json::tr-team-off-gates-the-fields"
+  },
+  {
+    "id": "WR-team-records-11",
+    "outcome": "fixed",
+    "what_was_done": "The four sentences read as the code runs: the topic says a keyless record orders before every linked record; rules/decisions.md says the identity is read after the grammar's and the record's refusals, by the whole preflight with no network, not first and not one git call; _latest_spec's docstring says by the records' stored places; settle_decision's docstring puts no_identity and the settle check before bad_name and states the team-off behaviour of person and clone.",
+    "where": "rewrite/spec/topics/team-records.md; rewrite/spec/rules/decisions.md; next/plugins/vsdd-factory/py/vsdd/state/surveys/settle.py; next/plugins/vsdd-factory/py/vsdd/state/decisions.py"
+  },
+  {
+    "id": "WR-team-records-12",
+    "outcome": "fixed",
+    "what_was_done": "One line per settlement: the records section's problems() is its only rendering and its brief adds nothing of its own; status_team's count line keeps the count, leaves the ids to the records section and names `vsdd sync` as the fix (the one-cell edit in status_team.py is a named hunk outside the unit's lines, as the finding directs). test_render_tells_one_settlement_once renders the briefing and counts one line naming the settlement; its break re-adds the brief line, and the second break restores the status --fix cell.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_records.py; next/plugins/vsdd-factory/py/vsdd/state/status_team.py; next/tests/unit/test_team_records_report.py::test_render_tells_one_settlement_once; next/tests/unit/team_records_breaks.json::tr-brief-names-the-settlement-too, ::tr-sync-count-line-keeps-status-fix"
+  },
+  {
+    "id": "WR-team-records-13",
+    "outcome": "fixed",
+    "what_was_done": "(1) decisions imports M_WHO from the sync as NO_IDENTITY_MESSAGE. (2) status_records._order_rows delegates to order_problem and its _heads_of is gone. (3) the follows predicate is _follows_of, read once. (4) the fallback sentence is _fallback_note, said in one home. (5) cmd_decide takes record_location (path and qualified id resolved once) and unpublished_ids, imports no private of another module, and a failed resolution can no longer answer published true unchecked. (6) REPLY_KEYS is dropped and _reply is named _answer, the plan's name. (7) the not_open sentence is said once, in the store's _not_open_message, and the rule's second sentence is gone (the held test_remedies reads the store's message). (8) status_records narrows its excepts to the store's faults, and _identity_line lets a configuration that does not load raise as itself.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py; next/plugins/vsdd-factory/py/vsdd/state/cmd_decide.py; next/plugins/vsdd-factory/py/vsdd/rules/decisions.py; next/plugins/vsdd-factory/py/vsdd/state/status_records.py"
+  },
+  {
+    "id": "WR-team-records-14",
+    "outcome": "fixed",
+    "what_was_done": "The departure is reported and repaired on the writer's side: the sync's aside writer marks a set-aside decision record `decision_settled_first`, the reason the clone schema names, reading the record shape from status_records.qualified_of_path; status_records reads that reason. test_settled_first_problem_carries_both_choices carries the reason, test_two exercises the real writer's set-aside, and the break overwrites the reason again.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py; next/plugins/vsdd-factory/py/vsdd/state/status_records.py; next/tests/unit/test_team_records_report.py; next/tests/unit/team_records_breaks.json::tr-aside-reason-lost"
+  }
+]

@@ -39,12 +39,33 @@ that a settlement counts only once the remote holds it: until then every reader 
 it sees the decision as open (T-SETTLE). That holds however the settlement is published, at once from a
 terminal or a moment later for one typed in a session ([[rule:decisions]]).
 
+The mechanics are the reader's view and the sweep. The store that settles writes the decision's id into
+`sync.unpublished` in the clone record, under the lock it settles under and before it writes the record;
+both doors that hand a record to a reader — the one read and the one that lists — return a listed
+settlement as it was left open, marked `unpublished`, with no `settled` field to act on. Every sync ends
+at a finished row that takes an id out when the blob of the record's file at the remote's head is the
+file the mount carries — the object equality of [[topic:team-git-facts]], never a field of the record.
+A settlement the sync set aside, because another clone's stands first, is the `decision_settled_first`
+problem of `vsdd status`: the id, who settled the standing record and on which clone, and both choices,
+this clone's read from the file the sync kept. `vsdd status` and the briefing show a listed settlement
+as "settled here, not yet published", in the problems slot, and never as waiting for an answer.
+
 ## Order without clocks
 
 Two machines' clocks need not agree, so nothing orders two tracked records by their times (T-ORDER).
 Where the design says "the latest `spec` decision" or "a `merge` decision newer than it", the later
 record stores a link to the earlier one, and the order is read from the links. Times stay in the records
 for people to read, each beside the clone that wrote it.
+
+The link of a decision whose id carries no subject is `follows`, an integer written when the record is
+opened, with team use on or off: one past the greatest `follows` of its kind in any cycle, its own
+earlier record included, `0` with none — a place in the kind's order, project wide, not the id of the
+record it follows. A `merge` decision stores `spec`, the link `<id>@<cycle>:<follows>` of the `spec`
+decision that was in force when it was opened, `-` without the key. Readers order a kind by the place
+and break no tie by a time; a record without the key — one an older clone wrote — orders before every
+linked record, by its `opened` stamp. Two records of a kind at the greatest place are the
+`decision_order` problem: neither is the latest, the specification reads not approved, and the next
+`/vsdd-factory:status` opens the kind again.
 
 ## What moves and what stays
 

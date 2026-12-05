@@ -1,0 +1,12 @@
+[
+  {
+    "id": "WB-team-records-1",
+    "origin": "widening team-records, builder",
+    "severity": "minor",
+    "where": "rewrite/spec/tables/team-checks.toml (T-ORDER, the `reads` cell as the batch co-spec-delivery-team shipped it)",
+    "problem": "The shipped cell read `follows` as naming 'the decision of its kind in the same cycle that was latest when it was opened' — a per-cycle place. The build follows the plan's D4 and the T-ORDER test table: the place is project wide (one past the greatest `follows` of its kind in any cycle), for a per-cycle place cannot order records of two cycles and the plan's table-by-hand cannot be read from it. Corrected in this unit's hunk of the table.",
+    "proposed_resolution": "None outstanding: corrected in place by widen-team-records; recorded so the batch's cell is not read as the design elsewhere.",
+    "packages": ["M3"],
+    "on_slice_path": false
+  }
+]

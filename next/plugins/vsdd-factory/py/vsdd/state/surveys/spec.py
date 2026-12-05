@@ -39,16 +39,16 @@ def frame_config(ctx) -> dict:
 
 
 def _latest_spec_stored_approved(root) -> bool:
-    """The newest ``spec`` decision by its ``opened`` stamp carries the
-    stored status ``approved`` (CL-R2: a standing approval marks; the
-    greenfield cycle's first survey, with no spec decision at all, does
-    not)."""
-    from ..decisions import decisions_list
+    """The newest ``spec`` decision, by the records' stored places (T-ORDER),
+    carries the stored status ``approved`` (CL-R2: a standing approval
+    marks; the greenfield cycle's first survey, with no spec decision at
+    all, does not)."""
+    from ..decisions import decisions_list, order_key
 
     pairs = decisions_list(root, kind="spec")
     if not pairs:
         return False
-    pairs.sort(key=lambda pair: str(pair[1].get("opened", "")))
+    pairs.sort(key=order_key(pairs))
     _qualified, record = pairs[-1]
     return str(record.get("status", "")) == "approved"
 

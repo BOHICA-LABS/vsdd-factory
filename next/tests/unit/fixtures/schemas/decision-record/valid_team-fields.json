@@ -1,0 +1,16 @@
+{
+  "id": "spec",
+  "kind": "spec",
+  "status": "approved",
+  "choice": "approve",
+  "values": {},
+  "note": "",
+  "digest": "",
+  "opened": "2026-12-01T09:00:00Z",
+  "settled": "2026-12-01T09:30:00Z",
+  "settled_by": "terminal",
+  "settled_by_session": "",
+  "follows": 2,
+  "settled_by_person": "Ada Lovelace <ada@example.com>",
+  "settled_on": "0123456789abcdef"
+}

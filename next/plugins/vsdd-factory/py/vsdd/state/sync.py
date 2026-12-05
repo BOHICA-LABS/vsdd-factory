@@ -72,6 +72,10 @@ ROWS = (
     Row("switch", "vsdd.state.claims_sync:switch_refusal"),
     Row("local", "vsdd.state.claims_sync:local"),
     Row("carried", "vsdd.state.claims_sync:carried"),
+    # The settle sweep (T-SETTLE, D2 of widen/wave-5/team-records.md): a
+    # finished sync takes every id it published out of the clone record's
+    # list, wherever the sync ran.
+    Row("finished", "vsdd.state.decisions:published_row"),
     # <<< sync rows
 )
 
@@ -829,7 +833,43 @@ def _finished(result: dict, *, root=None) -> dict:
                 remote=str(result.get("remote", "")),
                 at=result.get("at"),
             )
+    _run_finished_rows(root, result)
     return result
+
+
+def _run_finished_rows(root, result: dict) -> None:
+    """The ``finished`` rows, run by :func:`_finished` when it was given a
+    root — where every sync ends (D2 of widen/wave-5/team-records.md). A
+    raising row is the sync's failure, named: the result answers
+    ``failed`` with the row's pointer, and the ids stay listed (5.1)."""
+    if root is None:
+        return
+    for name, pointer, fn in _rows("finished"):
+        try:
+            fn(root, result)
+        except Exception as exc:
+            # The answer is rebuilt whole (WR-team-records-4): a raising row
+            # is a failed sync, so ``ok`` is false and the remedy answers
+            # the failure, not the state the sync had reached.
+            rebuilt = _result(
+                "failed",
+                remote=str(result.get("remote", "")),
+                head=str(result.get("head", "")),
+                remote_head=str(result.get("remote_head", "")),
+                built_on=str(result.get("built_on", "")),
+                error=f"the finished row {_row_label(name, pointer, fn)} failed: {exc!r}",
+                pulled=int(result.get("pulled") or 0),
+                pushed=int(result.get("pushed") or 0),
+                aside=result.get("aside") or (),
+                settled=result.get("settled") or (),
+                lost=result.get("lost") or (),
+                hand_edits=result.get("hand_edits") or (),
+            )
+            rebuilt["remedy"] = remedy(rebuilt)
+            rebuilt["at"] = result.get("at") or rebuilt["at"]
+            result.clear()
+            result.update(rebuilt)
+            return
 
 
 #: The states of the state table's first seven rows, written to the clone
@@ -1053,10 +1093,17 @@ def _local(root: Path, cfg: dict, record: dict, remote: str, listed: str, head: 
                     git(root / ".factory", "merge", "--ff-only", commit)
                     combined = commit
                     head = commit
-            elif theirs_paths and not ours_paths:
-                # Only the remote moved (finding WR-team-sync-2): the mount
-                # fast-forwards onto it, no commit is built and its commits
-                # are the `pulled` count.
+            elif base == head:
+                # Only the remote moved (finding WR-team-sync-2), or this
+                # mount sits strictly behind it (finding ORCH-359): the
+                # mount fast-forwards onto the fetched head, no commit is
+                # built and its commits are the `pulled` count. A clone
+                # that is only behind never builds a combine first, so a
+                # pair that only syncs adds no commit to the state branch,
+                # and a head an unlucky push left behind — its own commits
+                # carrying no path — is never asked to fast-forward onto a
+                # head it is no ancestor of: that case falls through to the
+                # combine below, so the next sync recovers.
                 # The claims row runs for its reports alone (team-claims'
                 # hunk): a claim this clone held and lost, taken over by
                 # another, is answered on this very sync (T-HOLD). Tree
@@ -1433,9 +1480,31 @@ def _write_aside_files(root: Path, plan, ours_head: str, theirs_head: str, sink:
         target = folder / f"{index:02d}-{safe}"
         target.write_text(text, encoding="utf-8", errors="surrogateescape")
         entry["kept"] = target.relative_to(state_dir).as_posix()
-        # The claims row's own reason stands; the combine's default is
-        # written only where the path has none (finding WR-team-claims-3).
-        entry["reason"] = entry.get("reason") or "record_changed_on_both"
+        # The reason the entry carries (WR-team-records-14): a set-aside
+        # decision record is one a settlement stood first on, named so the
+        # records status section can read it. It is a settlement only when
+        # the set-aside version carries `settled` (WR-team-records-C1-2):
+        # two clones that merely opened one decision set each other aside
+        # too, and no settlement was made there. Every other record is a
+        # change on both sides.
+        import json
+
+        from .status_records import qualified_of_path
+
+        ours = None
+        if qualified_of_path(str(path)) and text.strip():
+            try:
+                ours = json.loads(text)
+            except ValueError:
+                ours = None
+        # The claims row's own reason stands (finding WR-team-claims-3); the
+        # combine's default, and the decision's reason, are written only
+        # where the path has none.
+        entry["reason"] = entry.get("reason") or (
+            "decision_settled_first"
+            if isinstance(ours, dict) and "settled" in ours
+            else "record_changed_on_both"
+        )
         entry["theirs_by"] = entry.get("theirs_by") or entry.get("who", "the remote's")
         entry["at"] = now()
         sink.append(entry)
@@ -1867,15 +1936,12 @@ def job_spec(root, *, session: str | None, label: str, settle: str = ""):
 
 def _decision_record_path(root, decision_id: str) -> str:
     """The state-relative path of one decision's record, ``""`` when the
-    id does not resolve here: the one path a settle job flushes."""
-    from .decisions import resolve_decision
-    from .store import StoreRefused
+    id does not resolve here: the one path a settle job flushes. The shape
+    and its one resolver live in the store's :func:`decisions.record_location`
+    (WR-team-records-13); this is its read, not a second definition."""
+    from .decisions import record_location
 
-    try:
-        cycle, bare = resolve_decision(root_of(root), decision_id)
-    except StoreRefused:
-        return ""
-    return f"cycles/{cycle}/decisions/{bare}.json"
+    return record_location(root_of(root), decision_id)[0]
 
 
 def work(job) -> dict:

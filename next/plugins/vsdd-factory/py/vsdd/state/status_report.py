@@ -82,6 +82,7 @@ SECTIONS: tuple[Section, ...] = (
     Section("origin", "vsdd.state.status_origin"),
     Section("hub", "vsdd.state.status_hub"),
     Section("claims", "vsdd.state.status_claims"),
+    Section("records", "vsdd.state.status_records"),
     # <<< sections
 )
 
@@ -393,6 +394,10 @@ def _decisions_part(obj: dict, root: Path, cycle_id: str, problems: list[dict]) 
         many = len(cycles_open(root)) > 1
         rows = []
         for qualified, record in decisions_list(root):
+            # A settlement this clone has not published reads open through
+            # the doors (T-SETTLE) and is not a waiting decision here.
+            if record.get("unpublished"):
+                continue
             try:
                 if decision_status(root, qualified) != "open":
                     continue

@@ -45,6 +45,8 @@ The next `spec` or amendment run has the architect fold them into `dependencies.
 ## Team use (decision D33; built when the build widens)
 
 Not on the thin slice path. Settling gains the person and the clone (`settled_by_person`, `settled_on`),
-and "latest" and "newer" are read from a link the later record stores, never from two times
-([[table:team-checks]], T-WHO, T-ORDER). A settlement is published by a sync, counts only once the
-remote holds it, and of two the first pushed stands ([[table:work-claim-checks]], T-SETTLE).
+and "latest" and "newer" are read from a link the later record stores, never from two times: `follows`,
+the place in the kind's order, project wide, and, in a `merge` decision, the `spec` decision in force
+when it was opened ([[table:team-checks]], T-WHO, T-ORDER; the mechanics in [[topic:team-records]]).
+A settlement is published by a sync, counts only once the remote holds it, and of two the first pushed
+stands ([[table:work-claim-checks]], T-SETTLE).

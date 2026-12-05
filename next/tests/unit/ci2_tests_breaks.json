@@ -22,13 +22,12 @@
   {
     "id": "drive-later-stamp-dropped",
     "file": "next/tests/unit/test_skills_control_commands.py",
-    "old": "now=one_second_later,",
-    "new": "now=cycle_opened,",
+    "old": "    opened = _store_open(ready, cycle=CYCLE, kind=\"spec\", packet=\"# spec\")\n    ident = str(opened[\"id\"])",
+    "new": "    opened = _store_open(ready, cycle=CYCLE, kind=\"spec\", subject=\"S-9.01\", packet=\"# spec\")\n    ident = str(opened[\"id\"])",
     "tests": [
-      "tests/unit/test_skills_control_commands.py::test_drive_loop_and_decide_resume",
-      "tests/unit/test_ci2_tests_round.py::test_a_spec_tie_inside_one_second_reads_the_approved_one"
+      "tests/unit/test_skills_control_commands.py::test_drive_loop_and_decide_resume"
     ],
-    "why": "The later stamp dropped: the story's decision is opened in the cycle decision's own second, latest_decision orders by the qualified id and reads the approved one as the latest, and the tie answers row 16 of the route, the story's decision named by its qualified id, where the tests hold the story's own id as the route's last row spells it (ORCH-147, ORCH-194)."
+    "why": "Re-anchored on the unit's form (widen-team-records-r2-C1-2): the one-second-later arrangement is gone, for with the stored places no tie of a second can stand. The row now breaks that form — the story's decision opened with a subject stores no place and is never the latest beside the cycle's placed decision (T-ORDER, ORCH-187) — and test_drive_loop_and_decide_resume fails on the answer it then reads; the tie of one stamp itself is pinned by the place in test_a_tie_of_one_stamp_is_pinned_by_the_place."
   },
   {
     "id": "latency-switch-put-back",

@@ -7,18 +7,17 @@ implementer. And the spec table's tie with the tool's rows."""
 from __future__ import annotations
 
 import tomllib
-from pathlib import Path
 
 import pytest
 
+from tests.design import design_path
 from tests.hooks import runner_helpers as helpers
 from tests.hooks.test_runner import base_env, bash_call
 from vsdd.hooks import registry
 
 ROW = {row.id: row for row in registry.RULES}["gate-guard"]
 
-SPEC_CALLERS = Path(__file__).resolve().parents[3] \
-    / "rewrite" / "spec" / "tables" / "callers.toml"
+SPEC_CALLERS = design_path("tables/callers.toml")
 
 
 @pytest.fixture()

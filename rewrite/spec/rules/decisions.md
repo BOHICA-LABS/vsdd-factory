@@ -85,10 +85,15 @@ The decision kinds and their choices are [[table:decision-kinds]]; human stops a
 
 ## Team use (decision D33; built when the build widens)
 
-Not on the thin slice path. The rule still settles on the clone and runs no git. Settling lists the
-decision as unpublished in the clone record, under the lock it settles under, and until the remote
-holds the settlement every reader treats the decision as open. After it has settled, the rule starts
-a sync as a detached job of its own, keyed by the decision ([[topic:long-commands]]), and returns; the
-context it gives the model says whether the settlement is published yet
-([[table:work-claim-checks]], T-SETTLE). Whether a hook may leave a detached job
-behind is not proven. If it may not, the next sync publishes the settlement.
+Not on the thin slice path. The rule still settles on the clone and starts no network call of its own;
+on a team clone the settle, after the grammar and the record's own refusals have passed, reads the
+identity from git — the whole preflight, run with no network (D3), whose identity line and the clone
+record's `id` are the settlement's person and clone; it is not one git call, and it is not first.
+Settling lists the decision as unpublished in the clone record, under the lock it
+settles under, and until the remote holds the settlement every reader treats the decision as open.
+After it has settled, the rule starts a sync as a detached job of its own, keyed by the decision
+([[topic:long-commands]]), and returns; the context it gives the model carries the typed note after the
+recorded sentence, and says whether the settlement is published yet — "It is being published; nothing
+acts on it until the remote holds it. If status still lists it: vsdd sync." — or, when the job could not
+be started, says so and names the fallback ([[table:work-claim-checks]], T-SETTLE). Whether a hook may
+leave a detached job behind is not proven. If it may not, the next sync publishes the settlement.

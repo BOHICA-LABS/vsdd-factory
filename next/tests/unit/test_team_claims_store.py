@@ -11,12 +11,12 @@ from pathlib import Path
 
 import pytest
 
+from tests.design import design_path
 from tests.unit.story_ready import make_project
 from vsdd.state import claims
 from vsdd.state.store import StoreRefused, write_via_tmp
 
 NEXT = Path(__file__).resolve().parents[2]
-SPEC_TABLE = NEXT.parent / "rewrite" / "spec" / "tables" / "work-claim-scopes.toml"
 
 
 @pytest.fixture()
@@ -25,7 +25,7 @@ def project(tmp_path):
 
 
 def _spec_rows() -> dict:
-    with open(SPEC_TABLE, "rb") as handle:
+    with design_path("tables/work-claim-scopes.toml").open("rb") as handle:
         rows = tomllib.load(handle)
     return {row["id"]: row for row in rows.get("scope", [])}
 
@@ -344,13 +344,12 @@ def test_record_kinds_claim_the_claim_files():
 
 def test_scopes_is_the_typed_view_in_table_order():
     # finding WR-team-claims-12: SCOPES is the typed view, held to the
-    # spec's table (D1) — one row per table scope, in its order.
-    from pathlib import Path
-
+    # spec's table (D1) — one row per table scope, in its order. The read
+    # is the design read's (tests.design.design_path), so it holds on the
+    # staging layout and on the promoted one (CI-F2).
     import vsdd.state.claims as claims_module
 
-    table = Path(__file__).resolve().parents[3] / "rewrite" / "spec" / \
-        "tables" / "work-claim-scopes.toml"
+    table = design_path("tables/work-claim-scopes.toml")
     ids = [line.split("id = ", 1)[1].strip().strip('"')
            for line in table.read_text(encoding="utf-8").splitlines()
            if line.startswith("id = ")]

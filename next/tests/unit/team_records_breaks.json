@@ -1,0 +1,436 @@
+[
+  {
+    "id": "tr-order-by-opened",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+    "old": "        follows = _follows_of(record)\n        if follows is not None:\n            return (1, follows, str(qualified))\n        return (0, str(record.get(\"opened\", \"\") or \"\"), str(qualified))",
+    "new": "        follows = _follows_of(record)\n        if follows is not None:\n            return (0, str(record.get(\"opened\", \"\") or \"\"), str(qualified))\n        return (0, str(record.get(\"opened\", \"\") or \"\"), str(qualified))",
+    "tests": [
+      "tests/unit/test_team_records_decisions.py::test_table",
+      "tests/unit/test_team_records_decisions.py::test_sites_order",
+      "tests/unit/test_team_records_decisions.py::test_sites"
+    ],
+    "why": "T-ORDER: the records are ordered by their stored places; sorting by `opened` orders by a time two clones need not share."
+  },
+  {
+    "id": "tr-kind-from-name",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+    "old": "            if kind is not None:\n                stem = path.name[: -len(\".json\")]\n                if not (stem == kind or stem.startswith(f\"{kind}.\")):\n                    continue",
+    "new": "            if kind is not None and False:\n                stem = path.name[: -len(\".json\")]\n                if not (stem == kind or stem.startswith(f\"{kind}.\")):\n                    continue",
+    "tests": [
+      "tests/unit/test_team_records_decisions.py::test_odd"
+    ],
+    "why": "WR-team-records-1: a kind-filtered listing is decided on the file's name before the record is read, so a record of another kind that does not read cannot take the listing down."
+  },
+  {
+    "id": "tr-bare-listed-open",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+    "old": "            if prefer_open and record.get(\"status\") != \"open\" and f\"{id}@{cycle}\" not in listed:",
+    "new": "            if prefer_open and record.get(\"status\") != \"open\":",
+    "tests": [
+      "tests/hooks/test_team_records_callers.py::test_bare_id_with_a_listed_twin_resolves"
+    ],
+    "why": "WR-team-records-2: a settlement this clone has not published counts open in the prefer-open pass; by the stored status alone a listed twin makes the bare id ambiguous."
+  },
+  {
+    "id": "tr-sweep-without-lock",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+    "old": "        with locked(root, \"flush.lock\"):",
+    "new": "        if True:",
+    "tests": [
+      "tests/unit/test_team_records_publish.py::test_sweep_and_settle_in_two_processes"
+    ],
+    "why": "WR-team-records-3: read, proof and write hold flush.lock, as the settle holds it across both writes; without it a sweep between the two writes takes an id whose settlement never reaches the remote."
+  },
+  {
+    "id": "tr-r0-fallback",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+    "old": "                head = str(((record or {}).get(\"sync\") or {}).get(\"remote_head\", \"\") or \"\")",
+    "new": "                head = \"\"",
+    "tests": [
+      "tests/unit/test_team_records_publish.py::test_r0_fallback"
+    ],
+    "why": "T-SETTLE (D2): a sweep called with no head proves against R0, the clone record's remote_head; without the fallback an id the remote holds stays listed."
+  },
+  {
+    "id": "tr-sweep-without-proof",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+    "old": "        left = [one for one in listed if _remote_holds(root, head, one)]",
+    "new": "        left = [one for one in listed if _stored_is_settled(root, one)]",
+    "tests": [
+      "tests/unit/test_team_records_publish.py::test_offline"
+    ],
+    "why": "T-SETTLE (5.3): an id leaves the list only by the object equality of fact F1; sweeping on the record's own status field publishes what no remote holds."
+  },
+  {
+    "id": "tr-no-identity-check",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+    "old": "            if not person:\n                raise StoreRefused(\"no_identity\", NO_IDENTITY_MESSAGE)",
+    "new": "            if False and not person:\n                raise StoreRefused(\"no_identity\", NO_IDENTITY_MESSAGE)",
+    "tests": [
+      "tests/unit/test_team_records_decisions.py::test_no_identity_before_any_write"
+    ],
+    "why": "T-WHO (D33-8): with team use on, a settle without a git identity is refused before anything is written."
+  },
+  {
+    "id": "tr-team-off-gates-the-fields",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+    "old": "        if team:\n            record[\"settled_by_person\"] = person\n            record[\"settled_on\"] = clone",
+    "new": "        if True:\n            record[\"settled_by_person\"] = person\n            record[\"settled_on\"] = clone",
+    "tests": [
+      "tests/unit/test_team_records_decisions.py::test_team_off_stores_no_fields_or_list"
+    ],
+    "why": "WR-team-records-10: the person and clone fields and the list are written with team use on; a solo project's settle stores neither and lists nothing."
+  },
+  {
+    "id": "tr-record-before-list",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+    "old": "        if team:\n            record[\"settled_by_person\"] = person\n            record[\"settled_on\"] = clone\n            # The list, then the record (5.2): a kill between the two writes\n            # leaves an id whose file is the remote's, which the next sweep\n            # takes out.\n            _list(project, cycle, bare)\n        write_record(path, record, cap=RECORD_CAP, schema=\"decision-record\")",
+    "new": "        if team:\n            record[\"settled_by_person\"] = person\n            record[\"settled_on\"] = clone\n        write_record(path, record, cap=RECORD_CAP, schema=\"decision-record\")\n        if team:\n            _list(project, cycle, bare)",
+    "tests": [
+      "tests/unit/test_team_records_publish.py::test_list_failure_settles_nothing"
+    ],
+    "why": "5.2: the list is written before the record, under one lock; reversed, a fault of the list leaves a record the doors read settled while nothing is listed."
+  },
+  {
+    "id": "tr-door-returns-stored",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+    "old": "    qualified = f\"{record.get('id', '')}@{cycle}\"\n    if qualified not in listed:\n        return record",
+    "new": "    qualified = f\"{record.get('id', '')}@{cycle}\"\n    return record",
+    "tests": [
+      "tests/unit/test_team_records_publish.py::test_offline",
+      "tests/unit/test_team_records_decisions.py::test_unpublished_views_and_refusal"
+    ],
+    "why": "T-SETTLE (D1): a settlement the remote does not hold yet reads open through the doors; the stored record would act on it at once."
+  },
+  {
+    "id": "tr-failed-row-ok",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+    "old": "        except Exception as exc:\n            # The answer is rebuilt whole (WR-team-records-4): a raising row\n            # is a failed sync, so ``ok`` is false and the remedy answers\n            # the failure, not the state the sync had reached.\n            rebuilt = _result(\n                \"failed\",\n                remote=str(result.get(\"remote\", \"\")),\n                head=str(result.get(\"head\", \"\")),\n                remote_head=str(result.get(\"remote_head\", \"\")),\n                built_on=str(result.get(\"built_on\", \"\")),\n                error=f\"the finished row {_row_label(name, pointer, fn)} failed: {exc!r}\",\n                pulled=int(result.get(\"pulled\") or 0),\n                pushed=int(result.get(\"pushed\") or 0),\n                aside=result.get(\"aside\") or (),\n                settled=result.get(\"settled\") or (),\n                lost=result.get(\"lost\") or (),\n                hand_edits=result.get(\"hand_edits\") or (),\n            )\n            rebuilt[\"remedy\"] = remedy(rebuilt)\n            rebuilt[\"at\"] = result.get(\"at\") or rebuilt[\"at\"]\n            result.clear()\n            result.update(rebuilt)\n            return",
+    "new": "        except Exception as exc:\n            result[\"state\"] = \"failed\"\n            result[\"error\"] = (\n                f\"the finished row {_row_label(name, pointer, fn)} failed: {exc!r}\"\n            )\n            return",
+    "tests": [
+      "tests/unit/test_team_records_publish.py::test_row"
+    ],
+    "why": "WR-team-records-4: a raising finished row is a failed sync, so `ok` is false and the remedy is recomputed; patched in place, the answer keeps the earlier state's ok and remedy and the caller goes on."
+  },
+  {
+    "id": "tr-finished-row-not-run",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+    "old": "    _run_finished_rows(root, result)\n    return result",
+    "new": "    return result",
+    "tests": [
+      "tests/unit/test_team_records_publish.py::test_terminal"
+    ],
+    "why": "T-SETTLE (D2): every sync ends at the finished rows, which sweep the ids it published; without them a settle stays listed until a hand `vsdd sync`."
+  },
+  {
+    "id": "tr-open-sync-refusal",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_decide.py",
+    "old": "        if not opened.get(\"ok\"):",
+    "new": "        if False and not opened.get(\"ok\"):",
+    "tests": [
+      "tests/unit/test_team_records_publish.py::test_unreachable_remote"
+    ],
+    "why": "3.2: an opening sync that does not end well refuses with `sync_<state>` and the remedy, and writes nothing; gone, the settle runs on a stale view."
+  },
+  {
+    "id": "tr-team-off-published",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_decide.py",
+    "old": "    return Reply(data=_answer(record, \"\", \"\", [], True, sync_state))\n\n\ndef _publish",
+    "new": "    return Reply(ok=False, data=_answer(None, \"off\", \"\", [], False, sync_state))\n\n\ndef _publish",
+    "tests": [
+      "tests/unit/test_team_records_publish.py::test_off"
+    ],
+    "why": "3.2: with team use off a settled decision answers `published` true and no sync state."
+  },
+  {
+    "id": "tr-still-listed-exit-nonzero",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/cmd_decide.py",
+    "old": "    return Reply(ok=False, data=_answer(\n        record, \"unpublished\",",
+    "new": "    return Reply(data=_answer(\n        record, \"unpublished\",",
+    "tests": [
+      "tests/unit/test_team_records_publish.py::test_offline"
+    ],
+    "why": "3.2: a settlement still listed at the closing sync's end is refused with exit 1, `unpublished`; an exit 0 would tell the caller the remote holds it."
+  },
+  {
+    "id": "tr-raw-spec-compare",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/dependencies.py",
+    "old": "            if parsed != parse_spec_link(force):\n",
+    "new": "            if record.get(\"spec\") != force:\n",
+    "tests": [
+      "tests/unit/test_team_records_decisions.py::test_what_approved_reads_of_a_stored_spec"
+    ],
+    "why": "WR-team-records-5 and -C2-2: the link is read by the one grammar of 5.1 and compared parsed; a comparison of the raw value excludes a merge whose link is merely spelled beside the canonical form (the zero-padded place)."
+  },
+  {
+    "id": "tr-route-sort-by-opened",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/route.py",
+    "old": "    found.sort(key=order_key(found))",
+    "new": "    found.sort(key=lambda pair: (str(pair[1].get(\"opened\", \"\")), pair[0]))",
+    "tests": [
+      "tests/unit/test_team_records_decisions.py::test_sites_order"
+    ],
+    "why": "T-ORDER (C3): the route's newest-decision read orders by the places; the time leg is what one clone of an older build wrote."
+  },
+  {
+    "id": "tr-no-job",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/decisions.py",
+    "old": "        from ..gates import jobs\n\n        jobs.attach(",
+    "new": "        return (\n            \"It is being published; nothing acts on it until the remote holds it. \"\n            \"If status still lists it: vsdd sync.\"\n        )\n        from ..gates import jobs\n\n        jobs.attach(",
+    "tests": [
+      "tests/hooks/test_team_records_callers.py::test_typed"
+    ],
+    "why": "D33-20 and PR7-5 (RR T4): the rule starts the job layer's worker keyed by the decision; only its note, no job, is the fallback the probe judges."
+  },
+  {
+    "id": "tr-attach-fault-silent",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/decisions.py",
+    "old": "    except Exception as exc:\n        return _fallback_note(exc)",
+    "new": "    except Exception:\n        return \"\"",
+    "tests": [
+      "tests/hooks/test_team_records_callers.py::test_attach_fault_tells_the_fallback"
+    ],
+    "why": "3.3: a job that cannot be started is told by the fallback note; silence would leave the person waiting on a publication nothing drives."
+  },
+  {
+    "id": "tr-network-listing",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+    "old": "    report = run_preflight(project, config, network=False)",
+    "new": "    report = run_preflight(project, config, network=True)",
+    "tests": [
+      "tests/hooks/test_team_records_callers.py::test_settle_asks_no_network"
+    ],
+    "why": "D3: the rule's hook starts no network call of its own; the identity is read from the preflight with the listing never asked."
+  },
+  {
+    "id": "tr-settled-twice-in-the-message",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+    "old": "    return f\"{base}. {facts}\"\n",
+    "new": "    return f\"{base}. {facts} {facts}\"\n",
+    "tests": [
+      "tests/hooks/test_team_records_callers.py::test_not_open_sentence_is_told_once"
+    ],
+    "why": "the not_open sentence is appended a second time in _not_open_message itself; the typed leg counts the sentence and fails."
+  },
+  {
+    "id": "tr-sync-count-line-keeps-status-fix",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_team.py",
+    "old": "                    \"fix\": \"vsdd sync\" if name == \"unpublished\" else \"vsdd status --fix\",",
+    "new": "                    \"fix\": \"vsdd status --fix\",",
+    "tests": [
+      "tests/unit/test_team_records_report.py::test_render_tells_one_settlement_once"
+    ],
+    "why": "WR-team-records-12: the count line's fix is the sync, which is what repairs an unpublished settlement; `status --fix` repairs nothing there."
+  },
+  {
+    "id": "tr-brief-names-the-settlement-too",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_records.py",
+    "old": "    _ = obj, session_id\n    return []",
+    "new": "    _ = obj, session_id\n    settlements = obj.get(\"settlements\") or {}\n    listed = settlements.get(\"unpublished\") or []\n    if listed:\n        shown = \", \".join(str(one) for one in listed[:3])\n        return [(\"problems\", f\"{shown} is settled here and not yet published: vsdd sync\")]\n    return []",
+    "tests": [
+      "tests/unit/test_team_records_report.py::test_render_tells_one_settlement_once"
+    ],
+    "why": "WR-team-records-12: one line per settlement — the problem line; a brief line of its own tells the same settlement twice in the briefing."
+  },
+  {
+    "id": "tr-aside-reason-lost",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+    "old": "        entry[\"reason\"] = entry.get(\"reason\") or (\n            \"decision_settled_first\"\n            if isinstance(ours, dict) and \"settled\" in ours\n            else \"record_changed_on_both\"\n        )\n",
+    "new": "        entry[\"reason\"] = entry.get(\"reason\") or \"record_changed_on_both\"\n",
+    "tests": [
+      "tests/unit/test_team_records_publish.py::test_two"
+    ],
+    "why": "WR-team-records-14, at the region both sides hold (ORCH-249): an entry without a reason of its own is `decision_settled_first` when the set-aside decision record carries `settled`; the decision's reason dropped, the records section reads a mere change on both sides."
+  },
+  {
+    "id": "tr-ff-without-the-ancestor-measure",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+    "old": "            elif base == head:\n",
+    "new": "            elif theirs_paths and not ours_paths:\n",
+    "tests": [
+      "tests/unit/test_team_records_sync_ff.py::test_a_push_refused_once_recovers_on_the_next_sync"
+    ],
+    "why": "ORCH-359's measure before the fast-forward: a head an unlucky push left behind is no ancestor of the fetched head and takes the combine, so the next sync answers synced; the old theirs-only test sends it into `merge --ff-only` and the failed fast-forward's text."
+  },
+  {
+    "id": "tr-combine-for-a-clone-only-behind",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+    "old": "            elif base == head:\n",
+    "new": "            elif theirs_paths and not ours_paths or (base == head and theirs_paths):\n",
+    "tests": [
+      "tests/unit/test_team_records_sync_ff.py::test_a_pair_that_only_syncs_adds_no_commit"
+    ],
+    "why": "ORCH-359's ladder: a clone that is only behind, with equal trees, fast-forwards and builds no commit; the combine put back behind it adds one empty merge to the state branch every round and the remote's head moves."
+  },
+  {
+    "id": "tr-waiting-decisions-keep-unpublished",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_report.py",
+    "old": "            if record.get(\"unpublished\"):\n                continue",
+    "new": "            if False:\n                continue",
+    "tests": [
+      "tests/unit/test_team_records_report.py::test_waiting_decisions_exclude_unpublished"
+    ],
+    "why": "T-SETTLE: a settlement the remote does not hold reads open through the doors and must not be a waiting decision of the status object."
+  },
+  {
+    "id": "tr-brief-sort-by-opened",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/routes.py",
+    "old": "    records.sort(key=order_key(records))",
+    "new": "    records.sort(key=lambda pair: (str(pair[1].get(\"opened\", \"\")), pair[0]))",
+    "tests": [
+      "tests/unit/test_team_records_decisions.py::test_sites"
+    ],
+    "why": "T-ORDER (C3, WR-team-records-6): the brief status reads the newest decision by the places."
+  },
+  {
+    "id": "tr-ingest-sort-by-opened",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/routes.py",
+    "old": "    pairs = decisions_list(root, kind=\"spec\")\n    pairs.sort(key=order_key(pairs))\n    for qualified, _record in pairs:\n        if not qualified.endswith(\"@_standing\"):",
+    "new": "    pairs = decisions_list(root, kind=\"spec\")\n    pairs.sort(key=lambda pair: (str(pair[1].get(\"opened\", \"\")), pair[0]))\n    for qualified, _record in pairs:\n        if not qualified.endswith(\"@_standing\"):",
+    "tests": [
+      "tests/unit/test_team_records_decisions.py::test_sites"
+    ],
+    "why": "T-ORDER (C3, WR-team-records-6): the ingest row opens on the standing spec at the greatest place."
+  },
+  {
+    "id": "tr-selection-sort-by-opened",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/settle.py",
+    "old": "    approved.sort(key=order_key(approved))",
+    "new": "    approved.sort(key=lambda pair: (str(pair[1].get(\"opened\", \"\")), pair[0]))",
+    "tests": [
+      "tests/unit/test_team_records_decisions.py::test_sites"
+    ],
+    "why": "T-ORDER (C3, WR-team-records-6): the ideas step applies the selection of the approved decision at the greatest place."
+  },
+  {
+    "id": "tr-latest-spec-sort-by-opened",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/settle.py",
+    "old": "    pairs = decisions_list(root, kind=\"spec\", cycle=cycle)\n    if not pairs:\n        return None\n    pairs.sort(key=order_key(pairs))",
+    "new": "    pairs = decisions_list(root, kind=\"spec\", cycle=cycle)\n    if not pairs:\n        return None\n    pairs.sort(key=lambda pair: (str(pair[1].get(\"opened\", \"\")), pair[0]))",
+    "tests": [
+      "tests/unit/test_team_records_decisions.py::test_sites"
+    ],
+    "why": "T-ORDER (C3, WR-team-records-6): the cycle's own newest spec decision is the one at the greatest place."
+  },
+  {
+    "id": "tr-spec-stored-approved-sort",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/spec.py",
+    "old": "    pairs.sort(key=order_key(pairs))",
+    "new": "    pairs.sort(key=lambda pair: (str(pair[1].get(\"opened\", \"\")), pair[0]))",
+    "tests": [
+      "tests/unit/test_team_records_decisions.py::test_sites_order"
+    ],
+    "why": "T-ORDER (C3, WR-team-records-6): the standing approval marks the newest spec decision by the places, not by a time."
+  },
+  {
+    "id": "tr-where-before-settle",
+    "file": "next/plugins/vsdd-factory/py/vsdd/rules/decisions.py",
+    "old": "    qualified = _where(root, ident)\n    settled = _settle(ctx, root, ident, choice, values, note, qualified)\n    if isinstance(settled, Block):\n        return settled\n\n    # The publish of a typed settlement on a team clone (T-SETTLE): the id\n    # resolved before the settle, the job started after it. Nothing after\n    # the record refuses — a fault of the publish is told, the decision\n    # stands.\n    try:\n        published_note = _publish(ctx, root, qualified)\n    except Exception as exc:\n        published_note = _fallback_note(exc)\n    text, system = _context(ctx, root, settled, note, tail_note=published_note)\n    ctx.log(\"decision.recorded\", \"info\",\n            decision=str(settled.get(\"id\", \"\")), choice=str(settled.get(\"choice\", \"\")))\n    return Context(text=text, system=system)\n\n\ndef _where(root, ident: str) -> str:\n    \"\"\"The qualified id of the typed decision, resolved once before the\n    settle (3.3) — the settle and the publish job both take it; ``\"\"`` when\n    it does not resolve here, and the settle then takes the id as typed and\n    refuses in the store's own words.\"\"\"\n    from ..state.decisions import resolve_decision\n\n    try:\n        cycle, bare = resolve_decision(root, ident)\n    except Exception:\n        return \"\"\n    return f\"{bare}@{cycle}\"\n\n\ndef _publish(ctx, root, qualified: str) -> str:\n    \"\"\"The publish of a typed settlement on a team clone (D33-20, PR7-5):\n    the job layer's worker started and left — ``wait=0``, the rule's hook\n    keeps its deadline and starts no network call of its own (D3) — keyed\n    by the decision, with the fallback for the remedy. The note answers;\n    nothing after the record refuses. Team use is asked first (the finding\n    WR-team-records-2): a solo project is told no publish note at all, and\n    an id that did not resolve there tells the fallback only on a team\n    clone — the settlement stands unpublished until the next sync.\"\"\"\n    from ..state import claims, sync\n\n    if not claims.team_on(root):\n        return \"\"\n    if not qualified:\n        return (\n            \"The id does not resolve here; the next sync publishes the settlement.\"\n        )\n",
+    "new": "    settled = _settle(ctx, root, ident, choice, values, note)\n    qualified = _where(root, ident)\n    if isinstance(settled, Block):\n        return settled\n\n    # The publish of a typed settlement on a team clone (T-SETTLE): the id\n    # resolved before the settle, the job started after it. Nothing after\n    # the record refuses — a fault of the publish is told, the decision\n    # stands.\n    try:\n        published_note = _publish(ctx, root, qualified)\n    except Exception as exc:\n        published_note = _fallback_note(exc)\n    text, system = _context(ctx, root, settled, note, tail_note=published_note)\n    ctx.log(\"decision.recorded\", \"info\",\n            decision=str(settled.get(\"id\", \"\")), choice=str(settled.get(\"choice\", \"\")))\n    return Context(text=text, system=system)\n\n\ndef _where(root, ident: str) -> str:\n    \"\"\"The qualified id of the typed decision, resolved once before the\n    settle (3.3) — the settle and the publish job both take it; ``\"\"`` when\n    it does not resolve here, and the settle then takes the id as typed and\n    refuses in the store's own words.\"\"\"\n    from ..state.decisions import resolve_decision\n\n    try:\n        cycle, bare = resolve_decision(root, ident)\n    except Exception:\n        return \"\"\n    return f\"{bare}@{cycle}\"\n\n\ndef _publish(ctx, root, qualified: str) -> str:\n    \"\"\"The publish of a typed settlement on a team clone (D33-20, PR7-5):\n    the job layer's worker started and left — ``wait=0``, the rule's hook\n    keeps its deadline and starts no network call of its own (D3) — keyed\n    by the decision, with the fallback for the remedy. The note answers;\n    nothing after the record refuses. Team use is asked first (the finding\n    WR-team-records-2): a solo project is told no publish note at all, and\n    an id that did not resolve there tells the fallback only on a team\n    clone — the settlement stands unpublished until the next sync.\"\"\"\n    from ..state import claims, sync\n\n    if not qualified:\n        return (\n            \"The id does not resolve here; the next sync publishes the settlement.\"\n        )\n    if not claims.team_on(root):\n        return \"\"\n",
+    "tests": [
+      "tests/hooks/test_team_records_callers.py::test_bare_id_over_two_cycles_solo_tells_no_publish_note",
+      "tests/hooks/test_team_records_callers.py::test_bare_id_over_two_cycles_publishes_keyed"
+    ],
+    "why": "the id is resolved after the settle and the unresolved-id note answers before team use is asked: on a solo project the ambiguous resolution tells a publish note the fixed rule never tells."
+  },
+  {
+    "id": "tr-stale-spec-sort-by-opened",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/surveys/routes.py",
+    "old": "    pairs = decisions_list(root, kind=\"spec\")\n    if not pairs:\n        return None\n    pairs.sort(key=order_key(pairs))\n",
+    "new": "    pairs = decisions_list(root, kind=\"spec\")\n    if not pairs:\n        return None\n    pairs.sort(key=lambda pair: str(pair[1].get(\"opened\", \"\")))\n",
+    "tests": [
+      "tests/unit/test_team_records_decisions.py::test_sites"
+    ],
+    "why": "routes._stale_spec sorts by the opened time; the leg's records put the stale approval at the later place and the open record at the later time, so the answer changes."
+  },
+  {
+    "id": "tr-empty-spec-link",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/dependencies.py",
+    "old": "        parsed = parse_spec_link(record.get(\"spec\"))\n        if parsed is not None:\n",
+    "new": "        raw = record.get(\"spec\")\n        parsed = parse_spec_link(raw) if raw else None\n        if parsed is not None:\n",
+    "tests": [
+      "tests/unit/test_team_records_decisions.py::test_empty_spec_link_is_a_link"
+    ],
+    "why": "a stored empty link parses as the empty link and is compared with the link in force; read as no key and handed to the time leg, it counts a merge the fixed reader excludes."
+  },
+  {
+    "id": "tr-spec-link-non-ascii-digits",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+    "old": "    match = _SPEC_LINK.fullmatch(value)\n    if match is None:\n        return None\n    follows = match.group(3)\n    return match.group(1), match.group(2), int(follows) if follows is not None else None\n",
+    "new": "    qualified, _sep, tail = value.rpartition(\"@\")\n    if not qualified or not tail:\n        return None\n    cycle, _colon, digits = tail.partition(\":\")\n    if not cycle or not digits.isdigit():\n        return None\n    return qualified, cycle, int(digits)\n",
+    "tests": [
+      "tests/unit/test_team_records_decisions.py::test_what_approved_reads_of_a_stored_spec"
+    ],
+    "why": "WR-team-records-C2-2: the grammar's digits are ASCII ([0-9], the reader one total function); isdigit's word-class without the ASCII check admits the superscripts, and int() raises where 5.1 promises that no value raises."
+  },
+  {
+    "id": "tr-mwho-email-line",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+    "old": "    'git config user.name \"<name>\" and git config user.email <email>'\n",
+    "new": "    'git config user.name \"<name>\"'\n",
+    "tests": [
+      "tests/hooks/test_team_records_callers.py::test_no_identity_refusal_and_remedy"
+    ],
+    "why": "M-WHO without the email line no longer names the remedy's second line, which the typed leg asserts."
+  },
+  {
+    "id": "tr-open-place-without-lock",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+    "old": "    with locked(project, \"flush.lock\"):\n        unreadable = _place(project, kind, subject, record)\n",
+    "new": "    if True:\n        unreadable = _place(project, kind, subject, record)\n",
+    "tests": [
+      "tests/unit/test_team_records_publish.py::test_open_in_two_processes"
+    ],
+    "why": "the place is measured outside the lock; the two-process open reads the smaller state and both records take one place."
+  },
+  {
+    "id": "tr-order-in-brief",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/status_records.py",
+    "old": "    _ = obj, session_id\n    return []\n",
+    "new": "    _ = session_id\n    return [\n        (\"problems\", f\"{row['kind']}: two decisions share the newest place: \"\n                     + \", \".join(row[\"ids\"]))\n        for row in (obj.get(\"settlements\") or {}).get(\"order\") or []\n    ]\n",
+    "tests": [
+      "tests/unit/test_team_records_report.py::test_render_tells_one_settlement_once"
+    ],
+    "why": "the order problem is briefed again; the render test counts one line naming both ids."
+  },
+  {
+    "id": "tr-aside-marks-by-path",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/sync.py",
+    "old": "            if isinstance(ours, dict) and \"settled\" in ours\n",
+    "new": "            if ours is not None\n",
+    "tests": [
+      "tests/unit/test_team_records_publish.py::test_two_openings_mark_no_settlement"
+    ],
+    "why": "the aside writer marks every set-aside decision record by its path alone; two openings then tell a settlement nobody made."
+  },
+  {
+    "id": "tr-spec-link-refused-as-empty",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+    "old": "    if match is None:\n        return None\n",
+    "new": "    if match is None:\n        return (\"\", \"\", None)\n",
+    "tests": [
+      "tests/unit/test_team_records_decisions.py::test_what_approved_reads_of_a_stored_spec"
+    ],
+    "why": "WR-team-records-C2-2: a str the grammar refuses is no key, not the empty link; read as the empty link, every refused row of the differential is excluded by the link leg where the time leg counts it, and the row's literal disagrees."
+  },
+  {
+    "id": "tr-spec-link-non-str-as-empty",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+    "old": "    if not isinstance(value, str):\n        return None\n",
+    "new": "    if not isinstance(value, str):\n        value = str(value or \"\")\n",
+    "tests": [
+      "tests/unit/test_team_records_decisions.py::test_what_approved_reads_of_a_stored_spec"
+    ],
+    "why": "WR-team-records-C2-2: a non-str value is no key, not the empty link; coerced by `str(value or '')`, null, 0, false, [] and {} all read as the empty link and are excluded where the time leg counts them."
+  },
+  {
+    "id": "tr-unreadable-sibling-raises",
+    "file": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+    "old": "            try:\n                record = read_record(path, \"decision-record\")\n            except StoreCorrupt:\n                skipped.append(f\"cycles/{name}/decisions/{path.name}\")\n                continue\n",
+    "new": "            record = read_record(path, \"decision-record\")\n",
+    "tests": [
+      "tests/unit/test_team_records_decisions.py::test_unreadable_sibling_stops_no_opening"
+    ],
+    "why": "widen-team-records-r2-C1-1: a sibling of the kind whose record does not read is skipped for the place and its path named in the opening's answer; the skip removed, the corrupt sibling's StoreCorrupt rises out of the opening and the test fails with it."
+  }
+]

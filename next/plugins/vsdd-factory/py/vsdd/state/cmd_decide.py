@@ -2,16 +2,27 @@
 
 ``vsdd decide <id> <choice> [key=value ...] [-- note]`` — parsed from the raw
 tokens by the one grammar. Settles by writing the decision record and nothing
-else; exit 0 settled, 1 refused by ``settle_decision``, 2 for bad grammar and
-for a caller that is not a person. It logs ``decision.recorded`` or
-``decision.refused`` as session ``terminal``; the stores log nothing.
+else; exit 0 settled, 1 refused by ``settle_decision`` (and, with team use
+on, a settlement the remote does not hold yet), 2 for bad grammar and
+for a caller that is not a person. On a team clone it syncs before the
+settle and after it, the closing sync carrying the record alone, so the
+answer is on the remote when the command returns (T-SETTLE). It logs
+``decision.recorded`` or ``decision.refused`` as session ``terminal``; the
+stores log nothing.
 """
 
 from __future__ import annotations
 
 from ..cli.dispatch import Command, Reply, Refuse
 from ..events import TERMINAL_SESSION, EventLog, events_dir_for
-from .decisions import parse_decide, settle_decision
+from .decisions import (
+    UNPUBLISHED_MESSAGE,
+    parse_decide,
+    record_location,
+    settle_decision,
+    team_use_on,
+    unpublished_ids,
+)
 from .store import DecisionRefused, StoreError
 
 
@@ -22,6 +33,19 @@ def _log(log: EventLog, type_: str, **fields) -> None:
         log.log(type_, **fields)
     except Exception:
         pass
+
+
+def _answer(decision, error: str, message: str, choices, published: bool,
+            sync_state: str):
+    """The reply's every key (plan widen/wave-5/team-records.md 3.2)."""
+    return {
+        "decision": decision,
+        "error": error,
+        "message": message,
+        "choices": list(choices or []),
+        "published": bool(published),
+        "sync": str(sync_state),
+    }
 
 
 def _run(inv, args) -> Reply:
@@ -35,27 +59,66 @@ def _run(inv, args) -> Reply:
         choice = tokens[1] if len(tokens) > 1 else ""
         _log(log, "decision.refused", decision=ident, choice=choice, code=exc.code)
         raise Refuse(f"decide: {exc}") from exc
+    team = team_use_on(inv.root)
+    sync_state = ""
+    record_path = ""
+    qualified = ""
+    if team:
+        # The opening sync: the settle answers the remote's records, and a
+        # sync that does not end well (``synced``, and team-off's ``off``
+        # and ``no_remote``) writes nothing (T-SETTLE).
+        from .sync import sync as run_sync
+
+        opened = run_sync(inv.root, "decide")
+        sync_state = str(opened.get("state", ""))
+        if not opened.get("ok"):
+            _log(log, "decision.refused", decision=ident, choice=choice,
+                 code=f"sync_{sync_state}")
+            return Reply(ok=False, data=_answer(
+                None, f"sync_{sync_state}",
+                str(opened.get("remedy") or opened.get("error") or ""), [], False,
+                sync_state,
+            ))
+        # The record's path and the qualified id, resolved once, before the
+        # settle (3.2; WR-team-records-13): the path is the one the closing
+        # sync flushes, the id the one the list is read by.
+        record_path, qualified = record_location(inv.root, ident)
     try:
         record = settle_decision(inv.root, ident, choice, pairs, note, session_id="")
     except DecisionRefused as exc:
         _log(log, "decision.refused", decision=ident, choice=choice, code=exc.code)
-        return Reply(
-            ok=False,
-            data={
-                "decision": None,
-                "error": exc.code,
-                "message": str(exc),
-                "choices": exc.choices,
-            },
-        )
+        return Reply(ok=False, data=_answer(
+            None, exc.code, str(exc), exc.choices, False, sync_state,
+        ))
     except StoreError as exc:
         _log(log, "decision.refused", decision=ident, choice=choice, code=exc.code)
-        return Reply(
-            ok=False,
-            data={"decision": None, "error": exc.code, "message": str(exc), "choices": []},
-        )
+        return Reply(ok=False, data=_answer(
+            None, exc.code, str(exc), [], False, sync_state,
+        ))
     _log(log, "decision.recorded", decision=record.get("id", ""), choice=choice)
-    return Reply(data={"decision": record, "error": "", "message": "", "choices": []})
+    if team:
+        return _publish(inv, log, record, qualified, record_path)
+    return Reply(data=_answer(record, "", "", [], True, sync_state))
+
+
+def _publish(inv, log: EventLog, record: dict, qualified: str, path: str) -> Reply:
+    """The closing sync, carrying the record alone (T-SETTLE): the answer is
+    on the remote when the command returns. Still listed at its end, the
+    settlement is told and refused ``unpublished``."""
+    from .store import root_of
+    from .sync import sync as run_sync
+
+    closed = run_sync(inv.root, "decide", paths=(path,) if path else ())
+    sync_state = str(closed.get("state", ""))
+    if closed.get("ok") and qualified and qualified not in unpublished_ids(root_of(inv.root)):
+        return Reply(data=_answer(record, "", "", [], True, sync_state))
+    _log(log, "decision.refused", decision=record.get("id", ""),
+         choice=record.get("choice", ""), code="unpublished")
+    return Reply(ok=False, data=_answer(
+        record, "unpublished",
+        UNPUBLISHED_MESSAGE.format(id=qualified, state=sync_state),
+        [], False, sync_state,
+    ))
 
 
 COMMANDS = (

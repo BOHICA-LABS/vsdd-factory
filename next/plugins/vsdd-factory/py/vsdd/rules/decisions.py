@@ -66,14 +66,84 @@ def check(ctx, cfg):
         return _refuse(ctx, ident, "state_unmounted", "Run /vsdd-factory:status --fix.",
                        choice)
 
-    settled = _settle(ctx, root, ident, choice, values, note)
+    # The id is resolved once, before the settle (3.3): the qualified id is
+    # what the settle settles and what the publish job names. After the
+    # settle a bare id held by two cycles would resolve to nothing — both
+    # records would then be stored settled.
+    qualified = _where(root, ident)
+    settled = _settle(ctx, root, ident, choice, values, note, qualified)
     if isinstance(settled, Block):
         return settled
 
-    text, system = _context(ctx, root, settled)
+    # The publish of a typed settlement on a team clone (T-SETTLE): the id
+    # resolved before the settle, the job started after it. Nothing after
+    # the record refuses — a fault of the publish is told, the decision
+    # stands.
+    try:
+        published_note = _publish(ctx, root, qualified)
+    except Exception as exc:
+        published_note = _fallback_note(exc)
+    text, system = _context(ctx, root, settled, note, tail_note=published_note)
     ctx.log("decision.recorded", "info",
             decision=str(settled.get("id", "")), choice=str(settled.get("choice", "")))
     return Context(text=text, system=system)
+
+
+def _where(root, ident: str) -> str:
+    """The qualified id of the typed decision, resolved once before the
+    settle (3.3) — the settle and the publish job both take it; ``""`` when
+    it does not resolve here, and the settle then takes the id as typed and
+    refuses in the store's own words."""
+    from ..state.decisions import resolve_decision
+
+    try:
+        cycle, bare = resolve_decision(root, ident)
+    except Exception:
+        return ""
+    return f"{bare}@{cycle}"
+
+
+def _publish(ctx, root, qualified: str) -> str:
+    """The publish of a typed settlement on a team clone (D33-20, PR7-5):
+    the job layer's worker started and left — ``wait=0``, the rule's hook
+    keeps its deadline and starts no network call of its own (D3) — keyed
+    by the decision, with the fallback for the remedy. The note answers;
+    nothing after the record refuses. Team use is asked first (the finding
+    WR-team-records-2): a solo project is told no publish note at all, and
+    an id that did not resolve there tells the fallback only on a team
+    clone — the settlement stands unpublished until the next sync."""
+    from ..state import claims, sync
+
+    if not claims.team_on(root):
+        return ""
+    if not qualified:
+        return (
+            "The id does not resolve here; the next sync publishes the settlement."
+        )
+    try:
+        from ..gates import jobs
+
+        jobs.attach(
+            root,
+            sync.job_spec(root, session=ctx.session_id, label="", settle=qualified),
+            wait=0,
+            retry="vsdd sync",
+        )
+    except Exception as exc:
+        return _fallback_note(exc)
+    return (
+        "It is being published; nothing acts on it until the remote holds it. "
+        "If status still lists it: vsdd sync."
+    )
+
+
+def _fallback_note(exc: Exception) -> str:
+    """The one fallback sentence (WR-team-records-13): a publish that did
+    not start tells the next sync."""
+    return (
+        "The publication could not be started "
+        f"({type(exc).__name__}: {exc}); the next sync publishes the settlement."
+    )
 
 
 def _parse(tokens):
@@ -109,14 +179,16 @@ def _grammar_line(exc) -> str:
     )
 
 
-def _settle(ctx, root, ident, choice, values, note):
+def _settle(ctx, root, ident, choice, values, note, qualified: str = ""):
     """The settle, through the state design's one function; a refusal comes
-    back as the block that names the retyping."""
+    back as the block that names the retyping. The id settled is the
+    qualified one ``_where`` resolved (3.3), or the id as typed when it did
+    not resolve — the store refuses that in its own words."""
     from ..state import decisions
     from ..state.store import StoreBusy, StoreCorrupt, StoreError, StoreRefused
 
     try:
-        return decisions.settle_decision(root, ident, choice, values, note,
+        return decisions.settle_decision(root, qualified or ident, choice, values, note,
                                          ctx.session_id)
     except StoreBusy:
         return _refuse(ctx, ident, "busy", "Type the command again.", choice=choice)
@@ -127,11 +199,6 @@ def _settle(ctx, root, ident, choice, values, note):
     except StoreRefused as exc:
         reason = str(exc).rstrip(".")
         fix = None
-        if exc.code == "not_open":
-            settled = _previous_choice(root, ident)
-            if settled:
-                # the sentence ends once: the caller adds the final period
-                reason = f"{reason}. It was settled {settled[0]} at {settled[1]}"
         if exc.code in ("ambiguous", "bad_choice"):
             choices = getattr(exc, "choices", None) or []
             if choices:
@@ -150,32 +217,22 @@ def _settle(ctx, root, ident, choice, values, note):
                        choice=choice)
 
 
-def _previous_choice(root, ident):
-    """The choice and moment of the settlement of ``ident``, for the
-    ``not_open`` line; ``None`` when the record cannot be read."""
-    from ..state.decisions import decision_read
-
-    try:
-        record = decision_read(root, ident)
-    except Exception:
-        return None
-    if not record:
-        return None
-    return str(record.get("choice", "")), str(record.get("settled", ""))
-
-
-def _context(ctx, root, settled) -> tuple[str, str]:
+def _context(ctx, root, settled, note: str = "", tail_note: str = "") -> tuple[str, str]:
     """The model's context: the decision, the choice and the next command;
-    the driver's resume line when the flag pauses at this decision in this
-    session (rules/decisions.md step 5, word for word). A fault in the next
-    command or the driver read is told after ``next:``, which the context
-    always carries (the finding WR-rules-order-14)."""
+    the typed note, held after the recorded sentence; the publish note of a
+    settlement on a team clone; the driver's resume line when the flag
+    pauses at this decision in this session (rules/decisions.md step 5,
+    word for word). A fault in the next command or the driver read is told
+    after ``next:``, which the context always carries (the finding
+    WR-rules-order-14)."""
     ident = str(settled.get("id", ""))
     choice = str(settled.get("choice", ""))
     pairs = " ".join(
         f"{key}={value}" for key, value in (settled.get("values") or {}).items()
     )
     recorded = f"{choice} {pairs}".strip()
+    if note:
+        recorded = f"{recorded} -- {note}".strip()
     system = f"vsdd-factory: decision {ident} recorded: {choice}"
     tail = ""
     nxt = _next_command(root)
@@ -183,6 +240,8 @@ def _context(ctx, root, settled) -> tuple[str, str]:
         tail = nxt.reason
     else:
         tail = f"next: {json.dumps(nxt, separators=(',', ':'))}"
+    if tail_note:
+        tail = f"{tail} {tail_note}"
     paused = _paused_line(ctx, root, ident)
     if isinstance(paused, Block):
         tail = f"{tail} {paused.reason}"
@@ -240,6 +299,8 @@ def _fix_line(code: str) -> str:
         return "Type /vsdd-factory:decide <id> <choice> [key=value ...] [-- note]."
     if code == "busy":
         return "Type the command again."
+    if code == "no_identity":
+        return "Set the two lines git names, then type the command again."
     return "Type the command again with the line above in mind."
 
 

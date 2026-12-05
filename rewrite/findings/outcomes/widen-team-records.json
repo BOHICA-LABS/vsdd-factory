@@ -1,0 +1,44 @@
+[
+  {
+    "id": "D33-7",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: 1 `follows` (the place, project wide, D4), 2 `spec` (the link of the spec decision in force in a merge record), 3 the latest read by place with `order_problem` (spec_approved false when two share the greatest place), and 5 a test of each of C1, C3 and C4 with times that contradict their places (d:table and d:sites; the fix round of WR-team-records-6 added the d:sites leg of each of the five readers of routes.py and settle.py whose changed sort had reverted with no test red, and brought the held C4 legs to the link model). Remainder for M3, the unit `team-handoff`: part 4, the order of `cycles_open`. Whole when that unit lands.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py; next/plugins/vsdd-factory/py/vsdd/delivery/dependencies.py; next/plugins/vsdd-factory/py/vsdd/state/surveys/routes.py; next/plugins/vsdd-factory/py/vsdd/state/surveys/settle.py; next/tests/unit/test_team_records_decisions.py"
+  },
+  {
+    "id": "D33-8",
+    "outcome": "fixed",
+    "what_was_done": "The identity is read from git itself through preflight.run with no network call (D3), the clone from its record; the settle refuses `no_identity` (M-WHO) before anything is written, and writes `settled_by_person` and `settled_on`. Held by the terminal row and the typed rule.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py; next/tests/unit/test_team_records_publish.py::test_terminal; next/tests/unit/test_team_records_decisions.py::test_no_identity_before_any_write"
+  },
+  {
+    "id": "D33-28",
+    "outcome": "fixed",
+    "what_was_done": "The list in `sync.unpublished` written before the record under `flush.lock`, the view of a listed settlement as it was left open (`unpublished: true`, no `settled*`) through both doors, the `unpublished` refusal of a second settle, and the sweep of an id the remote holds by the object equality of fact F1, in a finished row of the sync.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py; next/plugins/vsdd-factory/py/vsdd/state/sync.py; next/tests/unit/test_team_records_publish.py; next/tests/unit/test_team_records_decisions.py::test_unpublished_views_and_refusal"
+  },
+  {
+    "id": "D33-20",
+    "outcome": "fixed",
+    "what_was_done": "The rule starts the job layer's worker (`jobs.attach(..., wait=0, retry=\"vsdd sync\")`) keyed by the decision, after the id is resolved and the record stands; nothing after the record refuses, and a start that raises tells the fallback instead. Pending the probe of section 8 (TR-5).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/decisions.py; next/tests/hooks/test_team_records_callers.py::test_typed_settle_publishes"
+  },
+  {
+    "id": "PR7-5",
+    "outcome": "fixed",
+    "what_was_done": "As RR T4 words it: built as the plan says, the rule's note told, with the proof awaiting the orchestrating session's probe of section 8; a stand-in run proves the code path and nothing of the platform.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/decisions.py; next/tests/hooks/test_team_records_callers.py"
+  },
+  {
+    "id": "D33-31",
+    "outcome": "fixed",
+    "what_was_done": "The caller: the typed settle's publish job is `sync.job_spec(root, session=<the session>, label=\"\", settle=<bare>@<cycle>)` attached with `wait=0`; the registered job's spec carries `settle=`, its command is `sync`, and its subject the settlement's key.",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/decisions.py; next/tests/hooks/test_team_records_callers.py::test_typed_settle_publishes; next/tests/unit/test_team_records_publish.py::test_terminal"
+  },
+  {
+    "id": "D33-19",
+    "outcome": "left-for-builder",
+    "what_was_done": "Built here: the line of a decision settled and not published (status_records; rp:lines); the rest as team-sync's outcome records it (WR-team-records-9: the finding closes only when its whole holds, and its other parts are team-sync's).",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_records.py; next/tests/unit/test_team_records_report.py"
+  }
+]

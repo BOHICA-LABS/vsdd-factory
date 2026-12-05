@@ -77,21 +77,16 @@ def test_flush_first_when_both_approvals_share_one_second(tmp_path, monkeypatch)
 
 def test_a_spec_tie_inside_one_second_reads_the_approved_one(tmp_path):
     """ORCH-147, the two legs held apart by the decision ids at the sync of
-    fix-route-waits (ORCH-194). With the cycle's approved ``spec`` decision
-    and the story's opened under one stamp, ``latest_decision`` orders by
-    the qualified id — 'spec.S-9.01@c-1' before 'spec@c-1' — reads the
-    approved one as the latest, and the route answers row 16, the open
-    wave's waiting-on-decisions row of ``_wave_rows``, human with the
-    story's open decision named by its qualified id. With the story's
-    decision opened one second later the open one is the latest, and the
-    route's last row — "a cycle is open: only open decisions remain", tried
-    before the specification's approval (ORCH-107) — answers human with the
-    cycle's own open decisions by their ids: the story's own id. Both legs
-    land on drive's row 2 now (the later leg no longer the human row
-    without ids, 3), so the test tells them apart by the ids the answer
-    lists: the tied leg has the qualified id and not the story's own id,
-    the later leg exactly the id the store returned for the story's
-    opening."""
+    fix-route-waits (ORCH-194). The story's decision is opened with a
+    subject, as the stack's round opened it, and under T-ORDER (ORCH-187)
+    a stamp moves nothing: a decision with a subject stores no place and is
+    never the latest beside the cycle's placed ``spec`` decision, so the
+    later stamp no longer moves the route. Both legs land on drive's row 2,
+    the open wave's waiting-on-decisions row of ``_wave_rows``, human with
+    the story's open decision named by its qualified id — 'spec.S-9.01@c-1',
+    with the bare id the store returned nowhere in the answer. The old tie
+    of one second is pinned by the place in
+    :func:`test_a_tie_of_one_stamp_is_pinned_by_the_place`."""
     from datetime import datetime, timedelta
 
     from tests.unit import story_progress, story_ready
@@ -126,16 +121,41 @@ def test_a_spec_tie_inside_one_second_reads_the_approved_one(tmp_path):
         return KS.row_of(nxt), ids, opened["id"]
 
     # the old arrangement, red on a fast leg: one stamp for both decisions.
-    # Row 16 answers, the story's open decision by its qualified id
+    # Row 2 answers, the story's open decision by its qualified id
     row, ids, opened_id = leg("tied", 0)
     assert row == 2, ids
     assert f"{opened_id}@{story_progress.CYCLE}" in ids, ids
     assert opened_id not in ids, ids
-    # the repaired arrangement: the story's decision one second later — the
-    # route's last row answers, human with the story's own id (ORCH-107)
+    # the repaired arrangement: the story's decision one second later — a
+    # stamp moves nothing now (T-ORDER, ORCH-187), and the same row answers
+    # the same answer, the qualified id and not the bare one
     row, ids, opened_id = leg("later", 1)
     assert row == 2, ids
-    assert ids == [opened_id], ids
+    assert f"{opened_id}@{story_progress.CYCLE}" in ids, ids
+    assert opened_id not in ids, ids
+
+
+def test_a_tie_of_one_stamp_is_pinned_by_the_place(tmp_path):
+    """The old tie of one second, pinned by the place (T-ORDER, ORCH-187;
+    widen-team-records-r2-C1-2): two ``spec`` decisions with no subject —
+    the form the product opens, each storing its place — opened under one
+    stamp in both orders. The later opener is the latest each time, its
+    place the greater, the shared stamp read by nothing (measured here:
+    spec@c-z opened, then spec@c-a, and the reverse)."""
+    from tests.unit import story_ready
+    from tests.unit.state_fixtures import open_cycle
+    from vsdd.state.decisions import decision_open, latest_decision
+
+    stamp = "2026-12-01T10:00:00Z"
+    for first, second in (("c-z", "c-a"), ("c-a", "c-z")):
+        root = story_ready.make_project(tmp_path / f"tie-{first}-{second}")
+        open_cycle(root, "c-z")
+        open_cycle(root, "c-a")
+        decision_open(root, cycle=first, kind="spec",
+                      packet=f"# spec of {first}", now=stamp)
+        decision_open(root, cycle=second, kind="spec",
+                      packet=f"# spec of {second}", now=stamp)
+        assert latest_decision(root, "spec")[0] == f"spec@{second}"
 
 
 def test_latency_launches_leave_the_bytecode_cache_written(tmp_path):

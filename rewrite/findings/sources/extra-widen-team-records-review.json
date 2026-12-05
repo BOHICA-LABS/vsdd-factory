@@ -1,0 +1,142 @@
+[
+  {
+    "id": "WR-team-records-1",
+    "origin": "widening team-records, review",
+    "severity": "blocker",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/dependencies.py (_note_of_decisions, C4); next/plugins/vsdd-factory/py/vsdd/state/decisions.py (latest_decision and order_key, C1; decision_open's _place -> spec_in_force)",
+    "problem": "The rule broken: every test that passes at the base passes on the unit's tree (plan section 2: each story-path statement is held by its test, passing at the base, unedited; 1.4 row 5). Four tests pass at the base 41afd6dc (run alone in a clone of the base: 2 passed, and 2 passed) and fail on the mark 22cc1b4 (run alone in the worktree: 2 failed, and 2 failed). The builder's line did not hold them, and its account names one red only. (1) C4, two held legs of 'the file's tests of that function': tests/unit/test_delivery_governed_deps.py::test_approved_the_rows_and_the_decisions (line 263, `assert not dependencies.matches(approved, Entry('pypi', 'older', '==1.0'))`: assert not True) and tests/unit/test_delivery_governed_need.py::test_worked_the_hand_table (line 153, leg w5b 'before the newest approved spec': 'merged' == 'awaiting_merge'). Both open the merge after the spec approval and settle it with an earlier `now=`; the merge now stores `spec@<cycle>:0`, equal to spec_in_force, so the new `if \"spec\" in record` branch counts it and the time leg is never read. (2) C1, tests/unit/test_skills_control_commands.py::test_drive_loop_and_decide_resume (line 223: row 2 == 3): order_key gives every record without `follows` the rank (0, opened, id) below every linked record, so a record whose id carries a subject (no `follows` by T-ORDER) opened after a linked record of its kind is never the latest; the test opens `spec.S-9.01` after an approved `spec` (follows 0). Measured in a scratch clone: latest_decision's base sort restored, the test passes; route._latest_status's base sort restored, it still fails. (3) decision_open, tests/unit/test_cycles_close.py::test_t7_standing_prune_d8 (line 594): _place -> spec_in_force -> latest_decision -> decisions_list(kind='spec') reads every decision record of every cycle against its schema before the kind filter, so one unreadable record of any kind (here `merge.uncommitted.json`, `{}`) makes decision_open of `merge.recent` raise StoreCorrupt; before the unit decision_open read no other record.",
+    "proposed_resolution": "(1) The plan's C4 and its held legs conflict: the legs give a merge opened after the approval a settle time before it, a history one clone cannot write (D5). The orchestrating session rules; recommended: amend section 2's C4 row so the two legs are brought to the link model as named hunks of this unit (the merge opened before the spec approval, or the spec reopened after the merge so its link is superseded), each still asserting 'not read'; the other option, keeping a time leg for a link in force, is what T-ORDER refuses. (2) Same ruling for the drive test: open its spec decision as the product opens one (`spec`, no subject; no product site opens a `spec` decision with a subject) — or, if records with a subject must take part in a kind's latest, order_key ranks them by a rule the spec states; a test in d:sites with a subject record of a kind that also holds linked records. (3) decisions_list(kind=...) filters by file name (`<kind>.json` or `<kind>.<subject>.json`) before read_record, so a record of another kind is never parsed for an order read, and _place keeps StoreCorrupt only for a record of its own kind; test: test_t7_standing_prune_d8 unedited, and a d: test where a corrupt record of another kind does not stop decision_open, its break the read before the filter. Add test_delivery_governed_deps.py, test_delivery_governed_need.py, test_skills_control_commands.py and test_cycles_close.py to the unit's pytest line.",
+    "packages": ["M3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-team-records-2",
+    "origin": "widening team-records, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/rules/decisions.py (check, _where); next/plugins/vsdd-factory/py/vsdd/state/decisions.py (resolve_decision)",
+    "problem": "Plan 3.3: `_where` resolves the id before the settle. check() calls `_where(root, ident)` after `_settle`, and resolve_decision picks a bare id by the stored status (the one record of that id whose status is open). After the settle no record of the id is open, so a bare id held by two cycles no longer resolves: `_where` answers '' and `_publish('')` starts nothing and tells nothing. (1) Measured in a scratch clone (team clone of tests/hooks/test_team_records_callers.py::team_project): `plan.S-9.01` open in c-1 and an approved `plan.S-9.01` in `_standing`; `/vsdd-factory:decide plan.S-9.01 approve -- ship it` answers exit 0, the record settled and listed (`['plan.S-9.01@c-1']`), no job registered (`[]`), and the context carries no publish note: row 2 of 1.4 (the job started and told) fails silently, and D33-20's 'the rule starts the job after the id is resolved' and D33-31's caller do not hold in that state. A bare `spec` typed while `spec@_standing` is approved and a cycle's `spec` is open is that state. (2) The same resolver reads the stored status, not the view: with `spec@product-1` listed (the door answers open) and an approved `spec@_standing`, resolve_decision(root, 'spec') refuses `ambiguous` (measured), though every reader treats `spec@product-1` as open.",
+    "proposed_resolution": "rules/decisions.py::check resolves the qualified id once with `_where` before `_settle` (a refusal there leaves to the settle's own refusal as now) and passes that qualified id to the settle and to `_publish`, so both name the same record; a settle that stood while `_where` answered '' tells the fallback in the note instead of nothing. resolve_decision's prefer-open pass reads the listed set (`_listed`) so an unpublished settlement counts as open there, as the doors say. Tests: a g:typed leg with the bare id held by two cycles (settled, listed, the job's spec carries `settle=<bare>@<cycle>`, the note told), its break moving `_where` after the settle; a d: test of the bare read of a listed settlement beside a settled one.",
+    "packages": ["M3"],
+    "on_slice_path": true
+  },
+  {
+    "id": "WR-team-records-3",
+    "origin": "widening team-records, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py (published, _remote_holds; decision_open's _place)",
+    "problem": "Shared state is measured outside the lock that guards its write (5.2: 'the list is written under flush.lock, with the read and the decision'). (1) published() reads the list and takes F1's proof with no lock, then removes the ids in clone_update under flush.lock. A settle that has listed its id and not yet written its record (it holds flush.lock between the two) is proved 'held' against the open record the remote has, and the sweep, once the settle releases the lock, takes the id out after the record became the settlement. Measured with two forked processes in a scratch clone (the settle held between _list and write_record; published(root, head=<bare head>) started then): swept ['spec@_standing'], the list empty, decision_read answers 'approved', the remote's head still holds the open record. The settlement is acted on here before the remote holds it, which T-SETTLE and D33-28 exist to prevent; any sync (a survey's opening sync, the settle job, vsdd sync in another session) ending while a settle runs is the overlap. (2) decision_open computes `follows` from the greatest place and writes the record with no lock, so two opens of one kind at once take the same place: decision_order, spec_approved false until the kind is opened again (heals; loses no work).",
+    "proposed_resolution": "published() takes the proof inside the mutate of clone_update (or holds `locked(root, 'flush.lock')` around the read of the list, the measure and the write): an id leaves only if its blob equality holds while the lock that the settle writes under is held. decision_open's _place and write run under flush.lock. Tests: the two-process race above as a p: test (the settle held between the list and the record by a stand-in write, the sweep started then; the id stays listed), its break the measure outside the lock; two concurrent decision_open of `spec` answer two places.",
+    "packages": ["M3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-records-4",
+    "origin": "widening team-records, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/sync.py (_run_finished_rows)",
+    "problem": "Plan 5.1: a finished row that raises is the sync's `failed`, 'by sync.sync's handler'. _run_finished_rows catches the raise itself and sets only `state` and `error`: `ok` stays true and `remedy` is the earlier state's. Measured (scratch clone, decisions.published monkeypatched to raise, run_sync(clone, 'sync')): {'ok': True, 'state': 'failed', 'error': \"the finished row vsdd.state.decisions:published_row failed: RuntimeError('sweep down')\", 'remedy': ''}. Every caller that reads `ok` (vsdd decide's opening sync, the surveys' opening sync) goes on after a failed sync. tests/unit/test_team_records_publish.py::test_blind_reads_and_failed_rows asserts the state only, so it passes.",
+    "proposed_resolution": "A raising finished row rebuilds the answer as `_result('failed', error=...)` with the result's remote and heads (ok false, remedy recomputed by remedy()), or the raise reaches sync()'s own handler as 5.1 says. p:row asserts `ok is False` and the remedy; break: keep `ok`.",
+    "packages": ["M3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-records-5",
+    "origin": "widening team-records, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/delivery/dependencies.py (_note_of_decisions); next/plugins/vsdd-factory/py/vsdd/state/decisions.py (spec_in_force)",
+    "problem": "The `spec` link has no grammar on either side (5.4 (2): `spec`: `<id>@<cycle>:<n>`). (1) 5.1: a malformed `spec` in a fetched record reads as no key, 'ordered as written before'. C4 compares the raw value with spec_in_force, so a malformed link excludes the merge instead. Measured: an approved spec at place 0 settled 09:00, an approved merge settled 10:30 whose `spec` is 'not a link': the note reads nothing ([]); with no key it counts it. tests/unit/test_team_records_decisions.py::test_odd_fetched_records cannot fail on this: its merge with the malformed link is open, so C4 never reads the link. (2) The form written without the key is `<id>@<cycle>-` (spec_in_force: f'{qualified}-'), where the plan and topics/team-records.md give `<id>@<cycle>:<follows>`, `-` without the key, which reads `<id>@<cycle>:-`; nothing checks either form on read.",
+    "proposed_resolution": "One parser in state/decisions.py (say `spec_link(value)`) accepting only `<id>@<cycle>:<n>` and `<id>@<cycle>:-`, used by spec_in_force to write and by C4 to read; a value it refuses is treated as the key absent (the time leg, as before). Write `:-`. d:odd settles its merge approved with a malformed link and times that count it; break: compare the raw value.",
+    "packages": ["M3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-records-6",
+    "origin": "widening team-records, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_team_records_decisions.py (test_sites_order_by_place); next/tests/unit/team_records_breaks.json; rewrite/findings/outcomes/widen-team-records.json (D33-7)",
+    "problem": "C3 and T-ORDER ('held by one test for each function that orders tracked records'): five of the seven sorts the unit changed have no test that fails when the sort goes back to the base. Measured in a scratch clone of the mark, each break alone against the unit's four test files (25 tests): (1) surveys/routes.py::_brief_status, (2) surveys/routes.py::_ingest_decision_open, (3) surveys/routes.py::_stale_spec, (4) surveys/settle.py::_apply_selection (the ideas step, by `settled`), (5) surveys/settle.py::_latest_spec with a cycle given (the test's cycle holds one record): 25 passed each time; only surveys/spec.py::_latest_spec_stored_approved and route.py::_latest_status are held. The table of breaks has no entry for routes.py, settle.py or spec.py. D33-7's outcome says 'Built here: ... 5 a test of each of C1, C3 and C4 with times that contradict their places', which is not true of C3.",
+    "proposed_resolution": "d:sites gives each of the five readers two records whose times contradict their places (for _latest_spec, two records of the named cycle; for _apply_selection, two approved `ideas` decisions; for _brief_status, two brief records; for _ingest_decision_open, two `@_standing` spec records) and asserts the place wins; one entry per hunk in team_records_breaks.json; D33-7's outcome text names what is held once it is.",
+    "packages": ["M3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-records-7",
+    "origin": "widening team-records, review",
+    "severity": "major",
+    "where": "next/tests/unit/test_team_records_publish.py; next/tests/unit/test_team_records_report.py; next/tests/hooks/test_team_records_callers.py",
+    "problem": "Paths and guards of sections 3 and 5.1 that no test reaches, each measured by a break in a scratch clone against the unit's 25 tests (all pass): (1) published's R0 fallback (`if not head: return []` in place of reading sync.remote_head); (2) 3.2's first row, the opening sync not synced (`if not opened.get('ok')` -> `if False`); (3) 3.2's last row, `published` true with team use off (True -> False); (4) 3.3 'a start that raises says why instead': no test makes jobs.attach raise (the outer `except Exception` narrowed to ImportError: still 25 passed); (5) D3, no network: run_preflight(..., network=True) in _identity_line; (6) rp:bytes cannot fail: `_fit`'s loop removed, test_bytes_cut_under_the_cap still passes (five ids of 46 bytes never reach 1,000); (7) the hook's deadline: the autouse fixture `_roomy_deadline` raises UserPromptExpansion's deadline from 4 s to 30 s, so nothing holds 'the rule's hook keeps its deadline' (measured here under the event's own 4 s: 0.05 s, the fixture is not needed); (8) p:remedies does not exist: M-WHO's remedy is run by no test (through bin/vsdd, measured: refused `sync_refused` with the identity line, the two git config lines typed, then exit 0 approved), against the account's 'remedies legs run each refusal message'; (9) the plan's test names (`d:x` is `test_x`): no test carries them (test_order_table for d:table, test_odd_fetched_records for d:odd, ...), and p:job and p:remedies have no test of their own, so the plan's table cannot be read against the files.",
+    "proposed_resolution": "A test for each part with its break in team_records_breaks.json: (1) published(root) with no head over a listed id the R0 head holds; (2) `vsdd decide` on a team clone whose opening sync is refused (exit 1, `sync_<state>`, the remedy, nothing written); (3) the team-off reply's `published: true`; (4) jobs.attach monkeypatched to raise: exit 0, the record stands, the note names the fault and the fallback; (5) d: no_identity with a preflight stub that fails on network=True; (6) test_bytes with entries long enough that the five shown pass 1,000 bytes; (7) drop `_roomy_deadline`; (8) p:remedies running M-WHO's two lines and the command again, as typed; (9) the tests renamed to the plan's names or the plan's table amended to the names built.",
+    "packages": ["M3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-records-8",
+    "origin": "widening team-records, review",
+    "severity": "major",
+    "where": "rewrite/spec/tables/work-claim-checks.toml (T-SETTLE); next/tests/unit/test_team_records_publish.py (test_offline_settles_and_counts_when_back, test_settlement_publishes_its_record_alone); rewrite/findings/outcomes/widen-team-records.json (D33-28)",
+    "problem": "D33-28 is recorded fixed and three of its parts are not as it says. (1) Its test 'a settlement made while the remote cannot be reached': p:offline installs a pre-receive hook that refuses the push; the remote is reachable (the opening fetch succeeds) and the state is `refused`, not `unreachable`. Measured with the bare repository moved away: the typed path settles, lists, reads open and tells the note, and `vsdd sync` when back answers synced and approved; the terminal refuses at its opening sync (exit 1, nothing written), as 3.2 says. No test holds the unreachable case. (2) Its test 'one made during a live run': test_settlement_publishes_its_record_alone holds no live run (an uncommitted notes.json only). (3) T-SETTLE, a spec file of D33-28 and a hunk line of this unit (plan 2: 'T-SETTLE (D1, D2)'), still reads 'the sync takes it out when the commit that carries the settlement is contained in the remote's head'; the code takes it out by F1's object equality (D2, 5.3) and the file is unchanged.",
+    "proposed_resolution": "p:offline makes the remote unreachable (the bare repository moved away, or a remote URL that does not resolve) and settles through the typed path, then `vsdd sync` when back; p:live_run settles while a run of this clone holds its lock (rule_projects' live run) and asserts the pushed commit carries the record alone; T-SETTLE's `refuses` sentence says the sync takes an id out when the blob of the record's file at the remote's head equals the file the mount carries (topic:team-git-facts), never by a field or a containment.",
+    "packages": ["M3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-records-9",
+    "origin": "widening team-records, review",
+    "severity": "major",
+    "where": "rewrite/findings/outcomes/widen-team-records.json (D33-19)",
+    "problem": "D33-19 is team-sync's finding (packages M2, M6, S2c); the plan's section 6 says the part taken by name is 'recorded in the outcome file as Built here', and ORDER.md 9 lists it as a part taken. The outcome file records it `fixed`, which closes the whole finding in the ledger, while its text says 'its other parts stand as it left them'. team-sync's own outcome records it left-for-builder with 'Built here', the convention every other unit's outcome file follows (and the fix rounds WR-doctor-8, WR-origin-verdict-2 and WR-e2e-story-14 corrected the same form).",
+    "proposed_resolution": "Record D33-19 `left-for-builder`: 'Built here: the line of a decision settled and not published (state/status_records.py, decision_unpublished and the briefing's problems-slot line; rp:lines); the rest as team-sync's outcome records it.'",
+    "packages": ["M3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-records-10",
+    "origin": "widening team-records, review",
+    "severity": "major",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py (settle_decision)",
+    "problem": "Promise 3.1: settle_decision(..., person=None, clone=None) 'with team use on ... writes settled_by_person and settled_on, and lists'. The code writes the fields and calls `_list` whenever `person` is truthy, whatever team use says. With team use off and a person given, the settle refuses: measured (make_project, open_release, settle_decision(root, 'release', 'approve', {}, '', 's', person='A Person <a@example.test>', clone='0123456789abcdef')): StoreRefused `no_record`, '.../.factory/local/clone.json is not there: run /vsdd-factory:status --fix'. A unit built against the promise that passes the person (team-handoff, flags-approve) is refused on every solo project.",
+    "proposed_resolution": "Gate the two fields and `_list` on `team_use_on(project)` (the fields may be written with team use off if the spec says so; the list never), as 3.1 states; a d: test settling with team use off and a person given (settled, nothing listed), its break the gate removed.",
+    "packages": ["M3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-records-11",
+    "origin": "widening team-records, review",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/team-records.md; rewrite/spec/rules/decisions.md; next/plugins/vsdd-factory/py/vsdd/state/surveys/settle.py; next/plugins/vsdd-factory/py/vsdd/state/decisions.py",
+    "problem": "Sentences that say what the code does not do. (1) topics/team-records.md: 'a record without the key — one an older clone wrote — orders after every linked record, by its opened stamp'; order_key ranks it (0, opened, id), before every linked record (1, follows, id), as the plan's d:table has it (spec@a, no key, is older than spec@b at 0). (2) rules/decisions.md: 'on a team clone the settle reads the identity from git first, with no network (D3), and that is the rule's one git call': `who` runs the whole preflight.run(network=False) (the git floor, two `git var` calls, the upstream-state reads, ...), and it runs after the refusals up to not_built, not first. (3) surveys/settle.py::_latest_spec's docstring still says 'by opened'. (4) settle_decision's docstring gives the refusal order '... not_built, bad_name; on a team clone no_identity and the settle checks'; the code runs not_built, no_identity, the settle checks, then bad_name.",
+    "proposed_resolution": "(1) 'orders before every linked record, by its opened stamp'; (2) 'the settle reads the identity git will stamp through the preflight's identity line, with no network (D3); the rule starts no network call of its own'; (3), (4) the docstrings as the code runs.",
+    "packages": ["M3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-records-12",
+    "origin": "widening team-records, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_records.py (problems, brief); next/plugins/vsdd-factory/py/vsdd/state/status_team.py (problems)",
+    "problem": "One unpublished settlement is told three times in the briefing, with two remedies. Measured (approve_spec, the clone record listing spec@product-1, status_report.briefing): 'Problem: the clone record lists 1 unpublished entries Fix: vsdd status --fix' (status_team's sync_unpublished, whose fix repairs nothing: no repair of status_fix.py touches sync.unpublished), 'Problem: spec@product-1 is settled here and not yet published (unpushed): ... vsdd sync Fix: vsdd sync' (status_records.problems) and 'Settled here, not yet published: spec@product-1 (vsdd sync)' (status_records.brief). decision_order is likewise both a Problem line and a brief line. The briefing's lines are capped, so the repeats push other lines out.",
+    "proposed_resolution": "status_records.brief gives no line for what its problems already give (or the reverse), and status_team's sync_unpublished leaves the decision ids to the records section and names `vsdd sync` (M6's file); a test that renders the briefing and counts one line per settlement.",
+    "packages": ["M3", "M6"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-records-13",
+    "origin": "widening team-records, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py; next/plugins/vsdd-factory/py/vsdd/state/status_records.py; next/plugins/vsdd-factory/py/vsdd/state/cmd_decide.py; next/plugins/vsdd-factory/py/vsdd/rules/decisions.py",
+    "problem": "One home and handlers (checklist steps 9 and 10). (1) NO_IDENTITY_MESSAGE retypes sync.M_WHO word for word while its comment says it is 'read from the sync'. (2) status_records._heads_of re-implements decisions.order_problem. (3) The integer-follows predicate (`isinstance(follows, int) and not isinstance(follows, bool)`) is written five times (order_key, order_problem, spec_in_force, _place, _heads_of). (4) rules/decisions.py: the fallback sentence 'The publication could not be started ...' twice, the outer `except Exception` in check repeating _publish's own. (5) cmd_decide imports another module's underscore names (`_listed`, `sync._decision_record_path`) and parses the record path back into an id (`len(parts) == 4`); when the parse yields '', the reply says `published: true` without looking at the list; resolve_decision gives the cycle and id directly. (6) REPLY_KEYS is defined and never read; the plan names the reply builder `_answer`, the code `_reply`. (7) M-SETTLED twice on the typed path: the store's '(settled approve, by P, on clone C, at T)' and then the rule's '. It was settled approve at T' (rules/decisions.py::_settle). (8) status_records catches every exception of clone_read (three broad excepts; 5.1: none but published and _settle_checks), and _identity_line turns a factory.toml that does not load into `no_identity` with M-WHO's git lines, a message that misleads.",
+    "proposed_resolution": "(1) NO_IDENTITY_MESSAGE = sync.M_WHO (imported); (2) _heads_of calls order_problem per kind or one shared helper; (3) one `_place_of(record) -> int | None`; (4) one sentence, one handler; (5) public names (`listed`, `decision_record_path`) and the qualified id from resolve_decision; (6) drop REPLY_KEYS or test the reply against it, and one name; (7) the rule drops its `It was settled` clause for a message that already names the settlement; (8) let the section framework name a raising section, and let _identity_line raise a config fault as itself.",
+    "packages": ["M3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "WR-team-records-14",
+    "origin": "widening team-records, review",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/status_records.py (_decisions_of_aside); next/plugins/vsdd-factory/py/vsdd/state/sync.py (the aside writer)",
+    "problem": "Plan 3.4 builds decision_settled_first 'from an aside entry of that reason'; the clone schema's aside reasons include `decision_settled_first`. The sync's aside writer overwrites every entry's reason with `record_changed_on_both` (sync.py, `entry[\"reason\"] = \"record_changed_on_both\"`, also over claims_sync's `claim_held_elsewhere`), so the code reads entries of that reason on a decision path instead. It works on the base, but the departure is not in the builder's account, and the schema's `decision_settled_first` reason is written by nothing.",
+    "proposed_resolution": "Report the departure; the aside writer (team-sync's file) keeps a reason a row set and writes `decision_settled_first` for a decision record set aside, and status_records reads that reason; or the enum value is removed from the clone schema and the plan's sentence amended.",
+    "packages": ["M3", "M1"],
+    "on_slice_path": false
+  }
+]

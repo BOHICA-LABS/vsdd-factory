@@ -1,0 +1,32 @@
+[
+  {
+    "id": "widen-team-records-r2-C2-1",
+    "origin": "widen-team-records-r2, confirmation",
+    "severity": "minor",
+    "where": "rewrite/spec/topics/team-records.md (line 61); rewrite/spec/tables/team-checks.toml (T-ORDER reads, line 130); rewrite/plans/widen/wave-5/team-records.md (5.1)",
+    "problem": "Caused by this pass's fix of widen-team-records-r2-C1-1. The fix adds a handler that returns a default: _readable_list's `except StoreCorrupt` in state/decisions.py skips the sibling. That handler is not a row of the plan's 5.1. Two spec sentences still give the place without the exception: topics/team-records.md:61 and tables/team-checks.toml:130 (T-ORDER `reads`) both say 'one past the greatest `follows` of its kind in any cycle'. Only records/decision.md:59-61 says that the place is measured over the readable siblings. Measured beside the fix: a no-subject opening whose own earlier record does not read skips that record, names it in `unreadable_siblings` and then replaces it. Before the fix this raised; a subject opening always replaced its record. (A probe on story_ready's project with a corrupt spec.wrecked.json in c-1: the opening answers follows 1 with ['cycles/c-1/decisions/spec.wrecked.json'], and `vsdd status` names the corrupt path in its `section_failed` problems, so a person is told.)",
+    "proposed_resolution": "In the two spec sentences, add the exception after 'in any cycle': ', over the records of the kind that can be read; a sibling that does not read is skipped and named in the opening's answer ([[record:decision]])'. The orchestrating session adds a row to 5.1 of rewrite/plans/widen/wave-5/team-records.md: 'A sibling record of the kind does not read at an opening | skipped for the place and the merge's link, its path in the answer's `unreadable_siblings`; the opening's own unreadable record is replaced | d:unreadable_sibling (test_unreadable_sibling_stops_no_opening; break tr-unreadable-sibling-raises)'. No code change.",
+    "packages": ["M3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-team-records-r2-C2-2",
+    "origin": "widen-team-records-r2, confirmation",
+    "severity": "minor",
+    "where": "next/plugins/vsdd-factory/py/vsdd/state/decisions.py (_readable_list, lines 328-358; decisions_list, lines 289-315)",
+    "problem": "Caused by this pass's fix of widen-team-records-r2-C1-1. A second definition that agrees today (K8): _readable_list copies decisions_list's kind-filtered loop line for line. Both have the cycle walk, the name filter `stem == kind or stem.startswith(f\"{kind}.\")`, read_record with the decision-record schema, the None skip, the kind check, the qualified id and _view under unpublished_ids. Only the `except StoreCorrupt` differs. A later change to the listing (a new name shape or a door rule of the view) must be made twice, or the place and the listing disagree.",
+    "proposed_resolution": "Keep one loop. decisions_list(project, *, cycle=None, kind=None, unreadable=None): when a list is passed, a record whose read raises StoreCorrupt has its state-relative path appended and is skipped; otherwise it raises as now. _place and _readable_spec_in_force call decisions_list(project, kind=..., unreadable=skipped), and _readable_list is removed. Re-anchor the break row tr-unreadable-sibling-raises on the new except, so that test_unreadable_sibling_stops_no_opening still fails under it. Add one assertion that decisions_list without the keyword still raises StoreCorrupt beside the corrupt sibling (break: the except taken without the keyword).",
+    "packages": ["M3"],
+    "on_slice_path": false
+  },
+  {
+    "id": "widen-team-records-r2-C2-3",
+    "origin": "widen-team-records-r2, confirmation",
+    "severity": "minor",
+    "where": "next/tests/unit/test_skills_control_commands.py (test_drive_loop_and_decide_resume, lines 227-232)",
+    "problem": "Stale comments that came with ORCH-249's resolution in the first pass, not with this pass's fix. The comments come from the stack's side, outside the conflicted region. They still say 'the cycle's own spec decision `spec.S-9.01` open' and 'the ids are the row's own answer, the story's id and no other'. In the resolved form the test opens the spec decision with no subject, so it reopens the cycle's own `spec`. A probe in a clone of the mark, at line 213, read ident 'spec' with follows 1 in cycle c-1. The assertions are right (the reply's ids are [ident]); only the comments name the wrong decision.",
+    "proposed_resolution": "Reword the two comments: 'ORCH-107: the state (the cycle's spec decision `spec` reopened with its place, follows 1, and no earlier row matching) answers the last row, human with the ids (row 2) ...' and 'the ids are the row's own answer, the reopened decision's id and no other (ORCH-194: row 16's qualified spelling must not pass for it)'. No assertion changes.",
+    "packages": ["M3"],
+    "on_slice_path": false
+  }
+]

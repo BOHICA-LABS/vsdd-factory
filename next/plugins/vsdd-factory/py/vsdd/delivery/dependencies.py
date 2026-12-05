@@ -682,7 +682,7 @@ def _note_of_file(root, entries: list, any_version: set) -> str:
 
 
 def _note_of_decisions(root, entries: list, any_version: set) -> str:
-    from ..state.decisions import decisions_list
+    from ..state.decisions import decisions_list, parse_spec_link, spec_in_force
 
     newest_spec = ""
     for _qualified, record in decisions_list(root, kind="spec"):
@@ -691,12 +691,28 @@ def _note_of_decisions(root, entries: list, any_version: set) -> str:
         settled = str(record.get("settled", ""))
         if settled > newest_spec:
             newest_spec = settled
+    force = spec_in_force(root)
     note = ""
     for _qualified, record in decisions_list(root, kind="merge"):
         if record.get("status") != "approved":
             continue
         settled = str(record.get("settled", ""))
-        if newest_spec and settled <= newest_spec:
+        parsed = parse_spec_link(record.get("spec"))
+        if parsed is not None:
+            # The record carries the link of the spec decision in force when
+            # it was opened (T-ORDER), read by the one grammar and compared
+            # with the one in force now: unequal, the merge decided against
+            # an older specification (D33-7: M3). The empty string is a
+            # link too — the link in force when none was (plan 3.1):
+            # unequal to any stored link, and equal to the no-spec-in-force
+            # answer, so a merge opened under no approval is not counted by
+            # its time alone (WR-team-records-C1-1). Anything else — no key
+            # at all, or a value the grammar refuses, non-str values
+            # included — reads as no key (5.1), and the time leg decides;
+            # no value raises (WR-team-records-C2-2).
+            if parsed != parse_spec_link(force):
+                continue
+        elif newest_spec and settled <= newest_spec:
             continue  # equal is not later (D33-7: M3)
         for text in record.get("dependencies") or ():
             entry = parse_entry(str(text))
