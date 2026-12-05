@@ -1,0 +1,33 @@
+[
+  {
+    "id": "ORCH-630-T1",
+    "file": "next/tests/unit/test_hub_gates.py",
+    "old": "    flags_proposal(hub, detected=True, interface=[\"interface/i.py\"],\n                   contracts=None, runbook=\"CLAUDE.md\")\n    flags_decision_record(hub)\n    factory = hub / \".factory\" / \"factory.toml\"\n    data = tomllib.loads(factory.read_text(encoding=\"utf-8\"))\n    for entry in data[\"repo\"]:\n        if entry[\"name\"] == \"web\":\n            entry[\"paths\"] = {\"source\": [\"src/**\"], \"tests\": [],\n                              \"docs\": [\"CLAUDE.md\"], \"harness\": [],\n                              \"ci\": [], \"manifests\": [], \"repo_config\": []}\n    factory.write_text(\"\\n\".join(_dump(data)) + \"\\n\", encoding=\"utf-8\")\n    api = hub / API\n    web = hub / \"repos/web é\"\n    identity = [\"-c\", \"user.email=factory@example.test\",\n                \"-c\", \"user.name=Factory Test\"]\n\n    def member_commit(member, rel: str, text: str) -> None:\n        path = member / rel\n        path.parent.mkdir(parents=True, exist_ok=True)\n        path.write_text(text, encoding=\"utf-8\")\n        subprocess.run([\"git\", *identity, \"add\", \"-A\"], cwd=member,\n                       check=True, capture_output=True)\n        subprocess.run([\"git\", *identity, \"commit\", \"-qm\", f\"probe: {rel}\"],\n                       cwd=member, check=True, capture_output=True)\n        subprocess.run([\"git\", \"push\", \"-q\", \"origin\", \"HEAD:main\"],\n                       cwd=member, check=True, capture_output=True)\n\n    member_commit(api, \"interface/i.py\", 'VALUE = FLAG(\"api-key\")\\n')\n    # The runbook is not named README.md: the fixture seeds readme.md, and a\n    # case-folding file system keeps that file and its spelling.\n    member_commit(api, \"CLAUDE.md\", \"# api\\nTurn the flag off in the source.\\n\")\n    member_commit(web, \"CLAUDE.md\", \"# web\\nTurn the flag off in the source.\\n\")",
+    "new": "    flags_proposal(hub, detected=True, interface=[\"interface/i.py\"],\n                   contracts=None, runbook=\"README.md\")\n    flags_decision_record(hub)\n    factory = hub / \".factory\" / \"factory.toml\"\n    data = tomllib.loads(factory.read_text(encoding=\"utf-8\"))\n    for entry in data[\"repo\"]:\n        if entry[\"name\"] == \"web\":\n            entry[\"paths\"] = {\"source\": [\"src/**\"], \"tests\": [],\n                              \"docs\": [\"README.md\"], \"harness\": [],\n                              \"ci\": [], \"manifests\": [], \"repo_config\": []}\n    factory.write_text(\"\\n\".join(_dump(data)) + \"\\n\", encoding=\"utf-8\")\n    api = hub / API\n    web = hub / \"repos/web é\"\n    identity = [\"-c\", \"user.email=factory@example.test\",\n                \"-c\", \"user.name=Factory Test\"]\n\n    def member_commit(member, rel: str, text: str) -> None:\n        path = member / rel\n        path.parent.mkdir(parents=True, exist_ok=True)\n        path.write_text(text, encoding=\"utf-8\")\n        subprocess.run([\"git\", *identity, \"add\", \"-A\"], cwd=member,\n                       check=True, capture_output=True)\n        subprocess.run([\"git\", *identity, \"commit\", \"-qm\", f\"probe: {rel}\"],\n                       cwd=member, check=True, capture_output=True)\n        subprocess.run([\"git\", \"push\", \"-q\", \"origin\", \"HEAD:main\"],\n                       cwd=member, check=True, capture_output=True)\n\n    member_commit(api, \"interface/i.py\", 'VALUE = FLAG(\"api-key\")\\n')\n    # The runbook is not named README.md: the fixture seeds readme.md, and a\n    # case-folding file system keeps that file and its spelling.\n    member_commit(api, \"README.md\", \"# api\\nTurn the flag off in the source.\\n\")\n    member_commit(web, \"README.md\", \"# web\\nTurn the flag off in the source.\\n\")",
+    "tests": [
+      "tests/unit/test_fix_hosted_11.py::test_the_landed_function_under_the_stand_in",
+      "tests/unit/test_fix_hosted_11.py::test_no_name_of_the_function_meets_a_seeded_name_by_case"
+    ],
+    "why": "The runbook's name put back to README.md in the four places of the landed function writes a name that differs only by case from the fixture's readme.md: under the stand-in the folded writes are recorded and the function's own assertions fail, and the source again holds a name that meets a seeded file by case."
+  },
+  {
+    "id": "ORCH-630-T2",
+    "file": "next/tests/unit/test_hub_gates.py",
+    "old": "    member_commit(api, \"CLAUDE.md\", \"# api\\nTurn the flag off in the source.\\n\")\n    member_commit(web, \"CLAUDE.md\", \"# web\\nTurn the flag off in the source.\\n\")",
+    "new": "    member_commit(api, \"README.md\", \"# api\\nTurn the flag off in the source.\\n\")\n    member_commit(web, \"README.md\", \"# web\\nTurn the flag off in the source.\\n\")",
+    "tests": [
+      "tests/unit/test_hub_gates.py::test_flag_choice_member_threading"
+    ],
+    "why": "The two member commits back to README.md while the runbook stays CLAUDE.md leave the runbook off the members' heads on every file system: the choice check refuses it, the scan never reaches the spied readers, and the landed test's own assertion fails."
+  },
+  {
+    "id": "ORCH-630-T3",
+    "file": "next/tests/unit/test_fix_hosted_11.py",
+    "old": "                for other in names:",
+    "new": "                for other in []:",
+    "tests": [
+      "tests/unit/test_fix_hosted_11.py::test_the_stand_in_folds_a_write_that_differs_only_by_case"
+    ],
+    "why": "The stand-in's sibling search turned off leaves a write of README.md beside the seeded readme.md as a second name: the case that shows one name with the new text fails while the file system itself does not fold."
+  }
+]

@@ -1412,14 +1412,14 @@ def test_flag_choice_member_threading(tmp_path, monkeypatch):
 
     hub = make_hub(tmp_path)
     flags_proposal(hub, detected=True, interface=["interface/i.py"],
-                   contracts=None, runbook="README.md")
+                   contracts=None, runbook="CLAUDE.md")
     flags_decision_record(hub)
     factory = hub / ".factory" / "factory.toml"
     data = tomllib.loads(factory.read_text(encoding="utf-8"))
     for entry in data["repo"]:
         if entry["name"] == "web":
             entry["paths"] = {"source": ["src/**"], "tests": [],
-                              "docs": ["README.md"], "harness": [],
+                              "docs": ["CLAUDE.md"], "harness": [],
                               "ci": [], "manifests": [], "repo_config": []}
     factory.write_text("\n".join(_dump(data)) + "\n", encoding="utf-8")
     api = hub / API
@@ -1439,8 +1439,10 @@ def test_flag_choice_member_threading(tmp_path, monkeypatch):
                        cwd=member, check=True, capture_output=True)
 
     member_commit(api, "interface/i.py", 'VALUE = FLAG("api-key")\n')
-    member_commit(api, "README.md", "# api\nTurn the flag off in the source.\n")
-    member_commit(web, "README.md", "# web\nTurn the flag off in the source.\n")
+    # The runbook is not named README.md: the fixture seeds readme.md, and a
+    # case-folding file system keeps that file and its spelling.
+    member_commit(api, "CLAUDE.md", "# api\nTurn the flag off in the source.\n")
+    member_commit(web, "CLAUDE.md", "# web\nTurn the flag off in the source.\n")
 
     recorded: list[tuple[str, str]] = []
     real_reads, real_bypasses = SCK.reads, SCK.bypasses
