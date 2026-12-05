@@ -6233,3 +6233,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 18:51 on 2026-12-04: fix-builder-sentence ended after two passes; a fork takes its report. Written at 18:51.
 
 - 18:53 on 2026-12-04: co-final-spec-2 (spec only) stacked as the nineteenth level; the rule for a leg's resume sharpened; WARMUP.md refreshed. Written at 18:53.
+
+- 18:54 on 2026-12-04: fix-origin-riders' join read ahead: a resolver for its one block; its new guard fails 22 tests on the joined tree (ORCH-467): a sync round is ready. Written at 18:54.
