@@ -67,9 +67,20 @@ BLOCKED_REPLY = (
     "line was not approved and stop."
 )
 ASKS_APPROVAL = {
-    "review": "The `review prepare` lines ask for the person's approval.",
-    "brief": "The `new brief` and `checkpoint brief` lines ask for the person's approval.",
-    "defer": "The `defer add`, `defer list` and `retire` lines ask for the person's approval.",
+    "review": (
+        "Unless the scope allows the call, the `review prepare` lines make the platform ask for "
+        "the person's approval; run them without asking for that approval yourself."
+    ),
+    "brief": (
+        "Unless the scope allows the call, the `new brief` and `checkpoint brief` lines make the "
+        "platform ask for the person's approval; run them without asking for that approval "
+        "yourself."
+    ),
+    "defer": (
+        "Unless the scope allows the call, the `defer add`, `defer list` and `retire` lines make "
+        "the platform ask for the person's approval; run them without asking for that approval "
+        "yourself."
+    ),
 }
 RELAY_END = (
     "The answer ends with what this skill relays, and names no command, skill or workflow that "
@@ -130,8 +141,10 @@ QUESTIONS = (
     "`## Notes`. Frontmatter: `title` double-quoted, `status: draft`."
 )
 DONE_STEP = (
-    "8. On `done`: run line 3, then line 4; relay `status`, the open decision and `next` as "
-    "printed. On `blocked`, or line 4 not `ok`: give the person the reason; the draft is saved."
+    "8. On `done`: the person's word that the draft is ready is the word for the product-owner "
+    "pass and for the checkpoint — run line 3, then line 4, with no further question to the "
+    "person; relay `status`, the open decision and `next` as printed. On `blocked`, or line 4 "
+    "not `ok`: give the person the reason; the draft is saved."
 )
 LIST_STEP = (
     "2. `list`: run line 3. Give the `slug`, `title`, `target`, `severity` and `decided` of each "

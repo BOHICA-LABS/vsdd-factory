@@ -1,0 +1,78 @@
+[
+ {
+  "id": "B-old-brief-clause",
+  "file": "next/plugins/vsdd-factory/skills/brief/SKILL.md",
+  "old": "Unless the scope allows the call, the `new brief` and `checkpoint brief` lines make the platform ask for the person's approval; run them without asking for that approval yourself.",
+  "new": "The `new brief` and `checkpoint brief` lines ask for the person's approval.",
+  "tests": [
+   "tests/lint/test_fix_skill_approval_words.py::test_approval_clause_says_who_asks",
+   "tests/lint/test_fix_skill_approval_words.py::test_no_unconditional_ask_for_approval"
+  ],
+  "why": "the old sentence of the brief skill does not say who asks; the clause test must fail"
+ },
+ {
+  "id": "B-old-review-clause",
+  "file": "next/plugins/vsdd-factory/skills/review/SKILL.md",
+  "old": "Unless the scope allows the call, the `review prepare` lines make the platform ask for the person's approval; run them without asking for that approval yourself.",
+  "new": "The `review prepare` lines ask for the person's approval.",
+  "tests": [
+   "tests/lint/test_fix_skill_approval_words.py::test_approval_clause_says_who_asks",
+   "tests/lint/test_fix_skill_approval_words.py::test_no_unconditional_ask_for_approval"
+  ],
+  "why": "the old sentence of the review skill does not say who asks; the clause test must fail"
+ },
+ {
+  "id": "B-old-defer-clause",
+  "file": "next/plugins/vsdd-factory/skills/defer/SKILL.md",
+  "old": "Unless the scope allows the call, the `defer add`, `defer list` and `retire` lines make the platform ask for the person's approval; run them without asking for that approval yourself.",
+  "new": "The `defer add`, `defer list` and `retire` lines ask for the person's approval.",
+  "tests": [
+   "tests/lint/test_fix_skill_approval_words.py::test_approval_clause_says_who_asks",
+   "tests/lint/test_fix_skill_approval_words.py::test_no_unconditional_ask_for_approval"
+  ],
+  "why": "the old sentence of the defer skill does not say who asks; the clause test must fail"
+ },
+ {
+  "id": "B-old-brief-done-step",
+  "file": "next/plugins/vsdd-factory/skills/brief/SKILL.md",
+  "old": "8. On `done`: the person's word that the draft is ready is the word for the product-owner pass and for the checkpoint — run line 3, then line 4, with no further question to the person; relay `status`, the open decision and `next` as printed. On `blocked`, or line 4 not `ok`: give the person the reason; the draft is saved.",
+  "new": "8. On `done`: run line 3, then line 4; relay `status`, the open decision and `next` as printed. On `blocked`, or line 4 not `ok`: give the person the reason; the draft is saved.",
+  "tests": [
+   "tests/lint/test_fix_skill_approval_words.py::test_brief_step_eight_the_persons_word_stands_for_both"
+  ],
+  "why": "the old step 8 holds no word that the person's answer stands for both acts; the step test must fail"
+ },
+ {
+  "id": "B-broad-brief-tail",
+  "file": "next/plugins/vsdd-factory/skills/brief/SKILL.md",
+  "old": "Unless the scope allows the call, the `new brief` and `checkpoint brief` lines make the platform ask for the person's approval; run them without asking for that approval yourself.",
+  "new": "Unless the scope allows the call, the `new brief` and `checkpoint brief` lines make the platform ask for the person's approval; run them and do not ask first.",
+  "tests": [
+   "tests/lint/test_fix_skill_approval_words.py::test_approval_clause_says_who_asks",
+   "tests/lint/test_fix_skill_approval_words.py::test_step_questions_stand_and_each_tail_names_the_approval"
+  ],
+  "why": "the old tail forbids every asking, the question of the brief's step 1 included; the tail test must fail"
+ },
+ {
+  "id": "B-broad-review-tail",
+  "file": "next/plugins/vsdd-factory/skills/review/SKILL.md",
+  "old": "Unless the scope allows the call, the `review prepare` lines make the platform ask for the person's approval; run them without asking for that approval yourself.",
+  "new": "Unless the scope allows the call, the `review prepare` lines make the platform ask for the person's approval; run them and do not ask first.",
+  "tests": [
+   "tests/lint/test_fix_skill_approval_words.py::test_approval_clause_says_who_asks",
+   "tests/lint/test_fix_skill_approval_words.py::test_step_questions_stand_and_each_tail_names_the_approval"
+  ],
+  "why": "the old tail names no approval it spares; the tail test must fail"
+ },
+ {
+  "id": "B-broad-defer-tail",
+  "file": "next/plugins/vsdd-factory/skills/defer/SKILL.md",
+  "old": "Unless the scope allows the call, the `defer add`, `defer list` and `retire` lines make the platform ask for the person's approval; run them without asking for that approval yourself.",
+  "new": "Unless the scope allows the call, the `defer add`, `defer list` and `retire` lines make the platform ask for the person's approval; run them and do not ask first.",
+  "tests": [
+   "tests/lint/test_fix_skill_approval_words.py::test_approval_clause_says_who_asks",
+   "tests/lint/test_fix_skill_approval_words.py::test_step_questions_stand_and_each_tail_names_the_approval"
+  ],
+  "why": "the old tail forbids every asking, the question of the defer's step 3 included; the tail test must fail"
+ }
+]

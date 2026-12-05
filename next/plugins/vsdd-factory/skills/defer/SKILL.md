@@ -13,7 +13,7 @@ This skill keeps the deferred-work register: an entry is added from the person's
 
 Run one line of this block. An `sh` line is run as one Bash call that holds that line, its placeholders filled, and nothing else.
 
-The `defer add`, `defer list` and `retire` lines ask for the person's approval.
+Unless the scope allows the call, the `defer add`, `defer list` and `retire` lines make the platform ask for the person's approval; run them without asking for that approval yourself.
 
 A line that is refused, denied or not approved is not run again in any other form: say which line was not approved and stop.
 

@@ -1,0 +1,12 @@
+[
+ {
+  "id": "fix-skill-approval-words-C2-1",
+  "origin": "fix-skill-approval-words, confirmation",
+  "severity": "minor",
+  "where": "next/tests/lint/test_fix_skill_approval_words.py",
+  "problem": "Left by this round's second fix pass. The pass narrowed the clause's tail to 'run them without asking for that approval yourself' and changed the assertion of test_approval_clause_says_who_asks (line 55) to match. Two docstrings of the same file still describe the broad tail that fix-skill-approval-words-C1-1 removed: (1) the module docstring, lines 3-4: 'says the session runs the line without asking first'; (2) the docstring of test_approval_clause_says_who_asks, line 46: 'tells the session to run the line without asking first'. Both now misdescribe what the test holds, in the very words of the misreading C1-1 closed. A later maintainer who takes the docstring as the rule could put the broad tail back. Found by reading the changed function; no check fails on it.",
+  "proposed_resolution": "In next/tests/lint/test_fix_skill_approval_words.py, reword both docstrings to the narrowed tail: the session runs the line without asking for the approval the platform asks for. Example for line 46: 'tells the session to run the line without asking for that approval itself'. No assertion changes. The B-broad-*-tail rows of next/tests/lint/fix_skill_approval_words_breaks.json still hold. Docstrings take no break of their own.",
+  "packages": ["K2"],
+  "on_slice_path": false
+ }
+]

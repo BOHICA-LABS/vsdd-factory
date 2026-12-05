@@ -13,7 +13,7 @@ This skill runs an independent review of the project through one of eight lenses
 
 Run one line of this block. An `sh` line is run as one Bash call that holds that line, its placeholders filled, and nothing else.
 
-The `review prepare` lines ask for the person's approval.
+Unless the scope allows the call, the `review prepare` lines make the platform ask for the person's approval; run them without asking for that approval yourself.
 
 Dispatch with the Agent tool, the type as written. The prompt is the `prompt` block, filled in, and nothing else: no opinion, no summary of this conversation, no earlier finding. Relay the reply's STATUS, SUMMARY and ARTIFACTS. A `blocked` reply is relayed with its reason; nothing is tried another way. A line that is refused, denied or not approved is not run again in any other form: say which line was not approved and stop.
 

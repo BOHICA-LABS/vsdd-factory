@@ -2804,7 +2804,9 @@ def test_approval_clauses_match_the_gate(tmp_path):
     assert _approval_clause_problems() == []
     plugin = _scratch(tmp_path / "ask")
     _write(plugin, "brief", _text_of(plugin, "brief").replace(
-        "The `new brief` and `checkpoint brief` lines ask for the person's approval.",
+        "Unless the scope allows the call, the `new brief` and `checkpoint brief` lines make the "
+        "platform ask for the person's approval; run them without asking for that approval "
+        "yourself.",
         "The `new brief` line asks for the person's approval.", 1))
     problems = _approval_clause_problems(plugin)
     assert any("approval clause" in p and "checkpoint brief" in p for p in problems), problems

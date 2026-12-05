@@ -13,7 +13,7 @@ This skill guides the person from their idea to the product brief: the draft is 
 
 Run one line of this block. An `sh` line is run as one Bash call that holds that line, its placeholders filled, and nothing else.
 
-The `new brief` and `checkpoint brief` lines ask for the person's approval.
+Unless the scope allows the call, the `new brief` and `checkpoint brief` lines make the platform ask for the person's approval; run them without asking for that approval yourself.
 
 Dispatch with the Agent tool, the type as written. The prompt is the `prompt` block, filled in, and nothing else: no opinion, no summary of this conversation, no earlier finding. Relay the reply's STATUS, SUMMARY and ARTIFACTS. A `blocked` reply is relayed with its reason; nothing is tried another way. A line that is refused, denied or not approved is not run again in any other form: say which line was not approved and stop.
 
@@ -50,7 +50,7 @@ Research: <the paths the person named, or none>.
 
    A dispatch that did not return (the session was resumed, or the platform says the call's outcome is unknown) is not a report: say so to the person in one line, dispatch the product-owner once more with the `Guidance:` line `continue from the draft as it stands`, and never run `checkpoint brief` on a draft whose product-owner pass did not report.
 
-8. On `done`: run line 3, then line 4; relay `status`, the open decision and `next` as printed. On `blocked`, or line 4 not `ok`: give the person the reason; the draft is saved.
+8. On `done`: the person's word that the draft is ready is the word for the product-owner pass and for the checkpoint — run line 3, then line 4, with no further question to the person; relay `status`, the open decision and `next` as printed. On `blocked`, or line 4 not `ok`: give the person the reason; the draft is saved.
 
 ## If something fails
 
