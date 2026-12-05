@@ -4202,3 +4202,28 @@ fix-route-blocked-fix-story  own  rewrite/findings/outcomes/fix-route-blocked-fi
 fix-route-blocked-fix-story  own  next/tests/unit/test_fix_route_blocked_fix_story.py
 fix-route-blocked-fix-story  own  next/tests/unit/fix_route_blocked_fix_story_breaks.json
 fix-route-blocked-fix-story  hunk next/plugins/vsdd-factory/py/vsdd/state/route.py
+
+# The round co-final-spec-4 (2026-12-05; a last round of the close-out, cut from the stack's top): sentences of rewrite/spec that say what 1.0 is: the read walls' named limits, the latency bound said once, and what the riders of this hour give; no product line and no test.
+# Its files are landed or stacked files nobody else holds (read with U/.orch/sweeps/holders_of.py when the round was made).
+co-final-spec-4  own  rewrite/findings/outcomes/co-final-spec-4*.json
+co-final-spec-4  hunk rewrite/spec/packaging/ci.md
+co-final-spec-4  hunk rewrite/spec/topics/information-walls.md
+co-final-spec-4  hunk rewrite/spec/packaging/tests-e2e.md
+co-final-spec-4  hunk rewrite/spec/topics/platform-proven-9.md
+co-final-spec-4  hunk rewrite/spec/packaging/plugin-release.md
+co-final-spec-4  hunk rewrite/spec/packaging/cutover-steps.md
+co-final-spec-4  hunk rewrite/spec/packaging/cutover-deletions.md
+co-final-spec-4  hunk rewrite/spec/commands/doctor.md
+
+# The round fix-release-gate-baseline (2026-12-05; a new fix unit cut from the stack's top, which holds hub-gates): ORCH-596,
+# a major, a gate's change: the release gate judged its suite and lint rows without the cycle's baseline,
+# so an inherited finding failed the gate that closes a cycle. gates/gate_release.py primes its scope by
+# the wave gate's own reader, for which gate_wave.py gains one public name and no other line; ROWS is not
+# changed; one sentence of the page; a test file and a table of breaks of its own; no existing test file
+# is on its lines (U/.orch/fix-release-gate-baseline-join/README-launch.txt).
+fix-release-gate-baseline  own  rewrite/findings/outcomes/fix-release-gate-baseline*.json
+fix-release-gate-baseline  own  next/tests/unit/test_fix_release_gate_baseline.py
+fix-release-gate-baseline  own  next/tests/unit/fix_release_gate_baseline_breaks.json
+fix-release-gate-baseline  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_release.py
+fix-release-gate-baseline  hunk next/plugins/vsdd-factory/py/vsdd/gates/gate_wave.py
+fix-release-gate-baseline  hunk rewrite/spec/commands/gate-release.md
