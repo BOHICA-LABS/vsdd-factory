@@ -6291,3 +6291,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 20:49 on 2026-12-04: fix-demo-story's joined tree has one red (a landed delivery test asserts the old report sentence): ORCH-475, a sync round is made ready by a fork; fix-hub-head is joined above the top instead and its suite runs. Written at 20:49.
 
 - 20:50 on 2026-12-04: the brownfield ingest rehearsal ended (stopped in the feature phase, needs a person: a blocked plan decision); a fork reads its evidence. Written at 20:50.
+
+- 20:54 on 2026-12-04: the fresh greenfield leg's tree read ahead dry by a fork: clean on the leg's list; the smoke runner's meeting has a resolver and the hooked tree tool is in place. Written at 20:54.
