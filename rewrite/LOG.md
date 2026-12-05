@@ -6699,3 +6699,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - widen-hub-gates-r4 ended clean and was taken from its journal; hub-gates' stopped replay finished; its join follows the landing Written at 11:07.
 
 - the final top's whole suite green (12,614 passed); the candidate's fourteen hosted-shape lines and seven linked-temp parts green; fix-hosted-8 stacked, the thirty-seventh level; the landing follows Written at 11:15.
+
+- THE LANDING OF 2026-12-05: thirty-seven levels landed over 197 record commits (the top fix-hosted-8 c6b0ac9f); the record made Written at 11:17.

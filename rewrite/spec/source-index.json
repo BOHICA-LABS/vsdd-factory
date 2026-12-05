@@ -23,7 +23,6 @@
  ],
  "BLUEPRINT.md#2.3": [
   "decisions.md",
-  "packaging/ci.md",
   "packaging/cutover-deletions.md",
   "packaging/cutover-projects.md",
   "packaging/cutover-steps.md",
@@ -234,7 +233,8 @@
   "topics/command-conventions.md",
   "topics/gates.md",
   "topics/long-commands.md",
-  "topics/survey-at-a-hub.md"
+  "topics/survey-at-a-hub.md",
+  "topics/survey-leftovers.md"
  ],
  "BLUEPRINT.md#4.10": [
   "rules/step-results.md",
@@ -340,6 +340,7 @@
   "rules/write-scopes.md",
   "topics/hook-runner.md",
   "topics/hook-wiring.md",
+  "topics/merge-guard-limit.md",
   "topics/tool-call-approval.md"
  ],
  "BLUEPRINT.md#5.5": [
@@ -537,6 +538,7 @@
   "topics/hotfix-cycle.md",
   "topics/prelude-run-stories.md",
   "topics/resume.md",
+  "topics/survey-leftovers.md",
   "topics/workflow-shape.md",
   "workflows/discover.md",
   "workflows/feature.md",
@@ -963,6 +965,7 @@
   "topics/gates.md",
   "topics/long-commands.md",
   "topics/survey-at-a-hub.md",
+  "topics/survey-leftovers.md",
   "topics/worktrees.md"
  ],
  "state.md#2.17": [
@@ -1210,7 +1213,8 @@
   "rules/tests-first.md",
   "rules/write-scopes.md",
   "topics/ancestor-searches.md",
-  "topics/grep-glob-readings.md"
+  "topics/grep-glob-readings.md",
+  "topics/merge-guard-limit.md"
  ],
  "hooks.md#2.11": [],
  "hooks.md#2.11.1": [
@@ -1231,7 +1235,8 @@
  ],
  "hooks.md#2.11.4": [
   "rules/merge-guard.md",
-  "rules/tests-first.md"
+  "rules/tests-first.md",
+  "topics/merge-guard-limit.md"
  ],
  "hooks.md#2.11.5": [
   "rules/decisions.md",
