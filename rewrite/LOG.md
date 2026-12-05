@@ -6743,3 +6743,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - fix-route-blocked-fix-story launched (ORCH-597, the route). Written at 12:35.
 
 - The cutover's proof B2 played on the pushed commit: eight tests red in the promoted layouts, seven known (repaired by co-final-product-6, stacked) and one new, numbered ORCH-603. Written at 12:37.
+
+- The first team rehearsal runs: rehearse-team-1 (whole) and rehearse-team-stories-1 on the tree of proof-team-2's built mark, a scout and not a proof. fix-story-owner-sentence ended and is taken by a fork. Written at 12:42.
