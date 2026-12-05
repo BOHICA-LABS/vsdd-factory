@@ -6337,3 +6337,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - 22:19 on 2026-12-04: co-final-product taken and sealed, ORCH-477 and ORCH-478 numbered; rules-bash joined above fix-demo-story, its suite runs; waiters hold the queue of joins; hub-gates' path lines added. Written at 22:19.
 
 - 22:25 on 2026-12-04: widen-proof-green-r2 ended; a fork takes its report and reads what the probe copies out of the claude home. Written at 22:25.
+
+- 22:26 on 2026-12-04: the records of rules-bash r8 and team-records r3 taken by a fork; the generator of fix-git-write-rows repaired for a fourth holder; the order of the three cuts is fixed. Written at 22:26.
