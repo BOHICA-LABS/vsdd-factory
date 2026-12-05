@@ -1,0 +1,398 @@
+{
+ "logs": [
+  "Review of hub-deliver: Not done: 6 blockers and 12 majors are open, and 15 landed tests that are green at a570a42a are red at 9a7d25ee. The worktree's tracked tree equals the mark 9a7d25ee, which is the tree judged. Every finding was measured in a scratch clone of refs/widen/hub-deliver/last, with a second clone of the base for comparison.\n\nBlockers:\n- WR-1: pr-mode delivery crashes on a conflict, in a single project too. deliver._conflict_files reads home.git, but pr.py passes a Path, so delivery dies with AttributeError (test_delivery_pr_update.py::test_conflict).\n- WR-3: part_commit now checks rel.release, the object it writes itself, so a kill or a failure after its first write is a dead end. The answer is \"the release commit is not known\" on every repeat, in a single project and at a hub (test_release_work.py::test_kill_points and ::test_branch_proofs, test_release_land.py::test_local_absent_and_ancestor; a hub probe answers the same).\n- WR-4: gate_release._measure_joined calls hubgate.joined_release with hubgate undefined (ruff F821; NameError measured). The joined release answer of row 4 is never produced by the real gate.\n- WR-5: LC.due's path-prefix filter drops every member's remove-due finding, and _repo_of answers M11 for such a finding in a hub-level run. So `new-fix --maintain` for a due flag of web never serves its cleanup story (row 1). d::cleanup_repo calls _write_cleanup directly and cannot see this.\n- WR-9: release_hub returns (hub, run_id), not the promised (root, cycle), and opens the run itself. wf-release's landed cross test will be red at the join (trial-ahead item 1, confirmed).\n\nMajors: WR-2 (the single project no longer calls as at the base: 11 landed delivery tests hit TypeError in their stand-ins, and the test_delivery_cmd.py hunk outside paths is the same symptom); WR-6 (a checkpoint never sets ctx.site, so the flag rows always serve every member); WR-7 (RH P2.2(c) is built otherwise: the carried approval is unreachable, and a re-approval cannot free a member that moved); WR-8 (RH T1's story-path statements still at the root, e.g. a stale verdict at a hub is refused as \"not in the story's history\"); WR-10 (the F-USED bypass guard is now dead, an unreported change to flags-jobs' code); WR-11 (the github_release refusal is skipped at a hub); WR-12 (section 7 tests and breaks missing; six breaks fail no test); WR-13 (the wf-verify cross test can never run, and its third test is red); WR-14 (wf-release's cross test passes no caller key: W7); WR-15 (outcomes marked fixed that are not); WR-16 (release tests depend on a global git identity); WR-17 (broad excepts that drop flag records silently); WR-18 (the hub job limit reads the hub's ci_wait_minutes for every member, not each member's own). Five minors follow.\n\nRows of plan 1.4:\n- Row 1: local delivery holds through bin/vsdd (t::deliver_refused; my break of one git call at the root makes it fail). new-fix --verify serves a fix story with repo: api, and a member not cloned gives its line. new-fix --maintain fails (WR-5); pr has no test and crashes on a conflict (WR-1).\n- Row 2: r::hub and r::partial hold for a publish failure. \"Again\" after a part_commit failure or a kill is a dead end (WR-3, WR-7). pr is untested.\n- Row 3: fails (WR-6, WR-5).\n- Row 4: fails through gate release (WR-4).\n- The refusals row holds: M11, release --repo exits 2, the hotfix cycle exits 1.\n\nDepartures the builder reported:\n- Restoring part_published's top-level write: right.\n- joined_release taking the union of all members' metrics before making the diffs: right.\n- test_delivery_cmd.py's stand-in gaining home=None: not right. Plan section 2 holds the landed delivery tests unchanged; keep the base's calls in a single project instead (WR-2).\n- _stale_output taking the git directory: right, but the same mix remains in _conflict_files (WR-1).\n- t::deliver_refused rewritten so the delivery really runs: right.. 23 findings, 18 blocker or major.",
+  "Round 1 for hub-deliver: 10 of 23 fixes confirmed, 14 still open.",
+  "Round 2 for hub-deliver: 10 of 14 fixes confirmed, 8 still open."
+ ],
+ "result": {
+  "unit": "widen-hub-deliver",
+  "worktree": "/Users/jmagady/dev2/vsdd-factory-units/hub-deliver",
+  "base": "a570a42a262007c265eb72ed3e9cad97653b156d",
+  "marks": {
+   "built": "9a7d25ee3fa2f6e835848cfa2b57b67ecf6326b4",
+   "fix-1": "93e623a335bdf4393bb1118561e994dcc7d35705",
+   "fix-2": "dff345d47c763481c7e52aa6779b50020356b8cf"
+  },
+  "record_files": {
+   "outcomes": [
+    "widen-hub-deliver.json",
+    "widen-hub-deliver-fix.json",
+    "widen-hub-deliver-confirm.json",
+    "widen-hub-deliver-fix-2.json",
+    "widen-hub-deliver-confirm-2.json"
+   ],
+   "sources": [
+    "rewrite/findings/sources/extra-widen-hub-deliver.json",
+    "rewrite/findings/sources/extra-widen-hub-deliver-review.json",
+    "rewrite/findings/sources/extra-widen-hub-deliver-fix.json",
+    "rewrite/findings/sources/extra-widen-hub-deliver-confirm.json",
+    "rewrite/findings/sources/extra-widen-hub-deliver-confirm-2.json"
+   ]
+  },
+  "build": {
+   "summary": "Continued the stopped builder's tree to done: fixed the packet/close regressions (top-level version/tag restored), wired the landed-test hunks (t::deliver_refused, g::joined release case, r::hub, rc::refusals, flags cross test), added d::newfix/d::cleanup_repo/f::pr_member and the wf-verify cross test, wrote breaks (12/12 held) and both record files, two spec passages. Final line 1065 passed, 16 failed (all named base-reds). Mark 9a7d25ee3.",
+   "mark": "9a7d25ee3fa2f6e835848cfa2b57b67ecf6326b4",
+   "files_changed": 34,
+   "tests": [
+    {
+     "test": "d::local (test_hub_deliver_story.py::test_local_delivery_takes_the_member_site)",
+     "state": "passed"
+    },
+    {
+     "test": "d::pr (pr-mode delivery of a member)",
+     "state": "absent: not built as its own row; the pr-mode hub path is exercised through r::hub_pr on the release side and the local/pr router through the landed tests of D/ - name it at review"
+    },
+    {
+     "test": "d::no_git_at_hub",
+     "state": "absent as a named row; F3/T5's fact (the hub's own repository holds no member ref, git at the wrong root fails) is held by test_the_hubs_own_repository_holds_no_member_ref, which passes"
+    },
+    {
+     "test": "d::newfix (test_newfix_serves_a_fix_story_of_the_member)",
+     "state": "passed"
+    },
+    {
+     "test": "d::cleanup_repo (test_cleanup_story_of_a_member_carries_its_repo)",
+     "state": "passed"
+    },
+    {
+     "test": "d::owner (test_story_of_no_member_is_refused_with_its_text)",
+     "state": "passed"
+    },
+    {
+     "test": "d::member_missing (test_member_missing_serves_the_huberror_line)",
+     "state": "passed"
+    },
+    {
+     "test": "d::remedies",
+     "state": "absent as one named row; remedies are typed in the release-side tests (rc::refusals runs the --repo usage path; r tests run the hotfix and member remedies) - name it at review"
+    },
+    {
+     "test": "r::hub (test_hub_releases_the_members_in_order)",
+     "state": "passed"
+    },
+    {
+     "test": "r::hub_pr",
+     "state": "absent as a separate row; pr-mode landings are covered by the shared pr machinery over the sum (limit) hunks - name it at review"
+    },
+    {
+     "test": "r::partial (test_a_failing_member_ends_the_call_top_level_absent)",
+     "state": "passed"
+    },
+    {
+     "test": "r::approval (test_a_member_branch_moved_since_the_approval_is_refused)",
+     "state": "passed"
+    },
+    {
+     "test": "r::refused (test_repo_is_refused_at_a_hub, test_a_hotfix_cycle_at_a_hub_is_refused)",
+     "state": "passed"
+    },
+    {
+     "test": "f::per_repo (test_readers_raise_without_a_member_at_a_hub)",
+     "state": "passed"
+    },
+    {
+     "test": "f::rows_hub (test_the_member_reader_of_the_rows)",
+     "state": "passed"
+    },
+    {
+     "test": "f::packet_members (test_the_release_packet_carries_each_member)",
+     "state": "passed"
+    },
+    {
+     "test": "f::pr_member (test_the_pull_request_of_a_member_names_its_runbook)",
+     "state": "passed"
+    },
+    {
+     "test": "f::unmeasured_member (test_a_member_without_an_integration_tree_gives_its_line)",
+     "state": "passed"
+    },
+    {
+     "test": "f::joined (test_the_joined_release_answer, test_hub_gates.py::test_joined_release)",
+     "state": "passed"
+    },
+    {
+     "test": "f::grounded, f::integration_first (test_grounded_and_integration_first)",
+     "state": "passed"
+    },
+    {
+     "test": "f::head_tie",
+     "state": "absent as a separate assertion: RH P1's five strings are not yet one on this base (ORCH-207/ORCH-208, hub-state's next round); _stale reads SH.head_of(SH.hub_heads()) as the digest and r::approval holds the same string, so the tie is held transitively and red-free - OWED AT THE MEETING"
+    },
+    {
+     "test": "X/test_wf_verify__hub_deliver.py",
+     "state": "written; skips naming wf-verify and WV-7 until verify_scenario.mjs stands"
+    },
+    {
+     "test": "landed hunks: t::deliver_refused, g::joined release case, r::hub, rc::refusals, X/test_flags_jobs__hub_gates.py",
+     "state": "passed"
+    },
+    {
+     "test": "final measured line",
+     "state": "16 failed, 1065 passed, 7 skipped, 1 xfailed; every failure a named base-red (origin-refusals' build x11 incl. test_worked_the_hand_table measured red at a570a42a in a scratch clone, flags-lifecycle's test_plan, hub-run's lint xref, hub-state's ruff table)"
+    }
+   ],
+   "breaks": [
+    {
+     "applied": "hd-fix-story-loses-repo: repo= dropped from the fix_units call of newfix._serve",
+     "test_that_failed": "tests/unit/test_hub_deliver_story.py::test_newfix_serves_a_fix_story_of_the_member"
+    },
+    {
+     "applied": "hd-cleanup-story-loses-repo: repo= dropped from _cleanup_text in _write_cleanup_mount",
+     "test_that_failed": "tests/unit/test_hub_deliver_story.py::test_cleanup_story_of_a_member_carries_its_repo"
+    },
+    {
+     "applied": "hd-members-reader-single: _members returns (\"\",) at a hub",
+     "test_that_failed": "tests/unit/test_hub_deliver_flags.py::test_the_member_reader_of_the_rows"
+    },
+    {
+     "applied": "hd-packet-one-block: the packet's <name>: line replaced by the plain header",
+     "test_that_failed": "tests/unit/test_hub_deliver_flags.py::test_the_release_packet_carries_each_member"
+    },
+    {
+     "applied": "hd-runbook-of-the-hub: pull_sections' runbook read without the member",
+     "test_that_failed": "tests/unit/test_hub_deliver_flags.py::test_the_pull_request_of_a_member_names_its_runbook"
+    },
+    {
+     "applied": "hd-readers-take-any-call: _hub_requires_repo returns unconditionally",
+     "test_that_failed": "tests/unit/test_hub_deliver_flags.py::test_readers_raise_without_a_member_at_a_hub"
+    },
+    {
+     "applied": "hd-stale-by-the-member: the release branch of _stale skips the hub head",
+     "test_that_failed": "tests/unit/test_hub_deliver_release.py::test_hub_releases_the_members_in_order"
+    },
+    {
+     "applied": "hd-keep-metrics-repos: joined_release keeps metrics.repos",
+     "test_that_failed": "tests/unit/test_hub_deliver_flags.py::test_the_joined_release_answer, tests/unit/test_hub_gates.py::test_joined_release"
+    },
+    {
+     "applied": "hd-finding-without-prefix: a finding's path loses the <name>/ prefix",
+     "test_that_failed": "same two joined-answer tests"
+    },
+    {
+     "applied": "hd-verify-tree-of-one-member: the verify branch of unit_tree disabled",
+     "test_that_failed": "tests/unit/test_hub_deliver_flags.py::test_grounded_and_integration_first"
+    },
+    {
+     "applied": "hd-single-publish-at-object-only: part_published writes no top-level version/tag",
+     "test_that_failed": "tests/unit/test_release_cmd.py::test_launcher"
+    },
+    {
+     "applied": "hd-hotfix-cycle-released: the hotfix refusal at a hub disabled",
+     "test_that_failed": "tests/unit/test_hub_deliver_release.py::test_a_hotfix_cycle_at_a_hub_is_refused"
+    }
+   ],
+   "spec_readback": "SP/commands/release.md gained the section \"At a hub\" (P2 to P4): one job over the members with a delivered story in dependency order, the approval bound to the one hub head SH.head_of(SH.hub_heads(...)) as the verify close's digest, release.heads, every member's refusals first, each member's closure object release.repos.<name> with done by its last part alone, the top level the members' words written in one write after the last member, the limit summed (a pr member adds its CI wait twice), the failing member's ok false with error <name>: <its line> and the top level absent, the hotfix limit line, --repo no option, the per-member change log. SP/topics/flag-lifecycle.md gained \"At a hub\" (P10): LC._members' three forms, the rows looping repo=<member> over TC/SCK/ST.value, the unmeasurable member a line of problems and ctx.errors, the packet's <name>: block over the member's own integration worktree, pull_sections' story member, debt's repo, cleanup's HubError line, the gates measuring the member scope.repo names and FlagsUnmeasured with none. spec_lint: 0 problem(s). records/closure.md left to wf-release per the plan.",
+   "check_output": "build --check: \"build --check: all generated copies are current\" | check.py static: \"2 failed, 838 passed, 7 skipped, 1 deselected, 1 xfailed / FAIL pytest: the test run failed / SKIP gen_reference: tools/gen_reference.py is not built (package D2) / check: static failed\" - the two failures are the notes' named base-reds (hub-state's TestRuffExamples::test_known_table_is_current, hub-run's early-cut TestMentionExamples::test_a_design_command_passes_while_the_build_runs_alone) | node --test: \"tests 298 / pass 298 / fail 0\" | spec_lint: \"0 problem(s)\" | pytest line: \"16 failed, 1065 passed, 7 skipped, 1 xfailed in 395.42s\" with the 16 FAILED names copied under tests; plugin size 6,178,275 bytes (cap 10 MB), no shipped file over 256 KB; unit adds about 55 KB of hunks plus the three test files, the breaks table and the cross test.",
+   "tests_passed": 1065,
+   "tests_failed": 16,
+   "findings_fixed": 4,
+   "findings_left": [
+    "WB-hub-deliver-1 (HR-1): workflows/verify.md's M11 sentence meets no gate answer once P5 is built - page text only",
+    "WB-hub-deliver-2 (HR-4): commands/story-{deliver,new-fix}.md carry no At a hub passage",
+    "WB-hub-deliver-3 (HR-5): commands/{survey,checkpoint}.md lack P2's hub staleness and P7's multi-frame close",
+    "WB-hub-deliver-4 (HR-7): topics/worktrees.md lacks P6's sentence",
+    "WB-hub-deliver-5 (HR-8): the hotfix opening at a hub (the base's M5 answered, the request queued) is not built; the release-side limit line is"
+   ],
+   "new_findings": 5,
+   "departures_from_plan": [
+    "Continuing the stopped builder's tree, part_published had lost the closure's top-level version/tag write that the release checkpoint's close_rule reads (a red the prior agent left: test_launcher); restored as the plan's 3.2/P3 words it (the top level, written after the last member), plus the done-based idempotence guard",
+    "GH.joined_release now unions all members' metrics before making the diffs, so a member whose diff cannot be made costs the diff_patch, never the union (caught by the g::joined release case; the first form aborted the union early)",
+    "One hunk outside paths.txt: tests/unit/test_delivery_cmd.py's monkeypatch stand-in off_schema gains home=None, because the plan's changed statement _guarded(..., home=home) calls it; landed test otherwise unedited (measured red before, green after)",
+    "A second outside-paths product fix in deliver.py::_stale_output: home is the git directory Path (pr.py's convention), not a Site - the mixed conventions crashed test_path_shapes_on_every_path (green at base, red from the hunks)",
+    "t::deliver_refused's rewrite needed the hub's delivery.mode = local and evidence records with report copies at the story and member heads, since with HS-6 built the delivery actually runs (the base test asserted the hub refusal that no longer exists)"
+   ],
+   "spec_files_changed": [
+    "rewrite/spec/commands/release.md",
+    "rewrite/spec/topics/flag-lifecycle.md"
+   ],
+   "deferred": [
+    "The hotfix opening at a hub (HR-8, S3): the release-side refusal is built, the opening's answer of the base's M5 and the queued request are not - recorded as WB-hub-deliver-5",
+    "The release perimeter's reviews inside multi: verify.js's, not edited; this unit's 3.4 answer passes its usable() (plan 1.3, taker wf-verify)",
+    "Team use at a hub: refused (T-SWITCH), MT.mint answers off there - by plan 1.3, nobody's build",
+    "The real story run through the worktree (rule 3 of ORDER.md 1): the orchestrating session's, per note E10",
+    "d::pr, d::remedies and f::head_tie as separately named rows (held transitively; named under tests)"
+   ],
+   "needs": [
+    {
+     "from_unit": "hub-run",
+     "what": "its closed tree at the sync (early-cut base): its review may change GI/SH/fixstories names; the red list under (p) is expected green there",
+     "blocking": false
+    },
+    {
+     "from_unit": "hub-state",
+     "what": "ORCH-207/ORCH-208 (the hub head over the members with a story; the verify close's digest) so f::head_tie's five strings are one; reds at my mark name this",
+     "blocking": false
+    },
+    {
+     "from_unit": "wf-verify",
+     "what": "verify_scenario.mjs so X/test_wf_verify__hub_deliver.py first runs",
+     "blocking": false
+    }
+   ],
+   "foreign_defects": [],
+   "cross_tests": [
+    "next/tests/cross/test_wf_verify__hub_deliver.py (this unit's; skips naming wf-verify and WV-7 until verify_scenario.mjs stands)",
+    "next/tests/cross/test_flags_jobs__hub_gates.py (edited hunk: the flags row now measures the member; still my unit's file to hold)",
+    "next/tests/cross/test_hub_deliver__wf_release.py is wf-release's and is not on this tree (ORCH-242: its blocked assertion is repaired at the join, tests only; the real close answers partial)"
+   ],
+   "blocked": false
+  },
+  "review": {
+   "verdict": "Not done: 6 blockers and 12 majors are open, and 15 landed tests that are green at a570a42a are red at 9a7d25ee. The worktree's tracked tree equals the mark 9a7d25ee, which is the tree judged. Every finding was measured in a scratch clone of refs/widen/hub-deliver/last, with a second clone of the base for comparison.\n\nBlockers:\n- WR-1: pr-mode delivery crashes on a conflict, in a single project too. deliver._conflict_files reads home.git, but pr.py passes a Path, so delivery dies with AttributeError (test_delivery_pr_update.py::test_conflict).\n- WR-3: part_commit now checks rel.release, the object it writes itself, so a kill or a failure after its first write is a dead end. The answer is \"the release commit is not known\" on every repeat, in a single project and at a hub (test_release_work.py::test_kill_points and ::test_branch_proofs, test_release_land.py::test_local_absent_and_ancestor; a hub probe answers the same).\n- WR-4: gate_release._measure_joined calls hubgate.joined_release with hubgate undefined (ruff F821; NameError measured). The joined release answer of row 4 is never produced by the real gate.\n- WR-5: LC.due's path-prefix filter drops every member's remove-due finding, and _repo_of answers M11 for such a finding in a hub-level run. So `new-fix --maintain` for a due flag of web never serves its cleanup story (row 1). d::cleanup_repo calls _write_cleanup directly and cannot see this.\n- WR-9: release_hub returns (hub, run_id), not the promised (root, cycle), and opens the run itself. wf-release's landed cross test will be red at the join (trial-ahead item 1, confirmed).\n\nMajors: WR-2 (the single project no longer calls as at the base: 11 landed delivery tests hit TypeError in their stand-ins, and the test_delivery_cmd.py hunk outside paths is the same symptom); WR-6 (a checkpoint never sets ctx.site, so the flag rows always serve every member); WR-7 (RH P2.2(c) is built otherwise: the carried approval is unreachable, and a re-approval cannot free a member that moved); WR-8 (RH T1's story-path statements still at the root, e.g. a stale verdict at a hub is refused as \"not in the story's history\"); WR-10 (the F-USED bypass guard is now dead, an unreported change to flags-jobs' code); WR-11 (the github_release refusal is skipped at a hub); WR-12 (section 7 tests and breaks missing; six breaks fail no test); WR-13 (the wf-verify cross test can never run, and its third test is red); WR-14 (wf-release's cross test passes no caller key: W7); WR-15 (outcomes marked fixed that are not); WR-16 (release tests depend on a global git identity); WR-17 (broad excepts that drop flag records silently); WR-18 (the hub job limit reads the hub's ci_wait_minutes for every member, not each member's own). Five minors follow.\n\nRows of plan 1.4:\n- Row 1: local delivery holds through bin/vsdd (t::deliver_refused; my break of one git call at the root makes it fail). new-fix --verify serves a fix story with repo: api, and a member not cloned gives its line. new-fix --maintain fails (WR-5); pr has no test and crashes on a conflict (WR-1).\n- Row 2: r::hub and r::partial hold for a publish failure. \"Again\" after a part_commit failure or a kill is a dead end (WR-3, WR-7). pr is untested.\n- Row 3: fails (WR-6, WR-5).\n- Row 4: fails through gate release (WR-4).\n- The refusals row holds: M11, release --repo exits 2, the hotfix cycle exits 1.\n\nDepartures the builder reported:\n- Restoring part_published's top-level write: right.\n- joined_release taking the union of all members' metrics before making the diffs: right.\n- test_delivery_cmd.py's stand-in gaining home=None: not right. Plan section 2 holds the landed delivery tests unchanged; keep the base's calls in a single project instead (WR-2).\n- _stale_output taking the git directory: right, but the same mix remains in _conflict_files (WR-1).\n- t::deliver_refused rewritten so the delivery really runs: right.",
+   "tests_rerun": "- build.py --check: \"build --check: all generated copies are current\".\n- check.py static: \"2 failed, 838 passed, 7 skipped, 1 deselected, 1 xfailed\"; the two failures are the named base reds TestRuffExamples::test_known_table_is_current and TestMentionExamples::test_a_design_command_passes_while_the_build_runs_alone. \"SKIP gen_reference\"; check: static failed.\n- node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 298 pass, 0 fail.\n- spec_lint: 0 problem(s).\n- My pytest line through test_slot.py (the unit's three files; the landed files it edits: test_hub_state_trees, test_hub_gates, test_flags_jobs_r, test_release_cmd, test_delivery_cmd; test_hub_run_{gates,due,repos}; test_flags_lifecycle_*; test_state_decisions; test_worktrees; test_story_ready; test_delivery_governed_* and test_delivery_pr_*; tests/lint): 24 failed, 1116 passed, 7 skipped, 1 xfailed in 588 s.\n  - 14 are named base reds.\n  - 2 are red at a570a42a but not named in the notes (WR-23).\n  - 7 are this unit's: test_delivery_pr_update.py has 4 and test_delivery_governed_pr.py has 3. All 7 are green at the base and red again when run alone at the mark.\n- A second set through the queue (delivery_local, release_work, release_land, gate_release_part/rows/rounds/repro/cmds, flags_jobs_*, flags_story_*, flags_approve_*, hub_state_*, hub_run_seam, release_files, survey_upkeep_hotfix/status): 12 failed, 253 passed.\n  - 4 are named base reds (gate_release_part x2, hub_state_frames x2).\n  - 8 are this unit's: test_delivery_local.py x5, test_release_work.py::test_kill_points and ::test_branch_proofs, test_release_land.py::test_local_absent_and_ancestor. Those three files run at the base give 69 passed.\n- Unit's own files under GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1, LC_ALL=de_DE.UTF-8, stdin closed, TMPDIR a symlink to a directory with a space: 2 failed (git identity, WR-16), 17 passed.\n- run_breaks.py hub-deliver: {breaks 12, held 12, not_held 0}.\n- My own breaks: 6 of 9 fail no test (WR-12). The three that some test catches: a delivery git call at the root (caught by t::deliver_refused), _hub_line answering \"in a hub\" (caught by test_flags_jobs_r::test_hub), and the base's F-USED guard (my probe).\n- ruff --select F821: 1 error, gate_release.py:272.\n- Default ruff against the base: new F401/F841 in lifecycle.py, hubgate.py and test_hub_deliver_story.py.\n- No __pycache__ under next/plugins.\n- Both scratch roots I made were removed by their exact paths.",
+   "interfaces_checked": 23,
+   "interfaces_as_promised": 18,
+   "outcomes_checked": 4,
+   "outcomes_confirmed": 0,
+   "findings": 23,
+   "blockers": 5,
+   "majors": 13
+  },
+  "rounds": [
+   {
+    "round": 1,
+    "fix": {
+     "summary": "Fixer round 1 of widen/hub-deliver in /Users/jmagady/dev2/vsdd-factory-units/hub-deliver: 21 of the 23 review findings fixed, WR-hub-deliver-14 and WR-hub-deliver-23 returned as foreign defects (wf-release's landed cross test passes no VSDD_CALLER; two governed-deps reds owned elsewhere), both recorded in rewrite/findings/sources/extra-widen-hub-deliver-fix.json. The substance of the round: deliver.home_of answers None unless the story names a member and the new home/repo keywords ride only with a member (WR-2), restoring all 11 landed stand-in tests green unedited and reverting the test_delivery_cmd.py hunk; one home form across the delivery package (getattr(home,'git',home)) fixes the pr-mode AttributeError (WR-1); part_commit's published guard reads the last part's write, not its own first write (WR-3); hubgate is imported in _measure_joined (WR-4); due and the flag rows choose the member through the flag record and the run record's repository (WR-5, WR-6); _member_approval builds fresh and carried as P2.2 orders them, judged by the decision's stored status (WR-7); the member's home rides with review_state, the conflict ranges, close_pull and _run_build (WR-8); release_hub answers (root, cycle), opens no run and writes each member's git identity (WR-9, WR-16); the F-USED guard is the bypass scan's again and a record of no member is a line, never a silent drop (WR-10, WR-17); the per-member pr-page refusal is measured before any part (WR-11); the tests and breaks of plan 7 are written and run_breaks.py exits 0 over all 23 rows (WR-12); the cross test reaches verify_scenario.mjs by node and skips naming wf-verify (WR-13); the outcomes ledger is corrected (WR-15); the hub limit sums each member view's ci_wait_minutes of the run's cycle (WR-18); the spec sentences are made exact, spec_lint clean (WR-19); the extras name the right packages and concrete resolutions (WR-20); the M11 answer names its remedy (WR-21); the dead code and unused names are gone (WR-22). Interface changes other units are built against: deliver.home_of answers None where the plan said the hub-level Site; release_hub returns (root, cycle) instead of (hub, run_id) and opens no run; _run_build's configuration rides on the call with its positional arity unchanged; TC readers and RL.approval gained repo= as planned; pr.deliver's member keyword is member=. Checks: build --check clean (regeneration needed nothing); check.py static FAIL only through ruff's known-table and two lint-xref tests red on the base (the base clone answers 32 ruff findings, this tree 29); the pytest line 1261 passed / 17 failed / 7 skipped \u2014 every failure reproduced red on the pristine base a570a42a in a scratch clone or named in the notes' red lists (test_lint_xref::test_a_design_command... is hub-run's early-cut red, list (p)); node 298 pass / 0 fail; spec_lint 0 problems; no __pycache__ left under next/plugins. Mark recorded: refs/widen/hub-deliver/fix-1 = 93e623a335bdf4393bb1118561e994dcc7d35705 on branch widen/hub-deliver, base a570a42a. Plugin 7,492 kB, inside the 10 MB cap (D42), about 30 kB added over the base's 7,444 kB. No test of the line that was green stayed red; no load-failure findings to pass on; scratch directories and processes cleaned.",
+     "mark": "93e623a335bdf4393bb1118561e994dcc7d35705",
+     "tests_passed": 1261,
+     "tests_failed": 17,
+     "checks": "build --check: all generated copies are current (regeneration ran first, 0 files regenerated). check.py static: FAIL \u2014 ruff reports 29 findings outside RUFF_KNOWN, all in files of other units that the base already carries (the base clone answers 32; the three recovered are this unit's), plus two lint tests red on the base (tests/lint/test_lint_check_cmd.py::TestRuffExamples::test_known_table_is_current, tests/lint/test_lint_xref.py::TestMentionExamples::test_a_design_command_passes_while_the_build_runs_alone \u2014 hub-run's early-cut red, the notes' list (p)). Pytest line through the queue, one process: 1261 passed, 17 failed, 7 skipped, 1 xfailed in 992 s; every failure is reproduced red on the pristine base a570a42a in a scratch clone or named in the notes' red lists (test_delivery_cmd x5, test_delivery_governed_cmd x2, test_delivery_governed_deps x1, test_delivery_governed_need x2, test_delivery_governed_newfix x1, test_delivery_pr_cmd x2, test_delivery_pr_flow x1, test_flags_lifecycle_pk::test_plan x1, test_lint_xref x1, test_lint_check_cmd x1 \u2014 none in this unit's own test files; the six test_flags_lifecycle_rm failures of the first run were this round's own doing, a leaked monkeypatch restore, and are fixed and green in the final line). node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 298 pass, 0 fail. spec_lint: 0 problem(s). run_breaks.py hub-deliver: {\"breaks\": 23, \"held\": 23, \"not_held\": 0, \"control_failed\": 0, \"cannot_apply\": 0, \"not_run\": 0}. Both outcome JSON files parse as arrays. No __pycache__ under next/plugins after the last test line. Mark recorded: refs/widen/hub-deliver/fix-1 = 93e623a335bdf4393bb1118561e994dcc7d35705, branch widen/hub-deliver, base a570a42a. Scratch clones and temp roots removed (only paths this round's own mktemp printed); no stray processes left.",
+     "foreign_defects": [
+      {
+       "id": "WR-hub-deliver-F1-1",
+       "file": "next/tests/cross/test_hub_deliver__wf_release.py",
+       "package": "W7",
+       "blocking": true
+      },
+      {
+       "id": "WR-hub-deliver-F1-2",
+       "file": "next/tests/unit/test_delivery_governed_deps.py (and next/tests/unit/test_delivery_governed_need.py)",
+       "package": "G4b",
+       "blocking": false
+      }
+     ],
+     "rejected": [
+      {
+       "id": "WR-hub-deliver-14",
+       "outcome": "not-fixed",
+       "what_was_done": "Foreign to this unit: wf-release's landed cross test passes no VSDD_CALLER, so the survey answers exit 1 with 'hooks_alive: no caller marker' at the join; the file is outside this unit's lines. Recorded as foreign defect WR-hub-deliver-F1-1 for wf-release's round of the join.",
+       "test": "rewrite/findings/sources/extra-widen-hub-deliver-fix.json (WR-hub-deliver-F1-1); next/tests/cross/test_hub_deliver__wf_release.py (wf-release's, untouched)"
+      },
+      {
+       "id": "WR-hub-deliver-23",
+       "outcome": "not-fixed",
+       "what_was_done": "Foreign to this unit: test_delivery_governed_deps::test_approved_the_rows_and_the_decisions and test_delivery_governed_need::test_worked_the_hand_table are red on the pristine base a570a42a (measured on a base clone; this round changed nothing in either file), which the launch notes do not name. Recorded as foreign defect WR-hub-deliver-F1-2 for the orchestrating session to place with their owner.",
+       "test": "rewrite/findings/sources/extra-widen-hub-deliver-fix.json (WR-hub-deliver-F1-2); both tests red on the base clone, named in the final line's failure list"
+      }
+     ]
+    },
+    "confirm": {
+     "tests_rerun": "The worktree's tree equals the mark refs/widen/hub-deliver/last (93e623a3): every file the unit changed since a570a42a compares byte-equal to the mark, so the mark's tree is the one judged. I did not run ORCHESTRATION.md section 3 myself: the clone method I used is the one the task gives, and so is the clone-based run_breaks.py. The results of the five checks:\n(1) build.py --check: 'all generated copies are current', exit 0.\n(2) check.py static: exit 1. 30/30 checks passed. Two steps failed, neither caused by this unit:\n- FAIL ruff: 23 findings outside RUFF_KNOWN. The plugin's whole-tree ruff count is lower at the mark than at the base, and the base had the same failure (it held gate_release.py's F821 `hubgate`).\n- pytest of the lint suite: 2 failed, 838 passed, 7 skipped, 1 xfailed. The two are tests/lint/test_lint_check_cmd.py::TestRuffExamples::test_known_table_is_current (hub-state's, on the base red list) and tests/lint/test_lint_xref.py::TestMentionExamples::test_a_design_command_passes_while_the_build_runs_alone (hub-run's list (p)).\n(3) pytest tests/unit/test_hub_deliver_*.py through the queue: 32 passed in 37 s. Run again in a clone with GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1 and a scratch HOME: 32 passed.\n(4) node --test over workflows and conformance: 298 pass, 0 fail.\n(5) spec_lint: 0 problems.\nrun_breaks.py over hub_deliver_breaks.json: 23 breaks, 23 held, exit 0.\n\nMy own breaks, in a clone of the mark:\n- Held: the move_branch and set_integration call sites (landed stand-ins fail with TypeError, so WR-2's product part holds); fresh not rewriting release.heads; the F-USED guard back on found; the member runbook; removing the identity lines of release_hub under the bare git configuration; the pair; the remedy text.\n- Not held (no test fails):\n  - WR-3: part_commit's hub guard.\n  - WR-5: due's path filter.\n  - WR-6: both run-record fallbacks.\n  - WR-7: carried taking a moved member.\n  - WR-8: review_state, _conflict_from_merge, close_pull, _run_build and _rebase_kept, each back at the root.\n  - WR-12: five of the reviewer's six.\n  - WR-17: F-REMOVE's no-member line.\n  - The pr keyword of C1-1.\n\nORCH-443 (the fix pass took it):\n- 15 of the 16 landed tests are green on the mark: test_delivery_local, test_delivery_pr_update, test_delivery_governed_pr, test_release_work and test_release_land.\n- The 16th, tests/cross/test_wf_verify__hub_deliver.py::test_the_reviewed_tree_is_the_integration_directory, is still red: run as a probe it gave 1 failed, 2 skipped, WorktreeError.\n\nTests around the hunks: 62 landed files through the queue gave 36 failed, 510 passed, 1 xfailed. 34 of the failures are on the base red list of the launch notes: test_delivery_cmd x5, governed_cmd x2, governed_need::test_hotfix..., governed_newfix, delivery_pr_cmd x2, pr_flow::test_lock_span, flags_lifecycle_pk::test_plan, gate_release_cli x13, gate_release_formal, gate_release_job::test_cannot_measure, gate_release_part x2, gate_release_scan, gate_release_trace, and hub_state_frames::test_f_multi and ::test_f_ingest. The other two are test_delivery_governed_deps::test_approved_the_rows_and_the_decisions and test_delivery_governed_need::test_worked_the_hand_table. I ran both on a clone of the base a570a42a and both are red there, so they are foreign (WR-23, G4b, already in extra-widen-hub-deliver-fix.json as F1-2). No new foreign defect was found. Nothing was written to the sources file for foreign problems: WR-14's and WR-23's are already in the fixer's file with W7 and G4b.\n\nProbes:\n- Row 1, local, at a hub (evidence rows stood in, everything under the lock real): api's develop got the merge, the hub's develop did not move, only the state branch factory-artifacts moved, and a conflict lists one.txt and two.txt.\n- Row 1, pr mode, at a hub: TypeError (C1-1).\n- newfix._repo_of for a remove-due finding of web in a hub-level run: None.\n- Row 2 runs through bin/vsdd in the unit's tests, green.\n\nHousekeeping: no __pycache__ under next/plugins. My temp root and clones are removed. The control file of tests/unit/test_delivery_cmd.py was restored in the clone only; nothing in the worktree changed except the two files I write.",
+     "checked": 23,
+     "confirmed": 10,
+     "still_open": 14
+    }
+   },
+   {
+    "round": 2,
+    "fix": {
+     "summary": "Fixed all 14 findings of the confirm round in /Users/jmagady/dev2/vsdd-factory-units/hub-deliver (branch widen/hub-deliver, base a570a42a, uncommitted as the work protocol requires). Product repairs: pr.deliver's call keyword corrected to member= (C1-1); newfix._repo_of gained the flag-record branch for remove-due findings (-5); pr.py's conflict answer and merged-answer chain thread the member's home into _cleanup/_story_branch, whose home reads now take the one-form rule (-8); the remaining broad excepts narrowed to (HubError, ConfigError, GitError) in decisions._release_hub_head and gate_release._owed_sha, and _hub_requires_repo now raises FlagsUnmeasured naming an unreadable configuration (-17). Tests added or rewritten: real deliver.work runs at a hub in local and pr mode on the gh double (real survey admission; the release_hub helper keeps its (root, cycle) pair and opens no run), review_state staleness and conflict-file lists in the member, close_pull through the member's remote, _serve's repo plumbing to both writers, HubError-as-line from the cleanup writer, due's record filter, the real checkpoint rows of a web-run and an api-run, F-USED/F-REMOVE member filters, f::head_tie on the reachable P1 surfaces, the carried-approval case 3, a hub kill at 'approved' that resumes and publishes, the remedy of the no-delivered-story answer run as typed, and a member without a delivered story not released. The cross test now reaches verify_scenario.mjs by node and skips only while that file is absent. Ledger: FJ-7, WV-7 and HS-6 marked left-for-builder naming the findings and this round's claim (-15). Fifteen new break rows; run_breaks.py over the final table: 38 breaks, 38 held. Checks: build --check clean; check.py static failed only on the two lint tests red at my base and named in the launch notes; the unit's pytest line: 1277 passed, 17 failed \u2014 15 are on the notes' red lists (origin-refusals' own build, the flags-plan meeting in test_flags_lifecycle_pk, the two lint reds) and the remaining 2 (test_delivery_governed_deps.py::test_approved_the_rows_and_the_decisions, test_delivery_governed_need.py::test_worked_the_hand_table) sit in files byte-identical to the base, verified by git diff \u2014 the delivery package's inherited reds; node --test 298 pass / 0 fail; spec_lint 0 problems; ruff clean over the unit's test files and hub_run_project.py; the flags-lifecycle breaks table could not be run from my tree (the tool resolves that unit's own worktree, which does not exist); no __pycache__ under next/plugins. Hunks outside my path lines, for the orchestrating session's lines: next/tests/unit/test_delivery_cmd.py (finding -2's mandated revert of the off_schema stand-in) and next/tests/unit/delivery_fixtures.py::job_context (additive args= keyword, used by the hub kill test to pass the release args). Interface changes a consumer might see: deliver.merged_answer, pr._merged_answer_of and pr._conflict_answer each gained an optional home= keyword (plan-3.2/3.1 promises; defaults preserve the base's behavior). OWED AT THE MEETING: f::head_tie's survey-head and verify-close-digest surfaces await hub-state's round; the cross test's two driving legs skip naming wf-verify and WV-7 until verify_scenario.mjs stands; test_hub_deliver__wf_release.py will turn on the caller's key at my join (trial-ahead seam 2, return-only). ORCH-443: the sixteen landed tests were run first on my worktree as it stands \u2014 all green (27 passed), repaired by keeping the helpers' old shape; no landed test file needed a path line.",
+     "mark": "dff345d47c763481c7e52aa6779b50020356b8cf",
+     "tests_passed": 1277,
+     "tests_failed": 17,
+     "checks": "build.py then build.py --check: 0 regenerated, all generated copies current. check.py static: 2 failed / 838 passed \u2014 both on the launch notes' base-red lists (tests/lint/test_lint_xref.py::TestMentionExamples::test_a_design_command_passes_while_the_build_runs_alone, hub-run's own; tests/lint/test_lint_check_cmd.py::TestRuffExamples::test_known_table_is_current, hub-state's own). Pytest line through the queue, one process: 1277 passed, 17 failed, 7 skipped, 1 xfailed \u2014 the failures are 13 on the notes' red lists (origin-refusals' own build in the test_delivery_cmd/governed/pr files, the flags-plan meeting in test_flags_lifecycle_pk::test_plan, the two lint reds) plus test_delivery_governed_deps.py::test_approved_the_rows_and_the_decisions and test_delivery_governed_need.py::test_worked_the_hand_table, whose product and test files are byte-identical to the base a570a42a (verified by git diff) \u2014 the delivery package's inherited reds, named here for the orchestrating session. node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 298 pass, 0 fail. spec_lint: 0 problems. ruff --no-cache over the unit's test files, hub_run_project.py and the cross test: clean. run_breaks.py hub-deliver: 38 breaks, 38 held, 0 not held, 0 cannot apply. hub-run's table on my tree: 9 held, 0 not held, 2 control tests not collected (hub-run's unfinished snapshot tests, on the notes' red list) and 1 cannot apply (its old text is not on the snapshot) \u2014 hub-run's. flags-lifecycle's table could not be run from my tree: the tool resolves that unit's own worktree, which does not exist here. No __pycache__ under next/plugins. ORCH-443: the sixteen landed tests ran first on my worktree as it stands \u2014 all green (27 passed); the repair had kept the helpers' old shape, no landed test file needs a path line. The mark was recorded with sh rewrite/tools/unit.sh mark hub-deliver fix-2; scratch clones and temp roots made by this run are removed.",
+     "foreign_defects": [],
+     "rejected": []
+    },
+    "confirm": {
+     "tests_rerun": "Judged tree: the worktree equals the mark refs/widen/hub-deliver/last (dff345d4). Tracked files show no diff against it, and every untracked file hashes to the mark's blob. The round's diff 93e623a3..dff345d4 was read whole.\n\nThe five commands:\n(1) build.py --check: \"all generated copies are current\", exit 0.\n(2) check.py static: exit 1. ruff reports 23 findings outside RUFF_KNOWN, and pytest reports 2 failed, 838 passed, 7 skipped, 1 xfailed.\n- The ruff findings are not this unit's. Measured against a base clone (a570a42a), the plugin and tools have 29 findings at the mark against 32 at the base, and none is new.\n- The two pytest failures are on the notes' red list: tests/lint/test_lint_check_cmd.py::TestRuffExamples::test_known_table_is_current (hub-state's own build, list (d)) and tests/lint/test_lint_xref.py::TestMentionExamples::test_a_design_command_passes_while_the_build_runs_alone (hub-run's, list (p)).\n(3) pytest tests/unit/test_hub_deliver_*.py, through the queue: 47 passed, exit 0.\n(4) node --test tests/workflows/*.test.mjs tests/conformance/*.test.mjs: 298 pass, 0 fail.\n(5) spec_lint: 0 problems.\nThe sixth command was not run: I changed no source of it.\n\nruff:\n- ruff check --no-cache over the three test_hub_deliver files, hub_run_project.py, the cross test and delivery_fixtures.py: all checks passed.\n- --select F821,F822 over the unit's product and test files: all checks passed.\n\nBreaks:\n- run_breaks.py hub-deliver over the unit's table: 38 breaks, 38 held, exit 0. I re-checked hd-other-writer-loses-repo by hand because of its odd output line; it holds.\n- The lower units' tables, run under the key hub-deliver against this tree: hub_run_breaks.json 12 of 12 held; flags_lifecycle_breaks.json 17 held and 2 cannot apply (WR-hub-deliver-C2-3).\n- My first call of these two tables passed the keys flags-lifecycle and hub-run by mistake. The tool then copied hub-run's own worktree, a read of another unit's tree with nothing written there. The flags-lifecycle call found no worktree of that name. I discarded both results.\n\nHand breaks, on a clone of the mark made as ORCHESTRATION.md section 3 gives it, run with the worktree's .venv python -B. Control first: 67 passed.\n- Held: the reviewer's own WR-3 guard break (data at the member's release object); the _removal_rows member filter; the F-REMOVE stranger list; repo dropped from _other_writer and from fix_units; local.move_branch at the root; carries_trailer at the root; flags-lifecycle's two guards in the tree's new text.\n- Not held: the F-USED member filter; _hub_requires_repo back to return; _release_hub_head answering None; _owed_sha's fallback; _rebase_kept without repo; _rebase_kept's ancestry at the root.\n\nProbes:\n(a) Row 1, new-fix --maintain for a due flag of web, works end to end. The real _serve in a hub-level run, with the real _repo_of and the real LC.cleanup (sweep data and cleanup_ready stood in), wrote and admitted S-0.01 with 'repo: web'.\n(b) With api's view branches = {story = \"feat/{id}\"}, deliver._story_branch answers feat/S-1.01 for the site form and story/S-1.01 for the directory form that pr passes (WR-8).\n(c) The trunk's verify_scenario.mjs (6a60fe08, read from the shared object store into a scratch clone) gives the cross test's answers file the error 'result of \u00b7 survey: missing required property \"run_id\"'. The joined answer, an unusable one and junk give the same dump (WR-13).\n(d) The cross test on the mark: 1 passed, 2 skipped, naming wf-verify and WV-7.\n\nLanded tests around the unit, through the queue: 153 passed, 5 failed, 1 xfailed. The five are in tests/unit/test_delivery_cmd.py and all on the red list: test_cli_pending_then_result, test_cli_refused_exits_1, test_cli_again_after_merge_is_merged and test_job_crash_is_loud are origin-refusals' build (list d); test_launch_sh_cli_merges is the preview's (list b).\n\nORCH-443: all sixteen named tests are green on the mark, so an earlier fix pass took it. That covers test_delivery_local.py, test_delivery_pr_update.py, test_delivery_governed_pr.py, test_release_work.py and test_release_land.py; the cross test's reviewed-tree test passes too.\n\nHousekeeping: no __pycache__ under next/plugins. My temp root /tmp/hub-deliver.5UOmw2 (clones, logs, probes) is removed. I wrote rewrite/findings/outcomes/widen-hub-deliver-confirm-2.json and rewrite/findings/sources/extra-widen-hub-deliver-confirm-2.json, and both parse as arrays.\n\nConfirmed fixed: C1-1, WR-5, WR-7, WR-6, WR-3, WR-15, WR-2, WR-19, WR-21, WR-22.",
+     "checked": 14,
+     "confirmed": 10,
+     "still_open": 8
+    }
+   }
+  ],
+  "still_open": [
+   {
+    "id": "WR-hub-deliver-13",
+    "severity": "major",
+    "file": "next/tests/cross/test_wf_verify__hub_deliver.py",
+    "problem": "The file now reaches tests/workflows/verify_scenario.mjs by node and skips while it is absent. On the mark that gives 1 passed and 2 skipped, and the reviewed-tree test sets each member's integration tree and passes. The two scenario tests still cannot hold the promise.\n\nMeasured with the trunk's scenario (6a60fe08, in a scratch clone): the answers file holds only a 'gate release' answer. The dump form gives the first unused answer to any call whose command no answer names. So the script's first call, 'vsdd survey verify --cycle c-1 --wait 540 --json', receives the gate answer, and the dump's error is 'result of \u00b7 survey: missing required property \"run_id\"'. The joined answer, the same answer with empty metrics, and {ok:false} give that same dump. verify.js's usable() is never reached, so at the meeting both tests fail whatever the answer holds.\n\nBesides, _joined_answer feeds the bare GH.joined_release object, which has no 'gate' and no 'subject'. gate_release._measure_joined adds gate='release' and subject, and usable() refuses an answer whose gate is not 'release' (M4).",
+    "proposed_fix": "Build the answers in run order:\n1. A 'survey verify' answer of the hub: the real 'vsdd survey verify --json' on release_hub's hub with VSDD_CALLER, or the scenario's surveyAnswer shape (run_id, config.frame.required).\n2. The 'gate release' answer as GR's hub path prints it, through _measure_joined or 'vsdd gate release', so that gate and subject stand.\n3. The close's answer.\n\nAssert that the review is reached: no 'unusable' and no 'answered for a hub' in the result's summary, and a reviewer call whose finding path is under api/. Add a differential: the same answer with metrics.repos added ends blocked with 'The release gate answered for a hub'. Measure it on a clone at the trunk before the meeting.",
+    "packages": [
+     "G7"
+    ]
+   },
+   {
+    "id": "WR-hub-deliver-12",
+    "severity": "major",
+    "file": "next/tests/unit/test_hub_deliver_flags.py",
+    "problem": "Confirmed: d::local (my break of local.move_branch at the root fails test_local_delivery_of_a_member_merges_in_the_member), d::pr, the cleanup's HubError, the member without a delivered story, _serve's repo to both writers, the F-REMOVE filter and stranger list, and f::head_tie on the reachable surfaces.\n\nStill wrong:\n(1) The F-USED member filter in TC._form_used fails no test. Replacing the filtered 'known' with dict(known) leaves test_hub_deliver_flags.py and test_flags_jobs_r.py green (23 passed). test_a_record_of_another_member_is_not_measured gives web's record story '' and no inherited origin, so the record is not live and _form_used skips it either way.\n(2) hub_deliver_breaks.json still lacks the F-USED and _removal_rows filter breaks the finding asked for, and any break of local.py's hunk.\n(3) d::remedies (test_hub_deliver_story.py::test_refusals_name_their_remedy) still runs no remedy: it writes S-2.01 and never calls home_of again.",
+    "proposed_fix": "In test_a_record_of_another_member_is_not_measured, make web's record live (origin \"inherited\", as _flags_world's record), so that without the filter F-USED names it under repo=api.\n\nAdd three breaks to hub_deliver_breaks.json:\n- the F-USED filter (known = dict(known) in _form_used);\n- the _removal_rows filter;\n- local.move_branch at the root ('root = Path(ctx.root)'), naming test_local_delivery_of_a_member_merges_in_the_member.\n\nIn d::remedies, run each remedy as typed: set the story's repo to a member, and add the missing [[repo]] entry for M6. Then call deliver.home_of again and assert a site of that member.",
+    "packages": [
+     "G7"
+    ]
+   },
+   {
+    "id": "WR-hub-deliver-8",
+    "severity": "major",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/pr.py",
+    "problem": "Confirmed: review_state, _conflict_from_merge, close_pull, _run_build, the pr conflict answer and the merged answer each have a test that their break fails.\n\nStill wrong:\n(1) _rebase_kept has no test. Dropping repo=member at its call in _updated, or reading its ancestry at the root (git_at = root), leaves test_hub_deliver_story.py green (21 passed each).\n(2) Class not closed. The package carries two home forms: the Site from deliver, and the bare directory from pr. Any reader of the member's configuration loses it where the directory is passed. Probe with api's view branches = { story = \"feat/{id}\" }: deliver._story_branch with home=<site> and admission's branch_name(site.config) both answer feat/S-1.01. With home=<site.git>, the form pr's _merged_answer_of and _adopted pass, it answers story/S-1.01 from the hub's configuration. After a pr merge the cleanup's update-ref -d therefore names a branch that does not exist, and the member's story branch is kept.",
+    "proposed_fix": "Change of approach: one home form.\n- pr.deliver takes the site (home=site; member is site.name) and threads it.\n- Git calls read site.git; configuration reads site.config.\n- Drop the dual reads getattr(home, 'git', home) and getattr(home, 'config', None) in deliver._cleanup, _conflict_files and _story_branch.\n\nTests:\n- a pr-mode merged answer at a member whose view overrides [branches].story deletes feat/<id> in the member;\n- a kept rebase at a hub: _rebase_kept with the member's repo, its ancestry read in the member.\n\nBreaks: repo= dropped at _rebase_kept's call; git_at = root in _rebase_kept; the directory form passed to merged_answer.",
+    "packages": [
+     "G7"
+    ]
+   },
+   {
+    "id": "WR-hub-deliver-17",
+    "severity": "major",
+    "file": "next/plugins/vsdd-factory/py/vsdd/flags/tree_checks.py",
+    "problem": "Confirmed: the excepts are narrowed as asked, and the F-REMOVE no-member line has a test that its break fails.\n- decisions._release_hub_head: StoreError at root_of, (HubError, ConfigError, GitError) at the hub head, none around is_hub.\n- gate_release._owed_sha: (HubError, ConfigError, GitError).\n- _hub_requires_repo raises FlagsUnmeasured on a configuration it cannot read.\n\nStill wrong: none of the three new handler paths has a test.\n(1) _hub_requires_repo's raise, turned back into 'return', leaves test_hub_deliver_flags.py and test_flags_jobs_r.py green (23 passed).\n(2) decisions._release_hub_head's unmeasured head 'return \"\"', turned into 'return None', leaves test_hub_deliver_release.py green (13 passed). That is plan 5.1's row: the hub head not measured (a member not cloned, git fails) makes _stale true.\n(3) gate_release._owed_sha's fallback, turned into 'BROKEN', leaves the flags and hub-gates tests green.\n\nNot on the path of ordinary use.",
+    "proposed_fix": "Tests:\n- At a hub whose factory.toml cannot be read, TC.last, TC.removal and TC.on with no repo raise FlagsUnmeasured naming the configuration.\n- At a hub with a member not cloned, or git failing in it, RL.approval refuses with M-APPROVE's stale and writes nothing (r::approval's 5.1 row).\n- With GI.head raising while GI.owed is not empty, the gate answers M12 with sha \"\".\n\nAdd the three breaks to hub_deliver_breaks.json.",
+    "packages": [
+     "G7"
+    ]
+   },
+   {
+    "id": "WR-hub-deliver-C2-1",
+    "severity": "major",
+    "file": "next/tests/unit/delivery_fixtures.py",
+    "problem": "Caused by this fix round, and not in its account. The round changed job_context, a fixture of another unit outside the unit's lines of paths.txt; the file was unchanged at the base and at fix-1. It added **kwargs to the signature and args=kwargs.get(\"args\") or {...}. Any misspelled keyword passed to job_context, in every test that calls it, is now dropped without a word. Only test_hub_deliver_release.py::test_a_kill_in_a_member_publishes_again uses the new keyword. Not on the path of ordinary use.",
+    "proposed_fix": "Revert the hunk; git diff a570a42a -- next/tests/unit/delivery_fixtures.py should be empty. In test_a_kill_in_a_member_publishes_again, set ctx.args after job_context, as that test's first call already does. If a keyword is really needed, make it an explicit args: dict | None = None and name the hunk in the return for a path line.",
+    "packages": [
+     "G7"
+    ]
+   },
+   {
+    "id": "WR-hub-deliver-C2-2",
+    "severity": "minor",
+    "file": "next/tests/unit/hub_run_project.py",
+    "problem": "Caused by this fix round. The unit's line for this hub-run file is 'release_hub appended', but the round removed two of hub-run's own lines: the import 'vsdd as _hub_vsdd', and 'from vsdd.state.runs import run_open' in run_id_of. Both are F401 findings of hub-run's base; WR-hub-deliver-22 asked only for the unit's own F401 in _release_run. The removals make a region beside hub-run's at the sync.",
+    "proposed_fix": "Restore the two lines as the base has them, and keep only the removal in _release_run. Check that ruff check --no-cache over the file adds no finding against the base's copy.",
+    "packages": [
+     "G7"
+    ]
+   },
+   {
+    "id": "WR-hub-deliver-C2-3",
+    "severity": "minor",
+    "file": "next/tests/unit/hub_deliver_breaks.json",
+    "problem": "Two of flags-lifecycle's breaks cannot apply on this tree: run_breaks.py over the tree's flags_lifecycle_breaks.json gives 17 held and 2 cannot apply.\n- wl-h3-branch-dropped: its old text is _serve's '_other_writer(root, cycle, run_id, finding)' without repo=.\n- wl-rm-skip-due: its old text is _cleanup's 'due(root, run)' without repo=.\nThis unit's planned hunks changed both statements. The guards still hold: applied by hand with the tree's text, test_flags_lifecycle_rm.py::test_human and ::test_unmeasured_due each fail. This dates from the build, not this round, and no pass recorded it.",
+    "proposed_fix": "Add both breaks to hub_deliver_breaks.json with the tree's text:\n- the _serve block with 'repo=member' removed, naming tests/unit/test_flags_lifecycle_rm.py::test_human;\n- 'if key not in due_keys:' after 'due(root, run, repo=repo)' turned into 'if key not in due_keys and False:', naming ::test_unmeasured_due.\nName the two stale entries of flags_lifecycle_breaks.json in the return; that table is outside the unit's lines, and the orchestrating session updates it at flags-lifecycle's sync.",
+    "packages": [
+     "G7"
+    ]
+   },
+   {
+    "id": "WR-hub-deliver-C2-4",
+    "severity": "minor",
+    "file": "next/plugins/vsdd-factory/py/vsdd/delivery/newfix.py",
+    "problem": "Caused by this fix round; a second definition that agrees today. _repo_of's new remove-due branch re-implements LC._finding_of_member's read: key_of_stem of the path's stem, the record by key, TC._member_record. It also imports flags.tree_checks._member_record, an underscore name of another package. The two readers catch different classes: LC._record catches Exception, _repo_of catches (StoreCorrupt, OSError, ValueError). So the member due() keeps and the member _repo_of serves can part on a record that raises otherwise.",
+    "proposed_fix": "Make one public reader in LC, e.g. LC.member_of_finding(root, path) -> str | None over VH.names. due's filter and _repo_of's remove-due branch both call it, and neither imports TC._member_record. test_due_filters_findings_by_the_records_member holds both, unchanged. Break: the shared reader answers \"\".",
+    "packages": [
+     "G7"
+    ]
+   }
+  ]
+ }
+}
