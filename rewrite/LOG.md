@@ -6643,3 +6643,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - rehearse-v-green-2 ended NO in its plan review; a fork reads it Written at 08:59.
 
 - the cutover's proof B2 on the 20-level top: no new red (seven reds in the two files co-final-product-6 repairs); to be played again on the last landing Written at 09:07.
+
+- fix-story-method-names taken: closed, sealed b8b72a48; no widening and no false refusal; its join and suite run Written at 09:12.
