@@ -1,0 +1,32 @@
+[
+ {
+  "id": "ORCH-451",
+  "outcome": "fixed",
+  "what_was_done": "Confirmed at the first confirmation. The repair was already on the round's base, made by the round fix-preview-race (commit 0471f4a1b, 2026-12-04): the three reads of the events file in test_click_event wait for whole lines through wait_for_event_lines, and its stand-in writer, which opens the file and writes its line half a second later, fails the old wait for the file's existence with IndexError. The round made it not twice and changed nothing in tests/unit/test_preview_server.py; every other wait of that file was read and is no wait followed by the read of a line. The row cofp5-events-wait-back-at-existence of the round's own table puts the raced wait back and the stand-in tests fail under it. the tables of breaks, run whole by the report-taker on the unit's tree: the round's own 3 of 3 held, the release tools' 53 of 53 held; the sealed commit 50855ab53a923028bf7f198f71c2c7499e2045db, joined as 50855ab53a923028bf7f198f71c2c7499e2045db.",
+  "where": "next/tests/unit/test_preview_server.py (unchanged); next/tests/unit/co_final_product_5_breaks.json; next/tests/unit/test_co_final_product_5_round.py"
+ },
+ {
+  "id": "co-last-product-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "Fixed over two passes, confirmed at the second confirmation. The three rows of the release tools' table whose `old` stood 0 times in next/tools/cutover.py (rt-cu-already-on-no-entry, rt-cu-retire-fallback-conditions, rt-cu-done-from-blank-agent) are re-anchored against the tool's text and each stands exactly once; no line of cutover.py changed, no row was dropped and no row's tests changed. The first confirmer held one part open: the record said five named tests each fail under their row, and test_retire does not fail under rt-cu-already-on-no-entry, while the fallback's acceptance was broken toward refusal by no row of any table. The second pass added the row cofp5-retire-fallback-never-taken to the round's own table (the fallback's condition never taken: test_retire and the two rerun tests fail) and corrected the record. The round's own test holds every row of its two tables to an `old` that stands exactly once in its file. the tables of breaks, run whole by the report-taker on the unit's tree: the round's own 3 of 3 held, the release tools' 53 of 53 held; the sealed commit 50855ab53a923028bf7f198f71c2c7499e2045db, joined as 50855ab53a923028bf7f198f71c2c7499e2045db.",
+  "where": "next/tests/unit/release_tools_breaks.json; next/tests/unit/co_final_product_5_breaks.json; next/tests/unit/test_co_final_product_5_round.py"
+ },
+ {
+  "id": "co-final-product-5-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The first confirmer's minor, given to the second pass, fixed and confirmed: only the why of rt-cu-retire-fallback-conditions was rewritten to what its break does (with the repository condition dropped a directory that is no git repository answers already at exit 0; the backupless half of the test is _retire_finished's first check, which co-late-tools-B15 breaks); both halves were measured by the second confirmer under the two breaks. the sealed commit 50855ab53a923028bf7f198f71c2c7499e2045db, joined as 50855ab53a923028bf7f198f71c2c7499e2045db.",
+  "where": "next/tests/unit/release_tools_breaks.json"
+ },
+ {
+  "id": "co-final-product-5-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "STANDS OPEN after the second confirmation (minor, off the path of ordinary use; caused by the second fix pass): the why of the new row cofp5-retire-fallback-never-taken says a rerun of a finished retire repeats the four steps; the refused branch returns before apply() is called and the reply is refused at exit 2. The row's old, new and tests are right and it is held. Left for the close-out's next test pass (rewrite/plans/widen/ORDER.md, wave 6, close-out) by the rider U/.orch/leftovers/rider-co-final-product-5-c2-1-retire-row-why.txt, which also closes the class over the five rows that break the retire fallback.",
+  "where": "next/tests/unit/co_final_product_5_breaks.json"
+ },
+ {
+  "id": "ORCH-554",
+  "outcome": "left-for-builder",
+  "what_was_done": "MET ON THE WAY BY THE ROUND'S FIRST FIXER (ten rows of other units' tables whose `old` stood 0 times on the round's base) AND MEASURED BY THE REPORT-TAKER ON THE STACK'S TOP 9803aa10 (fix-red-gate-skip, twenty-five levels; 2,989 rows of 140 tables read): four of the ten were repaired since by co-final-product-2; one stands in the record already as widen-hub-state-r2-C2-1 (hs-join-local-check, hub-gates holds the table) and one more, staled by co-final-product-2, as ORCH-519 (fd-template-out-of-story, flags-duties holds the table); FIVE ROWS OF FOUR TABLES STAND IN NO RECORD: B7-four-keys-every-time (claims_adoption_breaks.json), FA-four-keys-every-time (fix_admission_first_breaks.json), orch205-r1-config-frame-not-required and orch205-r3-refused-config-three-members (fix_spec_assessments_breaks.json), wrap-off (route_blocked_breaks.json); four were staled by hub-state's landed commit and one by team-claims' stacked one, and no lint reads every table. Each of the five was re-anchored in a scratch table by the report-taker and is held on the tree that joins this unit above the top (5 of 5). Nothing of it is this round's to make (none of the four tables stands on its lines): left for the close-out's next test pass (rewrite/plans/widen/ORDER.md, wave 6, close-out) by the rider U/.orch/leftovers/rider-co-final-product-5-stale-rows-of-other-tables.txt (the five re-anchors word for word, and one lint over every table of breaks).",
+  "where": "next/tests/unit/claims_adoption_breaks.json; next/tests/unit/fix_admission_first_breaks.json; next/tests/unit/fix_spec_assessments_breaks.json; next/tests/unit/route_blocked_breaks.json"
+ }
+]
