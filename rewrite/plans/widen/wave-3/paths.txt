@@ -4366,3 +4366,18 @@ co-final-product-7  hunk next/tests/hooks/rules_bash_breaks.json
 co-final-product-7  hunk next/tests/unit/fix_hub_head_breaks.json
 co-final-product-7  hunk next/tests/unit/test_survey_plan_done.py
 co-final-product-7  hunk next/tests/unit/wf_wave_breaks.json
+
+# The unit fix-story-kind-words-4 (2026-12-05; cut from the stack's top above fix-story-kind-words and fix-decompose-story-cuts):
+# the fourth round of the story method's words, method text and its lint: ORCH-635, ORCH-615, ORCH-613, ORCH-586,
+# ORCH-651, ORCH-652 and the third round's left minor: three method files, a new lint with its table, and the two older
+# lints with their tables brought level. No product code.
+fix-story-kind-words-4  own  rewrite/findings/outcomes/fix-story-kind-words-4*.json
+fix-story-kind-words-4  own  next/tests/lint/test_fix_story_kind_words_4.py
+fix-story-kind-words-4  own  next/tests/lint/fix_story_kind_words_4_breaks.json
+fix-story-kind-words-4  hunk next/plugins/vsdd-factory/methods/story.md
+fix-story-kind-words-4  hunk next/plugins/vsdd-factory/methods/review-stories.md
+fix-story-kind-words-4  hunk next/plugins/vsdd-factory/methods/decompose.md
+fix-story-kind-words-4  hunk next/tests/lint/test_fix_story_kind_words.py
+fix-story-kind-words-4  hunk next/tests/lint/fix_story_kind_words_breaks.json
+fix-story-kind-words-4  hunk next/tests/lint/test_fix_decompose_story_cuts.py
+fix-story-kind-words-4  hunk next/tests/lint/fix_decompose_story_cuts_breaks.json

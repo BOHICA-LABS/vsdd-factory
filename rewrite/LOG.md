@@ -6837,3 +6837,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - widen-proof-green-r6 launched (ORCH-643, ORCH-653); fix-route-blocked-fix-story's report taken: closed and sealed 55488275; ORCH-654 numbered Written at 16:35.
 
 - check/5 pushed (b827dc8a) for the hosted macOS legs: row 64; row 63 answered by the director; fix-baseline-exit ended: a fork takes it Written at 16:40.
+
+- two method units stacked (63e5afcf, c1f311cc); fix-story-kind-words-4 launched; fix-tmp-permits closed and sealed 100943c7; ORCH-655 (the thirty prompts are outside both permit units): row 65 asked Written at 16:56.

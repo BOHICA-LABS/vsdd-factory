@@ -1,0 +1,98 @@
+[
+ {
+  "id": "ORCH-532",
+  "outcome": "fixed",
+  "what_was_done": "The first round: the story method (step 3) and the stories' review (step 2) say what a story's kind is for: the work's kind and not the shape of the code; a facade is only a fake of an external service built from a named recording; a readiness chore keeps its own kind however its criteria cite contracts. Confirmed by the round's confirmers; held by the unit's lint. THE WHOLE SUITE OF THE JOINED TREE 63e5afcf2df35eeb431688df8b868e0d295140d0 (fix-story-kind-words-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 13039, 'skipped': 49, 'xfailed': 3} failed 0.",
+  "where": "next/plugins/vsdd-factory/methods/story.md step 3; next/plugins/vsdd-factory/methods/review-stories.md step 2; next/tests/lint/test_fix_story_kind_words.py"
+ },
+ {
+  "id": "fix-story-kind-words-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The first round's confirmer's major: the readiness chore's guard stands on both lines (the writer's and the reviewer's) and a test holds it; fixed in that round's second pass and confirmed. THE WHOLE SUITE OF THE JOINED TREE 63e5afcf2df35eeb431688df8b868e0d295140d0 (fix-story-kind-words-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 13039, 'skipped': 49, 'xfailed': 3} failed 0.",
+  "where": "next/plugins/vsdd-factory/methods/story.md step 3; next/plugins/vsdd-factory/methods/review-stories.md step 2; next/tests/lint/test_fix_story_kind_words.py"
+ },
+ {
+  "id": "fix-story-kind-words-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The first round's minor (the frame pins held every other line of the two methods at a base's bytes): left by that round, numbered ORCH-557 and fixed by the second round: the lint holds no hash pin, no line-number pin and no line-count pin (the row ORCH-557 of this record). THE WHOLE SUITE OF THE JOINED TREE 63e5afcf2df35eeb431688df8b868e0d295140d0 (fix-story-kind-words-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 13039, 'skipped': 49, 'xfailed': 3} failed 0.",
+  "where": "next/tests/lint/test_fix_story_kind_words.py"
+ },
+ {
+  "id": "ORCH-557",
+  "outcome": "fixed",
+  "what_was_done": "The second round: the frame pins are gone; a line of a method is found by its text, never by a hash, a line number or a count. Confirmed. THE WHOLE SUITE OF THE JOINED TREE 63e5afcf2df35eeb431688df8b868e0d295140d0 (fix-story-kind-words-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 13039, 'skipped': 49, 'xfailed': 3} failed 0.",
+  "where": "next/tests/lint/test_fix_story_kind_words.py"
+ },
+ {
+  "id": "ORCH-545",
+  "outcome": "fixed",
+  "what_was_done": "Layer (3), the story's and the review's words (a criterion asks only for what a stage of the story's kind writes; documentation is a docs story's; the review reads each criterion against the kind's stages and the configured commands, a blocking finding, owner story-writer), made by the second round; the class of its part (6), sentences held by pieces, closed by the third round's second pass: UNIT_CLAUSES holds every clause the unit's rounds wrote, whole and exactly once, and a word-by-word mutation holds every inner word (confirmed 2026-12-05). The entry's other layers are their owning rounds'. THE WHOLE SUITE OF THE JOINED TREE 63e5afcf2df35eeb431688df8b868e0d295140d0 (fix-story-kind-words-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 13039, 'skipped': 49, 'xfailed': 3} failed 0.",
+  "where": "next/plugins/vsdd-factory/methods/story.md steps 2 and 3; next/plugins/vsdd-factory/methods/review-stories.md step 2; next/tests/lint/test_fix_story_kind_words.py"
+ },
+ {
+  "id": "ORCH-559",
+  "outcome": "fixed",
+  "what_was_done": "The second round: a criterion asks for no result that no configured command measures (a build or an installation where `[commands] build` is empty); fixed in its second pass and confirmed. Its decompose part is fix-decompose-story-cuts'. THE WHOLE SUITE OF THE JOINED TREE 63e5afcf2df35eeb431688df8b868e0d295140d0 (fix-story-kind-words-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 13039, 'skipped': 49, 'xfailed': 3} failed 0.",
+  "where": "next/plugins/vsdd-factory/methods/story.md step 2; next/plugins/vsdd-factory/methods/review-stories.md step 2"
+ },
+ {
+  "id": "ORCH-535",
+  "outcome": "fixed",
+  "what_was_done": "The second round, parts (1) and (3): a readiness chore's criteria say what the tool does on the tree as it stands, never behaviour a story of the cycle delivers. Confirmed. THE WHOLE SUITE OF THE JOINED TREE 63e5afcf2df35eeb431688df8b868e0d295140d0 (fix-story-kind-words-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 13039, 'skipped': 49, 'xfailed': 3} failed 0.",
+  "where": "next/plugins/vsdd-factory/methods/story.md step 2"
+ },
+ {
+  "id": "ORCH-536",
+  "outcome": "fixed",
+  "what_was_done": "The second round: a bug is one fix story with a regression-test criterion, never a story of the code and a story of its tests. Confirmed. THE WHOLE SUITE OF THE JOINED TREE 63e5afcf2df35eeb431688df8b868e0d295140d0 (fix-story-kind-words-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 13039, 'skipped': 49, 'xfailed': 3} failed 0.",
+  "where": "next/plugins/vsdd-factory/methods/story.md step 3"
+ },
+ {
+  "id": "fix-story-kind-words-r2-C2-1",
+  "outcome": "fixed",
+  "what_was_done": "The second round's left minor, fixed by the third round: the test that stays green under the row B-r2-review-installation-dropped is out of that row's list; every named test of every row fails on its row's break (33 of 33 at the first pass, 50 of 50 on the sealed tree). THE WHOLE SUITE OF THE JOINED TREE 63e5afcf2df35eeb431688df8b868e0d295140d0 (fix-story-kind-words-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 13039, 'skipped': 49, 'xfailed': 3} failed 0.",
+  "where": "next/tests/lint/fix_story_kind_words_breaks.json"
+ },
+ {
+  "id": "ORCH-568",
+  "outcome": "fixed",
+  "what_was_done": "The third round: the writer's check counts each clause of each contract the story lists (Behavior, Postconditions, Invariants, Edge cases, Test vectors) in a criterion of the story or names the carrying story; the review accounts contract by contract, one coverage entry a contract, at every pass. The lint's part (3) built in the second pass; confirmed. Read beside the outline's method by the report's fork: the clause 'a clause that holds for several functions stands in each function's own story' and the outline's cut of such a contract do not meet: a finding of the report, in the unit cut above this one. THE WHOLE SUITE OF THE JOINED TREE 63e5afcf2df35eeb431688df8b868e0d295140d0 (fix-story-kind-words-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 13039, 'skipped': 49, 'xfailed': 3} failed 0.",
+  "where": "next/plugins/vsdd-factory/methods/story.md step 3; next/plugins/vsdd-factory/methods/review-stories.md step 3; next/tests/lint/test_fix_story_kind_words.py"
+ },
+ {
+  "id": "ORCH-577",
+  "outcome": "fixed",
+  "what_was_done": "Point (3) alone, the third round: a readiness chore is a chore of E-0, one a lack, its impl_method the lack's method; harness is the verifier's kind. Confirmed. Points (1), (2) and (4) are fix-plan-schedule-loop's. Read beside the plan gate's title by the report's fork: 'none for the scaffold' and the title's 'impl_method: repo-setup' do not meet: a finding of the report, in the unit cut above this one. THE WHOLE SUITE OF THE JOINED TREE 63e5afcf2df35eeb431688df8b868e0d295140d0 (fix-story-kind-words-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 13039, 'skipped': 49, 'xfailed': 3} failed 0.",
+  "where": "next/plugins/vsdd-factory/methods/story.md step 3; next/plugins/vsdd-factory/methods/review-stories.md step 2; next/tests/lint/test_fix_story_kind_words.py"
+ },
+ {
+  "id": "fix-story-kind-words-r3-C1-1",
+  "outcome": "fixed",
+  "what_was_done": "The third round's first confirmer's major (the lint held its rounds' sentences by fragments: fourteen breaks inside the sentences stayed green): fixed in the second pass by another approach (UNIT_CLAUSES, 24 clauses whole, 769 word mutations) and confirmed; the fourteen breaks are rows or are red. THE WHOLE SUITE OF THE JOINED TREE 63e5afcf2df35eeb431688df8b868e0d295140d0 (fix-story-kind-words-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 13039, 'skipped': 49, 'xfailed': 3} failed 0.",
+  "where": "next/tests/lint/test_fix_story_kind_words.py"
+ },
+ {
+  "id": "fix-story-kind-words-r3-C1-2",
+  "outcome": "fixed",
+  "what_was_done": "The third round's first confirmer's minor (the new clause bound readiness chores to carry a listed contract's clauses): fixed in the second pass ('a readiness chore names it') and confirmed. THE WHOLE SUITE OF THE JOINED TREE 63e5afcf2df35eeb431688df8b868e0d295140d0 (fix-story-kind-words-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 13039, 'skipped': 49, 'xfailed': 3} failed 0.",
+  "where": "next/plugins/vsdd-factory/methods/story.md step 3"
+ },
+ {
+  "id": "ORCH-586",
+  "outcome": "left-for-builder",
+  "what_was_done": "Parts (a) and (b) of this unit are made and confirmed by the third round: step 3 holds 'each file a criterion names held by a `paths` class of the configuration (no manifest where `paths.manifests` is empty)' and the review's third blocking shape stands. LEFT (minor, by the stop rule): part (a)'s sentence of step 2, which the round's ruling (5) barred: step 2 still names the manifest without its condition. It is an entry of the unit cut above this one (fix-story-kind-words-4). Part (c) is fix-decompose-story-cuts'. THE WHOLE SUITE OF THE JOINED TREE 63e5afcf2df35eeb431688df8b868e0d295140d0 (fix-story-kind-words-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 13039, 'skipped': 49, 'xfailed': 3} failed 0.",
+  "where": "next/plugins/vsdd-factory/methods/story.md steps 2 and 3; next/plugins/vsdd-factory/methods/review-stories.md step 2"
+ },
+ {
+  "id": "fix-story-kind-words-r2-C1-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "Reading (2) is closed (the second round). Reading (1) stays open (minor, off the path: no leg holds an observability chore): step 2 reads 'by the chore's method (methods/repo-setup.md: ...)' without 'the scaffold's, by'. With ORCH-586's remainder, on the same line, in the unit cut above this one. THE WHOLE SUITE OF THE JOINED TREE 63e5afcf2df35eeb431688df8b868e0d295140d0 (fix-story-kind-words-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 13039, 'skipped': 49, 'xfailed': 3} failed 0.",
+  "where": "next/plugins/vsdd-factory/methods/story.md step 2"
+ },
+ {
+  "id": "fix-story-kind-words-r3-C2-1",
+  "outcome": "left-for-builder",
+  "what_was_done": "The third round's second confirmer's minor (tests only, caused by its last pass): the key `paths.manifests` is retyped in the lint and not read from the classes table; the rewritten readiness-kind test dropped the direct assertion that the harness row's agent is not the chore row's. An entry of the unit cut above this one. THE WHOLE SUITE OF THE JOINED TREE 63e5afcf2df35eeb431688df8b868e0d295140d0 (fix-story-kind-words-join-and-suite.txt): counts (the bins' first summary lines; failures counted by name): {'passed': 13039, 'skipped': 49, 'xfailed': 3} failed 0.",
+  "where": "next/tests/lint/test_fix_story_kind_words.py"
+ }
+]

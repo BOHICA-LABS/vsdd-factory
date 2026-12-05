@@ -1,19 +1,7 @@
 [
  {
-  "id": "fix-tmp-permits-r3-C2-1",
-  "unit": "fix-tmp-permits"
- },
- {
-  "id": "fix-tmp-permits-r3-C2-2",
-  "unit": "fix-tmp-permits"
- },
- {
-  "id": "fix-tmp-permits-r3-C2-3",
-  "unit": "fix-tmp-permits"
- },
- {
-  "id": "fix-tmp-permits-r3-C2-4",
-  "unit": "fix-tmp-permits"
+  "id": "fix-tmp-permits-r4-C2-1",
+  "unit": "close-out"
  },
  {
   "id": "fix-tmp-permits-C1-4",
