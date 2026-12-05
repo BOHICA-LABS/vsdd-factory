@@ -6663,3 +6663,5 @@ The state of each piece is in `rewrite/STATE.md`; this is the order in which thi
 - fix-finding-outside-scope ended clean and was taken from its journal: sealed, its join chained behind fix-hosted-10 Written at 09:45.
 
 - widen-hub-gates-r4 launched in the stopped replay (ORCH-573); origin-proof's third round taken and closed, ORCH-575 numbered for its join, the unit joined and widen-origin-proof-r4 launched Written at 09:48.
+
+- widen-team-handoff-r3-C1-2 measured by play and numbered ORCH-576; the round fix-claims-sync-holder is prepared and waits for team-handoff on the stack Written at 09:53.
