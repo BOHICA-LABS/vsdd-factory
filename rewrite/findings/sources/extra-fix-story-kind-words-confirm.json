@@ -1,0 +1,22 @@
+[
+ {
+  "id": "fix-story-kind-words-C1-1",
+  "origin": "fix-story-kind-words, confirmation",
+  "severity": "major",
+  "where": "next/plugins/vsdd-factory/methods/review-stories.md (step 2, line 13); next/plugins/vsdd-factory/methods/story.md (step 3, line 14); next/tests/lint/test_fix_story_kind_words.py",
+  "problem": "The readiness-chore guard asked for by the round's ruling (b)(i) and rule (7) (neither agent may read the words as a ban on a readiness chore's contract citation) is on the story-writer's line only, and no test holds it. (1) story.md line 14 carries the clause 'a readiness chore keeps its own kind however its criteria cite contracts', but no test reads it. Break in a scratch clone of refs/widen/fix-story-kind-words/last: replacing it with 'a readiness chore whose criteria cite contracts is a `feature` story', or deleting it, leaves tests/lint/test_fix_story_kind_words.py at 5 passed. (2) review-stories.md line 13, the reviewer's rule, does not have the guard. Its new clause, 'a story whose criteria a test of the product's behaviour decides has a kind with a tests stage (`feature`, `fix`, `port`)', comes right after 'each acceptance criterion decidable by a test and traced to a contract clause'. Take rehearse-t-brown-bare-1's readiness chore S-0.01 (kind chore, source readiness-chore:harness). Its AC-1 (BC-1.01.002) reads 'the BC-1.01.002 vectors (`spread([1, 5]) = 4`, `spread([])` raising ...) run green on a compliant tree'. A strict reviewer can read that as a criterion that a test of the product's behaviour decides, call the chore's kind a misfit, and file a blocking finding against a correct chore, owned by the story-writer. The story-writer would dispute it under its own guard, but the reviewer has no rule that lets it accept the dispute. The plan review can then reach its cap. The leg's own three facade stories and rehearse-u-green-1's two chores are read correctly by both lines.",
+  "proposed_resolution": "On review-stories.md line 13, inside the same clause and on the same line, so no line is added and line 18 (team-mint's) stays byte for byte: after '... has a kind with a tests stage (`feature`, `fix`, `port`)' add ', a readiness chore keeps its own kind however its criteria cite contracts'. In next/tests/lint/test_fix_story_kind_words.py: test_step3_says_what_a_facade_is (or a new test) holds the words 'a readiness chore keeps its own kind' once on the story.md line, and test_review_step2_says_what_fits_means holds them inside the kind clause of the review line. Add break rows to next/tests/lint/fix_story_kind_words_breaks.json that drop the guard from each line, and one that inverts it on story.md as above. Each must turn its named test red. The frame pins do not change, because they take the changed line out.",
+  "packages": ["A6a", "A2b"],
+  "on_slice_path": true
+ },
+ {
+  "id": "fix-story-kind-words-C1-2",
+  "origin": "fix-story-kind-words, confirmation",
+  "severity": "minor",
+  "where": "next/tests/lint/test_fix_story_kind_words.py (STORY_FRAME_SHA, REVIEW_FRAME_SHA, test_frames_and_untouched_lines_stand)",
+  "problem": "The frame pins required by ruling (e)(v) hold every line of story.md except line 14, and every line of review-stories.md except line 13, at the base 613727d9's bytes. Two units not yet stacked change exactly those other lines: co-final-product-2 changes story.md line 21 and team-mint changes review-stories.md line 18. In whichever order they meet this level, test_frames_and_untouched_lines_stand turns red at the join. My breaks confirmed this: one word changed on line 21 or on line 18 fails the test. The unit that replays second may not edit another unit's test, so the red has no owner at the join.",
+  "proposed_resolution": "At the join of co-final-product-2 and of team-mint with this level, the orchestrating session re-pins STORY_FRAME_SHA and REVIEW_FRAME_SHA in next/tests/lint/test_fix_story_kind_words.py. It recomputes each sha256 on the joined tree with the marker line taken out, and the comment names the join's commit. The alternative is to put this test file on the joining unit's lines in that unit's paths.txt so that unit does the re-pin. Break check: one word changed on line 21 of story.md or line 18 of review-stories.md after the re-pin must still turn test_frames_and_untouched_lines_stand red.",
+  "packages": ["A2b", "A6a"],
+  "on_slice_path": false
+ }
+]

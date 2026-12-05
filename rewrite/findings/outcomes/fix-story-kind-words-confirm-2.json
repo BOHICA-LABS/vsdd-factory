@@ -1,0 +1,8 @@
+[
+ {
+  "id": "fix-story-kind-words-C1-2",
+  "outcome": "not-fixed",
+  "what_was_done": "Still open as found, and correctly left unchanged in this worktree: the re-pin needs the joined tree, which does not exist at this level. Measured in a scratch clone of refs/widen/fix-story-kind-words/last (66f0dc15): changing one word on story.md line 21 ('four keys' to 'five keys') or on review-stories.md line 18 ('once' to 'twice') turns tests/lint/test_fix_story_kind_words.py::test_frames_and_untouched_lines_stand red, so whichever of co-final-product-2 (story.md line 21) and team-mint (review-stories.md line 18) joins this level turns the frame test red at the join. STORY_FRAME_SHA and REVIEW_FRAME_SHA are unchanged in round 2, and at this level they are correct: the file runs 6 passed. Left-for-builder resolution: at each of the two joins, the orchestrating session re-pins STORY_FRAME_SHA and REVIEW_FRAME_SHA in next/tests/lint/test_fix_story_kind_words.py. It recomputes each sha256 on the joined tree with the marker line ('3. Check:' / '2. Per story:') taken out, as _frame does, and names the join's commit in the pins' comment. The alternative is to put this test file on the joining unit's lines in its paths.txt, so that the joining unit does the re-pin. Break after the re-pin: one word changed on story.md line 21 or review-stories.md line 18 must still turn test_frames_and_untouched_lines_stand red. The same re-pin is owed at every later join that edits any other line of these two files.",
+  "where": "next/tests/lint/test_fix_story_kind_words.py (STORY_FRAME_SHA, REVIEW_FRAME_SHA, test_frames_and_untouched_lines_stand)"
+ }
+]

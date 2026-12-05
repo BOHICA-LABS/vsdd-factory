@@ -1,0 +1,12 @@
+[
+  {
+    "id": "fix-story-kind-words-r3-C2-1",
+    "origin": "fix-story-kind-words-r3, confirmation",
+    "severity": "minor",
+    "where": "next/tests/lint/test_fix_story_kind_words.py",
+    "problem": "CAUSED BY THIS PASS, in two parts. Not on the path of ordinary use: the shipped words are right today. (1) ORCH-586's reworded clause names the configuration key `paths.manifests`, and R3_PATHS_CLASS_CLAUSE retypes it. No test reads that key from the shipped classes table. The round's own rule is 'never a retyped list', and the second round's model test_step2_paths_docs_is_the_docs_class_from_config reads the docs class's from_config. Measured in a clone of mark 11be78b3: in py/vsdd/policy/classes.toml, 'from_config = \"paths.manifests\"' -> 'from_config = \"paths.build_manifests\"' leaves the unit's file at 76 passed. The same rename of 'paths.docs' turns test_step2_paths_docs_is_the_docs_class_from_config red. (2) test_r3_the_readiness_kind_is_the_row_whose_agent_lists_the_methods, as rewritten for ORCH-577 (2), dropped pass 1's direct assertion that the harness row's implement agent is not the chore row's ('`harness` is another row with another agent', lint (2) of ORCH-577's entry). It now holds only that the two kinds differ and that the line's 'the verifier's kind' names the harness row's agent. Every one-file change is still caught. A two-file change passes, measured at 76 passed: the chore row's implement_agent -> \"verifier\" in artifacts.toml, with the verifier's list on story.md step 1 gaining `ci` and `toolchain`.",
+    "proposed_resolution": "(1) In test_r3_criteria_name_files_of_a_paths_class, read the key off the line with re.search(r\"no manifest where `([a-z_.]+)` is empty\", story3). Assert that it equals policy.load(\"classes\")[\"manifests\"][\"from_config\"]. Break row: classes.toml's manifests from_config renamed turns that test red. (2) In test_r3_the_readiness_kind_is_the_row_whose_agent_lists_the_methods, add back assert rows[harness_kind][\"implement_agent\"] != agent, with no literal. A two-file break cannot be a row of the table, so show it red once by hand in the round's return. No method word changes.",
+    "packages": ["A2b"],
+    "on_slice_path": false
+  }
+]

@@ -1,0 +1,12 @@
+[
+ {
+  "id": "fix-story-kind-words-r2-C2-1",
+  "origin": "fix-story-kind-words-r2, confirmation",
+  "severity": "minor",
+  "where": "next/tests/lint/fix_story_kind_words_breaks.json (row B-r2-review-installation-dropped); rewrite/findings/outcomes/fix-story-kind-words-r2-2.json (ORCH-559)",
+  "problem": "Caused by this pass. Row B-r2-review-installation-dropped names tests/lint/test_fix_story_kind_words.py::test_step2_commands_sentence_names_a_shipped_command_key as a guard, but that test stays green under the row's break. Measured in a clone of mark b016ee88, with '(a build or an installation where' -> '(a build where' applied and the file run whole, the failures are only test_review_step2_reads_criteria_against_the_stages and test_review_step2_new_clause_is_one_span. The test passes because '`[commands] build`' and 'or that no configured command decides' still stand once on the review line. run_breaks.py counts the row as held because the other two named tests fail. So the table, and the outcome record that cites the same test for ORCH-559, name a guard that is not one.",
+  "proposed_resolution": "In next/tests/lint/fix_story_kind_words_breaks.json, take test_step2_commands_sentence_names_a_shipped_command_key out of the tests list of B-r2-review-installation-dropped. Keep test_review_step2_new_clause_is_one_span and test_review_step2_reads_criteria_against_the_stages, which both fail on the break. Then check each row with its named tests run one by one: every named test must fail on its row's break.",
+  "packages": ["A2b", "A6a"],
+  "on_slice_path": false
+ }
+]

@@ -1,0 +1,526 @@
+[
+ {
+  "id": "B-old-step3",
+  "file": "next/plugins/vsdd-factory/methods/story.md",
+  "old": "3. Check: each clause of each contract the story lists (its `Behavior`, `Postconditions`, `Invariants`, `Edge cases` and `Test vectors`) stands in a criterion of this story, or a criterion of this story names the story that carries it (a readiness chore names it); a clause that holds for several functions stands in each function's own story; each criterion within its kind's stages and the configured commands, as step 2 says; each file a criterion names held by a `paths` class of the configuration (no manifest where `paths.manifests` is empty); no placeholder; no file-and-line citation; a bug is one `fix` story with a regression-test criterion, never a story of the code and a story of its tests; no story holds only tests of what a story it depends on delivers: an invariant found untested goes into the story that delivers it; the kind is the work's, not the shape of the code: a criterion of the product's behaviour that a test decides makes a `feature` story (`fix` for a bug, `port` for a translation from a reference implementation), and these are the kinds with a tests stage; `facade` is only a fake of an external service the product calls, built from a recording the story names by its path — a module that gathers or re-exports the product's own functions is no facade; `docs`, `chore` and `harness` are the other kinds with no tests stage; a readiness chore keeps its own kind however its criteria cite contracts; that kind is `chore`: one story of `E-0` a lack, its `impl_method` the lack's method (none for the scaffold, which the kind's own method builds, `toolchain` for the harness, `ci` for the CI); `harness` is the verifier's kind (proofs, fuzz targets, benchmarks), never the test harness's; over the plan gate's size, split, or name it in `summary`.",
+  "new": "3. Check: each contract in a criterion; no placeholder; no file-and-line citation; a bug is a `fix` story with a regression-test criterion; over the plan gate's size, split, or name it in `summary`.",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words.py::test_step3_kinds_match_the_shipped_rows",
+   "tests/lint/test_fix_story_kind_words.py::test_step3_says_what_a_facade_is"
+  ],
+  "why": "step 3 as it stood on the base names no kind and nothing of what a facade is, so the sentence's two tests fail"
+ },
+ {
+  "id": "B-old-step2",
+  "file": "next/plugins/vsdd-factory/methods/review-stories.md",
+  "old": "2. Per story: each acceptance criterion decidable by a test and traced to a contract clause, and read against the stages of the story's kind and the project's configured commands: a criterion that asks for a file no stage of the kind writes (documentation outside a `docs` story; tests of the product's behaviour in a kind with no tests stage), or that no configured command decides (a build or an installation where `[commands] build` is empty), or that asks for a file no `paths` class holds, is a blocking finding, `owner` `story-writer`; the story's kind fits its work: a story whose criteria a test of the product's behaviour decides has a kind with a tests stage (`feature`, `fix`, `port`), a readiness chore keeps its own kind however its criteria cite contracts (the kind `chore`, one story of `E-0` a lack, its `impl_method` the lack's method: none for the scaffold, `toolchain` for the harness, `ci` for the CI, and `harness` is the verifier's kind, never the test harness's: a readiness story of another kind, one whose method is not its lack's, or one chore that stands for two lacks, is a blocking finding, `owner` `story-writer`), a `facade` story names the external service it fakes and the path of its recording, and a kind that does not fit is a blocking finding, `owner` `story-writer`; one story's size; dependencies declared, no cycle among them.",
+  "new": "2. Per story: each acceptance criterion decidable by a test and traced to a contract clause; the story's kind fits its work; one story's size; dependencies declared, no cycle among them.",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words.py::test_review_step2_says_what_fits_means"
+  ],
+  "why": "step 2 as it stood on the base says only that the kind fits, with no word on what fits or who owns the finding, so the review test fails"
+ },
+ {
+  "id": "B-facade-among-tested",
+  "file": "next/plugins/vsdd-factory/methods/story.md",
+  "old": "`port` for a translation from a reference implementation), and these are the kinds with a tests stage",
+  "new": "`port` and `facade` for a translation from a reference implementation), and these are the kinds with a tests stage",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words.py::test_step3_kinds_match_the_shipped_rows"
+  ],
+  "why": "facade moved among the kinds the sentence gives a tests stage, against its shipped row whose tests_agent is empty; the list test must fail"
+ },
+ {
+  "id": "B-harness-dropped",
+  "file": "next/plugins/vsdd-factory/methods/story.md",
+  "old": "`docs`, `chore` and `harness` are the other kinds with no tests stage",
+  "new": "`docs` and `chore` are the other kinds with no tests stage",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words.py::test_step3_kinds_match_the_shipped_rows"
+  ],
+  "why": "harness dropped from the kinds without a tests stage while its shipped row has none; the list test must fail"
+ },
+ {
+  "id": "B-story-guard-dropped",
+  "file": "next/plugins/vsdd-factory/methods/story.md",
+  "old": "a readiness chore keeps its own kind however its criteria cite contracts; ",
+  "new": "",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words.py::test_step3_keeps_a_readiness_chore_its_kind"
+  ],
+  "why": "the readiness-chore guard dropped from step 3 leaves no line keeping a chore's own kind however its criteria cite contracts, so the story-side guard test fails"
+ },
+ {
+  "id": "B-story-guard-inverted",
+  "file": "next/plugins/vsdd-factory/methods/story.md",
+  "old": "a readiness chore keeps its own kind however its criteria cite contracts; ",
+  "new": "a readiness chore whose criteria cite contracts is a `feature` story; ",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words.py::test_step3_keeps_a_readiness_chore_its_kind"
+  ],
+  "why": "the guard inverted makes the sentence decide the chore's kind by its contract citation, against the shipped chore row whose tests_agent is empty; the guard test fails because the kept-kind words are gone"
+ },
+ {
+  "id": "B-review-guard-dropped",
+  "file": "next/plugins/vsdd-factory/methods/review-stories.md",
+  "old": ", a readiness chore keeps its own kind however its criteria cite contracts",
+  "new": "",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words.py::test_review_step2_says_what_fits_means"
+  ],
+  "why": "the guard dropped from the reviewer's kind clause leaves a strict reviewer nothing that lets it accept a readiness chore whose criteria cite contracts, so the review test fails"
+ },
+ {
+  "id": "B-r2-stages-clause-dropped",
+  "file": "next/plugins/vsdd-factory/methods/story.md",
+  "old": "A criterion asks only for what a stage of the story's kind writes: documentation (a README, any file of `paths.docs`) is a `docs` story's, tests of the product's behaviour are a `feature`, `fix` or `port` story's, and a chore's criteria are what its builder sets up by the chore's method (methods/repo-setup.md: the layout, the manifests, the first source and test file, the CI, the repository configuration). ",
+  "new": "",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words.py::test_step2_documentation_kind_is_the_writer_of_docs",
+   "tests/lint/test_fix_story_kind_words.py::test_step2_sentences_stand_once",
+   "tests/lint/test_fix_story_kind_words.py::test_step2_chore_criteria_are_the_setup_items_of_repo_setup"
+  ],
+  "why": "the stages sentence out of step 2 leaves the line naming no kind for documentation and no chore list, so the docs-kind and presence tests fail"
+ },
+ {
+  "id": "B-r2-docs-kind-wrong",
+  "file": "next/plugins/vsdd-factory/methods/story.md",
+  "old": "is a `docs` story's",
+  "new": "is a `chore` story's",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words.py::test_step2_documentation_kind_is_the_writer_of_docs"
+  ],
+  "why": "documentation given to a kind whose shipped implement agent grants no write class docs, against the shipped walls; the docs-kind test fails in the direction of the sentence"
+ },
+ {
+  "id": "B-r2-chore-list-short",
+  "file": "next/plugins/vsdd-factory/methods/story.md",
+  "old": ", the manifests, the first source and test file, the CI,",
+  "new": ", the manifests, the CI,",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words.py::test_step2_chore_criteria_are_the_setup_items_of_repo_setup"
+  ],
+  "why": "one of the five items of the chore's list dropped no longer matches methods/repo-setup.md's When line, read out of that method in its order"
+ },
+ {
+  "id": "B-r2-review-stages-clause-dropped",
+  "file": "next/plugins/vsdd-factory/methods/review-stories.md",
+  "old": "and read against the stages of the story's kind and the project's configured commands: ",
+  "new": "",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words.py::test_review_step2_reads_criteria_against_the_stages"
+  ],
+  "why": "the reviewer's reading of each criterion against the stages and the configured commands dropped; the review stages test fails"
+ },
+ {
+  "id": "B-r2-commands-clause-dropped",
+  "file": "next/plugins/vsdd-factory/methods/story.md",
+  "old": "It asks for no result no configured command measures (`commands` of `vsdd -C <project dir> config --json`): where `build` is empty no criterion says the product builds, installs or is published, and a scaffold chore asks for the layout, the manifest's keys and an import the test command runs. ",
+  "new": "",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words.py::test_step2_commands_sentence_names_a_shipped_command_key",
+   "tests/lint/test_fix_story_kind_words.py::test_step2_sentences_stand_once"
+  ],
+  "why": "the commands sentence out of step 2 leaves no key of the configuration to hold against the shipped table of configuration keys, and the key test fails"
+ },
+ {
+  "id": "B-r2-readiness-criteria-dropped",
+  "file": "next/plugins/vsdd-factory/methods/story.md",
+  "old": "A readiness chore's criteria say what the tool does on the tree as it stands (the test command runs the project's tests and fails when one fails; its report is written where the configuration names it; the pipeline runs the configured commands), never behaviour that a story of the cycle delivers. ",
+  "new": "",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words.py::test_step2_readiness_chore_sentence_and_the_two_guards"
+  ],
+  "why": "the readiness sentence out of step 2 leaves a harness chore's criteria free to demand behaviour the fix delivers a wave later; the readiness test fails"
+ },
+ {
+  "id": "B-r2-one-fix-story-dropped",
+  "file": "next/plugins/vsdd-factory/methods/story.md",
+  "old": "a bug is one `fix` story with a regression-test criterion, never a story of the code and a story of its tests; no story holds only tests of what a story it depends on delivers: an invariant found untested goes into the story that delivers it;",
+  "new": "a bug is a `fix` story with a regression-test criterion;",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words.py::test_step3_one_fix_story_clause"
+  ],
+  "why": "the clause put back to the first round's words lets a bug be split into a story of the code and a dependent story of its tests, whose red gate can never read a red test; the one-fix-story test fails"
+ },
+ {
+  "id": "B-r2-review-across-clause-dropped",
+  "file": "next/plugins/vsdd-factory/methods/review-stories.md",
+  "old": "; each story read against the stories it depends on: one whose criteria they already deliver, or whose criteria are only tests of what they deliver, and a chore criterion that needs a later story's change, are blocking findings, `owner` `story-writer`: the same behaviour in two stories is the question, not a file clash.",
+  "new": ".",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words.py::test_review_step3_across_the_plan_clause"
+  ],
+  "why": "the across-the-plan clause out of step 3 leaves the review no blocking finding for a story whose criteria another delivers or that holds only their tests; the across test fails"
+ },
+ {
+  "id": "B-r2-installs-dropped",
+  "file": "next/plugins/vsdd-factory/methods/story.md",
+  "old": "builds, installs or is published",
+  "new": "builds or is published",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words.py::test_step2_sentences_stand_once"
+  ],
+  "why": "the installation dropped from the commands sentence's faults no longer matches the sentence held whole, so the sentences test fails (ORCH-559)"
+ },
+ {
+  "id": "B-r2-scaffold-asks-dropped",
+  "file": "next/plugins/vsdd-factory/methods/story.md",
+  "old": ", and a scaffold chore asks for the layout, the manifest's keys and an import the test command runs.",
+  "new": ".",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words.py::test_step2_sentences_stand_once"
+  ],
+  "why": "the scaffold chore's own criteria cut out of the commands sentence's tail no longer match the sentence held whole, so the sentences test fails (ORCH-559)"
+ },
+ {
+  "id": "B-r2-measures-head-reverted",
+  "file": "next/plugins/vsdd-factory/methods/story.md",
+  "old": "It asks for no result no configured command measures",
+  "new": "It asks only for what a configured command decides",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words.py::test_step2_sentences_stand_once",
+   "tests/lint/test_fix_story_kind_words.py::test_step2_commands_sentence_names_a_shipped_command_key"
+  ],
+  "why": "the head reverted to the unrounded words widens the sentence beyond results a configured command measures and no longer matches the sentence held whole, so the sentence tests fail (C1-1)"
+ },
+ {
+  "id": "B-r2-chore-method-unnamed",
+  "file": "next/plugins/vsdd-factory/methods/story.md",
+  "old": " by the chore's method (methods/repo-setup.md",
+  "new": "",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words.py::test_step2_chore_list_ties_to_the_chores_method",
+   "tests/lint/test_fix_story_kind_words.py::test_step2_chore_criteria_are_the_setup_items_of_repo_setup"
+  ],
+  "why": "the tie out of the stages sentence leaves the chore's list standing as every chore's list, unnamed by its method, so the method-name and chore-list tests fail (C1-1)"
+ },
+ {
+  "id": "B-r2-review-installation-dropped",
+  "file": "next/plugins/vsdd-factory/methods/review-stories.md",
+  "old": "(a build or an installation where",
+  "new": "(a build where",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words.py::test_review_step2_new_clause_is_one_span",
+   "tests/lint/test_fix_story_kind_words.py::test_review_step2_reads_criteria_against_the_stages"
+  ],
+  "why": "the installation dropped from the review's own parenthesis no longer matches the parenthesis held whole or the span, so the review clause tests fail (ORCH-559)"
+ },
+ {
+  "id": "B-r2-review-owner-wrong",
+  "file": "next/plugins/vsdd-factory/methods/review-stories.md",
+  "old": "is a blocking finding, `owner` `story-writer`; the story's kind fits its work",
+  "new": "is a blocking finding, `owner` `architect`; the story's kind fits its work",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words.py::test_review_step2_new_clause_is_one_span"
+  ],
+  "why": "the new clause's finding given to another owner breaks the span read against the method's step-5 owner, so the span test fails (ORCH-545 (5))"
+ },
+ {
+  "id": "B-r2-review-advisory",
+  "file": "next/plugins/vsdd-factory/methods/review-stories.md",
+  "old": "class holds, is a blocking finding, `owner` `story-writer`",
+  "new": "class holds, is an advisory finding, `owner` `story-writer`",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words.py::test_review_step2_new_clause_is_one_span"
+  ],
+  "why": "the new clause's finding softened to advisory removes the blocking-finding words the span ends with, so the span test fails (ORCH-545 (5))"
+ },
+ {
+  "id": "B-r2-demo-tail-changed",
+  "file": "next/plugins/vsdd-factory/methods/story.md",
+  "old": "for a library or a tool with nothing to start it is `false`, and the tool shows the criteria by their tests.",
+  "new": "for a library it is `true`.",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words.py::test_step2_sentences_stand_once"
+  ],
+  "why": "the demo sentence's tail changed no longer matches the sentence held whole, so the sentences test fails (ORCH-545 (6))"
+ },
+ {
+  "id": "B-r2-readiness-paren-item-dropped",
+  "file": "next/plugins/vsdd-factory/methods/story.md",
+  "old": "the test command runs the project's tests and fails when one fails; ",
+  "new": "",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words.py::test_step2_readiness_chore_sentence_and_the_two_guards"
+  ],
+  "why": "an item of the readiness sentence's parenthesis dropped no longer matches the sentence held whole item for item, so the readiness test fails (ORCH-545 (6))"
+ },
+ {
+  "id": "B-r2-across-tail-dropped",
+  "file": "next/plugins/vsdd-factory/methods/review-stories.md",
+  "old": ": the same behaviour in two stories is the question, not a file clash.",
+  "new": ".",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words.py::test_review_step3_across_the_plan_clause"
+  ],
+  "why": "the across clause's tail dropped no longer matches the clause held through its tail, so the across test fails (ORCH-545 (6))"
+ },
+ {
+  "id": "B-r3-clauses-back-to-contracts",
+  "file": "next/plugins/vsdd-factory/methods/story.md",
+  "old": "3. Check: each clause of each contract the story lists (its `Behavior`, `Postconditions`, `Invariants`, `Edge cases` and `Test vectors`) stands in a criterion of this story, or a criterion of this story names the story that carries it (a readiness chore names it); a clause that holds for several functions stands in each function's own story;",
+  "new": "3. Check: each contract in a criterion;",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words.py::test_r3_clause_words_are_the_skeletons_headings",
+   "tests/lint/test_fix_story_kind_words.py::test_r3_new_sentences_stand_once_and_the_old_head_is_gone"
+  ],
+  "why": "story step 3's first clause back to the base's words leaves the clauses of a listed contract unnamed criterion by criterion, so the clause-words and sentence tests fail (ORCH-568)"
+ },
+ {
+  "id": "B-r3-story-clause-word-dropped",
+  "file": "next/plugins/vsdd-factory/methods/story.md",
+  "old": "(its `Behavior`, `Postconditions`, `Invariants`, `Edge cases` and `Test vectors`)",
+  "new": "(its `Behavior`, `Postconditions`, `Invariants` and `Test vectors`)",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words.py::test_r3_clause_words_are_the_skeletons_headings"
+  ],
+  "why": "one of the five clause words out of the story line no longer matches the skeleton's headings read from the template, so the clause-words test fails (ORCH-568)"
+ },
+ {
+  "id": "B-r3-review-clause-word-dropped",
+  "file": "next/plugins/vsdd-factory/methods/review-stories.md",
+  "old": "(`Behavior`, `Postconditions`, `Invariants`, `Edge cases`, `Test vectors`)",
+  "new": "(`Behavior`, `Postconditions`, `Invariants`, `Test vectors`)",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words.py::test_r3_clause_words_are_the_skeletons_headings"
+  ],
+  "why": "one of the five clause words out of the review line no longer matches the story line and the skeleton's headings, so the clause-words test fails (ORCH-568)"
+ },
+ {
+  "id": "B-r3-coverage-entry-dropped",
+  "file": "next/plugins/vsdd-factory/methods/review-stories.md",
+  "old": "3. Across the plan: a clause in scope that no criterion covers, counted contract by contract: for each contract the stories cite, one `coverage` entry beside the stories', its `item` the contract's id, its `note` naming for each clause (`Behavior`, `Postconditions`, `Invariants`, `Edge cases`, `Test vectors`) the criterion that carries it, or the key of the finding where none does;",
+  "new": "3. Across the plan: a clause in scope that no criterion covers;",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words.py::test_r3_coverage_entry_names_the_schemas_properties",
+   "tests/lint/test_fix_story_kind_words.py::test_r3_new_sentences_stand_once_and_the_old_head_is_gone"
+  ],
+  "why": "the accounting out of the review line leaves no coverage entry a contract and no clause-by-clause account, so the schema-properties and sentence tests fail (ORCH-568)"
+ },
+ {
+  "id": "B-r3-readiness-kind-dropped",
+  "file": "next/plugins/vsdd-factory/methods/story.md",
+  "old": "that kind is `chore`: one story of `E-0` a lack, its `impl_method` the lack's method (none for the scaffold, which the kind's own method builds, `toolchain` for the harness, `ci` for the CI); ",
+  "new": "",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words.py::test_r3_the_lacks_methods_are_planlibs_readiness",
+   "tests/lint/test_fix_story_kind_words.py::test_r3_new_sentences_stand_once_and_the_old_head_is_gone"
+  ],
+  "why": "the sentence that says which kind a readiness chore is out of the story line leaves the guard naming no kind and no lack's method, so the readiness and sentence tests fail (ORCH-577)"
+ },
+ {
+  "id": "B-r3-harness-method-wrong",
+  "file": "next/plugins/vsdd-factory/methods/story.md",
+  "old": "`toolchain` for the harness",
+  "new": "`ci` for the harness",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words.py::test_r3_the_lacks_methods_are_planlibs_readiness"
+  ],
+  "why": "the harness lack's method turned to the CI's no longer matches the harness: toolchain pairing read from vsdd.gates.planlib.READINESS, so the readiness test fails (ORCH-577)"
+ },
+ {
+  "id": "B-r3-harness-kind-sentence-dropped",
+  "file": "next/plugins/vsdd-factory/methods/story.md",
+  "old": "`harness` is the verifier's kind (proofs, fuzz targets, benchmarks), never the test harness's; ",
+  "new": "",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words.py::test_r3_the_readiness_kind_is_the_row_whose_agent_lists_the_methods",
+   "tests/lint/test_fix_story_kind_words.py::test_r3_new_sentences_stand_once_and_the_old_head_is_gone"
+  ],
+  "why": "the sentence that keeps `harness` the verifier's kind out of the story line leaves the shipped harness note unmatched and the sentence test red (ORCH-577)"
+ },
+ {
+  "id": "B-r3-review-readiness-dropped",
+  "file": "next/plugins/vsdd-factory/methods/review-stories.md",
+  "old": " (the kind `chore`, one story of `E-0` a lack, its `impl_method` the lack's method: none for the scaffold, `toolchain` for the harness, `ci` for the CI, and `harness` is the verifier's kind, never the test harness's: a readiness story of another kind, one whose method is not its lack's, or one chore that stands for two lacks, is a blocking finding, `owner` `story-writer`)",
+  "new": "",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words.py::test_r3_the_lacks_methods_are_planlibs_readiness",
+   "tests/lint/test_fix_story_kind_words.py::test_r3_new_sentences_stand_once_and_the_old_head_is_gone"
+  ],
+  "why": "the readiness parenthesis out of the review line leaves the reviewer no blocking finding for a readiness story of another kind, so the readiness and sentence tests fail (ORCH-577)"
+ },
+ {
+  "id": "B-r3-2-story-span-shrunk",
+  "file": "next/plugins/vsdd-factory/methods/story.md",
+  "old": "stands in a criterion of this story, or a criterion of this story names the story that carries it (a readiness chore names it);",
+  "new": "stands in a criterion;",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words.py::test_r3_new_sentences_stand_once_and_the_old_head_is_gone",
+   "tests/lint/test_fix_story_kind_words.py::test_every_unit_clause_stands_whole"
+  ],
+  "why": "the story's check shrunk to any criterion leaves the clause-by-clause span and the table's clause standing nowhere, so the sentence and clause tests fail (ORCH-568)"
+ },
+ {
+  "id": "B-r3-2-story-owner-vague",
+  "file": "next/plugins/vsdd-factory/methods/story.md",
+  "old": "stands in a criterion of this story, or a criterion of this story names the story that carries it (a readiness chore names it);",
+  "new": "stands in a criterion of some story;",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words.py::test_r3_new_sentences_stand_once_and_the_old_head_is_gone",
+   "tests/lint/test_fix_story_kind_words.py::test_every_unit_clause_stands_whole"
+  ],
+  "why": "'some story' for 'this story' loosens whose criterion carries a clause and no longer matches the span held whole, so the sentence and clause tests fail (ORCH-568)"
+ },
+ {
+  "id": "B-r3-2-review-count-head-swapped",
+  "file": "next/plugins/vsdd-factory/methods/review-stories.md",
+  "old": "for each contract the stories cite, one",
+  "new": "for one contract the stories cite, one",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words.py::test_r3_new_sentences_stand_once_and_the_old_head_is_gone",
+   "tests/lint/test_fix_story_kind_words.py::test_every_unit_clause_stands_whole"
+  ],
+  "why": "one contract's entry instead of one a contract takes the per-contract accounting out and no longer matches the span held whole, so the sentence and clause tests fail (ORCH-568)"
+ },
+ {
+  "id": "B-r3-2-review-carrier-loosened",
+  "file": "next/plugins/vsdd-factory/methods/review-stories.md",
+  "old": ") the criterion that carries it, or",
+  "new": ") the criterion, or",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words.py::test_r3_new_sentences_stand_once_and_the_old_head_is_gone",
+   "tests/lint/test_fix_story_kind_words.py::test_every_unit_clause_stands_whole"
+  ],
+  "why": "a clause's entry naming no carrier leaves each clause's criterion unaccounted and no longer matches the span held whole, so the sentence and clause tests fail (ORCH-568)"
+ },
+ {
+  "id": "B-r3-2-lack-method-untied",
+  "file": "next/plugins/vsdd-factory/methods/story.md",
+  "old": "one story of `E-0` a lack, its `impl_method` the lack's method (none",
+  "new": "one story of `E-0` a lack (none",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words.py::test_r3_new_sentences_stand_once_and_the_old_head_is_gone",
+   "tests/lint/test_fix_story_kind_words.py::test_every_unit_clause_stands_whole"
+  ],
+  "why": "the impl_method tie cut from the readiness sentence leaves the lack's method unnamed and no longer matches the sentence held whole, so the sentence and clause tests fail (ORCH-577)"
+ },
+ {
+  "id": "B-r3-2-review-blocking-softened",
+  "file": "next/plugins/vsdd-factory/methods/review-stories.md",
+  "old": "two lacks, is a blocking finding",
+  "new": "two lacks, is an advisory finding",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words.py::test_r3_new_sentences_stand_once_and_the_old_head_is_gone",
+   "tests/lint/test_fix_story_kind_words.py::test_every_unit_clause_stands_whole"
+  ],
+  "why": "the readiness parenthesis's blocking finding softened to advisory no longer matches the parenthesis held whole, so the sentence and clause tests fail (ORCH-577)"
+ },
+ {
+  "id": "B-r3-2-review-block-tail-cut",
+  "file": "next/plugins/vsdd-factory/methods/review-stories.md",
+  "old": ": a readiness story of another kind, one whose method is not its lack's, or one chore that stands for two lacks, is a blocking finding, `owner` `story-writer`)",
+  "new": ")",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words.py::test_r3_new_sentences_stand_once_and_the_old_head_is_gone",
+   "tests/lint/test_fix_story_kind_words.py::test_every_unit_clause_stands_whole"
+  ],
+  "why": "the parenthesis's blocking tail cut leaves the reviewer no finding for a readiness story of another kind and no longer matches the parenthesis held whole, so the sentence and clause tests fail (ORCH-577)"
+ },
+ {
+  "id": "B-r3-2-review-verifier-kind-cut",
+  "file": "next/plugins/vsdd-factory/methods/review-stories.md",
+  "old": ", and `harness` is the verifier's kind, never the test harness's:",
+  "new": ":",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words.py::test_r3_new_sentences_stand_once_and_the_old_head_is_gone",
+   "tests/lint/test_fix_story_kind_words.py::test_every_unit_clause_stands_whole"
+  ],
+  "why": "the verifier's-kind sentence cut from the review's parenthesis no longer matches the parenthesis held whole, so the sentence and clause tests fail (ORCH-577)"
+ },
+ {
+  "id": "B-r3-2-review-two-lacks-cut",
+  "file": "next/plugins/vsdd-factory/methods/review-stories.md",
+  "old": ", or one chore that stands for two lacks,",
+  "new": ",",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words.py::test_r3_new_sentences_stand_once_and_the_old_head_is_gone",
+   "tests/lint/test_fix_story_kind_words.py::test_every_unit_clause_stands_whole"
+  ],
+  "why": "the two-lacks fault cut from the review's parenthesis no longer matches the parenthesis held whole, so the sentence and clause tests fail (ORCH-577)"
+ },
+ {
+  "id": "B-r3-2-review-tests-stage-piece",
+  "file": "next/plugins/vsdd-factory/methods/review-stories.md",
+  "old": "; tests of the product's behaviour in a kind with no tests stage)",
+  "new": "; a kind with no tests stage)",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words.py::test_every_unit_clause_stands_whole"
+  ],
+  "why": "the tests-stage fault piecewise out of the review's first blocking shape no longer matches the clause held whole, so the clause test fails (ORCH-545 (6))"
+ },
+ {
+  "id": "B-r3-2-review-commands-glued",
+  "file": "next/plugins/vsdd-factory/methods/review-stories.md",
+  "old": "stage), or that no configured command decides (",
+  "new": "stage); or that no configured command decides (",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words.py::test_every_unit_clause_stands_whole"
+  ],
+  "why": "the second blocking shape glued outside the parenthesis no longer matches the clause held whole, so the clause test fails (ORCH-545 (6))"
+ },
+ {
+  "id": "B-r3-2-chore-criteria-retitled",
+  "file": "next/plugins/vsdd-factory/methods/story.md",
+  "old": "and a chore's criteria are what its builder sets up by",
+  "new": "and a docs story's criteria are what its builder sets up by",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words.py::test_every_unit_clause_stands_whole"
+  ],
+  "why": "the chore's criteria retitle to a docs story's no longer matches the stages sentence held whole, so the clause test fails (ORCH-545 (6))"
+ },
+ {
+  "id": "B-r3-2-feature-kind-piece",
+  "file": "next/plugins/vsdd-factory/methods/story.md",
+  "old": "a criterion of the product's behaviour that a test decides makes a `feature` story",
+  "new": "a `feature` story",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words.py::test_every_unit_clause_stands_whole"
+  ],
+  "why": "the kind-is-the-work's clause shrunk to its conclusion no longer matches the clause held whole, so the clause test fails (ORCH-545 (6))"
+ },
+ {
+  "id": "B-r3-2-port-list-gains-docs",
+  "file": "next/plugins/vsdd-factory/methods/review-stories.md",
+  "old": "(`feature`, `fix`, `port`), a readiness",
+  "new": "(`feature`, `fix`, `port`, `docs`), a readiness",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words.py::test_every_unit_clause_stands_whole"
+  ],
+  "why": "docs gained among the kinds with a tests stage on the review line no longer matches the kind-fit clause held whole, so the clause test fails (ORCH-545 (6))"
+ },
+ {
+  "id": "B-r3-2-paths-manifest-paren-dropped",
+  "file": "next/plugins/vsdd-factory/methods/story.md",
+  "old": "(no manifest where `paths.manifests` is empty); ",
+  "new": "",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words.py::test_r3_criteria_name_files_of_a_paths_class",
+   "tests/lint/test_fix_story_kind_words.py::test_every_unit_clause_stands_whole"
+  ],
+  "why": "the manifest condition out of the paths clause leaves a scaffold asked for the manifest's keys whatever `paths` holds, so the paths and clause tests fail (ORCH-586)"
+ },
+ {
+  "id": "B-r3-2-paths-held-by-loosened",
+  "file": "next/plugins/vsdd-factory/methods/story.md",
+  "old": "each file a criterion names held by a `paths` class of the configuration",
+  "new": "each file a criterion names in a `paths` class of the configuration",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words.py::test_r3_criteria_name_files_of_a_paths_class",
+   "tests/lint/test_fix_story_kind_words.py::test_every_unit_clause_stands_whole"
+  ],
+  "why": "'in a paths class' for 'held by a paths class' no longer matches the clause held whole, so the paths and clause tests fail (ORCH-586)"
+ },
+ {
+  "id": "B-r3-2-readiness-carrier-dropped",
+  "file": "next/plugins/vsdd-factory/methods/story.md",
+  "old": " (a readiness chore names it)",
+  "new": "",
+  "tests": [
+   "tests/lint/test_fix_story_kind_words.py::test_r3_new_sentences_stand_once_and_the_old_head_is_gone",
+   "tests/lint/test_fix_story_kind_words.py::test_every_unit_clause_stands_whole"
+  ],
+  "why": "the chore's alternative cut from the carrier clause leaves a readiness chore carrying a contract's behaviour clauses and no longer matches the span held whole, so the sentence and clause tests fail (r3-C1-2)"
+ }
+]
